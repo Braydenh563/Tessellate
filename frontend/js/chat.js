@@ -287,9 +287,9 @@ function chatEmptySettle(empty) {
 
 //: One explanation line per mode (UI_MODERNISATION 13.2, Chat). The first
 //: person is Atlas's voice; a persona keeps the plain form. `appTools` is
-//: Agent with no model, which runs the app's own tools (CHAT_PLAN 22a).
+//: Agent with no model: the app's own tools (CHAT_PLAN 22a); `quoted`, Ask with none.
 const CHAT_MODE_LINES = {
-  chat: ["Ask me anything, and I'll show you the notes behind the answer.", "Ask anything. Answers name the notes they used."],
+  chat: ["Ask me anything, and I'll show you the notes behind the answer.", "Ask anything. Answers name the notes used."],
   quoted: ["Ask me about your notes or this app.", "Ask about your notes or this app."],
   agent: ["Tell me what to do; I ask before I change a note.", "Agent mode acts on your notes and asks before a change."],
   appTools: ["Agent only has the app’s own tools until a model is connected.", "Agent only has the app’s own tools until a model is connected."],
@@ -298,7 +298,7 @@ const CHAT_MODE_LINES = {
 //: The mode the segment shows (`renderChatModeSeg` keeps `data-line-mode`).
 function chatModeLine(own) {
   const mode = document.getElementById("chat-mode-seg")?.dataset.lineMode || "chat";
-  return (CHAT_MODE_LINES[mode] || CHAT_MODE_LINES.chat)[own ? 0 : 1];
+  return CHAT_MODE_LINES[mode][own ? 0 : 1];
 }
 
 function syncChatModeLine() {
