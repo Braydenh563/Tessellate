@@ -68,15 +68,47 @@
   });
   document.addEventListener("server-back", () => sendKeptDocuments());
 
+  //: Out of the bin, undoably: the edit form's refused save and a kept edit both use it.
+  keepNoteEditLocally.restore = async (id) => {
+    const restore = () => api(`/entries/${id}/restore`, { method: "POST" });
+    await restore();
+    pushUndo("Restored a note", () => api(`/entries/${id}`, { method: "DELETE" }), restore);
+  };
+
+  //: The note a kept edit belongs to may be binned since (restored first, or its form cannot open), or gone for
+  //: good (the words become a new note). Answers whether there is a note to open.
+  async function bringBackKept(kept, note, binned) {
+    if (!note) {
+      const words = { content: withTitle(kept.content, kept.title), is_private: Boolean(kept.private) };
+      const saved = await apiJson("/entries", { method: "POST", body: JSON.stringify(words) });
+      forgetNoteEditLocally();
+      pushEntryCreateUndo(saved, "Saved your kept words");
+      await refreshEntries([saved.id]);
+      flashEntry(saved.id);
+      return false;
+    }
+    if (binned) {
+      await keepNoteEditLocally.restore(kept.id);
+      await refreshEntries([kept.id]);
+    }
+    return true;
+  }
+
+  const keptName = (kept, note) => (kept.private ? "a private note" : kept.title || noteNamePlain(note?.content || "", 40) || "a note");
+  const keptLabel = (note, binned) => (!note ? "Save as a new note" : binned ? "Restore and open" : "Open them");
+
   async function offerKeptNoteEdit() {
     let kept = prefs.json(NOTE_EDIT_KEPT, {});
     if (!Number.isInteger(kept.id) || appState.get("note") !== null) return;
     let note = null;
+    let binned = false;
     try {
       note = await apiJson(`/entries/${kept.id}`, { silent: true });
     } catch (error) {
       if (error.isLockout) keptEdit.awaitsUnlock = true;
       if (error.isLockout || error.status !== 404) return;
+      note = await apiJson(`/entries/${kept.id}?deleted=true`, { silent: true }).catch(() => null);
+      binned = Boolean(note);
     }
     if (kept.sealed) {
       const held = await heldDraft(`note:${kept.id}`);
@@ -95,8 +127,10 @@
       forgetNoteEditLocally();
       return;
     }
-    const name = kept.private ? "a private note" : kept.title || noteNamePlain(note.content, 40) || "a note";
-    toastAction(`Your unsaved changes to “${name}” were kept.`, "Open them", async () => {
+    const name = keptName(kept, note);
+    const label = keptLabel(note, binned);
+    toastAction(`Your unsaved changes to “${name}” were kept.`, label, async () => {
+      if (!(await bringBackKept(kept, note, binned))) return;
       await switchTab("notes");
       showNotesSection("browse");
       if (!(await openNoteEditor(kept.id))) return;
