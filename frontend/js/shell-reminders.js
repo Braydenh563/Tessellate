@@ -901,34 +901,6 @@ function stripBlockIds(text) {
   }).join("\n");
 }
 
-//: The part of a note a link's `#` names: `^id` its one block (a list item is a block), a heading its section, "" all of it.
-//: Null when the note has no such part.
-function noteSection(text, part = "") {
-  const words = stripFrontmatter(text);
-  if (!part) return stripBlockIds(words);
-  const lines = words.split("\n");
-  const level = (line) => /^(#{1,6})\s/.exec(line)?.[1].length || 0;
-  if (part.startsWith("^")) {
-    const at = lines.findIndex((line) => line.trimEnd().endsWith(` ${part}`) || line.trim() === part);
-    if (at < 0) return null;
-    //: An id on a line of its own names what stands above it (a list, a table).
-    let end = at;
-    if (lines[at].trim() === part) {
-      while (end > 0 && !lines[end - 1].trim()) end -= 1;
-      end -= 1;
-    }
-    let from = end;
-    const own = lines[at].trim() !== part && /^\s*(?:[-*+]|\d+[.)])\s/.test(lines[at]);
-    while (!own && from > 0 && lines[from - 1].trim() && !level(lines[from - 1])) from -= 1;
-    return stripBlockIds(lines.slice(Math.max(0, from), end + 1).join("\n"));
-  }
-  const wanted = part.split("#").pop().trim().toLowerCase();
-  const at = lines.findIndex((line) => level(line) && line.replace(/^#+\s+/, "").trim().toLowerCase() === wanted);
-  if (at < 0) return null;
-  const next = lines.findIndex((line, i) => i > at && level(line) && level(line) <= level(lines[at]));
-  return stripBlockIds(lines.slice(at, next < 0 ? undefined : next).join("\n").trim());
-}
-
 //: What a one-line preview cannot draw (audit 1031 N38): a fence's own line,
 //: a block formula, a table's divider row and its pipes, a task's box. One pass for both
 //: preview helpers (`notePreviewText` here, `stripMarkdownPreview` in

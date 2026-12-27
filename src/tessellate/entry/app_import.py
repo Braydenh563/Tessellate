@@ -276,7 +276,11 @@ def read_notion(files: list[tuple[str, bytes]]) -> ReadResult:
 def read_obsidian(files: list[tuple[str, bytes]], parse_frontmatter) -> ReadResult:  # noqa: ANN001
     """`parse_frontmatter` is the markdown importer's own (routes_settings),
     passed in so a vault reads exactly as the existing Import markdown reads
-    it, front matter properties kept in the text included."""
+    it, front matter properties kept in the text included. The folder this app
+    exports, edited in Obsidian and brought back, loses the list of files the
+    export put under each note: they are attached."""
+    from tessellate.entry import export_folder
+
     result = ReadResult()
     files = [(name, data) for name, data in files if "/." not in f"/{name}"]  # .obsidian/, .trash/
     folders = folders_of([name for name, _ in files])
@@ -297,7 +301,7 @@ def read_obsidian(files: list[tuple[str, bytes]], parse_frontmatter) -> ReadResu
             Imported(
                 key=name,
                 title=(stem := posixpath.splitext(posixpath.basename(name))[0]),
-                body=vault_import.titled(stem, body),
+                body=vault_import.titled(stem, export_folder.strip_attachments(body)),
                 tags=list(tags) if isinstance(tags, list) else [str(tags)],
                 category=meta.get("category") or None,
                 hint=folders.get(name),
@@ -361,7 +365,8 @@ def _attach_referenced(notes: list[Imported], files: list[tuple[str, bytes]]) ->
         folder = posixpath.dirname(note.path)
         for target in _targets(text or ""):
             beside = posixpath.normpath(posixpath.join(folder, target))
-            found = next((path for path in (beside, target) if path in by_path), None) or by_base.get(posixpath.basename(target).lower())
+            own = posixpath.join(posixpath.splitext(note.path)[0], target)  # the note's own folder, before another note's file of that name
+            found = next((path for path in (beside, target, own) if path in by_path), None) or by_base.get(posixpath.basename(target).lower())
             if found is not None and found != note.path and not found.lower().endswith(vault_import.CANVAS):
                 used.add(found)
                 _attach(note, posixpath.basename(target), by_path[found])

@@ -318,7 +318,7 @@
   }
 
   //: What came in, its report, and the one Undo for all of it.
-  async function showImported(body, status, line) {
+  async function importedWithUndo(body, status, line) {
     const ids = body.ids || [];
     status.textContent = line(body);
     if (body.report) status.append(" ", importReportButton(body.report));
@@ -382,7 +382,7 @@
       //: `api.upload` throws the server's own words on a refusal; the catch
       //: below shows them.
       const response = await api.upload(`/import/app?source=${spec.source}&batch=${batch}${choices.query}`, form);
-      await showImported(await response.json().catch(() => ({})), status, (body) => importedLine(body, spec.label, nothing, unused));
+      await importedWithUndo(await response.json().catch(() => ({})), status, (body) => importedLine(body, spec.label, nothing, unused));
     } catch (error) {
       status.textContent = error.message || `Couldn't import from ${spec.label}.`;
       status.classList.add("error");

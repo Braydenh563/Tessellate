@@ -7,7 +7,9 @@ NOTE = "---\nstatus: open\n---\n# Site visit\n\nMet Tom.\n\n## Drainage\nThe dra
 
 
 def _parts(*names):
-    source = "\n".join(function("shell-reminders.js", name) for name in ("stripFrontmatter", "stripBlockIds", "noteSection"))
+    source = "\n".join(
+        function(file, name) for file, name in (("shell-reminders.js", "stripFrontmatter"), ("shell-reminders.js", "stripBlockIds"), ("notes-list-late.js", "noteSection"))
+    )
     return run(source, f"const note = {NOTE!r};", f"return {list(names)!r}.map((n) => noteSection(note, n));")
 
 

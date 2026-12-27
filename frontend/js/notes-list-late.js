@@ -321,6 +321,112 @@ function swapNoteRows(...ids) {
   return true;
 }
 
+//: The part of a note a link's `#` names: `^id` its one block (a list item is a block), a heading its section, "" all of it.
+//: Null when the note has no such part.
+function noteSection(text, part = "") {
+  const words = stripFrontmatter(text);
+  if (!part) return stripBlockIds(words);
+  const lines = words.split("\n");
+  const level = (line) => /^(#{1,6})\s/.exec(line)?.[1].length || 0;
+  if (part.startsWith("^")) {
+    const at = lines.findIndex((line) => line.trimEnd().endsWith(` ${part}`) || line.trim() === part);
+    if (at < 0) return null;
+    //: An id on a line of its own names what stands above it (a list, a table).
+    let end = at;
+    if (lines[at].trim() === part) {
+      while (end > 0 && !lines[end - 1].trim()) end -= 1;
+      end -= 1;
+    }
+    let from = end;
+    const own = lines[at].trim() !== part && /^\s*(?:[-*+]|\d+[.)])\s/.test(lines[at]);
+    while (!own && from > 0 && lines[from - 1].trim() && !level(lines[from - 1])) from -= 1;
+    return stripBlockIds(lines.slice(Math.max(0, from), end + 1).join("\n"));
+  }
+  const wanted = part.split("#").pop().trim().toLowerCase();
+  const at = lines.findIndex((line) => level(line) && line.replace(/^#+\s+/, "").trim().toLowerCase() === wanted);
+  if (at < 0) return null;
+  const next = lines.findIndex((line, i) => i > at && level(line) && level(line) <= level(lines[at]));
+  return stripBlockIds(lines.slice(at, next < 0 ? undefined : next).join("\n").trim());
+}
+
+// A `.note-embed` element for `![[name]]`.
+mdEmbedElement.draw = (name, depth) => {
+  //: **A board or a map is not text to transclude, it is a picture** (INBOX
+  //: 309). Everything else a note can embed is words, and the card below
+  //: renders those words inline; a whiteboard has no words to inline, so
+  //: this branch draws the same miniature the Library and the dashboard
+  //: draw and makes it the way in.
+  //:
+  //: Both spellings land here, because both already exist in real notes:
+  //: `![[board:12|House jobs]]`, which the "/" menu writes, and a plain
+  //: `![[House jobs]]` that happens to name a board, which `resolveWikiTarget`
+  //: has resolved to a board since the map chips were built and which this
+  //: function then rendered as "Nothing called House jobs yet" (measured on
+  //: 8793 before this change: the embed of a live board claimed it did not
+  //: exist).
+  const ref = boardEmbedRef(name);
+  const named = ref ? null : resolveWikiTarget(name);
+  if (ref) return boardEmbedElement(ref);
+  const file = noteFileElement(name, true); // `![[plan.png]]` on a line of its own
+  if (file) return file;
+  if (named && named.kind === "board") {
+    return boardEmbedElement({
+      id: named.entry.id,
+      title: named.entry.title || String(name || "").trim(),
+      map: named.entry.type !== "board",
+    });
+  }
+
+  const box = document.createElement("div");
+  box.className = "note-embed";
+
+  const head = document.createElement("p");
+  head.className = "note-embed-head";
+  const marker = document.createElement("i");
+  marker.className = "ph ph-paperclip";
+  marker.setAttribute("aria-hidden", "true");
+  //: The note it came from is one press away; anything else is only named.
+  if (named?.kind === "note") renderNoteInline(head.appendChild(marker).parentElement, ` [[${name}]]`, []);
+  else head.append(marker, document.createTextNode(` Embedded: ${name}`));
+  box.appendChild(head);
+
+  const body = document.createElement("div");
+  body.className = "note-embed-body";
+  const target = named;
+  if (depth >= MD_MAX_DEPTH) {
+    // A embeds B embeds A. The cap is what stops that hanging the tab, and
+    // saying so beats rendering nothing and looking like a bug.
+    body.textContent = "…(embedded too deep to show)";
+  } else if (target && target.kind === "note") {
+    const draw = (content) => {
+      const part = noteSection(content, target.heading);
+      const outer = mdEmbedElement.depth;
+      mdEmbedElement.depth = depth + 1;
+      try {
+        renderMarkdown(body, part ?? "", depth + 1);
+        wikiLinks.layer?.(body);
+      } finally {
+        mdEmbedElement.depth = outer;
+      }
+      if (part === null) body.textContent = "That part is not in the note any more.";
+    };
+    //: A clipped row holds the first 300 characters: the block may be past them.
+    if (!target.entry.content_truncated) draw(target.entry.content || "");
+    else fullEntry(target.entry.id).then((whole) => draw(whole.content || ""), () => draw(target.entry.content || ""));
+  } else if (target && target.kind === "document") {
+    // Documents have no content in the list payload (routes_documents._summary),
+    // so this is a way in rather than an inline copy. See renderMarkdown's own
+    // note on why a fetch does not belong in this path.
+    body.appendChild(mdDocumentCard(target.doc, name));
+  } else {
+    body.textContent = `Nothing called \u{201C}${name}\u{201D} yet.`;
+    //: A recording or a file the index has not loaded yet is swapped in when it arrives (documents-embeds.js).
+    (window.docEmbedFill || noteRecording)(body, name, { keep: true });
+  }
+  box.appendChild(body);
+  return box;
+};
+
 //: The file on this note that `[[name]]` or `![[name]]` names, drawn in place or as a link, or null. A folder or a page
 //: around the name (`files/plan.pdf#page=2`) is not the name.
 function noteFileElement(name, shown) {
