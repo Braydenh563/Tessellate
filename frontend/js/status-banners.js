@@ -174,11 +174,7 @@ function retryServerNow() {
 }
 
 //: Coming back to the window, or the network returning, is asked about at once rather than at the next turn.
-for (const name of ["online", "focus", "visibilitychange"]) {
-  window.addEventListener(name, () => {
-    if (serverUnreachable && !document.hidden) retryServerNow();
-  });
-}
+for (const name of ["online", "focus"]) window.addEventListener(name, () => serverUnreachable && retryServerNow());
 
 //: **A banner can be closed for the session** (INBOX 732: "a way to
 //: temporarily hide these no ai popups, they can appear again when the user

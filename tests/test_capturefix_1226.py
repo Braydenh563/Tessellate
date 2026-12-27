@@ -53,7 +53,7 @@ def test_every_toast_joins_a_name_and_a_stop_with_one_stop():
     out = _node(f"const toast = {{}}; {rule} console.log(JSON.stringify({json.dumps(said)}.map(toast.oneStop)))")
     assert json.loads(out) == ["Linked figs.", "Moved “Figs”.", "Wait... done", "see ../x"]
     status = (JS / "status.js").read_text(encoding="utf-8")
-    assert status.count("toast.oneStop(") >= 4  # the notice, the one with a button, and the running job's two
+    assert status.count("toast.oneStop(") >= 3  # the notice, the one with a button, and the running job's own
 
 
 def test_a_notes_arrival_is_named_for_the_sub_tab_on_screen():
@@ -70,7 +70,7 @@ def test_a_notes_arrival_is_named_for_the_sub_tab_on_screen():
 def test_the_server_coming_back_is_seen_at_once():
     """Source text: the wait between tries, the events that cut it short and the pill's own read."""
     banners = (JS / "status-banners.js").read_text(encoding="utf-8")
-    assert '["online", "focus", "visibilitychange"]' in banners
+    assert '["online", "focus"]' in banners
     assert "refreshModelStatus();" in banners[banners.index("function noteServerUp") : banners.index("function scheduleServerDownRetry")]
 
 

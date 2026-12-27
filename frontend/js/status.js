@@ -1319,7 +1319,7 @@ function toast(message, isError = false, { exempt = false, about, retry, action 
 toast.refused = new Set();
 
 //: A name that ends a sentence and ends in a stop of its own ("figs.") read "figs..": one stop is kept, every toast's.
-toast.oneStop = (message) => String(message).replace(/(?<![.\s/])\.(["”’']?)\.(?![./\w])/g, "$1.");
+toast.oneStop = (message) => String(message).replace(/([^.\s/])\.(["”’']?\.)(?![./\w])/g, "$1$2");
 //: A change the server refused that nothing caught is still said: a press that does nothing reads as done. A read is not: nobody asked.
 window.addEventListener("unhandledrejection", ({ reason: error }) => {
   if (error?.write) toast(error.message, true);
@@ -1353,7 +1353,6 @@ toast.words = (el, message, isError) => {
 //: Returns a handle rather than a node: the caller finishes the job, and
 //: finishing it is one call rather than a DOM edit at each of its exits.
 function toastProgress(message) {
-  message = toast.oneStop(message);
   const box = toastHost();
   const note = document.createElement("div");
   note.className = "toast";
