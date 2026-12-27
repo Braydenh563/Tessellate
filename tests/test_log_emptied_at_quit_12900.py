@@ -16,7 +16,7 @@ import pytest
 
 from tessellate.core import deps, jobs, log_emptier
 
-ROOT = Path(__file__).resolve().parents[1]
+PACKAGES = str(Path(deps.__file__).resolve().parents[2])
 WORDS = b"quokkatown"
 
 #: A note is made private while a read is open; then Quit is pressed, before anything has tried the log again.
@@ -53,7 +53,7 @@ QUIT = """
 
 
 def _quit(data: Path, reader: str) -> bytes:
-    env = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "TESSELLATE_DATA_DIR": str(data), "TESSELLATE_NO_AUTO_INSTALL": "1"}
+    env = {**os.environ, "PYTHONPATH": PACKAGES, "TESSELLATE_DATA_DIR": str(data), "TESSELLATE_NO_AUTO_INSTALL": "1"}
     env.pop("PYTEST_CURRENT_TEST", None)
     done = subprocess.run([sys.executable, "-c", textwrap.dedent(QUIT), reader], env=env, capture_output=True, text=True, timeout=120, check=False)
     assert done.returncode == 0, done.stderr[-2000:]
@@ -69,7 +69,7 @@ def test_a_desktop_quit_leaves_no_private_words_in_the_log(tmp_path, reader):
 
 def test_a_read_that_outlasts_the_quit_does_not_hold_it_and_the_next_start_empties_the_log(tmp_path):
     assert WORDS in _quit(tmp_path, "open"), "or this test proves nothing"
-    env = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "TESSELLATE_DATA_DIR": str(tmp_path)}
+    env = {**os.environ, "PYTHONPATH": PACKAGES, "TESSELLATE_DATA_DIR": str(tmp_path)}
     env.pop("PYTEST_CURRENT_TEST", None)
     start = "import os\nfrom tessellate.core import deps\nfrom tessellate.ai import wiring\nwiring.register()\ndeps.init_app_state()\nos._exit(0)"
     subprocess.run([sys.executable, "-c", start], env=env, timeout=120, check=True)
@@ -180,13 +180,12 @@ def test_a_seal_during_a_try_is_owed_a_try_of_its_own(held, monkeypatch):
     assert len(tries) == 2
 
 
-def test_a_quit_does_not_wait_for_it(held):
+def test_a_quit_ends_its_wait(held, monkeypatch):
+    """The pause here is ten minutes: only being told to stop ends it."""
+    monkeypatch.setattr(log_emptier, "PAUSES", (600.0, 600.0))
     log_emptier.soon(deps.get_db().engine)
     assert log_emptier.owed()
-    began = time.monotonic()
-    jobs.shutdown(deadline=30)
-    assert time.monotonic() - began < 10
-    log_emptier.stop()
+    jobs.stop_threads()  # what the app's shutdown calls
     assert _until(lambda: not any(row["name"] == "empty-log" for row in jobs.threads()))
 
 
