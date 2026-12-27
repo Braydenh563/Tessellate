@@ -15,6 +15,8 @@ _NO_OWNER = frozenset("it that this there here what who let he she one today ton
                       "monday tuesday wednesday thursday friday saturday sunday".split())
 #: "His", "their" and "her dentist" are somebody else whatever the list says.
 _PRONOUN = re.compile(r"\b(?:his|their|her(?= +(?!(?:the|a|an|my|our|some|that|this|back|up|and|about|for|at|on|in|to|yet|too|today|yesterday|tonight|tomorrow)\b)[a-z]))\b", re.I)
+#: "For Dad", "for Nina": done for somebody the list does not name.
+_FOR = re.compile(r"\b[Ff]or (?:my )?(?P<who>[Mm]um|[Mm]om|[Dd]ad|[Nn]an|[Gg]ran(?:ny|dma|dpa|dad)?|(?!(?:I|Mon|Tue|Wed|Thu|Fri|Sat|Sun|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|Christmas|Easter)\b|\w+day\b)[A-Z][a-z]+)\b")
 #: Where the thing ends and a time, a place or what it was about begins.
 _DETAIL = re.compile(r"(?<=\w)(?:\s*[,;:(.!]| [-–] |\s+(?:at|on|for|with|from|before|after|about|in|into|every|until|by|to|this|next|because|cos|so|and|but|when|while|yesterday|today|tonight|tomorrow)\b).*$", re.I)
 #: Words that change how much or how it was said, not which thing: an article, "another", a measure.
@@ -81,7 +83,7 @@ def someone_elses(said: str, job: dict) -> bool:
     if (found := _PRONOUN.search(said)) and not words(said[: found.start()]) & all_of(job):
         return True
     owners = {_one(o) for o in _OWNED.findall(said)} - _NO_OWNER
-    return bool(owners - all_of(job))
+    return bool((owners | {_one(o) for o in _FOR.findall(said)}) - all_of(job))
 
 
 def narrower(name: str, job: dict, *, occasion: bool = False) -> bool:
@@ -103,6 +105,12 @@ def wider(name: str, job: dict) -> bool:
     if core(name) <= rest:
         return False
     return bool(_unsaid(of_job(job["text"]), words(name)))
+
+
+def whole_of(said: str, name: str) -> str:
+    """The thing with what follows it in the sentence, where "for Dad" is said."""
+    at = said.find(name)
+    return said[at:] if name and at >= 0 else name
 
 
 def same_thing(name: str, job: dict) -> bool:

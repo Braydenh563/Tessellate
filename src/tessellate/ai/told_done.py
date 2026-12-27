@@ -219,7 +219,8 @@ def deeds(text: str) -> list[Deed]:
 
 def settled(deed: Deed, job: dict) -> bool:
     """Whether the deed is the job: the same kind of doing, to the same thing, whole (`ai/told_whose.py`)."""
-    return told_whose.same_thing(deed.thing, job) and _alike(deed, job)
+    said = told_whose.whole_of(deed.said, deed.thing)
+    return not told_whose.someone_elses(said, job) and told_whose.same_thing(deed.thing, job) and _alike(deed, job)
 
 
 def _alike(deed: Deed, job: dict) -> bool:
@@ -236,9 +237,13 @@ def _alike(deed: Deed, job: dict) -> bool:
     #: "book the car service".
     if deed.words < thing and "do" not in (deed.verb, *verbs) and promises_deeds.kind(deed.verb) not in map(promises_deeds.kind, verbs):
         return False
+    #: Sending a parcel is not fetching one.
+    if promises_deeds.kind(deed.verb) == "hand" and verbs & _FETCH:
+        return False
     return _does(deed.verb, verbs)
 
 
+_FETCH = frozenset({"collect", "pick up", "fetch"})
 _BESIDE = re.compile(r"\b(?:about|for|with|from|to|near|by)\b", re.I)
 
 

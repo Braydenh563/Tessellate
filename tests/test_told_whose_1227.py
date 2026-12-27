@@ -12,7 +12,7 @@ from tessellate.core.database import Entry, Reminder
 from tessellate.entry import manager
 
 JOBS = ["buy milk", "fix the gate", "ring the bank", "call mum", "water the plants", "pay the plumber", "buy paint", "renew the bus pass",
-        "take my dentist appointment", "go to the gym", "meeting with Priya", "call mum about the party", "buy oat cream"]
+        "take my dentist appointment", "go to the gym", "collect the parcel", "meeting with Priya", "call mum about the party", "buy oat cream"]
 
 
 @pytest.fixture
@@ -60,7 +60,7 @@ def test_another_persons_thing_is_not_called_off(chat, said):
 
 @pytest.mark.parametrize("said", [
     "I bought almond milk", "I fixed the gate hinge", "I rang the food bank", "I called mum's doctor", "I watered Sam's plants", "I watered her plants",
-    "I bought a painting for the hallway", "Tom's plumber is paid", "I renewed Jo's bus pass", "I bought a car", "bought coconut milk",
+    "I bought a painting for the hallway", "Tom's plumber is paid", "I renewed Jo's bus pass", "I posted a parcel", "I bought a car", "bought coconut milk", "I paid the plumber for Dad", "bought milk for Nina",
 ])
 def test_a_narrower_thing_does_not_tick_the_plain_one(chat, said):
     _leaves_the_list(chat, said)
