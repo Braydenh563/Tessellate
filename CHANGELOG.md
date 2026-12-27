@@ -22,6 +22,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Words kept from a note that is gone for good save at once as a new note, and are filed afterwards.
 - Speed: going back to Notes after scrolling down it takes about half the time (click to picture at 4x CPU, 3,000 notes: 232 ms from 416), and the place is kept as before (L-general-553).
 - Every page opens more smoothly while its placeholder shows: the sheen across it is moved instead of painted again each frame. Graph at 1920 with 3,000 notes: 143 frames in the first 6 seconds, now 333 (L-graph-8550).
+- **Fixed: a note card offered Show more when nothing was hidden.** A tick box makes its line a little taller than plain words, and that was counted as a line out of sight.
 - **Graph: the Web can say what your notes are about at a glance**. Each category wears its name and how many notes it has; a big notebook also shows each one's most linked note, ringed, and one band between two categories, wider for more links, where hundreds of crossing lines were. A phone opens on the whole map. Press a name to select its notes, twice to go there.
 - Graph: a note's name is never drawn twice while the map settles; it leaves its old place before it shows at the new one (L-general-9600).
 - Speed: each letter typed in the Notes search draws what fits the window first and the rest after it (longest frame at 4x CPU 155 ms from 265), and so does Notes opened again (138 ms held from 168).
