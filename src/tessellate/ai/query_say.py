@@ -365,6 +365,8 @@ class _Teller:
     def listing(self) -> str:
         plan, total = self.plan, self.found.total
         rows = self.found.rows[: LISTED * 2 if plan.table or plan.sort and not plan.limit else LISTED]  # put in order, or laid out, to be read through
+        if plan.skip and not rows:
+            return f"{self.have(total)}, so none are left after the first {plan.skip}."
         lead = self._lead(rows)
         if plan.asks_any and not (plan.sort or plan.limit):
             lead = f"Yes, {lead[:1].lower()}{lead[1:]}"
@@ -372,7 +374,7 @@ class _Teller:
                 return f"Yes, one: {self.line(rows[0])}."
         if plan.table:
             return f"{lead}:\n\n{self.table(rows)}"
-        if total == 1:
+        if total == 1 and rows:
             return f"{self.have(1, 'one')}: {self.line(rows[0])}."
         return f"{lead}:\n\n" + "\n".join(f"- {self.line(r)}" for r in rows)
 

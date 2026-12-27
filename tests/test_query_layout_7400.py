@@ -3,6 +3,8 @@ order said any way, the day a thing was changed or done, and a field told beside
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from tests import _composer_book as notebook
@@ -77,3 +79,19 @@ def test_a_board_is_changed_by_what_is_put_on_it(session):
     session.commit()
     said = answered(session, "which boards did I edit in December", now)
     assert "Busy board" in said and "Quiet board" not in said, said
+
+
+@pytest.mark.parametrize("what", ["reminders", "documents", "goals", "notes"])
+def test_rows_skipped_with_no_count_are_left_out(say, what):
+    def listed(said):
+        return [line for line in said.splitlines() if line.startswith("- ")]
+
+    said = say(f"skip the first 2 {what}")
+    total = int(re.search(r" of (\d+), newest first", said)[1])
+    assert total > 2 and len(listed(said)) == total - 2, said
+    assert f"3 to {total} of {total}" in said
+
+
+def test_skipping_past_the_end_says_so(say):
+    said = say("skip the first 500 reminders")
+    assert "none" in said.lower() and "\n- " not in said, said

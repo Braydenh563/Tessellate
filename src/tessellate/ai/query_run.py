@@ -241,7 +241,9 @@ def _grouped(rows: list[dict], plan: Plan) -> list[tuple[str, float, int]]:
     out.sort(key=lambda g: (not g[0], -g[1] if plan.down or not plan.sort else g[1], g[0].lower()))
     named = [g for g in out if g[0]]
     #: Those with nothing in the field are said last, and are none of "the top three".
-    return named[plan.skip : plan.skip + plan.limit] if plan.limit else [*named, *(g for g in out if not g[0])]
+    if plan.limit:
+        return named[plan.skip : plan.skip + plan.limit]
+    return [*named, *(g for g in out if not g[0])][plan.skip :]
 
 
 def _figure(rows: list[dict], plan: Plan) -> float:
@@ -282,7 +284,7 @@ def _ranked(rows: list[dict], plan: Plan, book: Book) -> Found:
     if plan.limit == 1:
         rows = [r for r in rows if r.get(plan.sort) not in (None, "")] or rows
     rows, after = _a_map_after(rows, plan)
-    shown = rows[plan.skip : plan.skip + plan.limit] if plan.limit else rows
+    shown = rows[plan.skip : plan.skip + plan.limit if plan.limit else None]  # "skip the first 2" has no count
     level = sum(_key(r.get(plan.sort)) == _key(shown[0].get(plan.sort)) for r in rows) - 1 if shown and plan.limit == 1 else 0
     return Found(plan, shown, len(rows), level=level, after=after)
 
