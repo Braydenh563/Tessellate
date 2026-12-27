@@ -1,5 +1,5 @@
-"""The offline shelves say nothing with a hole in it, a damaged one is an empty one, and every data file has an origin
-written down (L-chat-8402, the second review)."""
+"""Source text: a credit and a licence are words in a file, which no behaviour shows.
+The offline shelves say nothing with a hole in it, a damaged one is an empty one, and every data file has an origin written down (L-chat-8402, the second review)."""
 
 from __future__ import annotations
 

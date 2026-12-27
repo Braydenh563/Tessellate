@@ -7,7 +7,7 @@ import json
 
 import pytest
 
-from tessellate.ai import composer_general, composer_sure, personal, variants
+from tessellate.ai import composer_general, composer_sure, personal, question_noise, variants
 from tessellate.entry import manager
 
 NOTES = (
@@ -46,15 +46,15 @@ def test_a_food_is_answered_for_the_food_asked(say, food):
     ("can i give a baby water", "6 months"), ("is it safe to eat raw chicken", "**No.**"), ("can you eat raw chicken", "**No.**"),
     ("what happens if you eat raw chicken", "Is it safe to eat raw chicken? **No.**"), ("what happens if a dog eats chocolate", "poisonous to dogs"),
     ("is it safe to stare at the sun", "Never with bare eyes"), ("how long can you go without sleep", "11 days"),
-    ("what age can you work", "part-time work"), ("how old is the eiffel tower", "1889"),
+    ("can i take st john's wort with antidepressants", "**No.**"), ("what age can you work", "part-time work"), ("how old is the eiffel tower", "1889"),
 ])
 def test_the_card_for_just_that_answers(say, question, says):
     assert says in say(question)
 
 
 @pytest.mark.parametrize("question", [
-    "can rabbits eat potato", "is mercury dangerous", "can i donate blood with a cold", "is it safe to drink cold coffee",
-    "can i take naproxen with ibuprofen", "is it safe to eat soil", "should i sleep after a concussion", "can police search my phone",
+    "can wallabies eat marshmallows", "is cerium dangerous", "can i donate blood with a cold", "is it safe to drink cold gravy",
+    "can i take gaviscon with ibuprofen", "is it safe to eat soil", "should i take vitamins after a concussion", "can police search my shed",
 ])
 def test_with_no_card_for_it_the_chat_says_so_and_offers_the_web(say, question):
     assert _owns_up(say(question))
@@ -133,3 +133,12 @@ def test_a_general_answer_is_read_once_a_turn(say, monkeypatch):
     monkeypatch.setattr(composer_general, "_read_plainly", lambda *a, **k: read.append(a) or kept(*a, **k))
     say("can hedgehogs drink milk in june")
     assert len({str(a[:1]) for a in read}) == len(read)
+
+
+@pytest.mark.parametrize("typed", ["can i take st john's wort", "trains to st ives", "is st louis big"])
+def test_a_saints_st_is_no_slip(typed):
+    assert question_noise.repair(typed) == typed
+
+
+def test_st_with_no_saint_after_it_is_still_a_slip():
+    assert question_noise.repair("shall we meet st noon") == "shall we meet at noon"

@@ -28,6 +28,7 @@ from tessellate.ai.key_distance import _sub_cost
 from tessellate.ai import own_words, spelling, typo_context, variants
 from tessellate.core.calendar_words import MONTHS_LOWER, WEEKDAYS_LOWER
 from tessellate.data import table
+from tessellate.core.lazyre import lazy_compile
 
 _PUNCTUATION = "?!.,:;"
 _LEVELS = {c: n / 2 for n, c in enumerate("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOP")}
@@ -335,10 +336,14 @@ def _names() -> frozenset:
     return frozenset(table("word_pairs.json")["names"].split(" ")) | _FIRST_NAMES
 
 
+#: "St" before a saint's name: "take st john's wort" was read "takest", and "see st ives" "at ives".
+_SAINT = lazy_compile(r"\bst\.? (?:(?:john|george|paul|peter|mary|james|andrew|patrick|alban|helen|david|nichola|thoma|joseph|michael|bernard|martin)s?|ives|louis|lucia|kitts|moritz|petersburg|pancras|austell|neots|tropez)\b", re.I)
+
+
 def names_in(text: str) -> frozenset:
     """The names in `text`, which no reader respells: "theo" is not "the". Three small letters may be a slip ("lit")."""
     words = (token.strip("?!.,:;()'\"").removesuffix("'s") for token in text.split())
-    return _names() & {_plain(w) for w in words if len(w) > 3 or w[:1].isupper() or w in _FIRST_NAMES}
+    return _names() & {_plain(w) for w in words if len(w) > 3 or w[:1].isupper() or w in _FIRST_NAMES} | ({"st"} if _SAINT.search(text) else set())
 
 
 def _halves(word: str, book: _Notebook) -> list[tuple[tuple[str, ...], float]]:

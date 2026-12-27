@@ -198,10 +198,15 @@ def beside_the_point(req, result: dict, missed: bool, today, seed: str) -> list[
     if not missed and (_asks_of_a_name(req.session, question) or not _off_the_point(result, words, held, exact)):
         return None
     asks = [f"What do my notes say about {word}" for word in sorted(held, key=len)[-1:]]
+    return _beside(question, today, seed, asks, exact)
+
+
+def _beside(question: str, today, seed: str, asks: list[str], exact: bool) -> list[dict]:  # noqa: ANN001
+    """What is said where no note answers: what was meant, the card there is, or that it is not known."""
     if (meant := composer_general.meant(question, today, seed)) is not None:
         return _said(meant.text, [*asks, *meant.asks])
     near = composer_general.answer(question, today, seed)
-    if near is not None and near.kind == "near":
+    if near is not None and (exact or near.kind == "near"):  # exact: the card on just that, "john" in its plant or not
         return _said(near.text, asks)
     return _said(composer_general.unknown(question, seed), [*asks, *composer_general.near_asks(question)])
 

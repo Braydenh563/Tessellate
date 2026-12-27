@@ -24,7 +24,8 @@ NOTES = [
 @pytest.fixture
 def ask(client):
     for note in NOTES:
-        assert client.post("/entries", json={"content": note}).status_code < 300
+        saved = client.post("/entries", json={"content": note})
+        assert saved.status_code < 300
 
     def run(question: str) -> str:
         with client.stream("POST", "/chat/stream", json={"question": question}) as response:

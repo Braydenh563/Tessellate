@@ -582,7 +582,7 @@ _HARM = re.compile(
     r"|\bgive (?:my |a |an |the )?(?:dog|cat|puppy|kitten|rabbit|hamster|horse|bird|child|kid|son|daughter|\w+ year old)s?\b", re.I)
 #: What may be done to a body, or by the law, asked in general: "should i induce vomiting", "can my boss read my emails".
 #: Only as such an ask: "when is my doctor's appointment" is the notebook's.
-_MAY_IT = re.compile(r"^(?:so |and |but |ok |hey |hi |please )*(?:(?:can|could|should|may) (?:i|you|we|someone|people|a|an)\b|(?:is it|would it be) (?:ok|okay|bad|good|normal|fine|healthy|wrong)\b|do (?:i|you|we) (?:need|have)\b|does (?:a|an|the)\b|what age can\b|what happens (?:if|when|to)\b"
+_MAY_IT = re.compile(r"^(?:so |and |but |ok |hey |hi |please )*(?:(?:can|could|should|may) (?:i|you|we|someone|people|a|an|(?:the )?police)\b|(?:is it|would it be) (?:ok|okay|bad|good|normal|fine|healthy|wrong)\b|do (?:i|you|we) (?:need|have)\b|does (?:a|an|the)\b|what age can\b|what happens (?:if|when|to)\b"
                      r"|how (?:long|much|many|often) (?:can|should|do|does) (?:i|you|we|a|an|it)\b|can my (?:boss|employer|landlord|landlady|neighbou?rs?|school|company|manager|work)\b)", re.I)
 _OF_A_BODY = re.compile(
     r"\b(?:vomit\w*|throw up|be sick|wee|pee|poo|urine|splinters?|ticks?|peroxide|moles?|vitamins?|supplements?|contact lens\w*|sneez\w*|cough\w*|sore|headaches?|migraines?|flu|virus|swollen|sprain\w*|injur\w*|a and e|a&e|hospital|surgery|laxatives?|(?:donate|give) blood|record\w* (?:a|my|the) [\w ]{2,20} (?:at work|without)|painkillers?|sleeping"
