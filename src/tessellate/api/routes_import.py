@@ -314,7 +314,9 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
                 session, source, read.notes, progress, deps.get_config().uploads_dir, "dropped" if label == DROPPED_LABEL else ""
             )
         made = written.pop("entries")
+        boards = [entry.id for entry in made if entry.is_board]  # a notebook folder's, counted in `imported` with its notes
         vault_whole.write(session, source, read.extra, read.skipped, written, loose=loose, folders=folders)
+        written["boards"] = boards + (written.get("boards") or [])
         for start in range(0, len(made), EMBED_BATCH_NOTES):
             if job.stopped:  # Stop is honoured between batches; the notes are already kept
                 break

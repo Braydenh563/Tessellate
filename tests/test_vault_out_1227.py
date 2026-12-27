@@ -7,6 +7,7 @@ from __future__ import annotations
 import io
 import json
 import zipfile
+from datetime import timedelta
 
 from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
 from tessellate.entry import app_import, manager, manager_wiki, vault_export, vault_import
@@ -153,3 +154,50 @@ def test_it_reads_as_a_vault_with_each_file_once(client, session):
     read = app_import.read("obsidian", [(f"Export/{name}", data) for name, data in files.items()], parse_frontmatter)
     two = next(note for note in read.notes if note.title == "Two")
     assert "memorymap" not in two.body and list(two.files.values()) == [b"\x89PNG 2"]
+
+
+def _edit(files: dict[str, bytes], name: str, was: str, now: str) -> list[tuple[str, bytes]]:
+    assert was in files[name].decode()
+    return [(f"Export/{n}", data.replace(was.encode(), now.encode()) if n == name else data) for n, data in files.items()]
+
+
+def test_a_copy_edited_in_another_app_comes_back_with_the_edit(client, session):
+    """The sidecar won, always: an afternoon's writing in Obsidian was read past without a word."""
+    _note(session, "# Tiles: which ones?\n\nGrey.")
+    _note(session, "---\nstatus: open\n---\n# Index\n\nSee [[Tiles: which ones?]].", tags=["home"])
+    session.commit()
+    files = _folder(client)
+    index = "notes/Projects/Kitchen/Index.md"
+    read = app_import.read("memorymap", _edit(files, index, "?]].", "?]] and [[Tiles - which ones#Prices]]. Oak."), parse_frontmatter)
+    note = next(n for n in read.notes if "# Index" in n.body)
+    assert note.body == "---\nstatus: open\n---\n# Index\n\nSee [[Tiles: which ones?]] and [[Tiles: which ones?#Prices]]. Oak."
+    assert note.tags == ["home"] and note.category == "Projects/Kitchen" and note.record["id"], "all else is as it was"
+    crlf = app_import.read("memorymap", _edit(files, index, "\n", "\r\n"), parse_frontmatter)
+    assert next(n for n in crlf.notes if "# Index" in n.body).body == "---\nstatus: open\n---\n# Index\n\nSee [[Tiles: which ones?]]."
+
+
+def test_a_document_edited_in_another_app_comes_back_with_the_edit(client, session):
+    client.post("/documents", json={"title": "Plan", "content": "One line."}).raise_for_status()
+    files = _folder(client)
+    read = app_import.read("memorymap", _edit(files, "documents/Plan.md", "One", "Another"), parse_frontmatter)
+    assert [d["content"] for d in read.extra["documents"]] == ["Another line."]
+
+
+def test_the_folder_as_a_vault_files_none_of_its_own_bookkeeping(client, session):
+    _board(session)
+    files = [(f"Export/{name}", data) for name, data in _folder(client).items()]
+    read = app_import.read("obsidian", [*files, ("Export/notes/mine.json", b"{}")], parse_frontmatter)
+    assert [name for name, _ in read.extra["loose"]] == ["Export/notes/mine.json"], "a file of your own is still yours"
+
+
+def test_the_two_ways_back_through_the_app_say_the_same(client, session):
+    """The route hands over files that wait on disk, which a list of bytes in a test is not."""
+    _board(session)
+    files = [("files", (f"Export/{name}", data, "application/octet-stream")) for name, data in _folder(client).items()]
+    vault_way = client.post("/import/app?source=obsidian", files=files).json()
+    assert (vault_way["imported"], len(vault_way["boards"]), vault_way["library"]) == (1, 1, 0)
+    for entry in session.query(Entry):
+        entry.created_at -= timedelta(days=9)
+    session.commit()
+    own_way = client.post("/import/app?source=memorymap", files=files).json()
+    assert (own_way["imported"], len(own_way["boards"]), len(own_way["ids"])) == (2, 1, 2)

@@ -283,6 +283,7 @@ def read_obsidian(files: list[tuple[str, bytes]], parse_frontmatter) -> ReadResu
 
     result = ReadResult()
     files = [(name, data) for name, data in files if "/." not in f"/{name}"]  # .obsidian/, .trash/
+    files = vault_import.without_sidecars(files, export_folder.MANIFEST, export_folder.FORMAT)
     folders = folders_of([name for name, _ in files])
     boards = vault_import.canvases(files, result.skipped)
     for name, data in files:
@@ -508,7 +509,7 @@ def read(source: str, files: list[tuple[str, "bytes | BinaryIO"]], parse_frontma
 
 
 #: Read whole by the readers of a vault or a folder of notes; every other file there is one a note keeps.
-_READ_WHOLE = NOTE_SUFFIXES + _HTML_SUFFIXES + (".csv", ".zip", vault_import.CANVAS)
+_READ_WHOLE = NOTE_SUFFIXES + _HTML_SUFFIXES + (".csv", ".zip", "index.json", vault_import.CANVAS)  # `without_sidecars` looks for ours
 #: The exports whose files wait on disk: the rest are one file read whole.
 WAIT_ON_DISK = ("memorymap", "notion", "obsidian", "apple", "keep")
 

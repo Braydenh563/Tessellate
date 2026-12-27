@@ -613,7 +613,7 @@ HELP_TOPICS: list[dict] = [
             "- Under Backups, Back up now copies at once, Restore puts one back, Look inside searches it and takes one thing out.\n"
             "- Restore from a file reads a full backup.\n"
             "- Export notebook folder saves each note as markdown with attachments and a .json of every field. Unzipped, Obsidian opens it as a vault: files have your titles, links work, boards are canvases.\n"
-            "- It also saves documents, boards, pictures, recordings and bookmarks; From a Tessellate folder reads it back.\n"
+            "- It also saves documents, boards, pictures, recordings and bookmarks; From a Tessellate folder reads it back, with what you changed in the files; a note changed there comes in beside the one here.\n"
             "## Find the folder\n- Settings, About names the folder, and its Health section says how big it is.\n"
             "- Health also lists where the space goes: the notebook, attached files, pictures, what only backups hold, and optional features.\n"
             "- The five add up to less than the folder, which also holds the search index, logs and working files."

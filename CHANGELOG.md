@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - **New: your notebook goes out whole, as a vault other apps open.** In the notebook folder and the Markdown export, a note's file has the note's title and sits in its category's folders ("Projects/Kitchen/Site visit.md", where it was "ProjectsKitchen/6-Site-visit.md"); `[[links]]` in the copy open the file they name; and the folder has each board as a `.canvas` with its cards, words, pictures, frames and arrows. Import reads both this and older exports back, and the same folder brought back through From Obsidian keeps each file once.
+- **New: write in the exported folder with any app and bring it back.** From a Tessellate folder reads the words, properties and new files of a page you changed there. Before, the change was passed over without a word.
 - **New: an Obsidian vault comes in whole.** A note is called what its file is called, a canvas becomes a board with its notes, words, pictures and arrows in place, a spreadsheet a note links to is on that note, and files no note shows go to the Library (a switch in the preview leaves them). Whatever cannot come in is named with why, and Undo takes all of it out again.
 - Notes: a daily note no longer lists its own day as a date it points at.
 - Notes: a picture brought by an import is a picture. It was kept with no type, so it showed as a file card and was never read; the ones already here are put right at the next start.

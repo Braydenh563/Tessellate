@@ -2,11 +2,13 @@
 
 Obsidian and its kin know a page by its file name, a folder by its path and a board by its `.canvas` (the open JSON
 Canvas format). `export_folder` writes the rows; here are the names, the links that find them and the canvases. The
-sidecar still wins on the way back in, so the reading copy's links may say the file's name where the note says its own.
+sidecar's words win on the way back in while the reading copy is as written, so its links may say the file's name where
+the note says its own; a copy edited since (`stamp`) is the newer word, and its links are turned back (`unlinked`).
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import posixpath
 import re
@@ -160,6 +162,25 @@ def linked(text: str, named: Callable[..., str | None]) -> str:
 
     pieces = _CODE.split(text)
     return "".join(piece if i % 2 else WIKI_LINK.sub(swap, piece) for i, piece in enumerate(pieces))
+
+
+def unlinked(text: str, own: str, titles: dict[str, str]) -> str:
+    """`linked`, turned back: each file named says its note again. `titles`: the file's name, lower-cased, to the note's;
+    `own`: the note's own file, whose folder holds its attachments."""
+    def swap(match: re.Match) -> str:
+        whole, bar, shown = match[1].partition("|")
+        target, hash_, part = whole.partition("#")
+        name = target[len(own) + 1:] if target.startswith(f"{own}/") else titles.get(posixpath.basename(target).strip().lower(), target)
+        whole = f"{name}{hash_}{part}"
+        return f"[[{whole}{bar + shown if shown != whole else ''}]]"
+
+    pieces = _CODE.split(text)
+    return "".join(piece if i % 2 else WIKI_LINK.sub(swap, piece) for i, piece in enumerate(pieces))
+
+
+def stamp(copy: str) -> str:
+    """The reading copy as written, whatever an editor does to its line ends."""
+    return hashlib.sha256("\n".join(line.rstrip() for line in copy.splitlines()).strip().encode()).hexdigest()[:16]
 
 
 # --- the canvases --------------------------------------------------------------------

@@ -320,6 +320,7 @@
   //: What came in, its report, and the one Undo for all of it.
   async function importedWithUndo(body, status, line) {
     const ids = body.ids || [];
+    if (body.source === "memorymap") body.imported -= body.boards?.length || 0; // counted with its notes; said apart, as a vault's are
     status.textContent = line(body);
     if (body.report) status.append(" ", importReportButton(body.report));
     if ((ids.length || body.media?.length) && (await ensureModule("settingsData"))) undoImport(body, status);

@@ -36,6 +36,30 @@ def _said_once(body: str) -> str:
     return properties.drop_title(body) if title and heading and heading[1].strip().casefold() == title.casefold() else body
 
 
+def without_sidecars(files: list[tuple[str, bytes]], manifest: str, made: str) -> list[tuple[str, bytes]]:
+    """The folder this app exports, read as the vault it also is: its bookkeeping (`export_folder`'s `.json` beside each
+    page, board and picture, and the manifest) is left, or fifteen of them were filed in the Library."""
+    names = {name for name, _ in files}
+    roots = {posixpath.dirname(name) for name, data in files if posixpath.basename(name) == manifest and _format(data) == made}
+    if not roots:
+        return files
+
+    def kept(name: str) -> bool:
+        stem, ext = posixpath.splitext(name)
+        ours = any(name.startswith(f"{root}/" if root else "") and not name[len(root):].lstrip("/").startswith("notes/") for root in roots)
+        return ext != ".json" or not (ours or f"{stem}.md" in names)
+
+    return [(name, data) for name, data in files if kept(name)]
+
+
+def _format(data: bytes) -> object:
+    try:
+        read = json.loads(data)
+    except ValueError:
+        return None
+    return read.get("format") if isinstance(read, dict) else None
+
+
 def titled(stem: str, body: str) -> str:
     """The page's words under its file name, which is its title in Obsidian. A page that opens with a heading or
     carries a `title:` names itself, and so does one Obsidian called Untitled: those are left as written."""
