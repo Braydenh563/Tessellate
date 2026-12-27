@@ -43,9 +43,7 @@ function routerCloseTopOverlay() {
     const el = document.getElementById(id);
     return Boolean(el) && !el.matches(".hidden, [data-panel-min]");
   };
-  const call = (name) => {
-    if (typeof window[name] === "function") window[name]();
-  };
+  const call = (name) => window[name]?.();
   //: Each modal overlay and the button that closes it (W12: Back stepped the tab and left these open).
   const OVERLAY_CLOSE_BUTTONS = {
     "history-overlay": "history-close",

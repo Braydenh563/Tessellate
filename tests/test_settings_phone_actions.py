@@ -21,3 +21,6 @@ def test_the_your_data_links_are_a_finger_high_on_touch():
     css = css_text()
     block = css.split("#settings-modal #privacy-your-data { line-height: var(--target-min); }", 1)[1]
     assert block.split("}", 1)[0].strip().endswith("min-height: var(--target-min);")
+    #: The button's own padding made it 52px tall on 44px lines, so the two targets overlapped by 8.
+    inline = css.split("#settings-modal #privacy-your-data .linklike {", 1)[1].split("}", 1)[0]
+    assert "padding-block: 0" in inline

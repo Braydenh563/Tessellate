@@ -73,3 +73,5 @@ claude/w-roam-opus6-1226 9650
 claude/w-roam-sonnet11-1227 10100
 claude/w-realskills-1227 10150
 claude/w-smallthree-1227 10600
+claude/w-graphtime-1227 10650
+claude/w-corners-1227 10700

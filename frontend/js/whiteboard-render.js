@@ -716,7 +716,7 @@ function wbCullNow(transform, size, unlessDrawn = false) {
   //: Half the margin left is when a zoom starts on the next ground: begun only once the window had reached the edge, one
   //: step had a whole ring of topics to draw at once.
   const near = { x0: view.x0 - mx / 2, x1: view.x1 + mx / 2, y0: view.y0 - my / 2, y1: view.y1 + my / 2 };
-  if (unlessDrawn && !wbCullNow.more && drawn && !wbCullNow.owed && near.x0 >= drawn.x0 && near.x1 <= drawn.x1 && near.y0 >= drawn.y0 && near.y1 <= drawn.y1) return;
+  if (unlessDrawn && !wbCullNow.more && drawn && !wbCullNow.owed && wbCullNow.covers(drawn, near)) return;
   wbCullNow.drawn = { x0: view.x0 - mx, x1: view.x1 + mx, y0: view.y0 - my, y1: view.y1 + my };
   const coming = [];
   //: A box from what the datum says rather than from the element: reading
@@ -761,11 +761,11 @@ function wbCullNow(transform, size, unlessDrawn = false) {
     const cull = !keep && outside(d.x, d.y, bw, bh);
     if (el.classList.contains("wb-culled") === cull) continue;
     if (cull) el.classList.add("wb-culled");
-    else coming.push({ el, d, rank: keep ? 0 : !wbCullNow.outside(view, d.x, d.y, bw, bh) ? 1 : wbCullNow.outside(near, d.x, d.y, bw, bh) ? 3 : 2 });
+    else coming.push({ el, d, rank: keep ? 0 : 1 + [view, near].filter((ground) => wbCullNow.outside(ground, d.x, d.y, bw, bh)).length });
   }
   wbCullNow.bring(coming, unlessDrawn);
   //: On a zoom step the lines come on after their topics, once the window has all of its own, and only the window's lines.
-  wbCullNow.lines(outside, !unlessDrawn ? null : wbCullNow.more ? () => true : (...box) => wbCullNow.outside(view, ...box));
+  wbCullNow.lines(outside, unlessDrawn && ((...box) => wbCullNow.more || wbCullNow.outside(view, ...box)));
   if (wbCullNow.more) wbScheduleCull(unlessDrawn);
 }
 
@@ -818,13 +818,15 @@ wbCullNow.lines = (outside, waits) => {
       const cull = outside(left, top, right - left, bottom - top);
       if (held.wrap.classList.contains("wb-culled") === cull) continue;
       //: The zoom's settle draws what waits here.
-      if (!cull && waits?.(left, top, right - left, bottom - top)) { wbCullNow.owed = true; continue; }
+      if (!cull && waits && waits(left, top, right - left, bottom - top)) { wbCullNow.owed = true; continue; }
       //: A line a drop left undrawn off screen is drawn as it comes on (`wbUpdateMapEdges`, `onScreen`).
       if (!cull && held.path._wbMoved) wbUpdateMapEdges.drawHeld([held.path]);
       held.wrap.classList.toggle("wb-culled", cull);
     }
   }
 };
+
+wbCullNow.covers = (drawn, view) => view.x0 >= drawn.x0 && view.x1 <= drawn.x1 && view.y0 >= drawn.y0 && view.y1 <= drawn.y1;
 
 //: Whether a box lies outside the ground a cull drew (`wbCullNow.drawn`, board
 //: units), padded by half its larger side, so a rotated item's corners and a

@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 3 | 0 |
 | documents | 0 | 4 | 0 | 0 | 2 | 4 |
 | mindmap | 0 | 1 | 0 | 0 | 7 | 1 |
-| ui-modernisation | 0 | 16 | 3 | 0 | 23 | 19 |
+| ui-modernisation | 0 | 13 | 3 | 0 | 23 | 16 |
 | timeline | 0 | 2 | 0 | 0 | 4 | 2 |
 | world-class | 0 | 2 | 3 | 0 | 18 | 5 |
 | general | 0 | 34 | 10 | 0 | 20 | 44 |
-| all | 0 | 80 | 20 | 1 | 105 | 100 |
+| all | 0 | 77 | 20 | 1 | 105 | 97 |
 
 ## Dispatch
 
@@ -110,9 +110,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-8509** `ui-modernisation` open, M: The splash, the lock screen and every loading state in the new design, one family: launcher splash to first page without a jump; placeholders take the shape of what is coming in the view chosen (rows, cards, columns, width). From owner, 2026-12-26. Evidence: Owner, 2026-12-26: 'should the splash get a new design as well?? what about the loading screens and the skeleton loaders (they need to be dynamic)'. Now: scripts/splash.ps1, #boot-splash, js/skeleton-memory.js (remembers the last shape), 44 showSkeletons calls
 - [ ] **L-ui-modernisation-8510** `ui-modernisation` open, M: Library and every wide list: short eye travel at 1366 to 2560, the view switch in plain sight, and better views than List and Cards where they earn it (a preview beside the list, a gallery by kind). From owner, 2026-12-26. Evidence: Owner, 2026-12-26: 'when notes like that stretch all the way across th epage it is a lot of eye movement'; 'with the library layout if there are better view options or methods feel free please'. Blend at 1366: title x 370, time x 1300; the List and Cards switch is only behind the more menu
 - [ ] **L-ui-modernisation-8511** `ui-modernisation` open, M: Nothing lost in the new design: a test that every control, menu row, tab and panel of today's look is reachable in the blend, run after every merge. From owner, 2026-12-26. Evidence: Owner, 2026-12-26: 'all the new features and things that all the other sessions and free roam agents do will need to be incorporated into the new designs. I want no features lost'
-- [ ] **L-ui-modernisation-9804** `ui-modernisation` open, S: Browser Back with an earlier note's preview open over Capture lands on Dashboard and the preview stays floating; once, Back then Forward from the draft went to the Notes list. From w-capturefix-1226,2026-12-27. Evidence: Seen while closing the Capture rows
-- [ ] **L-ui-modernisation-9805** `ui-modernisation` open, S: Undo from the toolbar leaves the Linked toast standing beside Undone. From w-capturefix-1226,2026-12-27. Evidence: Capture, link a similar note, then the toolbar's Undo
-- [ ] **L-ui-modernisation-9806** `ui-modernisation` open, S: On a phone the preview's Matched on line is cut off. From w-capturefix-1226,2026-12-27. Evidence: 390 wide, preview of an earlier note
 
 ## timeline
 - [ ] **L-timeline-10150** `timeline` open, S: Timeline table placeholders on a desktop are 90px wider than the rows: the date rail narrows them. From w-smallB. Evidence: timeline.js timelineViewWaiting; 1440 table view: placeholders 1396px wide, rows 1306 once the date scrubber is in
