@@ -87,7 +87,11 @@ if (window.BroadcastChannel) {
     if (day === dayShown.day || document.hidden || !authToken() || typing) return;
     dayShown.day = day;
     clearApiCache();
-    if (dayShown.tabs.includes(document.body.dataset.tab || "dashboard")) refreshActiveTab();
+    const tab = document.body.dataset.tab || "dashboard";
+    if (dayShown.tabs.includes(tab)) refreshActiveTab();
+    //: Goals, Tasks and Promises say "due today" and roll a repeating list over; the chat list heads its days.
+    else if (tab === "notes") showLazyNotesSection.again();
+    else if (tab === "chat") loadConversationList();
   }
   setInterval(followDayChange, 60_000);
   document.addEventListener("visibilitychange", followDayChange);

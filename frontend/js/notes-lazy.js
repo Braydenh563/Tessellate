@@ -6,6 +6,37 @@
 // (`notesLazy`, lazy-entries.js) fetch this file on first use. The empty-filter hint and the
 // engine query's bar moved here (audit 1031, gzip budget): both draw after a render.
 
+//: Every "edit this note" goes through here, so a form with changes is
+//: never swapped for another note's without asking.
+async function openNoteEditor(id, { focusTags = false } = {}) {
+  const prevEditing = appState.get("note");
+  const formWasOpen = prevEditing !== null;
+  if (prevEditing !== id) {
+    if (formWasOpen && !(await noteFormMayClose({ opening: true }))) return false;
+    noteFormDirty = false;
+    noteFormDraft = null;
+    //: The copy kept on this device goes with a form the person closed over (note-edit-panels.js); a kept copy
+    //: nobody has opened yet stays, and its note's form restores it (L-general-461).
+    if (formWasOpen && typeof forgetNoteEditLocally === "function") forgetNoteEditLocally();
+  }
+  setEditingNote(id);
+  //: On a phone the note page (`openNotePage`, phone-shell.js) covers the list the form is drawn into: it closes first.
+  notePageClose?.();
+  //: The caret goes into the form (WCAG 2.4.3); it was left on <body>.
+  if (focusTags) focusTagsAfterRender = id;
+  else focusBodyAfterRender = id;
+  //: The swap (notes-list-late.js) comes with the cards it swaps.
+  if (!globalThis.entryItem || !swapNoteRows(prevEditing, id)) await renderEntries();
+  //: Filtered out, on another tab or not in this list yet: brought here as a link to it is, or the form is where nobody sees it.
+  //: Asked by class, not by `offsetParent`: that laid the redrawn list out at once (83 of a 285ms step at 4x, L-general-3212).
+  if (noteRowFor(id)?.closest(".hidden, details:not([open])") !== null) {
+    await refreshEntries([id]);
+    await flashEntry(id);
+  }
+  requestAnimationFrame(() => scrollEditingEntryIntoView(id));
+  return true;
+}
+
 //: **The whole note behind a list row** (INBOX 1525, audit 1031 BK10). The list holds each note's first 300 characters
 //: (`content_truncated`), so an open, an edit or a save reads the text here first. Callers use the object this returns,
 //: never the row they held: a list refresh can replace that row with a clipped one while this is asked. The row in

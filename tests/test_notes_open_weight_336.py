@@ -74,7 +74,7 @@ def test_the_first_page_is_a_screenful_and_the_rest_waits_for_idle():
     load = frontend_text("notes-list-load.js")
     assert "const ENTRIES_FIRST_PAGE = 50;" in load
     assert "const want = first ? ENTRIES_FIRST_PAGE :" in load
-    assert "if (!first) await notesListIdle();" in load
+    assert "if (!first) await notesListIdle(" in load
     assert "warmNoteFilterIndex(allEntries)" in load
 
 

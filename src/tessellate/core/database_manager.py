@@ -11,8 +11,8 @@ import importlib
 import logging
 import mimetypes
 import os
+import re
 import sqlite3
-import sys
 import zlib
 from contextlib import closing
 from functools import partial
@@ -23,25 +23,16 @@ from tessellate.core import concurrency, database_ids, database_url, txguard, wa
 from tessellate.core.database_indexes import IndexesMixin
 from tessellate.core.database import Base, Space
 from tessellate.core.database_base import opened
+from tessellate.core.paths import bundle_root
 
 
 _logger = logging.getLogger("tessellate.database")
 
 
-def _migrations_root() -> Path:
-    """Where `alembic.ini` and `migrations/` live, source or frozen.
-
-    Mirrors `api/app.py`'s own `FRONTEND_DIR` resolution exactly: same
-    directory depth from this file (`src/tessellate/core/database.py`) to
-    the repo root, same `sys.frozen`/`_MEIPASS` split for a PyInstaller
-    build. Kept here rather than imported from `app.py` because `core/` is
-    the bottom layer (`deps.register_cache_reset`'s own docstring, above,
-    already explains why that direction matters in this codebase).
-    """
-    if getattr(sys, "frozen", False):
-        return Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
-    return Path(__file__).resolve().parents[3]
-
+#: A migration script's header, as `script.py.mako` writes it (`_script_heads`).
+_REVISION_LINE = re.compile(r"""^revision\b[^=\n]*=\s*['"](\w+)['"]""", re.M)
+_DOWN_LINE = re.compile(r"""^down_revision\b[^=\n]*=\s*(\([^)]*\)|['"]\w+['"]|None)""", re.M)
+_QUOTED_ID = re.compile(r"""['"](\w+)['"]""")
 
 #: Rows set aside from `alembic_version` because this build did not know them.
 _SET_ASIDE = "alembic_version_set_aside"
@@ -157,7 +148,7 @@ def from_newer_version(db_path: Path) -> bool:
             row = db.execute("SELECT version_num FROM alembic_version").fetchone()
     except sqlite3.DatabaseError:
         return False
-    ours = [path.read_text(encoding="utf-8") for path in (_migrations_root() / "migrations" / "versions").glob("*.py")]
+    ours = [path.read_text(encoding="utf-8") for path in (bundle_root() / "migrations" / "versions").glob("*.py")]
     return bool(row and ours) and not any(row[0] in text for text in ours)
 
 
@@ -168,6 +159,35 @@ def _has_someone_in_it(connection) -> bool:  # noqa: ANN001
         for table in ("users", "entries")
         if connection.exec_driver_sql("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (table,)).scalar()
     )
+
+
+def _script_heads(versions: Path) -> set[str]:
+    """The migration scripts' heads, read from their two header lines. Empty when a script
+    cannot be read that way, so the caller asks Alembic."""
+    revisions: set[str] = set()
+    parents: set[str] = set()
+    for path in versions.glob("*.py"):
+        text = path.read_text(encoding="utf-8")
+        own, down = _REVISION_LINE.search(text), _DOWN_LINE.search(text)
+        if not own or not down:
+            return set()
+        revisions.add(own[1])
+        parents.update(_QUOTED_ID.findall(down[1]))
+    return revisions - parents
+
+
+def _at_head(db_path: Path) -> bool:
+    """Whether the notebook is stamped exactly at this build's heads with no row set aside:
+    the ordinary launch, which has nothing for Alembic to do. Importing it and loading
+    every script to learn that was 0.2 s before the port opened (L-general-6366)."""
+    try:
+        with closing(sqlite3.connect(db_path)) as db:
+            if db.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (_SET_ASIDE,)).fetchone():
+                return False
+            current = {row[0] for row in db.execute("SELECT version_num FROM alembic_version")}
+        return bool(current) and current == _script_heads(bundle_root() / "migrations" / "versions")
+    except (sqlite3.Error, OSError, UnicodeDecodeError):
+        return False
 
 
 def _ensure_alembic_baseline(db_path: Path) -> None:
@@ -211,13 +231,15 @@ def _ensure_alembic_baseline(db_path: Path) -> None:
     not in here, so `tests/test_alembic_baseline.py` can call this function
     directly and actually exercise it.
     """
+    if _at_head(db_path):
+        return
     try:
         from alembic import command
         from alembic.config import Config
         from alembic.runtime.migration import MigrationContext
         from sqlalchemy import create_engine as _create_engine
 
-        root = _migrations_root()
+        root = bundle_root()
         ini_path = root / "alembic.ini"
         if not ini_path.is_file():
             _logger.warning("Alembic config not found at %s, skipping", ini_path)

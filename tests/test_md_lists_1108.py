@@ -53,6 +53,9 @@ out.notRoman = item("iiii. nope", { key: "ol-i-dot", count: 3, indent: "" });
 out.sentence = item("A. Smith wrote it");
 out.word = item("and. no");
 out.nestedLetter = item("  a. nested", { key: "ol-1-dot", count: 1, indent: "" });
+out.nestedTab = item("\ta. nested", { key: "ol-1-dot", count: 1, indent: "" });
+out.nestedStray = item(" a. nested", { key: "ol-1-dot", count: 1, indent: "" });
+out.nestedLate = item("  b. nested", { key: "ol-1-dot", count: 1, indent: "" });
 out.inParagraph = item("a. in a paragraph", false);
 out.plain = item("Just a line");
 out.noSpace = item("-not a list");
@@ -102,8 +105,9 @@ def test_letters_and_roman_numerals_are_a_list_only_as_a_run(r):
     assert r["romanSixty"]["key"] == "ol-i-dot" and not r["romanSixty"]["fresh"]
     assert r["romanLong"]["key"] == "ol-i-dot" and not r["romanLong"]["fresh"]
     assert r["notRoman"] is None and r["sentence"] is None and r["word"] is None
-    #: A letter item under a deeper indent than the list is not a new list.
-    assert r["nestedLetter"] is None
+    #: Two columns or a tab under an item it is that item's own list (L-documents-10104); one column is a stray space.
+    assert r["nestedLetter"]["key"] == r["nestedTab"]["key"] == "ol-a-dot"
+    assert r["nestedStray"] is None and r["nestedLate"] is None
     #: Inside a paragraph only a bullet or a number opens a list.
     assert r["inParagraph"] is None
 

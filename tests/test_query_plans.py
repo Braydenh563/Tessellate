@@ -44,7 +44,9 @@ SORTED_LISTS = {
     "/entries?deleted=true": "ORDER BY entries.deleted_at DESC",
     "/entries?archived=true": "ORDER BY entries.archived_at DESC",
     "/library": "ORDER BY audit_log.created_at DESC",
-    "/timeline": "ORDER BY entries.created_at DESC",
+    #: The days notes name. The feed's other statement orders notes by the day each stands on (its meeting's, else the
+    #: first it names, else when it was written: L-timeline-10050), three tables' columns that no index holds in order.
+    "/timeline": "ORDER BY entry_dates_1.at DESC",
     "/entries/most-accessed": "ORDER BY entries.access_count DESC",
     "/media": "ORDER BY media_uploads.created_at DESC",
     "/documents": "ORDER BY documents.updated_at DESC",

@@ -52,6 +52,7 @@ def _excerpt(content: str) -> list[str]:
 {_constant("wikiLinks", "shell-reminders.js")}
 {_function("footnoteMarks", "markdown.js")}
 {_function("stripFrontmatter", "shell-reminders.js")}
+{_function("stripBlockIds", "shell-reminders.js")}
 {_function("previewBlocks", "shell-reminders.js")}
 {_function("notePreviewText", "shell-reminders.js")}
 {head}

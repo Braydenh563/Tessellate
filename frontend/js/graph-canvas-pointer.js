@@ -241,6 +241,18 @@
     }
   }
 
+  //: **A Matrix is a table, so the wheel moves its rows** (L-graph-10100), Shift or a sideways wheel its columns; with Ctrl
+  //: (a trackpad's pinch) it zooms as on every map. True when it was taken.
+  function gcWheelScrolls(event, s) {
+    if (!s.tree?.scroll || event.ctrlKey || event.metaKey) return false;
+    event.preventDefault();
+    const unit = [1, 20, s.dims.h * 0.8][event.deltaMode] || 1;
+    const [dx, dy] = event.shiftKey && !event.deltaX ? [event.deltaY, 0] : [event.deltaX, event.deltaY];
+    s.tree.scroll(s, dx * unit, dy * unit);
+    s.tree.pointAt(s, ...gcWorldPoint(event, s));
+    return true;
+  }
+
   function gcMakeZoom(s) {
     return d3
       .zoom()
@@ -267,6 +279,7 @@
           return false;
         }
         if (event.type === "wheel") {
+          if (gcWheelScrolls(event, s)) return false;
           if (!s.panning) GC.gcZoomFloor(s);
           return true;
         }
@@ -630,6 +643,7 @@
   //: The note under a move or a press. A Matrix lights the row and column there too, and a note's name answers as its dot.
   function gcPointedNote(x, y, s) {
     if (s.tree?.pointAt?.(s, x, y)) gcRequestDraw(s);
+    if (s.tree?.crowded?.(s)) return null;
     return gcNodeAtWorld(x, y, s) || s.tree?.noteAt?.(s, x, y) || null;
   }
 
@@ -738,6 +752,7 @@
       closeGraphLinkPeek();
       closeGraphPopup();
       closeGraphNewNote();
+      GC.gcShowOnly(s.tree?.opens?.(s, x, y));
     });
 
     s.canvas.addEventListener("dblclick", (event) => {

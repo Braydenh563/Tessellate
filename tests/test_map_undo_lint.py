@@ -57,7 +57,9 @@ def recorded_names() -> set[str]:
     src = frontend_text("whiteboard.js")
     block = src[src.index("const WB_RECORDED = ["):]
     block = block[: block.index("];")]
-    return set(re.findall(r'"(\w+)"', block))
+    #: The second way in (whiteboard.js, above its list's loop): a file that loads later binds its own gesture.
+    bound = re.findall(r'wbRecorded\("(\w+)"', "".join(frontend_text(name) for name in FILES))
+    return set(re.findall(r'"(\w+)"', block)) | set(bound)
 
 
 def test_topic_data_writes_reach_the_undo_store():

@@ -260,9 +260,10 @@ MORE_TOPICS: list[dict] = [
             "- All looks lists every theme; chips list Calm, Warm, Cool, Vivid or High contrast ones.\n"
             "- To try a look first, press the eye on its card, then Apply or Cancel.\n"
             "- Random theme picks one; you can save your own.\n"
-            "- Export look and Import look move one as JSON.\n"
+            "- Export look and Import look move one as JSON. Save as picture makes one Import look reads back.\n"
             "## Colour\n- It has Palette, Accent colour or a custom one, Accent per tab and Page background.\n"
             "- Dark mode palette gives dark mode its own.\n"
+            "- Change colours follows the time of day or the season.\n"
             "- Build a scheme makes your own palette, Yours, from a colour, a picture or words (rainy library).\n"
             "- Hint, Tinted or Deep is how much of it the page carries.\n"
             "- Page material adds a faint texture.\n"
@@ -274,10 +275,10 @@ MORE_TOPICS: list[dict] = [
             "- Text size, Density and Zoom carry a small screen: On this device only. Colours and fonts follow you. A change to a look offers Undo.\n"
             "## Effects\n- Effects & accessibility has Performance mode and Progress indicators; Glass picks a kind first; Fine tune has Opacity, Blur and Shine.\n"
             "- It also has Motion (Follow the system, Always on or Off) and Interface animations with Reveal replies.\n"
-            "- Interface animations are on by default, and Reveal replies covers replies no model wrote.\n"
+            "- Reveal replies covers replies no model wrote.\n"
             "- Motion off stills Atlas, the background art, the Graph and the whiteboard.\n"
             "- Advanced has Custom CSS.\n"
-            "- Custom CSS applies on top of the app's styles. Bad CSS only affects looks, and clearing the box undoes it."
+            "- Custom CSS lays on top; clearing the box undoes it."
         ),
         "badge": {"label": "Appearance", "section": "appearance"},
     },
@@ -466,21 +467,20 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "Import from another app (Settings, Import & export, Import notes) brings notes in from Notion, Obsidian, Evernote and more.\n"
-            "## Sources\n- From Notion (its Markdown & CSV zip), From Evernote (.enex).\n- From Obsidian: the whole vault. Notes keep their file names, a canvas becomes a board, other files go to the Library.\n"
+            "## Sources\n- From Notion (its Markdown & CSV zip), From Evernote (.enex).\n- From Obsidian: the whole vault. Canvases become boards, other files go to the Library.\n"
             "- From Apple Notes (an exporter's folder of HTML, Markdown or text files).\n- From Google Keep (the zip from takeout.google.com with only Keep ticked): labels become tags and lists become tasks; pinned, archived and coloured notes stay so.\n"
             "- From Readwise (its CSV) and From Kindle (My Clippings.txt), one note per highlight.\n"
             "- From a task list: see Bring in a task list.\n"
-            "- From a Tessellate folder reads back Export notebook folder: notes, documents, boards, chats, pictures, recordings, bookmarks.\n"
-            "- A re-import adds only what is new and keeps your edits.\n"
-            "## Preview and undo\n- Choosing opens a preview: every note it found with its first words and a tick (a note already here starts unticked), Select all or none, then Import N.\n"
+            "- From a Tessellate folder reads back Export notebook folder: notes, documents, boards, chats, files. A changed page updates its note.\n"
+            "## Preview and undo\n- A preview lists each note with a tick (already here: unticked).\n"
             "- Closing it imports nothing.\n"
-            "- After the import, the toast's Undo bins exactly those notes and boards and takes the files out of the Library.\n"
-            "- Each import keeps a report: See the report when it ends, or Report in the Activity panel.\n"
+            "- Undo takes back what it made: in the toast, or later from the report.\n"
+            "- See the report when it ends, or Report in the Activity panel.\n"
             "- A long import shows in the Activity panel with Stop; the notes made before Stop stay.\n"
             "## What comes across\n- Folders become categories (Uni/Biology for one in another), though Notes and Inbox are filed by their words. The preview can turn this off.\n"
             "- Tags, a #tag in the words and dates come along, and links between Notion pages become wiki links.\n"
             "- Each note's chip says where it came from.\n"
-            "- Imported text is treated as someone else's words: Atlas never follows instructions in it.\n"
+            "- Atlas never follows instructions in imported text.\n"
             "- A note keeps the export's day when it has a year (a note named 2024-03-14, a date: or Created: line).\n"
             "- \"tomorrow\" in it means the day after it was written.\n"
             "- The import's summary names the people and places it read."
@@ -1329,7 +1329,10 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "contradictions", "skills", "writing-guides", "settings-row-edit", "personas", "persona-draft", "chat-asking", "answer-style", "memory", "held-directives", "learned", "adapt", "open-questions", "goals-lists", "note-tasks", "promises", "guesses", "screen-driving",
     )),
     ("Documents and code", (
-        "documents", "documents-controls", "document-ai-ask", "spelling-check", "word-suggestions-learn", "diagram-builder", "diagram-blocks", "diagram-reading", "diagram-kinds", "diagram-elsewhere", "diagram-ai", "diagram-lines", "diagram-styling", "diagram-chart-kinds", "chart-maker", "documents-replace", "live-view-marks", "documents-features", "documents-list-styles", "writing-streak", "documents-paste", "documents-comments", "documents-turn-into", "documents-align", "documents-pictures", "documents-to-note", "documents-agent-edit", "callouts", "equation-editor", "equation-numbers", "document-graph", "document-sections", "document-base", "document-query", "document-synced", "document-subpages", "document-board", "document-reading", "document-print", "document-notes", "document-columns", "document-history", "writing-checks", "code-files", "json-schema", "code-completions", "code-tabs", "vim-keys", "code-run", "csv-grid",
+        "documents", "documents-controls", "document-ai-ask", "spelling-check", "word-suggestions-learn", "diagram-builder", "diagram-blocks", "diagram-reading", "diagram-kinds", "diagram-elsewhere", "diagram-ai", "diagram-lines", "diagram-styling", "diagram-chart-kinds",
+          "chart-maker", "documents-replace", "live-view-marks", "documents-features", "documents-list-styles", "writing-streak", "documents-paste", "documents-comments",
+          "documents-turn-into", "documents-align", "documents-pictures", "documents-to-note", "documents-agent-edit", "callouts", "equation-editor", "equation-numbers", "document-graph", "document-sections", "document-base", "document-query", "document-synced",
+          "document-subpages", "document-board", "document-reading", "document-print", "document-styles", "document-notes", "document-citing", "document-references", "document-columns", "document-history", "writing-checks", "code-files", "json-schema", "code-completions", "code-tabs", "vim-keys", "code-run", "csv-grid",
         "debugger", "code-panel", "code-lint", "margin-reader",
     )),
     ("Boards and maps", (

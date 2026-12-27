@@ -86,6 +86,7 @@ def test_the_router_opens_a_library_item_as_its_card_does():
     const openCitationPeek = { restore: (k, id) => did.push(["restore", k, id]), openAddress: (a) => did.push(["open", a]) };
     const openHistoryEntry = (e) => did.push(["history", e.section]), openUpload = (id) => did.push(["upload", id]);
     const openLibraryItem = (item) => did.push(["item", item.id]), itemGone = (w) => () => did.push(["gone", w]);
+    const openLightbox = () => did.push(["lightbox"]), mediaSrc = (path) => path;
     """
     seen = run(source, stands, """
     const out = [];
@@ -93,6 +94,8 @@ def test_the_router_opens_a_library_item_as_its_card_does():
       did.length = 0; await routerOpen({ tab: "library", section }, boot); out.push([...did]);
     }
     //: The card's own Open button is the same item's door.
+    did.length = 0; await itemDoor("recording", 3, "a", { id: 3 })(); out.push([...did]);
+    //: A file opens in the viewer: through the Library it came straight back here (L-general-10652).
     did.length = 0; await itemDoor("file", 3, "a", { id: 3 })(); out.push([...did]);
     return out;
     """)
@@ -102,6 +105,7 @@ def test_the_router_opens_a_library_item_as_its_card_does():
         ["replyKit", ["open", "#/library/image/5"]],
         [["history", "board:6"]],
         ["libraryList", ["item", 3]],
+        [["lightbox"]],
     ]
 
 

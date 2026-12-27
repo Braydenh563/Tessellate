@@ -142,6 +142,20 @@ class TemplateItem(BaseModel):
     description: str = Field(default="", max_length=200)
 
 
+class StyleSetItem(BaseModel):
+    """A saved set of document styles (documents-styles.js): the front matter's own keys and words, under a name."""
+
+    name: str = Field(min_length=1, max_length=40)
+    values: dict[str, str]
+
+    @field_validator("values")
+    @classmethod
+    def _small_values(cls, value: dict) -> dict:
+        if len(value) > 11 or any(not re.fullmatch(r"(style|heading)-[a-z0-9-]{1,20}", k) or len(v) > 120 for k, v in value.items()):
+            raise ValueError("That is not a set of document styles")
+        return value
+
+
 # The names BUILTIN_TEMPLATES in app.js ships (tests/test_notes_extras_api.py
 # pins the two sets to each other). The templates themselves (their markdown
 # bodies) only ever lived in the frontend; Wave B never gave the server a
@@ -468,6 +482,7 @@ class PreferencesBody(BaseModel):
     profile_enabled: bool | None = None
     # Capture templates: user-defined prefills for the note box.
     custom_templates: list[TemplateItem] | None = Field(default=None, max_length=20)
+    style_sets: list[StyleSetItem] | None = Field(default=None, max_length=20)
     # Personas: custom system prompts + which one is active.
     personas: list[PersonaItem] | None = Field(default=None, max_length=20)
     #: Writing guides, the person's own and edited built-ins (L-chat-842, `ai/writing_guides.py`).
@@ -959,6 +974,7 @@ def _prefs_profile_and_ai(config) -> dict:
         "user_profile": config.get_preference("user_profile", ""),
         "profile_enabled": config.get_preference("profile_enabled", False),
         "custom_templates": config.get_preference("custom_templates", []),
+        "style_sets": config.get_preference("style_sets", []),
         "personas": config.get_preference("personas", []),
         "writing_guides": config.get_preference("writing_guides", []),
         "custom_themes": config.get_preference("custom_themes", []),
@@ -1300,7 +1316,7 @@ _NOT_EXPORTED = frozenset(
 #: Lists a settings file adds to rather than replaces (OPEN row 558): an
 #: item with the same name is the file's, every other one stays. Undo sends
 #: `replace_lists` so the list it puts back is the one that was there.
-_MERGED_LISTS = {"skills": 30, "personas": 20, "custom_templates": 20, "writing_guides": writing_guides.MAX_GUIDES}
+_MERGED_LISTS = {"skills": 30, "personas": 20, "style_sets": 20, "custom_templates": 20, "writing_guides": writing_guides.MAX_GUIDES}
 
 
 def _merged_list(current: object, incoming: list, cap: int) -> list:

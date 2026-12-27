@@ -33,6 +33,13 @@ const TABS = ['dashboard', 'notes', 'library', 'chat', 'graph', 'timeline', 'rem
 const LISTENER_BUDGET = 40;
 const NODE_BUDGET = 400;
 
+//: A few listeners a round is under the budget and still never comes back (about 5 a round was reported, 2026-12-26). The
+//: middle step of the rounds: a tab warmed late or let go moves one or two of them (28 up, 28 down), a loss moves them all.
+function usualStep(rounds, key) {
+  const steps = rounds.slice(1).map((round, i) => round[key] - rounds[i][key]).sort((a, b) => a - b);
+  return steps.length > 3 ? steps[(steps.length - 1) >> 1] : 0;
+}
+
 (async () => {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -99,6 +106,8 @@ const NODE_BUDGET = 400;
   if (perRoundListeners > LISTENER_BUDGET) {
     findings.push(`listeners grow ${perRoundListeners.toFixed(1)} a round: something registers on a target that outlives the render`);
   }
+  const lost = usualStep(rounds, 'listeners');
+  if (lost > 1) findings.push(`listeners climb by ${lost} in the usual round: a few are lost each time a tab is drawn`);
   if (perRoundNodes > NODE_BUDGET) {
     findings.push(`nodes grow ${perRoundNodes.toFixed(1)} a round after a forced GC: detached DOM is being retained`);
   }

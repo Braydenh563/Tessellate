@@ -5,8 +5,12 @@ The Chat design review of 2026-12-22: each pin names the fault measured before i
 from __future__ import annotations
 
 import re
+import shutil
+
+import pytest
 
 from tests._app_js import FRONTEND_DIR, frontend_text
+from tests._js_run import function, run
 
 CSS = FRONTEND_DIR / "css"
 
@@ -31,10 +35,40 @@ def test_a_short_window_puts_the_composer_on_one_row():
     assert "dockAt(`${PHONE_TABS}, (max-height: 520px)`, dockChatTools)" in frontend_text("phone-shell.js")
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_the_welcome_fact_is_whole_or_not_drawn():
     """The 134px pane cut the reminder line through its words."""
-    fit = frontend_text("settings-panes.js").split("function fitChatEmpty()")[1].split("\n}\n")[0]
-    assert ":scope > .chat-empty-fact, #chat-suggest > .chip-interactive" in fit
+    stands = """
+    const out = {};
+    const at = (offsetTop, offsetHeight = 40) => {
+      const set = new Set();
+      return { offsetTop, offsetHeight, offsetParent: null,
+        classList: { add: (c) => set.add(c), remove: (c) => set.delete(c), contains: (c) => set.has(c) } };
+    };
+    let fact, chips, room;
+    const empty = { ...at(0, 100), dataset: {}, querySelectorAll: () => chips,
+      querySelector: (s) => (s === ":scope > .chat-empty-fact" ? fact : null) };
+    const pane = { get clientHeight() { return room; }, offsetTop: 0, offsetParent: null,
+      querySelector: () => empty, closest: () => null };
+    const document = { getElementById: () => pane }, performance = { now: () => 0 };
+    """
+    seen = run(function("settings-panes.js", "fitChatEmpty"), stands, """
+    for (const [label, height, factTop, chipTops] of [
+      ["room for all", 300, 20, [70, 120]], ["fact through its words", 134, 110, []],
+      ["no room beside the first starter", 100, 20, [70, 120]], ["fits", 134, 20, [70]],
+    ]) {
+      room = height; fact = at(factTop); chips = chipTops.map((top) => at(top));
+      fitChatEmpty();
+      out[label] = [fact, ...chips].map((el) => !el.classList.contains("hidden"));
+    }
+    return out;
+    """)
+    assert seen == {
+        "room for all": [True, True, True],
+        "fact through its words": [False],
+        "no room beside the first starter": [False, True, False],
+        "fits": [True, True],
+    }
 
 
 def test_an_expired_offer_has_no_dead_buttons():

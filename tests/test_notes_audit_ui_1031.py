@@ -43,14 +43,14 @@ def _function(path: str, name: str) -> str:
     ],
 )
 def test_one_preview_pass_for_tables_fences_and_formulas(text, expected):
-    script = _function("shell-reminders.js", "previewBlocks") + "\nconsole.log(JSON.stringify(previewBlocks(process.argv[1])));"
+    script = _function("shell-reminders.js", "stripBlockIds") + "\n" + _function("shell-reminders.js", "previewBlocks") + "\nconsole.log(JSON.stringify(previewBlocks(process.argv[1])));"
     out = subprocess.run([NODE, "-e", script, text], capture_output=True, text=True, timeout=30)
     assert json.loads(out.stdout) == expected
 
 
 def test_both_preview_helpers_use_that_pass():
     assert "previewBlocks(stripFrontmatter(" in (JS / "shell-reminders.js").read_text()
-    assert "return previewBlocks(text)" in frontend_text("navigation.js")
+    assert "return previewBlocks(wikiLinks.said(text))" in frontend_text("navigation.js")
 
 
 def test_the_picker_inserts_the_title_without_its_hash():

@@ -77,6 +77,7 @@ def _to_out(bookmark, duplicate_of: int | None = None) -> dict:
         "picture": f"/media/bookmark/{bookmark.id}/picture" if bookmark.has_picture else "",
         "excerpt": bookmark.excerpt or "",
         "has_text": bool(bookmark.has_text),
+        "facts": bookmarks.facts_of(bookmark),
         "opened_at": bookmark.opened_at.isoformat() if bookmark.opened_at else None,
         "created_at": bookmark.created_at.isoformat(),
     }
@@ -186,7 +187,7 @@ def _fetch(url: str) -> dict:
             favicon = ""
     offered = webclip.page_picture_href(fetched["html"], fetched["url"])
     picture = webimage.fetch_cover(offered) if offered else ""
-    return {"title": extracted["title"], "excerpt": bookmarks.excerpt_of(text), "text": text, "favicon": favicon, "picture": picture}
+    return {"title": extracted["title"], "excerpt": bookmarks.excerpt_of(text), "text": text, "favicon": favicon, "picture": picture, "facts": extracted["facts"]}
 
 
 def _fetch_for(session: Session, bookmark) -> bool:
@@ -303,9 +304,9 @@ def preview_link(body: PreviewAsked, session: Session = Depends(get_session)) ->
 
 @router.delete("/{bookmark_id}/preview")
 def forget_preview(bookmark_id: int, session: Session = Depends(get_session)) -> dict:
-    """What the page gave goes (icon, picture, excerpt, text); the link and its name stay. `kept` is what went, for the Undo."""
+    """What the page gave goes (icon, picture, excerpt, text, facts); the link and its name stay. `kept` is what went, for the Undo."""
     bookmark = bookmarks.get(session, bookmark_id)
-    kept = {"favicon": bookmark.favicon or "", "picture": bookmark.picture or "", "excerpt": bookmark.excerpt or "", "text": bookmark.page_text or ""}
+    kept = {"favicon": bookmark.favicon or "", "picture": bookmark.picture or "", "excerpt": bookmark.excerpt or "", "text": bookmark.page_text or "", "facts": bookmarks.facts_of(bookmark)}
     bookmarks.forget_fetch(bookmark)
     session.commit()
     return {"bookmark": _to_out(bookmark), "kept": kept}
@@ -320,6 +321,7 @@ class PreviewKept(BaseModel):
     picture: str = Field(default="", max_length=webimage.COVER_MAX_CHARS, pattern=_KEPT_IMAGE)
     excerpt: str = Field(default="", max_length=bookmarks.MAX_EXCERPT)
     text: str = Field(default="", max_length=bookmarks.MAX_PAGE_TEXT)
+    facts: dict[str, str] = Field(default_factory=dict, max_length=len(webclip.FACTS))
 
 
 @router.put("/{bookmark_id}/preview")

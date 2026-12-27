@@ -260,6 +260,15 @@ function settingsLanding(section, scrollToId) {
   return scrollToId || (named?.matches("details") ? named.id : null);
 }
 
+//: **Popped out, Appearance answers its own links** (L-ui-modernisation-19): a help
+//: badge or the companion's menu landed on the window's "open in its own panel" note,
+//: not on the control. The panel holds the control, so the panel is where it lands.
+async function answerFromAppearancePanel(scrollToId) {
+  const found = scrollToId && $(scrollToId);
+  if (found && (await ensureModule("settingsUi"))) openSettingRow({ el: found, section: "appearance" });
+  else document.querySelector(".appearance-panel button[aria-current]")?.focus();
+}
+
 // `scrollToId`: a quick-access link into one setting buried in a long
 // section (e.g. "Search relevance" in Search and index, from the Dashboard, the Ask
 // sub-tab, or Chat) needs to land on that control, not just the top of
@@ -286,24 +295,13 @@ async function openSettingsModal(section = "general", scrollToId = null) {
     if (holder?.id.startsWith("settings-")) section = holder.id.slice("settings-".length);
   }
   if (!SETTINGS_SECTIONS.includes(section)) section = "general"; // a name no pane has opened an empty window
-  //: **Popped out, Appearance answers its own links** (L-ui-modernisation-19): a help
-  //: badge or the companion's menu landed on the window's "open in its own panel" note,
-  //: not on the control. The panel holds the control, so the panel is where it lands.
   const popped = document.body.classList.contains("appearance-open");
-  if (popped && section === "appearance") {
-    const found = scrollToId && $(scrollToId);
-    if (found && (await ensureModule("settingsUi"))) openSettingRow({ el: found, section });
-    else document.querySelector(".appearance-panel button[aria-current]")?.focus();
-    return;
-  }
+  if (popped && section === "appearance") return answerFromAppearancePanel(scrollToId);
   surfaceBuild("settings");
-  //: **The window's own listeners arrive before the window does** (the gzip
-  //: budget, settings-controls.js). Only the first open waits, and only for
-  //: that file: once its marker constant exists this stays synchronous, so a
-  //: caller that reads the window straight after the call still finds it open.
-  if (typeof SETTINGS_CONTROLS_READY === "undefined") {
-    await ensureModule("settingsControls");
-  }
+  //: **The window's own listeners arrive before the window does** (the gzip budget, settings-controls.js). Only the
+  //: first open waits, so a later caller still finds the window open straight after the call. The wait is for the whole
+  //: module: a constant from its first file let an open during the load call `.refresh`, which its last file sets.
+  if (!ensureModule.ready.has("settingsControls") && !(await ensureModule("settingsControls"))) return lazyLoadFailed("Settings");
   window.uiSettlingUntil = performance.now() + 400; // again: a first open's files outlast the first mark, and the companion's reaction read the window half built (60 to 90ms at 4x)
   showSettingsSection.closedOn(section);
   const arrival = pageArrives($("settings-modal").querySelector(".modal-card, .card"));
@@ -735,6 +733,7 @@ const APPEARANCE_DEFAULTS = {
   font: "system", // system | serif | mono
   density: "comfortable", // comfortable | compact | spacious
   "palette-dark": "", // another palette in dark mode; "" is the same one
+  "palette-follow": "", // "day" or "season": the palette changes by itself (theme-boot.js `FOLLOWS`)
   "palette-own": "", // "#rrggbb/kind[/depth]": the colour your own palette is made from (own-palette.js)
   "note-font": "app", // app | serif | literata | readable | lexend | opendyslexic | mono: a note's own face (L-ui-modernisation-507)
   "code-font": "mono", // mono | courier: code's face, through `--mono`
@@ -1465,6 +1464,7 @@ function applyAppearance() {
   // A theme may set the page colour; your own pick overrides it.
   applyPageBackground(currentPageBackground());
   applyCustomCss(prefs.get("custom-css", null));
+  followTurn();
 }
 
 function effectiveTheme() {
@@ -1505,9 +1505,18 @@ function renderThemeToggle() {
   button.setAttribute("aria-label", swap);
 }
 
+//: The hour or the season turning while the app is open: the new palette is worn, and the next one waited for.
+function followTurn() {
+  if (!appearancePref("palette-follow")) return clearTimeout(LOOK.clock);
+  if (activePalette() !== (document.documentElement.dataset.palette || "default")) repaintThemeAtOnce(applyResolvedMode), scheduleThemeArt();
+  LOOK.wait(followTurn);
+}
+//: A sleeping machine misses timers.
+document.addEventListener("visibilitychange", () => document.hidden || followTurn());
+
 function applyResolvedMode() {
   document.documentElement.dataset.mode = resolvedTheme();
-  if (appearancePref("palette-dark")) applyPalette(activePalette(), false);
+  if (appearancePref("palette-dark") || appearancePref("palette-follow")) applyPalette(activePalette(), false);
   renderThemeToggle();
   //: A picked accent is toned per mode (`accentTone`), so it is re-toned here.
   applyEffectiveAccent();
@@ -1749,7 +1758,8 @@ const PALETTES = [
 function activePalette() {
   // Through appearancePref, so a theme supplies the palette until you pick one
   // yourself: at which point yours wins and stays won.
-  const saved = (resolvedTheme() === "dark" && appearancePref("palette-dark")) || appearancePref("palette");
+  const followed = LOOK.follow(appearancePref("palette-follow"));
+  const saved = followed || (resolvedTheme() === "dark" && appearancePref("palette-dark")) || appearancePref("palette");
   //: "own" is the palette made from one colour or a picture (own-palette.js): there once a seed is kept.
   return PALETTES.some((p) => p.id === saved) || (saved === "own" && prefs.get("palette-own", null)) ? saved : "default";
 }

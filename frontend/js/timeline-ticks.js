@@ -228,6 +228,7 @@
       slots.filter((count) => count > 0).length >= minSlots &&
       peak >= minPeak;
     strip.classList.toggle("hidden", !show);
+    prefs.set("timeline-strip", show ? (timelineTicksWanted() ? "ticks" : "plain") : ""); //: held at the next opening (`timelineRecall.hold`)
     if (!show) return;
     const step = TIMELINE_SCRUBBER_HEIGHT / TIMELINE_SCRUBBER_SLOTS;
     $("timeline-density-path").setAttribute("d", timelineStripShape(slots.map((count) => Math.sqrt(count / peak)), step));

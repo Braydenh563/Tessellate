@@ -251,11 +251,6 @@ def match_all(entity_ids: Iterable[int], stop: Callable[[], bool] | None = None,
     return _scan(set(entity_ids), stop or jobs.stop_requested, chunk)[0]
 
 
-def match_notes(entity_id: int, chunk: int = CHUNK) -> int:
-    """`match_all` for one person."""
-    return match_all([entity_id], chunk=chunk)
-
-
 def match_missed(stop: Callable[[], bool] = _never, chunk: int = CHUNK) -> int:
     """Housekeeping's: the mentions no save and no job made, for everybody at once (contacts made before contacts were
     matched, a job that was stopped). Nothing written since the last one that finished, and no note is read."""
