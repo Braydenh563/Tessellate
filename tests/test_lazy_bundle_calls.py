@@ -176,6 +176,7 @@ REACHED_AFTER_LOAD = {
     "phone-shell.js:ocrArrangeActions": "ocrPhonePage is called by the open workspace, or by a band change while it is open (initOcrPhonePage's check), and only the libraryOcr bundle opens it",
     "status.js:sayBackupTrouble": "the .then of lazyScript(\"/js/status-late.js\"), which has loaded it",
     "status.js:sayLowDisk": "the .then of lazyScript(\"/js/status-late.js\"), which has loaded it",
+    "app.js:sayLeftImports": "the .then of lazyScript(\"/js/status-late.js\"), which has loaded it",
     "chat.js:compressChatContext": "the menu row awaits `lazyScript(\"/js/chat-late.js\")`, the file it is in, and says so when that fails (bug hunt 2026-12-22)",
     "usage-ledger.js:compressChatContext": "the size popover's button awaits the same file the same way (bug hunt 2026-12-22)",
     "navigation-tabs.js:docIsOpen": "read only when leaving the Documents tab (`from === \"documents\"`), which shows only after openDocumentsTab loaded the library bundle; a tab change before that is not from Documents (L-documents-184)",
