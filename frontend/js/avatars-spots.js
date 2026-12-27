@@ -154,18 +154,7 @@
     //: corner compete on the words under them, not on the order they were found in.
     const rest = [...(soiled ? [soiled] : []), ...(smallSoiled ? [smallSoiled] : []), ...fallbacks.filter((spot) => spot.legs === "peek" && clear(spot)), ...(clear(corner) ? [corner] : [])];
     const under = (spot, boxes) => nameMarkBuddyShape(spot.x, spot.y, spot.pose, spot.legs).reduce((sum, p) => sum + boxes.reduce((s, b) => s + Math.max(0, Math.min(p.right, b.right) - Math.max(p.left, b.left)) * Math.max(0, Math.min(p.bottom, b.bottom) - Math.max(p.top, b.top)) / Math.max(1, (b.right - b.left) * (b.bottom - b.top)), 0), 0);
-    //: On a phone, before any perch over words: a tuck over the bottom tabs that covers none, though it hides a little
-    //: of a full-width row's blank end (L-general-9801: 390px, no clean perch in 79, and it hung over the greeting).
-    const tabs = document.getElementById("phone-tab-dock")?.checkVisibility();
-    const lowTuck = tabs && (soiled || smallSoiled) && nameMarkBuddyBarTuck(tab, fallbacks, (spot) => under(spot, over));
-    if (lowTuck) return lowTuck;
-    if (soiled || smallSoiled) {
-      const fewest = nameMarkBuddyFewest(tab, rest);
-      //: **A clean place the budget never reached beats the fewest words** (L-ui-modernisation-2029, Library at 1093x614:
-      //: the 180 hit tests ended on the bar, and clean card perches stood unread further down the list): over words, it
-      //: reads on, hit-free perches only, for the first one with none under it by every line of the page.
-      return nameMarkBuddyWordsAt(tab, fewest) > NMB_WORDS_PX ? nameMarkBuddyCleanAnywhere(tab, obstacles) || fewest : fewest;
-    }
+    if (soiled || smallSoiled) return nameMarkBuddyOverWords(tab, obstacles, rest, fallbacks, (spot) => under(spot, over));
     //: None clear: never under a button floating over the page (the list
     //: scrolls out from under it, New note does not), then the least share
     //: of any control hidden.
@@ -179,6 +168,18 @@
   //: A peek over the bar with no words under it, hiding at most `NMB_TUCK_SHARE` of any control.
   function nameMarkBuddyBarTuck(tab, fallbacks, share) {
     return fallbacks.find((spot) => spot.legs === "peek" && share(spot) <= NMB_TUCK_SHARE && nameMarkBuddyWordsAt(tab, spot) <= NMB_WORDS_PX);
+  }
+
+  //: Every perch has words under it. On a phone first a tuck over the bottom tabs that covers none, though it hides a
+  //: little of a full-width row's blank end (L-general-9801: 390px, no clean perch in 79, and it hung over the greeting).
+  function nameMarkBuddyOverWords(tab, obstacles, rest, fallbacks, share) {
+    const low = document.getElementById("phone-tab-dock")?.checkVisibility() && nameMarkBuddyBarTuck(tab, fallbacks, share);
+    if (low) return low;
+    const fewest = nameMarkBuddyFewest(tab, rest);
+    //: **A clean place the budget never reached beats the fewest words** (L-ui-modernisation-2029, Library at 1093x614:
+    //: the 180 hit tests ended on the bar, and clean card perches stood unread further down the list): over words, it
+    //: reads on, hit-free perches only, for the first one with none under it by every line of the page.
+    return nameMarkBuddyWordsAt(tab, fewest) > NMB_WORDS_PX ? nameMarkBuddyCleanAnywhere(tab, obstacles) || fewest : fewest;
   }
 
   //: A resting cat's choice when the best free perch is the tab's own dock or card (INBOX 1674: it does not settle there):
