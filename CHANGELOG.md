@@ -7,6 +7,12 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Privacy: words looked up on the web no longer reach the log or the support bundle inside an address.
+- Chat with no model: "files" or "images" typed alone says again what else the Library holds, with counts.
+- Speed: the reminder list no longer reads every name and promise mark on each load, only after one changes.
+- Tests: the Windows kill and companion-card checks read the notebook under test and find Python in a picked run; a `map-zoom` device check times the mind map there.
+- Setup: the packages you picked begin installing at start-up even while you are using the app.
+- Tests: the Windows reliability checks now fill and lock a real small disk, remove their own log, run without fork, and keep their output when stopped.
 - Code cleanup, nothing on screen changed: unused reads and style rules removed, one board filter and one bundle-root lookup where there were several.
 - A notice that comes while you are looking at the background alone waits, and has its whole time once you are back; it was gone before you could read it.
 - The chat's "Composer" badge no longer opens its card, and takes the keyboard with it, because an answer scrolled it under a mouse at rest; a mouse that moves over it still opens it, and what you are typing keeps the keyboard.

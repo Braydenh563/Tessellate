@@ -121,6 +121,7 @@ def test_saving_an_edit_shows_an_undo_toast_like_delete_and_snooze():
     };
     const document = { createElement: node, querySelectorAll: () => [] }, forms = new Map(), setTimeout = () => 0, openedAs = () => {};
     let editingReminderId = 4;
+    const openedAs = () => {}, forgetEdit = () => {};
     const smallButton = (label, title, press) => Object.assign(node("button"), { label, press });
     const toLocalInputValue = (value) => String(value).slice(0, 16), reminderTarget = () => null;
     const apiJson = async (url, init) => puts.push([url, JSON.parse(init.body)]), loadReminders = async () => {};
