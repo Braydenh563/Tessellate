@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: "tell me about courses & study" over many notes is again the counted overview of how the semester went; by theme it had become a list of lines. A person in many notes is still told by theme.
+- Chat: "how do I delete a note" answers that it goes to the bin, where Restore brings it back; it had answered "Bin ends the Notes sidebar."
+- Still open: the number on its Dashboard tab follows a job done anywhere, on a card or in Chat; it waited until the tab was opened again.
 - Timeline: a day picked in the month under the month name now moves the list to that day, clear of the sticky month heading; before, only the strip of days moved.
 - Keyboard: the focus ring is whole on a clock widget's Start, the first row of the chat list and the Library's kind chips on a phone; an edge was cut off it.
 - Boards: a shape drawn while a board was still loading left the screen until the next open; it stays now, and a new board is asked for once instead of twice.

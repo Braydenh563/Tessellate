@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 0 | 2 | 2 |
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
-| ui-modernisation | 0 | 24 | 0 | 0 | 21 | 24 |
+| ui-modernisation | 0 | 23 | 0 | 0 | 21 | 23 |
 | timeline | 0 | 2 | 0 | 0 | 3 | 2 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
 | general | 0 | 47 | 8 | 0 | 18 | 55 |
-| all | 0 | 96 | 15 | 1 | 98 | 111 |
+| all | 0 | 95 | 15 | 1 | 98 | 110 |
 
 ## Dispatch
 
@@ -100,7 +100,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-13150** `ui-modernisation` open, S: Landscape phone: three bottom sheets put their last control on the home indicator. From w-sweeps3 2026-12-27. Evidence: iphone1011.js ONLY=sheets PART=1/6 at 844x390, bottom inset 21: Settings (More sheet) ends 376, Tags foot 373, #graph-options-reset 373; the line is 369
 - [ ] **L-ui-modernisation-12450** `ui-modernisation` open, M: Graph Tree at 2,000 notes: spread the named rows over every column. From w-plainviews 2026-12-27. Evidence: frontend/js/graph-canvas-frame-more.js gcTakeTurns, 1997 notes 1440x900: only the first 2 to 4 of 7 columns are named
 - [ ] **L-ui-modernisation-12451** `ui-modernisation` open, M: Phone Graph Tree: name the category branches. From w-plainviews 2026-12-27. Evidence: 390x844 Tree fitted: the 9 category dots have no names, the key shows 3 and '6 more'
-- [ ] **L-ui-modernisation-12453** `ui-modernisation` open, M: Reminders: the Still open count goes stale after Done. From w-plainviews blind test 2026-12-27. Evidence: 1440 and 390: Still open reads 2 with 1 overdue after Done from the bell; 1 beside All clear
 - [ ] **L-ui-modernisation-12454** `ui-modernisation` open, M: Phone: the due notice covers search fields and results. From w-plainviews blind test 2026-12-27. Evidence: 390 overdue: due notice at y 180 to 290 over Find results and over the constellation's search
 - [ ] **L-ui-modernisation-12455** `ui-modernisation` open, M: Graph: a hover names every dot, cell and cut label. From w-plainviews blind test 2026-12-27. Evidence: 1440 Treemap, Matrix: hovering an unnamed dot or a cut name only rings it; a Matrix column name's tooltip starts with no name
 - [ ] **L-ui-modernisation-12456** `ui-modernisation` open, M: Graph Matrix: say what the dots are when there are no links. From w-plainviews blind test 2026-12-27. Evidence: 1440 Matrix, 0 links: heading explains numbers and none show
