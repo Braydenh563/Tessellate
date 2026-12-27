@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Live captions: Translate names the installed language pair; it said Spanish whichever one was installed.
 - A submenu on a narrow screen stays in the window: the board's Save to the library ran 40px off a 390px phone.
 - The Guide's list of graph layouts names Map of meaning, which the picker offers.
 - Two menus that held one row are buttons: the No model connected notice has its own Hide these notices button beside Connect a model, and a link, recording or contact found in the Library has a Copy title button on its card.
