@@ -10,6 +10,7 @@ from dataclasses import replace
 from typing import Any, Protocol
 
 from tessellate.ai import recognise_windows
+from tessellate.core import text_memo
 
 
 class _Reading(Protocol):
@@ -57,6 +58,13 @@ _FINISHED = "finished|completed|ticked off|achieved|reached|done"
 _EDITS = "edited|changed|updated"
 
 
+@text_memo.lru(maxsize=4096)
+def kept(text: str) -> re.Pattern[str]:
+    """A pattern made of what one kind is called, made once: `re` keeps 512 for the whole app, and with eighteen kinds read
+    for each question they pushed each other out (40 ms of an answer went on making them again)."""
+    return re.compile(text)
+
+
 def _count(said: str) -> int:
     return 12 if said.endswith("dozen") else int(said) if said.isdigit() else int(recognise_windows.count_of(said) or 1)
 
@@ -93,7 +101,7 @@ def _by_what_was_done(one: _Reading) -> None:
     verbs = "|".join(verb for key, verb in (("updated_at", _EDITS), ("done_at", _FINISHED)) if key in one.fields)
     if not verbs:
         return
-    last = re.compile(rf"\b(?:the |my )*(?:last|latest|most recent(?:ly)?) (?:(?P<n>{_NUM}) )?(?:(?:i )?(?P<v>{verbs}) (?:an? |my )?(?P<k>{nouns})|(?P<k2>{nouns}) (?:that )?(?:i |i have |was |to be )?(?:last )?(?P<v2>{verbs}))\b|\b(?:the |my )?(?P<k3>{nouns}) (?:that )?i (?:last|most recently) (?P<v3>{verbs})\b")
+    last = kept(rf"\b(?:the |my )*(?:last|latest|most recent(?:ly)?) (?:(?P<n>{_NUM}) )?(?:(?:i )?(?P<v>{verbs}) (?:an? |my )?(?P<k>{nouns})|(?P<k2>{nouns}) (?:that )?(?:i |i have |was |to be )?(?:last )?(?P<v2>{verbs}))\b|\b(?:the |my )?(?P<k3>{nouns}) (?:that )?i (?:last|most recently) (?P<v3>{verbs})\b")
     if found := last.search(words.text):
         _the_last_done(one, found)
     elif one._due() and (ahead := words.take(rf"(?:the |my )?next (?P<n>{_NUM})(?= (?:{nouns})\b)")):  # noqa: SLF001
@@ -122,10 +130,10 @@ def _the_last_done(one: _Reading, found: re.Match[str]) -> None:
 def _columns(one: _Reading) -> tuple[str, ...]:
     called = {"name": "title", "title": "title", one.kind.one: "title", **{name: field.key for name, field in one._called().items()}}  # noqa: SLF001
     name = "|".join(sorted((*_WHEN, *map(re.escape, called)), key=len, reverse=True))
-    found = one.words.take(re.compile(rf"{_LEAD}(?P<what>(?:{name})(?:(?: ,|,)?(?: and)?(?: with)?(?: the| their)? (?:{name}))*)(?: columns?)?(?=\W*$|\W+(?:{_NEW}|{_OLD}|sorted|ordered)\b)"))
+    found = one.words.take(kept(rf"{_LEAD}(?P<what>(?:{name})(?:(?: ,|,)?(?: and)?(?: with)?(?: the| their)? (?:{name}))*)(?: columns?)?(?=\W*$|\W+(?:{_NEW}|{_OLD}|sorted|ordered)\b)"))
     if not found:
         return ()
-    said = [m.group(0) for m in re.finditer(rf"\b(?:{name})\b", found["what"])]
+    said = [m.group(0) for m in kept(rf"\b(?:{name})\b").finditer(found["what"])]
     return tuple(dict.fromkeys(_key(one, word, called) for word in said))
 
 
@@ -153,17 +161,17 @@ def _by_a_measure(one: _Reading) -> bool:
     if one.kind.size == "notes" and one.words.take(r"by (?:(?:the )?number of )?notes"):
         return one._sorted("notes", True, None)  # noqa: SLF001
     ways = rf"(?:from )?(?:the )?(?P<hi>{_MUCH})(?: (?P<c>{what}))? (?:first|to (?:the )?(?:{_LITTLE}))|(?:from )?(?:the )?(?P<lo>{_LITTLE})(?: (?P<d>{what}))? (?:first|to (?:the )?(?:{_MUCH}))"
-    found = one.words.take(re.compile(rf"\b{_VERB}{by.format('a')}?(?:{ways})\b"))
+    found = one.words.take(kept(rf"\b{_VERB}{by.format('a')}?(?:{ways})\b"))
     if found:
         one.words.take(_PUT)
         key = next((measures[w].key for w in (found["a"], found["c"], found["d"]) if w), one.kind.size)
         return bool(key) and one._sorted(key, bool(found["hi"]), None)  # noqa: SLF001
-    end = one.words.take(re.compile(rf"\b(?:(?P<hi>{_MUCH})|(?P<lo>{_LITTLE}))(?= (?:\w+ )?(?:{re.escape(one.kind.many)}) first\W*$)"))
+    end = one.words.take(kept(rf"\b(?:(?P<hi>{_MUCH})|(?P<lo>{_LITTLE}))(?= (?:\w+ )?(?:{re.escape(one.kind.many)}) first\W*$)"))
     if end and one.kind.size:
         one.words.take(r"first(?=\W*$)")
         return one._sorted(one.kind.size, bool(end["hi"]), None)  # noqa: SLF001
-    plain = re.search(rf"\b{by.format('b')}\W*$", one.words.text) and one.words.take(_PUT)
-    if plain and (sorted_by := one.words.take(re.compile(rf"\b{by.format('b')}(?=\W*$)"))):
+    plain = kept(rf"\b{by.format('b')}\W*$").search(one.words.text) and one.words.take(_PUT)
+    if plain and (sorted_by := one.words.take(kept(rf"\b{by.format('b')}(?=\W*$)"))):
         return one._sorted(measures[sorted_by["b"]].key, True, None)  # noqa: SLF001
     return False
 
@@ -191,7 +199,7 @@ def _by_a_field(one: _Reading) -> bool:
     known = _sorts(one)
     names = "|".join(sorted(map(re.escape, known), key=len, reverse=True)) or "(?!)"
     turn = rf"(?: ,)? ?(?:(?P<up>(?:{_OLD}|soonest|earliest|{_LITTLE}) first|ascending)|(?P<down>(?:{_NEW}|{_MUCH}) first|descending))?"
-    found = one.words.take(re.compile(rf"\b{_VERB}by {_A_DATE.format('what', names)}{turn}(?=\W*$)"))
+    found = one.words.take(kept(rf"\b{_VERB}by {_A_DATE.format('what', names)}{turn}(?=\W*$)"))
     if not found:
         return False
     one.words.take(_PUT)

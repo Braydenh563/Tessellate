@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 import pytest
 from sqlalchemy import text
 
+from tessellate.ai import query_answer
 from tessellate.core.database_models_more import WhiteboardObject
 from tests._clock import pin_clock
 from tests.test_parity_1110 import stream
@@ -142,3 +143,19 @@ def test_a_run_is_on_the_day_it_was_where_the_person_is(client, session, monkeyp
     session.commit()
     said = stream(client, "list my runs with their notes", use_tools=True)["text"]
     assert "10 December, 5 km, 27:30" in said and "12 December, 12 km" in said and "Felt strong" in said and "no note" not in said, said
+
+
+@pytest.mark.parametrize(("question", "has"), [("what is a document", "3 documents"), ("What is a board?", "3 boards"), ("what is a space", "Default space")])
+def test_statistics_which_has_no_word_for_it_says_which_there_are(ask, client, question, has):
+    """Chat explains the word; the counts said "Your pictures, files and recordings take 33 MB" to the last of these."""
+    said = client.post("/statistics/ask", json={"question": question}).json()["text"]
+    assert has in said, said
+
+
+def test_a_question_makes_no_pattern_the_one_before_it_made(ask, session, monkeypatch):
+    """Eighteen kinds read for each question filled the 512 patterns `re` keeps, and 40 ms went on making them again."""
+    query_answer.answer("and why so", session, dt.datetime(2026, 12, 13, 10, 0))
+    made, real = [], re.compile
+    monkeypatch.setattr(re, "compile", lambda pattern, flags=0: made.append(pattern) or real(pattern, flags))
+    query_answer.answer("so why is that", session, dt.datetime(2026, 12, 13, 10, 0))
+    assert len(made) < 10, made[:20]

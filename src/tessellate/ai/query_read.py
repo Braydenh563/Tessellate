@@ -240,7 +240,7 @@ def plain(question: str) -> str:
     #: "1917: what was ...", a line of a numbered list pasted with its number.
     text = re.sub(r"^\d+: (?=[a-z])", "", " ".join((question or "").lower().split()))
     for pattern, said in _SAME:
-        text = re.sub(pattern, said, text)
+        text = query_layout.kept(pattern).sub(said, text)
     text = re.sub(r"[?!;]+", " ", text)
     text = " ".join(re.sub(r"(?<![.,])[.,]+(?=\s|$)", " ,", text).strip(" ,.").split())
     return _days_written(text) if "day" in text else text
@@ -364,7 +364,7 @@ class _Reading:
         return self.plan
 
     def _quoted(self) -> None:
-        if found := self.words.take(re.compile(r"(?:\b(?:(?:that )?(?:say|mention|contain|have|use)s?|with|containing|mentioning|about) (?:the (?:words?|phrase) )?)?\"(?P<what>[^\"]+)\"")):
+        if found := self.words.take(query_layout.kept(r"(?:\b(?:(?:that )?(?:say|mention|contain|have|use)s?|with|containing|mentioning|about) (?:the (?:words?|phrase) )?)?\"(?P<what>[^\"]+)\"")):
             self.add("", "quotes", found["what"], f"that mention \u201c{found['what']}\u201d")
         if found := self.words.take(r"(?:(?:that |which )?(?:say|have|has|use|contain|mention|include)s?|with|containing|mentioning|using) the (?:words?|phrase) (?P<what>[\w'-]+)"):
             self.add("", "says", found["what"], f"that mention {found['what']}")
@@ -601,7 +601,7 @@ class _Reading:
             self.words.take(r"(?:whose |has a |have a )?birthdays?(?: is| are| fall| falls)?")
             return "birthday"
         for key in ("done_at", "updated_at", "last_opened_at", "used_on"):
-            if key in self.fields and re.search(rf"\b(?:{_VERBS[key]})\b", near):
+            if key in self.fields and query_layout.kept(rf"\b(?:{_VERBS[key]})\b").search(near):
                 return key
         if due and re.search(r"\b(?:made?|make|created?|wrote|written|added?|set(?! for))\b", near):
             return "created_at"
@@ -712,7 +712,7 @@ class _Reading:
         kind = next((k for k in ("mime", "file_type", "link_type") if k in self.fields), "")
         if kind and self.words.take(r"(?:what|which)(?: different)? (?:kinds?|types?|sorts?|formats?) of"):
             self.plan = replace(self.plan, group=kind)
-        self.words.take(re.compile(r"^(?:split|group|break|sort|divide)(?: up)? (?=.* (?:by|into|per)\b)"))
+        self.words.take(query_layout.kept(r"^(?:split|group|break|sort|divide)(?: up)? (?=.* (?:by|into|per)\b)"))
         if not _AVERAGE.search(self.words.text) and self.words.take(rf"{_PER} {_any_of(self.kind.called)}(?: (?:have|has|got|hold|holds|contains?))?"):
             self.plan, self.named = replace(self.plan, group="each"), True
         if found := self.words.take(rf"(?:{_PER}|(?:which|what) (?=(?:day of the week|weekday|month|year|day)\b(?! (?:is|are)\b)))(?: |(?<= ))(?P<what>{_any_of(_GRAINS)})(?: (?:of|in|over|during) (?:the|that|this) \w+)?"):
@@ -865,9 +865,9 @@ class _Reading:
     def _how_many_first(self, what: str, end: str) -> int:
         """ "Which tags do I use most", "my newest notes", "which notes are the longest" are of a few of them, "which tag" of one."""
         many, end = re.escape(self.kind.many), re.escape(end.strip())
-        if re.search(rf"\b{end} (?:\w+ )?{many}\b|\b(?:which|what) (?:\w+ )?{many} (?:are|were) {end}\b", self.asked):
+        if query_layout.kept(rf"\b{end} (?:\w+ )?{many}\b|\b(?:which|what) (?:\w+ )?{many} (?:are|were) {end}\b").search(self.asked):
             return _A_FEW
-        return _A_FEW if what == "count" and re.search(rf"\b(?:which|what) {many}\b|\bmy (?:\w+ ){{0,2}}{many}\W*$", self.asked) else 1
+        return _A_FEW if what == "count" and query_layout.kept(rf"\b(?:which|what) {many}\b|\bmy (?:\w+ ){{0,2}}{many}\W*$").search(self.asked) else 1
 
     def _ranked_by(self, what: str) -> str:
         """The field "longest", "newest" or "most" puts the rows in order by."""
@@ -895,7 +895,7 @@ class _Reading:
                 continue
             known = self._names_alone(key)
             #: "Tagged running or health" with no tag health: the second is no place to be in as well as the first.
-            if known and self.conds and re.search(rf"\bor (?:the )?(?:{_any_of(known)})", self.words.text):
+            if known and self.conds and query_layout.kept(rf"\bor (?:the )?(?:{_any_of(known)})").search(self.words.text):
                 continue
             if known and (found := self._value_run("", key)):
                 self._valued_as(key, found["what"], False, {"tags": "tagged", "file_type": "of type", "mime": "of type", "location": "at"}.get(key, "in"))
@@ -1038,7 +1038,7 @@ def _in_turn(text: str, said: list[str]) -> list[str]:
     text = _ALL_OF.sub("", text)
     if len(said) > 1 and _AVERAGE.search(text) and (_EACH.search(text) or re.search(r"\bnumber of \w+ (?:of|in)\b", text)):
         said = [*said[1:], said[0]]
-    return ["note", *said] if said and set(said) <= {"tag", "category", "space"} and (_EACH.search(text) or re.search(rf"\b{_LACK} |\bnot in\b", text)) else said
+    return ["note", *said] if said and set(said) <= {"tag", "category", "space"} and (_EACH.search(text) or query_layout.kept(rf"\b{_LACK} |\bnot in\b").search(text)) else said
 
 
 def _best(text: str, book: Book, keys: Iterable[str], before: Plan | None = None) -> tuple[_Reading | None, list[_Reading]]:
@@ -1103,7 +1103,7 @@ def _enough(one: _Reading, text: str, said: bool) -> bool:
 
 def _nobody_asked(plan: Plan, text: str) -> bool:
     """"Who am I going with" names no contact and asks nothing of one; "who is coming for Christmas" gives only a day."""
-    if plan.conds and all(c.op == "within" for c in plan.conds) and not re.search(rf"\b(?:{_VERBS['created_at']}|birthdays?)\b", text):
+    if plan.conds and all(c.op == "within" for c in plan.conds) and not query_layout.kept(rf"\b(?:{_VERBS['created_at']}|birthdays?)\b").search(text):
         return True
     return not (plan.agg or plan.sort or plan.group or plan.conds) or bool(re.search(r"\b(?:write|wrote|written|mention\w*)\b", text))
 

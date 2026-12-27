@@ -71,9 +71,14 @@ def _what_it_is() -> re.Pattern[str]:
     return re.compile(rf"what(?: is|'s|s| are) an? (?:{named})|(?:what|where)(?: is|'s|s)(?: on)? the (?:mind ?map|map|board|whiteboard)")
 
 
+def asks_what_it_is(question: str) -> bool:
+    """Chat has a word for each ("a board is a pannable canvas"); Statistics, which has none, says which there are."""
+    return bool(_what_it_is().fullmatch(query_read.plain(question).strip(" ?.")))
+
+
 def _another_readers(text: str, before: Plan | None) -> bool:
     """How to do a thing, a run of days, an order, and what "it" or "that" is with nothing here before it."""
-    if _NOT_ROWS.search(text) or _ordered().match(text) or intent.asks_the_kind(text) or _what_it_is().fullmatch(text.strip(" ?.")):
+    if _NOT_ROWS.search(text) or _ordered().match(text) or intent.asks_the_kind(text):
         return True
     if _HOW_MANY_THAT.match(text):
         return before is None or before.agg == "tell"

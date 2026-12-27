@@ -416,13 +416,14 @@ class _Teller:
 
     def order(self) -> str:
         plan = self.plan
+        finished = any(c.key == "done" and c.op == "true" for c in plan.conds)
         if plan.sort:
             pair = {"words": ("longest first", "shortest first"), "things": ("biggest first", "smallest first"), "updated_at": ("last changed first", "longest unchanged first"), "created_at": ("newest first", "oldest first"), "due_at": ("latest first", "soonest first"), "target_date": ("latest first", "soonest first"), "_title": ("Z to A", "A to Z"), "next_birthday": ("last first", "the next one first"), "notes": (("most used first", "least used first") if plan.kind == "tag" else ("most first", "fewest first"))}.get(plan.sort) or tuple(f"{end} first" for end in _ENDS.get(plan.sort, ("most", "fewest")))
             #: What is finished is no longer coming up: the first of it is the oldest.
-            if plan.sort == "due_at" and not plan.down and any(c.key == "done" and c.op == "true" for c in plan.conds):
+            if plan.sort == "due_at" and not plan.down and finished:
                 return ", oldest first"
             return f", {pair[0 if plan.down else 1]}"
-        if any(c.key == "done" and c.op == "true" for c in plan.conds):
+        if finished:
             return ", latest first"
         if any(c.key == "updated_at" and c.op == "within" for c in plan.conds):
             return ", last changed first"
