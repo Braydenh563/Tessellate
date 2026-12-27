@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A board card whose note starts with a picture shows its words under it; a canvas keeps group and line colours.
 - A folder this notebook exported is recognised by From Obsidian, and a page changed outside the app updates its note (its old words stay in History, and Undo puts them back).
 - Settings: while it loads, the window is never taller than the screen, and the account facts keep their room as they are read again.
 - Chat: "what did I write about revision?" (or flashcards, or entities) finds the notes on that subject; it listed the app's own records of that name.
