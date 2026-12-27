@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 15 | 0 | 0 | 21 | 15 |
 | timeline | 0 | 14 | 0 | 0 | 3 | 14 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 55 | 9 | 0 | 17 | 64 |
-| all | 0 | 108 | 16 | 1 | 97 | 124 |
+| general | 0 | 57 | 9 | 0 | 17 | 66 |
+| all | 0 | 110 | 16 | 1 | 97 | 126 |
 
 ## Dispatch
 
@@ -168,6 +168,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-12402** `general` open, S: Import preview cuts a very long title mid-letter with no ellipsis. From w-importback-1227. Evidence: blind test, 1440 and 390
 - [ ] **L-general-12403** `general` open, S: A zip-imported note card says 'Linked by 1 note' while Connections says 'Mentioned, not linked'. From w-importback-1227. Evidence: blind test, Loose thought note
 - [ ] **L-general-12404** `general` open, S: Import Obsidian takes a folder only: a zipped vault has to go through Import files. From w-importback-1227. Evidence: blind test; see the zip title row
+- [ ] **L-general-12950** `general` open, S: Make all private also seals boards, while its question and its answer say only notes. From w-importundo-1227. Evidence: entry/manager_private.py make_all_private takes every Entry, boards too; the question and the answer say notes
+- [ ] **L-general-12951** `general` open, S: An import's Undo also keeps an imported note that only lost a link from another one, and counts it as changed. From w-importundo-1227. Evidence: entry/touched.py PARTS notes, entry_links target: rewriting Beds took its link to Roses away, and the Undo kept Roses too, said as changed since
 
 ## Owner calls
 
