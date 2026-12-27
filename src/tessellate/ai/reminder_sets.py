@@ -59,8 +59,7 @@ def described(session: Session, phrase: str, now: datetime) -> tuple[list[dict],
     if not isinstance(plan, Plan) or plan.kind != "reminder" or plan.agg or plan.group or plan.part or plan.sides:
         return None
     ids = {row["id"] for row in query_run.run(plan, book).rows}
-    first, after = (" ".join(c.said for c in plan.conds if bool(c.first) is lead and c.said) for lead in (True, False))
-    return [i for i in task_acts._reminders(session, False) if i["id"] in ids], f"{first + ' ' if first else ''}reminders{' ' + after if after else ''}"  # noqa: SLF001
+    return [i for i in task_acts._reminders(session, False) if i["id"] in ids], query_kinds.noun_of(plan.conds, "reminders")  # noqa: SLF001
 
 
 def _chosen(session: Session, parsed: dict, helpers: dict, now: datetime) -> tuple[list[dict], str]:

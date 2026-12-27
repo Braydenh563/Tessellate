@@ -239,11 +239,16 @@ class _Set:
     def noun(self, n: int) -> str:
         return " ".join(filter(None, ["archived" if self.archived else "", self.first, "note" if n == 1 else "notes", self.after]))
 
+    def _the_one(self, title: str) -> str:
+        only = f"the {self.lead} one" if self.lead else ""
+        if not (self.lead or self.but or self.whole) and self.found == 1:
+            only = " ".join(filter(None, ("the only", self.first, "one", self.after)))
+        return f"the note “{title}”, {only}," if only else f"the note “{title}”"
+
     def said(self, title: str) -> str:
         n, of = len(self.rows[:CHANGE_MAX]), len(self.rows)
         if n == 1:
-            only = f", the only {'one' if not self.first else self.first + ' one'}{' ' + self.after if self.after else ''}" if self.found == 1 and not (self.lead or self.but or self.whole) else f", the {self.lead} one" if self.lead else ""
-            return f"the note “{title}”{only}{',' if only else ''}"
+            return self._the_one(title)
         count = f"{n} of {of}" if of > n else f"all {n}" if self.whole and self.found == n and not self.but else str(n)
         return f"{'the ' if self.lead else ''}{count} {self.lead + ' ' if self.lead else ''}{self.noun(n)}{', leaving out ' + self.but + ',' if self.but else ''}"
 
@@ -257,13 +262,18 @@ def _has(row: dict, tags: list[str]) -> set[str]:
     return held & {t.casefold() for t in tags}
 
 
+def _still_to_tag(parsed: dict, rows: list[dict]) -> tuple[list[dict], str]:
+    tags = parsed.get("tags") or []
+    if parsed["intent"] == "untag":
+        return [r for r in rows if (r.get("tags") if parsed.get("every_tag") else _has(r, tags))], ""
+    return [r for r in rows if len(_has(r, tags)) < len({t.casefold() for t in tags})], f"tagged {_hashed(tags)}"
+
+
 def _still_to_do(parsed: dict, rows: list[dict]) -> tuple[list[dict], str]:
     """(the notes the act would change, what the rest already are)."""
-    intent, tags = parsed["intent"], parsed.get("tags") or []
-    if intent in ("tag", "tag_many"):
-        return [r for r in rows if len(_has(r, tags)) < len({t.casefold() for t in tags})], f"tagged {_hashed(tags)}"
-    if intent == "untag":
-        return [r for r in rows if (r.get("tags") if parsed.get("every_tag") else _has(r, tags))], ""
+    intent = parsed["intent"]
+    if intent in ("tag", "tag_many", "untag"):
+        return _still_to_tag(parsed, rows)
     if intent in ("pin", "unpin"):
         return [r for r in rows if bool(r.get("pinned")) != (intent == "pin")], "in Favourites" if intent == "pin" else ""
     if intent == "move":
@@ -272,14 +282,27 @@ def _still_to_do(parsed: dict, rows: list[dict]) -> tuple[list[dict], str]:
     return rows, ""
 
 
+def _tag_act(parsed: dict, rows: list[dict], what: str) -> tuple[str, list[dict]]:
+    ids, tags = [r["id"] for r in rows], parsed.get("tags") or []
+    if parsed["intent"] != "untag":
+        return f"Tag {what} {_hashed(tags)}", [{"name": "tag_note", "arguments": {"note_ids": ids, "add": tags}}]
+    if parsed.get("every_tag"):
+        return f"Take every tag off {what}", [{"name": "tag_note", "arguments": {"note_ids": ids, "remove": sorted({t for r in rows for t in r["tags"]})}}]
+    return f"Take {_hashed(tags)} off {what}", [{"name": "tag_note", "arguments": {"note_ids": ids, "remove": tags}}]
+
+
+def _move_act(session: Session, parsed: dict, ids: list[int], what: str, existing) -> tuple[str, list[dict]]:  # noqa: ANN001
+    if parsed.get("space"):
+        return f"Move {what} to the {parsed['space']} space", [{"name": "move_notes", "arguments": {"ids": ids, "space": parsed["space"]}}]
+    held = existing(session, parsed["category"])
+    return f"Move {what} to {held or parsed['category']}{'' if held else ' (a new category)'}", [{"name": "move_notes", "arguments": {"ids": ids, "category": held or parsed["category"]}}]
+
+
 def _act(session: Session, parsed: dict, rows: list[dict], what: str, existing) -> tuple[str, list[dict]]:  # noqa: ANN001
     """(the card's label, its steps)."""
-    intent, ids, tags = parsed["intent"], [r["id"] for r in rows], parsed.get("tags") or []
-    if intent in ("tag", "tag_many"):
-        return f"Tag {what} {_hashed(tags)}", [{"name": "tag_note", "arguments": {"note_ids": ids, "add": tags}}]
-    if intent == "untag":
-        gone = sorted({t for r in rows for t in r["tags"]}) if parsed.get("every_tag") else tags
-        return f"Take {'every tag' if parsed.get('every_tag') else _hashed(tags)} off {what}", [{"name": "tag_note", "arguments": {"note_ids": ids, "remove": gone}}]
+    intent, ids = parsed["intent"], [r["id"] for r in rows]
+    if intent in ("tag", "tag_many", "untag"):
+        return _tag_act(parsed, rows, what)
     if intent in ("archive", "unarchive"):
         label = f"Archive {what}" if intent == "archive" else f"Bring back {what} from the Archive"
         return label, [{"name": "archive_note", "arguments": {"note_ids": ids, "archived": intent == "archive"}}]
@@ -288,10 +311,7 @@ def _act(session: Session, parsed: dict, rows: list[dict], what: str, existing) 
         return label, [{"name": "pin_note", "arguments": {"note_id": i, "pinned": intent == "pin"}} for i in ids]
     if intent == "delete":
         return f"Move {what} to the bin", [{"name": "delete_note", "arguments": {"note_id": i}} for i in ids]
-    if parsed.get("space"):
-        return f"Move {what} to the {parsed['space']} space", [{"name": "move_notes", "arguments": {"ids": ids, "space": parsed["space"]}}]
-    held = existing(session, parsed["category"])
-    return f"Move {what} to {held or parsed['category']}{'' if held else ' (a new category)'}", [{"name": "move_notes", "arguments": {"ids": ids, "category": held or parsed["category"]}}]
+    return _move_act(session, parsed, ids, what, existing)
 
 
 def _none(parsed: dict, described: _Set, state: str) -> str:
@@ -321,6 +341,28 @@ def not_read(parsed: dict) -> dict:
     return {"line": f"I could not tell which notes “{parsed['phrase']}” means. Name them by a time, a tag, a category or a word in them, like “my notes from last week”."}
 
 
+def _the_older_readers(asked: Plan | None, named: str, book: query_kinds.Book) -> bool:
+    """Whether a phrase the older reader takes too is its own: one not read here, a word to search for, or a title."""
+    return asked is None or _by_words(asked, named) or _is_a_title(named, book)
+
+
+def _too_many(parsed: dict, asked: Plan, named: str) -> dict | None:
+    """What is said to an act on every note there is: never a delete, and the rest only when all of them was said."""
+    if asked.conds or asked.limit:
+        return None
+    if parsed["intent"] == "delete":
+        return {"line": DELETE_ALL_LINE}
+    if not _EVERY.match(named):
+        return {"line": "Which notes? Say them by a time, a tag, a category or a word in them, like “my notes from last week”, or say all my notes."}
+    return None
+
+
+def _which_one(rows: list[dict], described: _Set, named: str) -> dict:
+    """"The note from yesterday", where there are three."""
+    titles = ", ".join(f"“{r['_title']}”" for r in rows[:5]) + (f" and {len(rows) - 5} more" if len(rows) > 5 else "")
+    return {"line": f"{len(rows)} {described.noun(2)}: {titles}. Which one? Say its title, or say all of them, like “my {named.split(' ', 1)[1].replace('note', 'notes', 1)}”."}
+
+
 def plan(session: Session, parsed: dict, helpers: dict, now: datetime) -> dict | None:
     """The card for the set, or what there is instead; None when the phrase is the older reader's."""
     phrase = parsed["phrase"]
@@ -331,25 +373,26 @@ def plan(session: Session, parsed: dict, helpers: dict, now: datetime) -> dict |
     archived = parsed["intent"] == "unarchive" or bool(_ARCHIVED.search(named))
     book = _book(session, now, archived)
     asked = _planned(named, book)
-    if asked is None:
-        return None if parsed["older"] and not cut else not_read(parsed)
-    if parsed["older"] and not cut and (_by_words(asked, named) or _is_a_title(named, book)):
+    if parsed["older"] and not cut and _the_older_readers(asked, named, book):
         return None
-    if not asked.conds and not asked.limit and not cut and not archived:
-        if parsed["intent"] == "delete":
-            return {"line": DELETE_ALL_LINE}
-        if not _EVERY.match(named):
-            return {"line": "Which notes? Say them by a time, a tag, a category or a word in them, like “my notes from last week”, or say all my notes."}
+    if asked is None:
+        return not_read(parsed)
+    if not (cut or archived) and (stopped := _too_many(parsed, asked, named)):
+        return stopped
+    return _over(session, parsed, asked, book, helpers, named, cut.group("but") if cut else "", archived=archived)
+
+
+def _over(session: Session, parsed: dict, asked: Plan, book: query_kinds.Book, helpers: dict, named: str, leaving: str, *, archived: bool) -> dict:
+    """The card over the notes `asked` finds, less the ones left out."""
     rows, but = query_run.run(asked, book).rows, ""
-    if cut:
-        out, but = _left_out(session, cut.group("but"), book, helpers)
+    if leaving:
+        out, but = _left_out(session, leaving, book, helpers)
         if not out:
-            return {"line": f"I found no note to leave out by “{cut.group('but')}”, so nothing is planned. Say its title, or leave that part off."}
+            return {"line": f"I found no note to leave out by “{leaving}”, so nothing is planned. Say its title, or leave that part off."}
         rows = [r for r in rows if r["id"] not in out]
     described = _Set(asked, rows, but, archived and parsed["intent"] != "unarchive")
     if _THE_ONE.match(named) and len(rows) > 1:
-        titles = ", ".join(f"“{r['_title']}”" for r in rows[:5]) + (f" and {len(rows) - 5} more" if len(rows) > 5 else "")
-        return {"line": f"{len(rows)} {described.noun(2)}: {titles}. Which one? Say its title, or say all of them, like “my {named.split(' ', 1)[1].replace('note', 'notes', 1)}”."}
+        return _which_one(rows, described, named)
     todo, state = _still_to_do(parsed, rows)
     if not todo:
         return {"line": _none(parsed, described, state)}

@@ -677,3 +677,9 @@ def book(session: Session, now: datetime) -> Book:
         _BOOKS.pop(next(iter(_BOOKS)))
     _BOOKS[where] = (seen, made)
     return made
+
+
+def noun_of(conds: Iterable, noun: str) -> str:
+    """The noun with what is said of it round it: "empty notes from January", "low priority reminders"."""
+    first, after = (" ".join(c.said for c in conds if bool(c.first) is lead and c.said) for lead in (True, False))
+    return " ".join(filter(None, (first, noun, after)))

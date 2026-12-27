@@ -12,7 +12,7 @@ import pytest
 
 from tessellate.core.database import Contact, Goal, GoalItem, Reminder
 from tessellate.entry import manager
-from tests._chat_acts import ask
+from tests._chat_acts import ask, events
 from tests._clock import pin_clock
 
 NOW = datetime(2026, 12, 23, 10, 0)
@@ -108,6 +108,20 @@ def test_goals_are_compared_by_their_steps(client, goals, sentence, first):
     assert first in line.split("\n")[0], line
     assert "3 of 4" in line and "75%" in line and "1 of 5" in line, line
     assert "Paint the hall" in line and "no steps" in line
+
+
+def test_a_second_question_is_still_the_notebooks(client, growing, goals):
+    """In a running chat "how do my goals compare" opened the Guide, which has it as an example (seen live)."""
+    before = [{"question": "are my notes getting longer", "answer": "Yes.", "used": "notes"}]
+    for sentence, words in (("how do my goals compare", "3 of 4"), ("am i writing more or less each month", "so far"), ("longest title", "characters")):
+        line, _ = ask(client, sentence, before)
+        assert words in line and "Where:" not in line, line
+
+
+@pytest.mark.parametrize("sentence", ["how do my goals compare", "what are my notes missing", "who do i have more details for", "3 random notes"])
+def test_they_are_labelled_as_from_the_notes(client, gaps, goals, sentence):
+    used = [e["used"] for e in events(client, sentence) if e.get("type") == "source"]
+    assert used == ["notes"], used
 
 
 def test_no_goals_is_said(client, session):

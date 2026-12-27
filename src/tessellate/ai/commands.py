@@ -464,13 +464,18 @@ def read(text: str, now: datetime, locale: str | None = None) -> dict | None:
     if binned:
         command = f"delete {binned.group(1)}"
     #: Ordinary phrasings restated first, the words as typed after (L-chat-531, `act_synonyms`).
-    found = next((f for said in (act_synonyms.restate(command), command) if said and (f := _every_act(said, now, locale) or _read_folded(said, question, polite, urgent, now, locale))), None)
-    lead = casual_lead(command)
-    if found is None and lead:
-        found = _read_folded(command[len(lead):].lstrip(" ,"), question, True, urgent, now, locale)
-    if not question or polite:
-        found = table_sets.read((act_synonyms.restate(command), command, command[len(lead or ""):].lstrip(" ,")), found)
-    return None if found and _not_the_whole(found["intent"], text, command) else found
+    restated, said_plain = act_synonyms.restate(command), command[len(casual_lead(command) or ""):].lstrip(" ,")
+    found = next((f for said in (restated, command) if said and (f := _every_act(said, now, locale) or _read_folded(said, question, polite, urgent, now, locale))), None)
+    if found is None and casual_lead(command):
+        found = _read_folded(said_plain, question, True, urgent, now, locale)
+    return _of_a_set(found, (restated, command, said_plain), text, asks=bool(question and not polite))
+
+
+def _of_a_set(found: dict | None, readings: tuple[str | None, ...], text: str, *, asks: bool) -> dict | None:
+    """The act found, or the same act over the notes a phrase describes (`table_sets`)."""
+    if not asks:
+        found = table_sets.read(readings, found)
+    return None if found and _not_the_whole(found["intent"], text, str(readings[1])) else found
 
 
 #: "call Anna": a bare imperative to a person, a task not a search. A name as typed (capitalised), a kin

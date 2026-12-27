@@ -56,8 +56,7 @@ def _notes_of(phrase: str, book: Book) -> tuple[list[dict], str] | None:
     for said in (phrase, re.sub(r"^(?:(?:my|the|all|of)\s+)*(.+?)\s+(notes|entries)$", r"notes about \1", phrase, flags=re.I)):
         plan = query_answer.understood(said, book)
         if isinstance(plan, Plan) and plan.kind == "note" and not (plan.agg or plan.group or plan.sides):
-            first, after = (" ".join(c.said for c in plan.conds if bool(c.first) is lead) for lead in (True, False))
-            return query_run.run(plan, book).rows, " ".join(filter(None, (first, "notes", after)))
+            return query_run.run(plan, book).rows, query_kinds.noun_of(plan.conds, "notes")
     return None
 
 
@@ -173,12 +172,20 @@ def _words(row: dict) -> int:
 
 
 def _trend(text: str, book: Book, now: datetime) -> Told | None:
+    return _longer(text, book) or _changed(text, book, now) or _more(text, book, now)
+
+
+def _longer(text: str, book: Book) -> Told | None:
     if found := _LENGTH.match(text) or _LENGTH_I.match(text):
         which = _notes_of(found["x"], book)
         if which is None:
             return None
         either, up = " or " in text, bool(re.fullmatch(_UP, found["way"], re.I))
         return _per_note(which[0], which[1], _words, "words", ("Longer", "Shorter"), up=up, either=either)
+    return None
+
+
+def _changed(text: str, book: Book, now: datetime) -> Told | None:
     if _CHANGED.match(text):
         rows = book.rows("note")
         made, long = _amount(rows, query_kinds.KINDS["note"], now, up=True, either=True), _per_note(rows, "notes", _words, "words", ("Longer", "Shorter"), up=True, either=True)
@@ -187,6 +194,10 @@ def _trend(text: str, book: Book, now: datetime) -> Told | None:
         return Told(f"**How many.** {made.text}\n\n**How long.** {long.text}", ["What are my longest notes?"])
     if found := _GROWING.match(text):
         return _amount(book.rows("note"), query_kinds.KINDS["note"], now, up=found["way"].lower() == "growing", either=False)
+    return None
+
+
+def _more(text: str, book: Book, now: datetime) -> Told | None:
     found = _AMOUNT.match(text)
     if not found:
         return None
@@ -208,31 +219,51 @@ _AHEAD = lazy_compile(rf"^{_WHICH} (?:(?:is|are|am i) )?(?:the )?(?:furthest|far
 _BEHIND = lazy_compile(rf"^{_WHICH} (?:(?:is|are|am i) )?(?:the )?(?:furthest|farthest|most) (?:behind|from\b.*)$|^{_WHICH} (?:is|are) (?:the )?least\b.*$|^{_WHICH} needs? (?:the )?most (?:work|attention|effort)$", re.IGNORECASE)
 
 
+def _readable(book: Book, key: str, kind: str = "") -> list[dict]:
+    """The rows of a kind an answer may name, of one sort of them where it is said ("goal", not a list)."""
+    return [row for row in book.rows(key) if not row.get("is_private") and (not kind or row.get("kind", kind) == kind)]
+
+
+def _share(row: dict) -> float:
+    return row["steps_done"] / len(row["steps"]) if row["steps"] else -1.0
+
+
+def _progress(row: dict) -> str:
+    return f"{row['steps_done']} of {len(row['steps'])} steps done ({_share(row):.0%})" if row["steps"] else "no steps yet"
+
+
+def _goal_table(rows: list[dict]) -> str:
+    cells = [(_link(r), _progress(r), f"{r['target_date']:%-d %B %Y}" if r.get("target_date") else "") for r in rows]
+    dated = 3 if any(day for *_, day in cells) else 2
+    return _table(("Goal", "Progress", "Due")[:dated], [row[:dated] for row in cells])
+
+
+def _goal_lead(stepped: list[dict], behind: bool) -> str:
+    """Which goal is first of those asked for, or the ones level with it."""
+    pick, way = (stepped[-1], "furthest behind") if behind else (stepped[0], "furthest along")
+    level = [row for row in stepped if _share(row) == _share(pick)]
+    if len(level) == 1:
+        return f"{_link(pick)} is {way}: {_progress(pick)}."
+    return f"{_some(level)} are level, {way}, at {_share(pick):.0%}."
+
+
 def _goals(text: str, book: Book) -> Told | None:
     behind = bool(_BEHIND.match(text))
     if not (behind or _GOALS.match(text) or _AHEAD.match(text)):
         return None
-    every = [row for row in book.rows("goal") if row.get("kind") != "list" and not row.get("is_private")]
-    rows = [row for row in every if not row["done"]]
-    if not rows:
-        return Told("You have no goals yet." if not every else f"You have no goals open: {'the one you had is' if len(every) == 1 else f'all {len(every)} are'} finished.")
-    share = lambda row: row["steps_done"] / len(row["steps"]) if row["steps"] else -1.0  # noqa: E731
-    rows.sort(key=lambda row: (-share(row), str(row["_title"]).lower()))
-    stepped = [row for row in rows if row["steps"]]
-    done = lambda row: f"{row['steps_done']} of {len(row['steps'])} steps done ({share(row):.0%})" if row["steps"] else "no steps yet"  # noqa: E731
-    if not stepped:
-        lead = f"None of your {_n(len(rows), 'open goal')} has steps, so there is no progress to compare." if len(rows) > 1 else f"{_link(rows[0])} is your only open goal, and it has no steps yet."
-        return Told(lead + ("\n\n" + "\n".join(f"- {_link(r)}" for r in rows) if len(rows) > 1 else ""))
-    pick = stepped[-1] if behind else stepped[0]
-    level = [row for row in stepped if share(row) == share(pick)]
-    way = "furthest behind" if behind else "furthest along"
+    every = _readable(book, "goal", kind="goal")
+    if not (rows := sorted((row for row in every if not row["done"]), key=lambda row: (-_share(row), str(row["_title"]).lower()))):
+        return Told(f"You have no goals open: {_n(len(every), 'goal')} finished." if every else "You have no goals yet.")
+    return Told(_beside(rows, behind))
+
+
+def _beside(rows: list[dict], behind: bool) -> str:
     if len(rows) == 1:
-        return Told(f"{_link(pick)} is your only open goal: {done(pick)}.")
-    lead = f"{_link(pick)} is {way}: {done(pick)}." if len(level) == 1 else f"{_some(level)} are level, {way}: {done(pick)}{' each' if len({len(r['steps']) for r in level}) == 1 else ' and so on'}."
-    dated = any(row.get("target_date") for row in rows)
-    day = lambda row: f"{row['target_date']:%-d %B %Y}" if row.get("target_date") else ""  # noqa: E731
-    table = _table(("Goal", "Progress", *(("Due",) if dated else ())), [(_link(r), done(r), *((day(r),) if dated else ())) for r in (reversed(rows) if behind else rows)])
-    return Told(f"{lead}\n\n{table}")
+        return f"{_link(rows[0])} is your only open goal: {_progress(rows[0])}."
+    stepped = [row for row in rows if row["steps"]]
+    if not stepped:
+        return f"None of your {len(rows)} open goals has steps, so there is no progress to compare.\n\n" + "\n".join(f"- {_link(r)}" for r in rows)
+    return f"{_goal_lead(stepped, behind)}\n\n{_goal_table(list(reversed(rows)) if behind else rows)}"
 
 
 # --- what is missing, and what is unfinished ---------------------------------------------------
@@ -254,8 +285,21 @@ _EXPECTED: dict[str, tuple[tuple[str, str, str], ...]] = {
 }
 
 
-def _has_line(n: int, lack: str, rows: list[dict]) -> str:
-    return f"- **{n} {'has' if n == 1 else 'have'} {lack}**: {_some(rows)}"
+def _bare_notes(rows: list[dict]) -> list[dict]:
+    """The notes that hold a title and nothing else, newest first."""
+    return [r for r in reversed(rows) if not (_words(r) or r.get("boxes") or r.get("files"))]
+
+
+def _lacks(kind: str, rows: list[dict]) -> list[tuple[int, str, str]]:
+    """(how many, the line, the question that lists them) for each thing some of them lack, the most first."""
+    out = []
+    for key, lack, ask in _EXPECTED[kind]:
+        without = [r for r in reversed(rows) if not r.get(key)]
+        out.append((without, lack, ask))
+    if kind == "note":
+        out.append((_bare_notes(rows), "nothing but a title", "Which notes are empty?"))
+    lines = [(len(some), f"- **{len(some)} {'has' if len(some) == 1 else 'have'} {lack}**: {_some(some)}", ask) for some, lack, ask in out if some]
+    return sorted(lines, key=lambda line: -line[0])
 
 
 def _missing(text: str, book: Book) -> Told | None:
@@ -266,52 +310,58 @@ def _missing(text: str, book: Book) -> Told | None:
     kind = query_kinds.KINDS["note"] if said == "notebook" else _kind_of(said)
     if kind is None or kind.key not in _EXPECTED:
         return None
-    rows = [r for r in book.rows(kind.key) if not (r.get("is_private") or r.get("done"))]
+    rows = [r for r in _readable(book, kind.key) if not r.get("done")]
     if not rows:
         return Told(f"You have no {kind.many} yet.")
-    lines, asks = [], []
-    for key, lack, ask in _EXPECTED[kind.key]:
-        without = [r for r in rows if not r.get(key)]
-        if without:
-            lines.append((len(without), _has_line(len(without), lack, list(reversed(without)))))
-            asks.append(ask)
-    if kind.key == "note" and (bare := [r for r in rows if not _words(r) and not r.get("boxes") and not r.get("files")]):
-        lines.append((len(bare), f"- **{len(bare)} {'has' if len(bare) == 1 else 'have'} nothing but a title**: {_some(list(reversed(bare)))}"))
-        asks.append("Which notes are empty?")
+    return _gaps(rows, kind)
+
+
+def _gaps(rows: list[dict], kind: query_kinds.Kind) -> Told:
     of = f"your {_n(len(rows), kind.one, kind.many)}" if len(rows) > 1 else f"your one {kind.one}"
-    if not lines:
+    if not (lines := _lacks(kind.key, rows)):
         whole = realise.listed([lack.removeprefix("no ") for _, lack, _ in _EXPECTED[kind.key]])
-        return Told(f"Nothing that I can see: {of} {'have' if len(rows) > 1 else 'has'} a {whole}." if kind.key != "reminder" else f"Nothing that I can see in {of}.")
-    lines.sort(key=lambda line: -line[0])
-    return Told(f"Of {of}, this is what is missing:\n\n" + "\n".join(line for _, line in lines), [a for a in asks if a][:3])
+        return Told(f"Nothing that I can see: {of} {'have' if len(rows) > 1 else 'has'} a {whole}.")
+    return Told(f"Of {of}, this is what is missing:\n\n" + "\n".join(line for _, line, _ in lines), [ask for _, _, ask in lines if ask][:3])
+
+
+def _open_notes(book: Book) -> list[str]:
+    notes = book.rows("note")
+    lines = [f"- {_link(row)}: {_n(len(row['left']), 'task')} left of {len(row['boxes'])}" for row in sorted(notes, key=lambda r: -len(r["left"])) if row["left"]]
+    bare = _bare_notes(notes)
+    return lines + ([f"- **Nothing but a title**: {_some(bare)}"] if bare else [])
+
+
+def _open_goals(book: Book) -> list[str]:
+    return [f"- {_link(row)}: " + (f"{row['steps_done']} of {_n(len(row['steps']), 'step')} done" if row["steps"] else f"a {row.get('kind') or 'goal'} with no steps yet")
+            for row in _readable(book, "goal") if not row["done"]]
+
+
+def _open_reminders(book: Book, now: datetime) -> list[str]:
+    waiting = [r for r in book.rows("reminder") if not r.get("done")]
+    late = [r for r in waiting if r.get("due_at") and r["due_at"].replace(tzinfo=None) < now.replace(tzinfo=None)]
+    if not waiting:
+        return []
+    return [f"- **{_n(len(waiting), 'reminder')} open**{f', {len(late)} overdue' if late else ''}: {_some(late + [r for r in waiting if r not in late])}"]
+
+
+#: An answer names this many and counts the rest.
+_SHOWN = 12
 
 
 def _unfinished(text: str, book: Book, now: datetime) -> Told | None:
     named = _WHICH_UNFINISHED.match(text)
     if not (named or _UNFINISHED.match(text)):
         return None
-    only = (named["x"] or named["y"]).lower() if named else ""
-    lines = []
-    if only != "goals":
-        notes = book.rows("note")
-        for row in sorted((r for r in notes if r["left"]), key=lambda r: -len(r["left"])):
-            lines.append(f"- {_link(row)}: {_n(len(row['left']), 'task')} left of {len(row['boxes'])}")
-        if bare := [r for r in notes if not _words(r) and not r["boxes"] and not r.get("files")]:
-            lines.append(f"- **Nothing but a title**: {_some(list(reversed(bare)))}")
-    if only != "notes":
-        for row in book.rows("goal"):
-            if not row["done"] and not row.get("is_private"):
-                lines.append(f"- {_link(row)}: {row['steps_done']} of {_n(len(row['steps']), 'step')} done" if row["steps"] else f"- {_link(row)}: a {row.get('kind') or 'goal'} with no steps yet")
-    if not only:
-        waiting = [r for r in book.rows("reminder") if not r.get("done")]
-        late = [r for r in waiting if r.get("due_at") and r["due_at"].replace(tzinfo=None) < now.replace(tzinfo=None)]
-        if waiting:
-            lines.append(f"- **{_n(len(waiting), 'reminder')} open**{f', {len(late)} overdue' if late else ''}: {_some(late + [r for r in waiting if r not in late])}")
+    if named:
+        only = (named["x"] or named["y"]).lower()
+        lines, asks, none = _open_goals(book) if only == "goals" else _open_notes(book), [], f"None of your {only} is unfinished, as far as I can see."
+    else:
+        only, lines = "", [*_open_notes(book), *_open_goals(book), *_open_reminders(book, now)]
+        asks, none = ["What is overdue?", "What are my notes missing?"], "Nothing that I can see: no note, goal or reminder of yours is unfinished."
     if not lines:
-        return Told(f"Nothing that I can see: no {only or 'note, goal or reminder'} of yours is unfinished." if not only else f"None of your {only} is unfinished, as far as I can see.")
-    shown = lines[:12]
-    more = f"\n\nand {len(lines) - 12} more." if len(lines) > 12 else ""
-    return Told(f"Here is what is unfinished{f' in your {only}' if only else ''}:\n\n" + "\n".join(shown) + more, ["What is overdue?", "What are my notes missing?"] if not only else [])
+        return Told(none)
+    more = f"\n\nand {len(lines) - _SHOWN} more." if len(lines) > _SHOWN else ""
+    return Told(f"Here is what is unfinished{f' in your {only}' if only else ''}:\n\n" + "\n".join(lines[:_SHOWN]) + more, asks)
 
 
 # --- who is known best -------------------------------------------------------------------------
@@ -328,26 +378,39 @@ def _details(row: dict) -> list[str]:
     return [said for key, said in _DETAILS if row.get(key)] + sorted(key[4:] for key, value in row.items() if key.startswith("own:") and value)
 
 
+def _details_said(row: dict) -> str:
+    held = _details(row)
+    return f"{_n(len(held), 'detail')} ({', '.join(held)})" if held else "no details"
+
+
+def _best_lead(rows: list[dict], named: bool, way: str) -> str:
+    if len(rows) == 1:
+        return f"{_link(rows[0])} is {'the only one of them in your contacts' if named else 'your only contact'}: {_details_said(rows[0])}."
+    top = [r for r in rows if len(_details(r)) == len(_details(rows[0]))]
+    if len(top) == 1:
+        return f"{_link(rows[0])}, with the {way}: {_details_said(rows[0])}."
+    return f"{_some(top)} are level with the {way}: {_n(len(_details(top[0])), 'detail')} each."
+
+
 def _known_best(text: str, book: Book) -> Told | None:
     found = _WHO.match(text)
     if not found:
         return None
     few = (found["way"] or found["way2"]).lower() in ("least", "fewer", "fewest", "less")
-    names = [w for w in re.findall(r"[\w'-]+", (found["names"] or found["names2"] or "").lower()) if w not in ("or", "and", "the", "my")]
-    rows = book.rows("contact")
-    if not rows:
+    return _by_details(book, set(re.findall(r"[\w'-]+", (found["names"] or found["names2"] or "").lower())) - {"or", "and", "the", "my"}, few)
+
+
+def _by_details(book: Book, names: set[str], few: bool) -> Told:
+    every = book.rows("contact")
+    if not every:
         return Told("You have no contacts yet.")
-    rows = [r for r in rows if not names or set(names) & set(str(r["_title"]).lower().split())]
+    rows = [r for r in every if not names or names & set(str(r["_title"]).lower().split())]
     if not rows:
-        return Told(f"None of your contacts is called {realise.listed([n.capitalize() for n in names], 'or')}.")
-    rows = sorted(rows, key=lambda r: (len(_details(r)) * (1 if few else -1), str(r["_title"]).lower()))
-    said = lambda r: f"{_n(len(_details(r)), 'detail')} ({', '.join(_details(r))})" if _details(r) else "no details"  # noqa: E731
-    top = [r for r in rows if len(_details(r)) == len(_details(rows[0]))]
-    if len(rows) == 1:
-        return Told(f"{_link(rows[0])} is the only one of them in your contacts: {said(rows[0])}." if names else f"{_link(rows[0])} is your only contact: {said(rows[0])}.")
-    way = "fewest" if few else "most"
-    lead = f"{_link(rows[0])}, with the {way}: {said(rows[0])}." if len(top) == 1 else f"{_some(top)} are level with the {way}: {_n(len(_details(top[0])), 'detail')} each."
-    return Told(f"{lead}\n\n" + "\n".join(f"- {_link(r)}: {said(r)}" for r in rows[:6]), ["What is missing from my contacts?"])
+        return Told(f"None of your contacts is called {realise.listed([n.capitalize() for n in sorted(names)], 'or')}.")
+    rows.sort(key=lambda r: (len(_details(r)) * (1 if few else -1), str(r["_title"]).lower()))
+    lead = _best_lead(rows, bool(names), "fewest" if few else "most")
+    listed = "\n\n" + "\n".join(f"- {_link(r)}: {_details_said(r)}" for r in rows[:6]) if len(rows) > 1 else ""
+    return Told(lead + listed, ["What is missing from my contacts?"])
 
 
 # --- titles by length, and picks at random -----------------------------------------------------
@@ -365,48 +428,63 @@ _AT_RANDOM = lazy_compile(rf"^{_LEAD}{_HOW_MANY} (?:of my )?{_THINGS} (?:at rand
 _MOST_PICKED = 20
 
 
+def _title_size(row: dict) -> int:
+    return len(str(row["title"]).strip())
+
+
 def _titles(text: str, book: Book) -> Told | None:
     found = _TITLES.match(text)
     if not found:
         return None
     kind = _kind_of(found["k1"] or found["k2"] or found["k3"] or "notes") or query_kinds.KINDS["note"]
-    short = (found["w1"] or found["w2"]).lower() == "shortest"
-    rows = [r for r in book.rows(kind.key) if str(r.get("title") or "").strip() and not r.get("is_private")]
+    rows = [r for r in _readable(book, kind.key) if str(r.get("title") or "").strip()]
     if not rows:
         return Told(f"None of your {kind.many} has a title yet." if book.rows(kind.key) else f"You have no {kind.many} yet.")
-    size = lambda r: len(str(r["title"]).strip())  # noqa: E731
-    rows.sort(key=lambda r: size(r) * (1 if short else -1))
-    top = [r for r in rows if size(r) == size(rows[0])]
-    way = "shortest" if short else "longest"
-    lead = f"{_link(rows[0])} has the {way} title of your {_n(len(rows), 'titled ' + kind.one, 'titled ' + kind.many)}: {_n(size(rows[0]), 'character')}." if len(top) == 1 else f"{_some(top)} have the {way} titles: {_n(size(rows[0]), 'character')} each."
-    rest = [r for r in rows if r not in top][:4]
-    return Told(lead + ("\n\nThen:\n\n" + "\n".join(f"- {_link(r)}, {size(r)}" for r in rest) if rest else ""))
+    return _by_title_size(rows, kind, (found["w1"] or found["w2"]).lower())
+
+
+def _by_title_size(rows: list[dict], kind: query_kinds.Kind, way: str) -> Told:
+    rows.sort(key=_title_size, reverse=way == "longest")
+    size = _n(_title_size(rows[0]), "character")
+    top = [r for r in rows if _title_size(r) == _title_size(rows[0])]
+    lead = f"{_link(rows[0])} has the {way} title of your {_n(len(rows), 'titled ' + kind.one, 'titled ' + kind.many)}: {size}." if len(top) == 1 else f"{_some(top)} have the {way} titles: {size} each."
+    rest = rows[len(top):len(top) + 4]
+    return Told(lead + ("\n\nThen:\n\n" + "\n".join(f"- {_link(r)}, {_title_size(r)}" for r in rest) if rest else ""))
+
+
+def _picked_from(phrase: str, kind: str, book: Book) -> Plan | None:
+    """Which things to pick from: "random notes about travel" is read as "notes about travel"."""
+    many = phrase.replace(kind, re.sub(r"y$", "ie", kind.rstrip("s")) + "s", 1)
+    plan = query_answer.understood(many, book)
+    return plan if isinstance(plan, Plan) and not (plan.agg or plan.group or plan.sides) else None
+
+
+def _pick_lead(n: int, wanted: int, of: int, one: str, many: str) -> str:
+    if n < of:
+        capped = f" (I pick {_MOST_PICKED} at most)" if wanted > _MOST_PICKED else ""
+        return f"Here {'is' if n == 1 else 'are'} {n} of your {of:,} {many}, picked at random{capped}:"
+    if n == 1:
+        return f"You have {'only ' if wanted > 1 else 'just '}1 {one}, so it is the pick:"
+    return f"You have {'only ' if n < wanted else 'just '}{n} {many}, so here are all of them, in a random order:"
 
 
 def _picked(text: str, book: Book) -> Told | None:
     found = _RANDOM.match(text) or _AT_RANDOM.match(text)
     if not found:
         return None
-    said, phrase = found["n"].lower(), found["x"]
-    wanted = int(said) if said.isdigit() else _COUNTS[said]
-    if not wanted or wanted == 1 and re.fullmatch(r"(?:\w+)", phrase):
+    wanted = int(found["n"]) if found["n"].isdigit() else _COUNTS[found["n"].lower()]
+    if wanted == 0 or wanted == 1 and re.fullmatch(r"\w+", found["x"]):
         return None  # "a random note" is `composer_kinds.picked`'s, over every kind of thing
-    many = phrase.replace(found["kind"], re.sub(r"y$", "ie", found["kind"].rstrip("s")) + "s", 1)
-    plan = query_answer.understood(many, book)
-    if not isinstance(plan, Plan) or plan.agg or plan.group or plan.sides:
+    plan = _picked_from(found["x"], found["kind"], book)
+    if plan is None:
         return None
     rows, kind = [r for r in query_run.run(plan, book).rows if not r.get("is_private")], query_kinds.KINDS[plan.kind]
-    first, after = (" ".join(c.said for c in plan.conds if bool(c.first) is lead) for lead in (True, False))
-    noun = lambda n: " ".join(filter(None, (first, kind.one if n == 1 else kind.many, after)))  # noqa: E731
+    one, many = (query_kinds.noun_of(plan.conds, noun) for noun in (kind.one, kind.many))
     if not rows:
-        return Told(f"You have no {noun(1)}, so there is nothing to pick from.")
-    n = min(wanted, len(rows), _MOST_PICKED)
-    pick = random.sample(rows, n)  # noqa: S311  # a pick to read, no secret
-    if n == len(rows):
-        lead = f"You have {'only ' if n < wanted else 'just '}{n} {noun(n)}, so {'it is the pick' if n == 1 else 'here are all of them, in a random order'}:"
-    else:
-        lead = f"Here {'is' if n == 1 else 'are'} {n} of your {len(rows):,} {noun(2)}, picked at random{f' (I pick {_MOST_PICKED} at most)' if wanted > _MOST_PICKED else ''}:"
-    return Told(lead + "\n\n" + "\n".join(f"- {_link(r)}" for r in pick), [f"{wanted} more random {kind.many}"] if len(rows) > n and wanted > 1 and not plan.conds else [])
+        return Told(f"You have no {one}, so there is nothing to pick from.")
+    pick = random.sample(rows, min(wanted, len(rows), _MOST_PICKED))  # noqa: S311  # a pick to read, no secret
+    again = [f"{wanted} more random {kind.many}"] if len(rows) > len(pick) > 1 and not plan.conds else []
+    return Told(_pick_lead(len(pick), wanted, len(rows), one, many) + "\n\n" + "\n".join(f"- {_link(r)}" for r in pick), again)
 
 
 # --- the one way in ----------------------------------------------------------------------------
@@ -414,12 +492,27 @@ def _picked(text: str, book: Book) -> Told | None:
 _OPENING = lazy_compile(r"^(?:(?:hey|hi|ok|okay|so|and|but|well|please|tell me|do you know|can you tell me|i wonder|just)[ ,]+)+", re.IGNORECASE)
 
 
-def said(question: str, session: Session, now: datetime) -> Told | None:
-    """The answer, or None when the question is none of these."""
+_ASKED = (_LENGTH, _LENGTH_I, _AMOUNT, _GROWING, _CHANGED, _GOALS, _AHEAD, _BEHIND, _MISSING, _UNFINISHED, _WHICH_UNFINISHED, _WHO, _TITLES, _RANDOM, _AT_RANDOM)
+
+
+def _bare(question: str) -> str:
+    """The question without its opening, its please and its full stop."""
     text = " ".join(str(question or "").replace("’", "'").split()).strip(" .!?")
     text = re.sub(r"[ ,]+(?:please|pls|thanks)$", "", _OPENING.sub("", text), flags=re.I)
-    if not text or len(text) > 160:
+    return re.sub(r"\b(\w+) more random\b", r"\1 random", text, flags=re.I) if len(text) <= 160 else ""
+
+
+def asks(question: str) -> bool:
+    """Whether the words are one of these, whatever the notebook holds: they are of the notes, not of how the app works
+    (`question_source`), though the Guide has the same words as its examples."""
+    text = _bare(question)
+    return bool(text) and any(pattern.match(text) for pattern in _ASKED)
+
+
+def said(question: str, session: Session, now: datetime) -> Told | None:
+    """The answer, or None when the question is none of these."""
+    text = _bare(question)
+    if not text:
         return None
-    text = re.sub(r"\b(\w+) more random\b", r"\1 random", text, flags=re.I)
     book = query_kinds.book(session, now)
     return _trend(text, book, now) or _goals(text, book) or _missing(text, book) or _unfinished(text, book, now) or _known_best(text, book) or _titles(text, book) or _picked(text, book)
