@@ -2650,8 +2650,8 @@ i.category-mark:not([data-emoji=""])::before {
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  min-height: var(--target-min);
-  padding: var(--space-2) var(--space-3);
+  min-height: var(--row-h-2);
+  padding: calc(var(--space-1) / 2) var(--space-3);
 }
 
 .note-picker-cell {
@@ -4506,12 +4506,6 @@ i.category-mark:not([data-emoji=""])::before {
   width: min(34rem, calc(100vw - var(--space-8) * 2));
 }
 
-/* One row height for every picker row (INBOX 572): 56px holds the 2rem tile
-   and the two lines with air above and below, so two rows never read as one. */
-.entry-pick-card {
-  --pick-row-h: 3.5rem;
-}
-
 /* **The sources are a tab strip under the head** (INBOX 715, superseding the
    segmented well of INBOX 572/670: "i dont like pills like that in popups").
    `.tabs-line.popup-kinds` spans the dialog; a tab shares the strip, and the
@@ -4590,7 +4584,7 @@ i.category-mark:not([data-emoji=""])::before {
 /* The one-thing row: one height, the tile centred in it, the fill and the
    corner on the whole row. */
 .entry-pick-list > .entry-pick-row {
-  height: var(--pick-row-h);
+  height: var(--row-h-2);
   min-height: 0;
   padding: 0 var(--space-3);
   gap: var(--space-4);
@@ -4646,7 +4640,7 @@ i.category-mark:not([data-emoji=""])::before {
    notes picker's row is the same one height. */
 .entry-pick-list > li > label.note-picker-row {
   display: flex;
-  height: var(--pick-row-h);
+  height: var(--row-h-2);
   min-height: 0;
   margin-top: 0;
   font-size: inherit;
@@ -5477,8 +5471,8 @@ button.ghost.tour-row:is(:focus-visible, :has(:focus-visible)) {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: var(--target-min);
-  padding: var(--space-1) var(--space-2);
+  min-height: max(var(--row-h), var(--target-min));
+  padding: 0 var(--space-2);
   border-radius: var(--radius-md);
   cursor: default;
 }
@@ -5793,6 +5787,7 @@ button.manage-cat-count:is(:focus-visible, :has(:focus-visible)) {
 }
 
 .manage-suggest-row {
+  min-height: max(var(--row-h), var(--target-min));
   display: flex;
   align-items: center;
   gap: var(--space-3);

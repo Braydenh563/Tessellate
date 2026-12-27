@@ -7819,7 +7819,7 @@ summary > .ph-lead,
      `touch.js` walks the tabs' docks, never a dialog, so none of these had
      been measured. A menu's rows take theirs in 07-whiteboard-misc.css.
      A link inside a sentence (`.in-words`) stands on its line of text: 44px each set the lines 44px apart. */
-  :is(.modal-card, .space-dialog, #sketch-overlay, #dash-widgets-dialog, .graph-popup) button:not(.icon-only, .icon-button, .in-words) {
+  :is(.modal-card, .space-dialog, #sketch-overlay, #dash-widgets-dialog, .graph-popup) button:not(.icon-only, .icon-button, .note-picker-row, .in-words) {
     min-height: var(--target-min);
   }
   /* Their square icon buttons too (the widget picker's move and remove stood
@@ -9269,6 +9269,9 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 
 /* The list scrolls, so its rows must not shrink to fit it: a long one (the diagram's Add sheet) drew each name
    over the hint above (INBOX 1661, 2026-11-08). */
+.sheet-list > .row {
+  min-height: max(var(--row-h), var(--target-min));
+}
 .sheet-list > * {
   flex-shrink: 0;
 }
