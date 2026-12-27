@@ -397,7 +397,8 @@ def import_report_page(report_id: str, session: Session = Depends(get_session)) 
     if found is None:
         raise HTTPException(status_code=404, detail="That import report is no longer kept.")
     undo = import_undo.stands(session, found)
-    return {key: value for key, value in found.items() if key not in ("made", "undone")} | {"undo": undo}
+    return {key: value for key, value in found.items() if key not in ("made", "undone")} | {
+        "undo": undo, "others": import_report.others(deps.get_config().data_dir, report_id)}
 
 
 @router.post("/import/reports/{report_id}/undo")

@@ -37,11 +37,13 @@ def preview(session: Session, source: str, extra: dict) -> dict:
     rows = [{"key": board["key"], "title": board["title"], "snippet": "", "path": board["key"], "tags": [], "folder": "", "board": True,
              "items": len(board["shapes"]), "already": app_import.source_key(source, board["key"]) in here, "files": 0, "missing": 0} for board in boards]
     called = extra.get("called") or {}
-    loose = [posixpath.basename(called.get(name, name)) for name, _ in extra.get("loose") or []]
+    files = [(posixpath.basename(called.get(name, name)), data) for name, data in extra.get("loose") or []]
+    #: One filed already is passed over by the run, so it is not counted as coming: "Import 1 file" then brought in none.
+    loose = [name for name, data in files if _held(session, name, len(data)) is None]  # type: ignore[arg-type]
     #: What the Library's upload refuses whatever is in it: named before the press, not only in the report after it.
     refused = [name for name in loose if posixpath.splitext(name)[1].lower() in media_kinds.UNSHOWN_PICTURES]
     return {"rows": rows, "loose": len(loose) - len(refused), "loose_names": [name for name in loose if name not in refused][:NAMED],
-            "refused": refused[:NAMED], "boards": len(boards)}
+            "loose_here": len(files) - len(loose), "refused": refused[:NAMED], "boards": len(boards)}
 
 
 def leave_out(extra: dict, left_out: set[str]) -> None:
@@ -115,7 +117,7 @@ def _write_loose(session: Session, extra: dict, skipped: list[str], folders: boo
             skipped.append(f"{name}: {exc.detail}")
             continue
         kept.append(made["id"])
-        folder = kept_folder(under.get(name)) if folders and name not in called else ""
+        folder = kept_folder(under.get(name), of_file=True) if folders and name not in called else ""
         if folder:
             session.get(MediaUpload, made["id"]).category_id = manager.get_or_create_category(session, folder).id
             session.commit()

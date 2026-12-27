@@ -83,7 +83,7 @@
   const UPDATE_OFF = "&update=0";
 
   //: Resolves to the keys left unticked, or null when it was closed.
-  function importPreview({ label, rows, more = 0, skipped = "", moreHere = 0, asks = importWords(label, rows, more, moreHere), choices = {}, loose = 0, looseNames = [], refused = [] }) {
+  function importPreview({ label, rows, more = 0, skipped = "", moreHere = 0, asks = importWords(label, rows, more, moreHere), choices = {}, loose = 0, looseNames = [], looseHere = 0, refused = [] }) {
     return new Promise((resolve) => {
       let answered = false;
       const answer = (value) => {
@@ -119,7 +119,7 @@
             const n = ticked.filter(Boolean).length + more - moreHere;
             const files = loose && !(choices.query || "").includes(LOOSE_OFF) ? loose : 0;
             summary.textContent = asks.count(ticked, choices.query);
-            setLabel(run, `ph:check ${asks.verb} ${n || nounCount(files, "file")}`);
+            setLabel(run, `ph:check ${n + files ? `${asks.verb} ${n || nounCount(files, "file")}` : "Nothing new"}`);
             run.disabled = n + files === 0;
           };
           const all = (on) => () => {
@@ -215,7 +215,8 @@
           left.className = "muted small";
           const named = looseNames.length && `No note shows ${looseNames.join(", ")}${loose > looseNames.length ? ` and ${loose - looseNames.length} more` : ""}.`;
           const no = refused.length && `${refused.join(", ")} cannot be shown here, so ${refused.length === 1 ? "it stays" : "they stay"} in the folder.`;
-          left.textContent = [skipped, named, no].filter(Boolean).join(" ");
+          const here = looseHere && `${nounCount(looseHere, "file")} no note shows ${looseHere === 1 ? "is" : "are"} in the Library already.`;
+          left.textContent = [skipped, named, here, no].filter(Boolean).join(" ");
           left.hidden = !left.textContent;
           card.append(summary, left, ...(asks.find ? [findWell(asks.find, narrow), none] : []), tools, list, actions);
           refresh();
@@ -380,7 +381,7 @@
         return;
       }
       status.textContent = ""; // read: "300 of 300 files" is not said on under the preview
-      const chosen = await importPreview({ label: spec.label, rows: seen.notes, more: seen.more, moreHere: seen.more_here, loose: seen.loose, looseNames: seen.loose_names, refused: seen.refused, choices });
+      const chosen = await importPreview({ label: spec.label, rows: seen.notes, more: seen.more, moreHere: seen.more_here, loose: seen.loose, looseNames: seen.loose_names, looseHere: seen.loose_here, refused: seen.refused, choices });
       if (chosen === null) {
         drop();
         status.textContent = "Nothing was imported.";
@@ -466,6 +467,33 @@
       beside.library && `${nounCount(beside.library, "file")} in the Library`].filter(Boolean).join(", ");
     line.textContent = `Read ${said(counts.read)}, wrote ${said(counts.written)}, skipped ${said(counts.skipped)}${merged}.${also ? ` Also ${also}.` : ""}`;
     return line;
+  }
+
+  //: The imports before and after this one, each opening its own report: the only way to the Undo of an older one.
+  function importReportOthers(others, close) {
+    const fold = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = `Other imports (${others.length})`;
+    const list = document.createElement("ul");
+    list.className = "entry-list import-report-list";
+    for (const one of others) {
+      const li = document.createElement("li");
+      li.className = "row align-center";
+      const words = document.createElement("span");
+      words.className = "muted small";
+      words.textContent = `${whenText(one.finished_at)}, ${nounCount(one.written, "note")}${one.undone ? ", undone since" : ""}`;
+      const name = document.createElement("strong");
+      name.textContent = one.label;
+      const open = smallButton("Open", "", () => {
+        close();
+        openImportReport(one.id);
+      });
+      open.setAttribute("aria-label", `Open the report of ${one.label}, ${whenText(one.finished_at)}`);
+      li.append(name, words, open);
+      list.appendChild(li);
+    }
+    fold.append(summary, list);
+    return fold;
   }
 
   //: The one press that takes an import back, or brings it again, from its report: there after a reload too. What stays is
@@ -565,6 +593,7 @@
     if (report.undo) card.appendChild(await importReportUndo(report));
     importReportSection(card, "Skipped", report.skipped, "Nothing was left out.");
     if (report.notes.length) importReportSection(card, "Worth knowing", report.notes, "");
+    if (report.others.length) card.appendChild(importReportOthers(report.others, close));
     body.replaceWith(card);
   }
   Object.assign(window, { importPreview, openImportReport, watchLeftImports, pickedMarkdown, watchImport });

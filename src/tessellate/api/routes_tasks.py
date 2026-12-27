@@ -632,7 +632,10 @@ def jobs_last_runs() -> dict:
         run.update(extra.get(run["kind"], {}))
         #: An import that kept a page: the overview offers it (ledger 1406).
         if run["kind"] == "import" and run.get("ran"):
-            run["report"] = import_report.latest(deps.get_config().data_dir)
+            data_dir = deps.get_config().data_dir
+            run["report"] = import_report.latest(data_dir)
+            #: "Imported 7 notes" beside a notebook they have been taken out of again.
+            run["undone"] = import_report.undone(import_report.load(data_dir, run["report"]))
     return {"jobs": runs}
 
 

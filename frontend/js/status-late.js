@@ -109,7 +109,11 @@ function settleNotification(id, { key, kind, title, detail = "", action = null }
   if (items.some((n) => n.id === key)) return true;
   const row = items.find((n) => n.id === id);
   if (!row) return false;
-  Object.assign(row, { id: key, kind, title, detail, action, at: Date.now() });
+  const report = noticeReport(action);
+  if (report && items.some((n) => n !== row && noticeReport(n.action) === report)) {
+    items.splice(items.indexOf(row), 1);
+    forgetNotification(key);
+  } else Object.assign(row, { id: key, kind, title, detail, action, at: Date.now() });
   delete row.runId;
   if (!prefs.set(NOTIFICATIONS_KEY, JSON.stringify(items))) return false;
   renderNotificationBadge();

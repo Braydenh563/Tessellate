@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- **After an import is undone, everything that speaks of it agrees:** Last run says "undone since", the bell leads to its report instead of "Undo expired", Library redraws by itself, and the words say what is in the Bin. A report lists the other imports, so an older one can be taken back too.
+- **A notification you dismiss stays dismissed.** A finished job's row came back within seconds, after Clear all too. An import has one row there, not two, and on a phone the panel uses the height it has.
+- Bringing the same vault in again no longer offers files the Library has; a folder that only holds pictures or attachments makes no category; "order timber @2031-03-04" is a reminder to order timber, without the "@".
 - **The Bin has Restore all:** everything in it comes back at once, with one Undo. A search there now looks at all of it and not the newest 200, the last deleted stands first, and a deleted private note is listed (by that name only) so it can be brought back.
 - **An import the app closed in the middle of finishes itself.** The next start says which import was cut off, brings in the rest and keeps one report for the whole of it. Before, 3,000 files stopped at 600 notes with no word of it.
 - **An import can be taken back at any time, from its report, and brought back again**, after a reload too: its notes, boards, documents, files, links, chats and reminders, the categories it made, and the old words of the pages it updated, in both halves of an import the app closed in the middle of. What you have changed since stays as it is, and the report says how many before you press.

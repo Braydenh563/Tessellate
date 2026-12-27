@@ -24,6 +24,20 @@
 // interaction; a note with nothing similar says so rather than leaving a
 // blank space that looks broken.
 (() => {
+  //: Ask before throwing away a form with changes in it. Answers true when it
+  //: is fine to leave (nothing changed, saved, or the person agreed). `opening`: another note is waiting,
+  //: so saving first is offered too. A form with changes is one this file drew, so whoever asks tests `noteFormDirty` first.
+  async function noteFormMayClose({ opening = false } = {}) {
+    if (appState.get("note") === null || !noteFormDirty) return true;
+    await window.renderEditForm?.saving; // a save on its way answers first
+    if (!noteFormDirty) return true;
+    const answer = await confirmDialog("Discard your changes to this note?", { confirmLabel: "Discard", alt: opening ? "Save and open" : "" });
+    if (answer !== "alt") return answer;
+    //: A save that fails or is stopped leaves the form dirty, and open.
+    await window.renderEditForm?.save().catch((error) => toast(error.message, true));
+    return !noteFormDirty;
+  }
+
   async function renderRelatedWhileEditing(li, entry) {
     const panel = document.createElement("div");
     panel.className = "entry-related-live muted text-sm";
@@ -756,5 +770,5 @@
     if (typeof mountDocToolbarControlsFor === "function") mountDocToolbarControlsFor(clone);
     return clone;
   }
-  Object.assign(window, { renderEditForm });
+  Object.assign(window, { noteFormMayClose, renderEditForm });
 })();

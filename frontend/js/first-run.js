@@ -366,21 +366,19 @@
     body.className = "notif-body";
     const title = document.createElement("strong");
     title.className = "notif-title";
-    //: Names what is left: "2 of 3 done" with no name set read as wrong to
-    //: a blind tester (2026-10-31) when it was true (a note and an answer).
-    const unfinished = steps.filter((step) => !step.done).map((step) => step.label.toLowerCase());
-    title.textContent = `First steps, ${steps.length - left} of ${steps.length} done. Left: ${unfinished.join(", ")}`;
+    title.textContent = `First steps, ${steps.length - left} of ${steps.length} done`;
     const list = document.createElement("ul");
     list.className = "notif-start-steps";
-    for (const step of steps) {
+    //: What is left, by name ("2 of 3 done" alone read as wrong to a blind tester, 2026-10-31), and once: named in the
+    //: title and again down a column, with the done ones between, it was 240px of a phone's 505px panel.
+    for (const step of steps.filter((one) => !one.done)) {
       const item = document.createElement("li");
-      const button = smallButton(`${step.done ? "ph:check-circle" : "ph:circle"} ${step.label}`, step.done ? step.doneNote : step.note, () => {
+      const button = smallButton(`ph:circle ${step.label}`, step.note, () => {
         closeNotifications();
         step.run();
       });
       button.removeAttribute("aria-label");
       button.classList.add("quiet", "notif-start-step");
-      button.classList.toggle("is-done", step.done);
       item.appendChild(button);
       list.appendChild(item);
     }

@@ -475,7 +475,7 @@ MORE_TOPICS: list[dict] = [
             "## Preview and undo\n- A preview lists each note with a tick (already here: unticked).\n"
             "- Closing it imports nothing.\n"
             "- Undo takes back what it made: in the toast, or later from the report.\n"
-            "- Report of the last import, beside Last run, has the same Undo later.\n"
+            "- Report of the last import, beside Last run, has the same Undo later, and lists the other imports.\n"
             "- A long import shows in the Activity panel with Stop; the notes made before Stop stay.\n"
             "- If the app closes part way, the rest comes in at the next start.\n"
             "## What comes across\n- Folders become categories (Uni/Biology for one in another), though Notes and Inbox are filed by their words. The preview can turn this off.\n"

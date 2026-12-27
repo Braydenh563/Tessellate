@@ -70,9 +70,10 @@
   //: date there is nothing to press: the line says so in its own words ("Undo
   //: expired", "Done"), never a disabled button beside the reason.
   function notificationActionButton(item) {
-    const action = item.action;
-    if (!action || !(action.label || notificationGoes(action))) return null;
     const live = noticeLive.get(item.id);
+    //: An Undo that is spent can still lead to what it was about: an import's report takes it back, or brings it again.
+    const action = item.action?.then && !noticeLiveValid(live) ? item.action.then : item.action;
+    if (!action || !(action.label || notificationGoes(action))) return null;
     const label = action.label || (action.exports ? "Open folder" : action.filter ? "Show them" : "Open");
     if (!noticeLiveValid(live) && (action.once || !notificationGoes(action))) {
       const state = document.createElement("span");
@@ -481,10 +482,7 @@
     );
     try {
       prefs.set(NOTIFICATIONS_KEY, JSON.stringify(all));
-      if (item.id != null && /^reminder:/.test(String(item.id))) {
-        const gone = [...dismissedNotificationIds(), item.id].slice(-300);
-        prefs.set(NOTIFICATIONS_DISMISSED_KEY, JSON.stringify(gone));
-      }
+      forgetNotification(item.id);
     } catch {
       // Storage refused: the row stays, which is what the list shows next.
     }

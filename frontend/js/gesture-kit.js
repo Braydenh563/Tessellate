@@ -592,18 +592,23 @@
   //: Clear all, undoable (L-ui-modernisation-355); the click handler is in phone-shell.js, and a
   //: click is the only way here (stand-in `gestureKit`), so it left the boot's status.js.
   function clearNotifications() {
-    const kept = [prefs.get(NOTIFICATIONS_KEY, null), prefs.get(NOTIFICATIONS_READ_KEY, null)];
-    prefs.remove(NOTIFICATIONS_KEY);
+    const kept = [prefs.get(NOTIFICATIONS_KEY, null), prefs.get(NOTIFICATIONS_READ_KEY, null), prefs.get(NOTIFICATIONS_DISMISSED_KEY, "[]")];
+    const clear = () => {
+      forgetNotification(...storedNotifications().map((n) => n.id));
+      prefs.remove(NOTIFICATIONS_KEY);
+    };
+    clear();
     prefs.set(NOTIFICATIONS_READ_KEY, String(Date.now()));
     //: Clearing is undoable, as every other clearing act here is (L-ui-modernisation-355); focus
     //: goes to Close, since the Clear button has nothing left to act on.
     const back = async () => {
       if (kept[0] !== null) prefs.set(NOTIFICATIONS_KEY, kept[0]);
       if (kept[1] !== null) prefs.set(NOTIFICATIONS_READ_KEY, kept[1]);
+      prefs.set(NOTIFICATIONS_DISMISSED_KEY, kept[2]);
       await openNotifications();
     };
     const action = pushUndo("Cleared the notifications", back, async () => {
-      prefs.remove(NOTIFICATIONS_KEY);
+      clear();
       await openNotifications();
     });
     if (kept[0] !== null) {

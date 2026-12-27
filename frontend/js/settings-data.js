@@ -528,7 +528,9 @@
   }
 
   function importsRedrawn() {
+    refreshJobRuns(); // "Last run", which says whether that import still stands
     loadEntries().catch(() => {});
+    if ($("library-grid")?.checkVisibility()) window.loadLibrary?.().catch(() => {});
     if ($("tasks")?.checkVisibility()) document.dispatchEvent(new CustomEvent("tasks:show"));
   }
 
@@ -550,15 +552,19 @@
       if (!lines.size && words) toast(words);
     };
     const counted = (done, words) => words.map(([kind, one]) => [done[kind]?.length ?? done[kind], one]).filter(([n]) => n).map(([n, one]) => nounCount(n, one));
+    const BIN_HOLDS = ["documents", "media", "recordings", "bookmarks"];
     const also = [["documents", "document"], ["media", "file"], ["recordings", "recording"], ["bookmarks", "link"], ["chats", "chat"], ["reminders", "reminder"]];
     const back = async () => {
       const done = await patient(() => apiJson(`${at}/undo`, { method: "POST", silent: true }));
       importsRedrawn();
       moved?.(true);
-      const gone = counted(done, [["notes", "imported item"], ...also]);
+      //: What has a place in the Bin is said to be there; a chat and a reminder have none, and only the way back brings them.
+      const inBin = counted(done, [["notes", "imported item"], ...also.filter(([kind]) => BIN_HOLDS.includes(kind))]);
+      const out = counted(done, also.filter(([kind]) => !BIN_HOLDS.includes(kind)));
+      const gone = [inBin.length && `${inBin.join(", ")} moved to the Bin.`, out.length && `${out.join(", ")} taken out.`].filter(Boolean);
       const words = done.updated.length ? ` ${nounCount(done.updated.length, "note")} ${done.updated.length === 1 ? "has its" : "have their"} old words again.` : "";
       const kept = done.kept ? ` ${nounCount(done.kept, "item")} changed since ${done.kept === 1 ? "stays" : "stay"}.` : "";
-      say(`Undone.${gone.length ? ` Taken out: ${gone.join(", ")}.` : ""}${words}${kept}`);
+      say(`Undone.${gone.map((line) => ` ${line}`).join("")}${words}${kept}`);
     };
     const again = async () => {
       const done = await patient(() => apiJson(`${at}/redo`, { method: "POST", silent: true }));
@@ -571,7 +577,7 @@
     if (!moved) {
       const [notes, boards] = [result.ids?.length || 0, result.boards?.length || 0];
       const what = notes ? `Imported ${notesAndBoards(notes - boards, boards)}` : result.updated ? `Updated ${nounCount(result.updated, "note")}` : "Import";
-      return offerUndo(what, importSummary(result), back, again);
+      return offerUndo(what, importSummary(result), back, again, { then: { label: "See the report", open: "report", id: result.report } });
     }
     return async (undone) => {
       await (undone ? again() : back());
@@ -593,7 +599,7 @@
       const { moved } = await patient(() => apiJson("/entries/bin-many", { method: "POST", body: JSON.stringify({ ids: ids.map(Number), back }) }));
       importsRedrawn();
       const left = moved.length < n ? ` ${n - moved.length} could not be moved.` : "";
-      if (status) status.textContent = (back ? `Brought back ${nounCount(moved.length, "item")}.` : `Undone. Taken out: ${nounCount(moved.length, "imported item")}.`) + left;
+      if (status) status.textContent = (back ? `Brought back ${nounCount(moved.length, "item")}.` : `Undone. ${nounCount(moved.length, "imported item")} moved to the Bin.`) + left;
     };
     //: Rule 1.8: the import is one entry on the undo stack (the bar, Ctrl+Z, the history menu) and the toast's Undo is that
     //: entry. Undo bins exactly the notes it made; redo takes them back out of the bin.

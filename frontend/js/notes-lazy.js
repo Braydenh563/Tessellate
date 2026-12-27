@@ -12,7 +12,7 @@ async function openNoteEditor(id, { focusTags = false } = {}) {
   const prevEditing = appState.get("note");
   const formWasOpen = prevEditing !== null;
   if (prevEditing !== id) {
-    if (formWasOpen && !(await noteFormMayClose({ opening: true }))) return false;
+    if (formWasOpen && noteFormDirty && !(await noteFormMayClose({ opening: true }))) return false;
     noteFormDirty = false;
     noteFormDraft = null;
     //: The copy kept on this device goes with a form the person closed over (note-edit-panels.js); a kept copy

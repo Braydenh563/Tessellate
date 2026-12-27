@@ -82,6 +82,19 @@ def latest(data_dir: Path) -> str:
     return kept[-1].stem if kept else ""
 
 
+def undone(report: dict | None) -> bool:
+    """Whether its Undo has been pressed and seen through."""
+    done = (report or {}).get("undone")
+    return bool(done) and not done.get("doing")
+
+
+def others(data_dir: Path, report_id: str) -> list[dict]:
+    """The other kept reports, newest first, each as one line: an import from last week is reached from any of them."""
+    kept = [load(data_dir, path.stem) for path in sorted(folder(data_dir).glob("*.json"), reverse=True) if path.stem != report_id]
+    return [{"id": report["id"], "label": report["label"], "finished_at": report["finished_at"], "written": report["counts"]["written"],
+             "undone": undone(report)} for report in kept if report]
+
+
 def _inside(where: Path, report_id: str) -> Path:
     """The report's file, refused unless it resolves inside the reports folder
     (the id is checked by shape too; this is the check a path needs)."""

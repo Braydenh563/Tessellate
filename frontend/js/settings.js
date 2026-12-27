@@ -2120,7 +2120,7 @@ function jobRunLine(run, bare) {
   }
   const word = { ok: "succeeded", cancelled: "stopped" }[run.status] || run.status;
   return {
-    text: `${head} · ${word}${run.result ? ` · ${run.result}` : ""}`,
+    text: `${head} · ${word}${run.result ? ` · ${run.result}` : ""}${run.undone ? ", undone since" : ""}`,
     title,
     failed: false,
     running: false,

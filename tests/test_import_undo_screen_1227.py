@@ -24,7 +24,7 @@ def test_an_undo_from_the_report_changes_the_panes_line_too_and_keeps_its_way_to
       const undone = [pane.words, Boolean(pane.kids.find((k) => k.see)), toasts.length];
       await press(true);
       return [undone, pane.words, stack];""")
-    assert said == [["Undone. Taken out: 2 imported items. 1 item changed since stays.", True, 0], "Brought back 2 items.",
+    assert said == [["Undone. 2 imported items moved to the Bin. 1 item changed since stays.", True, 0], "Brought back 2 items.",
                     ["Undid an import", "Brought an import back"]]
 
 
@@ -32,7 +32,7 @@ def test_with_no_line_on_the_page_the_words_are_a_notice():
     assert run(function("settings-data.js", "undoKept"), LINE, """
       onPage = [];
       await undoKept({ report: "r1" }, null, () => {})(false);
-      return toasts;""") == ["Undone. Taken out: 2 imported items. 1 item changed since stays."]
+      return toasts;""") == ["Undone. 2 imported items moved to the Bin. 1 item changed since stays."]
 
 
 def test_a_finished_jobs_row_goes_to_its_report_or_the_one_thing_it_worked_on():
