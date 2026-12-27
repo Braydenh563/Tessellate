@@ -66,6 +66,7 @@
     //: `skill_runner.MAX_REPLANS`). Worded as recovery rather than as an error,
     //: because that is what it is: the step is about to be tried again with a
     //: smaller instruction, and the line under it is the new one.
+    if (state === "waiting") return "waiting for your answer";
     if (state === "replanned") {
       const attempt = event.attempt || 1;
       const of = event.of || attempt;

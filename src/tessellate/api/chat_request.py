@@ -471,7 +471,7 @@ def _taken(req: _StreamRequest, now) -> tuple[str | None, composer_talk.offers.T
 
 
 def take_up_offer(req: _StreamRequest) -> bool:
-    """A yes in any words takes up what the answer before offered (`ai/composer_offers.py`); "open it" names the note the
+    """A yes in any words takes up what the answer before offered (`ai/composer_talk.offers.py`); "open it" names the note the
     answer cited. True when the reply needs no more reading: the note a yes keeps (`req.offer_act`, made at once with
     Undo), or the line a no is answered with (`req.offer_line`)."""
     from tessellate.core import config

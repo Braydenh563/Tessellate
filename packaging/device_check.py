@@ -1952,8 +1952,13 @@ def served(data: Path, port: int, name: str):  # noqa: ANN201
             wait_for(lambda: health(port), 90, "the server answering /health")
             yield signed_in(port)
         finally:
-            kill_tree(proc)
-            wait_for(lambda: not health(port), 30, "the server stopping")
+            stopped(proc, port)
+
+
+def stopped(proc: subprocess.Popen, port: int) -> None:
+    """End the server and wait until its port no longer answers."""
+    kill_tree(proc)
+    wait_for(lambda: not health(port), 30, "the server stopping")
 
 
 def check_served_packages() -> str:
@@ -2340,8 +2345,15 @@ def check_installed_snap() -> str:
                 time.sleep(0.5)
             shot(f"snap-{how.replace('+', '-').replace(' ', '-')}")
             need(all(abs(a - b) <= 2 for a, b in zip(drawn(), want, strict=True)), f"after {how} the window is {drawn()}, the {side} half is {want}")
-            tap(0x1B)  # Snap Assist, if it is offering the other windows
-            time.sleep(1)
+            time.sleep(1)  # Snap Assist comes a moment after the snap, and holds the keyboard until it is gone
+
+            def ours() -> bool:
+                if u.GetForegroundWindow() == hwnd:
+                    return True
+                tap(0x1B)
+                return False
+
+            wait_for(ours, 10, f"Snap Assist closing after {how}")
 
         u.GetForegroundWindow.restype = ctypes.c_void_p
         u.SetForegroundWindow(hwnd)
@@ -2356,7 +2368,9 @@ def check_installed_snap() -> str:
         time.sleep(1)
         tap(0x5B, 0x25)
         flush("left", "Win+Left")
+        left = drawn()
         tap(0x5B, 0x27)  # from the left half, Right restores
+        wait_for(lambda: drawn() != left, 8, f"Win+Right leaving the left half ({left})")
         time.sleep(1)
         tap(0x5B, 0x27)
         flush("right", "Win+Right")

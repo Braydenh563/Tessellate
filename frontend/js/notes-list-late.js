@@ -352,7 +352,7 @@ function boardEmbedElement(ref) {
   //: and only then writes the tombstone. `final` is what tells the two apart,
   //: and it cannot loop: the retry always passes true.
   const fill = (final) => {
-    const found = window.boardEmbedFill(box, ref, final); // its own bundle, waited for below
+    const found = window.boardEmbedFill?.(box, ref, final); //: there once `boardEmbed` is loaded, below
     if (found) {
       //: It is here after all, so a later deletion gets its own forced look
       //: rather than inheriting this one's answer.

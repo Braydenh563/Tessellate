@@ -48,3 +48,12 @@ def test_the_guide_says_the_badge_opens():
     from tessellate.ai.help_chat import HELP_TOPICS
 
     assert any("press the badge to read how" in str(t["body"]) for t in HELP_TOPICS)
+
+
+def test_a_badge_scrolled_under_a_resting_mouse_opens_nothing():
+    """An answer's arrival scrolls its badge under the mouse, and the browser calls that `mouseenter`: the card opened over
+    the chat box and took the caret (seen 2026-12-27 at 390). Only a mouse that moves asks, and typed words keep the keyboard."""
+    hover = _grab(frontend_text("js/reply-kit.js"), r"^( *)function replyByHover\(.*?^\1\}\n")
+    assert 'badge.addEventListener("mouseenter"' not in hover
+    assert 'badge.addEventListener("mousemove", moved)' in hover and "event.movementX || event.movementY" in hover
+    assert "typing.focus({ preventScroll: true })" in hover

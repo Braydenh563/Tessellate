@@ -20,7 +20,7 @@
 // findings came from that one mistake. The wait below is what makes the
 // remaining findings real.
 const { chromium } = require('playwright');
-const { fillLock } = require('./lib.js');
+const { fillLock, quietFirstRun } = require('./lib.js');
 const BASE = process.env.BASE || 'http://127.0.0.1:8781';
 const PW = 'testpassword123';
 const TABS = ['dashboard', 'notes', 'library', 'chat', 'graph', 'timeline', 'reminders'];
@@ -38,6 +38,7 @@ const SETTLE_MS = 350;
   await ctx.addInitScript(() => {
     try { localStorage.setItem('theme', 'light'); localStorage.setItem('onboardingDone', '1'); } catch (e) {}
   });
+  await quietFirstRun(ctx);
   const page = await ctx.newPage();
   await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#lock-password', { state: 'visible', timeout: 20000 });
@@ -98,6 +99,9 @@ const SETTLE_MS = 350;
       if (r.positive) here.add(`${r.id} has a positive tabindex, which reorders the whole page`);
     }
     console.log(`${tab.padEnd(10)} ${String(seen.size).padStart(3)} stops, ${here.size} findings`);
+    //: A dialog left open keeps the focus: 3 stops on every tab, and nothing of the tab was walked (a fresh server's
+    //: recovery-key offer, passed for weeks). The rail alone is over a dozen.
+    if (seen.size < 15) here.add(`only ${seen.size} stops: something over the page keeps the focus`);
     for (const line of here) findings.push(`[${tab}] ${line}`);
   }
 

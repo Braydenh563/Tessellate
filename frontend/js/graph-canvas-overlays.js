@@ -513,11 +513,13 @@
       for (const n of s.nodes || []) {
         if (!n.preview) continue;
         const key = gcLabelCut(n.preview, limit);
-        counts.set(key, (counts.get(key) || 0) + 1);
+        if (!counts.has(key)) counts.set(key, []);
+        counts.get(key).push(String(n.preview).trim());
       }
       book.set(limit, counts);
     }
-    if ((counts.get(cut) || 0) < 2) return cut;
+    const alike = counts.get(cut) || [];
+    if (alike.length < 2) return cut;
     //: The end in whole words where there is one, and one ellipsis: a preview the server cut ends in its own and in
     //: half a word, so names read "What went wrong......h star..." (the owner's screenshot, 2026-12-22).
     const bare = (words) => words.replace(/[\s.…]+$/, "");
@@ -526,7 +528,17 @@
     while (words.length > 2 && GC_LABEL_SMALL_WORDS.has(words[words.length - 1].toLowerCase())) words.pop();
     const end = words.join(" ").slice(-10);
     const tail = /\s\S{3,}$/.test(end) ? end.slice(end.search(/\s/) + 1) : end.slice(-7).trimStart();
-    return `${bare(cut.slice(0, Math.max(6, limit - tail.length - 1)))}…${tail}`;
+    const head = bare(cut.slice(0, Math.max(6, limit - tail.length - 1)));
+    //: Alike at both ends ("Design notes 1…spacing" eighty times over): the part that differs is shown instead.
+    const twins = alike.filter((name) => name !== whole && name.startsWith(head) && name.endsWith(tail));
+    let same = 0;
+    while (twins.length && same < whole.length && twins.every((name) => name[same] === whole[same])) same += 1;
+    const from = whole.lastIndexOf(" ", same) + 1;
+    //: The first word stays: in a Tree it is often all that says which branch this is.
+    const first = whole.split(" ")[0];
+    const kept = from > first.length + 1 && limit - first.length - 1 >= 6 ? first : "";
+    if (twins.length && from > 0 && from < whole.length) return `${kept}…${gcLabelCut(whole.slice(from), limit - kept.length - 1)}`;
+    return `${head}…${tail}`;
   }
 
   //: **The cut follows the free width** (L-graph-61): `room` is the screen px beside the name

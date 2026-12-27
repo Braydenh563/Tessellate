@@ -2,13 +2,15 @@
 
 from pathlib import Path
 
-from tests._js_run import function
+from tests._app_js import app_js_text
 
 CSS = Path("frontend/css/01-forms-settings.css").read_text()
 
 
 def test_flash_entry_marks_the_opened_row_and_clears_the_last_one() -> None:
-    body = function("capture-ask-more.js", "flashEntry")
+    js = app_js_text()
+    at = js.index("async function flashEntry")
+    body = js[at : js.index("\n}\n", at)]
     assert 'classList.add("is-opened")' in body
     assert 'card.closest?.(".entry-list")?.querySelectorAll("li.is-opened")' in body
 

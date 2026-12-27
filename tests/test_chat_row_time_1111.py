@@ -30,6 +30,7 @@ const node = () => {
 const document = { createElement: node };
 const window = {}, chatConv = { id: null }, loadConversationList = { menuItems: () => [] };
 const setLabel = () => {}, nounCount = (n, noun) => `${n} ${noun}s`, clockOptions = () => ({ timeZone: "UTC", hour12: false });
+clockOptions.day = (when, options) => when.toLocaleDateString(undefined, options);
 const kebabMenu = node, smallButton = node;
 """
 
