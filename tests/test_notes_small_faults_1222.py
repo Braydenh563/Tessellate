@@ -117,6 +117,7 @@ def _most_used(entries: list[dict]) -> list[list[str]]:
         _fn(file, name)
         for file, name in (
             ("shell-reminders.js", "stripFrontmatter"),
+            ("shell-reminders.js", "stripBlockIds"),
             ("shell-reminders.js", "previewBlocks"),
             ("shell-reminders.js", "clipText"),
             ("chat-attach.js", "flattenNoteMarkdown"),
