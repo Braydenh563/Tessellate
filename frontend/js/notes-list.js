@@ -148,7 +148,9 @@ async function openNoteEditor(id, { focusTags = false } = {}) {
 //: Said before the server would cut it (L-general-10303): every box that names a category asks here.
 function categoryNameProblem(name) {
   const max = prefs.limits.category_name_max;
-  return name.length > max ? `A category name is ${max} characters at most; this one is ${name.length}.` : "";
+  //: Counted as the server keeps it (`clean_category_name`): code points, with spacing collapsed.
+  const length = [...name.replace(/\s+/g, " ").trim()].length;
+  return length > max ? `A category name is ${max} characters at most; this one is ${length}.` : "";
 }
 
 // Category <select> shared by capture (guided mode) and the edit form.

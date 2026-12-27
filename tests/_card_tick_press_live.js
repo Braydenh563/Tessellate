@@ -130,7 +130,7 @@ const { boot } = require(process.env.SWEEPS + '/lib.js');
   await touch.page.locator('#entry-list .wiki-link', { hasText: 'Far target' }).first().tap();
   await touch.page.waitForTimeout(2500);
   out.tap = await touch.page.evaluate(() => {
-    const card = [...document.querySelectorAll('#entry-list > li[data-id]')].find((li) => li.querySelector('.entry-content').textContent.startsWith('Far target'));
+    const card = [...document.querySelectorAll('#entry-list > li[data-id]')].find((li) => li.querySelector('.entry-content')?.textContent.startsWith('Far target'));
     const box = card?.getBoundingClientRect();
     return { shown: !!box && box.top >= 0 && box.top < window.innerHeight, peek: !!document.querySelector('.citation-peek:not(.hidden)')?.offsetParent };
   });

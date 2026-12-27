@@ -609,8 +609,8 @@
           event.preventDefault();
           const name = nameInput.value.trim();
           const ids = [...boxes].filter(([, box]) => box.checked).map(([id]) => id);
-          const problem = name ? categoryNameProblem(name) : "Name the new category first.";
-          if (problem) { toast(problem, "info"); nameInput.focus(); return; }
+          if (!name) { toast("Name the new category first.", "info"); nameInput.focus(); return; }
+          if (categoryNameProblem(name)) { toast(categoryNameProblem(name), "info"); nameInput.focus(); return; }
           if (!ids.length) { toast("Tick the notes to move first.", "info"); return; }
           //: One split per press: a second Enter or click while the first is
           //: on its way asked the server to split notes already moved.

@@ -33,6 +33,17 @@ const { boot } = require(process.env.SWEEPS + '/lib.js');
   await page.waitForTimeout(300);
   out.asked = { open: await page.locator('.prompt-card').count(), said: await page.locator('.prompt-card').textContent() };
   out.made = await page.evaluate(async (long) => (await apiJson('/categories')).filter((c) => long.startsWith(c.name)).length, long);
+  //: A group renamed past the cap in "Sort into categories" is said, not filed under a cut name.
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => ensureModule('tidy').then(() => {
+    const real = apiJson;
+    window.apiJson = (path, opts) => (path === '/tidy/shelves' ? Promise.resolve({ unfiled: 1, grouped: 1, groups: [{ name: 'Words', existing: false, notes: [{ id: 1, title: 'Read beside', why: '', sensitive: false }] }] }) : real(path, opts));
+    openTidySheet.shelves();
+  }));
+  await page.locator('.shelf-name').fill(long);
+  out.shelf = await page.evaluate(() => ({ off: $('shelves-apply').disabled, said: document.querySelector('.shelves-card .tidy-count').textContent }));
+  //: Counted as the server counts: code points, spacing collapsed.
+  out.counted = await page.evaluate(() => [categoryNameProblem('\u{1F333}'.repeat(40)), categoryNameProblem('a' + '   '.repeat(20) + 'b')]);
   await browser.close();
   //: A file request dropped while the documents' code loads: the next open loads what is missing (L-general-8515).
   const fresh = await boot({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });

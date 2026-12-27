@@ -30,3 +30,11 @@ def test_a_category_name_over_the_cap_is_said_not_cut(seen: dict) -> None:
 
 def test_a_dropped_bundle_request_is_asked_again_on_the_next_open(seen: dict) -> None:
     assert seen["drop"] == {"dropped": True, "then": "undefined", "again": "function"}, seen["drop"]
+
+
+def test_a_long_group_name_is_said_in_sort_into_categories(seen: dict) -> None:
+    assert seen["shelf"]["off"] is True and "40 characters at most" in seen["shelf"]["said"], seen["shelf"]
+
+
+def test_a_name_is_counted_as_the_server_keeps_it(seen: dict) -> None:
+    assert seen["counted"] == ["", ""], seen["counted"]
