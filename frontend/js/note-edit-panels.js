@@ -406,7 +406,7 @@
           //: "take theirs" puts that text in the form to go on from.
           let base = entry.content_hash;
           let saved = null;
-          const sent = JSON.stringify(fields()), space = activeSpaceId();
+          const sent = JSON.stringify(fields());
           for (;;) {
             try {
               saved = await api(`/entries/${entry.id}`, {
@@ -417,7 +417,9 @@
             } catch (error) {
               //: The edit cannot land yet (audit 1031 N47, `heldUntil`): it is kept on this device like a new note and goes in by itself.
               if (offerRestore(error, entry.id, li, saveButton)) return;
-              if (heldUntil(error) && (await holdNoteEdit(entry.id, { ...after, base_hash: base, ai_assisted: textarea.dataset.aiTouched === "1" }, entry.is_private, error, space))) return;
+              const kept = { ...after, base_hash: base, ai_assisted: textarea.dataset.aiTouched === "1" };
+              //: Held into the note's own space, whatever is open by then (L-general-6552).
+              if (heldUntil(error) && (await holdNoteEdit(entry.id, kept, entry.is_private, error, entry.workspace_id))) return;
               if (!isEditConflict(error)) throw error;
               const current = error.detail.current;
               const answer = await editConflictPrompt({ noun: "note", mine: after.content, theirs: current.content || "" });

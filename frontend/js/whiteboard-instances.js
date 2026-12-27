@@ -575,7 +575,11 @@
     if (job.create) {
       const { kind, item } = job;
       //: A card made with its note: the note first, under its own key, and the card then names it.
-      if (item.note && item.entry_id == null) item.entry_id = job.noteId = (await apiJson("/entries", { method: "POST", body: JSON.stringify({ ...item.note, defer_filing: true, client_key: `${job.key}-note` }), headers })).id;
+      if (item.note && item.entry_id == null) {
+        item.entry_id = job.noteId = (await apiJson("/entries", {
+          method: "POST", headers, body: JSON.stringify({ ...item.note, defer_filing: true, client_key: `${job.key}-note` }),
+        })).id;
+      }
       const body = { ...WB_KIND_INFO[kind].payload(item), board_id: job.boardId, client_key: job.key };
       job.sent = JSON.stringify(WB_KIND_INFO[kind].payload(item));
       const res = await apiJson(WB_KIND_INFO[kind].base, { method: "POST", body: JSON.stringify(body), headers });
@@ -680,7 +684,14 @@
       return null; // blocked or full
     }
   }
-  const lockFor = (space) => (spacesCache.length ? (spacesCache.find((one) => one.id === space)?.is_private ? "space" : "vault") : null);
+  //: Which keys a space's words may rest under, best first. A space the list cannot name (all spaces, or a list not
+  //: read) takes the private key when it is here: never whichever key was fetched last.
+  function lockFor(space) {
+    const one = spacesCache.find((row) => row.id === space);
+    if (one) return [one.is_private ? "space" : "vault"];
+    return spacesCache.length && !spacesCache.some((row) => row.is_private) ? ["vault"] : ["space", "vault"];
+  }
+  let shutSaid = 0; // how many rows were last said to wait for the private spaces
   async function writeCopy() {
     //: Taken before the first wait: a lock takes the keys out of memory right after it asks (`typed-words-keep`).
     const now = {};
@@ -694,8 +705,8 @@
       }
       const words = JSON.stringify({ create: made, kind, key, item, boardId, space, at });
       if (job.row && job.words === words) continue;
-      const lock = lockFor(space);
-      const sealed = ready && ((await (now[lock] || ((text) => heldFilesKeep.seal(text, lock)))(words).catch(() => null)) || null);
+      let sealed = null;
+      for (const lock of ready ? lockFor(space) : []) sealed ||= await (now[lock] || ((text) => heldFilesKeep.seal(text, lock)))(words).catch(() => null);
       job.words = words;
       job.row = sealed ? { key, sealed } : null;
     }
@@ -721,6 +732,9 @@
       jobs.push({ ...JSON.parse(words), row, words });
       back++;
     }
+    const shut = unopened.filter((row) => row.sealed.scope === "space").length;
+    if (shut && shut !== shutSaid) toast(`${plural(shut, "board change")} kept on this tab ${shut === 1 ? "waits" : "wait"} for your private spaces to be unlocked.`, "info");
+    shutSaid = shut;
     if (!back) return;
     if (wbState) {
       keep(wbState, window.currentBoardId);
@@ -735,10 +749,6 @@
   //: Signed in again: a restarted app asks for the password before it takes what waited here.
   document.addEventListener("lockscreen", () => document.getElementById("lock-overlay")?.classList.contains("hidden") && (carriedBack(), flush()));
   //: Whether every change held is in the copy too: a lock loads the page afresh only then.
-  //: A change still on this tab: a close or a reload asks first (here, not navigation.js: this file is off the boot path).
-  window.addEventListener("beforeunload", (event) => {
-    if (live().length) event.preventDefault(), (event.returnValue = "");
-  });
   const settled = () => keepCopy().then(() => !alone);
   const createSketch = (body) => create("sketch", body);
   const outbox = { create, createSketch, keepFile, upload, check, hold, pending, waiting, drop, keep, flush, settled, get size() { return live().length; } };

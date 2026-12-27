@@ -368,9 +368,8 @@ async function loadSpaces() {
   try {
     spacesCache = await apiJson("/spaces", { silent: true });
   } catch {
-    // A notebook that has never had a space made still has to work. Failing to
-    // list them leaves the switcher on "All spaces", which is exactly right.
-    spacesCache = [];
+    // A notebook that has never had a space made still has to work. A failed
+    // read keeps the last list: which spaces are private must outlast an outage (L-general-6552).
   }
   renderSpaceMenu();
   updateCaptureSpaceLabel();

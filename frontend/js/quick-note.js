@@ -103,7 +103,8 @@
     const key = body.client_key || newNoteClientKey();
     //: `held_space`: it goes into the space it was written in (`space`, taken as the request left), wherever the person is now.
     const push = async (extra) => {
-      const row = await outboxRow({ ...body, ...extra, held_space: space, client_key: key, queued_at: Date.now() }, noteIsPrivate({ ...body, held_space: space }));
+      const note = { ...body, ...extra, held_space: space, client_key: key, queued_at: Date.now() };
+      const row = await outboxRow(note, noteIsPrivate({ ...body, held_space: space }));
       const written = Boolean(row) && writeNoteOutbox([...noteOutbox(), row]);
       scheduleNoteOutboxFlush();
       return written;
@@ -143,13 +144,14 @@
   async function createNoteSafely(body, { online = false, heldReminder = null, held = null } = {}) {
     const payload = { defer_filing: true, inline_tags: true, ...body };
     payload.client_key = payload.client_key || newNoteClientKey();
-    const space = activeSpaceId();
+    const space = globalThis.activeSpaceId?.();
     try {
       const urls = held?.images.length ? await quickNoteFiles.upload(held.images, noteIsPrivate(payload)) : {};
       return { saved: await apiJson("/entries", { method: "POST", body: JSON.stringify({ ...payload, content: rewriteStagedUrls(payload.content, urls) }) }) };
     } catch (error) {
       //: `online`: the caller needs the new note's id (files to attach), so it is never held for later.
-      if (online || !heldUntil(error) || !(await noteOutboxAdd(heldReminder ? { ...payload, held_reminder: heldReminder } : payload, held, error, space))) throw error;
+      const later = heldReminder ? { ...payload, held_reminder: heldReminder } : payload;
+      if (online || !heldUntil(error) || !(await noteOutboxAdd(later, held, error, space))) throw error;
       return { queued: heldUntil(error) };
     }
   }

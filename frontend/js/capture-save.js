@@ -320,7 +320,7 @@ async function heldOffline(error, body, contentBox, titleBox, sent) {
 }
 
 //: What the form holds as a save starts, for `heldOffline.left` when it ends.
-heldOffline.form = () => ({ space: activeSpaceId(), content: $("entry-content").value, title: $("entry-title")?.value || "", tags: $("entry-tags").value });
+heldOffline.form = () => ({ space: globalThis.activeSpaceId?.(), content: $("entry-content").value, title: $("entry-title")?.value || "", tags: $("entry-tags").value });
 
 //: What is in the form beside what was `sent`. The box takes keys while the save is away, so words added after
 //: the sent ones stay as the next note, and text changed any other way stays whole: nothing typed is dropped.

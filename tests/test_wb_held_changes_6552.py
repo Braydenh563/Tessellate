@@ -33,7 +33,7 @@ function page(state = {}) {
   const keep = {
     seal: async (text, scope) => (p.key === "open" ? seal(scope)(text) : null),
     sealer: (scope) => (p.key === "open" ? seal(scope) : null),
-    unseal: async (s) => (p.key === "open" ? Buffer.from(s.box, "base64").toString() : null),
+    unseal: async (s) => (p.key === "open" && !(p.shut && s.scope === "space") ? Buffer.from(s.box, "base64").toString() : null),
     scope: async () => lock(),
   };
   const kind = (base) => ({ list: base + "s", base: "/whiteboard/" + base + "s", payload: (d) => ({ data: d.data, kind: d.kind, board_id: d.board_id, x: d.x, y: d.y }) });
@@ -217,3 +217,23 @@ server.fail = () => refusal(422, "too much");
 one.away = false; await one.outbox.flush(); await rest();
 say(one.toasts.filter((t) => t.more?.action).map((t) => [t.text, t.more.action[0]]))""")
     assert got and got[0][1] == "Copy its words", got
+
+
+def test_a_space_the_list_cannot_name_is_sealed_under_the_private_lock_when_its_key_is_here():
+    """All spaces, or a list that could not be read: the private key first, never whichever was fetched last."""
+    got = _page("""
+const one = page({ away: true, space: "all" }); await rest();
+await one.make("seen under all"); await rest();
+one.ctx.spacesCache = []; one.space = "home"; await one.make("no list"); await rest();
+say(JSON.parse(store.get("wb-outbox")).map((r) => r.sealed.scope))""")
+    assert got == ["space", "space"]
+
+
+def test_a_change_that_waits_for_the_private_unlock_is_said():
+    got = _page("""
+const one = page({ away: true, space: "shed" }); await rest();
+await one.make("behind the private lock"); await rest();
+const two = page({ away: true, shut: true }); await rest(); await rest();
+two.fire("server-back"); await rest();
+say(two.toasts.map((t) => t.text))""")
+    assert got == ["1 board change kept on this tab waits for your private spaces to be unlocked."]
