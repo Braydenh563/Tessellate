@@ -16,7 +16,7 @@ from datetime import date
 
 from tessellate.ai.composer_sides import heading_name
 from tessellate.ai import composer_frame, composer_rank, composer_sides, composer_study_ask, factgraph
-from tessellate.ai import figure_match, composer_versus, question_noise, recognise_questions, utilities, when as when_words
+from tessellate.ai import composer_versus, question_noise, recognise_questions, utilities, when as when_words
 from tessellate.ai.composer_named_days import _days_named
 from tessellate.ai.composer_answer import _RETRY, _Answer
 from tessellate.ai.composer_ask import _holds, _overview, _stem, _words, subject_terms
@@ -66,7 +66,7 @@ def _opening(out: _Answer, s: Sentence, shape: str, question: str) -> None:
         #: date the app knows, and it is said as that and nothing more.
         out.t("wrote_on_a").m(out.day(view.written)).t("wrote_on_b")
         return
-    if shape == "when" and figure_match.asks_next(question) and figure_match.is_over(s.text):
+    if shape == "when" and when_words.asks_next(question) and when_words.is_over(s.text):
         #: "serviced in March" says when the last one was: never offered as the date of the next.
         out.t("none_to_come")
         return

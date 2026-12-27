@@ -16,7 +16,7 @@ from datetime import date, datetime, time, timedelta
 from itertools import combinations
 from typing import NamedTuple
 
-from tessellate.ai import recognise, utilities
+from tessellate.ai import recognise, utilities, when
 from tessellate.ai.recognise_around import same_day_months_on
 from tessellate.core.calendar_words import MONTH_ALT, WEEKDAY_ALT_LOWER
 from tessellate.core.lazyre import lazy_compile
@@ -66,12 +66,6 @@ _PER_YEAR = {"day": 365.0, "week": 52.0, "fortnight": 26.0, "month": 12.0, "year
 _A_RATE = lazy_compile(r"\b(?:an?|per|each|every) (day|week|fortnight|month|year)\b|\b(dai|week|month|year|annual)ly\b", re.IGNORECASE)
 #: By its capital, and "May" only after a word that a month follows: "May I", "Will May come".
 _A_MONTH = lazy_compile(rf"\b(?!May\b)(?:{MONTH_ALT})\b|(?<=\bfor )May\b|(?<=\bis )May\b|(?<=\bof )May\b|(?<=\buntil )May\b|(?<=\bdue )May\b")
-_WAS_DONE = lazy_compile(r"\b(?:was|were|had|did|went|last|\w{3,}ed)\b", re.IGNORECASE)
-_GOES_ON = lazy_compile(
-    r"\b(?:next|due|until|till|again|will|every|each|yearly|annual(?:ly)?|monthly|weekly|daily|booked|scheduled|planned|moved|expires?|renew\w*|runs? out|ends?|is|are|in \d+|(?:every|once|twice) an?|an? year)\b",
-    re.IGNORECASE,
-)
-_NEXT = lazy_compile(r"\b(?:next|upcoming|coming up|due (?:again|for))\b", re.IGNORECASE)
 _OF_THE_DAY = lazy_compile(r" ?(?:o'?clock|in the (?:morning|(?P<late>afternoon|evening))|at night)\b", re.IGNORECASE)
 _LISTED = lazy_compile(r"\s*(?:,|&|\+|;|\band\b)\s*", re.IGNORECASE)
 _BULLET = lazy_compile(r"(?m)^\s*(?:[-*•]|\d+[.)])\s+\S")
@@ -158,14 +152,6 @@ def _as_hour(number: Figure, text: str) -> Figure:
     return number._replace(kind=TIME, value=(int(hour) + (12 if late else 0)) * 60, said=text[number.start : said.end()], end=said.end())
 
 
-def asks_next(question: str) -> bool:
-    return bool(_NEXT.search(question))
-
-
-def is_over(text: str) -> bool:
-    return bool(_WAS_DONE.search(text) and not _GOES_ON.search(text))
-
-
 def _values(numbers: Iterable[Figure]) -> set[float]:
     return {v for f in numbers for v in f.value}
 
@@ -225,7 +211,7 @@ class Held:
         self.hours |= _values(_numbers(text))
         self.years |= set(map(int, _WITH_YEAR.findall(text)))
         self.squeezed += re.sub(r"[\s\-().,]", "", text) + " "
-        self._take_times([] if self.to_come and is_over(text) else days, found)
+        self._take_times([] if self.to_come and when.is_over(text) else days, found)
         measured = recognise.measures(text)
         self.measures |= {(m[0], m[1]) for m in measured}
         return self._worked(text, [m[1] for m in measured if m[0] == "money"])

@@ -20,7 +20,7 @@ from datetime import date, datetime, time
 from typing import NamedTuple
 from urllib.parse import unquote
 
-from tessellate.ai import fact_check, figure_match, general_ask, librarian, meaning, relevance, source_check
+from tessellate.ai import fact_check, figure_match, general_ask, librarian, meaning, relevance, source_check, when
 from tessellate.core.config import loaded_user_now
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import SENTENCE_GAP
@@ -232,7 +232,7 @@ class Against:
 
     def __init__(self, question: str, reads: list[figure_match.Read], now: datetime):
         self.reads, self.now = reads, now
-        self.held, self.asked = figure_match.Held(reads, now, figure_match.asks_next(question)), figure_match.Held([question], now)
+        self.held, self.asked = figure_match.Held(reads, now, when.asks_next(question)), figure_match.Held([question], now)
         self.words, self.asked_words = source_check.Sources([r.text for r in reads]), source_check.Sources([question])
 
     def claims(self, answer: str) -> list[Claim]:
