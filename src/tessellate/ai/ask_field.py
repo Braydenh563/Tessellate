@@ -15,6 +15,7 @@ import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import datetime
+from difflib import get_close_matches
 
 from sqlalchemy.orm import Session
 
@@ -194,13 +195,53 @@ def _facts(session: Session, words: ask_claim.Words, asked: Asked) -> Iterator[F
                     yield Fact(shown, quote, sum(ask_claim.same(w, title) for w in asked.held), row.id, content)
 
 
-def said(session: Session, question: str, now: datetime, words: ask_claim.Words) -> tuple[str, int, str] | None:
-    """(the answer, the note it quotes, what was asked about) when one note labels the value asked for."""
+#: What the question calls the thing, for the words of it that no note has.
+_WHOSE = re.compile(r"^(?:(?:the|my|our)\s+)?(?:(?P<before>.+?)(?:['’]s)?\s+)?(?P<label>deadline|due date|budget)(?:\s+(?:for|of|on)\s+(?:(?:the|my|our)\s+)?(?P<after>.+?))?$", re.I)
+
+
+#: What kind of thing it is, which is no name: a note that says "project" does not name the harbor one.
+_SORT_OF_THING = re.compile(r"\s+(?:project|plan|job|work|trip|event)$", re.I)
+
+
+#: Words that pick one of several or ask for a sum of them, and name nothing: "the next deadline", "the total of my budget".
+_PICKS = re.compile(
+    r"\b(?:of|in|and|or|each|every|all|any|other|total|overall|whole|full|amount|average|next|last|first|final|new|old|original|current|"
+    r"upcoming|previous|main|only|own|actual|exact|hard|real|monthly|weekly|yearly|annual|daily|this|that|it|\w+est)\b", re.I)
+
+
+def _whose(question: str) -> tuple[str, str]:
+    """("harbor", "deadline") of "when is the harbor deadline"; ("", "") when no thing is named."""
+    said = " ".join(question.split())
+    m = _WHEN.match(said) or _WHAT_SUM.match(said)
+    named = _WHOSE.match(m["rest"]) if m else None
+    thing = (named["after"] or named["before"] or "") if named else ""
+    return ("", "") if not thing or _PICKS.search(thing) or named["before"] and _PICKS.search(named["before"]) else (thing, named["label"].lower())
+
+
+def _unnamed(session: Session, words: ask_claim.Words, question: str) -> tuple[str, None, str] | None:
+    """"When is the harbor deadline" where no note says harbor: said so, or the reader after this one gives another project's day.
+    A word close to one a note has ("orchrd") is a slip, and is left to the readers that mend it."""
+    from tessellate.repo import visible_notes
+
+    thing, label = _whose(question)
+    wanted = words(_SORT_OF_THING.sub("", thing))
+    if not wanted:
+        return None
+    held = {w for row in visible_notes.texts(session) for w in words(f"{row.content or ''} {row.tags or ''}")}
+    if any(ask_claim.same(w, held) or get_close_matches(w, held, 1, 0.75) for w in wanted):
+        return None
+    return f"No note mentions {thing}, so your notes give no {label} for it.", None, thing
+
+
+def said(session: Session, question: str, now: datetime, words: ask_claim.Words) -> tuple[str, int | None, str] | None:
+    """(the answer, the note it quotes, what was asked about) when one note labels the value asked for, or no note names the thing."""
     asked = read(question, words)
     if asked is None:
         return None
     facts = sorted(_facts(session, words, asked), key=lambda f: -f.rank)
-    if not facts or len({f.value for f in facts if f.rank == facts[0].rank}) > 1:
+    if not facts:
+        return _unnamed(session, words, question)
+    if len({f.value for f in facts if f.rank == facts[0].rank}) > 1:
         return None
     best = facts[0]
     text = f"{best.value}{_how_far(asked, best.value, now)}: {ask_focus.quoted(best.quote)}, {ask_focus._cited(best.note_id, best.content)}."  # noqa: SLF001

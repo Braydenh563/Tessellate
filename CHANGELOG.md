@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: the deadline or budget of something no note names is said to be missing, where another project's was given.
 - Chat: "what is the table number" reads your notes again, and "how do I number a table" is answered from the Guide.
 - Chat with no model: "when is Jo's birthday" no longer gives the day of something else of Jo's.
 - Chat: "tick the first one" ticks the promise a to-do list leads with, where it asked which of two jobs was meant.

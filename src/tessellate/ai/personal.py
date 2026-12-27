@@ -526,12 +526,15 @@ def the_thing(question: str) -> tuple[str, str] | None:
     return (f"{m['ask']} {m['x']} {'is' if m['be'] == chr(39) + 's' else m['be'].strip()}", m["x"]) if m else None
 
 
+#: "When is Jo's birthday": a named one's day is as likely a friend's as a famous person's, so the notes are said first.
+_ONES_DAY = lazy_compile(r"^(?:when(?:'s| is| was)|what day(?:'s| is)) (?P<x>(?!(?:my|our|your|the)\b)[^\s?]+(?: [^\s?]+)?['’]s (?:birthday|anniversary|wedding|party|exam|appointment|funeral))[?.! ]*$", re.I)
 _TOLD_ABOUT = lazy_compile(r"^(?:(?:please|can you|could you) )*tell me (?:something |more |all |everything )?(?:about|of) (?P<x>[^?.!]{2,60}?)[?.! ]*$", re.I)
 
 
 def told_about(question: str) -> str:
-    """"quokkas" of "tell me about quokkas"; "" for any other question."""
-    asked = _TOLD_ABOUT.match(" ".join((question or "").split()))
+    """"quokkas" of "tell me about quokkas", "Jo's birthday" of "when is Jo's birthday"; "" for any other question."""
+    said = " ".join((question or "").split())
+    asked = _TOLD_ABOUT.match(said) or _ONES_DAY.match(said)
     return asked["x"] if asked else ""
 
 
