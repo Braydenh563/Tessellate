@@ -439,7 +439,7 @@ filterLibraryImagesGallery.steps = {
     img.setAttribute("tabindex", "0");
     img.setAttribute(
       "aria-label",
-      image._isImage ? `Open ${pictureName(image)}` : `Read ${pictureName(image)}`
+      image._isImage ? `Open ${pictureName(image)}` : ocrCanOpen(image) ? `Read ${pictureName(image)}` : `Save a copy of ${pictureName(image)}`
     );
     //: Enter *and* Space, because a `role="button"` element gets neither for
     //: free: a real `<button>` is what turns those keys into a click, and the
