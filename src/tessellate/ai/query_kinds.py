@@ -266,9 +266,8 @@ def _visible(book: Book, model: type) -> list:
     shut = _private_spaces(book) - {own}
     if "workspace_id" in columns and shut:
         out.append(or_(columns.workspace_id.is_(None), columns.workspace_id.notin_(shut)))
-    for flag in ("is_private", "in_private_note"):
-        if flag in columns:
-            out.append(or_(columns[flag].is_(False), columns.workspace_id == own) if own else columns[flag].is_(False))
+    flags = [columns[flag] for flag in ("is_private", "in_private_note") if flag in columns]
+    out.extend(or_(flag.is_(False), columns.workspace_id == own) if own else flag.is_(False) for flag in flags)
     return out
 
 

@@ -99,6 +99,10 @@ def _fields(words: _Words, kind: str, book: Book) -> list[str] | None:
     return _asked_of(words, kind, fields)
 
 
+#: A reminder's document is a column of a table: "what documents do I have about harbor" asks for documents.
+_COLUMN_ONLY = frozenset(("document", "documents", "doc", "docs"))
+
+
 def _asked_of(words: _Words, kind: str, fields: dict[str, Field]) -> list[str] | None:
     if fields.keys() & {"due_at", "target_date"} and words.take(r"(?:is |are )?(?:overdue|late|past due)"):
         return ["late"]
@@ -107,7 +111,7 @@ def _asked_of(words: _Words, kind: str, fields: dict[str, Field]) -> list[str] |
         words.take(r"start(?:ed)?")  # the app's own word for when a chat was made; a note's "started" is what it tells of
     called: dict[str, Field] = {name: f for f in reversed(list(fields.values())) for name in f.called}
     own = set(KINDS[kind].called)
-    named = {w for w in called if w not in own}
+    named = set(called) - own - _COLUMN_ONLY
     while found := words.take(rf"(?P<what>{_any_of(named)})"):
         one = called[found["what"]].key
         #: "How many words", "when is it due", "what is its phone number": the name beats what "when" alone was taken for.

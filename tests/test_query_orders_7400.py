@@ -47,7 +47,8 @@ def ask(client, session, monkeypatch):
     note = made("/entries", content="# Zanzibar\n\nThe zanzibar plan.")
     for name, day, on in (("Later", "2027-01-20", {}), ("Sooner", "2026-12-20", {}), ("Mid", "2027-01-02", {}), ("Zanzibar call", "2026-12-25", {"entry_id": note})):
         made("/reminders", text=name, due_at=f"{day}T09:00:00Z", **on)
-    assert client.post(f"/entries/{note}/privacy", json={"private": True}).status_code == 200
+    closed = client.post(f"/entries/{note}/privacy", json={"private": True})
+    assert closed.status_code == 200
     return lambda question: stream(client, question, use_tools=True)["text"]
 
 

@@ -44,7 +44,8 @@ def notebook(client, session, monkeypatch):
 
     fill("harbour")
     hidden = made("/spaces", "", {"name": "Quokka room", "is_private": True})
-    assert client.post("/private-spaces/unlock", json={"secret": PASSWORD}).status_code == 200
+    unlocked = client.post("/private-spaces/unlock", json={"secret": PASSWORD})
+    assert unlocked.status_code == 200
     fill(SECRET, hidden)
     session.expire_all()
     yield client, hidden
@@ -108,7 +109,8 @@ def test_a_reminder_on_a_private_note_is_neither_counted_nor_said(client, sessio
     note = client.post("/entries", json={"content": "Kept close."}).json()["id"]
     client.post("/reminders", json={"text": "Water the plants", "due_at": "2026-12-20T09:00:00"})
     client.post("/reminders", json={"text": "Zanzibar", "entry_id": note, "due_at": "2026-12-14T08:00:00"})
-    assert client.post(f"/entries/{note}/privacy", json={"private": True}).status_code == 200
+    closed = client.post(f"/entries/{note}/privacy", json={"private": True})
+    assert closed.status_code == 200
     session.expire_all()
     with vault.acting_for(client.headers["X-Auth-Token"]):
         assert query_answer.answer("how many reminders do I have", session, NOW).value == 1
