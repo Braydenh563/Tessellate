@@ -401,8 +401,8 @@
     const facts = $("account-facts");
     showSkeletons(facts, 3, "li");
     const info = await apiJson("/auth/account").catch(() => null);
-    clearSkeletons(facts);
     if (!info) {
+      clearSkeletons(facts);
       const li = Object.assign(document.createElement("li"), { className: "muted" });
       const said = Object.assign(document.createElement("span"), { textContent: "Couldn't read the account state." }); //: One span, so the column does not stretch the button.
       said.append(" ", smallButton("ph:arrow-clockwise Try again", "Read the account again", () => renderAccount()));
@@ -447,6 +447,7 @@
       li.append(name, text);
       return li;
     }));
+    clearSkeletons(facts); // after: cleared before the recovery key's answer, the pane under the list jumped up and back
   }
 
   //: "PIN for this computer" (owner, 2026-10-12): the fields show only where a

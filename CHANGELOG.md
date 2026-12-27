@@ -7,7 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
-- Notices place themselves clear of the page's bars again: every one had been failing to, silently.
+- Settings opened at one setting stands still once it is there: on a busy computer it moved seconds later, under a press, and while loading the window could be taller than the screen.
 - Chat: "what did I write about revision?" (or flashcards, or entities) finds the notes on that subject; it listed the app's own records of that name.
 - Notices: placing one no longer throws, so on a phone a notice keeps a dialog's Close clear and a faded notice keeps its time.
 - Fixed: a press on a day of the Timeline's strip opens it again, and a picture whose uses could not all be checked opens its menu again.
@@ -15,7 +15,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Tests: CI's sweeps that time something run on a server the shared ones never wrote to, the server logs go up with a run, and a Settings head clipped on purpose is no longer reported as overflowing (this had turned CI red).
 - Tests: a long test worker no longer keeps every database it opened (908 MB to 660 MB over 1,600 tests), which ran unsharded runs out of memory; two browser-test runs at once now both pass.
 - Windows: going into and out of full screen is one move each way; leaving it no longer jumps through a smaller window before maximising.
-- Notices: a phone or dialog notice no longer fails to place itself (every one threw an error after a merge).
 - Find anything on touch: the "All" kind chip is a finger wide.
 - Tour: on an empty timeline the last Timeline card points at Options and is not dropped mid-section.
 - Setting the first password could answer with an error just after installing on Windows, and a meeting note put in the bin kept its reminder until a meetings screen had been opened.

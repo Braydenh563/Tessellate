@@ -311,36 +311,43 @@ async function openSettingsModal(section = "general", scrollToId = null) {
   if (window.helpPage) onSurface("settings-help", helpPage.credits);
   showSettingsSection(section);
   arrival?.ready();
-  await openSettingsModal.models();
+  //: The jump waits for the models only where they are drawn above it: on a busy computer it came seconds late, and
+  //: moved the window under a press.
+  const listed = openSettingsModal.models();
   if (scrollToId) {
-    requestAnimationFrame(() => {
-      const found = $(scrollToId);
-      if (!found) return;
-      //: A deep link into a folded group opens the fold first (a closed
-      //: `details.settings-fold` has no box, so the jump below would be
-      //: skipped and the link would land on the section's top).
-      for (let fold = found.closest("details"); fold; fold = fold.parentElement?.closest("details")) fold.open = true;
-      window.toolGroupOpen?.(found);
-      // **Scroll to what the user can see.** `enhanceSelect` replaces every
-      // `<select>` with an opener button and keeps the native one as a 1x1
-      // transparent box, so a deep link scrolled to nothing visible and flashed
-      // an invisible element. `.select-shell` wraps both: it is the target; a
-      // select never enhanced has no shell and is its own target.
-      const target = found.closest(".select-shell") || found;
-      // No layout box (a setting gated on a missing backend is hidden outright):
-      // the section still opens, where the explanation lives; scroll and flash are skipped.
-      if (!target.getClientRects().length) return;
-      //: **The ring is `flashRevealed`'s now** (app.js), the one every
-      //: catalogue row lands with. This used to add `flash` alone, which
-      //: draws only on an element that already carries `flash-target`: the
-      //: one caller whose group did (Search relevance) got a ring, and a deep
-      //: link to anything else scrolled and drew nothing. Measured while
-      //: making the Tools and features rows land on their settings.
-      flashRevealed(target);
-      // The helper takes the ring off again (a static outline under reduced motion would stay).
-    });
+    if ($(scrollToId)?.closest("#settings-models")) await listed;
+    requestAnimationFrame(() => settingLandOn(scrollToId));
   }
+  await listed;
 }
+//: The jump of a deep link, once its section is on screen.
+function settingLandOn(id) {
+  const found = $(id);
+  if (!found) return;
+  //: A deep link into a folded group opens the fold first (a closed
+  //: `details.settings-fold` has no box, so the jump below would be
+  //: skipped and the link would land on the section's top).
+  for (let fold = found.closest("details"); fold; fold = fold.parentElement?.closest("details")) fold.open = true;
+  window.toolGroupOpen?.(found);
+  // **Scroll to what the user can see.** `enhanceSelect` replaces every
+  // `<select>` with an opener button and keeps the native one as a 1x1
+  // transparent box, so a deep link scrolled to nothing visible and flashed
+  // an invisible element. `.select-shell` wraps both: it is the target; a
+  // select never enhanced has no shell and is its own target.
+  const target = found.closest(".select-shell") || found;
+  // No layout box (a setting gated on a missing backend is hidden outright):
+  // the section still opens, where the explanation lives; scroll and flash are skipped.
+  if (!target.getClientRects().length) return;
+  //: **The ring is `flashRevealed`'s now** (app.js), the one every
+  //: catalogue row lands with. This used to add `flash` alone, which
+  //: draws only on an element that already carries `flash-target`: the
+  //: one caller whose group did (Search relevance) got a ring, and a deep
+  //: link to anything else scrolled and drew nothing. Measured while
+  //: making the Tools and features rows land on their settings.
+  flashRevealed(target);
+  // The helper takes the ring off again (a static outline under reduced motion would stay).
+}
+
 openSettingsModal.models = async () => {
   if (!suggestedCatalog) {
     suggestedCatalog = await apiJson("/models/suggested").catch(() => null);
