@@ -153,22 +153,6 @@ function mdQuoteAttribution(quoted) {
   return { body: lines.slice(0, -1), cite: last[1].trim() };
 }
 
-//: The headings a `[TOC]` lists, outside code fences, as level and text.
-function mdTocEntries(text) {
-  const entries = [];
-  let fenced = false;
-  for (const line of String(text || "").split("\n")) {
-    if (MD_CODE_FENCE.test(line)) {
-      fenced = !fenced;
-      continue;
-    }
-    if (fenced) continue;
-    const heading = /^(#{1,6})\s+(.*\S)\s*$/.exec(line);
-    if (heading) entries.push({ level: heading[1].length, text: heading[2].replace(/\s+#+$/, "") });
-  }
-  return entries;
-}
-
 //: A display maths block opening on `lines[start]`: `$$` alone on its line
 //: down to the next `$$`, or `$$ ... $$` on one line. Prices (`$5 and $10`)
 //: never open one: the opener is two dollars, alone or around the whole line.

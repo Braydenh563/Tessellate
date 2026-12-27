@@ -146,6 +146,9 @@
   }
   window.BgArtKit.words = (up) => void (up ? deeper() : quietText(false));
   const strength = () => Number(getComputedStyle(document.documentElement).getPropertyValue("--bg-art-opacity")) || 0.45;
+  //: A place, or a battery saver, in the light theme covers more of the page than the Intensity says (the sheet has the same
+  //: sum: screensaver-lazy.css): the pale page through a picture is a mist over it, where the dark one is only dusk.
+  const covers = () => (document.documentElement.dataset.mode === "dark" ? strength() : 1 - (1 - strength()) ** 2);
   //: The rule as it stands now, for a canvas style, which makes its own colours: each is held to it as it is made
   //: (`bgCapRgb`, bg-art.js). `to` is where one that breaks it is taken: black on a dark page, white on a light one.
   window.BgArtKit.holds = (canvases = 1) => {
@@ -160,7 +163,7 @@
   }
   //: The curve for what a layer shows (`pictures`, as bytes).
   function toneFor(pictures) {
-    const most = strength();
+    const most = covers();
     const [words, pages] = [deeper(), grounds()];
     return curve(limit(pages, words, most), rangeOf(pictures), pages[0][0] * 0.3 + pages[0][1] * 0.59 + pages[0][2] * 0.11);
   }
@@ -345,7 +348,7 @@
     say("draw", { files, size: size(), ratio: window.devicePixelRatio, accent, kept, rec, how, set: { flat: plain, seed, hold: skies }, canvases: given }, given);
     window.screensaverHeld?.add(hold);
     HANDS.forEach((type) => window.addEventListener(type, hand, { capture: true, passive: true }));
-    return { ready, stop, alone: (on) => say("alone", on), wake: (on) => say("wake", on) };
+    return { ready, stop, alone: (on) => say("alone", on), lean: (to) => say("lean", to), wake: (on) => say("wake", on) };
   }
   async function here(layer, rec, how, hooks) {
     await screensaverDo("fetch", rec.scene);
@@ -362,6 +365,18 @@
       seen: (data) => (gone ? null : toneFor([data])),
       flat: (stops) => { layer.style.filter = stops ? filterOf(layer, stops) : "none"; },
     };
+    //: Where the mouse is, a dozen times a second at most: the scene eases to it by itself (`leaned`, screensaver.js).
+    const { parallax } = BgArtKit;
+    let [told, leaned] = [0, 0];
+    const aim = (event) => {
+      if (event.timeStamp - told < 80 || !awake || !scene) return;
+      told = event.timeStamp;
+      parallax.aim(event);
+      if (Math.abs(parallax.toX - leaned) > 0.01 || (!parallax.toX && leaned)) scene.lean((leaned = parallax.toX));
+    };
+    const level = () => { if (leaned) scene?.lean((leaned = 0)); };
+    if (!quiet) window.addEventListener("pointermove", aim, { capture: true, passive: true });
+    if (!quiet) parallax.told = level;
     layer.style.opacity = "0";
     const { hour, pace: moves = "calm", colours = "look", sky, year } = ctx.how || {};
     const rec = { scene: id, hour: hourOf(hour, ctx.dark), colours, moves, sky, year, who: "none", time: false };
@@ -389,6 +404,8 @@
       stop() {
         gone = true;
         deaf();
+        window.removeEventListener("pointermove", aim, true);
+        if (parallax.told === level) parallax.told = null;
         scene?.stop();
         delete layer.dataset.read;
         if (!document.querySelector(".bg-art-layer[data-read]")) quietText(false);

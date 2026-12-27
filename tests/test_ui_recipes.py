@@ -4370,7 +4370,8 @@ def test_an_assistant_head_asks_one_function_for_its_face() -> None:
     #: Atlas's drawing calls belong to the decider, atlas.js and avatars.js
     #: (their own files), the welcome card's large greeting, Settings' find
     #: row (a result's icon, not a reply head) and the palette row's face (`paletteRowParts`, app-features.js).
-    allowed = {"atlas.js", "atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js", "avatars.js", "avatars-mood.js", "avatars-mark.js", "avatars-draw.js", "avatars-draw-body.js", "avatars-draw-face.js", "avatars-draw-held.js", "avatars-lines.js", "avatars-acts.js", "avatars-state.js", "avatars-world.js", "avatars-shape.js", "avatars-spots.js", "avatars-ride.js", "avatars-follow.js", "avatars-travel.js", "avatars-go.js", "avatars-place.js", "avatars-views.js", "avatars-act.js", "avatars-mind.js", "avatars-work.js", "avatars-notice.js", "avatars-build.js", "avatars-sync.js", "chat-agent.js", "settings-wiring.js", "onboarding.js", "settings-panes.js", "app-features.js"}
+    allowed = {"atlas.js", "atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js", "avatars.js", "avatars-mood.js", "avatars-mark.js", "avatars-parts.js",
+               "avatars-costumes.js", "avatars-wear.js", "avatars-kinds.js", "avatars-draw.js", "avatars-draw-body.js", "avatars-draw-face.js", "avatars-draw-held.js", "avatars-lines.js", "avatars-acts.js", "avatars-state.js", "avatars-world.js", "avatars-shape.js", "avatars-spots.js", "avatars-ride.js", "avatars-follow.js", "avatars-travel.js", "avatars-go.js", "avatars-place.js", "avatars-views.js", "avatars-act.js", "avatars-mind.js", "avatars-work.js", "avatars-notice.js", "avatars-build.js", "avatars-sync.js", "chat-agent.js", "settings-wiring.js", "onboarding.js", "settings-panes.js", "app-features.js"}
     strays = [
         name
         for name, text in js.items()
@@ -4869,20 +4870,15 @@ def test_the_top_bar_well_never_grows_to_fill_the_gap() -> None:
 # ---------------------------------------------------------------------------
 # One see-through recipe (UI_MODERNISATION_PLAN 102, DESIGN "Glass & materials"
 # rule 1: "two variants, never a third"). The regular variant is
-# `--glass-filter`; the clear one (blur only) is `--glass-filter-clear`. A
+# `--glass-filter` (panes); menus and windows that float take `--glass-filter-float`. A
 # surface takes one of the two by token. The literals below are the ones that
 # existed when the ratchet was written, with their counts; the counts may only
 # shrink, and a value not in this table fails.
 # ---------------------------------------------------------------------------
 #: `--bar-blur` (2026-12-24): the same dials with a floor, for a bar whose words have page words passing right behind them
 #: (DESIGN.md, Glass; glass-bars-lazy.css, the one file that may use it: tests/test_glass_bars.py).
-GLASS_TOKENS = {"var(--glass-filter)", "var(--glass-filter-clear)", "var(--bar-blur)", "none", "none !important"}
+GLASS_TOKENS = {"var(--glass-filter)", "var(--glass-filter-float)", "var(--bar-blur)", "none", "none !important"}
 LITERAL_BACKDROPS = {
-    "blur(var(--glass-blur)) saturate(160%) brightness(1.04)": 21,
-    "blur(4px)": 5,  # modal scrims, not panels
-    "blur(var(--glass-blur)) saturate(150%)": 4,
-    "blur(8px)": 3,
-    "blur(var(--glass-blur)) saturate(140%)": 1,
     "blur(6px) saturate(150%) !important": 1,
     "blur(16px)": 1,
 }
@@ -4899,11 +4895,11 @@ def _backdrop_values() -> list[str]:
     return values
 
 
-def test_the_clear_glass_variant_is_one_token() -> None:
+def test_the_float_tier_is_one_token() -> None:
     tokens = (ROOT / "frontend" / "css" / "00-tokens-shell.css").read_text(encoding="utf-8")
-    assert re.search(r"--glass-filter-clear:\s*blur\(var\(--glass-blur\)\);", tokens)
-    # Blur only, written out, is the token's job now.
-    assert "blur(var(--glass-blur))" not in _backdrop_values()
+    assert re.search(r"--glass-filter-float:\s*blur\(var\(--glass-blur\)\) saturate", tokens)
+    # Written out, it is the token's job now.
+    assert not [v for v in _backdrop_values() if v.startswith("blur(var(--glass-blur))")]
 
 
 def test_no_third_glass_variant_and_the_literals_only_shrink() -> None:
@@ -4914,7 +4910,7 @@ def test_no_third_glass_variant_and_the_literals_only_shrink() -> None:
     unknown = {v: n for v, n in counts.items() if v not in LITERAL_BACKDROPS}
     grown = {v: n for v, n in counts.items() if n > LITERAL_BACKDROPS.get(v, 0)}
     assert not unknown and not grown, (
-        "a backdrop-filter that is neither --glass-filter nor --glass-filter-clear "
+        "a backdrop-filter that is none of the tier tokens "
         f"(DESIGN.md, Glass & materials, rule 1): {unknown or grown}"
     )
 
@@ -7157,16 +7153,12 @@ def test_a_pane_jump_row_names_every_group_in_the_groups_own_words() -> None:
     assert "const centre = paneTabsStrip(nav);" in wire
 
 
-def test_the_theme_tile_is_four_overlapping_dots_over_the_name() -> None:
-    settings = with_pieces("settings.js")
-    start = settings.index("function themeSwatch(preset)")  # in settings-late.js now, a lazy piece; read to its closing brace
-    swatch = settings[start : settings.index("\n}\n", start)]
-    assert swatch.count(",") >= 3 and "set.page, set.card, set.accent" in swatch
-    tiles = settings[settings.index("function renderThemePresets()") : settings.index("// Say plainly which manual settings")]
-    assert 'dot.className = "theme-dot"' in tiles and "for (const colour of themeSwatch(preset))" in tiles
-    assert "borderBottom" not in tiles, "the two-band swatch is gone"
-    lazy = (ROOT / "frontend" / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
-    assert ".theme-dot + .theme-dot" in lazy and "margin-inline-start: -" in lazy
+def test_the_theme_tile_is_the_app_drawn_over_the_name() -> None:
+    """The owner's brief (magic-1226): cards show the app, not dots. Was: four overlapping dots over the name."""
+    appearance = (ROOT / "frontend" / "js" / "settings-appearance.js").read_text(encoding="utf-8")
+    tiles = appearance[appearance.index("function renderThemePresets()") :].split("\n  }\n", 1)[0]
+    assert "miniPage(preset.values.palette, name), caption" in tiles
+    assert "theme-dot" not in tiles and "borderBottom" not in tiles
 
 
 def test_a_popup_title_names_its_glyph_in_node() -> None:
@@ -7762,8 +7754,18 @@ def test_a_worded_button_stands_on_a_fill_or_is_a_blue_link() -> None:
     tier = next(body for selector, body in _rules(forms) if selector.startswith(":where(.card) button.ghost:where(:not(:is(dialog") and "button.ghost.quiet" in selector)
     assert "background: var(--btn-fill)" in tier and "color: var(--ink)" in tier, "the quiet tier lost its fill"
     fills = re.findall(r"--btn-fill:\s*([^;]+);", "\n".join(css_all.values()))
-    shares = [re.fullmatch(r"color-mix\(in srgb, var\(--ink\) (\d+)%, transparent\)", fill) for fill in fills]
-    assert fills and all(shares) and all(int(share[1]) >= 8 for share in shares), f"a fill too faint to see: {fills}"
+    #: On a light page's glass over a background the ink's share was a grey patch (the owner, 2026-12-26), so there the fill
+    #: is a brighter place in the pane: white, by half or more. A mix of the two is held to both.
+    ink = r"color-mix\(in srgb, var\(--ink\) (\d+)%, transparent\)"
+    white = r"rgba\(255, 255, 255, (0\.\d+)\)"
+    #: How far the ink's share comes back as the Opacity dial closes on a flat look.
+    dial = re.escape("clamp(0%, calc((var(--glass-opacity) - 0.7) * 333.4%), 100%)")
+    for fill in fills:
+        inks, whites = re.findall(ink, fill), re.findall(white, fill)
+        rest = re.sub(rf"{ink}|{white}|{dial}|color-mix\(\s*in srgb, |[\s,)]", "", fill)
+        assert not rest and (inks or whites), f"a fill of something else: {fill}"
+        assert all(int(share) >= 8 for share in inks) and all(float(share) >= 0.5 for share in whites), f"a fill too faint to see: {fill}"
+    assert re.fullmatch(ink, fills[0]), "at rest the fill is the look's own ink"
     offenders = []
     for name, css in css_all.items():
         for selector, body in _rules(css):
@@ -8561,6 +8563,13 @@ def test_every_canvas_has_one_zoom_order():
     assert "event.ctrlKey || event.metaKey" in keys
     assert all(code in keys for code in ("Equal:", "Minus:", "Digit0:"))
     assert 'strip.setAttribute("aria-orientation", "horizontal")' in graph_js
+    #: The larger constellation, a map of the same notebook (L-ui-modernisation-8505): it had no zoom, fit or way back.
+    sky = (ROOT / "frontend" / "js" / "dash-art-move.js").read_text(encoding="utf-8")
+    assert re.findall(r'button\("ph:([\w-]+)", "[^"]*\((Ctrl\+[^)]*)\)"', sky) == [
+        ("minus", "Ctrl+-"), ("plus", "Ctrl+Plus or Ctrl+="), ("frame-corners", "Ctrl+0"),
+    ]
+    assert "bar.append(out, nearer, fit);" in sky and 'className: "graph-zoom art-zoom"' in sky
+    assert all(code in sky for code in ("Equal:", "Minus:", "Digit0:"))
 
 
 # --- the Help accordion is one named family (LEDGER L-world-class-114) ---------------

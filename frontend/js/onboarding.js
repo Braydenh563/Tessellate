@@ -82,7 +82,22 @@
     input.addEventListener("keydown", (event) => {
       if (event.key === "Enter") onboardingNext();
     });
-    return [label, input];
+    const random = document.createElement("button");
+    random.type = "button";
+    random.className = "icon-only ghost small";
+    random.dataset.nameFor = input.id;
+    random.dataset.nameKind = "person";
+    random.title = "Random name";
+    random.setAttribute("aria-label", random.title);
+    random.innerHTML = '<i class="ph ph-dice-five" aria-hidden="true"></i>';
+    random.addEventListener("click", async () => {
+      await ensureModule("nameMaker");
+      SURFACES.nameMaker.fill(random);
+    });
+    const row = document.createElement("div");
+    row.className = "row onboarding-name-row";
+    row.append(input, random);
+    return [label, row];
   }
 
   async function saveOnboardingName() {

@@ -76,7 +76,7 @@ function check(label, ok, detail) {
     await page.evaluate(async (x) => { await wbDeleteObject((wbState.objects || []).find((o) => o.id === x)); }, a);
   });
   await roundTrip("fold a branch", async () => { const a = await id("Alpha"); await page.evaluate((x) => wbMapToggleCollapse(x), a); });
-  await roundTrip("theme field", () => page.evaluate(() => wbMapSetTheme({ edge_dashed: true })), { redoCheck: false });
+  await roundTrip("theme field", () => page.evaluate(() => wbMapSetTheme({ edge_line: "dashed" })), { redoCheck: false });
   await roundTrip("number the branches", () => page.evaluate(() => wbMapSetNumbered(true)), { redoCheck: false });
   await roundTrip("change the layout", () => page.evaluate(() => wbMapSetLayout("tree-down")), { redoCheck: false });
   await roundTrip("detach a branch", async () => { const a = await id("Alpha"); await page.evaluate((x) => wbMapSever(x), a); });

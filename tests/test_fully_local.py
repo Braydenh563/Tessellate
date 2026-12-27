@@ -56,6 +56,10 @@ ALLOWED = {
     ("pick-things.js", "https://${value}"),
     # A pasted DOI written as the link a source carries; the look-up itself is the server's, behind the web switch.
     ("documents-cite-form.js", "https://doi.org/${DOI.exec(text"),
+    # The same, for a source in a Word file that says only its DOI.
+    ("documents-word-read.js", "https://doi.org/${doi}"),
+    # The names Word's own file format gives its parts: identifiers, like the XML namespaces above.
+    *(("documents-word-fields.js", f"http://schemas.openxmlformats.org/{name}") for name in ("officeDocument/2006/bibliography", "package/2006/relationships", "officeDocument/2006")),
 }
 
 #: Requests built into a vendored library, and why each never fires.

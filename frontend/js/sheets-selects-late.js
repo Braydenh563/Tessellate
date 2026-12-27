@@ -83,16 +83,14 @@ function editedMarker() {
   return tag;
 }
 
-//: The name a response gives its file: the UTF-8 `filename*` when there is one (the ASCII `filename=`
-//: has lost every accented or non-Latin letter), else `filename=`, else "".
-function dispositionName(disposition) {
-  const star = /filename\*\s*=\s*UTF-8''([^;]+)/i.exec(disposition || "");
-  if (star) {
-    try {
-      return decodeURIComponent(star[1].trim());
-    } catch {
-      /* a broken escape: fall back to the plain name */
-    }
-  }
-  return /filename="([^"]+)"/i.exec(disposition || "")?.[1] || "";
+//: The one-field dialog that renames a chat or a folder.
+async function promptTitle(message, initial) {
+  const asked = promptDialog(message, initial);
+  //: A blank title cannot be saved (the field is required, so Save says
+  //: so in place), which makes "" mean one thing: Esc or Cancel, and that
+  //: changes nothing, so nothing is said (AI19; it toasted "Title kept.").
+  const field = document.querySelector(".prompt-card input");
+  field.maxLength = 120;
+  field.required = true;
+  return (await asked)?.trim() || null;
 }

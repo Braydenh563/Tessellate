@@ -285,6 +285,9 @@ def _run_server() -> None:
     """
     _ensure_std_streams()
     startup_status.set_phase(startup_status.LOADING)
+    from tessellate.core import gcpace
+
+    gcpace.begin()
     import uvicorn
 
     from tessellate.api.app import create_app

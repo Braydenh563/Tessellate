@@ -1866,3 +1866,6 @@ _SEALED_COLUMNS.update(
 _SPACE_SEALED.extend((Conversation, AskTurn, Reminder, Bookmark, Recording, MediaUpload, Attachment, Category, NoteGroup))
 
 changed.listen(Goal, GoalItem, GoalNote)  # what a sync has to know of a change
+
+# Last: the hooks of every module that loads later run after the schema's own, and are never added to a list a save is walking.
+from tessellate.core import session_events as _session_events  # noqa: E402, F401

@@ -42,9 +42,9 @@ FRONT_TOPICS: list[dict] = [
         "body": (
             "The corner companion is a small character with a place of its own, like a house cat. It perches on a panel or toolbar and rides with it as the page scrolls.\n"
             "## Choose and size\n- Choose who it is in Settings, Appearance, Atlas and faces, Corner companion: Off, You or The chat's persona.\n"
-            "- Atlas or Your own character, with a name and parts of its own, are the other choices.\n"
+            "- Atlas or Your own character, with a name and parts of its own, are the other choices; its menu can edit it.\n"
+            "- Your own character follows you to other browsers. Saved ones and the size do not.\n"
             "- Companion size is Small, Medium or Large, or drag its corner handle. Double-click the handle for Medium.\n"
-            "- On this device only: a phone keeps its own size.\n"
             "## Where it stays\n- Switching pages does not move it; it stays with its page, out of sight while you are elsewhere.\n"
             "- After a few minutes apart it may walk over.\n"
             "- Stay here on every page in its menu keeps it in view on all of them.\n"
@@ -57,7 +57,7 @@ FRONT_TOPICS: list[dict] = [
             "- Rub it and it leans in. Tickle its belly, click its nose or shake it and it giggles, sneezes or turns dizzy.\n"
             "- Hover anything it wears for what and why.\n"
             "- Double-click for the large view and ask it to wave, cheer, hop, stretch, shrug or wiggle.\n"
-            "- Atlas also juggles stars, reads its map and meditates.\n"
+            "- Atlas also juggles stars, reads its map, meditates, bows, listens and basks.\n"
             "## Its menu\n- Right-click it, or press Shift+F10: Say hello, Enlarge, Stay here on every page and Let it choose its spot here.\n"
             "- The menu also has a size, Behaviour, Call back and reset its place, and Hide.\n"
             "- {keys:toggleCompanion}, the command palette and Find anything show or hide it. Focus companion puts the keyboard on it."
@@ -80,7 +80,7 @@ FRONT_TOPICS: list[dict] = [
             "companion paper plane", "companion conducts", "companion sketches", "companion chases its tail", "companion leans on the edge",
         ),
         "body": (
-            "On its own, Atlas does the same small things as the desktop companion.\n"
+            "On its own, Atlas does what the desktop companion does, and your companion does most of it.\n"
             "## Things it does\n- Push-ups, dumbbells, tea, a biscuit, fishing, a journal, the stars, a blanket nap and watering a plant.\n"
             "- A puzzle, dinner, bubbles from a wand, knitting starlight, a nod, a dance, a proud pose and tiptoeing.\n"
             "- A daydream, pacing, a made-up game, a gear, dusting off, a sneeze, a hiccup, a hug and a foot tap.\n"
@@ -88,6 +88,9 @@ FRONT_TOPICS: list[dict] = [
             "- Conducting, sketching, kneeling to a sprout, leaning on the edge, a tail chase, a balance and a back float.\n"
             "- A shake or a pout leaves it miffed for a moment, and a shrug a smirk.\n"
             "- To take hold of a panel's edge it leaps up from its feet and grabs.\n"
+            "## Its own trick\n- A companion made from a name has a trick of its own: Thor calls lightning, a ghost fades, a cloud rains.\n"
+            "- Right-click it to ask for it.\n"
+            "- Between acts it glances, tilts its head, breathes out, blinks slowly and flicks its tail, by mood and kind.\n"
             "## When\n- The loud ones (push-ups, dumbbells) wait for a lull.\n"
             "- Tea and stretches lean to morning, bubbles, dancing and snacks to afternoon, dinner and knitting to evening.\n"
             "- The loud ones hold off at night.\n"
@@ -97,7 +100,7 @@ FRONT_TOPICS: list[dict] = [
             "- Their switches are Lean into a rub or a pat and Turn upside down when shaken, twirl at a fast swipe.\n"
             "- A hard throw into the top bar bonks it. When you throw it holding something, that lies tipped beside it.\n"
             "- A long way across the page is sometimes a ride on a cloud, bubble or gust of motes.\n"
-            "## Turn off\n- These are one group, \"Atlas does the desk companion's routines\", in Corner companion's What it does on its own.\n"
+            "## Turn off\n- These are one group, \"Atlas and your companion do the desk companion's routines\", in Corner companion's What it does on its own.\n"
             "- It is under Settings, Appearance. Only Lively plays them unasked."
         ),
         "badge": {"label": "Corner companion", "section": "appearance", "target": "avatar-buddy-row"},
@@ -166,24 +169,30 @@ FRONT_TOPICS: list[dict] = [
             "companion tumbles across the screen", "companion falls from the top",
             "showy entrances", "companion entrance", "companion settles",
             "companion in the way", "companion covers my text", "companion covers the button",
+            "companion broom", "companion skateboard", "companion rides", "flying carpet", "companion rides a book", "companion walks funny",
         ),
         "body": (
             "The corner companion travels rarely and never while you type or carry it.\n"
             "## Where it will not go\n- It never sits on a menu, popup, your typing box or cursor line, and steps aside for the pointer by a control.\n"
             "- Drop it on a board shape or a mind map topic and it sits on its top edge, moving with the pan and zoom.\n"
             "- Atlas keeps more room and plays less. A cat or owl keeps its distance, a dog or fox wanders more.\n"
-            "## Getting about\n- It takes a calm way: a portal for a long way, also its pick after a hard throw.\n"
+            "## Getting about\n- It takes a calm way: a portal for a long way or after a hard throw.\n"
             "- Or it vanishes in smoke or sparkles, rides a cloud, floats in a bubble or walks round the window's edges.\n"
-            "- Never the same way twice in a row.\n"
-            "- On a new page it fades in or takes a few steps, and glances at the page rather than crossing it.\n"
-            "- Arriving it gives a little at the knees, waking it rises, and after a reaction it breathes out.\n"
+            "## Rides and walks\n- It may ride: a broom for a wizard, a wave for a sea god, a board, a carpet or balloons. Atlas takes an open book or a paper plane.\n"
+            "- A rabbit hops along, a penguin waddles, a robot rolls and a turtle plods.\n"
+            "- Right-click it for Go for a ride; it comes home after a while.\n"
+            "- On your desk it rides, does its trick and keeps its habits too.\n"
+            "## Arriving\n- Never the same way twice in a row.\n"
+            "- On a new page it fades in or takes a few steps, and glances at the page.\n"
+            "- Arriving it dips at the knees, waking it rises, and after a reaction it breathes out.\n"
             "- To have it glide, walk on, tumble or drop in instead, turn on Showy entrances in Settings, Appearance, Atlas and faces.\n"
             "- The rest of the time it sits, looks around, stretches, yawns, grooms, sniffs, sighs or shakes itself off.\n"
             "## Stillness and power\n- With Motion off, or Interface animations off, it only fades or stays put.\n"
-            "- Two seconds after your last move it can go still to save power, and your next move wakes it.\n"
+            "- Two seconds after your last move it can go still to save power; a move wakes it.\n"
             "- Motion at rest is still when idle (the default), alive on mains power only (still the moment you unplug), or always alive.\n"
+            "- Alive, it moves more lightly after 30 seconds without a press.\n"
             "- Always alive still goes quiet on a computer too slow for it.\n"
-            "- Always alive moves more lightly after 30 seconds without input, and fully again at once.\n"
+            "- To stop the rides, turn off Ride something to get somewhere far under What it does on its own.\n"
             "- To keep it still, set Corner companion to Off in Settings, Appearance, Atlas and faces."
         ),
         "badge": {"label": "Corner companion", "section": "appearance", "target": "avatar-buddy-row"},
@@ -250,7 +259,8 @@ FRONT_TOPICS: list[dict] = [
             "- Auto follows Face looks when that is one look, else your own face's look.\n"
             "- Assistant avatar swaps the face on chat replies, the popup agent and Guide: Atlas or the animated emblem.\n"
             "- The emblem holds still under Motion off or Interface animations off. Other personas keep their faces.\n"
-            "## In use\n- Atlas's face follows the app's mood: thinking while an answer runs, happy when it lands, worried at an error, sleepy late at night.\n"
+            "## In use\n- Atlas's face and pose follow the app: thinking while an answer runs, happy when it lands, worried at an error, sleepy late at night.\n"
+            "- Concentrating while you write a while, grateful when you say thanks, amazed at a big import, cosy of an evening, playful after a throw.\n"
             "- Enlarge, in the companion's menu or on any face, shows the full drawing.\n"
             "- Right-click the companion there to change who it is, its look or its size."
         ),
@@ -260,13 +270,21 @@ FRONT_TOPICS: list[dict] = [
         "id": "faces",
         "keywords": (
             "avatar", "avatars", "generated face", "profile picture", "face looks",
+            "costume", "costumes", "describe yourself", "anime avatar", "avatar builder",
             "avatar animation", "faces follow", "follow the pointer", "persona face",
             "dashboard mark", "faces", "blinking", "my face",
         ),
         "body": (
             "Every person, persona and chat gets a generated face, drawn from its name.\n"
             "- A name with a mood (\"sleepy wizard\") or an animal gets that face. Each name keeps the same one.\n"
-            "## Your own face\n- Set it in Settings, Profile, Your look: Shuffle redraws it, Choose parts yourself sets each part.\n"
+            "## Your own face\n- Settings, Profile, Your look. The companion has the same builder when it is a face of its own.\n"
+            "- Describe yourself takes plain words: \"a fox samurai with a lantern\", \"Thor with pink hair\". No model is needed.\n"
+            "- Costumes holds heroes of myth, story and work. Naming a film, show or game picks one in its spirit, not a copy.\n"
+            "- Shuffle dresses it in things that go together and keeps what you picked. In a costume it changes only the face, hair and build.\n"
+            "- Words change only the parts they name: \"no hat\" takes one off, \"a blue fox\" colours it. Undo goes back a step at a time.\n"
+            "- The dice beside a companion's name gives it a random one that suits what it is.\n"
+            "- Choose parts yourself sets each part, from kind of figure to shoes, and its colour; skin and hair take any colour (More colours).\n"
+            "- Parts the figure cannot wear, such as hair on a fox, are left out. Your pick is kept for when it can.\n"
             "## Settings\n- In Settings, Appearance, Atlas and faces, Avatar animation (Always, On hover, Off) sets blinking and moods.\n"
             "- Faces follow the pointer turns eyes and heads toward your mouse.\n"
             "- Face looks sets hair, brows and jaw: Neutral, Masculine or Feminine, never read from a name.\n"
@@ -283,11 +301,11 @@ FRONT_TOPICS: list[dict] = [
             "call me", "what you call me", "call me by", "make atlas call me",
         ),
         "body": (
-            "Settings, Profile is you, kept on this computer.\n"
-            "- Your name shows in the greeting and on your mark.\n"
-            "- Your look is a face drawn from your name; Shuffle redraws it.\n"
-            "- Back to my name's own undoes that, and Choose parts yourself sets each part.\n"
-            "- Atlas reads About me only while \"Let Atlas read your name and About me\" is on.\n"
+            "Settings, Profile is you, kept here.\n"
+            "- Your name shows in the greeting and on your mark. The dice picks a random one.\n"
+            "- Your look is a figure drawn from your name. Describe it, pick a costume, Shuffle it, or choose its parts.\n"
+            "- Back to my name's own undoes that.\n"
+            "- Atlas reads About me while \"Let Atlas read your name and About me\" is on.\n"
             "- Delete my profile data clears it; answers just get less personal.\n"
             "- Telling Atlas \"call me Sam\" sets Your name for you."
         ),

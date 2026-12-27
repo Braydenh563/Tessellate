@@ -21,14 +21,14 @@
   display: none;
 }
 @media (max-width: 599.98px) {
-  /* A sheet at the foot, as every panel is on a phone. */
+  /* A sheet at the foot, as every panel is on a phone, standing on the tabs: they covered its last 50px. */
   .appearance-panel {
     top: auto;
     right: var(--space-3);
-    bottom: var(--space-3);
+    bottom: calc(var(--status-bar-h) + var(--bottom-tabs-h) + env(safe-area-inset-bottom, 0px) + var(--space-2));
     left: var(--space-3);
     width: auto;
-    max-height: 70dvh;
+    max-height: 62dvh;
   }
 }
 .appearance-panel > .dialog-head {

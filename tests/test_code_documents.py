@@ -761,7 +761,8 @@ def test_a_word_file_with_tracked_changes_is_seen_before_mammoth_reads_it(tmp_pa
 const vm = require("vm"), fs = require("fs");
 global.window = global; global.self = global;
 vm.runInThisContext(fs.readFileSync({json.dumps(str(vendor / "docx/docx.min.js"))}, "utf8"));
-async {_fn(word, "docWordHasRevisions")}
+for (const name of ["cite-engine", "documents-word-fields", "documents-word-read"]) vm.runInThisContext(fs.readFileSync({json.dumps(str(JS))} + `/${{name}}.js`, "utf8"));
+const docWordHasRevisions = async (file) => Boolean((await docWordRead({{ name: "a.docx", type: "", ...file }}))?.tracked);
 const D = global.docx;
 (async () => {{
   const make = async (run) => {{
@@ -783,7 +784,9 @@ const D = global.docx;
     assert done.returncode == 0, done.stderr[-2000:]
     assert json.loads(done.stdout) == {"ins": True, "del": True, "plain": False, "junk": False}
     lib = frontend_text("library.js")
-    assert '!(await docWordHasRevisions(file))' in lib
+    #: Such a file is handed back to be sent (`upload`); any other is read here.
+    assert "if (opened.tracked) return { upload: opened.file };" in word
+    assert 'form.append("file", word?.upload || file);' in lib and "word && !word.upload" in lib
 
 
 # Row 1073: the Evidence checks switch was stored and shown and gated nothing.

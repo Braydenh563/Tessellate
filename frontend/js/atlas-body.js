@@ -298,6 +298,12 @@ const ATLAS_CUES = {
   //: Miffed: the four small arcs of an angry mark; smirk: one raised brow's arch.
   miffed: (g) => atlasMake("path", { class: "atl-cue-ink atl-cue-bold", d: "M-4.6 -4.6Q-2 -3.6 -3.2 -1M4.6 -4.6Q2 -3.6 3.2 -1M-4.6 4.6Q-2 3.6 -3.2 1M4.6 4.6Q2 3.6 3.2 1" }, g),
   smirk: (g) => atlasMake("path", { class: "atl-cue-ink", d: "M-4 1.2Q-0.4 -3.4 4.2 -0.6" }, g),
+  //: A pencil stroke, a heart with a spark, two stars, a crescent moon and a swirl.
+  focused: (g) => atlasMake("path", { class: "atl-cue-ink atl-cue-bold", d: "M-4.4 4.6L2.6 -2.4M2.6 -2.4L4.8 -4.6" }, g),
+  grateful: (g) => { atlasHeart(g, -1.2, 1.4, 3.8, "atl-heart"); atlasSpark(g, 3.8, -4, 2.6, "atl-sparkle"); },
+  awed: (g) => { atlasSpark(g, -2.4, 1.6, 4.4, "atl-sparkle"); atlasSpark(g, 3.4, -3.8, 3.4, "atl-sparkle"); },
+  cosy: (g) => atlasMake("path", { class: "atl-sparkle", d: "M2 -6A6.2 6.2 0 1 0 5.8 3.6A5 5 0 0 1 2 -6Z" }, g),
+  playful: (g) => atlasMake("path", { class: "atl-cue-ink", d: "M-5 2.6Q-3 -4.4 -0.4 -0.4Q1.8 3.4 3.6 -0.6Q4.4 -2.6 5 -3.6" }, g),
 };
 
 function atlasCue(parent, tiny) {
