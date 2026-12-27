@@ -82,3 +82,10 @@ def test_the_password_prompt_over_a_quick_note_is_not_taken_for_a_lock():
     assert watcher.index('dataset.mode === "prompt") return') < watcher.index('type: "locked"')
     failed = js.split("async function saveQuickNote()", 1)[1].split("} catch (error) {", 1)[1].split("} finally {", 1)[0]
     assert failed.index("openQuickNote()") < failed.index("quickNoteStatus(error.message, true)")
+
+
+def test_the_password_prompt_over_the_notes_card_leaves_it_open():
+    """The prompt took the focus over the card, which shut it as if the person had moved on: no reason, no words."""
+    js = (ROOT / "frontend" / "js" / "capture-card.js").read_text(encoding="utf-8")
+    covers = js.split("function captureCardCovers(event)", 1)[1].split("\n  }\n", 1)[0]
+    assert covers.index('#lock-overlay[data-mode="prompt"]') < covers.index("closeCaptureCard(false)")
