@@ -137,3 +137,13 @@ def test_daily_backups_of_the_empty_notebook_never_push_the_copy_out(here):
     for _ in range(3):
         backup.backup_now(config.db_path, config.data_dir, keep=1, origin="daily")
     assert name in [b["name"] for b in backup.list_backups(Path(config.data_dir))]
+
+
+def test_erasing_takes_the_held_drafts_and_typed_words(here):
+    """Kept behind the lock, they brought deleted words back into the empty notebook."""
+    assert here.post("/private-spaces/unlock", json={"secret": PASSWORD}).status_code == 200
+    kept = here.put("/kept-words", json={"fields": {"entry-content": "osprey"}, "add": True})
+    assert kept.status_code == 200, kept.text
+    assert "osprey" in here.get("/kept-words").text
+    assert here.post("/notebook/erase", json={"password": PASSWORD, "word": "DELETE"}).status_code == 200
+    assert "osprey" not in here.get("/kept-words").text

@@ -89,8 +89,9 @@ def _register_client_error_handlers(app: FastAPI) -> None:
         request, exc: StarletteHTTPException
     ) -> JSONResponse:
         #: A change held while the app was away, resent: with a private space shut, "not found" may only be "not
-        #: open", and the page must keep it, not take the item for deleted.
-        if exc.status_code == 404 and "x-held-for" in request.headers and getattr(request.state, "sealed_some", False):
+        #: open", and the page must keep it, not take the item for deleted. One that is nowhere is said to be.
+        maybe_shut = getattr(request.state, "sealed_some", False) and not getattr(exc, "nowhere", False)
+        if exc.status_code == 404 and "x-held-for" in request.headers and maybe_shut:
             exc = StarletteHTTPException(423, {"detail": "This private space is locked. Unlock it first.", "code": "private_space_locked"})
         detail = exc.detail
         code = _code_for_status(exc.status_code)

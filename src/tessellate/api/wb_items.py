@@ -10,6 +10,8 @@ from __future__ import annotations
 import json
 import threading
 
+from typing import Literal
+
 from contextlib import nullcontext
 from datetime import timedelta
 from pydantic import BaseModel, Field
@@ -56,6 +58,18 @@ def _made_by_key(db: Session, model: type, key: str | None):
 #: One create by key at a time: a slow answer and its resend, or the same change out of two windows, arrive together,
 #: and each would find no row under the key yet.
 _KEYED = threading.Lock()
+
+
+@router.delete("/made/{kind}/{client_key}")
+def delete_made(kind: Literal["node", "sketch", "object"], client_key: str, db: Session = Depends(get_session)) -> dict:
+    """What a create under `client_key` made, deleted: its answer never came, so the board has no id to name. 404 when
+    it made nothing."""
+    model, delete = {"node": (WhiteboardNode, delete_node), "sketch": (WhiteboardSketch, delete_sketch), "object": (WhiteboardObject, delete_object)}[kind]
+    with one_by_key(client_key):
+        made = _made_by_key(db, model, client_key)
+        if made is None:
+            raise deps.not_found(db, "That item could not be found.", model.__table__.c.client_key == client_key)
+        return delete(made.id, db)
 
 
 def one_by_key(key: str | None):

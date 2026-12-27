@@ -9,6 +9,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Privacy: what you type or ask in a private space no longer follows you into another space; it waits, encrypted, and is back when you return there.
 - An unsaved private edit made while Tessellate is out of reach is kept under its own space's lock, and an older copy never replaces newer words.
+- A board item deleted before the app had answered for it stays deleted, and its deletion is sent even if the window was closed meanwhile.
+- Unlocking a private space no longer clears the history of what is on its scratch board; it is encrypted there instead.
+- Delete everything also takes the unsent changes and drafts this browser was keeping, so nothing deleted comes back.
 - Board and mind map changes made while Tessellate is out of reach now outlive a closed window, a crash and a restart: they are kept encrypted on the device and arrive once, in order, on their own board and space.
 - Unsaved words of a private note or document typed while Tessellate is out of reach are kept encrypted on the device; they were lost with the window, and nothing said so.
 - Privacy: words looked up on the web no longer reach the log or the support bundle inside an address.

@@ -412,6 +412,7 @@
     : kind === "node" ? (item.note ? "new note card" : "card") : OBJECT_NOUNS[item.kind] || "board item");
   const urlsIn = (body) => (files.size ? [...files.keys()].filter((url) => JSON.stringify(body ?? null).includes(url)) : []);
   //: True when what is about to be sent names a picture whose bytes are still only here.
+  const urlsOf = ({ item, gone }) => (gone ? [] : urlsIn(item)); // a change's own: none once it is deleted
   const holds = (body) => urlsIn(body).length > 0;
   const live = () => jobs.filter((j) => !j.dropped);
   function hush() {
@@ -575,7 +576,9 @@
     const here = activeSpaceId();
     for (const job of live()) {
       if (job.boardId !== (boardId ?? null)) continue;
-      if (here !== "all" && job.space !== here) continue;
+      //: All spaces leaves a private space's out of its own board, as its notes list does.
+      if (here !== "all" ? job.space !== here : job.boardId === null && lockFor(job.space) === "space") continue;
+      if (job.gone) continue;
       const list = WB_KIND_INFO[job.kind].list;
       const rows = state[list] || (state[list] = []);
       if (job.create) {
@@ -600,15 +603,16 @@
   function drop(item) {
     const job = jobs.find((j) => j.create && j.item === item);
     if (!job) return false;
-    job.dropped = true;
-    const only = urlsIn(item).filter((url) => !live().some((j) => urlsIn(j.item).includes(url)));
-    only.forEach(letFile);
+    job.gone = true;
+    urlsIn(item).filter((url) => !live().some((j) => urlsOf(j).includes(url))).forEach(letFile);
     const list = WB_KIND_INFO[job.kind].list;
     if (wbState?.[list]) wbState[list] = wbState[list].filter((r) => r !== item);
     unsaid = true;
-    if (job.out) {
-      spent.set(`board:${job.key}`, true); // `sendOne` takes it back off the server
+    //: Sent once, its answer out or lost: the server may have it, so the delete waits in its place, with no word of it.
+    if (job.out || job.tried) {
+      Object.assign(job, { refused: undefined, stopped: undefined, faults: 0 });
       keepCopy();
+      flush();
     } else done(job, true);
     wbScheduleRender();
     return true;
@@ -672,7 +676,10 @@
     //: Every resend says it is one: a 404 for one is never "gone" while a private space is shut (app_guards.py).
     const headers = { ...inSpace(job.space), "X-Held-For": String(Math.max(0, Date.now() - job.at)) };
     const { kind, item } = job, info = WB_KIND_INFO[kind];
+    //: Deleted here with its create's answer lost: what that key made goes, if it made anything.
+    if (job.gone) return (await apiJson(`/whiteboard/made/${kind}/${job.key}`, { method: "DELETE", headers }).catch(goneAlready)), true;
     await sendFiles(item, job.space);
+    if (job.gone) return !job.tried; // deleted while its pictures went up
     //: A card made with its note: the note first, under its own key, and the card then names it.
     if (job.create && item.note && item.entry_id == null) {
       item.entry_id = job.noteId = (await apiJson("/entries", {
@@ -703,9 +710,12 @@
     Object.assign(job.item, saved);
     return true;
   }
+  const goneAlready = (err) => {
+    if (err.status !== 404) throw err;
+  };
   //: A create is on the server: taken back off it when it was deleted meanwhile, else the board's row. Its Undo step, if it is on the board shown.
   async function madeOf(job, res, headers) {
-    if (job.dropped) return void (await apiJson(`${WB_KIND_INFO[job.kind].base}/${res.id}`, { method: "DELETE", headers }));
+    if (job.gone) return void (await apiJson(`${WB_KIND_INFO[job.kind].base}/${res.id}`, { method: "DELETE", headers }));
     if (job.topic) job.sent = ""; // its create carries its words and place alone: the rest is a save of its own
     if (job.noteId) await refreshEntries([job.noteId]).catch(() => {}); // the card reads its words from the note list
     const step = { action: "create", kind: job.kind, id: res.id };
@@ -757,14 +767,16 @@
     for (const reason of new Set(some.map(why))) {
       const those = some.filter((job) => why(job) === reason);
       const one = those.length === 1, it = one ? "it" : "them";
-      const words = those.map((job) => wordsOf(job.item)).filter(Boolean).join("\n\n");
+      const wordsNow = () => those.filter((job) => jobs.includes(job)).map((job) => wordsOf(job.item)).filter(Boolean).join("\n\n");
+      const words = wordsNow();
+      const about = `board-words-${those.some((job) => lockFor(job.space) === "space") ? "space" : "vault"}`;
       const what = one ? "a change made while offline" : plural(those.length, "board change");
       const text = `${voiceLine("failed", `save ${what}`, reason)} ${one ? "It is" : "They are"} kept ${alone ? "in this window" : "on this device"}.`;
       const bin = [`Discard ${it}`, () => those.forEach(discard)];
       const offer = () => toast(`Discard ${one ? "the change" : "the changes"} kept on this device?`, false, { exempt: true, action: bin });
       const again = ["Try again", () => { for (const job of those) job.stopped = job.faults = undefined; flush(); }];
-      const copy = [`Copy ${one ? "its" : "their"} words`, () => (copyToClipboard(words), offer())];
-      toast(text, false, { exempt: true, action: those[0].refused ? (words ? copy : bin) : again });
+      const copy = [`Copy ${one ? "its" : "their"} words`, () => (wordsNow() && copyToClipboard(wordsNow()), offer())];
+      toast(text, false, { exempt: true, about, action: those[0].refused ? (words ? copy : bin) : again });
     }
   }
   //: The creates it names that are not on the server yet.
@@ -783,6 +795,17 @@
     if (job.faults >= FAULTS_MOST) job.stopped = err.message;
     return true;
   }
+  //: One that waits stays; one that failed too often is asked about, or given up when all it had left was to go.
+  function stopped(job, asks) {
+    if (job.stopped && job.gone) done(job, true);
+    else if (job.stopped) asks.push(job);
+    keepCopy();
+  }
+  //: Refused is an answer: a create made nothing, and nothing is left of a delete.
+  function settledBy(job, err) {
+    if (job.create && err.status) job.tried = undefined;
+    return job.gone || refused(job, err);
+  }
   async function sendAll() {
     const tried = new Set(), asks = [];
     for (;;) {
@@ -791,22 +814,21 @@
       tried.add(job);
       if (await takenElsewhere(job)) continue;
       try {
-        if (names(job).length) throw Object.assign(new Error("what it joins is gone"), { status: 404 }); // discarded, or lost with its window
+        if (!job.gone && names(job).length) throw Object.assign(new Error("what it joins is gone"), { status: 404 }); // discarded, or lost with its window
         job.out = true;
         if (!(await sendOne(job))) {
           tried.delete(job);
           continue;
         }
-        if (!job.dropped && !job.follows) sent.landed++;
+        if (!job.gone && !job.follows) sent.landed++;
         done(job);
       } catch (err) {
         if (await waits(job, err)) {
-          if (job.stopped) asks.push(job);
-          keepCopy();
+          stopped(job, asks);
           continue;
         }
         if (api.later(err)) break;
-        if (refused(job, err)) done(job);
+        if (settledBy(job, err)) done(job);
         else {
           asks.push(job);
           keepCopy();
@@ -861,12 +883,15 @@
     return space === "default" || (spacesCache.length && !spacesCache.some((row) => row.is_private)) ? "vault" : "space";
   }
   //: One change as it is kept: what this page hangs on an item (`_creating`) is its own.
-  function wordsFor({ create: isNew, topic, kind, key, item, boardId, space, at, order, refused: no, tried, follows }) {
-    const bare = Object.fromEntries(Object.entries(item).filter(([name]) => name[0] !== "_"));
-    const pictures = Object.fromEntries(urlsIn(item).map((url) => [url, files.get(url).id]));
-    return JSON.stringify({ create: isNew, topic, kind, key, item: bare, boardId, space, at, order, refused: no, tried, follows, pictures });
+  function wordsFor({ create: isNew, topic, kind, key, item, boardId, space, at, order, refused: no, tried, follows, gone }) {
+    const bare = gone ? { id: item.id } : Object.fromEntries(Object.entries(item).filter(([name]) => name[0] !== "_"));
+    if (gone) tried = "1"; // that it went out, not what it said
+    const pictures = Object.fromEntries(urlsOf({ item, gone }).map((url) => [url, files.get(url).id]));
+    return JSON.stringify({ create: isNew, topic, kind, key, item: bare, boardId, space, at, order, refused: no, tried, follows, gone, pictures });
   }
-  const resting = (job) => Boolean(job.row) && job.words === wordsFor(job) && urlsIn(job.item).every((url) => files.get(url).row);
+  //: Sealed as its space asks now: not so once that was made private, or sign-in turned on, after it was written.
+  const sealedRight = ({ row, space }) => (row.sealed.scope ? row.sealed.scope === lockFor(space) : !window.heldFilesKeep?.rows.needed());
+  const resting = (job) => Boolean(job.row) && sealedRight(job) && job.words === wordsFor(job) && urlsOf(job).every((url) => files.get(url).row);
   async function writeCopy() {
     //: Taken before the first wait: a lock takes the keys out of memory right after it asks (`typed-words-keep`).
     const now = {};
@@ -896,8 +921,8 @@
     let unsealed = 0;
     for (const job of live()) {
       const words = wordsFor(job);
-      if (job.row && job.words === words && !(rows.needed() && !job.row.sealed.scope)) continue; // sign-in turned on since: sealed from here on
       const lock = lockFor(job.space);
+      if (job.words === words && job.row && sealedRight(job)) continue;
       const sealed = await (now[lock] || ((text) => heldFilesKeep.seal(text, lock)))(words).catch(() => null);
       if (!sealed) {
         unsealed++;
@@ -1051,9 +1076,14 @@
     foreignSaid = n;
   }
   const carriedBack = () => inTurn(readCopy);
+  //: A lock takes the offers to copy its words with it.
+  const offersEnd = (...locks) => locks.forEach((lock) => toast.over?.(`board-words-${lock}`));
+  document.addEventListener("lockscreen", () => window.heldFilesKeep?.locked?.() && offersEnd("space", "vault"));
+  document.addEventListener("space-private", () => ((unsaid = true), keepCopy())); // what waits for it goes under its lock now
   document.addEventListener("private-spaces-open", () => inTurn(async () => {}).then(flush));
   //: Shut again: a private space's changes leave this page's memory too, for the sealed rows that hold them.
   document.addEventListener("private-spaces-closed", () => {
+    offersEnd("space");
     for (const job of live()) if (!job.out && lockFor(job.space) === "space" && resting(job)) jobs.splice(jobs.indexOf(job), 1);
     unsaid = true;
     keepCopy();
@@ -1065,8 +1095,17 @@
   document.addEventListener("lockscreen", () => document.getElementById("lock-overlay")?.classList.contains("hidden") && (carriedBack(), flush()));
   //: Whether every change held is in the copy too: a lock loads the page afresh only then.
   const settled = () => keepCopy().then(() => !alone);
+  //: Everything was deleted, and what waited here with it (held-files.js `erase` empties the rows).
+  function empty() {
+    for (const job of jobs.splice(0)) spent.set(`board:${job.key}`, true);
+    [...files.keys()].forEach(letFile);
+    unopened = [];
+    unsaid = true;
+    hush();
+    return keepCopy();
+  }
   const createSketch = (body) => create("sketch", body);
-  const outbox = { create, createSketch, keepFile, keepTopic, newKey, upload, check, hold, pending, waiting, drop, forget, keep, flush, settled,
+  const outbox = { create, createSketch, keepFile, keepTopic, newKey, upload, check, hold, pending, waiting, drop, forget, keep, flush, settled, empty,
     get size() { return live().length; },
     //: Something is in this window's memory alone: closing it loses that, and the browser is to ask first.
     get unsafe() { return live().length > 0 && (alone > 0 || writing > 0); } };

@@ -502,6 +502,13 @@
     inTurn(keys);
     if (lockHere() === "space") heldFilesRestore();
   });
+  //: Everything was deleted: no row of any window brings a word or a picture of it back.
+  function erase() {
+    for (const map of [stranded, unwritten, locks]) map.clear();
+    prefs.remove(WAITING);
+    return inTurn(() => run("readwrite", (store) => store.clear()));
+  }
+
   document.addEventListener("spaceleave", left);
   //: Opened: the ring in hand was fetched with them shut and has no private key.
   document.addEventListener("private-spaces-open", () => {
@@ -518,7 +525,7 @@
 
   //: One name on the page: the rest hang off it, read once `ensureModule("heldFiles")` has answered.
   Object.assign(heldFilesKeep, { locked, back: heldFilesBack, hold: heldFileHold, letGo: heldFileLetGo, restore: heldFilesRestore, pack: heldFilesPack, unpack: heldFilesUnpack, seal: sealWords, unseal: unsealWords, scope: async () => (await sealing())?.use });
-  Object.assign(heldFilesKeep, { sealer, rows, waiting: () => prefs.set(WAITING, "1"), here: lockHere, onlyHere: () => stranded.size > 0 });
+  Object.assign(heldFilesKeep, { sealer, rows, waiting: () => prefs.set(WAITING, "1"), here: lockHere, erase, onlyHere: () => stranded.size > 0 });
   window.heldFilesKeep = heldFilesKeep;
   heldFilesRestore();
 })();

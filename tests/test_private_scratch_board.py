@@ -4,6 +4,10 @@ private space is shut."""
 
 from __future__ import annotations
 
+from sqlalchemy import select
+
+from tessellate.core import crypto, deps, vault
+from tessellate.core.database_models_more import AuditLog
 from tests.test_private_spaces import _db_text, _in, _space, _unlock, signed_in  # noqa: F401, F811  (the fixture)
 
 WORDS = "OSPREYWORDS"
@@ -74,3 +78,43 @@ def test_a_resent_change_is_never_told_not_found_while_a_private_space_is_shut(s
     assert _unlock(client).status_code == 200
     missing = client.put("/whiteboard/objects/999999", json=_box("x"), headers=resent)
     assert missing.status_code == 404
+
+
+def test_a_resent_change_of_a_deleted_item_is_told_so_with_a_private_space_shut(signed_in) -> None:  # noqa: F811
+    """It was told to wait for the unlock, and waited for ever."""
+    client = signed_in
+    space = _space(client)
+    assert _unlock(client).status_code == 200
+    kept = client.post("/whiteboard/objects", json={**_box(WORDS), "client_key": "wb-shut"}, headers=_in(client, space)).json()
+    box = client.post("/whiteboard/objects", json=_box("plain"), headers=_in(client, "default")).json()
+    assert client.delete(f"/whiteboard/objects/{box['id']}", headers=_in(client, "default")).status_code == 200
+    assert client.post("/private-spaces/lock").status_code == 200
+    resent = {**_in(client, "all"), "X-Held-For": "50"}
+    assert client.put(f"/whiteboard/objects/{box['id']}", json=_box("x"), headers=resent).status_code == 404
+    assert client.delete("/whiteboard/made/object/wb-none", headers=resent).status_code == 404
+    on_no_board = client.post("/whiteboard/objects", json={**_box("x"), "board_id": 999999}, headers=resent)
+    assert on_no_board.status_code == 404, on_no_board.text
+    #: One the shut space does hold still waits.
+    assert client.put(f"/whiteboard/objects/{kept['id']}", json=_box("x"), headers=resent).status_code == 423
+    assert client.delete("/whiteboard/made/object/wb-shut", headers=resent).status_code == 423
+
+
+def test_a_scratch_items_history_outlives_an_unlock_and_is_sealed(signed_in) -> None:  # noqa: F811
+    """Each unlock seals the space again, and cleared every saved state of its board's items."""
+    client = signed_in
+    space = _space(client, private=False)
+    box = client.post("/whiteboard/objects", json=_box(WORDS), headers=_in(client, space)).json()
+    client.put(f"/whiteboard/objects/{box['id']}", json=_box(WORDS + " again"), headers=_in(client, space))
+    assert _unlock(client).status_code == 200
+    assert client.put(f"/spaces/{space}/private", json={"private": True}).status_code == 200
+    client.post("/private-spaces/lock")
+    assert _unlock(client).status_code == 200
+    assert WORDS not in _db_text()
+    session = deps.get_db().session()
+    try:
+        lines = session.scalars(select(AuditLog).where(AuditLog.entity_type == "whiteboard_object", AuditLog.entity_id == box["id"]).order_by(AuditLog.id)).all()
+        states = [line.payload["after"] for line in lines]
+    finally:
+        session.close()
+    assert len(states) == 2 and all(state["x"] == 1 for state in states), states
+    assert [WORDS in crypto.decrypt(vault._dek, state["data"]) for state in states] == [True, True]

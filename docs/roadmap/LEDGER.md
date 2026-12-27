@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 15 | 0 | 0 | 21 | 15 |
 | timeline | 0 | 14 | 0 | 0 | 3 | 14 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 58 | 9 | 0 | 17 | 67 |
-| all | 0 | 112 | 16 | 1 | 97 | 128 |
+| general | 0 | 60 | 9 | 0 | 17 | 69 |
+| all | 0 | 114 | 16 | 1 | 97 | 130 |
 
 ## Dispatch
 
@@ -159,6 +159,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-12700** `general` open, M: A drawing in the sketch pad is lost with its window, and nothing says so; keep it in held-files.js's rows. From w-boardkeep-1227. Evidence: sketch-pad.js S.doc in memory only, no pagehide or beforeunload
 - [ ] **L-general-12701** `general` open, S: A reminder form's unsaved edit is lost in a crash: keep it a moment after each change. From w-boardkeep-1227. Evidence: reminder-edit.js:28-40, 555: kept on pagehide only
 - [ ] **L-general-12702** `general` open, S: A half-typed reminder in a private space is lost on a reload there; keep it sealed. From w-boardkeep-1227. Evidence: frontend/js/reminder-edit.js:559
+- [ ] **L-general-12703** `general` open, S: A scratch board item deleted before its space was made private keeps its words readable in the activity log: the log row names no space, so the sealing cannot find it. From w-boardkeep-1227. Evidence: src/tessellate/entry/private_log.py:26
+- [ ] **L-general-12704** `general` open, S: Delete everything clears what this window and the browser store hold; a second open window still has its own unsent changes in memory and may send them. From w-boardkeep-1227. Evidence: frontend/js/vault-unlock.js:631
 
 ## Owner calls
 - [ ] **L-general-3820** `general` partly, M: The updater accepts an older genuine installer offered as the newest version. From the security review w-security-1222, 2026-12-22. Evidence: The signature covers the file's SHA-256 only (`core/update_verify.py`, `packaging/sign_release.py`), so someone who can edit the release listing can offer a signed 0.3 installer as 9.9 and it runs (reviewer's probe against `refusal`). Fix: sign version plus hash in the release step, accept both forms for one release, then require the new one. It touches release.yml's output, so a trial release is needed first. Owner, 2026-12-23: yes, after PR 391 merges, with one trial pre-release. Built 2026-12-26 on agent/updsign-1226 (`tests/test_update_signed_version_l3820.py`; the real 0.7.0 installer offered as 9.9.9 passed before and is refused now). Open until the trial pre-release has run the new release step with the real key, and until the old form is deleted at `OLD_FORM_ENDS` (0.10.0). That deletion takes no way back with it: 0.8.0 and before cannot open a newer notebook, so they are refused before the download (L-general-7051). Independent review 2026-12-26 (w-start): no way found to run an unsigned file or an older installer signed as another version than the one asked for; the real 0.7.0 and 0.8.0 `.sig` files verify and are refused under any later number. Its one gap, a stable press not held to the version shown, is fixed (`apply_tag` always; `tests/test_update.py`). Left: the trial pre-release with the real key (no published release has a `.manifest` yet, and no Windows run of the step), then delete the old form at 0.10.0. 2026-12-27: updater-old-installer passed on Windows (run 52044090657): the published 0.8.0 is accepted as itself and refused as 0.8.1. A local server cannot stand in for the listing (the app downloads only from GitHub hosts); the apply path is covered by test_update_signed_version_l3820.py. Reopened 2026-12-27 (w-win13): proven on Windows is only that the published 0.8.0 is accepted and refused as 0.8.1 (run 52044090657); no trial pre-release has used the new signing step with the real key. Publishing one is the owner's.

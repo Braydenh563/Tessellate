@@ -21,7 +21,7 @@ from fastapi import HTTPException, Request
 from sqlalchemy.exc import DatabaseError
 from sqlalchemy.orm import Session
 
-from tessellate.core import bundled, embedmodels, jobruns, spacelock, stream_steps, text_memo
+from tessellate.core import bundled, embedmodels, jobruns, read_scope, spacelock, stream_steps, text_memo
 from tessellate.core.config import ConfigManager
 from tessellate.core import board_thumbs, save_lock, sealed_files, vault
 from tessellate.core.database import Entry
@@ -673,8 +673,16 @@ def get_or_404(
     """
     obj = session.get(model, obj_id)
     if obj is None:
-        raise HTTPException(status_code=404, detail=detail)
+        raise not_found(session, detail, model.__table__.c.id == obj_id)
     return obj
+
+
+def not_found(session: Session, detail: str, where) -> HTTPException:  # noqa: ANN001  (one table's condition)
+    """The 404 for a row, marked `nowhere` when a shut private space does not have it either: a resend is told "not
+    found" for that one alone (`app_guards._http_exception_handler`), or a deleted item's change waited for ever."""
+    exc = HTTPException(status_code=404, detail=detail)
+    exc.nowhere = read_scope.nowhere(session, where)
+    return exc
 
 
 def store_quietly(session: Session, entry: Entry) -> bool:

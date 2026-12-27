@@ -47,3 +47,13 @@ def test_a_held_change_with_nothing_newer_is_saved(client) -> None:
     assert moved.status_code == 200, moved.text
     again = client.put(f"/whiteboard/nodes/{card['id']}", json={"entry_id": node["id"], "x": 8, "y": 0}, headers={"X-Held-For": "60000"})
     assert again.status_code == 409, again.text
+
+
+@pytest.mark.parametrize("kind", list(KINDS))
+def test_what_a_lost_create_made_is_deleted_by_its_key(client, kind: str) -> None:
+    """The board has no id for it: its answer never came."""
+    made = client.post(f"/whiteboard/{kind}", json={**KINDS[kind][0], "client_key": "wb-lost"}).json()
+    url = f"/whiteboard/made/{ {'objects': 'object', 'sketches': 'sketch'}[kind]}/wb-lost"
+    assert client.delete(url).status_code == 200
+    assert client.put(f"/whiteboard/{kind}/{made['id']}", json=KINDS[kind][0]).status_code == 404
+    assert client.delete(url).status_code == 404

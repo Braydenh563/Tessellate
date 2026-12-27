@@ -35,6 +35,7 @@
         body: JSON.stringify({ password: $("erase-password").value, word: $("erase-word").value }),
         ownsAuthErrors: true,
       });
+      await ensureModule("vault").then(() => typedWords("erase")).catch(() => {});
       $("erase-password").value = $("erase-word").value = "";
       button.disabled = false;
       status.textContent = "Deleted. A copy was saved first.";

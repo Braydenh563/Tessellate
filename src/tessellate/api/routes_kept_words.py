@@ -255,6 +255,12 @@ def private_source(url: str, session: Session = Depends(get_session)) -> dict:
     return {"is_private": private_files.is_private_source(session, url)}
 
 
+def erase(config: ConfigManager) -> None:
+    """Everything was deleted, held drafts and typed words with it."""
+    with _LOCK:
+        _path(config).unlink(missing_ok=True)
+
+
 @router.delete("", status_code=204)
 def forget(config: ConfigManager = Depends(get_config), x_auth_token: str | None = Header(default=None)) -> Response:
     """The typed fields are back in the page. A held draft stays until its edit is saved or dropped."""

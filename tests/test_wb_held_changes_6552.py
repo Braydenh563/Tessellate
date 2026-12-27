@@ -29,7 +29,7 @@ const rest = () => new Promise((done) => setTimeout(done, 20));
 const say = (v) => console.log(JSON.stringify(v));
 function page(state = {}) {
   const heard = {}, hear = (t, f) => (heard[t] ||= []).push(f);
-  const p = { space: "home", key: "open", full: false, toasts: [], notebook: "mine", ring: "k1", by: `w-${open.size}-${Math.random()}`, ...state };
+  const p = { space: "home", key: "open", full: false, toasts: [], copied: [], over: [], notebook: "mine", ring: "k1", by: `w-${open.size}-${Math.random()}`, ...state };
   open.set(p.by, []);
   //: Closed or crashed: nothing of its memory is left, and its name is free.
   p.close = () => { const waits = open.get(p.by); open.delete(p.by); p.away = true; for (const then of waits || []) then(); };
@@ -81,6 +81,10 @@ function page(state = {}) {
       if (error) throw error;
       if (path === "/health") return {};
       server.calls.push(call);
+      if (path.startsWith("/whiteboard/made/")) {
+        if (server.rows.delete(path.split("/").pop())) return { status: "ok" };
+        throw refusal(404, "That item could not be found.");
+      }
       const known = body?.client_key && server.rows.get(body.client_key);
       if (known) return structuredClone(known); // as wb_items.py `_made_by_key`
       if (path === "/media/upload") return { url: `/media/${server.calls.length}` };
@@ -93,8 +97,9 @@ function page(state = {}) {
     wbPushUndo(step) { (globalThis.steps ||= []).push(step); },
     wbZoom: {}, wbState: null, wbRemapUndoIds() {}, wbScheduleRender() {}, wbIsLinkSketch: () => false,
     refreshEntries: async () => {}, toast: (text, error, more) => p.toasts.push({ text, more }), dismissToast() {},
-    voiceLine: (a, b, c) => `${b}: ${c}`, recordBrowserLog() {}, copyToClipboard() {},
+    voiceLine: (a, b, c) => `${b}: ${c}`, recordBrowserLog() {}, copyToClipboard: (text) => p.copied.push(text),
   };
+  ctx.toast.over = (about) => { p.over.push(about); p.toasts = p.toasts.filter((t) => t.more?.about !== about); };
   ctx.window.window = ctx.window;
   vm.createContext(ctx); vm.runInContext(code, ctx);
   Object.assign(p, { ctx, outbox: ctx.window.wbInstances.outbox });
@@ -541,12 +546,70 @@ say([server.calls.map((c) => [c.body.data.content, c.space, c.body.client_key]),
 
 
 def test_a_box_thrown_away_while_offline_is_never_sent() -> None:
+    """Its create went out once and got no answer, so the server may have it (the read of 2026-12-27): what is kept, and
+    sent, is that it goes, by the key it was made under. Not a word of it is in either."""
     got = _page("""
 const one = page({ away: true }); await rest();
 const item = await one.make("osprey"); await rest(); one.outbox.drop(item); await rest();
-const kept = store.size; one.close(); page(); await rest(); await rest();
-say([kept, server.calls.length])""")
-    assert got == [0, 0]
+const kept = one.kept().map((row) => Buffer.from(row.sealed.box, "base64").toString()).join(" ");
+one.close(); page(); await rest(); await rest();
+say([kept.includes("osprey"), server.calls.map((c) => [c.method, c.path.split("wb-")[0], c.body]), store.size])""")
+    assert got == [False, [["DELETE", "/whiteboard/made/object/", None]], 0]
+
+
+@pytest.mark.parametrize("closed", ["false", "true"])
+def test_a_box_whose_answer_was_lost_does_not_come_back_once_deleted(closed: str) -> None:
+    got = _page("""
+let one = page(); await rest();
+server.lose = () => true; const item = await one.make("osprey"); await rest(); server.lose = null;
+const there = server.rows.size;
+one.away = true; one.outbox.drop(item); await rest();
+if (%s) { one.close(); one = page({ away: true }); await rest(); await rest(); }
+one.away = false; await one.outbox.flush(); await rest();
+say([there, server.rows.size, one.outbox.size, store.size, server.calls.map((c) => c.method)])""" % closed)
+    assert got[:4] == [1, 0, 0, 0] and got[4][-1] == "DELETE", got
+
+
+def test_all_spaces_leaves_a_private_spaces_waiting_box_out() -> None:
+    got = _page("""
+const one = page({ away: true, space: "shed" }); await rest(); await one.make("behind the lock");
+one.space = "home"; await one.make("at home"); await rest();
+const drawn = (space) => {
+  one.space = space; const state = { objects: [], sketches: [], nodes: [] };
+  one.outbox.keep(state, null); return state.objects.map((o) => o.data.content); };
+say(["all", "shed", "home"].map(drawn))""")
+    assert got == [["at home"], ["behind the lock"], ["at home"]]
+
+
+def test_what_waits_goes_under_the_private_lock_once_its_space_is_made_private() -> None:
+    got = _page("""
+const one = page({ away: true }); await rest(); await one.make("osprey"); await rest();
+const was = one.kept().map((row) => row.sealed.scope);
+one.ctx.spacesCache[0].is_private = true; one.fire("space-private"); await rest();
+const now = one.kept().map((row) => row.sealed.scope);
+one.shut = true; one.fire("private-spaces-closed"); await rest(); await rest();
+say([was, now, one.outbox.size, one.kept().length])""")
+    assert got == [["vault"], ["space"], 0, 1]
+
+
+def test_the_offer_to_copy_private_words_goes_when_they_are_shut() -> None:
+    got = _page("""
+const one = page({ away: true, space: "shed" }); await rest(); await one.make("behind the lock", 4); await rest();
+server.fail = () => refusal(422, "no such colour"); one.away = false; await one.outbox.flush(); await rest();
+const press = one.toasts.find((t) => t.more?.action?.[0].startsWith("Copy")).more.action[1];
+one.shut = true; one.space = "home"; one.fire("private-spaces-closed"); await rest(); await rest();
+press(); // held down as it went
+say([one.toasts.filter((t) => t.more?.action?.[0].startsWith("Copy")).length, one.copied, one.over])""")
+    assert got == [0, [], ["board-words-space"]]
+
+
+def test_nothing_waits_once_everything_was_deleted() -> None:
+    got = _page("""
+const one = page({ away: true }); await rest(); await one.make("osprey"); one.move(7, "nest", 3); await rest();
+await one.outbox.empty(); await rest();
+one.away = false; await one.outbox.flush(); await rest();
+say([one.outbox.size, store.size, server.calls.length])""")
+    assert got == [0, 0, 0]
 
 
 def test_words_typed_into_a_box_as_it_landed_go_to_the_row_it_became() -> None:

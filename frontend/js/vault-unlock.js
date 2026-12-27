@@ -72,6 +72,7 @@
   const TAB_KEEPS = [
     "locked-by-hand", "mm-session-started", "screensaver-now", "aiOfflineDismissed", "embeddingToastShown",
     "shelvesOfferDismissed", "update-ask-hidden", "doc-focus", "doc-focus-tools", "doc-focus-sidebar", "sealed-typed",
+    "wb-outbox", // sealed board changes of a page from before (whiteboard-instances.js `fromTab`)
     "chat-open", // the open chat's number, never a private one's
   ];
   //: Things gathered by hand, sealed with the typed words and handed back.
@@ -631,9 +632,20 @@
     location.reload();
   }
 
+  //: Everything was deleted (settings-controls-data.js): so is every copy of its words this browser waits to bring back.
+  async function eraseKept() {
+    waiting = [];
+    for (const key of [...KEPT_TEXT_KEYS, SHARED, "sealedWords", "noteOutbox", "captureDraft"]) prefs.remove(key);
+    dropTabWords();
+    tabStore((store) => store.removeItem(HERE));
+    dropHistories();
+    await window.wbInstances?.outbox.empty();
+    if (await ensureModule("heldFiles")) await heldFilesKeep.erase();
+  }
+
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   //: `typedWords` is the one door to the typed-words trio (one name in the shared scope, ranked row 37a).
-  const typedWords = (action, words) => ({ keep: keepTypedWords, restore: restoreTypedWords, open: openLeftOff, afresh: loadAfresh, typed: typedFields,
-    drop: dropTabWords, leave: leaveTyped, away: () => keepAway(words) })[action]();
+  const typedWords = (action, words) => ({ keep: keepTypedWords, restore: restoreTypedWords, open: openLeftOff, afresh: loadAfresh,
+    erase: eraseKept, typed: typedFields, drop: dropTabWords, leave: leaveTyped, away: () => keepAway(words) })[action]();
   Object.assign(window, { unlockPrivateNotes, ensureVaultOpen, typedWords });
 })();
