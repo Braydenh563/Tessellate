@@ -312,6 +312,7 @@ def read_obsidian(files: list[tuple[str, bytes]], parse_frontmatter) -> ReadResu
                 path=name,
                 record={"is_private": True} if meta.get("private") else None,
                 left_out_of_folders=not folders.get(name) and any(folders.values()),
+                as_file=(meta, body),
             )
         )
     result.extra = _vault_rest(files, result.notes, boards) | {"called": called}
@@ -787,7 +788,7 @@ def _make(session, note: Imported, key: str, names: dict | None = None):  # noqa
 PREVIEW_LIMIT = 1000
 
 
-def preview(session, source: str, notes: list[Imported], limit: int = PREVIEW_LIMIT) -> dict:  # noqa: ANN001
+def preview(session, source: str, notes: list[Imported], limit: int = PREVIEW_LIMIT, plain: frozenset = frozenset()) -> dict:  # noqa: ANN001
     """What a run would make, without making it (INBOX 1520, S36): a row per
     note with its title, the first words, where it came from and whether it is
     already here, so the person can untick before anything is written."""
@@ -813,13 +814,13 @@ def preview(session, source: str, notes: list[Imported], limit: int = PREVIEW_LI
             "path": note.path,
             "tags": normalise_tags([*note.tags, *inline_tags(note.body)])[:5],
             "folder": "" if note.category else kept_under(note),
-            "already": here is not None,
+            "already": here is not None or note.key in plain,
             "edited": note.key in edited and here is None,
             "files": len(note.files),
             "missing": len(lost.get(here, ())),
         })
     #: Past the rows, the ones already here: the run skips them, so the sheet must not count them as coming.
-    more_here = sum(source_key(source, note.key) in existing for note in notes[limit:])
+    more_here = sum(source_key(source, note.key) in existing or note.key in plain for note in notes[limit:])
     return {"notes": rows, "more": max(0, len(notes) - len(shown)), "more_here": more_here}
 
 
@@ -828,8 +829,10 @@ def _tell(progress, done: int, total: int) -> None:  # noqa: ANN001
         progress.step(done, total)
 
 
-def write(session, source: str, notes: list[Imported], progress=None, uploads_dir=None, kept_as: str = "") -> dict:  # noqa: ANN001
+def write(session, source: str, notes: list[Imported], progress=None, uploads_dir=None, kept_as: str = "", plain: frozenset = frozenset()) -> dict:  # noqa: ANN001
     """Make the notes that are not already here. Returns the counts and ids.
+
+    `plain` (`dir_import.by_markdown`): keys already notes by another route.
 
     `progress` (`export_folder.Progress`) is told every hundred notes and
     asked before each one whether to stop; every hundred notes are
@@ -857,7 +860,7 @@ def write(session, source: str, notes: list[Imported], progress=None, uploads_di
             if stopped:
                 break
             _tell(progress, done, len(notes))
-            if key in existing or key in seen:
+            if key in existing or key in seen or note.key in plain:
                 already += 1
                 continue
             seen.add(key)

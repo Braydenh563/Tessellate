@@ -158,8 +158,7 @@ def test_an_undone_import_whose_bin_was_emptied_is_still_undone_with_nothing_to_
     """The report took "nothing left in the Bin" for "all of it restored", and said the import stood."""
     done = _send(client)
     _undo(client, done["report"])
-    for note in done["ids"]:
-        _ok(client.delete(f"/entries/{note}/purge"))
+    _ok(client.post("/recycle-bin/empty"))
     report = import_report.load(import_undo.deps.get_config().data_dir, done["report"])
     assert import_undo.is_undone(session, report)
     assert _seen(client, done["report"]) is None

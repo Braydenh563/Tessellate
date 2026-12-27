@@ -235,12 +235,9 @@ def _refuse_open_private_while_locked(source: str, notes: list) -> None:
 DROPPED_LABEL = "dropped files"
 
 
-_IMPORT_LOCK = threading.Lock()
-
-
 def _turn(dry_run: bool) -> contextlib.AbstractContextManager:
     """One import writes at a time: two windows sending the same vault would each find nothing already here."""
-    return contextlib.nullcontext() if dry_run else _IMPORT_LOCK
+    return contextlib.nullcontext() if dry_run else importer.WRITING
 
 
 @router.post("/import/app", status_code=201)
@@ -345,7 +342,8 @@ def _write_all(session: Session, source: str, read, progress, asked: dict, mark:
         unpointed = set() if asked.get("written") else set(rows.earlier["notes"])
         written = export_folder.write(session, read, uploads, progress, unpointed=unpointed, update=asked["update"])
     else:
-        written = app_import.write(session, source, read.notes, progress, uploads, "dropped" if label == DROPPED_LABEL else "")
+        written = app_import.write(session, source, read.notes, progress, uploads, "dropped" if label == DROPPED_LABEL else "",
+                                   plain=dir_import.by_markdown(session, source, read.notes))
     made = written.pop("entries")
     vault_whole.write(session, source, read.extra, read.skipped, written, loose=asked["loose"], folders=asked["folders"], cut=rows.earlier["notes"][-1:])
     written["boards"] = _boards(made) + (written.get("boards") or [])
@@ -368,7 +366,8 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
         raise HTTPException(status_code=413, detail=str(exc)) from exc
     if dry_run:
         response.status_code = 200  # nothing was made
-        seen = _worded(app_import.preview(session, source, read.notes)) | vault_whole.preview(session, source, read.extra)
+        plain = dir_import.by_markdown(session, source, read.notes)
+        seen = _worded(app_import.preview(session, source, read.notes, plain=plain)) | vault_whole.preview(session, source, read.extra)
         seen["notes"] += seen.pop("rows")
         return {"source": source, "label": label, "found": len(read.notes) + seen["boards"], "skipped": read.skipped[:50], **seen}
     vault_whole.leave_out(read.extra, left_out)

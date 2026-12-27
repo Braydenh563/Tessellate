@@ -686,7 +686,7 @@
     }
     const { picked, vault, chosen, skipped } = await readPick(input);
     //: A folder holding more than notes is a vault: the Obsidian reader takes its canvases and files too.
-    if (vault) return importVault(picked);
+    if (vault) return importVault(picked, status);
     if (!chosen.length) {
       status.textContent = `No notes to import. ${skipped}`;
       return;
@@ -698,7 +698,7 @@
       const inside = await zippedNotes(zips, status, (form) => api.upload("/import/markdown/preview", form));
       if (inside.vault) {
         status.textContent = "";
-        return importVault(picked);
+        return importVault(picked, status);
       }
       const ticked = await markdownPreview(chosen, status, zips, inside, skipped);
       if (!ticked) return;
