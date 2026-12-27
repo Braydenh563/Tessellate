@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The buttons at the top of a Settings page show their whole focus ring, and on a phone the map's topic bar keeps a gap between its controls.
 - Restoring a backup from before typed links joined the graph joins them at the next start, instead of leaving them off for good.
 - Two icons the first screen draws come from the small icon file again, so they no longer wait for the large one.
 - Tests: twelve checks that no longer matched the app follow it (the clock on a quick-add chip, which does take the 12 or 24 hour setting, the timeline's search by its new name, a chat turn cut by its question, a note file named by its title, an index row read back, a lead in one sentence, a counted title marked by a class).
