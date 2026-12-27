@@ -42,6 +42,7 @@ def proper(text: str) -> str:
     """Days, months and "I" capitalised, the rest as it was typed."""
     out = _PROPER.sub(lambda m: m[0].capitalize(), text)
     out = re.sub(r"\bi(?=\b|')", "I", out)
+    out = re.sub(r"\bill (?=(?:ring|call|text|be|come|get|see|bring|send|pick|do|have|let|meet|pay|take|give|make|try|go|catch|speak|talk|drop)\b)", "I'll ", out, flags=re.I)
     out = re.sub(r"(\d{1,2}(?:st|nd|rd|th)? (?:of )?)(march|may)\b", lambda m: m[1] + m[2].capitalize(), out, flags=re.I)
     out = re.sub(r"\b(with|to|from|and|for|called|named) (?!our\b)([a-z]{3,12})(?= |$|[,.?])", lambda m: m[0] if _is_word(m[2]) else f"{m[1]} {m[2].capitalize()}", out)
     return re.sub(
@@ -206,6 +207,9 @@ def relation(ask: Ask) -> str:
     return found[1] if found else next(iter(re.findall(rf"\b(?:my|our) ({words})\b", ask.low)), "")
 
 
+_THEN_SAID = re.compile(r" (?:asking|saying|telling|thanking|to (?:say|ask|tell|thank))\b", re.I)
+
+
 def name_of(ask: Ask) -> str:
     """A person's name: after "to", "for" or the asking verb, or after the relation ("my friend Sam")."""
     for pattern in (
@@ -215,7 +219,8 @@ def name_of(ask: Ask) -> str:
         for found in re.finditer(pattern, ask.text):
             word = found[1]
             plain = word.lower() in _NOT_NAMES or word.lower() in _RELATIONS or (word.islower() and word.endswith("ing"))
-            if not plain and (word[0].isupper() or not _is_word(word)):
+            #: "a text to tom asking for it back": what comes after says "tom" is who it is to, not the cat.
+            if not plain and (word[0].isupper() or not _is_word(word) or _THEN_SAID.match(ask.text, found.end(1))):
                 return word.capitalize()
     return ""
 
@@ -243,9 +248,9 @@ _SPOKEN = r"\b(?:text|message|sms|whatsapp|card|dm)\b"
 
 def greeting(ask: Ask) -> str:
     who, name = relation(ask), name_of(ask)
-    titled = ask.find(r"\b((?:Mr|Mrs|Ms|Miss|Mx|Dr)\.? [A-Z][a-z'-]{1,20})\b")
+    titled = re.search(r"\b(mr|mrs|ms|miss|mx|dr)\.? (?!(?:for|about|to|asking|saying|and|who)\b)([a-z][a-z'-]{1,20})\b", ask.text, re.I)
     if titled:
-        return f"Dear {titled}"
+        return f"Dear {titled[1].capitalize()} {upper_first(titled[2])}"
     if name:
         lead = "Dear" if ask.has(r"\bformal\b|\bletter\b") or who in ("landlord", "professor", "client") else "Hi"
         return f"{lead} {name}"
@@ -290,8 +295,12 @@ def to_you(text: str) -> str:
     for before, after in (("is", "are"), ("has", "have"), ("was", "were"), ("does", "do")):
         text = re.sub(rf"\b(?:he|she|they) {before}(n't)?\b", lambda m, a=after: f"you {a}{m[1] or ''}", text)
     text = re.sub(r"\b(?:he|she) (\w{2,}[^s\W])s\b", r"you \1", text)
-    text = re.sub(r"\b(?:his|her|their)\b", "your", text)
+    text = re.sub(r"\b(?:his|her|their)\b", "your", _HER_ALONE.sub("you", text))
     return re.sub(r"\b(?:he|she|they|him|them)\b", "you", text)
+
+
+#: "I'll ring her tonight": the person, not what is theirs, so it is "you" and never "your".
+_HER_ALONE = re.compile(rf"\bher(?=$|[.,;!?]| (?:tonight|today|tomorrow|later|soon|back|now|at|on|in|after|before|when|if|and|but|for|to|this|next|about|{WEEKDAY_ANY})\b)", re.I)
 
 
 #: "asking them", "to ask", "ask my manager": the words that come before what is being asked.

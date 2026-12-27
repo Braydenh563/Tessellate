@@ -436,7 +436,7 @@ def day_moved(ctx: Ctx, question: str) -> Reply | None:
 _READERS = (day_moved, figure_changed, goal, change, *composer_worked_sums.READERS)
 #: The cheap test before the notes are loaded: a question none of the readers could take.
 _ASKS = lazy_compile(
-    r"\b(?:how (?:much|many|far|close|near|long)|when|what (?:day|date)|goal|target|total|altogether|in all|add up|come to|owes?|owed|owing|half|halve\w*|double\w*|triple|treble"
+    r"^(?:and |so )?what (?:did|have) (?:i|we) (?:get|got|give|gave|given|buy|bought)\b|\b(?:how (?:much|many|far|close|near|long)|when|what (?:day|date)|goal|target|total|altogether|in all|add up|come to|owes?|owed|owing|half|halve\w*|double\w*|triple|treble"
     r"|faster|quicker|slower|better|worse|heavier|lighter|improv\w*|on track|each|per (?:head|person)|split|nights|recipe|costs?|for (?:\d+|two|three|four|five|six)|what(?:'?s| is| will)\b(?=.*\b(?:rent|fees?|price|cost|bills?|charge|rate|subscriptions?|premium|fare|paying|outgoings|chang\w*)\b)|(?:will|can|am|are) (?:i|we)|bills|outgoings|direct debits|standing orders|(?:every|each|a|per) month)\b", re.I)
 
 
@@ -445,7 +445,6 @@ def asks(question: str) -> bool:
 
 
 def answer(ctx: Ctx) -> Reply | None:
-    text = " ".join((ctx.asked or ctx.question or "").split()).rstrip(" ?!.")
-    if not asks(text):
-        return None
-    return next((out for reader in _READERS if (out := reader(ctx, text))), None)
+    #: As typed, then as the talk before reads it: "double it" is "double mum's soup", "and mum?" what mum was given.
+    said = dict.fromkeys(" ".join(q.split()).rstrip(" ?!.") for q in (ctx.asked, ctx.question) if q)
+    return next((out for text in said if asks(text) for reader in _READERS if (out := reader(ctx, text))), None)

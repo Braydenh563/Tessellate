@@ -19,7 +19,7 @@ from tessellate.core import text_memo
 from tessellate.core.lazyre import lazy_compile
 from datetime import date, datetime
 
-from tessellate.ai import common_words, composer_sides, composer_tables, question_noise, recognise as rec
+from tessellate.ai import common_words, composer_details, composer_sides, composer_tables, question_noise, recognise as rec
 from tessellate.ai.composer_stem import (  # noqa: F401
     IRREGULAR_PAST,
     _NOT_PLURAL,
@@ -300,12 +300,17 @@ _WHOSE = (
 _RUN_ON = re.compile(r"^(what|where|when|who|how)s (?=(?:the|my|our|a|an|this|that)\b)", re.I)
 
 
+#: "dads birthday" and "mums soup" are dad's and mum's: read as plurals, dad's birthday was Nia's.
+_XMAS = lazy_compile(r"\b(?:xmas|chrimbo|crimbo)\b", re.I)
+_KINS = lazy_compile(rf"\b({composer_details.KIN})s (?=[a-z])(?!(?:and|or|are|is|in|on|at|to|who|that|have|had|do|did|can|will|for|from|with)\b)", re.I)
+
+
 def plainly_kept(question: str) -> str:
     """What is asked of the notes when the words ask whether it was written down."""
-    said = _RUN_ON.sub(lambda m: f"{m[1]} is ", " ".join((question or "").split()))
+    said = _RUN_ON.sub(lambda m: f"{m[1]} is ", _KINS.sub(r"\1's ", _XMAS.sub("christmas", " ".join((question or "").split()))))
     if turned := next((pattern.sub(plain, said) for pattern, plain in _WHOSE if pattern.match(said)), ""):
         return turned
-    return next((pattern.sub(plain, said) for pattern, plain in _KEPT_ASK if pattern.match(said)), said if _RUN_ON.match(question or "") else question)
+    return next((pattern.sub(plain, said) for pattern, plain in _KEPT_ASK if pattern.match(said)), said if said != " ".join((question or "").split()) else question)
 
 
 #: "Catch me up on the marathon" asks what the notes say of it; its words are not the marathon's.

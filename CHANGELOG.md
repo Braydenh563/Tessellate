@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A follow-on is read against the answer before it in more ways: "what day is that", "double it" after a recipe, "what about for Nia" and "and mum?"; money you lent is money owed to you; "dads birthday" is never someone else's; two runs written on one line are two runs (L-chat-8402).
+- "Text Rhys asking if he can come" and "reply to mum saying I'll ring" are written as messages, with the name in the greeting (L-chat-8402).
 - Under an answer on a phone or in a narrow pane the first two sources show and the rest wait behind "8 more sources"; an answer from ten notes was over 2,000 pixels tall (L-chat-8402).
 - Chat finds a note by an everyday word for what it says: "reference number" for "ref", "electricity" and "power" for "electric", "when do I see the doctor" for a GP appointment, "what should I take to the vet" for "bring the vaccination card". "What bills do I have" lists every one with its amount, and the price of a thing of yours is never answered with an explanation of the thing (L-chat-8402).
 - With a model running, a question told with its background ("my script throws IndexError, what does that mean") reaches it whole; without one the ask alone is still what is read (L-chat-8402).

@@ -215,6 +215,15 @@ def _asked_at_length(last: str) -> list[str]:
     return [made for said, other in _AT_LENGTH if (made := " ".join(said.sub(other, last.strip(" ?.!")).split())) != last.strip(" ?.!") and said.match(last.strip(" ?.!"))]
 
 
+#: "text rhys asking if he can come", "reply to mum saying I'll ring": who it goes to, before what it says.
+_TO_THEM = re.compile(r"^(?P<form>text|sms|whatsapp|message|reply to|respond to|write back to) (?P<who>(?:(?:my|our|the) )?[a-z][\w'-]+) (?P<say>(?:asking|saying|telling|to say|to ask|to tell)\b.+)$", re.I)
+
+
+def to_somebody(question: str) -> bool:
+    """A message to a person, with what it says: the app writes it, whatever notes name them."""
+    return bool(_TO_THEM.match(unwrapped(question).strip(" ?.!")))
+
+
 def _turned(last: str) -> list[str]:
     """A question whose shape hides what it asks ("mitosis vs meiosis whats the difference"), said the plain way round."""
     if found := _SUBJECT_FIRST.match(last):
@@ -222,6 +231,8 @@ def _turned(last: str) -> list[str]:
         return [f"{found['ask'].strip(' ?.!')} {joined}{found['on']}"]
     if found := re.match(r"(?i)^(?:my |an? |the )?(?:essay |report )?(?P<part>intro(?:duction)?|conclusion|opening) (?:on|about|for|to|arguing|saying) (?P<of>.+)$", last):
         return [f"write an {found['part']} about {found['of']}".replace("an conclusion", "a conclusion")]
+    if found := _TO_THEM.match(last):
+        return [f"write a {'message' if found['form'].lower() == 'message' else 'text'} to {found['who']} {found['say']}"]
     if found := _TWO_THINGS.match(last):
         return [f"difference between {found['a']} and {found['b']}"]
     if found := _THEN_MAKE.match(last):

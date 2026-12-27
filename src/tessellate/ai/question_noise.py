@@ -449,7 +449,7 @@ def asks_how(message: str) -> bool:
     return "how" in _social_phrases(text)[0]
 
 
-_SOCIAL_RANK = ("repair", "confused", "thanks", "sorry", "bye", "morning", "greeting", "how", "who", "frustrated", "reaction", "laugh", "compliment", "insult", "emotion", "glad")
+_SOCIAL_RANK = ("repair", "confused", "thanks", "sorry", "bye", "morning", "greeting", "how", "who", "emotion", "frustrated", "reaction", "laugh", "compliment", "insult", "glad")
 
 
 def _word_kinds(words: list[str]) -> list[str] | None:

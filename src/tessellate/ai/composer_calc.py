@@ -259,7 +259,7 @@ def _countdown(text: str, today: date, mood: compose.Mood) -> Reply | None:
     key = "today" if target == today else "until" if target > today else "until_past"
     words = recognise_questions.gap_words(*sorted((today, target)), unit)
     line = compose.frame(key, mood, when=_long(target), words=words)
-    return _computed(line, f"the days from today to {found.group('d').strip()}")
+    return _computed(line, f"the days from today to {found.group('d').strip().removeprefix('on ')}")
 
 
 def _since(text: str, today: date, mood: compose.Mood) -> Reply | None:

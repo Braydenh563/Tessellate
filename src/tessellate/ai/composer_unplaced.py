@@ -63,7 +63,7 @@ _OF = re.compile(r"^(?:the )?[a-z' -]{3,30}? (?:of|in|for|at|near) [a-z0-9' -]{2
 _TO_THE_APP = re.compile(
     r"^(?:are|do|did|can|could|will|would|have|has|is) (?:you|u|ya|ur|your|yourself)\b"
     r"|\bwhat (?:do|did|are|were|would) (?:you|u)\b(?! (?:call|use|need|say|put|do (?:with|when|if)))"
-    r"|\b(?:ur|your|yer|ya|yo|u r|youre|you're|shut up|stfu|mum|mom|mama|mother|dad|stupid|dumb|idiot|loser|sucks?|fat|ugly)\b"
+    r"|\b(?:ur|your|yer|ya|yo|u r|youre|you're|shut up|stfu|(?:mum|mom|mama|mother|dad)(?!['’]s \w)|stupid|dumb|idiot|loser|sucks?|fat|ugly)\b"
 )
 #: The second word that makes "what's X" a small-talk opener, not a topic.
 _SMALL = frozenset("up good new that this it next wrong going happening popping cracking poppin sup the a an about now then".split())

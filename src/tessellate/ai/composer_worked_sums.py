@@ -14,6 +14,7 @@ from tessellate.ai.composer_figures_words import mixed
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.realise import count_word
 from tessellate.ai.composer_worked_base import AMOUNT, best, live, noise, number, overlap, reply, said, sentences, stems, title
+from tessellate.core.calendar_words import MONTH_ANY, WEEKDAY_ANY
 from tessellate.core.lazyre import lazy_compile
 
 _COUNT_WORD = r"\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve"
@@ -232,7 +233,11 @@ _FOR = r"(?P<why>(?: for| from)[^.;,]*)?"
 _THEY = lazy_compile(rf"\b{_NAME} (?:still )?owes me {_FIGURE}{_FOR}")
 _THEY_LATE = lazy_compile(rf"\b{_NAME} (?:still )?owes me{_FOR.removesuffix('?')} {_FIGURE}")
 _MINE = lazy_compile(rf"\bI (?:still )?owe {_NAME} {_FIGURE}{_FOR}")
-_PAID = lazy_compile(r"\b(?:paid (?:me )?back|settled|paid up|all square)\b", re.I)
+#: "Lent Tom £60 on 11 Dec for the gig tickets" is Tom owing it, "borrowed £20 from Sam" is owing Sam.
+_ON_A_DAY = rf"(?i: (?:back )?on (?:\d{{1,2}}(?:st|nd|rd|th)? (?:{MONTH_ANY})|{WEEKDAY_ANY})\b)?"
+_LENT = lazy_compile(rf"(?:^|\bI (?:have )?)(?i:lent) {_NAME} {_FIGURE}{_ON_A_DAY}{_FOR}")
+_BORROWED = lazy_compile(rf"(?:^|\bI (?:have )?)(?i:borrowed) {_FIGURE} (?:from|off) {_NAME}{_ON_A_DAY}{_FOR}")
+_PAID = lazy_compile(r"\b(?:paid (?:me |him |her |them )?back|settled|paid up|all square)\b", re.I)
 
 
 def _debts_written(ctx: Ctx) -> tuple[list, list, list]:
@@ -242,7 +247,7 @@ def _debts_written(ctx: Ctx) -> tuple[list, list, list]:
         for sentence in sentences(note, ticked=False):
             if _PAID.search(sentence):
                 continue
-            for pattern, into in ((_THEY, theirs), (_THEY_LATE, theirs), (_MINE, mine)):
+            for pattern, into in ((_THEY, theirs), (_THEY_LATE, theirs), (_MINE, mine), (_LENT, theirs), (_BORROWED, mine)):
                 for m in pattern.finditer(sentence):
                     into.append((m["who"], m["sum"], (m["why"] or "").rstrip()))
                     cited.append((note, sentence))
@@ -279,10 +284,33 @@ def debts(ctx: Ctx, question: str) -> Reply | None:
     named = [n for n in names if re.search(rf"\b{re.escape(n)}\b", low)]
     if not named and _a_stranger(low):
         return None  # a person no note has a debt with
-    lines = _debt_lines(theirs, mine, named, _sides_asked(low))
+    sides = _sides_asked(low)
+    lines = _debt_lines(theirs, mine, named, sides)
+    if not lines and not named and cited:  # only the other side is written down: say so, and tell it
+        lines = [f"No note says {'you owe anyone' if sides[1] else 'anyone owes you'}, but"] + _debt_lines(theirs, mine, named, (True, True))
     if not lines or not cited:
         return None
     return reply(" ".join(lines), *cited)
+
+
+# --- a present given --------------------------------------------------------------------------------------------
+
+_GAVE_ASK = lazy_compile(r"^(?:and |so )?what (?:did|have) (?:i|we) (?:get|got|give|gave|given|buy|bought) (?:for )?(?:my )?(?P<who>[\w'-]+) (?:for|at) (?P<when>[\w' -]+)$", re.I)
+
+
+def given(ctx: Ctx, question: str) -> Reply | None:
+    """"What did I get dad for Christmas" from a list of who got what: "Dad: gardening gloves. Nia: lego"."""
+    asked = _GAVE_ASK.match(question.rstrip(" ?!."))
+    if not asked:
+        return None
+    wanted, line = stems(asked["when"]), re.compile(rf"^(?:[-*] )?(?P<who>{re.escape(asked['who'])}): (?P<what>[^:]+)$", re.I)
+    for note in live(ctx):
+        if not wanted <= stems(str(note.get("content") or "")):
+            continue
+        for sentence in sentences(note):
+            if found := line.match(sentence.strip().rstrip(".")):
+                return reply(f"You got {found['who']} {found['what'].strip()}.", (note, sentence))
+    return None
 
 
 # --- a recipe for more or fewer -----------------------------------------------------------------------------
@@ -308,6 +336,12 @@ def _ingredients(note: dict) -> tuple[int | None, str, str] | None:
     return ((int(serves[1]) if serves else None), listed.rstrip("."), listed) if listed else None
 
 
+def _all_in(words: set[str], note: dict) -> bool:
+    """Every named word is in the note, or "half the lasagne recipe" scales the dal for sharing "recipe". "Mums soup" is "Mum's soup"."""
+    held = stems(str(note.get("content") or ""))
+    return all(w in held or w.removesuffix("s") in held for w in words - {"recipe", "curry"})
+
+
 def _recipe_asked(ctx: Ctx, question: str) -> tuple[re.Match | None, re.Match | None, dict] | None:
     """`(the "half the" match, the "for 6" match, the recipe note)`; one of the matches is None."""
     text = question.rstrip(" ?!.")
@@ -320,8 +354,7 @@ def _recipe_asked(ctx: Ctx, question: str) -> tuple[re.Match | None, re.Match | 
         wanted = stems(str(ctx.history[-1].get("question") or ""))
     cooks = [n for n in live(ctx) if _ingredients(n)]
     note = best(cooks, wanted)
-    #: Every named word is in the note, or "half the lasagne recipe" scales the dal for sharing "recipe".
-    if not note or (stems(what) - {"recipe", "curry"} - stems(str(note.get("content")))):
+    if not note or not _all_in(stems(what), note):
         return None
     return by_word, scaled, note
 
@@ -383,4 +416,4 @@ def nights(ctx: Ctx, question: str) -> Reply | None:
     return reply(f"**{total} {unit}s**: {parts}.", *[(note, s) for s, _m in stays])
 
 
-READERS = (debts, recipe, bills, each_bill, coverage, nights, priced)
+READERS = (debts, given, recipe, bills, each_bill, coverage, nights, priced)

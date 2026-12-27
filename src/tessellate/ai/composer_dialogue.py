@@ -17,9 +17,10 @@ from datetime import date as date_type
 from typing import TYPE_CHECKING, Any
 
 from tessellate.ai.composer_shown import _ITEM_NTH, _ITEMS_LEFT, _ITEMS_WHICH, HOW_MANY_THAT, SHOWN_LIST_NAME, SHOWN_PART_NAME
-from tessellate.ai import composer_carry, composer_chip_subject, composer_correction, composer_stands_alone, composer_follow_rank, composer_swap, composer_tables, composer_shift, question_noise, realise, recognise as rec, repair_turn, when as when_words
-from tessellate.ai.composer_ask import _stem, _words, classify, compare_sides, rephrase, subject_terms
+from tessellate.ai import common_words, composer_carry, composer_chip_subject, composer_correction, composer_stands_alone, composer_follow_rank, composer_swap, composer_tables, composer_shift, question_noise, realise, recognise as rec, repair_turn, when as when_words
+from tessellate.ai.composer_ask import _stem, _words, classify, compare_sides, plainly_kept, rephrase, subject_terms
 from tessellate.ai.composer_body import _BRIEF, _FULL, _NOTE_NOUNS, _asked_span
+from tessellate.ai.composer_details import KIN
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_quote import _pick
 from tessellate.ai.composer_read import NoteView
@@ -187,7 +188,7 @@ def refers_back(question: str) -> bool:
 #: "what about the boiler?", "and the boiler?", "how about Porto": the turn
 #: before asked again of something else (INBOX 741, turn-aware follow-ons).
 _SWAP = lazy_compile(
-    r"^\s*(?:(?:and|but|ok|okay|so)[, ]+)?(?:what|how) about\s+(?P<x>[^\s,].*)$"
+    r"^\s*(?:(?:and|but|ok|okay|so)[, ]+)?(?:what|how) about\s+(?:(?:for|with|to) (?=[\w'-]+ ?\??$))?(?P<x>[^\s,].*)$"
     r"|^\s*(?:and|but)\s+(?P<y>(?!(?:what|when|who|where|why|how|which|is|are|do|does|did)\b)[^\s?].*)$",
     re.I,
 )
@@ -561,7 +562,7 @@ _ACT_LEAD = lazy_compile(r"^\s*(?:remind|add|delete|remove|tick|untick|rename|mo
 
 
 def _follow_swap(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
-    person = _person_swap(text, last)
+    person = _person_swap(text, last, previous)
     if person is not None:
         return person
     if _ACT_LEAD.match(previous) and (_SWAP.match(text) or _SWAP.match(rephrase(text))):
@@ -838,6 +839,29 @@ def _follow_far_off(text: str, previous: str, last: dict, turns: list[dict]) -> 
     return _NOT_THIS
 
 
+_WHAT_DAY_THAT = lazy_compile(r"^\W*(?:(?:and|so|ok|okay|but) )*(?:what|which) day (?:of the week )?(?:is|was|will) (?:that|it|this)(?: (?:be|on))?\W*$", re.I)
+
+
+def _follow_what_day(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
+    """"What day is that" after an answer that told a date: that date's weekday."""
+    day = _A_DAY_SAID.search(str(last.get("answer") or "")) if _WHAT_DAY_THAT.match(text) else None
+    if not day:
+        return _NOT_THIS
+    held = next((d[:4] for d in _frame_of(last).get("dates") or [] if isinstance(d, str)), "")
+    year = day["y"] or day["y2"] or held
+    return FollowOn(f"what day is {day['d'] or day['d2']} {day['m'] or day['m2']} {year}".strip(), previous, "", "bound")
+
+
+_DOUBLE_IT = lazy_compile(r"^\W*(?:(?:and|so|ok|okay|now|can you|could you|please) )*(?P<by>double|halve|half|triple|treble) (?:it|that|this|them|the recipe|the amounts)\b(?: for .*)?\W*$", re.I)
+_A_RECIPE_ASKED = lazy_compile(r"\b(?:how (?:do|can|should) (?:i|we|you) (?:make|cook|bake)|recipe for|what(?:'s| is| goes)? in(?:to)?) (?P<x>.+?)\W*$|^(?P<y>.+?) recipe\W*$", re.I)
+
+
+def _follow_double(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
+    """"Double it" after how a dish is made: the amounts of that dish."""
+    asked = _A_RECIPE_ASKED.search(previous) if (by := _DOUBLE_IT.match(text)) else None
+    return FollowOn(f"{by['by']} {asked['x'] or asked['y']}", previous, "", "part") if asked else _NOT_THIS
+
+
 def _follow_then(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
     found = _THEN.search(text)
     days = [d for d in _frame_of(last).get("dates") or [] if isinstance(d, str)]
@@ -852,18 +876,37 @@ def _follow_then(text: str, previous: str, last: dict, turns: list[dict]) -> Any
 
 
 #: "and mia", "what about Sam?": the same question of another person.
-_AND_WHO = lazy_compile(r"^(?:and|(?:and |so )?(?:what|how) about)\s+(?P<x>[a-z][\w'-]*(?: [a-z][\w'-]*)?)\W*$", re.I)
+_AND_WHO = lazy_compile(r"^(?:and|(?:and |so )?(?:what|how) about)\s+(?:(?:for|with|to) )?(?P<x>[a-z][\w'-]*(?: [a-z][\w'-]*)?)\W*$", re.I)
 _NOT_A_NAME = lazy_compile(r"^(?:the|a|an|my|our|your|that|this|it|then|so|more|else|now|next|last|other|again|after|before)\b|\b(?:it|that|this|them)$", re.I)
 
 
-def _person_swap(text: str, last: dict) -> FollowOn | None:
+_A_KIN = lazy_compile(rf"\b(?:{KIN})\b", re.I)
+
+
+#: Who something is given, owed or said to: "nia" in "what did I get nia for Christmas".
+_TO_WHOM = lazy_compile(r"\b(?:get|got|give|gave|given|buy|bought|owe|lend|lent|tell|told|ask|asked|call|called|for|with) ([a-z][\w'-]+)", re.I)
+
+
+def _kin_swap(who: str, previous: str) -> FollowOn | None:
+    """"And mum?", "what about for nia" after "what did I get dad for Christmas": the same asked of them."""
+    kin = _A_KIN.findall(previous) or [w for w in _TO_WHOM.findall(previous) if w.lower() not in common_words.ordinary()][:1]
+    if len(kin) != 1 or not (_A_KIN.fullmatch(who) or who.lower() not in common_words.ordinary()) or _ACT_LEAD.match(previous):
+        return None
+    return FollowOn(re.sub(rf"\b{re.escape(kin[0])}\b", who, previous), previous, "", "entity")
+
+
+def _person_swap(text: str, last: dict, previous: str) -> FollowOn | None:
     """"and mia" after "when is anna's birthday" is "when is mia's birthday": the last answer's
     person, swapped in the question it answered (`_follow_swap` reads anything else)."""
     got = _AND_WHO.match(text.strip())
     frame = _frame_of(last)
     person, ask = str(frame.get("person") or ""), str(frame.get("ask") or "")
-    if not got or _NOT_A_NAME.search(got.group("x")) or not person or _ACT_LEAD.match(ask):
+    if _AND_WHO.match(ask):
+        ask = previous  # "and mum?" after "what about for nia": the question both stand for
+    if not got or _NOT_A_NAME.search(got.group("x")):
         return None
+    if not person or _ACT_LEAD.match(ask):
+        return _kin_swap(got.group("x"), previous)
     if not re.search(rf"\b{re.escape(person)}\b", ask, re.I):
         return None
     return FollowOn(re.sub(rf"\b{re.escape(person)}\b", got.group("x"), ask, flags=re.I), ask, "", "entity")
@@ -955,7 +998,7 @@ def _follow_now(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
 
 
 _FOLLOW_READERS = (
-    _follow_far_off, _follow_shift, _follow_more, _follow_else, _follow_item, _follow_ordinal, _follow_other, _follow_correction, _follow_length, _follow_window, _follow_meant,
+    _follow_far_off, _follow_what_day, _follow_double, _follow_shift, _follow_more, _follow_else, _follow_item, _follow_ordinal, _follow_other, _follow_correction, _follow_length, _follow_window, _follow_meant,
     _follow_then, _follow_there, _follow_bare, _follow_part, _follow_swap, _follow_which, _follow_first, _follow_now, _follow_pronoun, _follow_slot,
 )
 
@@ -966,7 +1009,8 @@ _SOFTENER = lazy_compile(r"(?<=\w)[, ]{1,3}(?:tho|though|instead)(?=[?.! ]{0,4}$
 
 def _follow_one(question: str, turns: list[dict]) -> FollowOn | None:
     last = turns[-1]
-    previous = composer_shift.asked_plainly(str(last.get("question") or "").strip())
+    #: "whens the deadline" is the question before as much as "when is the deadline" (an unseen set, 2026-12-27).
+    previous = composer_shift.asked_plainly(plainly_kept(str(last.get("question") or "").strip()))
     text = _SOFTENER.sub("", (question or "").strip())
     if composer_follow_rank.app_verb(text):
         return None

@@ -312,6 +312,8 @@ def _on_their_own(session, question: str, kind: str) -> bool:  # noqa: ANN001
         return True
     if (exam := _TO_STUDY.match(question)) and _saying(session, exam["x"].lower().rstrip("s"), 1):
         return True
+    if kind == "draft" and composer_general.to_somebody(question):  # "text rhys asking about the tap" is a text, not the note on the tap
+        return False
     if kind in ("teach", "feeling", "reword", "maths"):  # "nobody remembered my birthday" and "bullet points: milk, and book the dentist" ask for no note
         return False
     if (shelf := _FROM_A_SHELF.match(question)) is not None:

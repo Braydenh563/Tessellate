@@ -17,6 +17,7 @@ import re
 from dataclasses import dataclass
 from datetime import date
 
+from tessellate.core.calendar_words import MONTH_ANY
 from tessellate.ai import recognise
 from tessellate.ai.recognise_units import stopwatch_times
 from tessellate.core import clock, first_line
@@ -34,7 +35,7 @@ _RUN_TAGS = frozenset({"running", "run", "runs", "jogging", "parkrun", "strava"}
 #: "along the river", "around the park", "at Victoria Park", "in Hyde Park".
 _PLACE = re.compile(r"\b(?:along|around|round|through|at|in|by|on)\s+(?P<p>(?:the\s+)?[A-Za-z][A-Za-z' -]{1,40}?)(?=\s*(?:[,.;!?]|$|\s(?:with|and then|before|after|then)\b))", re.I)
 _PLACE_NOT = re.compile(r"^(?:the\s+)?(?:rain|sun|heat|cold|wind|morning|evening|afternoon|night|dark|snow|total|all|a\s+row|my\s+\w+|\w+\s+(?:pace|minutes?|mins?|hours?))$", re.I)
-_SPLIT = re.compile(r"\n+|" + SENTENCE_END + r"\s+(?=[A-Z])")
+_SPLIT = re.compile(r"\n+|" + SENTENCE_END + rf"\s+(?=[A-Z]|(?i:\d{{1,2}}(?:st|nd|rd|th)? (?:{MONTH_ANY})\b))")  # "5k in 31:12. 26 Dec 5k in 30:05": a log on one line
 
 
 @dataclass(frozen=True)

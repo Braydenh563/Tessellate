@@ -43,7 +43,7 @@ from tessellate.ai import (
     question_noise,
 )
 from tessellate.ai.composer_draft_plans import day_named
-from tessellate.ai.composer_request import OPENERS, Request, choose, plainer, read
+from tessellate.ai.composer_request import OPENERS, Request, choose, plainer, read, to_somebody
 
 CREDIT = "*General knowledge, not from your notes.*"
 MODEL = "Settings, [Models](#/settings/models)"
@@ -903,7 +903,7 @@ def _put_plainly(question: str, today: datetime.date, seed: str, first: General 
     for said in plainer(question):
         made = _answer(said, today, seed)
         if _settled(made) and made.kind != "vague":
-            return replace(made, loose=True)
+            return replace(made, loose=not (made.kind == "draft" and to_somebody(question)))
         first = first or made
     if first or _theirs(read(question, seed)):
         return first
