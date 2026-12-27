@@ -77,3 +77,4 @@ claude/w-slop7-1226 10200
 claude/w-notefix2-1226 10300
 claude/w-win8-1226 10350
 claude/w-slop8-1226 10400
+claude/w-proven-1226 10200
