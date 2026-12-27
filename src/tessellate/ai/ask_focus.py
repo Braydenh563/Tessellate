@@ -124,6 +124,15 @@ def _cited(note_id: int, content: str) -> str:
     return f"from your [{study.note_title(content, size=60) or 'that'}](#/notes/{note_id}) note"
 
 
+def led(value: str, sentence: str, note_id: int, content: str) -> str:
+    """The value asked for, then the sentence it stands in. A label and its value ("Deadline: Monday 18 January for the
+    launch") say nothing the value has not: the line alone is the answer, never the same words twice."""
+    label, colon, rest = sentence.strip().rstrip(".").partition(":")
+    if colon and len(label.split()) <= 4 and rest.strip().lower() == value.strip().rstrip(".").lower():
+        return f"{opening(label)}: {rest.strip()}, {_cited(note_id, content)}."
+    return f"{value}: {quoted(sentence)}, {_cited(note_id, content)}."
+
+
 def _spans(sentence: str, now: datetime) -> list:
     return [s for s in recognise.recognise(sentence, now=now) if s.rank == 0]
 

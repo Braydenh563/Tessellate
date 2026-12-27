@@ -12,7 +12,7 @@ from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import cite_marks, moved_on, study
+from tessellate.ai import cite_marks, grounding, moved_on, realise, study
 from tessellate.ai.tools._common import _visible
 from tessellate.api import library_offers, moved_out
 from tessellate.core import config
@@ -91,10 +91,19 @@ def _from(fact: moved_on.Fact, today: date) -> str:
     return f"“{fact.quoted}”, from {cite_marks.named(note, fact.at.date(), today)}"
 
 
+_MIND = re.compile(r"(?:i(?:'ve| have)? )?changed my mind\b", re.I)
+
+
 def _lead(change: moved_on.Change, today: date) -> str:
     now = change.now
     if now.kind == moved_on.OFF:
         return f"It is off: {_from(now, today)}"
+    if now.kind == moved_on.PICK and (mind := _MIND.match(now.quoted)):
+        #: Told, not pasted: "You changed your mind: you use Postgres, not MongoDB, for the reporting service."
+        note, day = _held(now), day_said(now.at.date(), today)
+        where = f"[That is what you wrote]({cite_marks.address(note)}) on {day}" if cite_marks.is_its_name(note, now.quoted) else f"That is in {cite_marks.named(note, now.at.date(), today)}"
+        said = realise.mend_splice(realise.shift_person(f"I changed my mind{now.quoted[mind.end():]}")).rstrip(". ")
+        return f"{said[:1].upper()}{said[1:]}. {where}"
     value = f"{now.value:%A} {day_said(now.value.date(), today)}" if now.kind == moved_on.DATE else now.phrase
     return f"**{value}**: {_from(now, today)}"
 
@@ -118,32 +127,45 @@ def _the_one(held: list[moved_on.Change], question: str) -> moved_on.Change | No
     return max(held, key=lambda c: c.was.at) if len({c.now.value for c in held}) == 1 else None
 
 
+def _newest(held: list[moved_on.Change]) -> list[moved_on.Change]:
+    last = {(c.now.note.id, c.now.place, c.now.clause): c for c in sorted(held, key=lambda c: c.was.at)}
+    return sorted(last.values(), key=lambda c: c.now.at, reverse=True)
+
+
 def _each(held: list[moved_on.Change], today: date) -> str:
     """Several things changed about what is asked: each as it stands, the newest first."""
-    last = {(c.now.note.id, c.now.place, c.now.clause): c for c in sorted(held, key=lambda c: c.was.at)}
-    newest = sorted(last.values(), key=lambda c: c.now.at, reverse=True)
-    return "\n".join(f"- {_lead(c, today)}; before that “{c.was.quoted}”" for c in newest)
+    return "\n".join(f"- {_lead(c, today)}; before that “{c.was.quoted}”" for c in _newest(held))
 
 
-def answer(session: Session, question: str, now: datetime) -> str:
-    """The value as it stands, what it was, and any reminder left on the old day; "" when no later note changed what is asked."""
+def told(session: Session, question: str, now: datetime) -> tuple[str, list[moved_on.Fact]]:
+    """The value as it stands, what it was, and any reminder left on the old day, with the lines it is read off; "" when no
+    later note changed what is asked."""
     kinds, asked = asked_for(question)
     if not asked:
-        return ""
+        return "", []
     no, today = set(library_offers.kept_back()), now.date()
     news = bool(_LATEST.search(" ".join(question.split())))
     changes = [c for c in moved_on.ledger(session).changes if c.kind in kinds and c.key not in no]
     held = [c for c in changes if _is_about(c, asked)] or [c for c in changes if news and _is_its_news(session, c, asked)]
     change = _the_one(held, question)
     if change is None:
-        return _each(held, today) if news else ""
+        return (_each(held, today), [f for c in _newest(held) for f in (c.now, c.was)]) if news else ("", [])
     was = change.was
     if change.kind == moved_on.DATE and change.now.value.date() < today:
-        return ""
+        return "", []
     before = f"One line up it said “{was.quoted}”." if was.note.id == change.now.note.id else f"Before that, {cite_marks.says(_held(was), f'“{was.quoted}”', was.at.date(), today, verb='said')}."
-    return f"{_lead(change, today)}. {before}{_left_behind(session, change, today)}"
+    return f"{_lead(change, today)}. {before}{_left_behind(session, change, today)}", [change.now, was]
+
+
+def answer(session: Session, question: str, now: datetime) -> str:
+    return told(session, question, now)[0]
+
+
+def as_events(said: str, facts: list[moved_on.Fact]) -> list[dict] | None:
+    """The answer and the notes it is read off: with no grounding its foot named no source."""
+    rows = list({(f.note.id, f.quoted): {"note_id": f.note.id, "sentence": f.quoted} for f in facts}.values())
+    return [{"type": "answer", "delta": said}, grounding.listed_event(rows)] if said else None
 
 
 def events(session: Session, question: str, now: datetime) -> list[dict] | None:
-    said = answer(session, question, now)
-    return [{"type": "answer", "delta": said}] if said else None
+    return as_events(*told(session, question, now))

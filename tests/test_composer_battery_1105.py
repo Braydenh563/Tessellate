@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from tessellate.ai import cite_marks
 from tests import _ask_set, _owner_asks
 from tests._clock import pin_clock
 
@@ -25,7 +26,7 @@ def test_a_who_answer_leads_with_who_and_not_a_fragment_list_l1893_l1660(client,
     tom, jess, landlord = _ask(client, session, monkeypatch, "who is Tom?", "what do I know about Jess", "who is my landlord")
     assert "owes you 50" in tom.split("\n")[0], tom
     assert "Named beside" not in jess and "Named beside" not in landlord
-    assert landlord.split("\n")[0].count(":") == 1 and "comes up once in your Landlord note:" in landlord, landlord
+    assert landlord.split("\n")[0].count(":") == 1 and "comes up once in your Landlord note:" in cite_marks.plain(landlord), landlord
 
 
 def test_a_pay_follow_on_reads_the_rate_and_a_chatty_hello_quotes_no_note_l1893(client, session, monkeypatch):

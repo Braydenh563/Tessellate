@@ -6,6 +6,7 @@ counted every note: "before" and "after" were read as a bound on dates before th
 
 from __future__ import annotations
 
+import json
 import re
 from datetime import date
 
@@ -76,3 +77,12 @@ def test_notes_after_a_number_of_words_are_the_longer_ones(notebook, more, less)
     shorter, _ = _stream(notebook, f"how many notes {less} 3 words")
     assert "1 note " in longer and "20 words" in longer and "Garden plan" in longer, longer
     assert "1 note " in shorter and "Bins out" in shorter, shorter
+
+
+def test_an_answer_about_what_changed_names_its_notes_as_sources(client):
+    """"What is my rent" after it went up answered with both notes in its words and no source under them."""
+    old, new = (client.post("/entries", json={"content": text}).json()["id"]
+                for text in ("# Flat\n\nRent is £800 a month.", "Rent went up to £950 a month."))
+    events = [json.loads(line) for line in client.post("/chat/stream", json={"question": "what is my rent"}).text.splitlines() if line.strip()]
+    rows = [r for e in events if e["type"] == "grounding" for r in e["sentences"]]
+    assert {r["note_id"] for r in rows} == {old, new}, events

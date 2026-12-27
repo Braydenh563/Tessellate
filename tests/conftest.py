@@ -6,27 +6,25 @@ real database, and singletons are rebuilt between tests.
 
 from __future__ import annotations
 
+import importlib
 import os
 import re
-import importlib
-from contextvars import Context, ContextVar
 import shutil
 import sys
 import tempfile
 import traceback
 import warnings
-from pathlib import Path
+from contextvars import Context, ContextVar
 from datetime import date
+from pathlib import Path
 
 import pytest
-
-from tests import _own_data
 from fastapi.testclient import TestClient
 
 from tessellate.ai import model_manager, spelling, wiring
 from tessellate.core import crypto, deps, extras, jobs, selfcheck, taskhistory, vault
 from tessellate.core.database_manager import DatabaseManager
-from tests import _no_model_server, _one_copy, _test_map
+from tests import _no_model_server, _one_copy, _own_data, _test_map
 from tests._surface_assets import inline_surfaces
 
 assert os.environ["TESSELLATE_DATA_DIR"] == _own_data.FOLDER, "`_own_data` comes before the app: it reads its data folder at import"
@@ -109,6 +107,16 @@ _share_route_dependants()
 # The overlay tests read the same seeded hours (2 to 20 s each) from several files, and every `-n auto` worker used
 # to simulate its own copy (the CI profile of 1109: up to four runs of one hour). The controller makes one folder, the
 # workers inherit the variable, and `tests/overlay_sim_1670.disk_memo` computes each hour once and shares it.
+
+@pytest.hookimpl(optionalhook=True)
+def pytest_xdist_make_scheduler(config, log):
+    """`-n`'s default sharing, with each browser module on one worker (tests/_live_files.py)."""
+    if config.getoption("dist") != "load":
+        return None
+    from tests._live_files import LiveFilesTogether
+
+    return LiveFilesTogether(config, log)
+
 
 def pytest_addoption(parser):
     parser.addoption("--shard", default=None, help="i/n: run only the test files of leg i of n (tests/_shard.py), for parallel CI legs")

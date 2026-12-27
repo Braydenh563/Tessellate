@@ -529,7 +529,7 @@
 @media (max-width: 599.98px) {
   #appearance-panel .settings-group .setting-row.is-act {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(min-content, 1fr) minmax(0, auto);
     align-items: center;
     gap: 0 var(--space-3);
   }
@@ -542,6 +542,11 @@
   #appearance-panel .settings-group .setting-row.is-act > .setting-control {
     grid-area: 1 / 2;
     width: auto;
+    min-width: 0;
+    white-space: normal;
+  }
+  #appearance-panel .settings-group .setting-row.is-act > .setting-control button {
+    white-space: normal;
   }
   #appearance-panel .setting-label > span > .graph-help-toggle {
     margin-block: calc(var(--space-1) - var(--space-4)) calc(var(--space-1) - var(--space-2));

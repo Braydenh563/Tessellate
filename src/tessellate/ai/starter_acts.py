@@ -25,7 +25,7 @@ from tessellate.core.jsontext import json_list
 from tessellate.core import first_line
 from tessellate.ai import act_steps, commands, day_digest, filing_noise, lexical_filing, realise, tagging, utilities
 from tessellate.ai import recognise_questions
-from tessellate.ai.composer_frame import note_title
+from tessellate.ai.study import note_title
 from tessellate.ai.reminder_private import reminder_texts
 from tessellate.core.database import Document, Entry, EntryLink, Reminder
 from tessellate.core.sentence_end import SENTENCE_END

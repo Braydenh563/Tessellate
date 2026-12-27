@@ -11,6 +11,7 @@ assertion. Fixed clock."""
 
 from __future__ import annotations
 
+from tessellate.ai import cite_marks
 from tests._clock import pin_clock
 from tests._seed_composer_1212 import NOW, seed
 from tests.test_chat_quiz_route_l283 import _chat
@@ -49,7 +50,7 @@ def test_a_note_named_by_its_first_line_is_read_not_summarised(client, session, 
 def test_a_section_asked_for_is_said_whole(client, session, monkeypatch):
     said = _ask(client, session, monkeypatch, "what was decided in the project sync")
     #: Read aloud: "Two decisions in your Project sync note: Launch moves to 15 January. Export moves to January."
-    assert said.startswith("Two decisions in your Project sync note:"), said
+    assert cite_marks.plain(said).startswith("Two decisions in your Project sync note:"), said
     assert "- Launch moves to 15 January" in said and "- Export moves to January" in said, said
     assert "Lena" not in said, said
 

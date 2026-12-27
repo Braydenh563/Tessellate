@@ -381,7 +381,8 @@ function renderNoteInline(element, text, terms) {
         return;
       }
       if (event.button) return;
-      if (target && target.kind === "note") flashEntry(target.entry.id).then(() => target.heading && wikiLinks.showHeading(target));
+      const from = Number(event.target.closest?.("li[data-id]")?.dataset.id) || 0; //: the card the link sits on
+      if (target && target.kind === "note") flashEntry(target.entry.id, { from }).then(() => target.heading && wikiLinks.showHeading(target));
       else if (target && target.kind === "board") openWhiteboardBoard(target.entry.id);
       else if (target && target.kind === "document") openDocument(target.doc.id).then(() => target.heading && wikiLinks.showHeading(target));
       else if (target) openMention(name);

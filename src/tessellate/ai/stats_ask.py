@@ -15,7 +15,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity_ask, aged_tasks, composer_smalltalk, note_order, query_answer, query_read, query_say, question_noise, stats_group, stats_say
+from tessellate.ai import activity_ask, aged_tasks, composer_smalltalk, meetings_when, note_order, query_answer, query_read, query_say, question_noise, set_summary, stats_group, stats_say
 from tessellate.ai.stats_book import Narrow
 from tessellate.ai.stats_phrase import opens
 from tessellate.ai.stats_read import Ask, Miss
@@ -85,7 +85,7 @@ def _the_one(said: query_say.Said) -> dict | None:
 
 def _tabled(asked: str, session: Session, now: datetime, before: str, by_day: bool) -> tuple[Counted | None, Counted | None]:
     """(the answer from the notebook's own tables, what stopped it): the reader Chat asks too (`query_answer`)."""
-    said, book = query_answer.answer(asked, session, now, [before] if before else ()), query_answer.query_kinds.book(session, now)
+    said, book = query_answer.answer(set_summary.listing(asked, session, now), session, now, [before] if before else ()), query_answer.query_kinds.book(session, now)
     #: "When did I write the compost ratio note" names one note: no share of anything, whatever its title says.
     if by_day and not (isinstance(said, query_say.Said) and said.plan.agg == "tell"):
         return None, None
@@ -141,11 +141,14 @@ def _opened(tabled: Counted, said: Counted | None) -> Counted:
 
 
 def _early(asked: str, session: Session, now: datetime, before: str) -> Counted | None:
-    """What no count of the page's answers: the oldest or newest still to do, one note by its place, the days written on."""
+    """What no count of the page's answers: the oldest or newest still to do, one note by its place, meetings by the day
+    each one is (L-chat-9200, with the head of what Chat says), the days written on."""
     if want := aged_tasks.of_the_talk(asked, [before] if before else []):
         return Counted("tasks", aged_tasks.answer(want, session, now, linked=False), asked=asked)
     if query_answer.by_its_place(asked):
         return _placed(asked, session, now) or _not_a_figure(asked, session, now)
+    if met := meetings_when.answer(session, asked):
+        return Counted("table", met.split(":\n\n")[0].rstrip(".") + ".")
     #: The days written on, listed, missed or as a share: the counts by day give only a total (L-chat-7411).
     if re.search(r"\bhow many (?:missed|listed|whole|share) days\b", query_read.plain(asked)):
         return _tabled(asked, session, now, before, False)[0]

@@ -1,4 +1,6 @@
-"""The word count behind `composer_frame.note_words`, kept by the note's text (L-general-2207).
+"""The one word count of a note (L-chat-7403), kept by the note's text (L-general-2207): the words of its body, so its
+title line, list marks and ticked boxes are not counted. Cards, graph, timeline and answers read it; the page's twin is
+`noteWords` (settings-wiring.js).
 
 Statistics counted every note on every call (290k regex calls at 1,200 notes); an edited note has new
 text, so it counts afresh, and a huge one is counted but not kept."""
@@ -21,8 +23,12 @@ _HAS_ALNUM = lazy_compile(r"[^\W_]").search
 _TICKED = frozenset(("[x]", "[X]"))
 
 
+#: "1." and "2)" at a line's start are list marks, like a bullet, though they hold a digit.
+_NUMBERED = re.compile(r"^[ \t]*\d{1,9}[.)](?=[ \t])", re.M)
+
+
 def _count(text: str) -> int:
-    body = re.sub(r"\A\s*#{1,6}[ \t][^\n]*", "", text)
+    body = _NUMBERED.sub("", re.sub(r"\A\s*#{1,6}[ \t][^\n]*", "", text))
     #: A script with no spaces counts by character, as every other count does (N15).
     if cjk.has(body):
         return cjk.word_count(body)

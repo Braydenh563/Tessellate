@@ -675,7 +675,7 @@ def _due_window(asked: str, window: tuple[str, int] | None, today: date) -> tupl
     """`(first day, last day, how it is said)` of the time a due question
     names: its own words ("this week", "soon"), a span or day the plan reads
     ("the next 20 days", "on friday"), or "before / by / until" a day."""
-    from tessellate.ai import composer_plan
+    from tessellate.ai import composer_plan, recognise_windows
     from tessellate.ai import when as when_words
 
     if window:

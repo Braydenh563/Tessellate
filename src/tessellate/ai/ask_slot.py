@@ -162,5 +162,5 @@ def said(session: Session, question: str, now: datetime, words: ask_claim.Words)
     if best is None:
         return None
     _, span, sentence, note_id, content = best
-    text = f"{ask_focus.opening(span)}: {ask_focus.quoted(sentence)}, {ask_focus._cited(note_id, content)}."
+    text = ask_focus.led(ask_focus.opening(span), sentence, note_id, content)
     return text, note_id, " ".join(slot.about)

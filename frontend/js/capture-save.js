@@ -358,7 +358,7 @@ async function saveEntry() {
     captureNeedsWords();
     return;
   }
-  if (captureNeedsWords.overLimit(content)) return;
+  if (captureNeedsWords.overLimit(content)) return lazyScript("/js/note-over-limit.js").then((ok) => ok && captureNeedsWords.offerDocument(content, $("save-status")));
   //: One save at a time, Save and Save as draft together (L-ui-modernisation-436):
   //: a double-click reached the POST twice because the button was only disabled after awaits.
   if (saveEntry.busy) return;
@@ -494,7 +494,7 @@ async function saveEntryAsDraft() {
     captureNeedsWords();
     return;
   }
-  if (captureNeedsWords.overLimit(content)) return;
+  if (captureNeedsWords.overLimit(content)) return lazyScript("/js/note-over-limit.js").then((ok) => ok && captureNeedsWords.offerDocument(content, $("save-status")));
   const tags = $("entry-tags").value.split(",").map((t) => t.trim()).filter(Boolean);
 
   if (saveEntry.busy) return;

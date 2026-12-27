@@ -4,6 +4,7 @@ Seed: `tests/_seed_bt_1109.py` (clock Monday 9 November 2026)."""
 
 from __future__ import annotations
 
+from tessellate.ai import cite_marks
 from tests._clock import cpu_now
 from datetime import date
 
@@ -34,12 +35,14 @@ def test_a_weekday_alone_is_still_a_day():
 
 def test_the_deadline_is_the_day_the_note_names_not_today(ask):
     text = ask("what is my Orchard deadline")
-    assert "ahead in your notes: 16 November" in text and "9 November" not in text, text
+    assert "9 November" not in text, text
+    #: Said once, by the note's own line: "Monday 16 November 2026 for the launch: “Deadline: Monday 16 November 2026 for the launch”" stood here.
+    assert text.count("16 November") == 1, text
 
 
 def test_the_dentist_note_answers_tomorrow(ask):
     text = ask("is the dentist tomorrow?")
-    assert text.startswith("No, not tomorrow") and "12 Nov" in text and "Dentist note" in text, text
+    assert text.startswith("No, not tomorrow") and "12 Nov" in text and "Dentist note" in cite_marks.plain(text), text
     assert "Weekend todo" not in text.split("\n")[0], text
 
 

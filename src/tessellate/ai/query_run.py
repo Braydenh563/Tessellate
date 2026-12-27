@@ -9,9 +9,10 @@ from dataclasses import dataclass, field, replace
 from datetime import date, datetime, time, timedelta
 from statistics import median
 
-from tessellate.ai import recognise_rules
+from tessellate.ai import event_times, recognise_rules
 from tessellate.ai.query_kinds import Book
 from tessellate.ai.query_read import Cond, Plan
+from tessellate.core import config, ics_zones
 
 
 @dataclass(frozen=True)
@@ -74,13 +75,18 @@ def _measured(held: object, c: Cond) -> bool:
     return {"over": got > want, "under": got < want, "least": got >= want, "most": got <= want, "exactly": got == want}[c.op]
 
 
-def _comes_due(rule: str, at: datetime, first: date, last: date) -> datetime | None:
-    """When a repeating reminder falls in the days asked, now or on a later turn (a daily one is due tomorrow too), or None."""
+def _comes_due(rule: str, at: datetime, first: date, last: date, kept: str | None = None) -> datetime | None:
+    """When a repeating reminder falls in the days asked, now or on a later turn (a daily one is due tomorrow too), or
+    None. `at` and the answer are the person's clock; `kept` is the zone the repeat is stepped in, when not theirs."""
+    mine = config.loaded_user_now().tzinfo
+    zone = ics_zones.series_zone(kept, mine)
+    at = event_times.across(at, mine, zone) if kept else at
     for _ in range(4000):
-        if at.date() > last or recognise_rules.past_end(rule, at.date()):
+        theirs = event_times.across(at, zone, mine) if kept else at
+        if theirs.date() > last or recognise_rules.past_end(rule, at.date()):
             return None
-        if at.date() >= first:
-            return at
+        if theirs.date() >= first:
+            return theirs
         at = recognise_rules.next_occurrence(rule, at, at.day)
     return None
 
@@ -89,7 +95,7 @@ def _on_its_day(row: dict, conds: list[Cond]) -> dict:
     """A repeating reminder met by a later turn is told on that day, not on the one it was first due."""
     for c in conds:
         if c.key == "due_at" and c.op == "within" and row.get("recurring") and not row.get("done") and isinstance(row.get("due_at"), datetime):
-            if at := _comes_due(str(row["recurring"]), row["due_at"], *c.value):  # type: ignore[misc]
+            if at := _comes_due(str(row["recurring"]), row["due_at"], *c.value, kept=row.get("repeat_zone")):  # type: ignore[misc]
                 return {**row, "due_at": at}
     return row
 

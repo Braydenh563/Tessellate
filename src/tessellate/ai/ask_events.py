@@ -8,7 +8,7 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from tessellate.core.note_marks import NOTE_LINK
-from tessellate.ai import ask_claim, ask_compare, ask_field, ask_finished, ask_focus, ask_item, ask_people, ask_priced, ask_sentence, ask_shape, ask_slot
+from tessellate.ai import ask_claim, ask_compare, ask_field, ask_finished, ask_focus, ask_item, ask_meals, ask_people, ask_priced, ask_sentence, ask_shape, ask_slot
 
 
 def events(session: Session, question: str, history: list[dict] | None, now: datetime, words=None, frame_of=None) -> list[dict] | None:  # noqa: ANN001
@@ -25,7 +25,7 @@ def events(session: Session, question: str, history: list[dict] | None, now: dat
     if not text:
         #: A question that names its own thing, read once: a claim judged against the notes, or a slot
         #: (where, who, how much) filled from the sentence that holds it. The frame is that note.
-        readers = (ask_compare, ask_priced, ask_shape, ask_finished, ask_claim, ask_field, ask_people, ask_item, ask_sentence, ask_slot)
+        readers = (ask_meals, ask_compare, ask_priced, ask_shape, ask_finished, ask_claim, ask_field, ask_people, ask_item, ask_sentence, ask_slot)
         judged = next((found for reader in readers if (found := reader.said(session, question, now, words))), None)
         if judged is None:
             return None
@@ -33,7 +33,7 @@ def events(session: Session, question: str, history: list[dict] | None, now: dat
     rows = _rows(text)
     if rows:
         frame = {**frame, "note_ids": [rows[0]["note_id"], *[i for i in frame.get("note_ids") or [] if i != rows[0]["note_id"]]]}
-    cited = [{"type": "grounding", "sentences": rows, "next": [], "support": grounding.composed_support(None, rows), "exact": True}] if rows else []
+    cited = [grounding.listed_event(rows)] if rows else []
     return [{"type": "answer", "delta": text}, *cited, {"type": "frame", "frame": frame}]
 
 
@@ -41,6 +41,10 @@ def events(session: Session, question: str, history: list[dict] | None, now: dat
 _QUOTED = re.compile(r"“([^”]+)”")
 #: A line shown as the note wrote it: a quoted line or a list item.
 _SHOWN = re.compile(r"^(?:> |[-*+] |\d+\. )(?P<said>.*\S)", re.M)
+
+
+#: Where the line is from, which is no part of the line.
+_SOURCE = re.compile(r", from your \[[^\]]*\]\([^)]*\) \w+\.$")
 
 
 def _rows(text: str) -> list[dict]:
@@ -52,4 +56,4 @@ def _rows(text: str) -> list[dict]:
     if quoted:
         return [{"note_id": i, "sentence": q} for i, q in zip(led, quoted, strict=False)]
     shown = [m["said"] for m in _SHOWN.finditer(text)]
-    return [{"note_id": led[0], "sentence": s} for s in shown or [text]]
+    return [{"note_id": led[0], "sentence": s} for s in shown or [_SOURCE.sub("", text)]]

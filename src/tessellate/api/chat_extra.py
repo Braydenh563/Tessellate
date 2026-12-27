@@ -11,14 +11,14 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from tessellate.ai import acronym_ask
-from tessellate.ai import act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, forms, query_answer, query_say, realise, run_query, which_one
+from tessellate.ai import act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, forms, grounding, query_answer, query_say, realise, room_ask, run_query, set_summary, which_one
 from tessellate.ai import composer_digest_sentences
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.tools import tool_records
 from tessellate.ai.tools._common import _visible
 from tessellate.api import chat_layout, chat_table_gate
 from tessellate.api import chat_by_people, chat_moved
-from tessellate.api.chat_loaders import _boards, _documents, _documents_made, _documents_of, _documents_read, _goals, _links, _near, _notes, _older_open, _open_more, _reminders  # noqa: F401  (re-exported: callers and tests read them here)
+from tessellate.api.chat_loaders import _boards, _documents, _documents_made, _documents_of, _documents_read, _goals, _links, _near, _notes, _older_open, _open_more, _open_said, _reminders  # noqa: F401  (re-exported: callers and tests read them here)
 from tessellate.core import deps, first_line
 from tessellate.core.config import user_now, week_first_day
 from tessellate.repo import categories as categories_repo
@@ -158,6 +158,10 @@ def table_events(session: Session, question: str, history: list[dict] | None, no
     read, counted and said by the reader the Statistics page asks (`ai/query_answer`), model or none (L-chat-3660)."""
     if composer_suggest.open_ended(question) or acronym_ask.name_asked(question):
         return None  # "find a note": which one is asked, and the reply names it
+    #: With no model, a summary of one tag or category is every note in it (L-chat-7404), though the act layer reads
+    #: "sum up" too; a model reads them itself.
+    if not (for_model or model_up) and (summed := set_summary.said(question, session, now, lambda: _notes(session))):
+        return [{"type": "answer", "delta": summed.text, "records": True, "tabled": True}, {**grounding.listed_event([]), "next": summed.asks}]
     if _an_act(question, now) or _OF_THE_WORDS.search(question) or _is_drawn(question):
         return None
     try:
@@ -183,7 +187,7 @@ def _read_off_the_tables(session: Session, question: str, earlier: list[str], no
     if note_open and chat_table_gate.of_the_open_note(said, question):
         return None
     result = query_answer.result(said, book)
-    asks = [{**_cites_event([]), "next": said.next}] if said.next and not for_model else []
+    asks = [{**grounding.listed_event([]), "next": said.next}] if said.next and not for_model else []
     return [{"type": "answer", "delta": said.text, "records": True, "result": result, "tabled": True}, *_drawn_rows(session, said, result, for_model), *asks]
 
 
@@ -265,7 +269,7 @@ def notebook_events(session: Session, question: str, *, now: datetime) -> list[d
     try:
         if _FORGETTING.search(text):
             pool = _notes(session)
-            ctx = Ctx(question=text, notes=pool, now=now, reminders=_reminders(session), goals=_goals(session), older_open=_older_open(session, pool), open_more=_open_more(session))
+            ctx = Ctx(question=text, notes=pool, now=now, reminders=_reminders(session), goals=_goals(session), older_open=_older_open(session, pool), open_more=_open_more(session), open_said=_open_said(session))
             reply = composer_plan._left(ctx)  # noqa: SLF001
             said = "" if reply and reply.empty and re.search(r"\bfollow(?:ing)? up\b", text, re.I) else reply.text if reply else ""  # nothing open on a follow up searches the notes (L-chat-1894)
         elif _CONTRADICTIONS.search(text):
@@ -390,7 +394,7 @@ def events(session: Session, question: str, history: list[dict], *, now: datetim
     if (read := read_events(session, asked or question, model=deps.get_ollama().is_running())) is not None:
         return read
     pool = _notes(session)
-    ctx = Ctx(question=question, notes=pool, now=now, history=history, seed=seed, open_ids=open_ids, older_open=_older_open(session, pool), open_more=_open_more(session),
+    ctx = Ctx(question=question, notes=pool, now=now, history=history, seed=seed, open_ids=open_ids, older_open=_older_open(session, pool), open_more=_open_more(session), open_said=_open_said(session),
               follow_kind=follow_kind, said=said, asked=asked or question, ask=ask, reminders=_reminders(session), goals=_goals(session), voice=voice,
               documents_made=_documents_made(session), documents_of=_documents_of(session), documents_read=_documents_read(session))
     said = _extra_events(ctx)
@@ -469,16 +473,8 @@ def _reply_events(reply: Reply) -> list[dict]:
     if getattr(reply, "study", None):
         out.append({"type": "study", "study": reply.study})
     if getattr(reply, "cites", None):
-        out.append(_cites_event(reply.cites))
+        out.append(grounding.listed_event(reply.cites))
     return out
-
-
-def _cites_event(rows: list[dict]) -> dict:
-    """The notes a listed answer found, as its grounding: the "Cites N notes" button under it (L-chat-372).
-    `exact`: the rows are the notes the reader listed, not sentences matched after the fact."""
-    from tessellate.ai import grounding
-
-    return {"type": "grounding", "sentences": rows, "next": [], "support": grounding.composed_support(None, rows), "exact": True}
 
 
 def reminder_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
@@ -567,6 +563,17 @@ def item_cards(session: Session, grounding: list[dict] | None, question: str | N
     return [found] if found else []
 
 
+def open_item_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
+    """What is still to do about a name ("what do I still need for the seed library"): its page's own open items, the
+    same with a model or none (decision 75). A goal of that name has steps of its own and answers first."""
+    try:
+        reply = room_ask.answer(session, question, now)
+    except Exception:  # noqa: BLE001  # the older readers answer
+        log.exception("chat: the open items reader failed")
+        return None
+    return None if reply is None or goal_events(session, question, now=now) else _reply_events(reply)
+
+
 def topic_events(session: Session, question: str) -> list[dict] | None:
     """The graph's topics read ("topics?", "notes in the glaze topic", lane Q) as an answer event, or None:
     the composer's answer with no model, the model's facts with one (decision 75 parity)."""
@@ -600,7 +607,7 @@ def number_events(session: Session, question: str, *, now: datetime) -> list[dic
     if got is None:
         return None
     drawn = [{"type": "chart", "chart": got.chart}] if got.chart else []
-    return [{"type": "answer", "delta": got.text}, *drawn, _cites_event(got.rows)]
+    return [{"type": "answer", "delta": got.text}, *drawn, grounding.listed_event(got.rows)]
 
 
 def money_events(session: Session, question: str, *, now: datetime, bare: str = "") -> list[dict] | None:

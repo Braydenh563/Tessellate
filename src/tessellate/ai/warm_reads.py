@@ -54,9 +54,8 @@ def warm_code() -> None:
 
     turns = afterunlock.Turns()
     for module in pkgutil.iter_modules(ai.__path__):
-        #: An engine loads when it is the one chosen, and an extra may not be installed. The tool model's module is asked
-        #: for the answer's voice by every turn, installed or not (`chat_service_assist._answer_voice`).
-        if module.name.endswith("_provider") and module.name != "needle_provider":
+        #: An engine loads when it is the one chosen, and an extra may not be installed.
+        if module.name.endswith("_provider"):
             continue
         importlib.import_module(f"{ai.__name__}.{module.name}")
         turns.rest()
@@ -73,8 +72,6 @@ def warm(session_factory=None) -> None:  # noqa: ANN001
     `/insights/patterns` at 200 notes took 0.7 s). A failure leaves the first request to pay as before."""
     if _DONE["ran"] and not emptied():
         return
-    from tessellate.core import afterunlock
-
     with afterunlock.turn():
         _DONE.update(ran=True, at=text_memo.times_forgotten())
         try:

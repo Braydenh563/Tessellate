@@ -688,6 +688,12 @@ def support(answer: str, grounded: list[dict]) -> dict:
     }
 
 
+def listed_event(rows: list[dict]) -> dict:
+    """The notes an answer was read off, as its grounding: the "Cites N notes" button under it (L-chat-372).
+    `exact`: the rows are the notes the reader listed, not sentences matched after the fact."""
+    return {"type": "grounding", "sentences": rows, "next": [], "support": composed_support(None, rows), "exact": True}
+
+
 def composed_support(base: dict | None, rows: list[dict]) -> dict:
     """The support of an answer no model wrote (`by_model: False`): every
     sentence of it is quoted or the app's own joining words, so the notice

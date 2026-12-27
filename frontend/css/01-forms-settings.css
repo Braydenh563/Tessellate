@@ -1162,7 +1162,9 @@ progress:indeterminate::-moz-progress-bar {
 /* --- chat panel: answer and raw records side by side --------------------- */
 .chat-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* Two columns only where the pane itself holds them: a note open beside takes half the window's room away,
+     and at 251px a half the answer's buttons lay over its first source. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20.5rem), 1fr));
   gap: var(--space-6);
   margin-top: var(--space-6);
 }
@@ -2277,8 +2279,7 @@ button:not(.ghost) > .spinner {
    can render nearly invisible. This recipe's own buttons keep the ring. */
 .dialog-head .dialog-head-btn.ghost:focus-visible,
 .dialog-head-actions > .dialog-head-btn.ghost:focus-visible,
-.popover-head > .popover-close.ghost:focus-visible,
-.palette-head > .dialog-head-btn.ghost:focus-visible {
+.popover-head > .popover-close.ghost:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -3168,6 +3169,8 @@ li.link-source {
   bottom: calc(var(--status-bar-h) + var(--space-3));
   display: flex;
   flex-direction: column;
+  /* Each card its own width: a wider one opening behind stretched the front one and moved its button (d-05). */
+  align-items: flex-end;
   gap: var(--space-2);
   /* Above the confirm dialog and every menu (menu + 2): a toast with an action
      (the first-run "Allow") sat under the dialog it was asking about and could
@@ -3201,6 +3204,8 @@ body.notebook-locked #toast-box {
   bottom: calc(var(--status-bar-h) + var(--space-3));
   display: flex;
   flex-direction: column;
+  /* Each card its own width: a wider one opening behind stretched the front one and moved its button (d-05). */
+  align-items: flex-end;
   gap: var(--space-2);
   pointer-events: none;
   z-index: 1;
@@ -3287,18 +3292,25 @@ body.notebook-locked #toast-box {
 }
 :is(#toast-box, .toast-host):not(:hover, :focus-within) .toast-more-folded,
 :is(#toast-box, .toast-host):is(:hover, :focus-within) .toast-more-rest {
-  display: none;
+  visibility: hidden;
+}
+/* Both counts in one cell: opening the stack changed the words, the card grew and its Undo left the pointer (d-04). */
+.toast-more-open > span {
+  grid-area: 1 / 1;
 }
 /* A finger's tap is hover and focus too, before its click: the count's words changed, the card grew 48px under the
    finger and the press was lost. On touch the stack opens for the "+N more" button and the keyboard only. */
 @media (hover: none) {
-  :is(#toast-box, .toast-host):not(:has(:focus-visible, .toast-more-open:focus)) .toast.is-behind,
-  :is(#toast-box, .toast-host):not(:has(:focus-visible, .toast-more-open:focus)) .toast-more-folded {
+  :is(#toast-box, .toast-host):not(:has(:focus-visible, .toast-more-open:focus)) .toast.is-behind {
     display: none;
   }
 
+  :is(#toast-box, .toast-host):not(:has(:focus-visible, .toast-more-open:focus)) .toast-more-folded {
+    visibility: hidden;
+  }
+
   :is(#toast-box, .toast-host):not(:has(:focus-visible, .toast-more-open:focus)) .toast-more-rest {
-    display: inline;
+    visibility: visible;
   }
 }
 
@@ -3339,6 +3351,9 @@ body.notebook-locked #toast-box {
 
 /* How many wait behind this card, at the far end of its own buttons. */
 .toast .toast-more-open {
+  display: inline-grid;
+  align-content: center;
+  justify-items: start;
   margin-inline-start: auto;
   border-color: transparent;
   background: none;

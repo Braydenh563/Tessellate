@@ -239,7 +239,7 @@ MID_TOPICS.extend(
                 "- It needs a telling word, never an everyday one like ask or booked, and says why.\n"
                 "- For example: It mentions squat (Fitness), like the 9 notes in Gym.\n"
                 "- Unsure, it stays in Uncategorised as Needs a category, with File in and New buttons. New only acts when pressed.\n"
-                "- Presents and shopping file into Gifts or Shopping if you keep them.\n"
+                "- Presents, shopping lists and notes about a person file into Gifts, Shopping or People.\n"
                 "## While it files\n- A note showing Filing offers File by meaning now, Leave it where it is and File it myself.\n"
                 "- Stop in Settings, Background tasks files every waiting note by meaning.\n"
                 "- A note you file yourself is never moved by a late answer. Moving notes by hand teaches it.\n"
@@ -455,6 +455,7 @@ MID_TOPICS.extend(
                 "## Connections column\n- In windows 1280 wide or more, the note you are reading has a Connections column beside the list.\n"
                 "- Link there turns those words into a [[link]].\n"
                 "- Chat tells them too: \"what is Harlow linked to?\", \"which note did I link to the IT one?\"\n"
+                "- Also about, then a name, lists other notes that name that person.\n"
                 "- Referenced by, in the menu of a note, goal, reminder or recording, lists what points at it. A link to its address counts.\n"
                 "- Drag its left edge to change its width, or use arrow keys on it. Home puts it back; this device keeps the width."
             ),
@@ -694,7 +695,7 @@ MID_TOPICS.extend(
             "body": (
                 "Under an answer in Ask, Chat and the popup agent is one row of two text buttons with arrows.\n"
                 "## The two buttons\n- One is the sources (Sources, or Also read); the other is Evidence.\n"
-                "- Evidence holds this trail, patterns to check and elsewhere in your notebook.\n"
+                "- Evidence holds this trail and patterns to check.\n- Elsewhere in your notebook, under the answer: up to three linked notes, each with why.\n"
                 "- The filled chips after Next: are questions to ask.\n"
                 "- In Chat and the popup agent the row ends with the time; Copy and other actions sit at the end.\n"
                 "- Each opens its part below, one at a time.\n"

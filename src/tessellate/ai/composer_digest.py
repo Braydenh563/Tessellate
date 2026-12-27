@@ -672,9 +672,9 @@ def _titled_body(view, name: str, sentence) -> str:  # noqa: ANN001
     return f"your {view.title} note: " + " ".join(t if t.endswith((".", "!", "?")) else t + "." for t in own).rstrip(".")
 
 
-def _told_short(out: _Out, members: list, name: str) -> bool:
+def _told_short(out: _Out, members: list, name: str, today: date) -> bool:
     """The few notes that name a person as one piece (`composer_piece`), days aside; False when they are not told so."""
-    made = _told_as_piece(members, name) if not _TIMED.get() and len(members) <= composer_piece.NOTES else None
+    made = _told_as_piece(members, name, today) if not _TIMED.get() and len(members) <= composer_piece.NOTES else None
     if made:
         out.lines, out.more, out.rows = made
     return made is not None
@@ -684,7 +684,7 @@ def _who_many(out: _Out, name: str, found: list, today: date) -> None:
     """Every note that names the person: as one piece when they are few and say things of them, else how many and a line
     from each."""
     members = list({v.id: v for v, _ in found}.values())
-    if _told_short(out, members, name):
+    if _told_short(out, members, name, today):
         return
     count_line = PHRASES["who_many"].format(name=_name_said(composer_casing.own_casing(name, [v.note.get("content") for v, _ in found])), count=_count(len({v.id for v, _ in found})), span=_span([v for v, _ in found], today))
     said, told, seen = set[str](), list[str](), list[frozenset]()  # the lines read as one paragraph (L210)

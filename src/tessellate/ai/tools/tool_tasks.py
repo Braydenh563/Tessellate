@@ -15,7 +15,6 @@ from tessellate.core import first_line
 from tessellate.ai.tools.tool_read import _named
 from tessellate.core.database import Entry
 from tessellate.entry import manager, manager_text, task_lines
-from tessellate.repo import reminders as reminder_repo
 
 ACTIONS = ("add", "tick", "untick", "park", "unpark", "rename", "delete", "priority")
 #: Notes one list answers, and tasks one note shows; a notebook can hold hundreds of boxes.
@@ -71,16 +70,6 @@ def _match(text: str, words: str) -> dict:
             f"No task in that note matches “{wanted[:60]}”" if not hits else f"{len(hits)} tasks match “{wanted[:60]}”: " + "; ".join(t["text"][:40] for t in hits[:5]) + ". Say more of the words."
         )
     return hits[0]
-
-
-def _complete_reminder(session: Session, entry: Entry, words: str) -> None:
-    """The Tasks tab's tick also completes a one-off reminder worded as the task."""
-    wanted = task_lines.shown(words).casefold()
-    for reminder in reminder_repo.open_on_notes(session, [entry.id]):
-        once = not reminder.recurring or reminder.recurring == "none"
-        if once and (reminder.text or "").strip().casefold() == wanted:
-            reminder_repo.complete(session, reminder, 0)
-    session.commit()
 
 
 def _added(before: str, args: dict) -> tuple[str, str, str]:
@@ -139,8 +128,12 @@ def _edit_tasks(session: Session, args: dict) -> dict:
     if after == before:
         raise ToolError(f"Nothing to change: “{said[:60]}” is already that way")
     result = _edit_note(session, {"note_id": entry.id, "content": after})
-    if action == "tick":
-        _complete_reminder(session, entry, said)
+    if action in ("tick", "untick"):
+        #: The job's promise, plan and reminder follow, as they do a tick in the app, and Undo is all of it the other way.
+        from tessellate.ai import one_tick
+
+        one_tick.mark(session, entry.id, said, action == "tick")
+        result["undo"] = {"tool": "mark_job", "arguments": {"note_id": entry.id, "words": said, "done": action != "tick"}}
     result.update({"action": action, "task": said, "label": f"{icon} “{said[:60]}” in {_named(entry)}"})
     return result
 

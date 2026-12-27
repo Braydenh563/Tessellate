@@ -56,7 +56,7 @@ def test_old_meetings_are_counted_and_listed(session, monkeypatch):
     session.commit()
     body = routes_library.library(session=session, q="")
     notes = [i for i in body["items"] if i["kind"] == "note"]
-    assert body["counts"]["meeting"] == library_repo.meeting_total(session, private=True) == 4
+    assert body["counts"]["meeting"] == library_repo.meeting_total(session, library_repo.totals(session)[-1], private=True) == 4
     assert sum("meeting" in i["tags"] for i in notes) == 4
     assert len({i["id"] for i in notes}) == len(notes)
     assert body["counts"]["note"] == 13
@@ -77,5 +77,5 @@ def test_a_private_meeting_counts_only_while_the_vault_is_open(session, unlocked
     for private in (False, True):
         session.add(Entry(content="# Stand-up", tags=json.dumps(["meeting"]), is_private=private))
     session.commit()
-    assert [library_repo.meeting_total(session, private=p) for p in (False, True)] == [1, 2]
+    assert [library_repo.meeting_total(session, library_repo.totals(session)[-1], private=p) for p in (False, True)] == [1, 2]
     assert [len(library_repo.meeting_notes(session, 9, private=p)) for p in (False, True)] == [1, 2]

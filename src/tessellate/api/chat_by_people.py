@@ -65,30 +65,33 @@ def _on_it(people: frozenset[str], fact: moved_on.Fact, book: moved_on._Book) ->
     return realise.join_items(sorted(p.capitalize() for p in people & book.names(fact.note)))
 
 
-def answer(session: Session, question: str, now: datetime) -> str:
+def told(session: Session, question: str, now: datetime) -> tuple[str, list[moved_on.Fact]]:
     """The day or the price, and that it is read by the people; "" when a note that names the thing says it itself."""
     kinds, asked = chat_moved.asked_for(question)
     kinds = tuple(k for k in kinds if k in _KINDS)
     if len(kinds) != 1 or len(asked) < 2:
-        return ""
+        return "", []
     book = moved_on.book(session)
     home = next((n for n in sorted(book.notes, key=lambda n: n.at, reverse=True) if (head := _headed(n)) and head < asked), None)
     if home is None:
-        return ""
+        return "", []
     name = _headed(home)
     if any(_facts(book, n, kinds, asked - name) for n in book.notes if name <= _stems(n.content)):
-        return ""
+        return "", []
     people, facts = _joined(book, home, kinds, asked - name)
     stale = {(c.was.note.id, c.was.place) for c in moved_on.ledger(session).changes}
     facts = list({f.value: f for f in reversed(facts) if (f.note.id, f.place) not in stale}.values())[::-1][:_SHOWN]
     if not facts:
-        return ""
+        return "", []
     said = _line(facts[0], now.date()) + "." if len(facts) == 1 else "\n".join(f"- {_line(f, now.date())}" for f in facts)
     which = "That note does not name it" if len(facts) == 1 else "None of these names it"
     it = "it has" if len(facts) == 1 else "they have"
-    return f"{said}\n\n{which}, but {it} {_on_it(people, facts[0], book)} in common with {cite_marks.named(_held(home))}."
+    return f"{said}\n\n{which}, but {it} {_on_it(people, facts[0], book)} in common with {cite_marks.named(_held(home))}.", facts
+
+
+def answer(session: Session, question: str, now: datetime) -> str:
+    return told(session, question, now)[0]
 
 
 def events(session: Session, question: str, now: datetime) -> list[dict] | None:
-    said = answer(session, question, now)
-    return [{"type": "answer", "delta": said}] if said else None
+    return chat_moved.as_events(*told(session, question, now))

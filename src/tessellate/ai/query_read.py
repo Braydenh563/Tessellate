@@ -137,6 +137,11 @@ _ONCE = {"once": 1, "twice": 2, "just once": 1, "only once": 1, "exactly once": 
 _TIMES = rf"(?P<n>once|twice|{_NUM} times?)"
 _TIMES_BOUND = rf"(?:(?P<least>at least|no (?:less|fewer) than|a minimum of)|(?P<most>at most|no more than|up to)|(?P<over>{_OVER})|(?P<under>{_UNDER}))"
 _BOUND_SAID = {"least": "at least", "most": "at most", "over": "more than", "under": "fewer than"}
+#: "how many days", "the number of days", "count the days": a count of days, never of days until or since (L-chat-7411).
+#: "How many days did I not write", read as "missed days" by then, and the days that are listed, all of them or a share.
+_DAYS_ASKED = (r"(?:on )?(?:how many|(?:the )?number of|count(?: up)?(?: the)?) (?:different |separate |distinct )?(?:(?P<which>missed|listed|whole|share) )?days"
+               r"(?! (?:since|until|till|left|ago|to|between|away|is|was|of))(?: (?:did|have|do))?(?: i)?(?: have)?")
+_HOLDING = r"(?:have|with|add(?:ed)?|make|made)"
 _GRAINS = {"day of the week": "weekday", "day of week": "weekday", "weekday": "weekday", "weekdays": "weekday", "month": "month", "months": "month", "monthly": "month", "year": "year", "years": "year", "yearly": "year", "week": "week", "weeks": "week", "weekly": "week", "day": "day", "days": "day", "daily": "day"}
 _PER = r"(?:(?:grouped|split|broken down|broken up|divided|sorted|counted|organi[sz]ed|arranged)(?: up)? (?:by|into|per)|break(?:down)? (?:of|by)|per|by|for each|in each|on each|with each|does each|has each|each|in every|on every|for every|every)(?: my| the| each)?"
 #: What is done to a kind to make one, where "made" is not said of it.
@@ -174,12 +179,17 @@ def _word(text: str) -> re.Pattern[str]:
 def _shapes_compared(called: tuple[str, ...]) -> tuple[tuple[re.Pattern[str], str], ...]:
     """The ways a size is asked for, of the fields of one kind that have one, by what they are `called`."""
     of = _any_of(called)
-    unit = rf"(?! (?:of )?(?:{_MONTHS})\b)(?: ?(?P<unit>{_any_of(_UNITS)}))?(?: (?:of |in )?(?P<field>{of}))?(?: (?:long|big|in size|in length|or so|on (?:them|it)))?"
-    lead = rf"(?:(?:with|that have|have|has|having|which have)(?: got)? |(?:that |which )?(?:are|is) )?(?:an? |the )?(?:(?P<before>{of}) (?:of |is |are )?)?"
-    #: "After 20 words" is no size on its own ("after 2020"): with what is counted named, it is one (L-chat-7409).
-    counted = rf"(?: ?(?P<unit>{_any_of(_UNITS)})| (?P<field>{of}))(?: (?:long|in length))?"
+    no_month, named = rf"(?! (?:of )?(?:{_MONTHS})\b)", rf"(?: ?(?P<unit>{_any_of(_UNITS)}))"
+    tail = rf"(?: (?:of |in )?(?P<field>{of}))?(?: (?:long|big|in size|in length|or so|on (?:them|it)))?"
+    #: `unit` may be left out; `must` may not: "after 20 words" is a length, "after 20 may" a date (L-chat-7409).
+    unit = f"{no_month}{named}?{tail}"
+    must = rf"(?= ?(?:{_any_of(_UNITS)}|{of})(?![\w-])){unit}"
+    lead = rf"(?:(?:with|that have|have|has|having|which have|of)(?: got)? |(?:that |which )?(?:are|is) )?(?:an? |the )?(?:(?P<before>{of}) (?:of |is |are )?)?"
+    least, most = r"(?:or (?:more|over|above|longer)|and (?:up|over|above)|up(?:wards?)?|plus)", r"(?:or (?:fewer|less|under|below)|and (?:under|below)|max(?:imum)?)"
     shapes = (
-        (rf"{lead}(?:after|past|beyond) (?P<n>{_NUM}){counted}", "over"), (rf"{lead}(?:before) (?P<n>{_NUM}){counted}", "under"),
+        (rf"{lead}(?:(?:that |which )?(?:exceeds?|exceeding)|after|past|beyond|in excess of) (?P<n>{_NUM}){must}", "over"), (rf"{lead}before (?P<n>{_NUM}){must}", "under"),
+        (rf"{lead}within (?P<n>{_NUM}){must}", "most"), (rf"{lead}(?P<n>{_NUM}){must} {least}", "least"), (rf"{lead}(?P<n>{_NUM}){must} {most}", "most"),
+        (rf"{lead}from (?P<n>{_NUM}){must}(?: {least})?", "least"),
         (rf"{lead}between (?P<n>{_NUM}) and (?P<m>{_NUM}){unit}", "between"), (rf"{lead}(?P<n>{_NUM}) (?:or more|or over|or longer|or bigger|\+|plus){unit}", "least"), (rf"{lead}(?P<n>{_NUM}) (?:or fewer|or less|or under|or shorter){unit}", "most"),
         (rf"{lead}(?:at least|no (?:less|fewer) than|a minimum of) (?P<n>{_NUM}){unit}", "least"), (rf"{lead}(?:at most|no more than|up to|a maximum of) (?P<n>{_NUM}){unit}", "most"),
         (rf"{lead}(?:{_OVER}) (?P<n>{_NUM}){unit}", "over"), (rf"{lead}(?:{_UNDER}) (?P<n>{_NUM}){unit}", "under"),
@@ -887,9 +897,12 @@ class _Reading:
     def _figures(self) -> None:
         """What the figure is: rows counted, a measure added up or averaged, or one kept from the noun ("how long")."""
         plan = self.plan
-        days = self.words.take(r"(?:on )?how many (?:different |separate |distinct )?(?:(?P<which>missed|listed|whole|share) )?days(?! (?:since|until|till|left|ago|to|between|away|is|was|of))(?: (?:did|have|do))?(?: i)?(?: have)?")
-        if days and re.search(rf"\b(?:{_VERBS['created_at']})\b", self.asked):
-            self.plan = replace(plan, agg="days", tells=(days["which"],) if days["which"] else ())
+        writing = re.search(rf"\b(?:{_VERBS['created_at']}|{_HOLDING} (?:a )?notes?)\b", self.asked)
+        if writing and (days := self.words.take(_DAYS_ASKED)):
+            #: "... days have notes", "... did i add a note": the notes the days are of, not words of their own.
+            self.words.take(rf"{_HOLDING}(?: a)?(?: notes?)?|(?:a )?(?:notes?|something|anything)")
+            which = days["which"]
+            self.plan = replace(plan, agg="days", tells=(which,) if which else ())
             return
         if plan.agg in ("average", "median"):
             one = self._measured()
