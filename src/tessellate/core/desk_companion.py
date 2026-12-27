@@ -1012,7 +1012,8 @@ class DeskCompanion:
     def _render_frames(self, key: str) -> None:
         try:
             started = time.monotonic()
-            frames = capture.fetch_frames(lambda script: self._ask_main(script, "the companion's frames", capture.ASK_WAIT))
+            spent = [0.0, 0.0, 0.0]
+            frames = capture.fetch_frames(lambda script: self._ask_main(script, "the companion's frames", capture.ASK_WAIT), spent=spent)
             capture.write_set(key, frames)
         except (capture.CaptureError, ValueError, OSError, ImportError) as exc:
             self._render_failed[key] = self._now()
@@ -1021,6 +1022,7 @@ class DeskCompanion:
         finally:
             self._rendering.discard(key)
         logger.info("desk companion: drew %d frames for %s in %.1f s", len(capture.CAPTURED), key, time.monotonic() - started)
+        logger.info("desk companion: the page spent %.1f s building, %.1f s waiting for pictures, %.1f s reading them out", *spent)
         self._restart_shown("companion frames drawn")
 
     def _overlay_size(self, scale: float) -> None:

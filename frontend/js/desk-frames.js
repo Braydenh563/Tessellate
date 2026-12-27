@@ -204,8 +204,9 @@ function deskFramesPose(clone, frame) {
 }
 
 //: The posed clone as one transparent PNG (base64) of the capture box.
-async function deskFramesShot(clone) {
+async function deskFramesShot(clone, ms = []) {
   const { width, height } = DESK_FRAME_BOX;
+  const began = performance.now();
   const baked = deskFramesBake(clone, true, null, clone.parentNode);
   baked.style.setProperty("position", "absolute", "important");
   const wrap = document.createElementNS("http://www.w3.org/1999/xhtml", "div");
@@ -220,14 +221,18 @@ async function deskFramesShot(clone) {
   image.decoding = "sync";
   const loaded = new Promise((ok, no) => { image.onload = ok; image.onerror = () => no(new Error("the figure would not draw")); });
   image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  const asked = performance.now();
   await loaded;
+  const came = performance.now();
   const canvas = document.createElement("canvas");
   canvas.width = width * DESK_FRAME_SCALE;
   canvas.height = height * DESK_FRAME_SCALE;
   const ctx = canvas.getContext("2d");
   ctx.scale(DESK_FRAME_SCALE, DESK_FRAME_SCALE);
   ctx.drawImage(image, 0, 0);
-  return canvas.toDataURL("image/png").split(",")[1];
+  const png = canvas.toDataURL("image/png").split(",")[1];
+  ms.push(Math.round(asked - began), Math.round(came - asked), Math.round(performance.now() - came));
+  return png;
 }
 
 //: Start a capture of `names` (all of them when omitted). The answer is a count, or "busy".
@@ -258,9 +263,10 @@ function deskFramesDraw(job) {
   };
   try {
     deskFramesPose(job.clone, frame);
-    deskFramesShot(job.clone).then((png) => {
+    const ms = [];
+    deskFramesShot(job.clone, ms).then((png) => {
       job.busy = false;
-      job.results.push(JSON.stringify({ name: frame.name, png, width: DESK_FRAME_BOX.width * DESK_FRAME_SCALE, height: DESK_FRAME_BOX.height * DESK_FRAME_SCALE }));
+      job.results.push(JSON.stringify({ name: frame.name, png, width: DESK_FRAME_BOX.width * DESK_FRAME_SCALE, height: DESK_FRAME_BOX.height * DESK_FRAME_SCALE, ms }));
       if (!job.done && job.queue.length) deskFramesDraw(job);
     }, fail);
   } catch (e) {
