@@ -40,7 +40,7 @@
     const s = modelStatus || {};
     const server = { openai: "The model server", builtin: "The built-in model" }[s.provider] || "Ollama";
     //: A fresh install chose no provider: say what Ask does, not that Ollama failed (deep audit 1212 AI row 15).
-    if (s.chat_model_chosen === false && s.ollama_running === false) return "No model is set up, so Ask answers from your notes alone.";
+    if (s.chat_model_chosen === false && s.ollama_running === false) return "No model is set up, so Ask answers from your notes and the app’s help.";
     //: Settings, Models' own words (routes_models.py), so the cause reads the same in both places (L-ui-modernisation-492).
     if (s.ollama_running === false && s.provider === "builtin") return s.unreachable_hint || `${server} is not answering.`;
     if (s.ollama_running === false) return s.base_url ? `Nothing answered at ${s.base_url}.` : `${server} is not answering.`;
@@ -64,7 +64,7 @@
     box.disabled = off;
     const cause = off ? askAiOffCause() : "";
     const label = box.closest("label");
-    if (label) label.title = off ? `${cause} Answers use your notes only.` : ASK_AI_ON_TITLE;
+    if (label) label.title = off ? `${cause} Answers quote your notes and help.` : ASK_AI_ON_TITLE;
     //: The Ask notice says the same sentence as the other surfaces (L-chat-777: one builder, no product
     //: name or address in the words); the exact cause waits in the action's hover text.
     const action = document.querySelector("#ask-offline > button");

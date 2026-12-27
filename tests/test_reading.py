@@ -72,6 +72,7 @@ def test_the_ladder_has_four_steps():
     stopped = reading.repair(None, error="timeout", composed="Your boiler note says 1.2 bar.")
     assert stopped.step == "error" and stopped.keep == "Your boiler note says 1.2 bar."
     for line in (step.line, stopped.line, reading.NO_MATCH):
+        line = line.replace("[!toggle]", "")  # the fold's mark, which no reader sees
         assert "!" not in line and chr(0x2014) not in line
 
 

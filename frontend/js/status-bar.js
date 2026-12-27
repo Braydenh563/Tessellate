@@ -234,7 +234,7 @@ function renderChatModeSeg() {
     button.setAttribute("aria-pressed", active);
   }
   const seg = document.getElementById("chat-mode-seg");
-  if (seg) seg.dataset.lineMode = agent ? (modelStatus?.model_ready === true ? "agent" : "appTools") : "chat";
+  if (seg) seg.dataset.lineMode = agent ? (modelStatus?.model_ready === true ? "agent" : "appTools") : aiIsOff() ? "quoted" : "chat";
   syncChatModeLine();
 }
 
@@ -576,8 +576,8 @@ function syncModelGatedControls(status = modelStatus) {
   //: beside it) and says so, the popup agent cannot and says that.
   renderAiOfflineNotice(
     document.getElementById("ask-offline"),
-    "No model needed: Ask answers from your notes. Connect one for AI answers.",
-    { dismissible: true, detail: "Ask answers from your notes alone until one is connected." }
+    "No model needed: Ask answers from your notes and help. Connect one to ask anything.",
+    { dismissible: true, detail: "Until then an answer quotes your notes or the help. A model adds general questions and its own words." }
   );
   //: The Ask box is on the Notes tab: its switch is drawn right when Notes is shown (`revealTab` asks too).
   if (document.body.dataset.tab === "notes") ensureModule("askCompose");
@@ -594,8 +594,8 @@ function syncModelGatedControls(status = modelStatus) {
   //: line says what a model would add rather than that nothing answers.
   renderAiOfflineNotice(
     document.getElementById("chat-offline"),
-    "No model needed: Chat answers from your notes. Connect one for Plan and Agent.",
-    { dismissible: true, detail: "Chat quotes your notes until one is connected. A model adds AI answers, Plan and Agent mode." }
+    "No model needed: Chat answers from your notes and help. Connect one to ask anything.",
+    { dismissible: true, detail: "Until then an answer quotes your notes or the help. A model adds general questions, Plan and Agent mode." }
   );
   //: And the writing desk, which is the third surface that is nothing but
   //: Atlas: with no model it cannot draft at all, and before this the only

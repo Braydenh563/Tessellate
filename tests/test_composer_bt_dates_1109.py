@@ -33,9 +33,19 @@ def test_a_weekday_alone_is_still_a_day():
 
 
 def test_the_deadline_is_the_day_the_note_names_not_today(ask):
+    #: The note's own "Deadline:" line answers since 2026-12-26, led by the day alone and not by the whole line twice.
     text = ask("what is my Orchard deadline")
-    #: Intent unchanged, the answer is now said straight: the day the note names, first.
-    assert text.startswith("Monday 16 November 2026") and "9 November" not in text, text
+    assert text.startswith("Monday 16 November 2026: “Deadline: ") and "9 November" not in text, text
+
+
+@pytest.mark.parametrize("asked, said", [
+    ("what is the Orchard budget", "4,500 pounds: “Budget is 4,500 pounds”"),
+    ("what's the budget for the Harbour project", "12,000 pounds: “Budget is 12,000 pounds”"),
+    ("what's my Harbour deadline", "30 January 2027: “Deadline is 30 January 2027”"),
+])
+def test_a_line_that_says_it_in_a_sentence_answers_as_a_label_does(ask, asked, said):
+    """"What is the Orchard budget" was told the agenda item that names it, with "Budget is 4,500 pounds" in its own note."""
+    assert ask(asked).startswith(said), ask(asked)
 
 
 def test_the_dentist_note_answers_tomorrow(ask):

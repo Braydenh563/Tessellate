@@ -191,8 +191,8 @@
   where the list's own New chat is a press further away. -->
               <button type="button" id="chat-new-head" class="ghost small icon-only"
                 title="New chat" aria-label="New chat"><i class="ph ph-plus" aria-hidden="true"></i></button>
-              <div class="help-body hidden" id="chat-help" role="dialog" data-names="readsAtOnce otherSearch" aria-label="About this chat" data-guide="ask-chat#Let it change things">
-                <p>Answers and sources work with no model; Plan and Agent need one.</p>
+              <div class="help-body hidden" id="chat-help" role="dialog" data-names="readsAtOnce otherSearch withoutModel" aria-label="About this chat" data-guide="ask-chat#Let it change things">
+                <p>Ask about your notes, the app or anything else; with no model, the first two.</p>
                 <ul>
                   <li><b>Check it</b> Press a source to open the note.</li>
                   <li><b>Agent mode</b> Lets it add, tag and link notes for you <kbd data-keys="agentMode"></kbd></li>
@@ -335,7 +335,7 @@
   scroll sideways inside one line. Enter still sends; Shift+Enter
   is a newline, which an <input> could not offer at all. -->
             <textarea id="chat-input" data-holds-notebook data-autocorrect rows="1" class="autogrow chat-input"
-              aria-label="Message" placeholder="Ask your notes anything"></textarea>
+              aria-label="Message" placeholder="Ask anything, or about your notes"></textarea>
             <button type="button" id="chat-clear" class="ghost icon-only small field-clear hidden" title="Clear" aria-label="Clear"><i class="ph ph-eraser" aria-hidden="true"></i></button>
             <button id="chat-emoji" class="ghost icon-only" type="button" title="Emoji or symbol (Ctrl+;)" aria-label="Insert an emoji or symbol"><i class="ph ph-smiley" aria-hidden="true"></i></button>
             <button id="mic-chat" class="ghost icon-only" title="Dictate your question" aria-label="Dictate your question"><i class="ph ph-microphone" aria-hidden="true"></i></button>

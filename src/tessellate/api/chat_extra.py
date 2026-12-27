@@ -17,6 +17,7 @@ from tessellate.ai.tools import tool_records
 from tessellate.ai.tools._common import _visible
 from tessellate.api import chat_layout, chat_table_gate
 from tessellate.api import chat_moved, chat_ranking
+from tessellate.api.chat_cites import cites_event
 from tessellate.api.chat_loaders import _boards, _documents, _documents_made, _documents_of, _documents_read, _goals, _links, _near, _notes, _older_open, _open_more, _open_said, _reminders  # noqa: F401  (re-exported: callers and tests read them here)
 from tessellate.core import deps, first_line
 from tessellate.core.config import user_now, week_first_day
@@ -172,7 +173,7 @@ def table_events(session: Session, question: str, history: list[dict] | None, no
     #: With no model, a summary of one tag or category is every note in it (L-chat-7404), though the act layer reads
     #: "sum up" too; a model reads them itself.
     if not (for_model or model_up) and (summed := set_summary.said(question, session, now, lambda: _notes(session))):
-        return [{"type": "answer", "delta": summed.text, "records": True, "tabled": True}, {**_cites_event([]), "next": summed.asks}]
+        return [{"type": "answer", "delta": summed.text, "records": True, "tabled": True}, {**cites_event([]), "next": summed.asks}]
     if _an_act(question, now) or _OF_THE_WORDS.search(question) or _is_drawn(question):
         return None
     try:
@@ -198,7 +199,7 @@ def _read_off_the_tables(session: Session, question: str, earlier: list[str], no
     if note_open and chat_table_gate.of_the_open_note(said, question):
         return None
     result = query_answer.result(said, book)
-    asks = [{**_cites_event([]), "next": said.next}] if said.next and not for_model else []
+    asks = [{**cites_event([]), "next": said.next}] if said.next and not for_model else []
     return [{"type": "answer", "delta": said.text, "records": True, "result": result, "tabled": True}, *_drawn_rows(session, question, said, result, for_model), *asks]
 
 
@@ -475,16 +476,8 @@ def _reply_events(reply: Reply) -> list[dict]:
     if getattr(reply, "study", None):
         out.append({"type": "study", "study": reply.study})
     if getattr(reply, "cites", None):
-        out.append(_cites_event(reply.cites))
+        out.append(cites_event(reply.cites))
     return out
-
-
-def _cites_event(rows: list[dict]) -> dict:
-    """The notes a listed answer found, as its grounding: the "Cites N notes" button under it (L-chat-372).
-    `exact`: the rows are the notes the reader listed, not sentences matched after the fact."""
-    from tessellate.ai import grounding
-
-    return {"type": "grounding", "sentences": rows, "next": [], "support": grounding.composed_support(None, rows), "exact": True}
 
 
 def reminder_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
@@ -617,7 +610,7 @@ def number_events(session: Session, question: str, *, now: datetime) -> list[dic
     if got is None:
         return None
     drawn = [{"type": "chart", "chart": got.chart}] if got.chart else []
-    return [{"type": "answer", "delta": got.text}, *drawn, _cites_event(got.rows)]
+    return [{"type": "answer", "delta": got.text}, *drawn, cites_event(got.rows)]
 
 
 def money_events(session: Session, question: str, *, now: datetime, bare: str = "") -> list[dict] | None:

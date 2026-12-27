@@ -53,10 +53,10 @@ _IT_THE_APP = lazy_compile(r"^\W*(?:does|do|can|will) (?:it|this) (?:work|run|ne
 #: Words for what was shown last: "why are they linked", "what does the second one say".
 _POINTS = lazy_compile(r"\b(?:it|its|they|them|their|those|these|ones?)\b|\b(?:this|that)\b(?! (?:day|week|weekend|month|year|morning|afternoon|evening)\b)", re.I)
 _SHOW_ME = lazy_compile(r"^\W*(?:can|could|may) (?:i|you) (?:see|show me|have|get)\s+", re.I)
+#: "A function that reverses a list": the "that" of its own words, not of an answer before it.
+_OF_ITS_OWN = lazy_compile(r"\b(?:an?|the) (?:\w+ ){1,4}that\b", re.I)
 #: "What's related", with no thing named: to what was shown last.
 _RELATED = lazy_compile(r"^\W*what(?:'s| is| else is)? (?:related|linked|connected)\W*$", re.I)
-#: "How do I change a tyre": the thing a how-to is on.
-_ON_A_THING = lazy_compile(r"^\W*how (?:do|can|would|should) (?:i|you|we) \w+ an? (?P<thing>\w+)\W*$", re.I)
 #: What the notebook holds now, whatever part of the app its words name: "what is overdue", "what boards are there",
 #: "how many reminders this week", "latest notes", "when did the backup run", "which notes are linked", "do I know a Sam".
 #: "Which file types can I import" asks what the app can do.
@@ -103,6 +103,9 @@ class Choice:
 
 #: "What's a tag", "what is a mind map".
 _DEFINED = lazy_compile(r"^\W*what(?:'s| is| are|s) (?:an? |the )?(?P<word>[\w -]+?)\W*$", re.I)
+#: "Explain agent mode", "teach me the quadratic equation": the thing to be told of.
+_TOLD_OF = lazy_compile(r"^\W*(?:what(?:'s| is| are|s)|(?:please )?(?:explain|describe|define|teach me|tell me)(?: about)?) "
+                        r"(?!(?:the )?differences? between|(?:this|that|these|those)\b)(?:an? |the )?(?P<thing>[\w -]+?)(?: for)?\W*$", re.I)
 #: The utilities that work a figure out.
 _SUMS = frozenset({"sum", "list", "root", "factorial", "percent", "units", "currency"})
 
@@ -111,6 +114,7 @@ def read_as(question: str) -> str:
     """The question with its slips put right, for choosing only; the reply still says what it took it to mean."""
     text = re.sub(r"\bu\b", "you", " ".join(question_noise.tidy(question or "").split()), flags=re.I)
     text = re.sub(r"\br (?=you\b)", "are ", text, flags=re.I)
+    text = re.sub(r"^\W*(?:please )?(?:teach|show|tell) me how to\b", "how do I", text, flags=re.I)
     return help_chat._read_as(text)[0] if text else ""  # noqa: SLF001
 
 
@@ -141,7 +145,23 @@ def _names_a_part(what: str) -> bool:
 
 def _names_the_app(text: str) -> bool:
     """The question names the app, its model, a setting or a shortcut: nothing in a note answers it."""
-    return bool(setting_asks.names_one(text) or _APP_BY_NAME.search(text) or intent.classify(text) == intent.ABOUT_APP)
+    if setting_asks.names_one(text) or _APP_BY_NAME.search(text):
+        return True
+    #: "How do I export goods to Canada" has the help's verb and nothing of its own.
+    return intent.classify(text) == intent.ABOUT_APP and not (general_ask.is_general(text) and _is_foreign(text))
+
+
+#: What a request to be taught opens with: no word of the thing itself.
+_ASKING = frozenset(("explain", "describe", "define", "teach", "tell", "difference"))
+
+
+def _thing_words(text: str) -> list[str]:
+    return [word for word in help_chat.content_words(text) if word not in _ASKING]
+
+
+def _is_foreign(text: str) -> bool:
+    """Whether it names a thing the help never does, whatever verb of the help's stands before it."""
+    return any(not guide_outside.names_part_of_help(word) for word in _thing_words(text))
 
 
 def _has_a_line(text: str) -> bool:
@@ -170,17 +190,27 @@ def _of_their_state(text: str, lean: str) -> bool:
     return bool(_STATE.search(text) or _A_LEADER.search(text)) or lean == NOTES and _points_back(text)
 
 
+def asks_how_i(text: str) -> bool:
+    return bool(_HOW_I.match(text))
+
+
+def how_to(text: str) -> str:
+    """"How do I boil an egg" as the thing asked for: "How to boil an egg"; "" for one that speaks of the person."""
+    said = _HOW_I.sub("How to", text.strip().rstrip("?!. "), count=1) if asks_how_i(text) else ""
+    return "" if re.search(r"\b(?:i|me|my|mine|we|us|our)\b", said, re.I) else said
+
+
 def _by_its_shape(text: str, lean: str) -> Choice | None:
     """The choice the question's own shape settles, before any note or help topic is looked at."""
     if intent.asks_the_kind(text):
         return Choice(APP)
-    if lean == NOTES and (_a_line_for_chat(text) or _of_the_notebook_itself(text)):
+    if lean == NOTES and (_a_line_for_chat(text) and not general_ask.is_general(text) or _of_the_notebook_itself(text)):
         return Choice(NOTES)
     if utilities.kind_of(text) in _SUMS:
         return Choice(NOTES)  # a sum is Chat's to work out: "the square root of 144" met the board's help by its words
     if _names_the_app(text):
         return Choice(APP)
-    if _HOW_I.match(text):
+    if asks_how_i(text):
         #: "How do I chat with my notes" asks how, whatever it is about.
         return Choice(NOTES) if guide_lead.asks_notes(text) else None
     if _of_neither(text):
@@ -198,9 +228,6 @@ def _by_whose_it_is(text: str, lean: str) -> Choice | None:
     return Choice(NOTES) if guide_lead.asks_notes(text) or personal.about_own_notes(text) else None
 
 
-def _of_neither(text: str) -> bool:
-    """The weather, or work the message carries: "help me with my maths homework: factorise ..." opened Settings, Help."""
-    return guide_outside.asks_the_weather(text) or general_ask.brings_its_work(text)
 def _of_someones(text: str) -> bool:
     """A thing somebody owns is the person's own, whatever word of the help's it borrows: "when does Jo's passport
     expire", "where are my sister's keys", and not "a note's history"."""
@@ -209,8 +236,13 @@ def _of_someones(text: str) -> bool:
     return bool(_ASKS_OF_A_THING.match(text)) and any(owned)
 
 
+def _of_neither(text: str) -> bool:
+    """The weather, or work the message carries: "help me with my maths homework: factorise ..." opened Settings, Help."""
+    return guide_outside.asks_the_weather(text) or general_ask.brings_its_work(text)
+
+
 def _points_back(text: str) -> bool:
-    return bool(_POINTS.search(text) or _RELATED.match(text)) and not _IT_THE_APP.match(text)
+    return bool(_POINTS.search(_OF_ITS_OWN.sub(" ", text)) or _RELATED.match(text)) and not _IT_THE_APP.match(text)
 
 
 _A_LEADER = re.compile(r"\b(?:which|what) (?:tag|category|space)\b.*\b(?:biggest|largest|smallest|fullest|most|fewest|least)\b", re.I)
@@ -218,36 +250,56 @@ _A_LEADER = re.compile(r"\b(?:which|what) (?:tag|category|space)\b.*\b(?:biggest
 
 def _by_words(session: Session, text: str, lean: str) -> Choice:
     """The choice from the question alone; `lean` is the box's own source, taken where the words fit either."""
-    if (settled := _by_its_shape(text, lean)) is not None:
+    if (settled := _help_with_work(session, text) or _by_its_shape(text, lean)) is not None:
         return settled
-    words = help_chat.content_words(text)
+    words = _thing_words(text)
     held, together = _held(session, words)
-    if not held and _has_a_line(text):
+    #: "Create a table for groceries with columns item, price": something to make, whatever word of the help's it holds.
+    to_make = lean == NOTES and general_ask.is_made(text) and _a_line_for_chat(text)
+    if not held and not to_make and _has_a_line(text):
         return Choice(APP)
-    if not held and _foreign(text):
+    fits = not to_make and _help_fits(text, words)
+    #: "What is this toggle" is of what is on the screen or was just said.
+    if not fits and not together and general_ask.is_general(text) and not _points_back(text):
         return Choice(NEITHER)
-    topics = help_chat.topics_for(text)
-    fits = bool(topics) and _help_has(text, words, topics[0])
     if fits and (helped := _by_the_help(text, lean, held, together)) is not None:
         return helped
+    return _by_the_notes(text, lean, held, together, fits)
+
+
+def _help_with_work(session: Session, text: str) -> Choice | None:
+    """"Can you help me with my homework" opened the app's help on its Help; a note that names the work comes first."""
+    if not general_ask.asks_help_with_work(text) or _held(session, [word for word in _thing_words(text) if word != "help"])[0]:
+        return None
+    return Choice(NEITHER)
+
+
+def _by_the_notes(text: str, lean: str, held: int, together: bool, fits: bool) -> Choice:
+    """The choice for a question the help does not settle."""
     if held or personal.about_own_record(text):
         return Choice(NOTES, sure=together or not fits)
-    if guide_outside.about_the_world(text):
-        return Choice(NEITHER)
     return Choice(APP if lean == APP else NOTES, sure=lean == APP or not fits)
 
 
-def _foreign(text: str) -> bool:
-    """A how-to on a thing the help never names ("how do I change a tyre"), whatever its verb is."""
-    asked = _ON_A_THING.match(text)
-    return bool(asked) and not help_chat.topics_for(asked["thing"]) and not guide_outside.names_part_of_help(asked["thing"])
+def _help_fits(text: str, words: list[str]) -> bool:
+    topics = help_chat.topics_for(text)
+    return bool(topics) and _help_has(text, words, topics[0])
 
 
 def _help_has(text: str, words: list[str], topic: dict) -> bool:
     #: "What's a tag": one of the topic's own words, too short for `holds`, and the notes were asked for it.
     if (named := _DEFINED.match(text)) and {named["word"].lower(), text.rstrip("?.! ").lower()} & set(topic["keywords"]):
         return True
+    if (told := _TOLD_OF.match(text)) and len(told["thing"].split()) > 1:
+        return _says_it(told["thing"].lower(), topic)
     return help_chat.names_app(text) or not words or app_howto.holds(" ".join(words), topic)
+
+
+def _says_it(thing: str, topic: dict) -> bool:
+    """A name of several words is the help's own when it names a part by them ("agent mode"): not the "import" and the
+    "tax" of two sentences, nor a thing its prose gives as an example ("the quadratic formula")."""
+    named = [topic["id"].replace("-", " "), *topic["keywords"], str((topic.get("badge") or {}).get("label", "")), *re.findall(r"\*\*(.+?)\*\*", str(topic["body"]))]
+    return bool(re.search(rf"\b{re.escape(thing.removesuffix('s'))}", " | ".join(named).lower()))
 
 
 def _by_the_help(text: str, lean: str, held: int, together: bool) -> Choice | None:

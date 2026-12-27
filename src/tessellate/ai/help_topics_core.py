@@ -76,6 +76,7 @@ HELP_TOPICS: list[dict] = [
             "ask",
             "chat",
             "agent",
+            "agent mode",
             "conversation",
             "tool",
             "question",

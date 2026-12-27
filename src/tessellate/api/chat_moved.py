@@ -12,8 +12,9 @@ from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import grounding, moved_on, study
+from tessellate.ai import moved_on, study
 from tessellate.api import library_offers, moved_out
+from tessellate.api.chat_cites import cites_event
 from tessellate.core import config
 from tessellate.core.calendar_words import MONTH_ALT, MONTHS, day_said
 from tessellate.repo import reminders as reminder_repo
@@ -122,9 +123,15 @@ def _starts(change: moved_on.Change, question: str, today: date) -> date | None:
     return None if start <= today or named or _AHEAD.search(question) else start
 
 
-def answer(session: Session, question: str, now: datetime) -> tuple[str, list[moved_on.Fact]]:
-    """The value as it stands, what it was, and any reminder left on the old day, with the lines quoted, the one
-    that leads first; ("", []) when no later note changed what is asked."""
+def _cited(changes: list[moved_on.Change]) -> list[dict]:
+    """The notes the words are quoted from, as the answer's evidence: each once, what stands before what it was."""
+    said = {n.note.id: n.quoted for c in reversed(changes) for n in (c.was, c.now)}
+    return [{"note_id": i, "sentence": said[i]} for i in dict.fromkeys(n.note.id for c in changes for n in (c.now, c.was))]
+
+
+def answer(session: Session, question: str, now: datetime) -> tuple[str, list[dict]]:
+    """The value as it stands, what it was, and any reminder left on the old day, with the notes they are quoted from;
+    ("", []) when no later note changed what is asked."""
     kinds, asked = _asked(question)
     if not asked:
         return "", []
@@ -132,25 +139,18 @@ def answer(session: Session, question: str, now: datetime) -> tuple[str, list[mo
     held = [c for c in moved_on.ledger(session).changes if c.kind in kinds and c.key not in no and _is_about(c, asked)]
     change = _the_one(held, question)
     if change is None:
-        if not _LATEST.search(question.strip()):
-            return "", []
-        return _each(held, today), [f for c in held for f in (c.now, c.was)]
+        return (_each(held, today), _cited(held)) if held and _LATEST.search(question.strip()) else ("", [])
     was = change.was
     if change.kind == moved_on.DATE and change.now.value.date() < today:
         return "", []
     if starts := _starts(change, question, today):
         said = (f"**{was.phrase}**: “{was.quoted}”, from {_note(was.note, was.at, today)}. From {starts:%B} it is **{change.now.phrase}**: "
                 f"“{change.now.quoted}”, from {_note(change.now.note, change.now.at, today)}.")
-        return said, [was, change.now]
+        return said, [{"note_id": f.note.id, "sentence": f.quoted} for f in (was, change.now)]
     before = f"One line up it said “{was.quoted}”." if was.note.id == change.now.note.id else f"Before that, {_note(was.note, was.at, today)} said “{was.quoted}”."
-    said = f"{_lead(change, today)}, from {_note(change.now.note, change.now.at, today)}. {before}{_left_behind(session, change, today)}"
-    return said, [change.now, was]
+    return f"{_lead(change, today)}, from {_note(change.now.note, change.now.at, today)}. {before}{_left_behind(session, change, today)}", _cited([change])
 
 
 def events(session: Session, question: str, now: datetime) -> list[dict] | None:
-    said, quoted = answer(session, question, now)
-    if not said:
-        return None
-    rows = [{"note_id": f.note.id, "sentence": f.quoted} for f in quoted]
-    #: Cited like any listed answer, so a reply of several asks keeps this part's notes (L-chat-632).
-    return [{"type": "answer", "delta": said}, {"type": "grounding", "sentences": rows, "next": [], "support": grounding.composed_support(None, rows), "exact": True}]
+    said, cited = answer(session, question, now)
+    return [{"type": "answer", "delta": said}, cites_event(cited)] if said else None

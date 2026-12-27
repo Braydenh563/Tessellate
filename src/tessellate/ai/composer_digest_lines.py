@@ -1567,13 +1567,23 @@ def _labelled(members) -> bool:  # noqa: ANN001
     return len(members) > _FEW and 2 * sum(bool(_LABEL.match(str(v.note.get("content") or ""))) for v in members) > len(members)
 
 
+def _filed_under(question: str, members) -> bool:  # noqa: ANN001
+    """Whether many notes are a category or a tag asked for by its name ("courses & study", "pottery"): a set of notes, told
+    as its story or line by line under a count (INBOX 1743, gold B5), where a name many notes mention is told as one piece."""
+    stems = {composer._stem(w) for w in composer.subject_terms(clean(question))}  # noqa: SLF001
+    filed = sum(bool(stems) and all(composer._holds(st, v.filed_words) for st in stems) for v in members)  # noqa: SLF001
+    return len(members) > _FEW and 2 * filed > len(members)
+
+
 def _overview(out: _Out, question: str, members, facts, today: date, kind: str) -> None:  # noqa: ANN001
     """An overview in the shape its notes ask for; one that would read the notes out is told as a piece instead."""
     told = _Out()
     _overview_shaped(told, question, members, facts, today, kind)
     topic = _topic(question, members)
     asked = composer_overview.topic(question) or composer_overview.named_alone(question)
-    plain = kind == "overview" and asked and len(members) <= composer_piece.NOTES and not _labelled(members) and composer_piece.reads_out(told.lines + told.more) and not any(p.search(question) for p in (_HISTORY_ASKED, _GOING, _COUNT_ASKED, _NOTES_ASKED))
+    listed = _labelled(members) or _filed_under(question, members)
+    told_so = any(p.search(question) for p in (_HISTORY_ASKED, _GOING, _COUNT_ASKED, _NOTES_ASKED))
+    plain = kind == "overview" and asked and len(members) <= composer_piece.NOTES and not listed and not told_so and composer_piece.reads_out(told.lines + told.more)
     made = _told_as_piece(_definer_first(question, members, facts)[0], topic, today) if plain else None
     if made:
         told.lines, told.more, told.rows = made

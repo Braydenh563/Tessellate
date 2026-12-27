@@ -1860,7 +1860,7 @@ MORE_TOPICS.append({
         "equation", "equations", "equation editor", "write an equation",
         "maths", "math", "formula", "fraction", "square root", "greek letter",
         "symbol", "integral", "matrix", "latex", "tex", "alt+=", "alt equals",
-        "common formulas", "quadratic formula", "arrows", "relations", "sets and logic",
+        "common formulas", "arrows", "relations", "sets and logic",
     ),
     "body": (
         "The equation editor writes maths as it will look.\n"

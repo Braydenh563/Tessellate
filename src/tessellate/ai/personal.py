@@ -544,7 +544,12 @@ def unsaid_reply(question: str, web_on: bool, *, web_pref: bool = False) -> str:
 WEATHER_REPLY = "The weather is not something this app knows by itself. Turn on web search in [Settings](#/settings/websearch) to look it up."
 
 
-def general_reply(web_on: bool, *, web_pref: bool = False, by_choice: bool = False) -> str:
+MODEL_LINK = "[Connect a model](#/settings/models)"
+#: A poem, a translation, a sum of the message's own: nothing to look up, so no word of the web.
+MADE_REPLY = f"That is something to write or work out, which needs a model. {MODEL_LINK} and ask it here again."
+
+
+def general_reply(web_on: bool, *, web_pref: bool = False, by_choice: bool = False, no_model: bool = False) -> str:
     """A question about the world with nothing in the notes. `web_on`: the web
     could run this turn and found nothing. `web_pref`: Settings has web on but
     this mode cannot search (Ask, or Chat without Agent), so the reply names
@@ -557,6 +562,7 @@ def general_reply(web_on: bool, *, web_pref: bool = False, by_choice: bool = Fal
                 "not in Ask, so this answer comes from your notes only.")
     if not by_choice:
         return ("That's general knowledge rather than something in your notes. "
-                "Turn on web search in [Settings](#/settings/websearch) to look it up.")
+                "Turn on web search in [Settings](#/settings/websearch) to look it up."
+                + (f" {MODEL_LINK} and it can be asked here." if no_model else ""))
     return ("That's general knowledge, and you chose to answer from your notes only, and none of them covers it. "
             "Turn on web search in [Settings](#/settings/websearch) to look it up.")

@@ -242,6 +242,10 @@ def _starter_place(found: dict | None, target: str) -> bool:
     return bool(re.fullmatch(r"(?:my )?(?:journal|diary)", target.strip().lower()) or about.startswith(("today", "yesterday", "tomorrow", "daily")))
 
 
+#: "Write code to reverse a list": what the code is for, not the name of a list to write "code" on.
+_A_PURPOSE = lazy_compile(r"^[a-z]+ (?:an?|any|two|every) \w", re.I)
+
+
 def _append(text: str) -> dict | None:
     low = text.lower()
     verb, _, body = text.partition(" ")
@@ -252,6 +256,8 @@ def _append(text: str) -> dict | None:
     if not parts:
         return None
     words, target = parts
+    if _A_PURPOSE.match(target.strip()):
+        return None
     #: "add milk to my shopping list": a thing that is theirs (my, our) or a
     #: list-like name is a title, though it says no "note".
     #: "add to the Q4 report: words" names its note by the colon (R9-12), read by hand (CodeQL: polynomial regex).
