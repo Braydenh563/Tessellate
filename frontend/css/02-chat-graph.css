@@ -2508,8 +2508,8 @@ button.ghost.setting-keys:is(:hover, :focus-visible) {
   }
   .action-menu.menu-nested,
   .wb-board-menu.menu-nested {
-    margin-left: var(--nest-x, 0);
-    margin-top: var(--nest-y, 0);
+    margin-left: var(--nest-x);
+    margin-top: var(--nest-y);
   }
   .action-menu.menu-nested > :not(.menu-group-open),
   .wb-board-menu.menu-nested > :not(.menu-group-open),

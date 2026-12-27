@@ -15,7 +15,7 @@ STACK = ":is(#toast-box, .toast-host)"
 def _rules(css: str) -> list[tuple[str, str, str]]:
     """(state, subject, declarations) of every rule on the stack: `STACK<state> <subject> { declarations }`."""
     found = []
-    for selectors, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+    for selectors, body in re.findall(r"(?:(?<=[{}])|\A)([^{}]+)\{([^{}]*)\}", css):
         for selector in re.split(r",\s*\n", selectors.strip()):
             selector = selector.strip()
             if not selector.startswith(STACK):

@@ -24,7 +24,7 @@ let openGroupSubmenu = null;
 
 
 def test_a_stacked_level_is_pulled_back_into_the_window():
-    seen = run(function("menus.js", "buildMenuGroupButton"), STANDS, """
+    seen = run(function("menus.js", "pullIntoWindow") + "\n" + function("menus.js", "buildMenuGroupButton"), STANDS, """
     const wrap = buildMenuGroupButton("Save to the library", [{ label: "Save this style…" }]);
     wrap.closest = () => host;
     wrap.parentElement = host;

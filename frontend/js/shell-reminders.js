@@ -71,16 +71,10 @@ function startClockTicker() {
   if (clockTimer === null) clockTimer = startMinuteTicker(tickClocks);
 }
 
-function stopClockTicker() {
-  if (clockTimer !== null) {
-    clockTimer();
-    clockTimer = null;
-  }
-}
-
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
-    stopClockTicker();
+    clockTimer?.();
+    clockTimer = null;
   } else {
     tickClocks();
     startClockTicker();
