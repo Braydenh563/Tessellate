@@ -1,8 +1,8 @@
 """A day or a price that stands in a note joined to the thing asked about only by its people.
 
 "When does Harlow launch": the note headed Harlow says Priya and Sam are on it, and "Met Priya and Sam. Launch is
-26 January" never says Harlow. A person reading both joins them; so does this, and it says that is how, because the
-two are joined by who is in them and nothing else. It is read by rule, so it is the same with a model or without.
+26 January" never says Harlow. So the Harlow note is shown first, as giving no day, and the other is mentioned as
+another: the two are joined by who is in them and nothing else. It is read by rule, so it is the same with a model or without.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import cite_marks, moved_on, realise, study
+from tessellate.ai import cite_marks, grounding, moved_on, realise, study
 from tessellate.api import chat_moved
 from tessellate.core.calendar_words import day_said
 
@@ -89,9 +89,9 @@ def _held(note: moved_on.Note) -> dict:
     return {"id": note.id, "content": note.content}
 
 
-def _line(fact: moved_on.Fact, today: date, lead: bool = True) -> str:
+def _line(fact: moved_on.Fact, today: date) -> str:
     value = f"{fact.value:%A} {day_said(fact.value.date(), today)}" if fact.kind == moved_on.DATE else fact.phrase
-    return f"{f'**{value}**' if lead else value}: {cite_marks.quoted(_held(fact.note), fact.quoted, fact.at.date(), today)}"
+    return f"{value}: {cite_marks.quoted(_held(fact.note), fact.quoted, fact.at.date(), today)}"
 
 
 def _on_it(people: frozenset[str], fact: moved_on.Fact, book: moved_on._Book) -> str:
@@ -108,8 +108,9 @@ def _found(session: Session, book: moved_on._Book, home, kinds, asked) -> tuple[
     return people, list({f.value: f for f in reversed(facts) if (f.note.id, f.place) not in stale}.values())[::-1][:_SHOWN]
 
 
-def told(session: Session, question: str, now: datetime) -> tuple[str, list[moved_on.Fact]]:
-    """The day or the price, and that it is read by the people; "" when a note that names the thing says it itself."""
+def told(session: Session, question: str, now: datetime) -> tuple[str, list[dict]]:
+    """The thing's own note, which gives no day or price, then what another note of its people has, and that only the
+    people join them; "" when a note that names the thing says it itself. The rows are what the answer is read off."""
     kinds, asked = chat_moved.asked_for(question)
     kinds = tuple(k for k in kinds if k in _KINDS)
     if len(kinds) != 1 or len(asked) < 2:
@@ -121,10 +122,14 @@ def told(session: Session, question: str, now: datetime) -> tuple[str, list[move
     people, facts = _found(session, book, home, kinds, asked - _headed(home))
     if not facts:
         return "", []
-    said = _line(facts[0], now.date()) + "." if len(facts) == 1 else "\n".join(f"- {_line(f, now.date(), lead=False)}" for f in facts)
-    which = "That note does not name it" if len(facts) == 1 else "None of these names it"
-    it = "it has" if len(facts) == 1 else "they have"
-    return f"{said}\n\n{which}, but {it} {_on_it(people, facts[0], book)} in common with {cite_marks.named(_held(home))}.", facts
+    what = "date" if kinds[0] == moved_on.DATE else "price"
+    #: Never led with: nothing ties the other note's value to this thing but who is in both.
+    own = f"{realise.opening(cite_marks.named(_held(home), home.at.date(), now.date()))} gives no {what} for it."
+    one = len(facts) == 1
+    said = f"Another note has {_line(facts[0], now.date())}." if one else "Other notes have:\n\n" + "\n".join(f"- {_line(f, now.date())}" for f in facts)
+    which = "That one does not name it, but it has" if one else "None of these names it, but they have"
+    rows = [{"note_id": home.id, "sentence": home.content.split("\n", 1)[0]}, *({"note_id": f.note.id, "sentence": f.quoted} for f in facts)]
+    return f"{own}\n\n{said}{' ' if one else chr(10) * 2}{which} {_on_it(people, facts[0], book)} in common with it.", rows
 
 
 def answer(session: Session, question: str, now: datetime) -> str:
@@ -132,4 +137,5 @@ def answer(session: Session, question: str, now: datetime) -> str:
 
 
 def events(session: Session, question: str, now: datetime) -> list[dict] | None:
-    return chat_moved.as_events(*told(session, question, now))
+    said, rows = told(session, question, now)
+    return [{"type": "answer", "delta": said}, grounding.listed_event(rows)] if said else None

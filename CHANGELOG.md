@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: money lent is told as lent ("You lent Tom £40 for lunch"), with a sum across loans, today's alone when asked, and less what came back ("She paid back £25", "He gave it back"); "owes me nothing else" is no debt, "another £10" is £10, and "lend" is no longer read as "lent".
+- Chat: a date or price that only another note gives, joined by who is in both, is never led with: the thing's own note comes first and the other is named as another.
 - Chat: "what did beta testers complain about" leads with the complaint, not the line above it that counts the testers.
 - Chat: a one-line note's answer says its line once: no note named after it by the same words, no card repeating it.
 - Chat: a date or price joined to a thing only by the people in two notes now skips a note that names another topic in any case, and leads with neither when the values differ.

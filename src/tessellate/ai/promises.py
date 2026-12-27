@@ -30,7 +30,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import address, promises_deeds, promises_owned
 from tessellate.ai import promises_read as read
-from tessellate.ai.promises_read import MINE, THEIRS, Line, guess_key, key_of, who_key
+from tessellate.ai.promises_read import MINE, MONEY, THEIRS, Line, guess_key, key_of, who_key
 from tessellate.ai.study import note_title
 from tessellate.core import clock, config, text_memo
 from tessellate.core.listing import listed
@@ -104,6 +104,8 @@ class Promise:
     mark: str | None = None
     n: int = 0  # its place in the order they were made
     others: list[str] = field(default_factory=list)  # who else it is with: "Nell and Rowan"
+    paid: float = 0.0  # what has come back of a sum, while some is still owed
+    repaid: list[Said] = field(default_factory=list)  # every sentence that says some of it came back
     part_done: dict[str, Said] = field(default_factory=dict)  # whose part a note says is done
 
     @property
@@ -125,6 +127,20 @@ class Promise:
         """The first way it was put that says what it is: "Reply" gives way to "Approve the second invoice"."""
         makes = [s.line for s in self.said if s.line.kind == "makes"]
         return next((line.what for line in makes if line.words), makes[0].what)
+
+    @property
+    def money(self) -> tuple[str, float] | None:
+        """The currency and the sum, of a thing that is money."""
+        hit = re.search(MONEY, self.what)
+        return (hit.group(0)[0], sum_of(hit.group(0))) if hit else None
+
+    @property
+    def told(self) -> str:
+        """`what`, and how much of it has come back."""
+        if not self.paid or self.closed:
+            return self.what
+        mark, whole = self.money
+        return f"{self.what} ({money_said(mark, self.paid)} paid back, {money_said(mark, whole - self.paid)} left)"
 
     @property
     def deeds(self) -> set[str]:
@@ -303,6 +319,14 @@ class _Notes:
 _PAYS = frozenset({"pay", "back", "hand", "done"})
 
 
+def sum_of(money: str) -> float:
+    return float(money[1:].strip().replace(",", ""))
+
+
+def money_said(mark: str, amount: float) -> str:
+    return f"{mark}{amount:,.0f}" if amount == int(amount) else f"{mark}{amount:,.2f}"
+
+
 def alike(a: frozenset[str], b: frozenset[str]) -> bool:
     """Whether two sets of words are about one thing: two thirds of the shorter one, and all of a short one. "The
     launch dates" is not "the launch email"."""
@@ -393,6 +417,9 @@ class _Live:
     def leave(self, promise: Promise, person: str) -> None:
         self._with.get((promise.side, person), {}).pop(promise.n, None)
 
+    def with_(self, side: str, person: str) -> list[Promise]:
+        return list(self._with.get((side, person), {}).values())
+
     def drop(self, promise: Promise) -> None:
         for person in promise.everyone:
             self.leave(promise, person)
@@ -462,6 +489,8 @@ class Ledger:
                     self.guesses.setdefault((one.key, one.line.due), []).append(one)
             elif one.line.kind == "keeps":
                 self._settle(live, one)
+            elif one.line.kind == "repays":
+                self._repay(live, one)
             elif not archived:  # an archived note asks for nothing, and what it says was done was done
                 self._say(live, marked, one)
 
@@ -515,6 +544,35 @@ class Ledger:
                 continue
             promise.settled_by, promise.evidence, promise.settled_at = "note", one, one.at
             live.drop(promise)
+
+    def _repay(self, live: _Live, one: Said) -> None:
+        """What has come back. A sum comes off the oldest debts first; no sum is all the money, or, for a thing, the
+        one the same note speaks of, else the newest."""
+        line = one.line
+        person = self.people.key(line.who)
+        held = sorted(live.with_(line.side, person), key=lambda p: p.n)
+        back = [p for p in held if p.what.startswith("Give back") or (line.what and p.money)]
+        money = [p for p in back if p.money]
+        if line.what:
+            left = sum_of(line.what)
+            for promise in money:
+                if left <= 0:
+                    break
+                took = min(left, promise.money[1] - promise.paid)
+                left -= took
+                promise.paid += took
+                promise.repaid.append(one)
+                if promise.paid >= promise.money[1]:
+                    self._came_back(live, promise, one)
+            return
+        here = [p for p in back if p.said[-1].entry_id == one.entry_id]
+        for promise in here[-1:] or (money if re.search(r"\bpaid\b|\brepaid\b|money", line.quote) else back[-1:]):
+            promise.repaid.append(one)
+            self._came_back(live, promise, one)
+
+    def _came_back(self, live: _Live, promise: Promise, one: Said) -> None:
+        promise.settled_by, promise.evidence, promise.settled_at = "note", one, one.at
+        live.drop(promise)
 
     def _marked(self, promise: Promise) -> tuple[str | None, datetime | None]:
         """The newest mark on any sentence of it."""
@@ -589,7 +647,7 @@ class Ledger:
             "people": [{"key": key, "name": self.name(key)} for key in promise.owing],
             "done_for": [{"name": self.name(key), **self._quoted(said)} for key, said in promise.part_done.items()] if not promise.settled_by else [],
             "guess": promise.guess,
-            "what": promise.what,
+            "what": promise.told,
             "state": promise.state(self.today),
             "said": [self._quoted(s) for s in promise.said],
             "times": promise.notes,

@@ -316,7 +316,7 @@ _NEVER_SMALL = frozenset("will may can".split())
 class Line:
     """One thing a sentence says about a promise: that it was made, or that it was kept."""
 
-    kind: str  # "makes" | "keeps" | "chases" (somebody asked again: it raises a promise, and never starts one) | "guesses"
+    kind: str  # "makes" | "keeps" | "chases" (somebody asked again: it raises a promise, and never starts one) | "repays" | "guesses"
     side: str
     who: str  # as written, "" when the sentence names nobody
     what: str  # "Send two case studies"
@@ -460,8 +460,12 @@ class _Reader:
         if self._small:
             sentence = self._small.sub(lambda m: m.group(0).title(), sentence)
         if not sentence.endswith("?"):
-            line = self._made(sentence, listed, box, at) or self._goes_back(sentence, box, at) or self._chased(sentence, at) or self._kept(sentence, at)
-            self._take(line, sentence, said, at)
+            back = self._repaid(sentence, at)
+            line = self._made(sentence, listed, box, at) or self._goes_back(sentence, box, at) or self._chased(sentence, at)
+            #: A repayment is its own line, after the loan where one sentence says both.
+            self._take(line or (None if back else self._kept(sentence, at)), sentence, said, at)
+            if back:
+                self.found.append(replace(back, quote=said))
         if self._guesses:
             self._by_hand(said, before, at)
         if self.written != self._dated.written:
@@ -501,13 +505,19 @@ class _Reader:
 
     def _named(self, text: str) -> list[str]:
         """Who `text` names, in order. "Lena at Northwind" is Lena: a name after "at" or "in" is a place."""
-        return [
-            one
-            for m in _ANYBODY.finditer(text)
-            if not _PLACED.search(text[: m.start()])
-            for i, one in enumerate(names_in(m.group(0)))
-            if is_person(one, self.known, opens=m.start() == 0 and i == 0)
-        ]
+        found = []
+        for m in _ANYBODY.finditer(text):
+            if _PLACED.search(text[: m.start()]):
+                continue
+            for i, one in enumerate(names_in(m.group(0))):
+                opens = m.start() == 0 and i == 0
+                #: "Lent Nina £60" names Nina: the verb it opens on was capitalised with the name.
+                first, _, rest = one.partition(" ")
+                if opens and rest and not is_person(one, self.known, opens=True) and _ordinary(first.lower()):
+                    one, opens = rest, False
+                if is_person(one, self.known, opens=opens):
+                    found.append(one)
+        return found
 
     def _who(self, said: str, opens: bool, before: str = "") -> str | None:
         """The person a word means. A pronoun is whoever this sentence has named by there, else the last one met."""
@@ -611,6 +621,24 @@ class _Reader:
             return None  # "I'll read Tolkien's letters" is nobody's business but mine
         return self._who(hit.group("who"), opens=False) if hit else None
 
+    def _repaid(self, sentence: str, at: int) -> Line | None:
+        """"She paid back £25": who (a pronoun is whoever was met last) and how much, "" for all of it."""
+        if "back" not in sentence and "repaid" not in sentence and "returned" not in sentence:
+            return None
+        until = promises_doubt.kept_until(sentence)
+        for side, pattern in _REPAID:
+            m = pattern.search(sentence)
+            if m is None or m.start("who") >= until or _NOT.search(sentence[: m.end()]) or _UNDONE.search(sentence[: m.end()]):
+                continue
+            here = self._named(sentence[: m.start("who")])
+            said = m.group("who")
+            who = (here or self.people or [None])[-1] if re.fullmatch(rf"{_PRONOUN}|{_THEM}", said) else self._who(said, opens=m.start("who") == 0)
+            if not who:
+                return None
+            money = re.search(MONEY, sentence[m.start() :])
+            return Line("repays", side, names_in(who)[0], money.group(0) if money else "", sentence, frozenset(), None, None, at, tuple(self.people))
+        return None
+
     def _chased(self, sentence: str, at: int) -> Line | None:
         for pattern in _CHASED:
             m = pattern.search(sentence)
@@ -676,10 +704,28 @@ class _Reader:
         return self._who(said, opens=m.start("who") == 0, before=sentence[: m.start("who")]) if said else ""
 
 
+#: "Tom owes me nothing else" says there is no debt.
+_NOTHING = re.compile(r"\s*(?:nothing|no money|not a (?:thing|penny))\b", re.IGNORECASE)
+#: A sum as a note writes one.
+MONEY = r"[£$€]\s?\d(?:[\d,]*\d)?(?:\.\d\d?)?"
+_SINCE = r"(?: has| have|'s|’s)? (?:(?:since|just|finally|now|already|then|also) )?"
+_HANDED_BACK = (
+    rf"(?:(?:paid|gave|sent)(?: (?:me|us))?(?: (?:{MONEY}(?: of it)?|it all|the money))? back|paid back|repaid(?: me| us)?|"
+    rf"(?:returned|brought back) (?:it|that|them|the money)|(?:gave|brought) (?:it|that|them) back)"
+)
+#: Money or a thing that has come back, said without its name: "She paid back £25", "He gave it back", "Paid Jo back".
+_REPAID = (
+    (THEIRS, _rx(rf"(?:^|[,;] |\band ){_SUBJECT}{_SINCE}{_HANDED_BACK}\b")),
+    (THEIRS, _rx(rf"^(?:I(?:'ve|’ve| have)? )?(?:[Gg]ot|[Rr]eceived) (?:it|that|them|{MONEY}(?: of it)?|the money|my money) back (?:from|off) {_OBJECT}\b")),
+    (MINE, _rx(rf"(?:^|[,;] |\band )(?:I )?(?:(?:have|since|just|finally) )?(?:[Pp]aid|[Gg]ave) {_OBJECT} (?:{MONEY} )?back\b")),
+    (MINE, _rx(rf"(?:^|[,;] |\band )(?:I )?(?:(?:have|since|just|finally) )?[Pp]aid back {_OBJECT}\b")),
+)
+
+
 def _nothing_owed(side: str, verb: str, rest: str, who: str | None) -> bool:
     """Nobody is named, it is aimed at the writer ("send you"), or it is only an errand: "call the plumber" is a job
     to do, not a word given to anybody (L-chat-3662), where "call the plumber back" is owed."""
-    if who is None or _YOU.match(rest):
+    if who is None or _YOU.match(rest) or _NOTHING.match(rest):
         return True
     return side == MINE and verb in _RINGING and not re.search(r"\bback\b", rest) and all(_THE_ROLE.fullmatch(one) for one in names_in(who))
 
@@ -794,6 +840,8 @@ def _thing(how: str, verb: str, rest: str, who: str) -> str:
     else:
         say = _SAYS[how] if rest else {"reply": "reply", "silence": "reply", "waiting": "reply"}.get(how, "")
     if how == "give back":
+        #: "Lent Sara another £10" goes back as the £10.
+        rest = re.sub(r"^(?:another|a further|an extra|a second) ", "", rest)
         #: "the drill for the shelves" goes back as the drill.
         rest = _WHERE.sub("", re.sub(r" (?:for|to|so) .*$", "", rest))
         if _NO_THING.search(rest):

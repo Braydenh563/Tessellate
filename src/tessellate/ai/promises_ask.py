@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import promises, promises_deeds, realise
 from tessellate.ai.promises import Ledger, Promise, Said
-from tessellate.ai.promises_read import MINE, THEIRS, who_key, words_of
+from tessellate.ai.promises_read import MINE, MONEY, THEIRS, who_key, words_of
 from tessellate.ai.recognise_units import NEAR_WINDOWS
 
 #: How many an answer lists before it says how many more there are.
@@ -25,13 +25,15 @@ SHOWN = 8
 _LEAD = r"^(?:(?:please|hey|ok|okay|so|and|then|also|can you tell me|tell me|remind me)[, ]+)*"
 _ANYONE = r"(?:people|anyone|anybody|someone|somebody|everyone|everybody|others|other people)"
 _WHO = r"(?P<who>(?:(?:my|the) )?[^\W\d_][\w'’-]*(?: [^\W\d_][\w'’-]*)??)"
-_END = rf"(?: (?:right )?now| still| (?:at|for) the moment| currently| {NEAR_WINDOWS['today']}| {NEAR_WINDOWS['thisweek']})?\W*$"
+_END = rf"(?: (?:right )?now| still| altogether| in total| all told| so far| overall| (?:at|for) the moment| currently| {NEAR_WINDOWS['today']}| {NEAR_WINDOWS['thisweek']})?\W*$"
 
 #: A thing owed that is an amount: "20 for lunch", "£40", "40 dollars for the tickets".
 _SUM = re.compile(r"[£$€]\s?\d|\d")
 
 #: The two lists that are only about things to hand back.
 _BORROWED, _LENT = "borrowed", "lent"
+#: Only what is money.
+_CASH = "cash"
 
 #: (which side, the ways it is asked). A pattern with `who` is about one person.
 _LISTS = (
@@ -48,8 +50,10 @@ _LISTS = (
     (THEIRS, rf"(?:what|who|whom)(?: all| else)? (?:am i|i(?:'m|’m| am))(?: still)? waiting (?:on|for)(?: from {_ANYONE})?"),
     (THEIRS, rf"what (?:am i|i(?:'m|’m| am))(?: still)? waiting (?:on|for) (?:from )?{_WHO}(?: for)?"),
     (THEIRS, r"who (?:still )?owes me(?: (?:something|anything|things|a reply|an answer|stuff))?"),
+    (_CASH, r"who (?:still )?owes me (?:any )?(?:money|cash)|how much(?: money)? am i (?:still )?owed|how much (?:do people|does anyone|does everyone) owe me"),
     (THEIRS, rf"what (?:do|does) (?:{_ANYONE} )(?:still )?owe me"),
     (THEIRS, rf"what does {_WHO} (?:still )?owe me"),
+    (_LENT, rf"how much(?: money)? does {_WHO} (?:still )?owe me"),
     (THEIRS, rf"what (?:did|has|have) {_WHO} promise(?:d)?(?: me)?(?: to do)?"),
     (THEIRS, rf"what did {_WHO} say (?:he|she|they)(?:'d|’d| would) do(?: for me)?"),
     (_LENT, r"(?:what(?: money)?|how much(?: money)?|who) (?:have i|did i) (?:lent|lend)(?: (?:out|(?:things |money )?to|anyone|people))?"
@@ -80,7 +84,7 @@ def _link(ledger: Ledger, said: Said) -> str:
 
 def _thing(promise: Promise) -> str:
     """"Send two case studies" inside a sentence: "send two case studies"."""
-    what = promise.what
+    what = promise.told
     return what if what[1:2].isupper() else what[0].lower() + what[1:]
 
 
@@ -96,7 +100,7 @@ def _when(ledger: Ledger, promise: Promise) -> str:
 
 def row(ledger: Ledger, promise: Promise, *, name: bool = True) -> str:
     who = f"**{ledger.names(promise.owing)}**: " if name else ""
-    thing = _thing(promise) if name else promise.what
+    thing = _thing(promise) if name else promise.told
     if not name and len(promise.owing) > 1:
         thing = f"{thing} ({ledger.names(promise.owing)})"
     return f"- {who}{thing}, {_when(ledger, promise)} ({_link(ledger, promise.said[-1])})"
@@ -127,6 +131,71 @@ def _handed(ledger: Ledger, side: str) -> str:
         return "Your notes show nothing borrowed that has not gone back." if side == MINE else "Your notes show nothing lent that has not come back."
     head = f"You have {_count(found)} to give back:" if side == MINE else f"{_people(found).capitalize()} {'has' if _persons(found) == 1 else 'have'} {_count(found)} of yours:"
     return f"{head}\n\n{_rows(ledger, found)}"
+
+
+def _in_all(found: list[Promise]) -> str:
+    """"£100", or "" when they are not all sums in one currency."""
+    sums = [p.money for p in found]
+    if not sums or None in sums or len({mark for mark, _ in sums}) > 1:
+        return ""
+    return promises.money_said(sums[0][0], sum(amount for _, amount in sums) - sum(p.paid for p in found))
+
+
+def _cash(ledger: Ledger) -> str:
+    found = [p for p in ledger.of("open", THEIRS) + ledger.of("quiet", THEIRS) if p.money]
+    if not found:
+        return "Your notes show no money that anyone owes you."
+    total = _in_all(found)
+    head = f"You are owed {total} in all:" if total else "You are owed:"
+    return f"{head}\n\n{_rows(ledger, found)}"
+
+
+def _loan(ledger: Ledger, promise: Promise) -> str:
+    """"£40 for lunch, on 17 November (link)": what was lent, in the note's words for what it was for."""
+    first = promise.said[0]
+    money = re.search(MONEY, promise.what)
+    why = re.search(re.escape(money.group(0)) + r" ((?:for|to|towards) [^.;,]+)", first.line.quote)
+    on = "today" if first.at.date() == ledger.today else f"on {_day(ledger, first.at)}"
+    return f"{money.group(0)}{f' {why.group(1)}' if why else ''}, {on} ({_link(ledger, first)})"
+
+
+def _returned(ledger: Ledger, name: str, promise: Promise) -> str:
+    """What has come back of one loan, with the sentence that says so."""
+    said = promise.repaid[-1] if promise.repaid else promise.evidence
+    there = f" ({_link(ledger, said)})" if said is not None else ""
+    if promise.closed:
+        quote = f": “{said.line.quote}”" if said is not None else ""
+        return f" It has come back{quote}{there}."
+    if not promise.paid:
+        return ""
+    mark, whole = promise.money
+    return f" {name} has paid back {promises.money_said(mark, promise.paid)}{there}, so {promises.money_said(mark, whole - promise.paid)} is left."
+
+
+def _lent_to(ledger: Ledger, said_name: str, today: bool) -> str | None:
+    """"How much did I lend Sara": told as lent, the sum first, less what has come back. None with no money lent."""
+    key = ledger.people.key(re.sub(r"['’]s$", "", said_name.strip()))
+    loans = sorted((p for p in ledger.promises if p.side == THEIRS and key in p.everyone and p.money and not p.dropped), key=lambda p: p.said[0].at)
+    if not loans:
+        return None
+    name = ledger.people.name(key)
+    if today:
+        loans = [p for p in loans if p.said[0].at.date() == ledger.today]
+        if not loans:
+            return f"Your notes show nothing lent to {name} today."
+    lead = "Today you lent" if today else "You lent"
+    if len(loans) == 1:
+        line = _loan(ledger, loans[0])
+        if today:
+            line = line.replace(", today (", " (")
+        return f"{lead} {name} {line}.{_returned(ledger, name, loans[0])}"
+    mark = loans[0].money[0]
+    total = promises.money_said(mark, sum(p.money[1] for p in loans)) if len({p.money[0] for p in loans}) == 1 else ""
+    rows = "\n".join(f"- {_loan(ledger, p)}.{_returned(ledger, name, p)}" for p in loans)
+    left = _in_all([p for p in loans if not p.closed])
+    back = any(p.closed or p.paid for p in loans)
+    tail = (f"\n\n{left} of it is still to come back." if left else "\n\nAll of it has come back.") if back and total else ""
+    return f"{lead} {name} {total} in all:\n\n{rows}{tail}" if total else f"{lead} {name}:\n\n{rows}{tail}"
 
 
 def _everyone(ledger: Ledger, side: str) -> str:
@@ -258,6 +327,10 @@ def answer(session: Session, question: str) -> str | None:
         if m is None:
             continue
         names = [g for g in (m.groupdict().get("who"), m.groupdict().get("whom")) if g]
+        if side == _CASH:
+            return _cash(promises.ledger(session))
+        if side == _LENT and names and (lent := _lent_to(promises.ledger(session), names[0], bool(re.search(r"\btoday\W*$", text, re.I)))):
+            return lent
         if not names:
             handed = {_BORROWED: MINE, _LENT: THEIRS}.get(side)
             return _handed(promises.ledger(session), handed) if handed else _everyone(promises.ledger(session), side)

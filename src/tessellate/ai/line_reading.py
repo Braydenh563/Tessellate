@@ -25,7 +25,7 @@ from types import MappingProxyType
 from typing import NamedTuple
 
 from tessellate.ai.key_distance import _sub_cost
-from tessellate.ai import own_words, spelling, typo_context, variants
+from tessellate.ai import own_words, promises_deeds, spelling, typo_context, variants
 from tessellate.core.calendar_words import MONTHS_LOWER, WEEKDAYS_LOWER
 from tessellate.data import table
 
@@ -378,7 +378,12 @@ def _readings(word: str, book: _Notebook, before: str, after: str, few: bool) ->
         return _of_no_word(word, stands, book, before, after)
     if _fits(word, stands, book, before, after, few):
         return [((word,), 0.0)]
-    return [((word,), 0.0), *_real_slips(word, stands, book)]
+    #: "Did I lend" is not a slip for "lent": another tense of the word typed is the word typed.
+    return [((word,), 0.0), *(one for one in _real_slips(word, stands, book) if len(one[0]) > 1 or not _other_tense(word, one[0][0]))]
+
+
+def _other_tense(word: str, made: str) -> bool:
+    return promises_deeds.base(made) == word or promises_deeds.base(word) == made
 
 
 def _of_no_word(word: str, stands: float, book: _Notebook, before: str, after: str) -> list[tuple[tuple[str, ...], float]]:

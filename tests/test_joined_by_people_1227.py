@@ -40,6 +40,9 @@ def test_a_day_joined_only_by_the_people_is_found_and_says_so(ask, question):
     said = ask(question, HARLOW, MET, (6, "Bought tomatoes and basil"))
     assert "26 January" in said and "does not name it" in said, said
     assert "Priya and Sam" in said and "[Harlow](#/notes/" in said, said
+    #: The date is never led with, nor bold: the thing's own note first, the other as another.
+    assert said.index("[Harlow](#/notes/") < said.index("26 January") and "**" not in said, said
+    assert "gives no date" in said and "Another note" in said, said
 
 
 def test_a_price_is_joined_the_same_way(ask):
