@@ -319,10 +319,9 @@ void main(){
   let maps = null;
   async function fetched() {
     maps ??= await Promise.all(["ground", "masks"].map(async (name) => {
-      const image = new Image();
-      image.src = `${HOME}/${name}.webp`;
-      await image.decode();
-      return image;
+      //: A bitmap, decoded away from the page: an `Image` was decoded again as the card took it, 300 ms at a quarter of the speed.
+      const asked = await api(`${HOME}/${name}.webp`, { silent: true });
+      return createImageBitmap(await asked.blob());
     }));
   }
 

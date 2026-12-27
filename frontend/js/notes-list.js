@@ -1744,7 +1744,7 @@ function renderWindowed(list, items, buildItem, { keep, afterChunk, settled, gro
       li.setAttribute("aria-setsize", noteWindow.items.length);
       return li;
     },
-    stays: (li) => li.contains(document.activeElement) || Number(li.dataset.id) === appState.get("note")
+    stays: (li) => li.contains(document.activeElement) || [appState.get("note"), noteEngine.jumpId].includes(Number(li.dataset.id))
       || li.matches(':has(textarea, details[open], [contenteditable="true"], .action-menu:not(.hidden))'),
     lead: true,
     //: Every row the window builds or folds back is placed again in the Cards gallery (notes-list-view-late.js).

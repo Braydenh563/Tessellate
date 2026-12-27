@@ -27,9 +27,7 @@ def test_a_bank_of_cloud_and_a_wooded_ridge_are_painted_a_part_at_a_time():
         """
 let drawn = 0;
 const any = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : any), apply: () => any });
-let painted = 0, unpainted = 0;
-const raster = () => { unpainted = Math.max(unpainted, drawn - painted); painted = drawn; };
-const P = new Proxy({ TAU: 6.283, raster, glow: () => drawn++, pine: () => drawn++, broadleaf: () => drawn++, wave: () => () => 0.5, inner: () => 1 },
+const P = new Proxy({ TAU: 6.283, glow: () => drawn++, pine: () => drawn++, broadleaf: () => drawn++, wave: () => () => 0.5, inner: () => 1 },
   { get: (t, k) => t[k] ?? (() => {}) });
 const mix = () => [0, 0, 0], css = () => "";
 const roll = () => 0.5;
@@ -47,13 +45,14 @@ const most = (steps) => {
 const sky = most(clouds(ctx, roll, 2400, 340, [1, 1, 1], [0, 0, 0]));
 const all = drawn;
 const ridged = most(ridge("pines")(ctx, roll, 2400, 270));
-process.stdout.write(JSON.stringify([sky, all, ridged, unpainted]));
+process.stdout.write(JSON.stringify([sky, all, ridged]));
 """
     )
-    cloud_step, cloud_all, ridge_step, unpainted = out
+    cloud_step, cloud_all, ridge_step = out
     assert cloud_all > 2000 and cloud_step <= 250
     assert ridge_step <= 10
-    assert 0 < unpainted <= 250  # each part is painted before its turn ends, not left for the hand-over
+    #: A part is painted before the next because each is a task of its own (tests/test_scene_pieces_10500.py), not read back:
+    #: together the two gave 156 ms at 4x on the sky, the tasks alone 119.
 
 
 

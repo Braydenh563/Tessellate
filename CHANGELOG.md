@@ -7,6 +7,12 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Speed: a new text size in Settings shows about a quarter sooner over the Library and a sixth over Notes (4x CPU, every fold open, 1920x1080: 970 ms to 690, 1,010 to 840). The page was styled twice in the press, and the cards off screen under the window with it.
+- Speed: scrolling a long notes list runs about a sixth less script (4x CPU, 3,000 notes, 80 notches: 1.41 s from 1.71): the back to top arrow and the open menus no longer have the whole page searched on every frame.
+- Speed: opening a note from the Library, a link or a search leaves the notes list standing and draws the one that opens (4x CPU, 3,000 notes: longest hold 152 ms from 227, the note reached in 0.62 s from 0.89); on a slow computer the note opened could lose its mark and the focus, and no longer does (L-general-3602).
+- Speed: going back to the Library or to Notes draws only what is on the screen first (press to picture at 4x CPU, 3,000 notes: Library 104 ms from 128 to 144, Notes 112 from 128) (L-general-1107).
+- Screensavers: Lanterns, Cave, Isles, Balloons and Library have their pictures in the picker at every hour of the day.
+- Speed: a screensaver or an animated background comes up without holding the app, same pictures: the longest hold at 4x CPU is 119 ms on Notebook constellation (544 before), 146 on Night hill (288), 120 on Dusk hills (289) (L-general-6801).
 - Word files with tracked changes keep their code blocks, with the language and the indents, when they are brought in.
 - Fixed: pressing "Add a note" for the next note while the last one was still saving opened a card that the finishing save then closed.
 - Timeline search: the list starts at its first match (it kept its old place, so the newest matches could sit above the edge), and an emptied box goes back to today.
@@ -112,7 +118,6 @@ below). Versioning is `0.x` while the app stabilises.
 - About's Build row shows the day the running copy was last changed beside its short id, with help saying what the two mean.
 - Fixed: a document of only a picture or a table says what it holds, as a note does, in the Timeline, the Library, the Documents list and the dashboard (L-timeline-9200).
 - Fixed: a map or board's Library picture is drawn again after its font, text size, lines, layout or background changes, not only its branch colours (L-mindmap-9350).
-- Speed: the sky and night screensavers come up without a second-long stall: clouds, trees and hills are painted a part to a frame, same picture (sky's longest wait at 4x CPU about 250 ms from 850 to 1,250).
 - Timeline: placeholders stand where the rows come: the On this day row's room is held at every width (not only a phone), a phone's table and day strip keep theirs, and a phone's table rows no longer drop 100px when they arrive.
 - Plan a day: a day left open past midnight offers a time still to come, a time offered for tomorrow keeps clear of tomorrow's meetings, and a late reminder says when it was due, today's by its hour.
 - Mind map: opening a map you laid out never moves it (one with nothing left on its left side was laid out again), and topics copied together with their parent paste as the same branch.

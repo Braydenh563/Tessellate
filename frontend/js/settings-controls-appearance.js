@@ -223,9 +223,11 @@
   //: scroll back to the section"). Its height on screen is read before the change lands and the page is scrolled by what
   //: it moved: on the next frame, and once more when a new font has come in, unless the person has scrolled by then.
   function holdPlace(event) {
-    if (!event.isTrusted) return; // a control moved by another: the press itself is already held
     const el = event.target.closest?.(":is(.setting-row, .setting-check, .theme-grid)");
     if (!el) return;
+    //: What the page under the window holds off screen is not styled again for it (`windowRows.lead`).
+    windowRows.lead?.rest();
+    if (!event.isTrusted) return; // a control moved by another: the press itself is already held
     const pane = nearestScrollParent(el);
     const was = el.getBoundingClientRect().top;
     let left = pane.scrollTop;
