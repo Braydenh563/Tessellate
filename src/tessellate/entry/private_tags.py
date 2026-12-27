@@ -28,7 +28,7 @@ from contextlib import contextmanager
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from tessellate.entry import provenance
+from tessellate.entry import private_files, provenance
 from tessellate.ai import adapt_capture
 from tessellate.core import crypto, jobs, vault
 from tessellate.core.database import Entry, EntryRevision, seal_row, unseal_row
@@ -43,12 +43,17 @@ _PAYLOAD_SIDES = ("before", "after")
 
 
 def _sealed_payload(payload: dict, key: bytes) -> dict | None:
-    """`payload` with each side's plain `tags` list sealed, or None when none is plain."""
+    """`payload` with each side's plain `tags` list and text sealed, or None when none is plain."""
     fresh = {}
     for side in _PAYLOAD_SIDES:
         state = payload.get(side)
-        if isinstance(state, dict) and isinstance(state.get("tags"), list):
-            fresh[side] = {**state, "tags": crypto.encrypt(key, json.dumps(state["tags"]))}
+        if not isinstance(state, dict):
+            continue
+        if isinstance(state.get("tags"), list):
+            state = fresh[side] = {**state, "tags": crypto.encrypt(key, json.dumps(state["tags"]))}
+        words = state.get("content")
+        if isinstance(words, str) and words and not crypto.is_encrypted(words):
+            fresh[side] = {**state, "content": crypto.encrypt(key, words)}
     return {**payload, **fresh} if fresh else None
 
 
@@ -135,7 +140,7 @@ def _seal_paths(session: Session, key: bytes) -> int:
 
 
 def seal_legacy(session: Session | None = None) -> int:
-    """Seal every private note's tags and file name an older version left plain. Needs the key;
+    """Seal every private note's tags, file name and past words an older version left plain. Needs the key;
     returns how many values it sealed. Raw SQL, as the typed column reads plaintext."""
     from tessellate.core import deps
 
@@ -147,6 +152,7 @@ def seal_legacy(session: Session | None = None) -> int:
     try:
         sealed = _seal_columns(session, key) + _seal_payloads(session, key) + _seal_paths(session, key)
         if sealed:
+            private_files.scrub_after_commit(session)
             session.commit()
         return sealed
     finally:
@@ -158,7 +164,7 @@ def _seal_columns(session: Session, key: bytes) -> int:
     sealed = 0
     queries = (
         ("entries", ("tags", "suggested_tags", "discarded_tags"), "is_private = 1"),
-        ("entry_revisions", ("tags",), "entry_id IN (SELECT id FROM entries WHERE is_private = 1)"),
+        ("entry_revisions", ("tags", "content"), "entry_id IN (SELECT id FROM entries WHERE is_private = 1)"),
         ("reminders", ("text", "description", "location", "people"), "entry_id IN (SELECT id FROM entries WHERE is_private = 1)"),
     )
     conn = session.connection()
