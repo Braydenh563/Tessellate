@@ -427,7 +427,24 @@ def copy_series(session: Session, copy: Reminder, of: int) -> None:
         copy.repeat_day = source.repeat_day
 
 
-def complete(session: Session, reminder: Reminder, tz_offset_minutes: int) -> None:
+#: What the log calls a repeat's next time, by a tick and by a skip.
+_ROLLED, _SKIPPED = "rolled on", "skipped"
+
+
+def rolled_today(session: Session) -> dict[int, dict]:
+    """The repeating reminders ticked today and not moved since, by id: when each was due before the tick, and is now."""
+    since = clock.naive_utc(config.loaded_user_now().replace(hour=0, minute=0, second=0, microsecond=0))
+    logged = select(AuditLog).where(AuditLog.entity_type == "reminder", AuditLog.detail == _ROLLED, AuditLog.created_at >= since).order_by(AuditLog.id)
+    held = {row.entity_id: row.payload or {} for row in session.scalars(logged)}
+    now = {row.id: _instant(row.due_at) for row in session.scalars(select(Reminder).where(Reminder.id.in_(held)))} if held else {}
+    return {i: said for i, said in held.items() if said.get("was") and said.get("due") == now.get(i)}
+
+
+def _instant(stored: datetime) -> str:
+    return clock.aware_utc(stored).isoformat()
+
+
+def complete(session: Session, reminder: Reminder, tz_offset_minutes: int, *, skip: bool = False) -> None:
     """Done, or for a repeating reminder its next time: the rule is rolled on
     from the due time (`recognise.next_occurrence`) until it is ahead of now,
     in the person's days (`tz_offset_minutes`, minutes east of UTC), or in
@@ -447,10 +464,11 @@ def complete(session: Session, reminder: Reminder, tz_offset_minutes: int) -> No
             reminder.done = True  # that was its last time
             log_action(session, "edited", "reminder", reminder.id, "done")
             return
+        was = _instant(reminder.due_at)
         reminder.repeat_day = anchor if anchor > 28 else None
         move(reminder, event_times.stored(due, zone), zone)
         reminder.done = False
-        log_action(session, "edited", "reminder", reminder.id, "rolled on")
+        log_action(session, "edited", "reminder", reminder.id, _SKIPPED if skip else _ROLLED, payload={"was": was, "due": _instant(reminder.due_at)})
     else:
         reminder.done = True
         log_action(session, "edited", "reminder", reminder.id, "done")

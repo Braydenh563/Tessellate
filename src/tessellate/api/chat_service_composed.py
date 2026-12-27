@@ -11,12 +11,12 @@ import logging
 
 
 from tessellate.ai import composer_money, composer_retry, composer, composer_unplaced, composer_aware, composer_digest, composer_digest_sentences, composer_extra, composer_suggest, composer_tone, composer_web, personal
-from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link, grounding, guide_outside, persona_answer, persona_jobs, persona_vary, realise, said_where
+from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link, grounding, guide_outside, persona_answer, persona_jobs, persona_vary, realise, told_need
 from tessellate.ai import (
     validate,
 )
 from tessellate.api import chat_by_name, chat_chips, chat_general, chat_items, chat_nearest, chat_people, chat_pool, chat_recent, chat_pick
-from tessellate.api import chat_service_walk, chat_web, onebox
+from tessellate.api import chat_service_told, chat_service_walk, chat_web, onebox
 from tessellate.api.chat_meta import lean_row, meta_event
 from tessellate.core import deps
 from tessellate.entry import task_lines
@@ -259,6 +259,12 @@ def _instead_of_a_miss(req: _StreamRequest, prepared: dict, result: dict, follow
 
 
 def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> list:
+    """An errand told ("I need to buy milk") is offered a reminder and not searched for; anything else is composed."""
+    told = None if ollama_running or req.images_raw else _to_do_events(req, errands=True)
+    return _composed_from_notes(req, prepared, ollama_running) if told is None else told
+
+
+def _composed_from_notes(req: _StreamRequest, prepared: dict, ollama_running: bool) -> list:
     """**A composed answer** (INBOX 688): the notes' own sentences, chosen
     by the question's shape and laid out as an answer, every clause a
     quote or a measured value (`ai/composer.py` says how). One piece,
@@ -536,9 +542,10 @@ def _missed_events(req: _StreamRequest, follow, ollama_running: bool, result: di
     return _web_events_or_down(req, follow.question if follow else req.question) if follow or composer_unplaced.worthy(req.question or "") else None
 
 
-def _to_do_events(req: _StreamRequest) -> list | None:
-    """"I need to call the plumber tomorrow": how to be reminded; the page draws its chip in Chat only."""
-    return said_where.to_do(req.question or "", user_now(deps.get_config()), not req.body.notes_only)
+def _to_do_events(req: _StreamRequest, errands: bool = False) -> list | None:
+    """"I need to call the plumber": it is on the list, or a reminder is offered (`told_need`)."""
+    said = told_need.reply(req.session, req.question or "", user_now(deps.get_config()), chat_service_told._title, errands)
+    return chat_service_told._offered(said, ["Remind me"] if said.endswith("?") else []) if said else None
 
 
 def _asked_back_events(req: _StreamRequest, result: dict) -> list | None:

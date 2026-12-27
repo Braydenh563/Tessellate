@@ -175,8 +175,8 @@ _TURN_IT_ON = re.compile(r"^(?:turn|switch) (?:it|that|web search) on$|^(?:turn|
 
 def _remind(found: re.Match) -> Offer:
     action = found["action"].strip().rstrip("?.")
-    if found["every"]:
-        action = re.sub(r"\byour\b", "my", action, flags=re.I)
+    for theirs, mine in (("your", "my"), ("yourself", "myself"), ("yours", "mine")):
+        action = re.sub(rf"\b{theirs}\b", mine, action, flags=re.I)
     every = f" {found['every'].replace('each', 'every')}" if found["every"] else ""
 
     def another_time(rest: str) -> Taken | None:
@@ -318,6 +318,22 @@ def _undone(sentence: str, answer: str, before: str) -> Offer | None:  # noqa: A
     return Offer(act={**act, "only": "?"}, amend=lambda rest: Taken(act={**act, "only": rest}), part=_WHICH)
 
 
+_CALLED_OFF = re.compile(r"^(?:skip this one|take it off (?P<how>your list|for good)|which one is off)\?$", re.I)
+_SKIP_IT = re.compile(r"^(?:just )?(?:skip|this)(?: (?:it|this|that|one|once|time|just|only))*$", re.I)
+_FOR_GOOD = re.compile(r"\bfor good\b|^(?:take|remove|delete|cancel)\b.*\b(?:off|it|all)\b", re.I)
+
+
+def _called_off(sentence: str, answer: str, before: str) -> Offer | None:  # noqa: ARG001
+    """The offers `told_off.offer` makes: the job it named skipped this once, or taken off."""
+    if not (found := _CALLED_OFF.match(sentence)):
+        return None
+    names = _TITLE.findall(answer)
+    act = {"intent": "told_off", "names": names, "how": "off" if found["how"] else "skip", "asks": f"cancel the {names[0] if names else 'first'} reminder"}
+    if sentence.lower().startswith("which"):
+        return Offer(act={**act, "only": "?"}, amend=lambda rest: Taken(act={**act, "only": rest}), part=_WHICH)
+    return Offer(act=act, choices=((_FOR_GOOD, {**act, "how": "off"}), (_SKIP_IT, {**act, "how": "skip"})))
+
+
 _SAVE_THEM = re.compile(r"^(?:save|keep|do|update) (?:them|both|all|it|all of them|both of them)$", re.I)
 
 #: "Should I look in your notes, or the web?" after words the app could not place: those words, looked for.
@@ -439,7 +455,7 @@ def _remind_on(sentence: str, answer: str, before: str) -> Offer | None:  # noqa
     return Offer(f"remind me on {found['day']}", no=NOT_SET) if found else None
 
 
-_READERS = (_keep_it, _told, _done, _undone, _look, _next_step, _say, _person, _fixed, _with_note, _remind_on)
+_READERS = (_keep_it, _told, _done, _undone, _called_off, _look, _next_step, _say, _person, _fixed, _with_note, _remind_on)
 
 
 # --- the two callers' doors ---------------------------------------------------------

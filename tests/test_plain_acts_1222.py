@@ -71,9 +71,9 @@ def test_a_figure_for_a_goal_starts_no_counter_named_after_the_sentence(client):
 
 
 @pytest.mark.parametrize(("line", "wanted"), [
-    ("I need to call the plumber tomorrow", "Press Make this a reminder"),
-    ("I must email Sam on Friday", "Press Make this a reminder"),
-    ("I need to renew my passport", "remind me to renew my passport"),
+    ("I need to call the plumber tomorrow", "Shall I remind you to call the plumber tomorrow?"),
+    ("I must email Sam on Friday", "Shall I remind you to email Sam on Friday?"),
+    ("I need to renew my passport", "Shall I remind you to renew your passport tomorrow at 9?"),
 ])
 def test_a_remark_that_is_a_to_do_is_told_how_to_be_reminded(client, line, wanted):
     note(client, "# Boiler\n\nSerial 21-19")

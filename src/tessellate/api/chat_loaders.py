@@ -78,11 +78,13 @@ def _open_said(session: Session):  # noqa: ANN202
 
 
 def _open_doing(session: Session):  # noqa: ANN202
-    from tessellate.ai import composer_frame, open_needs  # noqa: PLC0415
+    from tessellate.ai import open_needs, study  # noqa: PLC0415
 
-    def doing(verb: str) -> list[str] | None:
-        rows = open_needs.still_to(session, verb, lambda note: composer_frame.note_title(note.content or ""))
-        return [open_needs.line(r) for r in rows] if rows or open_needs.on_a_list_or_nowhere(verb, _notes(session)) else None
+    def doing(said: str) -> tuple[str, list[str] | None] | None:
+        if not (verb := open_needs.doing(said)):
+            return None
+        rows = open_needs.still_to(session, verb, lambda note: study.note_title(note.content or ""))
+        return verb, [open_needs.line(r) for r in rows] if rows or open_needs.on_a_list_or_nowhere(verb, _notes(session)) else None
 
     return doing
 

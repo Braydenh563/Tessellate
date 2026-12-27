@@ -78,6 +78,18 @@ def _says_done(sentence, forms: frozenset[str]) -> bool:  # noqa: ANN001
     return any(forms & set(_stems(w)) for w in told)
 
 
+_IFFY = lazy_compile(r"\b(?:if|when|once|unless|until|till|before|to be|must be|be|being|not|never|n['’]?t|yet to be|than)\s+(?:\w+ly\s+)?$", re.I)
+
+
+def _records(sentence, forms: frozenset[str]) -> bool:  # noqa: ANN001
+    """Whether the line can be a record of the doing: its verb is said, and not only as a condition. "Tickets are half
+    price if booked early" is no word on whether they were booked."""
+    if not forms:
+        return True
+    said = [m.start() for m in re.finditer(r"[a-z']+", sentence.text, re.I) if forms & set(_stems(m[0].lower()))]
+    return bool(said) and not all(_IFFY.search(sentence.text[:at]) for at in said)
+
+
 #: "Also more distilled water." after "need to buy a spray bottle" still plans (L-chat-324).
 _CONTINUES = lazy_compile(r"^\s*(?:[-*]\s*)?(?:also|and|plus|too|then|more)\b", re.I)
 

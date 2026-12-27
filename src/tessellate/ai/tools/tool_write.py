@@ -499,7 +499,7 @@ def _list_reminders(session: Session, args: dict) -> dict:
     }
 
 
-def _roll_on(session: Session, reminder: Reminder) -> dict:
+def _roll_on(session: Session, reminder: Reminder, skip: bool = False) -> dict:
     """Done on a repeating reminder is its next time, as the app's Done has it
     (L-general-3401). Undo moves it back: there is no tick to take off."""
     from tessellate.core.clock import aware_utc
@@ -508,14 +508,14 @@ def _roll_on(session: Session, reminder: Reminder) -> dict:
 
     was = aware_utc(reminder.due_at).isoformat()
     offset = user_now(deps.get_config()).utcoffset()
-    reminder_repo.complete(session, reminder, int(offset.total_seconds() // 60) if offset else 0)
+    reminder_repo.complete(session, reminder, int(offset.total_seconds() // 60) if offset else 0, skip=skip)
     session.commit()
     due = aware_utc(reminder.due_at).isoformat()
     return {
         "id": reminder.id,
         "done": False,
         "due_at": loaded_users_clock(reminder.due_at).isoformat(),
-        "label": f"ph:check-circle Ticked off “{reminder.text}”; it comes round again",
+        "label": f"ph:arrow-clockwise Skipped “{reminder.text}” this time; it comes round again" if skip else f"ph:check-circle Ticked off “{reminder.text}”; it comes round again",
         "undo": {"tool": "snooze_reminder", "arguments": {"reminder_id": reminder.id, "due_at": was, "was": due, "moved": True}},
     }
 
@@ -526,7 +526,7 @@ def _complete_reminder(session: Session, args: dict) -> dict:
         raise ToolError(f"No reminder with id {args.get('reminder_id')}")
     done = bool(args.get("done", True))
     if done and not reminder.done and reminder.recurring not in (None, "none"):
-        return _roll_on(session, reminder)
+        return _roll_on(session, reminder, skip=bool(args.get("skip")))
     if reminder.done != done:
         reminder.done = done
         manager.log_action(

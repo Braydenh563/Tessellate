@@ -93,7 +93,7 @@ def plain_verb(word: str, *, mine: bool = True) -> str:
     and "I set up a meeting" (`mine`) is not."""
     low = word.casefold()
     if _IS_DONE.match(low):
-        return "do"
+        return "" if low == "complete" and not mine else "do"  # "complete all overdue reminders" is an order too
     if low in _WENT:
         return _WENT[low]
     plain = promises_deeds.base(low)
@@ -114,25 +114,29 @@ def _deed(clause: str) -> Deed | None:
     """What one clause says was done. "Bought stamps" and "the stamps are bought" are one deed."""
     said = clause.strip(" .!")
     clause = _without_ends(said)
-    ended = clause != said and bool(re.search(r"\bdone$", said, re.I))
-    if found := _READY.match(clause):
-        return made(READY, found["rest"], said)
     if found := _FOR_ME.match(clause):
         clause = f"i {found['did']}"
-    if found := _WITH.match(clause):
-        return made("do", found["rest"], said)
-    if (found := _GOT.match(clause)) and plain_verb(found["verb"]):
-        return made(plain_verb(found["verb"]), found["rest"], said)
+    ended = clause != said and bool(re.search(r"\bdone$", said, re.I))
+    if found := _READY.match(clause) or _WITH.match(clause):
+        return made(READY if found.re is _READY else "do", found["rest"], said)
+    if deed := _by_verb(_GOT.match(clause), said):
+        return deed
     for form in (_MINE, _BARE):
         found = form.match(clause)
-        if found and (verb := plain_verb(found["verb"], mine=form is _MINE)) and found["rest"].strip():
-            #: "Dropped off the keys", "gave back the lamp": the little word is the verb's.
-            whole, rest = promises_deeds.longest(f"{found['verb'].casefold()} {found['rest'].strip()}")
-            return made(whole if " " in whole else verb, rest, said)
-    found = _STATE.match(clause) or _ENDS_VERB.match(clause)
-    if found and (verb := plain_verb(found["verb"])):
-        return made(verb, found["rest"], said)
-    return made("do", clause, said) if ended else None
+        if found and found["rest"].strip() and (verb := plain_verb(found["verb"], mine=form is _MINE)):
+            return _did(verb, found, said)
+    return _by_verb(_STATE.match(clause) or _ENDS_VERB.match(clause), said) or (made("do", clause, said) if ended else None)
+
+
+def _by_verb(found: re.Match | None, said: str) -> Deed | None:
+    verb = plain_verb(found["verb"]) if found else ""
+    return made(verb, found["rest"], said) if verb else None
+
+
+def _did(verb: str, found: re.Match, said: str) -> Deed | None:
+    """"Dropped off the keys", "gave back the lamp": the little word is the verb's."""
+    whole, rest = promises_deeds.longest(f"{found['verb'].casefold()} {found['rest'].strip()}")
+    return made(whole if " " in whole else verb, rest, said)
 
 
 def made(verb: str, rest: str, said: str) -> Deed | None:
@@ -233,25 +237,36 @@ def matches(session: Session, text: str, title, done: bool = False) -> tuple[lis
     items = task_acts.open_items(session, title, done)
 
     def of(deed: Deed) -> tuple[list[dict], bool]:
-        mine = open_jobs.joined([i for i in (*items, *open_jobs.of_plans(session, deed.words, title, done, verb=deed.verb)) if settled(deed, i)])
-        #: "Call the vet about Biscuit" over "call the vet" when that is what was said.
-        close = [i for i in mine if open_jobs.verb_and_words(i["text"])[1] == deed.words]
-        if len(close) == 1:
-            return close, True
-        #: Said in other words than the job's: "the portfolio thing" of "Portfolio review". It is asked about, never ticked.
-        return mine or told_near.jobs(deed, items), False
+        return _settled_by(deed, items, open_jobs.of_plans(session, deed.words, title, done, verb=deed.verb))
 
+    each = [jobs for whole, split in read for jobs in _of_told(whole, split, of)]
+    clear = all(len(jobs) <= 1 for jobs in each)
+    return open_jobs.joined(_each_once(each, told_near.kind_said(off["rest"]) if off else "")) + _theirs(session, text, done), clear
+
+
+def _each_once(each: list[list[dict]], kind: str) -> list[dict]:
+    """The jobs of every sentence, each one once; of `kind` alone when it was said and there is one."""
     found: list[dict] = []
-    clear = True
-    for whole, split in read:
-        mine, exact = of(whole) if whole else ([], False)
-        for jobs in [mine] if exact or mine and len(split) < 2 else [of(deed)[0] for deed in split]:
-            clear = clear and len(jobs) <= 1
-            found += [i for i in jobs if i not in found]
-    theirs = _theirs(session, text, done)
-    if off and (kind := told_near.kind_said(off["rest"])):
-        found = [i for i in found if i["kind"] == kind] or found
-    return open_jobs.joined(found) + theirs, clear
+    for job in (job for jobs in each for job in jobs):
+        found += [job] * (job not in found)
+    return [i for i in found if kind and i["kind"] == kind] or found
+
+
+def _settled_by(deed: Deed, items: list[dict], plans: list[dict]) -> tuple[list[dict], bool]:
+    """The jobs one deed settles, and whether one of them is just what was said."""
+    mine = open_jobs.joined([i for i in (*items, *plans) if settled(deed, i)])
+    #: "Call the vet about Biscuit" over "call the vet" when that is what was said.
+    close = [i for i in mine if open_jobs.verb_and_words(i["text"])[1] == deed.words]
+    if len(close) == 1:
+        return close, True
+    #: Said in other words than the job's: "the portfolio thing" of "Portfolio review". It is asked about, never ticked.
+    return mine or told_near.jobs(deed, items), False
+
+
+def _of_told(whole: Deed | None, split: list[Deed], of) -> list[list[dict]]:  # noqa: ANN001
+    """The jobs of one sentence, a list for each thing it says: read whole when that names a job, else in its parts."""
+    mine, exact = of(whole) if whole else ([], False)
+    return [mine] if exact or mine and len(split) < 2 else [of(deed)[0] for deed in split]
 
 
 #: "Got the budget off Tom", "I have the photos from Lena".
@@ -265,17 +280,22 @@ def _theirs(session: Session, text: str, done: bool) -> list[dict]:
     for job in open_jobs.of_promises(session, done, side=promises.THEIRS):
         who = job["who"].casefold()
         what = {**job, "full": ""}  # whose it is has been read off the sentence
-        for sentence in dict.fromkeys(p for s in _told(text) for p in (s, *_NEXT.split(s)) if p):
-            rest = sentence[len(who):] if sentence.casefold().startswith(f"{who} ") else ""
-            got = _GOT_FROM.match(sentence)
-            if got and got["who"].casefold() == who and (came := made("arrive", got["rest"], sentence)) and settled(came, what):
-                found.append(job)
-                break
-            deed = _MINE.match(f"i{_SENT_OVER.sub('', _without_ends(rest))}") if rest else None
-            if deed and (verb := plain_verb(deed["verb"])) and (did := made(*promises_deeds.longest(f"{verb} {deed['rest'].strip()}"), sentence)) and settled(did, what):
-                found.append(job)
-                break
+        parts = dict.fromkeys(p for s in _told(text) for p in (s, *_NEXT.split(s)) if p)
+        if any((deed := _their_deed(who, p)) and settled(deed, what) for p in parts):
+            found.append(job)
     return found
+
+
+def _their_deed(who: str, sentence: str) -> Deed | None:
+    """What the sentence says `who` did: "got the budget off Tom", "Tom sent the budget over"."""
+    got = _GOT_FROM.match(sentence)
+    if got and got["who"].casefold() == who:
+        return made("arrive", got["rest"], sentence)
+    if not sentence.casefold().startswith(f"{who} "):
+        return None
+    deed = _MINE.match(f"i{_SENT_OVER.sub('', _without_ends(sentence[len(who):]))}")
+    verb = plain_verb(deed["verb"]) if deed else ""
+    return made(*promises_deeds.longest(f"{verb} {deed['rest'].strip()}"), sentence) if verb else None
 
 
 def ends_a_job(text: str) -> bool:
@@ -336,14 +356,28 @@ _ALL = re.compile(r"\b(?:both|all|them all|every ?one|each|everything)\b", re.I)
 _BUT = re.compile(r"\b(?:not|except|without|apart from|(?:all|both|everything|every ?one) but)\b", re.I)
 
 
+#: "No, not the checklist, I meant": what comes after it is what is picked.
+_MEANT = re.compile(r"^(?:(?:no|nope|nah|sorry|oops|actually|wait)[\s,.]+)*(?:not .+?[\s,.;:-]+(?=(?:i meant?|but|just|only)\b))?(?:(?:i meant?|but|it['’]?s)\s+)*", re.I)
+
+
 def picked(jobs: list[dict], only: str) -> list[dict]:
     """"The second", "just the vet one", "all but the first": the jobs those words pick of the ones that were listed."""
-    low = re.sub(r"^(?:but )?(?P<x>(?:only|just) .+?),? (?:and )?not\b.*$", r"\g<x>", only.casefold())
-    words = promises_read.words_of(low)
-    at = _places(jobs, low) or {i for i, j in enumerate(jobs) if words and words & promises_read.words_of(f"{j['text']} {j['where']}")}
+    low = _MEANT.sub("", re.sub(r"^(?:but )?(?P<x>(?:only|just) .+?),? (?:and )?not\b.*$", r"\g<x>", only.casefold())).strip(" .!")
+    at = _of_kind(jobs, low) or _places(jobs, low) or _worded(jobs, promises_read.words_of(low))
     if _BUT.search(low):
         return [j for i, j in enumerate(jobs) if i not in at] if at else []
     return jobs if not at and _ALL.search(low) else [j for i, j in enumerate(jobs) if i in at]
+
+
+def _of_kind(jobs: list[dict], low: str) -> set[int]:
+    """The places of "the reminder" or "the checklist one", where the jobs are not all of that kind."""
+    kind = told_near.kind_said(low)
+    at = {i for i, j in enumerate(jobs) if kind and j["kind"] == kind}
+    return at if len(at) < len(jobs) else set()
+
+
+def _worded(jobs: list[dict], words) -> set[int]:  # noqa: ANN001
+    return {i for i, j in enumerate(jobs) if words & promises_read.words_of(f"{j['text']} {j['where']}")}
 
 
 def _places(jobs: list[dict], low: str) -> set[int]:

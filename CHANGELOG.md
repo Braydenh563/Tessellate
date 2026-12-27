@@ -7,6 +7,14 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat, with no model: "I need to buy milk and eggs" offers to remind you, and yes sets it; if it is on your list already, it says so. The words were searched for, and a recipe came back.
+- Chat: "I told Lena I'd send her the photos by Friday" is taken as a promise and offered to be kept as a note, which puts it on your list.
+- Chat: ticking a repeating reminder no longer says "Undone." under the tick.
+- Chat, with no model: "yoga is cancelled" or "skip the run today" offers to take it off your list, or to move a repeating reminder to its next time without calling it done.
+- Chat, with no model: "undo the plants one" opens again what was ticked, a repeating reminder included, and "I did two of the three" ticks nothing and says what stays open.
+- Chat, with no model: a thing done is found when it is told in other words than its line ("the portfolio thing is sorted"), and "no, I meant the reminder" picks between two that share a name.
+- Chat, with no model: promises typed in a hurry ("told lena id send her the pics by fri") are read as promises.
+- Chat: "what still needs doing" and "anything left to do" list everything open. A thing ticked off is not named as still to book, and "half price if booked early" is no longer read as proof that you booked.
 - Chat: a thing on a list is called done only by a line that says it was done, so an idea on a board or a draft with its name no longer takes it off what is left.
 - Chat: a new answer numbers a cited board as its list does, lists what else the search matched, and no longer calls a board edited; opened again it reads the same.
 - Chat, with a model: "look at my last dozen notes and tell me what they share" or "then pick the one to finish first" is answered from those notes, with their cards under it. The model is given what each note says and not its title alone, and the app passes on your own words.

@@ -24,7 +24,7 @@ def without_kind(name: str) -> str:
 
 def kind_said(name: str) -> str:
     """The kind of row a name ends on: "the launch email reminder" is a reminder's. "" when it says none."""
-    found = _KIND.search(name.strip())
+    found = _KIND.search(re.sub(r" ones?$", "", name.strip(), flags=re.I))
     said = found["kind"].casefold() if found else ""
     return said if said in ("reminder", "promise", "") else "checklist"
 
@@ -48,6 +48,15 @@ def shared(words, job: dict) -> tuple[int, int]:  # noqa: ANN001
     return has, len(mine) - has
 
 
+def about(words, items: list[dict]) -> list[dict]:  # noqa: ANN001
+    """The jobs that have all these words, or all but one of three or more: what a name alone picks, whatever is done to it."""
+    scored = [(has - missing, i) for i in items for has, missing in (shared(words, i),) if has and (not missing or missing == 1 and has > 1)]
+    best = max((score for score, _ in scored), default=0)
+    found = [i for score, i in scored if score == best]
+    #: "Long run, 14 km" over "same breakfast as the long runs": a job's name opens on what it is.
+    return open_jobs.joined([i for i in found if shared(words, {"text": i["text"].split()[0]})[0]] or found)
+
+
 def jobs(deed, items: list[dict]) -> list[dict]:  # noqa: ANN001
     """The jobs of `items` that `deed` (`told_done.Deed`) is nearest to: one row a job, the best alone."""
     scored = [(score, i) for i in items if (score := _score(deed, i))]
@@ -57,12 +66,11 @@ def jobs(deed, items: list[dict]) -> list[dict]:  # noqa: ANN001
 
 def _score(deed, job: dict) -> int:  # noqa: ANN001
     has, missing = shared(deed.words, job)
-    verb, _ = open_jobs.verb_and_words(job["text"])
-    verbs = job.get("deeds") or {verb}
-    known = {v for v in verbs if promises_deeds.is_known(v)}
+    verbs = job.get("deeds") or {open_jobs.verb_and_words(job["text"])[0]}
     same = any(promises_deeds.kind(deed.verb) == promises_deeds.kind(v) for v in verbs if v) or shared({deed.verb}, job)[0] > 0
-    #: A deed of another kind than the job's is another deed: "paid the launch designer" is not "email the launch designer".
-    fits = same or promises_deeds.kind(deed.verb) == "done" or any(promises_deeds.settles(deed.verb, v) for v in known)
-    if not fits or missing > 1 or not has or has < 2 and (missing or not same):
+    #: One word shared is enough only when it is the whole of what was said, of the same doing.
+    if not (has > 1 and missing < 2 or has == 1 and not missing and same):
         return 0
-    return 2 * has - missing
+    #: A deed of another kind than the job's is another deed: "paid the launch designer" is not "email the launch designer".
+    fits = same or promises_deeds.kind(deed.verb) == "done" or any(promises_deeds.settles(deed.verb, v) for v in filter(promises_deeds.is_known, verbs))
+    return 2 * has - missing if fits else 0

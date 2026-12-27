@@ -30,10 +30,6 @@ _QUIT = lazy_compile(r"^(?:please )?(?:quit|exit|close|shut down|log ?out|sign o
 _NAME_EDGE = re.compile(r"^(?:the|my|a|an|this|that|our) |\s+(?:notes?|entry)$", re.I)
 _THIS = frozenset({"it", "that", "this", "them", "anything", "something", "any", "everything", "all"})
 
-#: "I need to know the boiler pressure" asks; "I want to learn Welsh" is a wish, not a chore with a time to set.
-_LOOKS_FOR = lazy_compile(r"^(?:know|find|see|look|understand|remember|recall|check|learn|work out|figure|ask you|be|have|get (?:to|a sense)|go through)\b", re.I)
-_MUST = lazy_compile(r"^(?:i|we) (?:really |just )?(?:need to|have to|must|'ve got to|got to) ", re.I)
-
 _OPEN_BIN = {"kind": "open", "surface": "reveal:library-bin", "label": "Open the bin"}
 
 
@@ -90,23 +86,6 @@ def _private(session: Session, topic: str) -> list[dict]:
     title = _titled(session, _name(topic), False)
     note = f"“{title}”" if title else "the note"
     return _events(f"I cannot make a note private from chat. Open {note}, then its … menu, and press Make private. It is sealed with your password, and Make readable undoes it.")
-
-
-def to_do(question: str, now, chip: bool) -> list[dict] | None:  # noqa: ANN001
-    """The reply to a remark that is plainly a to-do ("I need to call the plumber tomorrow") and that no note
-    answers: what sets the reminder, in place of "I couldn't find anything" (b1). `chip` says the page draws
-    "Make this a reminder" under the answer when a day was said (`reminder_suggest`)."""
-    from tessellate.ai import reminder_parser, reminder_suggest
-
-    said = " ".join((question or "").replace("’", "'").split()).rstrip(" .!")
-    lead = reminder_parser._INTENDS.match(said)  # noqa: SLF001
-    task = said[lead.end():] if lead else ""
-    if not task or len(said) > 160 or "?" in said or re.search(r"[.!;:]\s", said) or _LOOKS_FOR.match(task):
-        return None
-    if reminder_suggest.suggest(said, now) is None:
-        return _events(f"That sounds like something to do. Say when and I will remind you, like: remind me to {task} tomorrow at 9.") if _MUST.match(said) else None
-    return _events("That sounds like something to do. Press Make this a reminder and I will remind you." if chip
-                   else f"That sounds like something to do. Say it like this and I will remind you: remind me to {task}.")
 
 
 def events(session: Session, question: str) -> list[dict] | None:

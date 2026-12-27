@@ -12,14 +12,14 @@ from dataclasses import dataclass, replace
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import factgraph, open_jobs, promises_deeds, promises_read, told_done
+from tessellate.ai import factgraph, open_jobs, plain_typing, promises_deeds, promises_read, realise, told_done, told_near
 from tessellate.core.listing import listed
 
 INTENTS = frozenset({"told_undone"})
 #: How many turns back "it" can lean on a tick.
 _TURNS = 3
 
-_SLIP = r"no|nope|nah|oops|whoops|wait|hang on|hold on|actually|my mistake|my bad|my fault|scratch that|i was wrong|i lied|that['’]?s wrong|that was wrong|not true|correction"
+_SLIP = r"no|nope|nah|oops|whoops|wait|hang on|hold on|actually|my mistake|my bad|my fault|scratch that|i was wrong|i lied|that['’]?s wrong|that was wrong|not true|correction|i(?:['’]ve| have)? changed my mind|i take (?:it|that) back"
 _LEAD = re.compile(rf"^(?:(?P<slip>{_SLIP})|sorry|oh|ah|um|hmm|well|but|so|ok|okay|and|look|right)\b[\s,.:;!-]*", re.I)
 _IT = r"(?:it|that|this|them|those|these|both|all of (?:it|them)|that one|this one)"
 #: "Put it back", "open it again", "mark them as not done": the order that goes with the denial, or stands alone.
@@ -27,6 +27,10 @@ _BACK = (
     rf"(?:(?:please|can you|could you|so|and|just|then) )*(?:(?:put|bring|add|move|set) {_IT} back(?: up)?(?: (?:on|onto|in|into|to) (?:my |the )?(?:to-?do )?(?:lists?|tasks|open|to-?dos?))?"
     rf"|(?:re-?open|un-?tick|un-?check|un-?mark) {_IT}|open {_IT} (?:again|back up)|(?:mark|set|flag) {_IT} (?:as |to |back to )?(?:not done|undone|open|to do|unfinished|not finished|still open))(?: again)?(?: please)?"
 )
+#: "Undo the plants one, I didn't actually water them", "put the tickets back": the job by its name and no "it".
+_BACK_NAMED = re.compile(
+    r"^(?:(?:please|can you|could you|and|just) )*(?:(?:undo|un-?tick|un-?check|un-?mark|re-?open) (?:the |my |that |those )?(?P<thing>[^,.;:]+?)(?: tick| again)?|(?:put|bring|add) (?:the |my |that |those )?(?P<put>[^,.;:]+?) back(?: up| on(?: (?:my|the) (?:to-?do )?list)?)?)"
+    r"(?:(?:[,.;:]| -|(?= (?:because|cos|since|as) ))\s*(?P<why>.+))?$", re.I)
 _ONLY_BACK = re.compile(rf"^{_BACK}$", re.I)
 _TAIL = re.compile(
     rf"(?:^|[\s,.;:!-]+)(?:(?P<slip>after all|actually|in the end|my mistake|my bad|{_BACK})|yet|today|yesterday|either|so far|at all|though|sorry|still)$", re.I)
@@ -55,7 +59,7 @@ class Denial:
 
 def read(text: str) -> Denial | None:
     """What the message says is not done, or None for one that says nothing of the kind."""
-    said, slip = " ".join((text or "").split()).rstrip(" .!"), False
+    said, slip = " ".join(plain_typing.spelled(text or "").split()).rstrip(" .!"), False
     if "?" in said or len(said.split()) > 30:
         return None
     if _ONLY_BACK.match(said):
@@ -64,12 +68,24 @@ def read(text: str) -> Denial | None:
         said, slip = said[found.end():], slip or bool(found["slip"])
         if _ONLY_BACK.match(said):
             return Denial(None, "", True, True)
+    if named := _named_back(said, text):
+        return named
     order = False
     while found := _TAIL.search(said):
         said, slip = said[:found.start()], slip or bool(found["slip"])
         order = order or bool(found["slip"])
     denial = _denial(said, slip, text)
     return denial and replace(denial, order=order)
+
+
+def _named_back(said: str, text: str) -> Denial | None:
+    """The job an order to put one back names, with the doing its reason tells: "the plants one, I didn't water them"."""
+    found = _BACK_NAMED.match(said)
+    if not found:
+        return None
+    why = read(re.sub(r"^(?:because|cos|since|as) ", "", found["why"], flags=re.I)) if found["why"] else None
+    deed = told_done.made(why.verb if why and why.verb else "do", told_near.without_kind(re.sub(r" ones?$", "", found["thing"] or found["put"], flags=re.I)), text)
+    return Denial(deed, deed.verb, True, True) if deed else None
 
 
 def _denial(said: str, slip: bool, text: str) -> Denial | None:
@@ -102,17 +118,62 @@ def _denied(rest: str, slip: bool) -> Denial | None:
 
 def not_yet(session: Session, denial: Denial, title) -> dict | None:  # noqa: ANN001
     """The one open job the message says is not done, or None."""
-    mine = _of(session, denial.deed, title, done=False) if denial.deed else []
+    from tessellate.repo import reminders
+
+    ticked = reminders.rolled_today(session)
+    mine = [j for j in (_of(session, denial.deed, title, done=False) if denial.deed else []) if not (j["kind"] == "reminder" and j["id"] in ticked)]
     return mine[0] if len(mine) == 1 else None
+
+
+_COUNT = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
+_NUMBER = rf"(?:\d{{1,2}}|{'|'.join(_COUNT)})"
+#: "Got 2 of the 3 insurance quotes, one more to go".
+_PART = re.compile(
+    rf"^(?:(?:i|we)(?:['’]ve| have)? )?(?:only |just |now |so far )*(?:got|have|had|did|done|finished|sent|made|[a-z]+ed) (?P<some>{_NUMBER}|half|some|most)(?: out)? of (?:the |my |our )?(?:(?P<all>{_NUMBER}) )?"
+    r"(?P<rest>[^,.;:]+?)(?: (?:so far|now|already|today))*(?:(?:[,.;:]| -| and| but) *(?P<more>.+))?$", re.I)
+_TO_GO = re.compile(r"\b(?:to go|more|left|remaining|still need|rest)\b", re.I)
+
+
+def _counted(said: str | None) -> int:
+    low = (said or "").casefold()
+    return int(low) if low.isdigit() else _COUNT.get(low, 0)
+
+
+def part_done(session: Session, text: str, title) -> str:  # noqa: ANN001
+    """What is said to a job told as done in part: that it stays open. "" for anything else."""
+    from tessellate.ai import task_acts
+
+    found = _PART.match(" ".join(plain_typing.spelled(text or "").split()).rstrip(" .!"))
+    if not found or "?" in text:
+        return ""
+    some, whole = _counted(found["some"]), _counted(found["all"])
+    if whole <= some if some and whole else not _TO_GO.search(found["more"] or ""):
+        return ""
+    jobs = told_near.about(promises_read.words_of(found["rest"]), task_acts.open_items(session, title))
+    if len(jobs) != 1:
+        return ""
+    left = f"{realise.count_word(some).capitalize()} down, {realise.count_word(whole - some)} to go" if some and whole else "That is part of it"
+    return f"{left}: {told_done.named(jobs[0])} stays open."
+
+
+def _ticks(history: list[dict] | None, turns: int) -> list[list[str]]:
+    """What each of the last answers says it ticked off."""
+    return [ticked_in(str((turn or {}).get("answer") or "")) for turn in (history or [])[-turns:]]
+
+
+def _ticked_lately(session: Session, history: list[dict] | None, title) -> list[dict]:  # noqa: ANN001
+    return marked_done(session, [name for names in _ticks(history, _TURNS) for name in names], title)
 
 
 def reopened(session: Session, denial: Denial, history: list[dict] | None, title) -> list[dict]:  # noqa: ANN001
     """The jobs marked done that the message says are not."""
     if denial.deed:
-        return _of(session, denial.deed, title, done=True)
+        #: What was ticked in this talk goes by its name alone ("the plants one"); an older tick is named with its doing.
+        recent = _ticked_lately(session, history, title) if denial.order else []
+        return told_near.about(denial.deed.words, recent) or _of(session, denial.deed, title, done=True)
     #: A bare "no I didn't" answers the turn just before it; an order or "after all" can lean further back.
     reach = _TURNS if denial.order else 1
-    named = next((names for turn in reversed((history or [])[-reach:]) if (names := ticked_in(str((turn or {}).get("answer") or "")))), [])
+    named = next(filter(None, reversed(_ticks(history, reach))), [])
     jobs = marked_done(session, named, title)
     return [j for j in jobs if told_done.same_doing(denial.verb, j)] if denial.verb else jobs
 
@@ -121,7 +182,7 @@ def _of(session: Session, deed: told_done.Deed, title, *, done: bool) -> list[di
     from tessellate.ai import task_acts
 
     items = (*task_acts.open_items(session, title, done), *open_jobs.of_plans(session, deed.words, title, done, verb=deed.verb))
-    return open_jobs.joined([i for i in items if told_done.settled(deed, i)])
+    return open_jobs.joined([i for i in items if told_done.settled(deed, i)]) or told_near.jobs(deed, items)
 
 
 _TICKED = re.compile(r"\b(?:ticked off|marked) (?P<names>“[^”]+”(?:(?:,? and |, )“[^”]+”)*)", re.I)

@@ -466,11 +466,16 @@ def _jobs(session: Session, parsed: dict, title, about: str | None = None) -> li
 def _reminders(session: Session, done: bool) -> list[dict]:
     from tessellate.ai import reminder_private
     from tessellate.core.database import Reminder
+    from tessellate.repo import reminders as reminder_rows
 
     wanted = select(Reminder).where(Reminder.done.is_(done), Reminder.deleted_at.is_(None)).order_by(Reminder.due_at.desc() if done else Reminder.due_at).limit(500)
     rows = session.scalars(wanted).all()
+    rolled = reminder_rows.rolled_today(session)
+    if done and rolled:
+        #: Done on one that repeats is its next time: no tick is left on it, so what was ticked today is read off the log.
+        rows = [*session.scalars(select(Reminder).where(Reminder.id.in_(rolled), Reminder.done.is_(False), Reminder.deleted_at.is_(None))), *rows]
     return [
-        {"kind": "reminder", "id": row.id, "text": row.text, "due": row.due_at, "entry_id": row.entry_id, "repeats": row.recurring not in (None, "", "none"),
+        {"kind": "reminder", **({"rolled": rolled[row.id]} if row.id in rolled else {}), "id": row.id, "text": row.text, "due": row.due_at, "entry_id": row.entry_id, "repeats": row.recurring not in (None, "", "none"),
          "where": f"reminder due {say_day(due, short=True)}"}
         for row in reminder_private.nameable(session, rows) for due in (task_times.own_wall(row.due_at),)
     ]
@@ -655,16 +660,22 @@ def _each_label(head: str, tail: str, items: list[dict]) -> str:
     return f"{head} {_the_names(items)}{f' {tail}' if tail else ''}{where}"
 
 
+def _back_step(item: dict) -> dict:
+    """A repeating reminder ticked today, due again when it was."""
+    return {"name": "snooze_reminder", "arguments": {"reminder_id": item["id"], "due_at": item["rolled"]["was"], "was": item["rolled"]["due"], "moved": True}}
+
+
 def done_steps(items: list[dict], done: bool = True) -> list[dict]:
     """The steps that mark these jobs done, or open again, in every place that shows them (`ai/one_tick.py`)."""
     return [
-        {"name": "complete_reminder", "arguments": {"reminder_id": i["id"], "done": done}} if i["kind"] == "reminder"
+        _back_step(i) if i.get("rolled") and not done
+        else {"name": "complete_reminder", "arguments": {"reminder_id": i["id"], "done": done}} if i["kind"] == "reminder"
         else {"name": "mark_job", "arguments": {"note_id": i["id"], "words": i["said"][0][1] if i["kind"] == "plan" else i["text"], "done": done, **({"promise": i["promise"]} if i["kind"] == "promise" else {})}}
         for i in items
     ]
 
 
-def _removed_steps(items: list[dict]) -> list[dict]:
+def removed_steps(items: list[dict]) -> list[dict]:
     """One step per reminder, and one edit per note that holds checklist lines: two
     lines on one note are taken out in one edit, or the second would undo the first."""
     from tessellate.ai import act_steps
@@ -722,7 +733,7 @@ def plan_uncomplete(session: Session, parsed: dict, card, title) -> dict:  # noq
 
 def plan_cancel(session: Session, parsed: dict, card, title) -> dict:  # noqa: ANN001
     """The card, with Undo, that bins the reminders or removes the checklist lines named, or the question that asks which."""
-    return _plan_each(session, parsed, card, title, "Remove", "", _removed_steps)
+    return _plan_each(session, parsed, card, title, "Remove", "", removed_steps)
 
 
 def _without_line(content: str, line: str) -> str:

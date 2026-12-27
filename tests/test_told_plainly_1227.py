@@ -4,11 +4,12 @@ words than the job's, and somebody else's doing. A blind tester's own sentences,
 from __future__ import annotations
 
 import json
+from datetime import timedelta
 
 import pytest
 
-from tessellate.ai import told_done
-from tessellate.core.database import Reminder
+from tessellate.ai import told_done, told_undone
+from tessellate.core.database import Entry, Reminder
 from tessellate.entry import manager
 
 LAUNCH = "# Harbor launch plan\n\n- [ ] Launch email\n- [ ] Store listing copy"
@@ -92,3 +93,90 @@ def test_a_question_after_the_deed_is_kept_as_a_press(chat):
 def test_a_long_run_on_message_is_still_read():
     long = "ok so today was a lot, had coffee with mum, then the bus was late so i walked, got home about four, tidied the kitchen a bit, sat down with a book for an hour or so, finally fed the starter, and that was more or less it for the day really"
     assert any(d.verb == "feed" for d in told_done.deeds(long))
+
+
+def test_the_kind_of_row_picks_one_of_the_two(chat, session):
+    chat("sent that launch email to the team btw")
+    answer, _ = chat("no not the checklist, i meant the reminder")
+    assert _reminder(session, "Send the launch email").done and "“Send the launch email" in answer, answer
+    assert "- [ ] Launch email" in session.query(Entry).filter(Entry.content.like("# Harbor%")).one().content
+
+
+@pytest.mark.parametrize("said", [
+    "undo the plants one, i didnt actually water them", "wait i havent watered the plants", "untick the plants one", "i take it back, the plants arent watered",
+])
+def test_a_repeat_ticked_by_mistake_is_due_again_when_it_was(chat, session, said):
+    was = _reminder(session, "Water the houseplants").due_at
+    chat("watered the plants n sorted the passport pics")
+    chat("yes both")
+    assert _reminder(session, "Water the houseplants").due_at > was
+    answer, _ = chat(said)
+    assert _reminder(session, "Water the houseplants").due_at == was and "open again" in answer, answer
+    assert _reminder(session, "Renew the passport photos").done
+
+
+@pytest.mark.parametrize("said", [
+    "i changed my mind, the alfa pendular tickets arent booked after all", "actually i didnt book those alfa pendular tickets yet, put it back",
+    "undo the alfa pendular one, i never booked it", "put the alfa pendular tickets back, not booked yet",
+])
+def test_a_tick_is_taken_back_in_quick_words(chat, session, said):
+    chat("booked the alfa pendular tickets")
+    chat("yes")
+    assert _reminder(session, "Book the Alfa").done
+    answer, _ = chat(said)
+    assert not _reminder(session, "Book the Alfa").done and "open again" in answer, answer
+
+
+@pytest.mark.parametrize("said", ["undo the last change", "undo that", "undo the last one", "put the kettle back on the shelf", "untick the shopping"])
+def test_an_undo_of_something_else_opens_no_job(session, chat, said):
+    chat("booked the alfa pendular tickets")
+    chat("yes")
+    denial = told_undone.read(said)
+    assert not denial or not denial.deed or not told_undone.reopened(session, denial, [], lambda n: "")
+
+
+@pytest.mark.parametrize("said", ["got 2 of the 3 insurance quotes, one more to go", "done two out of three home insurance quotes", "i've got two of the insurance quotes so far, still need one more"])
+def test_a_job_part_done_stays_open(chat, session, said):
+    answer, _ = chat(said)
+    assert "Compare three home insurance quotes" in answer and "stays open" in answer, answer
+    assert not _reminder(session, "Compare three").done
+
+
+@pytest.mark.parametrize("said", ["not doing the long run tmrw, knee is dodgy", "skip tomorrows long run", "im skipping the long run this week", "cant make the long run tomorrow", "giving the long run a miss"])
+def test_a_repeat_called_off_is_skipped_once(chat, session, said):
+    was = _reminder(session, "Long run").due_at
+    answer, events = chat(said)
+    assert "“Long run, 14 km”" in answer and answer.endswith("Skip this one?") and _chips(events) == ["Skip this one", "Take it off for good"], answer
+    answer, events = chat("yes")
+    row = _reminder(session, "Long run")
+    assert row.due_at - was == timedelta(days=7) and not row.done and "skipped “long run, 14 km”" in answer.lower(), answer
+    assert next(e for e in events if e["type"] == "act")["undo"]
+
+
+def test_a_repeat_can_go_for_good(chat, session):
+    chat("not doing the long run anymore")
+    answer, _ = chat("take it off for good")
+    assert session.query(Reminder).filter(Reminder.text.like("Long run%"), Reminder.deleted_at.is_(None)).count() == 0, answer
+
+
+@pytest.mark.parametrize("said", ["cancel the dentist, not going", "im not going to the dentist after all", "not going to the dentist, too busy", "the dentist is cancelled", "the dentist got called off", "dentist is off"])
+def test_a_job_called_off_is_taken_off_after_a_yes(chat, session, said):
+    answer, events = chat(said)
+    assert "“Dentist, 8:30”" in answer and answer.endswith("Take it off your list?"), answer
+    chat("yes")
+    assert session.query(Reminder).filter(Reminder.text.like("Dentist%"), Reminder.deleted_at.is_(None)).count() == 0
+
+
+def test_a_job_called_off_and_a_no_keeps_it(chat, session):
+    chat("cancel the dentist, not going")
+    chat("no")
+    assert not _reminder(session, "Dentist").deleted_at
+
+
+@pytest.mark.parametrize("said", [
+    "not doing great today", "I'm not going to lie, the dentist was scary", "skip the intro", "cancel my gym membership", "what if i skip the long run", "should i cancel the dentist",
+    "not a fan of the dentist", "cancel that", "don't cancel the dentist", "I skipped lunch", "remind me to cancel the dentist",
+])
+def test_what_calls_nothing_off_is_not_read_so(chat, session, said):
+    answer, _ = chat(said)
+    assert "Take it off your list?" not in answer and "Skip this one?" not in answer, answer

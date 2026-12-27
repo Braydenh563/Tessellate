@@ -19,7 +19,7 @@ from tessellate.ai.composer_digest_members import kind_of, linked
 from tessellate.core.lazyre import lazy_compile
 
 #: The app's words around a note's: this many in an answer read as the notes read out one by one.
-_READ_OUT = lazy_compile(r"\b(?:you (?:wrote|said|mentioned|noted(?: down)?)(?: “| that\b)|note (?:says “|has\b))|^- “|\byou started your note\b", re.I)
+_READ_OUT = lazy_compile(r"\b(?:you (?:wrote|said|mentioned|noted(?: down)?)(?: “| that\b)|note (?:also |still )?(?:says “|has\b))|^- “|\byou started your note\b", re.I)
 #: Two of them, and more than one sentence in `SHARE`.
 RUN, SHARE = 2, 3
 _STOP = lazy_compile(r"[.!?]”?(?=\s|$)")

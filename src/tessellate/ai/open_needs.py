@@ -68,7 +68,9 @@ _LISTS = {"buy": r"shop|grocer", "read": r"\bread", "watch": r"\bwatch", "pack":
 
 
 def _list_of(verb: str) -> re.Pattern[str]:
-    return re.compile(_LISTS.get(verb, rf"\b{re.escape(verb)}"), re.IGNORECASE)
+    #: "Things to book", "bookings": a note named "A photo book of the trip" is no list of what to book.
+    said = re.escape(verb)
+    return re.compile(_LISTS.get(verb, rf"\b(?:to|still) {said}\b|\b{said}(?:ing)? list\b|\b{said}ings\b|^\W*{said}(?:ing)?\W*$"), re.IGNORECASE)
 
 
 def on_a_list_or_nowhere(verb: str, notes: list[dict]) -> bool:
@@ -76,6 +78,16 @@ def on_a_list_or_nowhere(verb: str, notes: list[dict]) -> bool:
     with no box still answer."""
     opens = (str(n.get("content") or "").lstrip("# \n").split("\n", 1)[0] for n in notes)
     return open_jobs.is_errand(verb) and not any(_list_of(verb).search(line) for line in opens)
+
+
+#: Doings that ask for every open thing ("what have I not done yet"), or for no job at all.
+_ANY_DOING = frozenset({"do", "finish", "complete", "tick", "sort", "remember", "know", "say", "write", "learn", "decide", "tell", "be", "see"})
+
+
+def doing(said: str) -> str:
+    """The plain form of the one doing asked after ("booked" is "book"); empty for one that asks for everything."""
+    verb = promises_deeds.base(said)
+    return "" if verb in _ANY_DOING else verb
 
 
 def still_to(session: Session, verb: str, title) -> list[dict]:  # noqa: ANN001
@@ -87,6 +99,9 @@ def still_to(session: Session, verb: str, title) -> list[dict]:  # noqa: ANN001
     kind = promises_deeds.kind(verb)
 
     def fits(item: dict) -> bool:
+        #: "Want to read: The Overstory, Tomorrow and Piranesi" is a list of its own, which its note answers title by title.
+        if re.match(rf"{re.escape(verb)}\w*:", item["text"], re.I):
+            return False
         if item["kind"] == "checklist" and named.search(title_of(item)):
             return True
         verbs = item.get("deeds") or {open_jobs.verb_and_words(open_jobs.plan_words(item["text"]) or item["text"])[0]}
@@ -96,7 +111,7 @@ def still_to(session: Session, verb: str, title) -> list[dict]:  # noqa: ANN001
         return item["where"].removeprefix("in ")
 
     found = [i for i in task_acts.open_items(session, title) if fits(i)]
-    return open_jobs.joined([*found, *_not_done_since(session, open_jobs.of_doing(session, verb, title))])
+    return open_jobs.joined([*found, *filter(fits, _not_done_since(session, open_jobs.of_doing(session, verb, title)))])
 
 
 def line(job: dict) -> str:

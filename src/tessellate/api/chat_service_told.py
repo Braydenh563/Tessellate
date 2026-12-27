@@ -6,7 +6,7 @@ offered as a note. The yes that keeps it is `ai/composer_offers.py`'s."""
 
 from __future__ import annotations
 
-from tessellate.ai import acts, composer, composer_frame, composer_smalltalk, task_acts, told_done, told_facts, told_undone
+from tessellate.ai import acts, composer, composer_frame, composer_smalltalk, task_acts, told_done, told_facts, told_need, told_off, told_undone
 from tessellate.core import deps
 from tessellate.core.config import user_now
 
@@ -38,12 +38,19 @@ def events(req, voice: str, seed: str) -> list[dict] | None:  # noqa: ANN001
 def done_events(req) -> list[dict] | None:  # noqa: ANN001
     """This turn's answer when the message says a job of theirs is done, with a model or none: "Mark it done?"."""
     said = req.question or ""
+    denial = told_undone.read(said)
+    if denial is None and (promise := told_need.promised(req.session, said, user_now(deps.get_config()), _title)):
+        return _offered(promise, [told_done.SAVE] if promise.endswith("?") else [])
+    if part := told_undone.part_done(req.session, said, _title):
+        return _offered(part, [])
+    if (off := told_off.read(said)) and (jobs := told_off.jobs(req.session, off, _title)):
+        return _offered(*told_off.offer(jobs, off))
     jobs, clear = told_done.matches(req.session, said, _title)
     if jobs:
         text, chips = told_done.offer(jobs, clear, said)
         asked = told_done.split_question(said)[1]
         return _offered(text, [*chips[:told_done.MOST - 1], asked] if asked else chips)
-    if denial := told_undone.read(said):
+    if denial:
         return _denied_events(req, denial)
     if told_done.ends_a_job(said) and (jobs := told_done.matches(req.session, said, _title, done=True)[0]):
         return _offered(told_done.already(jobs), [])

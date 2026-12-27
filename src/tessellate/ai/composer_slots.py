@@ -26,7 +26,7 @@ from tessellate.ai import composer_named_days, composer_covers, composer_slot_wo
 from tessellate.ai.composer_span import pair_subject as _pair_subject
 from tessellate.ai import when as when_words
 from tessellate.ai.composer_done import (  # noqa: F401  (moved; re-exported)
-    _DOING_END, _FILLER, _UNDONE, _asked_thing, _done_later, _holds, _says_verb, _stems, _verb_forms, planned,
+    _DOING_END, _FILLER, _UNDONE, _asked_thing, _done_later, _holds, _records, _stems, _verb_forms, planned,
     recorded_later,
 )
 from tessellate.core.calendar_words import MONTHS, WEEKDAYS_LOWER
@@ -350,7 +350,7 @@ def _verdict(out, view, task, verb_said: str) -> None:  # noqa: ANN001
 def _titled_sentence(views: list, verb: frozenset[str], obj):  # noqa: ANN001, ANN202
     """"Tickets £75 each, bought two" in the Concert note answers "did I buy the concert tickets" (R9-7)."""
     return next(((v, s) for v in sorted(views, key=lambda v: v.rank) for s in v.sentences
-                 if verb and not _holds(s, obj) and s.kind != "task" and _says_verb(s, verb) and _titled_holds(v, s, obj)), None)
+                 if verb and not _holds(s, obj) and s.kind != "task" and _records(s, verb) and _titled_holds(v, s, obj)), None)
 
 
 def _titled_holds(view, s, obj) -> bool:  # noqa: ANN001
@@ -372,9 +372,9 @@ def _first_did(views: list, verb: frozenset[str], obj):  # noqa: ANN001
                 continue
             if s.kind == "task":
                 task = task or (view, s)
-                if _says_verb(s, verb):
+                if _records(s, verb):
                     return view, s
-            elif _says_verb(s, verb):
+            elif _records(s, verb):
                 said = said or (view, s)
     return next(filter(None, (said, task, _titled_sentence(views, verb, obj))), None)
 
@@ -446,7 +446,7 @@ def _newest_saying(views: list, verb: frozenset[str], obj, best):  # noqa: ANN00
     if best is None or best[1].kind == "task" or not best[0].written:
         return best
     newer = [(v, s) for v in views if v.written and v.written > best[0].written
-             for s in v.sentences if s.kind != "task" and _holds(s, obj) and _says_verb(s, verb)]
+             for s in v.sentences if s.kind != "task" and _holds(s, obj) and _records(s, verb)]
     return max(newer, key=lambda vs: vs[0].written) if newer else best
 
 
@@ -514,7 +514,7 @@ def _titled_first(views: list, obj: list[str], verb: frozenset[str]):  # noqa: A
     for view in sorted(views, key=lambda v: v.rank):
         if _titled_for(view, obj):
             for s in view.sentences:
-                if _says_verb(s, verb):
+                if _records(s, verb):
                     return view, s
     return None
 

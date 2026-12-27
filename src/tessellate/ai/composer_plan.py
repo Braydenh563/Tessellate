@@ -30,7 +30,7 @@ from tessellate.ai import composer_casing
 from tessellate.ai import composer_meeting_days as meeting_days
 from tessellate.ai import composer_event_fit as event_fit
 from tessellate.ai import composer_plan_tense as tense
-from tessellate.ai import due_summary, note_rank, promises_deeds, reminder_parser
+from tessellate.ai import due_summary, note_rank, reminder_parser
 from tessellate.ai.composer_ask import rephrase
 from tessellate.ai.composer_study import Ctx, Reply, pick
 from tessellate.core import request_words, text_memo
@@ -96,7 +96,8 @@ _LEFT = lazy_compile(
     #: "what tasks do I have", "what needs doing", "my tasks" (R9-8).
     r"|what\s+(?:tasks?|to-?dos?|chores|jobs)\s+(?:do i have|have i got|are there|are open|are left)(?:\s+(?:open|left|outstanding|to do))?"
     r"|which\s+(?:of\s+)?(?:my\s+)?(?:tasks|to-?dos|items|chores)\s+(?:are|is)\s+(?:still\s+)?(?:open|left|outstanding|unfinished|undone)"
-    r"|what\s+needs\s+(?:doing|to be done|done)|(?:show|list)\s+(?:me\s+)?my\s+(?:tasks|to-?dos)|my\s+(?:tasks|to-?dos)"
+    r"|what\s+(?:(?:still|else|all)\s+)*needs\s+(?:doing|to be done|done|sorting|finishing)|(?:is there |does )?anything (?:else |left |still )*(?:needs? doing|to do)|do i (?:still )?have (?:stuff|things|jobs|anything) (?:left |still )?to do"
+    r"|(?:show|list)\s+(?:me\s+)?my\s+(?:tasks|to-?dos)|my\s+(?:tasks|to-?dos)"
     r"|what(?:'s| is| are)\s+(?:all\s+)?(?:of\s+)?(?:my|the)\s+(?:open\s+|current\s+)?(?:tasks|to-?dos))\W*$", re.I)  # L-chat-2227
 _WHEN_IS = lazy_compile(rf"^{request_words.PLAN_LEAD}when(?:'s|’s| is| are| was)\s+(?:my |the |our |this |that )?(?P<t>.+?)\W*$", re.I)
 #: The other ways to ask when a thing is: "what date is my exam", "when do I
@@ -970,7 +971,6 @@ _DOING_LEFT = lazy_compile(
     rf"^{request_words.PLAN_LEAD}what(?:(?:'s|’s|s| is| else is| have i got| do i have)?(?: still left| still| left) to"
     r"|(?: else)? (?:do|must|should) (?:i|we) (?:(?:still |also )?(?:need|have|got)(?: left)? to|still)) (?P<do>[a-z]{2,})(?: yet| still| now)?\W*$"
     rf"|^{request_words.PLAN_LEAD}what (?:have(?: ?n['’]?t| not) (?:i|we)|have (?:i|we) not) (?P<did>[a-z]{{2,}})(?: yet| still| so far)?\W*$", re.I)
-_ANY_DOING = frozenset({"do", "finish", "complete", "tick", "sort", "remember", "know", "say", "write", "learn", "decide", "tell", "be", "see"})
 
 
 def _still_to(ctx: Ctx, text: str) -> Reply | None:
@@ -978,10 +978,10 @@ def _still_to(ctx: Ctx, text: str) -> Reply | None:
     ("what's still to read" with a list of books); an errand is on a list or is nowhere."""
     #: As typed too: "what's still to book?" after a note is that same question, not one about the note's words.
     found = (_DOING_LEFT.match(text) or _DOING_LEFT.match(" ".join((ctx.asked or "").split()))) if callable(ctx.open_doing) and not ctx.open_ids else None
-    verb = promises_deeds.base(found["do"] or found["did"]) if found else ""
-    if not verb or verb in _ANY_DOING:
+    if not found or not (open_of := ctx.open_doing(found["do"] or found["did"])):
         return None
-    if not (rows := ctx.open_doing(verb)):
+    verb, rows = open_of
+    if not rows:
         return Reply(f"Nothing you have written down is still to {verb}.", empty=True) if rows is not None else None
     head = f"{realise.count_word(len(rows)).capitalize()} thing{' is' if len(rows) == 1 else 's are'} still to {verb}:"
     return Reply("\n".join([head, "", *realise.capped(rows, OPEN_LIMIT)]))
