@@ -525,6 +525,10 @@ blend.shell = () => {
     blend.shell.place();
   };
   blend.shell.fit();
+  blend.shell.keep();
+};
+//: What the frame follows once it stands: the space's name, the page on screen and the window's width.
+blend.shell.keep = () => {
   const space = $("space-current-name");
   const inSpace = () => document.documentElement.toggleAttribute("data-space", space.textContent.trim() !== "All spaces");
   blend.watch(space, { childList: true, characterData: true, subtree: true }, inSpace);

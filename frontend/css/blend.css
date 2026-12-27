@@ -3488,7 +3488,7 @@
     display: none;
     box-sizing: border-box;
     width: 15rem;
-    padding: 1.75rem 0 1.5rem 0.5rem;
+    padding: 1.75rem 0.5rem 1.5rem;
     overflow-y: auto;
     background: var(--rail-ground);
     scrollbar-width: none;
@@ -3512,10 +3512,10 @@
     width: 100%;
     min-height: var(--control-h-body);
     margin: 0;
-    padding: 0 1.25rem 0 0.75rem;
+    padding: 0 0.75rem;
     background: none;
     border: 0;
-    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+    border-radius: var(--radius-md);
     box-shadow: none;
     color: var(--ink);
     font-size: var(--text-base);
@@ -11842,10 +11842,10 @@
   cursor: pointer;
 }
 :root[data-design="blend"] #conversation-list > li[data-at].active-conv:not(#glide) {
-  margin-left: 0.5rem;
-  padding-left: 0.5rem;
+  margin-inline: 0.5rem;
+  padding-inline: 0.5rem 0.75rem;
   background: var(--ground);
-  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+  border-radius: var(--radius-md);
 }
 :root[data-design="blend"] #conversation-list > li[data-at] > .conv-title:not(#glide) {
   display: flex;
@@ -12973,22 +12973,6 @@
   :root[data-design="blend"] #chat-sidebar > .sidebar-collapse-toggle:not(#glide) {
     display: none;
   }
-  :root[data-design="blend"] #conversation-list > li[data-at].active-conv::before,
-  :root[data-design="blend"] #conversation-list > li[data-at].active-conv::after {
-    content: "";
-    position: absolute;
-    top: -14px;
-    right: 0;
-    left: auto;
-    width: 14px;
-    aspect-ratio: 1;
-    background: radial-gradient(circle at 0 0, transparent 13.5px, var(--ground) 14px);
-    pointer-events: none;
-  }
-  :root[data-design="blend"] #conversation-list > li[data-at].active-conv::after {
-    top: 100%;
-    background: radial-gradient(circle at 0 100%, transparent 13.5px, var(--ground) 14px);
-  }
 }
 @media (min-width: 600px) and (max-width: 1099.98px) {
   :root[data-design="blend"] body[data-tab="chat"] > .blend-line.blend-line {
@@ -13250,7 +13234,7 @@
   position: static;
   gap: 0;
   box-sizing: border-box;
-  padding: 1.75rem 0 1.5rem 0.5rem;
+  padding: 1.75rem 0.5rem 1.5rem;
   background: var(--rail-ground);
   scrollbar-width: none;
 }
@@ -13278,7 +13262,7 @@
   min-height: var(--control-h-body);
   padding: 0 0.75rem;
   background: none;
-  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+  border-radius: var(--radius-md);
   color: var(--ink);
   font-size: var(--text-base);
   font-weight: 400;
@@ -14922,7 +14906,7 @@
     height: 100dvh;
     max-height: none;
     margin: 0;
-    padding: 0 0 1.5rem 0.5rem;
+    padding: 0 0.5rem 1.5rem;
     overflow: hidden auto;
     background: var(--rail-ground);
     border: 0;
@@ -14968,10 +14952,10 @@
   width: 100%;
   min-height: var(--control-h-row);
   margin: 0 0 0.5rem;
-  padding: 0.625rem 1rem 0.625rem 0.5rem;
+  padding: 0.625rem 0.5rem;
   background: var(--ground);
   border: 0;
-  border-radius: var(--radius-md) 0 0 var(--radius-md);
+  border-radius: var(--radius-md);
   box-shadow: none;
   color: var(--ink);
   font-family: var(--own-words);
@@ -15172,9 +15156,6 @@
   display: none;
 }
 @media (min-width: 820px) {
-  :root[data-design="blend"] #doc-sidebar .doc-item.active:not(#glide):not(#glide) {
-    border-radius: var(--radius-md) 0 0 var(--radius-md);
-  }
   /* The way out at the head of the column goes there. */
   :root[data-design="blend"] #doc-sidebar #doc-browse-all:not(#glide):not(#glide) {
     display: none;
@@ -16083,7 +16064,162 @@
   background: color-mix(in srgb, var(--ground) max(78%, calc(var(--glass-opacity) * 100%)), transparent);
   backdrop-filter: var(--glass-filter-float);
 }
+/* === a tablet held upright: what is said, then the land across the whole page ========================================= */
+@media (min-width: 820px) and (max-width: 1099.98px) and (orientation: portrait) {
+  :root[data-design="blend"] .blend-today.blend-today.blend-today {
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+    gap: 1.5rem 0;
+  }
+  :root[data-design="blend"] .blend-today.blend-today > .blend-floor {
+    grid-area: 2 / 1;
+  }
+}
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  :root[data-design="blend"] body[data-tab="dashboard"] > .blend-line {
+    column-gap: 0.75rem;
+  }
+}
 /* === a column's words start where its heading does ==================================================================== */
 :root[data-design="blend"] #dash-grid .digest-day-lines:not(#glide) {
   margin-inline-start: -1.2rem;
+}
+:root[data-design="blend"] #dash-grid .digest-widget:not(#glide) {
+  padding-inline: 0;
+}
+:root[data-design="blend"] #dash-grid .digest-widget .digest-day-lines:not(#glide) {
+  margin-inline-start: -0.4rem;
+}
+
+/* === a document's styles, and its printing ============================================================================ */
+/* The list is the styles themselves, each in its own hand: the ground under a row is the pointer's. */
+:root[data-design="blend"] .doc-styles-card .doc-styles-pick:not(#glide, :hover) {
+  background: none;
+}
+:root[data-design="blend"] .doc-styles-card .doc-styles-pick:not(#glide) {
+  margin-inline-start: -0.75rem;
+  padding-inline: 0.75rem;
+}
+:root[data-design="blend"] .doc-styles-card .doc-styles-line > .quiet:not(#glide):disabled {
+  display: none;
+}
+/* Room at the sides for the first row's ring, which the scrolling box would cut. */
+:root[data-design="blend"] .doc-styles-card > .doc-styles-body:not(#glide) {
+  margin-inline: -1.125rem;
+  padding-inline: 1.125rem;
+}
+:root[data-design="blend"] .doc-print-form > .setting-check:not(#glide) {
+  padding-inline: 0;
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] .modal-overlay:has(> .doc-print-card, > .doc-styles-card) {
+    padding: 0;
+  }
+  :root[data-design="blend"] .modal-overlay > .doc-print-card:not(#glide) {
+    width: 100%;
+    max-width: none;
+    margin: auto 0 0;
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  :root[data-design="blend"] .modal-overlay > .doc-styles-card:not(#glide) {
+    width: 100%;
+    max-width: none;
+    margin: auto 0 0;
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+}
+
+/* === Find's answer, and a meeting ====================================================================================== */
+:root[data-design="blend"] .finder-card .finder-answer:not(#glide) {
+  flex-wrap: wrap;
+  gap: 0.5rem 0;
+  padding-inline: 1.5rem;
+}
+:root[data-design="blend"] .finder-card .finder-answer > .finder-answer-open:not(#glide) {
+  white-space: nowrap;
+}
+@media (min-width: 820px) {
+  /* A meeting is a page: it has the window to itself, and what is typed is on the page's own ground. */
+  :root[data-design="blend"] #sheet-meeting.sheet-page {
+    padding: 0;
+  }
+  :root[data-design="blend"] #sheet-meeting.sheet-page > .meeting-page:not(#glide) {
+    height: 100%;
+    max-height: none;
+    padding: 1rem clamp(1.5rem, 4.5vw, 4rem) 0;
+    border-radius: 0;
+  }
+  :root[data-design="blend"] #sheet-meeting .mp-main textarea:not(#glide) {
+    padding-inline: 0;
+    background: none;
+    font-family: var(--own-words);
+    font-size: var(--text-lg);
+    line-height: 1.5;
+  }
+  :root[data-design="blend"] #sheet-meeting .mp-main textarea:not(#glide):focus {
+    border-color: transparent;
+    outline: none;
+    box-shadow: none;
+  }
+}
+
+/* === a form's rows ==================================================================================================== */
+:root[data-design="blend"] .modal-card .date-field > .select-opener:not(#glide) {
+  justify-content: flex-start;
+  text-align: start;
+}
+:root[data-design="blend"] .contact-form > .setting-check:not(#glide) {
+  padding-inline: 0;
+}
+@media (max-width: 599.98px) {
+  /* Beside its label a field had half the sheet, and cut the date it held. */
+  :root[data-design="blend"] .modal-card .inbox-body > .prop-row:not(#glide) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+    margin-bottom: 0.5rem;
+  }
+  :root[data-design="blend"] .modal-card .inbox-body > .prop-row > .prop-key:not(#glide) {
+    flex: none;
+  }
+  :root[data-design="blend"] .modal-card .inbox-body > .prop-row > .prop-value:not(#glide) {
+    flex: none;
+    width: 100%;
+  }
+  :root[data-design="blend"] .modal-card .inbox-body > .prop-row > .date-field:not(#glide) {
+    flex: none;
+    width: 100%;
+  }
+}
+
+/* === a row that runs past its edge ======================================================================================
+   The arrow stands on a touch screen as it does beside a pointer (the owner, 2026-12-27: "no edge arrows for click scroll").
+   It covered the last word there, so the row now fades out before the arrow begins, as it does for a pointer. */
+:root[data-design="blend"] .scroll-row-arrow:not(#glide)::before {
+  content: none;
+}
+@media (hover: none) {
+  :root[data-design="blend"] button.scroll-row-arrow.icon-only:not([hidden], [disabled]) {
+    display: flex;
+    width: 2.25rem;
+    height: var(--target-min);
+    background: none;
+  }
+  :root[data-design="blend"] .scroll-row:not(#glide) {
+    scroll-padding-inline: 2.75rem;
+  }
+  :root[data-design="blend"] .scroll-row.fade-end:not(#glide) {
+    mask-image: linear-gradient(to right, #000 calc(100% - 3.5rem), transparent calc(100% - 2rem));
+  }
+  :root[data-design="blend"] .scroll-row.fade-start:not(#glide) {
+    mask-image: linear-gradient(to left, #000 calc(100% - 3.5rem), transparent calc(100% - 2rem));
+  }
+  :root[data-design="blend"] .scroll-row.fade-start.fade-end:not(#glide) {
+    mask-image: linear-gradient(to right, transparent 2rem, #000 3.5rem, #000 calc(100% - 3.5rem), transparent calc(100% - 2rem));
+  }
+}
+/* The ring keeps to the row it marks, so the row under it is no taller than its neighbours. */
+:root[data-design="blend"] #settings-modal > .modal-card.card #settings-nav button[data-section]:focus-visible {
+  outline-offset: -2px;
 }
