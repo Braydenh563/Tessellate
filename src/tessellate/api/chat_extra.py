@@ -412,12 +412,19 @@ def _told_rows(session: Session, probes: tuple[str, ...], only: set[int] | None 
     return [{"id": i, "content": text, "created_at": _wall(made), "edited_at": _wall(changed), "brought": brought} for i, text, made, changed, brought in found if made]
 
 
-def _of_another(session: Session, ask: told_when.Ask, older: str, cited: set[int], today: date) -> tuple[str, list[dict]] | None:
-    """An older answer that gives as mine the day of somebody else's doing is replaced."""
-    if not (ask.mine and cited and told_days.dated(older)):
+def _never(session: Session, ask: told_when.Ask, older: str, cited: set[int], today: date) -> tuple[str, list[dict]] | None:
+    """An older answer that gives a day to a thing no note tells as done, or to somebody else's, is replaced. The notes it
+    cites are read first; the whole notebook only when those give it nothing, so no note of one's own is passed over.
+    No words: another note may tell it, so the older answer goes and the notebook is read."""
+    if not (cited and told_days.dated(older)):
         return None
-    theirs = told_when.only_anothers(ask, _told_rows(session, told_when.probes(ask), cited))
-    return told_days.of_another(theirs, today) if theirs else None
+    probes = told_when.probes(ask)
+    if not told_when.never_told(ask, _told_rows(session, probes, cited)):
+        return None
+    if not (found := told_when.never_told(ask, _told_rows(session, probes))):
+        return "", []
+    note, theirs = found
+    return (told_days.of_another if theirs else told_days.not_done)(note, today)
 
 
 def _stands(session: Session, ask: told_when.Ask, older: str, cited: set[int]) -> bool:
@@ -444,10 +451,10 @@ def _told(session: Session, ask: told_when.Ask, since: date | None, until: date 
 
 def _instead(session: Session, ask: told_when.Ask, since: date | None, until: date | None, now: datetime, instead_of: tuple[str, set[int]] | None) -> tuple[tuple[str, list[dict]] | None, tuple[str, set[int]] | None]:
     """What the notes say, and the older answer it must add something to; None for that where the older one gave
-    somebody else's day, which is replaced outright."""
+    somebody else's day or one of a thing not done, which is replaced outright."""
     older, cited = instead_of or ("", set())
-    if theirs := _of_another(session, ask, older, cited, now.date()):
-        return theirs, None
+    if never := _never(session, ask, older, cited, now.date()):
+        return (never, None) if never[0] else (_told(session, ask, since, until, now), None)
     if _stands(session, ask, older, cited):
         return None, None
     return _told(session, ask, since, until, now, older), instead_of
@@ -458,8 +465,12 @@ def told_when_events(session: Session, question: str, now: datetime, as_of: bool
     note was written (`ai/told_when.py`). None when it is another reader's, or when the answer it would stand
     `instead_of`, with the notes that cites, already says when."""
     asked = understand(question, now)
-    if as_of or (ask := told_when.read(undated(question, asked) or question)) is None:
+    if as_of:
         return None
+    if (ask := told_when.read(undated(question, asked) or question)) is None:
+        return _not_begun(session, question, now, instead_of)
+    if ask.unit and instead_of and ask.unit[:-1] not in instead_of[0]:
+        instead_of = "", set()  # "how many months" is not answered by a date
     try:
         said, stands = _instead(session, ask, asked.since, asked.until, now, instead_of)
     except Exception:  # noqa: BLE001  # the older readers answer
@@ -472,6 +483,14 @@ def told_when_events(session: Session, question: str, now: datetime, as_of: bool
         return None
     frame = {"note_ids": [r["note_id"] for r in said[1]], "subject": told_when.subject(ask, question), "ask": question, "person": "", "dates": [], "window": [], "items": []}
     return [{"type": "answer", "delta": said[0]}, _cites_event(said[1]), {"type": "frame", "frame": frame}]
+
+
+def _not_begun(session: Session, question: str, now: datetime, instead_of: tuple[str, set[int]] | None) -> list[dict] | None:
+    """"How long have I been running" answered by "Haven't started running yet" says it has not begun."""
+    if not (instead_of and (ask := told_when.habit(question))):
+        return None
+    said = _never(session, ask, *instead_of, now.date())
+    return [{"type": "answer", "delta": said[0]}, _cites_event(said[1])] if said and said[0] else None
 
 
 def _titled(text: str) -> bool:

@@ -29,7 +29,7 @@ from tests.test_private_sealed_columns import PASSWORD
 NOW = datetime(2026, 12, 26, 12, 0)
 #: How an answer may be built once each quote is an “”: nothing else is said, so no day of the thing itself can be.
 _LINK = r"(?P<{0}>\[(?:Your n|N|n)ote(?: “”)? of (?P<{0}day>[^\]]+)\]\(#/notes/(?P<{0}id>\d+)\))(?:, changed on [^,:]+)?"
-_AGO = r"(?P<{0}ago>today|yesterday|\d+ days ago(?:, about [\w ]+ (?:months?|years?))?)"
+_AGO = r"(?P<{0}ago>today|yesterday|\d+ days ago(?:, about [\w ]+ (?:weeks?|months?|years?))?)"
 _ONE = re.compile(rf"{_LINK.format('a')},? says “”\.? You (?:wrote that|added that note) {_AGO.format('a')}\.")
 _NEAR = re.compile(rf"The (?:nearest|earliest that comes near) is your {_LINK.format('a')}: “”\.? "
                    rf"You (?:wrote that|added that note) {_AGO.format('a')}\.")
@@ -529,3 +529,69 @@ def test_anothers_event_is_not_mine(client, keep, question, note):
 @pytest.mark.parametrize("question, note", [("when was I given the watch", "Mum gave me her watch today."), ("when did I get the ring", "Mum gave me a photo of the ring.")])
 def test_what_names_me_is_not_somebody_elses(client, keep, question, note):
     assert "somebody else" not in _asked(client, keep, question, note)
+
+
+@pytest.mark.parametrize("own", ["We got married today. Best day.", "We got married three years ago today", "Our anniversary. Ten years married."])
+@pytest.mark.parametrize("question", ["when did i get married", "how long have we been married"])
+def test_my_own_note_is_not_passed_over_for_anothers(client, keep, own, question):
+    keep(own, "2024-05-04")
+    keep("Daisy got married today.", "2024-08-10")
+    answer = _chat(client, question)
+    assert own.split(".")[0] in answer and "somebody else" not in answer, answer
+
+
+@pytest.mark.parametrize("question, notes, wanted", [
+    ("since when have i had a job", ("Started my new job today.", "Sam's brother quit his job."), "Started my new job today."),
+    ("since when have i worked at Brightwell", ("Started at Brightwell today.", "Did some work in the shed."), "Started at Brightwell today."),
+    ("since when have i been married", ("We got married today.", "Daisy got married today."), "We got married today."),
+])
+def test_since_when_reads_as_how_long(client, keep, question, notes, wanted):
+    answer = _asked(client, keep, question, *notes)
+    assert wanted in answer and "you started your" not in answer and "shed" not in answer, answer
+
+
+@pytest.mark.parametrize("question, note, day, count", [
+    ("how many months have i had the bike", "Bought a bike today.", "2026-06-03", "about seven months"),
+    ("how many months have i had the tortoise", "Adopted a tortoise today.", "2024-02-29", "about 34 months"),
+    ("how many weeks have i had the bike", "Bought a bike today.", "2026-06-03", "about 29 weeks"),
+])
+def test_a_count_is_given_in_what_was_asked_for(client, keep, question, note, day, count):
+    keep(note, day)
+    answer = _chat(client, question)
+    assert count in answer, answer
+
+
+def test_the_thing_still_had_is_the_one_spoken_of(client, keep):
+    for day, text in (("2025-01-05", "Bought a bike."), ("2025-06-05", "Gave the bike away."), ("2026-03-05", "Bought a new bike today.")):
+        keep(text, day)
+    answer = _chat(client, "how long have i had the bike")
+    assert answer.startswith("[Your note of 5 March]") and "Bought a new bike today." in answer, answer
+
+
+@pytest.mark.parametrize("thing, note", [
+    ("boiler", "Got a quote for the boiler."), ("caravan", "Got the email: the caravan is delayed."),
+    ("allotment", "Got a phone call about the allotment."), ("kettle", "Got the kettle descaled."),
+])
+def test_getting_something_about_a_thing_counts_no_days(client, keep, thing, note):
+    answer = _asked(client, keep, f"how long have we had the {thing}", note)
+    assert "days ago" not in answer, answer
+
+
+@pytest.mark.parametrize("thing, note", [
+    ("dog", "Got home with a dog today."), ("house", "Got the keys to the house today."),
+    ("boiler", "Got a new boiler fitted today."), ("skis", "Got a pair of skis today."),
+])
+def test_a_getting_said_another_way_still_counts(client, keep, thing, note):
+    answer = _asked(client, keep, f"how long have we had the {thing}", note)
+    assert "days ago" in answer, answer
+
+
+@pytest.mark.parametrize("question, note", [
+    ("when did i quit my job", "Might quit my job if this carries on"),
+    ("when did we buy a house", "Good thing you didn't buy the house after all"),
+    ("how long since the wedding", "You were planning the wedding"),
+    ("how long have i been running", "Haven't started running yet"),
+])
+def test_what_has_not_happened_gives_no_day(client, keep, question, note):
+    answer = _asked(client, keep, question, note)
+    assert answer.startswith("Your notes do not say") and "days ago" not in answer and "months ago" not in answer, answer

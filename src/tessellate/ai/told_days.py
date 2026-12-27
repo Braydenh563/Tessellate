@@ -81,11 +81,16 @@ def as_told(note: dict, lines: list[tuple[int, bool, str, str]], at: int, level:
     return Told(day, note, words, level, turn, realise.cut_title(title, 60), ON_THE_DAY.search(lines[at][2]) is not None)
 
 
-def _since(day: date, today: date) -> str:
+def _since(day: date, today: date, unit: str = "") -> str:
     """"206 days ago, about seven months": the count is the note's, never the event's."""
     gap = max((today - day).days, 0)
     months = round(gap / 30.44)
-    about = realise.counted(months, "month") if months < 12 else realise.counted(round(gap / 365.25), "year")
+    if unit == "weeks" and gap >= 14:
+        about = realise.counted(gap // 7, "week")
+    elif months < 12 or unit == "months":
+        about = realise.counted(months, "month")
+    else:
+        about = realise.counted(round(gap / 365.25), "year")
     return ("today", "yesterday")[gap] if gap < 2 else f"{gap:,} days ago" + (f", about {about}" if months > 1 else "")
 
 
@@ -100,12 +105,12 @@ def _named(it: Told, today: date) -> str:
     return f"ote{name} of {day_said(it.day, today)}](#/notes/{it.note['id']}){changed}"
 
 
-def _wrote(it: Told, today: date) -> str:
-    return f"{_quoted(it.words)} {'You added that note' if it.note.get('brought') else 'You wrote that'} {_since(it.day, today)}."
+def _wrote(it: Told, today: date, unit: str = "") -> str:
+    return f"{_quoted(it.words)} {'You added that note' if it.note.get('brought') else 'You wrote that'} {_since(it.day, today, unit)}."
 
 
-def _row(it: Told, today: date) -> str:
-    return f"- [N{_named(it, today).rstrip(',')}, {'added' if it.note.get('brought') else 'written'} {_since(it.day, today)}: {_quoted(it.words)}"
+def _row(it: Told, today: date, unit: str = "") -> str:
+    return f"- [N{_named(it, today).rstrip(',')}, {'added' if it.note.get('brought') else 'written'} {_since(it.day, today, unit)}: {_quoted(it.words)}"
 
 
 def chosen(found: list[Told], last: bool) -> tuple[list[Told], list[Told]]:
@@ -130,26 +135,32 @@ def _beside(found: list[Told], lead: Told, since: bool) -> list[Told]:
     return rest if len(rest) < SHOWN else [t for t in rest if t.level > NAMED or t.turn and t.day >= lead.day]
 
 
-def say(story: list[Told], beside: list[Told], more: int, today: date, *, says: bool = True, first: bool = False) -> tuple[str, list[dict]]:
+def say(story: list[Told], beside: list[Told], more: int, today: date, *, says: bool = True, first: bool = False, unit: str = "") -> tuple[str, list[dict]]:
     """The notes that tell of it, those beside them and how many more there are, with the rows it cites."""
     cited = [{"note_id": t.note["id"], "sentence": t.words, "tells": t.level == TELLS} for t in (*story, *beside)]
     if not says:
         lead = max(story, key=lambda t: (t.on_the_day, t.day)) if not first else story[0]
         beside = [t for t in (*story, *beside) if t is not lead]
         which = "earliest that comes near" if first and beside else "nearest"
-        said = f"The {which} is your [n{_named(lead, today).rstrip(',')}: {_wrote(lead, today)}"
+        said = f"The {which} is your [n{_named(lead, today).rstrip(',')}: {_wrote(lead, today, unit)}"
     elif len(story) == 1:
-        said = f"[Your n{_named(story[0], today)} says {_wrote(story[0], today)}"
+        said = f"[Your n{_named(story[0], today)} says {_wrote(story[0], today, unit)}"
     else:
-        said = "Your notes say, oldest first:\n\n" + "\n".join(_row(t, today) for t in story)
+        said = "Your notes say, oldest first:\n\n" + "\n".join(_row(t, today, unit) for t in story)
     if beside:
-        said += "\n\nAlso in your notes:\n\n" + "\n".join(_row(t, today) for t in beside)
+        said += "\n\nAlso in your notes:\n\n" + "\n".join(_row(t, today, unit) for t in beside)
     return said + (f"\n\n{realise.counted(more, 'more note').capitalize()} {'mentions' if more == 1 else 'mention'} it." if more else ""), cited
 
 
 def of_another(it: Told, today: date) -> tuple[str, list[dict]]:
     """Every note that has it says it of somebody else: theirs is shown, and no day is called mine."""
     said = f"{_SAYS_NOT} when that was for you. The nearest is somebody else's, in your [n{_named(it, today).rstrip(',')}: {_quoted(it.words)}"
+    return said, [{"note_id": it.note["id"], "sentence": it.words}]
+
+
+def not_done(it: Told, today: date) -> tuple[str, list[dict]]:
+    """Every note that has it only plans, fears or denies it: it is shown, and no day is called the doing's."""
+    said = f"{_SAYS_NOT} that this has happened. The nearest is your [n{_named(it, today).rstrip(',')}: {_quoted(it.words)}"
     return said, [{"note_id": it.note["id"], "sentence": it.words}]
 
 

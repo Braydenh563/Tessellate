@@ -88,7 +88,7 @@ _NO_OWNER = frozenset("today's yesterday's tonight's it's that's here's there's 
 #: With no thing named a state is told by what says it in so many words: "Started the washing machine and left for
 #: work" starts no job and ends no home, and "Booked the venue for the wedding" is no wedding.
 _ITSELF = {
-    "married": lazy_compile(r"\b(?:got married|been married|married (?:today|yesterday|this|last|in|on|to|at|for|since)|our wedding (?:day|was)|wedding day|the wedding was (?:today|yesterday)|wed (?:today|yesterday))\b", re.I),
+    "married": lazy_compile(r"\b(?:got married|been married|married (?:today|yesterday|this|last|in|on|to|at|for|since)|our wedding (?:day|was)|wedding day|the wedding was (?:today|yesterday)|wed (?:today|yesterday)|(?:our|my) (?:wedding )?anniversary|years? married)\b", re.I),
     "engaged": lazy_compile(r"\b(?:got engaged|engaged (?:today|yesterday|this|last|to|since)|proposed)\b", re.I),
     "worked": lazy_compile(
         r"\b(?:(?:started|beg[au]n|joined) (?:(?:at|my|the|a|new) )*(?:job|work(?:ing)?(?! (?:on|out|through|from)\b))|first day (?:at|in|as|of work)|started (?:at|as) (?!\d|the (?:top|bottom|end)\b))\b", re.I)}
@@ -98,7 +98,7 @@ _ENDED = {
     "worked": lazy_compile(r"\b(?:left (?:my |the )?job|resigned|retired|last (?:day|shift) at)\b", re.I)}
 #: "Got annoyed about the printer", "the printer got jammed", "started the washing machine": it was had already.
 _HAD_ALREADY = lazy_compile(
-    r"\b(?:got|gets?|getting) (?!(?:delivered|installed|adopted|fitted)\b)(?:\w+ed\b(?! (?:a|an|the|our|my|some|\d))|(?:\w+ )?(?:about|at|with|by|of|for|on|to)\b)"
+    r"\b(?:got|gets?|getting) (?!(?:delivered|installed|adopted|fitted|home with|back with)\b)(?:\w+ed\b(?! (?:a|an|the|our|my|some|\d))|(?:\w+ )?(?:about|at|with|by|of|for|on|to)\b)"
     r"|\bstart(?:s|ed|ing)? (?:the|my|our) (?!(?:new|job|role|course)\b)", re.I)
 #: The most notes read word by word: a dog walked daily for years is counted, not read whole.
 _READ = 300
@@ -120,6 +120,7 @@ class Ask:
     counted: bool = False  #: "how many days since the exam": a day the note states is counted by the calculator
     state: str = ""  #: "married", "worked": what `ends` is the end of, with no thing named
     so_long: bool = False  #: "how long have I been married": told by the state's own words (`_ITSELF`)
+    unit: str = ""  #: "how many months": what the count is asked in
 
 
 def _plain(text: str) -> str:
@@ -158,6 +159,24 @@ def _words(text: str) -> list[str]:
     return _WORD.findall(text)
 
 
+_SINCE_WHEN = lazy_compile(r"^(?P<lead>.{0,60}?)\bsince when (?:have|'ve) (?P<who>i|we) (?=(?:had|owned|known|lived|worked|been(?! (?:writing|noting|keeping)\b))\b)", re.I)
+
+
+def as_how_long(question: str) -> str:
+    """"Since when have I had a job" is "how long have I had a job", to every reader."""
+    return _SINCE_WHEN.sub(r"\g<lead>how long have \g<who> ", question)
+
+
+_COUNTED_IN = lazy_compile(r"\bhow many (days|weeks|months|years)\b", re.I)
+_HABIT = lazy_compile(rf"^{_TOLD}?{_LONG}? ?(?:how long )?have (?:i|we) been (?P<doing>\w+ing)\b", re.I)
+
+
+def habit(question: str) -> Ask | None:
+    """"How long have I been running": no date to tell, but a note may say it has not begun."""
+    found = _HABIT.match(_LEAD.sub("", " ".join(str(question or "").split())))
+    return Ask(frozenset(), (_key(found["doing"]),), mine=True) if found else None
+
+
 def _asked(question: str) -> tuple[re.Match[str] | None, str]:
     """The question taken apart, and as typed."""
     plain = " ".join(str(question or "").replace("’", "'").split())
@@ -192,7 +211,8 @@ def read(question: str) -> Ask | None:
         ask = _done(words, (asked["aux"] or "").lower())
         ask = ask and replace(ask, last="last" in words, began=_key("start") in ask.acts or "first" in words,
                               counted=bool(asked["since"]) and said.startswith(("the ", "my ", "our ")))
-    return ask and _of_whom(ask, words)
+    counted_in = _COUNTED_IN.search(plain)
+    return ask and replace(_of_whom(ask, words), unit=counted_in[1].lower() if counted_in else "")
 
 
 _ARTICLES = (["the"], ["a"], ["an"])
@@ -369,6 +389,40 @@ def _was_had(ask: Ask, clause: str) -> bool:
     return bool(ask.thing) and _key("get") in ask.acts and _HAD_ALREADY.search(clause) is not None
 
 
+#: "Got a quote for the boiler" got a quote: what follows one of these is no longer what was got.
+_PUTS_ELSEWHERE = frozenset("for about of from on with at to in into by".split())
+#: "A pair of skis" and "the keys to the house" are the skis and the house.
+_STILL_THE_THING = frozenset((("pair", "of"), ("set", "of"), ("couple", "of"), ("hold", "of"), ("delivery", "of"), ("keys", "to"), ("key", "to"), ("home", "with"), ("back", "with")))
+#: "Got the kettle descaled": something done to what was had, unless it is how it arrived.
+_ARRIVED = frozenset("delivered installed adopted fitted named called used".split())
+
+
+def _got_something_else(ask: Ask, clause: str) -> bool:
+    """Whether every "got" or "bought" of the clause takes something other than the thing."""
+    if not (ask.thing and _key("get") in ask.acts):
+        return False
+    words = _words(clause)
+    keys = [*map(_key, words)]
+    getting = [i for i, k in enumerate(keys) if k in _family("get") and k != ask.thing[-1]]
+    #: "The sofa we got" names it first.
+    if not getting or ask.thing[-1] in keys[: getting[0]]:
+        return False
+    return not any(_takes(ask, words, i) for i in getting)
+
+
+def _takes(ask: Ask, words: list[str], verb: int) -> bool:
+    before = words[verb].lower()
+    for i in range(verb + 1, len(words)):
+        low = words[i].lower()
+        if low in _PUTS_ELSEWHERE and (before, low) not in _STILL_THE_THING:
+            return False
+        if _key(low) == ask.thing[-1]:
+            after = words[i + 1].lower() if i + 1 < len(words) else ""
+            return not (after.endswith("ed") and after not in _ARRIVED)
+        before = low
+    return False
+
+
 def _not_done(ask: Ask, clause: str, box: str) -> bool:
     """A box not ticked, or a word of a thing not done that the question did not say itself."""
     return box == " " or any(_key(m[0]) not in ask.acts and m[0].lower() not in ask.typed for m in _NOT_DONE.finditer(clause))
@@ -379,7 +433,7 @@ def _level(ask: Ask, sentence: str, words: list[str], box: str) -> int:
     clause = next((c for c in _CLAUSE.split(sentence) if {_key(w) for w in _words(c)} & (ask.acts or {*ask.thing})), sentence)
     if _anothers(ask, words, _words(clause)):
         return NEAR
-    if _was_had(ask, clause):
+    if _was_had(ask, clause) or _got_something_else(ask, clause):
         return NEAR
     if _part_of(ask, sentence):
         return HALF if ask.acts and ask.thing else NEAR
@@ -434,7 +488,7 @@ def _anothers(ask: Ask, words: list[str], clause: list[str]) -> bool:
 
 def _named_before(before: list[str]) -> bool:
     """Whether the word that does it is a name: "Beth moved house"."""
-    named = [w for w in before if w.lower() not in _BETWEEN and not w.endswith("ly")][-1:]
+    named = [w for w in before if w.lower() not in _BETWEEN | {"our", "my"} and not w.endswith("ly")][-1:]
     return any(w[:1].isupper() and w.lower() not in _SMALL for w in named)
 
 
@@ -489,18 +543,29 @@ def _is_owned(ask: Ask, words: list[str]) -> bool:
     return not {_key(w) for w in owned} & {*ask.thing} - {keys[at]}
 
 
-def only_anothers(ask: Ask, rows: list[dict]) -> Told | None:
-    """The note to show when every word `rows` have on it is of somebody else's: "My brother got married" is no wedding
-    of mine."""
-    if not ask.mine:
+def never_told(ask: Ask, rows: list[dict]) -> tuple[Told, bool] | None:
+    """The note to show when every word `rows` have on it is of a thing not done, or of somebody else's ("My brother got
+    married" is no wedding of mine), and whether it is all somebody else's. None when a note may tell of it."""
+    of_it = {*(ask.thing[-1:] or ask.acts)}
+    said = []
+    for row in rows:
+        lines = list(sentences(str(row["content"] or "")))
+        said += [(row, lines, i) for i, (_, _, s, _) in enumerate(lines) if of_it & {*map(_key, _words(s))}]
+    undone = theirs = bool(said)
+    for _, lines, i in said:
+        _, _, sentence, box = lines[i]
+        clause = next((c for c in _CLAUSE.split(sentence) if of_it & {*map(_key, _words(c))}), sentence)
+        words = _words(sentence)
+        #: "Mum gave me her watch" has me in it, whoever opens it.
+        other = ask.mine and _anothers(ask, words, words) and not {w.lower() for w in words} & {"i", "we", "me", "us"}
+        unmade = _not_done(ask, clause, box.lower())
+        undone, theirs = undone and unmade, theirs and other
+        if not (other or unmade):
+            return None
+    if not said:
         return None
-    of_it = ask.thing[-1:] or ask.acts
-    said = [(row, s) for row in rows for _, _, s, _ in sentences(str(row["content"] or "")) if {*map(_key, _words(s))} & {*of_it}]
-    #: "Mum gave me her watch" has me in it, whoever opens it.
-    if not said or not all(_anothers(ask, w := _words(s), w) and not {x.lower() for x in w} & {"i", "we", "me", "us"} for _, s in said):
-        return None
-    lines = list(sentences(str(said[0][0]["content"])))
-    return as_told(said[0][0], lines, next(i for i, line in enumerate(lines) if line[2] == said[0][1]), NEAR)
+    row, lines, i = said[0]
+    return as_told(row, lines, i, NEAR), theirs and not undone
 
 
 def _speaks_of(ask: Ask, text: str) -> bool:
@@ -570,6 +635,13 @@ def _to_read(ask: Ask, notes: list[dict]) -> tuple[list[dict], int]:
     return kept or notes[-_READ:], len(notes) - len(kept or notes[-_READ:])
 
 
+def _since_it_ended(found: list[Told]) -> list[Told]:
+    """A bike given away and another bought: the one still had is the one spoken of."""
+    ended = max((t.day for t in found if t.turn == 2), default=None)
+    after = [t for t in found if ended and t.day > ended and t.level == TELLS and t.turn != 2]
+    return after or found
+
+
 def answer(asks: list[Ask], notes: list[dict], now: datetime) -> tuple[str, list[dict]] | None:
     """The words of the answer and the rows it cites, or None when no note names the thing. No words: the calculator's to answer."""
     ask, today = asks[0], now.date()
@@ -580,7 +652,7 @@ def answer(asks: list[Ask], notes: list[dict], now: datetime) -> tuple[str, list
         return None
     if all(t.words.startswith("☐") for t in found):
         return still_open(found[-1], today)
-    story, beside = chosen(found, ask.last)
+    story, beside = chosen(_since_it_ended(found) if ask.ends and not ask.last else found, ask.last)
     if ask.counted and len(story) == 1 and _STATED.search(story[0].title + " " + story[0].words):
         return "", []
-    return say(story, beside, len(found) + unread - len(story) - len(beside), today, says=max(t.level for t in story) >= HALF, first=ask.began)
+    return say(story, beside, len(found) + unread - len(story) - len(beside), today, says=max(t.level for t in story) >= HALF, first=ask.began, unit=ask.unit)

@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import agent_policy, verdicts, vocative, composer_ack, composer_dialogue, composer_intent
 from tessellate.ai import composer_digest  # noqa: F401  (tests patch composer_digest through this module)
 from tessellate.ai import card_amend, cite_marks, answer_brevity, composer_story, consent, memory, own_facts, recognise, timetravel, why
+from tessellate.ai import told_when
 from tessellate.ai import (
     acts,
     intent,
@@ -612,6 +613,8 @@ def _stream_request(body: ChatRequest, session: Session, seen: tuple | None = No
     if (body.as_of is not None or body.continue_from) and not skill:
         use_tools = False
     question, address, full_question = _asked(body, session, skill)
+    if not skill and (as_long := told_when.as_how_long(question)) != question:
+        body.question = question = as_long
     if not skill and (filled := chat_extra.slot_reply(session, question, history)) != question:
         #: A reply that filled an act's slot is that act to every reader, the typed-words readers too: "like the
         #: interesting bean note" is "Pin note 3", never a records filter "containing the interesting bean note".
