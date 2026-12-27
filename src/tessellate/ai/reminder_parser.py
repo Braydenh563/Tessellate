@@ -21,6 +21,7 @@ from tessellate.core.calendar_words import MONTH_ALT_LOWER, WEEKDAYS_LOWER
 from tessellate.ai import presets
 from tessellate.ai import recognise, recognise_reminders
 from tessellate.ai.recognise_days import ahead
+from tessellate.ai.recognise_rules import next_occurrence
 
 PRIORITIES = ("low", "normal", "high")
 
@@ -115,7 +116,29 @@ def read_by_rule(text: str, now: datetime, locale: str | None = None, *, pair: b
     if parsed is None:
         return None
     parsed["text"] = worded(parsed["text"])
+    _already_started(parsed, text, now)
     return parsed
+
+
+def _already_started(parsed: dict, text: str, now: datetime) -> None:
+    """"Every Saturday starting January", said in January, has started: the first day of the month having gone by must
+    not put the next turn a year off."""
+    month, due, rule = _STARTING_MONTH.search(text), parsed.get("due_at"), parsed.get("recurring", "none")
+    if not (month and due and rule != "none" and month[1][:3].lower() == now.strftime("%b").lower() and due.year > now.year):
+        return
+    wall = now.replace(tzinfo=due.tzinfo)
+    if "YEARLY" in rule or rule == "yearly":
+        return
+    if "MONTHLY" in rule or rule == "monthly":
+        day = due.day
+        due = due.replace(year=now.year)
+        while due <= wall:
+            due = next_occurrence(rule, due, day)
+    else:
+        step = timedelta(days=1 if rule == "daily" or "DAILY" in rule else 7)
+        while due - step > wall:
+            due -= step
+    parsed["due_at"] = due
 
 
 _VAGUE = re.compile(r"\b(?:some ?time|some ?day|whenever|eventually)\b", re.IGNORECASE)

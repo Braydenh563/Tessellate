@@ -123,9 +123,7 @@
   // Track recent wheel events over menus to prevent them from closing during 
   // momentum scrolls where the :hover state might temporarily detach.
   window.addEventListener("wheel", (event) => {
-    if (event.target.closest(".select-menu, .action-menu, .doc-dock-menu-list, .library-image-menu-list, .wb-board-menu")) {
-      window._lastMenuWheelTime = Date.now();
-    }
+    if (event.target.closest(".select-menu, .action-menu, .doc-dock-menu-list, .library-image-menu-list, .wb-board-menu")) window._lastMenuWheelTime = Date.now();
   }, { passive: true, capture: true });
 
   function closeActionMenus() {
@@ -360,9 +358,7 @@
     //: would otherwise run past its container.
     if (!escaped && opener.closest(".select-shell")) {
       const width = menu.getBoundingClientRect().width;
-      if (openerBox.left + width <= Math.min(bound.right, window.innerWidth) - 4) {
-        menu.classList.add("action-menu-start");
-      }
+      if (openerBox.left + width <= Math.min(bound.right, window.innerWidth) - 4) menu.classList.add("action-menu-start");
     }
     //: **And if flipping is not enough, leave the box entirely.** Asked for
     //: app-wide: "make sure the popup menus dont get clipped or go off the
@@ -378,9 +374,7 @@
     //: a menu that fits, and a menu that does not gets the same reparent-to-body
     //: treatment rather than being clipped.
     escapeMenuIfClipped(menu, opener);
-    if (!menu._escapedHome && !menu._escapeWired && !menu.classList.contains("submenu")) {
-      fitActionMenuInWindow(menu, opener);
-    }
+    if (!menu._escapedHome && !menu._escapeWired && !menu.classList.contains("submenu")) fitActionMenuInWindow(menu, opener);
     focusMenuItem(menu.querySelector("button"), menu);
   }
 
@@ -505,9 +499,7 @@
     let left = menuLeftFor(opener, anchor, box);
     let top = anchor.bottom + 4;
     if (left < margin) left = margin;
-    if (left + box.width > window.innerWidth - margin) {
-      left = Math.max(margin, window.innerWidth - margin - box.width);
-    }
+    if (left + box.width > window.innerWidth - margin) left = Math.max(margin, window.innerWidth - margin - box.width);
     if (top + box.height > foot - margin) {
       const above = anchor.top - 4 - box.height;
       //: **Both edges, not just the top.** This branch used to accept `above`
@@ -857,9 +849,7 @@
       let left = menuLeftFor(opener, anchor, box);
       let top = anchor.bottom + 4;
       if (left < margin) left = margin;
-      if (left + box.width > window.innerWidth - margin) {
-        left = Math.max(margin, window.innerWidth - margin - box.width);
-      }
+      if (left + box.width > window.innerWidth - margin) left = Math.max(margin, window.innerWidth - margin - box.width);
       //: The room on each side of the trigger, which is the only honest cap:
       //: a fixed figure is either smaller than the window (the reported bug) or
       //: larger than it (a menu running off the bottom).
@@ -913,9 +903,7 @@
       menu.style.left = `${Math.round(left)}px`;
       menu.style.top = `${Math.round(top)}px`;
       menu.style.zIndex = lift;
-      if (opener.closest(".select-shell")) {
-        menu.classList.toggle("action-menu-start", anchor.left + box.width <= window.innerWidth - 4);
-      }
+      if (opener.closest(".select-shell")) menu.classList.toggle("action-menu-start", anchor.left + box.width <= window.innerWidth - 4);
       //: Placed, so it may be seen (see the guard at the top of this
       //: function for what this is undoing).
       menu.style.visibility = "";
@@ -1290,9 +1278,7 @@
     }
     left = Math.max(margin, left);
     let top = anchor.top;
-    if (top + box.height > window.innerHeight - margin) {
-      top = Math.max(margin, window.innerHeight - margin - box.height);
-    }
+    if (top + box.height > window.innerHeight - margin) top = Math.max(margin, window.innerHeight - margin - box.height);
     submenu.style.left = `${Math.round(left)}px`;
     submenu.style.top = `${Math.round(top)}px`;
     submenu.classList.toggle("submenu-left", onLeft);

@@ -432,7 +432,8 @@ def date_chip(text: str, *, now: datetime, locale: str | None = None) -> dict | 
     if not text.strip():
         return None
     quoted = quoted_ranges(text)
-    for span in recognise.recognise(text, now=now, locale=locale or "en-GB"):
+    #: A repeat first: in "due at month end every month" the day is part of it.
+    for span in sorted(recognise.recognise(text, now=now, locale=locale or "en-GB"), key=lambda s: s.kind != "recurrence"):
         if span.rank or span.kind not in ("date", "datetime", "recurrence") or _inside(span.start, span.end, quoted):
             continue
         offer = next(_reminders(text, [span], now, quoted), None)

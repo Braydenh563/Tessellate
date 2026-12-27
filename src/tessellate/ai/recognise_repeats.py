@@ -41,17 +41,17 @@ _DAY_RANGE = rf"(?:{_NAMES})\s?(?:to|through|thru|till|until|-|–)\s?(?:{_NAMES
 _COUNT = r"\d{1,2}|two|three|four|five|six"
 
 #: What "every second" and "every third" count when no weekday is named: "every second day" is every other day.
-_SPELL = r"(?:day|week|month|year|morning|afternoon|evening|night)\b"
+_SPELL = r"(?:day|week|month|quarter|year|morning|afternoon|evening|night)\b"
 _NTHS = {"third": 3, "3rd": 3, "fourth": 4, "4th": 4}
 
 _SOURCES = {
     "every": (
         rf"\b(?:every|each)\s+((?:other|(?:second|2nd)(?=\s+{_SPELL}))\s+)?(?:({_COUNT}|(?:third|3rd|fourth|4th)(?=\s+{_SPELL}))\s+)?"
-        rf"(day|week|month|year|fortnight|weekday|weekend|morning|afternoon|evening|night|{WEEKDAY_ALT_LOWER}|(?:{_SHORT}){_DAY_ENDS})s?\b"
+        rf"(day|week|month|quarter|year|fortnight|weekday|weekend|morning|afternoon|evening|night|{WEEKDAY_ALT_LOWER}|(?:{_SHORT}){_DAY_ENDS})s?\b"
         r"(?:\s+on\s+the\s+(\d{1,2})(?:st|nd|rd|th))?"
     ),
-    "adverb": r"\b(daily|weekly|monthly|yearly|annually|fortnightly|nightly)\b",
-    "once": r"\bonce\s(?:a|per|every|each)\s(day|week|fortnight|month|year)\b",
+    "adverb": r"\b(daily|weekly|monthly|quarterly|yearly|annually|fortnightly|nightly)\b",
+    "once": r"\bonce\s(?:a|per|every|each)\s(day|week|fortnight|month|quarter|year)\b",
     #: "the last friday of the month", "every first monday": a weekday's place in its month (TIMELINE_PLAN 11 row 8).
     "nth_weekday": (
         r"\b(?:on\s)?(?:(every|each)\s+)?(?:the\s+)?(first|second|third|fourth|last|1st|2nd|3rd|4th)\s+("
@@ -95,7 +95,7 @@ _SOURCES = {
     ),
 }
 _COMPILED: dict[str, re.Pattern[str]] = {}
-_SAYS_REPEAT = lazy_compile(r"\b(?:every|each|once|twice|times|daily|nightly|weekly|fortnightly|monthly|yearly|annually|month)\b|days\b|weekends\b")
+_SAYS_REPEAT = lazy_compile(r"\b(?:every|each|once|twice|times|daily|nightly|weekly|fortnightly|monthly|quarterly|yearly|annually|month|quarter)\b|days\b|weekends\b")
 #: What stands before a stretch of days that is one stretch, not a habit ("away from monday to friday").
 _ONE_STRETCH = lazy_compile(r"\b(?:from|between)\s\Z")
 
@@ -344,19 +344,20 @@ def _every_rule(other: str | None, count: str | None, unit: str, monthday: str |
     named = _named_unit_rule(unit, interval)
     if named is not None:
         return named[0], words + named[1]
-    freq = {"day": "DAILY", "week": "WEEKLY", "fortnight": "WEEKLY", "month": "MONTHLY", "year": "YEARLY"}[unit]
-    interval *= 2 if unit == "fortnight" else 1
+    freq = {"day": "DAILY", "week": "WEEKLY", "fortnight": "WEEKLY", "month": "MONTHLY", "quarter": "MONTHLY", "year": "YEARLY"}[unit]
+    plural = "s" if interval > 1 and not other else ""
+    interval *= {"fortnight": 2, "quarter": 3}.get(unit, 1)
     rule = [f"FREQ={freq}"] + ([f"INTERVAL={interval}"] if interval > 1 else [])
     if monthday:
         rule.append(f"BYMONTHDAY={int(monthday)}")
-    return rule, words + unit + ("s" if interval > 1 and not other else "")
+    return rule, words + unit + plural
 
 
 def _adverb_rule(adverb: str) -> list[str]:
     """The rule for "daily", "nightly", "weekly", "fortnightly", "monthly", "yearly", "annually"."""
-    freq = {"daily": "DAILY", "nightly": "DAILY", "weekly": "WEEKLY", "fortnightly": "WEEKLY", "monthly": "MONTHLY",
+    freq = {"daily": "DAILY", "nightly": "DAILY", "weekly": "WEEKLY", "fortnightly": "WEEKLY", "monthly": "MONTHLY", "quarterly": "MONTHLY",
             "yearly": "YEARLY", "annually": "YEARLY"}[adverb]
-    rule = [f"FREQ={freq}"] + (["INTERVAL=2"] if adverb == "fortnightly" else [])
+    rule = [f"FREQ={freq}"] + ([f"INTERVAL={every}"] if (every := {"fortnightly": 2, "quarterly": 3}.get(adverb)) else [])
     return rule + (["BYHOUR=20", "BYMINUTE=0"] if adverb == "nightly" else [])
 
 

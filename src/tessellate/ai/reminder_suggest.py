@@ -19,6 +19,7 @@ from datetime import datetime, timedelta
 
 from tessellate.ai import recognise, reminder_parser
 from tessellate.ai.recognise_repeats import says_repeat
+from tessellate.ai.recognise_rules import next_occurrence
 from tessellate.core import ring_times
 from tessellate.core.sentence_end import SENTENCE_END
 
@@ -46,12 +47,14 @@ _IMPERATIVE = re.compile(
     r"^(?:call|ring|phone|text|email|message|buy|get|book|pay|send|submit|renew|take|bring|pick up|drop off|order|"
     r"cancel|schedule|return|water|finish|write|clean|fix|check|visit|post|print|pack|prepare|register|sign|"
     r"reply|file|collect|charge|back up|feed|cook|wash|tidy|organise|organize|plan|apply|update|review|plant|sow|prune|mow|put|empty|hang|"
-    r"replace|refill|top up|defrost|wrap|hand in|hand back|chase|confirm|sort|scan|upload|download|ask|tell|draft|invoice)\b",
+    r"replace|refill|top up|defrost|wrap|hand in|hand back|chase|confirm|sort|scan|upload|download|ask|tell|draft|invoice|thank|"
+    r"move|read|delete|set up|stop(?=\s+(?:the|my|our)\s)|do(?=\s+(?!not\b))|have(?=\s+(?:the|my|our)\s)|"
+    r"don'?t (?=(?:miss|be late|run out|lose)\b))\b",
     re.IGNORECASE,
 )
 #: A dated fact is a thing to be there for: "exam on 24 november at 9am", "the plumber is coming thursday".
 _EVENT = re.compile(
-    r"\b(?:is|are) (?:coming|arriving|visiting|due|on|at|starting)\b|\b(?:arrives|starts|ends|opens|closes)\b|^(?:the |my |our )?"
+    r"(?:\b(?:is|are)|\bit's) (?:coming|arriving|visiting|due|on|at|starting)\b|\b(?:arrives|starts|ends|opens|closes)\b|^(?:the |my |our )?"
     r"(?:exam|test|interview|appointment|meeting|flight|deadline|party|wedding|concert|lesson|class|dentist|doctor)\b",
     re.IGNORECASE,
 )
@@ -64,34 +67,57 @@ _PAST = re.compile(
 #: long blank run is never rescanned from every start (CodeQL 2134).
 _DANGLING = re.compile(r"\b(?:(?:before|by|until|till|on|at|from|for|between|in) the|before|by|until|till|on|at|from|for|between|in|this|next)$", re.IGNORECASE)
 _SEPARATORS = " \t\n\r\f\v,;:"
-#: Verbal negation, anywhere: what is not to be done is no duty. "n't" has no word boundary before it, so it stands
-#: outside the group (it never matched inside one: "Bins don't go out" was offered).
+#: Verbal negation; which of them refuses a duty is `_refused`'s to say, by where it stands. "n't" has no word boundary
+#: before it, so it stands outside the group.
 _NEGATED = re.compile(r"n't\b|\b(?:not|never|cannot|no need|no longer)\b|^no\b", re.IGNORECASE)
-#: A nudge in a negative's clothes, and the two other "not"s that refuse nothing.
-_NUDGE = re.compile(r"\b(?:do not|don't|dont|mustn't|must not|can't|cannot|won't) forget\b", re.IGNORECASE)
+#: A nudge in a negative's clothes ("I can't forget to"), a negated failure ("must not miss"), and two "not"s that refuse nothing.
+_NUDGE = re.compile(r"\b(?:(?:i|we)\s+)?(?:do not|don't|dont|mustn't|must not|can't|cannot|won't) forget\b", re.IGNORECASE)
+_FAILING = re.compile(r"\b(?:do not|don't|mustn't|must not|can't|cannot|won't|not|never) (?=(?:miss|be late|run out|lose)\b)", re.IGNORECASE)
+_MUSTNT = re.compile(r"\bmustn't (?=(?:miss|be late|run out|lose)\b)", re.IGNORECASE)
 _NO_LATER = re.compile(r"\bno later than\b", re.IGNORECASE)
 _NOT_ONLY = re.compile(r"\bnot only\b", re.IGNORECASE)
 _FORGET = re.compile(r"\bdon't forget\b", re.IGNORECASE)
 _QUOTED = re.compile(r'"[^"]*"|“[^”]*”')
-#: Asked of the app, not of oneself: a verb aimed at "me", the app's own things, or a new piece to be written.
+#: A first word that is a noun after all: "Book club isn't on", "Post is collected".
+_NOUN_HEAD = re.compile(r"^(?:[\w-]+ ){1,2}(?:is|are|was|were|isn't|aren't|wasn't|won't|doesn't|hasn't)\b", re.IGNORECASE)
+#: Asked of the app: aimed at "me", acting on the app's own notes and reminders, or a piece for it to draw up.
 _ASKS_APP = re.compile(
-    r"^(?:\w+ )?(?:me|us)\b|\b(?:my|the) notes?\b|\bnotes? from\b|\bremind(?:ers?|ing)\b"
-    r"|^(?:draft|write|plan) (?:a|an|my (?:day|week|month))\b",
+    r"^(?:\w+ )?me\b|\bremind(?:ing)? me\b"
+    r"|^(?:show|find|search|open|list|summari[sz]e|sort|tidy|read|download|export|delete|remove|cancel|move|change|snooze|set|stop)\b"
+    r"[^,.]*\b(?:my|the) (?:[\w-]+ )?(?:notes?|reminders?)\b"
+    r"|^(?:draft|write|plan|make) (?:a |an |my |the )?(?:plan|list|summary|outline|poem|story|day|week|month)\b",
     re.IGNORECASE,
 )
+#: A question by its shape: a question word, or an auxiliary before its subject. "May 3", "Will's", "Do the taxes" and
+#: "Have the car serviced" are a date, a name and two commands.
 _QUESTION_FIRST = re.compile(
-    r"^(?:what|who|where|when|how|why|which|whether|do|does|did|can|could|should|would|will|is|are|am|shall|may|have|has)\b",
+    r"^(?:what|who|where|when|how|why|which|whether|does|did|is|are|am|has|can|could|should|would|shall)\b(?!-)"
+    r"|^(?:may|will|do|have)\s+(?:i|we|you|he|she|they|there)\b"
+    r"|^will\s+(?:(?:it|the|my|our|this|that)\b|[\w-]+\s+(?:be|come|go|have|need|get)\b)"
+    r"|^(?:do|have)\s+(?:(?:the|my|our|these|those)\s+)?[\w-]+\s+(?:go|goes|gone|come|got|been|have|need|get|start|happen|want|still|open|close)\b",
     re.IGNORECASE,
 )
+_HAVE_DONE = re.compile(r"\s*have \w+(?:ed|en)\b", re.IGNORECASE)
 
 
 def _sentences(text: str) -> list[str]:
     return [s.strip() for s in re.split(SENTENCE_END + r"\s+|\n+", text) if s.strip()]
 
 
+def _imperative(sentence: str) -> bool:
+    """A command to oneself: the verb leads, so nothing before it says who, whether or when it was."""
+    return bool(_IMPERATIVE.match(sentence)) and not _NOUN_HEAD.match(sentence)
+
+
 def over(sentence: str) -> bool:
-    """Whether it tells of something done."""
-    return bool(_PAST.search(sentence))
+    """Whether it tells of something done. A command is ahead, whatever its object did; an intention is judged by
+    what stands before it ("I need to call the man who was here")."""
+    if _imperative(sentence):
+        return False
+    intent = _INTENT.search(sentence)
+    if intent is None:
+        return bool(_PAST.search(sentence))
+    return bool(_PAST.search(sentence[:intent.start()]) or _HAVE_DONE.match(sentence, intent.end()))
 
 
 def intends(sentence: str) -> bool:
@@ -103,16 +129,25 @@ def intends(sentence: str) -> bool:
 
 def _plain(sentence: str) -> str:
     """The sentence with its nudges read as nudges, not refusals."""
-    return _NOT_ONLY.sub("also", _NO_LATER.sub("by", _NUDGE.sub("don't forget", sentence)))
+    said = _MUSTNT.sub("must not ", _NUDGE.sub("don't forget", sentence))
+    return _NOT_ONLY.sub("also", _NO_LATER.sub("by", said))
 
 
 def _refused(sentence: str) -> bool:
-    return bool(_NEGATED.search(_FORGET.sub("", _plain(sentence))))
+    """Whether the duty itself is negated. In a command only what stands up to the verb can do that: "Take back the
+    shoes that don't fit" refuses nothing."""
+    said = _FAILING.sub("", _FORGET.sub("remember", _plain(sentence))).strip()
+    intent = _BARE_HEAD.match(said) or _INTENT.search(said)
+    if _imperative(said):
+        said = said.split()[0]
+    elif intent is not None:
+        said = " ".join([said[:intent.end()], *said[intent.end():].split()[:2]])
+    return bool(_NEGATED.search(said))
 
 
 #: Somebody's habit, or a rule with no turn to be ready for.
 _SOMEBODY = re.compile(
-    r"\b(?:i|we|he|she|they|it|you)(?:['\u2019]\w+)?\b|^(?:my |our )?(?:mum|mom|dad|everyone|everybody|people|someone|nobody)\b(?!['\u2019]s)",
+    r"\b(?:i|we|he|she|they|(?<!thank )you)(?:['\u2019]\w+)?\b|^it (?!is\b)|^(?:my |our )?(?:mum|mom|dad|everyone|everybody|people|someone|nobody)\b(?!['\u2019]s)",
     re.IGNORECASE)
 _NO_TURN = re.compile(r"\b(?:used to|stopped|cancelled|canceled|closed|shut|except|nearly|almost)\b", re.IGNORECASE)
 
@@ -140,7 +175,7 @@ def no_duty(sentence: str) -> bool:
     if declined(sentence):
         return True
     plain = _FORGET.sub("", _plain(sentence)).strip()
-    if intends(_plain(sentence)):
+    if intends(_plain(sentence)) or _imperative(plain):
         return False
     return bool(_NO_TURN.search(plain) or _TOLD.search(plain) or _SOMEBODY.search(plain))
 
@@ -229,11 +264,13 @@ def _read(sentence: str, now: datetime) -> dict | None:
     bare = _BARE_HEAD.match(sentence)
     if bare or _INTENT.search(sentence):
         task = _BARE_HEAD.sub(" ", sentence, count=1) if bare else _INTENT.sub(" ", sentence, count=1)
-        parsed = _one_time(" ".join(task.split()), now)
+        #: "I must not miss the train" is "Don't miss the train".
+        task = re.sub(r"^not (?=(?:miss|be late|run out|lose)\b)", "don't ", " ".join(task.split()))
+        parsed = _one_time(task, now)
         if parsed is None and _FORGET.search(sentence):
             #: "Don't forget to buy milk": an explicit nudge with no time is
             #: offered for tomorrow at the usual ring time, marked as a guess for the chip to say.
-            words = reminder_parser.worded(" ".join(task.split()))
+            words = reminder_parser.worded(task)
             at = ring_times.default_time()
             due = (now + timedelta(days=1)).replace(hour=at.hour, minute=at.minute, second=0, microsecond=0)
             return {"text": words, "due_at": due, "priority": "normal", "guess": True}
@@ -269,6 +306,12 @@ def suggest(text: str, now: datetime) -> dict | None:
         parsed = None if no_duty(said_by_them) else _read(said_by_them, now)
         if parsed is not None:
             parsed["text"] = _tidy(parsed["text"]) or parsed["text"]
+        #: A repeat's turn that is now or gone has a next one.
+        if parsed is not None and parsed.get("recurring", "none") != "none" and parsed["due_at"] is not None:
+            due = parsed["due_at"]
+            while due <= now.replace(tzinfo=due.tzinfo):
+                due = next_occurrence(parsed["recurring"], due, parsed["due_at"].day)
+            parsed["due_at"] = due
         #: A time already gone ("yesterday", "a week ago") is the recogniser's
         #: to read (tests/test_one_reader.py): a due time not ahead is no offer.
         if parsed is None or parsed["due_at"] <= now.replace(tzinfo=parsed["due_at"].tzinfo):

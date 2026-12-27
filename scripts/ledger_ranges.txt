@@ -79,7 +79,6 @@ claude/w-win8-1226 10350
 claude/w-slop7-1226 10500
 claude/w-notefix2-1226 10300
 claude/w-small7-1226 10450
-claude/w-remind-1226 10800
 claude/w-sweeps-1226 11350
 claude/w-ci5-1226 11800
 claude/w-import-1227 10550

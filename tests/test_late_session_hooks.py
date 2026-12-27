@@ -46,7 +46,7 @@ def test_a_binned_meeting_note_rests_its_reminder_from_the_first_save():
     from tessellate.core import session_events
     from tessellate.entry import session_hooks
 
-    assert session_hooks._meeting_reminder_rests in session_events._handlers["before_flush"]
+    assert session_hooks._reminders_rest_with_their_note in session_events._handlers["before_flush"]
     probe = "import sys; from tessellate.api.app import create_app; create_app(lazy_routes=True); print('tessellate.entry.session_hooks' in sys.modules)"
     done = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True, env={**os.environ, "PYTHONPATH": "src"}, timeout=110)
     assert done.stdout.strip().endswith("True"), done.stderr[-2000:]

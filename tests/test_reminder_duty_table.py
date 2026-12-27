@@ -98,6 +98,47 @@ My car payment comes out on the 3rd of every month
 Put the recycling out every other Friday
 Don't forget the bins every Tuesday
 Plant garlic by the end of the month
+Call the plumber about the boiler not heating tomorrow
+Take back the shoes that don't fit on Monday
+Fix the tap that won't stop dripping on Saturday
+Call the bank because the card isn't working tomorrow
+Renew the not-for-profit registration on 3 May
+I must not miss the train on Friday
+Write a card for mum on Friday
+Plan a party for 3 May
+Send the notes to Sam on Friday
+Pay the reminder notice on Friday
+Send us the signed contract by Friday
+Book us a table on Saturday
+Book it for Friday
+Email Jo to say we are coming on Friday
+Thank you cards are due on Friday
+It is due on 3 March
+Return the books I borrowed on Friday
+Call the man who was here tomorrow
+Do the taxes on Friday
+Do laundry tomorrow
+Have the car serviced on 3 May
+Ask the vet why the dog isn't eating on Friday
+Collect the parcel they couldn't deliver tomorrow
+Cancel the subscription I never use before 3 May
+Replace the bulb that doesn't work on Saturday
+Email Sam if they haven't replied by Friday
+Order the part we were waiting for on Monday
+Pay the man who did the fence on Friday
+Move the car on Friday
+Delete the old photos on Saturday
+Stop the newspaper delivery on 3 May
+Set up the new router tomorrow
+Draft a letter to the landlord on Friday
+Write the report on Friday
+Read the meter on 3 May
+I need to take back the jacket that doesn't fit on Friday
+I need to renew the no-claims letter by Friday
+I have to see the doctor who was so helpful on Friday
+Don't miss the deadline on Friday
+We mustn't run out of milk, buy some tomorrow
+It's due on Friday
 """.strip().splitlines()
 
 #: No duty: nothing offered.
@@ -182,7 +223,96 @@ I called the dentist on Friday
 I needed to call the dentist last Friday
 We had standup every Monday
 Friday
+Don't call the bank on Friday
+Never book a table on a Saturday
+Do not pay the invoice on Friday
+I will definitely not go on Friday
+I need to not call her on Friday
+I can't make it on Friday
+We aren't going to the party on Saturday
+The post isn't collected on Saturday
+Book club isn't on Friday
+May I call you on Friday
+Will the plumber come on Friday
+Will Sam come on Friday
+Have you paid the rent on Friday
+Do we have football on Saturday
+Do the kids have swimming on Friday
+Can we meet on Friday
+Should the bins go out on Friday
+Is it due on 3 March
+Show me the list for Friday
+Give me a plan for Saturday
+Remove the reminder about the bins on Friday
+Snooze the dentist reminder until Friday
+Read my notes from Friday
+Draft a summary of the week on Friday
+I should have called the bank on Friday
+I had to take the car back on Friday
+We went to the party on Saturday
+They came every Sunday
+It rains every Friday
+I sent the notes to Sam on Friday
 """.strip().splitlines()
+
+
+#: Each line of a note: whether the editor offers a reminder for the day in it.
+EDITOR_OFFERS = [
+    "May 3 dentist at 9am", "May 5: exam", "May the 4th party at 7pm", "Will's birthday party on Saturday", "Do the taxes on Friday",
+    "Do laundry tomorrow", "Have the car serviced on 3 May", "Return the books I borrowed on Friday", "Call the man who was here tomorrow",
+    "- May 12 MOT", "Will's exam is on 3 May", "Have the boiler checked on Tuesday", "Do the school run on Friday", "March 3: rent is due",
+    "Call Sam about the tap that isn't fixed on Friday",
+]
+EDITOR_SILENT = [
+    "May I come on Friday", "Will you come on Saturday", "Do you have the form for Friday", "Have we paid for 3 May",
+    "Is the party on 3 May", "Don't call them on Friday", "We had lunch on 3 May", "The dentist isn't on Friday",
+    "Delete the reminder for Friday", "Can we do Saturday",
+]
+
+
+def _offered(session, line):
+    return [o for o in offers.offers(session, line, now=NOW) if o["kind"] == "reminder"]
+
+
+@pytest.mark.parametrize("line", EDITOR_OFFERS)
+def test_a_dated_note_line_is_offered_in_the_editor(session, line):
+    assert _offered(session, line), line
+
+
+@pytest.mark.parametrize("line", EDITOR_SILENT)
+def test_a_note_line_of_no_duty_is_silent_in_the_editor(session, line):
+    assert _offered(session, line) == [], line
+
+
+@pytest.mark.parametrize(
+    "said, words",
+    [("I must not miss the train on Friday", "Don't miss the train"), ("I can't forget to feed the cat tonight", "Feed the cat")],
+)
+def test_a_nudge_worded_as_a_refusal_reads_as_the_task(said, words):
+    assert reminder_suggest.suggest(said, NOW)["text"] == words
+
+
+@pytest.mark.parametrize(
+    "said, now, first, repeat",
+    [
+        ("Parkrun every Saturday at 9am starting January", datetime(2027, 1, 10, 9), "2027-01-16", "weekly"),
+        ("Gym every Monday starting January", datetime(2027, 1, 10, 9), "2027-01-11", "weekly"),
+        ("Water bill is due every quarter starting January", datetime(2028, 1, 31, 9), "2028-04-01", "FREQ=MONTHLY;INTERVAL=3"),
+        ("Water the plants every week starting March", datetime(2027, 1, 10, 9), "2027-03-01", "weekly"),
+        ("Rent is due at month end every month", datetime(2028, 1, 31, 9), "2028-02-29", "FREQ=MONTHLY;BYMONTHDAY=31"),
+    ],
+)
+def test_a_repeat_begins_at_its_next_turn(monkeypatch, said, now, first, repeat):
+    pin_clock(monkeypatch, now)
+    found = reminder_suggest.suggest(said, now)
+    assert (found["due_at"].date().isoformat(), found["recurring"]) == (first, repeat)
+
+
+def test_a_boards_sticky_reads_the_repeat_before_the_day(monkeypatch):
+    now = datetime(2028, 1, 31, 9)
+    pin_clock(monkeypatch, now)
+    found = offers.date_chip("Rent is due at month end every month", now=now)["reminder"]
+    assert (found["text"], found["recurring"]) == ("Rent is due", "FREQ=MONTHLY;BYMONTHDAY=31")
 
 
 @pytest.mark.parametrize("said", DUTY)

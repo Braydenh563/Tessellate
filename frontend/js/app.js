@@ -254,9 +254,7 @@ async function api(path, options = {}) {
       ]);
     }
     //: **The backend is not there to answer, not just this one request.** A `TimeoutError` is a slow answer (see the comment above), not proof the server is down, so it does not raise the banner; every other `fetch()` throw here (connection refused, DNS failure, offline) does. `noteServerDown` (status.js) is idempotent, so the dozen requests a busy tab fires while the server is stopped raise one banner, not twelve.
-    if (networkErr?.name !== "AbortError" && networkErr?.name !== "TimeoutError") {
-      noteServerDown();
-    }
+    if (networkErr?.name !== "AbortError" && networkErr?.name !== "TimeoutError") noteServerDown();
     //: "Failed to fetch" and its kin go to the log above; the toast gets a sentence.
     if (networkErr instanceof TypeError) networkErr.message = showServerDownBanner();
     throw networkErr;
@@ -286,9 +284,7 @@ async function api(path, options = {}) {
   }
   if (!response.ok) await api.refuse(response, path, fetchOptions, silent, write && !silent);
   //: A write that can leave a model running on a background thread gets the task poll looked at now, rather than up to ten seconds from now. Reported as *"notifications dont appear when generating image captions"*, and the cause is a cadence, not a missing notification. `refreshModelStatus` idles at 10s (120s behind a hidden tab), and `noticeTaskTransitions` can only announce a job it has actually *seen* in a `/tasks` payload. A caption is one model round-trip, often shorter than the gap between two idle polls, so it began and ended unobserved: no "Started" line, no status-bar job slot, nothing. The long jobs this panel was built for (a re-index, a model pull) never hit this because they outlive any poll interval.
-  if (write && JOB_STARTING_PATH.test(path)) {
-    kickBackgroundTaskPoll();
-  }
+  if (write && JOB_STARTING_PATH.test(path)) kickBackgroundTaskPoll();
   if (response.headers.has("X-Reminders") && await lazyScript("/js/reminder-edit.js")) loadReminders.gone(response);
   return response;
 }
@@ -679,9 +675,7 @@ function startApp() {
   // with the default theme and a finished tour. The server's copy fills the
   // gaps, then the look is re-applied so the remembered theme wins.
   const looksReady = step("restore your settings", async () => {
-    if (!prefsCache) {
-      await loadPreferences().catch(() => null);
-    }
+    if (!prefsCache) await loadPreferences().catch(() => null);
     const restored = prefsCache && seedUiStateFromServer(prefsCache.ui_state);
     //: The server has had its say, so mirrored writes may be saved from here on (A2);
     //: set before the repaint, so a throw there cannot stop backing up a setting.
@@ -919,9 +913,7 @@ function smallButton(label, title, onClick, ghost = true) {
   // `smallButton("x", ...)` kept `button.small`'s text padding. CSS cannot see
   // text, so this decides it: setLabel emits `.ph-text` only when a label
   // followed the icon, and a bare character label leaves one character behind.
-  if (!button.querySelector(".ph-text") && button.textContent.trim().length <= 1) {
-    button.classList.add("icon-only");
-  }
+  if (!button.querySelector(".ph-text") && button.textContent.trim().length <= 1) button.classList.add("icon-only");
   button.title = title;
   //: The title names a glyph only; words name themselves (WCAG 2.5.3).
   if (title && button.classList.contains("icon-only")) button.setAttribute("aria-label", title);

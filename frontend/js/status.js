@@ -337,9 +337,7 @@ onSurface("settings-general", syncNotifBlocked);
 onSurface("reminders", syncNotifBlocked);
 
 function askNotificationPermission() {
-  if ("Notification" in window && Notification.permission === "default") {
-    Notification.requestPermission().then(syncNotifBlocked, syncNotifBlocked);
-  }
+  if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().then(syncNotifBlocked, syncNotifBlocked);
 }
 
 // A reminder's chime: a third channel beside the toast and the OS
@@ -1694,9 +1692,7 @@ wireLongPress($("status-undo"), () => {
 document.addEventListener("mousedown", (event) => {
   const menu = $("undo-history-menu");
   if (!menu || menu.classList.contains("hidden")) return;
-  if (!menu.contains(event.target) && event.target !== $("status-undo")) {
-    menu.classList.add("hidden");
-  }
+  if (!menu.contains(event.target) && event.target !== $("status-undo")) menu.classList.add("hidden");
 });
 
 // --- model manager (Phase 3.5) ---------------------------------------------------
@@ -1779,9 +1775,7 @@ let settingsHistoryBusy = false;
     if (path === "/preferences") {
       const was = settingsPrefsLast;
       settingsPrefsLast = JSON.stringify(data);
-      if (was && options.method === "PUT" && !settingsHistoryBusy && !options.noHistory) {
-        ensureModule("settingsData").then(() => settingsPrefsSeen(JSON.parse(was), data, options.body, options.noToast));
-      }
+      if (was && options.method === "PUT" && !settingsHistoryBusy && !options.noHistory) ensureModule("settingsData").then(() => settingsPrefsSeen(JSON.parse(was), data, options.body, options.noToast));
     }
     return data;
   };
