@@ -10,6 +10,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Speed: with more than 1,200 notes the dashboard appears about 0.6 s sooner after a start (1.8 to 1.2 s at 2,000 notes); the rest of the list is read once the page is up.
 - Undoing an import leaves a note alone when you have edited it since, and says how many stayed; it used to put the old words back over yours.
 - A zip picked under From Obsidian is told apart from its index, not by reading the whole vault into memory; a file missing from an exported folder is named by the place it should be in.
+- Fixed: closing or restarting the app can no longer leave it running in the background; after 10 seconds it ends and notes in Logs where it was stuck.
 - Fixed: restoring a backup no longer drops the newest changes if the app is stopped half way while the notebook is busy; it now says so and changes nothing.
 - Windows: the desktop companion's own frames are drawn about three times faster (the same pictures): a minimised window handed 48 over in 10.9 s on a Windows runner, down from 27 s.
 - Windows: going into and out of full screen is one move each way; leaving it no longer jumps through a smaller window before maximising.
