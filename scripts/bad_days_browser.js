@@ -19,6 +19,9 @@ process.env.BASE = `http://127.0.0.1:${PORT}`;
 const { boot, fillLock } = require(path.join(ROOT, "scratchpad/ui-sweeps/lib.js"));
 const GONE = Number(process.env.GONE || 60) * 1000;
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
+// lib.js says each request the dead server refused; the days say their own lines.
+const said = console.log;
+console.log = (...parts) => (/^CONSOLE-ERR:/.test(String(parts[0])) ? undefined : said(...parts));
 const step = (what) => process.env.TRACE && console.log("   ", new Date().toISOString().slice(14, 21), what);
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
