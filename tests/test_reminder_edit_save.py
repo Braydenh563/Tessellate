@@ -119,7 +119,7 @@ def test_saving_an_edit_shows_an_undo_toast_like_delete_and_snooze():
       made.push(n);
       return n;
     };
-    const document = { createElement: node, querySelectorAll: () => [] }, forms = new Map(), setTimeout = () => 0, openedAs = () => {};
+    const document = { createElement: node, querySelectorAll: () => [] }, forms = new Map(), setTimeout = () => 0;
     let editingReminderId = 4;
     const openedAs = () => {}, forgetEdit = () => {};
     const smallButton = (label, title, press) => Object.assign(node("button"), { label, press });

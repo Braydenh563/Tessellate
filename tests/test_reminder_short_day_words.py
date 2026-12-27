@@ -22,6 +22,8 @@ NOW = datetime(2026, 12, 27, 8, tzinfo=timezone.utc)
         #: far more often than a verb is left with nothing to act on, and the day is still read.
         ("Call Sun 3pm", "Call Sun"),
         ("Get some sun 2pm", "Get some sun"),
+        ("Protect from sun 2pm", "Protect from sun"),
+        ("Lunch with Sun 1pm", "Lunch with Sun"),
         ("Where we sat 6pm", "Where we sat"),
         ("The couple to wed 3pm", "The couple to wed"),
         ("Visit Mr Sun 3pm", "Visit Mr Sun"),

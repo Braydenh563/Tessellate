@@ -294,8 +294,8 @@ _DAY_BEFORE = lazy_compile(r"\b(?:on\s+)?(?:sat|sun|wed)\s+\Z", re.I)
 _DAY_AFTER = lazy_compile(r"\s+(?:on\s+)?(?:sat|sun|wed)\b(?=\s*(?:[.,!?]|\Z))", re.I)
 
 
-#: After one of these the short word is the thing itself ("some sun", "we sat", "to wed", "Mr Sun", "the SAT").
-_NOT_A_DAY_AFTER = frozenset("a an the some any to of we i you they he she it mr mrs ms dr miss my our their his her".split())
+#: After one of these the short word is the thing itself ("some sun", "we sat", "to wed", "Mr Sun", "the SAT", "protect from sun", "lunch with Sun").
+_NOT_A_DAY_AFTER = frozenset("a an the some any to of we i you they he she it mr mrs ms dr miss my our their his her in from with without under and or".split())
 #: A verb left alone has lost its object: "Call Sun", "Meet Wed".
 _NEEDS_AN_OBJECT = frozenset("call meet visit see email text ring phone message ask tell pay get buy book".split())
 
