@@ -5,9 +5,13 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
-- Find anything: two words or more from the start of a command's name run that command on Enter; "review due" opened a note that mentioned a review, above Review due cards.
 ## [Unreleased]
 
+- Binning a note with a reminder says the reminder stays set, and "Open its note" from it opens the binned note with Restore instead of "No such note".
+- The sidebar's Meetings, when empty, says "No meetings yet" and starts one, not "No notes match your filter".
+- A person's or thing's page wears its own kind's icon in its title.
+- Review cards from the keyboard (Space shows the answer, 1 to 4 grade it), the count goes down as you go, and each card's note name opens the note.
+- Find anything: two words or more from the start of a command's name run that command on Enter; "review due" opened a note that mentioned a review, above Review due cards.
 - Undoing an import leaves a note alone when you have edited it since, and says how many stayed; it used to put the old words back over yours.
 - A zip picked under From Obsidian is told apart from its index, not by reading the whole vault into memory; a file missing from an exported folder is named by the place it should be in.
 - Speed: the app answers about a third sooner after a start (1.7 to 1.2 s here): the agent's tools and the slow launch look-ups load behind the lock screen, and a notebook already up to date no longer loads the migration tool.

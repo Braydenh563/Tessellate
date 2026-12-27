@@ -404,9 +404,12 @@ async function flashEntry(id, { terms = [], from = 0, search = "" } = {}) {
   }
   //: The column first: opened by its timer it narrowed the list under a card already scrolled to (L-general-2951).
   renderNotesRail();
-  whenRowStill(id, (card) => {
+  whenRowStill(id, async (card) => {
     arrived();
     if (!card) {
+      //: In the bin, not gone: its read-only page offers Restore (a reminder's or a link's "Open its note" said "No such note.").
+      const binned = await apiJson(`/entries/${id}?deleted=true`, { silent: true }).then((e) => Boolean(e.deleted_at)).catch(() => false);
+      if (binned) return ensureModule("libraryList").then(() => openBinnedNote(id));
       //: Not a note after all (audit 1031 N48): the address goes back to the list rather than naming a dead id, and the last "Showing note" line leaves the live region.
       recordTabVisit("notes", "browse", "", { refine: true });
       announce("");
