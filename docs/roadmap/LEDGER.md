@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 4 | 0 | 0 | 7 | 4 |
 | chat | 0 | 32 | 4 | 1 | 21 | 36 |
 | whiteboard | 0 | 3 | 0 | 0 | 3 | 3 |
-| documents | 0 | 8 | 0 | 0 | 2 | 8 |
+| documents | 0 | 6 | 0 | 0 | 2 | 6 |
 | mindmap | 0 | 2 | 0 | 2 | 7 | 2 |
 | ui-modernisation | 0 | 18 | 4 | 1 | 23 | 22 |
 | timeline | 0 | 1 | 0 | 0 | 4 | 1 |
 | world-class | 0 | 7 | 3 | 0 | 19 | 10 |
 | general | 0 | 48 | 8 | 0 | 21 | 56 |
-| all | 0 | 123 | 19 | 4 | 107 | 142 |
+| all | 0 | 121 | 19 | 4 | 107 | 140 |
 
 ## Dispatch
 
@@ -84,8 +84,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-7840** `documents` open, S: Code editor lines take no per-line text direction (right to left). From w-devicerows RTL pass. Evidence: CodeMirror document lines; needs perLineTextDirection, not in the vendored build as far as checked (unverified) Owned by hub A (2026-12-26); not to be fixed from the device rows.
 - [ ] **L-documents-9600** `documents` open, M: Citing a saved link fills in only its name and address: keep the author, day and site its page names (additive Bookmark column), as a clipped note already does. From free roam opus5, 2026-12-26. Evidence: routes_bookmarks.py _fetch keeps title, text and picture and drops webclip.extract's facts
 - [ ] **L-documents-9601** `documents` open, S: The source form does not read a pasted BibTeX or RIS entry, nor fill from a DOI. From free roam opus5, 2026-12-26. Evidence: documents-cite-form.js factsOf reads one line only
-- [ ] **L-documents-9604** `documents` open, S: The document toolbar has no visible way to cite a source. From free roam opus5, 2026-12-26, two blind testers. Evidence: both testers looked for a Cite button and guessed /cit; it is in the slash menu and the command palette only
-- [ ] **L-documents-8503** `documents` open, S: Find anything has no row for citing a source, and Cite a source offers the open document as its own source. From hub 18, 2026-12-26 21:55Z. Evidence: Driven at 1904ad65: Ctrl+K then cite, with a document open or not, lists Kinds of link and Paste a highlight; the Cite a source list's first item is the open document
 - [ ] **L-documents-8504** `documents` open, L: A citation style of one's own: add a CSL style file, and APA 6 ready beside APA 7, each style named with its edition. From owner, 2026-12-26. Evidence: INBOX 1999: cite-engine.js holds five styles written by hand (APA by the 7th edition rules, Harvard, MLA, Chicago, numbers); none can be added. CSL is the open format thousands of styles come in; APA 6 is one
 - [ ] **L-documents-8505** `documents` open, L: Word's References tab and Styles, whole: one place for contents, footnotes, sources, captions, lists of figures and tables, cross-references and an index, and a styles gallery, all kept in a Word export. From owner, 2026-12-26. Evidence: INBOX 1999: contents list, footnotes, Cite a source in five styles and the reference list exist; a search of documents-*.js and the Guide finds no list of figures, no source manager, no cross-reference to a figure or heading, no gallery of paragraph styles
 

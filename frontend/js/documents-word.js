@@ -526,6 +526,12 @@
     return Boolean(ctx.leadIns) && /:\s*$/.test(el.textContent);
   }
 
+  //: An entry of a styled list of sources hangs (L-documents-9602).
+  function docWordParagraph(D, el, ctx) {
+    const hang = el.dataset.hanging && { indent: { left: 720, hanging: 720 } };
+    return new D.Paragraph({ ...hang, keepNext: docWordKeepNext(el, ctx), children: docWordRuns(D, el, {}, ctx) });
+  }
+
   function docWordBlocks(D, root, depth, ctx, instance = 0) {
     const out = [];
     for (const el of root.children) {
@@ -542,10 +548,7 @@
       if (el.classList.contains("md-math-block")) {
         out.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [docWordBlob.math(D, el)] }));
       } else if (DOC_WORD_HEADINGS[tag]) out.push(new D.Paragraph({ heading: D.HeadingLevel[DOC_WORD_HEADINGS[tag]], children: docWordRuns(D, el, {}, ctx) }));
-      else if (tag === "p") {
-        const hang = el.dataset.hanging && { indent: { left: 720, hanging: 720 } };
-        out.push(new D.Paragraph({ ...hang, keepNext: docWordKeepNext(el, ctx), children: docWordRuns(D, el, {}, ctx) }));
-      }
+      else if (tag === "p") out.push(docWordParagraph(D, el, ctx));
       else if (tag === "hr") out.push(new D.Paragraph({ thematicBreak: true, children: [] }));
       else if (tag === "pre" && ctx.diagrams?.has(el)) {
         const { alt, ...picture } = ctx.diagrams.get(el);
