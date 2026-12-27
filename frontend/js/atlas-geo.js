@@ -401,11 +401,11 @@ const ATLAS_GEO = {
 const ATLAS_HEAD_PATH = "M31 38.4C25.4 38.4 19.6 33.8 18.8 25.6C18.6 16.4 23.6 8 31 8C38.4 8 43.4 16.4 43.2 25.6C42.4 33.8 36.6 38.4 31 38.4Z";
 
 //: The icon's tail: a short curl from under the right shoulder, star at the tip.
-const ATLAS_MINI_TAIL = atlasStem([[42, 47, 49, 46, 54, 40.5, 50.4, 36.2], [50.4, 36.2, 48, 33.6, 46.4, 32, 48.4, 29.4]],
+ATLAS_GEO.miniTail = atlasStem([[42, 47, 49, 46, 54, 40.5, 50.4, 36.2], [50.4, 36.2, 48, 33.6, 46.4, 32, 48.4, 29.4]],
   (t) => 5.6 - 4.4 * t, { samples: 12 });
 
 //: The head's gloss: a thin crescent that follows the left temple, clear of the hairline and the brow.
-const ATLAS_BROW_SHEEN = "M20.7 22.4Q20.9 17.4 24 14.2Q24.9 13.5 25.2 14.3Q22.7 17.6 21.9 22.3Q21.3 23.7 20.7 22.4Z";
+ATLAS_GEO.browSheen = "M20.7 22.4Q20.9 17.4 24 14.2Q24.9 13.5 25.2 14.3Q22.7 17.6 21.9 22.3Q21.3 23.7 20.7 22.4Z";
 
 const ATLAS_HEAD_EDGE = "M19.4 31C17.6 20.6 23 8 31 8C39 8 44.4 20.6 42.6 31";
 
@@ -658,9 +658,9 @@ atlasPoseGeo.shapes = {
 };
 
 //: A stem part way (`k`, 0 to 1) from one arm to another: the two have the same handles, so every point goes straight across.
-function atlasMixGeo(a, b, k) {
+atlasPoseGeo.mix = function atlasMixGeo(a, b, k) {
   return { ...a, segs: a.segs.map((seg, i) => seg.map((v, n) => v + (b.segs[i][n] - v) * k)), mid: true };
-}
+};
 
 //: A soft lobe for a hem's end (her dress's, his cloak's): a little
 //: longer than it is wide, fuller on the side it curls from, leaving each

@@ -597,7 +597,7 @@
     const step = live ? dt / 0.2 : 1;
     r.k += Math.max(-step, Math.min(step, to - r.k));
     r.moving = live && Math.abs(to - r.k) > 0.002;
-    if (r.k && r.at !== r.k + r.act) [r.geo, r.at] = [atlasMixGeo(arm.geo, arm.ends[r.act], r.k), r.k + r.act];
+    if (r.k && r.at !== r.k + r.act) [r.geo, r.at] = [atlasPoseGeo.mix(arm.geo, arm.ends[r.act], r.k), r.k + r.act];
     return r.k;
   };
   //: Where the joints leave the arm once its reach has had its share: the turn, the two bends and the stem to draw.

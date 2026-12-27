@@ -344,7 +344,7 @@ function atlasHead(parent, id, level, look, hairAt = null) {
   if (!tiny) {
     atlasSpecks(sway, [[40.4, 15.4, 0.34], [42.2, 20.2, 0.26], [20.6, 28.4, 0.26]], "atl-speck atl-speck-soft");
     //: The gloss follows the brow's curve, on skin: an oval across the hairline read as a bald patch.
-    atlasMake("path", { class: "atl-sheen atl-sheen-head", d: ATLAS_BROW_SHEEN }, sway);
+    atlasMake("path", { class: "atl-sheen atl-sheen-head", d: ATLAS_GEO.browSheen }, sway);
   }
   for (const [x, y] of ATLAS_GEO.cheeks) atlasMake("ellipse", { class: "atl-cheek", cx: x, cy: y, rx: tiny ? 3.2 : 3, ry: tiny ? 1.9 : 1.8 }, sway);
   for (const eye of ATLAS_GEO.eyes) atlasEye(sway, id, eye, tiny, spec.lashes);

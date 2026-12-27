@@ -433,8 +433,8 @@ function atlasMiniShoulders(parent, look) {
   const g = atlasMake("g", { class: "atl-shoulders", transform: "translate(31 36) scale(1.3) translate(-31 -36)" }, parent);
   //: His night-sky tail curls up behind the shoulder, with its star: without it the bust is a pale peg.
   const tail = atlasMake("g", { class: "atl-mini-tail" }, parent);
-  atlasMake("path", { class: "atl-edge", d: ATLAS_MINI_TAIL }, tail);
-  atlasMake("path", { class: "atl-tail-galaxy", d: ATLAS_MINI_TAIL }, tail);
+  atlasMake("path", { class: "atl-edge", d: ATLAS_GEO.miniTail }, tail);
+  atlasMake("path", { class: "atl-tail-galaxy", d: ATLAS_GEO.miniTail }, tail);
   atlasSpark(tail, 48.6, 28.6, 3.4, "atl-glint");
   parent.insertBefore(tail, g);
   const torso = spec.torsoNow || ATLAS_TORSO_PATH;

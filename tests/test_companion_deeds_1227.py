@@ -166,3 +166,28 @@ def test_a_reminder_ticked_again_or_put_back_is_noted_once(client, monkeypatch):
     again = client.post(f"/reminders/{one}/complete").json()
     assert again["was_done"] is True
     assert [r["kind"] for r in ce.since(start)].count("reminder_done") == 1
+
+
+def test_a_redone_tick_is_no_second_deed():
+    """Done from a contact's page or a selection counts; its redo is sent as one, as the reminder page's own is."""
+    js = ROOT / "frontend" / "js"
+    brief, rows = ((js / name).read_text(encoding="utf-8") for name in ("contact-brief.js", "row-select.js"))
+    batch = rows[rows.index("  async function batch("):rows.index("  const reminderStep = {")]
+    step = rows[rows.index("  const reminderStep = {"):rows.index("    delete: (one)")] + "};"
+    settle = brief[brief.index("  function settle(row)"):brief.index("  function dueWords(")]
+    code = _table() + "const sent = []; const call = async (path, method, body) => { sent.push(Boolean(nameMarkBuddyDeed(method, path, JSON.stringify(body)))); };" + """
+    const apiJson = (path, { method, body }) => call(path, method, JSON.parse(body));
+    let undo, redo; const offerUndo = (label, said, back, again) => { [undo, redo] = [back, again]; };
+    """ + batch + step + settle + """
+    (async () => {
+      await batch("", "", [reminderStep.done({ id: 4 })], async () => {});
+      await undo(); await redo();
+      const put = settle({ kind: "reminder", id: 4 });
+      await put(true); await put(false); await put(true, true);
+      console.log(JSON.stringify(sent));
+    })();
+    """
+    done = subprocess.run(["node", "-e", code], capture_output=True, text=True, timeout=30, check=False)
+    assert done.returncode == 0, done.stderr[-800:]
+    assert json.loads(done.stdout) == [True, False, False] * 2
+    assert "go(false), go(true, true)" in brief

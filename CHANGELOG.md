@@ -11,6 +11,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Describe a companion: "a cat with a scarf" is drawn new instead of on top of the last one (Undo brings that back), and "holding something pink" puts something pink in its hand.
 - The command palette finds a setting without Settings having been opened first, and picking from a list on a phone after a search in Settings no longer brings the results back over the page.
 - Describe a companion: "large ears" no longer makes the whole figure large, and what it could not draw is said back; "something pink" says what it became.
+- Describe a companion: "make the hat bigger" keeps the crown it has on and says a hat comes in one size; "a cat, big and fluffy" is a big cat.
+- A tick undone and redone from a contact's page or a selection is celebrated once.
 - A companion no longer celebrates a document that was here already, or a reminder ticked twice.
 - Atlas's hand shows in front of his face: a facepalm, a rubbed eye, a sneeze and hiding his eyes were the face's own blue on blue.
 - Atlas's hands arrive: the cup, the biscuit and the spoon reach the mouth and stay level on the way, a sneeze has its own face with a hand to the nose, a head scratch finds the head, a facepalm covers shut eyes, a hug wraps right round, and knitting needles meet at their points.

@@ -117,7 +117,7 @@
 
   // --- the acts: each returns nothing and leaves one entry on the undo stack --------------------------
 
-  //: A batch of writes and their inverses, run as one act: `steps` are `[do, undo]`.
+  //: A batch of writes and their inverses, run as one act: `steps` are `[do, undo]`; a redo calls `do(true)`.
   async function batch(label, said, steps, reload) {
     const done = [];
     try {
@@ -134,7 +134,7 @@
       await reload();
     };
     const again = async () => {
-      for (const step of done) await step[0]();
+      for (const step of done) await step[0](true);
       await reload();
     };
     offerUndo(label, said, back, again);
@@ -144,7 +144,7 @@
   const reminderStep = {
     done(one) {
       if (one.done) return null;
-      if (!one.recurring || one.recurring === "none") return [() => call(`/reminders/${one.id}`, "PUT", { done: true }), () => call(`/reminders/${one.id}`, "PUT", { done: false, restore: true })];
+      if (!one.recurring || one.recurring === "none") return [(again) => call(`/reminders/${one.id}`, "PUT", { done: true, ...(again && { restore: true }) }), () => call(`/reminders/${one.id}`, "PUT", { done: false, restore: true })];
       let rolled = null;
       return [
         async () => {

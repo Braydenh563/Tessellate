@@ -122,7 +122,10 @@ def test_words_become_the_parts_they_name(words: str, parts: dict, tmp_path: Pat
     [("a tiny cat", "small"), ("make it bigger", "large"), ("a big red dog", "large"), ("a fox with a big scarf", None), ("a small bag and a hat", None), ("not too big", None),
      ("large ears", None), ("a girl with a big smile", None), ("long big nose", None), ("tiny stars", None), ("medium length hair", None), ("make the ears bigger", None),
      ("a cat and its ears are huge", None), ("a tiny fluffy cat", "small"), ("make it bigger with a hat", "large"), ("a small and cute cat", "small"),
-     ("the cat is tiny", "small"), ("a tiny one", "small"), ("make the hat bigger", None), ("a big and red hat", None), ("make it a little bit pink", None)],
+     ("the cat is tiny", "small"), ("a tiny one", "small"), ("make the hat bigger", None), ("a big and red hat", None), ("make it a little bit pink", None),
+     ("her hair is long and big", None), ("a cat, big and fluffy", "large"), ("a dog, huge and shaggy", "large"), ("make her very big", "large"),
+     ("a cat with big and floppy ears", None), ("make him bigger and a hat", "large"), ("a fox who is small but has a big tail", "small"),
+     ("the scarf should be smaller", None), ("a cat that is big and round", "large"), ("the ears are very big and floppy", None)],
 )
 def test_a_size_word_said_of_the_figure_is_its_size(words: str, size: str | None, tmp_path: Path):
     """A blind tester typed "a tiny cat" and nothing was said of the size (L-general-8500)."""
@@ -134,12 +137,28 @@ def test_a_size_word_said_of_the_figure_is_its_size(words: str, size: str | None
 @pytest.mark.parametrize(
     ("words", "missed"),
     [("large ears", ["large ears"]), ("a girl with a long big nose", ["big nose"]), ("medium length hair", ["medium length hair"]), ("make the ears bigger", ["bigger ears"]),
-     ("a fox with a big scarf", []), ("a girl with a big smile", []), ("a tiny cat", [])],
+     ("a fox with a big scarf", []), ("a girl with a big smile", []), ("a tiny cat", []),
+     ("her hair is long and big", ["big hair"]), ("the ears are very big and floppy", ["big ears"]), ("a cat with big and floppy ears", ["big floppy ears"])],
 )
 def test_a_size_asked_of_something_no_part_draws_is_said_back(words: str, missed: list, tmp_path: Path):
     """"Large ears" made the whole figure large and said "Drawn: large." (a review of L-general-8500)."""
     got = run(f"console.log(JSON.stringify(AvatarKit.nameMarkFromWords({json.dumps(words)})));", tmp_path)
     assert got.get("missed", []) == missed, got
+
+
+def test_a_size_asked_of_a_part_is_said_back_and_the_part_it_has_on_is_kept(tmp_path: Path):
+    """"Make the hat bigger" put a bucket hat over a knight's crown, and "a knight whose sword is huge" dropped the size unsaid."""
+    got = run("""
+    const say = (words, worn) => AvatarKit.nameMarkFromWords(words, worn);
+    console.log(JSON.stringify([
+      say("make the hat bigger", { costume: "kingarthur", hat: "crown" }), say("make the hat red", { hat: "crown" }),
+      say("her glasses are too big", { eyewear: "monocle" }), say("make the hat red", {}), say("add a hat", { hat: "crown" }),
+      say("a knight whose sword is huge"), say("a fox with a big scarf"),
+    ]));""", tmp_path)
+    assert [one["style"].get("hat") or one["style"].get("eyewear") for one in got[:5]] == ["crown", "crown", "monocle", "bucket", "bucket"], got
+    assert got[1]["said"] == ["red crown"]
+    assert [one.get("single") for one in got] == [["hat"], None, ["glasses"], None, None, ["sword"], ["scarf"]]
+    assert not any("size" in one for one in got)
 
 
 def test_a_colour_is_said_back_with_its_thing(tmp_path: Path):

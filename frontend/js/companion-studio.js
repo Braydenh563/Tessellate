@@ -50,15 +50,17 @@
 
   //: What the words became, or that they became nothing: said under the box, and to a screen reader.
   function describe(input, note, { read, write, seed, size }) {
-    const { style, said, whole, missed = [], size: stands = "" } = AvatarKit.nameMarkFromWords(input.value);
-    const fresh = AvatarKit.nameMarkIsNew(input.value, style);
+    const fresh = AvatarKit.nameMarkIsNew(input.value, AvatarKit.nameMarkFromWords(input.value).style);
     const under = fresh ? {} : read();
+    const { style, said, whole, missed = [], single = [], size: stands = "" } = AvatarKit.nameMarkFromWords(input.value, under);
+    const unmet = (missed.length ? ` Not a part yet: ${missed.join(", ")}.` : "") + (single.length ? ` One size only: ${single.join(", ")}.` : "");
     //: A colour with no thing named ("make him blue"): a creature's own, or a person's clothes.
     if (whole) style[AvatarKit.nameMarkTryOn({ ...under, ...style }, () => nameMood(seed() || "You")).animal ? "coat" : "outfittone"] = whole;
     //: Your own figure has no size to set, so a size said of it changes nothing and is not said back.
     const sized = size ? stands : "";
-    if (!Object.keys(style).length && !sized) {
-      note.textContent = input.value.trim() ? "None of those words is a part yet. Try a costume, an animal, or clothes and colours." : "Type what it should look like first.";
+    const has = { ...AvatarKit.NM_COSTUMES[under.costume], ...under };
+    if (!sized && (unmet || !Object.keys(style).length) && Object.keys(style).every((part) => style[part] === has[part])) {
+      note.textContent = unmet ? `Nothing changed.${unmet}` : input.value.trim() ? "None of those words is a part yet. Try a costume, an animal, or clothes and colours." : "Type what it should look like first.";
       input.focus();
       return;
     }
@@ -72,7 +74,7 @@
     //: "A girl" picks only a look, which is not said among others: alone, it is.
     if (!told.length) told.push(...[[style.look, style.kind].filter((one) => one && one !== "none").map((one) => AvatarKit.nmWord(one)).join(" ")].filter(Boolean));
     note.textContent = told.length ? `Drawn: ${told.join(", ")}.` : "Drawn.";
-    if (missed.length) note.textContent += ` Not a part yet: ${missed.join(", ")}.`;
+    note.textContent += unmet;
     if (gone) note.textContent += " Undo brings back the one before.";
   }
 

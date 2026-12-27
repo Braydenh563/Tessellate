@@ -27,7 +27,7 @@ def ran() -> dict:
         _cut(GEO, "const ATLAS_MOOD_ARMS = {", "\n};"),
         _cut(GEO, "function atlasPoseGeo(", "\n}"),
         _cut(GEO, "atlasPoseGeo.shapes = {", "\n};"),
-        _cut(GEO, "function atlasMixGeo(", "\n}"),
+        _cut(GEO, "atlasPoseGeo.mix = function atlasMixGeo(", "\n};"),
         _cut(MOTION, "  atlasRigFrame.reaches = {", "\n  };"),
         _cut(MOTION, "  atlasRigFrame.reaching = ", ";\n"),
         _cut(MOTION, "  atlasRigFrame.reach = (", "\n  };"),
