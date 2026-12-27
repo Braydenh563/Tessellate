@@ -348,6 +348,7 @@ def _upload_events(session: Session, lo: datetime, hi: datetime, inside) -> list
 def _reminder_events(session: Session, lo: datetime, hi: datetime, inside) -> list[_Event]:  # noqa: ANN001
     from tessellate.ai.reminder_private import reminder_texts
     from tessellate.core.database import Reminder
+    from tessellate.repo import reminders as reminder_repo
 
     out: list[_Event] = []
     reminders = session.scalars(
@@ -365,6 +366,10 @@ def _reminder_events(session: Session, lo: datetime, hi: datetime, inside) -> li
             out.append((done, "done", "reminder", text))
         if made and reminder.deleted_at is None:
             out.append((made, "made", "reminder", text))
+    #: A repeat ticked is open again, so it is never `done` (L-general-10808): its tick is in the log.
+    rolled = [(r, when) for r, at in reminder_repo.ticked(session, 200) if (when := inside(at))]
+    texts = reminder_texts(session, [r for r, _ in rolled])
+    out += [(when, "done", "reminder", realise.cut_title(texts[r.id].strip(), 80)) for r, when in rolled]
     return out
 
 

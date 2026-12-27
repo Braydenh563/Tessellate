@@ -384,12 +384,15 @@
   //: A binned note takes its reminders with it and a restore brings them back (the server counts, `X-Reminders-*`): said on
   //: the bin's own notice, by count and never by name, and the lists that show them are read again.
   let binned = 0;
+  let back = 0;
   loadReminders.gone = function ({ headers }) {
     const n = Number(headers.get("X-Reminders-Binned"));
     if (n) {
       binned += n;
       setTimeout(() => { binned = 0; }, 5000);
     }
+    back = Number(headers.get("X-Reminders-Restored")) || back;
+    if (back) setTimeout(() => { back = 0; }, 5000);
     const kept = Number(headers.get("X-Reminders-Kept"));
     if (kept) toast(`${kept === 1 ? "Its reminder stays" : `${kept} reminders stay`}, without the deleted note.`);
     loadReminders().catch(() => {});
@@ -397,7 +400,11 @@
   //: Added where every notice's words already pass (`toast.oneStop`), so the eager files carry nothing for it.
   const oneStop = toast.oneStop;
   toast.oneStop = (said) => {
-    const message = oneStop(said);
+    let message = oneStop(said);
+    if (back && /\brestored\b/i.test(message)) {
+      message += ` ${back === 1 ? "Its reminder" : `${back} reminders`} came back too.`;
+      back = 0;
+    }
     const n = binned;
     if (!n || !/\bbin\b/.test(message)) return message;
     binned = 0;

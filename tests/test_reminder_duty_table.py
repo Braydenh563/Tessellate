@@ -423,3 +423,27 @@ def test_a_taken_offer_gives_its_place_to_the_next(client):
     before, after = ([o["line"] for o in found if o["kind"] == "reminder"] for found in (first, again))
     assert (len(before), len(after)) == (2, 2), (first, again)
     assert after[0] == before[1] and after[1] not in before
+
+
+def test_a_reminder_restored_alone_lets_go_of_its_binned_note(client):
+    """L-general-10808: restored from the bin, it stayed on a note that was still there."""
+    note = client.post("/entries", json={"content": "Boiler notes"}).json()["id"]
+    made = client.post("/reminders", json={"text": "Call the plumber", "due_at": "2027-03-01T09:00:00+00:00", "entry_id": note}).json()["id"]
+    client.delete(f"/reminders/{made}")
+    client.delete(f"/entries/{note}")
+    assert client.post(f"/reminders/{made}/restore").json()["entry_id"] is None
+
+
+def test_a_ticked_repeat_is_in_what_i_have_done(client):
+    """L-general-10808: a ticked repeat is open again, and was left out."""
+    from datetime import date
+
+    from tessellate.ai import activity
+    from tessellate.core import deps
+
+    made = client.post("/reminders", json={"text": "Water the plants", "due_at": "2027-03-01T09:00:00+00:00", "recurring": "weekly"}).json()["id"]
+    assert client.post(f"/reminders/{made}/complete").status_code == 200
+    session = deps.get_db().session()
+    events = activity._events(session, date(2020, 1, 1), date(2035, 1, 1), None)
+    session.close()
+    assert [e[3] for e in events if e[1:3] == ("done", "reminder")] == ["Water the plants"]

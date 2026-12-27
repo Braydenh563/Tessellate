@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A reminder restored from the bin leaves a note that is still in it; restoring a note says its reminders came back; a ticked repeat is in what you have done.
 - A reminder offer that could not be made (offline) stays to be pressed again.
 - Taking a note's reminder offer brings up the next one, and repeats worded alike are offered apart.
 - Undo on a deleted note says why when it cannot restore it.

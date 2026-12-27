@@ -13,6 +13,7 @@ from tessellate.ai import adapt_answers_use, recognise_reminders, reminder_detai
 from tessellate.core import clock, deps
 from tessellate.core.database import Entry, utcnow
 from tessellate.entry import reminder_events
+from tessellate.entry.bin import including_binned
 from tessellate.entry.reminder_detail_schemas import DetailEdit
 from tessellate.entry.schemas import not_blank
 from tessellate.repo import content as content_repo
@@ -160,5 +161,10 @@ def update(session: Session, reminder_id: int, body: ReminderUpdate, tz_offset_m
 def restore(session: Session, reminder_id: int):  # noqa: ANN201
     """Back from the bin with its id and its target."""
     reminder, _was_binned = content_repo.restore(session, "reminder", reminder_id)
+    #: Brought back alone while its note stays in the bin, it lets go of that note (L-general-10808).
+    with including_binned(session):
+        note = session.get(Entry, reminder.entry_id) if reminder.entry_id else None
+    if note is not None and note.deleted_at is not None:
+        reminder.entry_id = None
     session.commit()
     return reminder
