@@ -174,7 +174,7 @@ MORE_TOPICS: list[dict] = [
             "jump to a note", "saved searches", "find a chat",
         ),
         "body": (
-            "Find anything ({keys:findAnything}, or the magnifying glass in the status bar) finds notes, everything else you keep, and actions. {keys:palette} opens this same box.\n"
+            "Find anything ({keys:findAnything}, or Find in the status bar's ⋯) finds notes, everything else you keep, and actions. {keys:palette} opens this same box.\n"
             "## What it finds\n- Notes, boards, mind maps, diagrams, documents, code, files, links, reminders, goals and chats.\n"
             "- Pictures by caption or text, and recordings by what was said.\n"
             "- It also finds meetings, flashcard and quiz sets, spaces, saved searches and templates.\n"
@@ -1139,7 +1139,7 @@ TOPIC_META: dict[str, dict] = {
     "import-export": {"title": "Import and export", "path": "Settings, Import & export"},
     "logs": {"title": "Logs and reporting a problem", "path": "Settings, Logs", "steps": (
         "Open Settings, Logs.", "Open the three dots and press Copy diagnostics, then paste it into your message.", "For a bug that is not about speed, press Email it under the support bundle and attach the bundle.")},
-    "find-anything": {"title": "Find anything", "path": "{keys:findAnything}, or the magnifying glass in the status bar"},
+    "find-anything": {"title": "Find anything", "path": "{keys:findAnything}, or the status bar's ⋯, Find"},
     "background-art": {"title": "The animated background", "path": "Settings, Appearance, Animated background"},
     "constellation": {"title": "The notebook constellation", "path": "Dashboard, Notebook constellation"},
     "themes": {"title": "Themes, colour and type", "path": "Settings, Appearance"},

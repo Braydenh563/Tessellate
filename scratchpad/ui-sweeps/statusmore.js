@@ -75,7 +75,7 @@ async function atWidth(w) {
   await page.keyboard.press("Escape");
   if ((await holder(page)) !== "status-more") say(w, `Escape in the menu left the focus on ${await holder(page)}`);
 
-  for (const [words, sel] of [["Tray", "#obj-tray"], ["Other devices", "#lan-popover"], ["Navigation history", "#status-nav-history-menu"], ["Commands", ".palette-overlay, #palette-overlay"], ["Agent", "#command-palette-overlay"], ["Guide", "#help-chat-messages"]]) {
+  for (const [words, sel] of [["Tray", "#obj-tray"], ["Other devices", "#lan-popover"], ["Recent places", "#status-nav-history-menu"], ["Commands", "#finder-overlay"], ["Agent", "#command-palette-overlay"], ["Find", "#finder-overlay"]]) {
     if (!(await choose(page, words))) { say(w, `no row ${words}`); continue; }
     const open = await shown(page, sel);
     if (!open) say(w, `${words} did not open ${sel}`);

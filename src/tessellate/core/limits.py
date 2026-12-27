@@ -13,6 +13,8 @@ from tessellate.entry.cleantext import CATEGORY_NAME_MAX
 PASSWORD_MIN = 8
 #: The most one upload keeps (`routes_files.MAX_FILE_BYTES`).
 UPLOAD_MB = 50
+#: The largest citation style file a person adds (`documents-cite-styles.js`).
+CITE_STYLE_MB = 1
 #: Notes one merge takes (`routes_duplicates`).
 MERGE_MAX = 20
 #: Files one import from another app takes (`routes_import`); a vault of more sends only what its notes point at.
@@ -66,6 +68,7 @@ def values() -> dict[str, int | str]:
         "engine_memory_mb": ENGINE_MEMORY_MB,
         "app_memory_mb": APP_MEMORY_MB,
         "upload_mb": UPLOAD_MB,
+        "cite_style_mb": CITE_STYLE_MB,
         "merge_max": MERGE_MAX,
         "change_max": CHANGE_MAX,
         "chats_found": CHATS_FOUND,

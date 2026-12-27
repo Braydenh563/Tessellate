@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The status bar's Find is now a row of its ⋯ (with its key), so the bar draws no more than three doorways; the Guide stays out by name.
 - Fixed: chat. "What are my most common tags" draws the ranking panel again, with no second table, no "nothing matched" line and no "in the app?" chip. "What is my rent" leads with the rent that holds today and names the coming one, and each part of a two-part message is cited. A note with no title gets the chip "Open your note of 3 October", which opens it.
 - Chat: the open button for a note with no title works when dates are shown month first ("your note of December 2").
 - Chat: "where are my tags", "what are my categories" and "how many categories can I have" offer the app again.

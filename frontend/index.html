@@ -1689,11 +1689,11 @@
            behind the ⋯ and it keeps its word: help a new person cannot see is
            no help. Its own slot key so it can be hidden from Settings. -->
       <button id="status-guide" class="status-item" type="button" data-status-slot="guide"></button>
-      <!-- Find anything, beside the pair above and for the same reason (INBOX
-           270). A search nobody can see is a search nobody uses, and this one
-           was worse than invisible: the engine behind it had no doorway at all.
-           Its own slot key so it can be hidden on its own from Settings. -->
-      <button id="status-find" class="status-item" type="button" data-status-slot="find"></button>
+      <!-- Find anything (INBOX 270): a row of the ⋯ since the Guide came out of
+           it (the zone draws three at most, test_control_counts_646), with its
+           key on the row and the dashboard's own search above the cards. Its own
+           slot key so it can be hidden from Settings. -->
+      <button id="status-find" class="status-item" type="button" data-tuck="open" data-tuck-keys="findAnything" data-status-slot="find"></button>
       <!-- The tray (INBOX 1467): a few cards held while you go to another page.
            A card is dropped on it, or added from its menu; obj-tray.js fills
            the count and the panel below. -->
