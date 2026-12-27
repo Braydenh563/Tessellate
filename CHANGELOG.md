@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Settings, Web search: Start and Stop for SearXNG wait for the first answer about it, so the button never says "Start" on a computer that has yet to install it.
 - The Evidence button under an answer is named How it was made: beside Sources, Evidence read as a second word for the same thing.
 - **Fixed: a save in the first seconds after a start could fail.** A part of the app that loaded while another request was saving ended that save with an error; the parts now join in one step no save can trip over.
 - The graph's spiral names its days, months and hours in your own language and clock (12 or 24 hour).
