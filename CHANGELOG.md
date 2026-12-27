@@ -27,7 +27,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Tests: the Windows kill and companion-card checks read the notebook under test and find Python in a picked run; a `map-zoom` device check times the mind map there.
 - Setup: the packages you picked begin installing at start-up even while you are using the app.
 - Tests: the Windows reliability checks now fill and lock a real small disk, remove their own log, run without fork, and keep their output when stopped.
-- Code cleanup, nothing on screen changed: unused reads and style rules removed, one board filter and one bundle-root lookup where there were several.
 - A notice that comes while you are looking at the background alone waits, and has its whole time once you are back; it was gone before you could read it.
 - The chat's "Composer" badge no longer opens its card, and takes the keyboard with it, because an answer scrolled it under a mouse at rest; a mouse that moves over it still opens it, and what you are typing keeps the keyboard.
 - Chat: "tick the first one" ticks the first promise of the list just shown, instead of asking which one.
@@ -79,10 +78,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Packages ticked in Setup start installing first at start-up, not minutes later when the app is in use.
 - CI: the UI sweeps that time nothing run three at once, and test setup no longer waits a second for the previous test (L-general-7501).
 - **Windows Setup installs Tool calling without Ollama with no network.** The ticked box used to need a download at first start; its files now come inside Setup, checked against the same pins.
-- On a phone, a document's Edit and Read buttons stay side by side instead of Read hanging over the page.
-- A skill that asks you something waits for your answer before its next step; reply in the message box, or carry on without one. "Interview me about an idea" used to run all its steps with nobody answering.
-- Loading placeholders on Reminders and Settings stand where the rows come: a notice shown once and a late heading no longer push them down.
-- On a phone the companion tucks behind the bottom tabs instead of hanging over the greeting.
 - Adding a note's cards to review offers Review on the same notice, and the note's name under a card sits on the question's left edge.
 - The Meetings list, with meetings in it, has a Start a meeting button beside Add a note.
 - Binning a note with a reminder says the reminder stays set, and "Open its note" from it opens the binned note with Restore instead of "No such note".
