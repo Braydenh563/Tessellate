@@ -80,7 +80,7 @@ globalThis.lazyScript?.("/js/offline-keep.js");
   //: and it goes back to nothing if no press comes, or at a key (Tab would walk into it).
   pageArrives.ahead = (name) => {
     const to = document.getElementById(`tab-${name}`), from = document.querySelector(".tab-page:not(.hidden)");
-    if (!to || !from || to === from || pageArrives.ahead.of) return;
+    if (!to || !from || to === from || pageArrives.ahead.of || to.classList.contains("page-ahead")) return void pageArrives.park?.near(name, to);
     //: One still arriving (the first page, just after a start) goes first; then only if the pointer is still there.
     if (pageArrives.live.size) return pageArrives.after(() => document.querySelector(`#tab-bar [data-tab="${name}"]:hover`) && pageArrives.ahead(name));
     pageArrives.box(to, from.getBoundingClientRect());
@@ -95,7 +95,11 @@ globalThis.lazyScript?.("/js/offline-keep.js");
     pageArrives.ahead.of?.removeAttribute("aria-hidden");
     pageArrives.ahead.of?.classList.remove("page-ahead");
     pageArrives.ahead.of = null;
+    document.querySelector(".page-ahead:not(.hidden)")?.classList.remove("page-parked", "page-ahead");
   };
+  //: Once the first page is up and still: the faces and the companion (lazy-entries.js), the notes' rail, then each other
+  //: tab's page laid out for its first press.
+  pageArrives.idle = () => (loadCharactersIdle(), notesListIdle()).then(renderNotesRail.warm).then(() => lazyScript("/js/page-park.js")).then(() => pageArrives.park.all());
   document.addEventListener("keydown", pageArrives.ahead.end, true);
   document.addEventListener("pointerover", (event) => {
     const name = event.target?.closest?.("#tab-bar [data-tab]")?.dataset.tab;

@@ -129,7 +129,7 @@ MOVED_OUT = {
     "timeline.js": ("timeline-boot.js", "timeline-rows.js", "timeline-scrubber.js", "timeline-late.js",),
     "selection.js": ("pick-row.js", "library-pick.js", "selection-popup.js"),
     "dashboard.js": ("dash-day.js", "dash-night.js", "dash-orphans.js", "app-features.js", "features-sheet.js", "dash-art.js", "dashboard-activity.js", "dashboard-focus.js", "dashboard-cards.js", "dashboard-widgets.js"),
-    "navigation.js": ("load-failed.js", "navigation-scroll.js", "navigation-tabs.js", "page-outline.js", "page-ahead.js", "navigation-late.js",),
+    "navigation.js": ("load-failed.js", "navigation-scroll.js", "navigation-tabs.js", "page-outline.js", "page-ahead.js", "page-park.js", "navigation-late.js",),
     "settings-panes.js": ("app-features.js", "settings-panes-late.js",),
     "chat-attach.js": ("chat-picker.js", "chat-stage.js", "chat-turn.js", "answer-kit.js", "chat-docs.js", "chat-attach-late.js",),
     "chat-agent.js": ("chat-turn.js", "answer-kit.js", "chat-agent-late.js",),

@@ -11,6 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 WB = frontend_text("whiteboard.js")
 CSS = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+#: A lazy sheet holds no keyframes (test_tabs_wait_drawn_13000.py): they stand in the sheet that is there from the start.
+KEYFRAMES = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
 
 
 def _body(name: str) -> str:
@@ -28,8 +30,8 @@ def test_the_laser_is_wired_and_ends_with_the_presentation():
 
 
 def test_the_trail_fades_by_itself_and_respects_reduced_motion():
-    assert "@keyframes wb-laser-fade" in CSS
-    reduced = CSS[CSS.index("@keyframes wb-laser-fade") :]
+    assert "@keyframes wb-laser-fade" in KEYFRAMES
+    reduced = CSS[CSS.index("/* Reduce motion: no trail at all") :]
     assert '[data-motion="reduced"]' in reduced
 
 
@@ -59,7 +61,7 @@ def test_reduce_motion_turns_the_trail_off_and_looks_animate_only_transform_and_
     looks = CSS[CSS.index('.wb-laser-layer[data-look="dot"]') : CSS.index("/* The template gallery")]
     assert "prefers-reduced-motion" not in looks
     for keyframes in ("wb-laser-pulse", "wb-laser-fade"):
-        body = CSS[CSS.index(f"@keyframes {keyframes}") :].split("\n}\n")[0]
+        body = KEYFRAMES[KEYFRAMES.index(f"@keyframes {keyframes}") :].split("\n}\n")[0]
         props = set(re.findall(r"^\s+([a-z-]+):", body, re.M))
         assert props <= {"opacity", "transform"}, (keyframes, props)
     assert looks.count('[data-motion="reduced"]') >= 2
