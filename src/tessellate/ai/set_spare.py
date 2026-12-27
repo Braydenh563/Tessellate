@@ -13,6 +13,7 @@ from dataclasses import dataclass, field, replace
 
 from tessellate.ai import query_kinds, query_run, recognise_windows
 from tessellate.ai.query_read import Cond, Plan
+from tessellate.core.listing import listed
 from tessellate.core.lazyre import lazy_compile
 
 Planned = Callable[[str, query_kinds.Book], Plan | None]
@@ -30,6 +31,8 @@ _WORD = lazy_compile(r"[^\W_]+")
 #: Words that name no note by themselves.
 _EMPTY = frozenset("the a an my our it its them this that these those one ones few some couple several any all most many other others rest good best bad worst important useful interesting nice big small old new recent mine and or not to of in on".split())
 _FIELDS = ("tags", "category", "space")
+#: What a note is or when it was made: none like that is an answer, where a name nobody has is a slip.
+_STATES = ("pinned", "created_at")
 #: Where a name may stand on a note: its tags, where it is filed, its title.
 _NAMES = (lambda r: r.get("tags") or (), lambda r: (r.get("category") or "", r.get("space") or ""), lambda r: (r.get("title") or "",))
 
@@ -78,12 +81,20 @@ def _titles(ids: set[int], rows: list[dict]) -> list[str]:
 
 
 def shown(rows: list[dict]) -> str:
-    return join(_titles({r["id"] for r in rows}, rows)) if len(rows) <= 3 else f"{len(rows)} others with that name"
+    return listed(_titles({r["id"] for r in rows}, rows)) if len(rows) <= 3 else f"{len(rows)} others with that name"
 
 
 def count_in(words: str) -> int | None:
     """The first number said ("the last three")."""
     return next((n for w in words.lower().split() if (n := int(w) if w.isdigit() else 2 if w == "couple" else recognise_windows.number_word_value(w))), None)
+
+
+def from_the_top(phrase: str) -> str:
+    """"The top 3", "the bottom one" as the newest and the oldest: a list of notes is shown newest first."""
+    def end(said: re.Match) -> str:
+        return f"{said[1]}{'newest' if said[2].lower() == 'top' else 'oldest'}" if said[3] in ("", "one", "ones", "note", "notes") or count_in(said[3]) else said[0]
+
+    return re.sub(r"\b((?:the |my )(?:very )?)(top|bottom)\b(?=\s*(\S*))", end, phrase, flags=re.I)
 
 
 def named_not(plan: Plan, phrase: str, book: query_kinds.Book) -> set[int]:
@@ -132,7 +143,10 @@ class Reader:
         words = [c for c in plan.conds if _a_word(c, part)] if plan else []
         if plan is not None and not words:
             found = query_run.run(plan, self.book).rows
-            return {r["id"] for r in found}, f"the {self.noun(plan, found)}"
+            if not found and any(c.key not in _STATES for c in plan.conds):
+                return None  # "tagged gardn": a name with nothing under it may be a slip
+            ids = {r["id"] for r in found}
+            return ids, f"the {self.noun(plan, found)}{'' if ids & self.here else ' (none of these)'}"
         return self._by_name(plan, words, part, only, out)
 
     def _plan_of(self, part: str) -> Plan | None:
@@ -180,12 +194,8 @@ class Reader:
         inside = [r for r in query_run.run(replace(plan, limit=None), self.book).rows if r["id"] in self.here][: plan.limit]
         ids = {r["id"] for r in inside}
         name = re.sub(r"^(?:the |my )", "", part, flags=re.I)
-        return ids, f"the {name} ({join(_titles(ids, self.rows))})" if 0 < len(ids) <= 3 else f"the {name}"
+        return ids, f"the {name} ({listed(_titles(ids, self.rows))})" if 0 < len(ids) <= 3 else f"the {name}"
 
 
 def _values(cond: Cond) -> list[str]:
     return [str(v) for v in cond.value] if isinstance(cond.value, (tuple, list, set)) else [str(cond.value)]
-
-
-def join(said: list[str]) -> str:
-    return said[0] if len(said) == 1 else f"{', '.join(said[:-1])} and {said[-1]}"

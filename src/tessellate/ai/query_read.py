@@ -159,9 +159,10 @@ _SAYS = re.compile(r"\b(?P<not>(?:(?:do|does|are|is|did) )?not |never )?(?:that 
 #: A subject, which a category of that name holds; "mention" asks for the word.
 _ABOUT = re.compile(r"\b(?:about|regarding|concerning|to do with|related to|discuss\w*|refer\w*)\b")
 #: "Notes from 10 March": made that day. "Since" and "from 10 March onwards" are the ones with no end.
+_TO_NOW = re.compile(r"\bfrom (?=\S)(?P<day>(?:\S+ ){1,4}?)(?:up )?(?:to|until|till)(?: (?:now|date|today|the present)\b|$)", re.IGNORECASE)
 _FROM_A_DAY = re.compile(r"^from (?!.*\b(?:to|until|till|through|onwards?|and)\b)(?=\S)", re.IGNORECASE)
 #: The side of a day asked for, in the words `recognise_windows` holds for it: "older than June" is before it.
-_SIDES = (("before", r"from before|before"), ("until", r"until|till|up until|by"), ("after", r"after"), ("since", r"since"))
+_SIDES = (("before", r"from before|before"), ("until", r"until|till|up until|up to|by"), ("after", r"after"), ("since", r"since"))
 _AGES = (("before", r"(?:prior|previous) to|(?:earlier|older) than"), ("until", r"no later than"), ("after", r"(?:later|newer|younger|more recent) than"))
 _NAMED_DAYS = rf"(?:(?:early |late |mid |last |this |next )?(?:{_MONTHS})\b|(?:19|20)\d\d\b|(?:last|this|next) (?:week|month|year)\b|\d{{1,2}}(?:st|nd|rd|th)? (?:of )?(?:{_MONTHS})\b|yesterday\b|(?:{recognise_holidays.HOLIDAY_NAMES}))"
 _SIDE = re.compile(r"\b(?<!day )(?<!days )(?<!week )(?<!weeks )(?<!month )(?<!months )(?<!year )(?<!years )(?:" + "|".join(f"(?P<{way}>{words})" for way, words in _SIDES) + r")(?: the)? $")
@@ -540,6 +541,7 @@ class _Reading:
 
     def _dates(self) -> None:
         """Each time phrase, held against the date its verb names: "due next week", "finished in May", else the kind's own."""
+        self.words.text = _TO_NOW.sub(r"since \g<day>", self.words.text).rstrip()
         if self.before and (moved := self.words.take(_BEFORE_THAT)):
             self._moved(moved)
         for start, end, typed in reversed(recognise_windows.find(self.words.text)):

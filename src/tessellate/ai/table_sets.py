@@ -18,6 +18,7 @@ from tessellate.ai.query_read import Cond, Plan
 from tessellate.core import clock
 from tessellate.core.calendar_words import MONTH_ALT
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.listing import listed
 from tessellate.core.limits import CHANGE_MAX
 
 #: What a phrase with no condition is refused with, by name of every way to say it ("delete everything", `api/chat_service_first`).
@@ -67,10 +68,18 @@ def _book(session: Session, now: datetime, archived: bool) -> query_kinds.Book:
     return held
 
 
+_NOTS = ("not", "silent", "lacks", "idle", "false")
+
+
+def _lost_a_not(said: str, plan: Plan) -> bool:
+    """A "not" no condition took: the plan is then of the very notes meant to be kept."""
+    return len(set_words.NEGATIVE.findall(said)) > sum(c.op in _NOTS for c in plan.conds)
+
+
 def _planned(phrase: str, book: query_kinds.Book) -> Plan | None:
     for said in _tried(phrase):
         got = query_answer.understood(said, book)
-        if isinstance(got, Plan) and got.kind == "note" and not (got.agg or got.group or got.part or got.sides):
+        if isinstance(got, Plan) and got.kind == "note" and not (got.agg or got.group or got.part or got.sides) and not _lost_a_not(said, got):
             return got
     return None
 
@@ -268,6 +277,7 @@ def _which_one(rows: list[dict], described: _Set, named: str) -> dict:
 
 def _cut(phrase: str) -> tuple[str, str, bool]:
     """(the set, what is left out of it or alone meant, whether it is alone meant)."""
+    phrase = set_spare.from_the_top(phrase)
     only = set_words.ONLY.search(phrase)
     cut = only or set_words.EXCEPT.search(phrase)
     return (phrase[: cut.start()].rstrip(" ,"), cut.group("but"), bool(only)) if cut else (phrase, "", False)
@@ -291,6 +301,8 @@ def plan(session: Session, parsed: dict, helpers: dict, now: datetime) -> dict |
 def _by_fields(session: Session, parsed: dict, book: query_kinds.Book, helpers: dict, said: tuple[str, str, bool], *, archived: bool) -> dict | None:
     named, leaving, only = said
     asked = _planned(named, book)
+    if asked is None and not leaving and (cut := set_words.NOT_THOSE.search(named)) and (asked := _planned(named[: cut.start()], book)):
+        named, leaving = named[: cut.start()], cut.group("but")
     if parsed["older"] and not leaving and _the_older_readers(asked, named, book):
         return None
     if asked is None:
@@ -327,11 +339,11 @@ def _less(session: Session, rows: list[dict], asked: Plan, book: query_kinds.Boo
         rows, but = [r for r in rows if r not in kept], set_spare.shown(kept)
     if leaving:
         spared = _reader(session, rows, book, helpers).read(leaving, only)
-        if spared.unread or not spared.ids:
+        if spared.unread or only and not spared.ids:
             return rows, "", f"I found no note {'called' if only else 'to leave out by'} “{spared.unread or leaving}”, so nothing is planned. Say its title, or leave that part off."
         if spared.several:
             return rows, "", f"“{spared.several}” is a tag, a category or a word in some titles, and they are not the same notes, so nothing is planned. Say which, like “tagged {spared.several}”."
-        rows, but = [r for r in rows if (r["id"] in spared.ids) == only], set_spare.join([*filter(None, [but]), *spared.said])
+        rows, but = [r for r in rows if (r["id"] in spared.ids) == only], listed([*filter(None, [but]), *spared.said])
     return rows, but, ""
 
 

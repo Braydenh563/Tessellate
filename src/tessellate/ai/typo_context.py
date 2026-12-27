@@ -171,6 +171,17 @@ CONFUSIONS: dict[str, tuple[str, ...]] = {
 _RARE = frozenset(("lest", "fiend"))
 _STAYS = frozenset(("not", "note", "then", "than", "from", "quite", "list", "last"))
 
+#: What a set of notes is called: "delete the ones not about Lisbon" was read as "the ones note about Lisbon", and took the
+#: very note to be kept.
+_A_SET = frozenset("notes ones those these them entries everything anything".split())
+_BE = frozenset("they they're theyre are is if do does have".split())
+
+
+def _no_second_note(readings: list[str], left: str, words: Counter) -> list[str]:
+    """`readings` without "note" for a "not" in a sentence that has said which notes it means."""
+    said = left.split(" ")[-1] in _BE or any(words.get(w, 0) > 0 for w in _A_SET)
+    return [w for w in readings if w != "note"] if said else readings
+
 
 def _plain(token: str) -> str:
     return (token or "").strip("?!.,:;\"'()").lower()
@@ -245,6 +256,7 @@ def lean(typed: str, readings: list[str], before: str, after_raw: str, sentence:
     left, right, low = _plain(before), _plain(after_raw), typed.lower()
     if real:
         readings = [w for w in readings if left.removesuffix("s") != w]  # "notes not about bread": nobody writes "notes note"
+        readings = _no_second_note(readings, left, words)
     pool = list(dict.fromkeys([low, *readings])) if real else list(readings)
     ahead = {low: _COMMON_LEAD if low in _STAYS else _TYPED_LEAD} if real else {}
     own = _own_cues({w: _hits(w, left, right, after_raw, words) for w in pool})

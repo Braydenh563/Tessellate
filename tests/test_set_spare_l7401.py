@@ -59,3 +59,42 @@ def test_from_a_day_is_that_day(client, ids, sentence, want):  # noqa: F811
 def test_one_note_left_still_says_what_was_kept(client, ids):  # noqa: F811
     _, card = ask(client, "delete my notes tagged work but not urgent")
     assert reached(card, ids) == {"work"} and "leaving out “Hiring plan”" in card["label"]
+
+
+def test_an_exception_of_a_state_nothing_has_is_said_and_a_name_nothing_has_asks(client, ids):  # noqa: F811
+    _, card = ask(client, "delete my notes from january but not the pinned ones")
+    assert reached(card, ids) == {"pack", "wifi"} and "leaving out the pinned notes (none of these)" in card["label"]
+    line, card = ask(client, "delete my notes from january but not the ones tagged zorgblat")
+    assert not card and "zorgblat" in line
+
+
+@pytest.mark.parametrize(("sentence", "want", "words"), [
+    ("delete my work notes keep the newest one", {"hiring"}, "leaving out the newest one"),
+    ("delete my work notes and keep the hiring one", {"work"}, "leaving out “Hiring plan”"),
+    ("pin my work notes, keep the newest one", {"hiring"}, "leaving out"),
+    ("delete the ones not about lisbon", OPEN - {"trip"}, "not about lisbon"),
+    ("delete my travel notes if theyre not about lisbon", None, ""),
+    ("delete all notes bar travel", OPEN - {"trip", "pack"}, "leaving out"),
+    ("delete my work notes except the top one", {"hiring"}, "the newest one"),
+    ("delete the top 2 work notes", {"work", "hiring"}, "2 newest"),
+    ("delete my notes from 16 december to now", {"gym", "trip", "bees"}, "since 16 December"),
+    ("delete my notes from 16 december to today", {"gym", "trip", "bees"}, "since 16 December"),
+    ("move my travel notes to home, not lisbon", None, ""),
+])
+def test_the_part_to_keep_is_never_the_part_taken(client, ids, sentence, want, words):  # noqa: F811
+    """A fresh reviewer's sentences: each once took the notes named to be kept, or the longest for "the top one"."""
+    line, card = ask(client, sentence)
+    if want is None:
+        assert not card and "nothing to" in line, line
+        return
+    assert card and reached(card, ids) == want, line
+    assert words in card["label"], card["label"]
+
+
+@pytest.mark.parametrize(("then", "want"), [
+    ("delete the ones not about hiring", {"work"}), ("delete those not from december", {"hiring"}), ("pin those not tagged urgent", {"work"}),
+    ("delete them, keep the newest one", {"hiring"}), ("bin those, except the top one", {"hiring"}), ("delete the ones not tagged work", None),
+])
+def test_after_a_list_the_ones_not_x_are_the_list_without_x(client, ids, then, want):  # noqa: F811
+    line, card = ask(client, then, [{"question": "which notes are tagged work", "answer": "Two."}])
+    assert (reached(card, ids) if card else None) == want, line

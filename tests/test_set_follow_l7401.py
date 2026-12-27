@@ -122,3 +122,8 @@ def test_a_typed_no_drops_the_card_that_waits(no):
 def test_a_follow_on_not_fully_read_plans_nothing(client, ids, first, then):  # noqa: F811
     line, card = after(client, first, then)
     assert not card and line
+
+
+def test_an_exception_with_its_own_words_is_not_read_as_the_list(client, ids):  # noqa: F811
+    _, card = after(client, "which notes are tagged work", "delete all notes except the ones tagged travel")
+    assert not {"trip", "pack"} & reached(card, ids) and "leaving out the notes tagged travel" in card["label"]

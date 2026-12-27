@@ -58,11 +58,19 @@ _NOT_THE_NOTES = frozenset("line lines word words section sections paragraph par
                            "these those selected attached them from in of to off on out and or about called named".split())
 #: "Everything" in another kind of thing is not the notes.
 _OTHER_THINGS = lazy_compile(r"\b(?:lists?|calendar|agenda|reminders?|tasks?|to-?dos?|goals?|boards?|whiteboard|maps?|chats?|conversations?|documents?|docs?|files?|photos?|images?|bin|trash|contacts?|clipboard|settings)\b", re.IGNORECASE)
-EXCEPT = lazy_compile(r"(?:,\s*not|,?\s+(?:except|excluding|but not|apart from|other than|besides|not including|but (?:keep|leave)|but(?!\s+(?:only|just|an?\s+title)\b)|save for|bar|aside from|minus))(?:\s+for)?\s+(?P<but>\S.*)$", re.IGNORECASE)
+_KEEP = r"(?:keep|leave|spare)(?:ing)?|leaving|sparing"
+_DROPS = (r"(?:,\s*not|,?\s+(?:except|excluding|but not|apart from|other than|besides|not including|but (?:keep|leave)|save for|aside from)"
+          rf"|(?:,\s*(?:and\s+|but\s+)?|\s+and\s+)(?:{_KEEP})|\s+(?:{_KEEP})(?=\s+(?:the|my|any|those|anything)\b)"
+          #: "All notes bar travel", and not "notes about the bar opening".
+          r"|(?:(?<=\bnotes)|(?<=\bones)|(?<=\ball)|(?<=everything)),?\s+(?:bar|minus))")
+EXCEPT = lazy_compile(rf"(?:{_DROPS}|,?\s+but(?!\s+(?:only|just|an?\s+title)\b))(?:\s+for)?\s+(?P<but>\S.*)$", re.IGNORECASE)
+#: "The ones not about Lisbon": tried where no field takes the "not", which then is what is left out.
+NOT_THOSE = lazy_compile(r",?\s+(?:(?:that|which|if|and|they|it|are|is|were|was)\s+)*(?:they'?re\s+)?(?:not|aren'?t|isn'?t|weren'?t)\s+(?P<but>\S.*)$", re.IGNORECASE)
+NEGATIVE = lazy_compile(r"\b(?:not|never|without|\w+n'?t|nor|neither|no(?!\s+(?:more|less|fewer|longer|shorter|later|older|newer|earlier)\b))\b", re.IGNORECASE)
 #: "My work notes but only the team ones": the part of a set an act is on.
 ONLY = lazy_compile(r",?\s+(?:but |and )?(?:only|just)\s+(?P<but>(?:the|those|my)\s+\S.*)$", re.IGNORECASE)
 #: "Move everything untagged into work, apart from the bees one": the exception said after the place or the tag.
-_AFTER_ALL = lazy_compile(r"^(?P<to>\S.*?),?(?P<but>\s+(?:except|excluding|but not|apart from|other than|besides|not including|but only)(?:\s+for)?\s+\S.*)$", re.IGNORECASE)
+_AFTER_ALL = lazy_compile(rf"^(?P<to>\S.*?),?(?P<but>(?:{_DROPS}|\s+but only)(?:\s+for)?\s+\S.*)$", re.IGNORECASE)
 _THEN = lazy_compile(r"\b(older|newer|longer|shorter|more|less|fewer|earlier|later|bigger|smaller) then\b", re.IGNORECASE)
 #: "The reading logs", "all my garden logs from July": things called by what their titles share. Tried where no other reader knows the words.
 TITLED = lazy_compile(rf"^{ALL_OF}(?P<what>(?:[\w'-]+\s+){{0,3}}?[\w'-]*[^\Ws]s)(?P<rest>(?:\s+(?:from|in|since|before|after|during|between|older|newer|longer|shorter|over|under|with|without|tagged|that|i|last|this)\b.*)?)$", re.IGNORECASE)

@@ -16,7 +16,7 @@ from tessellate.ai import consent, query_answer, query_kinds, query_run, reminde
 from tessellate.ai.query_read import Plan
 from tessellate.core.lazyre import lazy_compile
 
-_THEM = r"(?:all (?:of )?(?:them|those|these)|(?:them|those|these)(?: all| ones| notes| reminders)?|the lot|every one of them|each of them)"
+_THEM = r"(?:all (?:of )?(?:them|those|these)|(?:them|those|these)(?: all| ones| notes| reminders)?|(?:all (?:of )?)?the ones(?= )|the lot|every one of them|each of them)"
 _REST = r"(?:the (?:rest|others|other ones|remaining ones)(?: of them)?|all the (?:rest|others))"
 _LEAD = lazy_compile(r"^(?:(?:wait|no|nope|oh|ok|okay|actually|actualy|hmm|hm|well|and|so|then|now|please|just|but|yes|yeah|sorry|right|great|cool|thanks|also)\b[ ,.]*)+", re.IGNORECASE)
 _STANDS = lazy_compile(rf"\b(?:(?P<rest>{_REST})|{_THEM})(?=$|[\s,.!?])", re.IGNORECASE)
@@ -90,6 +90,14 @@ def _from_the_top(words: str, phrase: str) -> str:
     return re.sub(r"\b(?:first|last)\b(?! (?:day|week|month|year|night)s?\b)", lambda m: _ENDS[m[0].lower()], words, flags=re.I)
 
 
+def _stand(said: str) -> re.Match | None:
+    """The words that stand for the list. "All notes except those tagged travel" names its own notes: "those" is no list there."""
+    found = _STANDS.search(said)
+    if found is None or not (cut := set_words.EXCEPT.search(said)):
+        return found
+    return None if cut.start() < found.start() and said[found.end():].strip() else found
+
+
 def _left_out(left: re.Match | None, rest: bool, phrase: str) -> str | None:
     """What "not X, delete those" adds to the set: the list without X, which was named to be kept and never to be the one
     taken. None where the sentence is no act on the list."""
@@ -104,7 +112,7 @@ def _reworded(said: str, phrase: str) -> str | None:
     """The sentence with the set named in it, or None when nothing in it stands for one."""
     left = _NOT_THESE.match(said)
     said = left.group("act") if left else said
-    found = _STANDS.search(said) or _ALL_BUT.search(said)
+    found = _stand(said) or _ALL_BUT.search(said)
     but = _left_out(left, bool(found.groupdict().get("rest")), phrase) if found else None
     if but is None:
         return None
@@ -115,12 +123,12 @@ def _reworded(said: str, phrase: str) -> str | None:
 
 
 def _may_be_one(said: str) -> bool:
-    return 0 < len(said) <= _LONGEST and bool(_STANDS.search(said) or _ALL_BUT.search(said))
+    return 0 < len(said) <= _LONGEST and bool(_stand(said) or _ALL_BUT.search(said))
 
 
 def _set_or_unsaid(session: Session, said: str, history: list[dict], now: datetime) -> str | None:
     """The last set; a bare "all but ..." with none asks, for "all" after an answer is never the whole notebook."""
-    return last_set(session, history, now) or (None if _STANDS.search(said) else set_words.NOT_SAID)
+    return last_set(session, history, now) or (None if _stand(said) else set_words.NOT_SAID)
 
 
 def read(session: Session, question: str, history: list[dict] | None, now: datetime) -> str | None:

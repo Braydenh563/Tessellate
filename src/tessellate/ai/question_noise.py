@@ -968,8 +968,8 @@ def router_words() -> frozenset[str]:
 _ROUTER_WORDS: list[frozenset[str]] = []
 
 
-#: How many: "all notes" was read as "call notes" and a tag came off the wrong one (a1 1222).
-_HOW_MANY = frozenset("all any both each every everything none some".split())
+#: How many, and which not: "those not tagged work" is never "those note tagged work". "All notes" was read as "call notes" and a tag came off the wrong one (a1 1222).
+_HOW_MANY = frozenset("all any both each every everything none some not never without except".split())
 
 
 #: How far into a text a command's own slipped word is looked for. Each word tried reads the whole text again, so a
