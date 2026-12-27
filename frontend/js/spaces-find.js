@@ -274,6 +274,7 @@ async function loadSpaces() {
     // A notebook that has never had a space made still has to work. A failed
     // read keeps the last list: which spaces are private must outlast an outage (L-general-6552).
   }
+  document.dispatchEvent(new CustomEvent("space-private")); // whiteboard-instances.js
   renderSpaceMenu();
   updateCaptureSpaceLabel();
   //: A private space open on screen asks for the vault password once it is locked (INBOX 1727).

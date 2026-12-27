@@ -35,7 +35,7 @@ const more = (ctx, state) => ({
   activeSpaceId: () => state.space || "home", authToken: () => "t", onSurface() {}, loadEntries: async () => {}, pushEntryCreateUndo() {}, rewriteStagedUrls: (t) => t,
   apiJson: async (path, init) => {
     if (path !== "/kept-words/file-key" && state.gone) throw new TypeError("Failed to fetch");
-    if (path === "/kept-words/file-key") return { ...(await ctx.fileKey()), ...(state.keys || {}), ...(state.space === "shed" ? { use: "space", space: keyFor(2) } : {}) };
+    if (path === "/kept-words/file-key") return { ...(await ctx.fileKey()), ...(state.keys || {}), ...(["shed", "barn"].includes(state.space) ? { use: "space", space: keyFor(2) } : {}) };
     state.sent.push([init.method, path, JSON.parse(init.body).content, init.headers || {}]);
     return { id: 9 };
   },

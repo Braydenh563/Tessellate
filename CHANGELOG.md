@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Privacy: words typed in one private space no longer appear in another one, and a private space's reminder edited from All spaces is not kept readable in the browser.
+- Words you were typing in a private space when you pressed Lock come back when that space is opened again.
+- A board made private and then ordinary again keeps a readable history, and Restore brings its words back.
+- Board changes that waited for Tessellate go as soon as it answers again, also when it came back in the middle of a try.
 - Privacy: what you type or ask in a private space no longer follows you into another space; it waits, encrypted, and is back when you return there.
 - An unsaved private edit made while Tessellate is out of reach is kept under its own space's lock, and an older copy never replaces newer words.
 - A board item deleted before the app had answered for it stays deleted, and its deletion is sent even if the window was closed meanwhile.

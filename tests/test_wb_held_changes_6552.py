@@ -15,6 +15,7 @@ import subprocess
 import pytest
 
 from tests._app_js import JS_DIR
+from tests._js_run import function as js_function
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -604,6 +605,22 @@ const now = one.kept().map((row) => row.sealed.scope);
 one.shut = true; one.fire("private-spaces-closed"); await rest(); await rest();
 say([was, now, one.outbox.size, one.kept().length])""")
     assert got == [["vault"], ["space"], 0, 1]
+
+
+def test_a_waiting_picture_goes_under_the_private_lock_with_its_change() -> None:
+    """Security read of 2026-12-27: the change was sealed again, its picture stayed under the key any session has. Also
+    for one read back from its row, and when the space was made private in another window (`loadSpaces` says so)."""
+    got = _page("""
+const locks = () => [...store.values()].map((row) => row.sealed?.scope ?? row.scope);
+const one = page({ away: true }); await rest();
+const url = one.outbox.keepFile({ name: "osprey.png", bytes: "PIXELS" });
+await one.outbox.create("object", { kind: "image", data: { url }, board_id: 4, x: 1, y: 1 }); await rest();
+const was = locks(); one.close();
+const two = page({ away: true }); await rest(); await rest();
+two.ctx.spacesCache[0].is_private = true; two.fire("space-private"); await rest();
+say([was, locks(), store.size])""")
+    assert got == [["vault", "vault"], ["space", "space"], 2]
+    assert 'dispatchEvent(new CustomEvent("space-private"))' in js_function("spaces-find.js", "loadSpaces")
 
 
 def test_the_offer_to_copy_private_words_goes_when_they_are_shut() -> None:

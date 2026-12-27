@@ -436,7 +436,7 @@
       t.bubble.dataset.unsaved = "1";
       const from = spacesCache.find((space) => space.id === t.space);
       //: Its private space was left while it waited: sealed for there, never on the page of the next.
-      if (from?.is_private && t.space !== activeSpaceId()) typedWords("away", { "chat-input": t.question });
+      if (from?.is_private && t.space !== activeSpaceId()) typedWords("away", { "chat-input": t.question, "@in": t.space });
       else t.bubble.asked = t.question;
     },
     //: The page this turn went out to read, for a spoken ask about that page

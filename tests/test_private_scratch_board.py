@@ -4,6 +4,8 @@ private space is shut."""
 
 from __future__ import annotations
 
+import json
+
 from sqlalchemy import select
 
 from tessellate.core import crypto, deps, vault
@@ -118,3 +120,42 @@ def test_a_scratch_items_history_outlives_an_unlock_and_is_sealed(signed_in) -> 
         session.close()
     assert len(states) == 2 and all(state["x"] == 1 for state in states), states
     assert [WORDS in crypto.decrypt(vault._dek, state["data"]) for state in states] == [True, True]
+
+
+def _in_the_table(table: str) -> list[str]:
+    session = deps.get_db().session()
+    try:
+        return [row[0] for row in session.connection().exec_driver_sql(f"select data from {table}")]
+    finally:
+        session.close()
+
+
+def test_history_from_before_a_space_was_private_reads_and_restores_while_it_is_and_after(signed_in) -> None:  # noqa: F811
+    """The saved states were sealed and never opened: the preview left the boxes out, and once the space was an ordinary
+    one again, Restore wrote ciphertext into the board's own rows."""
+    client = signed_in
+    space = _space(client, private=False)
+    there = _in(client, space)
+    box, other = (client.post("/whiteboard/objects", json=_box(words), headers=there).json() for words in (WORDS, "other end"))
+    link = {"type": "link-arrow", "sourceId": box["id"], "sourceKind": "object", "targetId": other["id"], "targetKind": "object"}
+    client.post("/whiteboard/sketches", json={"data": json.dumps(link), "x": 0, "y": 0}, headers=there)
+    moment = client.get("/whiteboard/history", headers=there).json()["moments"][0]["id"]
+    assert _unlock(client).status_code == 200
+    for private in (True, False):
+        assert client.put(f"/spaces/{space}/private", json={"private": private}).status_code == 200
+        _unlock(client)
+        shown = client.get(f"/whiteboard/history/{moment}", headers=there).json()
+        assert WORDS in [o["data"]["content"] for o in shown["objects"]], (private, shown)
+        assert [json.loads(s["data"])["type"] for s in shown["sketches"]] == ["link-arrow"], (private, shown)
+        for one in client.get("/whiteboard/", headers=there).json()["objects"]:
+            client.delete(f"/whiteboard/objects/{one['id']}", headers=there)
+        put = client.post(f"/whiteboard/history/{moment}/restore", json={}, headers=there)
+        assert put.status_code == 200, put.text
+        state = client.get("/whiteboard/", headers=there).json()
+        ids = {o["data"]["content"]: o["id"] for o in state["objects"]}
+        assert set(ids) == {WORDS, "other end"}, (private, state)
+        ends = json.loads(state["sketches"][0]["data"])
+        assert (ends["sourceId"], ends["targetId"]) == (ids[WORDS], ids["other end"]), private
+        assert (WORDS in _db_text()) is not private
+        for table in ("whiteboard_objects", "whiteboard_sketches"):
+            assert all(crypto.is_encrypted(data) is private for data in _in_the_table(table)), (private, table)

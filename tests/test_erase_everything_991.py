@@ -4,11 +4,13 @@ typed word, with a copy of the notebook kept first (the owner, 2026-12-20)."""
 from __future__ import annotations
 
 import io
+import re
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
+from tests._app_js import JS_DIR
 from tessellate.api import routes_auth
 from tessellate.core import backup, backup_read, deps
 
@@ -147,3 +149,11 @@ def test_erasing_takes_the_held_drafts_and_typed_words(here):
     assert "osprey" in here.get("/kept-words").text
     assert here.post("/notebook/erase", json={"password": PASSWORD, "word": "DELETE"}).status_code == 200
     assert "osprey" not in here.get("/kept-words").text
+
+
+def test_the_outboxs_pictures_go_with_everything_else():
+    """Security read of 2026-12-27: what a note waiting for the server carried stayed in this browser's own database."""
+    source = (JS_DIR / "vault-unlock.js").read_text(encoding="utf-8")
+    name = re.search(r'indexedDB\.open\("(\w+)"', (JS_DIR / "quick-note-files.js").read_text(encoding="utf-8"))[1]
+    erase = source[source.index("  async function eraseKept()") :]
+    assert f'indexedDB.deleteDatabase("{name}")' in erase[: erase.index("\n  }\n")]

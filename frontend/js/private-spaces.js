@@ -212,7 +212,6 @@
       }
       $("space-edit-dialog").close();
       await loadSpaces();
-      if (wantPrivate) document.dispatchEvent(new CustomEvent("space-private")); // a board's waiting changes go under its lock
     } catch (err) {
       fail(err.message);
     }

@@ -13,7 +13,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from tests._app_js import JS_DIR
-from tests._js_run import run
+from tests._js_run import function, run
 from tests.test_private_words_in_the_browser_3722 import OUTBOX, _page
 
 
@@ -139,10 +139,10 @@ def test_a_question_the_app_never_got_goes_into_the_box_the_lock_seals(typed, bo
     """Asked while the app was gone, it was on the page alone, and the restart's lock loads the page afresh
     (`node scripts/bad_days_browser.js asked_while_gone` is the live run)."""
     source = (JS_DIR / "chat-turn-after.js").read_text(encoding="utf-8")
-    start = source.index('  document.addEventListener("typed-words-keep"')
-    listener = source[start : source.index("\n  });\n", start) + 6]
+    listener = function("chat-turn-after.js", "takeAsked") + '\n  document.addEventListener("typed-words-keep", takeAsked);'
+    assert listener.splitlines()[-1] in source
     page = """
-let keep; const input = { value: %r };
+let keep; class Event {} const input = { value: %r, dispatchEvent() {} };
 const $ = () => input;
 const document = { addEventListener: (name, fn) => { keep = fn; }, querySelectorAll: () => [{ asked: "One?" }, {}, { asked: "Two?" }] };
 """ % typed

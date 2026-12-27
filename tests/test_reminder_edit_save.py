@@ -106,6 +106,35 @@ def test_the_action_row_sits_one_gap_under_the_fields():
     assert "gap: var(--space-4) var(--space-3);" in grid[: grid.index("}")]
 
 
+def test_an_edit_of_a_private_spaces_reminder_is_never_readable_in_the_browser():
+    """Security read of 2026-12-27: made from All spaces, it was judged by the space open, and written as the page went."""
+    source = (JS_DIR / "reminder-edit.js").read_text(encoding="utf-8")
+    kept = source[source.index("  const forms = new Map();") : source.index("  //: A control under its name")]
+    got = run(kept, """
+    let here = "all", editingReminderId = null; const stored = {}, heard = {}, away = [], api = {}, window = globalThis;
+    const spacesCache = [{ id: "shed", is_private: true }, { id: "home" }], activeSpaceId = () => here, toast = () => {}, loadReminders = () => {};
+    const prefs = { json: (k, f) => stored[k] ?? f, setJSON: (k, v) => (stored[k] = v), remove: (k) => delete stored[k] };
+    const document = { addEventListener: (name, fn) => (heard[name] ||= []).push(fn) }, addEventListener = document.addEventListener;
+    const fire = (name) => heard[name].forEach((fn) => fn());
+    const typedWords = globalThis.typedWords = (action, words) => action === "away" && away.push(words);
+    const open = (reminder) => {
+      const box = { type: "text", value: "was" }, form = { box, querySelectorAll: () => [box] };
+      forms.set(reminder.id, form); openedAs(form, reminder);
+      return box;
+    };
+    """, """
+    open({ id: 1, notice: null }).value = "osprey"; open({ id: 2, notice: { text: "A private reminder" } }).value = "kestrel";
+    fire("pagehide"); const said = [JSON.stringify(stored).includes("osprey"), JSON.stringify(stored).includes("kestrel")];
+    fire("private-spaces-closed"); said.push(away.length, away[0]["@in"] ?? null, forms.has(2));
+    here = "shed"; open({ id: 3, notice: null }).value = "merlin"; fire("spaceleave");
+    said.push(away[1]["@in"], JSON.parse(away[1]["@shut-edits"])[3].now);
+    Object.assign(api.shutEdits, JSON.parse(away[1]["@shut-edits"])); said.push(open({ id: 3 }).value, Object.keys(api.shutEdits).length);
+    fire("typed-words-keep"); said.push(away.length, JSON.stringify(stored).includes("merlin"));
+    return said;
+    """)
+    assert got == [True, False, 1, None, False, "shed", ["merlin"], "merlin", 0, 3, False]
+
+
 def test_saving_an_edit_shows_an_undo_toast_like_delete_and_snooze():
     """A saved edit was undoable by Ctrl+Z only; it now offers the Undo toast too. The form is built by the shipped code,
     its words changed, Save pressed and then Undo."""

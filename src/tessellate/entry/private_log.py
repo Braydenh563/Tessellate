@@ -31,10 +31,9 @@ def hide_rows(session: Session, rows: list) -> None:
     """The lines about these reminders, links, recordings and chats, which a private space now seals. Its scratch
     board items' lines name no words in their detail, and their saved states are sealed, not dropped: the board's
     history and Undo read them back."""
-    for name, entity_type in (("WhiteboardNode", "whiteboard_node"), ("WhiteboardSketch", "whiteboard_sketch"), ("WhiteboardObject", "whiteboard_object")):
-        ids = [row.id for row in rows if type(row).__name__ == name]
+    for entity_type, ids in _board_items(rows):
         for start in range(0, len(ids), _BATCH):
-            _seal_states(session, entity_type, ids[start : start + _BATCH])
+            _reword_states(session, entity_type, ids[start : start + _BATCH], _sealed_words)
     for model, entity_type in _NAMED_ROWS.items():
         ids = [row.id for row in rows if isinstance(row, model)]
         label = event_words.PRIVATE_LABELS[entity_type]
@@ -50,31 +49,57 @@ def hide_rows(session: Session, rows: list) -> None:
             )
 
 
-def _seal_states(session: Session, entity_type: str, ids: list[int]) -> None:
-    """The words in these board items' saved states, sealed as `events` seals a private item's. No key, no words."""
+def show_rows(session: Session, rows: list) -> None:
+    """These board items are ordinary again, and their saved states with them: Restore writes a state into the row as it
+    lies, and a sealed one was ciphertext in an ordinary board. The other lines keep the label: their words are gone."""
+    for entity_type, ids in _board_items(rows):
+        for start in range(0, len(ids), _BATCH):
+            _reword_states(session, entity_type, ids[start : start + _BATCH], _opened_words)
+
+
+def _board_items(rows: list) -> list[tuple[str, list[int]]]:
+    """The log's name for each kind of board item in `rows`, and their ids."""
+    names = {"WhiteboardNode": "whiteboard_node", "WhiteboardSketch": "whiteboard_sketch", "WhiteboardObject": "whiteboard_object"}
+    return [(entity_type, [row.id for row in rows if type(row).__name__ == name]) for name, entity_type in names.items()]
+
+
+def _reword_states(session: Session, entity_type: str, ids: list[int], words) -> None:  # noqa: ANN001  (one value's new form)
+    """These board items' saved states with `words` done to every text in them."""
     lines = select(AuditLog).where(AuditLog.entity_type == entity_type, AuditLog.entity_id.in_(ids), AuditLog.payload.is_not(None))
     key = vault.key()
     for line in session.scalars(lines):
-        sealed = _sealed(line.payload, key)
-        if sealed != line.payload:
-            line.payload = sealed
+        now = _reworded(line.payload, key, words)
+        if now != line.payload:
+            line.payload = now
 
 
-def _sealed(value, key: bytes | None):  # noqa: ANN001, ANN202  (any JSON)
-    """`value` with every readable `data` and `comments` in it sealed."""
+def _reworded(value, key: bytes | None, words):  # noqa: ANN001, ANN202  (any JSON)
+    """`value` with `words` done to every `data` and `comments` in it."""
     if isinstance(value, list):
-        return [_sealed(one, key) for one in value]
+        return [_reworded(one, key, words) for one in value]
     if not isinstance(value, dict):
         return value
-    return {name: _sealed_words(one, key) if name in ("data", "comments") else _sealed(one, key) for name, one in value.items()}
+    return {name: words(name, one, key) if name in ("data", "comments") else _reworded(one, key, words) for name, one in value.items()}
 
 
-def _sealed_words(words, key: bytes | None):  # noqa: ANN001, ANN202
+def _sealed_words(_name: str, words, key: bytes | None):  # noqa: ANN001, ANN202
+    """Sealed as `events` seals a private item's. No key, no words."""
     if not words or crypto.is_encrypted(words):
         return words
     if key is None:
         return "" if isinstance(words, str) else None
     return crypto.encrypt(key, words if isinstance(words, str) else json.dumps(words))
+
+
+def _opened_words(name: str, words, key: bytes | None):  # noqa: ANN001, ANN202
+    """The reverse; what this key does not open stays as it is."""
+    if key is None or not crypto.is_encrypted(words):
+        return words
+    try:
+        text = crypto.decrypt(key, words)
+    except crypto.DecryptionError:
+        return words
+    return json.loads(text) if name == "comments" else text
 
 
 def hide_notes(session: Session, entry_id: int | None = None) -> int:

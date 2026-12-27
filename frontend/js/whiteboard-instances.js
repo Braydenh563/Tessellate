@@ -893,7 +893,8 @@
   }
   //: Sealed as its space asks now: not so once that was made private, or sign-in turned on, after it was written.
   const sealedRight = ({ row, space }) => (row.sealed.scope ? row.sealed.scope === lockFor(space) : !window.heldFilesKeep?.rows.needed());
-  const resting = (job) => Boolean(job.row) && sealedRight(job) && job.words === wordsFor(job) && urlsOf(job).every((url) => files.get(url).row);
+  const pictureRight = (kept) => Boolean(kept.row) && sealedRight(kept);
+  const resting = (job) => Boolean(job.row) && sealedRight(job) && job.words === wordsFor(job) && urlsOf(job).every((url) => pictureRight(files.get(url)));
   async function writeCopy() {
     //: Taken before the first wait: a lock takes the keys out of memory right after it asks (`typed-words-keep`).
     const now = {};
@@ -909,14 +910,14 @@
     const { rows } = heldFilesKeep;
     let puts = []; // [the row, what is so once it is stored, whether it is still wanted]
     for (const kept of files.values()) {
-      const packed = kept.row ? null : await heldFilesKeep.pack({ files: [kept.file] }, lockFor(kept.space)).catch(() => null);
+      const packed = pictureRight(kept) ? null : await heldFilesKeep.pack({ files: [kept.file] }, lockFor(kept.space)).catch(() => null);
       if (!packed) continue;
       const row = {
         id: `board-file:${kept.id}`, slot: "board-file", key: kept.id, by: rows.by, when: Date.now(), order: 0,
         notebook: rows.notebook(), ...packed.files[0].held,
       };
       puts.push([row, () => {
-        kept.row = true;
+        kept.row = { sealed: { scope: row.scope } };
         heldFilesKeep.letGo(kept.file); // its own row now, no longer an upload to offer again
       }, () => [...files.values()].includes(kept)]);
     }
@@ -990,7 +991,7 @@
       const row = stored.find((one) => one.key === id);
       let here = [...files].find(([, kept]) => kept.id === id)?.[0];
       const file = here || !row ? null : (await heldFilesKeep.unpack({ files: [{ held: row }] }).catch(() => null))?.files[0];
-      if (file) files.set((here = URL.createObjectURL(file)), { file, id, space: job.space, row: true });
+      if (file) files.set((here = URL.createObjectURL(file)), { file, id, space: job.space, row: { sealed: { scope: row.scope } } });
       if (here) swap(job.item, url, here);
       else job.refused ||= "its picture could not be kept";
     }
@@ -1081,7 +1082,10 @@
   //: A lock takes the offers to copy its words with it.
   const offersEnd = (...locks) => locks.forEach((lock) => toast.over?.(`board-words-${lock}`));
   document.addEventListener("lockscreen", () => window.heldFilesKeep?.locked?.() && offersEnd("space", "vault"));
-  document.addEventListener("space-private", () => ((unsaid = true), keepCopy())); // what waits for it goes under its lock now
+  document.addEventListener("space-private", () => {
+    unsaid ||= live().some((job) => job.row && !sealedRight(job));
+    keepCopy(); // what waits for one made private, here or in another window, goes under its lock now
+  });
   document.addEventListener("private-spaces-open", () => inTurn(async () => {}).then(flush));
   //: Shut again: a private space's changes leave this page's memory too, for the sealed rows that hold them.
   document.addEventListener("private-spaces-closed", () => {

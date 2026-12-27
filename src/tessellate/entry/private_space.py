@@ -407,6 +407,7 @@ def _unseal_owned(session: Session, owned: list) -> None:
         if isinstance(row, database.Contact):
             RELINK_CONTACT(session, row)
             names.unseal(session, row)
+    private_log.show_rows(session, owned)
     _seal_files(owned, False)
     private_files.read_after_commit(session, owned)
 

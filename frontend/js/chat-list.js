@@ -629,7 +629,7 @@ onSurface("chat", () => {
   });
   document.addEventListener("spaceleave", () => seal(box.value)); // the waiting ones stay with their chat
   document.addEventListener("spacechange", ({ detail }) => {
-    if (shut && isPrivate(detail.from) && !isPrivate(detail.id)) put("");
+    if (shut && isPrivate(detail.from) && detail.from !== detail.id) put("");
   });
   document.addEventListener("words-back", (event) => {
     if (event.detail.key !== key || box.value === event.detail.text) return;
