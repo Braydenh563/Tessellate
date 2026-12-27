@@ -102,13 +102,16 @@
     paint();
   }
 
-  //: **A lone open first section draws no head** (L-ui-modernisation-6972): its tab, chosen on arrival, says the
-  //: same word. Decided as the pane is shown, so opening a second section moves nothing; shutting the first gives
-  //: its head back, and a keyboard reaching it shows it. A head holding a control of its own stays.
+  //: **An open first section draws no head** (L-ui-modernisation-6972): its tab, chosen on arrival, says the same
+  //: word, whatever is open below it. Decided as the pane is shown; shutting it gives its head back, and a keyboard
+  //: reaching it shows it. A head holding a control of its own stays, and so does one with another group above it
+  //: (Privacy): there the tab's words are not what stands under it.
   function watchLoneFold(box, tabs, aim) {
     const echoFold = () => {
-      const [first, ...rest] = tabs().map(aim).filter((fold) => fold?.matches("details"));
-      first?.classList.toggle("fold-echo", first.open && !rest.some((fold) => fold.open)
+      const first = tabs().map(aim).find((fold) => fold?.matches("details"));
+      let above = first?.closest(".fold-help-wrap") || first;
+      while ((above = above?.previousElementSibling) && !above.matches(".settings-group, .fold-help-wrap"));
+      first?.classList.toggle("fold-echo", first.open && !above
         && !first.querySelector(":scope > summary :is(button, input, select, .pop-count)"));
     };
     echoFold();
