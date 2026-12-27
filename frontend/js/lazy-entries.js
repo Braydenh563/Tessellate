@@ -75,7 +75,7 @@ const LAZY_MODULES = {
   appImport: ["/js/status-late.js", "/js/app-import.js"],
   usageLedger: ["/css/usage-lazy.css", "/js/navigation-late.js", "/js/usage-ledger.js"],
   //: The Library list without the editors (audit FE-03(c)): they were about 900 KB gzipped. A document or a board brings the whole `library` surface.
-  libraryList: ["/css/library-lazy.css", "/js/item-words.js", "/js/undo-store.js", "/js/picture-name.js", "/js/media-busy.js", "/js/notes-list-view-late.js", "/js/things-in-find.js", "/js/library-doc-types.js", "/js/library-log.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/filed.js", "/js/documents-actions.js", "/js/media-acts.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-links.js", "/js/library-selectbars.js"],
+  libraryList: ["/css/library-lazy.css", "/js/item-words.js", "/js/undo-store.js", "/js/picture-name.js", "/js/media-busy.js", "/js/notes-list-view-late.js", "/js/things-in-find.js", "/js/library-doc-types.js", "/js/library-log.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/filed.js", "/js/documents-actions.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-links.js", "/js/library-selectbars.js"],
   //: Capture's template picker (note-templates.js's header).
   noteTemplates: ["/js/picture-name.js", "/js/editor.js", "/js/note-templates.js"],
   quickAdd: ["/css/quickadd-lazy.css", "/js/shell-reminders-late.js", "/js/quickadd-lines.js", "/js/quickadd.js", "/js/quickadd-edit.js"],
@@ -127,7 +127,7 @@ const LAZY_MODULES = {
     "/css/image-edit-lazy.css",
     "/js/image-layout.js",
     //: Before the editors: it holds the file-type table they read.
-    "/js/notes-list-late.js", "/js/things-in-find.js", "/js/library-doc-types.js", "/js/library-log.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/filed.js", "/js/documents-actions.js", "/js/media-acts.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-selectbars.js",
+    "/js/notes-list-late.js", "/js/things-in-find.js", "/js/library-doc-types.js", "/js/library-log.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/filed.js", "/js/documents-actions.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-selectbars.js",
     "/js/documents-code.js",
     "/js/documents-code-check.js",
     "/js/documents-code-css.js",
@@ -797,12 +797,7 @@ installCharacterStandIns([
 //: and its toggle). Reads a setting and the page, so it lives here, not in the
 //: bundle the row has to be built before.
 function nameMarkBuddyShowing() {
-  try {
-    if ((prefs.get("avatar-buddy", null) || "off") !== "off") return true;
-  } catch {
-    //: Unreadable stays off.
-  }
-  return !!document.getElementById("nm-buddy");
+  return (prefs.get("avatar-buddy") || "off") !== "off" || !!document.getElementById("nm-buddy");
 }
 
 //: What a person reads when a lazy file could not be fetched; said once a few

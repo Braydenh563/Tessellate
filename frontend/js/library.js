@@ -450,6 +450,7 @@ filterLibraryImagesGallery.steps = {
     setLabel(del, "ph:trash");
     del.addEventListener("click", async (e) => {
       e.stopPropagation();
+      await lazyScript("/js/media-acts.js");
       if (!(await mediaActs.remove(image, renderLibraryImagesGallery))) return; // kept, or refused and said so: the tile stays
       libraryMediaSelection.delete(mediaRowKey(image));
       syncLibraryMediaSelectbar();
@@ -519,6 +520,7 @@ filterLibraryImagesGallery.steps = {
         // Optimistic, then corrected: the server is the authority on what a
         // name may contain, and it rejects with a reason worth showing.
         finish(typed);
+        await lazyScript("/js/media-acts.js");
         image.original_name = (await mediaActs.rename(image, next, renderLibraryImagesGallery)) || image.original_name;
         const shown = pictureName(image);
         cap.replaceChildren(document.createTextNode(shown));
