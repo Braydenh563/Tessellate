@@ -30,6 +30,7 @@ def test_no_card_is_read_after_another_was_unclipped() -> None:
     script = f"""
 const log = [];
 let callback = null;
+globalThis.getComputedStyle = () => ({{ lineHeight: "20px" }});
 globalThis.ResizeObserver = class {{ constructor(fn) {{ callback = fn; }} unobserve(t) {{ log.push("unobserve " + t.name); }} observe() {{}} }};
 const card = (name, {{ fits, connected = true }}) => ({{
   name, isConnected: connected,

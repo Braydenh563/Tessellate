@@ -59,17 +59,20 @@
     const sure = entry.ai_confidence > 0 && !entry.user_filed ? `, ${entry.ai_confidence}% sure` : "";
     if (entry.user_filed) return "You filed it here";
     if (sure) return entry.filing_state === "words" ? `Filed from your words${sure}` : `Filed by Atlas${sure}`;
-    return entry.category === "Uncategorised" ? "Waiting for a category" : "Filed without a score";
+    //: "Waiting" only while something is on its way: a note nothing could file is not waiting for anything.
+    if (entry.category !== "Uncategorised") return "Filed without a score";
+    return entry.filing_state === "pending" ? "Waiting for a category" : "Nothing could file it yet";
   }
 
   function openCategoryChipMenu(chipEl, entry) {
     const name = entry.category;
+    const fix = name === "Uncategorised" ? "Choose one" : "Not right? Move it";
     openChipMenu(
       chipEl,
       [
-        { label: `ph:info ${categoryWhyHere(entry)}`, title: "Not right? Move it", description: "Not right? Move it", run: () => chooseNoteCategory([entry.id], name) },
+        { label: `ph:info ${categoryWhyHere(entry)}`, title: fix, description: fix, run: () => chooseNoteCategory([entry.id], name) },
         { label: `ph:eye Show notes in ${name}`, title: `Show only the notes in ${name}`, run: () => showCategoryNotes(name, { clearSearch: true }) },
-        { label: "ph:folder-open Move to another category…", title: "Move this note to a different category", run: () => chooseNoteCategory([entry.id], name) },
+        { label: name === "Uncategorised" ? "ph:folder-open Move to a category…" : "ph:folder-open Move to another category…", title: "Choose this note's category", run: () => chooseNoteCategory([entry.id], name) },
         { label: "ph:copy-simple Also file under…", title: "Also show it in more categories", description: "Show this note in more categories too; the sorting leaves them alone", run: () => openNoteGroupsSheet(entry, "also") },
         { label: "ph:folders Add to a group…", title: "Gather this note with others by hand", run: () => openNoteGroupsSheet(entry, "groups") },
         ...(name === "Uncategorised" || !categoryMeta.has(name) ? [] : [{ label: "ph:palette Colour and icon…", title: `Choose how ${name} looks`, group: "all", run: () => openCategoryLook([categoryMeta.get(name)]) }]),

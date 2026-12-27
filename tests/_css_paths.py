@@ -148,6 +148,7 @@ CSS_FILES = [
     CSS_DIR / "questions-lazy.css",
     #: The Notes tab's Goals view (goals-view.js loads it, Brief 98).
     CSS_DIR / "goals-lazy.css",
+    CSS_DIR / "still-open-lazy.css",
     #: The Notes tab's Promises view (promises-view.js loads it).
     CSS_DIR / "promises-lazy.css",
     CSS_DIR / "screen-driver-lazy.css",
@@ -251,6 +252,8 @@ CSS_FILES = [
     CSS_DIR / "capture-card-lazy.css",
     #: The in-place equation field (lazy-entries.js `mathField` and `mathEditor`, a9a01e5).
     CSS_DIR / "math-field-lazy.css",
+    #: A board's floating things (lazy-entries.js `boardFloats`, L-ui-modernisation-8500).
+    CSS_DIR / "board-floats-lazy.css",
 ]
 
 

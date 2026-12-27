@@ -313,8 +313,11 @@ function whenRowStill(id, then, last = null, still = 0, left = 45) {
   });
 }
 
-async function flashEntry(id, { terms = [], from = 0 } = {}) {
+async function flashEntry(id, { terms = [], from = 0, search = "" } = {}) {
   lastOpenedEntryId = id;
+  //: A link followed while searching, and the Back that returns (`search`,
+  //: navigation.js), keep the search when the note is one of its results.
+  const searched = noteSearch;
   //: Cleared with the filter below, so the finder hands its words over: that note's card marks them.
   noteEngine.opened = { id, terms };
   switchTab("notes");
@@ -344,9 +347,15 @@ async function flashEntry(id, { terms = [], from = 0 } = {}) {
   favouritesOnly = false;
   // Clear any active filter too: a note that doesn't match the current search
   // is filtered out of the list, so there'd be nothing to scroll to.
-  noteSearch = "";
+  if (search) noteSearch = search;
+  const target = allEntries.find((e) => e.id === id);
+  if (!((from || search) && target && (noteSemanticLoaded() || matchesSearch(target)))) noteSearch = "";
   const searchBox = $("note-search");
-  if (searchBox) searchBox.value = "";
+  if (searchBox) searchBox.value = noteSearch;
+  //: Both ends of the link keep their words: Back to the note left behind, and Forward again, find them.
+  const [left, here] = [tabHistory.stack[tabHistory.index - 1], tabHistory.stack[tabHistory.index]];
+  if (from && searched && left?.section === `note:${from}`) left.search = searched;
+  if (from && noteSearch && here?.section === `note:${id}`) here.search = noteSearch;
   // The reset above fixes the view, so `resolveNotePage` can name the target's page.
   const targetPage = resolveNotePage(id);
   if (targetPage) notesCurrentPage = targetPage;

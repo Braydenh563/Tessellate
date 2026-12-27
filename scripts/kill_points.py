@@ -1,6 +1,7 @@
 """Kill the app at every step of an operation that writes, and look at what is left.
 
     PYTHONPATH=src:. .venv/bin/python scripts/kill_points.py [scenario ...] [--fail] [--every N]
+    ... scripts/kill_points.py --from FOLDER      the first start on a notebook an older version wrote (password: PASSWORD)
 
 One process is started per step: it works on its own copy of a small notebook,
 and a hook ends it with SIGKILL at the Nth file or database write (`--fail`
@@ -20,6 +21,7 @@ import errno
 import hashlib
 import json
 import os
+import re
 import shutil
 import signal
 import sqlite3
@@ -120,6 +122,22 @@ def seed(folder: Path) -> None:
     private = client.post("/entries", json={"content": SECRET}).json()["id"]
     assert client.post(f"/entries/{private}/privacy", json={"private": True}).status_code == 200
     client.delete(f"/entries/{ids[5]}")
+    _made(client.post("/tags/bulk", json={"ids": ids[:3], "add": ["soaktag"], "remove": []}))
+    board = _made(client.post("/whiteboard/boards", json={"name": "soakboard"}))["id"]
+    for n in range(3):
+        _made(client.post("/whiteboard/objects", json={"board_id": board, "kind": "text", "data": {"content": f"soaksticky{n}"}}))
+    _made(client.post("/whiteboard/nodes", json={"board_id": board, "entry_id": ids[0], "x": 1, "y": 2}))
+    _made(client.post("/reminders", json={"text": "soakremind", "due_at": "2030-01-01T09:00:00"}))
+    _made(client.post("/conversations", json=_turn(1)))
+
+
+def _made(reply) -> dict:  # noqa: ANN001
+    assert reply.status_code < 300, (str(reply.request.url), reply.status_code, reply.text[:300])
+    return reply.json()
+
+
+def _turn(n: int) -> dict:
+    return {"question": f"soakquestion{n}", "answer": f"soakanswer{n}"}
 
 
 def close_app() -> None:
@@ -181,6 +199,74 @@ def op_lock(client, box: Path) -> None:  # noqa: ANN001
     client.post("/auth/lock")
 
 
+def _board(client) -> dict:  # noqa: ANN001
+    """The seeded board as the page reads it."""
+    board = next(b["id"] for b in client.get("/whiteboard/boards").json() if b["title"] == "soakboard")
+    return {"board_id": board, **client.get("/whiteboard/", params={"board_id": board}).json()}
+
+
+def _ids(client, *words: str) -> list[int]:  # noqa: ANN001
+    return [e["id"] for e in client.get("/entries?limit=100").json() if e["content"].startswith(words)]
+
+
+def op_doc(client, box: Path) -> None:  # noqa: ANN001
+    """The document's autosave."""
+    row = client.get("/documents").json()[0]
+    _made(client.put(f"/documents/{row['id']}", json={"title": "Paper", "content": "soakdoc the paper's words, soaknew and more"}))
+
+
+def op_doc_delete(client, box: Path) -> None:  # noqa: ANN001
+    _made(client.delete(f"/documents/{client.get('/documents').json()[0]['id']}"))
+
+
+def op_board_add(client, box: Path) -> None:  # noqa: ANN001
+    data = {"content": "soaknew sticky"}
+    _made(client.post("/whiteboard/objects", json={"board_id": _board(client)["board_id"], "kind": "text", "data": data}))
+
+
+def op_board_move(client, box: Path) -> None:  # noqa: ANN001
+    """One gesture over every object of the board."""
+    moved = [{**o, "x": o["x"] + 50, "data": {**o["data"], "content": "soakmoved"}} for o in _board(client)["objects"]]
+    _made(client.put("/whiteboard/items/save-many", json={"objects": moved}))
+
+
+def op_board_delete(client, box: Path) -> None:  # noqa: ANN001
+    board = _board(client)
+    chosen = {kind: [row["id"] for row in board[kind]] for kind in ("nodes", "objects")}
+    _made(client.post("/whiteboard/items/delete-many", json={"board_id": board["board_id"], **chosen}))
+
+
+def op_delete(client, box: Path) -> None:  # noqa: ANN001
+    _made(client.delete(f"/entries/{_ids(client, WORDS[0])[0]}"))
+
+
+def op_empty_bin(client, box: Path) -> None:  # noqa: ANN001
+    _made(client.post("/recycle-bin/empty"))
+
+
+def op_merge(client, box: Path) -> None:  # noqa: ANN001
+    _made(client.post("/duplicates/merge", json={"ids": _ids(client, WORDS[1], WORDS[2]), "use_ai": False}))
+
+
+def op_tag(client, box: Path) -> None:  # noqa: ANN001
+    _made(client.post("/tags/rename", json={"old": "soaktag", "new": "soaknewtag"}))
+
+
+def op_space(client, box: Path) -> None:  # noqa: ANN001
+    """A new space, then two notes moved to it: two asks, so either may be there without the other."""
+    space = client.post("/spaces", json={"name": "Soakspace"}).json()
+    _made(client.post(f"/spaces/{space['id']}/move-notes", json={"ids": _ids(client, WORDS[0], WORDS[1])}))
+
+
+def op_chat(client, box: Path) -> None:  # noqa: ANN001
+    chat = client.get("/conversations").json()[0]["id"]
+    _made(client.post(f"/conversations/{chat}/turns", json=_turn(2)))
+
+
+def op_erase(client, box: Path) -> None:  # noqa: ANN001
+    _made(client.post("/notebook/erase", json={"password": PASSWORD, "word": "DELETE"}))
+
+
 def op_open(client, box: Path) -> None:  # noqa: ANN001
     """The start itself, on a database that lacks a column and a version (`prepare`)."""
 
@@ -189,7 +275,16 @@ SCENARIOS = {
     "save": op_save, "edit": op_edit, "attach": op_attach, "import": op_import, "backup": op_backup,
     "restore": op_restore, "restore_zip": op_restore_zip, "private": op_private, "password": op_password,
     "settings": op_settings, "lock": op_lock, "migrate": op_open,
+    "doc": op_doc, "doc_delete": op_doc_delete, "board_add": op_board_add, "board_move": op_board_move,
+    "board_delete": op_board_delete, "delete": op_delete, "empty_bin": op_empty_bin, "merge": op_merge,
+    "tag": op_tag, "space": op_space, "chat": op_chat, "erase": op_erase,
 }
+
+
+#: Asks that are several writes a person can go on from: some of the notes in, or the space made and the notes not yet moved.
+SEVERAL = {"import", "space"}
+#: Asks that leave the words as they were; every other one must have changed something, or nothing was tested.
+SAME_WORDS = {"backup", "password", "settings", "lock", "migrate"}
 
 
 def prepare(name: str, folder: Path, box: Path) -> None:
@@ -208,7 +303,7 @@ def prepare(name: str, folder: Path, box: Path) -> None:
         close_app()
         for path in (folder / "uploads").iterdir() if name == "restore_zip" else ():
             path.write_bytes(b"live copy, not the backup's")
-    if name == "migrate":
+    if name == "migrate" and not (box / "old").exists():
         with closing(sqlite3.connect(folder / "tessellate.db")) as db:
             db.execute("DROP INDEX IF EXISTS ix_entries_archived")
             db.execute("ALTER TABLE documents DROP COLUMN archived") if "archived" in {
@@ -222,12 +317,27 @@ def prepare(name: str, folder: Path, box: Path) -> None:
 
 # --- what is left -------------------------------------------------------------------
 
+#: What else a person wrote or arranged, by table: the columns that say it.
+KEPT = {
+    "whiteboard_objects": "kind, data, x, y", "whiteboard_nodes": "x, y", "reminders": "text, due_at, deleted_at IS NOT NULL",
+    "conversations": "title, messages", "categories": "name", "spaces": "name", "documents": "title, deleted_at IS NOT NULL",
+}
+
+
+def _kept(db, text: str) -> list:  # noqa: ANN001
+    """Every row of one table of `KEPT`, or nothing on a notebook that has no such column yet."""
+    try:
+        return sorted(re.sub(r'"at": "[^"]*"', "", repr(row)) for row in db.execute(text))
+    except sqlite3.OperationalError:
+        return ["unreadable"]
+
 
 def look(folder: Path) -> dict:
     """The state a person would find: words, bin, files, and whether the file is whole."""
     from tessellate.core import filecheck
 
-    with closing(sqlite3.connect(folder / "tessellate.db")) as db:
+    notebook = folder / "tessellate.db"
+    with closing(sqlite3.connect(notebook if notebook.is_file() else folder / "memorymap.db")) as db:
         damage, _index = filecheck.check(db, full=True)
         cols = {r[1] for r in db.execute("PRAGMA table_info(entries)")}
         bin_col = "deleted_at" if "deleted_at" in cols else "is_deleted"
@@ -244,10 +354,14 @@ def look(folder: Path) -> dict:
             known.add(stored)
             whole = hashlib.sha256(path.read_bytes()).hexdigest()[:12] if path.is_file() else "missing"
             files.append(["sealed", "sealed" if b"file" not in path.read_bytes() else "PLAIN"] if ".txt" not in named else [named, whole])
+        more = {table: _kept(db, f"SELECT {cols} FROM {table}") for table, cols in KEPT.items()}
+        #: The next note saved makes this one again.
+        more["categories"] = [name for name in more["categories"] if name != "('Uncategorised',)"]
+        more["placed"] = _kept(db, "SELECT e.content, e.tags, e.workspace_id FROM entries e WHERE NOT e.is_private AND e.content != 'written after'")
     stray = sorted(p.name for p in (folder / "uploads").glob("*") if p.is_file() and p.name not in known)
     left = sorted(p.name for p in folder.iterdir() if "tmp" in p.name or "partial" in p.name or p.name.startswith(".restore"))
     backups = sorted(p.name for p in (folder / "backups").glob("*") if p.stat().st_size == 0) if (folder / "backups").is_dir() else []
-    return {"check": "; ".join(damage) or "ok", "notes": [list(n) for n in notes], "docs": docs, "files": files, "stray": stray, "left": left, "empty_backups": backups}
+    return {"check": "; ".join(damage) or "ok", "notes": [list(n) for n in notes], "docs": docs, "files": files, "more": more, "stray": stray, "left": left, "empty_backups": backups}
 
 
 def _child(work) -> tuple[int, dict]:  # noqa: ANN001
@@ -328,6 +442,12 @@ def verdict(name: str, mode: str, before: dict, after: dict, now: dict, opened: 
         return f"search does not find: {opened[1]['hidden'][:2]}"
     if opened[1].get("secret") is False and any(n[0] == "sealed" and not n[1] for n in now["notes"]):
         return "the private note does not open"
+    for table, rows in now["more"].items():
+        was, then = before["more"][table], after["more"][table]
+        if name in SEVERAL and set(was) & set(then) <= set(rows) <= set(was) | set(then):
+            continue  # saved a piece at a time: each row is as it was or as it will be
+        if rows not in (was, then):
+            return f"{table}: neither before nor after"
     for field in ("notes", "docs", "files"):
         if now[field] in (before[field], after[field]):
             continue
@@ -335,9 +455,11 @@ def verdict(name: str, mode: str, before: dict, after: dict, now: dict, opened: 
         if name == "import" and not missing:
             continue
         return f"{field}: neither before nor after ({len(missing)} of before missing)"
-    whole = [state for state in (before, after) if all(now[f] == state[f] for f in ("notes", "docs", "files"))]
-    if name != "import" and not whole:
-        return "a mix of before and after"
+    whole = [state for state in (before, after) if all(now[f] == state[f] for f in ("notes", "docs", "files", "more"))]
+    if name not in SEVERAL and not whole:
+        parts = {**now["more"], **{f: now[f] for f in ("notes", "docs", "files")}}
+        old = [p for p, held in parts.items() if held != {**after["more"], **after}.get(p)]
+        return f"a mix of before and after: {', '.join(old)} as before, the rest not"
     if len(now["stray"]) > len(before["stray"]) and mode == "fail":
         return "a refused upload was left on the disk"
     if now["empty_backups"]:
@@ -387,10 +509,12 @@ def _lanes(work) -> list:  # noqa: ANN001
     return answers
 
 
-def run(name: str, base: Path, mode: str = "kill", every: int = 1, say=print) -> list[tuple[int, str, str]]:  # noqa: ANN001
+def run(name: str, base: Path, mode: str = "kill", every: int = 1, say=print, old: bool = False) -> list[tuple[int, str, str]]:  # noqa: ANN001
     """Every step of one scenario: the ones that lost something, as (step, where, what)."""
     box = Path(tempfile.mkdtemp(prefix=f"kill-{name}-"))
     try:
+        if old:
+            (box / "old").touch()
         start = box / "start"
         shutil.copytree(base, start)
         code, said = _child(lambda: prepare(name, start, box) or {})
@@ -401,6 +525,7 @@ def run(name: str, base: Path, mode: str = "kill", every: int = 1, say=print) ->
         code, said = run_step(name, dry, box, 0, mode)
         assert code == 0, (name, said)
         after = look(dry)
+        assert name in SAME_WORDS or after != before, f"{name} did nothing"
         steps, log, bad, strays = said["count"], said["log"], [], set()
         def lane(n: int) -> list:
             rows = []
@@ -442,11 +567,20 @@ def load() -> None:
 
 
 def main(argv: list[str]) -> int:
+    values = {argv[i + 1] for i, a in enumerate(argv[:-1]) if a in ("--every", "--from")}
+    unknown = [a for a in argv if a not in SCENARIOS and a not in values and a not in ("--fail", "--every", "--from")]
+    if unknown:  # `--help` too: with no name it would run every scenario
+        print(f"not known: {' '.join(unknown)}\n{__doc__}\nscenarios: {' '.join(SCENARIOS)}")
+        return 2
     mode = "fail" if "--fail" in argv else "kill"
     every = int(argv[argv.index("--every") + 1]) if "--every" in argv else 1
     names = [a for a in argv if a in SCENARIOS] or list(SCENARIOS)
     started = time.monotonic()
     load()
+    if "--from" in argv:  # a notebook an older version wrote, moved forward
+        lost = len(run("migrate", Path(argv[argv.index("--from") + 1]), mode, every, old=True))
+        print(f"{lost} steps lost something, {time.monotonic() - started:.0f} s")
+        return 1 if lost else 0
     box = Path(tempfile.mkdtemp(prefix="kill-base-"))
     try:
         base = box / "base"

@@ -71,7 +71,7 @@ def test_the_launcher_opens_the_splash_before_any_slow_work():
     # The invocation, not the comment above it that also names the file.
     splash_at = text.index("start \"\" /b powershell")
     assert splash_at < text.index("git -c http.lowSpeedLimit")
-    assert splash_at < text.index("pip install -r requirements.txt")
+    assert splash_at < text.index("-m pip install -r ")
 
 
 def test_every_exit_path_takes_the_splash_down():

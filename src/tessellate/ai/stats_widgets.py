@@ -59,6 +59,7 @@ ROWS: dict[str, tuple[str, tuple[str, ...]]] = {
     "activity": ("what happened, as a list", ()),
     "night": ("what was done overnight, as a list", ()),
     "tensions": ("a button", ()),
+    "still-open": ("loose ends from the notes, to close", ()),
     "capture": ("a field to write in", ()),
     "backups": ("the state of the backups, not of what was written", ()),
     "art": ("a picture", ()),

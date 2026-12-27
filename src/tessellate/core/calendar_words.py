@@ -64,6 +64,16 @@ _DAY_FIRST = re.compile(r"\b(\d{1,2}) (" + _MONTHS_SAID + r")(?: (\d{4}))?\b")
 _DAY_RANGE = re.compile(r"\b(?P<a>\d{1,2}) (?P<join>to(?: (?:Mon|Tue|Wed|Thu|Fri|Sat|Sun))?|and) (?P<b>\d{1,2}) (?P<month>" + _MONTHS_SAID + r")(?: (?P<year>\d{4}))?\b")
 
 
+#: A link's note name (not the words it is shown as, `[[name|words]]`), or a file it embeds.
+_LINK_NAME = re.compile(r"!?\[\[(?:[^\[\]\n|]{1,300}(?=\|)|[^\[\]\n]{1,300}\]\])")
+
+
+def without_link_names(text: str) -> str:
+    """`text` with each link's name blanked to a word of the same length, so every offset stays. A day or a sum in
+    there is the linked note's, not one this note says."""
+    return _LINK_NAME.sub(lambda m: "x" * len(m[0]), text) if "[[" in text else text
+
+
 def month_first_days(text: str) -> str:
     """"3 April 2025" said the way a month-first locale reads it: "April 3, 2025"
     (CHAT_PLAN decision 43). Only a day the app measured goes through here; a
