@@ -69,3 +69,14 @@ console.log(JSON.stringify([shed.x1 - shed.x0, shed.y1 - shed.y0, shed.count]));
 """
     width, height, count = _run(script)
     assert width >= 60 and height >= 60 and count == 2, (width, height)
+
+
+def test_names_alike_at_both_ends_show_the_part_that_differs() -> None:
+    """A Tree cuts in the middle, so "Design notes 1: layout and spacing" and eighty like it all read "Design...spacing"."""
+    names = [f"Design notes {n}: layout and spacing" for n in (1, 2, 30)]
+    script = "const GC_LABEL_SMALL_WORDS = new Set(['and']);\nconst clipText = (t, n) => (t.length > n ? t.slice(0, n - 1) + '…' : t);\n"
+    script += _indented("graph-canvas-overlays.js", "gcLabelCut") + _indented("graph-canvas-overlays.js", "gcLabelTail")
+    script += f"const s = {{ nodes: {json.dumps(names)}.map((preview) => ({{ preview }})) }};\n"
+    script += "console.log(JSON.stringify(s.nodes.map((n) => gcLabelTail(n.preview, gcLabelCut(n.preview, 16), 16, s))));"
+    got = _run(script)
+    assert len(set(got)) == 3 and all(str(n) in name for n, name in zip((1, 2, 30), got)), got

@@ -176,7 +176,7 @@
       ["Read", "Press a star. Press it again to open the note."],
       ["Move", "Drag the sky. Scroll or pinch to zoom, 0 to fit."],
       ["Get closer", "Press a category's name."],
-      ["See past days", "Drag the slider under the sky."],
+      ["See past days", "Drag the slider under the sky. Today comes back."],
     ], "constellation#Larger view");
     const actions = el("span", "dialog-head-actions");
     actions.append(artMenu(state), head.querySelector(".sheet-close"));
@@ -282,7 +282,10 @@
       state.days.play();
     });
     range.addEventListener("input", () => state.days.go(Number(range.value)));
-    row.append(play, range, said);
+    //: One press back from a past day; dragging the slider to its far end was the only way. Always drawn, so the row does not jump.
+    const back = smallButton("ph:arrow-line-right Today", "Show the sky as it is today", () => state.days.go(state.days.last));
+    back.classList.add("art-back");
+    row.append(play, range, said, back);
     //: What the row says for the day in hand; the sky follows.
     let shown = "";
     state.changedDay = () => {
@@ -306,6 +309,7 @@
         play.hidden = state.kit.holdsStill();
         state.finder.count();
       }
+      back.disabled = days.at === null;
       if (!state.sky) return;
       if (days.playing) state.sky.attend();
       else state.sky.repaint();
