@@ -1,11 +1,12 @@
 import re
 import sys
+from pathlib import Path
 
 sys.path.insert(0, "/home/user/tessellate")
 from tests._css_buckets import split_candidate
 
 f = "/home/user/tessellate/frontend/css/blend.css"
-s = open(f).read()
+s = Path(f).read_text()
 
 
 def split(x, sep=","):
@@ -101,4 +102,4 @@ s2 = re.sub(
     s,
 )
 print(n, left, len(s), len(s2))
-open(f, "w").write(s2)
+Path(f).write_text(s2)
