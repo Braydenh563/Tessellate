@@ -32,7 +32,13 @@ DEFAULT = ("save", "edit", "doc", "attach", "import", "backup", "restore", "rest
 KILLED = 1 if os.name == "nt" else -9
 
 
+#: Written by the child just before it ends itself: `KILLED` alone is also a traceback's exit on Windows.
+_MARK = ".killed"
+_mark_path = ""
+
+
 def _end_myself(pid: int, _signal: int) -> None:
+    Path(_mark_path).write_bytes(b"")
     if os.name == "nt":
         subprocess.run(["taskkill", "/F", "/PID", str(os.getpid())], capture_output=True, check=False)
         time.sleep(30)
@@ -60,6 +66,8 @@ def child(spec: dict) -> None:
     elif job == "reopen":
         answer = kill_points.reopen(folder)[1]
     else:
+        global _mark_path
+        _mark_path = spec["out"] + _MARK
         signal.SIGKILL = getattr(signal, "SIGKILL", 9)
         os.kill = _end_myself
         answer = kill_points.run_step(spec["name"], folder, Path(spec["box"]), spec["at"], "kill")[1]
@@ -77,9 +85,14 @@ def ask(job: str, folder: Path, **more) -> tuple[int, dict]:  # noqa: ANN003
                               capture_output=True, text=True, errors="replace", timeout=300, check=False)
         text = Path(out).read_text(encoding="utf-8")
         answer = json.loads(text) if text else {"error": done.stderr.strip()[-300:]}
+        if Path(out + _MARK).exists():
+            answer["killed"] = True
+        elif job == "step" and done.returncode != 0:
+            answer["stderr"] = done.stderr.strip()[-600:]
         return done.returncode, answer
     finally:
         os.unlink(out)
+        Path(out + _MARK).unlink(missing_ok=True)
 
 
 def must(job: str, folder: Path, **more) -> dict:  # noqa: ANN003
@@ -101,7 +114,8 @@ def run(name: str, base: Path, points: int) -> int:
         after = must("look", dry)
         assert name in kill_points.SAME_WORDS or after != before, f"{name} did nothing"
         steps, log = said["count"], said["log"]
-        chosen = sorted({1 + round(n * (steps - 1) / max(points - 1, 1)) for n in range(min(points, steps))})
+        tried = min(points, steps)
+        chosen = sorted({1 + round(n * (steps - 1) / max(tried - 1, 1)) for n in range(tried)})
 
         def one(at: int) -> tuple[int, str, str]:
             lane = box / f"at{at}"
@@ -109,10 +123,13 @@ def run(name: str, base: Path, points: int) -> int:
             try:
                 code, answer = ask("step", lane, name=name, box=str(box), at=at)
                 #: A run that made fewer writes than the dry one ends by itself.
-                if code != KILLED and not answer.get("count", at) < at:
+                killed = code == KILLED and answer.get("killed")
+                if not killed and not (code == 0 and answer.get("count", at) < at):
                     return at, log[at - 1], f"the step ended {code}, not by the kill: {answer}"
-                now = must("look", lane)
+                #: Reopened first, as `kill_points.py` does: what start-up recovery finishes is part of the state.
                 opened = ask("reopen", lane)
+                now = must("look", lane)
+                now["notes"] = [n for n in now["notes"] if n[0] != "written after"]
                 return at, log[at - 1], kill_points.verdict(name, "kill", before, after, now, opened)
             finally:
                 shutil.rmtree(lane, ignore_errors=True)
