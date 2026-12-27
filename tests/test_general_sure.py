@@ -142,3 +142,17 @@ def test_a_saints_st_is_no_slip(typed):
 
 def test_st_with_no_saint_after_it_is_still_a_slip():
     assert question_noise.repair("shall we meet st noon") == "shall we meet at noon"
+
+
+def test_a_time_after_can_i_drink_is_not_taken_for_a_food(say, session):
+    manager.create_entry(session, "# Penicillin\nI am allergic to penicillin, tell the doctor.")
+    session.commit()
+    for question in ("can I drink after a tetanus jab", "can i drink on antibiotics"):
+        assert "what is in the" not in say(question)
+
+
+def test_goals_typed_bare_is_not_answered_from_a_note_that_says_the_word(say, session):
+    manager.create_entry(session, "# Football\nScored two goals on Saturday.")
+    session.commit()
+    for question in ("goals", "my goals"):
+        assert "Saturday" not in say(question) and "no open goals" in say(question)

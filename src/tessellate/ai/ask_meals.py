@@ -135,6 +135,10 @@ def _verdict(notes: list, thing: str, foods: set[str]) -> str:
     return f"{_link(*dish)} names nothing of the kind, but it may not list everything, so check the labels."
 
 
+#: A time or a circumstance where the food should be.
+_WHEN_NOT_WHAT = re.compile(r"(?:after|before|while|whilst|when|during|with|without|on|if|at|in|for|until)\b", re.I)
+
+
 def _diet(notes: list, question: str) -> tuple[str, int, str] | None:
     asked = next((m for form in (*_WHAT, *_CAN) if (m := form.match(question))), None)
     if asked is None:
@@ -144,8 +148,8 @@ def _diet(notes: list, question: str) -> tuple[str, int, str] | None:
     if not lines:
         return None
     thing = (asked.groupdict().get("thing") or "").strip()
-    #: "Can Marcus have Friday off" is no question of food.
-    if thing and not (asked.groupdict().get("eats") or set(_foods(thing)) & _FOODS or _dish(notes, thing)):
+    #: "Can Marcus have Friday off" is no question of food, nor "can I drink after a jab".
+    if _WHEN_NOT_WHAT.match(thing) or thing and not (asked.groupdict().get("eats") or set(_foods(thing)) & _FOODS or _dish(notes, thing)):
         return None
     first = lines[0]
     others = [f for f in lines[1:] if f[2] != first[2]][:1]

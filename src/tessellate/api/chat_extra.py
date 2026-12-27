@@ -189,7 +189,7 @@ def _read_off_the_tables(session: Session, question: str, earlier: list[str], no
     said, book = query_answer.answer(question, session, now, earlier), query_answer.query_kinds.book(session, now)
     if isinstance(said, query_answer.Unread) and chat_table_gate.says_what_is_missing(question, said):
         return [{"type": "answer", "delta": query_say.miss(said, book), "records": True}]
-    if not isinstance(said, query_say.Said) or chat_table_gate.left_to_the_composer(said, question, ask=ask, model_up=model_up) or chat_table_gate.the_notes_say_more(said, book) or model_up and chat_table_gate.handed_to_the_model(said):
+    if not isinstance(said, query_say.Said) or chat_table_gate.left_to_the_composer(said, question, ask=ask, model_up=model_up) and not chat_table_gate.none_and_only_the_word(said, book) or chat_table_gate.the_notes_say_more(said, book) or model_up and chat_table_gate.handed_to_the_model(said):
         return None
     if note_open and chat_table_gate.of_the_open_note(said, question):
         return None

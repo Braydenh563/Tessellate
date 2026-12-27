@@ -301,6 +301,18 @@ def the_notes_say_more(said: query_say.Said, book: query_answer.query_kinds.Book
     return any(words <= set(re.findall(r"\w+", note["content"].lower())) and recognise.date_mentions(note["content"].lower()) for note in book.rows("note"))
 
 
+#: A note that keeps goals: titled or headed for them, a "Goals:" line, or "my goal is". "Scored two goals" is not one.
+_KEEPS_GOALS = re.compile(r"(?im)^\s*#[^\n]*\b(?:goals?|targets?|resolutions?)\b|^\W*(?:[\w']+ ){0,3}(?:goals?|targets?)\s*:|\b(?:my|our) (?:[\w']+ ){0,2}(?:goals?|targets?)\b")
+
+
+def none_and_only_the_word(said: query_say.Said, book: query_answer.query_kinds.Book) -> bool:
+    """ "Goals" with none set and no note that keeps any: "you have none" is the answer, not a note that says the word."""
+    plan = said.plan
+    if plan.kind != "goal" or plan.part or plan.agg == "tell" or any(c.key != "done" for c in plan.conds) or said.found and said.found.total:
+        return False
+    return not any(_KEEPS_GOALS.search(f"# {note['_title']}\n{note['content']}") for note in book.rows("note"))
+
+
 _SHOWN = re.compile(r"\W*(?:show|list|give)\b", re.I)
 
 
