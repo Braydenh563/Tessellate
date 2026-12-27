@@ -47,7 +47,12 @@ async function binNoteWithUndo(entry) {
   window.nameMarkBuddyReact?.("binned");
   toastAction(`Moved “${noteNamePlain(entry.content, 40) || "a note"}” to the bin.`, "Undo", async () => {
     settleUndoFromToast(action);
-    await restoreIt();
+    //: A note since deleted for good says so, not an uncaught rejection (L-general-10809).
+    try {
+      await restoreIt();
+    } catch (error) {
+      return toast(error.message, true);
+    }
     toast(`Restored “${noteNamePlain(entry.content, 40) || "a note"}”.`);
   }, { also: GO_TO_BIN });
 }
