@@ -118,7 +118,7 @@ const LAZY_MODULES = {
   library: [
     "/js/documents-warm.js", //: First: the Documents open starts its list, file types, first document and engine fetches while the rest of the bundle is still arriving.
     "/css/library-lazy.css", //: The styles only this bundle's surfaces draw, out of the boot budget.
-    "/js/status-late.js", "/js/undo-store.js", "/js/picture-name.js", "/js/pick-row.js", //: First: both editors and the list read it.
+    "/js/undo-store.js", "/js/status-late.js", "/js/picture-name.js", "/js/pick-row.js", //: First: both editors and the list read it.
     "/css/read-tasks-lazy.css", "/js/read-tasks.js",
     "/js/editor.js", //: Before the documents files, which call its "/" menu code (editorHandleInput, editorSplice); editor-boot.js (boot) keeps what runs before (L-general-153).
     "/js/chat-picker.js", //: The Attach picker's table, read synchronously by the board pickers.
