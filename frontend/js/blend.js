@@ -604,7 +604,8 @@ blend.menu = (opener, fill, foot = "", name = opener.title || opener.ariaLabel |
   if (was) return was.hidePopover();
   const items = [];
   let group = 1;
-  fill((icon, word, real) => real && items.push({ label: `${icon.replace(/^ph ph-([\w-]+).*$/, "ph:$1")} ${word}`.trim(), group, on: real.on, more: real.more, key: real.key, danger: real.danger, disabled: Boolean(real.disabled), run: () => real.disabled || (menu.hidePopover(), real.click()) }), () => group++);
+  //: A choice wears one tick, at the end of its row; a tick given as its sign is that tick.
+  fill((icon, word, real) => real && items.push({ label: `${icon.replace(/^ph ph-(?:check|none)$/, "").replace(/^ph ph-([\w-]+).*$/, "ph:$1")} ${word}`.trim(), group, on: real.on ?? (icon === "ph ph-check" || undefined), more: real.more, key: real.key, danger: real.danger, disabled: Boolean(real.disabled), run: () => real.disabled || (menu.hidePopover(), real.click()) }), () => group++);
   //: The rows, their arrow keys and typing to one are the app's menu; the popover, its look and its place are the blend's.
   const menu = kebabMenu(items, opener.textContent.trim() || "More").querySelector(".action-menu");
   menu.className = "blend-more-menu";

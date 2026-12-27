@@ -188,8 +188,13 @@ words, with where it came from.
   `--radius-choice` all grow from it. No corner is typed as a number, except where it draws a picture.
 - **A message** is one dark line at the bottom right, its action underlined, its close at the end; two actions stand under
   the words. On a phone it stands just above the one box and never on it.
+- **A list of choices** opens under its word, and on a phone as a sheet from the bottom edge, named, square at the foot.
+  What is chosen has one tick, at the row's end; a choice that already stands as a word on the page is not repeated in it.
 - **A count** on a tab is a small ink circle on the sign's corner.
 - **Choosing several**: a press anywhere on a row picks it, Escape ends it, and the picked row is a round tick and a tint.
+  What can be done to them is in words: how many and the cross on one line, the acts under it, or down the side column.
+- **What is read against a picture** (a path on the map) stands beside it or under it and the picture grows smaller. It
+  never lies over the thing it explains.
 
 ## 13. What a picture must pass
 

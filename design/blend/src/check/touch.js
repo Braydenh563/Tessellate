@@ -1,5 +1,5 @@
 // touch.js <width>x<height> <out> step...: one page under a finger (coarse pointer), where the live browser has a mouse.
-// Steps: tab:<name>, js:<expression>, tap:<selector>, m (measure and take the picture <out><n>).
+// Steps: tab:<name>, js:<expression>, tap:<selector>, at:<x>,<y>, m (measure and take the picture <out><n>).
 const { open } = require('./h.js');
 const fs = require('fs');
 const measure = fs.readFileSync(__dirname + '/measure.js', 'utf8');
@@ -14,6 +14,7 @@ const measure = fs.readFileSync(__dirname + '/measure.js', 'utf8');
       if (kind === 'tab') await p.evaluate((t) => switchTab(t), arg);
       if (kind === 'js') { const r = await p.evaluate(arg); if (typeof r === 'string') console.log(r); }
       if (kind === 'tap') await p.locator(arg).first().tap({ timeout: 3000 });
+      if (kind === 'at') await p.touchscreen.tap(...arg.split(',').map(Number));
       await p.waitForTimeout(700);
       if (kind === 'm') { console.log(out + ++n, await p.evaluate(measure)); await p.screenshot({ path: `${process.env.SCRATCH}/shots/${out}${n}-${width}.png` }); }
     } catch (e) { console.log('FAIL', s, e.message.split('\n')[0]); }

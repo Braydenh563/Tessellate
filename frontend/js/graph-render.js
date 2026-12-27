@@ -228,6 +228,7 @@
   function graphFill(data) {
     //: The whole answer, before the legend and the other filters take notes off the map: the search counts what they hid (L-graph-70).
     graphLate.fullNodes = data?.nodes || [];
+    graphLate.fullEdges = data?.edges || []; // the map's own are fewer: a filter, or a drawing still under way
     for (const n of graphLate.fullNodes) {
       if (n.kind && n.kind !== "note") continue;
       n.kind ??= "note";

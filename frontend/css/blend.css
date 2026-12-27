@@ -438,6 +438,34 @@
   font-size: 1.125rem;
   color: var(--muted);
 }
+/* A scene is chosen by its picture: the picture has the width of its place, the name stands under it. */
+:root[data-design="blend"] .select-menu .scene-grid > .select-option:not(#glide):not(#glide) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-1);
+  height: auto;
+  padding: var(--space-1);
+  text-align: center;
+}
+:root[data-design="blend"] .select-menu .scene-grid > .select-option.is-chosen:not(#glide)::after {
+  content: none;
+}
+:root[data-design="blend"] .select-menu > .scene-grid:first-child:not(#glide) {
+  margin-top: 0;
+  border-top: 0;
+}
+/* The rest stand under a line, not under the menu's own name again. */
+:root[data-design="blend"] .select-menu > .scene-grid + .select-group-label:not(#glide) {
+  height: 0;
+  border-bottom: 0;
+  padding: 0;
+  overflow: hidden;
+  text-indent: -100rem;
+}
+/* The ground is there from the first; only the map's own drawing needs to say that it is on its way. */
+:root[data-design="blend"] #graph-card[data-way="land"] #graph-box::after {
+  content: none;
+}
 :root[data-design="blend"] .blend-more-menu > button[aria-checked="true"]:not(#glide),
 :root[data-design="blend"] .action-menu .menu-item[aria-pressed="true"]:not(#glide),
 :root[data-design="blend"] .action-menu .menu-item[aria-current="true"]:not(#glide),
@@ -545,8 +573,9 @@
 }
 /* On a phone every menu is one sheet, and its words start where the page's do. */
 @media (max-width: 599.98px) {
-  :root[data-design="blend"] .action-menu-card:not(#glide) {
-    padding-inline: 1.25rem;
+  :root[data-design="blend"] .action-menu-card:not(#glide):not(#glide) {
+    gap: 0;
+    padding: 0 1.25rem calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
     border-radius: var(--radius-choice) var(--radius-choice) 0 0;
   }
   :root[data-design="blend"] .blend-more-menu > button:not(#glide),
@@ -560,7 +589,32 @@
     margin-inline: 0;
     padding-inline: 0;
   }
-  :root[data-design="blend"] .action-menu-card > .sheet-head:not(#glide) {
+  /* A list of a box's choices, in the same sheet: the sheet is the one that ends and scrolls. */
+  :root[data-design="blend"] .action-menu-card > .action-menu:not(#glide):not(#glide) {
+    z-index: auto; /* a flex item has one even where it is static: the rows went over the head as they scrolled */
+  }
+  :root[data-design="blend"] .action-menu-card > .select-menu:not(#glide):not(#glide) {
+    background: none;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    mask: none;
+  }
+  :root[data-design="blend"] .action-menu-card .scene-grid:not(#glide):not(#glide) {
+    width: auto;
+    padding-inline: 0;
+  }
+  :root[data-design="blend"] .action-menu-card .select-group-label:not(#glide):not(#glide) {
+    padding-inline: 0;
+  }
+  :root[data-design="blend"] .action-menu-card > .sheet-head:not(#glide):not(#glide) {
+    top: 0;
+    z-index: 1;
     margin: 0;
     padding: 0.5rem 0;
     border: 0;
@@ -10434,6 +10488,86 @@
 :root[data-design="blend"] #graph-zoom > button[aria-disabled="true"]:not(#glide):not(#glide) {
   color: var(--muted);
 }
+/* Several notes chosen: how many, and what can be done with them, in words. At the side where there is one, as one note's
+   are; on a tablet a line at the foot, in the place of the zoom. */
+:root[data-design="blend"] #graph-card > #graph-selection-dock:not(.hidden):not(#glide) {
+  gap: 0 0.25rem;
+  margin: 0;
+  padding: 0;
+  background: var(--ground);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+:root[data-design="blend"] #graph-card > #graph-selection-dock > .dock-chip:not(#glide) {
+  display: block;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 600;
+  white-space: nowrap;
+}
+:root[data-design="blend"] #graph-card > #graph-selection-dock > button:not(#glide):not(#glide) {
+  width: auto;
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+:root[data-design="blend"] #graph-card > #graph-selection-dock > button:disabled:not(#glide):not(#glide) {
+  color: var(--muted);
+}
+@media (max-width: 1099.98px) {
+  :root[data-design="blend"] #graph-card > #graph-selection-dock:not(.hidden):not(#glide) {
+    inset: auto 0 0;
+    flex-wrap: wrap;
+    width: auto;
+    max-width: none;
+    padding: 0.5rem var(--page-gutter) 0.75rem;
+  }
+  :root[data-design="blend"] #graph-card > #graph-selection-dock > .dock-chip:not(#glide) {
+    flex: 1 0 100%;
+    padding: 0.5rem 0;
+    line-height: 1.5;
+  }
+  :root[data-design="blend"] #graph-card > #graph-selection-dock > button:not(#glide):not(#glide) {
+    padding: 0 0.5rem;
+  }
+  :root[data-design="blend"] #graph-card > #graph-selection-dock > .dock-chip + button:not(#glide):not(#glide),
+  :root[data-design="blend"] #graph-card > #graph-selection-dock > #graph-selection-tag:not(#glide):not(#glide) {
+    margin-left: -0.5rem;
+  }
+  :root[data-design="blend"] #graph-card > #graph-selection-dock > button > .dock-word:not(#glide) {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+  :root[data-design="blend"] #graph-card > #graph-selection-dock > button > .ph-lead:not(#glide) {
+    display: none;
+  }
+  :root[data-design="blend"] #graph-card > #graph-selection-dock > #graph-selection-clear:not(#glide):not(#glide) {
+    position: absolute;
+    top: 0.375rem;
+    right: calc(var(--page-gutter) - 0.75rem);
+  }
+  :root[data-design="blend"] #graph-card.graph-selecting > #graph-zoom.graph-zoom:not(#glide):not(#glide) {
+    display: none;
+  }
+}
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  :root[data-design="blend"] #graph-card > #graph-selection-dock > #graph-selection-tag:not(#glide):not(#glide) {
+    margin-left: 0;
+  }
+}
 /* The view you are on, when it is not one of the four words beside it; else simply More. */
 :root[data-design="blend"] .select-shell[data-on="false"] > .select-opener:not(#glide):not(#glide):not(#glide) {
   color: var(--muted);
@@ -10483,7 +10617,7 @@
 :root[data-design="blend"] #graph-card .graph-scene-key-acts > button:not(#glide):not(#glide) {
   justify-content: start;
   gap: 0.25rem;
-  min-width: 0;
+  min-width: var(--target-min);
   max-width: 100%;
   min-height: var(--target-min);
   padding: 0;
@@ -10755,6 +10889,33 @@
   border-radius: var(--radius-lg);
   overflow: hidden auto;
 }
+:root[data-design="blend"] #graph-options > .graph-view-section:not(#glide) {
+  padding-top: 0.75rem;
+}
+/* Where you are on the whole map, once you are nearer than all of it: on the page's own margin, and over the zoom. */
+:root[data-design="blend"] #graph-card #graph-minimap:not(#glide) {
+  padding: 0.25rem;
+  background: var(--ground);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+:root[data-design="blend"] #graph-card #graph-minimap:is(.graph-minimap-tl, .graph-minimap-bl):not(#glide) {
+  left: var(--page-gutter);
+}
+:root[data-design="blend"] #graph-card #graph-minimap:is(.graph-minimap-tr, .graph-minimap-br):not(#glide) {
+  right: 1rem;
+}
+:root[data-design="blend"] #graph-card #graph-minimap:is(.graph-minimap-tl, .graph-minimap-tr):not(#glide) {
+  top: 1rem;
+}
+:root[data-design="blend"] #graph-card #graph-minimap.graph-minimap-bl:not(#glide) {
+  bottom: 4.5rem;
+}
+:root[data-design="blend"] #graph-minimap .graph-minimap-frame.graph-minimap-frame {
+  fill: none;
+  stroke: var(--ink);
+}
 :root[data-design="blend"] #graph-legend-toggle {
   display: none;
 }
@@ -10919,6 +11080,39 @@
     animation: blend-word var(--ui-base) var(--ease-out);
   }
 }
+/* A path beside the map on a tablet as on a computer, and under it where the map would be left too narrow: it is read
+   against the map, so it never lies over it. */
+@media (min-width: 600px) and (max-width: 819.98px) {
+  :root[data-design="blend"] #graph-card.is-tracing:not(.graph-fullscreen) > #graph-trace:not(.hidden) {
+    position: relative;
+    inset: auto;
+    width: auto;
+    max-height: 45svh;
+    padding: 0.5rem var(--page-gutter) 1rem;
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+}
+@media (min-width: 820px) and (max-width: 1099.98px) {
+  :root[data-design="blend"] #graph-card#graph-card.is-tracing:not(.graph-fullscreen) {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) 19.5rem;
+    gap: 0 1.5rem;
+    padding-right: var(--page-gutter);
+  }
+  :root[data-design="blend"] #graph-card.is-tracing > #graph-box:not(#glide) {
+    grid-area: 1 / 1;
+  }
+  :root[data-design="blend"] #graph-card.is-tracing:not(.graph-fullscreen) > #graph-trace:not(.hidden) {
+    position: static;
+    grid-area: 1 / 2;
+    align-content: start;
+    width: auto;
+    max-height: none;
+    padding: 0 0 2rem;
+    border: 0;
+  }
+}
 @media (min-width: 1100px) {
   :root[data-design="blend"] #graph-card {
     --page-gutter: 4rem;
@@ -10952,8 +11146,33 @@
     padding: 0 0 2rem;
     border: 0;
   }
+  :root[data-design="blend"] #graph-card:not(.graph-fullscreen) > #graph-selection-dock:not(.hidden):not(#glide) {
+    position: relative;
+    inset: auto;
+    grid-area: 1 / 2;
+    align-self: start;
+    flex-direction: column;
+    align-items: stretch;
+    width: auto;
+    max-width: none;
+  }
+  :root[data-design="blend"] #graph-card:not(.graph-fullscreen) > #graph-selection-dock > .dock-chip:not(#glide) {
+    padding: 0.25rem 0 0.5rem;
+    line-height: 1.5;
+  }
+  :root[data-design="blend"] #graph-card:not(.graph-fullscreen) > #graph-selection-dock > button:not(#glide):not(#glide) {
+    justify-content: flex-start;
+    gap: 0.75rem;
+    padding: 0;
+  }
+  :root[data-design="blend"] #graph-card:not(.graph-fullscreen) > #graph-selection-dock > #graph-selection-clear:not(#glide):not(#glide) {
+    position: absolute;
+    top: 0;
+    right: -0.75rem;
+    justify-content: center;
+  }
   /* One thing at the side at a time. */
-  :root[data-design="blend"] #graph-card:is(.is-tracing, :has(#graph-popup:not(.hidden))) > .blend-graph-side {
+  :root[data-design="blend"] #graph-card:is(.is-tracing, .graph-selecting, :has(#graph-popup:not(.hidden))) > .blend-graph-side {
     visibility: hidden;
   }
 }

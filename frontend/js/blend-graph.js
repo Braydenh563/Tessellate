@@ -65,7 +65,7 @@
   const zoom = d3.zoom().clickDistance(6).wheelDelta(zoomWheelDelta).on("zoom", (e) => moved(e.transform)).on("end", () => tell());
   const view = d3.select(svg);
   //: What the page stands on keeps clear of the words above it and the signs at its foot.
-  const inset = () => (way() !== "land" && blend.wide.matches ? { x: blend.two.matches ? 64 : 32, r: blend.two.matches ? 48 : 32, y: 16, b: 76 } : blend.wide.matches ? { x: blend.two.matches ? 64 : 32, r: 32, y: 8, b: 72 } : { x: 12, r: 12, y: 8, b: 8 });
+  const inset = () => (way() !== "land" && blend.wide.matches ? { x: blend.two.matches ? 64 : 32, r: blend.two.matches ? 48 : 32, y: 16, b: 76 } : blend.wide.matches ? { x: blend.two.matches ? 64 : 32, r: 32, y: 20, b: 72 } : { x: 12, r: 12, y: 8, b: 8 });
   const stays = (n) => !graphHiddenCategories.has(n.node.category) && !($("graph-hide-orphans")?.checked && !state.joined.get(n.id).size) && gcVisibleAtTime(n.node);
   const seen = (t) => t.notes.some(stays);
   //: What a view has beside its tiles: its lines and grounds under them, its headings and marks over them.
@@ -131,6 +131,8 @@
     else moved(d3.zoomTransform(svg));
     tell();
     if (turned) walk(from);
+    //: The page waits for the map's own drawing, which is not shown here: its outline lay over the finished tiles for 6.3 s.
+    if (state.notes.length) GraphCanvasKit.gcArriving(gcTab, false);
   };
   //: The names beside the tiles, for a view that has them: those on the page, once they are large enough to read.
   const tell = () => {
@@ -406,6 +408,11 @@
     card.dataset.way = land ? "land" : "free";
     const now = way();
     for (const b of words.querySelectorAll("[data-way]")) b.ariaPressed = String(b.dataset.way === now);
+    //: More holds what is not already a word beside it.
+    for (const b of words.querySelectorAll("[data-way]")) {
+      const option = $("graph-layout").querySelector(`[value="${b.dataset.way}"]`);
+      if (option) option.hidden = blend.wide.matches || !b.classList.contains("is-wide");
+    }
     layout().dataset.on = String(!words.querySelector(`[data-way="${now}"]${blend.wide.matches ? "" : ":not(.is-wide)"}`));
     $("graph-box").tabIndex = land ? -1 : 0;
     $("graph-options-toggle").setAttribute("aria-haspopup", land ? "menu" : "dialog");
@@ -433,7 +440,7 @@
     line();
     item("ph ph-users", "People, in Web", { click: () => (go(true, "force"), graphPeople.set(true)) });
     item("ph ph-sliders-horizontal", "More ways to draw it", { click: () => ((state.map = true), go.map(), $("graph-options-toggle").click()) });
-  });
+  }, "", "Show");
 
   // --- the map's own drawing, in the same hand ---------------------------------------------------------------------------
   //: Its dots are tiles, its names are in the writer's letter, and a subject lies on its own flat ground, as it does in Land.
@@ -556,6 +563,9 @@
   };
   const zoomed = graphZoomBy;
   graphZoomBy = (factor) => (isLand() ? graphGlide(view, zoom, "scaleBy", [factor], 200) : zoomed(factor));
+  //: What the map's own drawing has out of view is not what is on screen here.
+  const said = GraphCanvasKit.gcSayPart;
+  GraphCanvasKit.gcSayPart = (part) => said(part && !isLand());
   const fitted = window.graphFitWhole;
   window.graphFitWhole = (...rest) => (isLand() ? graphGlide(view, zoom, "transform", [d3.zoomIdentity], 300) : fitted(...rest));
   const panned = graphPanToNode;
@@ -632,6 +642,10 @@
     //: What only the map can draw is asked for on the map.
     $("graph-tour3d").addEventListener("click", () => go(true), true);
     $("graph-layout").addEventListener("change", () => (state.free ? sync() : go(true)));
+    blend.wide.addEventListener("change", sync); // the row of words is shorter on a phone
+    //: Its help speaks of the tiles that are drawn here.
+    const help = $("graph-help-panel");
+    for (const line of help?.querySelectorAll("p, li") || []) line.lastChild.data = line.lastChild.data.replace(/\b(a bigger )?dot(s?)\b/g, "$1tile$2");
     for (const id of ["graph-toggle-group", "graph-colour"]) $(id).addEventListener("change", () => resizeNextFrame({ write: sync }));
     new ResizeObserver(() => resizeNextFrame({ write: draw })).observe(ground);
     blend.watch(document.documentElement, { attributes: true, attributeFilter: ["data-mode"] }, () => isLand() && draw());
@@ -644,7 +658,7 @@
   blend.graph = {
     arrive() {
       wire();
-      if (!state.stamp && graphLate.fullNodes?.length) keep({ nodes: graphLate.fullNodes, edges: gcTab.edges });
+      if (!state.stamp && graphLate.fullNodes?.length) keep({ nodes: graphLate.fullNodes, edges: graphLate.fullEdges });
       blend.shell.place();
       sync();
     },

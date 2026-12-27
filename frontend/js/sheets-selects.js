@@ -256,6 +256,9 @@ function enhanceSelect(select) {
     if (select.disabled) return;
     if (menu.classList.contains("hidden")) {
       if (rich && !enhanceSelect.richMenu) ensureModule("modelMenu").then(() => menu.classList.contains("hidden") || rebuild());
+      //: The new look has one kind of menu on a phone, the sheet; a list inside a window, a sheet or a menu stays with its box.
+      const sheet = document.documentElement.dataset.design && !rich && window.matchMedia(PHONE_ACTION_SHEET).matches && !opener.closest("[role='dialog'], [role='menu'], .dock-menu-list, .doc-dock-menu-list");
+      if (sheet) return void (rebuild(), openKebabSheet(menu, opener, label));
       rebuild();
       openActionMenu(menu, opener);
       focusMenuItem(menu.querySelector(".is-chosen"), menu);
