@@ -65,7 +65,7 @@ process.on("unhandledRejection", (e) => { console.log("ERROR", e && e.message); 
     const post = (p, b) => apiJson(p, { method: "POST", body: JSON.stringify(b) });
     const para = (i) => `## Part ${i}\n\nThe ${i}th walk went past the mill and the *old* orchard, where **three** people were picking pears. `.concat("We counted the trees, wrote the numbers down and went home before the rain came in from the west. ".repeat(6), "\n\n- [ ] buy string\n- a [[link]] to the shed\n\n");
     const text = (n) => Array.from({ length: n }, (_, i) => para(i)).join("");
-    const find = (list, key, name) => (Array.isArray(list) ? list : list.items || list.boards || list.documents || []).find((x) => x[key] === name);
+    const find = (list, key, name) => (Array.isArray(list) ? list : list.items || list.boards || list.documents || []).find((x) => (x[key] ?? x.title) === name);
     let doc = find(await apiJson("/documents").catch(() => []), "title", DOC);
     if (!doc) doc = await post("/documents", { title: DOC, content: text(100) });
     let board = find(await apiJson("/whiteboard/boards").catch(() => []), "name", BOARD);
@@ -117,7 +117,8 @@ process.on("unhandledRejection", (e) => { console.log("ERROR", e && e.message); 
     if (ONLY.includes("notes")) {
       await tab("notes"); await rest(1500);
       await step("notes: scroll the list", () => wheel("#entry-list"));
-      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.evaluate(() => (notesScroller($("entry-list")).scrollTop = 0)); //: the page column scrolls, not the window
+      await rest(700);
       await step("notes: search as you type", async () => { await page.click("#note-search"); await type("garden"); });
       await step("notes: clear the search", () => page.keyboard.press("Escape").then(() => page.fill("#note-search", "")));
       await step("notes: open a card's menu", () => page.locator("#entry-list li .menu-wrap > button").first().click());

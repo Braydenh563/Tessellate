@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Speed: going back to Notes after scrolling down it takes about half the time (click to picture at 4x CPU, 3,000 notes: 232 ms from 416), and the place is kept as before (L-general-553).
 - Speed: each letter typed in the Notes search draws what fits the window first and the rest after it (longest frame at 4x CPU 155 ms from 265), and so does Notes opened again (138 ms held from 168).
 - Speed: turning the wheel over notes no longer lights up every card that slides under the pointer, which was two thirds of the work (3,000 notes, 20 notches at 4x CPU: 640 ms from 2,300); the Library's lists too.
 - Speed: with a background moving and glass on, a press reaches the screen sooner: the background holds its picture while a press is answered and is drawn on one sheet instead of two, and the logo breathes in steps too small to see, so a still page is no longer put together 120 times a second (at 2560x1504: a tab 176 ms from 456, a kind of glass 152 from 1,000, Settings 480 from 792).
