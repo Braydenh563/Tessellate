@@ -90,3 +90,4 @@ claude/w-speedseven-1227 11000
 claude/w-design-blend2-1227 11050
 claude/w-win9-1226 10550
 claude/w-win10-1226 10700
+claude/w-citethree-1227 10900
