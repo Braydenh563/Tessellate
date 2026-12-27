@@ -298,9 +298,9 @@ function initScrollTopButton() {
   });
   //: A pointer press keeps focus (and so the caret) where it was; the click still fires.
   button.addEventListener("mousedown", (e) => e.preventDefault());
-  //: **In a home of its own, not in `body`**: Chat's dock borrows it, and taking a child out of `body` restyled every
+  //: **In a home of its own, not in `body`**: a document's status bar borrows it, and taking a child out of `body` restyled every
   //: `span` and icon in the app (243 elements in the Chat press, 25 ms at 4x).
-  const home = (initScrollTopButton.home = document.createElement("div"));
+  const home = document.createElement("div");
   home.className = "scroll-home";
   home.append(button);
   document.body.append(home);

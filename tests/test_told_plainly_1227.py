@@ -33,7 +33,8 @@ def chat(client, session, monkeypatch):
         manager.create_entry(session, text)
     session.commit()
     for day, (text, repeats) in enumerate(REMINDERS, 1):
-        assert client.post("/reminders", json={"text": text, "due_at": f"2099-01-{day:02}T09:00:00", "recurring": repeats}).status_code < 300
+        made = client.post("/reminders", json={"text": text, "due_at": f"2099-01-{day:02}T09:00:00", "recurring": repeats})
+        assert made.status_code < 300
     turns: list[dict] = []
 
     def ask(question: str) -> tuple[str, list[dict]]:

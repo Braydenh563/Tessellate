@@ -36,6 +36,15 @@ def plain_links(text: str) -> str:
     return _URL.sub(lambda m: " ".join(w for w in re.split(r"[^A-Za-z0-9]+", m.group(1)) if w.lower() not in _HOST_ENDINGS), text)
 
 
+_ITEM_LINK = re.compile(r"\[([^\]\n]+)\]\(#/(?!notes/\d)[^)\s]+\)")
+
+
+def items_unlinked(text: str) -> str:
+    """An answer as it was written, before the app linked the reminders, people and boards it names
+    (`api/chat_named_links.py`): "“[Water the plants](#/reminders/1)”" is "“Water the plants”"."""
+    return _ITEM_LINK.sub(r"\1", text or "")
+
+
 #: "book the ryokan", "Book a table", "book before the prices rise": the verb, said before an article or a time. "A book of poems" and "Book club" are the noun.
 _BOOK_VERB = re.compile(r"\bbook(?=\s+(?:the|a|an|my|our|your|it|them|us|before|by|early|ahead|now|online|tickets?|flights?|hotels?|trains?)\b)", re.I)
 #: "Quote from Ali 18,500", "get two other quotes": a price asked for, not a saying kept.

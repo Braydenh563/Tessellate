@@ -63,15 +63,6 @@ def unlinked(text: str) -> str:
     return _WIKI.sub(lambda m: (m.group(2) or m.group(1)).strip(), text or "")
 
 
-_ITEM_LINK = re.compile(r"\[([^\]\n]+)\]\(#/(?!notes/\d)[^)\s]+\)")
-
-
-def items_unlinked(text: str) -> str:
-    """An answer as it was written, before the app linked the reminders, people and boards it names
-    (`api/chat_named_links.py`): "“[Water the plants](#/reminders/1)”" is "“Water the plants”"."""
-    return _ITEM_LINK.sub(r"\1", text or "")
-
-
 def _cap(text: str) -> str:
     return text[:1].upper() + text[1:] if text else text
 

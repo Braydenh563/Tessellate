@@ -105,7 +105,10 @@ def test_the_back_to_top_button_has_a_home_that_is_not_body():
     """Taken out of `body` on its way to Chat's dock, it restyled every span and icon in the app: 243 of the press's elements."""
     js = frontend_text("navigation-scroll.js")
     assert "document.body.append(btn)" not in js and "document.body.append(button)" not in js
-    assert "if (btn && place && btn.parentElement !== place) place.append(btn);" in js
+    #: Chat's dock never shows it, so nothing carries it there any more (`test_chat_first_press_1227`): only the document
+    #: editor's status bar borrows it, and gives it back to its home.
+    assert "home.append(button);\n  document.body.append(home);" in js
+    assert 'button.parentElement?.id === "doc-statusbar") home.append(button);' in js and "place.append(btn)" not in js
 
 
 def test_nothing_else_moves_the_back_to_top_button_into_body():
