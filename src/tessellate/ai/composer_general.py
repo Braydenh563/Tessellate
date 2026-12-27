@@ -583,7 +583,8 @@ def _to_hand(request: Request) -> General | None:
         return None
     items = [name for part in re.split(r",| and | plus ", found["items"]) if (name := _HOW_MUCH.sub("", part.strip() + " ").strip())]
     #: "Eggs spinach and feta", typed with no comma, is three things; "soy sauce", which a recipe writes so, is one.
-    items = [word for item in items for word in ([item] if " " not in item or composer_known.written_so(item) else item.split())]
+    if "," not in found["items"]:
+        items = [word for item in items for word in ([item] if " " not in item or composer_known.written_so(item) else item.split())]
     if len(items) < 2 or not (dish := composer_known.dish_from(items)):
         return None
     card, used = dish
