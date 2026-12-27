@@ -117,7 +117,7 @@ def test_saving_an_edit_shows_an_undo_toast_like_delete_and_snooze():
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 def test_save_sends_only_what_was_changed_in_the_form():
     """A form opened before another window saved this reminder wrote every field back over that save."""
-    line = next(one.strip() for one in _form().splitlines() if "for (const key of Object.keys(after))" in one)
+    line = next(one.strip() for one in _form().splitlines() if "for (const key in after)" in one)
     script = (
         'const before = { text: "Old", priority: "normal", people: [] }, after = { text: "Old", priority: "high", people: [] };\n'
         f"{line}\nconsole.log(JSON.stringify([before, after]));"

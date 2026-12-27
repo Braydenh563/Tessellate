@@ -200,7 +200,7 @@
         const after = { text, priority: prioritySelect.value, recurring: recurringSelect.value, alert_minutes: Number(alertSelect.value), description: descriptionInput.value.trim(), location: placeInput.value.trim(), people: peopleOf(peopleInput.value), importance: importanceSelect.value };
         //: **Only what was changed here is sent.** A form open since before another window saved the same
         //: reminder wrote every field back and undid that save.
-        for (const key of Object.keys(after)) if (JSON.stringify(after[key]) === JSON.stringify(before[key])) delete after[key], delete before[key];
+        for (const key in after) if (JSON.stringify(after[key]) === JSON.stringify(before[key])) delete after[key], delete before[key];
         if (moved) {
           if (JSON.stringify(moved) !== JSON.stringify(times.was)) Object.assign(before, times.was), Object.assign(after, moved);
         } else if (timeChanged) {

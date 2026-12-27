@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- **Fixed: board changes kept while Tessellate was out of reach could be lost when it came back.** A restart ends the session, so the page locked and loaded afresh (or the change was refused as locked) before anything was sent. They now wait through the lock and are saved when you unlock.
 - **Fixed: with two windows open, one could undo or lose what the other wrote.** A document's unsaved words stay until that window saves them or takes them over, not until any window saves the document, and putting them back over a newer text can be undone. Saving a reminder sends only what you changed, so a form left open no longer writes its old words back. Regenerate in a chat window that is behind replaces its own question's answer and keeps the questions asked since. A board left open is read again when you come back to it, so moving a card no longer writes back the words it had before you typed on your phone or in another window.
 - Settings, Web search: Start and Stop for SearXNG wait for the first answer about it, so the button never says "Start" on a computer that has yet to install it.
 - The Evidence button under an answer is named How it was made: beside Sources, Evidence read as a second word for the same thing.
