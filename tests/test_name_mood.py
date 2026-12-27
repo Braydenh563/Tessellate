@@ -25,7 +25,7 @@ from pathlib import Path
 
 import pytest
 from tests._app_js import app_js_text, with_pieces
-from tests._app_js import frontend_text, shared_js
+from tests._app_js import frontend_text
 from tests._js_run import function, run
 
 ROOT = Path(__file__).resolve().parents[1]

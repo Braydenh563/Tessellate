@@ -70,9 +70,9 @@ ALLOWED = {
     # priority, static files from open mounts, not an API request. The fetch is
     # `lazyFiles.fetchWarm`, so a script asked for meanwhile waits for it (L-whiteboard-145).
     "lazy-entries.js": 1,
-    # The colour palettes' own style sheet, read while the first page is still
-    # being painted, before app.js and so before `api()`: a static file.
-    "theme-boot.js": 1,
+    # The colour palettes' own style sheet, read as text for the one look in
+    # use: a static file, not an API request.
+    "settings-appearance.js": 1,
 }
 
 #: `fetch(` as a call: not `.fetch(` (a method), not a word ending in fetch.

@@ -18308,7 +18308,7 @@ button.library-image-text:is(:hover, :focus-visible) {
   text-underline-offset: 0.2em;
 }
 .doc-cite a:is(:hover, :focus-visible) {
-  color: var(--accent-text);
+  color: var(--text);
   text-decoration-style: solid;
 }
 
