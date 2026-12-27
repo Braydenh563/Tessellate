@@ -211,5 +211,64 @@
   //: The property `notes: end`: the notes are headed Endnotes. Anything else keeps them at the foot.
   const notesAtEnd = (text) => (/^notes:[ \t]*(["']?)end\1[ \t]*$/m.test(/^---\n([\s\S]*?)\n---/.exec(String(text))?.[1] || ""));
 
-  window.RefsEngine = { ANY, AT_END, CAPTION, ID, LIST, MARK, MISSING, REF, contents, figureLine, indexOf, masked, notesAtEnd, scan, words, written };
+  // --- writing ---------------------------------------------------------------
+
+  //: A name a person can read in the text: the words, plain, with a number only when it is taken.
+  function freeId(prefix, said, taken) {
+    const slug = String(said).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    const stem = slug ? `${prefix}-${slug.slice(0, 32).replace(/-+$/, "")}` : prefix;
+    const used = new Set(taken);
+    let name = stem;
+    for (let n = 2; used.has(name) || name === "tab" || name === "fig"; n += 1) name = `${stem}-${n}`;
+    return name;
+  }
+
+  //: `line` as a block of its own at `pos`: on that line when it is blank, else under the block it stands in, with a
+  //: blank line either side (a line written straight under a table would be read as one of its rows).
+  function blockAt(value, pos, line) {
+    const lines = String(value).split("\n");
+    let at = String(value).slice(0, pos).split("\n").length - 1;
+    const blank = (index) => !(lines[index] || "").trim();
+    let gone = 1;
+    if (!blank(at)) {
+      while (at + 1 < lines.length && !blank(at + 1)) at += 1;
+      at += 1;
+      gone = 0;
+    }
+    const before = lines.slice(0, at);
+    const after = lines.slice(at + gone);
+    while (before.length && !before[before.length - 1].trim()) before.pop();
+    while (after.length && !after[0].trim()) after.shift();
+    const head = before.length ? `${before.join("\n")}\n\n${line}` : line;
+    return { value: `${head}${after.length ? `\n\n${after.join("\n")}` : "\n"}`, caret: head.length };
+  }
+
+  //: `[[#^id]]` in place of `from`..`to`, pointing at line `target`, which is given a name in the same edit if it has
+  //: none.
+  function refTo(value, from, to, target) {
+    const text = String(value);
+    const lines = text.split("\n");
+    const found = scan(text);
+    let id = AT_END.exec(lines[target])?.[1];
+    let named = null;
+    if (!id) {
+      const caption = found.captions.find((one) => one.line === target);
+      const other = found.headings.find((one) => one.line === target) || found.items.find((one) => one.line === target);
+      const prefix = caption ? (caption.kind === "figure" ? "fig" : "tab") : /^ {0,3}#/.test(lines[target]) ? "sec" : "item";
+      id = freeId(prefix, (caption || other)?.words || "", [...found.ids.keys()]);
+      const end = lines.slice(0, target).reduce((sum, line) => sum + line.length + 1, 0) + lines[target].trimEnd().length;
+      named = { at: end, insert: ` ^${id}` };
+    }
+    const mark = `[[#^${id}]]`;
+    let out = text.slice(0, from) + mark + text.slice(to);
+    let caret = from + mark.length;
+    if (named) {
+      const at = named.at >= to ? named.at + mark.length - (to - from) : named.at;
+      out = out.slice(0, at) + named.insert + out.slice(at);
+      if (at < caret - mark.length) caret += named.insert.length;
+    }
+    return { value: out, caret };
+  }
+
+  window.RefsEngine = { ANY, AT_END, CAPTION, ID, LIST, MARK, MISSING, REF, blockAt, contents, figureLine, freeId, indexOf, masked, notesAtEnd, refTo, scan, words, written };
 })();

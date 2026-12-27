@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -122,3 +123,41 @@ def test_the_editor_contents_read_headings_without_their_ids_or_marks() -> None:
 def test_notes_stand_at_the_foot_unless_the_properties_say_end() -> None:
     texts = ["---\nnotes: end\n---\nx", '---\ntags: a\nnotes: "end"\n---\n', "---\nnotes: foot\n---\n", "notes: end\n", "---\ntitle: x\n---\nnotes: end\n"]
     assert _js("given.texts.map((t) => R.notesAtEnd(t))", texts=texts) == [True, True, False, False, False]
+
+
+@node
+def test_a_new_name_is_readable_and_free() -> None:
+    got = _js("[R.freeId('fig', 'Roof tiles, the old ones!', []), R.freeId('fig', 'Roof tiles', ['fig-roof-tiles']), R.freeId('tab', '', ['tab'])]")
+    assert got == ["fig-roof-tiles-the-old-ones", "fig-roof-tiles-2", "tab-2"]
+
+
+@node
+def test_a_caption_goes_under_its_table_parted_from_it_and_a_blank_line_is_taken() -> None:
+    got = _js(
+        "[R.blockAt('| a |\\n|---|\\n| 1 |\\n\\nmore', 2, 'Table: x ^t'), R.blockAt('a\\n\\nb', 2, '[TOC]'), R.blockAt('', 0, '[Index]')]"
+    )
+    assert got[0]["value"] == "| a |\n|---|\n| 1 |\n\nTable: x ^t\n\nmore"
+    assert got[1]["value"] == "a\n\n[TOC]\n\nb"
+    assert got[2]["value"] == "[Index]\n" and got[2]["caret"] == len("[Index]")
+
+
+@node
+def test_a_reference_names_its_target_in_the_same_edit() -> None:
+    text = "Figure: Tiles\n\nSee  here.\n\n## Birds ^birds"
+    got = _js("[R.refTo(given.text, given.at, given.at, 0), R.refTo(given.text, given.at, given.at, 4)]", text=text, at=text.index(" here"))
+    assert got[0]["value"] == "Figure: Tiles ^fig-tiles\n\nSee [[#^fig-tiles]] here.\n\n## Birds ^birds"
+    assert got[0]["value"][: got[0]["caret"]].endswith("[[#^fig-tiles]]")
+    assert got[1]["value"] == "Figure: Tiles\n\nSee [[#^birds]] here.\n\n## Birds ^birds"
+
+
+def test_one_list_makes_the_menu_the_slash_rows_and_the_palette_rows() -> None:
+    menu = (ROOT / "frontend" / "js" / "documents-refs-menu.js").read_text(encoding="utf-8")
+    labels = re.findall(r'\{ group: "(\w+)", id: "(\w+)", label: "([^"]+)"', menu)
+    assert [label for _, _, label in labels][0] == "Cite a source"
+    assert [ident for _, ident, _ in labels] == [
+        "cite", "citestyle", "bibliography", "bibselection", "toc", "figures", "tables", "footnote", "notesplace", "caption", "crossref", "mark", "index",
+    ]
+    assert "docRefs.slashRows()" in (ROOT / "frontend" / "js" / "editor.js").read_text(encoding="utf-8")
+    assert "...docRefs.paletteRows()" in (ROOT / "frontend" / "js" / "documents-commands.js").read_text(encoding="utf-8")
+    page = (ROOT / "frontend" / "surfaces" / "documents.html").read_text(encoding="utf-8")
+    assert '<span class="doc-refs-label">References</span>' in page and 'id="doc-phone-refs"' in page
