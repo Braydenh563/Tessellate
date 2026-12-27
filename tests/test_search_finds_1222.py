@@ -104,9 +104,10 @@ def test_a_word_only_a_binned_note_says_is_no_correction(client):
 # --- scripts without spaces ------------------------------------------------------------
 @pytest.mark.parametrize(
     ("q", "said"),
-    [("日本語", "matched the title"), ("漢字", "matched the text"), ("漢字 日本語", "matched the title"), ("kind:note", "matched your filters")],
+    [("日本語", "matched the first line"), ("漢字", "matched the text"), ("漢字 日本語", "matched the first line"), ("kind:note", "matched your filters")],
 )
 def test_a_substring_match_says_where_it_matched(client, q, said):
+    #: No heading, so no "title" to have matched: its first line (a tester, Ctrl+P).
     _add(client, "日本語の勉強ノート\n\n今日は漢字を十個覚えた。")
     assert _ask(client, q)["hits"][0]["explain"] == [said]
 

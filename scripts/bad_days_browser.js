@@ -74,7 +74,7 @@ const type = async (page, where, text) => {
   await page.keyboard.press("Control+End");
   await page.keyboard.type(text, { delay: 5 });
 };
-const EDIT = '#entry-list .cm-content, #entry-list textarea.note-edit-content, #entry-list li textarea';
+const EDIT = '#entry-list .cm-content';
 const DOC = '#tab-documents .cm-content[aria-label="Document text"]';
 const openNote = async (page, id) => {
   await page.evaluate(() => switchTab("notes"));

@@ -51,7 +51,7 @@ def test_the_staged_bytes_are_held_with_the_note_not_refused():
     assert got["said"] == [["held", "body", ["picture"], ["file"]], "images let go", "form reset", ["chips", []]]
 
 
-@pytest.mark.parametrize("status, waits", [(507, "there is room on this computer's disk"), (503, "the notebook can be written to again")])
+@pytest.mark.parametrize("status, waits", [(507, "this disk has room"), (503, "the notebook can be written to")])
 def test_a_full_disk_or_a_busy_notebook_holds_the_note_and_names_what_it_waits_for(status, waits):
     """L-general-6552: such a note stayed in the form until Save was pressed again, though a board's change went in by itself."""
     fault = _SAVE.replace('new TypeError("offline")', f'Object.assign(new Error("no"), {{ status: {status} }})')

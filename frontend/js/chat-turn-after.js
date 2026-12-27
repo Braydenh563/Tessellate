@@ -76,8 +76,9 @@
   //: the page afresh: it goes back in the box, whose words the lock seals and gives back (vault-unlock.js).
   document.addEventListener("typed-words-keep", () => {
     const input = $("chat-input");
-    const asked = [...document.querySelectorAll("#chat-messages [data-unsaved]")].map((bubble) => bubble.asked).filter(Boolean);
-    if (input && asked.length) input.value = [input.value, ...asked.filter((one) => !input.value.includes(one))].filter((part) => part.trim()).join("\n");
+    for (const { asked } of document.querySelectorAll("#chat-messages [data-unsaved]")) {
+      if (input && asked && !input.value.includes(asked)) input.value = input.value.trim() ? `${input.value}\n${asked}` : asked;
+    }
   });
 
   //: Stop before the model's first word keeps the answer from the notes already on screen, as the composed answer
