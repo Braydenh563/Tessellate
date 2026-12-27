@@ -1226,8 +1226,6 @@ LIST_ROWS = {
     ".wb-layer-row": ".wb-layers-tree",
     #: The board's named layers above that tree (canvasdepth, INBOX 797).
     ".wb-named-layer": ".wb-named-layer-list",
-    #: A meeting's action items, in its sheet (INBOX 644).
-    ".meeting-action": ".meeting-actions-list",
     #: A code file's snippets, in the code panel (INBOX 788).
     ".doc-snippet-row": ".doc-snippet-list",
     #: A diagram's blocks, in the block pane (1546 P2; the tree is the one list, groups nest inside it).
@@ -7963,7 +7961,7 @@ def test_a_status_bar_popover_has_the_one_close_head() -> None:
     assert 'kinds.delete("native")' in press[:400]
     html = frontend_text("index.html")
     assert 'id="finder-close"' in html
-    assert 'getElementById("finder-close")?.addEventListener("click", closeFinder)' in frontend_text("js/search.js")
+    assert 'getElementById("finder-close")?.addEventListener("click", () => closeFinder())' in frontend_text("js/search.js")
 
 
 def test_no_settings_field_height_reaches_a_search_fields_input() -> None:

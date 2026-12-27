@@ -578,11 +578,12 @@ def test_a_persona_name_is_bounded_and_trimmed(client):
 
 def test_a_stray_trailing_backslash_never_reaches_a_chat_title():
     from tessellate.api import routes_conversations as rc
+    from tessellate.core import first_line
 
-    assert rc._question_title("what is there about a gaming mouse?\\") == "what is there about a gaming mouse?"
-    assert rc._question_title("  two\n lines  ") == "two lines"
+    assert first_line.question_title("what is there about a gaming mouse?\\") == "what is there about a gaming mouse?"
+    assert first_line.question_title("  two\n lines  ") == "two lines"
     assert rc._clean_title("Gaming mouse\\") == "Gaming mouse"
-    assert len(rc._question_title("word " * 40)) <= 60
+    assert len(first_line.question_title("word " * 40)) <= 60
 
 
 def test_a_reply_keeps_who_wrote_it_and_why_for_a_reload(client):
@@ -636,3 +637,13 @@ def test_chat_reload_and_live_path_draw_the_chart_with_one_recipe():
     assert "drawAnswerPanels(handles.timeline.holder, message.panels)" in js
     assert "t.chart = event.chart" in js and "chart: t.chart || null" in js
     assert "if (message.chart) ensureModule(\"askHistory\").then(() => drawAskChart.inChat(handles.timeline.holder, message.chart))" in js
+
+
+def test_regenerating_in_a_window_behind_keeps_the_turns_asked_since(client):
+    """Two windows on one chat: A asks a second question, B (still showing one) asks the first again.
+    B's `turns/last` wrote its new answer over A's turn, which was then nowhere."""
+    made = client.post("/conversations", json={"question": "first question", "answer": "v1"}).json()
+    client.post(f"/conversations/{made['id']}/turns", json={"question": "asked in the other window", "answer": "theirs"})
+    client.put(f"/conversations/{made['id']}/turns/last", json={"question": "first question", "answer": "v2"})
+    said = [m["content"] for m in client.get(f"/conversations/{made['id']}").json()["messages"]]
+    assert said == ["first question", "v2", "asked in the other window", "theirs"]

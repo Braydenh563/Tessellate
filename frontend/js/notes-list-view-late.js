@@ -84,10 +84,10 @@ function wireCategoryDropTarget(li, category) {
 
 //: A property's value as a filter (the owner, 2026-10-10: "is it possible to
 //: add and customise the metadata a little more??"): `prop:key=value`, the
-//: value quoted when it has a space (query.py's `_TOKEN`), a [[note]] by name.
+//: key and the value quoted when they have a space (query.py's `_TOKEN`), a [[note]] by name.
 function propQuery(key, value) {
   const v = wikiLinks.name(value).replace(/"/g, "");
-  return `prop:${key}=${/[\s=<>!]/.test(v) ? `"${v}"` : v}`;
+  return `prop:${/\s/.test(key) ? `"${key}"` : key}=${/[\s=<>!]/.test(v) ? `"${v}"` : v}`;
 }
 
 //: **A list comes back as the rows that were on screen** (L-general-553): hidden with every row the window had built, 15

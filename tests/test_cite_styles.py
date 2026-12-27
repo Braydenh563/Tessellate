@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 
 from tessellate.core import citations
+from tests._clock import least_cpu
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = json.loads((ROOT / "tests" / "fixtures" / "citations.json").read_text(encoding="utf-8"))
@@ -115,8 +116,6 @@ def test_a_document_with_no_style_keeps_its_numbered_notes() -> None:
 
 
 def test_a_long_run_of_brackets_is_read_in_no_time() -> None:
-    from tests._clock import least_cpu
-
     text = "[@a]: x\n" + "[@a, " * 40_000 + "(2020). \"" * 20_000
-    cpu, _ = least_cpu(lambda: citations.for_export(text), under=2)
-    assert cpu.took < 2, cpu.why
+    cpu, _made = least_cpu(lambda: citations.for_export(text), under=2)
+    assert cpu.took < 2

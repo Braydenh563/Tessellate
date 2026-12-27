@@ -10,7 +10,10 @@ fields.
 
 from __future__ import annotations
 
+import json
 import re
+import shutil
+import subprocess
 from datetime import datetime, timedelta
 
 from tests._app_js import JS_DIR
@@ -109,3 +112,16 @@ def test_saving_an_edit_shows_an_undo_toast_like_delete_and_snooze():
     save = edit[edit.index("const action = await reminderPutUndoably(") :][:800]
     assert 'toastAction(`Saved ${toastName(text, "the reminder")}.`, "Undo"' in save
     assert "settleUndoFromToast(action);" in save and "await action.undo()" in save
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+def test_save_sends_only_what_was_changed_in_the_form():
+    """A form opened before another window saved this reminder wrote every field back over that save."""
+    assert "reminderKeepChanged(before, after)" in _form()
+    keep = re.search(r"  function reminderKeepChanged\(.*?\n  }\n", (JS_DIR / "reminder-edit.js").read_text(encoding="utf-8"), re.S).group(0)
+    script = (
+        'const before = { text: "Old", priority: "normal", people: [] }, after = { text: "Old", priority: "high", people: [] };\n'
+        f"{keep}\nreminderKeepChanged(before, after);\nconsole.log(JSON.stringify([before, after]));"
+    )
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True)
+    assert json.loads(out.stdout) == [{"priority": "normal"}, {"priority": "high"}]

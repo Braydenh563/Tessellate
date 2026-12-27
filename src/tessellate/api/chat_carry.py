@@ -36,7 +36,8 @@ def pieces(req, messages: list) -> Iterator[dict]:  # noqa: ANN001
     if before:
         yield {"content_delta": before}
         messages = [*messages, {"role": "assistant", "content": before.strip()[-_CARRY_CHARS:]}, {"role": "user", "content": CARRY_ON}]
-    yield from think_limit.enough(lambda mode: req.ollama.chat_stream(req.model_manager.chat_model(), messages, mode), req.mode)
+    model = req.model_manager.chat_model()
+    yield from think_limit.enough(lambda mode: req.ollama.chat_stream(model, messages, mode), req.mode, model)
 
 
 def heard_once(cut: str | None, said: list[str]) -> str:

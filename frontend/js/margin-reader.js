@@ -489,10 +489,10 @@
 
   //: A pane opened, a window made narrower: the same notes, put where there is room now.
   //: The document gutters' own observer reports it (the wake sources are capped).
-  function marginWatch(host) {
-    if (!host) return;
-    host.dataset.marginRoom = "";
-    watchDocGutter(host);
+  function marginWatch(area) {
+    if (!area) return;
+    area.dataset.marginRoom = "";
+    watchDocGutter(area);
   }
   window.marginFit = () => {
     marginFoot();

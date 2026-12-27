@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import event_times, recognise_reminders, reminder_detail
 from tessellate.ai.reminder_parser import PRIORITIES
 from tessellate.core import clock, ics_zones
-from tessellate.core.database import Document, Entry, Reminder
+from tessellate.core.database import Document, Entry, Reminder, private_step_reminders
 from tessellate.entry.sync_facts import iso, when
 from tessellate.entry.sync_rows import Kind
 from tessellate.entry.sync_segments import _find, note_sid
@@ -45,9 +45,10 @@ class Reminders(Kind):
         docs = {d.id: d for d in session.execute(select(Document.id, Document.is_private)
                                                  .where(Document.id.in_(select(Reminder.document_id))))}
         out: dict[int, dict[str, str] | None] = {}
+        stepped = private_step_reminders(session, session.scalars(select(Reminder.id)).all())
         for i, note_id, doc_id in session.execute(select(Reminder.id, Reminder.entry_id, Reminder.document_id)):
             note, doc = notes.get(note_id), docs.get(doc_id)
-            if any(owner is not None and owner.is_private for owner in (note, doc)):
+            if i in stepped or any(owner is not None and owner.is_private for owner in (note, doc)):
                 out[i] = None
             elif note is not None:
                 out[i] = {"note": note_sid(note, names.device)}

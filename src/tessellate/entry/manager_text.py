@@ -9,7 +9,7 @@ import re
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
-from tessellate.core import first_line
+from tessellate.core import first_line, task_line
 from tessellate.core.lookahead import Ahead
 
 if TYPE_CHECKING:
@@ -343,6 +343,15 @@ def join_blocks(text: str, strip=lambda line: line, limit: int | None = None) ->
         if limit is not None and size > limit:
             break
     return "".join(out)
+
+
+#: The marks a line opens with, and a drawn table's or code fence's own lines.
+_LINE_MARKS = re.compile(rf"^(?:#{{1,6}}(?:[ \t]|$)|>[ \t]?|(?:[-*+]|\d{{1,3}}[.)])(?:[ \t]{task_line.BOX})?(?:[ \t]|$)|\|)+")
+
+
+def bare_line(line: str) -> str:
+    """One line's own words: its heading, list, box or quote marks off, its links and emphasis read."""
+    return strip_inline_markdown(wiki_plain(_LINE_MARKS.sub("", line.strip()))).strip()
 
 
 #: A picture's `|` options in its alt (`![A river|300|right](url)`): a width in

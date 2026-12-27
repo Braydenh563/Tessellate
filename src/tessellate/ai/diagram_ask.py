@@ -17,6 +17,8 @@ import copy
 import json
 import re
 
+from tessellate.ai import presets
+
 MAX_OPS = 12
 #: The pane's own limits (diagram-ops.js `DGB_MAX` and `dgbRelabel`).
 MAX_BLOCKS = 120
@@ -397,7 +399,7 @@ def with_model(ask: str, model: dict, model_name: str, provider) -> dict:  # noq
         reply = provider.chat(model_name, [
             {"role": "system", "content": ASK_PROMPT},
             {"role": "user", "content": f"Diagram:\n{described(model)}\n\nAsk: {str(ask)[:ASK_CHARS]}"},
-        ])
+        ], mode=presets.BACKGROUND_MODE)
     except OllamaError:
         reply = {}
     kept, dropped = checked(read_reply((reply or {}).get("content") or ""), model)

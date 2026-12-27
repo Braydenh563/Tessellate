@@ -45,10 +45,10 @@ def test_a_line_still_measuring_is_fitted_again_when_shown() -> None:
 
 def test_phone_line_is_not_born_measuring() -> None:
     """A phone's line wraps rather than folds (L-ui-modernisation-439): born measuring, it folded tags at 390 that
-    the wrapped line shows (79 of 80 rows folded against 0 on the base, measured 2026-12-12)."""
+    the wrapped line shows (79 of 80 rows folded against 0 on the base, measured 2026-12-12). Since L-general-6362 it
+    is born folded, its branch apart from the measuring one."""
     body = JS.split("noteMetaFit.observe = ", 1)[1].split("\n};\n", 1)[0]
-    #: Since L-general-6362 a phone's line is born folded instead: open, each long suggestion took a row until the fit.
     assert 'const phone = matchMedia("(max-width: 599.98px)").matches;' in body
-    phone, _, wide = body.partition("if (phone) ")[2].partition("else {")
+    phone, wide = body.split("if (phone) ", 1)[1].split("\n    else {", 1)
     assert "el.hidden = true" in phone and "is-measuring" not in phone
-    assert "is-measuring" in wide
+    assert 'meta.classList.add("is-measuring")' in wide

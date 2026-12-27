@@ -171,7 +171,6 @@
     if (!chosen) return;
     if (chosen.manage) return ChatFolders.manage();
     if (chosen.fresh) {
-      if (!(await lazyScript("/js/sheets-selects-late.js"))) return;
       const name = await promptTitle("Name the new folder", "");
       if (!name) return;
       chosen.folder = name.slice(0, 60);

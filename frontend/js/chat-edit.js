@@ -350,7 +350,6 @@ questionForBubble.carried = (bubble) => {
 async function renameConversationNow() {
   if (!chatConv) return;
   const current = $("chat-title").textContent;
-  if (!(await lazyScript("/js/sheets-selects-late.js"))) return;
   const next = await promptTitle("Rename this conversation", current);
   if (!next || next === current) return;
   if (chatConv.id === null) {

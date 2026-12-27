@@ -531,6 +531,9 @@ function showLazyNotesSection(name) {
   return drawn;
 }
 
+//: The section last shown, read again: the space or its lock changed what it may show (space-swap.js, private-spaces.js).
+showLazyNotesSection.again = () => showLazyNotesSection(prefs.get(NOTES_SECTION_STORE, null));
+
 showLazyNotesSection.arrives = (section, drawing) => {
   const arrival = drawing && pageArrives.part(section, NOTES_SECTIONS);
   arrival?.ready(drawing, section);

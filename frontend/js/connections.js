@@ -178,7 +178,7 @@ buildConnectionGroups.read = async function (id) {
 buildConnectionGroups.addSimilar = async function (list, data, { shown, beforeOpen, current }) {
   const similar = await data.similar;
   if (!current()) return;
-  if (buildConnectionGroups(list, "entries", { similar, subjectId: data.subjectId }, beforeOpen) || shown) return;
+  if (buildConnectionGroups(list, "entries", { similar, subjectId: data.subjectId, open: data.open }, beforeOpen) || shown) return;
   const empty = document.createElement("p");
   empty.className = "muted empty-line";
   empty.textContent = "Nothing is joined to this note yet. Link it to another note, attach it to a document, or drop it on a whiteboard.";
@@ -186,9 +186,9 @@ buildConnectionGroups.addSimilar = async function (list, data, { shown, beforeOp
 };
 
 //: A note that says the same things (`/entries/{id}/related`): what the two share is its subline, and Link joins them.
-buildConnectionGroups.similarRow = function (subjectId, other, row) {
+buildConnectionGroups.similarRow = function (subjectId, other, row, open = flashEntry) {
   const name = noteNamePlain(stripFrontmatter(other.content)) || "A note";
-  const item = row(`ph:note ${name}`, `Open this note${other.link_reason ? `\n${other.link_reason}` : ""}`, () => flashEntry(other.id), other.link_reason || "");
+  const item = row(`ph:note ${name}`, `Open this note${other.link_reason ? `\n${other.link_reason}` : ""}`, () => open(other.id), other.link_reason || "");
   const foot = document.createElement("div");
   foot.className = "doc-backlink-foot";
   const link = smallButton("ph:link Link", `Link this note to “${name}”`, () => buildConnectionGroups.linkSimilar(subjectId, other.id, link));
@@ -251,7 +251,7 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
           ["ph:image Files it uses", data.files, fileRow, ["file", "files"]],
           ["ph:users People and projects it names", data.names, nameRow, ["name", "names"]],
           ["ph:hash Numbers you keep", data.numbers, numberRow, ["number", "numbers"]],
-          ["ph:approximate-equals Similar, not linked", data.similar, (other) => buildConnectionGroups.similarRow(data.subjectId, other, row), "similar"], //: drawn after the rest (`addSimilar`)
+          ["ph:approximate-equals Similar, not linked", data.similar, (other) => buildConnectionGroups.similarRow(data.subjectId, other, row, data.open), "similar"], //: drawn after the rest (`addSimilar`)
         ]
       : [
           ["ph:note Notes attached", data.notes, noteRow, ["note", "notes"]],
@@ -287,7 +287,7 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
     const facts = [kindName, link.space_name ? `In ${link.space_name}` : "", cue].filter(Boolean).join(" · ");
     const sub = { fact: facts, category: cue ? "" : link.category, why: link.why };
     const tip = `Open this note${cue ? ` (${cue})` : ""}${kindName ? `\nKind: ${kindName}` : ""}`;
-    return row(label, tip, () => flashEntry(link.id, { from: data.subjectId }), sub);
+    return row(label, tip, () => (data.open || flashEntry)(link.id, { from: data.subjectId }), sub);
   }
   function withContext(item, context) {
     if (!context) return item;
@@ -298,7 +298,7 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
   function mentionRow(m) {
     const isDoc = m.kind === "document";
     const item = row(`${isDoc ? "ph:file-text" : "ph:note"} ${m.title}`, isDoc ? `Open “${m.title}”` : "Open this note", () =>
-      isDoc ? openDocumentFromNote(m.id) : flashEntry(m.id, { from: data.subjectId }), isDoc ? "Document" : "Note"
+      isDoc ? openDocumentFromNote(m.id) : (data.open || flashEntry)(m.id, { from: data.subjectId }), isDoc ? "Document" : "Note"
     );
     const foot = document.createElement("div");
     foot.className = "doc-backlink-foot";
@@ -411,12 +411,8 @@ async function drawNotesRail(entry, key) {
       await new Promise((resolve) => setTimeout(resolve, 300));
       if (seq !== notesRailSeq) return;
     }
-    const [links, again] = await Promise.all([
-      buildConnectionGroups.read(entry.id).catch(() => null),
-      lazyScript("/js/note-again.js").then((ok) => ok && noteAgain(entry.id, ({ id }) => flashEntry(id))),
-    ]);
-    answer = { links, again };
-    if (links) notesRailCache.set(key, answer);
+    answer = await drawNotesRail.joins(entry.id, flashEntry);
+    if (answer.links) notesRailCache.set(key, answer);
   }
   if (notesRailWide.matches) await window.notesRailMark?.text(); // the note's own text, in the same frame
   if (seq !== notesRailSeq) return;
@@ -451,4 +447,25 @@ async function drawNotesRail(entry, key) {
   count.hidden = !linked;
   await buildConnectionGroups.addSimilar(body, answer.links, { shown, current: () => seq === notesRailSeq });
 }
+
+//: What one note is joined to, and its strip among notes of the same name: read for the Notes column and the phone's
+//: note page. `open(id)` is where a turn of the strip goes.
+drawNotesRail.joins = async (id, open) => {
+  const [links, again] = await Promise.all([
+    buildConnectionGroups.read(id).catch(() => null),
+    lazyScript("/js/note-again.js").then((ok) => ok && noteAgain(id, (turn) => open(turn.id))),
+  ]);
+  return { links, again };
+};
+
+//: **On a phone the joined notes are under the note** (a blind tester, 2026-12-26: the other notes about one person were
+//: four taps away, under a page mostly empty). Nothing joined draws nothing. `open(id)` shows another note in the page.
+drawNotesRail.page = async (host, entry, leave, open) => {
+  const { links, again } = await drawNotesRail.joins(entry.id, open);
+  if (!host.isConnected || !(links || again)) return;
+  if (again) host.append(again);
+  if (!links) return;
+  buildConnectionGroups(host, "entries", { ...links, similar: null, open }, leave);
+  await buildConnectionGroups.addSimilar(host, { ...links, open }, { shown: true, beforeOpen: leave, current: () => host.isConnected });
+};
 

@@ -1795,7 +1795,7 @@ TAIL_TOPICS.extend(
                 "- Press a sentence (or arrows, Enter) to light its line; Escape lets go.\n"
                 "- The foot line counts sentences with no source.\n"
                 "- When an agent answer takes more than one step, a line above counts them; press it for details.\n"
-                "- A number or name found in nothing it read gets a heads-up, so check it."
+                "- A number or name found in nothing it read gets a heads-up, so check it; one made up about you is taken out."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },

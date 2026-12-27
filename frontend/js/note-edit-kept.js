@@ -79,8 +79,8 @@
   //: good (the words become a new note). Answers whether there is a note to open.
   async function bringBackKept(kept, note, binned) {
     if (!note) {
-      const content = withTitle(kept.content, kept.title);
-      const saved = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content, is_private: Boolean(kept.private), defer_filing: true }) });
+      const words = { content: withTitle(kept.content, kept.title), is_private: Boolean(kept.private) };
+      const saved = await apiJson("/entries", { method: "POST", body: JSON.stringify({ ...words, defer_filing: true }) });
       forgetNoteEditLocally();
       pushEntryCreateUndo(saved, "Saved your kept words");
       await refreshEntries([saved.id]);
