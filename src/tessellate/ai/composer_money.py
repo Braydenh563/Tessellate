@@ -1278,7 +1278,8 @@ def sums_a_measure(question: str) -> bool:
     """"How many km have I run" is a sum, asked before the one-value slots
     ("how many km is the walk") read a single sentence."""
     q = " ".join(composer_lists._q(question).split())  # noqa: SLF001
-    return _measure_asked(q) is not None or _left_asked(q) is not None or _target_asked(q) is not None or _difference_asked(q) is not None or _versus_asked(q) is not None
+    asked = (_measure_asked, _left_asked, _target_asked, _difference_asked, _versus_asked)
+    return any(read(q) is not None for read in asked)
 
 
 def records_amounts(text: str) -> bool:

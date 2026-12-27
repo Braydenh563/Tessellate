@@ -11,7 +11,12 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_ages, composer_amounts, composer_feeling, composer_limits, composer_measures, composer_worked, composer_calc, composer_diagrams, composer_query, composer_records, composer_sources, composer_follow, composer_free, composer_goals, composer_money_rows, composer_notes, composer_plan, composer_read_next, composer_reminders, composer_quick, composer_study, composer_switch, composer_walk, composer_web, composer_happened, composer_realise_check, composer_records_floor, composer_topics, composer_follow_rank, composer_aliases  # noqa: F401  # re-exported (tests/test_composer_boundary.py)
+from tessellate.ai import (  # noqa: F401  # re-exported (tests/test_composer_boundary.py)
+    composer_ages, composer_amounts, composer_feeling, composer_limits, composer_measures, composer_worked, composer_calc, composer_diagrams,
+    composer_query, composer_records, composer_sources, composer_follow, composer_free, composer_goals, composer_money_rows, composer_notes,
+    composer_plan, composer_read_next, composer_reminders, composer_quick, composer_study, composer_switch, composer_walk, composer_web,
+    composer_happened, composer_realise_check, composer_records_floor, composer_topics, composer_follow_rank, composer_aliases,
+)
 from tessellate.ai import composer_forms
 from tessellate.ai.composer_study import Ctx, Reply
 
@@ -80,7 +85,10 @@ def answer(ctx: Ctx) -> Reply | None:
             return opened
     if composer_study.match(_plain(ctx)) is not None and not composer_plan.asks_schedule(_plain(ctx)):
         return composer_study.answer(ctx)
-    readers = (composer_ages, composer_feeling, composer_limits, composer_worked, composer_amounts, composer_measures, composer_follow, composer_notes, composer_reminders, composer_plan, composer_quick, composer_calc, composer_study)
+    readers = (
+        composer_ages, composer_feeling, composer_limits, composer_worked, composer_amounts, composer_measures, composer_follow,
+        composer_notes, composer_reminders, composer_plan, composer_quick, composer_calc, composer_study,
+    )
     return next((said for reader in readers if (said := reader.answer(ctx))), None)
 
 
