@@ -3253,6 +3253,28 @@ def press_install(page, base: str) -> str:  # noqa: ANN001
     raise AssertionError("SearXNG installed and answered no question with a result")
 
 
+def script_check(args: list[str], name: str, env: dict[str, str] | None = None) -> str:
+    """One of the repository's bad-day runs, its whole output kept beside the report."""
+    done = subprocess.run([sys.executable, *args], cwd=ROOT, capture_output=True, text=True, errors="replace", timeout=1500,
+                          env={**os.environ, "PYTHONPATH": str(ROOT / "src"), **(env or {})}, check=False)
+    (OUT / f"{name}.log").write_text(done.stdout + done.stderr, encoding="utf-8")
+    say(done.stdout[-4000:])
+    need(done.returncode == 0, f"{name} ended {done.returncode}: {(done.stdout + done.stderr).strip()[-300:]}")
+    return done.stdout.strip().splitlines()[-1] if done.stdout.strip() else f"{name} passed"
+
+
+def check_kill_points() -> str:
+    return script_check(["scripts/kill_points_windows.py"], "kill-points")
+
+
+def check_start_and_backups() -> str:
+    """Two copies' save lock, the start check and a backup from a newer version, on this system's own files."""
+    named = ("save_lock_two_copies_1226", "start_check_1222", "newer_backup_1227")
+    tests = [f"tests/test_{n}.py" for n in named if (ROOT / f"tests/test_{n}.py").is_file()]
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pytest"], check=True)
+    return f"{len(tests)} of {len(named)} files: " + script_check(["-m", "pytest", "-q", "-p", "no:cacheprovider", *tests], "start-and-backups")
+
+
 def main() -> int:
     global OUT
     parser = argparse.ArgumentParser()
