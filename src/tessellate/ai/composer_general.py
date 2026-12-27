@@ -969,7 +969,7 @@ def _named_card(request: Request, first: General | None) -> General | None:
 
 def _carded(card: dict, whole: bool, request: Request, kind: str) -> General:
     """The card's answer, led by what it is on when its askings do not hold every word asked."""
-    lead = "" if whole else f"{_NEAREST} *{card['ask'][0]}*.\n\n"
+    lead = "" if whole or request.low.rstrip("?.! ") in {question_noise.put_right(a) for a in card["ask"]} | set(card["ask"]) else f"{_NEAREST} *{card['ask'][0]}*.\n\n"
     return General(lead + _credited(card["answer"]), kind, request.object, loose=True)
 
 
@@ -1230,9 +1230,15 @@ def next_asks(general: General, question: str) -> list[str]:
     return _to_press(question, composer_known.beside(read(question).low))
 
 
+def _bare_ask(text: str) -> frozenset:
+    """"How do I treat sunburn" and "how to treat a sunburn" are one question: not offered again under its own answer."""
+    return frozenset(re.findall(r"[a-z0-9']+", text.lower())) - {"how", "do", "does", "i", "you", "to", "a", "an", "the", "my", "can"}
+
+
 def _to_press(question: str, cards: list[dict]) -> list[str]:
     """Each card's title once ("a sunburn" is "sunburn"), those on the same person or animal first."""
-    kept = sorted((c for c in cards if composer_advise.urgent(c["ask"][0]) is None), key=lambda c: bool(composer_scope.beyond(question, c)))
+    asked = _bare_ask(question)
+    kept = sorted((c for c in cards if composer_advise.urgent(c["ask"][0]) is None and asked not in map(_bare_ask, c["ask"])), key=lambda c: bool(composer_scope.beyond(question, c)))
     titles = {composer_known.plain(c["ask"][0]): composer_known.titled(c["ask"][0]) for c in reversed(kept)}
     return list(reversed(titles.values()))[:3]
 

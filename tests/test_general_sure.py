@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 
 import pytest
+from datetime import date
 
 from tessellate.ai import composer_general, composer_sure, personal, question_noise, variants
 from tessellate.entry import manager
@@ -156,3 +157,10 @@ def test_goals_typed_bare_is_not_answered_from_a_note_that_says_the_word(say, se
     session.commit()
     for question in ("goals", "my goals"):
         assert "Saturday" not in say(question) and "no open goals" in say(question)
+
+
+def test_the_question_just_answered_is_not_offered_again():
+    from tessellate.ai import composer_general
+
+    asks = composer_general.next_asks(composer_general.answer("how do i treat sunburn", date(2026, 12, 27), "s"), "how do i treat sunburn")
+    assert "How to treat a sunburn" not in asks

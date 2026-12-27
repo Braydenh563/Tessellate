@@ -241,8 +241,18 @@ def _now() -> datetime:
     return utcnow() if given is None else (given if given.tzinfo else given.astimezone()).astimezone(timezone.utc)
 
 
+#: "How many days in February" is the calendar, not a count of their notes.
+_CALENDAR = re.compile(r"\W*how many days (?:are )?(?:there )?in (?:a |the )?(?:month of )?(?:january|february|march|april|may|june|july|august|september|october|november|december)(?: have)?\W*$", re.I)
+
+
+def of_the_calendar(message: str) -> bool:
+    return bool(_CALENDAR.match(message or ""))
+
+
 def answer(message: str, session: Session, now: datetime | None = None) -> StatAnswer | None:
     """The computed answer to this question, or None to fall through to search."""
+    if of_the_calendar(message):
+        return None
     token = _NOW.set(now)
     try:
         return _answer(message, session)

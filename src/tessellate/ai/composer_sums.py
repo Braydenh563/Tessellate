@@ -23,7 +23,8 @@ MAX_FACTORIAL = 20
 _NUM = r"-?\d{1,12}(?:\.\d{1,9})?"
 _ASK = r"(?:what is |calculate |work out |tell me )?"
 _FACTORIAL = re.compile(rf"^{_ASK}(?:(?:the )?factorial of (?P<a>\d{{1,4}})|(?P<b>\d{{1,4}}) factorial|(?P<c>\d{{1,4}})!)$")
-_PART = re.compile(rf"^{_ASK}(?P<w>half|a half|quarter|a quarter|a third|third) of (?P<n>{_NUM})$")
+_PART = re.compile(rf"^{_ASK}(?P<w>half|a half|quarter|a quarter|a third|third) of (?P<n>{_NUM}(?:/[1-9]\d{{0,3}})?)$")
+_OFF = re.compile(rf"^{_ASK}(?P<p>\d{{1,2}})(?: ?%| percent) off (?:of )?(?P<n>{_NUM})$")
 _MULTIPLE = re.compile(rf"^{_ASK}(?P<w>double|twice|triple|treble) (?P<n>{_NUM})$")
 _PRIME = re.compile(r"^(?:is |is the number )(?P<n>\d{1,9}) (?:a )?prime(?: number)?$")
 _SQRT = re.compile(rf"^{_ASK}(?:(?:the )?sqrt|√) ?(?:of )?(?P<n>{_NUM})$")
@@ -68,9 +69,15 @@ def _factorial(n: int) -> Reply | None:
 
 def _part(word: str, raw: str) -> Reply:
     by = _DIVISORS[word]
-    value = float(raw)
+    top, _, under = raw.partition("/")
+    value = float(top) / float(under or 1)
     name = word if word.endswith("half") else f"a {word.removeprefix('a ')}"
-    return computed(f"{name.removeprefix('a ').capitalize() if word.endswith('half') else name.capitalize()} of {_say(value)} is {_say(round(value / by, 2))}.", f"{_say(value)} divided by {by}")
+    return computed(f"{name.removeprefix('a ').capitalize() if word.endswith('half') else name.capitalize()} of {raw if under else _say(value)} is {_say(round(value / by, 4 if under else 2))}.", f"{raw if under else _say(value)} divided by {by}")
+
+
+def _off(percent: str, raw: str) -> Reply:
+    value, less = float(raw), float(raw) * int(percent) / 100
+    return computed(f"{percent}% off {_say(value)} is {_say(round(value - less, 2))}.", f"{_say(value)} less {_say(round(less, 2))}")
 
 
 def _multiple(word: str, raw: str) -> Reply:
@@ -168,6 +175,9 @@ def answer(ctx: Ctx) -> Reply | None:
     found = _PART.match(text)
     if found:
         return _part(found["w"], found["n"])
+    found = _OFF.match(text)
+    if found:
+        return _off(found["p"], found["n"])
     found = _MULTIPLE.match(text)
     if found:
         return _multiple(found["w"], found["n"])

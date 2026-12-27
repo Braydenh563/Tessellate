@@ -606,6 +606,10 @@ def _as_filed(asked: str, narrow: Narrow, book: Book) -> Narrow:
 def reply(asked: str, session: Session, now: datetime, first_day: int = 0, before: str = "") -> tuple[Ask | Miss | None, Counted | None]:
     """One question read and answered from the notebook's lists: what the Statistics page and Chat both call, so the
     two give one number. `before` is the last answer's `asked`. The second is None where this reader has no answer."""
+    from tessellate.ai import notebook_stats
+
+    if notebook_stats.of_the_calendar(asked):
+        return None, None
     now = clock.on_users_zone(now)
     book = stats_book.book(session, now)
     earlier = stats_read.read(before, book, now, first_day) if before else None
