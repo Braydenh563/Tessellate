@@ -10,6 +10,7 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 #: Everyone, by its number: the name differs with the system's language.
@@ -41,8 +42,15 @@ def umount(place: Path) -> None:
     if os.name != "nt":
         _ran("umount", "-l", str(place))
         return
-    _diskpart(f'select vdisk file="{_image(place)}"', "detach vdisk")
-    _image(place).unlink(missing_ok=True)
+    #: Windows can hold the image a moment after its last file closes: detach and delete again, then leave it in Temp.
+    for _ in range(20):
+        _diskpart(f'select vdisk file="{_image(place)}"', "detach vdisk")
+        try:
+            _image(place).unlink(missing_ok=True)
+            return
+        except PermissionError:
+            time.sleep(0.5)
+    print(f"left behind, still attached: {_image(place)}", flush=True)
 
 
 def writable(place: Path, on: bool) -> bool:
