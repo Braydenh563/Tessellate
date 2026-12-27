@@ -29,6 +29,9 @@ JS = ROOT / "frontend" / "js"
 
 #: file -> bare `fetch(` calls it may make, and why.
 ALLOWED = {
+    # The shared palettes' stylesheet, a stamped static file read as text once and
+    # worn before `api()` need exist, not an API request.
+    "theme-boot.js": 1,
     # The door itself, and the two sign-in calls before a session exists
     # whose refusal is an answer rather than a lockout.
     "app.js": 2,
@@ -73,7 +76,6 @@ ALLOWED = {
     # The colour palettes' own style sheet, read as text for the one look in
     # use: a static file, not an API request.
     "settings-appearance.js": 1,
-    "theme-boot.js": 1,
 }
 
 #: `fetch(` as a call: not `.fetch(` (a method), not a word ending in fetch.

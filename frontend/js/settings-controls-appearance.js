@@ -239,8 +239,26 @@
     clearTimeout(holdPlace.late);
     holdPlace.late = setTimeout(settle, 400);
   }
+  //: A look no `/preferences` answer reports (this device's own, or one that is not a theme's): compared around each
+  //: press on a row, for the same toast and Undo every other look has.
+  function noteOwnLooks(event) {
+    if (!event.target.closest?.(":is(.setting-row, .setting-check)")) return;
+    const rows = paintSettingRow.looks.map((row) => row.key).filter((key) => !LOOK_KEYS.includes(key));
+    const keys = [...new Set([...rows, "zoom", "avatar-buddy-size", "avatar-buddy-motion", "avatar-buddy-rest", "avatar-buddy-actions"])];
+    const before = keys.map((key) => prefs.get(key, null));
+    const look = Object.fromEntries(LOOK_KEYS.map((key) => [key, prefs.get(key, null)]));
+    setTimeout(() => {
+      const changes = keys.map((key, at) => ({ key, old: before[at], new: prefs.get(key, null) })).filter((c) => c.old !== c.new);
+      //: What the same press moved in a theme's look too (Motion off stills the background) goes in the one Undo.
+      if (changes.length) LOOK_KEYS.forEach((key) => prefs.get(key, null) !== look[key] && changes.push({ key, old: look[key], new: prefs.get(key, null) }));
+      if (changes.length) ensureModule("settingsData").then(() => settingsPrefsSeen.onDevice(changes));
+    });
+  }
   //: On the page, not on a pane: the Appearance panel takes the same rows out of the Settings window.
-  for (const type of ["click", "input", "change"]) document.addEventListener(type, holdPlace, true);
+  for (const type of ["click", "input", "change"]) {
+    document.addEventListener(type, holdPlace, true);
+    document.addEventListener(type, noteOwnLooks, true);
+  }
   onSurface("settings-appearance", () => {
     $("glass-looks").addEventListener("click", (event) => {
       const name = event.target.closest("button")?.dataset.glassLook;

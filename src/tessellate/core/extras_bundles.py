@@ -101,7 +101,7 @@ BUNDLES: tuple[Bundle, ...] = (
     Bundle(
         id="vad",
         label="Speech detection",
-        about="Find where speech is in a recording, on this computer.",
+        about="Live captions end a line at a pause, even in a noisy room.",
         extras=("vad", "vad-model"),
     ),
     Bundle(

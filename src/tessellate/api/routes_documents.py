@@ -95,6 +95,7 @@ class DocumentBody(bounds.NulFree):
     parent_id: int | None = None
     from_note_id: int | None = None  #: expanded from: a private note is refused
     from_file: str | None = Field(default=None, max_length=2000)  #: text read from this picture or file
+    imported: bool = False  #: a file converted in the browser: say when it is already here
 
     @field_validator("file_type")
     @classmethod
@@ -400,7 +401,8 @@ def list_file_types() -> dict:
     parameter typed `int`, registered the other way round this would 422 on
     every call instead of answering.
     """
-    return {"default": filetypes.DEFAULT_FILE_TYPE, "types": filetypes.as_dicts(), "run_summary": runtable.summary()}
+    return {"default": filetypes.DEFAULT_FILE_TYPE, "types": filetypes.as_dicts(), "run_summary": runtable.summary(),
+            "code_max_chars": filetypes.MAX_CODE_CHARS}
 
 
 class SyntaxCheckBody(BaseModel):
@@ -576,9 +578,12 @@ def create_document(
 ) -> dict:
     parent_id = _parent_or_refuse(session, None, body.parent_id)
     _within_limit(body.file_type, body.content)
+    title = body.title.strip() or "Untitled"
+    if body.imported and (here := document_repo.already_here(session, deps.get_config().data_dir, title, body.content, private_space.is_private_space)):
+        return _kept(session, here)
     document = document_repo.create(
         session,
-        title=body.title.strip() or "Untitled",
+        title=title,
         content=body.content, from_note_id=body.from_note_id, from_file=body.from_file,
         file_type=filetypes.normalise(body.file_type),
     )
@@ -586,7 +591,7 @@ def create_document(
     log_action(session, "created", "document", document.id, private_space.audit_title(session, document))
     session.commit()
     _process_committed_media(session, document.content)
-    return _full(document, session)
+    return {**_full(document, session), "already_here": None}
 
 
 #: Same ceiling as every other upload in the app (routes_files.MAX_FILE_BYTES).
@@ -688,6 +693,11 @@ def _refuse_unwritable(items: list[ContentItem], documents: dict[int, Document])
         )
 
 
+#: A bundle's pictures are stored afresh on each import, so their addresses are not part of "the same".
+def _kept(session: Session, document: Document) -> dict:
+    return {**_full(document, session), "already_here": {"id": document.id, "title": document.title}}
+
+
 def _check_saveable(title: str, content: str) -> None:
     """The limits saving a document holds: its length, and no NUL (`DocumentBody`)."""
     _within_limit("md", content)
@@ -697,17 +707,39 @@ def _check_saveable(title: str, content: str) -> None:
         raise RequestValidationError(exc.errors(include_url=False, include_input=False, include_context=False)) from exc
 
 
+class _AlreadyHere(Exception):
+    """Leaves `document_bundle.opened` by its failure path."""
+
+
 def _import_bundle(session: Session, file: UploadFile, name: str) -> dict:
     """The document's own zip with its pictures, back as a document (`document_bundle`)."""
     data = file.file.read(MAX_IMPORT_BYTES + 1)
     if len(data) > MAX_IMPORT_BYTES:
         raise HTTPException(status_code=413, detail=f"That file is larger than {MAX_IMPORT_BYTES // (1024 * 1024)} MB.")
-    with document_bundle.opened(data, name, session, MAX_IMPORT_BYTES, _check_saveable) as (title, content):
-        document = document_repo.create(session, title=title, content=content, file_type="md")
-        log_action(session, "imported", "document", document.id, private_space.audit_title(session, document))
-        session.commit()
+    here = None
+    try:
+        with document_bundle.opened(data, name, session, MAX_IMPORT_BYTES, _check_saveable) as (title, content):
+            if here := document_repo.already_here(session, deps.get_config().data_dir, title, content, private_space.is_private_space):
+                raise _AlreadyHere  # inside the block, so the pictures just stored are taken back
+            document = document_repo.create(session, title=title, content=content, file_type="md")
+            log_action(session, "imported", "document", document.id, private_space.audit_title(session, document))
+            session.commit()
+    except _AlreadyHere:
+        session.refresh(here)
+        return {**_kept(session, here), "truncated": False, "encoding_note": "", "kept_chars": len(here.content)}
     _process_committed_media(session, document.content)
-    return {**_full(document, session), "truncated": False, "encoding_note": "", "kept_chars": len(content)}
+    return {**_full(document, session), "truncated": False, "encoding_note": "", "kept_chars": len(content),
+            "already_here": None}
+
+
+def _said_of_import(viewed: docview.ViewedFile, suffix: str) -> dict:
+    """What the person is told about how the file was read."""
+    return {
+        "truncated": viewed.truncated,
+        "encoding_note": "Read as Windows-1252, as older Windows apps save text. Check the accents."
+        if viewed.encoding == "windows-1252" else "",
+        "kept_chars": docview.MAX_VIEW_CHARS if viewed.source == "converted" else docview.view_limit(suffix),
+    }
 
 
 @router.post("/import", status_code=201)
@@ -782,9 +814,13 @@ def import_document(
             detail=viewed.message or "There was no readable text in that file.",
         )
 
+    title = document_files.import_title(name, suffix, viewed)
+    said = _said_of_import(viewed, suffix)
+    if here := document_repo.already_here(session, deps.get_config().data_dir, title, viewed.text, private_space.is_private_space):
+        return {**_kept(session, here), **said}
     document = document_repo.create(
         session,
-        title=document_files.import_title(name, suffix, viewed),
+        title=title,
         content=viewed.text,
         # The extracted text is markdown-ish prose whatever it came from, so
         # it opens in the editor that suits it. A code file keeps its own type
@@ -805,10 +841,8 @@ def import_document(
     session.commit()
     return {
         **_full(document, session),
-        "truncated": viewed.truncated,
-        "encoding_note": "Read as Windows-1252, as older Windows apps save text. Check the accents."
-        if viewed.encoding == "windows-1252" else "",
-        "kept_chars": docview.MAX_VIEW_CHARS if viewed.source == "converted" else docview.view_limit(suffix),
+        "already_here": None,
+        **said,
     }
 
 

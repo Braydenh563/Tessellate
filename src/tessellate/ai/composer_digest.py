@@ -41,7 +41,7 @@ from tessellate.ai import composer_ages, composer_answer, composer_firstline, co
 from tessellate.ai import composer_ahead, composer_ask, composer_digest_members, composer_notime, composer_event_verdict, composer_when_lead, factgraph
 from tessellate.ai import composer_aliases, composer_assign, composer_tabular, composer_overview, composer_close, composer_entity, composer_jokes, composer_select
 from tessellate.ai import composer_credit, composer_each, composer_label, composer_reminder_rank, composer_stale, composer_money_kind, composer_naming, composer_reading, composer_refer, composer_span, composer_tally
-from tessellate.ai import composer_carry, composer_digest_chips, composer_digest_cues, composer_empty_gap, recognise as recogniser, recognise_questions
+from tessellate.ai import composer_carry, composer_digest_chips, composer_digest_cues, composer_empty_gap, recognise as recogniser, recognise_questions, utilities
 from tessellate.ai.composer_lists import clean
 from tessellate.ai.composer_digest_sentences import (
     CAPITAL_ONLY, CONTEXT_TAGS, Fact, LINES, PHRASES, VOICES, _ASKED_AS, _ASKS, _ASKS_WORDS, _BAD, _CUES,
@@ -693,9 +693,9 @@ def _titled_body(view, name: str, sentence) -> str:  # noqa: ANN001
     return f"your {view.title} note: " + " ".join(t if t.endswith((".", "!", "?")) else t + "." for t in own).rstrip(".")
 
 
-def _told_short(out: _Out, members: list, name: str) -> bool:
+def _told_short(out: _Out, members: list, name: str, today: date) -> bool:
     """The few notes that name a person as one piece (`composer_piece`), days aside; False when they are not told so."""
-    made = _told_as_piece(members, name) if not _TIMED.get() and len(members) <= composer_piece.NOTES else None
+    made = _told_as_piece(members, name, today) if not _TIMED.get() and len(members) <= composer_piece.NOTES else None
     if made:
         out.lines, out.more, out.rows = made
     return made is not None
@@ -705,7 +705,7 @@ def _who_many(out: _Out, name: str, found: list, today: date) -> None:
     """Every note that names the person: as one piece when they are few and say things of them, else how many and a line
     from each."""
     members = list({v.id: v for v, _ in found}.values())
-    if _told_short(out, members, name):
+    if _told_short(out, members, name, today):
         return
     count_line = PHRASES["who_many"].format(name=_name_said(composer_casing.own_casing(name, [v.note.get("content") for v, _ in found])), count=_count(len({v.id for v, _ in found})), span=_span([v for v, _ in found], today))
     said, told, seen = set[str](), list[str](), list[frozenset]()  # the lines read as one paragraph (L210)
@@ -1472,6 +1472,9 @@ def _kind_if_mine(asked: str) -> str | None:
     if composer_money.sums_a_measure(asked) or composer_span.now_and_then(asked):
         return "fact"
     kind = kind_of(asked)
+    #: "Weeks since the boiler service" is a count the composer makes where no list reads it; the digest gave the sentence and no count.
+    if utilities.kind_of(asked) == "until_note" and not composer_lists.computed_kind(asked):
+        return None
     return None if kind != "compare" and composer.compare_sides(asked) else kind
 
 

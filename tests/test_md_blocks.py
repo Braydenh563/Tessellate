@@ -83,6 +83,9 @@ out.toc = mdTocEntries("# Title\n\n[TOC]\n\n## One\ntext\n```\n## not a heading\
 out.mathBlock = mdMathBlockFrom(lines("$$\n\\frac{a}{b}\n$$\nafter"), 0);
 out.mathOneLine = mdMathBlockFrom(lines("$$ x^2 $$"), 0);
 out.mathUnclosed = mdMathBlockFrom(lines("$$\nx"), 0);
+out.mathBrackets = [
+  "\\[ ax^2 + bx + c = 0 \\]", "  \\[\nx = 1\n\\]\nafter", "\\[ a\n= b \\].", "\\[ a \\] and \\[ b \\]", "\\[ never shut", "[x](y)",
+].map((t) => mdMathBlockFrom(lines(t), 0));
 out.mathPrices = mdMathBlockFrom(lines("$5 and $10"), 0);
 
 // --- callout head -------------------------------------------------------------
@@ -143,7 +146,9 @@ def result() -> dict:
         re.search(rf"^  function {name}\(.*?^  \}}", (EDITOR_JS.parent / file).read_text(encoding="utf-8"), re.S | re.M).group(0)
         for file, name in (("documents-callouts.js", "calloutRewriteHead"), ("documents-cm.js", "calloutHint"))
     ]
-    source = "\n".join([region(APP_JS, "MD-BLOCKS"), region(EDITOR_JS, "EDITOR-BLOCKS"), ranker, *own, DRIVER])
+    #: The headings list is with its readers (the notes list's late file), not in the boot script.
+    toc = re.search(r"^function mdTocEntries\(.*?^\}", (EDITOR_JS.parent / "notes-list-late.js").read_text(encoding="utf-8"), re.S | re.M).group(0)
+    source = "\n".join([toc, region(APP_JS, "MD-BLOCKS"), region(EDITOR_JS, "EDITOR-BLOCKS"), ranker, *own, DRIVER])
     proc = subprocess.run([node, "-e", source], capture_output=True, text=True, timeout=30)
     assert proc.returncode == 0, proc.stderr
     return json.loads(proc.stdout)
@@ -207,6 +212,10 @@ def test_display_maths(result):
     assert result["mathOneLine"] == {"tex": "x^2", "end": 1}
     assert result["mathUnclosed"] is None
     assert result["mathPrices"] is None
+    #: A model's `\\[ ... \\]`; two on one line are maths in a sentence, and one not yet shut (an answer being written) waits.
+    assert result["mathBrackets"] == [
+        {"tex": "ax^2 + bx + c = 0", "end": 1}, {"tex": "x = 1", "end": 3}, {"tex": "a\n= b", "end": 2}, None, None, None,
+    ]
 
 
 def test_callout_head(result):

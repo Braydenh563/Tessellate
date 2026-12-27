@@ -837,7 +837,8 @@ details.tool-chip[open] > .tool-chip-body {
   display: none;
   /* Safari and older Chrome */
 }
-.agent-step.step-thinking summary::before {
+.agent-step.step-thinking summary::before,
+.agent-step.step-plan summary::before {
   content: "";
   flex: none;
   width: 0;
@@ -876,18 +877,6 @@ details.tool-chip[open] > .tool-chip-body {
 }
 /* Same reason as the thinking step: the native marker is drawn outside the
    summary's box, which is where the rail's circles are. Redrawn inside. */
-.agent-step.step-plan summary::before {
-  content: "";
-  flex: none;
-  width: 0;
-  height: 0;
-  border-left: 0.32rem solid currentColor;
-  border-top: 0.24rem solid transparent;
-  border-bottom: 0.24rem solid transparent;
-  transform: rotate(0deg);
-  transform-origin: 40% 50%;
-  transition: transform var(--ui-base) var(--ease-out);
-}
 .agent-step.step-plan[open] summary::before {
   transform: rotate(90deg);
 }
@@ -1307,85 +1296,9 @@ body.graph-fullscreen-on .sidebar-panel {
     border-color: transparent;
   }
 }
-/* --- Wave F: command palette --------------------------------------------------- */
-#palette-overlay {
-  position: fixed;
-  inset: 0;
-  background: var(--scrim);
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  padding-top: 12vh;
-  /* Ctrl+K works over any open panel or dialog (L-general-881): the palette's
-     tier is the finder's (later in the page, so it draws over it), under the
-     confirm tier. At the panel layer it opened underneath Settings. */
-  z-index: calc(var(--layer-over-modal) + 1);
-}
-#palette-card {
-  width: min(44rem, 92vw);
-  padding: var(--space-5);
-  background: var(--modal-bg);
-}
-/* These id rules outrank the generic .hidden helper, restate it. */
-#palette-overlay.hidden,
+/* An id rule outranks the generic .hidden helper, restate it. */
 #sketch-overlay.hidden {
   display: none;
-}
-.palette-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
-}
-.palette-head > .search-field {
-  flex: 1;
-  min-width: 0;
-}
-#palette-input {
-  font-size: var(--text-body);
-}
-/* A rich picker (rich-picker.js, DESIGN.md's recipe index): the list and,
-   from 44rem, the chosen row beside it. The rows, the group headings, the
-   keycaps, the lit row and the pane are the recipe's, drawn by the same
-   builders as the "/" menu; only the frame and the height are the
-   palette's. */
-.palette-body {
-  display: flex;
-  align-items: stretch;
-  min-height: 0;
-  border-radius: var(--radius-md);
-  overflow: hidden;
-}
-#palette-list {
-  flex: 1 1 auto;
-  min-width: 0;
-  max-height: 46vh;
-}
-#palette-preview {
-  width: 16rem;
-  max-height: 46vh;
-}
-/* Beside the pane the sentence is said once, there: the row is its name and key (a note's category line stays). */
-#palette-list .rich-picker-about:not(:has(*)) {
-  display: none;
-}
-@media (max-width: 43.99rem) {
-  #palette-preview {
-    display: none;
-  }
-  #palette-list .rich-picker-about {
-    display: block;
-  }
-}
-#palette-list li.palette-empty {
-  padding: var(--space-2) var(--space-3);
-}
-.palette-hint {
-  font-size: var(--text-sm);
-  margin: var(--space-2) 0 0;
-}
-.palette-hint-more {
-  margin-inline-start: var(--space-1);
 }
 /* --- Wave F: mobile / PWA responsive pass --------------------------------------- */
 @media (max-width: 599.98px) {
@@ -1613,17 +1526,23 @@ button.recording.live-level {
   height: 3.2rem;
   border-radius: var(--radius-lg);
   border: 1px solid var(--border);
-  /* **A slow, soft pass** (INBOX 777, the owner: "very fast ... jittery"). It
-     was a 30%-wide band on a 250% image travelling 6 box-widths in 1.8s
-     (3.3 widths a second, twice that mid-ease). Now a 50%-wide band on a 200%
-     image that crosses the box once, 2 box-widths in 2s, eased, resting
-     off-screen at both ends of the loop. */
-  background: linear-gradient(100deg, transparent 25%, color-mix(in srgb, var(--ink) 7%, transparent) 50%, transparent 75%) var(--card);
-  background-size: 200% 100%;
+  background: var(--card);
   /* It arrives after a beat (DESIGN.md, "Loading, one family"): a load that is
      in by --motion-slow never flashes a placeholder. */
-  animation: shimmer 2s ease-in-out infinite, ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards;
+  animation: ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards;
   margin-bottom: var(--space-3);
+}
+/* **A slow, soft pass** (INBOX 777, the owner: "very fast ... jittery"): a band as wide as the box crosses it once,
+   2 box-widths in 2s, eased, out of sight at both ends and at rest. **Moved, never repainted** (L-graph-8550): as a
+   `background-position` it painted the box again every frame, and one the size of a page took 107 ms to do so at
+   1920, which was the Graph's stutter while a big notebook settled. */
+.skeleton-sheen {
+  position: absolute;
+  inset: 0 -50%;
+  background: linear-gradient(100deg, transparent 25%, color-mix(in srgb, var(--ink) 7%, transparent) 50%, transparent 75%);
+  transform: translateX(-50%);
+  animation: skeleton-sweep 2s ease-in-out infinite;
+  pointer-events: none;
 }
 .skeleton::before,
 .skeleton::after {
@@ -1653,11 +1572,15 @@ button.recording.live-level {
 :where(:root[data-motion="reduced"]) .skeleton,
 :where(:root[data-motion="reduced"]) .entry-list li.skeleton {
   animation: ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards;
-  background-position: 200% 0;
 }
 :where(:root[data-motion="reduced"]) .skeleton::before,
 :where(:root[data-motion="reduced"]) .skeleton::after {
   animation: skeleton-breathe 1.6s ease-in-out infinite alternate;
+}
+@keyframes skeleton-sweep {
+  to {
+    transform: translateX(50%);
+  }
 }
 @keyframes skeleton-breathe {
   to {
@@ -1950,13 +1873,9 @@ button.ghost.setting-keys:is(:hover, :focus-visible) {
    only when motion is on (`data-motion`, which the system's request sets under
    Follow the system), or when "Always move" was chosen
    explicitly (data-progress-chosen, settings.js). */
-:root[data-progress-chosen][data-progress-motion="always"] .skeleton,
-:root[data-progress-chosen][data-progress-motion="always"] .entry-list li.skeleton {
-  animation: shimmer 2s ease-in-out infinite, ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards !important;
-}
-:root[data-progress-motion="always"]:not([data-motion="reduced"]) .skeleton,
-:root[data-progress-motion="always"]:not([data-motion="reduced"]) .entry-list li.skeleton {
-  animation: shimmer 2s ease-in-out infinite, ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards !important;
+:root[data-progress-chosen][data-progress-motion="always"] .skeleton-sheen,
+:root[data-progress-motion="always"]:not([data-motion="reduced"]) .skeleton-sheen {
+  animation: skeleton-sweep 2s ease-in-out infinite !important;
 }
 
 :root[data-progress-motion="always"] button.recording {
@@ -3450,35 +3369,12 @@ html {
   border-radius: inherit;
   background: var(--accent-text);
 }
-/* The "Elsewhere in your notebook" row, shown only when a question found no
-   notes at all (`renderRelatedElsewhere`, app.js). Same shape as the
-   sources row it sits in place of, so the answer area has one way of
-   offering things to open rather than two. */
+/* "Elsewhere in your notebook" (`renderRelatedElsewhere`, reply-kit.js): a name, then connection rows. */
 .answer-related {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-2);
+  gap: var(--space-1);
   margin-top: var(--space-3);
-}
-.answer-related-chip > .ph-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  min-width: 0;
-  /* INBOX 35: this is a `<button>`, and neither this rule nor the one
-     below ever set `text-align`, so the browser's own default for a
-     button (`center`) won this. Measured: a long, truncated title read
-     centred with its ellipsis in the middle of the visible run rather than
-     at its end, the "clip and centre" report. The chip recipe used
-     everywhere else in this app (`.chat-source-row`) is left-aligned;
-     matched here too. */
-  text-align: left;
-}
-.answer-related-chip {
-  max-width: min(18rem, 100%);
-  overflow: hidden;
-  text-align: left;
 }
 /* --- a stored file that is no longer stored --------------------------------
    `replaceMissingMedia` (app.js) swaps a failed `/media` or `/files` image for

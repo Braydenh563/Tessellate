@@ -10,6 +10,7 @@ them, Back closes them, Forward reopens Statistics, the X steps back off.
 These are the shapes the suite can see.
 """
 
+import json
 import shutil
 import subprocess
 from pathlib import Path
@@ -55,6 +56,17 @@ def test_browser_back_does_not_swallow_the_overlay_step():
     assert "OVERLAY_TABS[tabHistory.stack[tabHistory.index]?.tab]" in _read("router-overlays.js")
 
 
+def test_a_meeting_has_an_address_that_reads_both_ways():
+    """A reload in the middle of a meeting dropped to the notes list, and Back from one opened somewhere else."""
+    run = """
+      const window = globalThis; Object.assign(window, { location: { hash: "" }, document: {}, addEventListener() {}, historyTitles: new Map([["meeting:7", "Sync"]]), tabHistory: { stack: [], index: 0 } });
+    """ + _read("router.js") + """
+      console.log(JSON.stringify([routeHash({ tab: "Meeting", section: "meeting:7" }), routeEntry("#/meetings/7"), routeEntry("#/meetings"), routeHashFor("meeting", 7), appAddressLabel("#/meetings/7")]));
+    """
+    out = subprocess.run(["node", "-e", run], capture_output=True, text=True, timeout=30, check=True).stdout
+    assert json.loads(out) == ["#/meetings/7", {"tab": "Meeting", "section": "meeting:7"}, None, "#/meetings/7", "Sync"]
+
+
 def test_history_rows_have_icons_for_the_overlays():
     assert 'Manual: "book-open-text"' in _read("nav-history.js")
     assert 'Statistics: "chart-bar"' in _read("nav-history.js")
@@ -73,14 +85,30 @@ def test_back_closes_a_dialog_that_a_sheet_host_draws_with_no_x_of_its_own():
     start = source.index("function routerCloseTopOverlay")
     end = source.index("\n}\n", start) + 3
     script = (
-        "let closed=0;const host={close(){closed++;}};"
-        "const sheet={id:'',classList:{contains:()=>false},querySelector:(s)=>s.startsWith('sheet-host')?host:null};"
+        #: `openSheet` puts its own closer on every sheet, a `<sheet-host>`'s and a headless page's too.
+        "let closed=0;const sheet={id:'',dataset:{},classList:{contains:()=>false},querySelector:()=>null,closeSheet(){closed++;}};"
         "const document={querySelector:()=>null,getElementById:()=>null,querySelectorAll:(s)=>s.startsWith('.sheet')?[sheet]:[]};"
         + source[start:end]
         + "console.log(routerCloseTopOverlay(), closed);"
     )
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=60).stdout.strip()
     assert out == "true 1"
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_back_leaves_a_meetings_page_to_the_history_and_closes_what_lies_over_it():
+    source = _read("router-overlays.js")
+    start = source.index("function routerCloseTopOverlay")
+    end = source.index("\n}\n", start) + 3
+    script = (
+        "const closed=[];const made=(name)=>({id:'',dataset:{sheet:name},classList:{contains:()=>false},querySelector:()=>null,closeSheet(){closed.push(name);}});"
+        "let sheets=[];const document={querySelector:()=>null,getElementById:()=>null,querySelectorAll:(s)=>s.startsWith('.sheet')?sheets:[]};"
+        + source[start:end]
+        + "routerCloseTopOverlay.place='Meeting';sheets=[made('meeting')];const alone=routerCloseTopOverlay();"
+        "sheets=[made('meeting'),made('menu')];console.log(alone, routerCloseTopOverlay(), closed.join());"
+    )
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=60).stdout.strip()
+    assert out == "false true menu"
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")

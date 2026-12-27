@@ -63,7 +63,7 @@ def _remind(session: Session, goal, item, action: str, args: dict) -> dict:  # n
         item.reminder_id = None
         session.commit()
         return {"id": goal.id, "label": f"ph:bell-slash Took the reminder off “{item.text[:50]}”"}
-    made = _set_reminder(session, {"text": item.text, "due_at": args.get("due_at"), "when": args.get("when")})
+    made = _set_reminder(session, {"text": item.text, "due_at": args.get("due_at"), "when": args.get("when")}, space=goal.workspace_id)
     item.reminder_id = made["id"]
     session.commit()
     return {**made, "goal": goal.id, "label": f"ph:bell Set a reminder for “{item.text[:50]}” on “{goal.title[:50]}”: {made['due']}", "undo": _undo(action="unremind", goal=str(goal.id), item=item.text)}

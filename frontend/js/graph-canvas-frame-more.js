@@ -29,7 +29,7 @@
     //: twelve arbitrary dots. They join the queue below as ordinary labels:
     //: the collision pass decides whether each has room.
     if (!labelsOn || labelled.length >= drawn.length) return;
-    if (s.tree?.map) return GC.gcAddMapLabels(s, labelled, drawn);
+    if (GC.gcNamesItself(s)) return GC.gcAddMapLabels(s, labelled, drawn);
     //: **A tree's rows and columns are spaced for names** (graph-tree-wrap.js), so every note asks for its place beside
     //: its dot (the owner, 2026-12-22: most dots had none; the third below queued 21 of 63) and takes it where free.
     //: A Treemap's rows the same.

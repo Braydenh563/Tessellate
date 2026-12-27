@@ -259,8 +259,8 @@ def test_the_open_subject_never_builds_a_surface_to_ask_if_it_shows():
     # Lane LG (the owner's 0.8.0 log, chat send): `$()` falls back to building the surface that
     # holds an id, so asking whether the Library's board view showed built it on every chat send
     # (surfaceBuild 51 ms of a 157 ms Enter at 4x). A page that was never built is not on screen.
-    src = read("palette-boot.js")
-    body = src[src.index("function agentOpenSubject("):src.index("const cmdPaletteOverlay")]
+    src = read("chat-agent-late.js")
+    body = src[src.index("function agentOpenSubject("):].split("\n}\n", 1)[0]
     assert not re.search(r"(?<![\w.])\$\(", body), "agentOpenSubject asks $() and builds an unbuilt surface"
 
 

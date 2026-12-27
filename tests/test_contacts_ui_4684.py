@@ -9,14 +9,17 @@ from tests.test_hunt_daily_contacts_1222 import JS
 
 
 def test_details_and_fields_can_be_added_from_the_sheet():
-    assert 'adding("contact-detail-add", "ph:plus Add a phone or email"' in JS
-    assert "if (!page.fields.length) {" not in JS
-    assert 'adding("contact-field-add", "ph:plus Add a field"' in JS
+    """L-general-8508: the two buttons under two empty parts are one, "Add a detail", with every kind in its menu."""
+    page = frontend_text("contact-page.js")
+    assert 'add.id = "contact-detail-add"' in page and '"ph:plus Add a detail"' in page
+    assert "Object.entries(CONTACT_DETAIL_KINDS)" in page and '"ph:plus Something else"' in page
+    for kind in ("phone:", "email:", "address:", "link:"):
+        assert kind in page
 
 
 def test_the_editor_keeps_a_birthday_as_a_date():
-    assert 'input.type = "date"' in frontend_text("birthdays.js")
-    assert "birthday: born.read()" in JS
+    #: Typed as it is said since L-general-8508, and still kept as a date: `tests/test_birthday_typed_8508.py` runs the reader.
+    assert "birthday: born.read()" in JS and "payload.birthday === null" in JS
     assert "`/bin/contact/${page.id}/restore`" in JS  # Undo of a delete takes the row out of the bin, day and all
 
 
@@ -33,10 +36,11 @@ def test_the_contacts_menu_imports_with_a_preview_and_exports():
 
 
 def test_a_pressed_toast_stays_where_it_is():
-    """At 390 a toast's Undo above a sheet jumped to the bottom on press: focus inside it dropped `is-above`."""
+    """At 390 a toast's Undo above a sheet jumped to the bottom on press: focus inside it dropped `is-above`. The one
+    held at the top because it yields (touch) jumped the same way."""
     js = frontend_text("status.js")
     assert "const inToast = () => box?.contains(target);" in js
-    assert 'if (inToast()) return box.classList.remove("is-yielding");' in js
+    assert 'if (inToast()) return matchMedia("(hover: none)").matches || box.classList.remove("is-yielding");' in js
 
 
 def test_birthdays_are_read_by_the_calendar_the_dashboard_and_reminders():

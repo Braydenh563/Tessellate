@@ -24,6 +24,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import answer_layout
 from tessellate.api.chat_request import _event
+from tessellate.core import note_words
 from tessellate.core.config import loaded_users_clock
 from tessellate.core.database import UNCATEGORISED
 from tessellate.core.calendar_words import localised_days
@@ -36,7 +37,6 @@ _MD_TABLE = re.compile(r"^\|.*\|\s*$", re.M)
 #: The columns a note card says itself (title, date, category, words, tags): rows of these are cards, unless they are
 #: ranked by a figure ("my longest notes"), which is read down a table.
 _CARD_COLUMNS = {"date", "title", "category", "words", "tags"}
-_WORD = re.compile(r"[^\W_]+(?:['’][^\W_]+)*")
 
 #: What a counted row's figure is, by the answer's kind; any other kind's is a count.
 _FIGURE = {"longest-notes": "Words", "shortest-notes": "Words", "word-count": "Words", "most-linked": "Links"}
@@ -62,7 +62,7 @@ def _written(stored) -> str:  # noqa: ANN001
 
 def _meta(out) -> str:  # noqa: ANN001
     #: The row's own count when the list sent one, else the words of its text, marks off (the card's `wordCount`).
-    words = out.word_count or len(_WORD.findall(out.content or ""))
+    words = out.word_count or note_words.count(out.content or "")
     when = _written(out.created_at) if getattr(out, "created_at", None) else ""
     return " · ".join(x for x in (out.category if out.category != UNCATEGORISED else "", when, f"{words:,} {'word' if words == 1 else 'words'}" if words else "") if x)
 
@@ -117,7 +117,7 @@ def _record(session: Session, prepared: dict) -> dict | None:
     if len(outs) != 1:
         return None
     out = outs[0]
-    words = out.word_count or len(_WORD.findall(out.content or ""))
+    words = out.word_count or note_words.count(out.content or "")
     facts = [("Written", _written(out.created_at)), ("Category", "" if out.category == UNCATEGORISED else out.category),
              ("Tags", ", ".join(out.tags or [])), ("Words", words)]
     return answer_layout.record(_name(out), [{"label": k, "value": v} for k, v in facts if v], out.id)

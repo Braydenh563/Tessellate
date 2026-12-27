@@ -1,9 +1,10 @@
 """A calendar file's repeat, walked where it was written and kept only where a reminder rings at the same moments.
 
 `dateutil` walks the RRULE on the clock of the zone the file names (WKST, BYSETPOS, COUNT, months it skips, all as
-RFC 5545 has them). The store can hold only its own few shapes, stepped on the person's clock
+RFC 5545 has them). The store can hold only its own few shapes, stepped on one clock
 (`recognise_rules.next_occurrence`), so a shape is offered from the first real time and then stepped beside the real
-series: kept when every moment agrees, else the event comes in once, at its next real time. Never a wrong day or time.
+series: on the person's clock, else on the file's own, the zone then kept with the reminder. Kept when every moment
+agrees, else the event comes in once, at its next real time. Never a wrong day or time.
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from dateutil.rrule import rrulestr
 
 from tessellate.ai import event_times, recognise_reminders, recognise_rules
+from tessellate.core.ics_zones import zone_key
 
 #: The instances one file may be walked through, about four seconds of work; past it a repeat is not checked and
 #: its event comes in once.
@@ -63,6 +65,8 @@ class Series:
     recurring: str = "none"
     repeat_day: int | None = None
     once: bool = False
+    #: The zone the repeat is stepped in, when the person's clock cannot hold it (`ics_zones.zone_key`).
+    zone: str | None = None
 
 
 def utc(wall: datetime, zone) -> datetime:  # noqa: ANN001
@@ -386,27 +390,57 @@ def _beside(walk: _Walk, first: datetime, after: datetime, out: set[datetime], e
     return [] if late else moments
 
 
+def _on_a_clock(walk: _Walk, first: datetime, clock, moments: list[datetime] | None, out: set[datetime]) -> Series | None:  # noqa: ANN001
+    """The stored shape that rings at the series' moments when stepped on `clock`, else None. No `moments`: a shape
+    that is the series by its making."""
+    local = wall_in(first, clock)
+    shift = (local.date() - wall_in(first, walk.zone).date()).days
+    skips = {wall_in(moment, clock).date() for moment in out}
+    for shape, anchor in _shapes(walk, local, shift):
+        stored = recognise_reminders.stored_repeat(shape)
+        if stored is None or not (moments is None or (moments and _steps_alike(shape, anchor, moments, clock, skips))):
+            continue
+        last = walk.last_day_before_end(out, clock, local.time())
+        if last:
+            full = shape if stored in ("daily", "weekly", "monthly") else stored
+            stored = f"{full};UNTIL={last:%Y%m%d}"
+        return Series(first, stored, anchor if anchor > 28 else None)
+    return None
+
+
 def _kept(walk: _Walk, after: datetime, mine, out: set[datetime], extra: list[datetime]) -> Series | None:  # noqa: ANN001
     far = max(_CHECKED_YEARS[walk.freq], walk.interval * _PERIOD_DAYS[walk.freq] * 3 // 366 + 1, 12)
     first = next(walk.moments(after, far, out, extra), None)
     if first is None:
         return None
-    local = wall_in(first, mine)
-    shift = (local.date() - wall_in(first, walk.zone).date()).days
     ahead = any(moment >= after for moment in [*out, *extra])
-    same = str(walk.zone) == str(mine) and not ahead and _exact_as_it_stands(walk)
-    moments = [] if same else _beside(walk, first, after, out, extra)
-    skips = {wall_in(moment, mine).date() for moment in out}
-    for shape, anchor in _shapes(walk, local, shift):
-        stored = recognise_reminders.stored_repeat(shape)
-        if stored is None or not (same or (moments and _steps_alike(shape, anchor, moments, mine, skips))):
-            continue
-        last = walk.last_day_before_end(out, mine, local.time())
-        if last:
-            full = shape if stored in ("daily", "weekly", "monthly") else stored
-            stored = f"{full};UNTIL={last:%Y%m%d}"
-        return Series(first, stored, anchor if anchor > 28 else None)
+    plain = not ahead and _exact_as_it_stands(walk)
+    beside: list[datetime] | None = None
+    #: The person's clock first; then the file's own, which holds a series whose clocks change on other days.
+    for clock in [mine] if str(walk.zone) == str(mine) else [mine, walk.zone]:
+        same = plain and str(walk.zone) == str(clock)
+        if not same and beside is None:
+            beside = _beside(walk, first, after, out, extra)
+        if series := _on_a_clock(walk, first, clock, None if same else beside, out):
+            series.zone = None if clock is mine else zone_key(clock)
+            return series
     return Series(first, once=True)
+
+
+def holding(rule: str, start: datetime, zone, work: Work):  # noqa: ANN001, ANN202
+    """A test of whether the rule, from this start, has a time at a moment (naive UTC); never for a rule unread."""
+    try:
+        walk = None if re.search(r"FREQ=(HOURLY|MINUTELY|SECONDLY)", rule.upper()) else _Walk(rule, start, zone, work)
+    except (ValueError, OverflowError, TypeError, KeyError, IndexError):
+        walk = None
+
+    def has(moment: datetime) -> bool:
+        if walk is None or work.left <= 0:
+            return False
+        at = wall_in(moment, zone)
+        return any(utc(one, zone) == moment for one in walk.between(at - timedelta(days=1), at + timedelta(days=1)))
+
+    return has
 
 
 def _sub_daily(rule: str, start: datetime, zone, after: datetime) -> Series | None:  # noqa: ANN001

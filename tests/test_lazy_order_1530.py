@@ -22,7 +22,7 @@ def test_a_card_file_without_its_name_is_a_failure_not_a_redraw():
     waiting = notes[notes.index("renderEntries.waiting ||="):][:600]
     assert "if (!ok || !window.entryItem)" in waiting
     phone = unwrapped((JS / "phone-gestures.js").read_text(encoding="utf-8"))
-    for call in ("openNotePage(entry, returnFocus)", "refreshNotePageNow(ids)"):
+    for call in ("openNotePage(entry, returnFocus, via)", "refreshNotePageNow(ids)"):
         assert f"ok && window.entryItem ? {call}" in phone
 
 

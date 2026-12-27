@@ -362,9 +362,8 @@ function flattenNoteMarkdown(md) {
   const words = previewBlocks(stripFrontmatter(md)).replace(/^\s{0,3}(?:#{1,6}\s+|>\s?|[-*+]\s+|\d+[.)]\s+)/gm, "");
   //: A picture or a file shown in place (`![[file]]`) says its name only when the note has no words: a titled note read "Fern Fern" and "Fern x.jpg" (2026-12-21).
   const unpictured = words.replace(/!\[(?:\[[^\]]{0,300}\]\]|[^\]]{0,300}\]\([^)]{0,500}\)?)/g, "");
-  return (/\S/.test(unpictured) ? unpictured : wikiLinks.unpictured(words))
+  return (/\S/.test(unpictured) ? wikiLinks.said(unpictured) : wikiLinks.unpictured(words))
     .replace(/!?\[([^\]|]{0,300})[^\]]{0,300}\]\([^)]{0,500}\)?/g, "$1")
-    .replace(/!(?=\[\[)/g, "")
     .replace(wikiLinks.shown, "$1")
     .replace(/\s+/g, " ")
     .trim();
@@ -434,15 +433,6 @@ function renderAttachments() {
 //: already uploaded files, documents, and images." Its first row uploads
 //: something new; the rest is what the notebook holds.
 let notePickerSource = "notes";
-
-//: "In Weekly review", or "In Weekly review and 2 more": where a file or a
-//: picture is used, which places it better than a generated filename does.
-function notePickerUsedIn(row) {
-  const used = Array.isArray(row.used_by) ? row.used_by : [];
-  const first = used[0]?.label;
-  if (!first) return "";
-  return used.length > 1 ? `In ${first} and ${used.length - 1} more` : `In ${first}`;
-}
 
 //: One line of facts, the parts that exist joined by a middle dot.
 function notePickerFacts(...parts) {

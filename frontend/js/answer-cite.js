@@ -5,7 +5,7 @@
   function askOpenContext() {
     const out = {};
     //: A document or board in front of the person is what "this" means, the
-    //: subject the popup agent already names (`agentOpenSubject`, palette.js).
+    //: subject the popup agent already names (`agentOpenSubject`, chat-agent-late.js).
     const subject = agentOpenSubject();
     const key = { document: "open_document_id", map: "open_board_id", board: "open_board_id" }[subject?.kind];
     if (key) {
@@ -692,6 +692,6 @@
     }
     return row;
   }
-  Object.assign(Kit, { addInlineCitations, askOpenContext, citationKey, citedAddress, citationNumbers, citationTextIndex, citeKey, groundingThumbs, isItemRow, notePictures, numberMatchingRecords, openRecordItem, renderAnswerSupport, showCitedPassage });
+  Object.assign(Kit, { addInlineCitations, askOpenContext, citationKey, citationMarker, citedAddress, citationNumbers, citationTextIndex, citeKey, groundingThumbs, isItemRow, notePictures, numberMatchingRecords, openRecordItem, renderAnswerSupport, showCitedPassage });
   Object.assign(window, { addInlineCitations, citationKey, citationNumbers, citationTextIndex, clickableResult, numberMatchingRecords, placeResultBadge });
 })();

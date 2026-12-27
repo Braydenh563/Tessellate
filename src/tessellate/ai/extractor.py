@@ -42,7 +42,7 @@ from dataclasses import dataclass
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import janitor, librarian, no_model_text, offline, tagging
+from tessellate.ai import janitor, librarian, no_model_text, offline, presets, tagging
 from tessellate.ai.embeddings import EmbeddingService
 from tessellate.ai.embeddings_pairs import cosine_similarity
 from tessellate.ai.links import _clean_reason, _is_vague_reason
@@ -141,6 +141,7 @@ def propose_split(
             {"role": "system", "content": SPLIT_SYSTEM_PROMPT},
             {"role": "user", "content": text},
         ],
+        mode=presets.BACKGROUND_MODE,
     )
     data = wrapped_json_object(reply["content"])
     raw_notes = data.get("notes")

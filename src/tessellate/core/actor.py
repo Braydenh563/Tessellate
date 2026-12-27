@@ -5,6 +5,8 @@ from __future__ import annotations
 from contextvars import ContextVar
 
 ACTOR_USER = "user"
+#: An outside agent's writes and tool calls are `agent:<what>@<who>` (`events.agent_actor`).
+ACTOR_AGENT_PREFIX = "agent:"
 
 actor: ContextVar[str] = ContextVar("memorymap_event_actor", default=ACTOR_USER)
 

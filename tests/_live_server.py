@@ -16,6 +16,7 @@ from typing import Iterator
 
 import pytest
 
+from tests._browsers import browser_run
 from tests._wait import Patience
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,7 +57,7 @@ def serving(data: Path) -> Iterator[dict[str, str]]:
 
 def node(script: str, env: dict[str, str], timeout: float = 240, **more: str) -> dict | list:
     """`tests/<script>` run by node: the JSON of its last line."""
-    done = subprocess.run(["node", str(ROOT / "tests" / script)], env={**env, **more}, capture_output=True, text=True, timeout=timeout)
+    done = browser_run(["node", str(ROOT / "tests" / script)], env={**env, **more}, capture_output=True, text=True, timeout=timeout)
     if done.returncode and ("Executable doesn't exist" in done.stderr or "Cannot find module" in done.stderr):
         pytest.skip("needs playwright and its browser")
     assert done.returncode == 0, f"{script}: {done.stderr[-2000:]}"

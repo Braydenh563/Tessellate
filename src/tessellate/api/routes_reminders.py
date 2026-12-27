@@ -16,7 +16,7 @@ from tessellate.api.reminder_calendar import ics_response, ics_time, repeat_rule
 from tessellate.entry.reminder_detail_schemas import DetailIn
 from tessellate.entry.schemas import not_blank
 from tessellate.api.this_computer import this_computer_only
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 from urllib.parse import quote, urlencode
@@ -24,9 +24,9 @@ from urllib.parse import quote, urlencode
 from tessellate.ai import adapt_answers_use, dates_ahead, recognise as rec
 from tessellate.ai import reminder_detail
 from tessellate.ai.recognise_repeats import rule_words
-from tessellate.core import activity, clock, deps, ics_import, netbind, reminder_feed, reminder_token, ring_times, textdecode
+from tessellate.core import activity, clock, deps, ics_import, ics_zones, netbind, reminder_feed, reminder_token, ring_times, textdecode
 from tessellate.core.config import on_users_clock
-from tessellate.core.database import PRIVATE_SPACES, Entry, utcnow
+from tessellate.core.database import PRIVATE_SPACES, Entry, paper_private, private_step_reminders, utcnow
 from tessellate.core.deps import get_session
 from tessellate.entry import private_space, reminders
 from tessellate.entry.reminders import Priority, Recurring, ReminderUpdate
@@ -58,12 +58,23 @@ class ReminderCreate(DetailIn):
     document_id: int | None = None
     priority: Priority = "normal"
     recurring: Recurring = "none"
+    #: A copy of, or an undo for, a repeat that keeps another zone.
+    repeat_zone: str | None = Field(default=None, max_length=120)
     alert_minutes: AlertMinutes | None = None
     #: Undo's door (INBOX 537): a deleted reminder made again as it was, its
     #: due time in the past and its done mark included, which the past-date
     #: rule below otherwise refuses.
     restore: bool = False
     done: bool = False
+    #: Duplicate's door: the reminder this one is a copy of, whose repeat it takes whole (`copy_series`).
+    like: int | None = None
+
+    @field_validator("repeat_zone")
+    @classmethod
+    def _a_zone_this_knows(cls, name: str | None) -> str | None:
+        if name and ics_zones.zone_named(name) is None:
+            raise ValueError("that time zone is not one this can read")
+        return name or None
 
     @model_validator(mode="after")
     def _text_is_not_blank(self) -> "ReminderCreate":
@@ -122,8 +133,9 @@ def _notice(session: Session, reminder) -> dict | None:  # noqa: ANN001
 
 def _to_out(session: Session, reminder, moved: dict[int, dict] | None = None) -> dict:
     entry_preview = None
-    #: About a private note: the lock screen's list (INBOX 1553) leaves such a reminder out.
-    private = False
+    #: About a private note or document: the lock screen's list (INBOX 1553), the pickers and "Ask Atlas" leave
+    #: such a reminder out (L-chat-7406).
+    private = paper_private(session, reminder.document_id)
     target_kind, target_title = _target(session, reminder)
     if reminder.entry_id is not None:
         entry = reminder_repo.its_note(session, reminder)
@@ -144,7 +156,7 @@ def _to_out(session: Session, reminder, moved: dict[int, dict] | None = None) ->
         "done": reminder.done,
         "entry_id": reminder.entry_id,
         "entry_preview": entry_preview,
-        "private": private,
+        "private": private or bool(private_step_reminders(session, [reminder.id])),
         #: Laid over the row where it is announced (a notification, the toast,
         #: the centre): a private space's reminder without its words or what
         #: it is about (INBOX 1727); null for any other.
@@ -160,7 +172,8 @@ def _to_out(session: Session, reminder, moved: dict[int, dict] | None = None) ->
         "people": reminder_detail.people_out(reminder.people),
         "importance": reminder.importance or "normal",
         #: How the repeat and the alert read back, from the reader that read them.
-        "repeat_words": _repeat_words(reminder.recurring),
+        "repeat_words": _repeat_words(reminder.recurring, reminder.repeat_zone),
+        "repeat_zone": reminder.repeat_zone,
         "alert_words": rec.alert_words(reminder.alert_minutes) if reminder.alert_minutes else None,
         **reminder_events.fields(reminder),
         #: A later note moved or called off the day it was set for; null for most.
@@ -168,11 +181,12 @@ def _to_out(session: Session, reminder, moved: dict[int, dict] | None = None) ->
     }
 
 
-def _repeat_words(recurring: str) -> str | None:
+def _repeat_words(recurring: str, zone: str | None) -> str | None:
     """"every 2 weeks", "every last Friday of the month": a stored repeat said back."""
     if not recurring or recurring == "none":
         return None
-    return recurring if recurring in ("daily", "weekly", "monthly") else rule_words(recurring)
+    words = recurring if recurring in ("daily", "weekly", "monthly") else rule_words(recurring)
+    return f"{words}, {ics_zones.zone_words(zone)}" if zone and words else words
 
 
 def _existing(session: Session, reminder_id: int):  # noqa: ANN202
@@ -255,10 +269,10 @@ def reminders_due(session: Session = Depends(get_session)) -> dict:
 
 
 @router.get("/noted")
-def dates_noted(limit: int = Query(default=5, ge=1, le=200), session: Session = Depends(get_session)) -> dict:
+def dates_noted(limit: int = Query(default=5, ge=1, le=200), repeats: bool = True, session: Session = Depends(get_session)) -> dict:
     """The days your notes name that are still to come and have no reminder, soonest first, each with the reminder it
-    would make (`ai/dates_ahead.py`). It offers and never creates. A static path, before `/{reminder_id}`."""
-    found = dates_ahead.noted(session, set(library_offers.kept_back()))
+    would make (`ai/dates_ahead.py`); `repeats=false` leaves out what comes round again, which would always be this week's. It offers and never creates. A static path, before `/{reminder_id}`."""
+    found = dates_ahead.noted(session, set(library_offers.kept_back()), repeats)
     return {"dates": found[:limit], "total": len(found)}
 
 
@@ -319,7 +333,10 @@ def end_feed_link(session: Session = Depends(get_session)) -> dict:
 
 
 def _keeps_to_itself(session: Session, reminder) -> bool:  # noqa: ANN001
-    """A reminder about a private or binned note or document stays out of a followed link whole: its own words are about it."""
+    """A reminder about a private or binned note or document, or of a private goal's step, stays out of a followed
+    link whole: its own words are about it."""
+    if private_step_reminders(session, [reminder.id]):
+        return True
     if reminder.document_id is not None:
         document = documents_repo.find(session, reminder.document_id)
         if document is None or document.is_private or document.deleted_at is not None:
@@ -376,9 +393,11 @@ def calendar_links(reminder_id: int, session: Session = Depends(get_session)) ->
         "text": reminder.text,
         "dates": f"{ics_time(reminder.due_at)}/{ics_time(end)}",
     }
-    zone = repeat_zone()
+    zone = ics_zones.series_zone(reminder.repeat_zone, repeat_zone())
     #: A link's times are moments unless the person's zone is named, and then its rule's last day is one too.
-    if rule := repeat_rule(reminder, zone or timezone.utc):
+    #: A kept zone Google has no name for (a fixed offset, a file's own) cannot carry the repeat's days.
+    unnamed = reminder.repeat_zone and getattr(zone, "key", None) is None
+    if not unnamed and (rule := repeat_rule(reminder, zone or timezone.utc)):
         google["recur"] = f"RRULE:{rule}"
         if zone and zone is not timezone.utc:  # the person's clock and its zone, so the rule's days are theirs
             first, last = (clock.aware_utc(at).astimezone(zone) for at in (reminder.due_at, end))
@@ -425,7 +444,7 @@ def _bring_in(session: Session, event: ics_import.IcsReminder, held: dict, zone)
         newer = reminder_repo.take_skips(session, same, event, zone)
         return ("updated", newer) if newer else (None, "already here")
     verb, reminder = reminder_repo.import_event(session, event)
-    reminder_repo.hold(held, reminder.text, event.due_at, reminder.recurring, reminder.repeat_day, reminder, zone)
+    reminder_repo.hold(held, reminder.text, event.due_at, reminder.recurring, reminder.repeat_day, reminder, ics_zones.series_zone(reminder.repeat_zone, zone))
     return verb, reminder
 
 
@@ -536,11 +555,14 @@ def create_reminder(body: ReminderCreate, session: Session = Depends(get_session
         document_id=body.document_id,
         priority=body.priority,
         recurring=body.recurring,
+        repeat_zone=body.repeat_zone if body.recurring != "none" else None,
         alert_minutes=body.alert_minutes,
         done=(body.restore and body.done) or (body.kind == "event" and reminder_events.has_ended(body.due_at, body.end_at, utcnow())),
         **reminder_detail.stored(body.model_dump()),
         **reminder_events.stored(body.kind, body.end_at),
     )
+    if body.like is not None:
+        reminder_repo.copy_series(session, reminder, body.like)
     session.commit()
     return {**_to_out(session, reminder), "duplicate": twin is not None}
 

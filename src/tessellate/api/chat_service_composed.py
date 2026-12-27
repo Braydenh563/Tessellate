@@ -15,7 +15,8 @@ from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link,
 from tessellate.ai import (
     validate,
 )
-from tessellate.api import chat_by_name, chat_chips, chat_items, chat_nearest, chat_people, chat_pool, chat_recent, chat_pick, chat_service_walk, chat_web, onebox
+from tessellate.api import chat_by_name, chat_chips, chat_general, chat_items, chat_nearest, chat_people, chat_pool, chat_recent, chat_pick
+from tessellate.api import chat_service_walk, chat_web, onebox
 from tessellate.api.chat_meta import lean_row, meta_event
 from tessellate.core import deps
 from tessellate.entry import task_lines
@@ -293,7 +294,7 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     #: The app's own place the words name ("code editor"), linked after the notes' answer (the owner, 2026-12-13).
     text, link = feature_link.with_link(req.question, text, follow)
     chat_service_walk.with_pickup(req, result)
-    events: list = [*_records_meta(req, prepared, result, missed), {"type": "answer", "delta": text}, *(_web_chip(req) if missed else []), *req.tip_events(), *_frame_events(result)]
+    events: list = [*_records_meta(req, prepared, result, missed), {"type": "answer", "delta": text}, *(chat_general.offer(req) or _web_chip(req) if missed else []), *req.tip_events(), *_frame_events(result)]
     #: Every question the finished text suggests is a chip (INBOX 1497); one
     #: the grounding event already carries is not said twice.
     suggested = [q for q in ask_chips.lift(f"{text}\n{req.tip}") if q not in (result.get("next") or []) and q not in asks]
@@ -303,7 +304,7 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
         chat_items.sourced(result["grounding"], prepared["notes"])
         events.append(_composed_grounding_event(req, result, [*asks, *suggested]))
         #: The notes linked to the ones it cited: the related row (INBOX 1466).
-        related = _linked_unless_walk(req, result)
+        related = _linked_unless_walk(req, result, prepared["raw_results"])
         if related:
             events.append({"type": "related", "items": related})
     elif chips := _next_asks(req, result, missed, asks, suggested):

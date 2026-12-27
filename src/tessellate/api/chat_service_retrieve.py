@@ -47,7 +47,7 @@ from tessellate.api.chat_pool import (
     _with_neighbours,
     _with_records,
 )
-from tessellate.api import chat_pinned, chat_table_gate, chat_turn
+from tessellate.api import chat_general, chat_pinned, chat_table_gate, chat_turn
 from tessellate.api.chat_turn import _meaning_loading, _social_line
 
 
@@ -191,7 +191,7 @@ def _computed_answer(session: Session, question: str, detected: str, as_of, atta
         return intent.NOTES, stats
     stats = notebook_stats.answer_chat(question, session, as_of, user_now(deps.get_config())) if detected == intent.NOTES else None
     if detected == intent.UTILITY:
-        detected, stats = _cs()._worked_out(question)
+        detected, stats = chat_general.made_by_model(question, chat_turn.model_may_run(), *_cs()._worked_out(question))
     if stats is None and as_of is None and not attached:
         stats = _from_records(question, session)
     return detected, stats
@@ -340,7 +340,7 @@ def _context_note(ctx: _NoteCtx, entry) -> dict:  # noqa: ANN001
         #: no dates a model guessed "your last entry" from the listing order.
         "written": _note_dates(entry, ctx.zone)
         + (f", as it read on {as_of.day} {as_of:%B %Y}" if entry.id in found.as_of_then else ""),
-        "dates": _time_words(ctx.time_words.get(entry.id, []), ctx.today),
+        "dates": _time_words(ctx.time_words.get(entry.id, []), ctx.today, ctx.found.asked),
         #: The day the timeline files it under when that is not the day it was written
         #: (the first date its text names; INBOX 1739), so an answer says both days.
         "placed": _placed(ctx.time_words.get(entry.id, [])),

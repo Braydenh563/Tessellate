@@ -375,7 +375,7 @@ def test_the_skeleton_shimmer_follows_the_os_unless_always_was_chosen():
     reduced-motion setting: only an explicit choice (data-progress-chosen,
     set by settings.js) or an OS that allows motion plays it."""
     css = _blank_comments((CSS_DIR / "02-chat-graph.css").read_text(encoding="utf-8"))
-    forced = [m for m in re.finditer(r"([^{};]+)\{[^{}]*animation:\s*shimmer[^{}]*!important", css)]
+    forced = [m for m in re.finditer(r"([^{};]+)\{[^{}]*animation:\s*skeleton-sweep[^{}]*!important", css)]
     assert forced, "no forced shimmer rule found"
     for m in forced:
         # Full motion is `:not([data-motion="reduced"])` now, the media

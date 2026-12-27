@@ -115,20 +115,29 @@ def entries_holding(session: Session, like: str) -> list[Entry]:
     )
 
 
-def notes_saying(session: Session, likes: Iterable[str]) -> list[tuple[int, str]]:
-    """(id, text) of the live, finished, non-private notes matching any of the LIKE patterns."""
+def notes_saying(session: Session, likes: Iterable[str], within: set[int] | None = None) -> list[tuple[int, str]]:
+    """(id, text) of the live, finished, non-private notes matching any of the LIKE patterns; only of `within` when given."""
     said = [Entry.content.ilike(like, escape=LIKE_ESCAPE) for like in likes]
     if not said:
         return []
     query = select(Entry.id, Entry.content).where(
         Entry.is_deleted.is_(False), Entry.is_private.is_(False), Entry.is_draft.is_(False), Entry.is_board.is_(False), or_(*said)
     )
+    if within is not None:
+        query = query.where(Entry.id.in_(within))
     return [(i, text or "") for i, text in session.execute(query)]
 
 
 def sealed_entries(session: Session) -> list[Entry]:
     """Live private notes and boards."""
     return list(session.scalars(select(Entry).where(Entry.is_deleted.is_(False), Entry.is_private.is_(True))))
+
+
+def notes_marked(session: Session, like: str) -> list[Entry]:
+    """Every note that may hold the LIKE pattern, the binned ones too: the plain ones that do, and each private one,
+    whose text only its reader can search."""
+    query = select(Entry).where(Entry.is_board.is_(False), or_(Entry.is_private.is_(True), Entry.content.ilike(like, escape=LIKE_ESCAPE)))
+    return list(session.scalars(query.order_by(Entry.id)))
 
 
 def privately_linked(session: Session, entry_id: int) -> bool:
@@ -187,8 +196,10 @@ def reminders_holding(session: Session, like: str) -> list[Reminder]:
 
 def goals_writing(session: Session, like: str) -> list[Goal]:
     """Goals and lists not in the bin whose title or a step matches the LIKE pattern."""
-    step = select(GoalItem.goal_id).where(GoalItem.text.ilike(like, escape=LIKE_ESCAPE))
-    return list(session.scalars(select(Goal).where(Goal.deleted_at.is_(None), or_(Goal.title.ilike(like, escape=LIKE_ESCAPE), Goal.id.in_(step)))))
+    #: Opened first: in a private space the column holds ciphertext, which no pattern matches.
+    title, text = func.opened(Goal.title, type_=String), func.opened(GoalItem.text, type_=String)
+    step = select(GoalItem.goal_id).where(text.ilike(like, escape=LIKE_ESCAPE))
+    return list(session.scalars(select(Goal).where(Goal.deleted_at.is_(None), or_(title.ilike(like, escape=LIKE_ESCAPE), Goal.id.in_(step)))))
 
 
 def step_texts(session: Session, goal_id: int) -> list[str]:

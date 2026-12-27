@@ -15,7 +15,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import LIKE_ESCAPE, Entity, Entry, like_escape
-from tessellate.entry import people_names
+from tessellate.entry import people_names, properties
 from tessellate.entry.contact_people import open_notes
 
 #: Short forms that do not open as the name does.
@@ -27,8 +27,14 @@ _SHORT_FOR = {
     "anne": "nancy", "helen": "nell", "eleanor": "nell nora", "rebecca": "becky becca", "michael": "mick", "lawrence": "larry", "genevieve": "vivi ginny",
 }
 _NAME = r"[A-Z][\w'’-]{1,24}(?:\s[A-Z][\w'’-]{1,24})?"
-_OUTRIGHT = r"(?:is|was)\s+(?:also\s+|usually\s+|always\s+|better\s+)?(?:known\s+as|called|nicknamed)|goes\s+by|prefers\s+(?:to\s+be\s+called\s+)?|likes\s+to\s+be\s+called|(?:,\s*)?(?:aka|a\.k\.a\.|also\s+known\s+as|also\s+called|nicknamed|known\s+as)"
+_OUTRIGHT = r"(?:is|was)\s+(?:also\s+|usually\s+|always\s+|better\s+)?(?:known\s+as|called|nicknamed)|goes\s+by|prefers\s+to\s+be\s+called|likes\s+to\s+be\s+called|(?:,\s*)?(?:aka|a\.k\.a\.|also\s+known\s+as|also\s+called|nicknamed|known\s+as)"
 _CALLS = re.compile(rf"\b(?i:everyone|everybody|people|friends|family|they|we|i|who|all)\s+(?:(?i:just|all|always|usually|only)\s+)*(?i:calls?|called)\s+(?i:her|him|them)\s+(?P<name>{_NAME})(?=\s*(?:$|[.,;!?)\n]|\s(?:now|too|for|and|but|because|at|since|as)\b))")
+#: A day, a month or another word for a time is nobody's other name ("goes by June" is left to be typed).
+_TIMES = frozenset(
+    "monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october "
+    "november december today tomorrow tonight yesterday morning afternoon evening night noon midnight midday weekend weekday week "
+    "month year spring summer autumn winter christmas easter".split()
+)
 #: At most this many of the newest notes are read, and this many names offered.
 NOTES, OFFERS = 200, 3
 
@@ -55,7 +61,7 @@ def _beside(line: str, own: str) -> Iterable[tuple[str, int, bool]]:
     main = rf"(?<![\w-]){re.escape(own)}"
     for found in re.finditer(rf"{main}\s*(?:{_OUTRIGHT})\s*(?P<name>{_NAME})(?=\s*(?:$|[.,;!?)\n]|\s(?:to|at|by|in|now|these|when|and|since)\b))", line):
         yield found["name"], found.start(), True
-    for found in re.finditer(rf"{main}\s*(?:,\s*or\s+|\(\s*|,\s*)(?P<name>{_NAME})(?P<sure>\s+for\s+short)?\s*(?:[,.);]|$)", line):
+    for found in re.finditer(rf"{main}\s*(?:,\s*or\s+|\(\s*|,\s*|\s+prefers\s+)(?P<name>{_NAME})(?P<sure>\s+for\s+short)?\s*(?:[,.);]|$)", line):
         yield found["name"], found.start(), bool(found["sure"])
     for found in re.finditer(rf"(?<![\w-])(?P<name>{_NAME})\s+is\s+(?:short\s+for|(?:the\s+)?nickname\s+(?:of|for))\s+{re.escape(own)}(?!\w)", line):
         yield found["name"], found.start(), True
@@ -64,7 +70,7 @@ def _beside(line: str, own: str) -> Iterable[tuple[str, int, bool]]:
 def _sentence(line: str, at: int) -> str:
     start = max((m.end() for m in re.finditer(r"[.!?]\s+", line[:at])), default=0)
     end = re.search(r"[.!?](?:\s|$)", line[at:])
-    return line[start: at + end.start() if end else len(line)].strip(" #>*-+\t")[:200]
+    return line[start: at + end.start() if end else len(line)].strip(" #>*-+\t").removeprefix("[ ]").removeprefix("[x]").strip()[:200]
 
 
 def read(text: str | None, names: list[str], others: Iterable[str] = ()) -> list[Said]:
@@ -79,7 +85,11 @@ def read(text: str | None, names: list[str], others: Iterable[str] = ()) -> list
         for name, at in hits:
             found.setdefault(people_names.folded(name), Said(people_names.clean(name), _sentence(line, at)))
     have = {people_names.folded(n) for n in names}
-    return [hit for key, hit in found.items() if key not in have]
+    return [hit for key, hit in found.items() if key not in have and not _a_time(key)]
+
+
+def _a_time(name: str) -> bool:
+    return any(word in _TIMES or word.removesuffix("s") in _TIMES for word in name.split())
 
 
 #: A first word that is how somebody is addressed, not what they are called.
@@ -127,7 +137,8 @@ def offered(session: Session, entity: Entity | None, known: Iterable[str], taken
         .order_by(Entry.id.desc()).limit(NOTES)
     ).all()
     have, out = {people_names.folded(n) for n in (*names, *known)}, []
-    for note_id, content in rows:
+    for note_id, written in rows:
+        content = properties.strip(written)  # who came to a meeting is a list, not something said
         for hit in [*read(content, names, others), *_by_first_name(content or "", first)] if len(out) < OFFERS else ():
             key = people_names.folded(hit.name)
             if key not in have and not taken(hit.name):

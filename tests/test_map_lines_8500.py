@@ -248,3 +248,25 @@ def test_topics_copied_with_their_parent_stay_under_it():
 def test_a_map_wide_line_style_replaces_the_old_dashed():
     patch = frontend_text("js/whiteboard-map-theme.js").split("wbMapLevelLooks.patch = ")[1][:400]
     assert '"edge_line" in patch' in patch and "edge_dashed: null" in patch
+
+
+def test_the_buttons_step_aside_for_the_bend_grip_by_the_nearer_way() -> None:
+    """L-mindmap-8503: the grip was hidden under the +, so a short line could not be bent or straightened by it."""
+    ways = frontend_text("whiteboard-map-chrome.js")
+    fn = ways[ways.index("wbSyncMapEdgeHandles.stepAside = "):]
+    fn = fn[:fn.index("\n};") + 3]
+    script = """
+const wbSyncMapEdgeHandles = {}, wbInstances = { container: () => null }; let k = 1;
+const d3 = { zoomTransform: () => ({ k }) };
+%s
+const moved = (zoom, top, was, flow) => {
+  k = zoom;
+  const column = { style: { marginTop: was }, parentElement: { dataset: { flow } },
+    getBoundingClientRect: () => ({ left: 0, right: 28, top: 100, bottom: 160, height: 60 }) };
+  wbSyncMapEdgeHandles.stepAside(column, top === null ? null : { left: 5, right: 17, top, bottom: top + 12, width: 12 });
+  return column.style.marginTop;
+};
+process.stdout.write(JSON.stringify([moved(1, 92, ""), moved(2, 156, ""), moved(1, 40, ""), moved(1, 92, "", "down"), moved(1, null, "6px")]));
+""" % fn
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True).stdout
+    assert json.loads(out) == ["6px", "-3px", "", "", ""]

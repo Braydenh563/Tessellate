@@ -22,6 +22,17 @@
   window.AnswerKit = window.AnswerKit || {};
   const Kit = window.AnswerKit;
 
+  //: Which tools produce a *source* rather than a change, and what kind each
+  //: one yields. Read off the tool name because that is the only thing the
+  //: event carries that says what was consulted, the label is prose and the
+  //: result is bounded (§R5 item 4), so neither can be parsed for this.
+  const SOURCE_TOOLS = {
+    search_files: "file",
+    read_file: "file",
+    read_url: "web",
+    web_search: "web",
+  };
+
 
   //: **The one place the phase vocabulary meets the stream** (INBOX 649). A
   //: caller that passes `progress` (a `progressLine`) gets its words and shape

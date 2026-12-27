@@ -23,6 +23,7 @@ from pathlib import Path
 import pytest
 from tests._browsers import browser_run
 
+
 ROOT = Path(__file__).resolve().parents[1]
 CASES = {"a4": (210, 297), "letterReport": (215.9, 279.4), "a5Academic": (148, 210), "columns": (297, 210)}
 MM = 72 / 25.4

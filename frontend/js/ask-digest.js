@@ -69,9 +69,9 @@
     setLabel(button, `ph:caret-down ${more.label}`);
     button.setAttribute("aria-expanded", "false");
     for (const p of folded) p.hidden = true;
-    const list = folded[0].closest("ul");
-    if (list && list.parentElement === answerEl) list.after(button);
-    else folded[0].before(button);
+    //: Under what it folds, open or shut (L-chat-8506): a "Show fewer" over its own lines read as the next ones' head.
+    const last = folded[folded.length - 1];
+    (last.tagName === "LI" ? last.parentElement : last).after(button);
     //: The button stays and toggles (INBOX 1767 a): it kept focus, so no folded
     //: line (the "More loosely related" label, say) takes a ring it never had.
     button.addEventListener("click", () => {
@@ -79,6 +79,7 @@
       for (const p of folded) p.hidden = !open;
       button.setAttribute("aria-expanded", String(open));
       setLabel(button, open ? "ph:caret-up Show fewer" : `ph:caret-down ${more.label}`);
+      if (!open) button.scrollIntoView({ block: "nearest" });
     });
   }
   //: A card of separate suggestions (`event.pick`, one item for each step): every row is ticked and can be left out, the

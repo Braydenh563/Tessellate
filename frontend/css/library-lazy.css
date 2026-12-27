@@ -1107,16 +1107,8 @@ details.library-image-reading:not([open]) > .library-image-reading-body {
   padding-bottom: var(--space-2);
 }
 
-@media (forced-colors: active) {
 .doc-item-button {
   color: inherit;
-}
-}
-
-@media (forced-colors: none) {
-.doc-item-button {
-  color: inherit;
-}
 }
 
 .doc-item-title {
@@ -2080,16 +2072,8 @@ button.outline-twist:focus-visible {
   padding-bottom: var(--space-1);
 }
 
-@media (forced-colors: active) {
 .doc-suggest-item {
   color: var(--ink);
-}
-}
-
-@media (forced-colors: none) {
-.doc-suggest-item {
-  color: var(--ink);
-}
 }
 
 /* Remove shows on the row under the pointer or with focus in it; on a touch
@@ -2116,16 +2100,8 @@ button.outline-twist:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-@media (forced-colors: active) {
 .outline-tasks {
   color: var(--muted);
-}
-}
-
-@media (forced-colors: none) {
-.outline-tasks {
-  color: var(--muted);
-}
 }
 
 /* from 06-timeline-dialogs.css (L-ui-modernisation-51) */
@@ -2137,32 +2113,14 @@ button.outline-twist:focus-visible {
    all, so the same click read as two different kinds of thing. The box is a
    real rect now (`.wb-sketch-selection-box`, drawn by `wbRenderSketchHandles`)
    and both are 1px. */
-@media (forced-colors: active) {
 .node-card.wb-selected {
   outline: 1px solid var(--accent);
   outline-offset: 2px;
 }
-}
 
-@media (forced-colors: none) {
-.node-card.wb-selected {
-  outline: 1px solid var(--accent);
-  outline-offset: 2px;
-}
-}
-
-@media (forced-colors: active) {
 .wb-object.wb-selected {
   outline: 1px solid var(--accent);
   outline-offset: 2px;
-}
-}
-
-@media (forced-colors: none) {
-.wb-object.wb-selected {
-  outline: 1px solid var(--accent);
-  outline-offset: 2px;
-}
 }
 
 /* from 07-whiteboard-misc.css (L-ui-modernisation-51) */
@@ -2316,16 +2274,8 @@ button.outline-twist:focus-visible {
   color: color-mix(in srgb, var(--wb-paper) 18%, black);
 }
 
-@media (forced-colors: active) {
 .wb-object-grip {
   color: var(--muted);
-}
-}
-
-@media (forced-colors: none) {
-.wb-object-grip {
-  color: var(--muted);
-}
 }
 
 .wb-object-grip {
@@ -2439,16 +2389,8 @@ button.outline-twist:focus-visible {
   border: 0;
 }
 
-@media (forced-colors: active) {
 .doc-prop-btn {
   color: var(--muted);
-}
-}
-
-@media (forced-colors: none) {
-.doc-prop-btn {
-  color: var(--muted);
-}
 }
 
 /* from 00-tokens-shell.css (L-ui-modernisation-51) */
@@ -2659,16 +2601,8 @@ math .math-cancel {
   line-height: calc(var(--target-min) - 0.3rem);
 }
 
-@media (forced-colors: active) {
 .doc-crumb {
   color: var(--muted);
-}
-}
-
-@media (forced-colors: none) {
-.doc-crumb {
-  color: var(--muted);
-}
 }
 
 .doc-crumb {
@@ -2932,7 +2866,8 @@ math .math-cancel {
    height would make the whole grid reflow while you type in one cell of it. */
 /* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 /* from 00-tokens-shell.css (L-ui-modernisation-51) */
-.library-image-caption-input {
+.library-image-caption-input,
+.library-image-ocr-input {
   width: 100%;
   min-height: calc(var(--control-h-lg) * 1.5);
   margin: 0;
@@ -2955,16 +2890,9 @@ math .math-cancel {
   font-size: inherit;
 }
 
-@media (forced-colors: active) {
-.library-image-caption-input {
+.library-image-caption-input,
+.library-image-ocr-input {
   color: var(--ink);
-}
-}
-
-@media (forced-colors: none) {
-.library-image-caption-input {
-  color: var(--ink);
-}
 }
 
 .library-image-rename-input {
@@ -2987,16 +2915,8 @@ math .math-cancel {
   font-size: inherit;
 }
 
-@media (forced-colors: active) {
 .library-image-rename-input {
   color: var(--ink);
-}
-}
-
-@media (forced-colors: none) {
-.library-image-rename-input {
-  color: var(--ink);
-}
 }
 
 /* from 05-sidebars-themes.css (L-ui-modernisation-51) */
@@ -3035,16 +2955,8 @@ math .math-cancel {
   white-space: nowrap;
 }
 
-@media (forced-colors: active) {
 .outline-link {
   color: var(--muted);
-}
-}
-
-@media (forced-colors: none) {
-.outline-link {
-  color: var(--muted);
-}
 }
 
 .outline-link {
@@ -3094,16 +3006,8 @@ math .math-cancel {
   padding-bottom: var(--space-1);
 }
 
-@media (forced-colors: active) {
 .doc-prose-jump {
   color: var(--ink);
-}
-}
-
-@media (forced-colors: none) {
-.doc-prose-jump {
-  color: var(--ink);
-}
 }
 
 .doc-prose-jump {
@@ -3202,40 +3106,6 @@ math .math-cancel {
   white-space: pre-wrap;
 }
 
-.library-image-ocr-input {
-  width: 100%;
-  min-height: calc(var(--control-h-lg) * 1.5);
-  margin: 0;
-  padding-right: 0;
-  border: 0;
-  border-bottom: 1px solid var(--accent);
-  border-radius: 0;
-  background: none;
-  font-style: inherit;
-  font-variant: inherit;
-  font-stretch: inherit;
-  line-height: inherit;
-  font-family: inherit;
-  resize: none;
-  min-width: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  padding-left: 0;
-  font-weight: inherit;
-  font-size: inherit;
-}
-
-@media (forced-colors: active) {
-.library-image-ocr-input {
-  color: var(--ink);
-}
-}
-
-@media (forced-colors: none) {
-.library-image-ocr-input {
-  color: var(--ink);
-}
-}
 
 /* from 04-chat-dock-appearance.css (L-ui-modernisation-51) */
 /* How many of this source are attached, on its own tab, so the other four
@@ -3254,16 +3124,8 @@ math .math-cancel {
   padding-bottom: 0;
 }
 
-@media (forced-colors: active) {
 .note-picker-tab-count {
   color: var(--on-accent);
-}
-}
-
-@media (forced-colors: none) {
-.note-picker-tab-count {
-  color: var(--on-accent);
-}
 }
 
 .note-picker-tab-count {
@@ -3293,16 +3155,8 @@ math .math-cancel {
   padding-bottom: 0;
 }
 
-@media (forced-colors: active) {
 .outline-twist {
   color: var(--muted);
-}
-}
-
-@media (forced-colors: none) {
-.outline-twist {
-  color: var(--muted);
-}
 }
 
 .outline-twist {
@@ -3402,16 +3256,8 @@ math .math-cancel {
   padding-bottom: var(--space-3);
 }
 
-@media (forced-colors: active) {
 .wb-map-node {
   color: var(--text);
-}
-}
-
-@media (forced-colors: none) {
-.wb-map-node {
-  color: var(--text);
-}
 }
 
 /* from 06-timeline-dialogs.css (L-ui-modernisation-51) */
@@ -7014,7 +6860,8 @@ Every other embed in this editor draws an *object* through the renderer
   border-radius: var(--radius-sm);
   background: none;
 }
-.doc-margin-open:is(:hover, :focus-visible):not(:disabled) :is(.doc-margin-card-title, .doc-margin-card-text) {
+.doc-margin-open:is(:hover, :focus-visible):not(:disabled) .doc-margin-card-title,
+.doc-margin-open:is(:hover, :focus-visible):not(:disabled) .doc-margin-card-text {
   text-decoration: underline;
 }
 .doc-margin-open .chip {
@@ -7186,7 +7033,8 @@ Every other embed in this editor draws an *object* through the renderer
    guessed (it did: 41.6px tall fields at 13.6px in a row of 28px controls,
    and a panel 210px tall for three properties). */
 .doc-props input.doc-prop-input,
-.doc-props input.doc-prop-add {
+.doc-props input.doc-prop-add,
+.doc-props select.doc-prop-select {
   font: inherit;
   font-size: var(--text-md);
   color: var(--text);
@@ -8926,6 +8774,13 @@ Every other embed in this editor draws an *object* through the renderer
   visibility: visible;
 }
 .wb-map-node.wb-radial-open .wb-map-actions {
+  visibility: hidden;
+}
+/* Several topics picked have no one "child of this" to offer, and their pairs
+   lay over each other down a column (L-whiteboard-9600). The pointed-at one
+   keeps its own. */
+.wb-map-node.wb-selected:not(:hover):has(~ .wb-map-node.wb-selected) > .wb-map-actions,
+.wb-map-node.wb-selected ~ .wb-map-node.wb-selected:not(:hover) > .wb-map-actions {
   visibility: hidden;
 }
 
@@ -16897,16 +16752,6 @@ button.wb-present-handle.card.glass:is(:hover, :focus-visible) {
 }
 
 /* L-documents-254: the columns property's select wears the property field's own look. */
-.doc-props select.doc-prop-select {
-  font: inherit;
-  font-size: var(--text-md);
-  color: var(--text);
-  background: var(--field-inset);
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  padding: var(--space-1) var(--space-2);
-  min-width: 0;
-}
 
 /* Whole-document columns (`columns: 2` or 3): Read view and print only, Live editing stays one column.
    A heading never splits from its first lines across a column, and what is wide (a table, a code block, a

@@ -432,6 +432,7 @@ let overlayReturnFocus = null;
 const OVERLAY_SELECTOR = ".modal-overlay, .lightbox, #palette-overlay, #sketch-overlay, #improve-overlay";
 
 function syncScrollLock() {
+  window.liftOpenedDialogs?.(); // status-late.js
   const anyOpen = [...document.querySelectorAll(OVERLAY_SELECTOR)].some(
     (el) => !el.classList.contains("hidden") && el.isConnected
   );

@@ -162,6 +162,22 @@
   };
   const WB_RUN_SIZES = [12, 16, 20, 28, 40];
 
+  const runRow = (words, buttons) => {
+    const box = document.createElement("div");
+    box.className = "wb-colour-actions";
+    box.setAttribute("role", "group");
+    box.setAttribute("aria-label", words);
+    box.append(...buttons);
+    return box;
+  };
+  //: A press on the menu must not take focus from the box: that ends the
+  //: edit (the blur saves and drops the editing surface) before the pick runs.
+  //: The selection bar's own buttons are `mousedown` for the same reason.
+  const keepFocus = (el) => {
+    el.addEventListener("mousedown", (event) => event.preventDefault());
+    return el;
+  };
+
   //: **The selection bar's Text style** (INBOX 1403): size, font, text colour
   //: and highlight colour for the selected words only, as a run in the text.
   //: The picks go through the editing surface (`wbSpliceEditable`, so the
@@ -192,21 +208,6 @@
     const head = document.createElement("p");
     head.className = "wb-colour-head";
     head.textContent = "Text style";
-    const row = (words, buttons) => {
-      const box = document.createElement("div");
-      box.className = "wb-colour-actions";
-      box.setAttribute("role", "group");
-      box.setAttribute("aria-label", words);
-      box.append(...buttons);
-      return box;
-    };
-    //: A press on the menu must not take focus from the box: that ends the
-    //: edit (the blur saves and drops the editing surface) before the pick runs.
-    //: The selection bar's own buttons are `mousedown` for the same reason.
-    const keepFocus = (el) => {
-      el.addEventListener("mousedown", (event) => event.preventDefault());
-      return el;
-    };
     const choice = (words, title, patch, face) => {
       const b = keepFocus(document.createElement("button"));
       b.type = "button";
@@ -256,11 +257,11 @@
     });
     menu.replaceChildren(
       head,
-      wbColourHeading("Size"), row("Size", sizes),
-      wbColourHeading("Font"), row("Font", fonts),
+      wbColourHeading("Size"), runRow("Size", sizes),
+      wbColourHeading("Font"), runRow("Font", fonts),
       wbColourHeading("Text colour"), colours("Text colour", "ink", "Default"),
       wbColourHeading("Highlight"), colours("Highlight colour", "hl", "None"),
-      wbColourHeading("Script"), row("Script", scripts),
+      wbColourHeading("Script"), runRow("Script", scripts),
       whole
     );
     closeActionMenus();
@@ -764,6 +765,8 @@
   //: kind; INBOX 898): the step writes `before` or `after` and repaints the
   //: board list, and reopens the board when the change redraws it (a kind).
   function wbBoardPutStep(label, boardId, before, after, reopen = false) {
+    //: Every rename's history step comes through here, so the "created" notice follows it.
+    if (after.title) wbBoardPutStep.renamed(after.title);
     const put = (body) => async () => {
       const board = await apiJson(`/whiteboard/boards/${boardId}`, { method: "PUT", body: JSON.stringify(body) });
       await refreshBoardList(board);
@@ -771,6 +774,15 @@
     };
     return wbPushCall(label, put(before), put(after));
   }
+
+  //: The "created" notice (`about: "board-made"`) takes the board's new name (L-whiteboard-9602).
+  wbBoardPutStep.renamed = (name) => {
+    for (const note of document.querySelectorAll(".toast")) {
+      if (note.about !== "board-made") continue;
+      const words = note.querySelector(".toast-msg");
+      words.textContent = note.toastText = words.textContent.replace(/“.*”/, () => `“${name}”`);
+    }
+  };
 
   //: A step that is a pair of calls rather than a board edit (the library
   //: panel's acts, INBOX 898): the history swaps the two on every press.
