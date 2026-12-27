@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 15 | 2 | 0 | 21 | 17 |
 | timeline | 0 | 4 | 0 | 0 | 3 | 4 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 41 | 8 | 0 | 17 | 49 |
-| all | 0 | 84 | 17 | 1 | 97 | 101 |
+| general | 0 | 40 | 8 | 0 | 17 | 48 |
+| all | 0 | 83 | 17 | 1 | 97 | 100 |
 
 ## Dispatch
 
@@ -152,7 +152,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-10051** `general` open, M: A binned note leaves its reminders open with nothing said. From free roam 2026-12-27. Evidence: bin a note with an open reminder: the reminder stays, naming no note
 - [ ] **L-general-10052** `general` open, S: Reminders' Done tab says nothing of a repeat ticked and rolled on. From blind test 2026-12-27. Evidence: tick a weekly reminder, open Done: 'Nothing completed yet.'
 - [ ] **L-general-10053** `general` open, S: The note editor offers no reminder chip for a line that repeats ('bins go out every Tuesday'). From blind test 2026-12-27. Evidence: ai/offers.py _reminders reads date and datetime spans only
-- [ ] **L-general-10851** `general` open, S: A screensaver start's leftover nodes are over the limit when the computer is busy. From w-graphtime, L-general-10151. Evidence: test_a_start_leaves_nothing_behind: 103 nodes a start in one whole run at load average 14 (limit 40), 16 when PART=rest ran alone; the figure may not have dozed off in its 2 s
 - [ ] **L-general-10550** `general` open, S: Obsidian import and folder export, after the leftovers: fresh blind tester at 1440 and 390, dark and light; re-drive the update preview at 2,000 notes; own-folder preview does not mark boards already here. From w-import-1227 report.
 
 ## Owner calls
