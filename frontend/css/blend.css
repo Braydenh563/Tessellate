@@ -12804,7 +12804,7 @@
 }
 :root[data-design="blend"] #web-panel .web-reader-back,
 :root[data-design="blend"] .chat-title.is-said {
-  min-height: 1.5rem;
+  min-height: var(--control-h-dense);
 }
 :root[data-design="blend"] #web-panel .web-reader-actions .small {
   gap: 0.3em;
