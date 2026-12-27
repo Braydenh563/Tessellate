@@ -1227,7 +1227,7 @@ function whenText(value = new Date()) {
 whenText.format = clockOptions.formatter({ dateStyle: "medium", timeStyle: "short" });
 
 function toastName(text, fallback = "it", limit = 48) {
-  const flat = wikiLinks.embedsNamed(wikiLinks.unpictured(String(text || ""))).replace(/\s+/g, " ").trim();
+  const flat = wikiLinks.unpictured(String(text || "")).replace(/\s+/g, " ").trim();
   if (!flat) return fallback;
   return `“${flat.length > limit ? `${flat.slice(0, limit - 1).trimEnd()}…` : flat}”`;
 }
