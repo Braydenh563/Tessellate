@@ -1087,7 +1087,10 @@
             </div>
             <p id="persona-draft-status" class="status" role="status"></p>
             <label class="stacked-label" for="persona-name">Name</label>
-            <input id="persona-name" type="text" maxlength="40" placeholder="Pirate">
+            <div class="row name-field">
+              <input id="persona-name" type="text" maxlength="40" placeholder="Pirate">
+              <button type="button" id="persona-name-random" class="icon-only ghost" data-name-for="persona-name" data-name-kind="persona" aria-label="Random name for the persona" title="Random name for the persona"><i class="ph ph-dice-five" aria-hidden="true"></i></button>
+            </div>
             <label class="stacked-label" for="persona-prompt">How it talks</label>
             <textarea id="persona-prompt" rows="2" maxlength="2000"
               placeholder="You are a cheerful pirate captain."></textarea>
@@ -2282,13 +2285,6 @@
                 </ul>
               </div>
 
-              <div class="glass-sample" id="glass-sample" aria-hidden="true">
-                <div class="card glass-sample-card">
-                  <strong>How panels look</strong>
-                  <small class="muted">Quiet words, like dates and hints.</small>
-                </div>
-              </div>
-
               <p class="muted hint-inline hidden" id="glass-perf-hint">Performance mode is on, so panels are solid.
                 <button type="button" class="linklike" id="glass-perf-off">Turn it off</button></p>
 
@@ -2306,58 +2302,26 @@
                   <small class="muted">Sets opacity and blur. Change either for your own.</small>
                 </div>
                 <div class="theme-grid" id="glass-looks" role="group" aria-label="Kind of glass">
-                  <button type="button" class="theme-card" data-glass-look="thick"><span class="theme-preview glass-preview" aria-hidden="true"></span><span class="theme-card-name">Thick</span></button>
-                  <button type="button" class="theme-card" data-glass-look="frosted"><span class="theme-preview glass-preview" aria-hidden="true"></span><span class="theme-card-name">Frosted</span></button>
-                  <button type="button" class="theme-card" data-glass-look="light"><span class="theme-preview glass-preview" aria-hidden="true"></span><span class="theme-card-name">Light</span></button>
-                  <button type="button" class="theme-card" data-glass-look="clear"><span class="theme-preview glass-preview" aria-hidden="true"></span><span class="theme-card-name">Clear</span></button>
+                  <button type="button" class="theme-card" data-glass-look="thick"><span class="theme-preview glass-preview" aria-hidden="true"><span class="glass-demo" data-glass-kind="thick"><span class="glass-demo-line">Aa notes</span><span class="glass-demo-btn">Save</span></span></span><span class="theme-card-name">Thick</span></button>
+                  <button type="button" class="theme-card" data-glass-look="frosted"><span class="theme-preview glass-preview" aria-hidden="true"><span class="glass-demo" data-glass-kind="frosted"><span class="glass-demo-line">Aa notes</span><span class="glass-demo-btn">Save</span></span></span><span class="theme-card-name">Frosted</span></button>
+                  <button type="button" class="theme-card" data-glass-look="light"><span class="theme-preview glass-preview" aria-hidden="true"><span class="glass-demo" data-glass-kind="light"><span class="glass-demo-line">Aa notes</span><span class="glass-demo-btn">Save</span></span></span><span class="theme-card-name">Light</span></button>
+                  <button type="button" class="theme-card" data-glass-look="clear"><span class="theme-preview glass-preview" aria-hidden="true"><span class="glass-demo" data-glass-kind="clear"><span class="glass-demo-line">Aa notes</span><span class="glass-demo-btn">Save</span></span></span><span class="theme-card-name">Clear</span></button>
                 </div>
               </div>
 
-              <div class="setting-row" id="glass-opacity-row">
-                <div class="setting-label">
-                  <span>Opacity</span>
-                  <small class="muted">Lower lets more of the background through.</small>
-                </div>
-                <div class="row setting-control">
-                  <input id="glass-opacity" type="range" min="0" max="100" value="100"
-                    aria-label="Glass opacity">
-                  <span class="slider-value" id="glass-opacity-value">100%</span>
-                </div>
-              </div>
-
-              <div class="setting-row" id="glass-blur-row">
-                <div class="setting-label">
-                  <span>Blur</span>
-                  <small class="muted">Higher is more frosted.</small>
-                </div>
-                <div class="row setting-control">
-                  <input id="glass-blur" type="range" min="0" max="30" value="14"
-                    aria-label="Glass blur">
-                  <span class="slider-value" id="glass-blur-value">14px</span>
-                </div>
-              </div>
-
-              <div class="setting-row" id="glass-sheen-strength-row">
-                <div class="setting-label">
-                  <span>Shine</span>
-                  <small class="muted">The light along the top edge. 0% is none.</small>
-                </div>
-                <div class="row setting-control">
-                  <input id="glass-sheen-strength" type="range" min="0" max="100" value="0"
-                    aria-label="Glass shine">
-                  <span class="slider-value" id="glass-sheen-strength-value">0%</span>
-                </div>
-              </div>
-
-              <div class="setting-row" id="glass-bg-row">
-                <div class="setting-label">
-                  <span>Background intensity</span>
-                  <small class="muted">How bright the animated background is.</small>
-                </div>
-                <div class="row setting-control">
-                  <input id="glass-bg" type="range" min="20" max="100" value="45"
-                    aria-label="Background intensity behind the glass">
-                  <span class="slider-value" id="glass-bg-value">45%</span>
+              <div class="glass-sample" id="glass-sample" aria-hidden="true">
+                <div class="card glass-sample-card">
+                  <strong>How panels look</strong>
+                  <small class="muted">Quiet words, like dates and hints.</small>
+                  <div class="row glass-sample-controls">
+                    <button type="button" tabindex="-1">Button</button>
+                    <button type="button" tabindex="-1" class="ghost">Quiet one</button>
+                    <div class="tabs-line popup-kinds" id="glass-sample-tabs">
+                      <button type="button" tabindex="-1" class="active">One</button>
+                      <button type="button" tabindex="-1">Two</button>
+                    </div>
+                    <label class="checkbox-label"><input type="checkbox" tabindex="-1" checked>On</label>
+                  </div>
                 </div>
               </div>
 
@@ -2365,9 +2329,60 @@
                 <input type="checkbox" id="glass-controls-toggle">
                 <span>
                   Glass controls
-                  <small class="muted">Icon buttons in the same glass.</small>
+                  <small class="muted">Buttons, switches, search boxes and tabs in the same glass.</small>
                 </span>
               </label>
+
+              <details class="glass-fine" id="glass-fine">
+                <summary class="disclosure-row">Fine tune</summary>
+                <div class="setting-row" id="glass-opacity-row">
+                  <div class="setting-label">
+                    <span>Opacity</span>
+                    <small class="muted">Lower lets more of the background through.</small>
+                  </div>
+                  <div class="row setting-control">
+                    <input id="glass-opacity" type="range" min="0" max="100" value="100"
+                      aria-label="Glass opacity">
+                    <span class="slider-value" id="glass-opacity-value">100%</span>
+                  </div>
+                </div>
+
+                <div class="setting-row" id="glass-blur-row">
+                  <div class="setting-label">
+                    <span>Blur</span>
+                    <small class="muted">Higher is more frosted.</small>
+                  </div>
+                  <div class="row setting-control">
+                    <input id="glass-blur" type="range" min="0" max="30" value="14"
+                      aria-label="Glass blur">
+                    <span class="slider-value" id="glass-blur-value">14px</span>
+                  </div>
+                </div>
+
+                <div class="setting-row" id="glass-sheen-strength-row">
+                  <div class="setting-label">
+                    <span>Shine</span>
+                    <small class="muted">The light along the top edge. 0% is none.</small>
+                  </div>
+                  <div class="row setting-control">
+                    <input id="glass-sheen-strength" type="range" min="0" max="100" value="0"
+                      aria-label="Glass shine">
+                    <span class="slider-value" id="glass-sheen-strength-value">0%</span>
+                  </div>
+                </div>
+
+                <div class="setting-row" id="glass-bg-row">
+                  <div class="setting-label">
+                    <span>Background intensity</span>
+                    <small class="muted">How bright the animated background is.</small>
+                  </div>
+                  <div class="row setting-control">
+                    <input id="glass-bg" type="range" min="20" max="100" value="45"
+                      aria-label="Background intensity behind the glass">
+                    <span class="slider-value" id="glass-bg-value">45%</span>
+                  </div>
+                </div>
+              </details>
             </details>
             </div>
 
@@ -2546,7 +2561,7 @@
               </label>
 
               <div class="setting-row" id="avatar-buddy-row">
-                <div class="setting-label">
+                <div class="setting-label" data-synonyms="companion character mascot buddy pet creature">
                   <span class="setting-hint-row"><span>Corner companion</span><button type="button" class="ghost edged setting-keys" data-keys="toggleCompanion" aria-label="Shortcut, change it"></button></span>
                   <small class="muted">A small character to poke, rub, carry or throw. It stays where you put it when you switch pages.</small>
                 </div>
@@ -2634,7 +2649,8 @@
                 <ul>
                   <li><b>Still when idle</b> Rests after two seconds, to save power.</li>
                   <li><b>Mains power only</b> Keeps moving while plugged in.</li>
-                  <li><b>Always alive</b> Never rests, and moves lighter after 30 idle seconds.</li>
+                  <li><b>Always alive</b> Never rests while you use the app. This uses the most power.</li>
+                  <li><b>Left alone</b> After 30 seconds it breathes and blinks more lightly, until your next press.</li>
                 </ul>
               </div>
               <!-- How it comes in on a new page (INBOX 1463): a short fade or
@@ -2685,9 +2701,11 @@
                    this browser (`mountBuddyPresets`, avatars.js). -->
               <details class="settings-fold" id="avatar-buddy-presets-fold">
                 <summary>Saved companions</summary>
+                <p class="setting-hint">Saved ones stay on this device. The one you use now follows you to your other browsers.</p>
                 <div id="avatar-buddy-presets" class="avatar-buddy-presets"></div>
                 <div class="row custom-theme-save-row">
                   <input id="avatar-buddy-preset-name" type="text" maxlength="30" placeholder="Name this companion" aria-label="Name for the saved companion">
+                  <button type="button" id="avatar-buddy-preset-random" class="icon-only ghost" data-name-for="avatar-buddy-preset-name" data-name-kind="companion" aria-label="Random name for the saved companion" title="Random name for the saved companion"><i class="ph ph-dice-five" aria-hidden="true"></i></button>
                   <button id="avatar-buddy-preset-save" class="ghost small" type="button">Save this companion</button>
                 </div>
               </details>
@@ -2704,14 +2722,22 @@
                     <span>Its name</span>
                     <small class="muted">Any name. A part left on From its name is read from the name.</small>
                   </div>
-                  <input id="avatar-buddy-name" class="setting-control" type="text" maxlength="40" placeholder="Any name" aria-label="Your companion's name" autocomplete="off" spellcheck="false">
+                  <div class="row setting-control name-field">
+                    <input id="avatar-buddy-name" type="text" maxlength="40" placeholder="Any name" aria-label="Your companion's name" autocomplete="off" spellcheck="false">
+                    <button type="button" id="avatar-buddy-name-random" class="icon-only ghost" data-name-for="avatar-buddy-name" data-name-kind="companion" aria-label="Random name for your companion" title="Random name for your companion"><i class="ph ph-dice-five" aria-hidden="true"></i></button>
+                  </div>
                 </div>
                 <div class="row">
                   <button type="button" class="ghost small" id="avatar-buddy-shuffle">
                     <i class="ph ph-shuffle ph-lead" aria-hidden="true"></i>Shuffle
                   </button>
+                  <button type="button" class="ghost small" id="avatar-buddy-reset">Back to its name's own</button>
                 </div>
-                <div class="profile-look-parts" id="avatar-buddy-parts"></div>
+                <div class="look-studio" id="avatar-buddy-studio"></div>
+                <details class="settings-fold">
+                  <summary>Choose parts yourself</summary>
+                  <div class="profile-look-parts" id="avatar-buddy-parts"></div>
+                </details>
               </div>
 
               <div class="setting-row" id="atlas-style-row">
@@ -2911,6 +2937,14 @@
                   <option value="still">Still</option>
                 </select>
               </div>
+
+              <label class="setting-check" id="bg-lean-row">
+                <input type="checkbox" id="bg-lean">
+                <span>
+                  Lean with the mouse
+                  <small class="muted">Near things move more than far ones. Level when motion is reduced.</small>
+                </span>
+              </label>
 
               <div class="setting-row" id="bg-intensity-row">
                 <div class="setting-label">
@@ -3520,6 +3554,7 @@
                 </button>
                 <button type="button" class="ghost small" id="profile-look-reset">Back to my name's own</button>
               </div>
+              <div class="look-studio" id="profile-look-studio"></div>
               <details class="settings-fold">
                 <summary>Choose parts yourself</summary>
                 <div class="profile-look-parts" id="profile-look-parts"></div>
@@ -3545,8 +3580,10 @@
                   <span><label for="pref-display-name">Name</label></span>
                   <small class="muted">Shown in the greeting and on your mark.</small>
                 </div>
-                <input id="pref-display-name" type="text" maxlength="60"
-                  placeholder="Your first name" class="setting-control">
+                <div class="row setting-control name-field">
+                  <input id="pref-display-name" type="text" maxlength="60" placeholder="Your first name">
+                  <button type="button" id="pref-display-name-random" class="icon-only ghost" data-name-for="pref-display-name" data-name-kind="person" aria-label="Random name" title="Random name"><i class="ph ph-dice-five" aria-hidden="true"></i></button>
+                </div>
               </div>
               <!-- What Atlas reads about you. Moved up from the foot of the
                    section, where it sat below notifications, because it is

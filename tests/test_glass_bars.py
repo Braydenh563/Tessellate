@@ -111,6 +111,12 @@ def test_glass_on_loads_the_sheet():
     assert 'ensureModule("glassBars")' in frontend_text("settings.js")
 
 
+def test_nothing_that_holds_a_stuck_dock_is_clipped():
+    """A `clip-path` ancestor is the backdrop's root in Chromium: the Library dock's blur saw no rows, and card titles
+    read straight through it (L-ui-modernisation-6554)."""
+    assert ".library-view-section" not in "".join(part for part in RULES.split("}") if "clip-path" in part)
+
+
 def test_frosted_is_paler_than_thick_in_the_dark():
     """The owner, 2026-12-26: "Frosted and thick glass look nearly the same in the dark". Measured on the Notes card in
     every glass look's palette: a step darker by 3 before, paler by 10 to 13 now, its quiet words at 5.8:1 or more."""

@@ -81,8 +81,44 @@
   }
 
   function nameMarkBuddyShape(x, y, pose, legs = "") {
-    return nameMarkBuddyScaled(nameMarkBuddyShapeAt1(x, y, pose, legs), x, y, pose);
+    return nameMarkBuddyScaled(nameMarkBuddyShapeAt1(x, y, pose, legs).concat(nmb.wide?.boxes(x, y, pose, legs) || []), x, y, pose);
   }
+  //: **What it wears and holds counts too** (L-general-8500: its hat stood over the Dashboard's date, and an umbrella was cut off
+  //: at a phone's edge). A figure draws past its 64 by 92 box: ears and hats to 25px over it, a held thing to 24px beside it.
+  //: Read once for each figure, from its drawing (what stands on the page is pictures of it); Atlas's tail has its own box below.
+  nmb.wide = {
+    of: null, left: 0, top: 0, right: 0,
+    read() {
+      const seed = document.getElementById("nm-buddy")?.dataset.seed;
+      if (!seed || document.querySelector("#nm-buddy .atl-figure-box")) return null;
+      const of = `${seed}|${JSON.stringify(nameMarkOwnFor(seed) || {})}`;
+      if (this.of === of) return this;
+      const svg = K.drawCharacter(seed, NMB_W, "figure");
+      Object.assign(svg.style, { position: "fixed", visibility: "hidden" });
+      document.documentElement.append(svg);
+      const ink = svg.getBBox();
+      const { x, y, width } = svg.viewBox.baseVal;
+      svg.remove();
+      const px = NMB_W / width;
+      const past = (by) => Math.max(0, by * px);
+      return Object.assign(this, { of, left: past(x - ink.x), top: past(y - ink.y), right: past(ink.x + ink.width - x - width) });
+    },
+    boxes(x, y, pose, legs) {
+      if (legs === "peek" || !this.read()) return [];
+      const head = y + (pose === "hang" ? NMB_DROP : 0);
+      const out = [];
+      if (this.top > 10) out.push({ left: x + 14, top: head - this.top + 4, right: x + 50, bottom: head });
+      if (this.left > 6) out.push({ left: x - this.left, top: head + 14, right: x, bottom: head + 60 });
+      if (this.right > 10) out.push({ left: x + NMB_W, top: head + 14, right: x + NMB_W + this.right, bottom: head + 60 });
+      return out;
+    },
+    //: Where its box may stand with all of it in the window.
+    within(x) {
+      const wide = this.read();
+      const past = (side) => Math.max(0, (NMB_W / 2 + side) * (nmb.scale || 1) - NMB_W / 2);
+      return Math.min(Math.max(wide ? past(wide.left) : 0, x), innerWidth - NMB_W - (wide ? past(wide.right) : 0));
+    },
+  };
   function nameMarkBuddyShapeAt1(x, y, pose, legs = "") {
     if (legs === "peek") return [{ left: x + 8, top: y + NMB_SEAT - 36 + (nmb.sink || 0), right: x + 56, bottom: y + NMB_SEAT }];
     const drop = pose === "hang" ? NMB_DROP : 0;

@@ -28,13 +28,13 @@ ROOT = Path(__file__).resolve().parents[1]
 _LIST = (ROOT / "frontend" / "js" / "screensaver-list.js").read_text(encoding="utf-8")
 SCENES = {scene["id"]: scene for scene in json.loads(_LIST[_LIST.index("= [") + 2 : _LIST.rindex("]") + 1])}
 #: Drawn in browsers side by side, the slow ones apart.
-GROUPS = ("deep,sky,pond", "night,wash,relief", "home,pen,galaxy", "lake,tiles", "dusk,meadow", "rain,paper")
+GROUPS = ("deep,sky,pond", "night,wash,relief", "home,pen,galaxy", "lake,tiles,train", "dusk,meadow,orbit", "rain,paper,marble", "atlantis")
 #: The battery savers of screensaver-quiet.js, twelve minutes of each (tests/_screensaver_savers_live.js).
-SAVERS = "turning,moon,faces,leaf,windows,year"
+SAVERS = "turning,moon,faces,leaf,windows,year,frost"
 DRAWN = tuple(name for group in GROUPS for name in group.split(","))
 #: What the light saver scenes and one's own pictures are is not drawn on the two stages.
-ENDLESS = ("deep", "night", "lake", "dusk", "meadow", "paper", "tiles")
-BOUNDED = ("home", "rain")
+ENDLESS = ("deep", "night", "lake", "dusk", "meadow", "paper", "tiles", "atlantis")
+BOUNDED = ("home", "rain", "train")
 #: So far off that no walk moves them: only what is in the sky, and only behind all that stands on the ground.
 SKY = {"moon", "milky", "star", "glow", "disc", "cloud", "meteor", "tail", "streak"}
 
@@ -167,6 +167,24 @@ def test_a_battery_saver_is_dark_seldom_drawn_and_never_in_one_place(seen, name)
     assert got["dark"] < 0.05, "mostly black"
     assert got["placed"] > 9 * got["boxes"], "all words on it stand somewhere else each minute"
     assert got["differs"], "another start, another picture"
+
+
+def test_no_ice_comes_under_the_time(seen):
+    """Window frost grows for ten minutes round the patch somebody breathed on, and the time stands in that patch."""
+    assert seen["frost"]["iced"] == 0
+    assert seen["windows"]["iced"] == 0  # no roof under the time
+
+
+def test_the_bright_flake_never_crosses_the_time(seen):
+    assert seen["leaf"]["met"] == 0
+
+
+def test_a_battery_saver_follows_the_window_to_another_size(seen):
+    """Made at 1440 wide and shown at 390, Window frost had its time off the side and its picture squashed."""
+    turned = seen["turned"]
+    assert {k: v for k, v in turned.items() if not v["inside"] or v["times"] != v["before"]} == {}
+    assert {k: v for k, v in turned.items() if any(not 0.97 <= shape <= 1.03 for shape in v["shapes"])} == {}
+    assert turned["frost"]["times"] == 1 and turned["frost"]["shapes"] and turned["still"]["shapes"]
 
 
 def test_the_sky_and_the_words_of_the_savers_are_true(seen):

@@ -12,6 +12,7 @@ import re
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from tessellate.core.branch_scheme import scheme_from
 from pydantic import BaseModel, Field
 from tessellate.repo import whiteboard as whiteboard_repo
 from tessellate.repo.content import BOARDS
@@ -205,9 +206,16 @@ MAP_BRANCH_PALETTES: dict[str, list[str]] = {
 }
 
 
+def _branch_colours(palette: str) -> list[str]:
+    """A named palette's colours, or the scheme made from a colour of the person's own."""
+    if palette.startswith("#"):
+        return scheme_from(palette)
+    return MAP_BRANCH_PALETTES.get(palette, MAP_BRANCH_PALETTE)
+
+
 def _board_palette(theme: dict) -> list[str]:
     """The branch colours a map with this theme draws."""
-    return MAP_BRANCH_PALETTES.get(map_look_names(theme)[1], MAP_BRANCH_PALETTE)
+    return _branch_colours(map_look_names(theme)[1])
 
 
 #: What a map's or a topic's own line can say, and the words a branch says it in (`WB_MAP_LINE_WORDS`).
@@ -263,7 +271,7 @@ def _preview_look(entry: Entry | None) -> tuple[str, list[str], bool, bool]:
     if _board_settings(entry)[0] == "map":
         #: The map's own line is in the picture too, and `taper` retires those drawn while every line was one width.
         name = "-".join([name, "taper", *(f"{field}:{theme[field]}" for field in LINE_FIELDS if theme.get(field))])
-    return name, MAP_BRANCH_PALETTES.get(palette, MAP_BRANCH_PALETTE), bool(theme.get("rainbow")), calm
+    return name, _branch_colours(palette), bool(theme.get("rainbow")), calm
 
 
 #: A topic's box in the calm look, per level (the centre, a main branch, the

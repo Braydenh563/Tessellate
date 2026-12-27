@@ -105,17 +105,8 @@
   //: `.dependent-off` stays usable, and using it turns its parent on
   //: (`glassWake`, settings-controls.js). Only Performance mode, which says
   //: why, still holds the glass rows down (`.disabled-row`).
-  //: `GLASS_LOOKS` are the ready-made ones: a look is an opacity and a blur, and the pressed one is whichever the two
-  //: dials now say, so moving a dial off a look leaves none pressed. Clear is of no use over a faint picture, so it
-  //: also raises the background to `ground` when the person has it lower (settings-controls-appearance.js). Each is a
-  //: clear step in opacity from the next: Thick and Frosted were both solid, and told apart by blur alone they looked
-  //: the same (the owner, 2026-12-23). Thick is the glass the app starts with.
-  const GLASS_LOOKS = {
-    thick: { "glass-opacity": APPEARANCE_DEFAULTS["glass-opacity"], "glass-blur": APPEARANCE_DEFAULTS["glass-blur"] },
-    frosted: { "glass-opacity": "70", "glass-blur": "24", ground: 40 },
-    light: { "glass-opacity": "35", "glass-blur": "8", ground: 60 },
-    clear: { "glass-opacity": "5", "glass-blur": "0", ground: 100 },
-  };
+  //: The ready-made glasses are `GLASS_LOOKS` (glass-material.js): the pressed one is whichever the two dials match, so
+  //: moving a dial leaves none pressed. No key of their own, so there is nothing else to store, export or reset.
 
   //: The look the dials make, or "" for a mix of the person's own.
   function glassLookNow() {
@@ -136,8 +127,8 @@
       const { glassLook: name } = button.dataset;
       button.setAttribute("aria-pressed", String(name === look));
       //: Each preview is drawn from the numbers its press sets.
-      button.style.setProperty("--look-pane", `${GLASS_LOOKS[name]["glass-opacity"]}%`);
-      button.style.setProperty("--look-blur", `${GLASS_LOOKS[name]["glass-blur"]}px`);
+      button.style.setProperty("--glass-opacity", String(GLASS_LOOKS[name]["glass-opacity"] / 100));
+      button.style.setProperty("--glass-blur", `${GLASS_LOOKS[name]["glass-blur"]}px`);
     }
     //: No shine is the strength at 0, one dial where there were a switch and a dial.
     const shown = {
@@ -236,6 +227,8 @@
     renderProgressMotionHint();
     $("bg-motion").value = appearancePref("bg-motion");
     $("bg-motion-row").classList.toggle("hidden", !bgArtOn());
+    $("bg-lean").checked = appearancePref("bg-lean") === "on";
+    $("bg-lean-row").classList.toggle("hidden", !bgArtOn());
     renderBgMotionHint();
     $("perf-mode").value = appearancePref("perf");
     const perfWhy = perfModeReason();
@@ -362,18 +355,36 @@
   };
   const barChanged = () => Boolean(prefsCache?.status_bar_clock || prefsCache?.status_bar_hidden?.length);
 
-  //: A section has something to put back: a stored value that is not the look's own (100% zoom, the default accent).
-  const sectionChanged = (key) => {
-    const own = { zoom: "100", accent: activeThemePreset() ? null : "indigo" };
-    return RESET_KEYS[key]().some((name) => prefs.has(name) && String(prefs.get(name, "")) !== own[name]) || (key === "statusbar" && barChanged());
-  };
-  //: The sections a reset would change, named as the page's own tabs name them.
-  const resetSectionItems = (holds = sectionChanged) =>
+  //: Appearance's sections with what is changed in each, and the stored keys a reset of it removes: its own list and its rows'.
+  function appearanceChanges() {
+    //: Looked for in the whole document: popped out, the folds are in the panel and not in the page.
+    const rows = (window.settingRowsIn?.(document.body) || []).filter((row) => row.look);
+    return Object.keys(RESET_KEYS).map((key) => {
+      const fold = document.querySelector(`[data-fold-key="appearance-${key}"]`);
+      const own = rows.filter((row) => fold.contains($(row.id)));
+      const covered = new Set(own.flatMap((row) => [row.key, row.by]));
+      const extra = RESET_KEYS[key]().filter((name) => !covered.has(name));
+      let count = new Set(own.filter(window.settingIsModified || (() => false)).map((row) => row.key)).size;
+      count += extra.filter((name) => name !== "screensaver" && prefs.has(name) && prefs.get(name, "") !== String(themeValue(name) ?? APPEARANCE_DEFAULTS[name])).length;
+      //: Kept as one record of what differs from the usual; the older one-word choice counts as one.
+      if (key === "screensaver") count += screensaverChanges();
+      if (key === "statusbar") count += Number(Boolean(prefsCache?.status_bar_clock)) + Number(Boolean(prefsCache?.status_bar_hidden?.length));
+      return { key, count, keys: [...new Set([...RESET_KEYS[key](), ...own.map((row) => row.key)])] };
+    });
+  }
+  const screensaverChanges = () => (prefs.has("screensaver") ? Object.keys(prefs.json("screensaver", {})).length || 1 : 0);
+
+  //: A tab's own words, without the number the popped-out panel hangs on it ("Themes15").
+  const tabWords = (tab) => [...tab.childNodes].filter((node) => !node.matches?.(".pop-count")).map((node) => node.textContent).join("").trim();
+  //: The sections a reset would change, named as the page's own tabs name them; `counts` is what goes in each.
+  const resetSectionItems = (counts) =>
     [...document.querySelectorAll("#appearance-tabs [data-target]")].flatMap((tab) => {
       const key = tab.dataset.target.match(/appearance-([a-z]+)/)?.[1];
-      return RESET_KEYS[key] && holds(key) ? [{ key, label: tab.textContent.trim() }] : [];
+      const count = RESET_KEYS[key] ? counts(key) : 0;
+      return count ? [{ key, label: tabWords(tab), detail: count === 1 ? "1 change" : `${count} changes` }] : [];
     });
   resetAppearance.items = resetSectionItems;
+  resetAppearance.changes = appearanceChanges;
   resetAppearance.keys = (section) => RESET_KEYS[section]();
 
   //: The page drawn again from what is stored now.
@@ -389,9 +400,13 @@
     renderBrandLogo();
   }
   async function resetAppearance() {
-    const sections = await askReset("Reset appearance", resetSectionItems(), { same: "Appearance is already on its defaults." });
+    const changes = appearanceChanges();
+    const items = resetSectionItems((key) => changes.find((change) => change.key === key).count);
+    const sections = await askReset("Reset appearance", items, { same: "Appearance is already on its defaults." });
     if (!sections) return;
-    const keys = sections.filter((section) => section !== "screensaver").flatMap((section) => RESET_KEYS[section]());
+    //: A stored value that is the look's own counts as no change, and is one as soon as the look goes: it goes with it.
+    const goes = (change) => sections.includes(change.key) || (!change.count && sections.includes("themes"));
+    const keys = changes.filter(goes).flatMap((change) => change.keys).filter((key) => key !== "screensaver");
     const was = keys.filter((key) => prefs.has(key)).map((key) => [key, prefs.get(key, "")]);
     for (const [key] of was) prefs.remove(key);
     resetAppearance.quiet();
@@ -492,6 +507,9 @@
     rain: ["Rain", "Drops running down a window"],
     wander: ["Wander", "A broad pen, writing nothing"],
     drift: ["Drift", "Silk in slow air"],
+    contours: ["Contour lines", "A map of hills that wander"],
+    sand: ["Raked sand", "Grooves drawn around stones"],
+    marble: ["Marbled paper", "Inks on water, combed and stirred"],
   };
 
   //: The groups the cards stand in: what a style is made of says what it costs and what can be chosen in it.
@@ -632,7 +650,7 @@
 
   // --- the rest of the fold --------------------------------------------------------
   const BG_OWN = { "bg-hour": "hour", "bg-sky": "sky", "bg-year": "year", "bg-face": "face", "bg-colours": "colours", "bg-pace": "moves" };
-  const BG_KEYS = ["bg-style", "bg-motion", "bg-intensity", "bg-turn", "bg-mix", "bg-skip", ...Object.keys(BG_OWN)];
+  const BG_KEYS = ["bg-style", "bg-motion", "bg-lean", "bg-intensity", "bg-turn", "bg-mix", "bg-skip", ...Object.keys(BG_OWN)];
   //: **The press marks the card, and the rest waits for that to be painted** (L-general-5608; the owner's log, 2026-12-23:
   //: 150 to 330 ms a press, nearly all of it the page's layout, settled for the swap inside it). Pressed twice, the last counts.
   let choosing = 0;
@@ -766,5 +784,6 @@
     hint.classList.toggle("hidden", !text);
   }
 
-  Object.assign(window, { manualOverrides, renderAppearance, renderBgMotionHint, renderBgStyleGrid, renderGlassRows, renderProgressMotionHint, renderThemePresets, resetAppearance, toggleBgArt });
+  Object.assign(window, { manualOverrides, renderAppearance, renderBgMotionHint, renderBgStyleGrid, renderGlassRows, renderProgressMotionHint });
+  Object.assign(window, { renderThemePresets, resetAppearance, toggleBgArt });
 })();

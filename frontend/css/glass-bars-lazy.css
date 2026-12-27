@@ -27,6 +27,17 @@
     backdrop-filter: var(--bar-blur);
   }
 
+  /* **Under an open dialog the panes below stop blurring** (DESIGN.md, Glass: blur is spent once per place): the dim
+     covers them, and the dialog's own glass is the one layer left to redraw. */
+  &.modal-open :where(header#top-bar):is(header#top-bar, #status-bar, main, #phone-tab-dock),
+  &.modal-open :where(#status-bar):is(header#top-bar, #status-bar, main, #phone-tab-dock),
+  &.modal-open :where(main):is(header#top-bar, #status-bar, main, #phone-tab-dock),
+  &.modal-open :where(#phone-tab-dock):is(header#top-bar, #status-bar, main, #phone-tab-dock) {
+    --glass-filter: none;
+    --glass-filter-float: none;
+    --bar-blur: none;
+  }
+
   /* The map's dock is the head of its card (02-chat-graph.css): on the card's own tint, not the bars' ground, which at
      the Opacity dial's full was a black box on the card (the owner, 2026-12-26: "the glass in the graph top dock doesnt
      look right"). The blur smears a map panned under it, and the tint never falls under four fifths of itself, for the
@@ -116,6 +127,7 @@
   &[data-mode="dark"][data-glass-frost="on"] #graph-card::before,
   &[data-mode="dark"][data-glass-frost="on"] #tab-timeline > .card::before {
     background: color-mix(in srgb, white 6%, var(--card));
+    background-image: var(--glass-face); /* the shorthand took the grain off */
   }
 
   /* A dock stuck under its tab strip: one pane from the strip down to the dock's foot, on the layer that filled the gap

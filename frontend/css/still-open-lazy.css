@@ -87,6 +87,7 @@
    clamp is on the words inside it: on the button, its own padding showed a sliver of the fourth line. */
 .open-what {
   display: block;
+  border-radius: var(--radius-sm);
   width: 100%;
   height: auto;
   min-height: var(--target-min);

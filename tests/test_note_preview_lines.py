@@ -25,7 +25,9 @@ def test_a_clamped_card_collapses_its_blank_lines_and_an_open_one_does_not():
       const body = "a\\n\\n \\t\\n\\nb\\nc", entry = { id: 1 }, li = {}, content = { classList: { contains: () => clamped } };
       const renderNoteInline = {}, renderNoteText = (box, text) => drawn.push(text),
         searchHighlightTerms = () => [], footnoteMarks = (t) => t, noteRowGlance = () => {};"""
-    assert run(f"{fold}\n{draw}", stands, "fillContent(); clamped = false; fillContent(); return drawn;") == ["a\nb\nc", "a\n\n \t\n\nb\nc"]
+    text = source[source.index("function noteCardText(") :]
+    text = text[: text.index("\n  }\n") + 4]
+    assert run(f"{fold}\n{text}\n{draw}", stands, "fillContent(); clamped = false; fillContent(); return drawn;") == ["a\nb\nc", "a\n\n \t\n\nb\nc"]
 
 
 # INBOX 473: "increase the amount of lines or characters in a note that show

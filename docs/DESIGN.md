@@ -263,13 +263,27 @@ panels, `--shadow-lg` for dialogs and dragged cards. A shadow never changes in a
 
 An offset is `calc(var(--layer-*) + 1)` or `+ 2`, never a bare number above 2.
 
-**Glass** belongs to the Classic looks and is off by default. Where it is on, only what floats over moving content
-blurs, always through `--glass-filter`, never a page card. A surface has to read the same with glass off.
-A bar that sticks over a list, a toolbar and an unfolded sidebar use `--bar-ground` and `--bar-blur`
-(`glass-bars-lazy.css`): the same dials with a floor, because words pass right behind their words. The card that holds
-such a bar keeps its own glass on a `::before` layer, since a blur inside a blurred box smears nothing. A dock at the
-top of a card is that card's head, never a box in it: the card's corners, its tint (`--card`) and one hairline, on the
-Graph as in the Library.
+### Glass
+
+Glass belongs to the Classic looks and is off by default. A surface reads the same with glass off.
+
+- **Blur is spent once per place.** A surface blurs only if something moves behind it or it floats. At most six
+  blurred layers on a screen, none inside another, never a control, never a dim. Under an open dialog the page
+  stops blurring. Over still ground a card is tint and light alone.
+- **Three tiers:** `--glass-filter` (panes), `--bar-blur` with `--bar-ground` (bars over a scroller, a floor under
+  the dials, `glass-bars-lazy.css`), `--glass-filter-float` (the palette, windows, floating toolbars). No hand-written copy. A menu of rows is
+  opaque (`07-whiteboard-misc.css`, the one popover shell) and takes only the kind's rim.
+- **Four kinds, one material** (`glass-material-lazy.css`, `--pane-fill`, `--glass-rim`), told apart with the labels
+  hidden: Thick (milky, tinted by the accent, light pooled along the top, a shaded lower edge), Frosted (widest
+  blur, grain, matt rim), Light (thin, saturated behind, bright hairline), Clear (no frost, a lens rim, words on a
+  faint plate). The dials scale a kind; `data-glass-kind` is the nearest one to them (`glass-material.js`).
+- **A pane's light is a gradient, `--glass-face`**, never a blurred inner shadow: that is painted again over the whole
+  height of a tall pane on every scroll. A scene with no edge in it (`BG_ART_SOFT`) is not blurred at all.
+- **Glass controls** (`glass-controls-lazy.css`): one material with no blur (fill from `--card`, top light,
+  hairline, `--shadow-sm`). Rest, lit (pointer or focus, the light follows a mouse), pressed (sinks, light to the
+  lower edge), chosen (accent through the glass), disabled and the ring are each told apart.
+- A card that holds a sticky bar keeps its own glass on `::before`, since a blur inside a blurred box smears
+  nothing. A dock at the top of a card is that card's head, never a box in it.
 
 ## Focus and hover
 
@@ -396,7 +410,7 @@ What six kinds of product already taught the people who use this one, and the nu
 **HIG and Material 3.** Sheets rise from the bottom, dialogs are decisions. Sets: 44px targets under a finger, motion of
 120, 180 and 240ms.
 
-A reset of a whole settings page offers its sections to untick first, as `resetAppearance` does (settings-appearance.js). A pane's "Reset N changes" lists its changed rows the same way (`askSettingRows`, settings-rows.js).
+Every reset asks what to keep: it lists only what it would change, each to untick, and gives an Undo (`askReset`, reset-ask.js).
 
 ## Before you finish
 

@@ -969,8 +969,9 @@ def test_a_circle_is_a_face_a_colour_or_a_drawn_shape():
 
 # --- colour literals (UI_MODERNISATION Phase 13 decision 10) ------------------------
 
-#: The two files whose job is colour.
-COLOUR_HOMES = {"00-tokens-shell.css", "05-sidebars-themes.css", "palettes-lazy.css"}
+#: The files whose job is colour. The kinds of glass are colour tokens too, in a sheet of their own so that start-up does
+#: not carry them; the test below holds that file to tokens alone.
+COLOUR_HOMES = {"00-tokens-shell.css", "05-sidebars-themes.css", "palettes-lazy.css", "glass-material-lazy.css"}
 #: The literals still outside them, per file, as Brief 57 left them: a ratchet
 #: that only goes down. A file not named here may hold none.
 COLOUR_LITERALS_LEFT = {
@@ -1011,6 +1012,16 @@ COLOUR_LITERALS_LEFT = {
     #: `color-mix` of a token or of `white` over transparent: the same pixels.
 }
 COLOUR_LITERAL = re.compile(r"#[0-9a-fA-F]{3,8}\b(?![\w-])|\b(?:rgba?|hsla?)\(")
+
+
+def test_the_glass_sheet_writes_a_colour_only_as_a_token():
+    """It is a colour home for what it declares: a literal straight on a property is one no theme can reach."""
+    from tests._css_paths import CSS_FILES
+
+    path = next(p for p in CSS_FILES if p.name == "glass-material-lazy.css")
+    text = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
+    loose = [d.strip()[:80] for d in re.split(r"[;{}]", text) if COLOUR_LITERAL.search(d) and not d.strip().startswith("--")]
+    assert not loose, loose
 
 
 def test_colour_literals_live_in_the_two_colour_files():

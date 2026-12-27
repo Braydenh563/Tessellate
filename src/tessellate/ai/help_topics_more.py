@@ -202,17 +202,17 @@ MORE_TOPICS: list[dict] = [
         "id": "background-art",
         "keywords": (
             "animated background", "background animation", "moving background", "wallpaper", "background style", "fireflies",
-            "rain background", "lightest background", "background cost", "wander", "drift", "pen strokes", "paused background", "screensaver as a background", "lake background", "shuffle backgrounds", "rotate backgrounds",
+            "rain background", "lightest background", "background cost", "wander", "drift", "contour lines", "raked sand", "marbled paper", "marbling", "pen strokes", "paused background", "screensaver as a background", "lake background", "shuffle backgrounds", "rotate backgrounds",
         ),
         "body": (
             "Settings, Appearance, Animated background: Style has three groups of cards, lightest first in each.\n"
             "## Choose\n- Each card has a preview and its cost, Light, Medium or Heavy. Picking one turns the background on.\n"
-            "- Wander draws pen strokes that walk and fade; Drift is slow colour noise.\n- Nearly still ones, such as Clock faces, are drawn once a minute or less. Places, such as the lake, use the most power.\n"
+            "- Wander draws pen strokes that walk and fade; Drift is slow colour noise.\n- Contour lines is a map whose hills move, Raked sand a stone garden being raked, Marbled paper inks on water.\n- Nearly still ones, such as Clock faces, are drawn once a minute or less. Places, such as the lake, use the most power.\n"
             "- Shuffle backgrounds shows another each time the app opens, every 15 minutes, each hour or each day, from the ones you tick. Next background moves on now.\n"
             "- View background, or {keys:viewBackground}, hides all but the bottom bar. Exit, any key or a press brings the app back.\n"
             "- Draw another gives a new picture, Use as screensaver takes it there, and Reset to default undoes it all.\n"
             "## Tune\n- A place also has its hour, weather, season, colours and pace, and Clock faces has the face.\n"
-            "- Movement sets how much it moves, Intensity how strong it is, and Page background in Colour the colour under it.\n"
+            "- Lean with the mouse moves near things more than far ones.\n- Movement sets how much it moves, Intensity how strong it is, and Page background in Colour the colour under it.\n"
             "- Paused for 20 seconds (hidden window, idle, covered), it becomes a picture of itself until you come back.\n"
             "- Performance mode, Battery-efficient mode and Motion off all stop it."
         ),
@@ -270,7 +270,7 @@ MORE_TOPICS: list[dict] = [
             "- Also Density, Line spacing, Line width, Corner rounding, Zoom, Border style and Shadow intensity.\n"
             "- Note text has a face of its own, and so has Code (Courier New).\n"
             "- Text size, Density and Zoom carry a small screen: On this device only. Colours and fonts follow you.\n"
-            "## Effects\n- Effects & accessibility has Performance mode and Progress indicators; Glass has the kinds of glass, Opacity, Blur and Shine.\n"
+            "## Effects\n- Effects & accessibility has Performance mode and Progress indicators; Glass picks a kind first; Fine tune has Opacity, Blur and Shine.\n"
             "- It also has Motion (Follow the system, Always on or Off) and Interface animations with Reveal replies.\n"
             "- Interface animations are on by default, and Reveal replies covers replies no model wrote.\n"
             "- Motion off stills Atlas, the background art, the Graph and the whiteboard.\n"
@@ -1000,7 +1000,7 @@ MORE_TOPICS: list[dict] = [
             "- Once a day it says a line from your notes beside it (never a private one); clicks pass through it.\n"
             "- It keeps still when Fades only is on or Windows animation effects are off.\n"
             "## Click and right-click\n- Press it for a remark from your notes, Quick note (files wait as chips until Save) and Quick search.\n"
-            "- Also New reminder, Open today, Open Tessellate, Come here, Take a nap, Sit on a window, Hide for 10 minutes.\n"
+            "- Also New reminder, Open today, Open Tessellate, Come here, Go for a ride, its own trick, Take a nap, Sit on a window, Hide for 10 minutes.\n"
             "- Right-click it for Companion (Atlas masculine or feminine, your own or a saved one, summoned once).\n"
             "- Also Stay here or Roam, Activity (Calm, Lively or Still; only Lively takes trips).\n"
             "- Settings or Turn off are there too; settings keep it open.\n"
@@ -1620,7 +1620,7 @@ MORE_TOPICS.append({
         "- Drag or use the arrows on the square (Shift for bigger steps). Escape puts the old colour back.\n"
         "- On a phone, Done keeps the colour and Cancel puts it back. Back or a tap outside closes only the picker.\n"
         "## In lists of swatches\n"
-        "- More colours, last in the row, keeps any colour for a category, a note type, a cover or a diagram."
+        "- More colours, last in the row, keeps any colour for a category, a note, a note type, a Quick access tile, a bookmark, a cover or a diagram."
     ),
     "badge": {"label": "Appearance", "section": "appearance"},
 })

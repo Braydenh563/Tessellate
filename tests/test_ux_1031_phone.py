@@ -23,6 +23,8 @@ FITS_AT_390 = {
     "wb-template-kind",
     # Two words on the lock's card (2026-12-22): 343 of 343 px at 390, 273 of 273 at 320.
     "lock-forgot-kinds",
+    # The Glass sample's two words, a picture of tabs: 148 of 148 px at 390.
+    "glass-sample-tabs",
     "note-picker-sources",
     "doc-code-side-tabs",
     "wb-format-tabs",

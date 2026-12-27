@@ -119,6 +119,7 @@ const ctx = vm.createContext({
   },
   localStorage: { getItem: (k) => (k in store ? store[k] : null) },
   navigator: {},
+  CSS: { supports: () => false },  // no page colour is stored here
   Event: class {},
 });
 vm.runInContext(fs.readFileSync(process.argv[2], "utf8"), ctx);

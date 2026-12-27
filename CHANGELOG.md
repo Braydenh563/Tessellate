@@ -13,11 +13,20 @@ below). Versioning is `0.x` while the app stabilises.
 - Speed: spelling suggestions for a badly mistyped word come in about 40% less time, and Find in a document walks the text once for each search, not twice.
 - Speed: Profile, General, Search index, Personas and Account in Settings come in about half the time on a first visit (about 200 to 95 ms), as the other sections did (L-ui-modernisation-6800).
 - Speed: a large notebook's first page is answered in under half the time (3,000 notes: 2.0 s from 4.8): the start-up work goes on behind the lock screen, gives way to the page after it, and most sentences are passed over without the long search for a date (L-general-5706).
+- Capture on a wide window: the button that clears the title stands at the field's end again; a long title ran under it, and the writing box is as wide as the field (it stopped 260px short, or opened in the narrow column at the right).
+- Notes on a phone: a long category offered on a note is cut short on one line; it wrapped to two inside its chip.
+- Companion: your own character follows you to your other browsers (it was never sent), its menu edits it, the builder keeps the figure and Undo in view and leaves out parts the figure cannot wear, and a hat or an umbrella no longer hangs off the screen's edge or counts as empty space.
+- Settings: a search now lands on the exact row and opens the fold it is in, for every section ("companion" opened Themes; some rows were never landed on at all).
+- Settings kept with the app are sent whole or not at all: a value over 400 characters, such as a long custom CSS, was cut short.
 - Plan a day: a day left open past midnight offers a time still to come, a time offered for tomorrow keeps clear of tomorrow's meetings, and a late reminder says when it was due, today's by its hour.
 - Mind map: opening a map you laid out never moves it (one with nothing left on its left side was laid out again), and topics copied together with their parent paste as the same branch.
 - A background job (Housekeeping, an import) no longer opens the Activity panel over the page you are on: the status bar names it while it runs, and a press there opens the panel.
 - Still open: Undo of an added task no longer writes over what was typed into the Inbox note since; asking what is still open on something reads your notes, not the Guide; the 3D spiral's hours follow the 12 or 24 hour setting.
 - Notes: saved filters are there again after a reload (they came back only when one more was saved).
+- Speed: scrolling a long list costs half the style work (3,000 notes at 4x CPU, 12 wheel ticks: 553 ms from 1,160), since a scroll no longer works out the look of every row.
+- Speed: spelling suggestions for a badly mistyped word come in about 40% less time, and Find in a document walks the text once for each search, not twice.
+- Speed: Profile, General, Search index, Personas and Account in Settings come in about half the time on a first visit (about 200 to 95 ms), as the other sections did (L-ui-modernisation-6800).
+- Speed: a large notebook's first page is answered in under half the time (3,000 notes: 2.0 s from 4.8): the start-up work goes on behind the lock screen, gives way to the page after it, and most sentences are passed over without the long search for a date (L-general-5706).
 - Speed: work at a start runs one job at a time and waits while the app is answering you, and the dashboard's statistics are worked out once instead of twice (L-general-5706).
 - Speed: Settings is built while the pointer is on its way to the gear, so opening it takes half the work: longest wait at 4x CPU 73 ms from 193 (L-ui-modernisation-6800).
 - Speed: a press on Reminders no longer lays out its closed form (about 50 ms at 4x CPU), and a Graph left open can no longer keep redrawing itself: every frame the map asks of itself is counted and stops at a limit (L-general-6358, L-general-6359).
@@ -103,6 +112,16 @@ below). Versioning is `0.x` while the app stabilises.
 - A start no longer re-checks the whole search index: the repairs for older rows run once after an update or a crash (from 57 to 70 ms of every start to about 1 ms).
 - Restoring a backup: the page no longer reloads to the lock screen before it has said "Restored" and what came with it.
 
+- Settings, Glass: choose the kind first, from four cards of the glass itself; try it on real controls below; Opacity, Blur, Shine and Background intensity are under Fine tune.
+- Looks, listed once Show new looks is on: four glass themes, Ice, Smoke, Dew and Opal (a pearl edge in two hues), one for each kind of glass.
+- Glass: the dashboard's greeting and tiles wear the chosen kind, Frosted's grain covers the notes list in the dark, and Light has a pale sheet there that tells it from Clear.
+- Glass, in Settings: a pale window in light mode instead of a grey one with two white bands, a heading nothing reads through, a sample that shows the chosen glass, and no stray line over switches. High contrast now has no blur at all, as it says.
+- Library, under glass: the bar that sticks over the list blurs what passes behind it, so card titles no longer read through its words.
+- Glass: the side columns are blurred like the list between them, in every kind that blurs.
+- Glass: labels and quiet text stay readable at every Opacity and Blur setting, over the brightest and darkest background art; Settings keeps a little ground in light mode.
+- Glass controls: buttons, switches, search boxes, segmented switches and tabs are one glass now, with a light that follows the mouse, a press that sinks and an accent-tinted chosen state.
+- Glass: Thick, Frosted, Light and Clear now look like four different things, and blur is drawn only where something moves behind it, so pages with glass on scroll far lighter. Controls no longer blur and dialog dims are plain.
+- Colours: a Quick access tile, a note's own colour, a bookmark or folder highlight, selected words in a board text box, the laser pointer and your look's skin and hair take any colour (More colours), drawn as a shade that shows in light and in dark. A map can make its branch colours from one colour of your own.
 - Colours: one picker everywhere (accent, tabs, page background, board, quick sketch, documents' code): the app's colours, your last eight, any colour by eye, hex or RGB, the screen dropper where the browser has one, and Escape puts the old colour back. It says when a colour would be hard to read and offers the nearest shade that reads. Category, note type, cover and diagram colours can be any colour, text highlight is picked from swatches, and the companion's skin and hair are picked from the tones themselves.
 - Colours: a custom accent and page background save again (a broken kept value is dropped), "More colours" previews and saves once when you close it, a phone's picker is a sheet with Cancel and Done that Back closes by itself, and your own palette no longer flashes the default look on a new device.
 - Looks: "Build a scheme from one colour" now makes a whole palette, light and dark, that always reads, shown before you apply it and kept as Yours. It can take the colour from a picture (read on this computer only). A look can be copied as one line of text and pasted back, with Undo.
@@ -111,6 +130,23 @@ below). Versioning is `0.x` while the app stabilises.
 - Looks: on the twelve flat looks and your own, the mark keeps the accent's own strength, so the greens no longer glow.
 - Mind map: branches taper from thick to thin again, trunk to twig, in every look, in exports and in the Library's pictures.
 - Mind map: Branch line now has six line styles (tapered, even, dotted, dashed, double, hand-drawn) beside curved, elbow and straight, picked from small drawings for one line, its branch or the whole map; pointing at one tries it on the map.
+- Backgrounds and screensavers: a soft nebula with no cracks in it, gold light in teal water, Marbled paper follows the dark theme, marbled paper is combed through like the real thing, Watercolour has a sailing boat, a jar of flowers and hills that run off the foot of the sheet and a low lamp over it in the dark theme, snowflakes lie side by side, the sea floor has no gap in it, and mycelium branches instead of balling up.
+- City windows: the time stands in the sky, clear of the roofs; a tower could be behind the date.
+- Battery savers follow the window: turned or resized, each is made again for the new size. The time could be left off the side of a narrower window.
+- Settings, Appearance: Clear my changes says what it clears, and it and Reset theme can both be undone. Resetting the whole page no longer leaves a setting behind that only matched the look it was reset from.
+- Turning off Lean with the mouse levels a scene behind the page at once, not at the mouse's next move.
+- Animated backgrounds have depth: they lean away from the mouse, near things more than far ones. Settings, Appearance, Animated background has a switch for it, and it stays level when motion is reduced.
+- Three new animated backgrounds: Contour lines, a map of hills that slowly move; Raked sand, a stone garden that is always being raked; and Marbled paper, inks on water that are combed and stirred into another sheet each time.
+- A new screensaver, Atlantis: down the streets of a drowned city, another quarter each time, with a shoal round the towers and jellyfish for lanterns. By night the windows remember being lit, in a tide that crosses the city, and now and then the city stands for a moment as it was.
+- Two more screensavers. Marbled paper, a light one: inks combed on water, and a fresh sheet every few minutes. Window frost, a battery saver: ice ferns that grow in from the edges of a black pane and stop where they meet, round the patch where the time stands.
+- Screensavers: Koi pond, Pen strokes and Rain on the window are in their own colours. The rule that keeps words readable over the app's background had been dimming them. Each new page of Pen strokes is another page, not the last one in another ink.
+- Screensavers: the time and date stay easy to read as the ground goes by. What is under them is looked at every five seconds instead of once a minute, near things too, and the shade behind the date's first letters is whole.
+- A new screensaver, Above the Earth: a space station's round window with the real coasts, towns and moon, and day and night where they are now.
+- A new screensaver, Train window: a seat in an old carriage with a lamp and tea, and the land going by, with tunnels and other trains. Each journey is another: farmland, a coast with a lighthouse, mountains, a desert or the edge of a city, in one of four carriages.
+- Rain on the window looks out on a street, a harbour, a garden with strings of lights or a high city, and Galaxy and brain starts as orbits, a spiral, a barred spiral, a ring, a cluster or two galaxies meeting. Deep water is a clear lagoon, open blue, green, violet or gold, and begins at another reef, wreck or ruin: another each time.
+- Redrawn backgrounds: Rain has a town's lights behind the glass, Ripples starts with rain on it and light on its bed, Constellation has a soft river of dust and more, brighter stars, Mycelium spreads out where it used to wind into balls, Microbes are larger, and fallen leaves lie apart. The moon's seas run together as they do in the sky, and the Watercolour jar holds flowers with stalks.
+- Night hill: the northern lights lean and have soft rays, and after the computer takes the drawing away nothing is drawn until all of it is back.
+- Settings: every reset asks what to keep. "Reset N changes", "Reset appearance" and the background, screensaver, shortcuts, model, search and address resets list only the changed sections, under the page's own headings, with how many changes each has; one changed setting goes straight back with Undo.
 - Mind map: no box is drawn across the outer topics any more (it was the browser's focus ring round the lines), and a boundary leaves more room round its topics.
 - Mind map: arrowheads are one steady size, and dotted lines and arrowheads are in the exported picture.
 - Mind map: Enter on a toolbar button presses it instead of adding a topic; a copied topic is pasted once, under the selected topic, with its look and line.
@@ -241,6 +277,8 @@ below). Versioning is `0.x` while the app stabilises.
   back exactly what was there. A name is found with either apostrophe, its accents typed either way, part of it in bold, and in Chinese or Thai.
 - Speed: after you unlock, the notes that filing compares with are read ahead of the other start-up work, and contacts from before are joined to their notes
   right after, not minutes later. A note saved in the first seconds still waits for the rest of that reading.
+## [Unreleased]
+
 - Mind map: double-clicking a short line asks for its label again; the grips at its ends no longer swallow it.
 - Mind map: a map small enough to fit opens in the middle of the screen instead of under the toolbar (L-mindmap-6402).
 - Mind map: a new map grows both ways from the centre, so a big one stays readable (to the right on a phone); maps you already have keep their layout (L-mindmap-6654).
@@ -265,9 +303,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Promises: a guess is asked about once only. One you have seen and left is not asked again after that day (it came back at every visit for two months), and the row says when you wrote it.
 - Predictions: Promises notices a guess by its shape (how sure you are, a claim about what is to come, when it can be told) rather than by a list of words, so far more of the ways people put one are found; one with no day is asked about after three months (L-world-class-2443).
 - Promises: a promise or guess added to an old note counts from the edit that added it, or from the date written beside or above it, not from the day the note began (L-world-class-8550).
-- Settings: "Reset N changes" on a settings page now lists them first, so you can untick the ones to keep.
 - Settings: Undo after resetting several settings at once puts all of them back, not one.
-- Atlas: "Motion at rest: Always alive" moves more lightly after 30 seconds without input (main thread at rest on the Graph, 4x slow-down, about 680 ms a second before and 470 after) and is whole again on your first move, key or touch.
 - Lag: after the first sign-in since the app started, the greeting, the day line and the filing model's warm-up wait two minutes before they ask your model, run one at a time and stop the moment you ask something (three model calls in the first 40 seconds before, none after).
 - Contacts: the link offered for a typed name stays out of code and markup, offers a name that is also an everyday word only where it reads as a name, and works with a phone's suggested words and in comment replies.
 - Contacts: the offer is reached with Alt+Enter, shown on it and rebindable; Tab indents as before. Pressing it in a board comment no longer closes the comment.
@@ -316,6 +352,23 @@ below). Versioning is `0.x` while the app stabilises.
 - Questions: one can be marked answered without naming a note.
 - Reminders: undoing a ticked promise gives back the reminder its box took with it.
 - Tasks: `#someday` on one tick box parks that box only. It tagged the whole note, so every task in it was parked.
+- Desktop companion: a figure with big ears, wings, claws or a tail is drawn whole in its small window; its edges were cut off before.
+- Companions: 73 kinds of creature are redrawn so each reads at a glance, down to the small round picture: a pig with folded ears, a snake with coils and one tail, a crab with real claws, an octopus and a kraken with tentacles, a shark, a sheep in its wool. A saved figure keeps every pick and gets the better body; people and costumed figures are as they were.
+- Companions: a tentacle, a claw, a tail and a sloth's long arm hold a mug, a rod or a cookie at their own tip, beside the face; they crossed the eyes, and the mug hung in the middle of the arm. A crab's eyes stay on their stalks when it looks about.
+- Companions: a frog's eyes sit in the bulges on its head; a raccoon's eyes show on its mask at every size, and a robot's face lights up in every mood; a genie's tail comes out from under its waistcoat. A name that says robot and something worn on the head ("Robot chef") draws a robot wearing it.
+- Your look and the companion: Draw changes only the parts your words name, where it replaced the whole figure, and understands "no hat", "not a wizard" and "without glasses". A costume takes the place of the parts it brings. Undo goes back a step at a time through Draw, costumes, parts and Shuffle. A creature can be any colour ("a blue fox", "make him green"), and None now takes off a dragon's wings and the cool mood's shades.
+- Settings, Appearance: the outline round the focused control at the right edge of a section is drawn whole; it was cut off.
+- Names: a dice button gives a random name, beside your name in Settings, Profile and on the welcome, beside your companion's name and a saved companion's, and beside a new persona's. A companion's name suits what it is, and Undo brings back one you typed.
+- Settings: Undo of a setting shows the old value in its field again at once. The value was put back, but the page in front kept showing the other.
+- Atlas on "Always alive": after 30 seconds without a press it breathes, sways and blinks in a lighter way that costs about as little as "Still when idle", and your next press brings the full motion back.
+- Companions: on Chat, the companion never rests over a message, its picture, its sources or a button, and when it hangs from the top bar its hands are whole.
+- Companions: Atlas and your own companion let go of what they were doing gently. Getting up from a book, a beanbag or a kneel used to start with a jerk.
+- Companions: your own companion now does things too. It makes tea, writes in a journal, fishes, knits, waters a plant, sketches, blows bubbles, chases a firefly, conducts, sneezes, hiccups, juggles, reads a map, plays a game, balances on a ball, floats in a ring, chases its tail and more, 45 in all, each with its own props drawn for its figure.
+- Your look and the companion: far more a figure can be. 46 costumes from myth, story and work, 30 more kinds of creature, and new hair, clothes, hats, held things, beards, marks, shoes and colours. Describe yourself draws what you type ("a fox samurai with a lantern") without a model, and Shuffle now dresses a figure in things that go together and keeps what you picked. Every face already saved draws as it did, without the pale line that ran across its hair.
+- Companions: a figure made from a name has a life of its own. It glances, tilts, breathes, blinks and flicks its tail between acts, by its mood and kind; each costume, creature and held thing has a trick (lightning, foxfire, a guitar riff); 17 rides carry it a long way (a broom, a board, a wave, a paper plane; Atlas takes an open book); and a rabbit hops where a penguin waddles. Tricks and rides each have a switch under What it does on its own.
+- The desktop companion lives as the one in the app does: the same 17 rides, each figure's own trick, walk, looks and favourite things to do, read from the app's own tables. Right-click it there for Go for a ride and its trick by name; in the app, right-click for Go for a ride. Atlas takes its book, a paper plane, a leaf or a carpet there too.
+- Companions: when your companion changes its face in the middle of a wave, a walk or a dance, the move goes on instead of starting over with a jerk.
+- Atlas: moods are told apart by face and by pose (hands to the heart, at the hips, a raised fist), five new ones for real moments (writing a while, Good answer, a big import or a month's streak, a late evening, after a throw), three still acts (bow, listen, bask), and the sleeping z reads on the dark page.
 - Digest: says each thing once, and a job you ticked off is told as done, not as something you still need to do. Without a model it is written afresh each time the Dashboard opens.
 - A `⋯` button that opened its menu shuts it on the second press, everywhere.
 - The Guide: Atlas's small picture is its head and shoulders, without rings across the face. A notice stands beside the Guide, and its close button works whenever you can see it.
