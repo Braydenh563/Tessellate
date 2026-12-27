@@ -420,6 +420,7 @@
 
   async function load() {
     const seq = (view.seq += 1);
+    view.behind = false;
     let reply;
     try {
       reply = await read(view.kind, view.shown);
@@ -462,8 +463,23 @@
 
   //: How much waits, on the tab while the reminders stand under it.
   async function count() {
+    view.behind = false;
     drawHead(await read("", 1));
   }
+
+  //: **A write from anywhere else** (Done in the bell, a tick in a note) left the old number on the tab
+  //: (L-ui-modernisation-12453). This list's own acts read again by themselves, so they are not read twice; a row with
+  //: the focus in it is not redrawn from under it.
+  async function follow() {
+    if (!view.behind || !$("reminders-views").checkVisibility()) return;
+    const busy = $("still-open").classList.contains("hidden") || $("still-open-groups").contains(document.activeElement);
+    await (busy ? count() : load());
+  }
+  document.addEventListener("notebook-written", () => {
+    view.behind = true;
+    clearTimeout(view.following);
+    view.following = setTimeout(() => follow().catch(() => {}), 400);
+  });
 
   function show() {
     init();

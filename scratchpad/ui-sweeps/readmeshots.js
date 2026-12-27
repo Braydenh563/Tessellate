@@ -523,7 +523,7 @@ async function stage(page, shot) {
       await page.waitForTimeout(700);
       //: Typed: the palette is commands and places (INBOX 666), so a word
       //: that reaches several commands, and the hand-off to Find anything.
-      await page.fill('#palette-input', 'new').catch(() => {});
+      await page.fill('#finder-input', 'new').catch(() => {});
       await page.waitForTimeout(1500);
       break;
     case 'features':

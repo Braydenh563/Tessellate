@@ -253,9 +253,9 @@
     blend.watch(page, { attributes: true, subtree: true, attributeFilter: ["class"] }, draw);
     //: A list's name stands over it, not before it on its line, so it needs no colon.
     const named = () => {
-      for (const word of page.querySelectorAll(":scope > .recent > span:first-child, #ask-followups > span:first-child")) if (word.textContent.endsWith(":")) word.textContent = word.textContent.slice(0, -1);
+      for (const word of page.querySelectorAll("#ask-followups > span:first-child")) if (word.textContent.endsWith(":")) word.textContent = word.textContent.slice(0, -1);
     };
-    for (const list of [$("suggested-questions"), $("recent-questions"), $("ask-followups")]) blend.watch(list, { childList: true }, named);
+    blend.watch($("ask-followups"), { childList: true }, named);
     named();
     blend.watch(results, { childList: true, subtree: true }, () => (soon ||= setTimeout(settle, 120)));
     //: The heading says the question, so the box is free for the next one.

@@ -529,7 +529,8 @@ async function bulkDeleteLibraryBoards() {
   };
   if (deleted) {
     const action = pushUndo(`Deleted ${nounCount(deleted, "board")}`, move(false), move(true));
-    toastAction(`Moved ${nounCount(deleted, "board")} to the bin.`, "Undo", async () => {
+    await lazyScript("/js/status-late.js");
+    toastAction(`Moved ${nounCount(deleted, "board")} to the bin.${await remindersStay(binned)}`, "Undo", async () => {
       settleUndoFromToast(action);
       await move(false)();
     }, { also: GO_TO_BIN });

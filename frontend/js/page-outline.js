@@ -107,7 +107,7 @@
     "timeline-cal-loading": [{ h: 0, n: 1 }, { h: 0, n: 1 }],
     "timeline-feed": [{ h: 99, x: 6, y: 6, gap: 1 }, { h: 99, x: 6, y: 6, gap: 1 }],
     "reminder-groups": [{ head: 18, h: 59, y: 26 }, { head: 18, h: 59, y: 26 }],
-    "tasks-list": [{ h: 137, gap: 8 }, { h: 153, gap: 8 }],
+    "tasks-list": [{ h: 119, gap: 8 }, { h: 147, gap: 8 }],
     "questions-list": [{ h: 90, gap: 8 }, { h: 90, gap: 8 }],
     "promises-sides": [{ h: 165, min: 450, gap: 13 }, { h: 237, gap: 13 }],
     "log-list": [{ h: 44, x: 8, y: 8 }, { h: 98, x: 8, y: 8 }],

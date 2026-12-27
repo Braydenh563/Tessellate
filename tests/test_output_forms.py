@@ -93,8 +93,8 @@ def test_chat_with_no_model_runs_the_read_and_sends_the_chart(ai_client, fake_ol
     events = _stream(ai_client, "list my tags")
     assert next(e for e in events if e["type"] == "meta")["raw_results"] == []
     answer = "".join(e.get("delta", "") for e in events if e["type"] == "answer")
-    #: Every tag named while they are few (INBOX 1357, class I), most used first.
-    assert answer.startswith("You have three tags: #health (2), "), answer
+    #: Every tag named while they are few (INBOX 1357, class I), most used first, each a link (the tables' reader, L-chat-3660).
+    assert answer.startswith("You have 3 tags, most used first:") and "tag=health), 2 notes" in answer.split("\n")[2], answer
     charts = [e["chart"] for e in events if e["type"] == "chart"]
     assert charts and charts[0]["by"] == "tag" and charts[0]["total"] == 4
     table = "".join(e.get("delta", "") for e in _stream(ai_client, "what reminders do I have") if e["type"] == "answer")

@@ -1771,7 +1771,7 @@ function singleKeysOn() {
       const held = window.getSelection();
       const range = held?.rangeCount ? held.getRangeAt(0).cloneRange() : null;
       early = window.findEarly = { returnFocus: document.activeElement, selection: String(held || ""), range };
-      input.onkeydown = (e) => e.key === "Enter" && (e.preventDefault(), (early.enter = true));
+      input.onkeydown = (e) => { if (e.key === "Enter") e.preventDefault(), (early.enter = true); }; //: braces: a handler's false drops the key
       input.value = words;
       overlay.classList.remove("hidden");
       input.focus();

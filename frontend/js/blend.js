@@ -398,9 +398,7 @@ blend.quick = (row, rule) => {
   rule();
   for (const item of document.querySelectorAll("#dash-quicklinks .menu-item")) row(item.querySelector("i")?.className || "", item.textContent.trim().replace("quick access", "this list"), item);
 };
-//: A question asked before is a row of its own, not a chip; the Library's list of places is beside its side pane too, so
-//: that pair needs a wider window.
-window.blendAsked = 120;
+//: The Library's list of places is beside its side pane too, so that pair needs a wider window.
 window.blendPair = "(min-width: 1100px)";
 //: The one thing a page makes stands at the box's end; where it has none, that is a note.
 blend.makes = (here, main, own) => {

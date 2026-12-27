@@ -29,7 +29,8 @@ from tests.test_status_bar_grammar import _parsed
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "frontend" / "index.html"
 
-#: The status bar's drawn doorways: Find anything, the clock and the menu that ends the zone. The rest carry
+#: The status bar's drawn doorways: the Guide, Find anything and the menu that ends the zone (the clock
+#: is a fact and stands in the state zone). The rest carry
 #: `data-tuck`: a row of that menu until they have news (7 stood here before they folded). Never raise it.
 TOOLS_ZONE_MOST = 3
 #: The controls index.html declares in Chat's dock row before the More menu (the skills button and the voice pill

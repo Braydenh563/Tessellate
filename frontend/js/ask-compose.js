@@ -1005,8 +1005,7 @@
     //: a "You asked:" line above the answer said it twice (INBOX 1301).
     if (preset != null) questionBox.value = question;
 
-    // A new answer is coming: hide the chips and the per-answer buttons until it lands.
-    $("suggested-questions").classList.add("hidden");
+    // A new answer is coming: hide the per-answer buttons until it lands (its panel puts the starters away, ask-starters-lazy.css).
     hide("copy-btn", "speak-btn", "ask-answer-more");
     //: Regenerate stays and shows the ring while it runs (INBOX 1423).
     const retryBtn = $("retry-btn");

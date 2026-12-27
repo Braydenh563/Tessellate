@@ -82,11 +82,17 @@ onSurface("library", () => {
     // menu deletes it. Saying which is which in the confirmation matters, 
     // "delete" means recoverable for a note and permanent for one already binned.
     const permanent = chosen.filter((i) => i.kind === "archived").length;
+    //: Asked before anything goes: a purge unlinks a note's reminders, so none could be counted after it.
+    const forGood = chosen.filter((i) => i.kind === "archived" && binRoutes(i).noun === "note").map((i) => i.id);
+    await lazyScript("/js/status-late.js");
+    const unlinked = await remindersStay(forGood, true);
+    const stays = await remindersStay(chosen.filter((i) => i.kind === "note").map((i) => i.id));
     const ok = await confirmDialog(
       `Delete ${nounCount(chosen.length, "item")}?\n\n` +
         (permanent
           ? `${permanent} of them ${permanent === 1 ? "is" : "are"} already in the bin and will be deleted for good.`
-          : "Notes, documents, pictures and files go to the bin. A chat leaves the Library, and Undo brings it back.")
+          : "Notes, documents, pictures and files go to the bin. A chat leaves the Library, and Undo brings it back.") +
+        unlinked
     );
     if (!ok) return;
     // Same fix as library-bulk-restore just above: a per-item failure used to
@@ -144,7 +150,7 @@ onSurface("library", () => {
         }
       );
     }
-    if (deleted) toast(`Deleted ${nounCount(deleted, "item")}.`);
+    if (deleted) toast(`Deleted ${nounCount(deleted, "item")}.${stays}`);
     const failed = chosen.length - deleted;
     if (failed) toast(`${nounCount(failed, "item")} couldn't be deleted.`, true, { action: ["Reload the list", loadLibrary] });
     loadLibrary();

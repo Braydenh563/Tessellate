@@ -194,6 +194,9 @@ with its owner named in the entry.
    07:40Z: "other than that please go ahead with the new design. push to finish everything left open" (hub 24: the new design is approved; L-ui-modernisation-12053)
    07:41Z: "also I dont like this in the ask tab" (a picture of Try asking centred over Ask again on the left, nine boxes) (hub 24: L-general-12852)
    07:43Z: a log of a Windows start (kept out of the repo) (hub 24: L-general-12900, 12901, 12902)
+   09:28Z: "What's thw update?? How much is left?" (hub 25: answered with the count, 117 open and 15 partly, 94% of the week used)
+   09:35Z: "Try to round everything currently being worked on off for when I reach 98/99% usage. Then we'll continue everything when it resets" (hub 25: both hubs and every worker told; nothing new starts, every branch is pushed with what it still needs)
+   09:38Z: "Don't cut anything short though and do everything properly. Please get everything in pr399 if possible. Impress me and keep progressing" (hub 25: what is in flight is finished, reviewed and landed in #399; no new rows before that)
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even

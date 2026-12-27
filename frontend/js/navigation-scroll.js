@@ -366,12 +366,12 @@ let overlayReturnFocus = null;
 // picked up by the same observer watching <body> for added nodes.
 // `.lightbox` is the same idea under a different class (it's built at runtime
 // rather than living in index.html), so it locks the page too.
-const OVERLAY_SELECTOR = ".modal-overlay, .lightbox, #sketch-overlay, #improve-overlay";
+const OVERLAY_SELECTOR = ".modal-overlay, .lightbox, .lock-overlay[aria-modal], #sketch-overlay, #improve-overlay";
 
 function syncScrollLock() {
   window.liftOpenedDialogs?.(); // status-late.js
   const anyOpen = [...document.querySelectorAll(OVERLAY_SELECTOR)].some(
-    (el) => !el.classList.contains("hidden") && el.isConnected
+    (el) => !el.classList.contains("hidden")
   );
   document.documentElement.classList.toggle("modal-open", anyOpen);
 }

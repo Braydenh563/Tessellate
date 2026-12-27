@@ -17,13 +17,13 @@ const FIX = JSON.parse(fs.readFileSync(path.join(__dirname, '../../tests/fixture
 const WIDTH = Number(process.env.WIDTH || 1440);
 const phone = WIDTH < 600;
 
-const FIELD = { reminder: '#reminder-magic', note: '#quick-note-text', meeting: '#meeting-new-title', palette: '#palette-input' };
+const FIELD = { reminder: '#reminder-magic', note: '#quick-note-text', meeting: '#meeting-new-title', palette: '#finder-input' };
 
 async function openSurface(page, surface) {
   await page.evaluate(async (s) => {
     document.querySelectorAll('[data-sheet] .sheet-close, [data-sheet] [aria-label="Close"]').forEach((b) => b.click());
     if (document.getElementById('quick-note')?.open) document.getElementById('quick-note').close();
-    if (!document.getElementById('palette-overlay').classList.contains('hidden')) closePalette();
+    if (!document.getElementById('finder-overlay').classList.contains('hidden')) closeFinder();
     if (s === 'reminder') { await switchTab('reminders'); openReminderCompose(); }
     if (s === 'note') await openQuickNote();
     if (s === 'meeting') await openNewMeeting();
@@ -107,7 +107,7 @@ async function score(page) {
     let ok = false;
     let chipOk = true;
     if (row.surface === 'palette') {
-      const first = await page.evaluate(() => document.querySelector('#palette-list [role="option"], #palette-list li:not(.palette-group-header)')?.textContent.trim() || '');
+      const first = await page.evaluate(() => document.querySelector('#finder-results [role="option"], #finder-results li:not(.palette-group-header)')?.textContent.trim() || '');
       got.first = first;
       if (!e.act) ok = !/^Remind you/.test(first);
       else {

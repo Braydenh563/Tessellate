@@ -654,9 +654,14 @@ class Pool:
         ones have finished, or at `deadline` seconds, yielding whether the pool
         was idle by then. A restore swaps the database file inside it (audit
         1028 K19: a job still writing went to the old file, or failed on the
-        disposed engine). Queued jobs run when the block ends."""
+        disposed engine). Queued jobs run when the block ends. A warm-up is
+        asked to stop, and no job stands aside for requests while it lasts
+        (`wanted_idle`): the restore is one, and each waited for the other."""
         with self._lock:
             self._open.clear()
+            warming = [job for job in self._running.values() if job.kind == "warm"]
+        for job in warming:
+            job.stop()
         try:
             end = time.monotonic() + deadline
             while self.running_count() and time.monotonic() < end:
@@ -1071,6 +1076,11 @@ def enqueue(
     **kwargs: object,
 ) -> int:
     return pool().enqueue(kind, func, *args, name=name, dedupe_key=dedupe_key, **kwargs)
+
+
+def wanted_idle() -> bool:
+    """Whether something waits for the running jobs to end (`Pool.held`)."""
+    return _default is not None and not _default._open.is_set()  # noqa: SLF001
 
 
 def pending() -> list[dict]:

@@ -288,16 +288,6 @@ watchBackups.say = (check) => {
   });
 };
 
-//: Every import: says what was cut, or that the words are already held (L-general-8512).
-toast.importFile = async (path, init) => {
-  const made = await apiJson(path, init);
-  const cut = made.truncated ? `${toastName(made.title)} cut to ${made.kept_chars?.toLocaleString("en")} characters.` : made.encoding_note;
-  cut && toast(cut, "info");
-  const was = made.already_here;
-  was && toastAction(`Already in Documents: ${toastName(was.title)}`, "Open", () => openDocumentFromNote(made.id));
-  return made;
-};
-
 //: **From one design to the other.** They are two sets of files (theme-boot.js), so the page is read again, at an address
 //: that names neither: `?design=` there would win over the switch.
 prefs.design = (to) => {

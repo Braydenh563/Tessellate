@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import re
 from datetime import timedelta
 
 import pytest
 
 from tessellate.core.database import DerivedFact, Entry, Reminder
+from tests._app_js import frontend_text
 from tests._clock import SUITE_NOW, pin_clock
 
 
@@ -157,3 +159,19 @@ def test_a_question_in_an_archived_note_is_not_open_here(client, session, write)
     _ask(session, write("Where is the key?", archived_at=SUITE_NOW), "Where is the key?")
     _ask(session, write("Where is the lock?"), "Where is the lock?")
     assert _whats(_read(client), "asked") == [("question", "Where is the lock?")]
+
+
+def _fn(source: str, name: str) -> str:
+    return re.search(rf"^( *)(?:async )?function {name}\(.*?^\1\}}", source, re.S | re.M).group(0)
+
+
+def test_the_tabs_count_follows_a_write_from_anywhere():
+    """L-ui-modernisation-12453: Done pressed in the bell left the tab's number as it was. A write anywhere reads it again,
+    once: a read the list made for its own act answers for that write."""
+    source = frontend_text("still-open.js")
+    heard = source[source.index('addEventListener("notebook-written"') :]
+    assert "view.behind = true" in heard[:200] and "follow()" in heard[:300]
+    follow = _fn(source, "follow")
+    assert "!view.behind" in follow and "count()" in follow and "load()" in follow
+    for name in ("load", "count"):
+        assert "view.behind = false" in _fn(source, name), name

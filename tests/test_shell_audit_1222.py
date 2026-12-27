@@ -33,7 +33,7 @@ def test_the_markdown_preview_names_the_files_it_leaves_out() -> None:
     data = (JS_DIR / "settings-data.js").read_text(encoding="utf-8")
     assert "markdownPreview(chosen, status, zips, inside, skipped)" in data
     sheet = (JS_DIR / "app-import.js").read_text(encoding="utf-8")
-    assert '"is not Markdown"' in sheet and "left.textContent = [skipped, " in sheet
+    assert '"is not Markdown"' in sheet and "left.textContent = [skipped, named, no]" in sheet
 
 
 def test_a_new_document_moves_the_address_off_the_old_one() -> None:
