@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A preview opened over the page (a citation's, an earlier note's) closes on Back before anything else moves, and its "Matched on" words wrap instead of being cut off on a phone.
 - Earlier notes like this one: Back after "Open note" returns to the note you were writing, a count beside Save takes you to a list below the fold (phones, touch laptops), and words such as "came" no longer match two notes.
 - Every "Linked" notice has its own Undo, which works with a sheet open over the header.
 - A server that comes back is noticed within 5 seconds, not up to half a minute, and the status follows at once.
