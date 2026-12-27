@@ -1868,36 +1868,6 @@ def related(session: Session, entry_id: int, k: int = 10) -> list[tuple[int, flo
     return matrix.top_k(matrix.rows[position], k, exclude=int(entry_id))
 
 
-def vectors_by_id(session: Session, only: set[int] | None = None) -> dict[int, "np.ndarray"]:
-    """Every vector the matrix holds, as `{entry_id: unit vector}`.
-
-    For the three whole-notebook features that genuinely do need all of them
-    at once (link suggestions, tensions, the graph's similarity edges): they
-    compare every pair, so there is no top-k to take. What they no longer do
-    is *re-read and re-parse* the blobs: each was selecting every
-    `EmbeddingRecord` row and calling `bytes_to_vector` on it, per request,
-    for data this process already has in one array.
-
-    Rows are unit-normalised, which is what `embeddings.similar_pairs` does to
-    them first thing anyway.
-    """
-    backend = _backend_id()
-    if backend is None:
-        return {}
-    # `current_matrix`, not `_live_matrix`: these compare every pair and the
-    # two in `routes_entries` are cached on the matrix's version, so a vector
-    # a bulk delete took out of the table has to leave here too, or the cache
-    # would go on suggesting a link from a note's old text.
-    matrix = current_matrix(session, backend)
-    if matrix is None:
-        return {}
-    return {
-        entry_id: matrix.rows[position]
-        for entry_id, position in matrix.position.items()
-        if only is None or entry_id in only
-    }
-
-
 #: `{threshold: ((matrix key, matrix version), pairs)}`. One slot per
 #: threshold, not an LRU, for the reason `entry.graph_cache.cached` gives: only the
 #: current vector set is ever asked for. Two thresholds are in use (link

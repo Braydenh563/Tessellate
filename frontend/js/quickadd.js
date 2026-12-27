@@ -1,6 +1,7 @@
 // quickadd.js: one grammar for every field where a dated or tagged thing is
 // typed (CHAT_PLAN decision 50, Brief 66): the quick note sheet, the reminders
-// box, the new meeting's title, the timeline's search and the palette.
+// box, the new meeting's title and the palette. The timeline's search reads its own
+// range (`timelineSearch`, timeline-scrubber.js), as Find does.
 //
 // The reading is the server's (`GET /read`, ai/reading.py, decision 47); this
 // file never reads language itself (tests/test_one_reader.py). It draws what
@@ -11,7 +12,7 @@
 // show and every field does what it did before.
 //
 // Lazy (lazy-entries.js `LAZY_MODULES.quickAdd`, fetched a few seconds after boot):
-// the reminders box and the timeline's search are attached when it loads,
+// the reminders box is attached when it loads,
 // the quick note, meeting and palette fields when they open.
 
 (() => {
@@ -37,7 +38,6 @@
     note: ["date", "time", "datetime", "duration", "recurrence", "tag"],
     meeting: ["date", "time", "datetime", "person"],
     event: ["date", "time", "datetime", "range", "duration", "recurrence", "alert", "person"],
-    timeline: ["date", "range"],
     palette: ["date", "time", "datetime", "duration", "recurrence", "alert", "tag", "person", "place"],
   };
   //: Kinds whose words leave the title when their chip is on ("dentist friday
@@ -168,6 +168,13 @@
   function qaChipWords(span) {
     //: The icon already says "tag", "person" or "place": the chip is the name.
     if (["tag", "person", "place"].includes(span.kind)) return qaChipValue(span);
+    //: A clock is written the way Settings says (the server's own words are 24-hour), its note kept.
+    const clock = (span.kind === "time" || span.kind === "datetime") && qaDateTime(span.value);
+    if (clock?.time) {
+      const at = clockOptions.day(new Date(`2000-01-01T${clock.time}`), { hour: "numeric", minute: "2-digit" });
+      const note = /\s\(.*\)$/.exec(String(span.read_as || ""))?.[0] || "";
+      return `${clock.date ? `${qaDayWords(clock.date)} at ` : ""}${at}${note}`;
+    }
     if (span.read_as) return String(span.read_as);
     if (span.kind === "date") return qaDayWords(qaDateTime(span.value).date || span.text);
     return String(span.text || "");
@@ -371,7 +378,6 @@
     }
     if (allOn && typeof own.recurring === "string" && qaRecurring(own.recurring)) slots.recurring = qaRecurring(own.recurring);
     quickAddAttach.edit?.apply(state, slots);
-    if (slots.date && !slots.range && state.surface === "timeline") slots.range = { start: slots.date, end: slots.date };
     //: The words less the read spans (end first, offsets stay true) and any joining word left hanging ("pay rent on the"), or the reading's own title.
     //: Overlapping spans ("every friday" and "friday at 4pm") are cut as one.
     const runs = [];
@@ -476,6 +482,8 @@
     if (!text) {
       status.classList.add("error");
       status.textContent = "Type what to remind you of first, like “pay rent on the 1st at 9am”.";
+      //: Words typed are the answer to it.
+      input.addEventListener("input", () => { status.classList.remove("error"); status.textContent = ""; }, { once: true });
       input.focus();
       return;
     }
@@ -525,6 +533,7 @@
     line.classList.remove("hidden");
     control.setAttribute("aria-invalid", "true");
     control.setAttribute("aria-describedby", "reminder-form-error");
+    for (const on of ["input", "change"]) control.addEventListener(on, reminderFormClear, { once: true });
     control.focus();
   }
 
@@ -588,26 +597,6 @@
     setDue(defaultDueValue());
     for (const mark of ["dueByHand", "dueFromWords"]) delete $("reminder-compose").dataset[mark];
     reminderComposeSheetClose?.();
-  }
-
-  //: The timeline's search: Enter with a day or a window read turns it into
-  //: the timeline's own range (the From and To fields), and the box keeps the
-  //: rest of the words as its filter.
-  async function qaTimelineEnter(event) {
-    if (event.key !== "Enter" || event.isComposing) return;
-    const field = event.currentTarget;
-    const slots = await quickAddSlots(field);
-    if (!slots?.range) return;
-    event.preventDefault();
-    const days = $("timeline-days");
-    days.value = "custom";
-    days.dispatchEvent(new Event("change"));
-    $("timeline-start-date").value = slots.range.start;
-    $("timeline-end-date").value = slots.range.end;
-    $("timeline-end-date").dispatchEvent(new Event("change"));
-    field.value = slots.title;
-    quickAddClear(field);
-    field.dispatchEvent(new Event("input"));
   }
 
   //: The palette's first row when the reading is an act (decision 50: "remind
@@ -715,12 +704,6 @@
     quickAddAttach($("reminder-text"), "reminder", { after: $("reminder-text").closest(".field"), onSlots: (slots) => quickAddAttach.edit.dueFromWords(slots) });
     for (const id of ["reminder-text", "reminder-date", "reminder-time"]) $(id).addEventListener("input", reminderFormClear);
     $("reminder-date").min = toLocalInputValue(new Date()).slice(0, 10);
-  });
-
-  onSurface("timeline", () => {
-    const search = $("timeline-search");
-    quickAddAttach(search, "timeline", { after: search.closest(".search-field") || search });
-    search.addEventListener("keydown", qaTimelineEnter);
   });
 
   (() => {

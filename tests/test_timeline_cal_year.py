@@ -96,7 +96,9 @@ def test_every_width_can_reach_the_year_and_come_back():
     assert 'const TIMELINE_CAL_SPANS = ["year", "month", "week", "day"];' in CALENDAR
     assert 'if (timelineCal.span === "year") return "year";' in _fn(CALENDAR, "timelineCalSpan")
     head = _fn(CALENDAR, "timelineCalHead")
-    assert "Show the ${other}" in head, "a phone has no strip: one button between the month and the year"
+    # Intent moved (L-timeline-11156): a phone has a week too, so the one button became one menu of the three.
+    assert "phone ? timelineCalSpanPick(span)" in head
+    assert 'of ["week", "month", "year"]' in _fn(CALENDAR, "timelineCalSpanPick")
     assert 'unit === "year" ? 12 : 1' in _fn(CALENDAR, "timelineCalMove")
 
 

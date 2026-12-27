@@ -16,12 +16,15 @@ nounCount.dock = function (dock, n, one, many = `${one}s`, of = n) {
   const asked = [...bar.querySelectorAll('.dock-find :is(input[type="search"], select)')].some((el) => !["", "all"].includes(el.value));
   const idle = !of && dock !== "library" && !asked;
   for (const group of bar.querySelectorAll(".dock-find, .dock-arrange")) group.inert = idle;
-  const [found, whole] = [n.toLocaleString(), of.toLocaleString()];
-  title.textContent = n < of ? `${found} of ${nounCount(of, one, many)}` : n ? nounCount(n, one, many) : many[0].toUpperCase() + many.slice(1);
-  //: The figures "5,059 of 5,059 items" has more than this: room held beside the title, so the search box does not move
-  //: as the count grows under the typing (L-ui-modernisation-10650).
-  title.parentElement.dataset.spare = n < of ? whole.slice(0, whole.length - found.length) : n ? `${whole} of ` : "";
-  if (n < of) announce(title.textContent, { settle: 600, once: true });
+  title.textContent = n ? nounCount(n, one, many) : many[0].toUpperCase() + many.slice(1);
+  //: **The search box beside it stays where it is** (L-ui-modernisation-10650: 46px to the right on the first letter typed).
+  //: The title keeps room for the longest it can say, and a narrowed one shows its two numbers alone; the noun is for a reader.
+  const [now, whole] = [n, of].map((count) => count.toLocaleString());
+  title.style.setProperty("--dock-count-w", `${2 * whole.length + 3}ch`);
+  if (n >= of) return;
+  title.textContent = `${now} of ${whole}`;
+  title.append(Object.assign(document.createElement("span"), { className: "visually-hidden", textContent: nounCount(of, one, many).slice(whole.length) }));
+  announce(title.textContent, { settle: 600, once: true });
 };
 
 //: [{ext, label, line_comment, block_comment, indent, previewable}], server

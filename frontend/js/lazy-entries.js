@@ -38,7 +38,7 @@ const LAZY_MODULES = {
   //: The writing desk's model passes (compose, title, save as note); see writing-desk.js.
   writingDesk: ["/css/writing-desk-lazy.css", "/js/chat-agent-late.js", "/js/writing-desk.js"],
   //: An attachment card's click (INBOX 440 (2)): attachment-actions.js.
-  attachments: ["/js/attachment-actions.js"],
+  attachments: ["/js/status-late.js", "/js/attachment-actions.js"],
   //: Tesseract's status line (INBOX 443 (3)): see ocr-engine.js.
   ocrEngine: ["/js/ocr-engine.js"],
   //: The "needs an optional package" notice (INBOX 1748): extra-notice.js.
@@ -75,7 +75,7 @@ const LAZY_MODULES = {
   appImport: ["/js/app-import.js"],
   usageLedger: ["/css/usage-lazy.css", "/js/navigation-late.js", "/js/usage-ledger.js"],
   //: The Library list without the editors (audit FE-03(c)): they were about 900 KB gzipped. A document or a board brings the whole `library` surface.
-  libraryList: ["/css/library-lazy.css", "/js/undo-store.js", "/js/picture-name.js", "/js/media-busy.js", "/js/notes-list-view-late.js", "/js/things-in-find.js", "/js/library-doc-types.js", "/js/library-log.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/filed.js", "/js/documents-actions.js", "/js/media-acts.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-links.js", "/js/library-selectbars.js"],
+  libraryList: ["/css/library-lazy.css", "/js/status-late.js", "/js/undo-store.js", "/js/picture-name.js", "/js/media-busy.js", "/js/notes-list-view-late.js", "/js/things-in-find.js", "/js/library-doc-types.js", "/js/library-log.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/filed.js", "/js/documents-actions.js", "/js/media-acts.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-links.js", "/js/library-selectbars.js"],
   //: Capture's template picker (note-templates.js's header).
   noteTemplates: ["/js/picture-name.js", "/js/editor.js", "/js/note-templates.js"],
   quickAdd: ["/css/quickadd-lazy.css", "/js/shell-reminders-late.js", "/js/quickadd-lines.js", "/js/quickadd.js", "/js/quickadd-edit.js"],
@@ -118,7 +118,7 @@ const LAZY_MODULES = {
   library: [
     "/js/documents-warm.js", //: First: the Documents open starts its list, file types, first document and engine fetches while the rest of the bundle is still arriving.
     "/css/library-lazy.css", //: The styles only this bundle's surfaces draw, out of the boot budget.
-    "/js/undo-store.js", "/js/picture-name.js", "/js/pick-row.js", //: First: both editors and the list read it.
+    "/js/undo-store.js", "/js/status-late.js", "/js/picture-name.js", "/js/pick-row.js", //: First: both editors and the list read it.
     "/css/read-tasks-lazy.css", "/js/read-tasks.js",
     "/js/editor.js", //: Before the documents files, which call its "/" menu code (editorHandleInput, editorSplice); editor-boot.js (boot) keeps what runs before (L-general-153).
     "/js/chat-picker.js", //: The Attach picker's table, read synchronously by the board pickers.
@@ -355,7 +355,7 @@ Object.assign(LAZY_MODULES, {
     "/js/whiteboard-history.js",
   ],
   //: A non-image file chosen in the chat: imported as a document, or kept in the Library (chat-docs.js).
-  chatDocs: ["/js/chat-docs.js"],
+  chatDocs: ["/js/status-late.js", "/js/chat-docs.js"],
   //: What a keyboard shortcut does, and the shortcuts list's Reset and status line (shortcut-run.js, out of settings-wiring.js; L-world-class-914). Warmed after boot.
   shortcutRun: ["/js/status-late.js", "/js/timeline-late.js", "/js/settings-wiring-late.js", "/js/selection-popup.js", "/js/shortcut-run.js"],
   //: Dropping, pasting and picking files into a note box, and uploading what the composer staged (capture-upload.js, out of settings-wiring.js; L-world-class-914).
@@ -523,7 +523,7 @@ Object.assign(LAZY_MODULES, {
   //: The Timeline (timeline.js, timeline-scrubber.js; L-general-153): its tab's first press brings it.
   timeline: ["/js/things-in-find.js", "/js/timeline.js", "/js/timeline-rows.js", "/js/timeline-scrubber.js", "/css/page-aside-lazy.css", "/js/page-aside.js", "/js/timeline-aside.js"],
   //: The popup agent (palette.js; L-general-153): Ctrl+K, the status bar's agent button and the drop of files come with the first gesture; what boot reads synchronously is palette-boot.js.
-  palette: ["/js/chat-agent-late.js", "/js/palette.js"],
+  palette: ["/js/status-late.js", "/js/chat-agent-late.js", "/js/palette.js"],
   chatNaming: ["/js/chat-attach-late.js"],
   //: The "/" and "[[" menu (editor.js; L-general-153): the first selection bar, inline AI or note box brings it, as does the library bundle; editor-boot.js is what boot reads.
   editor: ["/js/picture-name.js", "/js/editor.js"],
@@ -645,7 +645,7 @@ installStandIns({
   syncFolder: ["openFolderSync"],
   privateSpaces: ["privateSpaces"],
   companionRemark: ["nameMarkBuddyRemark", "nameMarkBuddyFiled"],
-  remindersLate: ["reminderMadeUndo"],
+  remindersLate: ["reminderMadeUndo", "updateDueReadout"],
   chatPrivate: ["chatPrivateStart", "chatPrivateToggle", "chatPrivateLeave"],
   settingsPanes: ["renderTasks", "renderTaskHistory", "renderHealthBlock", "renderSamplingRows", "renderPersonas", "savePersonaList"],
   noteActions: ["openImprove", "closeImprove", "runImprove", "applyImprove", "reevaluateEntry", "attachFileTo", "attachFromLibrary"],

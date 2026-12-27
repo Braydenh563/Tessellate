@@ -354,6 +354,37 @@ def test_the_offline_page_script_reloads_in_place():
     assert chr(0x2014) not in js
 
 
+def test_the_offline_page_comes_back_by_itself_when_tessellate_starts():
+    """A person who starts Tessellate should not have to press Retry: the page asks /health on one timer and reloads
+    once it answers. An `online` event never adds a chain, a hidden page does not ask, a hung request times out."""
+    js = (FRONTEND / "js" / "offline.js").read_text(encoding="utf-8")
+    run = subprocess.run(
+        ["node", "-e", """
+let calls = [], up = false, reloads = 0, mode = 'down', id = 0; const timers = new Map(); let online;
+global.document = { getElementById: () => ({ addEventListener() {} }), visibilityState: 'visible' };
+global.window = { addEventListener(n, f) { if (n === 'online') online = f; } };
+global.location = { pathname: '/notes', reload() { reloads++; }, assign() {} };
+global.setTimeout = (f, ms) => { timers.set(++id, { f, ms }); return id; };
+global.clearTimeout = (t) => timers.delete(t);
+AbortSignal.timeout = (ms) => ({ ms });
+global.fetch = async (u, o) => { calls.push([u, o.cache, o.signal && o.signal.ms]);
+  if (mode === 'hung') throw new Error('TimeoutError'); if (!up) throw new Error('down'); return { ok: true }; };
+""" + js + """
+(async () => {
+  const tick = async () => { const [k, t] = timers.entries().next().value; timers.delete(k); await t.f(); };
+  await tick(); await tick();
+  for (let i = 0; i < 10; i++) online();
+  const chains = timers.size;
+  document.visibilityState = 'hidden'; const before = calls.length; await tick(); const hidden = calls.length - before;
+  document.visibilityState = 'visible'; mode = 'hung'; await tick(); const after = timers.size;
+  mode = 'down'; up = true; await tick();
+  console.log(JSON.stringify({ chains, hidden, after, reloads, first: calls[0] }));
+})();
+"""], capture_output=True, text=True, check=True)
+    got = json.loads(run.stdout)
+    assert got == {"chains": 1, "hidden": 0, "after": 1, "reloads": 1, "first": ["/health", "no-store", 5000]}
+
+
 def test_the_offline_page_is_served_with_current_stamps(client):
     page = client.get("/offline.html")
     assert page.status_code == 200

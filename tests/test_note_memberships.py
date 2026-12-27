@@ -246,7 +246,7 @@ def test_the_json_and_csv_exports_carry_both(client):
 def test_a_markdown_export_comes_back_with_both(client):
     a = _shaped(client)
     archive = zipfile.ZipFile(io.BytesIO(client.get("/export/markdown").content))
-    name = next(n for n in archive.namelist() if f"/{a}-" in n)
+    name = "Recipes/pasta night in Rome.md"  # its category's folder, its title
     text = archive.read(name).decode()
     assert "also-in: [Travel]" in text and "note-groups: [Favourites]" in text
     client.delete(f"/entries/{a}")

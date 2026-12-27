@@ -26,21 +26,23 @@ def _method(name: str) -> str:
 @pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
 def test_the_heading_says_how_much_of_the_whole_is_showing():
     script = f"""
-      const title = {{ textContent: "", parentElement: {{ dataset: {{}} }} }}; const said = [];
+      const title = {{ textContent: "", style: {{ setProperty: (_, w) => widths.push(w) }}, append: (el) => (title.textContent += el.textContent) }}; const widths = []; const said = [];
       const group = {{}}; const bar = {{ querySelectorAll: (q) => (q.includes("search") ? [] : [group]) }}; title.closest = () => bar;
-      const document = {{ querySelector: () => title }};
+      const document = {{ querySelector: () => title, createElement: () => ({{}}) }};
       const announce = (text) => said.push(text);
       const nounCount = (n, one, many = `${{one}}s`) => `${{n}} ${{n === 1 ? one : many}}`;
       {_method("dock")}
       const out = [[7, "document"], [0, "document"], [3, "document", undefined, 20], [0, "file", undefined, 12], [20, "file", undefined, 20]]
         .map((args) => (nounCount.dock("x", ...args), title.textContent));
       const idle = [["x", 0], ["x", 3], ["library", 0]].map(([dock, n]) => (nounCount.dock(dock, n, "file"), group.inert));
-      console.log(JSON.stringify({{ out, said, idle }}));
+      console.log(JSON.stringify({{ out, said, idle, widths }}));
     """
     got = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
     assert got["out"] == ["7 documents", "Documents", "3 of 20 documents", "0 of 12 files", "20 files"]
     assert got["idle"] == [True, False, False], "nothing to find dims the controls; All stays live for its Show binned"
     assert got["said"] == ["3 of 20 documents", "0 of 12 files"], "only a narrowed list is read out"
+    #: The title keeps the same room whether or not a search narrows it, so the box beside it stays put (L-ui-modernisation-10650).
+    assert got["widths"][2] == got["widths"][3] == got["widths"][4] == "7ch"
 
 
 def test_every_tab_with_a_search_uses_the_one_no_match_block():

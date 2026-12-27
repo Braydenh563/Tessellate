@@ -69,12 +69,12 @@ def test_a_new_text_size_moves_neither_height_the_pane_is_told():
     """In px both changed with the text, and an inherited property written on the pane styled all of it a second time in the
     same frame (1,802 elements, 200 ms). The `stick` job is inside a closure, so its text is cut out and run."""
     text = (JS / "settings-controls-panes.js").read_text(encoding="utf-8")
-    source = re.search(r"    const stick = \{\n.*?\n    \};\n", text, re.S).group(0) + re.search(r"^  const remPx = .+;$", text, re.M).group(0)
+    source = re.search(r"    const stick = \{\n.*?\n    \};\n", text, re.S).group(0)
     stands = """let rem = 16, watched = null, sticky = "sticky"; const wrote = [], tabs = () => [], aim = () => null;
     const dock = { get offsetHeight() { return Math.round(3 * rem); } }, nav = { get offsetHeight() { return 2 * rem; } };
     const box = { querySelector: () => dock }, document = { documentElement: "root" };
     const getComputedStyle = (el) => (el === "root" ? { fontSize: `${rem}px` } : { position: sticky });
-    const observeSize = () => {}; observeSize.vars = (el, sizes) => wrote.push(Object.values(sizes).join(" "));"""
+    const prefs = { rootPx: () => rem }, observeSize = () => {}; observeSize.vars = (el, sizes) => wrote.push(Object.values(sizes).join(" "));"""
     body = """for (const size of [16, 14, 18]) { rem = size; stick.write(stick.read()); }
     sticky = "static"; stick.write(stick.read()); return wrote;"""
     assert run(source, stands, body) == ["3rem 5rem", "3rem 5rem", "3rem 5rem", "0rem 2rem"]

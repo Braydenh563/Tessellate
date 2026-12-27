@@ -21,6 +21,9 @@ Object.defineProperty(document.body.dataset, "tab", { get: () => tab });
 const authToken = () => token;
 const clearApiCache = () => { cleared++; };
 const refreshActiveTab = () => { calls++; };
+let again = 0, convs = 0;
+const showLazyNotesSection = { again: () => { again++; } };
+const loadConversationList = () => { convs++; };
 const dayShown = { day: "Sat Dec 26", tabs: ["dashboard", "library", "reminders", "timeline"] };
 """
 
@@ -55,3 +58,11 @@ def test_a_focused_box_or_button_is_not_typing(control):
 
 def test_a_tab_with_nothing_dated_is_left_alone():
     assert _after('today = "Sun Dec 27"; tab = "documents"; followDayChange();') == [0, 1]
+
+
+@pytest.mark.parametrize("shown, reread", [("notes", [1, 0]), ("chat", [0, 1])])
+def test_goals_tasks_promises_and_the_chat_list_are_read_again(shown, reread):
+    """Goals, Tasks and Promises (a Notes section each) and the chat list's day headings stayed on yesterday."""
+    source = _function("notes-sync.js", "followDayChange")
+    steps = f'today = "Sun Dec 27"; tab = "{shown}"; followDayChange();'
+    assert _run(f"{PAGE}\n{source}\n{steps}\nconsole.log(JSON.stringify([again, convs]));") == reread

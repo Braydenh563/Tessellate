@@ -798,6 +798,7 @@ def import_document(
         #: a 50 MB PDF or a scan read by the vision model takes a while.
         with activity.track("import", f"Importing {name[:80]}", stoppable=False):
             viewed = docview.extract(staged, vision_reader=vision_ocr.pdf_reader_or_none())
+            words, pictures = document_files.reviewed_pictures(staged)
 
     #: **A saved web page becomes prose here, and only here** (Phase 7).
     #: `docview.extract` hands back an .html file's own markup, because the
@@ -821,7 +822,10 @@ def import_document(
 
     title = document_files.import_title(name, suffix, viewed)
     said = _said_of_import(viewed, suffix)
+    #: Stored uncommitted: a file already here rolls them back, bytes and all.
+    viewed = document_files.with_pictures(session, viewed, words, pictures)
     if here := document_repo.already_here(session, deps.get_config().data_dir, title, viewed.text, private_space.is_private_space):
+        session.rollback()
         return {**_kept(session, here), **said}
     document = document_repo.create(
         session,
@@ -844,6 +848,7 @@ def import_document(
     )
     log_action(session, "imported", "document", document.id, private_space.audit_title(session, document))
     session.commit()
+    _process_committed_media(session, document.content)
     return {
         **_full(document, session),
         "already_here": None,

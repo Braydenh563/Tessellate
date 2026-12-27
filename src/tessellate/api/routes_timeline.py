@@ -38,7 +38,7 @@ from tessellate.entry import reminder_events
 from tessellate.repo import properties as properties_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import goals as goals_repo
-from tessellate.api import timeline_days, timeline_photos, timeline_repeats
+from tessellate.api import timeline_days, timeline_photos, timeline_repeats, timeline_when
 from tessellate.api.found_words import FoundWords
 from tessellate.repo import reminders as reminder_repo
 from tessellate.repo import timeline as timeline_repo
@@ -537,11 +537,12 @@ def timeline(
     #: Where each note sits is read once per note, by a join, and not by a
     #: correlated subquery that the window clauses and the density each ran
     #: again for every one of the notebook's notes (`_with_placement`).
-    query, mention_at, own_date = _with_placement(query)
+    notes = query
+    query, mention_at, own_date = _with_placement(notes)
     stands = func.coalesce(own_date, mention_at, Entry.created_at)
     #: The later days a note names (`timeline_days`): the feed's alone, and no part of what was written "on this day".
     has_notes = "note" in kinds or "board" in kinds
-    later = timeline_days.later_days(has_notes, (also, on), query, stands, since, until, tz)
+    later = timeline_days.later_days(has_notes, (also, on), notes, query, stands, since, until, tz)
     query = _ranged_entries(
         query, in_range, (start, end, on), since, until, tz, also, func.coalesce(own_date, mention_at)
     )
@@ -574,7 +575,8 @@ def timeline(
     found = (*found, goals_found)
     photos_found = timeline_photos.page(session, kinds, marks, limit, (since, until, on, today_here, words))
     found = (*found, photos_found, later_found)
-    entries_found, documents_found, reminders_found = found[:3]
+    standing, documents_found, reminders_found = found[:3]
+    entries_found, later_found = timeline_days.on_this_page(standing, later_found, limit)
     coming: list = []
     if not cursor:
         coming = [row for row in _coming(session, scale, kinds, also, (since, until, tz)) if words.holds(Reminder, row["id"])]
@@ -692,11 +694,12 @@ def _page_of(session: Session, statement: Select, column, id_column, marks: dict
 
 
 def _source_pages(session: Session, kinds, query: Select, in_range, marks: dict, limit: int, stands) -> tuple[list, list, list]:  # noqa: ANN001
-    entries_found: list[Entry] = []
+    standing: list[tuple[Entry, datetime]] = []
     if "note" in kinds or "board" in kinds:
         #: Read in the order it is drawn, by where a note stands: read by when it was written, a mark at a day long
         #: past sent the next page over every note between.
-        entries_found = _page_of(session, query, stands, Entry.id, marks, "entry", limit)
+        clause = _older_than(stands, Entry.id, marks.get("entry"))
+        standing = timeline_repo.standing_page(session, query if clause is None else query.where(clause), stands, limit)
 
     documents_found: list[Document] = []
     if "document" in kinds:
@@ -712,7 +715,7 @@ def _source_pages(session: Session, kinds, query: Select, in_range, marks: dict,
         reminders_found = _page_of(
             session, reminder_repo.due_in(in_range), *reminder_repo.ORDER, marks, "reminder", limit
         )
-    return entries_found, documents_found, reminders_found
+    return standing, documents_found, reminders_found
 
 
 def _add_source_density(session: Session, kinds, in_range, density: dict[str, int]) -> None:  # noqa: ANN001
@@ -777,8 +780,8 @@ def _cut_page(
     for row in placed:
         row.setdefault("_mark", (_SOURCE_OF[row["kind"]], row["id"]))
     placed.sort(key=lambda row: (row["_at"], row["_mark"][1]), reverse=True)
-    more_in_a_source = any(len(rows) > limit for rows in found)
-    has_more = more_in_a_source or len(placed) > limit
+    #: Every row read is one of `found`, the few never placed included (`timeline_days.on_this_page`).
+    has_more = sum(len(rows) for rows in found) > limit
     placed = placed[:limit]
 
     #: Each source continues from the oldest row of its own that made it into
@@ -817,11 +820,8 @@ def _with_placement(query: Select) -> tuple[Select, object, object]:
     Returns the query, a note's first mentioned date (lowest id, the one its row
     sits on) and a meeting's own `date:`, which beats any mention
     (`_meeting_dates`). Both are the lowest-id row of their table for the note,
-    found once for the whole notebook as a grouped subquery and joined, so the
-    window, the density and the page read a plain column. As correlated
-    subqueries they ran per note for every use: the window repeats the
-    placement four times, so a 5,000-note range read 40 ms of SQL on this
-    alone and the cost grew with the notebook, not the page.
+    joined on once, so the window, the density and the page read a plain
+    column: the window alone repeats the placement four times.
     """
     joined, mention = timeline_repo.with_first_mention(query)
     joined, own_date = properties_repo.join_meeting_date(joined, Entry.id)
@@ -879,7 +879,15 @@ def _density(session: Session, ranged: Select, stands, later: timeline_days.Late
     (audit 2026-10-05, ARCH-11), with no content read: this stays affordable at a size
     where fetching every row would not, which is the whole reason the view is paged.
     """
-    return timeline_repo.day_counts(session, [(ranged, stands), *([later.counted] if later else [])])
+    return timeline_repo.day_counts(session, ranged, stands, later.counted if later else None)
+
+
+@router.get("/when")
+def range_in_words(
+    q: str = Query(default="", max_length=400), tz: int = Query(default=0, ge=-840, le=840), locale: str = Query(default="", max_length=35)
+) -> dict:
+    """The range a Timeline search says in words, and what is left of it to look for (`timeline_when.said`)."""
+    return timeline_when.said(q, tz, locale)
 
 
 @router.get("/holidays/regions")

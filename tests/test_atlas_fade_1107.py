@@ -64,7 +64,9 @@ def test_a_figure_waits_for_its_companion_to_show_and_a_loose_one_does_not() -> 
         _fn("atlasWhenShown")
         + """
 let opacity = "0";
-globalThis.getComputedStyle = () => ({ opacity });
+let asked = 0;
+globalThis.getComputedStyle = () => ((asked += 1), { opacity });
+const nmb = { visit: null };
 const frames = [];
 globalThis.requestAnimationFrame = (f) => frames.push(f);
 // the rig's own frame scheduler (atlas-motion.js)
@@ -107,11 +109,18 @@ const dropped = [lost.log.length, frames.length, lost.box.atlasShow, looks < 400
 const attaching = make(true, false, false);
 for (let i = 0; i < 30; i++) flush();
 const youngWaits = [attaching.log.length, frames.length > 0, typeof attaching.box.atlasShow];
-process.stdout.write(JSON.stringify({ early, queued, mid, stillWaiting, late, after: fading.log.length, dropped, youngWaits }));
+// lent to a scene: at once, and its opacity is not asked (that styled its 960 parts, and `atl-lit` styled them again)
+asked = 0;
+nmb.visit = { staged: true };
+const lent = [make(true, false).log.length, asked];
+nmb.visit = {};
+const visiting = [make(true, false).log.length, asked];
+process.stdout.write(JSON.stringify({ lent, visiting, early, queued, mid, stillWaiting, late, after: fading.log.length, dropped, youngWaits }));
 """
     )
     out = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
     assert out["early"] == [1, 0, 0, "function"], "a figure outside the companion goes at once; away, it waits for the rig's wake and queues no frame"
+    assert out["lent"] == [1, 0] and out["visiting"] == [0, 1], "only a scene's own figure goes unasked"
     assert out["queued"] == 1 and out["mid"] == 0, "fading in at opacity 0: one look every three frames"
     assert out["stillWaiting"][0] == 0, "still opacity 0 on the fade's first frame: it goes on waiting"
     assert out["late"][0] == 1 and out["late"][1] == 0 and out["late"][2] is None, "goes once, on the first frame the companion shows, and asks for no more frames"

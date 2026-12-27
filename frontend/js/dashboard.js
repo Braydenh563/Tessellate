@@ -940,6 +940,17 @@ sizeDashWidgets.heights = new WeakMap();
 sizeDashWidgets.placed = new Map();
 sizeDashWidgets.pins = {}; // the layout's `columns`, a copy a drag can change
 
+//: **The grid's width is a sizing too** (L-ui-modernisation-477). The cards' own placements (`grid-column: 4 / span 1`, a
+//: row start) make implicit tracks, so a window resized from 1440 to 390 kept four columns of 28px widgets, and 2560 to
+//: 1440 kept five. The grid's box is on the sizing job with the cards; a new width lets the cards' placements go for
+//: the read (the write places them all again), and a report of the grid's height alone, the sizing's own doing, asks
+//: for nothing. The layout's saved `columns` are only read.
+sizeDashWidgets.letGo = (grid, cards) => {
+  if (grid.clientWidth !== sizeDashWidgets.width) for (const card of cards) card.style.gridArea = "";
+  sizeDashWidgets.width = grid.clientWidth;
+  return cards;
+};
+
 //: The reads of a sizing: every card's height and the grid's metrics, nothing written. Null while there is nothing to place.
 sizeDashWidgets.read = function sizeDashWidgetsRead() {
   const grid = $("dash-grid");
@@ -1684,8 +1695,8 @@ function mountWidgetBody(widget, body) {
   };
   //: Each widget's fill starts in its own task (L701): behind a microtask, every render queued in a loop slice ran
   //: in that slice's continuation (56 ms at 4x on 500 notes).
-  const drawn = mountWidgetBody.yield()
-    .then(() => widget.render(body))
+  const drawn = (widget.colours ? renderDashboard.coloured() : Promise.resolve())
+    .then(() => mountWidgetBody.yield().then(() => widget.render(body)))
     .then(() => {
       //: A widget whose file never arrived draws nothing and throws nothing (its stand-in only says so in a toast).
       if (!body.querySelector(":scope > :not(.skeleton)") && !body.textContent.trim()) throw new Error("nothing drawn");

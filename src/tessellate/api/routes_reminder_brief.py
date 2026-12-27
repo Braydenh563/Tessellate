@@ -41,12 +41,12 @@ def reminder_briefs(session: Session = Depends(get_session)) -> dict[int, dict]:
     return {i: brief for i, brief in counted.items() if brief["notes"]}
 
 
-def _counted(reminder, named: list, naming: dict[int, dict[int, str]]) -> dict:  # noqa: ANN001
+def _counted(reminder, named: list, naming: dict[tuple[int, str], set[int]]) -> dict:  # noqa: ANN001
     """Who a reminder names and how many notes of its own space name them, less the note it is about."""
     notes: set[int] = set()
     names = []
     for entity in named:
-        here = {n for n, space in naming.get(entity.id, {}).items() if space == reminder.workspace_id and n != reminder.entry_id}
+        here = naming.get((entity.id, reminder.workspace_id), set()) - {reminder.entry_id}
         if here:
             names.append(entity.name)
             notes |= here

@@ -310,7 +310,8 @@
     layer.style.bottom = `${byId("status-bar").offsetHeight}px`; // clear of the bar, so that a press there is the bar's
     const away = [...document.querySelectorAll(BESIDES)].filter((el) => !el.inert);
     //: They are in a box of their own, or in the window that is open (`toastHost`).
-    const hold = (type) => { for (const note of document.querySelectorAll(".toast")) note.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: "touch" })); }; // no hand is at a place: nothing looks under it
+    //: Asked of `toastHold` itself: this view takes the pointer's own events, and no hand is at a place to look under.
+    const hold = (on) => { for (const note of document.querySelectorAll(".toast")) toastHold({ target: note, pointerType: "touch" }, on); };
     //: Each at full strength, by its own element: the page's strength is what the words were read against, and stays.
     const strong = new Map();
     //: Said again when another background comes up: it rests when nobody touches the app (bg-art.js), and here somebody looks.
@@ -324,12 +325,12 @@
       }
     };
     const watch = new MutationObserver(() => {
-      hold("pointerover");
+      hold(true);
       raiseArt();
     });
     for (const el of away) el.inert = true;
     root.classList.add("is-bg-alone");
-    hold("pointerover");
+    hold(true);
     raiseArt();
     watch.observe(document.body, { childList: true, subtree: true });
     return {
@@ -344,7 +345,7 @@
         }
         root.classList.remove("is-bg-alone");
         for (const el of away) el.inert = false;
-        hold("pointerout");
+        hold(false);
       },
     };
   }

@@ -109,11 +109,7 @@
     let shown = row.id;
     let strip = null;
     actions.appendChild(
-      smallButton("ph:pencil-simple Open in editor", "Open this note in the Notes tab", () => {
-        switchTab("notes");
-        showNotesSection("browse");
-        flashEntry(shown);
-      })
+      smallButton("ph:pencil-simple Open in editor", "Edit this note in the Notes tab. Back returns here", () => openNoteEditor(shown))
     );
 
     const read = async (id) => {
@@ -180,8 +176,8 @@
   //: The note's first line is its row's title, read a moment ago and 40px above. It is left out when the
   //: row shows it whole and the note has more to say; a title cut short by the row is still said here.
   function dropSaidTitle(detail, body, row) {
-    const holder = detail.closest(".timeline-row") || detail.closest("tr")?.previousElementSibling;
-    const title = holder?.querySelector(".timeline-row-title, .timeline-col-title");
+    const holder = detail.closest(".timeline-row, .page-aside-item") || detail.closest("tr")?.previousElementSibling;
+    const title = holder?.querySelector(".timeline-row-title, .timeline-col-title, summary > .ph-text");
     const first = body.firstElementChild;
     const cut = title && title.scrollWidth > title.clientWidth + 1;
     const said = first && body.childElementCount > 1 && first.textContent.trim() === row.title.trim();

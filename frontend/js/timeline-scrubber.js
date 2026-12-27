@@ -407,7 +407,7 @@
     cell.appendChild(detail);
     holder.appendChild(cell);
     tr.after(holder);
-    openTimelineRowDetail(detail, row);
+    return openTimelineRowDetail(detail, row);
   }
 
   //: The Select mode, in the Options menu because the row is at its
@@ -472,8 +472,13 @@
     // A repaint, not a reload: `timelineRows` is already in memory and both
     // views render from it. A feed painted from the table or the calendar has
     // scrollTop 0, which is the days ahead, not Today (INBOX 1733).
-    paintTimeline();
-    if (mode === "feed" || mode === "table") timelineScrollToToday();
+    //: In the task after the next frame: a year of rows takes longer to build than the pressed segment to draw, and
+    //: one task for both held the press back (measured 264 to 656 ms at 4x CPU). The last press is the one painted.
+    afterFrames(() => setTimeout(() => {
+      if (mode !== timelineViewMode()) return;
+      paintTimeline();
+      if (mode === "feed" || mode === "table") timelineScrollToToday();
+    }), 1);
   }
 
   //: Today's section at the top of the feed's window, the days ahead above it
@@ -521,23 +526,41 @@
     }, { passive: true });
   }
 
+  function timelineRowInsideKey(event, row) {
+    //: From inside an open row, Escape closes it and gives the focus back to its title; a box being typed in keeps its own.
+    const typing = event.target.closest("textarea, input:not([type=checkbox]), [contenteditable=true]");
+    if (event.key !== "Escape" || event.defaultPrevented || typing || !timelineRowIsOpen(row)) return;
+    event.preventDefault();
+    closeTimelineRow(row);
+    timelineRowStop(row).focus();
+  }
+
   //: The feed and table rows' keys: arrows move between rows, Enter and Space open one, Escape closes it.
   function timelineRowKeys(event) {
-    const row = event.target.closest?.(".timeline-row");
-    if (!row || event.target !== timelineRowStop(row)) return;
-    const rows = timelineRowEls();
+    const gap = event.target.closest?.(".timeline-gap");
+    const detail = event.target.closest?.(".timeline-detail-row");
+    const row = gap || detail?.previousElementSibling || event.target.closest?.(".timeline-row");
+    if (!row) return;
+    if (!gap && event.target !== timelineRowStop(row)) return timelineRowInsideKey(event, row);
+    //: A gap's button is a stop of the walk, not of Tab: from a row, Tab went to a gap three months down (L-timeline-11158).
+    const rows = [...$("timeline-scroll").querySelectorAll(".timeline-row, .row-shell, .timeline-gap")];
     const at = rows.indexOf(row);
     const go = (index) => {
       const next = rows[Math.max(0, Math.min(rows.length - 1, index))];
-      if (next) {
-        event.preventDefault();
-        focusTimelineRow(next.dataset.key);
-      }
+      if (!next) return;
+      event.preventDefault();
+      if (next.dataset.key) focusTimelineRow(next.dataset.key);
+      else next.querySelector("button").focus();
     };
     if (event.key === "ArrowDown") return go(at + 1);
     if (event.key === "ArrowUp") return go(at - 1);
     if (event.key === "Home") return go(0);
     if (event.key === "End") return go(rows.length - 1);
+    if (!gap) timelineRowOwnKey(event, row);
+  }
+
+  //: What a key does to the row it is pressed on: Space ticks it, Enter opens it, Escape closes it.
+  function timelineRowOwnKey(event, row) {
     if (event.key === " " && selectMode && row.tagName === "TR") {
       event.preventDefault();
       const model = timelineById.get(row.dataset.key);
@@ -564,6 +587,48 @@
       event.preventDefault();
       timelineStepScale(event.key === "-" ? 1 : -1);
     }
+  }
+
+  //: The server's reading of a text's days: null when it names none, or nothing came back.
+  async function timelineWhenSaid(text) {
+    const asks = new URLSearchParams({ q: text.slice(0, 400), tz: -new Date().getTimezoneOffset(), locale: navigator.language || "" });
+    const read = await apiJson(`/timeline/when?${asks}`, { silent: true }).catch(() => null);
+    return read?.when ? read : null;
+  }
+
+  //: **What the search box says** (L-timeline-11150): a range in words ("March 2026", "queued last week") is the range,
+  //: its chip on, and the rest is looked for in it. The range is the server's reading (`/timeline/when`, the search's own),
+  //: so the box agrees with Find. A range with none of the words in it looks for the text as typed; the chip's press takes the days out.
+  async function timelineSearch({ literal = false } = {}) {
+    const box = $("timeline-search");
+    const text = box.value.trim();
+    const was = timelineRenders.asked;
+    if (was?.text === text && !literal) return;
+    const said = text && !literal ? await timelineWhenSaid(text) : null;
+    if (box.value.trim() !== text) return; //: typed on since: that text's own answer is coming
+    timelineRenders.asked = text ? { text, words: text, when: "", ...said } : null;
+    syncTimelineWhenChip();
+    //: The words are the server's to read (`timelineQuery`), so a search is a load; what is drawn stays until it answers.
+    timelineRenders.quiet = "search";
+    await renderTimeline();
+    if ((timelineRenders.asked?.text || "") !== text || timelineViewMode() === "calendar") return;
+    if (said?.words && !timelineVisibleRows().length) return timelineSearch({ literal: true });
+    //: What is found is read from its first match, and an emptied box goes back to today: the list kept the place it
+    //: stood at, so on a notebook with days ahead the newest matches were above the edge.
+    text ? ($("timeline-scroll").scrollTop = 0) : timelineScrollToToday();
+  }
+
+  //: The range said in words, above the list, and the way out of it.
+  function syncTimelineWhenChip() {
+    const said = timelineRenders.asked?.when ? timelineRenders.asked : null;
+    const chip = $("timeline-when-clear");
+    chip.classList.toggle("hidden", !said);
+    if (!said) return;
+    const day = (key) => TIMELINE_ROW_FULL_DATE.format(new Date(`${key}T00:00:00`));
+    const days = !said.since ? `Until ${day(said.until)}` : !said.until ? `From ${day(said.since)}`
+      : said.since === said.until ? day(said.since) : `${day(said.since)} to ${day(said.until)}`;
+    setLabel(chip, `ph:x ${days}`);
+    chip.title = "Show every day again";
   }
 
   onSurface("timeline", () => {
@@ -691,6 +756,9 @@
           ? { key, dir: timelineSort.dir === "asc" ? "desc" : "asc" }
           : { key, dir: column.type === "text" ? "asc" : "desc" };
       paintTimeline();
+      //: A new order is read from its start (it kept the old place, so A to Z opened at B); by date, from today.
+      if (key === "when") timelineScrollToToday();
+      else $("timeline-scroll").scrollTop = 0;
     });
     $("timeline-view-seg").addEventListener("click", onTimelineViewPress);
     //: Scale is a repaint, not a request (see `timelineBucketKey`), and it is
@@ -750,7 +818,9 @@
     $("timeline-options-menu").addEventListener("toggle", () => lazyScript("/js/timeline-ticks.js"), { once: true });
     $("timeline-jump-today")?.addEventListener("click", () => {
       if (timelineViewMode() === "calendar") return void timelineCalendarCall("timelineCalendarToday");
+      if (timelineRecall.leave?.()) return; //: On this day leaves today out: its days come back first, and land on today
       //: Home for the strip too, when it was walked back to an earlier week.
+      timelineMonth.picked = null;
       if (timelineStripEnd) {
         timelineStripEnd = null;
         renderTimelineDayStrip();
@@ -763,21 +833,17 @@
       timelineFocusFirstIn(timelineScrollToToday());
     });
     $("timeline-add").addEventListener("click", () => timelineCalendarCall("timelineCalAdd"));
-    //: What is found is read from its first match, and an emptied box goes back to today: the list kept the place it
-    //: stood at, so on a notebook with days ahead the newest matches were above the edge.
-    //: The words are the server's to read (`timelineQuery`), so a search is a load; what is drawn stays until it answers.
-    const paintSearched = async () => {
-      timelineRenders.quiet = "search";
-      const asked = timelineQuery();
-      await renderTimeline();
-      if (timelineViewMode() === "calendar" || timelineQuery() !== asked) return;
-      if ($("timeline-search").value.trim()) $("timeline-scroll").scrollTop = 0;
-      else timelineScrollToToday();
-    };
-    $("timeline-search").addEventListener("input", debounced(paintSearched));
+    //: A paste and a key held down ask once.
+    $("timeline-search").addEventListener("input", debounced(() => timelineSearch()));
+    $("timeline-when-clear").addEventListener("click", () => {
+      //: Out of the box as well: the words "last week" left in it found nothing, under a press that says remove.
+      $("timeline-search").value = timelineRenders.asked?.words || "";
+      timelineSearch();
+      $("timeline-search").focus();
+    });
     $("timeline-clear-search")?.addEventListener("click", () => {
       $("timeline-search").value = "";
-      paintSearched();
+      timelineSearch();
       $("timeline-search").focus();
     });
     //: The count line is its own tooltip: under 1100 the chip ellipsises ("11 items

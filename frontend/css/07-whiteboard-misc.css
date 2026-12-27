@@ -7260,22 +7260,6 @@ input[type="file"] {
   border: none;
   border-radius: 0;
 }
-/* Room for the longest the count can read ("5,059 of 5,059 items"), held where the title and the search box share one row:
-   the box moved right under the typing as "5,059 items" became "158 of 5,059 items" (`nounCount.dock` writes the figures
-   that are missing). It is the first thing given up when the row is short. */
-@media (min-width: 1024px) {
-  .dock:has(.dock-find) > .dock-identity[data-spare]::after {
-    content: attr(data-spare);
-    flex: 0 9999 auto;
-    min-width: 0;
-    height: 0;
-    overflow: hidden;
-    visibility: hidden;
-    white-space: pre;
-    font-size: var(--text-h3);
-    font-weight: 600;
-  }
-}
 /* A fact about what the dock names, standing with the title: a count, a
    readout, the state of the thing on screen. The zone's own rule ("never a
    control that changes the list") is what tells a chip from a button, so this
@@ -7998,7 +7982,7 @@ summary > .ph-lead,
   #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) > .entry-meta.note-meta:not(.is-measuring) {
     position: relative;
     flex-wrap: nowrap;
-    column-gap: var(--space-4);
+    column-gap: var(--space-5);
     overflow: visible;
   }
   #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) > .entry-meta > .entry-date {
@@ -9546,6 +9530,11 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   flex: 0 0 auto;
   min-width: max-content;
 }
+/* A counted title (`nounCount.dock`) holds the width of its longest count, so a search does not push its own box along. */
+.dock .dock-identity h2:where([style*="--dock-count-w"]) {
+  min-width: var(--dock-count-w);
+  font-variant-numeric: tabular-nums;
+}
 
 /* The one filled control per bar keeps its fill, and the radius everything
    else in the row now uses. */
@@ -10205,6 +10194,10 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
 .finder-row {
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  min-height: max(var(--row-h), var(--target-min));
+  /* A set min-height lets a column squash the row below its text; it keeps its own height. */
+  flex-shrink: 0;
   align-items: flex-start;
   gap: var(--space-1);
   width: 100%;
@@ -11905,12 +11898,11 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   font-variant-numeric: tabular-nums;
   min-width: 24px;
 }
-/* A finger's "+N" is a box of the floor itself (09-editor.css), so the "+ Tag"
-   after it stands a space-1 off that box, as two chips do (spacing.js cramped): the shortfall this kept when the "+N"
-   was 24px wide drew 40px of blank between the two. */
+/* A finger's "+N" is a box of the floor itself (09-editor.css), so the "+ Tag" or "Add tags" after it takes no
+   pull-in: any left it lying 2px over that box (gaps.js, 390). */
 @media (max-width: 819.98px), (pointer: coarse) {
-  .entry-meta.note-meta > .note-meta-more:not([hidden]) ~ .chip.tag-add {
-    margin-inline-start: calc(var(--space-3) - var(--space-6));
+  .entry-meta.note-meta > .note-meta-more:not([hidden]) ~ .chip.untagged {
+    margin-inline-start: 0;
   }
 }
 
@@ -12141,6 +12133,12 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   box-shadow: none;
+}
+/* One with a word on it (a person's Contact) is as wide as the word: in the square it ran over the menu beside it. */
+.dialog-head-actions > .dialog-head-btn.ghost:has(> .ph-text) {
+  width: auto;
+  padding-inline: var(--space-3);
+  display: inline-flex;
 }
 
 /* --- band 4: an icon-only chip is still a target (Phase 11) ---------------
@@ -16133,11 +16131,14 @@ header#top-bar[data-scrolled="1"],
   }
   /* The time fits beside "+1" and Add tags: by 3px it had a line of its own. */
   #entry-list .entry-meta.note-meta {
-    column-gap: var(--space-4);
+    column-gap: var(--space-5);
   }
   /* The rows' own gap already keeps two presses 44px apart; its margins put 20px more over and under the offer. */
   #entry-list:not(.is-rows) .note-meta > .chip.suggested-tag {
     margin-block: 0;
+  }
+  #entry-list:not(.is-rows) .note-meta > .chip.filing-offer {
+    margin-block-start: var(--space-1);
   }
   #entry-list .note-meta > .chip.filing-offer {
     flex: 1 1 7rem;

@@ -32,6 +32,8 @@ function node([x, y, w, h], { cls = "", painted = true, kids = [], id = "" } = {
   const el = {
     id, className: cls, painted, style: {}, dataset: {}, scrollTop: 0, clientLeft: 0, clientTop: 0, children: [], parentElement: null,
     isConnected: true, ariaBusy: null, size: [x, y, w, h],
+    get offsetTop() { return el.size[1]; }, offsetParent: null,
+    get nextElementSibling() { const all = el.parentElement.children; return all[all.indexOf(el) + 1] || null; },
     get offsetWidth() { return el.size[2]; }, get offsetHeight() { return el.size[3]; },
     getBoundingClientRect() { reads += 1; return new DOMRect(...el.size); },
     getClientRects: () => (el.size[3] ? [1] : []),
@@ -39,6 +41,7 @@ function node([x, y, w, h], { cls = "", painted = true, kids = [], id = "" } = {
     matches: (s) => s.split(", ").some((one) => has(one.slice(1))),
     closest: (s) => (s.startsWith("#tab-library") ? null : page),
     querySelectorAll(s) {
+      if (s === "[data-passing]") return el.children.filter((c) => c.classList.contains("passing"));
       if (s === ":scope > *, :scope > * > *") return el.children.flatMap((c) => [c, ...c.children]);
       if (s === "img") return [];
       return el.children.filter((c) => c.matches(s.replace(":scope > ", "").split(":not")[0]));

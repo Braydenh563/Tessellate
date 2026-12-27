@@ -25,3 +25,13 @@ def test_a_failed_read_offers_try_again(name: str, failure: str, again: str) -> 
     button = near.find("Try again")
     assert button >= 0, f"{name}: no Try again after {failure!r}"
     assert again in near[button : button + 300], f"{name}: Try again does not run {again}"
+
+
+def test_settings_opens_once_every_file_of_its_bundle_has_run() -> None:
+    """A marker in the bundle's first file let an open during the warm-up run before the pane titles' file was in:
+    "ensureSettingsPaneTitle is not defined" (the gaps sweep, 2026-12-27)."""
+    source = frontend_text("settings.js")
+    body = source[source.index("async function openSettingsModal(") :]
+    body = body[: body.index("\n}\n")]
+    wait = body.index('!ensureModule.ready.has("settingsControls") && !(await ensureModule("settingsControls"))')
+    assert wait < body.index("showSettingsSection(section)")

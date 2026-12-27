@@ -11,10 +11,10 @@ def test_a_timeline_search_asks_for_the_whole_range() -> None:
     reads the words over the range and says how many, so the search is a load (tests/test_same_words_same_things_10653.py
     holds the route to it)."""
     js = frontend_text("timeline-scrubber.js")
-    assert '$("timeline-search").addEventListener("input", debounced(paintSearched));' in js
-    assert "await renderTimeline();" in js.split("const paintSearched = async () => {", 1)[1][:300]
+    assert '$("timeline-search").addEventListener("input", debounced(() => timelineSearch()));' in js
+    assert "await renderTimeline();" in js.split("async function timelineSearch(", 1)[1][:1200]
 
 
 def test_a_timeline_search_is_read_from_its_first_match() -> None:
-    js = frontend_text("timeline-scrubber.js").split("const paintSearched = async () => {", 1)[1][:400]
-    assert '.value.trim()) $("timeline-scroll").scrollTop = 0;' in js and "else timelineScrollToToday();" in js
+    js = frontend_text("timeline-scrubber.js").split("async function timelineSearch(", 1)[1][:1700]
+    assert 'text ? ($("timeline-scroll").scrollTop = 0) : timelineScrollToToday();' in js

@@ -109,23 +109,10 @@ def test_every_read_of_the_timeline_carries_the_words():
     assert "timeline-search" not in _piece(js, "function timelineVisibleRows(", "\n}\n")
 
 
-def test_the_search_box_does_not_move_as_the_count_beside_it_grows():
-    """L-ui-modernisation-10650: at 1440 the Library's box went from 209 to 267 under the first letters."""
-    dock = _piece(frontend_text("library-doc-types.js"), "nounCount.dock = function", "\n};\n")
-    assert _run(
-        "const h2 = { parentElement: { dataset: {} }, closest: () => ({ querySelectorAll: () => [] }) }; const announce = () => {};\n"
-        "const document = { querySelector: () => h2 };\n"
-        "const nounCount = (n, one, many) => `${n.toLocaleString('en')} ${n === 1 ? one : many}`;\n"
-        + dock
-        + "const wide = (n) => { nounCount.dock('library', n, 'item', 'items', 5059); return h2.textContent.length + h2.parentElement.dataset.spare.length; };\n"
-        "console.log(JSON.stringify([wide(5059), wide(158), wide(0), wide(4325)]));"
-    ) == [20, 20, 20, 20]
-
-
 def test_the_calendar_says_what_other_days_hold_and_keeps_its_own_count():
     """A month of 11 for a word in 163 things said nothing of the rest, and a phone's month said "7 of 102"."""
     js = frontend_text("timeline-calendar.js")
     assert "thingKind.beside(timelineQuery.words(), body, body.everywhere - body.total + past)" in js
-    assert "head.prepend(back, on, title, ...(timelineCal.beside?.(past) || []));" in js
+    assert "head.prepend(back, on, title, ...(feed ? [feed] : []), ...(timelineCal.beside?.(past) || []));" in js
     draw = js.split("function timelineCalDraw(", 1)[1]
     assert draw.index("timelineBlocks.agenda(") < draw.index("timelineCountLine.write("), "the list under a phone's month counts itself"

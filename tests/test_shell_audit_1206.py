@@ -42,7 +42,7 @@ def test_first_run_refuses_a_password_of_only_spaces(client: TestClient):
 def test_reminder_add_ignores_a_second_click_while_the_first_runs():
     text = (JS / "quickadd.js").read_text(encoding="utf-8")
     start = text.index("  let reminderComposeBusy")
-    end = text.index("  //: The timeline's search: Enter")
+    end = text.index("  //: The palette's first row when the reading is an act")
     body = text[start:end]
     script = (
         "const calls=[];const reminderComposeSheetClose=null;"
@@ -63,7 +63,7 @@ def test_reminder_add_ignores_a_second_click_while_the_first_runs():
 def test_notification_done_and_clear_all_offer_undo_and_place_focus():
     notif = (JS / "notifications.js").read_text(encoding="utf-8")
     done = notif[notif.index("function reminderDoneButton"):]
-    assert 'toastAction(`${said}.`, "Undo"' in done and "settleUndoFromToast(action)" in done
+    assert 'toastAction(`${said}: ${item.title}.`, "Undo"' in done and "settleUndoFromToast(action)" in done
     assert "meta.focus()" not in done
     clear = frontend_text("gesture-kit.js")
     clear = clear[clear.index("function clearNotifications"):][:1500]
@@ -76,7 +76,8 @@ def test_library_count_says_n_of_m_while_a_search_filters():
     assert "libraryDockCount(items.length, query);" in (JS / "library-render.js").read_text(encoding="utf-8")
     types = (JS / "library-doc-types.js").read_text(encoding="utf-8")
     # Moved 2026-12-22: the chosen chip is named too, and every Library tab counts through the one writer.
-    assert "n < of ? `${found} of ${nounCount(of, one, many)}`" in types
+    # Since L-ui-modernisation-10650 the two numbers are drawn and the noun is for a reader.
+    assert "if (n >= of) return;\n  title.textContent = `${now} of ${whole}`;" in types
     # Moved 2026-12-27 (L-general-10653): N is the search's own count, not the newest page of it that the cards are.
     assert "query ? Math.max(shown, libraryDockCount.of(kind.key, renderLibrary.found(query))) : whole, one, many, whole);" in types
     assert 'const whole = libraryDockCount.of(kind.key);' in types

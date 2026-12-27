@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from tessellate.core.database import Entity, EntityMention, Entry, EntryDate
 from tessellate.entry import contact_people, name_sources
 from tessellate.entry.contact_people import open_notes
+from tessellate.repo.references import NAMED_IN_A_QUERY
 from tessellate.repo.timeline import LOOSE
 
 #: A note naming more people than this says nothing about any one pair (the graph's co-mention lines, a contact's links).
@@ -81,6 +82,13 @@ def mention_pairs(session: Session, note_ids: list[int]) -> list[tuple[int, int]
     ]
 
 
+def mentions_within(session: Session, within: set[int]) -> list[tuple[int, int]]:
+    """`mention_pairs` for any number of notes: a list of thousands of ids costs more to send than every row does to read."""
+    if len(within) <= NAMED_IN_A_QUERY:
+        return mention_pairs(session, list(within))
+    return [pair for pair in all_mentions(session) if pair[1] in within]
+
+
 def held_by(session: Session, ids: list[int]) -> dict[int, int]:
     """`{entity: how many notes name it}`."""
     query = select(EntityMention.entity_id, func.count(func.distinct(EntityMention.entry_id))).where(EntityMention.entity_id.in_(ids))
@@ -143,10 +151,10 @@ def mention_names(session: Session) -> list[tuple[str, int]]:
     ]
 
 
-def notes_naming_each(session: Session, entity_ids: set[int]) -> dict[int, dict[int, str]]:
-    """`{entity id: {note id: its space}}` over the open notes that name each, for a list that counts them. An
+def notes_naming_each(session: Session, entity_ids: set[int]) -> dict[tuple[int, str], set[int]]:
+    """`{(entity id, space): the ids of the open notes there that name it}`, for a list that counts them. An
     archived note is in no count (L-general-526)."""
-    out: dict[int, dict[int, str]] = {}
+    out: dict[tuple[int, str], set[int]] = {}
     if entity_ids:
         rows = session.execute(
             select(EntityMention.entity_id, Entry.id, Entry.workspace_id)
@@ -154,7 +162,7 @@ def notes_naming_each(session: Session, entity_ids: set[int]) -> dict[int, dict[
             .where(EntityMention.entity_id.in_(entity_ids), Entry.is_deleted.is_(False), Entry.archived_at.is_(None), open_notes(session))
         )
         for entity_id, note_id, space in rows:
-            out.setdefault(entity_id, {})[note_id] = space
+            out.setdefault((entity_id, space), set()).add(note_id)
     return out
 
 

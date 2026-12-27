@@ -28,7 +28,8 @@ def test_the_row_pump_reads_no_layout_in_its_frame():
     assert "getBoundingClientRect" not in pump and "offset" not in pump
     near = _body(ROW_WINDOW, "near")
     assert "boundingClientRect" in near and "rootBounds" in near
-    assert "queue.near(target, entry)" in ROW_WINDOW
+    assert "queue.near(target, entry, now)" in ROW_WINDOW
+    assert "scrollTop" not in pump
 
 
 def test_the_breathing_marks_hold_while_the_feed_scrolls():
@@ -77,11 +78,7 @@ def test_the_queue_measures_its_gap_from_the_window_not_the_margin():
 
 def test_the_timeline_builds_its_rows_a_batch_at_a_time():
     # Two rows a frame was a DOM change and a page repaint in every frame of a scroll (81 in 15 ticks of 400px).
-    queue = ROW_WINDOW[ROW_WINDOW.index("function rowWindowQueue(") :]
-    queue = queue[: queue.index("\n  }\n")]
-    assert "batch = 0" in queue and "shells.size >= batch" in queue and "ROW_WINDOW_REST_MS" in queue
-    assert "order.slice(0, batch || ROW_WINDOW_PER_FRAME)" in queue
-    assert "rowWindowQueue(runs, fill, () => off, o.batch)" in ROW_WINDOW
+    # How a batch waits and lands is run in tests/test_window_rows.py (test_a_batch_...).
     timeline = (ROOT / "frontend/js/timeline.js").read_text(encoding="utf-8")
     assert "batch: TIMELINE_ROW_BATCH," in timeline
     # A batch is built before any of it is on screen: it fits inside the 1,200px margin at the 42px row measured.

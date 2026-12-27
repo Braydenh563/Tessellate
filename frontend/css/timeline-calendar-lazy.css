@@ -17,6 +17,8 @@
   --cal-hour: 3.5rem;
 }
 .timeline-cal-head {
+  /* The day strip's height: the head stands where the strip does in the other two views. */
+  --control-h: max(var(--control-h-dense), var(--target-min));
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -53,7 +55,7 @@
 }
 /* The head's end: the Show chip, then the span strip (or either alone). */
 .timeline-cal-head > .timeline-cal-span,
-.timeline-cal-head > .timeline-cal-swap,
+.timeline-cal-head > .timeline-cal-pick,
 .timeline-cal-head > .timeline-cal-only {
   margin-left: auto;
 }
@@ -64,6 +66,16 @@
 .timeline-cal-phone {
   padding-bottom: var(--space-3);
   border-bottom: 1px solid var(--divider);
+}
+/* Two dots from two items, three from five. */
+.timeline-cal-phone .timeline-monthday[data-dots="2"]::after {
+  margin-left: calc(var(--space-2) * -1.25);
+  box-shadow: calc(var(--space-2) * 1.5) 0 0 var(--accent);
+}
+.timeline-cal-phone .timeline-monthday[data-dots="3"]::after {
+  box-shadow:
+    calc(var(--space-2) * -1.5) 0 0 var(--accent),
+    calc(var(--space-2) * 1.5) 0 0 var(--accent);
 }
 .timeline-cal-phone + .timeline-cal-holidays {
   margin-top: var(--space-2);
@@ -118,13 +130,13 @@
   overflow: hidden;
 }
 /* A month's weeks share the pane (measured at 1440x900: five fixed 9.5rem weeks were 839px in a 704px pane, the last
-   one a faded sliver under half-empty cells). The floor holds the head, a chip and its "+n"; 17.5rem is what stands
+   one a faded sliver under half-empty cells). The floor holds the head, a chip and its "+n"; 15.75rem is what stands
    above the first week. */
 .timeline-cal-month[data-weeks="5"] {
-  --cal-month-cell: clamp(5.5rem, calc((100dvh - 17.5rem) / 5), 12rem);
+  --cal-month-cell: clamp(5.5rem, calc((100dvh - 15.75rem) / 5), 12rem);
 }
 .timeline-cal-month[data-weeks="6"] {
-  --cal-month-cell: clamp(5.5rem, calc((100dvh - 17.5rem) / 6), 12rem);
+  --cal-month-cell: clamp(5.5rem, calc((100dvh - 15.75rem) / 6), 12rem);
 }
 .timeline-cal-monthcell {
   height: var(--cal-month-cell);
@@ -386,11 +398,11 @@
   margin: var(--space-2) 0;
   padding: 0 var(--space-1);
 }
-.timeline-cal-fitfold > summary {
-  padding-block: 0;
+/* The app's fold row (`.fold-summary`), as tall as the days over it. */
+.timeline-cal-fitfold > .fold-summary {
+  min-height: var(--target-min);
+  color: var(--ink);
   font-weight: 600;
-  line-height: var(--target-min);
-  cursor: pointer;
 }
 /* Now, over today's hours and behind its blocks. */
 .timeline-cal-now {
@@ -544,6 +556,8 @@
   padding: 0;
 }
 .timeline-cal-title > .ghost.small.timeline-cal-titlebtn {
+  min-height: var(--control-h);
+  padding-block: 0;
   margin: 0;
   font-size: inherit;
   font-weight: inherit;
@@ -583,6 +597,14 @@
 /* The day has the room: its all-day row holds the day's written notes. */
 .timeline-cal-weekwrap.is-day .timeline-cal-alldaycell {
   max-height: calc(var(--cal-allday) * 1.8);
+}
+/* "+n more" pressed there: all of them, to half the window before it scrolls, so the hours stay in reach. */
+.timeline-cal-weekwrap.is-day .timeline-cal-alldaycell.is-unfolded {
+  max-height: 50dvh;
+  overflow-y: auto;
+}
+.timeline-cal-alldaycell.is-unfolded .timeline-cal-item {
+  flex: none;
 }
 .timeline-cal-cell.timeline-cal-hourcell {
   height: var(--cal-hour);

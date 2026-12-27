@@ -6,6 +6,46 @@
    "model": "Qwen2.5-3B-Instruct Q4_K_M (llama.cpp, 4 CPU cores)",
    "measured": "2026-12-27",
    "skills": {
+    "Archive stale notes": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Audit link reasons": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Auto-tag my notes": {
+     "pass": 1,
+     "partial": 0,
+     "fail": 2,
+     "rate": 0.33,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Brainstorm ideas": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Build a skill": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
     "Catch up on a topic": {
      "pass": 3,
      "partial": 0,
@@ -15,6 +55,22 @@
      "reason": ""
     },
     "Check what it learned": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Clean up my tags": {
+     "pass": 1,
+     "partial": 0,
+     "fail": 2,
+     "rate": 0.33,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Create a study plan": {
      "pass": 3,
      "partial": 0,
      "fail": 0,
@@ -125,6 +181,54 @@
      "rate": 0.33,
      "failed_step": 4,
      "reason": "The model said it did this but ran no tool, so nothing changed."
+    },
+    "Prepare for a meeting": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Reorganise my categories": {
+     "pass": 0,
+     "partial": 3,
+     "fail": 0,
+     "rate": 0.0,
+     "failed_step": 3,
+     "reason": "The model said it did this but ran no tool, so nothing changed."
+    },
+    "Summarise my week": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Tidy my chat list": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Tidy suggestions": {
+     "pass": 2,
+     "partial": 1,
+     "fail": 0,
+     "rate": 0.67,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Write a document from a tag": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
     }
    }
   }

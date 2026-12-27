@@ -314,6 +314,9 @@
     if (!docCompleteMatches.length) return hideDocComplete();
 
     docCompleteBox = box;
+    //: **The list belongs to the caret it was drawn at** (L-documents-10902): a click, an arrow, Home or a
+    //: move between table cells left it, and its ghost, over the place just left. Read by `selectionchange`.
+    renderDocComplete.at = box.selection?.().from;
     docCompleteIndex = Math.min(docCompleteIndex, docCompleteMatches.length - 1);
     //: **The rows are rebuilt only when they say something else** (L342): a key that keeps the same
     //: words (most keys in a word already typed past its rows' prefix, and every arrow) moves only the
@@ -457,6 +460,9 @@
     box.focus();
     box.dispatchEvent(new Event("input", { bubbles: true }));
   }
+  hideDocComplete.moved = () => {
+    if (docCompleteBox && docCompleteBox.selection().from !== renderDocComplete.at) hideDocComplete();
+  };
   //: Returns true when it handled the key, so the caller knows not to let the
   //: editor's own bindings see it, the same contract the editor menu's keys use.
   function docCompleteKeydown(event, box) {

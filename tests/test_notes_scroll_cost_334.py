@@ -53,3 +53,20 @@ def test_rail_room_check_takes_the_observed_box():
     body = js[js.index("renderNotesRail.ro = new ResizeObserver(") :][:900]
     assert "getBoundingClientRect" not in body
     assert "borderBoxSize?.[0]?.inlineSize" in body
+
+
+def test_the_notes_rows_a_scroll_reaches_land_a_batch_at_a_time():
+    # L-general-10950: a card a frame repainted the page in every frame: 18 to 24 ms of the page's own thread a frame at
+    # 4x CPU, 10 to 11 in batches. What a batch does is run in tests/test_window_rows.py; here, that Notes asks for one
+    # and that it fits inside the margin rows are built ahead by, at the 132px a card is guessed at.
+    js = app_js_text()
+    batch = int(re.search(r"const NOTE_WINDOW = \{[^}]*\bbatch: (\d+)", js).group(1))
+    assert "batch: NOTE_WINDOW.batch," in _body(js, "function renderWindowed(")
+    assert batch >= 3 and batch * 132 < int(re.search(r"const ROW_WINDOW_MARGIN_PX = (\d+);", js).group(1))
+
+
+def test_cards_drawn_by_a_scroll_share_one_read_of_their_filing_choices():
+    # One request a frame while uncategorised cards came in (45 in 50 notches): now at most one each quarter second.
+    js = app_js_text()
+    assert "Math.max(0, filingChoiceChips.again - performance.now())" in js
+    assert "filingChoiceChips.again = performance.now() + 250;" in js

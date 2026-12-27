@@ -62,6 +62,7 @@ def _run(expression: str):
         #: `notePreviewText` strips footnote marks through `footnoteMarks` (L-general-485); pulled in like the rest.
         _grab(r"^function footnoteMarks\(text, tasks = false\) \{.*?^\}\n", "footnoteMarks"),
         _grab(r"^function stripFrontmatter\(text\) \{.*?^\}\n", "stripFrontmatter"),
+        _grab(r"^function stripBlockIds\(text\) \{.*?^\}\n", "stripBlockIds"),
         _grab(r"^function previewBlocks\(text\) \{.*?^\}\n", "previewBlocks"),
         _grab(r"^const wikiLinks = \{.*?^\};\n", "wikiLinks"),
         _grab(r"^function notePreviewText\(content\) \{.*?^\}\n", "notePreviewText"),
