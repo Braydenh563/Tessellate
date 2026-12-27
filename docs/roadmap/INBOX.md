@@ -200,6 +200,9 @@ with its owner named in the entry.
    13:25Z: "what's the update? I justg got home" (hub 25: answered)
    13:30Z: "can you get everything like hub b merged into 399?? are the design's all done?? I want to squeese what is left of the design work in if possible. also I see some sessions that are stopped, will they continue once my usage resets?? I want evrything to continue. also why do the open items keep rising again and again, are you finding a lot of things on the way?" (hub 25: hub B's #427 and the new design, as a preview that is off by default, land in #399; both were told)
    13:33Z: "the hub b is fixing xodeql errors then going to merge its pr into pr 399. the design agent is trying to finish off the rest of its work" (hub 25: nothing pushed over them; passed on word for word)
+   13:39Z: "where's the design toggle switch?" (hub 25: answered; it is on the design branch until that lands)
+   13:41Z: "those buttons disappear so it looks wierd" (two pictures of a Settings head: position and minimise gone when not pointed at) (hub 25: fixed, always drawn)
+   13:44Z: "not centred, no propper spacing" (pictures of Peek, Pop out and Expand all over Settings, Appearance) (hub 25: fixed; each glyph stood 3px left, and the buttons filled the row to its line)
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even

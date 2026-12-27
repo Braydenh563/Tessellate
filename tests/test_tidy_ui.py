@@ -252,11 +252,18 @@ def test_a_confirm_never_says_ok_and_category_buttons_are_quiet():
     assert '[state.allButton, create].forEach((b) => b.classList.add("quiet"));' in _read("categories-panel.js")
 
 
-def test_a_sheet_head_shows_help_and_close_at_rest():
-    """Source text: two declarations; measured in the app (L-ui-modernisation-6974, 1)."""
+def test_a_panel_heads_buttons_never_come_and_go():
+    """Source text: one declaration; measured in the app. The owner, 2026-12-27: "those buttons disappear so it looks
+    wierd", so where a panel goes and minimise stand beside Close always, not only under the pointer."""
     css = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "panel-movable-lazy.css").read_text()
-    assert '.dialog-head:not(:hover, :focus-within) :is(.panel-place, .panel-min):not(:has([aria-expanded="true"])) {\n  opacity: 0;' in css
+    assert not re.search(r"[^{}]*:not\([^{}]*:hover[^{}]*\.panel-min[^{}]*\{[^}]*opacity: 0", css)
 
+
+def test_a_glyph_only_settings_button_keeps_no_gap_for_its_hidden_words():
+    """Source text: the rules that hide the words; measured in the app (each glyph stood 3px left of its middle)."""
+    css = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "settings-controls-lazy.css").read_text()
+    rules = [body for body in re.findall(r"\{([^{}]*)& > \.ph \{ font-size: var\(--text-lg\)", css)]
+    assert len(rules) >= 3 and all("gap: 0;" in body for body in rules)
 
 def test_desktop_sheets_open_at_one_height():
     """Source text: one rule; tops measured 90 for three sheets at 1440x900 (L-ui-modernisation-6974, 3)."""
