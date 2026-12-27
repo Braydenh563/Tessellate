@@ -11,4 +11,5 @@ def test_tick_the_first_one_names_the_listed_task(client, session, monkeypatch):
     go = sd.asker(client, monkeypatch, chat=True)
     listing = go("what's on my todo")[0]
     text, _events = go("tick the first one", history=[{"question": "what's on my todo", "answer": listing}])
-    assert "oat milk" in text.lower()
+    #: The list opens with what was promised, so that is "the first one" (the list moved, not the rule).
+    assert "mark “Drive her” done" in text, text
