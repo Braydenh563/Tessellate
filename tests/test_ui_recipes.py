@@ -6427,7 +6427,7 @@ def test_a_long_list_is_typed_to_through_the_one_recipe() -> None:
     assert "listFilter(menu," in spaces.split("function renderSpaceMenu", 1)[1][:3000]
     found = set()
     for path in [ROOT / "frontend" / "index.html", *sorted((ROOT / "frontend" / "js").glob("*.js"))]:
-        found |= set(re.findall(r'placeholder\s*=\s*"(Filter[^"]*)"', path.read_text(encoding="utf-8")))
+        found |= set(re.findall(r'(?:placeholder\s*=\s*|manageSearchField\()"(Filter[^"]*)"', path.read_text(encoding="utf-8")))
     assert found <= HAND_BUILT_FILTERS, f"a hand-built filter field: {sorted(found - HAND_BUILT_FILTERS)}; call listFilter"
     assert found == HAND_BUILT_FILTERS, "a hand-built filter moved to listFilter: shrink HAND_BUILT_FILTERS"
 
