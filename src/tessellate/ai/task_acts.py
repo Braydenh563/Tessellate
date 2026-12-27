@@ -868,6 +868,11 @@ _ORDINAL_NAME = lazy_compile(
 _LIST_LINE = lazy_compile(r"^[^\S\n]*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?(?P<item>\S.*?)\s*$", re.MULTILINE)
 
 
+#: A promise's row (`promises_ask.row`): who it is to, then the job, then when: "**Mum**: drive her, from 5 November ([note](...))".
+_OWED_TO = lazy_compile(r"^\*\*(?P<who>[^*]{1,80})\*\*: (?=\S)")
+_OWED_WHEN = lazy_compile(r", (?:from|by|likely by|was due) [^,()\[\]]{1,30}(?:, up again on [^,()\[\]]{1,30})?(?= \(\[)")
+
+
 NO_LIST = "I do not have a list in front of me to count from. Name the task, like: tick buy stamps."
 
 
@@ -893,7 +898,8 @@ def items_in(answer: str) -> list[str]:
     """Every list item the answer showed, in order, parsed once."""
     items = []
     for line in _LIST_LINE.finditer(answer or ""):
-        text = re.sub(r"\[([^\]]{1,300})\]\([^)]{0,1000}\)", r"\1", line.group("item"))
+        text = _OWED_TO.sub(r"\g<who> ", _OWED_WHEN.sub("", line.group("item")))
+        text = re.sub(r"\[([^\]]{1,300})\]\([^)]{0,1000}\)", r"\1", text)
         text = re.sub(r"[*_`]+|\s*\[[^\]]{0,300}\]\s*$", "", text)
         text = re.split(r"\s+\(|:\s", text, maxsplit=1)[0].strip(" .;")
         if text:

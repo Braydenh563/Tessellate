@@ -166,7 +166,7 @@ def table_events(session: Session, question: str, history: list[dict] | None, no
         return None
     try:
         #: A day, a price or a choice a later note changed, before a reader that would find the first one written or its reminder.
-        if not note_open and (stands := chat_moved.events(session, question, now)) is not None:
+        if not note_open and (stands := chat_moved.events(session, question, now, composer_digest_sentences.said_to_you)) is not None:
             return stands
         if not for_model and not _of_the_days(question) and (share := _share_events(session, question, now)) is not None:
             return share

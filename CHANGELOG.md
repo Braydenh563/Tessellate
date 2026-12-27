@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat with no model: "when is Jo's birthday" no longer gives the day of something else of Jo's.
+- Chat: "tick the first one" ticks the promise a to-do list leads with, where it asked which of two jobs was meant.
+- Chat: what you chose, after a changed mind, is said back to you ("You changed your mind: you use Postgres") with the note before it.
 - "What's the bin for" and "how do I delete a map" are told what the bin does again, not where it sits in the sidebar.
 - Chat with no model: what you pay for leaves out what you gave up however the note says it ("Cancelled Disney, 7.99 a month", "Disney 7.99, got rid of it"), and keeps what was nearly cancelled or taken back.
 - Chat: "how much do I pay for the gym" gives the gym's price from a line that lists several ("Netflix is 10.99 a month, Spotify 11.99, gym 32"); it gave the first. Asked of something you cancelled, it says "Nothing now".
