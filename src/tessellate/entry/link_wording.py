@@ -103,7 +103,7 @@ _CALENDAR = frozenset(
 _WORD = re.compile(r"[a-z0-9]+(?:'[a-z]+)?")
 #: A run of capitalised words, joined by single spaces ("Alfa Pendular").
 _CAPS = re.compile(r"[A-Z][\w'’-]*(?: [A-Z][\w'’-]*)*")
-_WIKI = re.compile(r"\[\[([^\]|#]+)(?:[#|][^\]]*)?\]\]")
+_WIKI = re.compile(r"\[\[([^\]|#]{1,300})(?:[#|][^\]]{0,1000})?\]\]")
 _NUMBER_WORDS = ("zero", "one", "two", "three", "four", "five", "six", "seven")
 
 
