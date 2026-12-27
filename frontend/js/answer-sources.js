@@ -385,6 +385,7 @@
     if (!row.g.title && !Kit.isItemRow(row.g)) nameRow(row, now);
     else if (locked(now)) nameRow(row, now);
     if (now?.created_at && !row.day.textContent) row.day.textContent = sourceDay(now.created_at);
+    const name = row.li.querySelector(".answer-source-title")?.textContent || "";
     const shown = new Map();
     state.sentences.forEach((sentence, sid) => {
       const g = sentence.rows.find((r) => Kit.citeKey(r.kind, r.note_id) === key);
@@ -403,6 +404,8 @@
     row.lines.replaceChildren(...row.said.map((quote) => {
       const line = sourceNode("span", quote.why ? "answer-source-line answer-source-why" : "answer-source-line", quote.why ? quote.why : `“${quote.text}”`);
       quote.el = line;
+      //: A one-line note's line is its name, already on this row.
+      line.hidden = !quote.why && quote.text.replace(/\.$/, "") === name.replace(/\.$/, "");
       return line;
     }));
     if (state.lit !== null) light(state, state.lit);

@@ -44,7 +44,7 @@ _SHOWN = re.compile(r"^(?:> |[-*+] |\d+\. )(?P<said>.*\S)", re.M)
 
 
 #: Where the line is from, which is no part of the line.
-_SOURCE = re.compile(r", from your \[(?P<name>[^\]]*)\]\([^)]*\) \w+\.$")
+_SOURCE = re.compile(r", from your \[(?P<name>[^\]]*)\]\([^)]*\)(?: \w+)?\.$")
 
 
 def _rows(text: str) -> list[dict]:

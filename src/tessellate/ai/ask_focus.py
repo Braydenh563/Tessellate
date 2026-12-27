@@ -163,6 +163,10 @@ def quoted(sentence: str) -> str:
 
 
 def _cited(note_id: int, content: str) -> str:
+    #: A one-line note's name is the line just quoted, so it is named by what it is (L-chat-8507).
+    whole = content.strip().rstrip(".")
+    if whole and (study.note_title(content, size=60) or "").rstrip(".") == whole:
+        return f"from your [one-line note](#/notes/{note_id})"
     #: The one reader of a note's name (study.note_title, F13), not a ninth.
     return f"from your [{study.note_title(content, size=60) or 'that'}](#/notes/{note_id}) note"
 

@@ -10,19 +10,25 @@ import pytest
 from tessellate.ai import cite_marks, composer_digest
 from tessellate.core import deps
 from tessellate.core.database import Entry
+from tests._clock import pin_clock
 from tests.test_note_named_8504 import answer_text
 
 HARLOW = (4, "Harlow\nPriya, Sam and Lena are on it. The clinic pays monthly.")
 MET = (2, "Met Priya and Sam. Launch is 26 January, slides by the 20th.")
 
 
+NOW = datetime(2026, 12, 27, 12, tzinfo=timezone.utc)
+
+
 @pytest.fixture()
-def ask(client):
+def ask(client, monkeypatch):
+    pin_clock(monkeypatch, NOW)
+
     def say(question: str, *notes: tuple[int, str]) -> str:
         ids = [client.post("/entries", json={"content": text}).json()["id"] for _ago, text in notes]
         with deps.get_db().session() as session:
             for made, (ago, _text) in zip(ids, notes, strict=True):
-                session.get(Entry, made).created_at = datetime.now(timezone.utc) - timedelta(days=ago)
+                session.get(Entry, made).created_at = NOW - timedelta(days=ago)
             session.commit()
         return answer_text(client.post("/chat/stream", json={"question": question}))
 
@@ -49,6 +55,29 @@ def test_a_price_is_joined_the_same_way(ask):
 def test_people_alone_do_not_join_what_may_be_something_else(ask, notes):
     said = ask("When does Harlow launch?", *notes)
     assert "does not name it" not in said, said
+
+
+@pytest.mark.parametrize("other", [
+    "Met Priya and Sam about the newsletter. Launch is 3 March.",
+    "met Priya and Sam regarding newsletter. Launch is 3 March.",
+    "Met Priya and Sam for the newsletter. Launch is 3 March.",
+    "Met Priya and Sam. The newsletter launch is 3 March.",
+    "Met Priya and Sam. Launch of the newsletter is 3 March.",
+    "Met Priya and Sam. newsletter: launch is 3 March.",
+])
+def test_a_note_that_names_another_topic_is_not_joined_whatever_its_case(ask, other):
+    said = ask("When does Harlow launch?", HARLOW, (9, "Met Priya and Sam. Launch is 26 January."), (2, other))
+    assert "26 January" in said and "3 March" not in said, said
+
+
+def test_another_headed_note_of_theirs_is_never_joined(ask):
+    said = ask("When does Harlow launch?", HARLOW, (9, "Met Priya and Sam. Launch is 26 January."), (2, "Newsletter catch-up\nPriya and Sam came. Launch is 3 March."))
+    assert "does not name it" not in said, said
+
+
+def test_where_the_joined_days_disagree_none_leads_in_bold(ask):
+    said = ask("When does Harlow launch?", HARLOW, (9, "Met Priya and Sam. Launch is 26 January."), (2, "Saw Priya and Sam. Launch is 3 March."))
+    assert "26 January" in said and "3 March" in said and "**" not in said, said
 
 
 def test_the_note_that_names_it_is_the_one_that_answers(ask):

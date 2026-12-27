@@ -13,6 +13,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Fixed: a call-off that names its day, and a new colour for the same thing, are seen as changes; a question, a quote or a "might" is not.
 - Fixed: "is there a date set for the party" is answered like "when is the party".
 - Fixed: a new answer's source no longer says the note was edited when it was not.
+- Chat: "what did beta testers complain about" leads with the complaint, not the line above it that counts the testers.
+- Chat: a one-line note's answer says its line once: no note named after it by the same words, no card repeating it.
+- Chat: a date or price joined to a thing only by the people in two notes now skips a note that names another topic in any case, and leads with neither when the values differ.
 - **New: an answer names the note it speaks of, and the name opens it.** "Your Harlow note of 11 December", or the note's first words when it has no title, in Ask, Chat and the lines about what changed; it used to say only "your note of December 11".
 - **New: Chat answers "which note did I link to the IT one?"**, "what is Harlow linked to" and "what do I know about IT": a name in capitals is read as the name, not the small word.
 - **New: Chat follows on.** After a listed answer: "which is newest?", "total them", "how many of them are over 10", "sort them by date", "which was fastest?", "how many runs?". After a note: "how much will it cost", "for how long", "to who", "what days", and it says so when the note does not say. "Actually never mind" lets it go.

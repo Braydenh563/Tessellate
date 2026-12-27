@@ -719,7 +719,8 @@ def _from_source(view, fact: str, today: date) -> str:  # noqa: ANN001
     #: Not again when the fact already says the day it was written.
     when = _when_tail(view, fact, today)
     #: A fact that already names the note is not "from" it again (audit 1031 C36).
-    if not getattr(view, "titled", False) or _fact_names_title(view, fact):
+    #: Nor when the fact is all the note says: "Sam likes oat milk coffee, from your Sam likes oat milk coffee note" (L-chat-8507).
+    if not getattr(view, "titled", False) or _fact_names_title(view, fact) or _all_it_says(view, fact):
         return f"{fact}{when}."
     return PHRASES["from_note"].format(fact=fact, name=_your_note(view), when=when)
 
@@ -844,6 +845,11 @@ def _note_called(title: str) -> str:
     if re.match(r"(?:the|a|an|my|your)\b", title, re.I) or re.search(r"\bnotes?$", title, re.I):
         return f"your note {title}"
     return f"your {title} note"
+
+
+def _all_it_says(view, fact: str) -> bool:  # noqa: ANN001
+    content = str((getattr(view, "note", None) or {}).get("content") or "")
+    return bool(content) and cite_marks.said_flat(content) == cite_marks.said_flat(fact)
 
 
 def _your_note(view) -> str:  # noqa: ANN001

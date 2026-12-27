@@ -319,13 +319,13 @@ def named(note: dict, written: date | None = None, today: date | None = None) ->
     return f"{said} of {day_said(written, today or written)}" if written else said
 
 
-def _flat(text: str) -> str:
+def said_flat(text: str) -> str:
     return " ".join(re.findall(r"\w+", text.lower()))
 
 
 def is_its_name(note: dict, words: str) -> bool:
     """Whether `words` and the name a title-less note goes by are the same words, so naming it beside them says them twice."""
-    content, name, said = str(note.get("content") or "").lstrip(), _flat(_name(note)), _flat(words)
+    content, name, said = str(note.get("content") or "").lstrip(), said_flat(_name(note)), said_flat(words)
     if content.startswith("#") or not name or not said:
         return False
     return name in said or f" {' '.join(said.split()[:3])} " in f" {name} "
@@ -344,7 +344,7 @@ def says(note: dict, words: str, written: date | None = None, today: date | None
     as the link when they are its name."""
     if not is_its_name(note, words):
         return f"{named(note, written, today)} {verb} {words}"
-    shown = words.strip("“”") if len(_flat(words)) >= len(_flat(_name(note))) else _name(note).strip("“”")
+    shown = words.strip("“”") if len(said_flat(words)) >= len(said_flat(_name(note))) else _name(note).strip("“”")
     return quoted(note, shown, written, today)
 
 

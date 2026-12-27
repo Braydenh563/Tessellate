@@ -89,3 +89,4 @@ claude/w-flame-1227 10750
 claude/w-speedseven-1227 11000
 claude/w-design-blend2-1227 11050
 claude/w-moved-1226 11250
+claude/w-composer6-1226 11200
