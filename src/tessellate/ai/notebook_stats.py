@@ -454,11 +454,6 @@ def _top_categories(session: Session) -> StatAnswer:
     return StatAnswer("categories", stats_ranked.leads(lead, rows[0][1], total, "category"), stats_ranked.ranked(session, "category", list(rows), total))
 
 
-def ranked_names(session: Session, kind: str) -> StatAnswer:
-    """The tags or the categories holding the most notes, each with its share and its newest note."""
-    return (_top_tags if kind == "tag" else _top_categories)(session)
-
-
 def _bottom_categories(session: Session) -> StatAnswer:
     """The category (or the tied ones) holding the fewest notes: the other end of `_top_categories` (L-chat-744)."""
     rows = session.execute(
