@@ -262,3 +262,22 @@ def test_a_reminder_about_them_is_told_and_is_not_a_note(client, session, questi
     assert said.startswith("Priya leads the Harbour project. Her sister is Anjali."), said
     assert not re.search(r"\d+ notes|comes up in|You wrote|First mentioned", said), said
     assert "You have a reminder to call Priya about the hall, 4 January 2099." in said, said
+
+
+def test_what_the_notes_say_is_told_and_the_notes_themselves_are_listed():
+    assert _ask("what do my notes say about the allotment", ALLOTMENT)["text"] == _ask("what do I know about the allotment", ALLOTMENT)["text"]
+
+
+def test_a_document_is_told_and_a_board_is_named_beside_the_notes():
+    """One board among ten notes sent the whole answer back to "You wrote “...”" a dozen times (showcase notebook, "what do I
+    know about Harbor?"): a board's labels say nothing in a sentence, so it is named with its link, and the notes are told."""
+    rows = _notes(PRIYA) + [
+        {"id": 90, "source_id": 7, "kind": "document", "title": "Launch brief", "content": "# Launch brief\n\nPriya signs off the launch budget.", "created_at": "2026-12-26T09:00:00", "tags": [], "score": 1.0},
+        {"id": 91, "source_id": 3, "kind": "board", "title": "Priya launch plan", "content": "# Priya launch plan\n\n- Priya brief\n- Store page", "created_at": "2026-12-26T09:00:00", "tags": [], "score": 1.0},
+    ]
+    result = composer_digest.answer("what do I know about Priya?", rows, today=TODAY)
+    text = result["text"]
+    assert "You wrote" not in text and "leads the Harbour project" in text, text
+    assert "signs off the launch budget" in " ".join([text, *((result.get("support") or {}).get("more") or {}).get("lines", [])]), text
+    assert "the document [**Launch brief**](#/docs/7)" in text and "the board [**Priya launch plan**](#/library/board/3)" in text, text
+    assert {("board", 3), ("document", 7)} <= {(r.get("kind"), r["note_id"]) for r in result["grounding"]}

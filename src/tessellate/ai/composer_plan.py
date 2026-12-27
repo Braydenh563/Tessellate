@@ -30,7 +30,7 @@ from tessellate.ai import composer_casing
 from tessellate.ai import composer_meeting_days as meeting_days
 from tessellate.ai import composer_event_fit as event_fit
 from tessellate.ai import composer_plan_tense as tense
-from tessellate.ai import due_summary, note_rank, reminder_parser
+from tessellate.ai import due_summary, note_rank, promises_deeds, reminder_parser
 from tessellate.ai.composer_ask import rephrase
 from tessellate.ai.composer_study import Ctx, Reply, pick
 from tessellate.core import request_words, text_memo
@@ -969,6 +969,29 @@ def _left(ctx: Ctx) -> Reply | None:
     return Reply("\n".join(lines))
 
 
+#: "What's still to book", "what do I still need to pack", "what haven't I paid yet": what is open of one doing. "Do" and
+#: its kin ask for every open thing, which `_LEFT` reads.
+_DOING_LEFT = lazy_compile(
+    rf"^{request_words.PLAN_LEAD}what(?:(?:'s|’s|s| is| else is| have i got| do i have)?(?: still left| still| left) to"
+    r"|(?: else)? (?:do|must|should) (?:i|we) (?:(?:still |also )?(?:need|have|got)(?: left)? to|still)) (?P<do>[a-z]{2,})(?: yet| still| now)?\W*$"
+    rf"|^{request_words.PLAN_LEAD}what (?:have(?: ?n['’]?t| not) (?:i|we)|have (?:i|we) not) (?P<did>[a-z]{{2,}})(?: yet| still| so far)?\W*$", re.I)
+_ANY_DOING = frozenset({"do", "finish", "complete", "tick", "sort", "remember", "know", "say", "write", "learn", "decide", "tell", "be", "see"})
+
+
+def _still_to(ctx: Ctx, text: str) -> Reply | None:
+    """What is open of the one doing asked after, whichever lists it is on. None when nothing is and a note may still say
+    ("what's still to read" with a list of books); an errand is on a list or is nowhere."""
+    #: As typed too: "what's still to book?" after a note is that same question, not one about the note's words.
+    found = (_DOING_LEFT.match(text) or _DOING_LEFT.match(" ".join((ctx.asked or "").split()))) if callable(ctx.open_doing) and not ctx.open_ids else None
+    verb = promises_deeds.base(found["do"] or found["did"]) if found else ""
+    if not verb or verb in _ANY_DOING:
+        return None
+    if not (rows := ctx.open_doing(verb)):
+        return Reply(f"Nothing you have written down is still to {verb}.", empty=True) if rows is not None else None
+    head = f"{realise.count_word(len(rows)).capitalize()} thing{' is' if len(rows) == 1 else 's are'} still to {verb}:"
+    return Reply("\n".join([head, "", *realise.capped(rows, OPEN_LIMIT)]))
+
+
 def _said_besides(ctx: Ctx, reminders: list[dict], found: list) -> tuple[list[str], list[str]]:
     """The open promises and the needs the notes name that no reminder or tick box listed already is."""
     return ctx.open_said(
@@ -1102,6 +1125,8 @@ def _answer_text(ctx: Ctx, text: str) -> Reply | None:
         return _due(ctx, ahead_default(today))
     if _LEFT.match(text):
         return None if _TODO_LIST.search(text) and _has_todo_note(ctx) else _left(ctx)
+    if (reply := _still_to(ctx, text)) is not None:
+        return reply
     if _OVERDUE.match(text):
         return _overdue(ctx)
     until = _UNTIL.match(text)

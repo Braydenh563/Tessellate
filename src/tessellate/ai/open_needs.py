@@ -9,7 +9,7 @@ from datetime import timedelta
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import open_jobs, promises, promises_read, told_done
+from tessellate.ai import open_jobs, promises, promises_deeds, promises_read, told_done
 from tessellate.core import clock
 
 #: What a note says has to be done, where "I want to learn the cello" is a wish: the plan openers that are a need.
@@ -28,8 +28,16 @@ def needed(session: Session, title) -> list[dict]:  # noqa: ANN001
     notes = session.scalars(select(Entry).where(*fresh, says).order_by(Entry.id.desc()).limit(open_jobs.NOTES)).all()
     marks = promises.rows.marks(session)
     found = [need for note in notes for need in _of_note(note, marks, title)]
+    return _not_done_since(session, found)
+
+
+def _not_done_since(session: Session, found: list[dict]) -> list[dict]:
+    """`found` without what a later note says was done."""
+    from tessellate.core.database import Entry
+
     if not found:
         return []
+    fresh = (*open_jobs.readable(), Entry.created_at >= clock.utc() - _FRESH)
     since = min(i["id"] for i in found)
     after = session.execute(select(Entry.id, Entry.content).where(*fresh, Entry.id > since).order_by(Entry.id.desc()).limit(open_jobs.NOTES))
     later = [(i, told_done.deeds(text)) for i, text in after]
@@ -53,3 +61,48 @@ def beside(session: Session, listed: list[dict], title) -> tuple[list[promises.P
     own = open_jobs.joined([*(p for p in open_jobs.of_promises(session) if p["promise"] in fresh), *needed(session, title)])
     rows = [r for r in own if not any(open_jobs.same_place(r, other) for other in listed)]
     return [fresh[r["promise"]] for r in rows if r["kind"] == "promise"], [r for r in rows if r["kind"] == "plan"]
+
+
+#: The list a thing to do is kept on, where the list is not named for the doing: what is bought is on the shopping list.
+_LISTS = {"buy": r"shop|grocer", "read": r"\bread", "watch": r"\bwatch", "pack": r"\bpack"}
+
+
+def _list_of(verb: str) -> re.Pattern[str]:
+    return re.compile(_LISTS.get(verb, rf"\b{re.escape(verb)}"), re.IGNORECASE)
+
+
+def on_a_list_or_nowhere(verb: str, notes: list[dict]) -> bool:
+    """Whether nothing open of `verb` means there is nothing: an errand is, unless a note is the list for it, whose lines
+    with no box still answer."""
+    opens = (str(n.get("content") or "").lstrip("# \n").split("\n", 1)[0] for n in notes)
+    return open_jobs.is_errand(verb) and not any(_list_of(verb).search(line) for line in opens)
+
+
+def still_to(session: Session, verb: str, title) -> list[dict]:  # noqa: ANN001
+    """What is open of one doing ("book", "pack"), one row a job: the reminders, tick boxes, promises and plans that say it,
+    and every open box of the list kept for it."""
+    from tessellate.ai import task_acts
+
+    named = _list_of(verb)
+    kind = promises_deeds.kind(verb)
+
+    def fits(item: dict) -> bool:
+        if item["kind"] == "checklist" and named.search(title_of(item)):
+            return True
+        verbs = item.get("deeds") or {open_jobs.verb_and_words(open_jobs.plan_words(item["text"]) or item["text"])[0]}
+        return any(v == verb or v and kind != "look" and promises_deeds.kind(v) == kind for v in verbs)
+
+    def title_of(item: dict) -> str:
+        return item["where"].removeprefix("in ")
+
+    found = [i for i in task_acts.open_items(session, title) if fits(i)]
+    return open_jobs.joined([*found, *_not_done_since(session, open_jobs.of_doing(session, verb, title))])
+
+
+def line(job: dict) -> str:
+    """One job as its line of a list, with the note it is in to open: a note that is only the job is opened by its words."""
+    note = job.get("entry_id") if job["kind"] == "reminder" else job["id"]
+    text, where = job["text"].strip(), job["where"].removeprefix("in ")
+    if note and where.casefold().rstrip(".…") in text.casefold():
+        return f"- [{text}](#/notes/{note})"
+    return f"- {text} ({f'[{where}](#/notes/{note})' if note else where})"

@@ -66,7 +66,7 @@ def holds(text: str, structure: str) -> bool:
 
 
 #: How a count names each kind ("one mind map", "two code files").
-_NOUN = {"map": "mind map", "code": "code file"}
+NOUN = {"map": "mind map", "code": "code file"}
 
 
 def count_kinds(kinds: list[str]) -> str:
@@ -74,7 +74,7 @@ def count_kinds(kinds: list[str]) -> str:
     counts: dict[str, int] = {}
     for kind in sorted(kinds, key=lambda k: k != "note"):
         counts[kind] = counts.get(kind, 0) + 1
-    return realise.join_items([realise.count_noun(n, _NOUN.get(k, k)) for k, n in counts.items()])
+    return realise.join_items([realise.count_noun(n, NOUN.get(k, k)) for k, n in counts.items()])
 
 
 def _found(session: Session, structure: str, documents_only: bool) -> list[tuple[str, int, str]]:

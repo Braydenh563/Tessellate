@@ -654,14 +654,16 @@ class _Reader:
 
 
 def _nothing_owed(side: str, verb: str, rest: str, who: str | None) -> bool:
-    """Nobody is named, it is aimed at the writer ("send you"), or it is only an errand: "call the plumber" is a job
-    to do, not a word given to anybody (L-chat-3662), where "call the plumber back" is owed."""
+    """Nobody is named, it is aimed at the writer ("send you"), or it is only an errand: "call the plumber" and
+    "book the vet for Biscuit" are jobs to do, not a word given to anybody (L-chat-3662), where "call the plumber back" and
+    "book the vet a table" are owed."""
     if who is None or _YOU.match(rest):
         return True
-    return side == MINE and verb in _RINGING and not re.search(r"\bback\b", rest) and all(_THE_ROLE.fullmatch(one) for one in names_in(who))
+    return side == MINE and verb in _ERRAND and not _OWED.search(rest) and all(_THE_ROLE.fullmatch(one) for one in names_in(who))
 
 
-_RINGING = frozenset({"call", "ring", "phone"})
+_ERRAND = frozenset({"call", "ring", "phone", "book"})
+_OWED = re.compile(rf"\bback\b|^the (?:{_ROLES}) (?:an?|some|the) ", re.I)
 _THE_ROLE = re.compile(rf"[Tt]he (?:{_ROLES})")
 
 

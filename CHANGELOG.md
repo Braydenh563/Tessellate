@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: "what's still to book?", "what do I still need to pack?" and "what haven't I paid yet?" list what is open of that one thing, from your reminders, tick boxes, promises and notes together, and say so when nothing is. "I need to book the vet" is no longer kept as a promise to the vet.
+- Chat: a subject with a board, map or document among its notes is told as a short piece too, with the board or document named and linked after it; one board made the whole answer a run of "You wrote" lines.
 - Chat: tell it a thing is done ("I called the vet", "bought stamps and paid the plumber", "Tom sent me the photos") and it finds the open job, whether a tick box, a promise, a plan or a reminder, and asks "Mark it done?". Yes marks it everywhere it shows, and Undo opens all of it again. "I haven't called the vet yet" offers a reminder.
 - Chat: a job marked done by mistake is taken back in your own words ("oh wait, no I didn't", "I haven't returned the books after all", "put it back"): it is open again everywhere it shows, with Undo. Said a while later with no sign of a slip, Chat asks "Open it again?" first.
 - Notes: a plan or a promise marked done in Chat, Tasks or Promises now shows ticked in its own note. Untick it there and it is open again, with Undo. What Chat does at once (a reminder kept, a job ticked, "undo that") now shows on the lists without a reload.

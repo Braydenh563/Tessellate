@@ -194,7 +194,7 @@ def names_it(question: str, thing: str) -> bool:
 #: An ask of the whole notebook with no subject said, and what the note before must hold to be the one meant.
 _NEEDS_OF_NOTE = (
     (lazy_compile(_LEAD + rf"how much (?:money )?(?:did|have|do|has) {_WE} (?:\w+ )?(?:spen[dt]|pay|paid|owe|save[d]?|earn(?:ed)?)$", re.I), re.compile(_MONEY, re.I)),
-    (lazy_compile(_LEAD + rf"what (?:(?:else )?(?:do|must|should|did) {_WE} (?:still |also )?(?:need|have|got)(?: left)? to|(?:is|['’]s|else is) (?:still )?left to) (?!do\b)\w+$", re.I),
+    (lazy_compile(_LEAD + rf"what (?:(?:else )?(?:do|must|should|did) {_WE} (?:still |also )?(?:need|have|got)(?: left)? to|(?:is|['’]s|else is) (?:still left|still|left) to) (?!do\b)\w+$", re.I),
      re.compile(rf"{_OPEN_BOX.pattern}|\b(?:need|have|remember|forget) to\b", re.I | re.M)),
 )
 

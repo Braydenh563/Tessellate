@@ -55,9 +55,13 @@ def plan_words(sentence: str) -> str:
 _ERRANDS = frozenset({"hand", "back", "take", "call", "book", "pay", "buy", "renew", "cancel"})
 
 
+def is_errand(verb: str) -> bool:
+    return promises_deeds.kind(verb) in _ERRANDS | {k.rstrip("e") for k in _ERRANDS}
+
+
 def _ordered(sentence: str, verb: str) -> str:
     said = _plain(sentence)
-    errand = verb and said.startswith(f"{verb} ") and promises_deeds.kind(verb) in _ERRANDS | {k.rstrip("e") for k in _ERRANDS}
+    errand = verb and said.startswith(f"{verb} ") and is_errand(verb)
     return _ENDS.sub("", sentence.strip()) if errand and "?" not in sentence and not re.search(r"\b(?:every|each|always|never|if|when)\b", said) else ""
 
 
@@ -82,14 +86,27 @@ def readable() -> tuple:
 
 def of_plans(session: Session, about: frozenset[str], title, done: bool = False, *, verb: str = "") -> list[dict]:  # noqa: ANN001
     """The plans whose sentence holds every word of `about`, in the notes; a sentence that only orders it ("Renew the
-    passport before June") is one when `verb` is its own and an errand's. A notebook of thousands is asked for the notes
-    that hold the longest of them, not read whole."""
+    passport before June") is one when `verb` is its own and an errand's."""
+    #: The longest is looked for: "puppy" is the stem of "puppies".
+    return _in_notes(session, max(about, key=len).rstrip("y"), lambda s, _first: (plan_words(s) or _ordered(s, verb)), title, about, done) if about else []
+
+
+def of_doing(session: Session, verb: str, title) -> list[dict]:  # noqa: ANN001
+    """The open plans to do one thing, whatever it is done to: "I need to book the vet" and "Book the train" for "book".
+    An order is one only where a note opens on it: "Buy small, label with the month" in a note of tips is advice."""
+    def named(sentence: str, first: bool) -> str:
+        words = plan_words(sentence) or (_ordered(sentence, verb) if first else "")
+        return words if words and promises_deeds.kind(verb_and_words(words)[0]) == promises_deeds.kind(verb) else ""
+
+    return _in_notes(session, verb, named, title)
+
+
+def _in_notes(session: Session, likely: str, named, title, about: frozenset[str] = frozenset(), done: bool = False) -> list[dict]:  # noqa: ANN001
+    """The sentences `named(sentence, opens the note)` reads a job in, `about` it, no tick box and marked as `done` says.
+    A notebook of thousands is asked for the notes that hold `likely`, not read whole."""
     from tessellate.core.database import LIKE_ESCAPE, Entry, like_escape
     from tessellate.entry import task_lines
 
-    if not about:
-        return []
-    likely = max(about, key=len).rstrip("y")  # "puppy" is the stem of "puppies"
     notes = session.scalars(
         select(Entry)
         .where(Entry.content.ilike(f"%{like_escape(likely)}%", escape=LIKE_ESCAPE), *readable())
@@ -99,10 +116,10 @@ def of_plans(session: Session, about: frozenset[str], title, done: bool = False,
     found = []
     for note in notes:
         boxes = {t["text"] for t in task_lines.flat(task_lines.parse(note.content or ""))}
-        for sentence in promises_read.sentences(note.content or ""):
+        for at, sentence in enumerate(promises_read.sentences(note.content or "")):
             if sentence in boxes:
                 continue
-            words = plan_words(sentence) or _ordered(sentence, verb)
+            words = named(sentence, not at)
             if words and about <= promises_read.words_of(words) and (marks.get((note.id, promises.key_of(sentence)), ("",))[0] == "done") == done:
                 found.append({"kind": "plan", "id": note.id, "text": words[:1].upper() + words[1:], "where": f"in {title(note)}", "said": [(note.id, sentence)], "at": clock.aware_utc(note.created_at)})
     return found

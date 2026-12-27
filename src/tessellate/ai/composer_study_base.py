@@ -95,6 +95,8 @@ class Ctx:
     #: `(listed) -> (promise lines, need lines)`: the open promises and the "I need to" of the notes that are none of the
     #: jobs listed (`open_needs.beside`), each as its line.
     open_said: object = None
+    #: `(verb) -> lines`: what is open of one doing, "what's still to book" (`open_needs.still_to`).
+    open_doing: object = None
 
     @property
     def mood(self) -> compose.Mood:

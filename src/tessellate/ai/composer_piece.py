@@ -14,12 +14,15 @@ from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 
-from tessellate.ai import composer, composer_digest_cues, composer_story, composer_tidy, realise
+from tessellate.ai import composer, composer_digest_cues, composer_holding, composer_story, composer_tidy, realise
+from tessellate.ai.composer_digest_members import kind_of, linked
 from tessellate.core.lazyre import lazy_compile
 
 #: The app's words around a note's: this many in an answer read as the notes read out one by one.
 _READ_OUT = lazy_compile(r"\b(?:you (?:wrote|said|mentioned|noted(?: down)?)(?: “| that\b)|note (?:says “|has\b))|^- “|\byou started your note\b", re.I)
-RUN = 2
+#: Two of them, and more than one sentence in `SHARE`.
+RUN, SHARE = 2, 3
+_STOP = lazy_compile(r"[.!?]”?(?=\s|$)")
 #: The words a piece holds before the rest is a press away, the facts one theme does, the notes one is told from, the
 #: sentences told of a note named for the subject, and the items of a list named for it.
 WORDS, TOGETHER, NOTES, OPENS, ITEMS = 80, 4, 24, 3, 6
@@ -35,7 +38,7 @@ _DOES = frozenset(
 _PRONOUN = lazy_compile(r"(?:he|she|they|it|his|her|their|its)\b", re.I)
 _LEANS = lazy_compile(r"\b(?:it|them|this|that|those|these)\b", re.I)
 #: A theme is a thing the notes share: a word this common says nothing of what they are about.
-_NO_THEME = frozenset("need want like said say get got take took make made new old good year month week day time today her his him she they them their you your with from about".split())
+_NO_THEME = frozenset("need want like said say get got take took make made new old good year month week day time today her his him she they them their you your with from about one two three four five six seven eight nine ten".split())
 
 
 @dataclass
@@ -51,8 +54,10 @@ class _Part:
 
 
 def reads_out(lines: list[str]) -> bool:
-    """Whether an answer mostly reads the notes out."""
-    return sum(len(_READ_OUT.findall(line)) for line in lines) >= RUN
+    """Whether an answer mostly reads the notes out: a third of its sentences is a story that quotes a line here and there
+    (the owner's "courses & study" overview, tests/test_composer_overview_1743.py)."""
+    read = sum(len(_READ_OUT.findall(line)) for line in lines)
+    return read >= RUN and SHARE * read > sum(max(1, len(_STOP.findall(line))) for line in lines)
 
 
 def _bare(view) -> bool:  # noqa: ANN001
@@ -264,20 +269,33 @@ def _paragraph(group: list[_Part], name: str, repeats: dict[int, list[_Part]]) -
     return text, rows
 
 
+#: What is told by its words. A board or map holds labels, which say nothing in a sentence: it is named.
+_TOLD = ("note", "reminder", "document")
+
+
 def _told_of(members: list, name: str, subject: set[str], say) -> list[list[_Part]]:  # noqa: ANN001
-    """What each note says of the subject. None when a document or a map is among them: those are told by name and by
-    what they are (tests/test_records_followups_1213.py)."""
-    kinds = {getattr(v, "kind", "note") for v in members}
-    if kinds - {"note", "reminder"} or "note" not in kinds:
-        return []
-    #: A reminder is one more thing to know, said after what the notes say.
-    return [found for v in sorted(members, key=lambda v: v.kind == "reminder") if not _bare(v) and (found := _parts(v, name, subject, say))]
+    """What each note and document says of the subject; a reminder is one more thing to know, said after them."""
+    told = sorted((v for v in members if kind_of(v) in _TOLD and not _bare(v)), key=lambda v: kind_of(v) == "reminder")
+    return [found for v in told if (found := _parts(v, name, subject, say))]
+
+
+def _named(members: list) -> tuple[list[str], list[dict]]:
+    """The documents, boards and files by name and by what they are, so each can be opened: "There is also the board X and
+    the document Y.": the line a board with nothing on it says so in (`chat_items`)."""
+    others = [v for v in members if kind_of(v) not in ("note", "reminder")]
+    if not others:
+        return [], []
+    called = [(v, v.title or "Untitled") for v in others]
+    items = realise.join_items([f"the {composer_holding.NOUN.get(kind_of(v), kind_of(v))} {linked(v, title)}" for v, title in called])
+    rows = [{"sentence": title, "note_id": v.note.get("source_id", v.id), "source": title, "score": 1.0, "digest": True, "kind": kind_of(v)}
+            for v, title in called]
+    return [f"There is also {items}."], rows
 
 
 def piece(members: list, name: str, say) -> tuple[list[str], list[str], list[dict]] | None:  # noqa: ANN001
     """`(paragraphs, the ones a press away, the grounding rows)`, or None when the notes say too little for one."""
     subject = subject_words(name)
-    notes = _told_of(members, name, subject, say)
+    notes = _told_of(members, name, subject, say) if any(kind_of(v) == "note" for v in members) else []
     if len(notes) < 2:
         return None
     notes, repeats = _said_once(notes)
@@ -296,8 +314,10 @@ def piece(members: list, name: str, say) -> tuple[list[str], list[str], list[dic
                 more[-1] += f" {sentence}"
             else:
                 more.append(sentence)
+    named, cited = _named(members)
     #: One sentence behind a button is no saving.
-    return ([*shown, *more], [], rows) if len(more) == 1 else (shown, more, rows)
+    shown, more = ([*shown, *more], []) if len(more) == 1 else (shown, more)
+    return [*shown, *named], more, [*rows, *cited]
 
 
 def subject_words(topic: str) -> set[str]:

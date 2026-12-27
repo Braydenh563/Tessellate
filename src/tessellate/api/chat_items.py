@@ -392,6 +392,8 @@ def with_empty_boards(text: str, notes: list[dict], question: str | None) -> str
         if row.get("kind") not in _BOARD_NOUNS or not title or "\n" in title:
             continue
         noun, link = _BOARD_NOUNS[row["kind"]], f"[**{title}**](#/library/board/{row['id']})"
+        if link in text:  # what it is comes with the link's own words below, and is said once
+            text = text.replace(f"the {noun} {link}", link, 1)
         if f"{link}." in text:
             text = text.replace(f"{link}.", f"{link}, a {noun} with nothing on it yet.", 1)
         elif link in text:  # one of a list ("The others are X and Y.")

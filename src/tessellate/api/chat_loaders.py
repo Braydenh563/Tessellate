@@ -77,6 +77,16 @@ def _open_said(session: Session):  # noqa: ANN202
     return said
 
 
+def _open_doing(session: Session):  # noqa: ANN202
+    from tessellate.ai import composer_frame, open_needs  # noqa: PLC0415
+
+    def doing(verb: str) -> list[str] | None:
+        rows = open_needs.still_to(session, verb, lambda note: composer_frame.note_title(note.content or ""))
+        return [open_needs.line(r) for r in rows] if rows or open_needs.on_a_list_or_nowhere(verb, _notes(session)) else None
+
+    return doing
+
+
 def _documents_made(session: Session):  # noqa: ANN202
     """The documents made on some days, as note-shaped rows: a list by date names them beside the notes (L-chat-315)."""
     from tessellate.repo import documents as documents_repo
