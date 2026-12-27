@@ -503,13 +503,19 @@ const noteMetaFit = new ResizeObserver((seen) => {
 //: What may fold into the "+N". A closed row shows no suggestions, so it counts tags
 //: alone: a suggested tag, not drawn, measured -1088px, and every tag folded for it.
 noteMetaFit.folds = (meta) => [...meta.querySelectorAll(meta.closest(".is-rows > li:not(.row-expanded)") ? ":scope > [data-tag]:not(.suggested-tag)" : ":scope > :is([data-tag], [data-offer])")];
+//: The chip's number, and what it is a number of: `fold` from the last to the first.
+noteMetaFit.say = (more, fold) => {
+  more.firstChild.textContent = `+${fold.length}`;
+  more.setAttribute("aria-label", nounCount(fold.length, ...(fold.some((el) => el.dataset.offer) ? ["more suggestion", "more suggestions"] : ["more tag", "more tags"])));
+  more.title = fold.map((el) => (el.dataset.tag ? `#${el.dataset.tag}` : el.offerItem?.name || "")).reverse().join(" ");
+};
 noteMetaFit.observe = (meta) => {
   const more = meta.querySelector(":scope > .note-meta-more");
   if (more && !noteMetaFitWidth.has(meta)) {
     const phone = matchMedia("(max-width: 599.98px)").matches;
     const folds = phone ? noteMetaFit.folds(meta) : meta.querySelectorAll(":scope > :is([data-tag], [data-offer])");
     more.hidden = !folds.length;
-    more.firstChild.textContent = `+${folds.length}`;
+    noteMetaFit.say(more, [...folds].reverse());
     if (phone) for (const el of folds) el.hidden = true;
     else {
       more.style.visibility = "hidden";
@@ -678,7 +684,6 @@ function fitNoteMetas(metas) {
     return near ? right(near) : el.parentElement.getBoundingClientRect().left;
   };
   const span = (el) => right(el) - before(el);
-  const foldNoun = (fold) => (fold.some((el) => el.dataset.offer) ? nounCount(fold.length, "more suggestion", "more suggestions") : nounCount(fold.length, "more tag", "more tags"));
   //: Most lines fit as drawn: nothing folded, nothing cut, nothing over.
   //: Those are left alone (one shared read), and only the rest are refitted.
   //: A line born measuring is over only by more than its "+N", and one that is not is settled with the writes.
@@ -747,9 +752,7 @@ function fitNoteMetas(metas) {
       if (el.getAttribute("role") === "button" && !el.matches(".category[aria-label]")) el.setAttribute("aria-label", el.title);
     }
     more.hidden = !fold.length;
-    more.firstChild.textContent = `+${fold.length}`;
-    more.setAttribute("aria-label", foldNoun(fold));
-    more.title = fold.map((el) => (el.dataset.tag ? `#${el.dataset.tag}` : el.offerItem?.name || "")).reverse().join(" ");
+    noteMetaFit.say(more, fold);
     settled.push(line);
   }
   for (const { meta, more, fits } of settled) {

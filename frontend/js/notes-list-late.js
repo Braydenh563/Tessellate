@@ -499,15 +499,14 @@ mdEmbedElement.draw = (name, depth) => {
 
 //: The file on this note that `[[name]]` or `![[name]]` names, drawn in place or as a link, or null. A folder or a page
 //: around the name (`files/plan.pdf#page=2`) is not the name.
-function noteFileElement(name, shown) {
-  const wanted = String(wikiLinkTarget(name)).split("#")[0].split("/").pop().trim().toLowerCase();
-  const file = wanted && renderNoteInline.files?.find((f) => f.filename.toLowerCase() === wanted);
+function noteFileElement(name, shown, label = "") {
+  const file = noteFileElement.find(name, renderNoteInline.files);
   if (!file) return null;
   if (!shown) {
     const link = document.createElement("button");
     link.type = "button";
     link.className = "wiki-link wiki-file";
-    link.textContent = wikiLinkLabel(name);
+    link.textContent = label || wikiLinkLabel(name);
     link.title = `Open “${file.filename}”`;
     link.addEventListener("click", (event) => {
       event.stopPropagation();
@@ -518,8 +517,47 @@ function noteFileElement(name, shown) {
   if (!file.is_image) return fileCard(file.filename, `/files/${file.id}`, file.size);
   const img = Object.assign(document.createElement("img"), { className: "entry-inline-image", alt: file.filename });
   attachmentObjectUrl(file).then((src) => (img.src = src), () => img.replaceWith(file.filename));
+  img.addEventListener("click", (event) => {
+    event.stopPropagation();
+    openLightbox([{ filename: file.filename, about: `/files/${file.id}`, getUrl: () => attachmentObjectUrl(file) }], 0);
+  });
   return img;
 }
+
+noteFileElement.find = (name, files) => {
+  const wanted = String(wikiLinkTarget(name)).split("#")[0].split("/").pop().trim().toLowerCase();
+  return (wanted && files?.find((f) => f.filename.toLowerCase() === wanted)) || null;
+};
+
+//: The same for the address in `![The gate](pics/my%20gate.png "At dusk")`, a path beside the note in the app it came
+//: from: the words stay as they were written, and the file on this note is what they show. Null for an address of any other kind.
+noteFileElement.beside = (address, files) => {
+  if (!address || !files) return null;
+  const path = address.trim().replace(/^<([^<>]+)>.*$/, "$1").replace(/\s+(?:"[^"]*"|'[^']*')$/, "");
+  if (/^(?:[a-z][a-z\d+.-]*:|\/|#)/i.test(path)) return null;
+  let plain = path;
+  try {
+    plain = decodeURIComponent(path);
+  } catch {
+    //: a percent sign in a file's name
+  }
+  return noteFileElement.find(plain, files) || noteFileElement.find(path, files);
+};
+
+//: What a picture or a link in the words is when its address is a file of the note's own: the file's address in this
+//: app for a picture, the element for anything else, or null.
+noteFileElement.own = (picture, link, words) => {
+  const file = noteFileElement.beside(picture || link, renderNoteInline.files);
+  if (!file) return null;
+  return picture && file.is_image ? `/files/${file.id}` : noteFileElement(file.filename, picture, words);
+};
+
+//: The files of `files` that a note's words draw where they are named, by id.
+noteFileElement.drawn = (words, files) => {
+  const named = [...words.matchAll(/!\[\[([^\]\n]+)\]\]/g)].map((m) => noteFileElement.find(m[1], files));
+  const beside = [...words.matchAll(/!\[[^\]\n]*\]\(([^)\n]+)\)/g)].map((m) => files.find((f) => m[1].trim() === `/files/${f.id}`) || noteFileElement.beside(m[1], files));
+  return new Set([...named, ...beside].filter(Boolean).map((f) => f.id));
+};
 
 // The inline half: [[wiki links]], emphasis, and search-term highlighting.
 // Appends to `parent`; does not clear it.

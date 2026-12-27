@@ -165,6 +165,7 @@
     box.dataset.said = said;
     renderNoteInline.files = note.attachments;
     renderNoteText(box, note.title ? bodyWithoutTitleLine(note.content) : stripFrontmatter(note.content));
+    renderNoteInline.files = null;
     box.hidden = !box.childNodes.length;
   }
 

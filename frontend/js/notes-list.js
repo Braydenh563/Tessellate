@@ -1054,6 +1054,12 @@ function appendInlineRun(element, text, terms, compact, options) {
     }
     //: `[text](<url>)`, the angle destination expandAngleAutolinks leaves alone.
     if (linkUrl && /^<[^<>]+>$/.test(linkUrl)) linkUrl = linkUrl.slice(1, -1);
+    const own = window.noteFileElement?.own(imageUrl, linkUrl, linkText);
+    if (own?.tagName) {
+      element.appendChild(own);
+      continue;
+    }
+    imageUrl = own || imageUrl;
     // Images and links are their own element kinds, not a wrap-in-a-tag like
     // the four above: built and appended directly rather than falling
     // through to the generic `tag`/`node` shape below, since neither one
@@ -1065,12 +1071,14 @@ function appendInlineRun(element, text, terms, compact, options) {
         element.appendChild(document.createTextNode(imageAlt || "Image"));
       } else if (isRemoteImage(imageUrl)) {
         appendPictureBox(element, remoteImageNote(imageUrl));
-      } else if (isRenderableUrl(imageUrl) && window.imageLayout?.isVideo(imageUrl)) {
+      } else if (!isRenderableUrl(imageUrl)) {
+        element.appendChild(document.createTextNode(match[0]));
+      } else if (window.imageLayout?.isVideo(imageUrl)) {
         appendPictureBox(element, window.imageLayout.video(imageUrl, imageAlt));
-      } else if (isRenderableUrl(imageUrl) && !window.imageLayout && /\.(?:mp4|webm)(?:[?#]|$)/i.test(imageUrl)) {
+      } else if (!window.imageLayout && /\.(?:mp4|webm)(?:[?#]|$)/i.test(imageUrl)) {
         //: Drawn before the library bundle (image-layout.js) has loaded: a bare player, never a broken <img> (L-documents-75).
         element.appendChild(Object.assign(document.createElement("video"), { controls: true, preload: "metadata", src: mediaSrc(imageUrl) }));
-      } else if (isRenderableUrl(imageUrl)) {
+      } else {
         const img = document.createElement("img");
         img.src = mediaSrc(imageUrl);
         img.alt = imageAlt || "";
@@ -1125,8 +1133,6 @@ function appendInlineRun(element, text, terms, compact, options) {
         });
         appendPictureBox(element, wrapper);
         window.imageLayout?.(img);
-      } else {
-        element.appendChild(document.createTextNode(match[0]));
       }
       continue;
     }
