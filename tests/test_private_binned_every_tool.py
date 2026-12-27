@@ -75,8 +75,10 @@ def _hidden_things(client) -> list[int]:
     _post(client, "/reminders", {"text": f"{MARK} due {WORD}", "due_at": "2030-01-02T09:00:00", "entry_id": binned["id"]})
     document = _post(client, "/documents", {"title": f"{MARK} {WORD}", "content": MARK})
     _post(client, "/reminders", {"text": f"{MARK} on paper", "due_at": "2030-01-03T09:00:00", "document_id": document["id"]})
-    assert client.delete(f"/entries/{binned['id']}").status_code == 200
-    assert client.delete(f"/documents/{document['id']}").status_code == 200
+    gone = client.delete(f"/entries/{binned['id']}")
+    assert gone.status_code == 200, gone.text
+    gone = client.delete(f"/documents/{document['id']}")
+    assert gone.status_code == 200, gone.text
     space = _space(client)
     _unlock(client)
     _post(client, "/conversations", {"question": f"{MARK} {WORD}", "answer": MARK}, headers=_in(space))

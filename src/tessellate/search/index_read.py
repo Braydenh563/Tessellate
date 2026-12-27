@@ -6,12 +6,7 @@ from __future__ import annotations
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-#: A binned note's or document's reminder keeps its row (nothing rewrites it on the way to the bin or back), so
-#: every read leaves it out here instead.
-NOT_ON_A_BINNED_THING = (
-    "AND NOT (kind = 'reminder' AND ref_id IN (SELECT id FROM reminders WHERE "
-    "entry_id IN (SELECT id FROM entries WHERE is_deleted = 1) OR document_id IN (SELECT id FROM documents WHERE deleted_at IS NOT NULL)))"
-)
+from tessellate.search.index_store import NOT_ON_A_BINNED_THING
 
 
 def indexed(session: Session, keys: list[tuple[str, str, int]]) -> dict[tuple[str, str, int], dict]:

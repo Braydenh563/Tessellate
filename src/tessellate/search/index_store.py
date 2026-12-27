@@ -71,6 +71,13 @@ _VIEW = (
 )
 
 
+#: A binned note's or document's reminder keeps its row (nothing rewrites it on the way to the bin or back), so
+#: every read leaves it out here instead.
+NOT_ON_A_BINNED_THING = (
+    "AND NOT (kind = 'reminder' AND ref_id IN (SELECT id FROM reminders WHERE "
+    "entry_id IN (SELECT id FROM entries WHERE is_deleted = 1) OR document_id IN (SELECT id FROM documents WHERE deleted_at IS NOT NULL)))"
+)
+
 def _run(connection, sql: str, params: tuple = ()):  # noqa: ANN001, ANN202  # SQLAlchemy Connection or sqlite3
     run = getattr(connection, "exec_driver_sql", None) or connection.execute
     return run(sql, params)

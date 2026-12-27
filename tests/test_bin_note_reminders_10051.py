@@ -35,5 +35,6 @@ def test_a_binned_notes_reminder_is_not_listed_and_comes_back_with_it(client, se
         return client.get("/reminders").text + str(tools.execute_tool(session, "list_reminders", {"include_done": True}))
 
     assert "Zither" not in listed() and "Quokka" not in listed()
-    assert client.post(f"/entries/{note['id']}/restore").status_code == 200
+    gone = client.post(f"/entries/{note['id']}/restore")
+    assert gone.status_code == 200, gone.text
     assert "Zither" in listed() and "Quokka" not in listed()
