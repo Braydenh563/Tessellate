@@ -9,7 +9,6 @@ outside the quote marks there is only a note's own day and how long ago it was w
 from __future__ import annotations
 
 import re
-import time
 from datetime import date, datetime
 
 import pytest
@@ -20,7 +19,7 @@ from tessellate.core import crypto, database, vault
 from tessellate.core.calendar_words import day_said
 from tessellate.core.database import Entry
 from tessellate.entry import manager
-from tests._clock import pin_clock
+from tests._clock import cpu_time, pin_clock
 from tests._told_when_cases import CASES, LEADS
 from tests.test_composer_frame_1110 import _talk
 from tests.test_private_run_history_3094 import _private_space
@@ -181,9 +180,9 @@ def test_a_thousand_mentions_are_counted_not_read_one_by_one():
     ask = told_when.read("when did I last walk the dog")
     rows = [_row(i, f"20{10 + i // 360:02d}-{i // 30 % 12 + 1:02d}-{i % 28 + 1:02d}", f"Fed the dog, bag {i}. " + "Rain again. " * 60) for i in range(2000)]
     rows.append(_row(2001, "2026-12-01", "Walked the dog."))
-    started = time.perf_counter()
-    said = told_when.answer([ask], rows, NOW)[0]
-    assert "“Walked the dog.”" in said and time.perf_counter() - started < 0.6, said
+    with cpu_time() as cpu:
+        said = told_when.answer([ask], rows, NOW)[0]
+    assert "“Walked the dog.”" in said and cpu.took < 0.6, (said, cpu.why)
 
 
 @pytest.mark.parametrize("question", [
@@ -200,10 +199,10 @@ def test_a_long_note_is_read_in_line_with_its_length():
     ask = told_when.read("how long have we had the dog")
     for piece in ("dog ", "have dog a", "We have had dog, ", "a\n", "Aa is my ", "“[(", "dog. ", "- [ ] dog\n"):
         note = _row(1, "2026-06-03", piece * (40_000 // len(piece)))
-        started = time.perf_counter()
-        told_when.also_called(ask, [note])
-        told_when.answer([ask], [note], NOW)
-        assert time.perf_counter() - started < 3, piece
+        with cpu_time() as cpu:
+            told_when.also_called(ask, [note])
+            told_when.answer([ask], [note], NOW)
+        assert cpu.took < 3, (piece, cpu.why)
 
 
 # Through the chat, as asked in the app with no model.

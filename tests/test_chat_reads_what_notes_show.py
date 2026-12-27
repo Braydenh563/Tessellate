@@ -40,29 +40,33 @@ ASKS = (
 GONE = ({"archived_at": datetime(2026, 1, 2)}, {"is_draft": True})
 
 
+@pytest.mark.usefixtures("signed_in")
 @pytest.mark.parametrize("state", GONE, ids=("archived", "draft"))
 @pytest.mark.parametrize("private", (False, True), ids=("ordinary", "sealed"))
-def test_a_note_notes_does_not_list_is_not_quoted(client, session, signed_in, state, private):
+def test_a_note_notes_does_not_list_is_not_quoted(client, session, state, private):
     space = _private_space(client) if private else "default"
     _note(client, session, "Visited the allotment today, the shed cost £80 and Quillfeather keeps the key.", space, **state)
     for question in ASKS:
         assert "Quillfeather" not in _said(client, question, space), question
 
 
+@pytest.mark.usefixtures("signed_in")
 @pytest.mark.parametrize("private", (False, True), ids=("ordinary", "sealed"))
-def test_an_archived_note_asked_for_by_name_is_read(client, session, signed_in, private):
+def test_an_archived_note_asked_for_by_name_is_read(client, session, private):
     space = _private_space(client) if private else "default"
     _note(client, session, "The allotment shed key is with Quillfeather.", space, archived_at=datetime(2026, 1, 2))
     assert "Quillfeather" in _said(client, "what do my archived notes say about the allotment", space)
 
 
-def test_a_sealed_archived_note_is_not_read_from_outside_its_space(client, session, signed_in):
+@pytest.mark.usefixtures("signed_in")
+def test_a_sealed_archived_note_is_not_read_from_outside_its_space(client, session):
     space = _private_space(client)
     _note(client, session, "The allotment shed key is with Quillfeather.", space, archived_at=datetime(2026, 1, 2))
     assert "Quillfeather" not in _said(client, "what do my archived notes say about the allotment")
 
 
-def test_an_attached_archived_note_is_read(client, session, signed_in):
+@pytest.mark.usefixtures("signed_in")
+def test_an_attached_archived_note_is_read(client, session):
     note = _note(client, session, "The allotment shed key is with Quillfeather.", archived_at=datetime(2026, 1, 2))
     with client.stream("POST", "/chat/stream", json={"question": "summarise this", "note_ids": [note]}) as response:
         assert "Quillfeather" in "".join(response.iter_lines())

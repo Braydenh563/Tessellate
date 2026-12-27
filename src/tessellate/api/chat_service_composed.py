@@ -270,6 +270,15 @@ def _instead_of_a_miss(req: _StreamRequest, prepared: dict, result: dict, follow
     return nearest if nearest is not None or follow else chat_by_name.events(req, None if missed else result, composer._words, composer_unplaced.unplaced)
 
 
+def _answered_elsewhere(req: _StreamRequest, prepared: dict, result: dict, follow) -> list | None:  # noqa: ANN001
+    """The answers that stand in for the notes' own: the app's how-to, or that no note speaks of the person asked about."""
+    if (howto := _app_howto_events(req, result, follow)) is not None:
+        return howto
+    if unsaid := chat_extra.of_another_unsaid(req.session, req.question or ""):
+        return [*chat_web.nothing_found_meta(prepared), {"type": "answer", "delta": unsaid}]
+    return None
+
+
 def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> list:
     """**A composed answer** (INBOX 688): the notes' own sentences, chosen
     by the question's shape and laid out as an answer, every clause a
@@ -283,10 +292,8 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     word passages under an apology: the composer quotes whole sentences
     under the same rule. A running model still answers every Chat turn."""
     result, follow, current, older = _composed_result(req, prepared)
-    if (howto := _app_howto_events(req, result, follow)) is not None:
-        return howto
-    if unsaid := chat_extra.of_another_unsaid(req.session, req.question or ""):
-        return [*chat_web.nothing_found_meta(prepared), {"type": "answer", "delta": unsaid}]
+    if (elsewhere := _answered_elsewhere(req, prepared, result, follow)) is not None:
+        return elsewhere
     result = chat_nearest.off_subject(req, result, follow, composer._words)
     said_none, missed = _said_none_or_missed(result)
     if (instead := _instead_of_a_miss(req, prepared, result, follow, missed)) is not None:

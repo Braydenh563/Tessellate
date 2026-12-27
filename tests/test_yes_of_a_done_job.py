@@ -19,5 +19,6 @@ def test_an_x_verb_folds_with_its_past(past, verb):
     ("Dropped off the parcel.", "did I drop off the parcel"),
 ))
 def test_it_was_done(client, note, question):
-    assert client.post("/entries", json={"content": note}).status_code in (200, 201)
+    made = client.post("/entries", json={"content": note})
+    assert made.status_code in (200, 201)
     assert _ask(client, question, [])["text"].startswith("Yes"), question

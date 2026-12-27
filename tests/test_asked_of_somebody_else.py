@@ -9,7 +9,8 @@ from tests.test_composer_frame_1110 import _ask
 
 def _said(client, question, *notes):
     for text in notes:
-        assert client.post("/entries", json={"content": text}).status_code in (200, 201)
+        made = client.post("/entries", json={"content": text})
+        assert made.status_code in (200, 201)
     return _ask(client, question, [])["text"]
 
 
