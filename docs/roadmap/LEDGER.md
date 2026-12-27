@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 7 | 0 |
-| chat | 0 | 15 | 4 | 1 | 21 | 19 |
+| chat | 0 | 18 | 4 | 1 | 21 | 22 |
 | whiteboard | 0 | 3 | 0 | 0 | 2 | 3 |
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
-| ui-modernisation | 0 | 17 | 2 | 0 | 21 | 19 |
+| ui-modernisation | 0 | 18 | 2 | 0 | 21 | 20 |
 | timeline | 0 | 4 | 0 | 0 | 3 | 4 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 49 | 10 | 0 | 17 | 59 |
-| all | 0 | 92 | 19 | 1 | 97 | 111 |
+| general | 0 | 50 | 10 | 0 | 17 | 60 |
+| all | 0 | 97 | 19 | 1 | 97 | 116 |
 
 ## Dispatch
 
@@ -73,6 +73,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-7402** `chat` open, M: Answer trends and vague gaps over the tables. From composer worker, 2026-12-26. Evidence: 'are my notes getting longer', 'how do my goals compare', 'what are my notes missing', 'who do i have more details for', 'longest title' are not read; '3 random notes' gives one Also unread 2026-12-26: writing more or less each month, which goal is furthest along, what is incomplete; "longest title" is answered by words.
 - [ ] **L-chat-7963** `chat` partly, M: Saying it is done ticks it: a told deed offers Mark it done?, tick off X finds promises too. From hub B 2026-12-26 (owner: comply to absolutely any request); named L-chat-7913 in the brief, a number another branch's range holds. Evidence: ai/told_facts.py, ai/task_acts.py read_complete: 'I called the vet' with that plan open only offers a note; 'tick off send Priya the budget' says no open task. Built 2026-12-26: the offer, the tick everywhere, Undo (ai/told_done.py, ai/open_jobs.py, ai/open_needs.py). Still missing, from a blind test: (1) taking it back in plain words ("actually no, I haven't renewed it yet, put it back", "I haven't returned the books after all") does not reopen a job marked done; (2) a plan or promise marked done shows no mark on its note, only a tick box does; (3) "how much did I spend?" after a question about a person takes that question as its subject ("no amounts spent on about ... eat the noodles"), and so does "what do I still need to pack?"; (4) a job with no verb gets "Remind me to tent tomorrow"; (5) "undo that" after another turn undoes the older act without saying which
 - [ ] **L-chat-8507** `chat` open, S: A one-line note's answer says the same sentence six times. From hub 19, 2026-12-27. Evidence: notebook of six one-line notes, 'What does Sam like?' with no model: the same six words show as the answer, inside 'from your ... note', on the card, as source 1, as its quote and in the Next chip
+- [ ] **L-chat-11700** `chat` open, M: HIGH: a change still ahead is answered as current (notes of 'Gym is £30 a month' then 'is being raised to £34 from March' / 'has been raised to £34 from January'; also 'on 1 January', 'on January 1st', 'next month', 'is due to rise', 'is set to rise', 'about to become', 'becomes £34 in May'); keep the present figure and give the coming one with its date. From review of w-reds2 5509a5d189, via hub B 2026-12-27. Evidence: ai/moved_on.py:38, chat_moved.py _COMING; introduced by b7bef787; merge claude/w-moved2-1226 first; failing test first over the wordings
+- [ ] **L-chat-11701** `chat` open, S: 'what will the gym cost' adds the old and new amounts ('£64 a month in all'): one amount per thing, the current one and the coming one. From review of w-reds2 5509a5d189, via hub B 2026-12-27. Evidence: same files, after the HIGH row
+- [ ] **L-chat-11702** `chat` open, S: Day-first setting: typed 'open your note of December 2' / 'December 2, 2026' / '2nd December' / 'Wednesday, December 2' finds no note; read every order when only one reading exists. From review of w-reds2 5509a5d189, via hub B 2026-12-27. Evidence: review finding 7
 
 ## whiteboard
 - [ ] **L-whiteboard-159** `whiteboard` open, L: Windows laptop: open a board with a sticky note and pinch to about 300%: the text is sharp a second after you stop. From BACKLOG audit 2026-12-19, BL-whiteboard-parke-3, area whiteboard, impact 2. Evidence: emulated 2026-12-26, not checked on a device: pinch, touch drag, clipboard, rail flyout and model wording passed 2026-12-23. Runner: a Windows check in the app's window that opens a board with a sticky note, pinches to about 300% with injected touch and asserts a crop taken one second later matches the same view drawn afresh, within a pixel-difference bound.
@@ -104,6 +107,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-10940** `ui-modernisation` open, S: Small crowding the CI data does not reach: task log, dashboard greeting, timeline row, sidebar drafts row. From w-sweeps2 2026-12-27. Evidence: gaps.js, seeded data only: 1.3px r pre.task-log-lines 390; 3.2px v #dash-greeting/.dash-sub-bit 1440 error; 1px v timeline title/snippet; 2.7px v drafts row 1440
 - [ ] **L-ui-modernisation-10650** `ui-modernisation` open, M: Library search box jumps right while typing. From w-roam-sonnet12-1227 fresh tester. Evidence: #library-search x 210 to 264 at 1440 when the heading becomes '115 of 2,965 items'
 - [ ] **L-ui-modernisation-11701** `ui-modernisation` open, M: gaps sweep on a phone: button.board-embed-open's focus ring is cut by the clamped note body; span.unlink 'Remove image from note' sits 26px outside the tab; two meta chips touch. From w-reds3 2026-12-27. Evidence: UI sweeps (stable list) run 52058841983 at 318499607, gaps.js SHARD=3/8 and 7/8: 29 and 30 findings at 390, not re-run at this head
+- [ ] **L-ui-modernisation-11702** `ui-modernisation` open, S: Empty chat on a short phone shows no starter: the art or heading gives way first, at least one starter always shows. From review of w-reds2 5509a5d189, via hub B 2026-12-27. Evidence: review: at 390x600 and 390x440 all four starters hidden; the base showed one
 
 ## timeline
 - [ ] **L-timeline-10850** `timeline` open, S: Timeline calendar: '+6 more' on a day switches to the Feed instead of opening that day, and Month to Week keeps the day number, so January opens on an empty week. From blind test of L-timeline-10050. Evidence: tests in the running app, 1280x800
@@ -152,6 +156,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-10741** `general` open, S: gaps.js flags the .code-actions pill's intended 2px seg as touching, and only when the server's data holds a code block, so shards go red by what earlier sweeps left; seed the views it walks and decide the seg once. From w-ci4 2026-12-27.
 - [ ] **L-general-10742** `general` open, M: Sweeps red at c6352ecb on a 4-core box and after: toursteps (390 settings walks 2 of 3 cards), deepflows (palette not open in 4 s; 'Show new looks' does not stay put back), mapperf (zoom frame 104 ms of 50). From w-ci4 2026-12-27.
 - [ ] **L-general-10743** `general` open, S: Packages ticked in Setup install about 3 min late when the app is in use: each start-up maintenance step before them waits the 12 s hold ceiling (run 52064320739 log); start the install before the housekeeping steps. From w-ci4 2026-12-27.
+- [ ] **L-general-11701** `general` open, S: Two start-up steps swallow their own exceptions, so a failed one is still recorded as finished. From review of w-reds2 5509a5d189, via hub B 2026-12-27. Evidence: api/app.py:586 _purge_expired_bin_entries, :629 _compact_event_log; the test must fail the work inside the step
 
 ## Owner calls
 
