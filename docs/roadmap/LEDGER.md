@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 25 | 0 | 0 | 21 | 25 |
 | timeline | 0 | 8 | 0 | 0 | 3 | 8 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 54 | 8 | 0 | 18 | 62 |
-| all | 0 | 110 | 15 | 1 | 98 | 125 |
+| general | 0 | 55 | 8 | 0 | 18 | 63 |
+| all | 0 | 111 | 15 | 1 | 98 | 126 |
 
 ## Dispatch
 
@@ -167,6 +167,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-12752** `general` open, S: Re-import preview counts a board as a note. From blind test w-loose2 2026-12-27. Evidence: preview says '21 notes from Tessellate' for 20 notes and 1 board (app-import.js importWords: board rows without row.board)
 - [ ] **L-general-12753** `general` open, S: Import a whole folder of markdown only, after From Obsidian, offers the same notes again. From blind test w-loose2 2026-12-27. Evidence: settings-data.js importVault only for folders with non-note files; dir_import.already_imported knows no obsidian: keys
 - [ ] **L-general-12754** `general` open, S: After an export, Recent exports says nothing was saved. From blind test w-loose2 2026-12-27. Evidence: export toast says downloads, Recent exports says 'Nothing saved here yet ... data/exports'
+- [ ] **L-general-12755** `general` open, S: Empty the bin undercounts reminders and keeps device leftovers past 200 binned notes. From w-loose2. Evidence: library-cards.js binnedItems reads /library, capped at 200 a kind: the reminder sentence and undoStoreClear.purged miss binned notes past 200
 
 ## Owner calls
 - [ ] **L-general-3820** `general` partly, M: The updater accepts an older genuine installer offered as the newest version. From the security review w-security-1222, 2026-12-22. Evidence: The signature covers the file's SHA-256 only (`core/update_verify.py`, `packaging/sign_release.py`), so someone who can edit the release listing can offer a signed 0.3 installer as 9.9 and it runs (reviewer's probe against `refusal`). Fix: sign version plus hash in the release step, accept both forms for one release, then require the new one. It touches release.yml's output, so a trial release is needed first. Owner, 2026-12-23: yes, after PR 391 merges, with one trial pre-release. Built 2026-12-26 on agent/updsign-1226 (`tests/test_update_signed_version_l3820.py`; the real 0.7.0 installer offered as 9.9.9 passed before and is refused now). Open until the trial pre-release has run the new release step with the real key, and until the old form is deleted at `OLD_FORM_ENDS` (0.10.0). That deletion takes no way back with it: 0.8.0 and before cannot open a newer notebook, so they are refused before the download (L-general-7051). Independent review 2026-12-26 (w-start): no way found to run an unsigned file or an older installer signed as another version than the one asked for; the real 0.7.0 and 0.8.0 `.sig` files verify and are refused under any later number. Its one gap, a stable press not held to the version shown, is fixed (`apply_tag` always; `tests/test_update.py`). Left: the trial pre-release with the real key (no published release has a `.manifest` yet, and no Windows run of the step), then delete the old form at 0.10.0. 2026-12-27: updater-old-installer passed on Windows (run 52044090657): the published 0.8.0 is accepted as itself and refused as 0.8.1. A local server cannot stand in for the listing (the app downloads only from GitHub hosts); the apply path is covered by test_update_signed_version_l3820.py. Reopened 2026-12-27 (w-win13): proven on Windows is only that the published 0.8.0 is accepted and refused as 0.8.1 (run 52044090657); no trial pre-release has used the new signing step with the real key. Publishing one is the owner's.

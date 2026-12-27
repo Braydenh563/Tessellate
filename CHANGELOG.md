@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A vault already brought in by Import files or a folder is recognised when the same files come in as a vault, so nothing is doubled; two imports of files at once take turns.
+- Restore all brings back the whole bin, not only the first 200 of a kind, and says how many.
+- Automatic category colours change once on upgrade; from then on a category keeps its colour.
 - A zipped or folder vault picked under Import files keeps its boards and pictures (it is read as From Obsidian does), and Obsidian has a From a zip button.
 - Binning a note from anywhere (card, Library, a selection, boards) says its reminders stay set, and Delete for good and Empty the bin say they will no longer be linked.
 - Remind me on a note low on the screen scrolls its form into view.
