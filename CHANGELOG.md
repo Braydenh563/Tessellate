@@ -32,6 +32,7 @@ below). Versioning is `0.x` while the app stabilises.
 - A category keeps its colour when others are added, renamed or removed; before, a new one could recolour the rest.
 - A note restored from the Bin after an import was undone comes back in its folder's category, not Uncategorised.
 
+- A very long run of blanks or marks in a note or a question no longer stalls the app: the twenty slow patterns CodeQL named, and their neighbours in the same files, now take time in step with the text.
 - Privacy: words looked up on the web no longer reach the log or the support bundle inside an address.
 - Chat with no model: "files" or "images" typed alone says again what else the Library holds, with counts.
 - Speed: the reminder list no longer reads every name and promise mark on each load, only after one changes.

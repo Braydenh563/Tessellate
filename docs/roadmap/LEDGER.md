@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 25 | 0 | 0 | 21 | 25 |
 | timeline | 0 | 9 | 0 | 0 | 3 | 9 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 53 | 8 | 0 | 18 | 61 |
-| all | 0 | 116 | 15 | 1 | 98 | 131 |
+| general | 0 | 54 | 8 | 0 | 18 | 62 |
+| all | 0 | 117 | 15 | 1 | 98 | 132 |
 
 ## Dispatch
 
@@ -162,6 +162,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-12900** `general` open, L: Windows start: the first half minute is starved by the start-up jobs; plain files take 3 to 5 s and the Dashboard's reads 13 s. From owner, 2026-12-27. Evidence: INBOX 1999, 07:43Z; clearing old private copies ran 54 s and started over once, housekeeping 3 minutes, warming the insight reads 115 s for 46 notes, the first health check timed out at 1 s
 - [ ] **L-general-12901** `general` open, M: Every press on a large screen paints 100 to 250 ms late, light and dark 350 to 500 ms, Reset 400 ms. From owner, 2026-12-27. Evidence: INBOX 1999, 07:43Z; 2560x1504 at twice the scale; scripts are short, the time is after the handlers; forced layout 150 to 280 ms in toggleTheme and reset-ask.js
 - [ ] **L-general-12902** `general` open, M: The desktop companion draws late: a frame every 49 ms at best, up to 182 ms, and single pictures of 20 to 104 ms. From owner, 2026-12-27. Evidence: INBOX 1999, 07:43Z; overlay runner, draw part
+- [ ] **L-general-14000** `general` open, M: Slow-pattern sweep: the untainted superlinear regex terms left across src. From w-codeql2 2026-12-27. Evidence: CodeQL 2.27.7 SuperlinearBackTracking over all of src, not only tainted input: 764 terms in 256 files after the twelve files CodeQL named were cleared; no alert is raised for them. Start with those that read note text or a question; some are linear as used (match, bounded input)
 - [ ] **L-general-12400** `general` open, S: Import files with a vault zip: the preview names each note by its file, the saved note is named by its first words. From w-importback-1227. Evidence: blind test; dir_import.note_from_vault_file keeps text unchanged on purpose. Recommend: a zip holding [[links]] goes through the vault reader, which titles it
 - [ ] **L-general-12401** `general` open, S: A note card drops its file's name from the first words: 'Loose thought.' from Loose.md reads 'thought.'. From w-importback-1227. Evidence: blind test, Bin card at 1440; open note shows full text
 - [ ] **L-general-12402** `general` open, S: Import preview cuts a very long title mid-letter with no ellipsis. From w-importback-1227. Evidence: blind test, 1440 and 390
