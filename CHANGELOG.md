@@ -13,11 +13,23 @@ below). Versioning is `0.x` while the app stabilises.
 - Removing an optional package on Windows no longer asks for a restart because the Settings page happened to be reading it.
 - Back works after a reload: the first press did nothing and the next could show the wrong page. The Back button names where it goes, and Forward returns.
 - The Library's search box stays where it is while you type; it jumped right as the heading changed to "17 of 31 items".
+- Speed: with more than 1,200 notes the dashboard appears about 0.6 s sooner after a start (1.8 to 1.2 s at 2,000 notes); the rest of the list is read once the page is up.
 - Settings and Notes: hiding the "Check for updates automatically?" line keeps it hidden after the app locks; it came back at every unlock.
 - A sheet's buttons at its foot stand over a companion sitting on it, so they can be pressed.
 - The chat's help card says again what your notes answer without a model.
 - Undoing an import leaves a note alone when you have edited it since, and says how many stayed; it used to put the old words back over yours.
 - A zip picked under From Obsidian is told apart from its index, not by reading the whole vault into memory; a file missing from an exported folder is named by the place it should be in.
+- Fixed: closing or restarting the app can no longer leave it running in the background; after 10 seconds it ends and notes in Logs where it was stuck.
+- Fixed: restoring a backup no longer drops the newest changes if the app is stopped half way while the notebook is busy; it now says so and changes nothing.
+- Windows: the desktop companion's own frames are drawn about three times faster (the same pictures): a minimised window handed 48 over in 10.9 s on a Windows runner, down from 27 s.
+- Windows: going into and out of full screen is one move each way; leaving it no longer jumps through a smaller window before maximising.
+- Fixed: a press on a day of the Timeline's strip opens it again, and a picture whose uses could not all be checked opens its menu again.
+- CI: the UI sweeps that time nothing run three at once, and test setup no longer waits a second for the previous test (L-general-7501).
+- **Windows Setup installs Tool calling without Ollama with no network.** The ticked box used to need a download at first start; its files now come inside Setup, checked against the same pins.
+- Notices place themselves clear of the page's bars again: every one had been failing to, silently.
+- Chat: "what did I write about revision?" (or flashcards, or entities) finds the notes on that subject; it listed the app's own records of that name.
+- Notices: placing one no longer throws, so on a phone a notice keeps a dialog's Close clear and a faded notice keeps its time.
+- Mind map: a large map that grows both ways renders in about 55ms instead of 160ms after a move, and zooming it no longer stalls.
 - Speed: the app answers about a third sooner after a start (1.7 to 1.2 s here): the agent's tools and the slow launch look-ups load behind the lock screen, and a notebook already up to date no longer loads the migration tool.
 - Code cleanup, nothing on screen changed: the tag and category manager sheets share one head, search and keyboard code; the two editable picture readings, the three log and check streams and the two desktop companion windows are each one piece of code.
 - Live captions: Translate names the installed language pair; it said Spanish whichever one was installed.
@@ -32,6 +44,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Sidebar: Most used says "12 views" where it said "×12", and the graph's tooltip uses the same word.
 - Notifications: the bell counts each due reminder once. The "9 reminders are due" popup was filed beside their rows and counted again.
 - Reminders: a reminder for a debt or a promise that a later note says is done ("Paid Priyanka the $45 today") says so on its row, with Tick it.
+- Remove-image button stays inside an undrawn picture; folded tags no longer pull phone note chips together; the sidebar tags rows and the document trail get their spacing.
+- Opening Settings while its code is still arriving waits for all of it; if it cannot load, you are told, where it failed silently.
+- On a phone, a note's facts stand far enough apart to press, and "Tag" no longer overlaps its neighbour.
+- The focus ring shows whole on a board shown inside a note, a document's trail and a Library card's note link.
 - A dropped connection while part of the app loads no longer leaves that screen dead until a reload: the next open loads what is missing.
 - Changing a look in the first second after Settings opens no longer raises an error, and its Undo is offered.
 - A note shown inside another is named by its title in the Library and list previews; every embed was called a diagram.
@@ -156,10 +172,11 @@ below). Versioning is `0.x` while the app stabilises.
 - A note that is only a list of groceries ("Milk, eggs, bread") is offered Shopping, not Cooking
 - On a phone an open note shows what it is joined to under its text; pressing one opens it, and Back returns. A note with no title says its first words once.
 - The note editor says "Needs a category" as its card does, with the same offers first in its menu; a joined note's name is cut at a word.
-- Notices place themselves clear of the page's bars again: every one had been failing to, silently.
-- Chat: "what did I write about revision?" (or flashcards, or entities) finds the notes on that subject; it listed the app's own records of that name.
-- Notices: placing one no longer throws, so on a phone a notice keeps a dialog's Close clear and a faded notice keeps its time.
 - Settings: a link to one setting goes to it as soon as its section is drawn; it waited for the list of models, so the page could move under your press.
+- Boards on a phone: the first row's name no longer touches the filter chips above it.
+- Tests: CI's sweeps that time something run on a server the shared ones never wrote to, the server logs go up with a run, and a Settings head clipped on purpose is no longer reported as overflowing (this had turned CI red).
+- Tests: a long test worker no longer keeps every database it opened (908 MB to 660 MB over 1,600 tests), which ran unsharded runs out of memory; two browser-test runs at once now both pass.
+- Notices: a phone or dialog notice no longer fails to place itself (every one threw an error after a merge).
 - Speed: a text size, font or density press in Settings shows your choice at once (about 70 ms at 4x CPU, 2,000 notes, from 1,000), and the page changes straight after (L-general-8555).
 - Mind map: on a short line the + and link buttons step up or down so the line's bend grip is never hidden under them (L-mindmap-8503).
 - The running bar no longer sits over the foot of the page for the housekeeping each start does by itself; the Activity panel still lists it (L-general-8517).
@@ -224,13 +241,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Fixed: in a styled document, a new source is written in the list's alphabetical place, so Edit and Read show the same order.
 - Fixed: if the server dropped while part of the app was loading, the screen stayed half working until a reload. It now says it cannot reach Tessellate and loads what is missing when the server is back.
 - Documents have a Cite button in the bar over the page, Find anything finds citing by "reference" or "bibliography" (and with no document open), and the open document is no longer offered as its own source.
-- Fixed: a press on a day of the Timeline's strip opens it again, and a picture whose uses could not all be checked opens its menu again.
-- Boards on a phone: the first row's name no longer touches the filter chips above it.
-- Tests: CI's sweeps that time something run on a server the shared ones never wrote to, the server logs go up with a run, and a Settings head clipped on purpose is no longer reported as overflowing (this had turned CI red).
-- Tests: a long test worker no longer keeps every database it opened (908 MB to 660 MB over 1,600 tests), which ran unsharded runs out of memory; two browser-test runs at once now both pass.
-- Windows: going into and out of full screen is one move each way; leaving it no longer jumps through a smaller window before maximising.
 - Windows: the desktop companion's own frames are drawn about three times faster (the same pictures), so a minimised window is no longer slow to hand them over.
-- Notices: a phone or dialog notice no longer fails to place itself (every one threw an error after a merge).
 - Find anything on touch: the "All" kind chip is a finger wide.
 - Tour: on an empty timeline the last Timeline card points at Options and is not dropped mid-section.
 - The first answer after unlocking a big notebook no longer waits for every note to be read (at 5,000 notes 4.7 s, now 1.4 s), and the abbreviations it knows from your notes stay in their own space and are forgotten when the app locks.
@@ -634,8 +645,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Speed: a board or mind map of more than 150 items opens in short steps, and a board shows what is in the window before it builds the rest, so a slow computer no longer stops for so long on the open (longest stall at a quarter of the processor speed: 300 text boxes 155 to 84 ms, a 250-topic map 227 to 117). Fitted to the window, such a board can appear up to 0.2 s later; smaller boards open as before (L-whiteboard-180).
 - Mind map: suggested branches have Add and Drop buttons, so a touch screen or a mouse can add them; Add says how many are taken (L-mindmap-7250).
 - Mind map: a topic's menu says less, 9 rows instead of 15: Cut, Copy, Duplicate and Copy link are icons at its head, stamps sit under Add, and Look is one row. The Look commands are also on the topic's bar, Format and Find anything (now with Reset branch styling). On a phone it opens as a sheet headed with the topic's words (L-mindmap-6403).
-## [Unreleased]
-
 - An empty bin is headed Bin, not "Items in the bin".
 - Agent mode with a small model answers from the note already in front of it instead of reading it again with tools: the first word on "what do my notes say about running" came at 24 seconds, from 47.
 - Agent mode with a small model looks for more notes only when there is one it has not read: "when is the dentist" went on for two minutes after its answer, and showed its own reasoning in the reply.
