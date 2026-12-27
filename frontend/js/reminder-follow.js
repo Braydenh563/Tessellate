@@ -113,7 +113,10 @@
   //: has been taken back somewhere else.
   followReminder.card = function followCard(steps, el, inverse, tell) {
     const act = steps?.length === 1 && steps[0].name === "complete_reminder" ? steps[0].arguments : null;
-    if (act?.reminder_id) return void followReminder(act.reminder_id, el, (now) => { if (!now.gone && now.done !== (act.done !== false)) tell(); });
+    //: A repeating one ticked is never done, it stands at its next time: taken back is standing at the old time again.
+    const back = inverse?.[0]?.name === "snooze_reminder" ? new Date(inverse[0].arguments.due_at).getTime() : 0;
+    const takenBack = (now) => (back ? new Date(now.due_at).getTime() === back : now.done !== (act.done !== false));
+    if (act?.reminder_id) return void followReminder(act.reminder_id, el, (now) => { if (!now.gone && takenBack(now)) tell(); });
     if (!inverse.length || !steps?.length || !steps.every(({ name }) => ["pin_note", "archive_note", "tag_note"].includes(name))) return;
     for (const one of acts) if (one.el === el) acts.delete(one);
     acts.add({ inverse, el, tell, met: el.isConnected });
