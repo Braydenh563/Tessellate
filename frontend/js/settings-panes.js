@@ -332,9 +332,9 @@ function fitChatEmpty() {
   const goes = [empty.querySelector(":scope > .help-atlas"), ...rest.reverse(), first && fact].filter(Boolean);
   const top = (el) => (el ? el.offsetTop + top(el.offsetParent) : 0);
   const over = (el) => el && top(el) - top(pane) + el.offsetHeight > room;
-  for (const chip of [...goes, first, fact]) chip?.classList.remove("hidden");
+  for (const chip of [...goes, first, fact].filter(Boolean)) chip.classList.remove("hidden");
   for (const chip of goes) if (over(chip) || (chip === fact && over(first))) chip.classList.add("hidden");
-  const under = first && over(first);
+  const under = over(first);
   if (under) { first.classList.add("hidden"); fact?.classList.remove("hidden"); }
   if ((!first || under) && over(fact)) fact.classList.add("hidden");
 }

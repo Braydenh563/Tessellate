@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 3 | 0 | 0 | 2 | 3 |
 | documents | 0 | 6 | 0 | 0 | 2 | 6 |
 | mindmap | 0 | 1 | 0 | 0 | 7 | 1 |
-| ui-modernisation | 0 | 16 | 2 | 0 | 21 | 18 |
+| ui-modernisation | 0 | 17 | 2 | 0 | 21 | 19 |
 | timeline | 0 | 4 | 0 | 0 | 3 | 4 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
 | general | 0 | 43 | 8 | 0 | 17 | 51 |
-| all | 0 | 90 | 17 | 1 | 97 | 107 |
+| all | 0 | 91 | 17 | 1 | 97 | 108 |
 
 ## Dispatch
 
@@ -111,6 +111,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-10900** `ui-modernisation` open, S: errors.js logs [settings/privacy] Cannot set properties of null (setting 'textContent') at 1440, 1024 and 820. From blind testers, w-citethree 2026-12-27. Evidence: scratchpad/ui-sweeps/errors.js; settings-data.js renderPrivacyRange or renderPrivacyReceipt runs before or after its section's markup is there
 - [ ] **L-ui-modernisation-519** `ui-modernisation` open, S: Windows laptop: narrow the window below 600 px, tap each bottom bar tab, then scroll a long sidebar: its top rows fade with the scroll. From BACKLOG audit 2026-12-19, BL-device-and-owner-52, area mobile, impact 2. Evidence: emulated 2026-12-26, not checked on a device: Chromium touch 390: bar taps work. Runner: check_webview_touch with the window narrowed below 600 px asserts a finger tap on each bottom bar tab opens it (the row fade exists only from 820 px up, frontend/css/glass-bars-lazy.css:208, so that half of the row is stale).
 - [ ] **L-ui-modernisation-10650** `ui-modernisation` open, M: Library search box jumps right while typing. From w-roam-sonnet12-1227 fresh tester. Evidence: #library-search x 210 to 264 at 1440 when the heading becomes '115 of 2,965 items'
+- [ ] **L-ui-modernisation-11700** `ui-modernisation` open, S: Status bar tools zone draws 4 doorways (guide, find, clock, more) and the ratchet allows 3: fold one into the More menu. From w-reds2 2026-12-27. Evidence: tests/test_control_counts_646.py, also red on claude/hub-1219-ledger
 
 ## timeline
 - [ ] **L-timeline-10850** `timeline` open, S: Timeline calendar: '+6 more' on a day switches to the Feed instead of opening that day, and Month to Week keeps the day number, so January opens on an empty week. From blind test of L-timeline-10050. Evidence: tests in the running app, 1280x800
