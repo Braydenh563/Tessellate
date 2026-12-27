@@ -151,6 +151,7 @@
 
   //: **A chat's answer that could not be saved waits here too** (L-general-6552), a row whose key starts `c-`: its
   //: `turn` is the saved turn's body, `chat` the chat's id, `began` the first held turn of a chat with none yet.
+  //: Always sealed: an answer may quote a private note, and only the app can tell (`private_answers.py`).
   //: Answers null when there is no room, else what the page keeps of it: `landed` once it is in, `drop()` to let it go.
   const heldTurns = new Map(); // key -> { conv, landed }, while this page is open
   const begun = new Map(); // `began` -> the chat it made
@@ -158,8 +159,8 @@
   createNoteSafely.turn = async (turn, { conv, replaces = false, landed }) => {
     const key = `c-${turn.turn_key}`;
     if (conv.id === null) conv.began ||= key;
-    const row = { turn, chat: conv.id, began: conv.began, replaces, private: false, held_space: activeSpaceId(), client_key: key, queued_at: Date.now() };
-    const kept = await outboxRow(row, noteIsPrivate(row));
+    const row = { turn, chat: conv.id, began: conv.began, replaces, held_space: activeSpaceId(), client_key: key, queued_at: Date.now() };
+    const kept = await outboxRow(row, true);
     const drop = () => writeNoteOutbox(noteOutbox().filter((item) => item.client_key !== key));
     if (!kept || !writeNoteOutbox([...noteOutbox().filter((item) => item.client_key !== key), kept])) return null;
     const held = { drop, landed: false };
@@ -167,6 +168,8 @@
     scheduleNoteOutboxFlush();
     return held;
   };
+  //: As a question goes out, while the app still answers: the keys its answer would be sealed with.
+  createNoteSafely.ready = async () => (await ensureModule("heldFiles")) && heldFilesKeep.scope().catch(() => null);
   //: The app is gone, locked or in trouble: later may be answered, where a refusal never is.
   createNoteSafely.later = (error) => noteServerGone(error) || error.isLockout || !error.status || error.status >= 500 || error.status === 429;
 

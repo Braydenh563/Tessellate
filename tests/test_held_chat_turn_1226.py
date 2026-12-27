@@ -64,6 +64,19 @@ def test_an_answer_that_waited_keeps_the_time_it_was_given(client):
     assert timedelta(minutes=60) <= now - waited < timedelta(minutes=61)
 
 
+def test_an_answer_that_quotes_a_private_note_is_found_again_under_its_seal(client):
+    """The hub's seal (`private_answers.py`) puts the reply away; the turn sent again still knows its own row."""
+    client.headers["X-Auth-Token"] = client.post("/auth/setup", json={"password": "testpassword123"}).json()["token"]
+    words = "the osprey nest is behind the old mill by the river"
+    note = client.post("/entries", json={"content": words}).json()["id"]
+    assert client.post(f"/entries/{note}/privacy", json={"private": True}).status_code == 200
+    chat = client.post("/conversations", json=_turn("Where?", "You wrote: " + words, "a")).json()["id"]
+    client.post(f"/conversations/{chat}/turns", json=_turn("Where?", "You wrote: " + words + ". Done.", "a", waited_ms=5))
+    messages = client.get(f"/conversations/{chat}").json()["messages"]
+    assert len(messages) == 2
+    assert messages[1]["content"].endswith("Done.")
+
+
 node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 TURN = """
@@ -80,7 +93,7 @@ def test_held_answers_go_out_in_order_into_the_chat_they_belong_to(tmp_path):
     out = _page(tmp_path, TURN + """
   const conv = { id: null }, old = { id: 4 };
   await hold("a", conv); await hold("b", conv); await hold("c", old, { replaces: true });
-  const waiting = atRest().includes("In May a");
+  const waiting = ctx.noteOutbox().length === 3 && !atRest().includes("In May");
   await ctx.flushNoteOutbox();
   const still = state.sent.length;
   state.gone = false;
@@ -95,9 +108,8 @@ def test_held_answers_go_out_in_order_into_the_chat_they_belong_to(tmp_path):
 
 
 @node
-def test_a_private_space_s_answer_waits_sealed_and_a_dropped_one_is_never_sent(tmp_path):
+def test_every_answer_waits_sealed_and_a_dropped_one_is_never_sent(tmp_path):
     out = _page(tmp_path, TURN + """
-  state.space = "shed";
   const held = await hold("a", { id: 3 });
   const sealed = !atRest().includes("In May");
   held.drop();

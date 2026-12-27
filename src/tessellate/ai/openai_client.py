@@ -168,6 +168,8 @@ class OpenAICompatClient(Provider):
         # error rather than hanging forever.
         self.timeout = timeout
         self.api_key = (api_key or "").strip()
+        #: Set once a server has refused the forced round's call schema (`forced_call.is_prose`).
+        self.schema_refused = False
         #: Set once a server has refused `chat_template_kwargs` and taken the same request without it.
         self._template_kwargs_refused = False
         # model id -> context length. Asked once per model per process, the
@@ -958,7 +960,7 @@ class OpenAICompatClient(Provider):
         buckets: dict[int, dict] = {}
         started = time.monotonic()
         last: dict = {}
-        frames = 0
+        frames, cut = 0, False
         try:
             with self._open_tools_stream(model, messages, tools, mode, tool_choice) as response:
 
@@ -987,9 +989,10 @@ class OpenAICompatClient(Provider):
                         thinking += reasoning
                         yield {"thinking_delta": reasoning}
                     self._accumulate_tool_calls(delta, buckets)
-                    if text:
-                        for piece in splitter.feed(text):
-                            yield from emit(piece)
+                    for piece in splitter.feed(text):
+                        yield from emit(piece)
+                    if cut := forced_call.is_prose(self, unshown, buckets):
+                        break
                 for piece in splitter.flush():
                     yield from emit(piece)
         except ToolsUnsupportedError:
@@ -997,7 +1000,7 @@ class OpenAICompatClient(Provider):
         except (requests.RequestException, KeyError, IndexError, TypeError, ValueError) as exc:
             raise ProviderError(f"Tool chat with '{model}' failed: {exc}") from exc
 
-        if tool_choice and tools and not frames:
+        if forced and not frames:
             # A server that opens the stream and ends it with no frame at all
             # (llama-cpp-python's function-calling handler, which cannot take
             # `tool_choice="required"`, B69) refused the field the quiet way:
@@ -1005,9 +1008,14 @@ class OpenAICompatClient(Provider):
             yield from self.chat_tools_stream(model, messages, tools, mode)
             return
 
-        calls, raw_calls, clean = forced_call.settle_round(
-            self, self._buckets_to_raw_calls(buckets), content, tools, forced, model, messages, mode
+        settled = forced_call.settle_round(
+            self, self._buckets_to_raw_calls(buckets), content, tools, forced, model, messages, mode, cut
         )
+        if not settled:
+            # The reply was stopped short for a call that never came: the whole answer, unforced, is what is left.
+            yield from self.chat_tools_stream(model, messages, tools, mode)
+            return
+        calls, raw_calls, clean = settled
         # An unparsed `<tool_call>` block in the held text is markup, not prose (L-general-65).
         held = unshown + drop_tool_call_blocks(gate.flush())
         if held and not calls:

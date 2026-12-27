@@ -15,6 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Conversation
+from tessellate.entry import private_answers
 
 #: How far back a new chat sent again is looked for: its first try was moments before the app went.
 RECENT = 20
@@ -40,14 +41,19 @@ def _own_row(messages: list[dict], key: str | None) -> int | None:
     return next((i - 1 for i in range(len(messages) - 1, 0, -1) if messages[i].get("turn_key") == key), None)
 
 
-def placed(messages: list[dict], pair: list[dict], turn: _Turn, *, last: bool = False) -> list[dict]:
+def placed(session: Session, messages: list[dict], pair: list[dict], turn: _Turn, *, last: bool = False) -> list[dict]:
     """`messages` with this turn in it: over its own row, else over the last one (`last`: another try at it), else at
     the end. A turn that waited writes over the last one only if that asks the same question: it may be another's."""
     at = _own_row(messages, turn.turn_key)
     if at is None and last and len(messages) >= 2:
         same = messages[-2].get("content") == pair[0]["content"]
         at = len(messages) - 2 if same or turn.waited_ms is None else None
-    return [*messages, *pair] if at is None else [*messages[:at], *pair, *messages[at + 2 :]]
+    replaced = [] if at is None else messages[at : at + 2]
+    #: Shut since it was asked: the new answer is kept and the held one is not written over, so it goes after.
+    if at is None or private_answers.unreadable(session, replaced):
+        return [*messages, *pair]
+    private_answers.carry(session, replaced, pair[-1])
+    return [*messages[:at], *pair, *messages[at + 2 :]]
 
 
 def earlier(session: Session, turn: _Turn) -> Conversation | None:

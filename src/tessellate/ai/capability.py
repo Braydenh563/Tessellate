@@ -157,6 +157,13 @@ _OPENING = {
         "I answer from your notes, work out sums and dates, and perform small tasks in the app.",
     ),
 }
+#: With a model connected no opening speaks of being without one: "With no model connected I still cover your notes"
+#: stood two lines above "A model is connected" (2026-12-26).
+_OPENING_MODEL = (
+    "I answer from your notes and from general knowledge, work out sums and dates, and act on the app for you.",
+    "Ask me about your notes or about anything else, and I can do jobs in the app too.",
+    "I read your notes, explain and write things, do sums and dates, and carry out tasks in the app.",
+)
 _GROUPS = (
     ("Ask", (
         "what you saved about a topic, what you did on a day, how a habit is going.",
@@ -231,7 +238,7 @@ def overview(
     if _SHORT.search(asked):
         return named + " ".join([pick("short", _SHORT_LINE), model])
     count = 6 if _LONG.search(asked) else 3
-    lines = [named + pick("open", _OPENING["professional" if professional else "natural"])]
+    lines = [named + pick("open", _OPENING_MODEL if model_running else _OPENING["professional" if professional else "natural"])]
     for label, options in _GROUPS[:count]:
         lines.append(f"**{label}:** {pick(label, options)}")
     lines.append(model)
@@ -368,6 +375,19 @@ def privacy_line(question: str) -> str | None:
     return answer(question) if _PRIVACY.match(text) else None
 
 
+def _named(text: str) -> list[Capability]:
+    """The capabilities a tidied question asks after; none for the whole tour."""
+    if _PRIVACY.match(text):
+        return [c for c in CAPABILITIES if c.key == "privacy"]
+    return [] if _OVERVIEW.match(text) else [c for c in CAPABILITIES if c.words.search(text)]
+
+
+def asks_overview(question: str) -> bool:
+    """"What can you do?": the whole tour, which the app gives itself with a model up too (L-chat-3654). A question on one
+    thing ("can you search the web?") still reaches a model with the app's line (CHAT_PLAN decision 75)."""
+    return asks(question) and not _CHANGES.match(text := _clean(question)) and not _named(text)
+
+
 def answer(
     question: str, *, prefs: dict | None = None, model_running: bool = False, voice: str = "natural", recent=(), seed: str = "", subject: str = "", speaker: str = ""  # noqa: ANN001
 ) -> str:
@@ -378,9 +398,7 @@ def answer(
     if _CHANGES.match(text):
         #: The list the chip's own answer gives, so typed and pressed agree.
         return guide_intent.changes_line(question)
-    found = [c for c in CAPABILITIES if c.words.search(text)] if not _OVERVIEW.match(text) else []
-    if _PRIVACY.match(text):
-        found = [c for c in CAPABILITIES if c.key == "privacy"]
+    found = _named(text)
     if not found:
         return overview(question, model_running=model_running, voice=voice, recent=recent, seed=seed, subject=subject, speaker=speaker)
     c = found[0]

@@ -113,6 +113,38 @@
     box.replaceChildren(line("cite-preview-mark", mark), line("cite-preview-entry", drawn.entries[0].text));
   }
 
+  //: What the form asks, filled with what is known. A kind of source names its `where` and `detail` itself.
+  function fieldsOf(start, page) {
+    return {
+      title: field("Title", start.title),
+      authors: field("Authors", start.authors.join("; "), { hint: "Kim Lee, Ren Ito" }),
+      date: field("Date", start.date, { hint: "2020 or 4 March 2020" }),
+      where: field("", start.where),
+      detail: field("", start.detail, { hint: "12(3), 44-59" }),
+      url: field("Address", start.url, { hint: "https://", type: "url" }),
+      page: field("Page you are citing", page, { hint: "47" }),
+    };
+  }
+
+  //: How it will read, with the style it reads in beside its name.
+  function previewBox(style) {
+    const picked = document.createElement("select");
+    for (const one of Engine.STYLES) picked.append(new Option(one.name, one.id));
+    picked.value = style;
+    picked.setAttribute("aria-label", "Citation style");
+    const preview = document.createElement("div");
+    preview.className = "cite-preview";
+    const shown = document.createElement("div");
+    const top = document.createElement("div");
+    top.className = "row cite-preview-head";
+    const said = document.createElement("span");
+    said.className = "capture-field-label";
+    said.textContent = "How it will read";
+    top.append(said, picked);
+    preview.append(top, shown);
+    return { preview, shown, picked };
+  }
+
   //: **The form.** Resolves with `{facts, page, style}`, or null when it is left. `citing` asks which page is cited.
   function open(start, { title, confirm, citing = true, page = "", style = "numbers" }) {
     return new Promise((resolve) => {
@@ -129,19 +161,8 @@
       head.querySelector(".dialog-head-title").id = named;
 
       let kind = kindOf(start);
-      const it = {
-        title: field("Title", start.title),
-        authors: field("Authors", start.authors.join("; "), { hint: "Kim Lee, Ren Ito" }),
-        date: field("Date", start.date, { hint: "2020 or 4 March 2020" }),
-        where: field("", start.where),
-        detail: field("", start.detail, { hint: "12(3), 44-59" }),
-        url: field("Address", start.url, { hint: "https://", type: "url" }),
-        page: field("Page you are citing", page, { hint: "47" }),
-      };
-      const picked = document.createElement("select");
-      for (const one of Engine.STYLES) picked.append(new Option(one.name, one.id));
-      picked.value = style;
-      picked.setAttribute("aria-label", "Citation style");
+      const it = fieldsOf(start, page);
+      const { preview, shown, picked } = previewBox(style);
 
       const read = () => {
         const facts = {
@@ -152,16 +173,6 @@
         facts.read = kind === "page" && facts.url ? start.read || today() : start.read || "";
         return facts;
       };
-      const preview = document.createElement("div");
-      preview.className = "cite-preview";
-      const shown = document.createElement("div");
-      const top = document.createElement("div");
-      top.className = "row cite-preview-head";
-      const said = document.createElement("span");
-      said.className = "capture-field-label";
-      said.textContent = "How it will read";
-      top.append(said, picked);
-      preview.append(top, shown);
       const cited = () => (citing ? it.page.input.value.replace(/[[\]\n]/g, "").trim() : "");
       const paint = () => {
         for (const { input } of Object.values(it)) input.setCustomValidity("");

@@ -221,3 +221,13 @@ def test_a_told_fact_whose_only_subject_is_i_changes_no_note(chat, session):
 @pytest.mark.parametrize("asked", ["did the export fix ship", "did Tom pay the rent", "got any jokes", "did my parcel come"])
 def test_a_question_with_no_mark_is_not_a_thing_done(asked):
     assert not told_done.ends_a_job(asked)
+
+
+@pytest.mark.parametrize("asked", ["finished reminders as a table", "completed goals from last month", "finished tasks this week", "stuff done today", "work done yesterday"])
+def test_a_set_of_finished_rows_is_looked_for_not_told(asked):
+    assert not told_done.deeds(asked), asked
+
+
+@pytest.mark.parametrize("told", ["finished the reminders", "bought stamps", "I finished the accounts"])
+def test_a_deed_is_still_told(told):
+    assert told_done.deeds(told), told

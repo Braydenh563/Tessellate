@@ -327,6 +327,7 @@ def test_the_collector_finds_what_it_is_pointed_at():
 #: Each computed `detail=` in the API, and where its text is written. A row
 #: here is a promise that the source is in `SOURCES` above (or is fixed text).
 REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
+    ("routes_conversations.py", "_UNLOCK_FIRST"): "one fixed sentence in routes_conversations.py",
     ("routes_update.py", "reason"): "update_verify.NOT_NEWER or CANNOT_OPEN, checked in SOURCES",
     ("routes_promises.py", "str(error)"): "why picked words were not marked as a guess: NotMarked in ai/promises.py (in SOURCES)",
     ("chat_request.py", "{'detail': edit_lock.SAID[body.name], 'code': edit_lock.STALE}"): "fixed sentences keyed by tool, ai/edit_lock.py (in SOURCES)",

@@ -172,6 +172,7 @@
       const { opts, question, input, status, answeringAgent, sentAttachments, sentImages, sentDocuments, sentFiles, sentMediaFiles, sentBoards, sentAttachmentCards } = p;
       //: `key`: this turn's own name, so sent twice it is saved once (conversation_late.py).
       const t = { ...p, key: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}` };
+      createNoteSafely.ready?.();
       // Regenerate re-runs the same question without adding a duplicate "you".
       //
       // `displayText` is what the *user* said when the message carries an

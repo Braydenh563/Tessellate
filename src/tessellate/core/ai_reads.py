@@ -14,11 +14,12 @@ from __future__ import annotations
 from collections.abc import Iterator
 from contextlib import contextmanager
 
-from sqlalchemy import event, or_
+from sqlalchemy import or_
 from sqlalchemy.orm import Session, with_loader_criteria
 
 from tessellate.core import private_turn, vault
 from tessellate.core.database import Document, MediaUpload
+from tessellate.core.session_events import on_session
 
 #: `session.info` key: this session answers a chat turn or a tool call.
 FOR_AI = "reads_for_ai"
@@ -35,7 +36,7 @@ def kept_out(session: Session, row) -> bool:  # noqa: ANN001 - a note, a documen
     return bool(private) and (row.workspace_id != own_space(session) or not row.workspace_id)
 
 
-@event.listens_for(Session, "do_orm_execute")
+@on_session("do_orm_execute")
 def _hide_private_rows(state) -> None:  # noqa: ANN001
     if state.is_select and state.session.info.get(FOR_AI):
         own = own_space(state.session)

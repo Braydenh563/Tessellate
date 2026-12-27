@@ -264,12 +264,14 @@
   // --- the spiral -----------------------------------------------------------------
   //: One turn of the stair, by how long the notebook has run: an hour, a day, a week, a month or a year of the person's own
   //: calendar, the first that takes no more than `most` turns.
+  //: Days, months and hours in the person's own language and clock, read as the stair is built.
+  const saidAt = (dates, how) => dates.map((date) => date.toLocaleString(undefined, how));
   const TURNS = [
-    { kind: "hour", ms: DAY / 24, most: 6, parts: ["On the hour", "Quarter past", "Half past", "Quarter to"] },
-    { kind: "day", ms: DAY, parts: ["Midnight", "6 am", "Noon", "6 pm"] },
-    { kind: "week", ms: DAY * 7, parts: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] },
-    { kind: "month", ms: DAY * 30.44, parts: ["1st of the month", "8th", "16th", "23rd"] },
-    { kind: "year", ms: DAY * 365.25, parts: ["January", "April", "July", "October"] },
+    { kind: "hour", ms: DAY / 24, most: 6, parts: () => ["On the hour", "Quarter past", "Half past", "Quarter to"] },
+    { kind: "day", ms: DAY, parts: () => saidAt([0, 6, 12, 18].map((hour) => new Date(2024, 0, 1, hour)), turnNames().hour) },
+    { kind: "week", ms: DAY * 7, parts: () => saidAt([1, 2, 3, 4, 5, 6, 7].map((day) => new Date(2024, 0, day)), { weekday: "long" }) },
+    { kind: "month", ms: DAY * 30.44, parts: () => ["1st of the month", "8th", "16th", "23rd"] },
+    { kind: "year", ms: DAY * 365.25, parts: () => saidAt([0, 3, 6, 9].map((month) => new Date(2024, month, 1)), { month: "long" }) },
   ];
   function turnStart(kind, ms) {
     const d = new Date(ms);
@@ -364,8 +366,9 @@
       mesh.quad(spot(a, inner - 0.05), spot(a, wide(k)), spot(b, wide(k)), spot(b, inner - 0.05), own ? own[0].i : TONE.land, own ? 0.05 : 0.1);
       lines.push({ from: spot(a, inner - 0.05), to: spot(b, inner - 0.05), alpha: 0.4 });
     }
-    turn.parts.forEach((text, k) => {
-      const t = k / turn.parts.length;
+    const parts = turn.parts();
+    parts.forEach((text, k) => {
+      const t = k / parts.length;
       const [low, high] = [spot(t, inner - 0.05), spot(t + n - 1, inner - 0.05)];
       lines.push({ from: [low[0], low[1], low[2]], to: [low[0], high[1], low[2]], alpha: 0.35 });
       const a = t * TAU;

@@ -12,6 +12,7 @@ import logging
 import re
 from dataclasses import dataclass
 
+from tessellate.ai import presets
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
 from tessellate.ai.stats_say import Counted
@@ -70,7 +71,7 @@ def say(question: str, counted: Counted, page: dict, models: ModelManager, ollam
         known.insert(0, f"The answer, counted: {counted.text}")
     ask = "Counts:\n" + "\n".join(f"- {line}" for line in known) + f"\n\nQuestion: {question}"
     try:
-        reply = ollama.chat(model, [{"role": "system", "content": SYSTEM}, {"role": "user", "content": ask}])
+        reply = ollama.chat(model, [{"role": "system", "content": SYSTEM}, {"role": "user", "content": ask}], mode=presets.BACKGROUND_MODE)
     except OllamaError:
         logger.warning("the model did not answer a statistics question", exc_info=True)
         return Said(counted.text, "composer", FAILED)

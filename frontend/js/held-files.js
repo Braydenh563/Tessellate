@@ -138,6 +138,7 @@
     if (!held) return null;
     if (!held.needed) return { scope: "", text };
     const use = scope || held.use, key = held[use];
+    if (held.tab?.[0][use]) return tabSealed(held.tab[0][use], use, text);
     return key ? sealWith(key, use, text) : null;
   }
 
