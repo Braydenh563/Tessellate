@@ -281,15 +281,19 @@ class _Book:
         """What the later `now` does to `was`: changes it (the kind of change), takes it back (`BACK`), or "" for nothing."""
         if not _later(now, was) or was.kind in (DOUBT, BACK, OFF):
             return ""
-        if now.kind == DOUBT:
-            return DOUBT if _doubtful(was, now) else ""
-        if now.kind in (OFF, BACK):
-            return _said_of(was, now, self) if was.kind == DATE else ""
+        if now.kind in (DOUBT, OFF, BACK):
+            return self._says_of(was, now)
         if _replaces(was, now, self):
             return now.kind
         if now.kind == DATE and was.kind == DATE and now.how and now.how.kind == stance.MOVED and _said_of(was, now, self) == DOUBT:
             return DOUBT
-        return BACK if now.restores and _takes_back(was, now, self) else ""
+        return BACK if now.restores and _takes_back(was, now, self) and _said_of(was, now, self) == DATE else ""
+
+    def _says_of(self, was: Fact, now: Fact) -> str:
+        """What a line that only says off, back on or maybe does to `was`."""
+        if now.kind == DOUBT:
+            return DOUBT if _doubtful(was, now) else ""
+        return _said_of(was, now, self) if was.kind == DATE else ""
 
     @property
     def notes(self) -> list[Note]:
@@ -414,6 +418,16 @@ def _said_so(words: re.Pattern, sentence: str, clause: str = "") -> bool:
     return bool(found) and stance.asserted(sentence, max(sentence.find(clause), 0) + found.start())
 
 
+def _turns(how: stance.Said | None) -> tuple[bool, bool]:
+    """Whether the line says a move, and whether it says the thing is back."""
+    return (how.kind == stance.MOVED, how.kind == stance.BACK) if how else (False, False)
+
+
+def _called(about: frozenset[str], how: stance.Said | None, restores: bool) -> frozenset[str]:
+    #: "Rang the vet, appointment moved": the vet is named in the clause before. "After all" names nothing.
+    return how.thing or about if how and (restores or about <= stance.GENERIC) else about
+
+
 def _date(note: Note, place: int, sentence: str, clause: str, before: str, here: list, how: stance.Said | None) -> Fact | None:
     held = [(phrase, at) for phrase, at, _ in here if phrase in clause]
     away = [at for phrase, at in held if _AWAY.search(clause[: clause.find(phrase)])]
@@ -421,13 +435,12 @@ def _date(note: Note, place: int, sentence: str, clause: str, before: str, here:
     if not stays:
         return None
     phrase, first = stays[-1]
-    moved, restores = bool(how) and how.kind == stance.MOVED, bool(how) and how.kind == stance.BACK
+    moved, restores = _turns(how)
     at, ranged = _landed(phrase, first, moved, here)
     about, words = _named(clause, before, *(p for p, _, _ in here))
-    if how and about <= stance.GENERIC:
-        #: "Rang the vet, appointment moved": the vet is named in the clause before.
-        about = how.thing or about
-    return Fact(note, DATE, about, words, sentence, place, at, phrase, moved or restores, frozenset([*away, first] if ranged else away), restores=restores, how=how)
+    about = _called(about, how, restores)
+    gone = frozenset([*away, first] if ranged else away)
+    return Fact(note, DATE, about, words, sentence, place, at, phrase, moved or restores, gone, restores=restores, how=how)
 
 
 def _dates(note: Note, place: int, sentence: str, how: stance.Said | None) -> list[Fact]:
@@ -518,7 +531,8 @@ def read(note: Note) -> tuple[Fact, ...]:
             out.append(_verdict(note, place, sentence, how))
             if how.kind == stance.OFF:
                 continue
-        out += [*_dates(note, place, sentence, how), *_amounts(note, place, sentence), *_picks(note, place, sentence), *(_states(note, place, sentence) or _colours(note, place, sentence))]
+        out += [*_dates(note, place, sentence, how), *_amounts(note, place, sentence), *_picks(note, place, sentence)]
+        out += _states(note, place, sentence) or _colours(note, place, sentence)
     return tuple(out)
 
 
@@ -591,7 +605,14 @@ def _repicked(was: Fact, now: Fact, book: _Book) -> bool:
 
 
 def _moved_day(was: Fact, now: Fact, book: _Book) -> bool:
-    return was.turn == now.turn and (was.value in now.away or was.value.date() >= now.at.date()) and _said_of(was, now, book) == DATE
+    ahead = was.value in now.away or was.value.date() >= now.at.date() or _rolls_on(was, now)
+    return was.turn == now.turn and ahead and _said_of(was, now, book) == DATE
+
+
+def _rolls_on(was: Fact, now: Fact) -> bool:
+    """"Launch is 2 February", written in July and moved to 26 January: a day with no year that was read as the
+    one just gone, where the new day sits beside next year's."""
+    return not re.search(r"\d{4}", was.phrase) and abs((now.value - was.value).days - 365) <= 45
 
 
 def _on_its_day(was: Fact, days: tuple, now: Fact) -> bool:
@@ -612,24 +633,35 @@ def _said_of(was: Fact, now: Fact, book: _Book) -> str:
     how = now.how
     if how is None:
         return now.kind if _one_thing(was, now, book) else ""
-    #: A move may say "not 2 March"; an old day it names must still be this one.
-    if (now.kind != DATE and was.value.date() < now.at.date()) or not _on_its_day(was, how.days, now):
+    if now.kind != DATE and was.value.date() < now.at.date():
         return ""
     owned = _whose(was, now)
     if owned is not None:
         return owned
+    return _names_it(was, now, book)
+
+
+def _names_it(was: Fact, now: Fact, book: _Book) -> str:
+    """`_said_of` by the words: the thing, then the days it is named by."""
+    how = now.how
     names = [book.names(f.note) for f in (was, now)]
-    known = frozenset(study.content_stems(was.said)) | frozenset(stem for name in names[0] | names[1] for stem in _stems(name))
+    known = frozenset(study.content_stems(was.said)) | frozenset(stem for name in names[0] for stem in _stems(name))
     thing = how.thing - (stance.GENERIC - was.about)
     if not thing:
         #: "It is back on" answers whatever was last called off; "the appointment moved" names nothing.
         return BACK if now.kind == BACK else ""
     if not thing & was.about or _apart(was, now, [n - f.phrase_words for n, f in zip(names, (was, now), strict=True)]):
         return ""
-    if not thing <= known | SAYS_NO_MORE:
-        return DOUBT
-    #: "The meeting is cancelled" is any meeting.
-    return DOUBT if thing <= _COMMON and not names[0] & names[1] and was.note.id != now.note.id else now.kind
+    extra = not thing <= known | SAYS_NO_MORE
+    #: A move may say "not 2 March", an old day it names must still be this one; "back on" names the day it returns to.
+    if not (how.kind == stance.BACK and now.kind == DATE) and not _on_its_day(was, how.days, now):
+        return DOUBT if extra else ""
+    return DOUBT if extra or _any_such(thing, names, was, now) else now.kind
+
+
+def _any_such(thing: frozenset[str], names: list, was: Fact, now: Fact) -> bool:
+    """"The meeting is cancelled" is any meeting."""
+    return thing <= _COMMON and not names[0] & names[1] and was.note.id != now.note.id
 
 
 def _restated(was: Fact, now: Fact, book: _Book) -> bool:
@@ -693,7 +725,7 @@ def _later(now: Fact, was: Fact) -> bool:
 def _could_name(now: Fact, lowered: list[tuple[Note, str]]) -> list[Note]:
     """The notes that hold a word of what the change is about; the rest are not read for it."""
     words = [w for w in now.about if len(w) > 2] or [str(x) for x in now.away if isinstance(x, str)]
-    if not words and now.kind == BACK:
+    if now.kind == BACK and now.about <= stance.GENERIC:
         words = [""]
     return [note for note, text in lowered if any(w in text for w in words)]
 

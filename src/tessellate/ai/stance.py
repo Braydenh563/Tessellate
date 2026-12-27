@@ -12,6 +12,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from tessellate.core.calendar_words import MONTHS_LOWER, WEEKDAYS_LOWER
 from tessellate.ai import study
 from tessellate.core import text_memo
 
@@ -54,10 +55,8 @@ OFF, MOVED, BACK, UNSURE = "off", "moved", "back", "unsure"
 #: Without one of these no words say any of them: the notes not worth reading for it.
 MAY = re.compile(
     r"\b(?:cancel\w*|scrapp?\w*|axed|binned|off|postpon\w+|mov(?:e|es|ed|ing)|push(?:ed|es)?|shift(?:s|ed)?|reschedul\w+|chang(?:e|es|ed|ing)|delay(?:s|ed)?"
-    r"|slipp?\w*|br(?:ought|ing)|put|now|instead|new date|happening|running|taking place|ahead|reinstated|fell|back|still|again|is on|are on|no|as (?:before|originally|planned))\b", re.I)
+    r"|slipp?\w*|br(?:ought|ing)|put|now|instead|new date|happen(?:s|ing)?|running|taking place|ahead|reinstated|fell|back|still|again|(?:is|are)(?:n't)?(?: not| definitely| actually| now)? on|no|after all|as (?:before|originally|planned))\b", re.I)
 
-_WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
-_MONTHS = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december")
 #: Nouns that stand for the thing without naming it: "pilates class", "rang the vet, appointment moved".
 GENERIC = frozenset(study.content_stems("class lesson session appointment visit booking meeting call event slot"))
 #: Every word a plain statement may hold besides the thing's name and its days.
@@ -66,7 +65,7 @@ _PLAIN = frozenset(
     "is are was were has have had be been being am will now just also definitely officially already actually again still yet back then going gone "
     "get gets got sorry unfortunately sadly oh ok okay yes no not after all instead instead for good ahead happening running taking place "
     "heard news good bad correction mistake update fyi heads up ignore scratch running rang phoned called call emailed texted messaged text message "
-    "email day date time new original originally planned before as one next week morning afternoon evening night "
+    "email day date time out fly flying leave leaving until till normal definitely happen new original originally planned before as one next week morning afternoon evening night "
     "cancelled canceled cancels scrapped axed binned off postponed moved moves moving move pushed shifted rescheduled changed delayed slipped "
     "brought put forward reinstated on through fell due".split()
 )
@@ -99,13 +98,17 @@ class Said:
     to: str = ""
 
 
+_UNDOES = re.compile(r"\b(?:false alarm|not true|it (?:is|was)(?: not|n't))\b", re.I)
+
+
 def _marked(sentence: str, phrases: tuple[str, ...]) -> tuple[str, list]:
     """The sentence in small words with each date phrase as `@n`, the days said as "today", and what was held."""
     text = " ".join(sentence.lower().replace("\u2019", "'").split())
     soon = [("in", 0 if m.group("today") else 1) for m in _SOON.finditer(text) if m.group("today") or m.group("next")]
-    text = _CLOCK.sub(" ", _SOON.sub(" ", text))
+    text = _SOON.sub(" ", text)
     for n, phrase in enumerate(phrases):
         text = text.replace(phrase.lower().replace("\u2019", "'"), f" @{n} ")
+    text = _CLOCK.sub(" ", text)
     text = _IS.sub(r"\1 is", text)
     for short, long in _SHORT:
         text = re.sub(rf"\b{short}\b", long, text)
@@ -115,10 +118,10 @@ def _marked(sentence: str, phrases: tuple[str, ...]) -> tuple[str, list]:
 def _day_word(word: str, phrases: tuple[str, ...]) -> object:
     if word[0] == "@":
         return phrases[int(word[1:])]
-    if word in _WEEKDAYS:
-        return ("weekday", _WEEKDAYS.index(word))
-    if word in _MONTHS:
-        return ("month", _MONTHS.index(word) + 1)
+    if word in WEEKDAYS_LOWER:
+        return ("weekday", WEEKDAYS_LOWER.index(word))
+    if word in MONTHS_LOWER and word != "may":
+        return ("month", MONTHS_LOWER.index(word) + 1)
     if word[0].isdigit() and word[-2:] in ("st", "nd", "rd", "th"):
         return ("day", int(word[:-2]))
     return None
@@ -127,41 +130,81 @@ def _day_word(word: str, phrases: tuple[str, ...]) -> object:
 def _denied(words: list[str], at: int) -> bool:
     """Whether a "not" stands before the word at `at`, past "been going to be"."""
     at -= 1
-    while at >= 0 and words[at] in ("been", "be", "being", "going", "to", "actually", "now", "yet"):
+    while at >= 0 and words[at] in ("been", "be", "being", "going", "to", "actually", "now", "yet", "called", "back"):
         at -= 1
     return at >= 0 and words[at] == "not"
+
+
+def _said_to(words: list[str], at: int) -> str:
+    """The verb before the word at `at`, past the words that only colour it."""
+    at -= 1
+    while at >= 0 and words[at] in ("not", "definitely", "actually", "now"):
+        at -= 1
+    return words[at] if at >= 0 else ""
+
+
+def _still_runs(words: list[str], n: int) -> bool:
+    if words[n] in ("happen", "going") and _said_to(words, n) not in ("will", "still"):
+        return False
+    #: "Still going ahead" is read at "ahead".
+    return words[n + 1 : n + 2] != ["ahead"]
+
+
+def _back_to_a_day(words: list[str], n: int) -> bool:
+    """"Put back to the 8th" is a move; "back to the 6th" an old day taken up again."""
+    return words[n - 1 : n] not in (["put"], ["pushed"]) and words[n + 1 : n + 2] == ["to"] and any(w.startswith("@") for w in words[n + 2 : n + 3])
 
 
 def _back(words: list[str], n: int) -> bool:
     """Whether the word at `n` says the thing stands: "back on", "on again", "still on", "going ahead", "is on"."""
     word, before, after = words[n], words[n - 1] if n else "", words[n + 1] if n + 1 < len(words) else ""
-    if word == "reinstated" or (word == "on" and (before in ("back", "still") or after == "again")):
-        return True
-    if word in ("happening", "running") or (word == "place" and before == "taking"):
-        return True
+    if word in ("happening", "running", "happen", "going") or (word == "place" and before == "taking"):
+        return _still_runs(words, n)
+    if word == "on":
+        return before in ("back", "still") or after == "again" or (_said_to(words, n) in ("is", "are") and after in ("", "after", "this"))
+    if word == "back":
+        return _back_to_a_day(words, n)
     if word == "ahead":
         return before == "going"
-    if word == "on":
-        return before in ("is", "are") and after in ("", "after")
-    return word == "back" and after.startswith("@") is False and after == "to" and n + 2 < len(words) and words[n + 2].startswith("@") or (
-        word in ("before", "originally", "planned") and before in ("as", "originally"))
+    return word == "reinstated" or (word in ("before", "originally", "planned") and before in ("as", "originally"))
+
+
+def _says_new_day(words: list[str], n: int) -> bool:
+    """"Launch is now 26 January", "23 February, not 2 March": a move said by its day alone."""
+    if words[n] == "not":
+        return words[n + 1 : n + 2] != [] and words[n + 1][0] == "@"
+    return words[n] in ("now", "instead") or words[n : n + 2] == ["new", "date"]
+
+
+def _kind_at(words: list[str], n: int, had: str) -> str:
+    """What the word at `n` says happened, after `had`; "" for nothing."""
+    word = words[n]
+    if _back(words, n):
+        kind = BACK
+    elif word in _OFF_WORDS or (word == "through" and words[n - 1 : n] == ["fell"]):
+        kind = OFF
+    elif word in _MOVE_WORDS:
+        kind = MOVED
+    else:
+        return _by_day(words, n, had)
+    if not _denied(words, n):
+        return kind
+    #: "Not cancelled" and "not moved" stand; "not going ahead" does not.
+    return OFF if kind == BACK else BACK
+
+
+def _by_day(words: list[str], n: int, had: str) -> str:
+    """A move said by its day alone, or "after all" with nothing else said."""
+    if _says_new_day(words, n):
+        return MOVED if had not in (OFF, BACK) and any(w[0] == "@" for w in words) else ""
+    return BACK if not had and words[n] == "all" and words[n - 1 : n] == ["after"] else ""
 
 
 def _verb(words: list[str]) -> tuple[str, int]:
     """The last thing said to have happened in these words, and where; ("", -1) for nothing."""
     found = ("", -1)
-    for n, word in enumerate(words):
-        kind = ""
-        if _back(words, n):
-            kind = OFF if _denied(words, n) else BACK
-        elif word in _OFF_WORDS or (word == "through" and n and words[n - 1] == "fell"):
-            kind = BACK if _denied(words, n) else OFF
-        elif word in _MOVE_WORDS:
-            kind = BACK if _denied(words, n) else MOVED
-        elif word == "now" or word == "instead" or (word == "not" and n + 1 < len(words) and words[n + 1][0] == "@") or words[n : n + 2] == ["new", "date"]:
-            #: "Launch is now 26 January", "23 February, not 2 March": a move said by its day alone.
-            kind = MOVED if any(w[0] == "@" for w in words) and found[0] not in (OFF, BACK) else ""
-        if kind:
+    for n in range(len(words)):
+        if kind := _kind_at(words, n, found[0]):
             found = (kind, n)
     return found
 
@@ -198,10 +241,42 @@ def _clause(words: list[str], phrases: tuple[str, ...]) -> tuple[str, list, str]
 
 def _named(words: list[str]) -> frozenset[str]:
     """The stems of the words that are nobody's but the thing's."""
-    left = [w for n, w in enumerate(words) if w not in _PLAIN and w[0] not in "@0123456789" and w not in _WEEKDAYS and w not in _MONTHS
+    left = [w for n, w in enumerate(words) if w not in _PLAIN and w[0] not in "@0123456789" and w not in WEEKDAYS_LOWER and (w not in MONTHS_LOWER or w == "may")
             and not (n + 1 < len(words) and words[n + 1] in ("says", "said") or w in ("says", "said") or (n and words[n - 1] == "from"))]
     #: A word the stemmer drops as small ("might", "never") still narrows what is said.
     return frozenset(stem for w in left for stem in (study.content_stems(w) or [w]))
+
+
+def _joined(found: Said | None, clause: tuple, words: list[str], before: list[str], soon: list) -> Said:
+    """What has been said once this clause's `(kind, days, new day)` is added to `found`."""
+    kind, days, to = clause
+    if kind == UNSURE and found and found.kind == MOVED:
+        #: "Now the 8th, not the 30th": the second half says which day it left.
+        return Said(MOVED, found.thing, (*found.days, *days), found.to)
+    #: "No pilates was cancelled" denies it, and does not plainly.
+    if words[0] == "no" and len(words) > 2 and kind == OFF and words[-1] in _OFF_WORDS:
+        kind = UNSURE
+    thing = _named(words)
+    if found:
+        #: "The trip has moved: we now fly out on the 9th" is one thing said of.
+        thing |= found.thing
+    if not thing - GENERIC:
+        thing |= _named(before)
+    return Said(kind, thing, (*days, *soon), to)
+
+
+def _walked(clauses: list[list[str]], phrases: tuple[str, ...], every: frozenset[str], soon: list) -> Said | None:
+    found: Said | None = None
+    before: list[str] = []
+    for words in clauses:
+        clause = _clause(words, phrases)
+        if clause[0]:
+            found = _joined(found, clause, words, before, soon)
+        elif found and words[0] in ("only", "except", "unless", "for", "just", "until"):
+            #: "Cancelled, only for beginners": what follows may narrow it.
+            return Said(UNSURE, every, found.days)
+        before += words
+    return found
 
 
 @text_memo.lru(8192)
@@ -213,24 +288,13 @@ def read(sentence: str, phrases: tuple[str, ...] = ()) -> Said | None:
     if not clauses:
         return None
     every = _named([w for words in clauses for w in words])
-    found: Said | None = None
-    before: list[str] = []
-    for words in clauses:
-        kind, days, to = _clause(words, phrases)
-        if not kind:
-            #: "Cancelled, only for beginners": what follows may narrow it.
-            if found and words[0] in ("only", "except", "unless", "for", "just", "until"):
-                return Said(UNSURE, every, found.days)
-            before += words
-            continue
-        thing = _named(words)
-        if not thing - GENERIC:
-            thing |= _named(before)
-        found = Said(kind, thing, (*days, *soon), to)
-        before += words
+    found = _walked(clauses, phrases, every, soon)
     bare = _BARE.search(text)
     if found is None:
         return Said(UNSURE, every) if bare else None
+    #: "False alarm, it is on" doubts the calling off, not what it says.
+    if found.kind == BACK and not sentence.rstrip().endswith("?"):
+        asks = _DEPENDS.search(_UNDOES.sub(" ", sentence))
     if asks or bare or clauses[0][0] in _ASKS_FIRST or _quoted(sentence, len(sentence)):
         return Said(UNSURE, every, found.days)
     return found

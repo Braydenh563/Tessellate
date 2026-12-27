@@ -186,6 +186,7 @@ def test_an_archived_notes_word_is_no_longer_counted(client):
     _notes(client, PLAN, "pilates is cancelled")
     later = client.get("/entries").json()
     made = next(e["id"] for e in (later["entries"] if isinstance(later, dict) else later) if e["content"] == "pilates is cancelled")
-    assert client.post(f"/entries/{made}/archive").status_code == 200
+    done = client.post(f"/entries/{made}/archive")
+    assert done.status_code == 200
     answers = _readers(client)
     assert _stands(answers) and "cancelled" not in answers["is"], answers

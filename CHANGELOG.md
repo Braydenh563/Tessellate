@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Fixed: one reader now decides what a later note says of a plan (off, moved, back on, unsure) for the week, "when is", "is it on", the day ahead and the noted dates; an unsure note shows beside the plan as "a note says", and "latest on" gives a moved day.
 - Fixed: a plan is called off or taken back only when a note plainly says so, not when it is denied, quoted, wished, conditional, unsure, a rule or about another time; an unsure note is shown beside the plan.
 - Fixed: "Ines's pilates is cancelled" leaves your own pilates; "cancelled, but back on now" leaves the plan; an archived note moves nothing.
 - Fixed: a line with a moved thing in it is shown whole or not at all unless it lists things with their own days or times; both days of "29 December and 5 January" are read; a moved date leaves the list of dates and reminder offers.

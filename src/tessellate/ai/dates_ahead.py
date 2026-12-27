@@ -264,6 +264,11 @@ def _reminded(session: Session, notes: list[int], now: datetime) -> tuple[dict[i
     return by_note, seen
 
 
+def _left_out(item: dict, kept_back: set[str], listed: set, on: tuple, gone: dict) -> bool:
+    """A day said no to, listed already, or taken away by a later note; a part of its line may still stand."""
+    return item["key"] in kept_back or on in listed or not _as_left(item, gone.get(on[0], {}).get(on[1]))
+
+
 def noted(session: Session, kept_back: set[str], with_repeats: bool = True) -> list[dict]:
     """Every such day, soonest first, one a note a day, and the next turn of what a note says comes round again."""
     now = config.loaded_user_now()
@@ -286,7 +291,7 @@ def noted(session: Session, kept_back: set[str], with_repeats: bool = True) -> l
         day = row.at.date()
         place = (entry.id, row.phrase)
         item, read_to[place] = _one(row, entry, now, read_to.get(place, 0))
-        if item is None or item["key"] in kept_back or (entry.id, day) in listed or not _as_left(item, gone.get(entry.id, {}).get(day)):
+        if item is None or _left_out(item, kept_back, listed, (entry.id, day), gone):
             continue
         if _is_set(day, row.phrase, held_by[entry.id, day], reminded, named):
             continue
