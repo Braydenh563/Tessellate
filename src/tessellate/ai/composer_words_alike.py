@@ -46,7 +46,7 @@ _FIXED = frozenset("north south east west northern southern eastern western left
 WARMED: list = []
 
 
-def warm() -> None:
+def warm_table() -> None:
     for make in WARMED:
         make()
 

@@ -50,17 +50,17 @@ def warm_code() -> None:
     modules and patterns, the plural engine, the recogniser. The first question after a start paid for them, and it
     took 4.3 s at 2,000 notes (L-chat-8503)."""
     from tessellate import ai
-    from tessellate.ai import composer_general, insights, reading, realise
+    from tessellate.ai import insights, reading, realise
 
     turns = afterunlock.Turns()
     for module in pkgutil.iter_modules(ai.__path__):
         #: An engine loads when it is the one chosen, and an extra may not be installed.
         if module.name.endswith("_provider"):
             continue
-        importlib.import_module(f"{ai.__name__}.{module.name}")
+        loaded = importlib.import_module(f"{ai.__name__}.{module.name}")
+        if warm_table := getattr(loaded, "warm_table", None):  # a module's own table that no note is read for
+            warm_table()
         turns.rest()
-    composer_general.warm_table()  # a fifth of a second, once: what Chat's general answers are found by
-    turns.rest()
     lazyre.compile_ahead(turns.rest)
     realise.count_noun(2, "note")
     realise.count_noun(2, "box")

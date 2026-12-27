@@ -1056,8 +1056,6 @@ def unknown(question: str, seed: str = "") -> str:
 
 #: Read before a turn is routed: the ask cut from what it was told with.
 asked_of = composer_ask_apart.asked_of
-#: The word table the cards are found by, read once before the first ask.
-warm = composer_known.likeness.warm
 
 
 def stands_for(question: str, before: list[str], today: datetime.date) -> tuple[str, int]:
