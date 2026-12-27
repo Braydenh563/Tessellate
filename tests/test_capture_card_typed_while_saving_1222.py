@@ -122,7 +122,7 @@ saveCaptureCard(); await settle(); closeCaptureCard(false); captureCard.root.hid
 answer({ saved: { id: 1 } }); await settle(); say([captureCard.root.hidden, fields.body.value, focused]);
 """) == [False, "", ["card"]]
     assert "captureCard.reopened = captureCard.saving;" in _function(CARD, "function showCaptureCard(")
-    assert 'if (captureCard.returning && type === "focusin") return;' in _function(CARD, "function openCaptureCard(")
+    assert "returning" not in _function(CARD, "function openCaptureCard("), "a press is never dropped, only the focus handed back"
 
 
 def test_the_quick_note_keeps_words_typed_while_it_saves():

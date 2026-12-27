@@ -162,7 +162,7 @@ function captureBar(bar) {
       if (type === "keydown" && (event.key !== "Enter" || !event.target.classList.contains("capture-bar-input"))) return;
       //: **The mouse press focuses a button before its click** (the owner, 2026-12-22: Attach "just expands" the
       //: editor): a card opened on that focus covered the button, so the click was lost. A button acts on its click only.
-      if (type === "focusin" && event.target.closest?.("button")) return;
+      if (type === "focusin" && (event.target.closest?.("button") || (typeof captureCard !== "undefined" && captureCard.returning))) return;
       if (type === "click" && event.target.closest?.(".capture-bar-picture")) return captureBarPick(bar);
       ensureModule("captureCard").then((loaded) => {
         if (loaded) openCaptureCard(event.target, event.type);

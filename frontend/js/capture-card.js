@@ -411,10 +411,7 @@
   //: the picker too, even when the press's focus has already opened the card.
   //: One card, two bars (the Notes tab's and the dashboard's Quick capture): the
   //: card moves into the bar that was used, and the draft is the one draft.
-  function openCaptureCard(from, type) {
-    //: Closing hands the focus back to the bar, whose focusin would reopen the card. Only that is let by: a press for the
-    //: next note in the same moment (a slow save finishing) was lost, and the field, focused already, sent no other.
-    if (captureCard.returning && type === "focusin") return;
+  function openCaptureCard(from) {
     const host = from?.closest?.(".capture-bar");
     if (!host) return;
     if (!captureCard.root) buildCaptureCard();
@@ -451,11 +448,11 @@
     captureCard.root.hidden = true;
     captureCard.host.classList.remove("is-open");
     if (refocus !== true) return captureCard.settle();
+    //: The focus handed back to the bar would reopen the card (`captureBar` reads this as it hears it). Only that focus:
+    //: held for a moment longer, a press for the next note as a slow save finished was lost.
     captureCard.returning = true;
     captureCard.host.querySelector(".capture-bar-input")?.focus({ preventScroll: true });
-    setTimeout(() => {
-      captureCard.returning = false;
-    }, 0);
+    captureCard.returning = false;
     captureCard.settle();
   }
 
