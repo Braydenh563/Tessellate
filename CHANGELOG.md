@@ -86,9 +86,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Graph: the Galaxy and the Brain come to rest clear of the key, and a map seen whole no longer keeps a column for the minimap it has hidden.
 - **Graph: the Matrix is easier to read.** Every row and column has its name, each category its own block, name and colour, and a small key says what the squares are. Point at a square, tap it or walk with the arrow keys: its row and column light up and it says who the two notes are and whether they are linked; Enter opens the link. Names stay in view when you zoom in, and a notebook too big for a row each shows how many links join two categories.
 - Fixed: a Word file's reference list has a hanging indent, as on screen.
-- Fixed: in a styled document, a new source is written in the list's alphabetical place, so Edit and Read show the same order.
-- Fixed: if the server dropped while part of the app was loading, the screen stayed half working until a reload. It now says it cannot reach Tessellate and loads what is missing when the server is back.
-- Documents have a Cite button in the bar over the page, Find anything finds citing by "reference" or "bibliography" (and with no document open), and the open document is no longer offered as its own source.
 - Documents: References, Sources lists the sources of one document or of every document, with search, Edit, Cite here, Merge for the same source under two keys, Remove for an unused one, and an offer to correct an edited source in the other documents that have it.
 - Documents: a References menu in the toolbar (cite, contents, notes, captions, cross-reference and index), the same commands in the / menu and the palette.
 - Documents: the property notes: end heads the footnotes Endnotes, under your own Notes heading if it has one.
@@ -102,10 +99,6 @@ below). Versioning is `0.x` while the app stabilises.
 - A background job (Housekeeping, an import) no longer opens the Activity panel over the page you are on: the status bar names it while it runs, and a press there opens the panel.
 - Still open: Undo of an added task no longer writes over what was typed into the Inbox note since; asking what is still open on something reads your notes, not the Guide; the 3D spiral's hours follow the 12 or 24 hour setting.
 - Notes: saved filters are there again after a reload (they came back only when one more was saved).
-- Speed: scrolling a long list costs half the style work (3,000 notes at 4x CPU, 12 wheel ticks: 553 ms from 1,160), since a scroll no longer works out the look of every row.
-- Speed: spelling suggestions for a badly mistyped word come in about 40% less time, and Find in a document walks the text once for each search, not twice.
-- Speed: Profile, General, Search index, Personas and Account in Settings come in about half the time on a first visit (about 200 to 95 ms), as the other sections did (L-ui-modernisation-6800).
-- Speed: a large notebook's first page is answered in under half the time (3,000 notes: 2.0 s from 4.8): the start-up work goes on behind the lock screen, gives way to the page after it, and most sentences are passed over without the long search for a date (L-general-5706).
 - Speed: work at a start runs one job at a time and waits while the app is answering you, and the dashboard's statistics are worked out once instead of twice (L-general-5706).
 - Speed: Settings is built while the pointer is on its way to the gear, so opening it takes half the work: longest wait at 4x CPU 73 ms from 193 (L-ui-modernisation-6800).
 - Speed: a press on Reminders no longer lays out its closed form (about 50 ms at 4x CPU), and a Graph left open can no longer keep redrawing itself: every frame the map asks of itself is counted and stops at a limit (L-general-6358, L-general-6359).
@@ -144,19 +137,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Documents: pictures that come in with an imported zip get their words and captions, as on a saved document.
 - Renaming a note: a `[[@name]]` mention is left alone, a link is rewritten only when a click on it opened that note, a new name is never cut to a stub, and a first line ending in a #tag updates full links too.
 - Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
-- Notes, Capture: at window widths of 1100px and up the writing box took a 260px strip on the right of the card; it has the whole width again.
-- Plan a day: a day left open past midnight offers a time still to come, a time offered for tomorrow keeps clear of tomorrow's meetings, and a late reminder says when it was due, today's by its hour.
-- Mind map: opening a map you laid out never moves it (one with nothing left on its left side was laid out again), and topics copied together with their parent paste as the same branch.
-- A background job (Housekeeping, an import) no longer opens the Activity panel over the page you are on: the status bar names it while it runs, and a press there opens the panel.
-- Still open: Undo of an added task no longer writes over what was typed into the Inbox note since; asking what is still open on something reads your notes, not the Guide; the 3D spiral's hours follow the 12 or 24 hour setting.
-- Notes: saved filters are there again after a reload (they came back only when one more was saved).
-- Speed: work at a start runs one job at a time and waits while the app is answering you, and the dashboard's statistics are worked out once instead of twice (L-general-5706).
-- Speed: Settings is built while the pointer is on its way to the gear, so opening it takes half the work: longest wait at 4x CPU 73 ms from 193 (L-ui-modernisation-6800).
-- Speed: a press on Reminders no longer lays out its closed form (about 50 ms at 4x CPU), and a Graph left open can no longer keep redrawing itself: every frame the map asks of itself is counted and stops at a limit (L-general-6358, L-general-6359).
-- Speed: a big map stutters less while it settles: names, links and the minimap are drawn in shorter pieces; and the arc view of a large notebook no longer runs under the minimap (L-graph-8550, L-general-8552).
-- Speed: a page is made ready while the pointer is on its way to its tab, so the press only shows it: a first Chat press works out the look of 27 elements where it was 541, and its longest wait at 4x CPU is about 90 ms from 170 (L-general-8150).
-- Speed: a Settings section is built and its lists are asked for while the pointer is on its way to its row, so a first visit comes in about half the time (Web search 107 ms from 513, Filing 98 from 347; L-ui-modernisation-6800).
-- Speed: putting one thing on a page (a line of an answer, a toast, a menu) no longer works out the look of the whole page again: 184 elements on Notes instead of 1,643, 15 on Chat instead of 391.
 - The Library page reads its counts of notes, documents and study sets in one go, so it opens with one read less; the Guide names "The day beside the feed" as Options does.
 - Timeline: an empty day says "Nothing for today yet", where it said "Nothing written today" above notes written today (they sit under the day they name).
 - Capture: after Save, the offers made from the note ("Remind me Sunday at 09:00") leave with it, where they stayed under the empty box.
@@ -193,16 +173,6 @@ below). Versioning is `0.x` while the app stabilises.
 - A start no longer re-checks the whole search index: the repairs for older rows run once after an update or a crash (from 57 to 70 ms of every start to about 1 ms).
 - Restoring a backup: the page no longer reloads to the lock screen before it has said "Restored" and what came with it.
 
-- Settings, Glass: choose the kind first, from four cards of the glass itself; try it on real controls below; Opacity, Blur, Shine and Background intensity are under Fine tune.
-- Looks: four glass themes, Ice, Smoke, Dew and Opal (a pearl edge in two hues), one for each kind of glass.
-- Glass: the dashboard's greeting and tiles wear the chosen kind, Frosted's grain covers the notes list in the dark, and Light has a pale sheet there that tells it from Clear.
-- Glass, in Settings: a pale window in light mode instead of a grey one with two white bands, a heading nothing reads through, a sample that shows the chosen glass, and no stray line over switches. High contrast now has no blur at all, as it says.
-- Library, under glass: the bar that sticks over the list blurs what passes behind it, so card titles no longer read through its words.
-- Glass: the side columns are blurred like the list between them, in every kind that blurs.
-- Glass: labels and quiet text stay readable at every Opacity and Blur setting, over the brightest and darkest background art; Settings keeps a little ground in light mode.
-- Glass controls: buttons, switches, search boxes, segmented switches and tabs are one glass now, with a light that follows the mouse, a press that sinks and an accent-tinted chosen state.
-- Glass: Thick, Frosted, Light and Clear now look like four different things, and blur is drawn only where something moves behind it, so pages with glass on scroll far lighter. Controls no longer blur and dialog dims are plain.
-- Colours: a Quick access tile, a note's own colour, a bookmark or folder highlight, selected words in a board text box, the laser pointer and your look's skin and hair take any colour (More colours), drawn as a shade that shows in light and in dark. A map can make its branch colours from one colour of your own.
 - Colours: one picker everywhere (accent, tabs, page background, board, quick sketch, documents' code): the app's colours, your last eight, any colour by eye, hex or RGB, the screen dropper where the browser has one, and Escape puts the old colour back. It says when a colour would be hard to read and offers the nearest shade that reads. Category, note type, cover and diagram colours can be any colour, text highlight is picked from swatches, and the companion's skin and hair are picked from the tones themselves.
 - Colours: a custom accent and page background save again (a broken kept value is dropped), "More colours" previews and saves once when you close it, a phone's picker is a sheet with Cancel and Done that Back closes by itself, and your own palette no longer flashes the default look on a new device.
 - Looks: "Build a scheme from one colour" now makes a whole palette, light and dark, that always reads, shown before you apply it and kept as Yours. It can take the colour from a picture (read on this computer only). A look can be copied as one line of text and pasted back, with Undo.
@@ -211,22 +181,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Looks: on the twelve flat looks and your own, the mark keeps the accent's own strength, so the greens no longer glow.
 - Mind map: branches taper from thick to thin again, trunk to twig, in every look, in exports and in the Library's pictures.
 - Mind map: Branch line now has six line styles (tapered, even, dotted, dashed, double, hand-drawn) beside curved, elbow and straight, picked from small drawings for one line, its branch or the whole map; pointing at one tries it on the map.
-- Backgrounds and screensavers: a soft nebula with no cracks in it, gold light in teal water, Marbled paper follows the dark theme, marbled paper is combed through like the real thing, Watercolour has a sailing boat, a jar of flowers and hills that run off the foot of the sheet and a low lamp over it in the dark theme, snowflakes lie side by side, the sea floor has no gap in it, and mycelium branches instead of balling up.
-- City windows: the time stands in the sky, clear of the roofs; a tower could be behind the date.
-- Battery savers follow the window: turned or resized, each is made again for the new size. The time could be left off the side of a narrower window.
 - Settings, Appearance: Clear my changes says what it clears, and it and Reset theme can both be undone. Resetting the whole page no longer leaves a setting behind that only matched the look it was reset from.
-- Turning off Lean with the mouse levels a scene behind the page at once, not at the mouse's next move.
-- Animated backgrounds have depth: they lean away from the mouse, near things more than far ones. Settings, Appearance, Animated background has a switch for it, and it stays level when motion is reduced.
-- Three new animated backgrounds: Contour lines, a map of hills that slowly move; Raked sand, a stone garden that is always being raked; and Marbled paper, inks on water that are combed and stirred into another sheet each time.
-- A new screensaver, Atlantis: down the streets of a drowned city, another quarter each time, with a shoal round the towers and jellyfish for lanterns. By night the windows remember being lit, in a tide that crosses the city, and now and then the city stands for a moment as it was.
-- Two more screensavers. Marbled paper, a light one: inks combed on water, and a fresh sheet every few minutes. Window frost, a battery saver: ice ferns that grow in from the edges of a black pane and stop where they meet, round the patch where the time stands.
-- Screensavers: Koi pond, Pen strokes and Rain on the window are in their own colours. The rule that keeps words readable over the app's background had been dimming them. Each new page of Pen strokes is another page, not the last one in another ink.
-- Screensavers: the time and date stay easy to read as the ground goes by. What is under them is looked at every five seconds instead of once a minute, near things too, and the shade behind the date's first letters is whole.
-- A new screensaver, Above the Earth: a space station's round window with the real coasts, towns and moon, and day and night where they are now.
-- A new screensaver, Train window: a seat in an old carriage with a lamp and tea, and the land going by, with tunnels and other trains. Each journey is another: farmland, a coast with a lighthouse, mountains, a desert or the edge of a city, in one of four carriages.
-- Rain on the window looks out on a street, a harbour, a garden with strings of lights or a high city, and Galaxy and brain starts as orbits, a spiral, a barred spiral, a ring, a cluster or two galaxies meeting. Deep water is a clear lagoon, open blue, green, violet or gold, and begins at another reef, wreck or ruin: another each time.
-- Redrawn backgrounds: Rain has a town's lights behind the glass, Ripples starts with rain on it and light on its bed, Constellation has a soft river of dust and more, brighter stars, Mycelium spreads out where it used to wind into balls, Microbes are larger, and fallen leaves lie apart. The moon's seas run together as they do in the sky, and the Watercolour jar holds flowers with stalks.
-- Night hill: the northern lights lean and have soft rays, and after the computer takes the drawing away nothing is drawn until all of it is back.
 - Settings: every reset asks what to keep. "Reset N changes", "Reset appearance" and the background, screensaver, shortcuts, model, search and address resets list only the changed sections, under the page's own headings, with how many changes each has; one changed setting goes straight back with Undo.
 - Mind map: no box is drawn across the outer topics any more (it was the browser's focus ring round the lines), and a boundary leaves more room round its topics.
 - Mind map: arrowheads are one steady size, and dotted lines and arrowheads are in the exported picture.
@@ -358,8 +313,6 @@ below). Versioning is `0.x` while the app stabilises.
   back exactly what was there. A name is found with either apostrophe, its accents typed either way, part of it in bold, and in Chinese or Thai.
 - Speed: after you unlock, the notes that filing compares with are read ahead of the other start-up work, and contacts from before are joined to their notes
   right after, not minutes later. A note saved in the first seconds still waits for the rest of that reading.
-## [Unreleased]
-
 - Mind map: double-clicking a short line asks for its label again; the grips at its ends no longer swallow it.
 - Mind map: a map small enough to fit opens in the middle of the screen instead of under the toolbar (L-mindmap-6402).
 - Mind map: a new map grows both ways from the centre, so a big one stays readable (to the right on a phone); maps you already have keep their layout (L-mindmap-6654).
