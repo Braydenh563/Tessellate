@@ -141,9 +141,30 @@ showSettingsSection.markNav = (name) => {
   }
 };
 
+//: Where the section being left stands, read before the switch writes anything.
+showSettingsSection.leaves = (name) => {
+  const [leaving, coming] = [currentSettingsSection, name].map((section) => document.getElementById(`settings-${section}`));
+  if (leaving && leaving !== coming && !leaving.classList.contains("hidden") && !coming?.dataset.arrived) pageArrives.stay(leaving, true);
+};
+//: A scroller never looked for has not been scrolled since: it is found after the frame, as its walk up reads the style
+//: of a window the press has just opened (67 ms at 4x).
+showSettingsSection.toTop = (name) => {
+  const scroller = $(`settings-${name}`)?.parentElement?._scroller;
+  if (!scroller) afterFrames(() => setTimeout(() => settingsScroller(name)), 1);
+  if (scroller?._top) {
+    scroller.scrollTop = 0;
+    scroller._top = 0;
+  }
+};
+//: The section Settings was closed on is not a page being left: it stood in the opening window until the one asked for
+//: had come, and holding it there laid the window out inside the press.
+showSettingsSection.closedOn = (section) => {
+  if (section !== currentSettingsSection) document.getElementById(`settings-${currentSettingsSection}`)?.classList.add("hidden");
+};
 //: `settle`: the first match of a settings search (`showFirstSettingsMatch`) paints the pane first; what is not on its face (the back/forward
 //: entry, the job-run lines) runs two frames on, if that pane is still the one shown; the pane's selects are enhanced before its first frame, so none shows native (L-ui-modernisation-455).
 function showSettingsSection(name, settle = false) {
+  showSettingsSection.leaves(name);
   showSettingsSection.markNav(name);
   //: Each pane is a surface of its own, built on its first visit (L675).
   surfaceBuild(`settings-${name}`);
@@ -163,11 +184,7 @@ function showSettingsSection(name, settle = false) {
   //: Reported: reopening Settings lands on Models "but the scroll doesn't
   //: reset", so the first section opened halfway down. The section's own
   //: scrolling ancestor goes back to the top whenever the section changes.
-  const scroller = settingsScroller(name);
-  if (scroller?._top) {
-    scroller.scrollTop = 0;
-    scroller._top = 0;
-  }
+  showSettingsSection.toTop(name);
   document.dispatchEvent(new Event("settings-section-shown")); // the jump row marks the top again (`paneTabsFollow`)
   currentSettingsSection = name;
   if (name === "about") window.loadChangelog?.(); // the 1 MB changelog is fetched with About, not every open (L-general-161)
@@ -288,6 +305,7 @@ async function openSettingsModal(section = "general", scrollToId = null) {
     await ensureModule("settingsControls");
   }
   window.uiSettlingUntil = performance.now() + 400; // again: a first open's files outlast the first mark, and the companion's reaction read the window half built (60 to 90ms at 4x)
+  showSettingsSection.closedOn(section);
   const arrival = pageArrives($("settings-modal").querySelector(".modal-card, .card"));
   $("settings-modal").classList.remove("hidden");
   $("settings-modal").dispatchEvent(new Event("panel-open", { bubbles: true })); // minimised: the pill gives it back (panel-movable.js)

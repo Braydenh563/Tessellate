@@ -1704,7 +1704,7 @@
     //: whole-text split is one long task at 4x CPU in a long document, and it landed inside a key.
     docVocabTimer = setTimeout(() => {
       docCompleteWords = null;
-      if (window.requestIdleCallback) requestIdleCallback(() => { if (!docCompleteWords) docBuildVocabulary(); docCompleteIndexOf(docCompleteWords); });
+      if (window.requestIdleCallback) docBuildVocabulary.idle();
     }, 1200);
   }
   //: **The editing box an event landed in, as a surface.** Three shapes reach

@@ -9,6 +9,15 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Speed: each letter typed in the Notes search draws what fits the window first and the rest after it (longest frame at 4x CPU 155 ms from 265), and so does Notes opened again (138 ms held from 168).
 - Speed: turning the wheel over notes no longer lights up every card that slides under the pointer, which was two thirds of the work (3,000 notes, 20 notches at 4x CPU: 640 ms from 2,300); the Library's lists too.
+- Speed: with a background moving and glass on, a press reaches the screen sooner: the background holds its picture while a press is answered and is drawn on one sheet instead of two, and the logo breathes in steps too small to see, so a still page is no longer put together 120 times a second (at 2560x1504: a tab 176 ms from 456, a kind of glass 152 from 1,000, Settings 480 from 792).
+- Speed: at a start after an update, clearing old copies of private notes stands aside while the first page is asking for its notes, so the dashboard no longer waits behind it.
+- Speed: a scroll with the companion on no longer stops the page to look up its moving parts before the scroll itself is drawn, nor settles the page 124 times when they start again.
+- Speed: keys that open or move something (a select, More options, a shortcut) reach the screen sooner over a moving background (More options at 2560x1504: 296 ms from 680; a letter in the Guide's box 280 from 392), and Ask Atlas's shortcut opens the Guide without laying it out inside the press.
+- Speed: a document's word list for suggestions is gathered in short turns while the page is idle, never as one stop of a tenth of a second.
+- Speed: opening Settings, going from one of its sections to another, coming back to the dashboard and changing the background no longer lay the whole page out in the middle of the press; and Settings no longer opens on the section it was closed on before showing the one asked for.
+- Plan a day: a day left open past midnight offers a time still to come, a time offered for tomorrow keeps clear of tomorrow's meetings, and a late reminder says when it was due, today's by its hour.
+- Mind map: opening a map you laid out never moves it (one with nothing left on its left side was laid out again), and topics copied together with their parent paste as the same branch.
+- A background job (Housekeeping, an import) no longer opens the Activity panel over the page you are on: the status bar names it while it runs, and a press there opens the panel.
 - Speed: scrolling a long list costs half the style work (3,000 notes at 4x CPU, 12 wheel ticks: 553 ms from 1,160), since a scroll no longer works out the look of every row.
 - Speed: spelling suggestions for a badly mistyped word come in about 40% less time, and Find in a document walks the text once for each search, not twice.
 - Speed: Profile, General, Search index, Personas and Account in Settings come in about half the time on a first visit (about 200 to 95 ms), as the other sections did (L-ui-modernisation-6800).

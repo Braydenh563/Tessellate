@@ -53,6 +53,7 @@ const advance = (ms) => {
   }
   clock = end;
 };
+const afterFrames = (fn) => setTimeout(fn, 1); // the next frame, 1 ms away here
 const performance = { now: () => clock };
 const listeners = {};
 const calls = [];
@@ -228,6 +229,23 @@ process.stdout.write(JSON.stringify({ t: fresh.map((x) => x.currentTime), s: fre
 """
     )
     assert got == {"t": [1234, 50], "s": ["paused", "running"], "scroll": True, "rest": True}
+
+
+@needs_node
+def test_the_swap_back_reads_every_loop_before_it_writes_one() -> None:
+    """A loop's state read after another's clock was set settled the style again, 62 times at the end of each scroll."""
+    got = _flat(
+        """
+const f = atlasTailCalm.flat;
+const el = {}; const order = [];
+const a = (name) => ({ animationName: name, get playState() { order.push("read"); return "running"; }, get currentTime() { return 5; },
+  set currentTime(t) { order.push("write"); }, effect: { target: el, pseudoElement: null }, pause() { order.push("write"); } });
+const kept = ["sway", "glow", "turn"].map((name) => ({ a: {}, el, name, pseudo: null, t: 1, paused: true }));
+f.restore({ getAnimations: () => ["sway", "glow", "turn"].map(a) }, kept);
+process.stdout.write(JSON.stringify(order));
+"""
+    )
+    assert got == ["read"] * 3 + ["write"] * 6
 
 
 def test_the_hold_swaps_and_releases_and_the_css_takes_the_parts_out() -> None:
