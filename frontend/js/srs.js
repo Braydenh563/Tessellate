@@ -123,7 +123,11 @@
           actions.querySelector("button").focus();
         }
 
+        //: One grade a card: a second press while the first is being saved graded it twice and skipped the next card.
+        let saving = false;
         async function rate(grade) {
+          if (saving) return;
+          saving = true;
           const done = current;
           try {
             const { before } = await apiJson(`/review/${done.id}/grade`, { method: "POST", body: JSON.stringify({ grade }) });
@@ -132,6 +136,8 @@
           } catch (error) {
             toast(error.message, true);
             return;
+          } finally {
+            saving = false;
           }
           if (grade === "again") pile.push(done);
           else status.textContent = `${--due} due.`;
