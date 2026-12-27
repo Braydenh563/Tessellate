@@ -351,6 +351,14 @@ def _sandbox_runtime_read(scope) -> bool:  # noqa: ANN001  # an ASGI scope
     )
 
 
+async def _refuse_other_site(scope, receive, send) -> None:  # noqa: ANN001
+    refusal = JSONResponse(
+        status_code=403,
+        content={"detail": "This request came from another site. Tessellate only answers its own pages."},
+    )
+    await refusal(scope, receive, send)
+
+
 class OriginCheckMiddleware:
     """Refuse requests a *different* site's page caused a browser to send.
 
@@ -385,16 +393,7 @@ class OriginCheckMiddleware:
             #: The one caller that sends it on purpose is the Python run sandbox,
             #: an opaque origin by design, reading its runtime files.
             if stated == "null" and not _sandbox_runtime_read(scope):
-                refusal = JSONResponse(
-                    status_code=403,
-                    content={
-                        "detail": (
-                            "This request came from another site. Tessellate "
-                            "only answers its own pages."
-                        )
-                    },
-                )
-                await refusal(scope, receive, send)
+                await _refuse_other_site(scope, receive, send)
                 return
             # Referer is the fallback, not an equal: it is absent under a
             # strict referrer policy, so it can only ever be used to reject
@@ -405,16 +404,7 @@ class OriginCheckMiddleware:
                 host = headers.get("host")
                 scheme = scope.get("scheme") or "http"
                 if not _is_same_site(stated, host, scheme):
-                    refusal = JSONResponse(
-                        status_code=403,
-                        content={
-                            "detail": (
-                                "This request came from another site. Tessellate "
-                                "only answers its own pages."
-                            )
-                        },
-                    )
-                    await refusal(scope, receive, send)
+                    await _refuse_other_site(scope, receive, send)
                     return
         await self.app(scope, receive, send)
 

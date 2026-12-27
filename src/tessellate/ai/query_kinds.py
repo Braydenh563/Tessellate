@@ -618,7 +618,7 @@ _KINDS = [
     Kind("document", Document, "document", "documents", ("documents", "document", "docs", "doc"), _documents, size="words", holds="words", shows=("words", "category", "created_at"),
          worked=(_TITLE, _TAGS, _CATEGORY, _SPACE, _WORDS), parts=(Part("code file", "code files", ("code files", "code file", "scripts", "script"), "code", True),)),
     Kind("board", Entry, "board", "boards", ("boards", "board", "whiteboards", "whiteboard"), _boards, size="things", holds="things", shows=("cards", "created_at"),
-         worked=(_TITLE, _TAGS, _CATEGORY, _SPACE, _of("cards", "cards", "card"), _of("things:number", "things on it", "things", "items")),
+         worked=(_TITLE, _TAGS, _CATEGORY, _SPACE, _of("cards", "cards", "card"), _of("things:number", "items", "things", "things on it")),
          parts=(Part("mind map", "mind maps", ("mind maps", "mind map", "mindmaps", "mindmap", "maps", "map"), "map", True),)),
     Kind("file", Attachment, "file", "files", ("files", "file", "attachments", "attachment", "uploads"), _files, size="size", shows=("size", "note"),
          worked=(_NOTE, _TAGS, _CATEGORY, _SPACE), parts=(Part("image", "images", _TYPED, "mime", "image"), Part("PDF", "PDFs", ("pdfs", "pdf", "pdf files"), "mime", "PDF"),

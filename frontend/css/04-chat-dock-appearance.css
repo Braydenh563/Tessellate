@@ -5574,6 +5574,15 @@ button.ghost.tour-row:is(:focus-visible, :has(:focus-visible)) {
   box-shadow: inset 0 0 0 2px var(--ink);
 }
 
+/* A sheet's answer is pinned at its foot: a long form put Create below a phone's screen. Its ground is the
+   stuck-foot recipe's (07). */
+.sheet-card > .confirm-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding-block: var(--space-2);
+}
+
 .swatch-card > .confirm-actions {
   margin-top: var(--space-5);
 }

@@ -987,6 +987,10 @@ _TO_BE_MADE = re.compile(r"^\W*(?:(?:can you|could you|please) )?(?:make|create|
 _NAMED_IN_NOTES = re.compile(r"\b(?:my|the) notes\b|\bmention")
 
 
+#: "What did I write about revision": the word after "about" is the subject of the notes, not a kind of thing kept.
+_SUBJECT = re.compile(r"(\b(?:write|wrote|written|jot(?:ted)?(?: down)?|say|said|notes?|anything|something|know) about )((?:flash |review )?\w+)")
+
+
 def _words_of(kind: Kind, text: str) -> list[str]:
     """The words that name this kind in this question, none where it cannot be the one asked of."""
     if kind.key == "flashcard" and _TO_BE_MADE.search(text):
@@ -999,6 +1003,7 @@ def _words_of(kind: Kind, text: str) -> list[str]:
 def _kinds_said(text: str) -> list[tuple[int, str]]:
     """The kinds whose noun is said, in the order they are."""
     found = []
+    text = _SUBJECT.sub(lambda hit: hit[0] if hit[2] in ("my", "the", "our") else hit[1] + "_" * len(hit[2]), text)
     for at, kind in enumerate(KINDS.values()):
         words = _words_of(kind, text)
         if words and (hit := _word(_any_of(words)).search(text)):

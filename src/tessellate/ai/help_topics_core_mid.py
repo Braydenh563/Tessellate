@@ -444,7 +444,7 @@ MID_TOPICS: list[dict] = [
             "- Copy details puts them on the clipboard for a bug report.\n"
             "## Installing\n- A found update shows a bar with Update and close; the Windows app installs only when pressed.\n"
             "- Closing the bar hides it for that version, and Show the update bar turns it off.\n"
-            "- The first start asks once whether to check for updates, and nothing is checked until you answer.\n"
+            "- After the first start, a notice under the top bar asks once whether to check for updates; nothing is checked until you answer.\n"
             "- The Check for updates button checks once, whatever the switch says.\n"
             "- The app checks the update's signature and version first, and an update is never an older version.\n"
             "- To go back, press Choose a specific version and pick one marked older; one that cannot open your notebook says so and is not installed.\n"

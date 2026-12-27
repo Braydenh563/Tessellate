@@ -15,6 +15,7 @@ from sqlalchemy import event
 
 from tessellate.core.database import Entry
 from tests._app_js import with_pieces
+from tests._js_run import function, run
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
@@ -175,10 +176,41 @@ return { ...after, asked: asked.length, links: rows[0].links.length };
     assert got == {"trimmed": True, "drawn": 0, "asked": 2, "links": 1}
 
 
+#: A page whose unknown names answer to any read or call, for the two big functions below.
+PAGE_STANDS = r"""
+const anything = new Proxy(function () {}, {
+  get: (_, key) => (key === Symbol.toPrimitive ? () => ""
+    : key === Symbol.iterator ? () => [][Symbol.iterator]() : key === "then" ? undefined : anything),
+  apply: () => anything, construct: () => anything,
+});
+const own = {};
+const scope = new Proxy(own, {
+  has: () => true,
+  get: (_, key) => (key === Symbol.unscopables ? undefined : key in own ? own[key] : key in globalThis ? globalThis[key] : anything),
+});
+"""
+
+
 def test_the_first_page_is_whole_and_the_pages_behind_it_are_light():
-    load = (JS / "notes-list-load.js").read_text(encoding="utf-8")
-    loop = load[load.index("  while (offset < total) {") :]
-    assert '&preview=300${light}' in loop and 'let light = "";' in load
-    assert 'first = false;\n    light = "&light=1";' in loop
-    card = (JS / "entry-card.js").read_text(encoding="utf-8")
-    assert "if (entry.trimmed) answerFilingOffer.rest(entry," in card
+    #: The list's own loader over three pages, then a card drawn for a trimmed row and for a whole one, in node.
+    source = "\n".join([function("notes-list-load.js", "_loadEntries"), function("entry-card.js", "entryItem")])
+    got = run(f"with (scope) {{\n{source}\nglobalThis.page = {{ _loadEntries, entryItem }}; }}", PAGE_STANDS + r"""
+    const asked = [], rest = [];
+    Object.assign(own, { _entriesLoadGeneration: 0, allEntries: [], noteSearch: "", ENTRIES_FIRST_PAGE: 2, ENTRIES_PAGE_SIZE: 2, NOTE_CARD_WHOLE: "&whole_upto=1200" });
+    own.api = async (url) => {
+      asked.push(url);
+      const next = asked.length < 3 ? String(asked.length) : "";
+      return { json: async () => [{ id: asked.length }], headers: { get: (name) => (name === "X-Next-Cursor" ? next : "3") } };
+    };
+    own.notesListIdle = async () => {};
+    own.answerFilingOffer = Object.assign(() => {}, { rest: (entry) => rest.push(entry.id), late: () => {}, chips: () => {} });
+    """, """
+    await page._loadEntries();
+    for (const trimmed of [true, false]) page.entryItem({ id: trimmed ? 41 : 42, trimmed, content: "A note", tags: [], links: [], attachments: [] });
+    return { asked, rest };
+    """)
+    first, *behind = got["asked"]
+    assert len(behind) == 2
+    assert "preview=300" in first and "light" not in first
+    assert all("preview=300" in url and "&light=1" in url for url in behind), behind
+    assert got["rest"] == [41], "only a trimmed row's card reads its own links"

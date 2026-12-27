@@ -585,7 +585,7 @@ HELP_TOPICS: list[dict] = [
             "## The No model connected banner\n- It sits above Ask, Chat and the writing desk, and Atlas still answers from your notes.\n"
             "- Its close button hides it until the next start of the app.\n"
             "- Under {name:modelServer}, Hide the \"No model connected\" notices hides it for good, saved on this device.\n"
-            "- Or use the arrow beside Connect a model: Hide these popups, then Show them again in the toast."
+            "- Or press Hide these notices, the eye beside Connect a model; Show them again is in the toast."
         ),
         "badge": {"label": "Models", "section": "models"},
     },
@@ -756,7 +756,7 @@ HELP_TOPICS: list[dict] = [
             "Undo and Redo cover everything you change in your notebook.\n"
             "## The bin\n- A deleted note, board, document or anything else goes to the bin, where Restore brings it back.\n"
             "- It holds reminders, bookmarks, goals, contacts, pictures, files, recordings and OCR readings too, and each comes back whole.\n"
-            "- In the Library press Filter, then Include the bin. {keys:palette} has Open the bin too.\n"
+            "- Bin ends the Notes sidebar. In the Library: Filter, then Include the bin. {keys:palette} has Open the bin.\n"
             "- A note's toast has Go to bin.\n"
             "- Empty the bin, in the bin's strip, clears everything in it for good, after asking.\n"
             "- A deleted space, board library, past question or learned note (even after Forget everything) is kept for two weeks.\n"
@@ -924,7 +924,7 @@ HELP_TOPICS: list[dict] = [
         "id": "command-palette",
         "keywords": ("command palette", "jump anywhere", "quick actions", "jump to", "answer in the palette"),
         "body": (
-            "{keys:palette} opens the box that finds things and runs commands, the same one as Find anything ({keys:findAnything}).\n"
+            "{keys:palette} opens the command palette, the box that finds things and runs commands. It is the same one as Find anything ({keys:findAnything}).\n"
             "## Run something\n- Your notebook comes first. Commands sit under Do, or start with > to see only them.\n"
             "- A command or place typed by its full name is first.\n"
             "- Words match by meaning too (\"trash\" finds the bin), and a word a letter out offers the nearest.\n"

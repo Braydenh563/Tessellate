@@ -62,3 +62,25 @@ def last_words(proc: subprocess.Popen, log: Path, lines: int = 6) -> str:
     except OSError:
         said = ""
     return f"{ended}{': ' + said[-600:] if said else ''}"
+
+
+def stop_piped(proc: subprocess.Popen) -> None:
+    """Ends a helper child that talks over pipes: its stdin closes (that alone ends it), then terminate, then kill."""
+    try:
+        if proc.stdin:
+            proc.stdin.close()
+    except OSError:
+        pass  # already closed by a dead child
+    if proc.poll() is None:
+        proc.terminate()
+        try:
+            proc.wait(timeout=3)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait(timeout=3)
+    #: Only once the child is gone: a reader thread holds the pipe's lock while it waits for a line.
+    try:
+        if proc.stdout:
+            proc.stdout.close()
+    except OSError:
+        pass  # already closed by a dead child

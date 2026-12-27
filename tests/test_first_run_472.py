@@ -113,7 +113,7 @@ def test_first_run_surfaces_take_turns():
     recovery_js = frontend_text("account-recovery.js")
     assert "return firstRunTurn(async () => {" in recovery_js and "}, \"recovery\");" in recovery_js
     assert "showRecoveryOffer(word)" in recovery_js
-    assert 'firstRunTurn(ask, "updates")' in frontend_text("update-dialogs.js")
+    assert 'firstRunTurn(async () => {}, "updates")' in frontend_text("update-dialogs.js")
     tour = frontend_text("tour.js")
     assert tour.count('document.dispatchEvent(new Event("tour-closed"))') == 2, (
         "the tour says it closed both when it ends and when it had nothing to show"
@@ -215,7 +215,7 @@ def test_a_first_run_asks_only_the_welcome_and_the_recovery_offer():
     console_intro = onboarding.split("async function maybeShowConsoleViewIntro()")[1].split("\n}\n")[0]
     assert "firstRun.fresh" in console_intro.split("firstRunTurn(")[0]
     update = frontend_text("update-dialogs.js").split("async function askUpdateChoiceOnce()")[1].split("\n}\n")[0]
-    assert "firstRun.fresh" in update.split('firstRunTurn(ask, "updates")')[0]
+    assert "firstRun.fresh" in update.split('firstRunTurn(async () => {}, "updates")')[0]
 
 
 def test_the_first_steps_menu_offers_a_model_and_the_welcome_ticks_the_name_live():

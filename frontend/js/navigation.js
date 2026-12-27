@@ -151,7 +151,7 @@ function rowMenuAtEvent(event) {
   if (target.closest("#entry-list img") && !target.closest(".att-card")) return null;
   const host = target.closest(ROW_MENU_HOSTS);
   if (!host) return null;
-  const opener = [...host.querySelectorAll('.menu-wrap > [aria-haspopup="menu"]')].find(
+  const opener = [...host.querySelectorAll('.menu-wrap > [aria-haspopup="menu"], .menu-wrap[data-row-menu] > button')].find(
     (button) => button.closest(ROW_MENU_HOSTS) === host
   );
   return opener ? { host, opener } : null;
@@ -1246,10 +1246,10 @@ async function openHistoryEntry(entry, { from = null } = {}) {
   pageArrives.over($(`tab-${entry.tab}`))?.wait(section);
   await section;
 }
-openHistoryEntry.notes = (section) => {
+openHistoryEntry.notes = (section, search) => {
   const [kind, rest] = section.split(/:(.*)/s);
   //: A note: the list, scrolled to it and lit (`flashEntry`, which every way to a note already goes through).
-  if (kind === "note") flashEntry(Number(rest));
+  if (kind === "note") flashEntry(Number(rest), { search });
   else if (kind === "tag") filterNotesByTag(rest);
   else if (section) showNotesSection(section);
 };

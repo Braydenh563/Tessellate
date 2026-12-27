@@ -92,6 +92,24 @@ def _series_zone(series, zone: tzinfo | None) -> tzinfo | None:  # noqa: ANN001
     return ics_zones.series_zone(series.repeat_zone, zone) if series.recurring != "none" else zone
 
 
+def link_zone(reminder) -> tzinfo | None:  # noqa: ANN001
+    """The zone an add-event link's repeat is named in: the person's, or for a series that keeps another, that zone, or
+    where it has no name the place that keeps the same time. None where none does: the link then carries no repeat."""
+    if not reminder.repeat_zone or reminder.recurring == "none":
+        return repeat_zone()
+    zone = ics_zones.series_zone(reminder.repeat_zone, repeat_zone())
+    if getattr(zone, "key", None):
+        return zone
+    wall = _on_clock(reminder.due_at, zone)
+    name = ics_zones.named_like(reminder.repeat_zone, wall.hour, wall.minute, wall.year)
+    return ZoneInfo(name) if name else None
+
+
+def google_once(reminder) -> bool:  # noqa: ANN001
+    """Whether Google's page gets a repeat only once, which the menu says before the press."""
+    return bool(reminder.repeat_zone and reminder.recurring != "none" and link_zone(reminder) is None)
+
+
 def _times(name: str, walls: list, zone: tzinfo | None, whole_day: bool = False) -> str:
     """One time property, the one way all of them are written, so a series' exceptions are the same kind of value as
     its start (RFC 5545 3.8.4.4): days; UTC moments; clock times with their TZID; or, with no zone, clock times alone
