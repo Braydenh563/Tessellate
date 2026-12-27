@@ -13,9 +13,10 @@ import logging
 from tessellate.ai import composer_money, composer_retry, composer, composer_unplaced, composer_aware, composer_digest, composer_digest_sentences, composer_extra, composer_suggest, composer_tone, composer_web, personal
 from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link, grounding, guide_outside, persona_answer, persona_jobs, persona_vary, realise, said_where
 from tessellate.ai import (
+    told_when,
     validate,
 )
-from tessellate.api import chat_by_name, chat_chips, chat_general, chat_items, chat_nearest, chat_people, chat_pool, chat_recent, chat_pick
+from tessellate.api import chat_by_name, chat_chips, chat_extra, chat_general, chat_items, chat_nearest, chat_people, chat_pool, chat_recent, chat_pick
 from tessellate.api import chat_service_walk, chat_web, onebox
 from tessellate.api.chat_meta import lean_row, meta_event
 from tessellate.core import deps
@@ -249,11 +250,21 @@ def _with_left_out(text: str, prepared: dict, missed: bool) -> str:
     return text
 
 
+def _told_when(req: _StreamRequest, result: dict, follow, missed: bool) -> list | None:  # noqa: ANN001
+    """"When did we move house" that no reader could answer, or answered without the day: the notes that tell of it,
+    quoted with their own days."""
+    typed = req.question or ""
+    asked = told_when.alone(getattr(follow, "question", "") or typed, typed)
+    return chat_extra.told_when_events(req.session, asked, user_now(deps.get_config()), bool(req.body.as_of), None if missed else (str(result.get("text") or ""), {r.get("note_id") for r in result["grounding"]}))
+
+
 def _instead_of_a_miss(req: _StreamRequest, prepared: dict, result: dict, follow, missed: bool) -> list | None:  # noqa: ANN001
-    """The app's help for a question that reads as the app's, else the nearest note, else the reminder, contact or
-    file of that name, when no note answers."""
+    """The app's help for a question that reads as the app's, else the notes that tell when it happened, else the nearest
+    note, else the reminder, contact or file of that name, when no note answers."""
     if missed and (helped := onebox.instead_of_a_miss(req)) is not None:
         return [*chat_web.nothing_found_meta(prepared), *helped]
+    if (told := _told_when(req, result, follow, missed)) is not None:
+        return told
     nearest = chat_nearest.instead_of_a_miss(req, result, follow, missed, composer._words)
     return nearest if nearest is not None or follow else chat_by_name.events(req, None if missed else result, composer._words, composer_unplaced.unplaced)
 

@@ -80,13 +80,22 @@
   }
 
   //: A greeting, a lead-in, a question, a bracketed aside and the app's own remark about the notes claim nothing, so
-  //: they are not counted or said to lack a source: "1 of 2 sentences" stood under an answer of one.
+  //: they are not counted or said to lack a source: "1 of 2 sentences" stood under an answer of one. Nor does the app's own
+  //: word on a quote (ai/told_days.py): when its note was written, that none says it outright, or how many more there are.
   const APP_REMARK = /^(?:there is nothing in (?:these|your) notes about|you were talking about|did you mean)\b/i;
   function claimsSomething(sentence) {
     const text = String(sentence || "").trim();
     if (/[?？]["'”’)\]*_]*$/.test(text) || /[:：][*_]*$/.test(text) || /^\([^()]*\)[.]?$/.test(text) || APP_REMARK.test(text)) return false;
+    if (/^You (?:wrote that|added that note) (?:today|yesterday|[\d,]+ days ago)\b/.test(text)) return false;
+    if (/^[\w,]+ more notes? mentions? it\.$/.test(text)) return false;
     const greeting = /^(?:hi|hello|hey|good (?:morning|afternoon|evening)|sure|of course|certainly|absolutely|here(?:'|’)?s|here (?:is|are)|thanks|thank you|you(?:'|’)?re welcome|happy to help|no problem)\b/i;
     return !(greeting.test(text) && text.split(/\s+/).length <= 9);
+  }
+
+  //: The links to something no listed source is: a quoted note that is linked too is one source, not two.
+  function linkedApart(links, noteIds) {
+    const listed = new Set(noteIds.map((id) => `#/notes/${id}`));
+    return [...new Set(links)].filter((href) => !listed.has(href));
   }
 
   //: The line at the foot: how much of the answer came from the notes. "" where the answer used none (the app
@@ -460,8 +469,9 @@
   //: Counted on the page: every sentence that claims something is pressable or a link, and has a source or has none.
   function sayFoot(state) {
     const drawnSentences = state.sentences.filter((sentence) => sentence.els.length);
-    const sources = state.rows.size;
-    const nouns = !state.links.length && [...state.rows.values()].every((row) => !Kit.isItemRow(row.g)) ? "note" : "source";
+    const apart = linkedApart(state.links, [...state.rows.values()].filter((row) => !Kit.isItemRow(row.g)).map((row) => row.g.note_id));
+    const sources = state.rows.size + apart.length;
+    const nouns = !apart.length && [...state.rows.values()].every((row) => !Kit.isItemRow(row.g)) ? "note" : "source";
     //: Until the notes are read, a count would be of a half-looked-up answer.
     state.foot.textContent = state.pool ? sourcesFootLine({ total: drawnSentences.length + state.links.length, missing: drawnSentences.filter((s) => !s.rows.length).length, sources, noun: nouns, linked: state.links.length > 0 }) : "";
   }
@@ -752,7 +762,7 @@
   };
   //: The notes the list shows, so the sources fold below does not show them twice.
   drawAnswerSources.cited = (rows) => new Set(evidenceChecksKnown === false ? [] : [...(rows || []).map((g) => Kit.citeKey(g.kind, g.note_id)), ...(foundFor.get(rows) || [])]);
-  drawAnswerSources.pure = { citedLine, claimsSomething, sourceSentences, supportedLine, sourcesFootLine, quoteFor };
+  drawAnswerSources.pure = { citedLine, claimsSomething, linkedApart, sourceSentences, supportedLine, sourcesFootLine, quoteFor };
 
   lazyScript("/css/answer-sources-lazy.css");
   Kit.answerSources = drawAnswerSources;

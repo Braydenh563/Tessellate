@@ -6,23 +6,26 @@ from __future__ import annotations
 
 import logging
 import re
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
 from tessellate.ai import act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, forms, query_answer, query_say, realise, room_ask, run_query, set_summary, which_one
-from tessellate.ai import composer_digest_sentences
+from tessellate.ai import composer_digest_sentences, told_when
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.tools import tool_records
 from tessellate.ai.tools._common import _visible
 from tessellate.api import chat_layout, chat_table_gate
 from tessellate.api import chat_moved
 from tessellate.api.chat_loaders import _boards, _documents, _documents_made, _documents_of, _documents_read, _goals, _links, _near, _notes, _older_open, _open_more, _open_said, _reminders  # noqa: F401  (re-exported: callers and tests read them here)
+from tessellate.api.chat_loaders import _wall
 from tessellate.core import deps, first_line
 from tessellate.core.config import user_now, week_first_day
+from tessellate.core.database import Entry
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.repo import notes as notes_repo
+from tessellate.search.query import undated, understand
 
 log = logging.getLogger("tessellate.chat")
 
@@ -404,6 +407,43 @@ def events(session: Session, question: str, history: list[dict], *, now: datetim
 
         said = [*said, open_acts.panel(parsed, opened)]
     return said
+
+
+def _told_rows(session: Session, probes: tuple[str, ...]) -> list[dict]:
+    """The notes in sight holding one of `probes`: no draft, archived, private or binned one."""
+    found = chat_pool_repo.notes_holding(session, _visible(Entry.is_draft.is_(False), Entry.archived_at.is_(None)), probes)
+    return [{"id": i, "content": text, "created_at": _wall(made), "edited_at": _wall(changed), "brought": brought} for i, text, made, changed, brought in found if made]
+
+
+def _told(session: Session, ask: told_when.Ask, since: date | None, until: date | None, now: datetime) -> tuple[str, list[dict]] | None:
+    rows = _told_rows(session, told_when.probes(ask))
+    asks = [ask, *told_when.also_called(ask, rows)]
+    if len(asks) > 1:
+        rows = _told_rows(session, tuple(p for a in asks for p in told_when.probes(a)))
+    #: "When did I miss the bus last week": the notes of that week, or all of them when it has none.
+    of_then = [r for r in rows if (since or date.min) <= r["created_at"].date() <= (until or date.max)]
+    return told_when.answer(asks, of_then or rows, now)
+
+
+def told_when_events(session: Session, question: str, now: datetime, as_of: bool = False, instead_of: tuple[str, set[int]] | None = None) -> list[dict] | None:
+    """"When did we move house", "how long have I had the dog": what the notes say on it, quoted, each with the day the
+    note was written (`ai/told_when.py`). None when it is another reader's, or when the answer it would stand
+    `instead_of`, with the notes that cites, already says when."""
+    asked = understand(question, now)
+    if as_of or (ask := told_when.read(undated(question, asked) or question)) is None:
+        return None
+    try:
+        said = _told(session, ask, asked.since, asked.until, now)
+    except Exception:  # noqa: BLE001  # the older readers answer
+        log.exception("chat: the notes could not be read for when a thing was")
+        return None
+    if not said or not said[0]:
+        return None
+    telling = {r["note_id"] for r in said[1] if r.pop("tells", False)}
+    if instead_of and not told_when.leaves_open(ask, *instead_of, telling):
+        return None
+    frame = {"note_ids": [r["note_id"] for r in said[1]], "subject": told_when.subject(ask, question), "ask": question, "person": "", "dates": [], "window": [], "items": []}
+    return [{"type": "answer", "delta": said[0]}, _cites_event(said[1]), {"type": "frame", "frame": frame}]
 
 
 def _titled(text: str) -> bool:

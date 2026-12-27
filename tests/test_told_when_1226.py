@@ -1,0 +1,350 @@
+"""When a thing in one's life happened is quoted from the note that tells it (ai/told_when.py).
+
+"How long have we had the dog" found nothing where a note said "We got a dog today", and "when did we go to Porto" named
+the trip home. Where no older reader says when it was, the answer is the note's own sentence with the day the note was
+written, and the notes that speak of the same thing stand together in date order. The checks read such an answer whole:
+outside the quote marks there is only a note's own day and how long ago it was written.
+"""
+
+from __future__ import annotations
+
+import re
+import time
+from datetime import date, datetime
+
+import pytest
+
+from tessellate.ai import told_when
+from tessellate.api import chat_extra
+from tessellate.core import vault
+from tessellate.core.calendar_words import day_said
+from tessellate.core.database import Entry
+from tessellate.entry import manager
+from tests._clock import pin_clock
+from tests._told_when_cases import CASES, LEADS
+from tests.test_composer_frame_1110 import _talk
+from tests.test_private_run_history_3094 import _private_space
+from tests.test_private_sealed_columns import PASSWORD
+
+NOW = datetime(2026, 12, 26, 12, 0)
+#: How an answer may be built once each quote is an “”: nothing else is said, so no day of the thing itself can be.
+_LINK = r"(?P<{0}>\[(?:Your n|N|n)ote(?: “”)? of (?P<{0}day>[^\]]+)\]\(#/notes/(?P<{0}id>\d+)\))(?:, changed on [^,:]+)?"
+_AGO = r"(?P<{0}ago>today|yesterday|\d+ days ago(?:, about [\w ]+ (?:months?|years?))?)"
+_ONE = re.compile(rf"{_LINK.format('a')},? says “”\.? You (?:wrote that|added that note) {_AGO.format('a')}\.")
+_NEAR = re.compile(rf"The (?:nearest|earliest that comes near) is your {_LINK.format('a')}: “”\.? "
+                   rf"You (?:wrote that|added that note) {_AGO.format('a')}\.")
+_ROW = re.compile(rf"- {_LINK.format('a')}, (?:written|added) {_AGO.format('a')}: “”\.?")
+_MORE = re.compile(r"(?:One more note mentions|\w+ more notes mention) it\.")
+
+
+def _row(number: int, written: str, text: str, **more) -> dict:
+    return {"id": number, "content": text, "created_at": datetime.fromisoformat(written), "edited_at": None, "brought": False, **more}
+
+
+def _said(question: str, *notes: tuple[str, str], **more) -> str:
+    ask = told_when.read(question)
+    assert ask is not None, question
+    rows = [_row(i, day, text, **more) for i, (day, text) in enumerate(notes, 1)]
+    found = told_when.answer([ask, *told_when.also_called(ask, rows)], rows, NOW)
+    return found[0] if found else ""
+
+
+def _shown(said: str, written: dict[int, date]) -> list[int]:
+    """The notes an answer shows, once each part of it is only a quote, a note's own day and the count from that day."""
+    top, *after = re.sub(r"“[^”]*”", "“”", said).split("\n\n")
+    one = _ONE.fullmatch(top) or _NEAR.fullmatch(top)
+    blocks = [[one]] if one else []
+    if not one:
+        assert top == "Your notes say, oldest first:", said
+        after = ["Also in your notes:", *after]
+    while after and after[0] == "Also in your notes:":
+        blocks.append([_ROW.fullmatch(line) for line in after[1].split("\n")])
+        after = after[2:]
+    parts = [part for block in blocks for part in block]
+    assert all(parts) and (not after or len(after) == 1 and _MORE.fullmatch(after[0])), said
+    for part in parts:
+        day = written[int(part["aid"])]
+        gap = (NOW.date() - day).days
+        assert part["aday"] == day_said(day, NOW.date()), said
+        assert part["aago"].split(",")[0] == {0: "today", 1: "yesterday"}.get(gap, f"{gap} days ago"), said
+    shown = [int(part["aid"]) for part in parts]
+    assert len(set(shown)) == len(shown) <= 3, said
+    for block in blocks:
+        days = [written[int(part["aid"])] for part in block]
+        assert days == sorted(days), said
+    return shown
+
+
+def _bare(text: str) -> str:
+    return re.sub(r"\W", "", text)
+
+
+@pytest.mark.parametrize("question, plain, notes", CASES)
+def test_an_answer_is_the_notes_words_and_no_day_of_its_own(question, plain, notes):
+    said = _said(question, *notes)
+    if not said:
+        assert not plain, "the note that says it was not found"
+        return
+    shown = _shown(said, {i: date.fromisoformat(day) for i, (day, _) in enumerate(notes, 1)})
+    for quote in re.findall(r"“([^”]*)”", said):
+        assert any(_bare(quote.rstrip("…")) in _bare(text) for _, text in notes), quote
+    assert not plain or not said.startswith("The ") and shown, said
+
+
+def test_later_notes_on_the_same_thing_stand_beside_the_first():
+    #: Two of the reviewers' later notes name neither the thing nor the doing ("Took it back the next morning"): words alone cannot join them.
+    missed = []
+    for question, _, notes in CASES:
+        said = _bare(_said(question, *notes)) if len(notes) > 1 else ""
+        missed += [text for _, text in notes if said and _bare(text)[:20] not in said]
+    assert sorted(missed) == ["Took it back the next morning, still employed.", "We've had Biscuit since January."]
+
+
+@pytest.mark.parametrize("day, ago", [
+    ("2026-12-26", "today"), ("2026-12-25", "yesterday"), ("2026-12-24", "2 days ago"), ("2026-11-26", "30 days ago"),
+    ("2026-06-03", "206 days ago, about seven months"), ("2025-12-26", "365 days ago, about one year"), ("2023-12-20", "1,102 days ago, about three years"),
+])
+def test_the_count_is_the_notes(day, ago):
+    said = _said("when did we move house", (day, "We moved house today."))
+    year = "" if day.startswith("2026") else f" {day[:4]}"
+    assert said.startswith("[Your note of ") and f"{year}](#/notes/1) says “We moved house today.” You wrote that {ago}." in said, said
+
+
+def test_an_ending_and_a_correction_are_on_the_screen():
+    said = _said("how long have we had the dog", ("2026-02-01", "We got a dog today."), ("2026-11-20", "The dog died this morning."))
+    assert said == ("Your notes say, oldest first:\n\n"
+                    "- [Note of 1 February](#/notes/1), written 328 days ago, about eleven months: “We got a dog today.”\n"
+                    "- [Note of 20 November](#/notes/2), written 36 days ago: “The dog died this morning.”")
+    said = _said("when did we move house", ("2026-06-03", "We moved house today."), ("2026-06-05", "Actually it was the 2nd that we moved, not the 3rd."))
+    assert "not the 3rd.”" in said
+
+
+def test_a_passing_mention_is_no_part_of_the_story():
+    said = _said("how long have we had the dog", ("2026-02-01", "We got a dog today."), ("2026-11-20", "The dog died this morning."),
+                 ("2026-11-25", "The dog was not in my dream again."),
+                 ("2026-12-01", "Still no other dog."), ("2026-12-02", "Back past the dog park, only once."))
+    #: The rest are counted, no longer passed over in silence: which note is meant is the reader's to say.
+    assert said.count("\n- ") == 2 and "died this morning" in said and said.endswith("Three more notes mention it."), said
+    #: However many later notes hold the words, the ending keeps its place.
+    said = _said("how long have we had the dog", ("2026-02-01", "We got a dog today."), ("2026-03-20", "The dog died this morning."),
+                 *((f"2026-0{m}-05", f"Got dog food for Ama, bag {m}.") for m in range(4, 9)))
+    assert "died this morning" in said and "bag 8" in said and said.endswith("Four more notes mention it."), said
+
+
+def test_a_name_the_notes_give_the_thing_is_the_thing():
+    notes = ("2026-03-10", "We got a dog today."), ("2026-05-01", "Biscuit is our dog, a beagle."), ("2026-09-20", "We've had Biscuit since January.")
+    for question in ("how long have we had Biscuit", "when did we get the dog"):
+        said = _said(question, *notes)
+        assert "We got a dog today." in said and "since January" in said, said
+
+
+def test_many_notes_show_three_and_say_how_many_more():
+    visits = [(f"2026-0{m}-01", f"Saw Sam today, visit {m}.") for m in range(1, 7)]
+    said = _said("when did I see Sam", *visits)
+    assert said.count("\n- ") == 3 and "visit 1." in said and "visit 6." in said and said.endswith("Three more notes mention it."), said
+    last = _said("when did I last see Sam", *visits)
+    assert "visit 6." in last and "\n- " not in last, last
+
+
+def test_a_note_is_named_by_its_heading_and_says_when_it_was_changed_or_brought_in():
+    said = _said("when did we move house", ("2026-06-03", "# Novel\n\nWe moved house today."), edited_at=datetime(2026, 7, 1, 9))
+    assert said.startswith("[Your note “Novel” of 3 June](#/notes/1), changed on 1 July, says “We moved house today.”"), said
+    assert "You added that note 206 days ago" in _said("when did we move house", ("2026-06-03", "We moved house today."), brought=True)
+
+
+def test_words_that_look_like_a_link_or_a_quote_stay_inside_the_quote():
+    said = _said("when did we move house", ("2026-06-03", "Kofi wrote “We moved house](x) [y](javascript:1) today” to all."))
+    assert said.count("](") == 1 and said.count("“") == said.count("”") == 1, said
+
+
+def test_a_to_do_is_shown_with_its_box():
+    #: It was left out, and the answer then said the notes were silent on it: the open box says it is not done.
+    said = _said("when did I book the van", ("2026-06-03", "- [ ] book the van"))
+    #: Moved 2026-12-27: an open to-do says when nothing was done, so it is named without a day of its own.
+    assert "It is still open in your" in said, said
+
+
+@pytest.mark.parametrize("question, lead, notes", LEADS)
+def test_the_note_that_tells_it_leads_and_the_rest_are_beside_it(question, lead, notes):
+    said = _said(question, *notes)
+    assert said, "the notes were not found"
+    _shown(said, {i: date.fromisoformat(day) for i, (day, _) in enumerate(notes, 1)})
+    quotes = re.findall(r"“([^”]*)”", said)
+    if not lead:
+        assert said.startswith("The "), said
+        return
+    assert said.startswith("[Your note of ") and quotes[0] == lead, said
+    assert len(quotes) == len(notes) or "last" not in question and lead[0] == "☑", said
+
+
+def test_a_thousand_mentions_are_counted_not_read_one_by_one():
+    ask = told_when.read("when did I last walk the dog")
+    rows = [_row(i, f"20{10 + i // 360:02d}-{i // 30 % 12 + 1:02d}-{i % 28 + 1:02d}", f"Fed the dog, bag {i}. " + "Rain again. " * 60) for i in range(2000)]
+    rows.append(_row(2001, "2026-12-01", "Walked the dog."))
+    started = time.perf_counter()
+    said = told_when.answer([ask], rows, NOW)[0]
+    assert "“Walked the dog.”" in said and time.perf_counter() - started < 0.6, said
+
+
+@pytest.mark.parametrize("question", [
+    "when did I write it", "when did I last edit this note", "when is the wedding", "when did I add the board", "when did I make this",
+    "how long is the report",
+    "when did they say it", "when did I run 5 km", "when do I get paid", "what did we move", "when was the war", "when did I run my fastest pace",
+    "how long have I been learning Spanish",
+])
+def test_other_readers_questions_are_left_to_them(question):
+    assert told_when.read(question) is None
+
+
+def test_a_long_note_is_read_in_line_with_its_length():
+    ask = told_when.read("how long have we had the dog")
+    for piece in ("dog ", "have dog a", "We have had dog, ", "a\n", "Aa is my ", "“[(", "dog. ", "- [ ] dog\n"):
+        note = _row(1, "2026-06-03", piece * (40_000 // len(piece)))
+        started = time.perf_counter()
+        told_when.also_called(ask, [note])
+        told_when.answer([ask], [note], NOW)
+        assert time.perf_counter() - started < 3, piece
+
+
+# Through the chat, as asked in the app with no model.
+
+
+@pytest.fixture
+def keep(session, monkeypatch):
+    pin_clock(monkeypatch, NOW)
+
+    def _keep(text: str, day: str = "2026-06-03", **columns) -> Entry:
+        entry = manager.create_entry(session, text)
+        entry.created_at = entry.updated_at = datetime.fromisoformat(f"{day}T10:00")
+        for name, value in columns.items():
+            setattr(entry, name, value)
+        session.commit()
+        return entry
+
+    return _keep
+
+
+def _chat(client, question: str) -> str:
+    return _talk(client, [question])[0]["text"]
+
+
+def _told(session, question: str) -> str:
+    events = chat_extra.told_when_events(session, question, NOW)
+    return events[0]["delta"] if events else ""
+
+
+@pytest.mark.parametrize("question, day, text, said", [
+    ("when did we go to Porto", "2026-06-01", "Flew to Porto today. Flight was late.", "On 1 June"),
+    ("when did we replace the gutters", "2026-06-03", "We replaced the gutters on 3 February.", "3 February"),
+    ("when did I lose my keys", "2026-06-08", "Lost my keys on the bus last week.", "in the week of 1 June, about seven months ago"),
+])
+def test_an_answer_that_says_when_is_kept(client, keep, question, day, text, said):
+    keep(text, day)
+    answer = _chat(client, question)
+    assert said.lower() in answer.lower() and "Your note of" not in answer, answer
+
+
+@pytest.mark.parametrize("question, tells, notes", [
+    ("how many days since I watered the orchid", "Watered the orchid again.", [("2026-10-01", "Watered the orchid."), ("2026-10-12", "Watered the orchid again.")]),
+    ("how long have I been off sugar", "No sugar in my tea since 1 September.", [("2026-10-01", "No sugar in my tea since 1 September.")]),
+    ("when did I call the bank", "Rang the bank and fixed the mortgage rate.",
+     [("2026-10-20", "Meant to call the bank about the mortgage, didn't get round to it."), ("2026-10-28", "Rang the bank and fixed the mortgage rate.")]),
+])
+def test_an_answer_that_leaves_the_day_out_gives_way_to_the_note(client, keep, question, tells, notes):
+    for day, text in notes:
+        keep(text, day)
+    answer = _chat(client, question)
+    assert f"“{tells}”" in answer and "ote of " in answer, answer
+
+
+def test_what_is_past_is_never_said_as_still_to_come(client, keep):
+    keep("Booked the chimney sweep for 2 July.", "2026-06-15")
+    keep("Sweep cancelled, van broke down.", "2026-07-02")
+    answer = _chat(client, "when did the sweep come")
+    assert "Sweep cancelled" in answer and ", in " not in answer, answer
+
+
+def test_a_document_that_says_when_is_read(client, keep):
+    keep("Soup and the crossword.")
+    client.post("/documents", json={"title": "House log", "content": "I replaced the gutters on 3 February 2026."})
+    assert "3 February" in _chat(client, "when did I replace the gutters")
+
+
+def test_a_thing_made_is_no_plan_to_make_it(client, keep):
+    keep("Made risotto for the first time. Came out well.")
+    assert _chat(client, "have I ever made risotto").startswith("Yes, ")
+
+
+def test_the_notes_are_shown_and_linked(session, keep):
+    first, last = keep("We got a dog today."), keep("The dog died this morning.", "2026-11-20")
+    keep("Soup and the crossword.", "2026-07-01")
+    for question in ("how long have we had the dog?", "when did we get the dog?", "how long ago did we get the dog", "how long is it since we got the dog"):
+        said = _told(session, question)
+        assert _shown(said, {first.id: date(2026, 6, 3), last.id: date(2026, 11, 20)}) == [first.id, last.id], said
+
+
+def test_a_follow_on_keeps_the_note(client, keep):
+    keep("We moved house today. The van was late because of the rain.")
+    said = _talk(client, ["when did we move house", "why was the van late", "open that note"])
+    assert said[0]["frame"]["note_ids"] and "rain" in said[1]["text"] and "#/notes/" in said[2]["text"]
+
+
+@pytest.mark.parametrize("question", ["when did we move house", "how long ago did we move house", "how long since we moved house"])
+@pytest.mark.parametrize("hidden", [{"is_private": True}, {"is_deleted": True}, {"archived_at": NOW}, {"is_draft": True}], ids=lambda h: next(iter(h)))
+def test_a_note_out_of_sight_gives_nothing(session, keep, hidden, question):
+    keep("We moved house today. Zanzibar crates everywhere.", **hidden)
+    keep("Soup and the crossword.", "2026-07-01")
+    assert _told(session, question) == ""
+
+
+def test_a_note_of_another_space_gives_nothing(client, keep):
+    made = client.post("/spaces", json={"name": "Quiet"}).json()["id"]
+    keep("We moved house today. Zanzibar crates everywhere.", workspace_id=made)
+    body = {"question": "when did we move house", "notes_only": True}
+    here = client.post("/chat/stream", json=body, headers={"X-Workspace-ID": "default"}).text
+    there = client.post("/chat/stream", json=body, headers={"X-Workspace-ID": made}).text
+    assert "Zanzibar" not in here
+    assert "Zanzibar" in there
+
+
+def test_a_locked_private_space_gives_nothing(client, keep):
+    token = client.post("/auth/setup", json={"password": PASSWORD}).json()["token"]
+    client.headers.update({"X-Auth-Token": token})
+    with vault.acting_for(token):
+        space = _private_space(client)
+        keep("We moved house today. Zanzibar crates everywhere.", workspace_id=space)
+        ask = lambda **h: client.post("/chat/stream", json={"question": "when did we move house", "notes_only": True}, headers=h).text  # noqa: E731
+        assert "Zanzibar" in ask(**{"X-Workspace-ID": space})
+        locked = client.post("/private-spaces/lock")
+        assert locked.status_code == 200
+        assert "Zanzibar" not in ask() + ask(**{"X-Workspace-ID": space})
+
+
+def test_a_week_named_in_the_question_is_the_notes_of_that_week(client, keep):
+    keep("Missed the bus today.", "2026-11-03")
+    keep("Missed the bus today, soaked.", "2026-12-16")
+    said = _chat(client, "when did I miss the bus last week")
+    assert "soaked" in said and "3 November" not in said, said
+
+
+def test_a_later_note_out_of_sight_is_neither_shown_nor_counted(session, keep):
+    #: Beside the answer and in "more notes mention it" is where a hidden note would now leak.
+    seen = [keep(f"Walked the dog, lap {n}.", f"2026-0{n}-03") for n in range(1, 6)]
+    for hidden in ({"is_private": True}, {"is_deleted": True}, {"archived_at": NOW}, {"is_draft": True}):
+        keep("Too icy to walk the dog, Zanzibar shut.", "2026-12-20", **hidden)
+    last, all_of_them = _told(session, "when did I last walk the dog"), _told(session, "when did I walk the dog")
+    assert f"#/notes/{seen[-1].id})" in last and "Zanzibar" not in last + all_of_them, last
+    assert all_of_them.strip().endswith("Two more notes mention it."), all_of_them
+
+
+def test_a_beside_note_of_a_locked_private_space_is_not_shown(client, keep):
+    token = client.post("/auth/setup", json={"password": PASSWORD}).json()["token"]
+    client.headers.update({"X-Auth-Token": token})
+    with vault.acting_for(token):
+        space = _private_space(client)
+        keep("Walked the dog today."), keep("Too icy to walk the dog, Zanzibar shut.", "2026-12-20", workspace_id=space)
+        locked = client.post("/private-spaces/lock")
+        assert locked.status_code == 200
+        for headers in ({}, {"X-Workspace-ID": space}):
+            said = client.post("/chat/stream", json={"question": "when did I last walk the dog", "notes_only": True}, headers=headers).text
+            assert "Zanzibar" not in said and "more note" not in said, said

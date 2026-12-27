@@ -185,7 +185,10 @@ def _asked_thing(session: Session, text: str, today: date) -> tuple[dict, tuple 
         return None
     window = activity._window(text, today)
     thing = named(session, text.replace(window[0], " ") if window else text)
-    return (thing, window) if thing is not None else None
+    #: "How long since I changed the filter" over a note "Changed the filter": the doing is the note's own, no edit of it.
+    if thing is None or not asks(re.sub(re.escape(thing["title"].rstrip(".!")), " ", text, flags=re.I)):
+        return None
+    return thing, window
 
 
 def answer(session: Session, typed: str, now: datetime) -> str | None:

@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: with no AI model, "how long have I been off sugar" and "when did I call the bank" quote the note that tells it, with the day you wrote it, where the answer used to find nothing or name the wrong note. A thing past is no longer said as still to come, "last week" in an old note is counted once, and "Made risotto" is no longer read as a plan to make it.
 - Fixed: a press on a day of the Timeline's strip opens it again, and a picture whose uses could not all be checked opens its menu again.
 - Setting the first password could answer with an error just after installing on Windows, and a meeting note put in the bin kept its reminder until a meetings screen had been opened.
 - Duplicating a repeating reminder keeps the days it leaves out, and a calendar file with two series under one id gives each its own exceptions.

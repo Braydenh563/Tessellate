@@ -1,0 +1,406 @@
+"""When a thing in one's life happened, told by the notes: "when did we move house", "how long have I had the dog".
+
+The app shows and does not claim. A sentence can doubt, plan, joke, copy or be put right by a later one in more ways than
+rules can list, so nothing here says on which day a thing happened: it gives the note's own words, the day that note was
+written and how long ago that was, and the notes that speak of one thing stand together in date order."""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from dataclasses import dataclass, replace
+from datetime import datetime
+
+from tessellate.ai import factgraph, promises_deeds, promises_read, study, variants
+from tessellate.ai.told_days import HALF, NAMED, NEAR, ON_THE_DAY, TELLS, Told, as_told, chosen, say, sentences, still_open
+from tessellate.core.calendar_words import MONTHS, WEEKDAYS
+from tessellate.core.lazyre import lazy_compile
+
+_WORD = lazy_compile(r"[^\W_]+(?:'[^\W\d_]+)?")
+_TOLD = r"(?:(?:please )?(?:can you |could you )?(?:tell me |remind me |do you (?:know|remember) ))"
+_LEAD = lazy_compile(r"^(?:(?:and|but|so|ok|okay|hey|hi|hello|well|oh|um|also),? )+", re.I)
+_LOOSELY = lazy_compile(r"^(.*?\b(?:when|ago|date|day|month|year|since))\b,? (?:exactly|precisely|roughly|approximately|about|abouts|on earth)\b,?", re.I)
+_POINTS = lazy_compile(r"\b(?:he|him|his|she|her|hers|they|them|their)\b", re.I)
+_LONG = r"how (?:long|many (?:days|weeks|months|years))"
+_WHEN = lazy_compile(
+    rf"^(?P<told>{_TOLD})?(?:(?P<bare>when)|(?:on |in )?(?:what|which)(?: (?:was|is) the)? (?:exact )?(?:day|date|month|year)|{_LONG} ago)(?P<it> was it(?: that| when)?)?"
+    rf"(?: that)?(?: (?P<aux>did|was|were|had|have|has))? (?P<did>.+)$"
+    rf"|^{_TOLD}?{_LONG}(?: is it| has it been| was it)? since (?P<since>.+)$"
+    rf"|^{_TOLD}?{_LONG} have (?:i|we) (?P<have>had|owned|known|lived|worked|been)(?: (?:at|in|with|together))* ?(?P<what>.*)$", re.I)
+_LAST_TIME = lazy_compile(r"^(?P<told>.*?)(?:(?:when(?:'?s| is| was) )?(?:the )?(?P<which>last|first) time) (?:that )?(?P<did>.+)$", re.I)
+#: Two words that are one doing, and a noun that tells of a doing, read as its verb; and the words a note is searched for.
+_AS_VERB = tuple((lazy_compile(rf"\b(?:{said})\b", re.I), verb, tuple(search.split())) for said, verb, search in (
+    ("pass(?:ed|es)? away|passing away", "died", "pass"), ("pick(?:ed|ing)? (?:up|out)", "got", "pick"),
+    ("last (?:day|shift)|(?:handed in|gave) my notice", "left", "last notice"), ("first day", "started", "first"),
+    ("(?:broke|break|split) up", "separated", "broke break split")))
+#: Doings said by more than one word. A question of one is answered by a note of any.
+_SAME = (
+    "move relocate", "get buy adopt collect receive bring", "die death dead", "leave quit resign", "start begin join", "finish complete", "sell",
+    "marry wed wedding anniversary", "engage engagement propose", "divorce separate separation", "born birth", "graduate graduation", "retire retirement",
+    "go fly visit travel arrive land", "see meet visit", "call phone ring text message", "break fracture", "operate operation surgery")
+#: "How long have I had ...": how it began and how it ended.
+_HELD = {
+    "had": ("get start", "sell die give steal lose return rehome"), "owned": ("get", "sell give steal lose"),
+    "known": ("meet know", ""), "lived": ("move live", "leave"), "worked": ("start work", "leave retire"), "been": ("start", "leave retire"),
+    "married": ("marry", "divorce separate"), "engaged": ("engage", "marry separate"), "retired": ("retire", "")}
+#: Words that name no one thing: the doing alone, or the home a move is always of.
+_SMALL = study.STOP | frozenset(
+    "first last new old own actually finally ever just up off out into onto down back over away get got go went have had been did was were do does with at in "
+    "to of on for from then again long ago since still today together here there task tasks have having his her their".split())
+#: What may follow a thing's name and leave it the thing: "walked the dog twice", never "the dog walker" or "the wedding photos".
+_AFTER = _SMALL | frozenset("around round after along past near next twice before during until till while because without tonight yesterday tomorrow this that".split())
+_HOME = frozenset("house home flat place apartment houses".split())
+_OCCASIONS = frozenset("wedding funeral surgery operation interview graduation party honeymoon move holiday birthday baby exam race concert".split())
+#: Asked of the notebook itself, or of what an answer just named: other readers' questions.
+_NOT_LIFE = lazy_compile(
+    r"\b(?:it|this|that|these|those|one|ones|you|note|notes|notebook|reminder|board|map|document|file|chat|diagram|write|wrote|written|writing|mention\w*|make|"
+    r"made|creat\w+|edit(?:s|ed|ing)?|updat\w+|back(?:ed)? ?up|backup|sav\w+|add|added|come up|came up|happen\w*|"
+    r"fastest|slowest|longest|shortest|highest|lowest|best|worst|most|least)\b|\d", re.I)
+#: A sentence that puts another right, or speaks of a thing as past: shown beside the note it speaks of.
+_TURN = lazy_compile(
+    r"\b(?:actually|correction|wrong|mis(?:took|taken?|read|remember\w*|dated|typed)|mistakes?|turn(?:s|ed) out|kidding|joke|meant|wasn't|didn't|"
+    r"took\b.{1,40}\bback|(?:weeks?|months?|years?|days?) ago)\b", re.I)
+_LASTED = lazy_compile(
+    r"\b(?:have|has|had|'ve)\b.*\b(?:since|for \w+ (?:days?|weeks?|months?|years?))\b|\bin a row\b|\b(?:day|week|month) \w+ of\b", re.I)
+#: Said of a doing not done, or not yet, in its own clause. It only orders the notes: each is shown in its own words.
+_NOT_DONE = lazy_compile(
+    r"\b(?:not|never|no|nobody|cannot|\w+n't|nearly|almost|forgot|missed|if|hop(?:e|ing)|must|need\w*|should|would|could|will(?! \w+ed\b)|might|want\w*|plan(?:s|ned|ning)?|tomorrow|yet"
+    r"|(?:have|has|time|got|remember) to)\b|\?", re.I)
+#: A sum of doings ("Ran twice", in a week's review) is not the day of one, unless it says so.
+_TALLY = lazy_compile(r"\b(?:twice|times)\b", re.I)
+_CLAUSE = lazy_compile(r"[,;:]\s|\s(?:but|and|then)\s")
+_IS_MY = lazy_compile(
+    r"\b(?P<name>[A-Z][\w'-]{1,24}) (?:is|was) (?:my|our) (?:\w+ ){0,2}?(?P<kind>[a-z]{2,20})\b(?=[^\w ]| \w+ (?:is|was)|$| and| who| an? )")
+_DAY = "|".join((*WEEKDAYS, *MONTHS))
+_STATED = lazy_compile(rf"\b\d{{1,2}}(?:st|nd|rd|th)? (?:{'|'.join(MONTHS)})\b", re.I)
+_MOVED_THERE = lazy_compile(
+    r"\b(?:our|the|my) mov(?:e|ing)\b|"
+    rf"\bmov(?:ed?|ing) (?:(?:back |over )?(?:in|out|into|to) (?!(?:the )?(?:{_DAY}|\d)\w)|again\b)|\bwe moved(?=[,.;!?]|$)", re.I)
+_SOMEBODY = frozenset("he she they his her their you mum mom dad sister brother son daughter friend friends neighbour neighbours door parents who".split())
+_BETWEEN = {*"have has had just got then also all both today yesterday now already we i morning afternoon evening".split(), *map(str.lower, WEEKDAYS)}
+_WHOSE = lazy_compile(r"'s$|^(?:his|her|their|your)$", re.I)
+#: The most notes read word by word: a dog walked daily for years is counted, not read whole.
+_READ = 300
+
+
+@dataclass(frozen=True)
+class Ask:
+    """A question of a doing (`acts`) and what it was done to (`thing`), as word keys. `ends`: what the thing's story ends by."""
+
+    acts: frozenset[str]
+    thing: tuple[str, ...]
+    ends: frozenset[str] = frozenset()
+    mine: bool = False  #: the person's own doing, so "Beth moved house" does not answer it
+    last: bool = False
+    began: bool = False
+    whose: bool = True  #: "the wedding" may be anybody's; "my wedding" and "Gran" are one person's
+    typed: tuple[str, ...] = ()  #: the question's own words, which a note may spell as they do
+    counted: bool = False  #: "how many days since the exam": a day the note states is counted by the calculator
+
+
+def _plain(text: str) -> str:
+    """Without accents: "José" is found by "jose"."""
+    return text if text.isascii() else "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
+
+
+def _key(word: str) -> str:
+    """The one form a word is matched on: "retired", "retiring" and "retire" are one."""
+    low = _plain(word).lower().removesuffix("'s")
+    return promises_read._stem(variants.canonical(promises_deeds.plain(low))).removesuffix("e")  # noqa: SLF001
+
+
+def _family(words: str) -> frozenset[str]:
+    keys = {_key(w) for w in words.split()}
+    return frozenset(keys.union(*(same for group in _SAME if (same := {_key(w) for w in group.split()}) & keys)))
+
+
+#: A thing's own nouns ("the wedding", "Gran's death") are what is asked of, not a doing.
+_DOINGS = {_key(w) for group in _SAME for w in group.split()} - {_key(w) for w in "wedding anniversary death birth surgery operation graduation".split()}
+_STATES = frozenset("married engaged divorced separated born".split())
+#: Doings that say too little with nothing after them: "when did we meet", "when did I start".
+_VAGUE = _family("have do be make take put set see start finish leave go get come give")
+
+
+def _words(text: str) -> list[str]:
+    text = text.replace("’", "'")
+    for pattern, verb, _ in _AS_VERB:
+        text = pattern.sub(verb, text)
+    return _WORD.findall(text)
+
+
+def _asked(question: str) -> tuple[re.Match[str] | None, str]:
+    """The question taken apart, and as typed."""
+    plain = " ".join(str(question or "").replace("’", "'").split())
+    text = _LOOSELY.sub(r"\1", _LEAD.sub("", re.sub(r"^((?:\w+,? )?when)'d\b", r"\1 did", re.sub(r"^since when", "how long", plain, flags=re.I), flags=re.I)).rstrip(" ?.!"))
+    return _WHEN.match(_LAST_TIME.sub(r"\g<told>when did \g<did> \g<which>", text)) if len(text) < 200 else None, plain
+
+
+def _only_told(asked: re.Match[str], words: list[str], plain: str) -> bool:
+    """"When we moved house the van broke" is told, not asked, and "when I get paid" is to come."""
+    if not asked["did"] or asked["aux"]:
+        return False
+    return not any(_past(w) for w in words) or bool(asked["bare"]) and not (asked["told"] or asked["it"] or "?" in plain)
+
+
+def _said(asked: re.Match[str]) -> str:
+    """What is asked of. "This cough" is a thing; "this" alone is what was just said."""
+    return re.sub(r"^(?:this|that|these|those) (?=\w+ \w)" if asked["did"] else r"^this (?=\w)", "", (asked["did"] or asked["since"] or asked["what"]).lower())
+
+
+def read(question: str) -> Ask | None:
+    """What `question` asks the day or the length of, or None: another reader's question."""
+    asked, plain = _asked(question)
+    said = _said(asked) if asked else ""
+    if asked is None or _NOT_LIFE.search(said):
+        return None
+    words = _words(said)
+    if asked["have"]:
+        ask = _held(asked["have"].lower(), words)
+    else:
+        if _only_told(asked, words, plain):
+            return None
+        ask = _done(words, (asked["aux"] or "").lower())
+        ask = ask and replace(ask, last="last" in words, began=_key("start") in ask.acts or "first" in words,
+                              counted=bool(asked["since"]) and said.startswith(("the ", "my ", "our ")))
+    head = next((i for i, w in enumerate(words) if ask and _key(w) in ask.thing), 0)
+    return ask and replace(ask, typed=tuple(words), whose=words[head - 1:head] not in (["the"], ["a"], ["an"]))
+
+
+def alone(asked: str, widened: str) -> str:
+    """The question to read: as typed, unless "her" or "they" needs the turn before, which `widened` carries
+    ("when did we move house about the dog" is that turn put where it does not belong)."""
+    return asked if asked and not _POINTS.search(asked) and read(asked) else widened
+
+
+def _done(words: list[str], aux: str = "") -> Ask | None:
+    """"We moved house", "the dog died", "my surgery"."""
+    mine = words[:1] in (["i"], ["we"])
+    at = _verb_at(words, mine and aux not in ("was", "were"))
+    if at is None and aux == "did":  # "the tomatoes ripen"
+        at = next((i for i in range(len(words) - 1, 0, -1) if words[i] not in _SMALL), None)
+    if at is None:
+        return _made(frozenset(), words) if mine or _is_named(words) else None
+    #: "Have a haircut" says no more than "a haircut", and "go to a wedding" than "a wedding".
+    acts = frozenset() if _only_been(words[at], words) else _family(words[at] + (" born" if "baby" in words else ""))
+    ask = _made(acts, words[:at] + words[at + 1:])
+    ends = next((ended for began, ended in _HELD.values() if ask and _family(began.split()[0]) & ask.acts), "")
+    return ask and replace(ask, ends=_family(ends), mine=mine)
+
+
+def _is_named(words: list[str]) -> bool:
+    return bool({"my", "our"} & {*words} or _OCCASIONS & {*words}) or any(w.endswith("'s") for w in words)
+
+
+def _only_been(verb: str, words: list[str]) -> bool:
+    if verb in ("have", "had"):
+        return "baby" not in words
+    return _key("go") in _family(verb) and bool(_OCCASIONS & {*words})
+
+
+def _verb_at(words: list[str], mine: bool) -> int | None:
+    """Where the doing stands. "Got engaged", "had surgery", "get rid": what follows says it better than the first verb."""
+    found = [i for i, w in enumerate(words) if i and (factgraph.is_verb(promises_deeds.plain(w)) or _key(w) in _DOINGS)]  # noqa: SLF001
+    if mine:
+        first = next((i for i, w in enumerate(words) if i and w not in _SMALL and not w.endswith("ly")), 0)
+        found = sorted({*found, first} - {0})
+    return next((i for i in found if words[i] in _STATES), found[0] if found else None)
+
+
+def _held(verb: str, what: list[str]) -> Ask | None:
+    state = next(filter(_HELD.__contains__, what), "") if verb == "been" else ""
+    still = verb == "been" and not state
+    if still and any(w.endswith("ing") for w in what):
+        return None  # "been learning Spanish": a habit, not a thing one has
+    home = (still or verb == "lived") and bool({"here", *_HOME} & {*what})
+    began_in = "lived" if home else state
+    began, ended = _HELD[began_in or verb]
+    ask = _made(_family(began), [w for w in what if w != state])
+    return replace(ask, ends=_family(ended), mine=True) if ask and (ask.thing or began_in) else None
+
+
+def _made(acts: frozenset[str], words: list[str]) -> Ask | None:
+    homes = _HOME if _key("move") in acts else frozenset()
+    thing = tuple(dict.fromkeys(_key(w) for w in words if w not in _SMALL and w not in homes and w not in _STATES))
+    return Ask(acts, thing) if (thing or acts - _VAGUE) and len(thing) < 5 else None
+
+
+def probes(ask: Ask) -> tuple[str, ...]:
+    """The letters a note must hold one of to be worth reading: the thing's name as typed and in its other spellings, or
+    each form of a doing with none."""
+    keys = ask.thing[-1:] or sorted(ask.acts | ask.ends)
+    forms = [] if ask.thing else [form for form, lemma in promises_deeds.PAST.items() if _key(lemma) in keys]
+    forms += [form for w in ask.typed if _key(w) in keys for form in (w.removesuffix("'s"), *variants.forms(w))]
+    forms += [word for _, verb, search in _AS_VERB if _key(verb) in keys for word in search]
+    for key in keys:
+        #: "marry" and "married" both open with "marr", "knife" and "knives" with "kni".
+        forms.append(key[:-1] if key.endswith(("y", "f")) and len(key) > 3 else key)
+    return tuple(dict.fromkeys(forms))
+
+
+#: "Ran", "came" and "became" tell of it; these are as often a plan or a noun.
+_EITHER = frozenset("run come become".split())
+
+
+def _past(word: str) -> bool:
+    """Whether a word tells of a doing as done: "ran", "moved", "cut". "Saturday long run" does not."""
+    return word.lower() not in _EITHER and (word.lower() in promises_deeds.PAST or promises_deeds.plain(word) != word.lower())
+
+
+#: A box ticked is a thing done and finished.
+_TICKED = (frozenset(), _family("finish do"))
+
+
+def _fit(ask: Ask, sentence: str, box: str = "") -> tuple[int, int] | None:
+    """How surely one sentence tells of it (`TELLS` to `NAMED`) and its turn (`Told.turn`), or None when it does not name
+    the thing. `box`: "x" for a to-do ticked, " " for one that is not."""
+    words = _words(sentence)
+    held = {*map(_key, words)} | _TICKED[box.lower() == "x"]
+    named = _names_it(ask, sentence, words, held)
+    ended = 2 if ask.ends & held and (named or not ask.thing) else 0
+    if not (named or ended):
+        return None
+    turn = ended or int(_TURN.search(sentence) is not None)
+    if _LASTED.search(sentence) and (ask.ends or ask.began):
+        return TELLS, turn
+    if held.issuperset(ask.thing) and not (ask.acts and ask.acts.isdisjoint(held)):
+        return _level(ask, sentence, words, box.lower()), turn
+    return NEAR if ended or _comes_near(ask, sentence, words, held) else NAMED, turn
+
+
+def _names_it(ask: Ask, sentence: str, words: list[str], held: set[str]) -> bool:
+    if ask.thing:
+        return ask.thing[-1] in held
+    #: "We moved the piano" is no move of ours.
+    moved = _key("move") not in ask.acts or _HOME & {w.lower() for w in words} or _MOVED_THERE.search(sentence)
+    return bool(ask.acts & held and moved)
+
+
+def _comes_near(ask: Ask, sentence: str, words: list[str], held: set[str]) -> bool:
+    """Whether a sentence without all that was asked still bears on it: the doing alone, or that it was not done."""
+    if ask.acts & held or ask.last and _NOT_DONE.search(sentence):
+        return True
+    return ask.began and held.issuperset(ask.thing) and any(_past(w) and _key(w) == ask.thing[-1] for w in words)
+
+
+def _level(ask: Ask, sentence: str, words: list[str], box: str) -> int:
+    """How surely a sentence that has the thing and the doing tells of it."""
+    clause = next((c for c in _CLAUSE.split(sentence) if {_key(w) for w in _words(c)} & (ask.acts or {*ask.thing})), sentence)
+    if _anothers(ask, words, _words(clause)):
+        return NEAR
+    if _part_of(ask, sentence):
+        return HALF if ask.acts and ask.thing else NEAR
+    if box == " " or any(_key(m[0]) not in ask.acts and m[0].lower() not in ask.typed for m in _NOT_DONE.finditer(clause)):
+        return NEAR
+    return TELLS if box == "x" or _as_done(ask, sentence, words, clause) else HALF
+
+
+def _as_done(ask: Ask, sentence: str, words: list[str], clause: str) -> bool:
+    if not ask.acts:
+        #: "Dentist on 9 January" has the thing and a day named for it: no telling that it was.
+        return not _STATED.search(sentence)
+    said = [w for w in words if _key(w) in ask.acts]
+    if ON_THE_DAY.search(clause):
+        return any(_past(w) or w.lower() in _EITHER for w in said)
+    return any(map(_past, said)) and not _TALLY.search(clause)
+
+
+def _part_of(ask: Ask, sentence: str) -> bool:
+    """Whether the thing's name only opens another's: "the wedding photos", "house plants", "the dog walker"."""
+    pairs = [(m[1], m[2]) for m in re.finditer(r"(?=\b([\w']+) ([\w']+))", sentence)
+             if _key(m[1]) in (ask.thing[-1:] or ask.acts) and (ask.thing or not _past(m[1]))]
+    mine = {*ask.thing, *ask.acts}
+    return any(not (after.lower() in _AFTER or after.lower() in _BETWEEN or _key(after) in mine or _past(after) or after.endswith("ly") or not after.islower()
+                    or before.endswith("'s")) for before, after in pairs[:1])
+
+
+def _anothers(ask: Ask, words: list[str], clause: list[str]) -> bool:
+    """Whether the doing or the thing is said to be somebody else's: "Beth moved house", "Ollie's mum", "Femi's boss quit"."""
+    if _is_owned(ask, words):
+        return True
+    keys = [*map(_key, clause)]
+    before = {*map(str.lower, clause[:min((keys.index(k) for k in ask.acts if k in keys), default=0)])}
+    if not ask.mine or before & {"i", "we", "i've", "we've"}:
+        return False
+    #: "The lab ran over" is no run of ours.
+    if before & _SOMEBODY or not ask.thing and len(before) > 1 and clause[0].lower() == "the":
+        return True
+    named = [w for w in clause[:len(before)] if w.lower() not in _BETWEEN and not w.endswith("ly")][-1:]
+    return any(w[:1].isupper() and w.lower() not in _SMALL for w in named)
+
+
+def _is_owned(ask: Ask, words: list[str]) -> bool:
+    """Whether the thing is somebody's ("Ollie's mum"), or something else is the thing's ("Femi's boss")."""
+    keys = [_key(w) for w in words]
+    at = next((i for i, k in enumerate(keys) if k in ask.thing[:1]), None)
+    if at is None:
+        return False
+    if ask.whose and at and _WHOSE.search(words[at - 1]):
+        return True
+    owned = words[at + 1:at + 3] if words[at].endswith("'s") else []
+    if not owned or owned[0].lower() in _SMALL or _key(owned[0]) in ask.acts:
+        return False
+    return not {_key(w) for w in owned} & {*ask.thing} - {keys[at]}
+
+
+def told(ask: Ask, note: dict) -> Told | None:
+    """The note's best words on it, or None."""
+    lines = list(sentences(str(note["content"] or "")))
+    #: A log's first dated line ("Running log", then "3 October: 5 km") is where "when did I start running" begins.
+    log = ask.began and bool(lines) and lines[0][1] and _fit(ask, lines[0][2]) is not None
+    ranked = [(*fit, ON_THE_DAY.search(s) is not None, not heading, -i) for i, (_, heading, s, box) in enumerate(lines)
+              if (fit := (TELLS, 0) if log and _STATED.match(s) else _fit(ask, s, box))]
+    if not ranked:
+        return None
+    level, turn, _, _, back = max(ranked)
+    return as_told(note, lines, -back, level, turn)
+
+
+def also_called(ask: Ask, notes: list[dict]) -> list[Ask]:
+    """The same question of the thing's other name, where a note gives it: "Biscuit is my dog"."""
+    if len(ask.thing) != 1:
+        return []
+    pairs = {(_key(m["name"]), _key(m["kind"])) for n in notes for m in _IS_MY.finditer(str(n["content"] or "")[:40_000])}
+    return [replace(ask, thing=(other,)) for pair in sorted(pairs) for own, other in (pair, pair[::-1]) if own == ask.thing[0]][:2]
+
+
+def subject(ask: Ask, question: str) -> str:
+    """What a follow-on's "it" is about, in the question's own words."""
+    return " ".join(w for w in _WORD.findall(question) if _key(w) in (ask.thing or ask.acts))
+
+
+def _to_read(ask: Ask, notes: list[dict]) -> tuple[list[dict], int]:
+    """The notes worth reading word by word, those with the doing first, and how many more only hold the name."""
+    named = re.compile(rf"\b(?:{'|'.join(map(re.escape, map(_plain, probes(ask))))})", re.I)
+    notes = sorted((n for n in notes if named.search(_plain(str(n["content"] or "")))), key=lambda n: (n["created_at"], n["id"]))
+    if len(notes) <= _READ:
+        return notes, 0
+    doing = re.compile(rf"\b(?:{'|'.join(map(re.escape, probes(replace(ask, thing=()))))})", re.I)
+    acted = [n for n in notes if doing.search(n["content"])] if ask.acts or ask.ends else notes
+    kept = acted[-_READ:] if ask.last else [*acted[:_READ // 2], *acted[_READ // 2:][-_READ // 2:]]
+    return kept or notes[-_READ:], len(notes) - len(kept or notes[-_READ:])
+
+
+_DAY_SAID = lazy_compile(rf"\b(?:{_DAY}|\d{{4}}|today|yesterday|tonight|ago|days?|weeks?|months?|years?)\b", re.I)
+_TO_COME = lazy_compile(r", in (?:about )?\w+ (?:days?|weeks?|months?|years?)\b", re.I)
+
+
+def leaves_open(ask: Ask, said: str, cited: set[int], telling: set[int]) -> bool:
+    """Whether an older reader's answer leaves out when it was: it gives a day still to come, states none, or stands on
+    other notes than the ones that tell it as done."""
+    return bool(_TO_COME.search(said)) or bool(telling) and (not _DAY_SAID.search(said) or not cited & telling)
+
+
+def answer(asks: list[Ask], notes: list[dict], now: datetime) -> tuple[str, list[dict]] | None:
+    """The words of the answer and the rows it cites, or None when no note names the thing. No words: the calculator's to answer."""
+    ask, today = asks[0], now.date()
+    rows, unread = _to_read(ask, notes) if len(asks) == 1 else (notes[-_READ:], 0)
+    best = (max((t for a in asks if (t := told(a, n))), key=lambda t: t.level, default=None) for n in rows)
+    found = sorted((t for t in best if t), key=lambda t: (t.day, t.note["id"]))
+    if not found:
+        return None
+    if all(t.words.startswith("☐") for t in found):
+        return still_open(found[-1], today)
+    story, beside = chosen(found, ask.last)
+    if ask.counted and len(story) == 1 and _STATED.search(story[0].title + " " + story[0].words):
+        return "", []
+    return say(story, beside, len(found) + unread - len(story) - len(beside), today, says=max(t.level for t in story) >= HALF, first=ask.began)

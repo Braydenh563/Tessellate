@@ -6,6 +6,8 @@ own, so "watered the plants" settles "water the plants" and nothing else."""
 
 from __future__ import annotations
 
+from tessellate.ai import factgraph
+
 _KINDS = {
     "hand": "send,share,give,forward,email,message,text,post,deliver,drop,drop off,bring,provide,supply,circulate,upload,submit,hand,hand over,pass,show,come through,introduce,invoice",
     "back": "give back,return,bring back,take back,send back,hand back",
@@ -46,30 +48,45 @@ _ALSO = {
 }
 _SETTLED_BY = {kind: frozenset({kind, "done", *also.split()}) for kind, also in _ALSO.items()}
 
-_PAST = {
-    "sent": "send", "gave": "give", "given": "give", "brought": "bring", "wrote": "write", "written": "write", "paid": "pay",
-    "rang": "ring", "made": "make", "told": "tell", "bought": "buy", "let": "let", "read": "read", "done": "do", "did": "do",
-    "got": "get", "came": "come", "spoke": "speak", "set": "set", "put": "put", "took": "take", "taken": "take", "fed": "feed",
-    "kept": "keep", "built": "build", "found": "find", "lent": "lend", "drove": "drive", "held": "hold", "taught": "teach",
-    "replied": "reply", "arrived": "arrive", "in": "arrive", "here": "arrive", "back": "arrive", "agreed": "agree",
+#: Each past form and the verb it is of: the one table told days, promises and jobs read. The common ones are the fact
+#: reader's; the rest it has no event for, or a regular ending hides ("tied" is no "ti").
+PAST = {form: lemma for lemma, past, done in factgraph._IRREGULAR if lemma not in ("be", "have") for form in (*past.split(), done)} | {  # noqa: SLF001
+    "replied": "reply", "died": "die", "dies": "die", "dying": "die", "tied": "tie", "tying": "tie", "dyed": "dye", "lied": "lie", "laid": "lay",
+    "sewn": "sew", "mown": "mow", "sown": "sow", "swept": "sweep", "burnt": "burn", "learnt": "learn", "spilt": "spill", "dreamt": "dream",
+    "knelt": "kneel", "leapt": "leap", "smelt": "smell", "spelt": "spell", "bled": "bleed", "sank": "sink", "sunk": "sink", "shrank": "shrink",
+    "wept": "weep", "wed": "wed", "added": "add", "used": "use", "owed": "owe", "agreed": "agree", "became": "become",
+    "bound": "bind", "beat": "beat", "beaten": "beat", "clung": "cling", "crept": "creep", "fled": "flee", "forgave": "forgive", "forgiven": "forgive",
+    "sought": "seek", "shone": "shine", "sped": "speed", "spun": "spin", "stung": "sting", "struck": "strike", "swore": "swear", "wound": "wind",
+    "hurt": "hurt", "split": "split", "burst": "burst", "overtook": "overtake", "withdrew": "withdraw", "rebuilt": "rebuild", "dealt": "deal", "meant": "mean",
 }
+#: What is here has come.
+_HERE = dict.fromkeys(("in", "here", "back", "arrived"), "arrive")
 
 
 def base(verb: str) -> str:
     """The plain form of a verb and its little word: "picked up" is "pick up", "rang" is "ring"."""
     first, _, rest = verb.casefold().strip().partition(" ")
-    return " ".join(filter(None, (_PAST.get(first) or _undone(first), rest)))
+    return " ".join(filter(None, (_HERE.get(first) or plain(first), rest)))
+
+
+def plain(word: str) -> str:
+    """The plain form of one past form: "ran" is "run", "tied" is "tie"."""
+    low = word.casefold()
+    return PAST.get(low) or _undone(low)
 
 
 def _undone(word: str) -> str:
     if not word.endswith("ed") or word.endswith("eed") or len(word) < 5:
         return word
+    if word.endswith("ied"):
+        return word[:-3] + "y"
     #: "shared" is "share", "emailed" is "email", "dropped" is "drop", "watered" is "water".
     bare = word[:-2]
     for plain in (word[:-1], bare, bare[:-1] if bare[-1] == bare[-2] else bare):
         if plain in _KIND:
             return plain
-    return bare[:-1] if bare[-1] == bare[-2] and bare[-1] not in "ls" else bare
+    #: "proposed" is "propose": no plain verb ends in one "s".
+    return bare[:-1] if bare[-1] == bare[-2] and bare[-1] not in "ls" else word[:-1] if bare[-1] == "s" != bare[-2] else bare
 
 
 def kind(verb: str) -> str:

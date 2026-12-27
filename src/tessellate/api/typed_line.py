@@ -75,9 +75,11 @@ def _context(session: Session, text: str, before: str = "") -> typo_context.Cont
     said = dict.fromkeys(_WORD.findall(text.lower()))
     own = dict.fromkeys(titles, _TITLE)
     odd = [w for w in said if w not in titles and not variants.is_english(w)]
-    near = search_manager.nearest_words(session, odd) if odd else {}
+    #: "Sewed the badge" holds "sew" too, which was read as "see", and "waxed" holds "wax", read as "was".
+    done = {w + "ed": w for w in said if len(w) == 3 and w[-1] in "wx"}
+    near = search_manager.nearest_words(session, [*odd, *done]) if odd or done else {}
     own.update((w, _BODY) for w in near.values() if w not in own)
-    kept = {w for w, found in near.items() if w == found} | {w for w in said if w in titles} | _as_written(session, text)
+    kept = {done.get(w, w) for w, found in near.items() if w == found} | {w for w in said if w in titles} | _as_written(session, text)
     return typo_context.Context(own, frozenset(_WORD.findall(before.lower())), beside, frozenset(kept))
 
 

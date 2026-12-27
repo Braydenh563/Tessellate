@@ -71,6 +71,13 @@ def test_no_line_is_guessed(sentence):
         ("Here is what your notes say:", False),
         ("Would you like me to add a reminder?", False),
         ("Hello, happy to help with that.", False),
+        ("You wrote that 206 days ago, about seven months.", False),
+        ("You wrote that 2,245 days ago, about six years.", False),
+        ("One more note mentions it.", False),
+        ("1,997 more notes mention it.", False),
+        ("Two more notes mention the hall is blue.", True),
+        ("You added that note yesterday.", False),
+        ("You wrote that the drawer moved 3 days ago.", True),
         ("The drawer is in the hall.", True),
         ("Sure enough, the drawer in the hall is the one your notes pick for the seed library.", True),
     ],
@@ -93,6 +100,10 @@ def test_an_aside_and_the_apps_own_remark_are_not_sentences_to_source():
     said = ["(Your notes say this three times.)", "(document Seed library)", "There is nothing in these notes about “treasurer”.",
             "You were talking about seed; ask me what else.", "The hinge arrived (on Monday)."]
     assert run(f"{json.dumps(said)}.map((s) => P.claimsSomething(s))") == [False, False, False, False, True]
+
+
+def test_a_link_to_a_note_already_listed_is_no_second_source():
+    assert run('P.linkedApart(["#/notes/1", "#/notes/2", "#/notes/2", "#/tab/reminders"], [1, 3]).length') == 2
 
 
 HINGE = "Seed library: The hinge arrived."

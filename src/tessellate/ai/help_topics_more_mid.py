@@ -814,6 +814,7 @@ MID_TOPICS.extend(
                 "newest note", "newest notes", "what did i write", "what did i save",
                 "recent notes", "out of date", "newer note", "older note",
                 "that week", "follow-up", "week of", "made or changed", "edited that week",
+                "when did we move", "when did it happen", "how long ago", "how long since", "how long have i had",
             ),
             "body": (
                 "Ask and Chat read a note's time words as the note meant them.\n"
@@ -826,6 +827,10 @@ MID_TOPICS.extend(
                 "- This works with no AI model running, without searching for the words.\n"
                 "- After a date answer the box says Ask a follow-up.\n"
                 "- In \"what else did I do that week\" or \"what did I make or change that day\", that week carries over.\n"
+                "## When a thing happened\n- With no AI model, \"when did we move house\" is answered with the day your note gives. Where no note gives one, it quotes the nearest, with the day you wrote it.\n"
+                "- A quote's day is the day of the note, not of the event: read the quote.\n"
+                "- Notes that say it was done come first. A plan, a miss or a later correction is listed with them.\n"
+                "- It shows three notes at most and says how many more mention it. Archived notes and drafts are left out.\n"
                 "## Old information\n- A newer note on the same thing (\"my address is now ...\") wins; one line says what the older said.\n"
                 "- A note that says how long it holds (\"until June\") gets a may-be-out-of-date line later."
             ),
