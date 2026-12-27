@@ -786,14 +786,18 @@ function showSkeletons(container, count = 3, tag = "div", work = null) {
     Object.assign(container.style, { position: "relative", minWidth: `min(${reach(0, 2)}px, 100vw)`, minHeight: `${reach(1, 3)}px` });
   }
   const first = container.children[0];
-  //: Lower by what is not above the list yet (read in the next frame, not in the press).
+  //: Lower by what is not above the list yet (read in the next frame, not in the press), and again while the page over
+  //: it settles: a Settings pane's head takes some frames, and read once its rows stood 9px low (L-general-10720).
   if (boxes && seen?.[2]) {
-    resizeNextFrame({
-      read: () => (first.isConnected ? seen[2] - skeletonPlace.lead(container) : 0),
+    let frames = 12;
+    const job = {
+      read: () => (first.isConnected ? Math.max(0, seen[2] - skeletonPlace.lead(container)) : 0),
       write(by) {
-        if (by > 0) for (const el of container.querySelectorAll(":scope > .skeleton")) el.style.translate = `0 ${by}px`;
+        for (const el of container.querySelectorAll(":scope > .skeleton")) el.style.translate = `0 ${by}px`;
+        if (by && --frames) resizeNextFrame(job);
       },
-    });
+    };
+    resizeNextFrame(job);
   }
   setTimeout(() => first?.isConnected && end(), showSkeletons.most);
 }

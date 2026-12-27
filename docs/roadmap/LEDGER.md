@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 13 | 0 | 0 | 21 | 13 |
 | timeline | 0 | 8 | 0 | 0 | 3 | 8 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 46 | 9 | 0 | 17 | 55 |
-| all | 0 | 91 | 16 | 1 | 97 | 107 |
+| general | 0 | 45 | 9 | 0 | 17 | 54 |
+| all | 0 | 90 | 16 | 1 | 97 | 106 |
 
 ## Dispatch
 
@@ -144,7 +144,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-10051** `general` open, M: A binned note leaves its reminders open with nothing said. From free roam 2026-12-27. Evidence: bin a note with an open reminder: the reminder stays, naming no note
 - [ ] **L-general-10052** `general` open, S: Reminders' Done tab says nothing of a repeat ticked and rolled on. From blind test 2026-12-27. Evidence: tick a weekly reminder, open Done: 'Nothing completed yet.'
 - [ ] **L-general-10053** `general` open, S: The note editor offers no reminder chip for a line that repeats ('bins go out every Tuesday'). From blind test 2026-12-27. Evidence: ai/offers.py _reminders reads date and datetime spans only
-- [ ] **L-general-10304** `general` open, S: Phone: the editor's two toolbar rows overlap after Save. From w-notefix2 blind test 2026-12-27. Evidence: blind tester, 390x844 dark: rows at y 124-168 and 152-196 (16px overlap), seen twice; not rechecked Not reproduced 2026-12-27 (w-notefix3, 390x844 dark, button rects after Save): note edit, capture, writing room (Save disabled, nothing drafted), a Markdown document in Live with its bar, a code file: no two rows overlap (nearest: dock 125-169 over tabs 183-227). Needs the tester's surface.
 - [ ] **L-general-11600** `general` open, M: The dashboard's Atlas head costs a sixth of a core while idle: move its motion to composited layers. From w-slop10 2026-12-27. Evidence: Idle 600 s after 30 s settle, 1440x900 headless, 40 and 2,000 notes alike: Dashboard main thread 9,877 and 10,155 ms/min (style+layout 5,200+); other tabs 115 to 446. Cause: the hero Atlas head (.nm-live, 62px) animates SVG groups (atl-rig breathe, atl-sway, lid and liner blink), restyled every frame; pausing atl- animations: 9,368 to 2,008 ms/min, recalcs 60 to 17 a second. The buddy avoids this with HTML layers (.atl-layer). Measure: CDP TaskDuration over 600 s per tab
 - [ ] **L-general-11601** `general` open, S: Split view of a large document can throw: renderMarkdown.tasks missing. From w-slop10 2026-12-27. Evidence: scratchpad/ui-sweeps/doctype.js at 2,000 notes, twice: setDocView('split') throws TypeError reading 'keep' (renderDocPreview, renderMarkdown.tasks undefined, though read-tasks.js is listed before documents-preview.js). A small document through the same calls did not throw. Cause not found
 - [ ] **L-general-13000** `general` open, M: The first switch to Notes and the first Library open are the slowest tab presses left. From w-notescroll. Evidence: 3,000 notes, 1440x900, 4x CPU, headless: first Notes switch 278 ms to its frame (tasks of 125 and 134 ms), first Library open one task of 195 ms about 200 ms after the press; second visits 75 to 138 ms on every tab. Not yet traced

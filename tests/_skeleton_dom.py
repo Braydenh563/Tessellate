@@ -25,7 +25,7 @@ const window = {};
 const afterFrames = () => {}, uiTiming = () => ({});
 const observeSize = (el, job) => sizes.push([el, job]);
 observeSize.stop = (el, job) => { sizes = sizes.filter((s) => s[1] !== job); };
-const getComputedStyle = (el) => ({ backgroundColor: el.painted ? "rgb(1, 1, 1)" : "rgba(0, 0, 0, 0)", boxShadow: "none", borderTopWidth: "0px" });
+const getComputedStyle = (el) => ({ backgroundColor: el.painted ? "rgb(1, 1, 1)" : "rgba(0, 0, 0, 0)", boxShadow: "none", borderTopWidth: "0px", marginTop: "0px", marginBottom: "8px" });
 let page = null;
 function node([x, y, w, h], { cls = "", painted = true, kids = [], id = "" } = {}) {
   const has = (c) => el.className.split(" ").includes(c);

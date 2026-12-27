@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Placeholders on Reminders and in Settings, Skills and Account stand where the rows then come, instead of up to 55px under them.
 - Searching "last month" or "last year" means the calendar's month or year, as Chat already counts them; "the past month" is still the last 30 days.
 - On a phone, a notice such as "3 reminders are due" waits while the search page is open, instead of standing on the first results; an error or an Undo still shows at once.
 - A notice that comes while you are looking at the background alone waits, and has its whole time once you are back; it was gone before you could read it.

@@ -76,6 +76,44 @@ console.log(JSON.stringify({ inPress, moved: drawn(list).map((s) => s.translate)
     assert out == {"inPress": 0, "moved": ["0 40px"]}
 
 
+def test_the_push_down_is_taken_back_once_the_page_over_the_list_has_settled():
+    out = run(
+        """
+//: A Settings pane's head takes a few frames to its height: the rows stood 9px low for good (L-general-10720).
+const list = onPage([], [100, 240, 600, 400]);
+arrive(Object.assign(list, { ariaBusy: "true" }), [node([100, 240, 600, 50])]);
+list.children = [];
+const frame = () => { for (const job of jobs.splice(0)) job.write(job.read()); return drawn(list)[0].translate; };
+list.size = [100, 231, 600, 0];
+showSkeletons(list, 3);
+const early = frame();
+list.size = [100, 240, 600, 0];
+const settled = frame();
+console.log(JSON.stringify({ early, settled, asks: jobs.length }));
+"""
+    )
+    assert out == {"early": "0 9px", "settled": "0 0px", "asks": 0}
+
+
+def test_a_notice_said_once_over_the_list_is_not_waited_for():
+    out = run(
+        """
+//: "Notifications are blocked" (47px and its 8px gap) over the first visit's reminders: never on the second.
+const list = onPage([node([100, 255, 600, 50])], [100, 255, 600, 400]);
+page.children.unshift(node([100, 200, 600, 47], { cls: "notice" }));
+list.parentElement = page;
+skeletonRemember(list);
+page.children.shift();
+list.children = [];
+list.size = [100, 200, 600, 0];
+showSkeletons(list, 3);
+for (const job of jobs.splice(0)) job.write(job.read());
+console.log(JSON.stringify(drawn(list).map((s) => s.translate)));
+"""
+    )
+    assert out == ["0 0px"]
+
+
 def test_a_hidden_list_is_measured_when_it_is_first_on_screen():
     out = run(
         """

@@ -47,7 +47,11 @@ function skeletonRemember(container) {
   const left = box.left + container.clientLeft;
   const inList = (r) => [r.left - left, Math.max(0, r.top - top), r.width, r.bottom - Math.max(top, r.top)].map(Math.round);
   const at = shown.slice(0, 30).map(inList).filter(([, , , height]) => height > 0);
-  keep([at.length, at, skeletonPlace.lead(container)]);
+  //: Less a notice said once over the list ("Notifications are blocked"): counted, the next visit's rows waited 55px low
+  //: for one that never came (L-general-10720).
+  const said = [...container.parentElement.children].find((el) => el.matches(".notice") && el.offsetHeight);
+  const notice = said ? said.offsetHeight + parseFloat(getComputedStyle(said).marginTop) + parseFloat(getComputedStyle(said).marginBottom) : 0;
+  keep([at.length, at, Math.round(skeletonPlace.lead(container) - notice)]);
   //: A picture still coming is not yet its tile's height: measured again when it is in.
   if ([...container.querySelectorAll("img")].some((img) => !img.complete && img.getBoundingClientRect().top < innerHeight)) {
     container.addEventListener("load", () => setTimeout(skeletonRemember, 200, container), { capture: true, once: true });
