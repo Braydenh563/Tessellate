@@ -10,7 +10,6 @@ in localStorage until Save or Cancel, and the next start offers it back once.
 from __future__ import annotations
 
 import json
-import re
 import shutil
 import subprocess
 from pathlib import Path

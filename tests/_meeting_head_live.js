@@ -1,4 +1,4 @@
-// The measure behind tests/test_meeting_head_1226.py: a meeting's sheet opened before any note list is read (the
+// The measure behind tests/test_meeting_head_1226.py: a meeting's page opened before any note list is read (the
 // Dashboard) is headed by the meeting's title, and Date and people opens. Env: BASE, SWEEPS, THEME, W.
 const { boot } = require(process.env.SWEEPS + '/lib.js');
 (async () => {
@@ -12,10 +12,13 @@ const { boot } = require(process.env.SWEEPS + '/lib.js');
     allEntries.length = 0; // as on a start on the Dashboard: the note list is not read yet
     return openMeetingSheet(note);
   }, id);
-  const sheet = page.locator('[role="dialog"]').filter({ has: page.locator('.meeting-actions-list') });
+  const sheet = page.locator('.meeting-page');
   await sheet.waitFor({ timeout: 30000 });
-  const out = { heading: (await sheet.locator('h2, h3').first().textContent()).trim() };
-  await press(sheet.getByRole('button', { name: /Date and people/ }));
+  const out = { heading: (await sheet.locator('.mp-title').textContent()).trim() };
+  //: The list is still not read when Date and people is asked for.
+  await page.evaluate(() => { refreshEntries = async () => {}; allEntries.length = 0; });
+  await press(sheet.getByRole('button', { name: /Meeting actions/ }));
+  await press(page.getByRole('menuitem', { name: /Date and people/ }));
   const properties = page.locator('[role="dialog"]:visible').filter({ hasText: /propert/i });
   out.properties = await properties.first().waitFor({ timeout: 30000 }).then(() => true, () => false);
   console.log(JSON.stringify(out));
