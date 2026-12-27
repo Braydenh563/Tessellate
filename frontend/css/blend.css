@@ -13742,10 +13742,10 @@
   box-shadow: none;
 }
 :root[data-design="blend"] :is(#settings-modal, #appearance-panel) .settings-section .provider-option strong {
-  font-weight: var(--picked-weight, 400);
+  font-weight: 400;
 }
-:root[data-design="blend"] :is(#settings-modal, #appearance-panel) .settings-section .provider-option:has(:checked) {
-  --picked-weight: 600;
+:root[data-design="blend"] :is(#settings-modal, #appearance-panel) .settings-section .provider-option > input[type="radio"]:checked ~ span strong {
+  font-weight: 600;
 }
 :root[data-design="blend"] :is(#settings-modal, #appearance-panel) .settings-section .provider-option:has(:checked)::after {
   position: absolute;
