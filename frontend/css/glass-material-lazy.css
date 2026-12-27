@@ -20,11 +20,6 @@
 :root:not([data-bg-art="on"]):not([data-glass="off"]):not([data-contrast="on"]) #graph-card:not(.graph-fullscreen)::before {
   backdrop-filter: none;
 }
-/* The palette floats over whatever page is open, so it is a float pane (the dim behind it no longer blurs). */
-:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #palette-card {
-  backdrop-filter: var(--glass-filter-float);
-}
-
 /* With the art on, a screen still keeps six blurred layers or fewer, none inside another. The dashboard's widgets, the
    side columns and the chat's own card give theirs up: nothing scrolls behind them, the art there is a soft wash a blur
    hardly changes, and the chat's dock inside that card does need one. Their tint and rim stay. */
