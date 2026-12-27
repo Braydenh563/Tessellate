@@ -1,4 +1,6 @@
-"""A note on a phone, its category in the editor, and its name elsewhere (free roam, 2026-12-26).
+"""Source text: the pages are drawn by lazy scripts with no DOM here; each was measured in the app at 390.
+
+A note on a phone, its category in the editor, and its name elsewhere (free roam, 2026-12-26).
 
 The other notes about one person were four taps from an open note on a phone; the list said "Needs a category" over an
 editor that said "Uncategorised"; and a joined note's name stopped in the middle of a word."""
@@ -87,3 +89,15 @@ def test_the_editors_chip_takes_the_lists_words_from_the_list() -> None:
     form = _body("const drawCategoryChip = (picked) => {", "drawCategoryChip(null);")
     assert "entryItem.heldMark(entry, categoryChip)" in form and "Needs a category" not in form
     assert "entryItem.heldMark = heldCategoryMark;" in JS
+
+
+def test_a_phones_note_card_spends_no_row_on_a_gap() -> None:
+    """Sixteen everyday notes were 2,286px of list at 390 and are 1,840: the rows' 20px gap already keeps two presses 44px
+    apart, so an offer adds no margin of its own, and the time fits beside "+1" and Add tags."""
+    from tests._app_js import FRONTEND_DIR as FRONTEND  # noqa: PLC0415
+
+    css = (FRONTEND / "css/07-whiteboard-misc.css").read_text(encoding="utf-8")
+    at = css.index("#entry-list:not(.is-rows) .note-meta > .chip.suggested-tag {")
+    assert "margin-block: 0;" in css[at : css.index("}", at)]
+    forms = (FRONTEND / "css/01-forms-settings.css").read_text(encoding="utf-8")
+    assert "calc(var(--target-min) - 1.5rem)" in forms, "the row gap that makes the margin unneeded"

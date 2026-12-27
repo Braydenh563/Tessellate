@@ -206,6 +206,9 @@
   margin-top: 0;
   padding: var(--space-3) var(--space-2) 0;
 }
+.first-steps-foot > button.ghost.disclosure-row {
+  width: auto;
+}
 .first-steps-foot > .onboarding-path {
   order: 1;
   flex: 1 0 100%;
