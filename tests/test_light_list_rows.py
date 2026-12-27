@@ -179,11 +179,15 @@ return { ...after, asked: asked.length, links: rows[0].links.length };
 #: A page whose unknown names answer to any read or call, for the two big functions below.
 PAGE_STANDS = r"""
 const anything = new Proxy(function () {}, {
-  get: (_, key) => (key === Symbol.toPrimitive ? () => "" : key === Symbol.iterator ? () => [][Symbol.iterator]() : key === "then" ? undefined : anything),
+  get: (_, key) => (key === Symbol.toPrimitive ? () => ""
+    : key === Symbol.iterator ? () => [][Symbol.iterator]() : key === "then" ? undefined : anything),
   apply: () => anything, construct: () => anything,
 });
 const own = {};
-const scope = new Proxy(own, { has: () => true, get: (_, key) => (key === Symbol.unscopables ? undefined : key in own ? own[key] : key in globalThis ? globalThis[key] : anything) });
+const scope = new Proxy(own, {
+  has: () => true,
+  get: (_, key) => (key === Symbol.unscopables ? undefined : key in own ? own[key] : key in globalThis ? globalThis[key] : anything),
+});
 """
 
 

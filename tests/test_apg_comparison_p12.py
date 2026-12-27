@@ -111,7 +111,10 @@ def test_an_error_toast_is_an_alert():
     source = "\n".join(function("status.js", name) for name in ("toast", "toast.words", "toast.life", "toastProgress"))
     seen = run(source, TOAST_STANDS, """
     toast.refused = new Set();
-    const read = () => { const card = box.kids.at(-1), words = card.kids[0]; return { card: card.role, words: words.role, buttons: card.kids.slice(1).map((k) => k.role) }; };
+    const read = () => {
+      const card = box.kids.at(-1), words = card.kids[0];
+      return { card: card.role, words: words.role, buttons: card.kids.slice(1).map((k) => k.role) };
+    };
     const seen = {};
     toast("Saved"); seen.plain = read();
     toast("Save failed", true); seen.failed = read();

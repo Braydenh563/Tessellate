@@ -112,9 +112,14 @@ def test_a_plain_write_of_the_switch_is_not_an_answer(client, hf_cache):
 #: Anything `renderSettings` touches that is not about the notice answers to any read or call.
 NOTICE_STANDS = r"""
 globalThis.window = globalThis;
-const anything = new Proxy(function () {}, { get: (_, key) => (key === Symbol.toPrimitive ? () => "" : key === "then" ? undefined : anything), apply: () => anything });
+const anything = new Proxy(function () {}, {
+  get: (_, key) => (key === Symbol.toPrimitive ? () => "" : key === "then" ? undefined : anything), apply: () => anything,
+});
 const shown = [];
-const node = () => ({ kids: [], textContent: "", append(...k) { this.kids.push(...k); }, appendChild(k) { this.kids.push(k); }, addEventListener() {}, isConnected: true });
+const node = () => ({
+  kids: [], textContent: "", isConnected: true,
+  append(...k) { this.kids.push(...k); }, appendChild(k) { this.kids.push(k); }, addEventListener() {},
+});
 globalThis.document = { createElement: node };
 globalThis.prefs = { limits: { search_download: "about 1 GB" }, get: () => null, set: () => {} };
 globalThis.toastHost = node;

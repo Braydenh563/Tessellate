@@ -54,7 +54,8 @@ def test_the_floor_is_measured_when_a_gesture_starts_and_when_the_notes_rest() -
     const s = { panning: false, size: "pane", nodes: [] }, gcTab = { svg: "tab" };
     const graphZoom = "zoom", graphSvg = "tab", graphGlide = () => {};
     let wheelOrDrag;
-    const d3 = { zoom: () => { const made = new Proxy({}, { get: (_, key) => (value) => { if (key === "filter") wheelOrDrag = value; return made; } }); return made; } };
+    const keep = (made, key, value) => { if (key === "filter") wheelOrDrag = value; return made; };
+    const d3 = { zoom: () => { const made = new Proxy({}, { get: (_, key) => (value) => keep(made, key, value) }); return made; } };
     const GC_ZOOM_RANGE = [0.1, 4], GC_DRAG_THRESHOLD_PX = 4, zoomWheelDelta = () => 0;
     const gcWorldPoint = () => [0, 0], gcNodeAtWorld = () => null, gcPlateAtWorld = () => null;
     const gcGlideFinish = () => {}, gcDrawHeld = () => {}, gcSavePositions = () => {}, gcRequestDraw = () => {};

@@ -78,17 +78,28 @@ def test_a_note_filed_by_the_person_says_user(client):
 #: A page whose unknown names answer to any read or call, and elements that keep their listeners.
 PAGE_STANDS = r"""
 const anything = new Proxy(function () {}, {
-  get: (_, key) => (key === Symbol.toPrimitive ? () => "" : key === Symbol.iterator ? () => [][Symbol.iterator]() : key === "then" ? undefined : anything),
+  get: (_, key) => (key === Symbol.toPrimitive ? () => ""
+    : key === Symbol.iterator ? () => [][Symbol.iterator]() : key === "then" ? undefined : anything),
   apply: () => anything, construct: () => anything,
 });
 const element = () => {
   const on = {};
-  const own = { addEventListener: (type, fn) => (on[type] ||= []).push(fn), dispatchEvent: (event) => (on[event.type] || []).forEach((fn) => fn(event)), [Symbol.toPrimitive]: () => "" };
+  const own = {
+    addEventListener: (type, fn) => (on[type] ||= []).push(fn),
+    dispatchEvent: (event) => (on[event.type] || []).forEach((fn) => fn(event)),
+    [Symbol.toPrimitive]: () => "",
+  };
   return new Proxy(own, { get: (t, key) => (key in t ? t[key] : anything), set: (t, key, value) => ((t[key] = value), true) });
 };
 const own = {};
-const scope = new Proxy(own, { has: () => true, get: (_, key) => (key === Symbol.unscopables ? undefined : key in own ? own[key] : key in globalThis ? globalThis[key] : anything) });
-own.KeyboardEvent = class { constructor(type, init) { Object.assign(this, { type, defaultPrevented: false }, init); } preventDefault() { this.defaultPrevented = true; } };
+const scope = new Proxy(own, {
+  has: () => true,
+  get: (_, key) => (key === Symbol.unscopables ? undefined : key in own ? own[key] : key in globalThis ? globalThis[key] : anything),
+});
+own.KeyboardEvent = class {
+  constructor(type, init) { Object.assign(this, { type, defaultPrevented: false }, init); }
+  preventDefault() { this.defaultPrevented = true; }
+};
 """
 
 
@@ -97,7 +108,11 @@ def test_ctrl_enter_reaches_the_box_under_the_editor():
     #: form's fields, and the textarea of an edit form drawn by `renderEditForm`. All in node.
     wiring = (FRONTEND / "js" / "settings-wiring.js").read_text(encoding="utf-8")
     source = "\n".join([wiring, function("documents-wiring.js", "noteSurfaceKeymap"), function("note-edit-panels.js", "renderEditForm")])
-    seen = run(f"with (scope) {{\n{source}\nObject.assign(renderEditForm, {{ once: (fn) => fn, current: () => {{}}, categorySelect: () => element(), margin: () => ({{ marginBtn: element(), marginHost: element() }}), chipsHost: () => element() }}); globalThis.page = {{ noteSurfaceKeymap, renderEditForm }}; }}", PAGE_STANDS + r"""
+    #: What `renderEditForm` keeps on itself, outside its body.
+    kept = "once: (fn) => fn, current: () => {}, categorySelect: () => element(), chipsHost: () => element()"
+    kept += ", margin: () => ({ marginBtn: element(), marginHost: element() })"
+    loaded = f"Object.assign(renderEditForm, {{ {kept} }}); globalThis.page = {{ noteSurfaceKeymap, renderEditForm }};"
+    seen = run(f"with (scope) {{\n{source}\n{loaded} }}", PAGE_STANDS + r"""
     const ids = {}, made = [], saved = [];
     own.$ = (id) => (ids[id] ||= Object.assign(element(), { value: "" }));
     own.document = element();
@@ -201,20 +216,26 @@ def test_batch_tag_splits_on_commas_and_can_be_undone():
     #: INBOX 447 (4): the bar's Tags button opens the bulk dialog, whose one action is one `POST /tags/bulk` with one
     #: Undo. The bar's action, the dialog's submit and both ways back run in node; the route is test_tag_manager_routes.
     source = "\n".join(
-        [function("skills.js", "batchTag")] + [function("tag-manager.js", name) for name in ("openBulkTags", "tagChangeSheet", "runTagEdit")]
+        [function("skills.js", "batchTag")]
+        + [function("tag-manager.js", name) for name in ("openBulkTags", "tagChangeSheet", "runTagEdit")]
     )
     stands = r"""
     const made = [], posted = [], undos = [], settled = [];
     let toastUndo, closed = 0;
-    const node = (tag) => ({ tag, value: "", checked: false, dataset: {}, on: {}, append() {}, appendChild() {}, addEventListener(type, fn) { this.on[type] = fn; } });
+    const node = (tag) => ({
+      tag, value: "", checked: false, dataset: {}, on: {}, append() {}, appendChild() {},
+      addEventListener(type, fn) { this.on[type] = fn; },
+    });
     const document = { createElement: (tag) => (made.push(node(tag)), made.at(-1)) };
     const openSheet = ({ build }) => build(node("card"), () => closed++);
     const smallButton = () => node("button"), setBusy = () => {}, setTimeout = () => 0, selectMode = false, exitSelectMode = () => {};
     const batchSelection = () => [4, 7], allEntries = [{ id: 4, tags: ["old"] }, { id: 7, tags: [] }];
     const compareCategoryNames = (a, b) => a.localeCompare(b), tagNotesWord = (n) => `${n} notes`, nounCount = tagNotesWord;
     const tagNamesWords = (tags) => tags.join(" and ");
-    const apiJson = async (path, options) => (posted.push([path, JSON.parse(options.body)]), { changed: 2, before: ["as it was"], library: ["files"] });
-    const lazyScript = async () => {}, savedWords = { line: () => "", read: async () => {} }, refreshAfterTagEdit = async () => {}, retargetTagFilter = () => {};
+    const answer = { changed: 2, before: ["as it was"], library: ["files"] };
+    const apiJson = async (path, options) => (posted.push([path, JSON.parse(options.body)]), answer);
+    const lazyScript = async () => {}, savedWords = { line: () => "", read: async () => {} };
+    const refreshAfterTagEdit = async () => {}, retargetTagFilter = () => {};
     const pushUndo = (label, undo, redo) => { undos.push({ label, undo, redo }); return label; };
     const toast = () => {}, toastAction = (words, label, press) => (toastUndo = { words, label, press }), settleUndoFromToast = (a) => settled.push(a);
     """

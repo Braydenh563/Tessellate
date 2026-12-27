@@ -184,7 +184,9 @@ def test_the_chips_are_numbered_to_match_the_markers():
     #: The chips became the listed sources (L-chat-8500), numbered from the same map as the marks. `addRows` and
     #: `sourceRow` run in node: the number printed on each row, in the order the rows are listed.
     stands = """
-    const node = (tag, className, textContent = "") => ({ className, textContent, dataset: {}, kids: [], append(...k) { this.kids.push(...k); }, addEventListener() {} });
+    const node = (tag, className, textContent = "") => ({
+      className, textContent, dataset: {}, kids: [], append(...k) { this.kids.push(...k); }, addEventListener() {},
+    });
     const sourceNode = node, sourceDay = () => "", noteNamePlain = () => "A note";
     const Kit = { citeKey, isItemRow: () => false };
     let drawn = 0;

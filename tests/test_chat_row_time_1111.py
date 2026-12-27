@@ -20,7 +20,10 @@ ROW_STANDS = r"""
 process.env.TZ = "Asia/Tokyo"; // a server time read as local would be nine hours out
 const made = [];
 const node = () => {
-  const el = { className: "", textContent: "", title: "", dataset: {}, classList: { add() {} }, append() {}, appendChild() {}, addEventListener() {}, setAttribute() {} };
+  const el = {
+    className: "", textContent: "", title: "", dataset: {}, classList: { add() {} },
+    append() {}, appendChild() {}, addEventListener() {}, setAttribute() {},
+  };
   made.push(el);
   return el;
 };
