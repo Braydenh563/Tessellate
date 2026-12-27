@@ -110,7 +110,7 @@ def done_later(views: list, view, tasks: list) -> dict[int, tuple]:  # noqa: ANN
 #: A line that plans the doing is not a record of it: "did I pay rent"
 #: beside "Remember to pay rent on the 1st" is "not yet" (audit 1030 Z19).
 _INTENT = lazy_compile(
-    r"^\s*(?:[-*]\s*)?(?:i\s+)?(?:remember to|need to|have to|must|should|plan to|going to|want to|don't forget to|todo:?|to do:?)\b",
+    r"^\s*(?:[-*]\s*)?(?:i\s+)?(?:remember to|need to|have to|must|should|plan to|hop(?:e|ing) (?:to|i|that i)|going to|want to|don't forget to|todo:?|to do:?)\b",
     re.I,
 )
 _DUE = lazy_compile(r"\b(?:due|deadline)\b", re.I)

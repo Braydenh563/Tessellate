@@ -21,6 +21,8 @@ NOT_FROM_NOTES = "This is general knowledge from the model, not from your notes.
 
 #: Under something the model made or reworked (a poem, a translation), which is no knowledge at all.
 WRITTEN = "Written by the model, not from your notes."
+#: Under something it wrote with a note in hand (a letter with the council's reference in it).
+WRITTEN_WITH = "Written by the model with your notes to hand. Check what it says before you use it."
 #: Under an answer that used a note and added to it.
 PARTLY = "Part of this is general knowledge from the model, not from your notes."
 #: Under an answer that may be about one thing of the person's ("when is the boiler service") and no note holds: told to
@@ -29,7 +31,7 @@ A_GUESS = "None of your notes say this. It is general knowledge from the model, 
 #: Under an answer about the person that states nothing any note holds (`own_facts`), and may still be right.
 NOT_SAID = "Your notes don't say this, so check it before you rely on it."
 #: Every line the app itself puts under a model's answer to say where it is from.
-MARKS = (NOT_FROM_NOTES, WRITTEN, PARTLY, A_GUESS)
+MARKS = (NOT_FROM_NOTES, WRITTEN, WRITTEN_WITH, PARTLY, A_GUESS)
 #: The ones that say no note is behind the answer at all.
 NONE_USED = (NOT_FROM_NOTES, WRITTEN, A_GUESS)
 #: Ends a question the person sent on to the model after their notes had no answer: the one press From your notes
@@ -268,6 +270,11 @@ def brings_its_work(question: str) -> bool:
     return bool(_HANDS_OVER.match(_LEAD.sub("", _tidy(question)))) and is_general(question)
 
 
+def is_kept(question: str) -> bool:
+    """Whether what is made is to be put somewhere ("... and save it"), which is a tool's work."""
+    return bool(_KEPT.search(_tidy(question)))
+
+
 def is_topic(question: str) -> bool:
     """A subject and nothing else ("photosynthesis", "Pythagoras theorem"): looked for in the notes first."""
     text = _tidy(question).rstrip("?.! ")
@@ -307,7 +314,7 @@ def the_things(question: str) -> list[set[str]]:
 
 #: What is asked of a thing, and says nothing of which thing: "when is rent paid" is about the rent.
 _ASKED_OF_IT = frozenset(meaning.stem(w) for w in (
-    "paid due live lives end start begin happen meet open close come go doing going take land leave arrive renew run out keep called located born die held time day date"
+    "paid due live lives end start begin happen meet open close come go doing going take land leave arrive renew run out keep called located born die held time day date next"
 ).split())
 
 
@@ -330,7 +337,8 @@ _LESSON = re.compile(
     r"|(?:synonyms|antonyms|rhymes|tips|ideas|advice|steps|examples|ways) (?:for|of|on|to|about|with)|what does \w+ mean)\b",
     re.IGNORECASE,
 )
-_WHEN_WHERE = re.compile(r"^(?:when|where|what (?:time|day|date)|which)\b|^\w+(?:'s| is| are| does) \w+'s\b", re.IGNORECASE)
+#: "Whose birthday is next", "who has the next birthday": a turn among the person's own people, never "whose theory is relativity".
+_WHEN_WHERE = re.compile(r"^(?:when|where|what (?:time|day|date)|which)\b|^whose [\w-]+ (?:is|are|was) (?:it|next|first|last|due|coming|in|on)\b|^who(?:'s| is| has| gets) (?:the )?next\b|^\w+(?:'s| is| are| does) \w+'s\b", re.IGNORECASE)
 #: "The dentist appointment", up to the word that ends the naming.
 _THE_THING = re.compile(
     r"\b(?:the|that|this|my|our) ((?:(?!(?:of|in|on|at|for|to|from|with|by|be|is|are|was|were|go|going|do|doing|need|needs|get|and|or|should|due|booked|paid)\b)[\w'-]+ ?){1,3})",
@@ -396,7 +404,7 @@ def is_made(question: str) -> bool:
 
 
 _MADE = re.compile(
-    r"^(?:write|compose|draft|invent|translate|proofread|rewrite|rephrase|reword|paraphrase|correct|fix|improve|make|create|plan|brainstorm|act as|pretend|suggest|tell (?:me|us) an? (?:\w+ )?(?:joke|story|riddle|poem)|give (?:me|us) an? (?:\w+ )?(?:haiku|poem|joke|story|riddle|limerick))\b",
+    r"^(?:help (?:me|us) (?:to )?)?(?:write|compose|draft|invent|translate|proofread|rewrite|rephrase|reword|paraphrase|correct|fix|improve|make|create|plan|brainstorm|act as|pretend|suggest|tell (?:me|us) an? (?:\w+ )?(?:joke|story|riddle|poem)|give (?:me|us) an? (?:\w+ )?(?:haiku|poem|joke|story|riddle|limerick))\b",
     re.IGNORECASE,
 )
 

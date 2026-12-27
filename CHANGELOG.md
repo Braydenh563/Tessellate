@@ -19,6 +19,18 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: every kind of code block keeps its addresses, and a file address with a space in it is recognised as the one in your note.
 - Chat: "how do I call a function in python" is answered, no longer looked up as somebody's phone number, and what you told the app about yourself counts when an answer is checked.
 - Chat: an answer from your notes no longer gives a web address that none of them holds, and a small model answers from a note it was sent instead of reading it again (149 s to 59 s on a real one).
+- "When does Jo's passport expire" is asked of the notes, not of the help.
+- "How much do I pay for subscriptions a month" over a note called Subscriptions adds what is still paid and leaves out what was cancelled.
+- "Open note 9999. If it is not there, tell me what the plumber note says" goes on to the second half: the app searches for it when the first note is missing.
+- "How much is my trip budget in total" over "Trip budget: 120 pounds for petrol and 80 pounds for food" says 200 pounds; the last amount alone was given.
+- A yes or no over two dates is only given when each note has one date for the thing; a price list no longer takes a year, an age, rent or income for a subscription; a planned run is not a run done; a letter that also asks for a reminder keeps its tools.
+- "Whose birthday is next" and "who has the next birthday" read your notes with a model on; one of them had come to be answered as a question about the world.
+- "How much do I spend on subscriptions a month" reads "Netflix is 10.99 a month, Spotify 11.99, gym 32" as three regular amounts and adds them up; with a model on, that note is sent and a recipe's grams no longer are.
+- "Plan my running for next week" is answered from your running notes, not with the week's reminders; "plan my week" still lays out the week.
+- "45 pounds a time" is a price, "bake at 220" is a temperature, and "did I sleep well" is answered no when the note says "slept badly".
+- "When is my physio and what do I pay", "who is my plumber and what does he charge": the second half keeps what the first is about.
+- "Which comes first, the dentist or the physio" and "is my MOT due before Mum's birthday" are worked out from the dates by the app, with a model on too.
+- Something to write (an email, a letter, a toast) reads the note it is about first, and says it is the model's writing with your notes to hand.
 - Documents: pictures that come in with an imported zip get their words and captions, as on a saved document.
 - Renaming a note: a `[[@name]]` mention is left alone, a link is rewritten only when a click on it opened that note, a new name is never cut to a stub, and a first line ending in a #tag updates full links too.
 - Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.

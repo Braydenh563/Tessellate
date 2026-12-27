@@ -39,8 +39,8 @@ from tessellate.core.lazyre import lazy_compile
 
 #: The verb of a part that would open a view, said as a listing instead.
 _SHOW = lazy_compile(r"^(?:(?:can|could) you |please )?(?:show(?: me)?|open|go to|take me to|bring up|pull up) ", re.I)
-#: A part that names someone or something only by a pronoun leans on the part before.
-_POINTS_BACK = lazy_compile(r"\b(?:he|she|they|him|her|them|his|hers|their|it|its)\b", re.I)
+#: A part that names someone or something only by a pronoun leans on the part before ("how many people live there").
+_POINTS_BACK = lazy_compile(r"\b(?:he|she|they|him|her|them|his|hers|their|it|its|(?<!is )(?<!are )(?<!was )(?<!were )there)\b", re.I)
 #: Events said once for the whole reply, from the first part that has one.
 _ONCE = frozenset({"status", "offer", "held"})
 #: Events joined at the end, or dropped: a reply of several parts stays in Chat, so no part navigates
