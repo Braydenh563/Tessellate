@@ -10,7 +10,7 @@ CSS = Path("frontend/css/01-forms-settings.css").read_text()
 def test_flash_entry_marks_the_opened_row_and_clears_the_last_one() -> None:
     js = app_js_text()
     at = js.index("async function flashEntry")
-    body = js[at : at + 5000]
+    body = js[at : js.index("\n}\n", at)]
     assert 'classList.add("is-opened")' in body
     assert 'card.closest?.(".entry-list")?.querySelectorAll("li.is-opened")' in body
 

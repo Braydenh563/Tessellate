@@ -858,8 +858,7 @@ button.captions-off {
   font-size: var(--text-lg);
 }
 
-.meeting-page button,
-.meeting-page .meeting-people-chips {
+.meeting-page button {
   font-size: var(--text-lg);
 }
 

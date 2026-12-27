@@ -37,6 +37,7 @@ const timelineCal = {{ pickTimer: 0 }};
 const timelineCalAdd = (day, hour) => log.added.push([day, hour]);
 const timelineCalPick = (day) => log.picked.push(day);
 const timelineCalSetSpan = () => {{}};
+const timelineCalSpan = () => "month";
 const cell = {{ dataset: {{ calDay: "2026-11-20"{', calHour: "%s"' % hour if hour is not None else ""} }}, classList: {{ contains: (c) => c === {json.dumps(cls)} }} }};
 const handler = {_handler()};
 const event = (detail) => ({{ detail, target: {{ closest: (sel) => (sel.includes("data-cal-span") ? null : sel.startsWith("button") ? null : cell) }} }});

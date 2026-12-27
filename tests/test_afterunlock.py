@@ -171,3 +171,12 @@ def test_gentle_work_starts_with_the_unlock_and_the_rest_still_waits(monkeypatch
     assert ran == [], "nothing is read behind the lock screen"
     afterunlock.fire()
     assert done.wait(3) and ran == ["reads", "quiet", "search"]
+
+
+def test_a_test_starts_with_no_request_behind_it(request) -> None:
+    """L-general-7501: the last request's time outlived its test, and the next app start slept out the calm second."""
+    import time
+
+    afterunlock.pulse["at"] = time.monotonic()
+    request.getfixturevalue("app_state")
+    assert not afterunlock.stirring()

@@ -154,7 +154,8 @@ let engine = ["has:zebra"];
 const parseNoteQuery = () => ({{ flags: [], words: [], phrases: [], engine }});
 {_function("notes-lazy.js", "noMatchHint")}
 const line = {{ dataset: {{}}, textContent: "No notes match your filter." }};
-const box = {{ querySelector: () => line, querySelectorAll: () => [] }};
+const title = {{ dataset: {{}}, textContent: "" }}, emptyTitle = () => "", emptyButtons = () => {{}};
+const box = {{ querySelector: (what) => (what === ".empty-title" ? title : line), querySelectorAll: () => [] }};
 noMatchHint(box);
 const first = line.textContent;
 engine = [];
@@ -229,6 +230,7 @@ def test_the_dashboard_rows_show_a_table_and_a_task_as_words(content, title, res
     got = _node(f"""
 {_DOM}const stripFrontmatter = (t) => t;
 {_links()}
+{_function("shell-reminders.js", "stripBlockIds")}
 {_function("shell-reminders.js", "previewBlocks")}
 const file = null, noteSays = {{ held: () => "" }};
 const entry = {{ content: {json.dumps(content)} }};
@@ -247,6 +249,7 @@ def test_most_used_shows_no_checkbox_or_table_marks(content, wanted):
     got = _node(f"""
 {_DOM}const stripFrontmatter = (t) => t;
 {_links()}
+{_function("shell-reminders.js", "stripBlockIds")}
 {_function("shell-reminders.js", "previewBlocks")}
 const apiJson = async () => [{{ id: 1, content: {json.dumps(content)}, access_count: 4 }}];
 {_function("chat-attach.js", "noteNamePlain")}

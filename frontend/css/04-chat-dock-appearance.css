@@ -3842,6 +3842,14 @@ i.category-mark:not([data-emoji=""])::before {
    and other elements in its row arent aligned". */
 .doc-dock .seg {
   margin: 0;
+  /* Wrapped, Read sat 48px under Edit over the page (L-general-10304); the model pill gives way instead. */
+  flex-wrap: nowrap;
+}
+.doc-dock .doc-actions > :is(.doc-view-cluster) {
+  flex-shrink: 0;
+}
+.doc-dock .doc-actions > #doc-ai-model-pill {
+  min-width: 0;
 }
 
 .doc-dock .ghost.small {
@@ -5576,7 +5584,7 @@ button.ghost.tour-row:is(:focus-visible, :has(:focus-visible)) {
 .sheet-card > .confirm-actions {
   position: sticky;
   bottom: 0;
-  z-index: 1;
+  z-index: var(--layer-stuck);
   padding-block: var(--space-2);
 }
 

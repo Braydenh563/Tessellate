@@ -321,6 +321,8 @@ GAPS_TOPICS.append({
         "- A new set is due the next day.\n"
         "- Four in five or better, or every card got, waits longer: 1, 3, 7, 14, 30, then 60 days.\n"
         "- A weaker quiz comes back tomorrow.\n"
+        "## Cards from notes\n- A note's ⋯ menu, Add to review, turns its questions and definitions into cards.\n"
+        "- Find anything, Review due cards: Space shows the answer, 1 to 4 grade it, and the note's name opens the note.\n"
         "## Your sets\n- The Library card says when a set is next due.\n"
         "- Make a note private and its quizzes and decks are sealed with it, and open again with it."
     ),
@@ -416,7 +418,7 @@ GAPS_TOPICS.append({
         "## As text\n- Write [@key, p. 12] to name a page, and [-@key] when the sentence already names the author.\n"
         "- A source is one line: [@lee-2020]: Lee, Kim; Ito, Ren (2020). \"Short naps\". In Sleep, 12(3), 44-59. <https://address>.\n"
         "- Any other wording is kept and listed as typed. A cited key with no source reads key (no source yet).\n"
-        "- Citation by key puts [@key] at the cursor; Bibliography adds or refreshes the list at the end."
+        "- Citation by key puts [@key] at the cursor, and [@a; @b] reads as one citation; Bibliography adds or refreshes the list at the end."
     ),
     "badge": {"label": "Documents", "tab": "documents"},
 })
@@ -555,7 +557,7 @@ GAPS_TOPICS.extend([
             "Needle is the package Tool calling without Ollama (about {size:needle}, in Settings, Packages).\n"
             "- It is a small model that picks and fills the app's tools, with no model server.\n"
             "- It runs tools; it does not write replies.\n"
-            "- On Windows, Setup offers it too."
+            "- On Windows, Setup offers it too, and carries it, so it needs no network there."
         ),
         "badge": {"label": "Packages", "section": "extras"},
     },

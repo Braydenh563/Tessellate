@@ -136,7 +136,7 @@ def test_the_strip_is_worked_by_its_arrows_and_never_writes_over_a_draft():
 
 
 @pytest.mark.parametrize("name", [
-    "timeline-detail.js", "library-cards.js", "answer-tools.js", "beside.js", "whiteboard.js", "markdown.js", "wiring.js", "documents-preview.js",
+    "timeline-detail.js", "library-cards.js", "answer-tools.js", "beside.js", "whiteboard.js", "notes-list-late.js", "wiring.js", "documents-preview.js",
 ])
 def test_a_reader_draws_a_notes_links(name: str):
     """`renderMarkdown` leaves `[[ ]]` as typed; a reader that forgets the pass after it shows the brackets."""

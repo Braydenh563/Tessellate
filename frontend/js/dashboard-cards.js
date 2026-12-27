@@ -167,11 +167,11 @@ function noteSays(content, title) {
 noteSays.held = (entry, heading, file) => (entry.holds && !(file && entry.holds === "1 file") && !noteSays(entry.content, heading) ? entry.holds : "");
 
 //: A meeting says its own day, so it and the next one (same name, same people) are not one row twice.
-function meetingDay(entry) {
-  const meeting = entry.tags?.includes("meeting") || /^meeting$/i.test(entry.properties?.type?.[0] || "");
-  const held = meeting && !entry.is_private ? String(entry.properties?.date?.[0] || "").trim() : "";
-  const day = held ? new Date(held.replace(" ", "T").padEnd(16, "T00:00")) : null;
-  return day && !Number.isNaN(day.getTime()) ? clockOptions.day(day, { weekday: "short", day: "numeric", month: "short" }) : null;
+function meetingDay({ tags, properties, is_private }) {
+  const held = properties?.date?.[0];
+  if (is_private || !held || !(tags?.includes("meeting") || /^meeting$/i.test(properties.type?.[0]))) return null;
+  const day = new Date(String(held).replace(" ", "T").padEnd(16, "T00:00"));
+  return Number.isNaN(day.getTime()) ? null : clockOptions.day(day, { weekday: "short", day: "numeric", month: "short" });
 }
 
 function miniEntryList(body, entries, emptyText, emptyAction = null, whenOf = null) {

@@ -191,11 +191,12 @@
     //: This tab's key, a closed tab's draft moved to it.
     async claim(prefix) {
       const mine = prefix + tabId();
-      if (prefs.has(mine) || !prefs.keys(prefix).length) return mine;
+      const held = () => Object.keys(localStorage).filter((key) => key.startsWith(prefix));
+      if (prefs.has(mine) || !held().length) return mine;
       answered.clear();
       tabs?.postMessage({ ask: true });
       await new Promise((done) => setTimeout(done, 150));
-      const left = prefs.keys(prefix).filter((key) => !answered.has(key.slice(prefix.length)));
+      const left = held().filter((key) => !answered.has(key.slice(prefix.length)));
       const newest = left.sort((a, b) => prefs.json(a, {}).at - prefs.json(b, {}).at).pop();
       if (newest) prefs.set(mine, prefs.get(newest)), prefs.remove(newest);
       return mine;

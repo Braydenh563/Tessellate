@@ -19,16 +19,6 @@ renderDashboard.fresh = () => {
     && last.seen === renderDashboard.seen(dashGridShape(dashLayout())) && Date.now() - last.at < 60_000;
 };
 document.addEventListener("notebook-written", () => { renderDashboard.drawn = null; });
-//: **The grid's width is a sizing too** (L-ui-modernisation-477). The cards' own placements (`grid-column: 4 / span 1`, a
-//: row start) make implicit tracks, so a window resized from 1440 to 390 kept four columns of 28px widgets, and 2560 to
-//: 1440 kept five. The grid's box is on the sizing job with the cards; a new width lets the cards' placements go for
-//: the read (the write places them all again), and a report of the grid's height alone, the sizing's own doing, asks
-//: for nothing. The layout's saved `columns` are only read.
-sizeDashWidgets.letGo = (grid, cards) => {
-  if (grid.clientWidth !== sizeDashWidgets.width) for (const card of cards) card.style.gridArea = "";
-  sizeDashWidgets.width = grid.clientWidth;
-  return cards;
-};
 sizeDashWidgets.held = (entries, grid) =>
   Boolean(entries?.length) && entries.every((entry) => entry.target === grid) && grid.clientWidth === sizeDashWidgets.width;
 
@@ -38,6 +28,13 @@ sizeDashWidgets.held = (entries, grid) =>
 //: asks for a refresh) draws it whole.
 //: Home adapts (dash-home.js): the learned order, asked for before the first draw.
 renderDashboard.home = async () => (await lazyScript("/js/dash-home.js")) && dashLayout.home.load();
+//: A widget that paints category colours waits for them, though never past what the page itself waits.
+renderDashboard.coloured = async () => {
+  let late;
+  await Promise.race([loadCategories.first, new Promise((resolve) => { late = setTimeout(resolve, PAGE_LATE_MS); })]);
+  clearTimeout(late);
+  renderDashboard.coloured.painted = true;
+};
 renderDashboard.away = () => $("tab-dashboard")?.classList.contains("hidden") === true;
 
 async function renderDashboard({ refresh = false } = {}) {
@@ -680,8 +677,10 @@ document.fonts?.addEventListener?.("loadingdone", ({ fontfaces = [] }) => {
 //: Not before the first draw (L603): categories load while the opening render is still
 //: on its way, and that render reads the colours as it draws, so a second one only
 //: threw the first away (every widget fetched and built twice, 80 ms apart at boot).
+//: Nor before a widget has painted one (`coloured`): an automatic colour is a place on a ring as long as the
+//: categories are many, so the sky and the pies drawn ahead of them were all drawn again, on every start.
 document.addEventListener("categorycolours", () => {
-  if (!window.dashSettled) return;
+  if (!window.dashSettled || !renderDashboard.coloured.painted) return;
   if (!$("tab-dashboard")?.classList.contains("hidden")) afterFrames(renderDashboard.recolour);
 });
 

@@ -85,6 +85,10 @@
    drawn so the journal always has a today to write into; the line says which
    of "nothing happened" and "nothing loaded" this is, because an empty section
    under a date reads as a fault otherwise. */
+/* A phone's week draws all seven days: an empty one is its heading. */
+.timeline-feed[data-week] .timeline-bucket-empty {
+  display: none;
+}
 .timeline-bucket-empty {
   margin: 0 0 var(--space-4);
   padding: 0 var(--space-3);
@@ -273,7 +277,7 @@
 .timeline-row-main {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   min-width: 0;
 }
 .timeline-row-title {
@@ -735,6 +739,10 @@
   display: inline-grid;
   margin-right: var(--space-3);
   vertical-align: middle;
+}
+/* The head's word stands over the titles, past the marks' own column. */
+.timeline-sort[data-sort="title"] {
+  padding-inline-start: calc(var(--space-3) + var(--timeline-mark) + var(--space-3));
 }
 /* Which line of the note names this day, after its title. */
 .timeline-col-title > .timeline-row-snippet {
@@ -3432,6 +3440,10 @@ aside[data-resizable="1"] {
   gap: var(--space-2);
 }
 /* A line longer than a phone ends in an ellipsis, not at the card's edge. */
+/* No chip shown, no row (and no gap for one). */
+.timeline-shown:not(:has(> button:not(.hidden))) {
+  display: none;
+}
 .timeline-recall > .library-chip {
   max-width: 100%;
 }
@@ -3448,11 +3460,6 @@ aside[data-resizable="1"] {
   align-items: center;
   gap: var(--space-3) var(--space-5);
   margin: 0 0 var(--space-4);
-}
-.timeline-daystrip-name {
-  margin-inline-end: var(--space-2);
-  font-size: var(--text-sm);
-  color: var(--muted);
 }
 .timeline-daystrip-head {
   display: flex;
@@ -3485,6 +3492,14 @@ aside[data-resizable="1"] {
 }
 .timeline-daystrip-label .ph {
   color: var(--muted);
+}
+/* Quiet like the month beside it: filled and ringed, "Any year" read as the one control pressed in a row at rest. */
+.timeline-daystrip-head .select-shell > .select-opener:not(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: none;
+  box-shadow: none;
+}
+.timeline-daystrip-head .select-shell > .select-opener:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: var(--ghost-btn-bg);
 }
 /* The year menu (INBOX 842): a quiet select beside the month, in the head's
    own run, so the years take no row of their own. A strip is a bar, so it is the bar's select (07-whiteboard-misc.css). */
@@ -3540,6 +3555,10 @@ aside[data-resizable="1"] {
 .timeline-days .timeline-day.ghost.small:hover,
 .timeline-days .timeline-day.ghost.small:is(:focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg);
+}
+/* The day the list was sent to. */
+.timeline-days .timeline-day.ghost.small[aria-pressed="true"] {
+  background: var(--accent-soft);
 }
 .timeline-day-name {
   font-size: var(--text-sm);
@@ -3617,8 +3636,7 @@ aside[data-resizable="1"] {
     flex: 1 1 9rem;
     max-width: none;
   }
-  .dock[data-dock-name="timeline"] :where(.dock-menu):is(.dock-menu, #timeline-filter-clear),
-  .dock[data-dock-name="timeline"] #timeline-filter-clear {
+  .dock[data-dock-name="timeline"] .dock-menu {
     order: 1;
   }
   .dock[data-dock-name="timeline"] #timeline-jump-today {
@@ -3649,8 +3667,12 @@ aside[data-resizable="1"] {
     gap: var(--space-2) var(--space-5);
     margin-bottom: var(--space-2);
   }
-  .timeline-daystrip-name {
+  /* The day's page is offered once a day is pressed: at rest the head's one row is full. */
+  .timeline-day-page:not(.is-picked) {
     display: none;
+  }
+  .timeline-day-page {
+    flex: 1 1 100%;
   }
   /* Room to scroll the last row clear of the floating Today button. */
   #timeline-scroll {

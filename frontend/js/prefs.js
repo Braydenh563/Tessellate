@@ -149,10 +149,6 @@ const prefs = {
     else if (!shut || !globalThis.keepWords) prefs.set(key, text);
     if (shut || globalThis.keepWords?.read) globalThis.keepWords?.(key, text, shut);
   },
-  //: Every stored key that starts with `prefix`.
-  keys(prefix) {
-    return Object.keys(prefsStore()).filter((key) => key.startsWith(prefix));
-  },
   remove(key) {
     prefs.writes += 1;
     try {
@@ -195,7 +191,13 @@ clockOptions.day = (when, options) => {
   if (!when) return "";
   //: Only beside a date: a weekday alone read "2026 Wednesday" in early January.
   const far = (options.day || options.month) && when.getFullYear() !== new Date().getFullYear();
-  return when.toLocaleString(undefined, { ...options, ...(far ? { year: "numeric" } : {}), ...(options.hour ? clockOptions() : {}) });
+  const said = { ...options, ...(far ? { year: "numeric" } : {}), ...(options.hour ? clockOptions() : {}) };
+  //: The formatter is kept: `toLocaleString` makes one a call, fifty times the cost of using it (37 ms of the 77
+  //: that drew 212 reminders went on it). By the day's own distance from UTC as well, so a laptop taken abroad still reads right.
+  const kept = (clockOptions.day.kept ??= new Map());
+  const key = `${when.getTimezoneOffset()}${JSON.stringify(said)}`;
+  if (!kept.has(key)) kept.set(key, new Intl.DateTimeFormat(undefined, said));
+  return Number.isNaN(when.getTime()) ? String(when) : kept.get(key).format(when);
 };
 
 //: `clockOptions.day` for a list that writes hundreds of dates: the two
@@ -477,6 +479,6 @@ const { resizeNextFrame, onViewportResize, observeSize } = (() => {
 
 //: A deleted meeting takes its unsent words.
 globalThis.document?.addEventListener("notebook-written", (e) => {
-  const id = /^DELETE\/entries\/(\d+)(\/p|$)/.exec(e.detail)?.[1];
-  if (id) prefs.keys(`meeting-draft:${id}@`).forEach(prefs.remove);
+  const id = /E.entries.(\d+)(.p|$)/.exec(e.detail)?.[1];
+  if (id) for (const key in localStorage) if (key.startsWith(`meeting-draft:${id}@`)) prefs.remove(key);
 });

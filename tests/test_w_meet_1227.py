@@ -77,7 +77,7 @@ def test_a_carried_over_agenda_line_is_not_a_day_waiting_for_a_reminder(client) 
 def test_a_first_escape_in_a_box_with_words_stays_on_the_meeting() -> None:
     """Source text: L-general-12250, Escape in Add a decision closed the whole meeting."""
     page = (JS_DIR / "meetings-page.js").read_text(encoding="utf-8")
-    assert '(event.key === "Escape" && input.value.trim())' in page
+    assert 'event.stopImmediatePropagation();\n    input.commit();\n  }, true);' in page
 
 
 #: Hub 24's review of ad1210a3: drafts were plain text, one key for every space and every tab.
@@ -85,7 +85,8 @@ _DRAFTS = """
 const stored = new Map(), tabStore = new Map();
 const prefs = { has: (k) => stored.has(k), get: (k, f) => stored.get(k) ?? f, set: (k, v) => stored.set(k, v),
   setJSON: (k, v) => stored.set(k, JSON.stringify(v)), json: (k, f) => (stored.has(k) ? JSON.parse(stored.get(k)) : f),
-  remove: (k) => stored.delete(k), keys: (p) => [...stored.keys()].filter((k) => k.startsWith(p)) };
+  remove: (k) => stored.delete(k), };
+const localStorage = new Proxy({}, { ownKeys: () => [...stored.keys()], getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }) });
 const sessionStorage = { getItem: (k) => tabStore.get(k) ?? null, setItem: (k, v) => tabStore.set(k, v) };
 let shut = false, space = "default";
 const spacesCache = [{ id: "default" }, { id: "p", is_private: true }];

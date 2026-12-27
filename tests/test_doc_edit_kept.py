@@ -37,16 +37,20 @@ def test_kept_at_unload_and_on_a_refused_save_and_dropped_by_a_landed_one():
     assert "offerKeptDocEdit(doc);" in _function(source, "async function openDocument(id) {")
 
 
+KEPT_PARTS = ("function dropKeptDocEdit(all, place) {", "function docKeptPlaces(all, id) {", "function offerKeptCopy(doc, kept, place) {")
+
+
 def _run(kept: dict | None, doc: dict, *, dirty: bool = True, extra: str = "") -> dict:
     source = documents_text()
     parts = [
         _function(source, "function docKeptDrafts() {"),
         _function(source, "function docThisWindow() {"),
-        _function(source, "function adoptKeptDocEdit(id) {"),
+        _function(source, "function adoptKeptDocEdit(place) {"),
         _function(source, "function docStoreDrafts(all, kept) {"),
         _function(source, "function keepDocEditLocally() {"),
         _function(source, "function forgetDocEditLocally(id, landed) {"),
         _function(source, "function offerKeptDocEdit(doc) {"),
+        *(_function(source, head) for head in KEPT_PARTS),
     ]
     script = (
         """
@@ -148,3 +152,20 @@ def test_a_save_that_lands_keeps_the_words_another_window_could_not_save():
     assert got["kept"] is None
     got = _run(None, doc, extra='forgetDocEditLocally(7, "Passport. Charger. More.");')
     assert got["kept"] is None
+
+
+@needs_node
+def test_two_windows_unsaved_words_in_one_document_are_both_kept_and_both_offered():
+    """L-general-10102: the second window to close wrote over the first one's words."""
+    doc = {"id": 7, "title": "Packing list", "content": "Passport."}
+    theirs = {"id": 7, "title": "Packing list", "content": "from the other window", "by": "other"}
+    got = _run(theirs, doc, extra="toasts.length = 0; docDirty = false; offerKeptDocEdit(currentDoc);")
+    assert sorted(one["content"] for one in got["all"].values()) == ["Passport. Charger.", "from the other window"]
+    assert [t[0] for t in got["toasts"]] == [
+        "Your unsaved changes to “Packing list” were kept.",
+        "Your unsaved changes to “Packing list” in another window were kept.",
+    ]
+    # This window's save drops its own copy alone; the same words in both are one copy.
+    got = _run(theirs, doc, extra='forgetDocEditLocally(7, "Passport. Charger.");')
+    assert [one["content"] for one in got["all"].values()] == ["from the other window"]
+    assert len(_run({**theirs, "content": "Passport. Charger."}, doc)["all"]) == 1

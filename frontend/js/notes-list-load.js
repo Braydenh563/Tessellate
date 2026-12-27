@@ -9,10 +9,26 @@ skeletonPlace.scrolled = (el) => {
   for (let p = el.parentElement; p; p = p.parentElement) by += p.scrollTop;
   return by;
 };
+//: Read off the layout, not the rectangles: a dialog still scaling in reads those short (9px on Skills). A line said
+//: once (`data-passing`) is left out: remembered, it put the next placeholders under where their rows came.
 skeletonPlace.lead = (container) => {
   const page = container.closest("[id^='library-view-'], .settings-section, .tab-page, .modal-card");
-  const from = (el) => el.getBoundingClientRect().top + skeletonPlace.scrolled(el);
-  return page ? Math.round(from(container) - from(page)) : 0;
+  if (!page) return 0;
+  const from = (el) => {
+    let top = 0;
+    for (let p = el; p; p = p.offsetParent) top += p.offsetTop + (p.offsetParent?.clientTop || 0);
+    return top;
+  };
+  const at = from(container);
+  let lead = at - from(page);
+  for (const line of page.querySelectorAll("[data-passing]")) {
+    if (!line.offsetHeight || from(line) >= at) continue;
+    let next = line.nextElementSibling;
+    while (next && !next.offsetHeight) next = next.nextElementSibling;
+    //: The room it took, its margin or its parent's gap included.
+    lead -= next ? next.offsetTop - line.offsetTop : line.offsetHeight;
+  }
+  return Math.round(lead);
 };
 
 //: A list has a shape for each way it is drawn: each width and density, cards or rows, and each Library sub-tab.
@@ -58,7 +74,12 @@ const ENTRIES_PAGE_SIZE = 200;
 //: before anything drew, and the 46 rows a window keeps are all a first paint shows. The rest waits for an
 //: idle moment (`notesListIdle`), so the tab's first frames are the list's alone.
 const ENTRIES_FIRST_PAGE = 50;
-const notesListIdle = () => new Promise((done) => (window.requestIdleCallback ? requestIdleCallback(done, { timeout: 1500 }) : setTimeout(done, 0)));
+//: `curtained`: the curtain lifted on page one, so the next one waits for the lift. Fetched beside the dashboard's
+//: own reads the two held each other up (2,000 notes: 1.77 s to the page, 1.26 s with the rest held).
+const notesListIdle = async (curtained) => {
+  if (curtained) await new Promise((go) => pageArrives.after(go));
+  return new Promise((done) => (window.requestIdleCallback ? requestIdleCallback(done, { timeout: 1500 }) : setTimeout(done, 0)));
+};
 
 //: **A note's filter words, folded once** (L-ui-modernisation-336): each keystroke lowercased every
 //: note's text, tags and categories again. Kept per row object and rebuilt when what it was folded
@@ -218,7 +239,7 @@ async function _loadEntries() {
     //: response's total says how much is left, so one more request (up to the server's own page, 1000) fetches
     //: it. A notebook past 1,200 still pages, in thousands.
     const want = first ? ENTRIES_FIRST_PAGE : Math.min(1000, Math.max(ENTRIES_PAGE_SIZE, total - offset));
-    if (!first) await notesListIdle();
+    if (!first) await notesListIdle(entriesEarly.lifted);
     if (generation !== _entriesLoadGeneration) return; // superseded while it waited
     //: The rows behind the first page leave their links and offers out (`light`, half the answer): a card reads its own (`answerFilingOffer.rest`).
     const response = await api(`/entries?limit=${want}${after}&preview=300${light}${NOTE_CARD_WHOLE}`);

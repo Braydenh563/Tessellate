@@ -15,5 +15,5 @@ def test_the_arriving_page_takes_focus_after_the_frame_not_inside_the_switch():
     block = TABS[TABS.index("function focusArrivingPage(name) {") :][:500]
     assert "afterFrames(() => setTimeout(() => {" in block
     # Checked again then: a field focused meanwhile keeps it, and a tab left meanwhile is not pulled back.
-    assert 'prefs.get("activeTab", null) !== name' in block
+    assert 'prefs.get("activeTab") !== name' in block  # unset reads as "", which no tab is named
     assert block.index("afterFrames(") < block.index("focus({ preventScroll: true })")

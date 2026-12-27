@@ -57,8 +57,8 @@ def test_enter_adds_a_line_and_pasted_lines_are_one_each() -> None:
     code = lists + ADD_FIELD + _block("function addField(label, placeholder, add,", "\n  }\n")
     call = (
         'const got = []; const field = addField("Add", "Add", (text) => got.push(text));'
-        ' field.value = "  Ship  "; field.on.keydown({ key: "Enter", preventDefault() {}, stopPropagation() {} });'
-        ' field.on.keydown({ key: "Enter", preventDefault() {}, stopPropagation() {} });'
+        ' field.value = "  Ship  "; field.on.keydown({ key: "Enter", preventDefault() {} });'
+        ' field.on.keydown({ key: "Enter", preventDefault() {} });'
         ' field.on.paste({ clipboardData: { getData: () => "- one\\n2. two\\n\\n- [ ] three" }, preventDefault() {} });'
         " return new Promise((done) => setTimeout(() => done({ got, left: field.value }), 0));"
     )
@@ -127,7 +127,7 @@ def _drafts_js() -> str:
     return (
         "const stored = {}; const prefs = { has: (k) => k in stored, get: (k, d) => stored[k] ?? d, set: (k, v) => (stored[k] = v),"
         " json: (k, d) => (k in stored ? JSON.parse(stored[k]) : d), setJSON: (k, v) => (stored[k] = JSON.stringify(v)),"
-        " remove: (k) => delete stored[k], keys: (p) => Object.keys(stored).filter((k) => k.startsWith(p)) };"
+        " remove: (k) => delete stored[k] }; const localStorage = stored;"
         " const sessionStorage = { getItem: () => 't', setItem() {} }; const BroadcastChannel = undefined;"
         " const spacesCache = []; const activeSpaceId = () => 'default'; const ensureModule = async () => {};"
         " const heldFilesKeep = { scope: async () => 'vault', seal: async (text) => ({ box: Buffer.from(text).toString('base64') }),"
