@@ -73,7 +73,7 @@ _ASIDE = {"its"} | frozenset(study.content_stems(
     "now new move moves moved moving push pushed pushes put back forward brought bring shift shifts shifted slip slips slipped reschedule rescheduled "
     "postpone postponed delay delayed delays change changes changed changing instead swapped have has had need needs will would should could must get gets "
     "got going goes went gone rise rises rose risen increase increased increases drop drops dropped reduced cut set say says said tell told ask asked "
-    "rang ring call called calling email emailed confirm confirmed think agreed decided due today tomorrow tonight week weeks month months year years day days "
+    "fell through rang ring call called calling email emailed confirm confirmed think agreed decided due today tomorrow tonight week weeks month months year years day days "
     "date time morning afternoon evening cancelled canceled cancel off happening longer happen start starts started end ends finally actually sorry also still "
     "again original originally just until till later earlier first last next see let lets rough roughly about around extra plus total want wants wanted please"
 ))
@@ -259,13 +259,18 @@ class _Book:
             for n, now in facts:
                 for other in _could_name(now, lowered):
                     for was in read(other):
-                        if now.kind == BACK:
-                            if was.kind == OFF and _later(now, was) and supersede._owners(was.clause) == supersede._owners(now.clause) and _one_thing(was, now, self):
-                                self._pairs.setdefault(number, {}).setdefault(other.id, []).append((n, Change(BACK, was, now)))
-                        elif was.kind != OFF and _later(now, was) and _replaces(was, now, self):
-                            self._pairs.setdefault(number, {}).setdefault(other.id, []).append((n, Change(now.kind, was, now)))
-                        elif now.restores and _later(now, was) and _takes_back(was, now, self):
-                            self._pairs.setdefault(number, {}).setdefault(other.id, []).append((n, Change(BACK, was, now)))
+                        if kind := self._does(now, was):
+                            self._pairs.setdefault(number, {}).setdefault(other.id, []).append((n, Change(kind, was, now)))
+
+    def _does(self, now: Fact, was: Fact) -> str:
+        """What the later `now` does to `was`: changes it (the kind of change), takes it back (`BACK`), or "" for nothing."""
+        if not _later(now, was):
+            return ""
+        if now.kind == BACK:
+            return BACK if _lifts_off(was, now, self) else ""
+        if was.kind != OFF and _replaces(was, now, self):
+            return now.kind
+        return BACK if now.restores and _takes_back(was, now, self) else ""
 
     @property
     def notes(self) -> list[Note]:
@@ -295,21 +300,26 @@ class _Book:
                 key = (was.note.id, was.place, was.kind, was.phrase)
                 if change.kind == BACK:
                     #: A call-off lifted is found by the line that called it off.
-                    if was.kind == OFF:
-                        key = (was.note.id, was.place, OFF)
-                    if key not in stands or _later(change.now, stands[key]):
-                        stands[key] = change.now
-                    continue
-                #: "The recital on 29 December is off", said of the day it has already left, leaves the move standing.
-                if key in found and found[key].kind == DATE and change.kind == OFF and change.now.value and change.now.value.date() == was.value.date():
-                    continue
-                if key not in found or _later(change.now, found[key].now):
-                    found[key] = change
+                    _newest_of(stands, (was.note.id, was.place, OFF) if was.kind == OFF else key, change.now)
+                elif not (key in found and _leaves_the_move(found[key], change)):
+                    if key not in found or _later(change.now, found[key].now):
+                        found[key] = change
         kept = (c for key, c in found.items() if (key not in stands or _later(c.now, stands[key])) and not _lifted(c, stands))
         return sorted(kept, key=lambda c: (c.now.at, c.now.note.id, c.was.at))
 
     def _in_order(self, notes: Iterable[int]) -> list[int]:
         return sorted(notes, key=lambda number: self.rows[number].place)
+
+
+def _newest_of(stands: dict[tuple, Fact], key: tuple, said: Fact) -> None:
+    if key not in stands or _later(said, stands[key]):
+        stands[key] = said
+
+
+def _leaves_the_move(held: Change, change: Change) -> bool:
+    """"The recital on 29 December is off", said of the day it has already left, leaves the move standing."""
+    off = change.kind == OFF and change.now.value
+    return held.kind == DATE and bool(off) and change.now.value.date() == change.was.value.date()
 
 
 def _lifted(change: Change, stands: dict[tuple, Fact]) -> bool:
@@ -574,6 +584,10 @@ def _called_off(was: Fact, now: Fact, book: _Book) -> bool:
     return was.value.date() >= now.at.date() and (now.value is None or now.value.date() == was.value.date()) and _one_thing(was, now, book)
 
 
+def _lifts_off(was: Fact, now: Fact, book: _Book) -> bool:
+    return was.kind == OFF and supersede._owners(was.clause) == supersede._owners(now.clause) and _one_thing(was, now, book)
+
+
 def _takes_back(was: Fact, now: Fact, book: _Book) -> bool:
     """"Vet visit is back on 6 January": the day `was` gave, said again of the same thing and the same person's."""
     same = was.kind == now.kind == DATE and was.turn == now.turn and was.value.date() == now.value.date()
@@ -685,18 +699,18 @@ class Ledger:
         """The notes whose day this one moved to `day`: a reminder of theirs set for it is this day's too."""
         return [c.was.note.id for c in self.of.get(note_id, ()) if c.kind == DATE and c.now.note.id == note_id and c.now.value.date() == day and c.key not in no]
 
-    def gone_days(self, no: set[str]) -> dict[int, dict[date, list[tuple[str, frozenset[str]]]]]:
+    def gone_days(self, no: set[str]) -> dict[int, dict[date, moved_line.Gone]]:
         """What a list of what is coming must leave out of each note's days: the thing moved away from or called off
-        (there also on the line that calls it off), as `moved_line.still` takes it."""
-        out: dict[int, dict[date, list]] = {}
+        (there also on the line that calls it off)."""
+        out: dict[int, dict[date, moved_line.Gone]] = {}
         for change in self.changes:
             if change.kind not in (DATE, OFF) or change.key in no:
                 continue
             was, now = change.was, change.now
             day = was.value.date()
-            out.setdefault(was.note.id, {}).setdefault(day, []).append((was.said, was.about))
+            out.setdefault(was.note.id, {}).setdefault(day, moved_line.Gone()).append((was.said, was.about))
             if change.kind == OFF and now.value:
-                out.setdefault(now.note.id, {}).setdefault(now.value.date(), []).append((now.said, now.about or was.about))
+                out.setdefault(now.note.id, {}).setdefault(now.value.date(), moved_line.Gone()).append((now.said, now.about or was.about))
         return out
 
     def holds_more(self, change: Change) -> bool:

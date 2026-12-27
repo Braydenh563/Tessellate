@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Fixed: a plan is called off or taken back only when a note plainly says so, not when it is denied, quoted, wished or conditional.
+- Fixed: a day moved or called off takes only that thing out of the week; anything else on the same day or line stays.
+- Fixed: "choir practice is back on" with no day undoes the call-off, and a thing to be got back stays open when it went back to someone else.
 - Fixed: a day taken back ("the vet visit is back on 6 January after all") is the day Chat gives, and a call-off taken back no longer counts.
 - Fixed: "what am I doing this week" leaves out a day a later note moved or called off.
 - Fixed: a thing to be got back is done when a note says it was dropped or brought back.

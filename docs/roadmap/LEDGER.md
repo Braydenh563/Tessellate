@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 1 | 0 | 0 | 7 | 1 |
-| chat | 0 | 12 | 3 | 1 | 21 | 15 |
+| chat | 0 | 13 | 3 | 1 | 21 | 16 |
 | whiteboard | 0 | 4 | 0 | 0 | 2 | 4 |
 | documents | 0 | 4 | 0 | 0 | 2 | 4 |
 | mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 3 | 0 | 0 | 3 | 3 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
 | general | 0 | 49 | 9 | 0 | 16 | 58 |
-| all | 0 | 91 | 17 | 1 | 96 | 108 |
+| all | 0 | 92 | 17 | 1 | 96 | 109 |
 
 ## Dispatch
 
@@ -70,6 +70,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-7402** `chat` open, M: Answer trends and vague gaps over the tables. From composer worker, 2026-12-26. Evidence: 'are my notes getting longer', 'how do my goals compare', 'what are my notes missing', 'who do i have more details for', 'longest title' are not read; '3 random notes' gives one Also unread 2026-12-26: writing more or less each month, which goal is furthest along, what is incomplete; "longest title" is answered by words.
 - [ ] **L-chat-7963** `chat` partly, M: Saying it is done ticks it: a told deed offers Mark it done?, tick off X finds promises too. From hub B 2026-12-26 (owner: comply to absolutely any request); named L-chat-7913 in the brief, a number another branch's range holds. Evidence: ai/told_facts.py, ai/task_acts.py read_complete: 'I called the vet' with that plan open only offers a note; 'tick off send Priya the budget' says no open task. Built 2026-12-26: the offer, the tick everywhere, Undo (ai/told_done.py, ai/open_jobs.py, ai/open_needs.py). Still missing, from a blind test: (1) taking it back in plain words ("actually no, I haven't renewed it yet, put it back", "I haven't returned the books after all") does not reopen a job marked done; (2) a plan or promise marked done shows no mark on its note, only a tick box does; (3) "how much did I spend?" after a question about a person takes that question as its subject ("no amounts spent on about ... eat the noodles"), and so does "what do I still need to pack?"; (4) a job with no verb gets "Remind me to tent tomorrow"; (5) "undo that" after another turn undoes the older act without saying which
 - [ ] **L-chat-11200** `chat` open, M: Chat's spelling fix turns the right verb 'lend' into 'lent'. From w-composer6 60-question compare. Evidence: no model, 'how much did I lend Tom?' opens 'I took that to mean how much did I lent Tom'; same on claude/hub-1219-ledger
+- [ ] **L-chat-11250** `chat` open, S: A thing called a quiz is asked about as a date, not as an act. From w-moved2 1227. Evidence: src/tessellate/api/chat_extra.py:184: 'When is the quiz night?' after a move answers the old day (quiz is read as an act); same before this branch
 
 ## whiteboard
 - [ ] **L-whiteboard-10200** `whiteboard` open, S: A canvas group's and line's colours are lost on the way in or out. From blind-tester-roam8-1227. Evidence: src/tessellate/entry/vault_export.py canvas(): group colour 5 and an edge colour 4 were gone from the exported canvas

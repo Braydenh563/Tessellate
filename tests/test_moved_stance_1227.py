@@ -6,7 +6,7 @@ from datetime import datetime
 
 import pytest
 
-from tessellate.ai import moved_on, promises
+from tessellate.ai import moved_line, moved_on, promises, study
 from tessellate.core.database import Entry
 from tests._clock import SUITE_NOW, pin_clock
 from tests.test_moved_on import _notes
@@ -73,7 +73,8 @@ def _changes(*said):
 
 def _post(client, *notes):
     for note in notes:
-        assert client.post("/entries", json={"content": note}).status_code == 201
+        made = client.post("/entries", json={"content": note})
+        assert made.status_code == 201
 
 
 @pytest.mark.parametrize(
@@ -108,3 +109,12 @@ def test_a_thing_is_back_only_when_it_came_to_me(session, said, done):
         session.add(Entry(content=content, created_at=SUITE_NOW))
         session.commit()
     assert any("kayak" in p.what for p in promises.Ledger(session).of("open")) is not done
+
+
+def test_a_part_with_another_day_leaves_with_what_moved():
+    line = "Train to York on 31 December, back 4 January"
+    assert moved_line.still(line, [(line, frozenset(study.content_stems("train York")))]) is None
+
+
+def test_the_words_that_call_off_are_not_the_thing():
+    assert _changes("Sack race on 30 December", "The sack race fell through")

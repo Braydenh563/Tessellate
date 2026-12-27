@@ -15,6 +15,13 @@ _WHEN = frozenset(study.content_stems(
 ))
 
 
+_DATE = re.compile(r"\b(\d{1,2})(?:st|nd|rd|th)? (?:of )?(jan|feb|mar|apr|may|june?|july?|aug|sep|oct|nov|dec)", re.I)
+
+
+def _dated(parts: list[str]) -> set[tuple[str, str]]:
+    return {(day, month[:3].lower()) for part in parts for day, month in _DATE.findall(part)}
+
+
 def _things(text: str) -> set[str]:
     return {w for w in study.content_stems(text) if w not in _WHEN and not w[0].isdigit()}
 
@@ -28,22 +35,27 @@ def _without(text: str, about: frozenset[str], whole: bool) -> str | None:
     pieces = _JOINTS.split(text)
     parts, joints = pieces[::2], pieces[1::2]
     hit = {n for n, part in enumerate(parts) if _about_it(part, about)}
-    others = [n for n, part in enumerate(parts) if n not in hit and _things(part)]
+    lost = _dated([parts[n] for n in hit])
+    #: "31 December, back 4 January": what names only another day is not this day's to keep.
+    others = [n for n, part in enumerate(parts) if n not in hit and _things(part) and not (lost and _dated([part]) and not _dated([part]) & lost)]
     if not hit:
         #: A list cuts a line at "and", so a part of it that does not name what moved is another thing's.
         return None if whole and len(others) <= 1 else text
     if not others:
         return None
-    out = ""
-    joint = ""
+    return _rejoined(parts, joints, hit)
+
+
+def _rejoined(parts: list[str], joints: list[str], hit: set[int]) -> str | None:
+    """The parts not `hit`, each with the joint that was before it; a colon stays where it opened the line."""
+    out, joint = "", ""
     for n, part in enumerate(parts):
+        after = joints[n] if n < len(joints) else ""
         if n in hit:
-            #: "29 December: vet, then cake" keeps the colon and loses the ", then ".
+            joint = joint if joint.startswith(":") else after
             continue
         out += (joint if out else "") + part
-        joint = joints[n] if n < len(joints) else ""
-        if n + 1 in hit and not joint.startswith(":"):
-            joint = joints[n + 1] if n + 1 < len(joints) else ""
+        joint = after
     return out.strip(" ,;:.") or None
 
 
@@ -59,3 +71,15 @@ def still(line: str, gone: list[tuple[str, frozenset[str]]]) -> str | None:
             return None
         line = left
     return line
+
+
+class Gone(list):
+    """What left one note's day: `(sentence, about)` of each change."""
+
+    def still(self, line: str) -> str | None:
+        return still(line, self)
+
+    def takes(self, whole: str) -> bool:
+        """Whether a note that is one thing on that day (a meeting's) is what left."""
+        named = _things(whole)
+        return any(about <= named for _, about in self)
