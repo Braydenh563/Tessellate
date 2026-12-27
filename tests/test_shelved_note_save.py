@@ -21,3 +21,6 @@ def test_a_kept_edit_of_a_binned_or_purged_note_has_a_way_back():
     js = (JS_DIR / "note-edit-kept.js").read_text(encoding="utf-8")
     assert "?deleted=true`, { silent: true }" in js
     assert '"Restore and open"' in js and '"Save as a new note"' in js
+    #: Gone for good is only a plain 404, and then the words are offered, never dropped.
+    assert "if (gone.status !== 404) return;" in js
+    assert "if (!note ||" not in js

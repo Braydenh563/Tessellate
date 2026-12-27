@@ -107,8 +107,13 @@
     } catch (error) {
       if (error.isLockout) keptEdit.awaitsUnlock = true;
       if (error.isLockout || error.status !== 404) return;
-      note = await apiJson(`/entries/${kept.id}?deleted=true`, { silent: true }).catch(() => null);
-      binned = Boolean(note);
+      try {
+        note = await apiJson(`/entries/${kept.id}?deleted=true`, { silent: true });
+        binned = true;
+      } catch (gone) {
+        //: Only a plain "not there" says the note is gone for good; any other failure asks again later.
+        if (gone.status !== 404) return;
+      }
     }
     if (kept.sealed) {
       const held = await heldDraft(`note:${kept.id}`);
@@ -123,7 +128,8 @@
     const keptText = withTitle(String(kept.content || "").trim(), kept.title);
     //: The form holds a typed note's block aside, so a kept body is the note's
     //: text after its block.
-    if (!note || keptText === note.content || (note.content.startsWith("---") && note.content.endsWith(`\n${keptText}`))) {
+    const saved = note && (keptText === note.content || (note.content.startsWith("---") && note.content.endsWith(`\n${keptText}`)));
+    if (saved || (!note && !keptText)) {
       forgetNoteEditLocally();
       return;
     }
