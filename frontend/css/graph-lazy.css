@@ -1502,6 +1502,7 @@
 .story-mode-btn:is(:hover, :focus-visible, :has(:focus-visible)) {
   --button-ground: var(--accent-surface-hover);
   text-decoration: none;
+}
 
 /* --- the Layout picker's scenes (graph-scene-menu.js) -----------------------
    A choice among pictures: the group's label over a grid of the select's own

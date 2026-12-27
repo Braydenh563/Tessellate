@@ -33,7 +33,8 @@ def test_a_word_file_converted_in_the_browser_is_checked_too(client):
     made = client.post("/documents", json={"title": "Plan", "content": "Body of plan", "file_type": "md"}).json()
     again = client.post("/documents", json={"title": "Plan", "content": "Body of plan", "file_type": "md", "imported": True}).json()
     assert again["already_here"]["id"] == made["id"]
-    assert client.post("/documents", json={"title": "Plan", "content": "Body of plan"}).json()["already_here"] is None
+    first = client.post("/documents", json={"title": "Plan", "content": "Body of plan"}).json()
+    assert first["already_here"] is None
 
 
 def test_a_document_with_pictures_is_the_same_only_with_the_same_pictures(client):

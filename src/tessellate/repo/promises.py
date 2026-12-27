@@ -62,13 +62,9 @@ def notes(session: Session, space: str | None = None) -> list:
     """`(id, content, created_at, archived_at, edited_at)` of every note a promise can be read from, oldest first: not binned,
     private, a board or a draft. An archived note is here because it can still settle a promise. `space` keeps
     to one space's notes, for a reminder's brief in the all view."""
-    return list(
-        session.execute(
-            select(Entry.id, Entry.content, Entry.created_at, Entry.archived_at, Entry.edited_at)
-            .where(*_readable(space))
-            .order_by(Entry.created_at, Entry.id)
-        )
-    )
+    rows = session.execute(select(Entry.id, Entry.content, Entry.created_at, Entry.archived_at, Entry.edited_at).where(*_readable(space)))
+    #: Put in order here: every row is read whichever way, and the database would sort the notes' words along with them.
+    return sorted(rows, key=lambda row: (row.created_at, row.id))
 
 
 def saved_pages(session: Session) -> set[int]:
