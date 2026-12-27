@@ -116,10 +116,6 @@ def newest_texts(session: Session, category_id: int, limit: int, chars: int) -> 
     )
 
 
-def live_note_count(session: Session, category_id: int) -> int:
-    return session.scalar(select(func.count(Entry.id)).where(Entry.category_id == category_id, Entry.is_deleted.is_(False))) or 0
-
-
 def note_ids(session: Session, category_id: int) -> list[int]:
     """Every note filed under it, binned ones included when the caller asks for them."""
     return list(session.scalars(select(Entry.id).where(Entry.category_id == category_id)))

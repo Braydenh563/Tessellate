@@ -4,6 +4,8 @@ import io
 import threading
 import zipfile
 
+from tests._clock import SUITE_NOW, pin_clock
+
 NOTES = {"vault/One.md": "first note\n", "vault/sub/Two.md": "---\ntags: [a]\n---\nsecond note\n"}
 PICTURE = ("vault/attachments/p.png", b"\x89PNG\r\n\x1a\n" + b"0" * 32)
 
@@ -65,10 +67,11 @@ def _binned(client) -> int:
     return len(client.get("/bin").json()["rows"].get("note", []))
 
 
-def test_restore_all_goes_past_the_page_the_library_lists_and_is_one_undo(client, session) -> None:
+def test_restore_all_goes_past_the_page_the_library_lists_and_is_one_undo(client, session, monkeypatch) -> None:
     """The bin was listed 200 at a time and the press stopped there. It is one request now (`/bin/restore-all`)."""
     from tessellate.core.database import Entry, utcnow
 
+    pin_clock(monkeypatch, SUITE_NOW)
     session.add_all(Entry(content=f"note {i}", is_deleted=True, deleted_at=utcnow()) for i in range(230))
     session.commit()
     back = client.post("/bin/restore-all").json()

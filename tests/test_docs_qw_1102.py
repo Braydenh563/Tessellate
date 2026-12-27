@@ -386,4 +386,4 @@ def test_a_purged_board_takes_its_embeds_histories_too():
 def test_dx11_every_purge_path_forgets_what_this_device_kept():
     # One item (the Library menu), the bulk delete, the bin's reader and emptying the bin.
     assert LIBRARY.count("undoStoreClear.purged(") == 4
-    assert "for (const item of binned) undoStoreClear.purged(binRoutes(item).noun, item.id);" in LIBRARY
+    assert "for (const [kind, ids] of Object.entries(binned)) for (const id of ids) undoStoreClear.purged(kind, id);" in LIBRARY

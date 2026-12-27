@@ -28,7 +28,6 @@ SEALED_CALL = re.compile(r"\bsealed_files\.|\bunsealed\(|\bsealed_aware\(")
 #: sealed file because it has no key (a background pass).
 THROUGH = {
     "repo/documents.py::_picture_bytes",
-    "api/document_files.py::stored",
     "api/app.py::_sweep_sealed_leftovers",
     "api/chat_attach.py::_attached_files",
     "api/chat_attach.py::_attached_media_files",
@@ -117,7 +116,6 @@ HANDS_ON = {
 
 #: Names, sizes on disk, deletes, moves or folders; no bytes are read.
 PATHS_ONLY = {
-    "api/document_files.py::_stored": "makes the folder; `stored` in it writes each picture through sealed_files",
     "api/document_bundle.py::_discard": "unlinks a picture it stored a moment ago",
     "ai/docreader.py::_uploads_path": "resolves the contained path; `_read_and_store` reads it through sealed_files",
     "ai/captions.py::begin": "names the spool; `_hear` appends to it sealed in a private space (L-world-class-670)",
