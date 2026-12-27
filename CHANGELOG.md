@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A note with no category says nothing could file it yet and offers Move to a category, not "another" one.
 - The Notes sidebar ends with Bin, one press to what you have binned.
 - Find names a note that has no title by its first words, without [[link]] brackets, and says "matched the first line" instead of "matched the title".
 - On a phone, Save changes keeps the notes list where you were, on the note you edited; it jumped to the top.
