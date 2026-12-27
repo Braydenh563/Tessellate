@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Documents, Live view: Up from the first line, Ctrl+A and Backspace stop at the words; properties no longer open as raw front matter.
+- A table's column handles no longer stand over the sentence straight above it.
+- The word suggestion list closes when the caret leaves it (a click, arrows, Home, moving between table cells).
 - Word files with tracked changes keep their code blocks, with the language and the indents, when they are brought in.
 - Asking which key opens the command palette answers with the one key.
 - Starting without a password no longer waits for the tidy-up's warm-up: ready in about 0.55 s on an empty notebook, from 0.98.
