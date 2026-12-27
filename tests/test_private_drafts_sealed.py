@@ -9,6 +9,7 @@ marker with the id now and the server seals the words (`held`, /kept-words) unti
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -118,6 +119,8 @@ def _notes(steps: str, held: dict | None = None, note: dict | None = None) -> di
         + 'const NOTE_EDIT_KEPT = "note-edit-draft", keptEdit = { awaitsUnlock: false, timer: 0 };\n'
         + f"const NOTE = {json.dumps(note or {'id': 4, 'content': 'old', 'is_private': True})};\n"
         + "const appState = { get: () => null }, apiJson = async () => NOTE, withTitle = (text) => text;\n"
+        + "\n".join(re.findall(r"(?m)^ *const kept(?:Name|Label) = .+$", source))
+        + "\n"
         + "\n".join(_function(source, head) for head in heads)
         + f"\n(async () => {{ {steps}\nconsole.log(JSON.stringify({{ store, sent, toasts }})); }})();"
     )
