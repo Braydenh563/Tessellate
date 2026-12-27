@@ -1703,7 +1703,7 @@
 #settings-appearance .settings-group[open]::details-content {
   content-visibility: auto;
   contain-intrinsic-size: auto 600px;
-  overflow-clip-margin: var(--space-5);
+  overflow-clip-margin: padding-box var(--space-5);
 }
 #settings-appearance .settings-group > p:nth-child(2),
 #settings-appearance .settings-group > summary + .setting-label,
