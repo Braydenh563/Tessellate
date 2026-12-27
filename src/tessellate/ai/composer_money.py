@@ -871,11 +871,20 @@ def _which_measure(items: list[Item], noun: str) -> str:
     return f"Total {noun} of what? Your notes give {noun}s for {shown}. Say which, for example “my total {noun} on {names[0]}”."
 
 
+def _said_on(said: str, prep: re.Match | None) -> str:
+    """" on golf", and " here" as said: "no time worked on here" is nobody's English."""
+    if not said:
+        return ""
+    if prep:
+        return f" {prep.group(1)} {said}"
+    return f" {said}" if said in ("here", "there") else f" on {said}"
+
+
 def _measure(out, asked: _Measure, views: list, today: date) -> bool:  # noqa: ANN001
     win = _window_asked(asked.after, today, views)
     subject, said = _subject(asked.after)
     prep = re.match(r"\s*(on|for|with|to|at|in)\s", asked.after)
-    tail = (f" {_done(asked.verb)}" if asked.verb else "") + (("" if said in ("here", "there") and not prep else f" {prep.group(1) if prep else 'on'}") + f" {said}" if said else "") + (f" {win.said}" if win else "")
+    tail = (f" {_done(asked.verb)}" if asked.verb else "") + _said_on(said, prep) + (f" {win.said}" if win else "")
     items = _items(views, win, subject, dimension=asked.dimension, forms=frozenset(_forms(asked.verb) if asked.verb else ()))
     if not items:
         out.lines.append(f"I found no {asked.unit or _DIMENSION_NOUN[asked.dimension]}{tail} in your notes.")

@@ -221,8 +221,13 @@ def _done(words: list[str], aux: str = "") -> Ask | None:
     #: "Have a haircut" says no more than "a haircut", and "go to a wedding" than "a wedding".
     acts = frozenset() if _only_been(words[at], words) else _family(words[at] + (" born" if "baby" in words else ""))
     ask = _made(acts, words[:at] + words[at + 1:])
-    state, ends = next(((state, ended) for state, (began, ended) in _HELD.items() if ask and _family(began.split()[0]) & ask.acts), ("", ""))
-    return ask and replace(ask, ends=_family(ends), mine=mine, state="" if ask.thing else state)
+    return ask and _ending(ask, mine)
+
+
+def _ending(ask: Ask, mine: bool) -> Ask:
+    """What the thing's story ends by, from the doing that began it."""
+    state, ends = next(((state, ended) for state, (began, ended) in _HELD.items() if _family(began.split()[0]) & ask.acts), ("", ""))
+    return replace(ask, ends=_family(ends), mine=mine, state="" if ask.thing else state)
 
 
 def _who(ask: Ask, words: list[str]) -> tuple[str, ...]:
@@ -254,18 +259,24 @@ def _verb_at(words: list[str], mine: bool) -> int | None:
     return next((i for i in found if words[i] in _STATES), found[0] if found else None)
 
 
+def _of_home(verb: str, still: bool, what: list[str]) -> bool:
+    return (still or verb == "lived") and bool({"here", *_HOME} & {*what})
+
+
 def _held(verb: str, what: list[str]) -> Ask | None:
     state = next(filter(_HELD.__contains__, what), "") if verb == "been" else ""
     still = verb == "been" and not state
     if still and any(w.endswith("ing") for w in what):
         return None  # "been learning Spanish": a habit, not a thing one has
-    home = (still or verb == "lived") and bool({"here", *_HOME} & {*what})
-    began_in = "lived" if home else state or ("worked" if verb == "worked" else "")
+    home = _of_home(verb, still, what)
+    began_in = "lived" if home else state or {"worked": verb}.get(verb, "")
     began, ended = _HELD[began_in or verb]
     ask = _made(_family(began), [w for w in what if w != state])
+    if not (ask and (ask.thing or began_in)):
+        return None
     #: A home is told by a move (`_names_it`), the other states only by what says them.
-    itself = "" if home or not ask or ask.thing else began_in
-    return replace(ask, ends=_family(ended), mine=True, state=itself, so_long=bool(itself)) if ask and (ask.thing or began_in) else None
+    itself = {(False, ()): began_in}.get((home, ask.thing), "")
+    return replace(ask, ends=_family(ended), mine=True, state=itself, so_long=bool(itself))
 
 
 def _made(acts: frozenset[str], words: list[str]) -> Ask | None:
@@ -319,7 +330,7 @@ def _fit(ask: Ask, sentence: str, box: str = "") -> tuple[int, int] | None:
     words = _words(sentence)
     held = {*map(_key, words)} | _TICKED[box.lower() == "x"]
     named = _names_it(ask, sentence, words, held)
-    ended = 2 if (ask.ends & held and named if ask.thing else ask.state in _ENDED and _ENDED[ask.state].search(sentence)) else 0
+    ended = 2 if _ends_it(ask, sentence, held, named) else 0
     if not (named or ended):
         return None
     turn = ended or int(_TURN.search(sentence) is not None)
@@ -328,6 +339,13 @@ def _fit(ask: Ask, sentence: str, box: str = "") -> tuple[int, int] | None:
     if held.issuperset(ask.thing) and not (ask.acts and ask.acts.isdisjoint(held)):
         return _level(ask, sentence, words, box.lower()), turn
     return NEAR if ended or _comes_near(ask, sentence, words, held) else NAMED, turn
+
+
+def _ends_it(ask: Ask, sentence: str, held: set[str], named: bool) -> bool:
+    """Whether the sentence ends the thing's story; with no thing named, only in the state's own words."""
+    if ask.thing:
+        return named and bool(ask.ends & held)
+    return ask.state in _ENDED and _ENDED[ask.state].search(sentence) is not None
 
 
 def _names_it(ask: Ask, sentence: str, words: list[str], held: set[str]) -> bool:
@@ -347,16 +365,25 @@ def _comes_near(ask: Ask, sentence: str, words: list[str], held: set[str]) -> bo
     return ask.began and held.issuperset(ask.thing) and any(_past(w) and _key(w) == ask.thing[-1] for w in words)
 
 
+def _was_had(ask: Ask, clause: str) -> bool:
+    return bool(ask.thing) and _key("get") in ask.acts and _HAD_ALREADY.search(clause) is not None
+
+
+def _not_done(ask: Ask, clause: str, box: str) -> bool:
+    """A box not ticked, or a word of a thing not done that the question did not say itself."""
+    return box == " " or any(_key(m[0]) not in ask.acts and m[0].lower() not in ask.typed for m in _NOT_DONE.finditer(clause))
+
+
 def _level(ask: Ask, sentence: str, words: list[str], box: str) -> int:
     """How surely a sentence that has the thing and the doing tells of it."""
     clause = next((c for c in _CLAUSE.split(sentence) if {_key(w) for w in _words(c)} & (ask.acts or {*ask.thing})), sentence)
     if _anothers(ask, words, _words(clause)):
         return NEAR
-    if _key("get") in ask.acts and ask.thing and _HAD_ALREADY.search(clause):
+    if _was_had(ask, clause):
         return NEAR
     if _part_of(ask, sentence):
         return HALF if ask.acts and ask.thing else NEAR
-    if box == " " or any(_key(m[0]) not in ask.acts and m[0].lower() not in ask.typed for m in _NOT_DONE.finditer(clause)):
+    if _not_done(ask, clause, box):
         return NEAR
     return TELLS if box == "x" or _as_done(ask, sentence, words, clause) else HALF
 
@@ -384,6 +411,10 @@ def _part_of(ask: Ask, sentence: str) -> bool:
                     or before.endswith("'s")) for before, after in pairs[:1])
 
 
+def _opens_on_somebody(clause: list[str]) -> bool:
+    return any(w in _SOMEBODY for w in [w.lower() for w in clause[:3] if w.lower() not in ("my", "our", "the")][:1])
+
+
 def _anothers(ask: Ask, words: list[str], clause: list[str]) -> bool:
     """Whether the doing or the thing is said to be somebody else's: "Beth moved house", "Ollie's mum", "Femi's boss quit"."""
     if _is_owned(ask, words):
@@ -394,11 +425,16 @@ def _anothers(ask: Ask, words: list[str], clause: list[str]) -> bool:
     if not ask.mine or before & {"i", "we", "i've", "we've"}:
         return False
     if not at:  # "My mum had surgery": no doing to stand before, so whoever the sentence opens on
-        return [w.lower() for w in clause[:3] if w.lower() not in ("my", "our", "the")][:1] in [[w] for w in _SOMEBODY]
+        return _opens_on_somebody(clause)
     #: "The lab ran over" is no run of ours.
     if before & _SOMEBODY or not ask.thing and len(before) > 1 and clause[0].lower() == "the":
         return True
-    named = [w for w in clause[:len(before)] if w.lower() not in _BETWEEN and not w.endswith("ly")][-1:]
+    return _named_before(clause[:len(before)])
+
+
+def _named_before(before: list[str]) -> bool:
+    """Whether the word that does it is a name: "Beth moved house"."""
+    named = [w for w in before if w.lower() not in _BETWEEN and not w.endswith("ly")][-1:]
     return any(w[:1].isupper() and w.lower() not in _SMALL for w in named)
 
 

@@ -442,6 +442,17 @@ def _told(session: Session, ask: told_when.Ask, since: date | None, until: date 
     return told_when.answer(asks, of_then or rows, now)
 
 
+def _instead(session: Session, ask: told_when.Ask, since: date | None, until: date | None, now: datetime, instead_of: tuple[str, set[int]] | None) -> tuple[tuple[str, list[dict]] | None, tuple[str, set[int]] | None]:
+    """What the notes say, and the older answer it must add something to; None for that where the older one gave
+    somebody else's day, which is replaced outright."""
+    older, cited = instead_of or ("", set())
+    if theirs := _of_another(session, ask, older, cited, now.date()):
+        return theirs, None
+    if _stands(session, ask, older, cited):
+        return None, None
+    return _told(session, ask, since, until, now, older), instead_of
+
+
 def told_when_events(session: Session, question: str, now: datetime, as_of: bool = False, instead_of: tuple[str, set[int]] | None = None) -> list[dict] | None:
     """"When did we move house", "how long have I had the dog": what the notes say on it, quoted, each with the day the
     note was written (`ai/told_when.py`). None when it is another reader's, or when the answer it would stand
@@ -449,19 +460,15 @@ def told_when_events(session: Session, question: str, now: datetime, as_of: bool
     asked = understand(question, now)
     if as_of or (ask := told_when.read(undated(question, asked) or question)) is None:
         return None
-    older, cited = instead_of or ("", set())
     try:
-        theirs = _of_another(session, ask, older, cited, now.date())
-        if theirs is None and _stands(session, ask, older, cited):
-            return None
-        said = theirs or _told(session, ask, asked.since, asked.until, now, older)
+        said, stands = _instead(session, ask, asked.since, asked.until, now, instead_of)
     except Exception:  # noqa: BLE001  # the older readers answer
         log.exception("chat: the notes could not be read for when a thing was")
         return None
     if not said or not said[0]:
         return None
     telling = {r["note_id"] for r in said[1] if r.pop("tells", False)}
-    if instead_of and not theirs and not told_days.leaves_open(*instead_of, telling):
+    if stands and not told_days.leaves_open(*stands, telling):
         return None
     frame = {"note_ids": [r["note_id"] for r in said[1]], "subject": told_when.subject(ask, question), "ask": question, "person": "", "dates": [], "window": [], "items": []}
     return [{"type": "answer", "delta": said[0]}, _cites_event(said[1]), {"type": "frame", "frame": frame}]
