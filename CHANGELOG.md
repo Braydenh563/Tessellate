@@ -12,6 +12,15 @@ below). Versioning is `0.x` while the app stabilises.
 - Remind me on a note low on the screen scrolls its form into view.
 - The Tasks list's first loading placeholder is the height of a task row.
 - Code cleanup, nothing on screen changed: unused reads and style rules removed, one board filter and one bundle-root lookup where there were several.
+- After an import is undone and restored from the Bin, categories keep their colours and the report offers Undo again, not an empty "Bring back".
+- Import: a failed import says it failed, the report's Undo button is no longer a large square, and "Untick any you do not want" is gone when nothing can be unticked.
+- Two windows importing the same files at once make one copy, not two.
+- The Bin has Restore all, and on a phone the Restore button keeps its word. The documents-package notice says it is about PDF, Word and slide files.
+- Import preview: a note already here cannot be ticked (the same file never becomes two notes), so the button counts what will happen.
+- Links written as [[names]] in an imported vault now count in the Graph, not only on the note.
+- A category keeps its colour when others are added, renamed or removed; before, a new one could recolour the rest.
+- A note restored from the Bin after an import was undone comes back in its folder's category, not Uncategorised.
+
 - The graph's Trace no longer calls a five-step route the shortest beside a three-step one: the first route is the strongest, and says why.
 - The Dashboard no longer raises an error when it is resized while it is still loading.
 - A person's page: the Contact button shows its whole word instead of running under the menu beside it.
@@ -24,15 +33,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Back works after a reload: the first press did nothing and the next could show the wrong page. The Back button names where it goes, and Forward returns.
 - The Library's search box stays where it is while you type; it jumped right as the heading changed to "17 of 31 items".
 - Speed: with more than 1,200 notes the dashboard appears about 0.6 s sooner after a start (1.8 to 1.2 s at 2,000 notes); the rest of the list is read once the page is up.
-- After an import is undone and restored from the Bin, categories keep their colours and the report offers Undo again, not an empty "Bring back".
-- Import: a failed import says it failed, the report's Undo button is no longer a large square, and "Untick any you do not want" is gone when nothing can be unticked.
-- Two windows importing the same files at once make one copy, not two.
-- The Bin has Restore all, and on a phone the Restore button keeps its word. The documents-package notice says it is about PDF, Word and slide files.
-- Import preview: a note already here cannot be ticked (the same file never becomes two notes), so the button counts what will happen.
-- Links written as [[names]] in an imported vault now count in the Graph, not only on the note.
-- A category keeps its colour when others are added, renamed or removed; before, a new one could recolour the rest.
-- A note restored from the Bin after an import was undone comes back in its folder's category, not Uncategorised.
-
 - Settings and Notes: hiding the "Check for updates automatically?" line keeps it hidden after the app locks; it came back at every unlock.
 - A sheet's buttons at its foot stand over a companion sitting on it, so they can be pressed.
 - The chat's help card says again what your notes answer without a model.
