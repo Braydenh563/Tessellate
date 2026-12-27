@@ -493,6 +493,15 @@ async function rest(out) {
   };
   //: What every start adds. The app goes on loading its own parts for the first of them on a new notebook, thousands of
   //: nodes at a time, so the third lowest of nine: a start that leaves something leaves it each time.
+  //: Counted only once that loading has stopped (L-general-10451: under load it ran through all ten starts, 165 nodes a
+  //: start): start until one adds nothing. A start that leaves something never does, and is counted after the twelfth.
+  for (let i = 0, last = await left(); i < 12; i += 1) {
+    await up();
+    const now = await left();
+    const settled = now[0] - last[0] < 40;
+    last = now;
+    if (settled && i) break;
+  }
   const counts = [];
   for (let i = 0; i < 10; i += 1) { await up(); counts.push(await left()); }
   out.left = [0, 1].map((k) => counts.slice(1).map((n, i) => n[k] - counts[i][k]).sort((a, b) => a - b)[2]);
