@@ -165,14 +165,19 @@
   function fill() {
     const list = document.querySelector("#doc-toolbar-refs > .doc-dock-menu-list");
     if (!list || list.childElementCount) return;
-    let group = "";
+    list.classList.add("doc-refs-list");
+    let box;
     for (const one of COMMANDS) {
-      if (one.group !== group) {
-        group = one.group;
+      if (box?.dataset.group !== one.group) {
+        box = document.createElement("div");
+        box.setAttribute("role", "group");
+        box.setAttribute("aria-label", one.group);
+        box.dataset.group = one.group;
         const head = document.createElement("p");
         head.className = "doc-ref-group";
-        head.textContent = group;
-        list.append(head);
+        head.textContent = one.group;
+        box.append(head);
+        list.append(box);
       }
       const button = document.createElement("button");
       button.type = "button";
@@ -188,7 +193,7 @@
         button.closest("details").open = false;
         press(one);
       });
-      list.append(button);
+      box.append(button);
     }
   }
   //: The phone's ⋯ row, where the dock's other worded buttons go: the same rows, as a menu of their own.

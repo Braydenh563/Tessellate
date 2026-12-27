@@ -143,13 +143,14 @@
       const same = kept && [...kept.facts].every(([key, said]) => !items.has(key) || facts(key) === said);
       let first = 0;
       let last = 0;
+      const was = (back) => kept.list[kept.list.length - 1 - back].asked;
       if (same) {
         while (first < asked.length && first < kept.list.length && kept.list[first].asked === asked[first]) first += 1;
-        while (last < asked.length - first && last < kept.list.length - first && kept.list[kept.list.length - 1 - last].asked === asked[asked.length - 1 - last]) last += 1;
+        while (last < asked.length - first && last < kept.list.length - first && was(last) === asked[asked.length - 1 - last]) last += 1;
       }
       const list = clusters.map((one, index) => {
-        const was = kept && (index < first ? kept.list[index] : index >= asked.length - last ? kept.list[kept.list.length - asked.length + index] : null);
-        return { id: was ? was.id : `c${(made += 1)}`, asked: asked[index], words: was ? was.words : "" };
+        const before = kept && (index < first ? kept.list[index] : index >= asked.length - last ? kept.list[kept.list.length - asked.length + index] : null);
+        return { id: before ? before.id : `c${(made += 1)}`, asked: asked[index], words: before ? before.words : "" };
       });
       const changed = asked.length - first - last;
       clusters.forEach((one, index) => (one.citationID = list[index].id));

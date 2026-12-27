@@ -18472,14 +18472,21 @@ button.library-image-text:is(:hover, :focus-visible) {
   }
 }
 .doc-ref-group {
-  margin: var(--space-2) 0 var(--space-1);
+  margin: 0 0 var(--space-1);
   padding-inline: var(--space-3);
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--muted);
 }
-/* Its longest rows are wider than a toolbar menu's 12rem, and were cut there. */
-#doc-toolbar-refs > .doc-dock-menu-list { min-width: 16rem; }
+/* Groups side by side, as on Word's tab: in one column fifteen rows ran past a laptop's foot and covered the button. */
+.doc-dock-menu-list.doc-refs-list {
+  display: block;
+  inline-size: min(31rem, calc(100vw - var(--space-8)));
+  columns: 2;
+  column-gap: var(--space-2);
+}
+.doc-refs-list > [role="group"] { break-inside: avoid; padding-block-start: var(--space-2); }
+.doc-refs-list .doc-dock-menu-item { inline-size: 100%; }
 /* A worded button, not the square the ⋯ beside it is. */
 #doc-toolbar-refs > summary {
   width: auto;
