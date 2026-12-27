@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from typing import NamedTuple
 
 from tessellate.core.calendar_words import MONTHS
 from tessellate.core.listing import listed as said_as_list
@@ -25,7 +26,9 @@ _APA = ("apa", "apa6")
 
 _HEADING = re.compile(r"^#{1,6}\s+(?:references?|reference list|works cited|bibliography)\s*#*\s*$", re.I)
 _DEFINITION = re.compile(r"^\[@([^\]\s]{1,40})\]:[ \t]*(.*)$")
-_MARK = re.compile(r"\[(-?)@([^\]\s]{1,40}?)(?:, +([^\]\n]{1,60}))?\](?!\()")
+_BRACKET = re.compile(r"\[(-?@[^\]\n]{1,300})\](?!\()")
+_ITEM = re.compile(r"(-?)@([^\]\s]{1,40}?)(?:, +([^\]\n]{1,60}))?")
+_BETWEEN = re.compile(r"(;[ \t]*)(?=-?@)")
 _FACTS = re.compile(r"\((\d{4}(?:-\d{2}(?:-\d{2})?)?|n\.d\.)\)\. [\"“]([^\"”]{1,400})[\"”]\.")
 _FENCE = re.compile(r"^\s*(?:```|~~~)")
 _CODE = re.compile(r"`[^`\n]*`")
@@ -454,7 +457,7 @@ def _defined(body: str, masked: str) -> tuple[dict[str, _Source], list[tuple[int
 
 
 def _grouped(
-    text: str, found: list[re.Match[str]], sources: dict[str, _Source], style: str, order: list[str]
+    text: str, found: list[_Cite], sources: dict[str, _Source], style: str, order: list[str]
 ) -> list[tuple[int, int, str, list[str]]]:
     """The citations in the text, those side by side as one: `(Lee, 2020; Walker, 2017)`.
 
@@ -463,15 +466,15 @@ def _grouped(
     groups: list[tuple[int, int, list[tuple[str, str]], list[str]]] = []
     cited: set[str] = set()
     for m in found:
-        key = m.group(2)
-        said = (key, _mention(sources[key], bool(m.group(1)), m.group(3) or "", style, key not in cited))
+        key = m.key
+        said = (key, _mention(sources[key], m.quiet, m.locator, style, key not in cited))
         cited.add(key)
         #: A space typed between two is still one place in the sentence.
-        if groups and not text[groups[-1][1] : m.start()].strip(" \t"):
+        if groups and not text[groups[-1][1] : m.start].strip(" \t"):
             start, _, before, keys = groups[-1]
-            groups[-1] = (start, m.end(), [*before, said], [*keys, key])
+            groups[-1] = (start, m.end, [*before, said], [*keys, key])
         else:
-            groups.append((m.start(), m.end(), [said], [key]))
+            groups.append((m.start, m.end, [said], [key]))
     marks = []
     for start, end, said, keys in groups:
         if style in _APA:
@@ -483,13 +486,40 @@ def _grouped(
     return marks
 
 
-def _listed(found: list[re.Match[str]], sources: dict[str, _Source], style: str) -> list[_Source]:
+def _listed(found: list[_Cite], sources: dict[str, _Source], style: str) -> list[_Source]:
     """The list's sources in its order, lettered where two would read alike: the cited ones, or all when none is."""
-    listed = [sources[key] for key in dict.fromkeys(m.group(2) for m in found)] or list(sources.values())
+    listed = [sources[key] for key in dict.fromkeys(m.key for m in found)] or list(sources.values())
     if style != "numbers":
         listed.sort(key=lambda one: one.sort)
     _letters(listed, style)
     return listed
+
+
+class _Cite(NamedTuple):
+    start: int
+    end: int
+    quiet: bool
+    key: str
+    locator: str
+
+
+def _found(masked: str, sources: dict[str, _Source], taken: set[int]) -> list[_Cite]:
+    """Each citation of a defined source: `[@key]`, or Pandoc's `[@a, p. 3; -@b]`, whose items' spans meet and cover
+    the bracket. One key with no source leaves its bracket as typed."""
+    found: list[_Cite] = []
+    for bracket in _BRACKET.finditer(masked):
+        parts = _BETWEEN.split(bracket.group(1))
+        items = [_ITEM.fullmatch(part) for part in parts[::2]]
+        if bracket.start() in taken or not all(item and item.group(2) in sources for item in items):
+            continue
+        starts = [bracket.start()]
+        at = bracket.start() + 1
+        for i in range(0, len(parts) - 1, 2):
+            at += len(parts[i]) + len(parts[i + 1])
+            starts.append(at)
+        ends = [*starts[1:], bracket.end()]
+        found += [_Cite(a, b, bool(m.group(1)), m.group(2), m.group(3) or "") for a, b, m in zip(starts, ends, items, strict=True)]
+    return found
 
 
 def plan(text: str, style: str | None = None) -> Plan | None:
@@ -505,7 +535,7 @@ def plan(text: str, style: str | None = None) -> Plan | None:
     if not sources:
         return None
     starts = {start for start, _ in lines}
-    found = [m for m in _MARK.finditer(masked) if m.start() not in starts and m.group(2) in sources]
+    found = _found(masked, sources, starts)
     listed = _listed(found, sources, style)
     return Plan(
         style=style,
@@ -516,20 +546,20 @@ def plan(text: str, style: str | None = None) -> Plan | None:
     )
 
 
-def _paged(found: list[re.Match[str]], taken: set[str]) -> dict[str, dict[str, str]]:
+def _paged(found: list[_Cite], taken: set[str]) -> dict[str, dict[str, str]]:
     """Each page a source is cited at, with the note it gets: `{key: {"p. 47": note}}`."""
     notes: dict[str, dict[str, str]] = {}
     for m in found:
-        place = _place(m.group(3), "apa") if m.group(3) else ""
-        if not place or place in notes.setdefault(m.group(2), {}):
+        place = _place(m.locator, "apa") if m.locator else ""
+        if not place or place in notes.setdefault(m.key, {}):
             continue
         said = re.sub(r"[^\w]+|_+", "", place)
-        stem = f"{m.group(2)[:24]}-{said[:12]}"
+        stem = f"{m.key[:24]}-{said[:12]}"
         note, n = stem, 2
         while note in taken:
             note, n = f"{stem}-{n}", n + 1
         taken.add(note)
-        notes[m.group(2)][place] = note
+        notes[m.key][place] = note
     return notes
 
 
@@ -552,16 +582,16 @@ def _as_notes(body: str, planned: Plan) -> str:
     masked = _mask(body)
     starts = {start for start, _ in planned.lines}
     sources, _ = _defined(body, masked)
-    found = [m for m in _MARK.finditer(masked) if m.group(2) in sources and m.start() not in starts]
+    found = _found(masked, sources, starts)
     paged = _paged(found, set(sources))
-    said = [paged[m.group(2)][_place(m.group(3), "apa")] if m.group(3) else m.group(2) for m in found]
+    said = [paged[m.key][_place(m.locator, "apa")] if m.locator else m.key for m in found]
     notes = [note for start, end in planned.lines for note in _notes_of(body[start:end], paged, said)]
     #: The notes stand in the order they are cited, over the lines the sources were typed on.
     first = {note: index for index, note in reversed(list(enumerate(said)))}
     notes.sort(key=lambda one: first.get(one[0], len(said)))
     listed = [f"[^{note}]: {text}" for note, text in notes]
     last = len(planned.lines) - 1
-    edits = [(m.start(), m.end(), f"[^{note}]") for m, note in zip(found, said, strict=True)]
+    edits = [(m.start, m.end, f"[^{note}]") for m, note in zip(found, said, strict=True)]
     edits += [(start, end, "\n".join(listed[i : i + 1] if i < last else listed[i:])) for i, (start, end) in enumerate(planned.lines)]
     return _spliced(body, edits)
 

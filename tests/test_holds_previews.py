@@ -51,6 +51,7 @@ def _base() -> str:
         _grab("shell-reminders.js", r"^const wikiLinks = \{.*?^\};\n"),
         _fn("markdown.js", "footnoteMarks"),
         _fn("shell-reminders.js", "stripFrontmatter"),
+        _fn("shell-reminders.js", "stripBlockIds"),
         _fn("shell-reminders.js", "previewBlocks"),
         _fn("dashboard-cards.js", "noteSays"),
         _fn("shell-reminders.js", "notePreviewText"),

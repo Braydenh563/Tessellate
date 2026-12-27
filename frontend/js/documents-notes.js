@@ -89,7 +89,7 @@
     //: Keys cited or defined, once each, in the order they first appear; code is skipped.
     keys(text) {
       const found = [];
-      for (const m of notesMask(text).matchAll(/\[@([^\]\s]{1,40})\]/g)) if (!found.includes(m[1])) found.push(m[1]);
+      for (const { key } of CiteEngine.bracketed(notesMask(text)).flat()) if (!found.includes(key)) found.push(key);
       return found;
     },
 

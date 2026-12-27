@@ -157,7 +157,8 @@ def test_signature_block_has_the_three_lines_and_the_caret_on_the_name():
 @node
 def test_the_page_number_formats():
     """The header, the footer, the first page and the mirrored pages are read off the drawn sheets (tests/test_print_pages_1222.py)."""
-    got = _run(PAGES, "PRINT-FORMATS", '["1", "i", "a", "of"].map((key) => [1, 4, 9, 26, 27, 1994].map((n) => FORMATS[key].text(n, 2000)))')
+    lists = _region(ROOT / "frontend" / "js" / "markdown.js", "MD-LISTS")  # the numbering is the lists' own
+    got = _run(PAGES, "PRINT-FORMATS", '["1", "i", "a", "of"].map((key) => [1, 4, 9, 26, 27, 1994].map((n) => FORMATS[key].text(n, 2000)))', before=lists + "\n")
     assert got[0] == ["1", "4", "9", "26", "27", "1994"]
     assert got[1] == ["i", "iv", "ix", "xxvi", "xxvii", "mcmxciv"]
     assert got[2][:5] == ["a", "d", "i", "z", "aa"]

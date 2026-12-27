@@ -12622,6 +12622,12 @@ input[type="color"].wb-mixed {
   width: var(--space-2);
 }
 
+.doc-table-grip-col.is-inside::before {
+  top: 0;
+  bottom: auto;
+  height: var(--space-1);
+}
+
 .doc-table-grip:hover::before,
 .doc-table-grip:is(:focus-visible, :has(:focus-visible))::before {
   background: var(--ghost-btn-border-hover);

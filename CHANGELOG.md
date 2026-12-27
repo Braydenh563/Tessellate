@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Settings and Notes: hiding the "Check for updates automatically?" line keeps it hidden after the app locks; it came back at every unlock.
+- A sheet's buttons at its foot stand over a companion sitting on it, so they can be pressed.
+- The chat's help card says again what your notes answer without a model.
 - Undoing an import leaves a note alone when you have edited it since, and says how many stayed; it used to put the old words back over yours.
 - A zip picked under From Obsidian is told apart from its index, not by reading the whole vault into memory; a file missing from an exported folder is named by the place it should be in.
 - Speed: the app answers about a third sooner after a start (1.7 to 1.2 s here): the agent's tools and the slow launch look-ups load behind the lock screen, and a notebook already up to date no longer loads the migration tool.
@@ -36,7 +39,19 @@ below). Versioning is `0.x` while the app stabilises.
 - Speed: going back to the Library or to Notes draws only what is on the screen first (press to picture at 4x CPU, 3,000 notes: Library 104 ms from 128 to 144, Notes 112 from 128) (L-general-1107).
 - Screensavers: Lanterns, Cave, Isles, Balloons and Library have their pictures in the picker at every hour of the day.
 - Speed: a screensaver or an animated background comes up without holding the app, same pictures: the longest hold at 4x CPU is 119 ms on Notebook constellation (544 before), 146 on Night hill (288), 120 on Dusk hills (289) (L-general-6801).
+- A Word file with tracked changes keeps its pictures when imported.
+- Documents, Live view: Up from the first line, Ctrl+A and Backspace stop at the words; properties no longer open as raw front matter.
+- A table's column handles no longer stand over the sentence straight above it.
+- A notice that stays up (Can't reach Tessellate) keeps off the toolbar of the page in front, so a phone can still export.
+- A bracket of several sources, `[@a; @b]` (Pandoc), is read as one citation, on the page and in the file.
+- The word suggestion list closes when the caret leaves it (a click, arrows, Home, moving between table cells).
 - Word files with tracked changes keep their code blocks, with the language and the indents, when they are brought in.
+- Python files: Enter after `return`, `pass`, `break`, `continue` or `raise` steps back one level, as VS Code does, instead of leaving the next line unreachable inside the block.
+
+- Meetings: an action that starts with a contact's name ("Tom to send the report") says it is theirs, even when they were not marked as there; before, it read "You".
+
+- Left open past midnight, Goals, Tasks, Promises and the chat list now move on to the new day too (dashboard, reminders and timeline already did).
+
 - Fixed: pressing "Add a note" for the next note while the last one was still saving opened a card that the finishing save then closed.
 - Timeline search: the list starts at its first match (it kept its old place, so the newest matches could sit above the edge), and an emptied box goes back to today.
 - A look other than Quiet, Paper or Mono no longer restyles the whole page a moment after start (95 ms on a slow computer).
@@ -264,7 +279,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Timeline: a note that names more than one day ("book the van by 30 December" under a trip in January) is on each of them, once a day, with the line that names it: To do by this day, Done, or Names this day. It stood on the first day it named only. The count says how many notes the rows are, and a page of the feed that ended on a note's own past date no longer skips the notes between.
 - **Graph: the Matrix is easier to read.** Every row and column has its name, each category its own block, name and colour, and two lines on the map say what the squares are and what to do. It opens with every name at the app's own text size (12 px, from 9): the wheel scrolls the rows under their names, Page down, Home and End work from the keys, and Fit to screen shows the whole grid. Point at a square, tap it or walk with the arrow keys: its row and column light up and it says who the two notes are and whether they are linked; Enter opens the link. Names stay in view when you zoom in, and a notebook too big for a row each shows how many links join two categories; press a square to see its notes a row each, and Show all in the key to go back (L-graph-10100). The grid then opens on that square's own notes, and Escape or the browser's Back returns to the categories. N goes through every link of a note, in every layout (it went on to the first link's links), and a cut name keeps its last word.
 - **Graph: the Matrix is easier to read.** Every row and column has its name, each category its own block, name and colour, and a small key says what the squares are. Point at a square, tap it or walk with the arrow keys: its row and column light up and it says who the two notes are and whether they are linked; Enter opens the link. Names stay in view when you zoom in, and a notebook too big for a row each shows how many links join two categories.
-- Fixed: a Word file's reference list has a hanging indent, as on screen.
 - Documents: References, Sources lists the sources of one document or of every document, with search, Edit, Cite here, Merge for the same source under two keys, Remove for an unused one, and an offer to correct an edited source in the other documents that have it.
 - Documents: a References menu in the toolbar (cite, contents, notes, captions, cross-reference and index), the same commands in the / menu and the palette.
 - Documents: the property notes: end heads the footnotes Endnotes, under your own Notes heading if it has one.
@@ -415,7 +429,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Guide with no model: "what is a board", "what is a tag", "what are properties" and "what is the bin" say what the thing is. The first line came from whichever page used the word.
 - Settings, Packages: the Tesseract bundle is now "Read text in pictures another way", a bundle of one package no longer lists it again underneath, and the list is in the normal typeface. Notices name packages as their rows do ("Tool calling without Ollama", "Built-in model runner"), and a link to a Settings pane that does not exist opens General instead of an empty window.
 - **Fixed: Undo after "Keep mine"** (two windows on one note or file) brings back the other window's words, not the text you opened on; an attached file's editor offers that Undo in its message. The keyboard stays where you were after the question, "Edit" in the first seconds after a start puts the caret in the note, and Undo after "Make a note" from a document selection works on first use.
-- A model that says overdue reminders are due today is no longer believed.
 - The dashboard follows what you write while it is open: a note saved with Alt+N or Quick capture shows in its counts, first steps and widgets at once, where it used to wait for the next visit.
 - A reminder made from a quick note keeps who and where: "Dinner with Sam on Friday at 7pm at Nonna's" was a reminder reading only "Dinner". The Reminders list now shows the people of any reminder too.
 - **New: the Reminders page lists the days your notes name that nothing will remind you of** ("Passport expires 3 March 2027", "Mum's birthday is 14 January"), with one press to set one: a month ahead for what runs out, every year for a birthday, an hour before for an appointment. "Not this one" is remembered. In its last week such a day is on the Dashboard's Reminders widget too.

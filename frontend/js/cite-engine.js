@@ -333,10 +333,28 @@
       from = to + 1;
     });
     const marks = [];
-    for (const found of masked.matchAll(/\[(-?)@([^\]\s]{1,40}?)(?:, +([^\]\n]{1,60}))?\](?!\()/g)) {
-      if (!starts.has(found.index) && defs.has(found[2])) marks.push({ from: found.index, to: found.index + found[0].length, key: found[2], quiet: found[1] === "-", locator: found[3] || "" });
-    }
+    for (const cites of bracketed(masked)) if (!starts.has(cites[0].from) && cites.every((cite) => defs.has(cite.key))) marks.push(...cites);
     return { defs, marks, lines };
+  }
+
+  //: **Each bracket's citations** (L-documents-10903): `[@key]`, or Pandoc's `[@a, p. 3; -@b]`. The spans of one
+  //: bracket's items meet and cover it, so they group and are replaced as the neighbours `[@a][@b]` are.
+  function bracketed(text) {
+    const out = [];
+    for (const found of text.matchAll(/\[(-?@[^\]\n]{1,300})\](?!\()/g)) {
+      const parts = found[1].split(/(;[ \t]*)(?=-?@)/);
+      const cites = [];
+      let at = found.index + 1;
+      for (let i = 0; i < parts.length; i += 2) {
+        const item = /^(-?)@([^\]\s]{1,40}?)(?:, +([^\]\n]{1,60}))?$/.exec(parts[i]);
+        if (item) cites.push({ from: i ? at : found.index, key: item[2], quiet: item[1] === "-", locator: item[3] || "" });
+        at += parts[i].length + (parts[i + 1] || "").length;
+      }
+      if (cites.length * 2 - 1 !== parts.length) continue;
+      cites.forEach((cite, i) => (cite.to = cites[i + 1]?.from ?? found.index + found[0].length));
+      out.push(cites);
+    }
+    return out;
   }
 
   //: The number each note is given, footnotes and sources together, by where each is first used (`mdFootnotePrepare`).
@@ -635,7 +653,7 @@
   // CITE-ENGINE-END
 
   window.CiteEngine = {
-    STYLES, HEADING, entry, headingEdits, listAt, loose, mask, asNotes, noteLines, numbered, numbers, parse, person, place, plan, spliced, style, 
+    STYLES, HEADING, bracketed, entry, headingEdits, listAt, loose, mask, asNotes, noteLines, numbered, numbers, parse, person, place, plan, spliced, style, 
     styleEdits, styleOf, suffixed, write, written,
   };
 })();

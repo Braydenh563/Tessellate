@@ -66,7 +66,7 @@ def test_a_whole_note_that_fits_still_loses_its_toggle():
 def test_a_tick_box_making_its_line_taller_is_not_a_hidden_line():
     # An imported packing list stood 91 px in an 88 px clamp with every word in view, and offered Show more.
     assert _run(8, 0, tall=63) == ["unclip"]
-    assert _run(8, 0, tall=80) == []
+    assert _run(8, 0, tall=90) == []  # more than the one line a button would take
 
 
 def test_the_card_hands_every_long_note_to_the_measurement():

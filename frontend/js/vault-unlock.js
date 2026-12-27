@@ -71,7 +71,7 @@
   //: is what may stay, a setting or a mark with no words in it: a new key goes until it is listed.
   const TAB_KEEPS = [
     "locked-by-hand", "mm-session-started", "screensaver-now", "aiOfflineDismissed", "embeddingToastShown",
-    "shelvesOfferDismissed", "doc-focus", "doc-focus-tools", "doc-focus-sidebar", "sealed-typed",
+    "shelvesOfferDismissed", "update-ask-hidden", "doc-focus", "doc-focus-tools", "doc-focus-sidebar", "sealed-typed",
     "chat-open", // the open chat's number, never a private one's
   ];
   //: Things gathered by hand, sealed with the typed words and handed back.
