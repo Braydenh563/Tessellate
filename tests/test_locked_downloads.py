@@ -35,4 +35,8 @@ def test_the_download_helper_exists_and_sends_the_header() -> None:
     app = app_js_text()
     start = app.index("async function downloadFromApi(")
     body = app[start : app.index("\n}\n", start)]
-    assert "await api(" in body and "saveFile(" in body
+    #: The steps are in one place, shared with a document's exports.
+    assert "await saveFromApi(path, fallbackName)" in body
+    start = app.index("async function saveFromApi(")
+    body = app[start : app.index("\n}\n", start)]
+    assert "await api(path)" in body and "saveFile(" in body

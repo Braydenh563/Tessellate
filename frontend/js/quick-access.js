@@ -119,6 +119,8 @@ function dashDragOverCard(e, card, dragged, grid) {
           value: before || null,
           palette,
           none: "No highlight",
+          custom: true,
+          judge: { kind: "mark", mode: "both" },
           onChange: show,
           onChoose: async (key) => {
             close();

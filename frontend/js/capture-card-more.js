@@ -39,6 +39,8 @@
         value: captureCard.colour,
         palette,
         none: "None",
+        custom: true,
+        judge: { kind: "mark", mode: "both" },
         onChoose: (key) => {
           captureCard.colour = key;
           keepCaptureDraft();

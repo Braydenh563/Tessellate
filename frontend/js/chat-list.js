@@ -47,6 +47,7 @@ loadConversationList.menuItems = function conversationMenuItems(conversation) {
   );
   items.push(
     makeMenuItem("ph:pencil-simple Rename", "Rename this chat", async () => {
+      if (!(await lazyScript("/js/sheets-selects-late.js"))) return;
       const next = await promptTitle("Rename this chat", conversation.title);
       if (!next) return;
       await apiJson(`/conversations/${conversation.id}`, {

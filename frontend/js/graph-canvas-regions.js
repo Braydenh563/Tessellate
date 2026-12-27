@@ -706,6 +706,7 @@
   //: keyboard (graph.js). Tab only: a pane has no selection dock.
   const gcCat = (() => {
     function at(x, y, s = gcTab) {
+      if (s.tree?.bandAt) return s.tree.bandAt(s, x, y);
       const rects = s.size === "full" && s.tree && s.tree.treemap;
       if (!rects) return null;
       return rects.find((r) => x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y0 + (r.head || 18) + 1) || null;

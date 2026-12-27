@@ -66,6 +66,7 @@ claude/w-landa-1226 9800
 claude/w-roamfour-1226 9850
 claude/w-smallrows-1226 9900
 claude/w-speedfive-1226 9950
+claude/w-roam-opus7-1226 10050
 claude/w-roam-opus5-1226 9600
 claude/w-roam-opus6-1226 9650
 claude/w-references-1226 10000

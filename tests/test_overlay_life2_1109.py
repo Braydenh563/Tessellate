@@ -159,7 +159,7 @@ def test_the_in_app_exhale_sinks_the_shoulders_and_only_when_nothing_else_moves(
     assert r["n"] == 1 and r["same"] and r["ms"] == 1500  # one play: a busy or missing figure plays none
     assert r["ys"] == ["0px 0px", "0px 2px", "0px 2px", "0px 0px"]
     avatars = frontend_text("avatars.js")
-    assert 'was === "startle"' in avatars and "atlasMicroDo?.exhale" in avatars  # wired to the startle's end
+    assert 'ended === "startle"' in avatars and "atlasMicroDo?.exhale" in avatars  # wired to the startle's end
 
 
 # --- (4) the stand's fixed 4 s loop and the floater's breath ----------------------------------------------

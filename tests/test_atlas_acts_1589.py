@@ -216,7 +216,8 @@ def test_the_held_props_are_in_front_at_the_hands_and_the_seats_behind_at_the_hi
     assert sx < MIDDLE - 12 and sx + sw > MIDDLE + 12, "wider than the hips"
     lower_origin = float(re.search(r"\.atl-lw-lower \{ transform-origin: 31px ([\d.]+)px; \}", CSS08).group(1))
     assert lower_origin <= sy <= lower_origin + 8, "the slab is at the hips the lower body folds about"
-    assert re.search(r"#nm-buddy:is\(\.nmb-act-chair, \.nmb-act-beanbag\) :is\(\.atl-lw-lower, \.atl-lw-tail\) \{ scale: [\d.]+ 0\.5; \}", BOTH), "sat, the legs and tail fold"
+    sat = r"#nm-buddy:is\(\.nmb-act-chair, \.nmb-act-beanbag\)"
+    assert re.search(rf"{sat} \.atl-lw-lower,\s*{sat} \.atl-lw-tail \{{ scale: [\d.]+ 0\.5; \}}", BOTH), "sat, the legs and tail fold"
     lazy = _rules(LAZY)
     for act in ("chair", "beanbag"):
         assert any(_names(sel, act) and f".nmp-{act}" in sel and "opacity: 1" in d for _, sel, d in lazy), act

@@ -634,10 +634,14 @@ function loadPreferences({ refresh = false } = {}) {
 //: A setting that is a list or a map is saved whole, from the copy `prefsCache` holds. Before the settings were ever read
 //: that copy is empty, and one new persona, theme or saved search would be written over all the others: refused, and read.
 loadPreferences.known = (body) => {
+  loadPreferences.kept = null;
   if (!Object.entries(JSON.parse(body)).some(([key, value]) => value && typeof value === "object" && !(key in (prefsCache || {})))) return;
   loadPreferences().catch(() => {});
   throw new Error("Your saved settings have not been read yet, so nothing was changed. Try again in a moment.");
 };
+
+//: Asked before a Settings section that shows them is pressed (settings-sections.js); any save makes the answer an old one.
+loadPreferences.ahead = () => (loadPreferences.kept = setPreference.read().then((prefs) => (prefsCache = prefs)));
 
 // A source checkout (start.sh/start.bat) auto-updates via `git pull` before
 // the server even starts, asked for directly, the same "popup after

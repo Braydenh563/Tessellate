@@ -44,7 +44,7 @@ CANVAS_TOPICS: list[dict] = [
             "scenes", "islands view", "city view", "spiral view", "ocean view", "notes as a city", "forgotten notes", "which notes have i left alone",
         ),
         "body": (
-            "The scenes show your notes in 3D: Galaxy and Brain, under Scenes in Layout on the Graph tab, each a small picture of your own notes. Islands, City, Spiral and Ocean join them once Show new looks is on in Settings, Appearance.\n"
+            "The scenes show your notes in 3D: Galaxy, Brain, Islands, City, Spiral and Ocean, under Scenes in Layout on the Graph tab, each a small picture of your own notes.\n"
             "## Galaxy\n- The best-connected notes are near the centre and the rest go round them on orbits.\n"
             "- Orbits, in Options, puts the newest notes in the middle instead.\n"
             "## Brain\n- Each category has its own part of the brain, as big as its share of your notes.\n"
@@ -502,7 +502,7 @@ CANVAS_TOPICS: list[dict] = [
         "body": (
             "The \"/\" menu's Chart takes pasted values (a label and a number a line, or CSV).\n"
             "## Make one\n- It draws a bar, line, area, pie, scatter, histogram or table chart.\n"
-            "- It is drawn in the note as you write. Its pencil opens the chart maker on it, its bin takes it out.\n"
+            "- It is drawn in the note as you write. Its pencil opens the chart maker on it, the button beside it removes it.\n"
             "- Save as, over the chart, keeps a PNG picture, an SVG drawing or the numbers as CSV.\n"
             "## Ask Chat or Ask\n- Chat and Ask draw one too: \"chart this:\" with the values after it, or after an answer that lists them.\n"
             "- \"chart my notes on running\" charts the measure those notes share, one point a note.\n"
