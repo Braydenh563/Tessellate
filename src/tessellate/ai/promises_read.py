@@ -24,7 +24,7 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 
-from tessellate.ai import common_words, promises_dated, promises_deeds, promises_doubt, promises_guess, recognise, tag_stem
+from tessellate.ai import common_words, plain_typing, promises_dated, promises_deeds, promises_doubt, promises_guess, recognise, tag_stem
 from tessellate.core import text_memo
 from tessellate.core.calendar_words import WEEKDAYS_LOWER
 from tessellate.core.note_marks import FENCE
@@ -237,6 +237,9 @@ _NOT_A_DEED = frozenset(
 #: Lines that are not the person speaking: a quotation, a heading, code, a table.
 _NOT_SAID = re.compile(r"^\s*(?:>|#|\||```|~~~)")
 _MARK = re.compile(r"^\s*(?:[-*+]|\d{1,3}[.)])\s+(?:\[(?P<box>[ xX])\]\s+)?")
+#: Where a sentence goes on to a promise of its own.
+_SECOND = re.compile(
+    r"(?:\s*[,;]|\s+[-–])?\s+(?:and|but|also|plus|&|n)\s+(?=(?:i|we)(?:['’]?m|['’]?re| am| are| was)? (?:still |also )*(?:waiting (?:on|for)|owe|promised|told|said)\b|\S+ (?:still )?(?:owes me|promised|said (?:he|she|they)))", re.I)
 _SPLIT = re.compile(r"(?<=[.!?;])" + NOT_ABBREVIATED + r"\s+(?=[\"'“‘(]?[A-Z0-9])")
 #: "@Ines Varga" is Ines Varga; an address ("a@b") is not a name.
 _AT_NAME = re.compile(r"(?<![^\s(“\"'])@(?=[^\W\d_])")
@@ -441,12 +444,12 @@ class _Reader:
         #: On a task "@Sam" says whose it is (promises_owned.py), unless the line speaks for itself: "I will send @Sam ...".
         if box is None or sentence.startswith("I "):
             sentence = _AT_NAME.sub("", sentence)
-        #: A known name written small is read as the name, at the same length, and quoted as it was written.
-        if self._small:
-            sentence = self._small.sub(lambda m: m.group(0).title(), sentence)
+        sentence = self._plain(sentence)  # read so, and quoted as it was written
         if not sentence.endswith("?"):
             line = self._made(sentence, listed, box, at) or self._goes_back(sentence, box, at) or self._chased(sentence, at) or self._kept(sentence, at)
             self._take(line, sentence, said, at)
+            if line is not None and line.kind == "makes":
+                self._second(line, said, listed, box, at)
         if self._guesses:
             self._by_hand(said, before, at)
         if self.written != self._dated.written:
@@ -454,6 +457,22 @@ class _Reader:
         held = _HOLDS.match(sentence)
         self._held = (held, said) if held else None
         self._meet(sentence)
+
+    def _second(self, first: Line, said: str, listed: bool, box: bool | None, at: int) -> None:
+        """The other promise of "I told Lena I'd send the photos, and I'm waiting on Tom for the budget". It is quoted by its
+        own words: a mark is kept under them, and the first one's is not to close it."""
+        pieces = _SECOND.split(said, maxsplit=1)
+        for piece in pieces if len(pieces) > 1 and box is None else ():
+            line = self._made(self._plain(piece), listed, box, at)
+            if line is not None and (line.side, line.who, line.words) != (first.side, first.who, first.words):
+                self.found.append(replace(line, quote=piece.strip()))
+                return
+
+    def _plain(self, sentence: str) -> str:
+        """A sentence as it would be spelled with care: "i told lena id send it" is "I told Lena I'd send it"."""
+        sentence = plain_typing.named(plain_typing.spelled(sentence), _no_name)
+        #: A known name written small is read as the name.
+        return self._small.sub(lambda m: m.group(0).title(), sentence) if self._small else sentence
 
     def _take(self, line: Line | None, sentence: str, said: str, at: int) -> None:
         """Keep what a sentence says of a promise, or the guess it holds."""
@@ -684,6 +703,10 @@ def _said_names(who: str) -> str:
     return " ".join(who_key(one) for one in names_in(who))
 
 
+def _no_name(word: str) -> bool:
+    return word not in common_words.NAME_TOO and (word in _NOT_PEOPLE or word in _NEVER_SMALL or _ordinary(word)) or re.fullmatch(_ROLES, word) is not None
+
+
 @text_memo.lru(8)
 def _small_names(known: frozenset[str]) -> re.Pattern[str] | None:
     """The known names to read as names when written small: "buy gene a present". One that is also a word ("mark",
@@ -800,7 +823,7 @@ def _short(text: str) -> str:
 
 #: One pass over a whole note before any sentence is split: a note with none of these says nothing here.
 _WORTH = re.compile(
-    rf"['’](?:ll|d|s)\b|\blet me\b|\bno(?:thing)?\b|\bwill\b|\bsaid\b|\bto\b|\b(?:owes?|promised|told|borrowed|lent|waiting|asked|heard|still|found|is|are|need|needs|must|wants?|chase|got|received|"
+    rf"['’](?:ll|d|s)\b|\blet me\b|\bno(?:thing)?\b|\bwill\b|\bsaid\b|\bto\b|\b(?:ill|id|owes?|promised|told|borrowed|lent|waiting|asked|heard|still|found|is|are|need|needs|must|wants?|chase|got|received|"
     rf"arrived|back|{_GAVE})\b|n['’]t\b|\[[ xX]\]",
     re.IGNORECASE,
 )
