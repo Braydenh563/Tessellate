@@ -589,10 +589,18 @@
     min-height: calc(var(--control-h-touch) + 0.25rem);
     padding-inline: 0;
   }
+  /* The row's grey and its ring reach past the words, which stay under the sheet's name. */
+  :root[data-design="blend"] .action-menu-card > .action-menu:not(#glide):not(#glide) {
+    margin-inline: -0.75rem;
+    border-radius: 0;
+  }
+  :root[data-design="blend"] .action-menu-card > .action-menu .menu-item:not(#glide):not(#glide) {
+    padding-inline: 0.75rem;
+  }
   :root[data-design="blend"] .blend-more-menu > hr:not(#glide),
   :root[data-design="blend"] .action-menu-card .menu-sep:not(#glide),
   :root[data-design="blend"] .action-menu-card .menu-heading:not(#glide) {
-    margin-inline: 0;
+    margin-inline: 0.75rem;
     padding-inline: 0;
   }
   /* A list of a box's choices, in the same sheet: the sheet is the one that ends and scrolls. */
@@ -1039,7 +1047,7 @@
   color: var(--ground);
 }
 @media (max-width: 599.98px) {
-  :root[data-design="blend"] body:not(#glide) #toast-box:not(.is-yielding) {
+  :root[data-design="blend"] body:not(#glide) #toast-box:not(.is-yielding, .is-above) {
     bottom: calc(var(--status-bar-h) + var(--bottom-tabs-h) + var(--space-2) + env(safe-area-inset-bottom, 0px));
   }
 }
@@ -2164,6 +2172,12 @@
   box-shadow: none;
   color: color-mix(in oklab, var(--ink) 82%, var(--field));
   font-size: var(--text-sm);
+}
+/* Its ring and its grey stand clear of the words and the arrow, which stay on the page's own edge. */
+:root[data-design="blend"] .blend-field-head .select-shell > .select-opener:not(#glide) {
+  gap: 0.5rem;
+  margin-inline-end: -0.75rem;
+  padding-inline: 0.75rem;
 }
 :root[data-design="blend"] .blend-field-count {
   flex: none;
@@ -6431,10 +6445,10 @@
 }
 @media (max-width: 599.98px) {
   :root[data-design="blend"] body[data-tab="notes"]:has(#ask:not(.hidden)) .scroll-top:not(#glide),
-  :root[data-design="blend"] body[data-tab="notes"]:has(#ask:not(.hidden)) #toast-box:not(.is-yielding, #glide) {
+  :root[data-design="blend"] body[data-tab="notes"]:has(#ask:not(.hidden)) #toast-box:not(.is-yielding, .is-above, #glide) {
     bottom: calc(var(--status-bar-h) + var(--bottom-tabs-h) + 5rem + env(safe-area-inset-bottom, 0px));
   }
-  :root[data-design="blend"] body[data-tab="chat"] #toast-box#toast-box:not(.is-yielding, #glide) {
+  :root[data-design="blend"] body[data-tab="chat"] #toast-box#toast-box:not(.is-yielding, .is-above, #glide) {
     top: auto;
     bottom: calc(var(--status-bar-h) + var(--bottom-tabs-h) + 8.5rem + env(safe-area-inset-bottom, 0px));
   }
@@ -15928,7 +15942,10 @@
   --tile-new: light-dark(oklch(from var(--subject) 0.78 0.1 h), oklch(from var(--subject) 0.56 0.1 h));
   --tile-old: light-dark(oklch(from var(--subject) 0.912 0.048 h), oklch(from var(--subject) 0.375 0.054 h));
   fill: var(--tile-old);
-  animation: ui-fade var(--motion-slow) var(--ease-out) backwards;
+  /* Each patch is laid as a new note's tile is on the Dashboard: the opening and the picture of your notes are one thing. */
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blend-lay var(--motion-slow) var(--ease-out) backwards;
 }
 #open-tiles .is-new {
   fill: var(--tile-new);
@@ -16260,7 +16277,6 @@
 }
 :root[data-design="blend"] #settings-modal .screensaver-pick-card > canvas {
   border-radius: var(--radius-md);
-  transition: box-shadow var(--ui-base) var(--ease-out);
 }
 :root[data-design="blend"] #settings-modal .screensaver-pick-card:hover > canvas {
   box-shadow: 0 0 0 2px var(--ground), 0 0 0 4px var(--line);
@@ -16315,5 +16331,241 @@
   }
   :root[data-design="blend"] .space-dialog-actions > .lock-toggle {
     margin-inline-end: auto;
+  }
+}
+
+/* --- The recorder: a name, the clock, the sound, and one round button to press ------------------------------------- */
+:root[data-design="blend"] #meeting-card .meeting-title-label,
+:root[data-design="blend"] #meeting-card > p.muted:not(#glide),
+:root[data-design="blend"] #meeting-card:not([data-state="ready"], [data-state="saved"]) > #meeting-mic:not(#glide) {
+  display: none; /* the field and the '?' say it */
+}
+:root[data-design="blend"] #meeting-title:not(#glide) {
+  padding-inline: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  outline: 0;
+  font-size: var(--text-lg);
+  text-align: center;
+}
+:root[data-design="blend"] #meeting-title:not(#glide):focus {
+  text-decoration: underline;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 0.35em;
+}
+:root[data-design="blend"] #meeting-mic:not(#glide) {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+:root[data-design="blend"] #meeting-mic:not(#glide) > summary {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  background: none;
+  color: var(--muted);
+  font-weight: 400;
+}
+:root[data-design="blend"] #meeting-stage:not(#glide) {
+  display: grid;
+  grid-template: "time time time" auto "wave wave wave" auto "live live live" auto "pause act mark" auto "more more more" auto / 1fr auto 1fr;
+  gap: 0 1.5rem;
+  justify-items: center;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+:root[data-design="blend"] #meeting-card[data-state="ready"] #meeting-stage:not(#glide) {
+  padding-block: 1.5rem 0.5rem;
+}
+:root[data-design="blend"] #meeting-stage.hidden:not(#glide),
+:root[data-design="blend"] #meeting-controls.hidden:not(#glide),
+:root[data-design="blend"] #meeting-stage #meeting-controls > .hidden:not(#glide):not(#glide) {
+  display: none;
+}
+:root[data-design="blend"] #meeting-controls:not(#glide) {
+  display: contents;
+}
+/* Three discs on one line, their words on another. */
+:root[data-design="blend"] #meeting-stage #meeting-record:not(#glide),
+:root[data-design="blend"] #meeting-stage #meeting-pause:not(#glide),
+:root[data-design="blend"] #meeting-stage #meeting-marker:not(#glide) {
+  position: relative;
+  display: grid;
+  grid-template-rows: 4.5rem auto;
+  place-items: center;
+  gap: 0.5rem;
+  min-width: 4.5rem;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+:root[data-design="blend"] #meeting-stage #meeting-pause:not(#glide) > i,
+:root[data-design="blend"] #meeting-stage #meeting-marker:not(#glide) > i {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  aspect-ratio: 1;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--btn-fill);
+  color: var(--ink);
+  font-size: var(--text-lg);
+}
+:root[data-design="blend"] #meeting-pause:not(#glide) {
+  grid-area: pause;
+  justify-self: end;
+}
+:root[data-design="blend"] #meeting-marker:not(#glide) {
+  grid-area: mark;
+  justify-self: start;
+}
+:root[data-design="blend"] #meeting-record:not(#glide) {
+  --recording-ring: transparent; /* the bars above it show it is listening */
+  grid-area: act;
+}
+:root[data-design="blend"] #meeting-record:not(#glide) > i,
+:root[data-design="blend"] #meeting-record:not(#glide) > .mic-bars {
+  display: none;
+}
+/* Record is a red disc; Stop is the disc of the two beside it, with the red drawn in to a square. */
+:root[data-design="blend"] #meeting-record:not(#glide)::before {
+  content: "";
+  width: 4.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--btn-fill);
+}
+:root[data-design="blend"] #meeting-record:not(#glide)::after {
+  content: "";
+  position: absolute;
+  top: 2.25rem;
+  left: 50%;
+  width: 4.5rem;
+  aspect-ratio: 1;
+  border-radius: 2.25rem;
+  background: oklch(from var(--error) 0.58 0.2 h); /* a red light in both looks, where the dark one's words are pink */
+  translate: -50% -50%;
+  transition:
+    scale var(--ui-base) var(--ease-out),
+    border-radius var(--ui-base) var(--ease-out);
+}
+:root[data-design="blend"] #meeting-record:not(#glide):active::after {
+  scale: 0.94;
+}
+:root[data-design="blend"] #meeting-record.recording:not(#glide)::after {
+  scale: 0.33;
+  border-radius: 0.9rem;
+}
+:root[data-design="blend"] #meeting-stage .meeting-timer:not(#glide) {
+  grid-area: time;
+  margin-top: -1rem;
+  font-size: calc(var(--text-h1) * 1.5);
+  font-weight: 400;
+  line-height: 1.3;
+}
+:root[data-design="blend"] #meeting-card[data-state="paused"] .meeting-timer:not(#glide),
+:root[data-design="blend"] #meeting-card[data-state="paused"] #meeting-wave:not(#glide) {
+  opacity: 0.6;
+}
+:root[data-design="blend"] #meeting-wave:not(#glide) {
+  grid-area: wave;
+  height: calc(var(--control-h-touch) * 1.5);
+  margin-block: 0.75rem 1rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+:root[data-design="blend"] #meeting-live:not(#glide) {
+  grid-area: live;
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  text-align: center;
+  text-wrap: balance;
+}
+:root[data-design="blend"] #meeting-stage #meeting-captions:not(#glide),
+:root[data-design="blend"] #meeting-stage #meeting-discard-take:not(#glide) {
+  grid-area: more;
+  height: auto;
+  min-height: var(--control-h-touch);
+  margin: 0.5rem 0 0;
+  background: none;
+  color: var(--muted);
+  font-weight: 400;
+}
+:root[data-design="blend"] #meeting-stage #meeting-progress:not(#glide),
+:root[data-design="blend"] #meeting-stage #meeting-stop-transcribe:not(#glide) {
+  grid-column: 1 / -1;
+}
+:root[data-design="blend"] #meeting-progress:not(#glide) {
+  width: 100%;
+  margin-block: 1.5rem 1rem;
+}
+:root[data-design="blend"] #meeting-status:not(#glide) {
+  max-width: none;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+:root[data-design="blend"] #meeting-status.error:not(#glide) {
+  color: var(--error);
+}
+/* Read back, it is already the note it will be: its name, its words with no box round them, and one thing to press. */
+:root[data-design="blend"] #meeting-card[data-state="review"] #meeting-title:not(#glide),
+:root[data-design="blend"] #meeting-card[data-state="review"] #meeting-status:not(#glide) {
+  text-align: start;
+}
+:root[data-design="blend"] #meeting-card[data-state="review"] #meeting-title:not(#glide),
+:root[data-design="blend"] #meeting-card[data-state="review"] #meeting-transcript:not(#glide) {
+  font-family: var(--own-words);
+}
+:root[data-design="blend"] #meeting-card[data-state="review"] #meeting-title:not(#glide) {
+  font-size: var(--text-h3);
+  font-weight: 600;
+}
+:root[data-design="blend"] #meeting-transcript:not(#glide) {
+  max-height: 45dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  outline: 0;
+  resize: none;
+  field-sizing: content;
+}
+:root[data-design="blend"] #meeting-save-row:not(#glide):not(.hidden) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+}
+:root[data-design="blend"] #meeting-save-row > div:not(#glide) {
+  display: contents;
+}
+:root[data-design="blend"] #meeting-save-row button:not(#meeting-save, #glide) {
+  background: none;
+  color: var(--muted);
+  font-weight: 400;
+}
+:root[data-design="blend"] #meeting-save-row > .meeting-actions-more > #meeting-copy:not(#glide) {
+  margin-inline-start: auto;
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #meeting-save:not(#glide) {
+    flex: 1 0 100%;
+  }
+  :root[data-design="blend"] #meeting-save-row button:not(#meeting-save, #glide) {
+    padding-inline: 0.5rem;
   }
 }

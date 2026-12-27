@@ -168,6 +168,7 @@
   "doc-problems-chip": { "when": "On a phone, while code is written: the problems are marked in the code and listed in the page's …." },
   "doc-py-chip": { "when": "On a phone, while code is written: Python is in the page's …." },
   "phone": {
+    "manage-categories-foot": ["notes", "More for this page", "Manage subjects"],
     "tasks-new-task": ["notes", "Your notes", "Tasks", "New task"],
     "goals-new-goal": ["notes", "Your notes", "Goals and lists", "New goal"],
     "privacy-chip": ["dashboard", "More: ", "Privacy record"],
