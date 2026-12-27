@@ -36,8 +36,8 @@ const PREFS_SCHEMA = {
   "status-autohide": { default: "off", version: 1 },
   //: "on" shows the technical name of a thing, the plain one in its tooltip (names.js).
   "technical-names": { default: "off", version: 1 },
-  //: "blend" is the new design, "now" the one it replaces; theme-boot.js reads it before anything is drawn.
-  design: { default: "now", version: 1 },
+  //: "blend" is the app's design, "now" the one it replaced; theme-boot.js reads it before anything is drawn.
+  design: { default: "blend", version: 1 },
   "graph-spread": { default: "50", version: 1 },
   "graph-gravity": { default: "50", version: 1 },
   //: Interface animations: "on" (the default) or "off". Its absence must

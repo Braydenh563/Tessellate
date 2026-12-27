@@ -820,22 +820,19 @@ class TestTheWindowsSplash:
     def text(self) -> str:
         return _read(ROOT / "scripts" / "splash.ps1")
 
-    def test_the_splash_mark_has_the_marks_three_stops_and_the_apps_taskbar_id(self):
-        """INBOX 1574: the splash tile was a two-stop blend, much pinker than the
-        mark everywhere else, and the taskbar showed PowerShell's icon, because
-        the window carried powershell.exe's AppUserModelID."""
-        svg = _read(ROOT / "frontend" / "favicon.svg")
-        tile = svg[svg.index('<linearGradient id="tile"') :]
-        tile = tile[: tile.index("</linearGradient>")]
-        stops = re.findall(r'offset="(\d+)%" stop-color="#([0-9a-f]{6})"', tile)
-        rgb = [tuple(int(h[i : i + 2], 16) for i in (0, 2, 4)) for _, h in stops]
-        blend = self.text[self.text.index("$blend.Colors = @(") :]
-        blend = blend[: blend.index("$tile.InterpolationColors")]
-        assert [tuple(map(int, m)) for m in re.findall(r"FromArgb\((\d+), (\d+), (\d+)\)", blend)] == rgb
-        assert [round(float(m) * 100) for m in re.findall(r"\[float\]([\d.]+)", blend)] == [int(o) for o, _ in stops]
+    def test_the_splash_has_the_apps_taskbar_id(self):
+        """INBOX 1574: the taskbar showed PowerShell's icon, because the window carried powershell.exe's AppUserModelID.
+        (The mark this also held is drawn no more: since 2026-12-27 the picture is the notebook's tiles.)"""
         app_id = re.search(r'SetCurrentProcessExplicitAppUserModelID\(\s*"([^"]+)"', _read(ROOT / "src" / "tessellate" / "launcher_relaunch.py")).group(1)
         assert f'SetCurrentProcessExplicitAppUserModelID("{app_id}")' in self.text
         assert self.text.index("SetCurrentProcessExplicitAppUserModelID(\"") < self.text.index("$form                 = New-Object")
+
+    def test_no_two_names_differ_only_by_case(self):
+        """PowerShell reads `$TILES` and `$tiles` as one variable: the second assignment empties the first."""
+        names = {}
+        for name in re.findall(r"^  \$(\w+)\s*=", self.text, re.M):
+            names.setdefault(name.lower(), set()).add(name)
+        assert not [found for found in names.values() if len(found) > 1]
 
     def test_the_braces_balance(self):
         """The one structural error a read can catch. Counted outside
@@ -855,15 +852,15 @@ class TestTheWindowsSplash:
         down to the bottom of the screen every step completed"). It was
         centred at 252px and grew downwards, a row per step and the log under
         them. Now nothing assigns its height after creation: the rows are a
-        fixed panel and Details swaps the log into it. Not verified on
-        Windows."""
+        fixed panel with the log under them, and Details swaps it with the
+        picture. Not verified on Windows."""
         t = self.text
         assert "$form.Size            = New-Object System.Drawing.Size((Px $WIDTH), (Px $HEIGHT))" in t
         assert "$form.Height =" not in t and "$form.Height=" not in t
         assert t.count("New-RoundPath $form.Width $form.Height") == 1, "the corners are cut once, at the one size"
         layout = t[t.index("  function Set-Layout {") : t.index("  Set-Layout\n")]
         assert "Size" not in layout.replace("SuspendLayout", "").replace("ResumeLayout", "")
-        assert "$on = -not $details.Visible" in layout, "the log replaces the rows, in place"
+        assert "$list.Visible = $st.details" in layout and "$c.Visible = -not $st.details" in layout, "the steps replace the picture, in place"
         assert "$list.Controls.Add($details)" in t
         rows = t[t.index("  function Update-Rows($steps) {") : t.index("  function Update-Hint($steps) {")]
         assert "$first = [Math]::Max(0, $all.Count - $MAX_ROWS)" in rows
@@ -879,8 +876,10 @@ class TestTheWindowsSplash:
     def test_it_says_which_step_of_how_many(self):
         t = self.text
         assert '$counted = "Step $([Math]::Min($total, $done + 1)) of $total"' in t
-        # The status line says "failed"; "Stopped at step 4 of 6" was cut by its own label (2026-12-22).
-        assert '$count.Text = "Step $($step.Step) of $($step.Total)"' in t
+        # On a failure the reason has both lines, so the one label says the step too.
+        assert '$status.Text = "$($step.Title) failed (step $($step.Step) of $($step.Total)): $($step.Detail)"' in t
+        # A step that takes minutes says how long it has been, without opening Details.
+        assert '$counted += ", $($secs)s"' in t
 
     def test_it_does_not_repaint_what_did_not_change(self):
         """C38: "the splash popup flickers quite a bit". The form is double
@@ -912,14 +911,21 @@ class TestTheWindowsSplash:
         assert "0x25CF" in t  # dot, active
         assert "$rowName" in t and "$rowDetail" in t
 
-    def test_the_one_bar_counts_finished_steps_in_the_app_accent(self):
+    def test_the_tiles_count_finished_steps(self):
         """Brief 85: a stock ProgressBar was green under the system theme and
-        a Marquee bar white beside it. One hand-painted bar in the accent."""
+        a Marquee bar white beside it. One hand-painted bar took their place,
+        and since 2026-12-27 the picture itself: nothing else counts."""
         t = self.text
-        assert "$progress" not in t and "$bar." not in t
-        assert "$barFill.BackColor = $accent" in t
+        assert "$progress" not in t and "$bar" not in t
         assert '$_.State -eq "done"' in t
         assert "$pct = [int](($done * 100) / $total)" in t
+        assert "$frac = ($done + 0.5) / $total" in t
+
+    def test_the_tile_being_laid_is_still_where_windows_animations_are_off(self):
+        t = self.text
+        assert "SystemParametersInfo(0x1042, 0, [ref]$moves, 0)" in t
+        laid = t[t.index("  function Set-Laid(") :]
+        assert "-and $moves -and -not $st.failed" in laid[: laid.index("Set-Tile $st.laid (")]
 
     def test_the_lockup_is_the_name_alone_centred_over_the_tagline(self):
         """The owner, 2026-10-27: a small "notes" beside the name made the
@@ -929,16 +935,11 @@ class TestTheWindowsSplash:
         assert "$x = ($title.Width - $nameW) / 2" in t
         assert "Starting Tessellate Notes" not in t
 
-    def test_the_mark_is_decoded_before_the_window_is_shown(self):
-        """The icon used to appear about a second after the window."""
+    def test_the_picture_is_drawn_before_the_window_is_shown(self):
+        """The mark used to appear about a second after the window."""
         t = self.text
-        assert t.index("$logoBmp = New-LogoBitmap") < t.index("ShowDialog()")
-        assert "DrawImage($logoBmp" in t
-
-    def test_the_mark_is_the_three_cell_logo_not_the_old_nodes(self):
-        t = self.text
-        assert "35.3,48.7" in t and "57.3,18.4" in t  # favicon.svg cells
-        assert "78.5, 40.7" not in t  # the old five-node ring
+        assert t.index("$canvas.DrawPolygon($edge, $t.shape)") < t.index("$form                 = New-Object") < t.index("ShowDialog()")
+        assert "$art.Image     = $artBmp" in t
 
     def test_the_tagline_and_a_borderless_rounded_window(self):
         t = self.text
@@ -1107,6 +1108,7 @@ class TestTheSplashLayoutDoesNotOverlap:
         "hint": 18,
         "tip": 18,
         "status": 20,
+        "count": 20,
     }
 
     def _ps1(self) -> str:
@@ -1132,14 +1134,13 @@ class TestTheSplashLayoutDoesNotOverlap:
         panel_top = self._int(r"\$PANEL_TOP\s*=\s*(\d+)")
         panel_h = self._int(r"\$PANEL_H\s*=\s*(\d+)")
         height = self._int(r"\$HEIGHT\s*=\s*(\d+)")
-        bar = self._int(r"\$barTrack\.Location = New-Object System\.Drawing\.Point\(\$BAR_X, (\d+)\)")
         links = self._int(
             r"\$b\.Location\s*=\s*New-Object System\.Drawing\.Point\(\$x, (\d+)\)"
         )
         bands = [
-            ("status", self._y("status"), self._y("status") + self.HEIGHTS["status"]),
-            ("bar", bar, bar + 4),
             ("steps", panel_top, panel_top + panel_h),
+            ("status", self._y("status"), self._y("status") + self.HEIGHTS["status"]),
+            ("count", self._y("count"), self._y("count") + self.HEIGHTS["count"]),
             ("hint", self._y("hint"), self._y("hint") + self.HEIGHTS["hint"]),
             ("tip", self._y("tip"), self._y("tip") + self.HEIGHTS["tip"]),
             ("links", links, links + 20),
@@ -1147,9 +1148,11 @@ class TestTheSplashLayoutDoesNotOverlap:
         for (name_a, _, end_a), (name_b, start_b, _) in zip(bands, bands[1:]):
             assert end_a <= start_b, name_a + " runs into " + name_b
         assert bands[-1][2] <= height, "the links row ends inside the window"
-        # Every row, and the log that takes their place, inside the panel.
-        assert row_top + rows * step <= panel_h
-        assert "$details.Size         = New-Object System.Drawing.Size(($BAR_W - 20), ($PANEL_H - 16))" in self._ps1()
+        # A failure's reason has two lines (Show-ErrorCard) and still ends above the hint.
+        assert "$status.Height = Px 38" in self._ps1() and self._y("status") + 38 <= self._y("hint")
+        # Every row inside the panel, with room under them for some of the log.
+        assert row_top + rows * step + 14 + 60 <= panel_h
+        assert "$details.Height = $list.Height - $details.Top - (Px 10)" in self._ps1()
 
     def test_the_retry_link_shares_the_links_row(self):
         assert "$btnRetry   = New-FooterLink" in self._ps1()

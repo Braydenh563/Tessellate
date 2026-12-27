@@ -207,7 +207,7 @@
   }
 
   function addPoint(page) {
-    const input = Object.assign(el("input", "prop-value"), { type: "text", maxLength: 500, placeholder: "Something else to bring up", id: "contact-raise" });
+    const input = Object.assign(el("textarea", "prop-value sentence"), { rows: 1, maxLength: 500, placeholder: "Something else to bring up", id: "contact-raise" });
     input.setAttribute("aria-label", input.placeholder);
     const add = smallButton("Add", "Add it to the list", () => {});
     add.type = "submit";

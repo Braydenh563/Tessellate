@@ -171,7 +171,7 @@ def test_a_question_box_does_not_offer_the_writing_popup():
     assert "[data-no-selection-popup]" in body
     html = (Path(__file__).resolve().parents[1] / "frontend" / "index.html").read_text(encoding="utf-8")
     for ident in ("question", "help-chat-input"):
-        tag = re.search(rf'<input[^>]*\bid="{ident}"[^>]*>', html, re.S).group(0)
+        tag = re.search(rf'<textarea[^>]*\bid="{ident}"[^>]*>', html, re.S).group(0)
         assert "data-no-selection-popup" in tag, ident
 
 

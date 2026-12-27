@@ -3,14 +3,14 @@
 // reload. (Private notes and the lock are in first-run.spec.js.) Each test
 // writes its own note through the real composer.
 const { test, expect } = require("@playwright/test");
-const { holdFirstNotes, watchErrors, openApp, openTab, api, captureNote, noteExists, noteRow, menuItem, reloadApp, clickSettled } = require("../helpers");
+const { holdFirstNotes, watchErrors, openApp, openTab, api, captureNote, noteExists, noteRow, editNote, menuItem, reloadApp, clickSettled } = require("../helpers");
 
 test("the edit form saves a new title, body and tag, and they survive a reload", async ({ page }) => {
   const errors = watchErrors(page);
   await openApp(page);
   const id = await captureNote(page, "Draft agenda for the offsite: roadmap in the afternoon");
   const row = await noteRow(page, id);
-  await row.locator('button[aria-label^="Edit this note"]').click();
+  await editNote(page, row);
   const title = row.locator(".note-edit-title");
   await expect(title).toBeVisible();
   await title.fill("Offsite agenda");
@@ -80,7 +80,7 @@ test("an edit left unsaved in the form survives a reload and can be reopened", a
   await openApp(page);
   const id = await captureNote(page, `Reload check ${Date.now() % 100000}: the bike lock code`);
   const row = await noteRow(page, id);
-  await row.locator('button[aria-label^="Edit this note"]').click();
+  await editNote(page, row);
   const body = row.locator('.cm-content[aria-label="Note text"]');
   await body.click();
   await page.keyboard.press("Control+End");
@@ -92,9 +92,9 @@ test("an edit left unsaved in the form survives a reload and can be reopened", a
   const offer = page.locator(".toast", { hasText: "unsaved changes" });
   await expect(offer).toBeVisible({ timeout: 15_000 });
   await offer.getByRole("button", { name: "Open them" }).click();
-  const form = page.locator(`#entry-list > li[data-id="${id}"] textarea.note-edit-box`);
+  const form = page.locator(`:is(#entry-list, #blend-note) li[data-id="${id}"] textarea.note-edit-box`);
   await expect(form).toHaveValue(/is 2210, not 2201/);
-  await page.locator(`#entry-list > li[data-id="${id}"]`).locator("button", { hasText: "Save changes" }).click();
+  await page.locator(`:is(#entry-list, #blend-note) li[data-id="${id}"]`).locator("button", { hasText: "Save changes" }).click();
   await expect.poll(async () => (await api(page, `/entries/${id}`)).content).toContain("is 2210, not 2201");
 });
 
@@ -116,7 +116,7 @@ for (const [slow, url] of [["the tags arrive", /\/tags(\?|$)/], ["the list's cod
   await openApp(page);
   const id = await captureNote(page, `Tag race ${Date.now()}: call the plumber about the boiler`);
   const row = await noteRow(page, id);
-  await row.locator('button[aria-label^="Edit this note"]').click();
+  await editNote(page, row);
   let release;
   const held = new Promise((resolve) => (release = resolve));
   await page.route(url, async (route) => {
@@ -151,7 +151,7 @@ test("a redraw of the list leaves the tags field focused at once and its list sh
   await openApp(page);
   const id = await captureNote(page, `Tag restore ${Date.now()}: ring the plumber about the boiler`);
   const row = await noteRow(page, id);
-  await row.locator('button[aria-label^="Edit this note"]').click();
+  await editNote(page, row);
   const input = row.locator(".note-edit-tag-input");
   await input.click();
   await expect(page.locator(".tag-suggest:not(.hidden)")).toHaveCount(1);
@@ -183,7 +183,7 @@ test("a redraw while a tag is half typed keeps the field, its words and the keyb
   await openApp(page);
   const id = await captureNote(page, `Tag half ${Date.now()}: book the boiler service`);
   const row = await noteRow(page, id);
-  await row.locator('button[aria-label^="Edit this note"]').click();
+  await editNote(page, row);
   await row.locator(".note-edit-tag-input").click();
   await page.keyboard.insertText("plum");
   const kept = await page.evaluate(async () => {
@@ -203,7 +203,7 @@ test("a press in an empty tags field shows the tags already used", async ({ page
   await openApp(page);
   const id = await captureNote(page, `Tag list ${Date.now()}: the sourdough starter needs feeding`);
   const row = await noteRow(page, id);
-  await row.locator('button[aria-label^="Edit this note"]').click();
+  await editNote(page, row);
   let release;
   const held = new Promise((resolve) => (release = resolve));
   await page.route(/\/tags(\?|$)/, async (route) => {

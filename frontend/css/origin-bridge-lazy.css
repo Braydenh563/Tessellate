@@ -1,0 +1,16 @@
+/* origin-bridge.html alone, between the loading window and the app: the picture both of them show, in the same place (blend.css). */
+.boot-splash.is-bridge {
+  background: light-dark(#ffffff, #1c1d1f);
+  font-size: var(--text-md);
+}
+.is-bridge::before {
+  flex-basis: calc(50% - 17.5rem);
+}
+.is-bridge > .open-tiles {
+  display: block;
+  flex: none;
+  width: min(16rem, 34dvh);
+  height: calc(min(16rem, 34dvh) * 204 / 261 + 1.75rem); /* and the room under it: a gap would follow the density */
+  object-fit: contain;
+  object-position: top;
+}

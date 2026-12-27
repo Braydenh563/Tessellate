@@ -4,7 +4,7 @@
 // Capture, a space made and a note filed in it, and a setting that is still
 // set after a reload.
 const { test, expect } = require("@playwright/test");
-const { openFoldOf, openApp, openTab, api, captureNote, reloadApp, watchErrors } = require("../helpers");
+const { openPart, openFoldOf, openApp, openTab, api, captureNote, reloadApp, watchErrors } = require("../helpers");
 
 async function palette(page, words) {
   await page.keyboard.press("Control+k");
@@ -60,7 +60,7 @@ test("a template made in Settings fills the Capture box", async ({ page }) => {
 
   await openApp(page);
   await openTab(page, "notes");
-  await page.click('#notes-subtabs [data-section="capture"]');
+  await openPart(page, "capture");
   await page.click("#entry-template");
   // Choosing is not making (INBOX 410): pick the row, then confirm.
   const picker = page.locator("#note-template-dialog");

@@ -714,6 +714,15 @@ blend.more = (opener) => blend.menu(opener, (put, rule) => {
 // --- Hold Alt ------------------------------------------------------------------------------------------------------------
 //: **The keyboard, learned in place.** Hold Alt and every control in view wears its letter; Alt and the letter presses it.
 //: The rail's letters never move. A quick Alt, and any combination that is not a letter on show, stay the browser's.
+//: **A search row closes after a press, not under it**: it went as the press took the focus, and what was pressed (a subject,
+//: a chat) had moved up a row before the finger lifted, so the press was lost.
+blend.held = () => document.addEventListener("pointerdown", (e) => {
+  const row = document.activeElement?.closest(".blend-wall > .dock > .dock-find, .chat-sidebar-search");
+  if (!row || row.contains(e.target)) return;
+  row.classList.add("is-held");
+  const go = () => setTimeout(() => row.classList.remove("is-held"));
+  for (const end of ["pointerup", "pointercancel"]) addEventListener(end, go, { once: true, capture: true });
+}, true);
 blend.keys = () => {
   //: Places are numbers, by where they stand; what is on the page has a letter, and never one the app already uses.
   const rail = ["dashboard", "notes", "library", "reminders", "timeline", "graph", "chat"];
@@ -1913,7 +1922,21 @@ blend.agent = () => {
   setLabel(send, "Send");
   card.append(intro, $("command-palette-results"), $("command-palette-attachments"), bar);
 };
+//: **Back to top follows the column that was scrolled**: beside each other the notes and the open note each scroll alone.
+//: Timeline has none: its top is the far end of what is to come, and Today is on its bar.
+blend.upward = () => {
+  const page = NESTED_SCROLL_TABS.notes;
+  let last = blend.wall.field;
+  NESTED_SCROLL_TABS.notes = () => (blend.two.matches && !$("browse").classList.contains("hidden") ? last : page());
+  window.addEventListener("scroll", ({ target }) => (target === blend.wall.field || target.id === "blend-note") && (last = target), { passive: true, capture: true });
+};
 blend.people = () => blend.person($("library-view-contacts"));
+//: Said once, on the page the switch opens or the first page after the update: what this is, and the way back in one press.
+blend.told = () => {
+  if (!sessionStorage.getItem("design-new")) return;
+  sessionStorage.removeItem("design-new");
+  toast("This is the new design. Your notes and tools are all here.", "info", { action: ["Old design", () => lazyScript("/js/status-late.js").then(() => prefs.design("now"))] });
+};
 //: After the app has wired itself: the frame moves nodes its own files look up as they load.
 blend.start = () => {
   //: Its own later files arrive in their own time: the last of them is waited for as well.
@@ -1928,6 +1951,7 @@ blend.start = () => {
     blend.arrive();
     blend.watch(document.body, { attributes: true, attributeFilter: ["data-tab"] }, () => blend.arrive());
     blend.keys();
+    blend.held();
     blend.watch($("entry-list"), { childList: true, subtree: true }, blend.rows);
     blend.watch($("category-list"), { childList: true, subtree: true }, blend.refiled);
     blend.watch($("entry-list"), { attributes: true, attributeFilter: ["class"], subtree: true }, blend.reached);
@@ -1936,10 +1960,9 @@ blend.start = () => {
     blend.watch($("library-filters"), { childList: true }, blend.library.counted);
     blend.watch($("library-view-contacts"), { childList: true, subtree: true }, blend.people);
     blend.person($("library-view-contacts"));
-    //: Said once, on the page the switch opens: what this is, and the way back in one press.
-    if (!sessionStorage.getItem("design-new")) return;
-    sessionStorage.removeItem("design-new");
-    toast("This is the new design. Your notes and tools are all here.", "info", { action: ["Old design", () => lazyScript("/js/status-late.js").then(() => prefs.design("now"))] });
+    if (!prefs.has("design")) prefs.set("design", "blend");
+    if (authToken()) blend.told();
+    else window.addEventListener("app-started", blend.told, { once: true });
   });
 };
 blend.start();

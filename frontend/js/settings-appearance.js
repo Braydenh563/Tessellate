@@ -483,7 +483,7 @@
     }), 1);
     $("contrast-toggle").checked = prefs.get("contrast", null) === "on";
     $("technical-names-toggle").checked = appName.technical();
-    $("design-toggle").checked = prefs.get("design") === "blend";
+    $("design-toggle").checked = prefs.get("design") !== "now";
     _segActive("motion-seg", "motionChoice", MOTION.choice(appearancePref("motion")));
     for (const b of document.querySelectorAll("#motion-seg button")) b.setAttribute("aria-pressed", String(b.classList.contains("active")));
     $("ui-motion-toggle").checked = appearancePref("ui-motion") !== "off";
@@ -585,6 +585,17 @@
         renderAppearance();
       });
     };
+  }
+
+  //: The next change: its palette and when, "17:00" or "1 March".
+  function followNext(kind, now, south) {
+    const slots = FOLLOWS[kind];
+    if (!slots) return null;
+    const shift = kind === "season" && south ? 6 : 0;
+    const at = kind === "day" ? now.getHours() : (now.getMonth() + shift) % 12;
+    const [from, id] = slots.find(([start]) => start > at) || slots[0];
+    if (kind === "day") return { id, at: `${String(from).padStart(2, "0")}:00` };
+    return { id, at: `1 ${new Date(2001, (from + 12 - shift) % 12, 1).toLocaleDateString("en-GB", { month: "long" })}` };
   }
 
   //: The clock or the season choosing the palette, and said: what is worn now and what comes next.

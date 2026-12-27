@@ -52,7 +52,7 @@ sentence.
 
 ## Screenshots
 
-These show the new design, a preview you switch on in Settings, Appearance.
+To go back to the design before this one, turn off "New design" in Settings, Appearance.
 
 <p align="center">
   <img src="docs/screenshots/ask.png" alt="Ask answering what is still to book for a Portugal trip, with the words it rests on marked and numbered, and the notes they came from beside it" width="850">

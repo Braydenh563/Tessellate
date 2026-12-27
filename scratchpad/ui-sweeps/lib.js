@@ -23,7 +23,15 @@ const engine = engines[ENGINE];
 // any length either costs a minute on every boot or gives up too soon; an
 // observer answers it the moment it is drawn, on every document a sweep loads
 // or reloads (an init script, so it is there before the app is).
+//: **The sweeps here measure the old look's boxes and press its bars**, which is still one switch away, so a run asks for it;
+//: DESIGN=blend is the app's own look, and stable.txt runs those that hold in both. Only where nothing is chosen: a sweep
+//: that presses the switch, or sets its own, keeps it through a reload.
+const pinDesign = (ctx) => ctx.addInitScript((design) => {
+  try { if (!localStorage.getItem('design')) localStorage.setItem('design', design); } catch (e) {}
+}, process.env.DESIGN || 'now');
+
 async function quietFirstRun(ctx) {
+  await pinDesign(ctx);
   if (!process.env.UPDATE_ASK) {
     await ctx.addInitScript(() => {
       const answer = () => {
@@ -613,4 +621,4 @@ async function watchMoves(page) {
   });
 }
 
-module.exports = {playwright: engines, boot, serveOverrides, fillLock, clickNoteBox, quietFirstRun, fakeAnswerer, OUT, PW, BASE, openBoardsTab, waitForBoardOpen, routeBefore, setBuddy, newBoard, seedLibtextIfEmpty, seedBulkOnce, venvPython, mainCpuMs, pinFullFigure, watchMoves };
+module.exports = {playwright: engines, boot, serveOverrides, fillLock, clickNoteBox, quietFirstRun, pinDesign, fakeAnswerer, OUT, PW, BASE, openBoardsTab, waitForBoardOpen, routeBefore, setBuddy, newBoard, seedLibtextIfEmpty, seedBulkOnce, venvPython, mainCpuMs, pinFullFigure, watchMoves };

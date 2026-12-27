@@ -9,15 +9,18 @@
        the cookie that says this page is on this computer, carries the saved
        settings from the 127.0.0.1 origin to localhost the first time, then goes
        on to the app. No inline script, the CSP allows none. -->
+  <!-- The saved light or dark first, as on every page, or a dark look would blink white here. -->
+  <script src="/js/theme-boot.js"></script>
   <!-- The splash's own sheet (L-general-587): the page was unstyled white before the set-password screen. -->
   <link rel="stylesheet" href="/css/00-tokens-shell.css">
+  <link rel="stylesheet" href="/css/origin-bridge-lazy.css">
   <script src="/js/origin-bridge.js"></script>
 </head>
 <body>
-  <div class="boot-splash">
-    <img class="boot-splash-mark" src="/favicon.svg" alt="" width="64" height="64">
+  <div class="boot-splash is-bridge">
+    <img class="open-tiles" src="/open-tiles.svg" alt="" width="245" height="191">
     <span class="boot-splash-name">Tessellate</span>
-    <span>Opening your notebook</span>
+    <span>Your notes, pieced together</span>
   </div>
 </body>
 </html>

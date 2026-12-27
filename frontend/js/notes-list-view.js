@@ -273,6 +273,7 @@ function resetNoteList(list) {
   clearTimeout(rowEnterTimer);
   rowEnterTimer = setTimeout(() => { rowEnterIds = null; }, 1000);
   noteWindow.screenful();
+  list.removeAttribute("aria-busy"); //: its rows are here: a list already up when they came stayed "loading" to a screen reader
   list.replaceChildren();
   return keep;
 }

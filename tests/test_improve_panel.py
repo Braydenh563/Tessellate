@@ -26,7 +26,7 @@ def test_both_texts_are_fields_and_the_lock_empties_them():
     for name in ("improve-original", "improve-result"):
         assert re.search(rf'<textarea id="{name}"[^>]*data-holds-notebook', PANEL), name
     for name in ("improve-custom-input", "improve-ask"):
-        field = re.search(rf'<input id="{name}"[^>]*>', PANEL, re.S).group(0)
+        field = re.search(rf'<textarea rows="1" id="{name}"[^>]*>', PANEL, re.S).group(0)
         assert "data-holds-notebook" in field and 'maxlength="200"' in field, name
 
 

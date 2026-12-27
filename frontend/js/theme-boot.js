@@ -80,16 +80,6 @@ function followPalette(kind, now, south) {
   const at = kind === "day" ? now.getHours() : (now.getMonth() + (south ? 6 : 0)) % 12;
   return (slots.findLast(([from]) => from <= at) || slots[slots.length - 1])[1];
 }
-//: The next change: its palette and when, "17:00" or "1 March".
-function followNext(kind, now, south) {
-  const slots = FOLLOWS[kind];
-  if (!slots) return null;
-  const shift = kind === "season" && south ? 6 : 0;
-  const at = kind === "day" ? now.getHours() : (now.getMonth() + shift) % 12;
-  const [from, id] = slots.find(([start]) => start > at) || slots[0];
-  if (kind === "day") return { id, at: `${String(from).padStart(2, "0")}:00` };
-  return { id, at: `1 ${new Date(2001, (from + 12 - shift) % 12, 1).toLocaleDateString("en-GB", { month: "long" })}` };
-}
 // FOLLOW END
 
 //: A flat palette wears `[data-flat]` (solid panes, the flat looks' chrome). The rules of the six in
@@ -289,14 +279,20 @@ const LOOK = {
   if (CSS.supports("background", page)) _r.style.setProperty("--page", page);
 })();
 
-//: **The blended design** (design/blend/system.md): `?design=blend` or `?design=now` chooses, and the choice is kept.
+//: **The app's design** (design/blend/system.md; the owner, 2026-12-27: "Make it the default"): the blended one, unless
+//: "now", the one before it, was chosen in Settings, Appearance or by `?design=now`. The choice is kept.
 (function () {
+  //: Its files are listed on this script's own tag, where the server gives each its own stamp. The small windows (capture,
+  //: clip, the companion, offline) list none.
+  if (!document.currentScript?.dataset.blend) return;
   const asked = /[?&]design=(blend|now)(?:&|$)/.exec(location.search)?.[1];
   //: Kept through `prefs`, which loads at the end of the body; this boot reads the address itself.
   if (asked) document.addEventListener("DOMContentLoaded", () => prefs.set("design", asked), { once: true });
-  if ((asked || localStorage.getItem("design")) !== "blend") return;
+  const kept = localStorage.getItem("design");
+  if ((asked || kept) === "now") return;
+  //: A browser that has been here before and never chose is told once (blend.js); a new one has nothing to miss.
+  if (!asked && !kept && localStorage.length) sessionStorage.setItem("design-new", "1");
   document.documentElement.dataset.design = "blend";
-  //: Listed on this script's own tag, where the server gives each file its own stamp.
   //: The opening's tiles, put in as each sheet lands: the first picture waits for those, so they are in it. What the
   //: page has not read by then comes when it is read.
   const tiles = () => {
@@ -306,7 +302,7 @@ const LOOK = {
       at.insertAdjacentHTML("afterbegin", '<svg class="open-tiles" aria-hidden="true"><use href="#open-tiles"></use></svg>');
   };
   document.addEventListener("readystatechange", tiles, { once: true });
-  for (const src of document.currentScript.dataset.blend.split(" ")) {
+  for (const src of document.currentScript?.dataset.blend.split(" ")) {
     const sheet = /css/.test(src);
     //: The scripts run in this order, and neither they nor the fonts hold the page up.
     document.head.append(Object.assign(document.createElement(sheet ? "link" : "script"), sheet ? { rel: "stylesheet", blocking: "render", href: src, onload: tiles } : { src, async: false }));

@@ -4,11 +4,11 @@
 // source (global-setup.js); a model, when there is one, is covered by the
 // evals (`pytest -m evals`), never here.
 const { test, expect } = require("@playwright/test");
-const { watchErrors, openApp, openTab, reloadApp, api } = require("../helpers");
+const { openNoteSearch, openPart, watchErrors, openApp, openTab, reloadApp, api } = require("../helpers");
 
 async function browse(page) {
   await openTab(page, "notes");
-  await page.click('#notes-subtabs [data-section="browse"]');
+  await openNoteSearch(page);
 }
 
 test("keyword search finds the seeded note by a word in its body", async ({ page }) => {
@@ -71,7 +71,7 @@ test.describe("with no service worker", () => {
     });
     await openApp(page);
     await openTab(page, "notes");
-    await page.click('#notes-subtabs [data-section="ask"]');
+    await openPart(page, "ask");
     await page.fill("#question", "How long is the train from Lisbon to Porto?");
     await expect.poll(() => asked).toBeGreaterThan(0);
     await page.waitForTimeout(1500);
@@ -87,7 +87,7 @@ test("Ask with no model answers from the notes, with numbered citations that ope
   const errors = watchErrors(page);
   await openApp(page);
   await openTab(page, "notes");
-  await page.click('#notes-subtabs [data-section="ask"]');
+  await openPart(page, "ask");
   await page.fill("#question", "How long is the train from Lisbon to Porto?");
   await page.click("#ask-btn");
   const answer = page.locator("#ai-answer");
@@ -113,7 +113,7 @@ test("Ask with no model answers from the notes, with numbered citations that ope
 test("Ask's own suggestion, Summarise my notes in Health, answers from Health only", async ({ page }) => {
   await openApp(page);
   await openTab(page, "notes");
-  await page.click('#notes-subtabs [data-section="ask"]');
+  await openPart(page, "ask");
   await page.fill("#question", "Summarise my notes in Health.");
   await page.click("#ask-btn");
   const sources = page.locator("#raw-results > li");

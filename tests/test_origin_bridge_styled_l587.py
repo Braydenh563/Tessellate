@@ -19,7 +19,7 @@ from pathlib import Path
 import pytest
 from tests._browsers import browser_run
 
-from tessellate.core.opening import RECIPE
+from tessellate.core.opening import PAPER
 
 ROOT = Path(__file__).resolve().parents[1]
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -55,8 +55,7 @@ def test_the_carry_over_page_wears_the_splash_style(tmp_path) -> None:
         server.terminate()
         server.wait(timeout=10)
     assert out["position"] == "fixed" and out["height"] == out["vh"], out
-    assert out["page"].strip() and out["ground"].startswith("oklch("), out
-    # The opening's own ground, read from its recipe: neutral on purpose since 2026-12-22, with a trace of the hue.
-    lightness, chroma = (float(v) for v in re.findall(r"[\d.]+", out["ground"])[:2])
-    assert (lightness, chroma) == RECIPE["light"]["ground"], f"not the opening's ground: {out}"
+    # The opening's own ground: since 2026-12-27 the notebook's paper, as in the window before and the app after.
+    ground = "#" + "".join(f"{int(v):02x}" for v in re.findall(r"\d+", out["ground"])[:3])
+    assert out["page"].strip() and ground == PAPER["light"]["ground"], f"not the opening's ground: {out}"
     assert "system-ui" in out["font"], out

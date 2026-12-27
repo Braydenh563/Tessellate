@@ -292,6 +292,39 @@ input[type="datetime-local"] {
 textarea {
   font-size: var(--text-body);
 }
+/* A field for a sentence: one line, as tall as the field beside it (its own `--control-h`), and taller with its words, then it scrolls (settings-panes.js has its keys). `rows` is in the selector for
+   its weight: rules for writing boxes give every textarea in a panel a height. */
+textarea.sentence {
+  font-size: var(--text-md);
+  vertical-align: top;
+}
+textarea.sentence[rows="1"] {
+  --control-h: calc(1lh + 2 * var(--space-4) + 2px);
+  field-sizing: content;
+  height: auto;
+  min-height: var(--control-h);
+  max-height: 14rem;
+  padding-block: calc((var(--control-h) - 1lh) / 2 - 1px);
+  overflow-y: auto;
+  resize: none;
+}
+/* What acts on the words stays at the foot of a box that has grown, under the last line, not half way up it; what marks
+   or clears it stays by the first line. */
+.row:has(> textarea.sentence) {
+  align-items: flex-end;
+}
+.ask-composer-icon,
+#ask-clear {
+  align-self: flex-start;
+  line-height: var(--control-h);
+}
+.search-field:has(> .sentence[rows="1"]) {
+  height: auto;
+}
+.search-field > textarea.sentence[rows="1"] {
+  --control-h: inherit;
+  min-height: calc(var(--control-h) - 2px);
+}
 /* Safari draws its own rounded box and an inner shadow on a search field, and
    ignores the border-radius above until this is turned off. */
 input[type="search"] {
@@ -1002,8 +1035,12 @@ input[type="range"] {
    and five placeholders were cut off, one at 1440 too ("Optional, 8 or more
    character"; qa1005-polish.js `placeholders`). 15rem or the whole row is
    the floor, so a narrow row wraps the field onto a line of its own. */
-#settings-modal .settings-section .row > input:is([type="text"], [type="search"], [type="password"], [type="url"]) {
+#settings-modal .settings-section .row > input:is([type="text"], [type="search"], [type="password"], [type="url"]),
+#settings-modal .settings-section .row > .sentence {
   min-width: min(100%, 15rem);
+}
+#settings-modal .settings-section textarea.sentence {
+  --control-h: var(--settings-control-h);
 }
 /* **A button gets a floor, not a ceiling**, and the difference broke a
    real control. The first version of this rule gave buttons the same fixed
@@ -1033,7 +1070,8 @@ input[type="range"] {
   margin: var(--space-3) 0;
 }
 .row input,
-.row select {
+.row select,
+.row > textarea.sentence {
   margin-bottom: 0;
   flex: 1;
 }
@@ -2648,6 +2686,11 @@ button:not(.ghost) > .spinner {
   flex-direction: column;
   gap: var(--space-1);
   min-width: 0;
+}
+#bookmark-form textarea.sentence[rows="1"] {
+  --control-h: max(var(--target-min), var(--button-min-h));
+  flex: none;
+  margin: 0;
 }
 #bookmark-form input,
 #bookmark-form button {

@@ -395,8 +395,9 @@ async function renderQuickCaptureWidget(body) {
   bar.setAttribute("role", "group");
   bar.setAttribute("aria-label", "Add a note");
   const row = SURFACES.peek("notes", "capture-bar-row").cloneNode(true);
-  //: No ids on the copy (two bars on one page): the card finds a bar by class.
-  for (const el of [row, ...row.querySelectorAll("[id]")]) el.removeAttribute("id");
+  //: No ids on the copy (two bars on one page): the card finds a bar by class. Nor what the Notes page did to its own:
+  //: the new design folds that bar's parts into the page's menu, and the copy came out with no box to type in.
+  for (const el of [row, ...row.querySelectorAll("[id]")]) el.removeAttribute("id"), el.classList.remove("is-under");
   bar.append(row);
   body.append(captureBar(bar));
 }

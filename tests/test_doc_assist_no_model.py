@@ -43,7 +43,7 @@ def test_the_needs_a_model_line_is_the_offline_notice_with_its_settings_link():
     #: Rendered by the status poll (`renderAiOfflineNotice`), which adds the
     #: "Connect a model in Settings" button and hides it with a model on.
     assert "doc-assist-model-line\").classList.toggle" not in KIT
-    question = re.search(r'<input id="doc-assist-question"[^>]*>', HTML).group(0)
+    question = re.search(r'<textarea rows="1" id="doc-assist-question"[^>]*>', HTML).group(0)
     assert "data-offline-placeholder=" in question
 
 
@@ -67,6 +67,6 @@ def test_the_inline_bar_is_gated_and_speaks_code_in_a_code_document():
 
 
 def test_the_document_assistant_field_is_gated_too():
-    field = re.search(r'<input id="doc-ai-instruction"[^>]*>', HTML).group(0)
+    field = re.search(r'<textarea rows="1" id="doc-ai-instruction"[^>]*>', HTML).group(0)
     assert "data-needs-model=" in field
     assert re.search(r'<div id="doc-ai-offline"[^>]*data-offline-line=', HTML)

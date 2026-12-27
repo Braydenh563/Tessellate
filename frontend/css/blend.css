@@ -1997,7 +1997,7 @@
   opacity: 0;
   pointer-events: none;
 }
-:root[data-design="blend"] #browse.blend-wall > .dock > .dock-find:is(:focus-within, :has(> .dock-search input:not(:placeholder-shown)), :has(details[open])) {
+:root[data-design="blend"] #browse.blend-wall > .dock > .dock-find:is(.is-held, :focus-within, :has(> .dock-search input:not(:placeholder-shown)), :has(details[open])) {
   height: auto;
   margin: 0.5rem 0 0.25rem;
   overflow: visible;
@@ -2616,7 +2616,7 @@
   :root[data-design="blend"] #browse.blend-wall > .dock > .dock-actions {
     margin-left: 9rem;
   }
-  :root[data-design="blend"] #browse.blend-wall > .dock > .dock-find:is(:focus-within, :has(> .dock-search input:not(:placeholder-shown)), :has(details[open])) {
+  :root[data-design="blend"] #browse.blend-wall > .dock > .dock-find:is(.is-held, :focus-within, :has(> .dock-search input:not(:placeholder-shown)), :has(details[open])) {
     margin: 1rem 0.25rem 0.25rem 0.5rem;
     padding-right: 0.7rem;
   }
@@ -3998,7 +3998,6 @@
   box-shadow: none;
 }
 :root[data-design="blend"] #capture #entry-title {
-  height: auto;
   padding: 0.25rem 0 0.5rem;
   background: none;
   border: 0;
@@ -4923,8 +4922,7 @@
   border-radius: 0;
   box-shadow: none;
 }
-:root[data-design="blend"] .note-edit-surface > .note-edit-title {
-  height: auto;
+:root[data-design="blend"] .note-edit-surface > .note-edit-title.sentence[rows="1"] {
   padding: 0 0 0.5rem;
   background: none;
   border: 0;
@@ -9113,9 +9111,9 @@
   display: none;
 }
 :root[data-design="blend"] #ask #question:not(#glide) {
-  min-height: var(--control-h-body);
+  --control-h: var(--control-h-body);
   margin: 0;
-  padding: 0 0.625rem;
+  padding-inline: 0.625rem;
   background: none;
   border: 0;
   box-shadow: none;
@@ -11785,7 +11783,7 @@
   border-color: transparent;
   opacity: 0;
 }
-:root[data-design="blend"] #chat-sidebar > .chat-sidebar-search:is(:focus-within, :has(> input:not(:placeholder-shown))):not(#glide) {
+:root[data-design="blend"] #chat-sidebar > .chat-sidebar-search:is(.is-held, :focus-within, :has(> input:not(:placeholder-shown))):not(#glide) {
   height: auto;
   min-height: var(--control-h-body);
   margin-block: 0.25rem 0.5rem;
@@ -12520,6 +12518,7 @@
   font-size: 1.25rem;
 }
 :root[data-design="blend"] .chat-dock-bar > .blend-ask-add > span {
+  white-space: nowrap;
   position: absolute;
   width: 1px;
   overflow: hidden;
@@ -13134,6 +13133,12 @@
   :root[data-design="blend"] #chat-messages > .msg.user > .msg-actions:not(#glide) {
     position: absolute;
     visibility: hidden;
+  }
+  /* Hidden, it takes no room either: 90px of it under the box told the box there was none left to grow into. */
+  :root[data-design="blend"] #chat-main .chat-dock > #chat-offline:not(.hidden, #glide):not(#glide) {
+    top: 0;
+    max-height: 0;
+    overflow: hidden;
   }
 }
 
@@ -15892,7 +15897,8 @@
   aspect-ratio: 261 / 204;
   margin: 0 auto 1.75rem;
 }
-:root[data-design="blend"] #lock-overlay:not([data-mode="prompt"]) .open-tiles {
+:root[data-design="blend"] #lock-overlay:not([data-mode="prompt"]) .open-tiles,
+[data-boot] .boot-splash > .open-tiles {
   --motion-slow: 0s;
 }
 :root[data-design="blend"] .boot-splash > :is(.boot-splash-mark, .boot-splash-progress),

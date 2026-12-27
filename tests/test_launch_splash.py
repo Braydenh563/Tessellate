@@ -199,13 +199,14 @@ def test_notify_mode_needs_no_cleanup():
     assert "notify" not in done_body
 
 
-def test_the_bar_is_one_accent_panel_not_a_themed_progressbar():
+def test_the_progress_is_the_tiles_not_a_themed_progressbar():
     """Reported: a green bar and a white one. A stock ProgressBar takes the
-    system theme and ignores ForeColor once themed, so the bar is two panels
-    in the app accent (Brief 85)."""
+    system theme and ignores ForeColor once themed, so the bar was two panels
+    in the app accent (Brief 85). Since 2026-12-27 the picture is the progress:
+    its tiles are laid up to the share the bar would have filled."""
     ps1 = (REPO / "scripts" / "splash.ps1").read_text(encoding="utf-8")
     assert "System.Windows.Forms.ProgressBar" not in ps1
-    assert "$barFill.BackColor = $accent" in ps1
+    assert "Set-Laid $st.shown" in ps1 and "[Math]::Floor($share * $tiles.Count)" in ps1
     #: The saved look's own colour (owner, 2026-12-22); the values are held in test_opening.py.
     assert re.search(r"\$accent\s*= .*FromHtml\(\$tone\.bar\)", ps1)
 
@@ -385,7 +386,7 @@ def test_the_splash_wears_the_saved_looks_colour():
     ps1 = (REPO / "scripts" / "splash.ps1").read_text(encoding="utf-8")
     assert "opening.json" in ps1
     assert "FromArgb(30, 30, 28)" not in ps1 and "FromArgb(18, 20, 28)" not in ps1
-    for name in ("bg", "ink", "muted", "accent", "panel", "track", "good", "warn", "bad"):
+    for name in ("bg", "ink", "muted", "accent", "panel", "line", "good", "warn", "bad"):
         assert re.search(rf"\${name}\s*= .*FromHtml\(\$tone\.\w+\)", ps1), name
 
 

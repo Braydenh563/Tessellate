@@ -1252,11 +1252,10 @@
   gap: var(--space-2);
   align-items: center;
 }
-.agent-ask-other-input {
+textarea.agent-ask-other-input.sentence[rows="1"] {
   flex: 1 1 10rem;
   min-width: 0;
-  height: var(--control-h-dense);
-  padding-block: 0;
+  --control-h: var(--control-h-dense);
   margin: 0;
   font-size: var(--text-sm);
 }

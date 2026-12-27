@@ -120,10 +120,28 @@
     //: Beside the wall there is a page, and it opens on the note last written there.
     const first = blend.two.matches && (asked || allEntries.filter((e) => noteListed(e) && inCategory(e, name)).reduce((a, b) => (!a || b.created_at > a.created_at ? b : a), null));
     if (first) blend.note.id = first.id;
-    renderSidebar();
+    //: The app opened it, not you, so a new note is not kept to it ("In Ideas"): it is filed by what it says.
+    ensureModule("notesSidebar").then(() => {
+      drawSidebar.viewOff = JSON.stringify({ category: name });
+      renderSidebar();
+    });
     renderEntries();
     if (first) blend.note(first.id);
     return true;
+  };
+  //: **The search stands over every subject, so it looks through every note**; a subject pressed then narrows it, and the one
+  //: that was open is back when the words are gone.
+  const search = { on: false, left: null, off: null };
+  const widen = (words) => {
+    const on = Boolean(words);
+    if (on === search.on) return;
+    search.on = on;
+    const to = on ? null : activeCategory || search.left;
+    if (on) (search.left = activeCategory), (search.off = drawSidebar.viewOff);
+    if (to === activeCategory || draftsOnly || favouritesOnly) return;
+    if (!on && to === search.left) drawSidebar.viewOff = search.off;
+    activeCategory = blend.room.of = to;
+    renderSidebar();
   };
   blend.wall = () => {
     const browse = $("browse");
@@ -143,6 +161,8 @@
     const look = blend.button("magnifying-glass", "", () => $("note-search").focus(), "ghost small icon-only blend-look");
     look.title = look.ariaLabel = "Search and filter your notes";
     dock.querySelector(".dock-actions").prepend(look);
+    $("note-search").addEventListener("input", (e) => widen(e.target.value.trim()), true);
+    $("saved-finds-box").addEventListener("click", (e) => e.target.closest(".saved-search-apply") && widen("a"), true);
     const more = $("notes-more-menu");
     const rows = $("notes-view-rows");
     const gallery = $("notes-view-gallery");
@@ -165,6 +185,7 @@
       const name = li.dataset.category || li.dataset.nest || "";
       if (!li.classList.contains("is-way")) prefs.set("notesSubject", name);
       if (!name) return;
+      drawSidebar.viewOff = null; //: pressed, so it is yours: a new note goes in it
       blend.note.id = null;
       blend.room.of = undefined;
     }, true);
@@ -182,6 +203,7 @@
     const own = () => (field.toggleAttribute("data-scrolls", blend.two.matches), (notesScroller.kept = null));
     blend.two.addEventListener("change", own);
     own();
+    blend.upward();
     blend.watch(list, { childList: true }, draw);
     blend.watch($("entries-heading-label"), { childList: true, characterData: true, subtree: true }, draw);
     draw();

@@ -6,8 +6,10 @@ One opening from the launcher's splash to the lock screen.
 Owner, 2026-12-22: "could the launcher splash be a better colour??". Measured
 before: the splash was grey, the loading window near black whatever the theme,
 the boot splash and lock near white; the mark was 64, 46, 40, then 76 pixels
-and the bar 440, 300, then 176. The four now share one ground, one mark and
-one bar, and these tests hold the four files to each other.
+and the bar 440, 300, then 176. Owner, 2026-12-27: "can you redesign the
+splash with the new style? ... the launcher splash mainly", so the four now
+share the new design's paper and one picture, the notebook as tiles, and these
+tests hold the four files to each other.
 """
 
 from __future__ import annotations
@@ -25,6 +27,8 @@ REPO = Path(__file__).resolve().parents[1]
 PS1 = (REPO / "scripts" / "splash.ps1").read_text(encoding="utf-8")
 SHELL_CSS = (REPO / "frontend" / "css" / "00-tokens-shell.css").read_text(encoding="utf-8")
 THEMES_CSS = (REPO / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
+BLEND_CSS = (REPO / "frontend" / "css" / "blend.css").read_text(encoding="utf-8")
+INDEX = (REPO / "frontend" / "index.html").read_text(encoding="utf-8")
 SETTINGS_JS = (REPO / "frontend" / "js" / "settings.js").read_text(encoding="utf-8")
 
 
@@ -58,8 +62,7 @@ def test_every_accent_reads_on_its_own_ground(mode):
             assert _contrast(t["ink"], t[ground]) >= 10, (hue, ground)
             for words in ("muted", "good", "warn", "bad"):
                 assert _contrast(t[words], t[ground]) >= 4.5, (hue, words, ground, t)
-        assert _contrast(t["bar"], t["ground"]) >= 3, hue
-        assert _contrast(t["bar"], t["track"]) >= 3, hue
+            assert _contrast(t["bar"], t[ground]) >= 3, (hue, ground)
 
 
 def _spread(hex_colour: str) -> int:
@@ -91,14 +94,86 @@ def test_more_contrast_lifts_the_quiet_words():
 
 
 def test_the_page_states_the_same_recipe():
-    for name, prop in (("ground", "--page"), ("panel", "--card"), ("ink", "--ink"), ("muted", "--muted"),
-                       ("track", "--surface-3"), ("bar", "--accent")):
+    """The paper is the new design's own (below); its words and its one colour are this recipe."""
+    for name, prop in (("ink", "--ink"), ("muted", "--muted"), ("bar", "--accent")):
         pair = [f"oklch(from var(--opening-hue) {light:g} min(c, {most:g}) h)"
                 for light, most in (opening.RECIPE[m][name] for m in ("light", "dark"))]
         assert f"{prop}: light-dark({pair[0]}, {pair[1]});" in SHELL_CSS, prop
     # The default look is grey: it wears the mark's colour here.
     block = THEMES_CSS[THEMES_CSS.index(':root[data-palette="utilitarian"] {'):]
     assert f"--opening-hue: {opening.MARK_HUE};" in block[: block.index("}")]
+
+
+def test_the_paper_is_the_notebooks():
+    for mode, selector in (("light", '[data-palette="utilitarian"] {'), ("dark", '[data-palette="utilitarian"][data-mode="dark"] {')):
+        block = BLEND_CSS[BLEND_CSS.index(':root[data-design="blend"]' + selector):]
+        block = block[: block.index("}")]
+        paper = opening.PAPER[mode]
+        assert f"--ground: {paper['ground']};" in block
+        assert f"-ground: {paper['panel']};" in block or f"--modal-bg: {paper['panel']};" in block
+        # An outline is blend.css's `--line`: 13% of the ink over the ground.
+        ink = re.search(r"--ink: (#[0-9a-f]{6});", block)[1]
+        mixed = [round(int(paper["ground"][i : i + 2], 16) * 0.87 + int(ink[i : i + 2], 16) * 0.13) for i in (1, 3, 5)]
+        assert all(abs(a - int(paper["line"][i : i + 2], 16)) <= 1 for a, i in zip(mixed, (1, 3, 5), strict=True)), mixed
+
+
+def test_every_window_draws_the_same_tiles():
+    """The page's drawing is the source of the picture; Python and the splash keep it as ten lines of letters."""
+    art = INDEX[INDEX.index('<symbol id="open-tiles"'):]
+    art = art[: art.index("</symbol>")]
+    assert f'viewBox="0 0 {opening.ART[0]} {opening.ART[1]}"' in art
+    drawn = {}
+    subject = -1
+    for part in re.finditer(r'<g>|<path(?: class="is-(\w+)")? d="([^"]*)"', art):
+        if part[0] == "<g>":
+            subject += 1
+        elif part[1] != "edge":
+            kind = subject + 7 * {None: 0, "mid": 1, "new": 2}[part[1]]
+            for x, y in re.findall(r"M([\d.]+) ([\d.]+)l10.7 6.2v12.3l-10.7 6.2-10.7 -6.2v-12.3z", part[2]):
+                drawn[float(x), float(y) + 12.35] = kind
+    tiles = opening.tiles()
+    assert len(tiles) == len(drawn) == 81
+    for (x, y), kind in drawn.items():
+        near = [k for tx, ty, k in tiles if abs(tx - x) <= 0.11 and abs(ty - y) <= 0.06]
+        assert near == [kind], (x, y)
+    # Laid a subject at a time, its oldest notes first.
+    assert [k % 7 for _, _, k in tiles] == sorted(k % 7 for _, _, k in tiles)
+    # A name is one variable whatever its case in PowerShell, so the picture and the tiles made from it have two.
+    copy = PS1[PS1.index("$notebook = @("):]
+    assert tuple(re.findall(r'"([a-u.]{22})"', copy[: copy.index("$tileTones")])) == opening.TILES
+    for mode in ("dark", "light"):
+        table = re.search(rf"\b{mode} = @\((.*?)\n    \)", PS1, re.S)
+        assert re.findall(r'"(#[0-9a-f]{6})"', table[1]) == opening.tile_colours(mode), mode
+    assert launcher_loading._LOADING_HTML.count('<path class="tile"') == 81
+
+
+def test_the_page_between_shows_the_picture_whole():
+    """The desktop window goes through origin-bridge.html on its way to the app; it showed the old mark for a moment
+    between two copies of the same picture."""
+    svg = (REPO / "frontend" / "open-tiles.svg").read_text(encoding="utf-8")
+    shapes = re.findall(r'<path fill="var\(--t(\d+)\)" d="([^"]+)"/>', launcher_loading._art().replace('class="tile" ', ""))
+    assert re.findall(r'<path class="t(\d+)" d="([^"]+)"/>', svg) == shapes and len(shapes) == 81
+    light, dark = svg[: svg.index("</style>")].split("@media (prefers-color-scheme:dark)")
+    for mode, rules in (("light", light), ("dark", dark)):
+        assert re.findall(r"\.t\d+\{fill:(#[0-9a-f]{6})\}", rules) == opening.tile_colours(mode), mode
+        assert f".edge{{fill:none;stroke:{opening.PAPER[mode]['line']}}}" in rules
+    bridge = (REPO / "frontend" / "origin-bridge.html").read_text(encoding="utf-8")
+    assert 'src="/open-tiles.svg"' in bridge and "Your notes, pieced together" in bridge
+    bridge = (REPO / "frontend" / "css" / "origin-bridge-lazy.css").read_text(encoding="utf-8")
+    rule = bridge[bridge.index(".boot-splash.is-bridge {"):][:700]
+    assert f"light-dark({opening.PAPER['light']['ground']}, {opening.PAPER['dark']['ground']})" in rule
+    for line in ("flex-basis: calc(50% - 17.5rem);", "width: min(16rem, 34dvh);", "height: calc(min(16rem, 34dvh) * 204 / 261 + 1.75rem);"):
+        assert line in rule, line
+
+
+def test_the_tiles_wear_the_pages_colours():
+    shades = {m: opening.SHADES[m] for m in ("light", "dark")}
+    for at, prop in ((0, "--tile-new"), (1, "--tile-old")):
+        pair = [f"oklch(from var(--subject) {shades[m][at][0]:g} {shades[m][at][1]:g} h)" for m in ("light", "dark")]
+        assert f"  {prop}: light-dark({pair[0]}, {pair[1]});" in BLEND_CSS
+    hues = re.findall(r"#open-tiles > g:nth-of-type\(\d\) \{\n  --subject: oklch\(0\.62 0\.13 (\d+)\);", BLEND_CSS)
+    assert tuple(map(int, hues)) == opening.SUBJECTS
+    assert "#open-tiles .is-mid {\n  fill: color-mix(in oklab, var(--tile-new) 46%, var(--tile-old));" in BLEND_CSS
 
 
 def test_the_splash_falls_back_to_the_same_colours():
@@ -132,35 +207,25 @@ def test_the_splash_is_drawn_at_the_screens_own_resolution():
     after = PS1[scaled:]
     assert not re.findall(r"System\.Drawing\.Size\(\d", after)
     assert not re.findall(r"\.(?:Width|Height|Left|Top)\s*=\s*\d", after)
-    assert not re.findall(r"\$(?:WIDTH|HEIGHT|BAR_W|PANEL_H)\b", after)
+    assert not re.findall(r"\$(?:WIDTH|HEIGHT|ART_W|PANEL_H)\b", after)
 
 
-def test_the_mark_and_the_bar_keep_their_place_in_every_window():
-    """The splash's own numbers, then the same sums in the two style sheets."""
-    logo, title, tag, track, panel = (_splash_box(n) for n in ("logo", "title", "tag", "barTrack", "list"))
-    assert logo[1:] == [24, 64, 64]
-    assert track == [40, 190, 440, 4]
-    height = int(re.search(r"^\s*\$HEIGHT\s*= (\d+)", PS1, re.M)[1])
-    assert height // 2 - logo[1] == 196
+def test_the_picture_keeps_its_size_and_its_place_in_every_window():
+    """It was the mark and the bar until 2026-12-27; the tiles are both now. The splash is a small window and the others
+    fill the app's own, so the splash shares the size, and the loading window the place too."""
+    art, title, tag, status, count, panel = (_splash_box(n) for n in ("art", "title", "tag", "status", "count", "list"))
+    assert art[2:] == [245, 191] and abs(art[0] * 2 + art[2] - 520) <= 1
+    assert title[1] - (art[1] + art[3]) == 28 and title[1] + 34 == tag[1]
+    assert tag[1] + 20 < status[1] and status[1] + 20 == count[1]
+    # Details stands where the picture and the name are, and covers nothing else.
+    assert panel[1] + panel[3] <= status[1]
 
     page = launcher_loading._LOADING_HTML
-    assert f"height: {height}px; padding-top: {logo[1]}px" in page
-    assert ".mark svg { width: 64px; height: 64px; display: block; margin: 0 auto 6px; }" in page
-    assert "font-size: 24px; line-height: 34px" in page
-    # mark + its gap, name, tagline, the line over the bar and its margins
-    assert logo[1] + 64 + 6 == title[1] and title[1] + 34 == tag[1]
-    assert tag[1] + 20 + 16 + 20 + 6 == track[1]
-    assert "height: 20px; margin: 16px 0 6px" in page and ".bar-track { height: 4px;" in page
-    assert track[1] + track[3] + 12 == panel[1] and f"height: {panel[3]}px; margin: 12px 0 0" in page
-
-    assert "flex: 0 1 calc(50% - 196px);" in SHELL_CSS
-    mark = SHELL_CSS[SHELL_CSS.index("\n.boot-splash-mark {"):]
-    assert "width: 64px;\n  height: 70px;" in mark[: mark.index("}")]
-    bar = SHELL_CSS[SHELL_CSS.index("\n.boot-splash-progress {"):]
-    bar = bar[: bar.index("}")]
-    assert "width: min(440px, 100vw - 48px);" in bar and "height: 4px;" in bar
-    # The tagline's 20, then 16 + 20 + 6: the line the page has nothing to say on.
-    assert ".boot-splash-name + span {\n  height: 62px;\n}" in SHELL_CSS
+    assert "margin-top: max(24px, calc(50vh - 280px));" in page and "  flex-basis: calc(50% - 17.5rem);" in BLEND_CSS
+    assert "width: min(256px, 34vh); aspect-ratio: 261 / 204; margin: 0 auto 28px;" in page
+    assert "  width: min(16rem, 34dvh);\n  aspect-ratio: 261 / 204;\n  margin: 0 auto 1.75rem;" in BLEND_CSS
+    assert ".name { font-size: 24px; line-height: 34px; font-weight: 600; }" in page
+    assert "margin: auto 0 32px;" in page and "  margin-block: auto 2rem;" in BLEND_CSS
 
 
 def test_the_lock_screen_stands_where_the_opening_stood():

@@ -595,9 +595,8 @@
     let chosen = null;
     let settled = false;
     const buttons = [];
-    const other = document.createElement("input");
-    other.type = "text";
-    other.className = "agent-ask-other-input";
+    const other = Object.assign(document.createElement("textarea"), { rows: 1, className: "agent-ask-other-input sentence" });
+    other.dataset.lines = "";
     other.placeholder = "Or write your own answer";
     other.setAttribute("aria-label", "Your own answer");
     const send = smallButton("ph:paper-plane-right Send answer", "Send this answer", () => submit(), false);

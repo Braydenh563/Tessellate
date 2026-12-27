@@ -807,9 +807,9 @@
                 <!-- One composer row (INBOX 804): the field's well holds the
   question and its send, at the asks' height. -->
                 <form id="doc-assist-form" class="search-field doc-assist-form">
-                  <input id="doc-assist-question" data-autocorrect class="search-field-input" type="text" maxlength="2000" autocomplete="off"
+                  <textarea rows="1" id="doc-assist-question" data-autocorrect class="sentence search-field-input" maxlength="2000" autocomplete="off"
                     placeholder="Ask about this code" aria-label="Ask about this code"
-                    data-offline-placeholder="Format, run the tests, find a name">
+                    data-offline-placeholder="Format, run the tests, find a name" data-lines></textarea>
                   <button type="submit" id="doc-assist-send" class="small accent icon-only" title="Ask (Enter)" aria-label="Ask"><i class="ph ph-paper-plane-right" aria-hidden="true"></i></button>
                 </form>
                 <!-- An empty Ask says so here, under the field it is about: the
@@ -1052,9 +1052,9 @@
   above a button on its own line is two controls where there is one
   action, and 40px of dialog for nothing. -->
         <div class="row doc-ai-ask">
-          <input id="doc-ai-instruction" data-needs-model="Rewriting with Atlas needs a model" data-autocorrect data-holds-notebook type="text" maxlength="500"
+          <textarea rows="1" id="doc-ai-instruction" data-needs-model="Rewriting with Atlas needs a model" data-autocorrect data-holds-notebook maxlength="500"
             placeholder="“tighten this”, “make it more formal”"
-            aria-label="What should Atlas do?">
+            aria-label="What should Atlas do?" class="sentence"></textarea>
           <button id="doc-ai-run" data-needs-model="AI editing needs the local AI" data-model-offer="The writing check, find, outline, export and history work without one."><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Suggest an edit</button>
           <button id="doc-ai-cancel-run" class="ghost hidden" type="button"
             title="Stop Atlas: the document is untouched"><i class="ph ph-stop ph-lead" aria-hidden="true"></i> Stop</button>

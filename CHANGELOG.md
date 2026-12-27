@@ -11,6 +11,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: a long repeated line in a note can no longer hold up a question about what something costs now.
 - Dashboard: with a slow local model, the day's lines no longer stop with an error when they are asked for again.
 - A new design, as a preview: Settings, Appearance, "New design, preview" lays every page out afresh, with every tool kept; the same switch puts the old one back.
+- A new design: every page is laid out afresh, with every tool kept. To go back to the old one, turn off "New design" in Settings, Appearance; the app says so once after the update.
+- Boxes for a sentence (Ask, the Guide, a note's title, the writing room's Refine, Improve, a comment's reply, a rule for answers and others) grow with what you type or paste instead of showing one line of it. Enter does what it did; Shift+Enter starts a new line where the words may have one. The buttons beside a grown box stay at its foot.
+- The launcher's opening, the loading window and the page between them are drawn afresh in the notebook's own paper and tiles, light or dark, so one picture stays from the first frame to the lock screen.
+- New design: search looks through every note, a press straight after a search is no longer lost, Back to top stands clear on a phone, and the dashboard's Quick capture has its box.
 - Ask: only questions that make sense on their own come back under "Ask again"; "yes", "hello" or "the second one" no longer do, and a note called Inbox is no longer offered as something to ask about.
 - Graph: the close button on a note's card stays in the corner however long the title is.
 - A window's position and minimise buttons stay in its head instead of appearing under the pointer, and the icons over a Settings page sit in the middle of their buttons, clear of the line below.

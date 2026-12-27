@@ -39,7 +39,7 @@
 //   MODE=app BASE=http://127.0.0.1:8781 node scratchpad/ui-sweeps/animcost.js
 //
 const { chromium } = require('playwright');
-const { boot } = require('./lib.js');
+const { boot, pinDesign } = require('./lib.js');
 const BASE = process.env.BASE || 'http://127.0.0.1:8808';
 const HOLD_MS = 3200;      // longer than the 2.4s crawl
 const WINDOW_MS = 2400;    // the crawl's own duration
@@ -53,6 +53,7 @@ const median = (xs) => {
 
 async function once(browser, { control }) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  await pinDesign(ctx);
   const page = await ctx.newPage();
   // Hold the one request that ends the splash. `route.continue()` after a
   // timer, not `route.abort()`: an aborted status call sends the app down its

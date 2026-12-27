@@ -386,9 +386,8 @@
     const editing = index >= 0;
     const form = document.createElement("form");
     form.className = "doc-comment-reply-form";
-    const input = document.createElement("input");
-    input.type = "text";
-    input.className = "doc-comment-reply-input";
+    const input = Object.assign(document.createElement("textarea"), { rows: 1, className: "doc-comment-reply-input sentence" });
+    input.dataset.lines = "";
     //: A reply is drawn as markdown, so a name in it is a link like anywhere else.
     input.dataset.mention = "links";
     input.maxLength = 2000;

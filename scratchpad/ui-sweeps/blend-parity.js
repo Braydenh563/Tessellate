@@ -37,7 +37,7 @@ const install = () => {
 async function open(blend) {
   const { page, browser } = await boot({ viewport: { width: W, height: phone ? 844 : 768 }, ...(phone ? { hasTouch: true, isMobile: true } : {}) });
   await page.addInitScript(install);
-  await page.evaluate((on) => localStorage.setItem("design", on ? "blend" : ""), blend);
+  await page.evaluate((on) => localStorage.setItem("design", on ? "blend" : "now"), blend);
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForTimeout(3500);
   return { page, browser };

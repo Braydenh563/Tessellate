@@ -9,7 +9,7 @@
 // findable by search, on the timeline and on the graph. No model: the seeded
 // notebook (global-setup.js) is what the no-model filing path learns from.
 const { test, expect } = require("@playwright/test");
-const { watchErrors, openApp, openTab, api, captureNote, clickNoteBox, waitFiled, noteExists, reloadApp } = require("../helpers");
+const { everyNote, openNoteSearch, openPart, watchErrors, openApp, openTab, api, captureNote, clickNoteBox, waitFiled, noteExists, reloadApp } = require("../helpers");
 
 // One note per seeded category, each written the way a person writes one,
 // sharing words with that category's notes but copying none of them.
@@ -59,8 +59,7 @@ test.describe("capture and filing with no model", () => {
     }
 
     // The Notes list shows each one, under its category.
-    await openTab(page, "notes");
-    await page.click('#notes-subtabs [data-section="browse"]');
+    await everyNote(page);
     const list = page.locator("#entry-list");
     for (const note of NOTES) await expect(list).toContainText(note.text.replace(/ #\w+$/, ""));
     expect(errors).toEqual([]);
@@ -101,7 +100,8 @@ test.describe("capture and filing with no model", () => {
     const id = await captureNote(page, `Found a ${word} sample at the flea market, looks like a geode`);
     await waitFiled(page, id);
     await openTab(page, "notes");
-    await page.click('#notes-subtabs [data-section="browse"]');
+    await openPart(page, "browse");
+    await openNoteSearch(page);
     await page.fill("#note-search", word);
     await page.keyboard.press("Enter");
     const list = page.locator("#entry-list");
@@ -210,7 +210,7 @@ test.describe("other ways in", () => {
   test("pasted text saves exactly as pasted", async ({ page }) => {
     await openApp(page);
     await openTab(page, "notes");
-    await page.click('#notes-subtabs [data-section="capture"]');
+    await openPart(page, "capture");
     const pasted = "Shopping list\n\n- oat milk\n- rye bread\n- lemons";
     await page.evaluate((t) => navigator.clipboard.writeText(t), pasted);
     await clickNoteBox(page);
@@ -232,7 +232,7 @@ test("opening Capture puts the caret in the note, unless you are already in anot
   await openApp(page);
   await openTab(page, "notes");
   for (const field of ["entry-tags", null]) {
-    await page.click('#notes-subtabs [data-section="browse"]');
+    await openPart(page, "browse");
     await page.evaluate((id) => {
       document.querySelector('#notes-subtabs [data-section="capture"]').click();
       if (id) document.getElementById(id).focus();

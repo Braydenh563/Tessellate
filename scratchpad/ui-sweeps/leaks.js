@@ -21,7 +21,7 @@
 // couple of nodes of jitter are allowed because a status clock and an idle
 // spinner are alive throughout.
 const { chromium } = require('playwright');
-const { fillLock } = require('./lib.js');
+const { fillLock, pinDesign } = require('./lib.js');
 const BASE = process.env.BASE || 'http://127.0.0.1:8781';
 const PW = 'testpassword123';
 const ROUNDS = Number(process.env.ROUNDS || 5);
@@ -43,6 +43,7 @@ function usualStep(rounds, key) {
 (async () => {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await pinDesign(ctx);
   await ctx.addInitScript(() => {
     try { localStorage.setItem('theme', 'light'); localStorage.setItem('onboardingDone', '1'); } catch (e) {}
   });

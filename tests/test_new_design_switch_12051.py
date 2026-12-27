@@ -13,12 +13,13 @@ def _js(name: str) -> str:
     return (FRONTEND / "js" / name).read_text(encoding="utf-8")
 
 
-def test_the_switch_is_in_appearance_and_off_until_it_is_chosen():
+def test_the_switch_is_in_appearance_and_on_until_the_old_one_is_chosen():
+    #: On since the owner's "Make it the default" (2026-12-27); it was a preview, off until chosen, before that.
     page = (FRONTEND / "surfaces" / "settings.html").read_text(encoding="utf-8")
     look = page[page.index('data-fold-key="appearance-look" data-look-now') : page.index('data-fold-key="appearance-themes">')]
-    assert re.search(r'<input type="checkbox" id="design-toggle">\s*<span>\s*New design, preview', look)
-    assert 'design: { default: "now"' in _js("prefs.js")
-    assert '$("design-toggle").checked = prefs.get("design") === "blend"' in _js("settings-appearance.js")
+    assert re.search(r'<input type="checkbox" id="design-toggle">\s*<span>\s*New design\s*<small', look)
+    assert 'design: { default: "blend"' in _js("prefs.js")
+    assert '$("design-toggle").checked = prefs.get("design") !== "now"' in _js("settings-appearance.js")
 
 
 def test_a_press_keeps_the_choice_and_reads_the_page_again_without_the_address_deciding():
@@ -39,6 +40,6 @@ def test_the_new_design_says_what_it_is_once_with_the_way_back():
 
 
 def test_it_can_be_found_and_put_back():
-    assert '{ key: "design", id: "design-toggle", on: "blend", base: "now" }' in _js("settings-rows.js")
+    assert '{ key: "design", id: "design-toggle", on: "blend", base: "blend" }' in _js("settings-rows.js")
     assert '"set-design": { settings: "appearance", el: "design-toggle" }' in _js("reveal-targets.js")
     assert 'reveal: "set-design"' in _js("app-features.js")
