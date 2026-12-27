@@ -860,6 +860,13 @@ def _check_data_folder() -> None:
         session.close()
 
 
+def _keep_spare_room() -> None:
+    """Notes still save on a full disk (`core/spare_room.py`)."""
+    from tessellate.core import spare_room
+
+    spare_room.hold(deps.get_config().data_dir)
+
+
 def _keep_older_notebook() -> None:
     """`memorymap.db` written again after the rename (`core/older_notebook.py`)."""
     from tessellate.core import older_notebook
@@ -1073,6 +1080,10 @@ def _start_services() -> Path:
     # The durable jobs (core/jobstore.py): the readings and filings a closed
     # or killed process left queued or half done are queued again, once.
     afterunlock.defer("resume-jobs", jobs.resume)
+    from tessellate.api import import_resume, routes_import
+
+    if import_resume.look(Path(deps.get_config().data_dir) / routes_import.BATCH_DIR, routes_import.BATCH_KEEP_SECONDS):
+        afterunlock.defer("finish-imports", lambda: jobs.thread("finish an import", routes_import.finish_left))
     ledger_path = deps.get_config().data_dir / egress.LEDGER_NAME
     # Keep the ledger current as connections happen, not only on a receipt
     # read and at a clean shutdown, so a killed process loses at most
@@ -1728,7 +1739,10 @@ def _add_changelog_route(app: FastAPI, locked: list) -> None:
             end = min(len(lines), offset + limit)
             while end < len(lines) and not lines[end].startswith(("- ", "## ")):
                 end += 1
-            nxt = end if end < len(lines) or older else None
+                #: The next month's first heading stands on this month's last, empty line: ended there, the window
+                #: gave the empty line and the heading was in neither.
+                _changelog_reach(lines, older, end)
+            nxt = end if end < len(lines) else None
             headers = {paging.NEXT_CURSOR: paging.offset_cursor(nxt)} if nxt is not None else None
             return JSONResponse({"markdown": "\n".join(lines[offset:end]), "next": nxt}, headers=headers)
         except OSError:
@@ -1793,6 +1807,8 @@ def create_app(*, lazy_routes: bool | None = None) -> FastAPI:
             _warm_extras_footprints()
             _prewarm_answers()
         _warm_routes(_app)
+        if not os.environ.get("PYTEST_CURRENT_TEST"):
+            jobs.thread("spare room", _keep_spare_room)
         wal_flush.start(lambda: deps.get_config().db_path)
         afterunlock.defer("maintenance", lambda: jobs.enqueue("maintenance", _startup_maintenance, name="startup maintenance"))
         afterunlock.defer("daily-backup", daily_backup.start)

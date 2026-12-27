@@ -19,6 +19,9 @@ from tessellate.entry import manager
 #: No private note, draft, board or bin.
 SHOWN = (Entry.is_deleted == False, Entry.is_private == False, Entry.is_draft == False, Entry.is_board == False)  # noqa: E712
 
+#: Written here, by the person: an import sets `source_path`, and Home said "You have written 1000 notes today" of one.
+OWN = Entry.source_path == ""
+
 
 def _starts(day: date) -> datetime:
     """The first moment of the person's `day`, as the naive UTC the columns hold: a UTC midnight put an evening's notes in tomorrow."""
@@ -41,8 +44,8 @@ def as_notes(session: Session, rows: list[Entry]) -> list[dict]:
     ]
 
 
-def recent(session: Session, limit: int = 120) -> list[Entry]:
-    return list(session.scalars(select(Entry).where(*SHOWN).order_by(Entry.created_at.desc()).limit(limit)).all())
+def recent(session: Session, limit: int = 120, *, own: bool = False) -> list[Entry]:
+    return list(session.scalars(select(Entry).where(*SHOWN, *([OWN] if own else [])).order_by(Entry.created_at.desc()).limit(limit)).all())
 
 
 def this_day_before(session: Session, today: date, limit: int = 10) -> list[Entry]:
@@ -56,13 +59,13 @@ def this_day_before(session: Session, today: date, limit: int = 10) -> list[Entr
     ).all())
 
 
-def written_on(session: Session, today: date, asked: list[str]) -> dict[date, int]:
-    """How many shown notes were written on each of the `asked` days (today and yesterday), counted in SQL.
+def written_on(session: Session, today: date, asked: list[str], *, own: bool = True) -> dict[date, int]:
+    """How many shown notes were written (not `own`: brought in) on each of the `asked` days (today and yesterday), counted in SQL.
 
     A created-at range a day, which `ix_entries_created_order` serves: `date()`
     of every note's column was a SCAN of the table at 5,000 notes (L-world-class-125).
     """
-    counts = {day: session.scalar(select(func.count()).select_from(Entry).where(*_window(day, 1))) or 0 for day in map(date.fromisoformat, asked)}
+    counts = {day: session.scalar(select(func.count()).select_from(Entry).where(*_window(day, 1), OWN if own else ~OWN)) or 0 for day in map(date.fromisoformat, asked)}
     return {day: n for day, n in counts.items() if n}
 def stale_plans(session: Session, before: date, limit: int = 20) -> list[Entry]:
     """Notes written before `before` that still hold an unticked checklist
@@ -90,7 +93,7 @@ def _window(today: date, days: int) -> tuple:
 def week_counts(session: Session, today: date, days: int) -> tuple[int, dict[str, int]]:
     """How many shown notes were written in the window, and how many under each named category, in SQL
     (L-chat-312: the remark read the newest 120 and said "121 notes this week" with 642 written)."""
-    window = _window(today, days)
+    window = (*_window(today, days), OWN)
     total = session.scalar(select(func.count()).select_from(Entry).where(*window)) or 0
     rows = session.execute(select(Category.name, func.count()).select_from(Entry).join(Category, Category.id == Entry.category_id).where(*window).group_by(Category.name)).all()
     return total, {name: n for name, n in rows if name and not name.lower().startswith("uncategori")}

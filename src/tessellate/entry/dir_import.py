@@ -15,13 +15,14 @@ from pathlib import Path
 
 from sqlalchemy.orm import Session
 
-from tessellate.core import clock, deps, jobruns, jobs
+from tessellate.core import clock, config, deps, jobruns, jobs
 from tessellate.core.database import utcnow
-from tessellate.entry import app_import, frontmatter_keys, manager, manager_wiki, people, properties, provenance
+from tessellate.entry import app_import, frontmatter_keys, manager, manager_wiki, people, properties, provenance, task_dates
 from tessellate.entry.export_folder import BIN_FOLDER
 from tessellate.entry.import_folders import kept_folder
 from tessellate.entry.tagnames import inline_tags, normalise_tags
 from tessellate.repo import notes as notes_repo
+from tessellate.repo import reminders as reminder_repo
 
 MAX_IMPORT_BYTES = 1024 * 1024  # a single markdown note, not a novel
 
@@ -294,6 +295,9 @@ def note_from_vault_file(session: Session, meta: dict, body: str, relative: str,
     #: One commit for the note and what it is known by: a note saved without its path came in twice when the run was
     #: cut off there and done again (L-world-class-922 closed most of that gap, audit 1222 the rest).
     _bin_again(session, entry)
+    if not (entry.is_deleted or entry.is_private):
+        for due in task_dates.reminders(body, config.user_now(deps.get_config()))[0]:
+            reminder_repo.create(session, entry_id=entry.id, **due)
     frontmatter_keys.commit_sealed(session, meta, entry)
     deps.store_quietly(session, entry)
     return entry

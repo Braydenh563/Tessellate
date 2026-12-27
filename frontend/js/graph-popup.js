@@ -771,7 +771,7 @@ const graphPopupRuns = {
     renderGraph();
   },
   async bin(entry) {
-    if (!(await confirmDialog("Move this note to the bin?"))) return;
+    if (!(await confirmDialog("Move this note to the bin?", { confirmLabel: "Move to bin" }))) return;
     if (!(await closeGraphPopup())) return;
     try {
       await binNoteWithUndo(entry);

@@ -618,9 +618,10 @@ HELP_TOPICS: list[dict] = [
             "- Restore from a file reads a full backup.\n"
             "- Export notebook folder saves each note as markdown with its attachments. Unzipped, Obsidian opens it as a vault: titles, links and boards work.\n"
             "- It also saves documents, boards, pictures, recordings and bookmarks.\n- From a Tessellate folder reads it back. A note you changed in the files comes in beside the one here.\n"
+            "## When the disk is full\n- Notes still save: room is kept aside in the folder for this. Pictures, files and backups wait.\n"
+            "- Find room, on the notice, lists what takes the space. Press a kind to clear some.\n- The notice goes once there is room, and the room is kept aside again.\n"
             "## Find the folder\n- Settings, About names the folder, and its Health section says how big it is.\n"
-            "- Health also lists where the space goes: the notebook, attached files, pictures, what only backups hold, and optional features.\n"
-            "- The five add up to less than the folder, which also holds the search index, logs and working files."
+            "- Health also lists where the space goes, by kind: the notebook, files, pictures, the bin, what only backups hold, optional features and everything else, its biggest things by name."
         ),
         "badge": {"label": "Import & export", "section": "data"},
     },
@@ -762,8 +763,7 @@ HELP_TOPICS: list[dict] = [
             "- It holds reminders, bookmarks, goals, contacts, pictures, files, recordings and OCR readings too, and each comes back whole.\n"
             "- Bin ends the Notes sidebar. In the Library: Filter, then Include the bin. {keys:palette} has Open the bin.\n"
             "- A note's toast has Go to bin.\n"
-            "- Restore all, in the bin's strip, puts everything back; ticking several restores only those.\n"
-            "- Empty the bin, in the bin's strip, clears everything in it for good, after asking.\n"
+            "- In the bin's strip, Restore all brings back everything at once, with one Undo. Empty the bin clears it for good, after asking.\n"
             "- A deleted space, board library, past question or learned note (even after Forget everything) is kept for two weeks.\n"
             "## Undo and redo\n- {keys:undo} undoes, {keys:redo} or Ctrl+Y redoes, and the status bar's buttons do the same.\n"
             "- An open board, mind map or document has its own history. Elsewhere it is the app's.\n"
@@ -1258,6 +1258,7 @@ _KEYWORDS_ADD: dict[str, tuple[str, ...]] = {
         "back up",
         "disk space",
         "disk",
+        "disk is full",
         "where is my data",
         "data stored",
         "export everything",

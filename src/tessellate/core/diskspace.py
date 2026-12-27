@@ -141,6 +141,11 @@ def dir_bytes(path: str | os.PathLike[str], ttl: float = DIR_SIZE_TTL_SECONDS) -
     return total
 
 
+def forget_sizes() -> None:
+    """The next `dir_bytes` of every folder measures afresh."""
+    _dir_sizes.clear()
+
+
 def out_of_space(exc: BaseException | None) -> bool:
     """True when `exc` (or anything it was raised from) means "no room".
 

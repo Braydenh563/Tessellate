@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 from tessellate.core import clock
@@ -35,7 +36,7 @@ def _item(line: str) -> dict:
     return {"name": name, "reason": reason} if sep else {"name": "", "reason": str(line)}
 
 
-def build(*, source: str, label: str, files: int, read, written: dict, seconds: float, stopped: bool) -> dict:  # noqa: ANN001
+def build(*, source: str, label: str, files: int, read, written: dict, seconds: float, stopped: bool, resumed: bool = False) -> dict:  # noqa: ANN001
     skipped = [_item(line) for line in read.skipped[:MAX_ITEMS]]
     return {
         "source": source,
@@ -43,6 +44,7 @@ def build(*, source: str, label: str, files: int, read, written: dict, seconds: 
         "finished_at": clock.utc().isoformat(),
         "seconds": round(seconds, 2),
         "stopped": stopped,
+        "resumed": resumed,
         "counts": {
             "files": files,
             "read": len(read.notes),
@@ -51,7 +53,8 @@ def build(*, source: str, label: str, files: int, read, written: dict, seconds: 
             "merged": written.get("already", 0),
             "documents": written.get("documents", 0),
         },
-        "beside": {"attached": written.get("attachments", 0), "library": written.get("library", 0), "boards": len(written.get("boards") or [])},
+        "beside": {"attached": written.get("attachments", 0), "library": written.get("library", 0), "boards": len(written.get("boards") or []),
+                   "reminders": len(written.get("reminders") or [])},
         "skipped": skipped,
         "notes": [_item(line) for line in (written.get("said") or [])[:MAX_ITEMS]],
     }
@@ -79,6 +82,13 @@ def latest(data_dir: Path) -> str:
     """The newest kept report's id, or "" (the Background jobs Report button)."""
     kept = sorted(folder(data_dir).glob("*.json")) if folder(data_dir).is_dir() else []
     return kept[-1].stem if kept else ""
+
+
+def others(data_dir: Path, report_id: str, undone: Callable[[dict], bool]) -> list[dict]:
+    """The other kept reports, newest first, each as one line: an import from last week is reached from any of them."""
+    kept = [load(data_dir, path.stem) for path in sorted(folder(data_dir).glob("*.json"), reverse=True) if path.stem != report_id]
+    return [{"id": report["id"], "label": report["label"], "finished_at": report["finished_at"], "written": report["counts"]["written"],
+             "undone": undone(report)} for report in kept if report]
 
 
 def _inside(where: Path, report_id: str) -> Path:

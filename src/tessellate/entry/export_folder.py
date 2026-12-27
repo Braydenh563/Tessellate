@@ -704,7 +704,7 @@ def _imported(base: str, record: dict, parts: _Parts, skipped: list[str], groups
         if data is None:
             data = parts.files.get(attachment.get("file"))
         if data is None:
-            skipped.append(f"{attachment.get('at') or base + '/' + str(attachment.get('file'))}: attachment missing from the folder")
+            skipped.append(f"{attachment.get('at') or posixpath.join(base, str(attachment.get('file')))}: attachment missing from the folder")
         elif len(data) > MAX_ATTACHMENT_BYTES:
             skipped.append(f"{base}/{attachment.get('file')}: larger than 50 MB")
         else:
@@ -1088,11 +1088,21 @@ def _write_extra(landing: folder_files.Landing, extra: dict, idmap: dict) -> tup
     return documents
 
 
-def write(session, result, uploads_dir: Path, progress: Progress | None = None, known: dict | None = None,
-          update: bool = False) -> dict:  # noqa: ANN001
+def _cut_off(session, notes: list, idmap: dict, unpointed: set[int]) -> list:  # noqa: ANN001
+    """The notes a cut-off run wrote and never pointed at each other, with their records (`write`'s `unpointed`)."""
+    from tessellate.core.database import Entry
+
+    kept = [(idmap.get(note.record.get("id")), note.record) for note in notes]
+    return [(session.get(Entry, here), record) for here, record in kept if here in unpointed]
+
+
+def write(session, result, uploads_dir: Path, progress: Progress | None = None, known: dict | None = None,  # noqa: ANN001
+          unpointed: set[int] = frozenset(), update: bool = False) -> dict:
     """Make the notes, boards and documents not already here. Returns the
     counts, the ids made, the old-to-new id map, and lines worth saying.
     `known`: old ids whose notes are here and not in `result` (one thing out of a backup).
+    `unpointed`: these notes came from a run that was cut off before its links and boards were
+    pointed at them, so the second pass takes them too (`api/import_resume.py`).
     `update`: a page edited in the folder writes its words into the note it came from (its history keeps the old ones)."""
     progress = progress or Progress()
     _categories_in(session, result.extra.get("categories") or [])
@@ -1108,8 +1118,8 @@ def write(session, result, uploads_dir: Path, progress: Progress | None = None, 
     updated: list[tuple[int, int]] = []
     mended = _write_first(landing, result, existing, uploads_dir)
     for done, note in enumerate(result.notes, 1):
-        if progress.stopped is not None and progress.stopped():
-            stopped = True
+        stopped = progress.stopped is not None and progress.stopped()
+        if stopped:
             break
         old = note.record.get("id")
         found = existing.get(_fingerprint(note.created, note.body))
@@ -1124,11 +1134,12 @@ def write(session, result, uploads_dir: Path, progress: Progress | None = None, 
             if done % progress.every == 0:
                 session.commit()
         _tell(progress, done, len(result.notes))
-    _second_pass(session, made, idmap, said)
+    earlier = _cut_off(session, result.notes, idmap, unpointed)
+    _second_pass(session, earlier + made, idmap, said)
     documents = (0, 0) if stopped else _write_extra(landing, result.extra, idmap)
-    folder_refs.point(landing, made, result.notes, idmap, same=known is not None)
+    folder_refs.point(landing, earlier + made, result.notes, idmap, same=known is not None)
     session.commit()
     return {"imported": len(made), "already": merged, "ids": [e.id for e, _ in made], "entries": [e for e, _ in made],
-            "idmap": idmap, "said": said, "stopped": stopped, "updated": len(updated), "rewritten": updated, "documents": documents[0], "documents_already": documents[1],
+            "idmap": idmap, "said": said, "stopped": stopped, "updated": len(updated), "documents": documents[0], "documents_already": documents[1],
             "attachments": landing.files, "mended": list(mended),
             "people": [], "places": []}

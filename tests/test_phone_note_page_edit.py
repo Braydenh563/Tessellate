@@ -67,7 +67,7 @@ def test_with_no_page_open_nothing_else_changes():
 
 def test_a_refused_switch_leaves_the_page_where_it_was():
     got = _run(
-        "let notePageClose = () => order.push('close page'); editingId = 3;",
+        "let notePageClose = () => order.push('close page'); editingId = 3; noteFormDirty = true;",
         "openNoteEditor(7)",
         may_close=False,
     )

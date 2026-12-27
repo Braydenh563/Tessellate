@@ -542,7 +542,26 @@ def read(source: str, files: list[tuple[str, "bytes | BinaryIO"]], parse_frontma
     if len(result.notes) > MAX_NOTES:
         result.skipped.append(f"{len(result.notes) - MAX_NOTES} more notes past the {MAX_NOTES} one import takes")
         result.notes = result.notes[:MAX_NOTES]
+    if source not in ("memorymap", "tasks"):  # those two bring their own
+        _dated_tasks(result.notes)
     return result
+
+
+def _dated_tasks(notes: list[Imported]) -> None:
+    """Each note's dated tasks as the reminders they make here (`task_dates`), and one line for those gone by."""
+    from tessellate.core.config import user_now
+    from tessellate.entry import task_dates
+
+    now = user_now(importlib.import_module("tessellate.core.deps").get_config())
+    late = []
+    for note in notes:
+        note.due, gone = task_dates.reminders(note.body, now)
+        late += [(note, words) for words in gone]
+    if late:
+        one = len(late) == 1
+        more = f" and {len(late) - 5:,} more" if len(late) > 5 else ""
+        late[0][0].said.append(f"{len(late):,} open {'task was' if one else 'tasks were'} due on a day gone by, so "
+                               f"{'it has' if one else 'they have'} no reminder: {', '.join(words for _, words in late[:5])}{more}")
 
 
 #: Read whole by the readers of a vault or a folder of notes; every other file there is one a note keeps.

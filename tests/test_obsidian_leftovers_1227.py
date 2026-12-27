@@ -75,8 +75,8 @@ def test_undo_takes_back_all_the_import_made_and_nothing_else_and_redo_brings_it
     session.expire_all()
     before = {c.name for c in session.query(Category)}
     assert "Trips" in before and session.query(MediaUpload).count() == 1
-    got = client.get("/import/latest")
-    assert got.json()["id"] == report
+    got = client.get(f"/import/reports/{report}")
+    assert got.json()["undo"] == {"undone": False, "notes": 4, "kept": 0}
 
     done = client.post(f"/import/reports/{report}/undo").json()
     session.expire_all()
@@ -87,7 +87,7 @@ def test_undo_takes_back_all_the_import_made_and_nothing_else_and_redo_brings_it
     assert got.json()["already"] is True
 
     got = client.post(f"/import/reports/{report}/redo")
-    assert got.json() == {"notes": 4, "media": 1, "updated": 0}
+    assert {kind: n for kind, n in got.json().items() if n} == {"notes": 4, "media": 1}
     session.expire_all()
     beach = _notes(session)["Trips/Beach day.md"]
     assert not beach.is_deleted and session.get(Category, beach.category_id).name == "Trips"
@@ -154,7 +154,7 @@ def test_undo_leaves_a_note_edited_since_the_import_alone_and_says_which(client,
     done = client.post(f"/import/reports/{report}/undo").json()
     session.expire_all()
     assert "twelve rows" in session.get(Entry, note["id"]).content
-    assert done["kept"] == [note["id"]] and done["updated"] == []
+    assert done["kept"] == 1 and done["updated"] == []
 
 
 def test_with_the_switch_off_an_edited_page_comes_in_beside(client, session):

@@ -13,6 +13,7 @@ import posixpath
 from typing import BinaryIO, Callable
 
 from fastapi import HTTPException, UploadFile
+from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
 from tessellate.api import media_kinds, routes_files
@@ -36,11 +37,13 @@ def preview(session: Session, source: str, extra: dict) -> dict:
     rows = [{"key": board["key"], "title": board["title"], "snippet": "", "path": board["key"], "tags": [], "folder": "", "board": True,
              "items": len(board["shapes"]), "already": app_import.source_key(source, board["key"]) in here, "files": 0, "missing": 0} for board in boards]
     called = extra.get("called") or {}
-    loose = [posixpath.basename(called.get(name, name)) for name, _ in extra.get("loose") or []]
+    files = [(posixpath.basename(called.get(name, name)), data) for name, data in extra.get("loose") or []]
+    #: One filed already is passed over by the run, so it is not counted as coming: "Import 1 file" then brought in none.
+    loose = [name for name, data in files if _held(session, name, len(data)) is None]  # type: ignore[arg-type]
     #: What the Library's upload refuses whatever is in it: named before the press, not only in the report after it.
     refused = [name for name in loose if posixpath.splitext(name)[1].lower() in media_kinds.UNSHOWN_PICTURES]
     return {"rows": rows, "loose": len(loose) - len(refused), "loose_names": [name for name in loose if name not in refused][:NAMED],
-            "refused": refused[:NAMED], "boards": len(boards)}
+            "loose_here": len(files) - len(loose), "refused": refused[:NAMED], "boards": len(boards)}
 
 
 def leave_out(extra: dict, left_out: set[str]) -> None:
@@ -48,15 +51,17 @@ def leave_out(extra: dict, left_out: set[str]) -> None:
     extra["boards"] = [board for board in extra.get("boards") or [] if board["key"] not in left_out]
 
 
-def write(session: Session, source: str, extra: dict, skipped: list[str], written: dict, *, loose: bool, folders: bool) -> None:
+def write(session: Session, source: str, extra: dict, skipped: list[str], written: dict, *, loose: bool, folders: bool,
+          cut: list[int] | tuple = ()) -> None:
     """The rows, told in `written`: `library` (files filed), `media` (their ids, which Undo takes out), `boards` (ids of the
-    boards made). Nothing for another app's export, or once the import was stopped."""
+    boards made). Nothing for another app's export, or once the import was stopped.
+    `cut`: the last note of a run the app was closed on: a board among them is drawn again, as it may be half drawn."""
     if source != "obsidian" or written.get("stopped"):
         return
     kept = _write_loose(session, extra, skipped, folders) if loose else []
     if not loose:
         skipped += [f"{name}: {LEFT}" for name, _ in extra.get("loose") or []]
-    boards = _write_boards(session, source, extra, skipped)
+    boards = _write_boards(session, source, extra, skipped, set(cut))
     written |= {"library": len(kept), "media": kept, "boards": boards, "ids": written["ids"] + boards}
 
 
@@ -112,7 +117,7 @@ def _write_loose(session: Session, extra: dict, skipped: list[str], folders: boo
             skipped.append(f"{name}: {exc.detail}")
             continue
         kept.append(made["id"])
-        folder = kept_folder(under.get(name)) if folders and name not in called else ""
+        folder = kept_folder(under.get(name), of_file=True) if folders and name not in called else ""
         if folder:
             session.get(MediaUpload, made["id"]).category_id = manager.get_or_create_category(session, folder).id
             session.commit()
@@ -122,7 +127,7 @@ def _write_loose(session: Session, extra: dict, skipped: list[str], folders: boo
 # --- canvases ------------------------------------------------------------------------
 
 
-def _write_boards(session: Session, source: str, extra: dict, skipped: list[str]) -> list[int]:
+def _write_boards(session: Session, source: str, extra: dict, skipped: list[str], cut: set[int]) -> list[int]:
     boards = extra.get("boards") or []
     files: dict[str, object] = extra.get("files") or {}
     keys = {board["key"]: app_import.source_key(source, board["key"]) for board in boards}
@@ -132,9 +137,13 @@ def _write_boards(session: Session, source: str, extra: dict, skipped: list[str]
     names = vault_import.index([*pages, *files])
     made: list[int] = []
     for board in boards:
-        if keys[board["key"]] in here:
+        found = here.get(keys[board["key"]])
+        if found is not None and found not in cut:
             continue
-        entry = Entry(content=f"# {board['title'][:100]}", is_board=True, source_path=keys[board["key"]])
+        if found is not None:
+            for model in (WhiteboardNode, WhiteboardObject, WhiteboardSketch):
+                session.execute(delete(model).where(model.board_id == found))
+        entry = session.get(Entry, found) if found is not None else Entry(content=f"# {board['title'][:100]}", is_board=True, source_path=keys[board["key"]])
         session.add(entry)
         session.flush()
 
@@ -148,7 +157,8 @@ def _write_boards(session: Session, source: str, extra: dict, skipped: list[str]
             _connect(session, entry.id, line, rows)
         events.record(session, "created", "board", entry.id, board["title"][:80], payload={"after": {"title": board["title"], "type": "board"}})
         session.commit()
-        made.append(entry.id)
+        if found is None:
+            made.append(entry.id)
     return made
 
 

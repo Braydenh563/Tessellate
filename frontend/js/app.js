@@ -266,6 +266,7 @@ async function api(path, options = {}) {
   //: server answered: the fastest sign it is back after being down, ahead of
   //: the retry poll's own backoff.
   noteServerUp();
+  lowDisk.heard(write, response);
   //: A write that landed tells the other windows (notes-sync.js hears it, L585).
   if (response.ok && !readOnly && !/^(GET|HEAD)?$/.test(fetchOptions.method || "") && typeof document !== "undefined") document.dispatchEvent(new Event("notebook-written"));
   //: **A read that started in the old space is dropped here, for every loader at once.**
@@ -657,6 +658,7 @@ function startApp() {
   api("/models/warm-filing", { method: "POST", silent: true }).catch(() => {});
   // The notebook file's quick check at start: silent when it passed.
   watchBackups();
+  sayLeftImports();
 
   appFullscreen.ask();
 
@@ -917,7 +919,8 @@ function smallButton(label, title, onClick, ghost = true) {
   // `smallButton("x", ...)` kept `button.small`'s text padding. CSS cannot see
   // text, so this decides it: setLabel emits `.ph-text` only when a label
   // followed the icon, and a bare character label leaves one character behind.
-  if (!button.querySelector(".ph-text") && button.textContent.trim().length <= 1) {
+  // An empty label is words still to come, never a glyph (it drew "Undo this import" 177px tall).
+  if (label && !button.querySelector(".ph-text") && button.textContent.trim().length <= 1) {
     button.classList.add("icon-only");
   }
   button.title = title;

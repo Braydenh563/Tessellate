@@ -17,7 +17,7 @@ import uuid
 from contextlib import closing
 from pathlib import Path
 
-from tessellate.core import startup_status
+from tessellate.core import spare_room, startup_status
 
 #: Room SQLite needs beside the notebook to open it at all: the shared-memory
 #: file and the first pages of the log.
@@ -47,7 +47,13 @@ def folder_trouble(data_dir: Path) -> str:
     path = Path(data_dir) / f".start-{uuid.uuid4().hex}.tmp"
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        _probe(path)
+        try:
+            _probe(path)
+        except OSError as refused:
+            if refused.errno not in _FULL or not spare_room.give(data_dir):
+                raise
+            path.unlink(missing_ok=True)
+            _probe(path)
     except OSError as refused:
         if refused.errno in _FULL:
             return (

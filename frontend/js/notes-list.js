@@ -56,20 +56,6 @@ let noteFormDirty = false;
 //: on Save and on Cancel, the only two ways the form closes on purpose.
 let noteFormDraft = null;
 
-//: Ask before throwing away a form with changes in it. Answers true when it
-//: is fine to leave (nothing changed, saved, or the person agreed). `opening`: another note is waiting,
-//: so saving first is offered too.
-async function noteFormMayClose({ opening = false } = {}) {
-  if (appState.get("note") === null || !noteFormDirty) return true;
-  await window.renderEditForm?.saving; // a save on its way answers first
-  if (!noteFormDirty) return true;
-  const answer = await confirmDialog("Discard your changes to this note?", { confirmLabel: "Discard", alt: opening ? "Save and open" : "" });
-  if (answer !== "alt") return answer;
-  //: A save that fails or is stopped leaves the form dirty, and open.
-  await window.renderEditForm?.save().catch((error) => toast(error.message, true));
-  return !noteFormDirty;
-}
-
 //: **One focus contract after an act** (audit 1031 N11): when an act leaves
 //: the keyboard on the page (the control it was on went away or was hidden),
 //: it goes to `target`, a node or a function that finds one after the redraw.

@@ -267,7 +267,7 @@ def pin_deictic(text: str, written: date | None, today: date) -> str:
 
 
 def count_word(n: int) -> str:
-    return NUMBERS[n] if 0 <= n < len(NUMBERS) else str(n)
+    return NUMBERS[n] if 0 <= n < len(NUMBERS) else f"{n:,}"
 
 
 def counted(n: int, noun: str, plural: str = "") -> str:

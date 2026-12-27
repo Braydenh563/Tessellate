@@ -17851,16 +17851,27 @@ button.library-image-text:is(:hover, :focus-visible) {
 /* What the Bin and the Activity record are, with their one act: a quiet line, not a selection's bar. */
 .library-kindline {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-2) var(--space-4);
   margin-block: var(--space-3);
   font-size: var(--text-sm);
+}
+
+/* Its words take a line of their own before the buttons squeeze them to a column (a phone). */
+.library-kindline > span {
+  flex: 1 1 16rem;
 }
 
 .library-kindline > button {
   flex: none;
   margin: 0;
+}
+
+/* The bin's two buttons stand together at the end. */
+.library-kindline > button:has(+ button) {
+  margin-inline-start: auto;
 }
 
 /* The folders are one row that scrolls, as every other chip row is. */

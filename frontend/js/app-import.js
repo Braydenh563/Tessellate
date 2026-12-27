@@ -87,7 +87,7 @@
   const UPDATE_OFF = "&update=0";
 
   //: Resolves to the keys left unticked, or null when it was closed.
-  function importPreview({ label, rows, more = 0, skipped = "", moreHere = 0, asks = importWords(label, rows, more, moreHere), choices = {}, loose = 0, looseNames = [], refused = [] }) {
+  function importPreview({ label, rows, more = 0, skipped = "", moreHere = 0, asks = importWords(label, rows, more, moreHere), choices = {}, loose = 0, looseNames = [], looseHere = 0, refused = [] }) {
     return new Promise((resolve) => {
       let answered = false;
       const answer = (value) => {
@@ -220,7 +220,8 @@
           left.className = "muted small";
           const named = looseNames.length && `No note shows ${looseNames.join(", ")}${loose > looseNames.length ? ` and ${loose - looseNames.length} more` : ""}.`;
           const no = refused.length && `${refused.join(", ")} cannot be shown here, so ${refused.length === 1 ? "it stays" : "they stay"} in the folder.`;
-          left.textContent = [skipped, named, no].filter(Boolean).join(" ");
+          const here = looseHere && `${nounCount(looseHere, "file")} no note shows ${looseHere === 1 ? "is" : "are"} in the Library already.`;
+          left.textContent = [skipped, named, here, no].filter(Boolean).join(" ");
           left.hidden = !left.textContent;
           card.append(summary, left, ...(asks.find ? [findWell(asks.find, narrow), none] : []), tools, list, actions);
           refresh();
@@ -340,8 +341,9 @@
     if (body.source === "memorymap") body.imported -= body.boards?.length || 0; // counted with its notes; said apart, as a vault's are
     status.textContent = line(body);
     if (body.imported >= 50) window.atlasOn?.("haul");
+    status.dataset.importLine = body.report || "";
     if (body.report) status.append(" ", importReportButton(body.report));
-    if ((ids.length || body.media?.length || body.updated) && (await ensureModule("settingsData"))) undoImport(body, status);
+    if ((ids.length || body.undoable) && (await ensureModule("settingsData"))) undoImport(body, status);
     else toast(status.textContent); // nothing to take back, and no Undo toast to say it
     refreshEntries([...ids, ...(body.mended || [])]).catch(() => {});
     refreshJobRuns();
@@ -351,6 +353,7 @@
     $("import-app-status").classList.remove("error"); //: a file chosen before this loaded skipped the button's own
     const input = $(spec.input);
     const status = $("import-app-status");
+    $(spec.button).closest(".setting-row").after(status); // said at the app chosen, not nine rows below it
     const picked = [...input.files];
     const nothing = `${spec.none || `No ${spec.label} notes`} in what you chose.`;
     input.value = "";
@@ -384,7 +387,8 @@
         status.textContent = nothing;
         return;
       }
-      const chosen = await importPreview({ label: spec.label, rows: seen.notes, more: seen.more, moreHere: seen.more_here, loose: seen.loose, looseNames: seen.loose_names, refused: seen.refused, choices });
+      status.textContent = ""; // read: "300 of 300 files" is not said on under the preview
+      const chosen = await importPreview({ label: spec.label, rows: seen.notes, more: seen.more, moreHere: seen.more_here, loose: seen.loose, looseNames: seen.loose_names, looseHere: seen.loose_here, refused: seen.refused, choices });
       if (chosen === null) {
         drop();
         status.textContent = "Nothing was imported.";
@@ -464,14 +468,43 @@
   function importReportCounts({ counts, beside = {} }) {
     const line = document.createElement("p");
     line.className = "import-report-counts";
-    const merged = counts.merged ? `, ${counts.merged} already here` : "";
-    const also = [beside.boards && nounCount(beside.boards, "board"), beside.attached && `${nounCount(beside.attached, "file")} on notes`,
+    const said = (n) => Number(n || 0).toLocaleString();
+    const merged = counts.merged ? `, ${said(counts.merged)} already here` : "";
+    const also = [beside.boards && nounCount(beside.boards, "board"), beside.reminders && nounCount(beside.reminders, "reminder"), beside.attached && `${nounCount(beside.attached, "file")} on notes`,
       beside.library && `${nounCount(beside.library, "file")} in the Library`].filter(Boolean).join(", ");
-    line.textContent = `Read ${counts.read}, wrote ${counts.written}, skipped ${counts.skipped}${merged}.${also ? ` Also ${also}.` : ""}`;
+    line.textContent = `Read ${said(counts.read)}, wrote ${said(counts.written)}, skipped ${said(counts.skipped)}${merged}.${also ? ` Also ${also}.` : ""}`;
     return line;
   }
 
-  //: The one press that takes an import back, or brings it again, from its report: there after a reload too.
+  //: The imports before and after this one, each opening its own report: the only way to the Undo of an older one.
+  function importReportOthers(others, close) {
+    const fold = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = `Other imports (${others.length})`;
+    const list = document.createElement("ul");
+    list.className = "entry-list import-report-list";
+    for (const one of others) {
+      const li = document.createElement("li");
+      li.className = "row align-center";
+      const words = document.createElement("span");
+      words.className = "muted small";
+      words.textContent = `${whenText(one.finished_at)}, ${nounCount(one.written, "note")}${one.undone ? ", undone since" : ""}`;
+      const name = document.createElement("strong");
+      name.textContent = one.label;
+      const open = smallButton("Open", "", () => {
+        close();
+        openImportReport(one.id);
+      });
+      open.setAttribute("aria-label", `Open the report of ${one.label}, ${whenText(one.finished_at)}`);
+      li.append(name, words, open);
+      list.appendChild(li);
+    }
+    fold.append(summary, list);
+    return fold;
+  }
+
+  //: The one press that takes an import back, or brings it again, from its report: there after a reload too. What stays is
+  //: said beside it before the press (api/import_undo.py).
   async function importReportUndo(report) {
     const row = document.createElement("div");
     row.className = "row align-center";
@@ -479,17 +512,23 @@
     const said = document.createElement("span");
     said.className = "muted small";
     said.setAttribute("role", "status");
-    const kept = undoKept(report.id, said);
-    let undone = !!report.undone;
+    const { kept, names = [] } = report.undo;
+    const which = names.map((name) => `“${name}”`).concat(names.length && kept > names.length ? `${kept - names.length} more` : []);
+    if (kept) said.textContent = `${nounCount(kept, "item")} you changed since ${kept === 1 ? "stays as it is" : "stay as they are"}${which.length ? `: ${new Intl.ListFormat("en-GB").format(which)}` : ""}.`;
+    let { undone } = report.undo;
+    const step = undoKept({ report: report.id }, said, (now) => {
+      undone = now;
+      say();
+    });
     //: Made with its words: `smallButton` squares a button that has none, and it stayed square once worded.
     const words = () => (undone ? "ph:arrow-clockwise Bring this import back" : "ph:arrow-counter-clockwise Undo this import");
     const button = smallButton(words(), "", async () => {
       button.disabled = true;
+      setLabel(button, undone ? "ph:spin Bringing it back…" : "ph:spin Undoing the import…");
       try {
-        await (undone ? kept.again() : kept.back());
-        undone = !undone;
+        await step(undone);
       } catch (error) {
-        said.textContent = error.message;
+        said.textContent = voiceLine("failed", undone ? "bring that import back" : "undo that import", error.message);
       }
       button.disabled = false;
       say();
@@ -503,15 +542,31 @@
     return row;
   }
 
-  //: The last import, said where imports are made: its report, and the Undo in it, survive a reload.
-  async function sayLastImport() {
-    const status = $("import-app-status");
-    const last = await apiJson("/import/latest", { silent: true }).catch(() => null);
-    if (!last?.id || !status || status.textContent.trim()) return;
-    status.textContent = `Last import: from ${last.label}, ${whenText(last.finished_at)}. `;
-    status.append(importReportButton(last.id));
+  //: At a start: an import the app was closed in the middle of (api/import_resume.py). Said once it is seen, then
+  //: watched to its end, so neither the gap nor the notes that arrive by themselves come as a surprise.
+  async function watchLeftImports(left) {
+    const from = (row) => `The import from ${row.label}`;
+    const open = left.filter((row) => row.state === "waiting" || row.state === "finishing");
+    if (!open.length) return;
+    for (const row of open) {
+      toastAction(`${from(row)} was cut off when the app closed. What came in is kept, and the rest is coming in now.`, "Show progress", () => openActivity(), {
+        about: "import-left",
+        sticky: true,
+      });
+    }
+    let now = left;
+    while (now.some((row) => row.state === "waiting" || row.state === "finishing")) {
+      await new Promise((again) => setTimeout(again, 2000));
+      now = await apiJson("/import/left", { silent: true }).catch(() => now);
+    }
+    toast.over("import-left");
+    for (const row of now) {
+      if (row.state === "done") toastAction(`${from(row)} is finished: ${nounCount(row.made, "note")} in all.`, "See the report", () => openImportReport(row.report));
+      else toastAction(`${from(row)} could not be finished. What came in is kept. ${row.why}`, "Import it again", () => openSettingsModal("data", "import-app-box"));
+    }
+    refreshEntries([]).catch(() => {});
   }
-  sayLastImport();
+
 
   async function openImportReport(id) {
     //: The sheet opens at once and says it is loading (L-ui-modernisation-2052: nothing showed for the whole wait of a slow read).
@@ -538,15 +593,18 @@
     }
     if (!body?.isConnected) return; //: closed while it loaded
     const when = whenText(report.finished_at);
-    const card = body.parentElement;
+    //: Put in as one piece where "Loading" was: a row added to the card itself landed under its resize handle.
+    const card = document.createDocumentFragment();
     const sub = document.createElement("p");
     sub.className = "muted sheet-sub";
-    sub.textContent = `From ${report.label}, ${when}${report.stopped ? ", stopped part way" : ""}.`;
-    body.replaceWith(sub);
+    sub.textContent = `From ${report.label}, ${when}${report.stopped ? ", stopped part way" : ""}${report.resumed ? ", finished after the app closed on it" : ""}.`;
+    card.appendChild(sub);
     card.appendChild(importReportCounts(report));
-    if (report.made && Object.values(report.made).some((list) => list.length)) card.appendChild(await importReportUndo(report));
+    if (report.undo) card.appendChild(await importReportUndo(report));
     importReportSection(card, "Skipped", report.skipped, "Nothing was left out.");
     if (report.notes.length) importReportSection(card, "Worth knowing", report.notes, "");
+    if (report.others.length) card.appendChild(importReportOthers(report.others, close));
+    body.replaceWith(card);
   }
-  Object.assign(window, { importPreview, openImportReport, pickedMarkdown, watchImport });
+  Object.assign(window, { importPreview, openImportReport, watchLeftImports, pickedMarkdown, watchImport });
 })();

@@ -79,9 +79,19 @@ def test_the_report_is_reachable_from_the_activity_panel(client, folder_with_bad
     #: import's is the one with a report, listed once.
     finished = [row for row in client.get("/activity").json()["finished"] if row.get("report")]
     assert [row["report"] for row in finished] == [report_id]
-    assert "imported 23 notes" in finished[0]["detail"]
+    assert "Imported 23 notes" in finished[0]["detail"]
     assert client.get("/import/reports/../../etc").status_code == 404
     assert client.get("/import/reports/20260101-000000000000-nope").status_code == 404
+
+
+def test_an_imports_run_leads_to_its_report_in_the_bell_and_the_history(client, folder_with_bad_files):
+    """L-general-10603: the bell's row reads `about` off `/tasks`; the history keeps it past a restart."""
+    data, _ = folder_with_bad_files
+    sent = [client.post("/import/app?source=memorymap", files=[("files", ("n.zip", data, "application/zip"))]).json()["report"] for _ in range(2)]
+    ended = [run["about"] for run in client.get("/tasks").json()["history"] if run["kind"] == "import"]
+    assert ended == [[["report", report]] for report in reversed(sent)], "two alike are two rows, each with its own"
+    kept = [run["report"] for run in client.get("/activity/history").json()["runs"] if run["kind"] == "import"]
+    assert kept == list(reversed(sent))
 
 
 def test_a_second_import_reports_the_notes_as_merged(client, folder_with_bad_files):

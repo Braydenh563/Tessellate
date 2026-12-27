@@ -1,5 +1,5 @@
 """What a run worked on, as `[kind, id]` pairs: a note, a document, a board, a
-chat, a file. Only the id is kept. The name is read when a list is drawn
+chat, a file, or the report it left (an import's). Only the id is kept. The name is read when a list is drawn
 (`api/activity_names.py`), so a renamed note reads by its name now and a private
 one is never named while the vault is locked."""
 
@@ -18,6 +18,14 @@ _JOB_TARGETS = {
 def of_job(kind: str, args: tuple) -> list[list]:
     target = _JOB_TARGETS.get(kind)
     return [[target, args[0]]] if target and args and isinstance(args[0], int) else []
+
+
+REPORT = "report"
+
+
+def report(about: list) -> str:
+    """The id of the page that says how the run went (`/import/reports/{id}`), or ""."""
+    return next((str(target) for kind, target in about if kind == REPORT), "")
 
 
 def joined(newer: list, older: list) -> list[list]:

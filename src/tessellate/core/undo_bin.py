@@ -12,8 +12,8 @@ knows about a table: the caller hands over a plain dict (rows go through
 `row_dict`) and the files it wants kept, and gets the same back.
 
 Kept on disk under `<data dir>/undo-bin/<token>/`, so a restart does not
-lose the way back, and pruned by age (`KEEP_DAYS`) the next time anything is
-stashed; a picture or a file is the bin's (`core/file_bin.py`) and stays as
+lose the way back, and pruned by age (`KEEP_DAYS`) when something is stashed
+(every ten minutes at most); a picture or a file is the bin's (`core/file_bin.py`) and stays as
 long as a binned note does. The folder is part of a backup, as a binned note is (`core/backup_files.py`). A token is an unguessable hex string and is checked as one before it
 names a path.
 """
@@ -96,6 +96,18 @@ def _clock_believed() -> bool:
         return clock_sight.believable(session)
 
 
+#: When each folder's old stashes were last cleared: reading every stash at each delete made 800 of them take 20 s.
+_pruned: dict[Path, datetime] = {}
+_PRUNE_EVERY = timedelta(minutes=10)
+
+
+def _prune_due(data_dir: Path) -> None:
+    now, last = clock.utc(), _pruned.get(data_dir)
+    if last is None or not timedelta(0) <= now - last < _PRUNE_EVERY:
+        _pruned[data_dir] = now
+        prune(data_dir)
+
+
 def prune(data_dir: Path, days: int = KEEP_DAYS) -> int:
     """Remove stashes older than `days`, the bin's files apart. Returns how many went.
     None go while the clock may be wrong (`clock_sight`): one years ahead took every way back at the next delete."""
@@ -126,7 +138,7 @@ def stash(
     A file that is not there is skipped, so a row whose bytes were already
     lost can still be put back as a row. Returns the token.
     """
-    prune(data_dir)
+    _prune_due(data_dir)
     token = uuid.uuid4().hex
     folder = _folder(data_dir, token)
     folder.mkdir(parents=True, exist_ok=True)
@@ -162,6 +174,14 @@ def take(data_dir: Path, kind: str, token: str) -> tuple[dict[str, Any], dict[st
         raise HTTPException(status_code=404, detail="That can no longer be put back.")
     files = {name: folder / f"file-{i}" for i, name in enumerate(data.get("files", []))}
     return data["payload"], files
+
+
+def holds(data_dir: Path, token: str) -> bool:
+    """Whether a stash is still there to be put back."""
+    try:
+        return (_folder(data_dir, token) / "stash.json").is_file()
+    except HTTPException:
+        return False
 
 
 def rewrite(stash: Stash) -> None:

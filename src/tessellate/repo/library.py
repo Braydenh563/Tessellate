@@ -121,16 +121,20 @@ def attached_files(session: Session, limit: int, also_ids: Iterable[int] = ()) -
     ).all()
 
 
-def binned_notes(session: Session, limit: int) -> list[Entry]:
-    return session.scalars(
-        select(Entry)
-        .where(
-            Entry.is_deleted == True,  # noqa: E712
-            Entry.is_private == False,  # noqa: E712
-        )
-        .order_by(Entry.created_at.desc())
-        .limit(limit)
-    ).all()
+def binned_note_count(session: Session) -> int:
+    return session.scalar(select(func.count(Entry.id)).where(Entry.is_deleted.is_(True))) or 0
+
+
+def binned_note_ids(session: Session) -> list[int]:
+    return list(session.scalars(select(Entry.id).where(Entry.is_deleted.is_(True)).order_by(Entry.id)))
+
+
+def binned_notes(session: Session, limit: int, q: str = "") -> list[Entry]:
+    """The notes in the bin, last deleted first. The words of a private one are sealed, so a search never matches it."""
+    rows = select(Entry).where(Entry.is_deleted.is_(True))
+    if q:
+        rows = rows.where(Entry.is_private.is_(False), Entry.content.ilike(f"%{like_escape(q)}%", escape=LIKE_ESCAPE))
+    return session.scalars(rows.order_by(func.coalesce(Entry.deleted_at, Entry.created_at).desc(), Entry.id.desc()).limit(limit)).all()
 
 
 def first_images(session: Session, entry_ids: list[int]) -> list:
