@@ -311,14 +311,15 @@ async function openSettingsModal(section = "general", scrollToId = null) {
   if (window.helpPage) onSurface("settings-help", helpPage.credits);
   showSettingsSection(section);
   arrival?.ready();
-  //: The jump waits for the models only where they are drawn above it: on a busy computer it came seconds late, and
-  //: moved the window under a press.
-  const listed = openSettingsModal.models();
+  const models = openSettingsModal.models();
   if (scrollToId) {
-    if ($(scrollToId)?.closest("#settings-models")) await listed;
+    //: **The landing waits for what its own section draws, not for the models**: it scrolled once `/models/suggested`
+    //: had answered, so on a slow computer the page moved under a press already begun and the press was lost
+    //: (Account, Forget PIN on a Mac; 1.5 s late here with that answer held 1.5 s).
+    await openSettingsModal.drawnFor(section, models);
     requestAnimationFrame(() => settingLandOn(scrollToId));
   }
-  await listed;
+  await models;
 }
 //: The jump of a deep link, once its section is on screen.
 function settingLandOn(id) {

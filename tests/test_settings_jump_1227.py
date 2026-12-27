@@ -10,14 +10,6 @@ def _body(file: str, start: str, end: str) -> str:
     return js[at:js.index(end, at)]
 
 
-def test_the_jump_to_a_setting_waits_for_the_models_only_where_they_are():
-    body = _body("settings.js", "async function openSettingsModal(", "openSettingsModal.models = ")
-    jump = body.index("settingLandOn(scrollToId)")
-    assert body.index("closest(\"#settings-models\")) await listed") < jump
-    assert "await openSettingsModal.models()" not in body
-    assert body.index("await listed;", jump) > jump, "a caller that waits for the window still finds it whole"
-
-
 def test_the_account_facts_keep_their_room_until_the_new_ones_are_ready():
     body = _body("settings-controls-panes.js", "async function renderAccount()", "function renderPinSettings")
     assert body.rindex("clearSkeletons(facts)") > body.index("await recoveryAccountRow(info)")
