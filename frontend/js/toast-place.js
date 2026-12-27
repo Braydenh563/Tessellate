@@ -166,12 +166,13 @@
       const at = inSettings(modal, card, band, top(card, keepClear(modal).filter(Boolean), band));
       if (at !== null) anchor(box, at - (card[1] - box.getBoundingClientRect().top));
     }
-    settle(box);
+    settle(box, elsewhere && modal);
   }
 
-  function settle(box) {
+  //: `covered`: the dialog the box was not moved for, whose Close it must still leave clear.
+  function settle(box, covered) {
     window.toastYield?.();
-    if (elsewhere) underHead(box, modal);
+    if (covered) underHead(box, covered);
     hold(box);
   }
 
