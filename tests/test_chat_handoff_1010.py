@@ -38,6 +38,7 @@ def test_every_failure_leaves_the_composed_answer(ai_client, fake_ollama, sessio
     pin_clock(monkeypatch, datetime(2026, 10, 5, 9))
     manager.create_entry(session, f"# {row['title']}\n\n{row['note']}")
     session.commit()
+    #: "On Tuesday" is said with its date, "on Tuesday 6 October" (L-chat-8402).
     for failure, stream in FAILURES.items():
         monkeypatch.setattr(deps, "get_ollama", lambda stream=stream: _Failing(fake_ollama, stream))
         out = _ask(ai_client, row["question"], notes_only=True, use_tools=False, answer_from="ai")

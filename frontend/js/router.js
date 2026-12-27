@@ -125,20 +125,17 @@
   }
 
   const OVERLAY_TABS = ["Manual", "Statistics"];
-  //: A word out of an address, as it was written; one typed with a stray "%" is taken as it stands.
-  const ROUTE_WORD = (said) => { try { return decodeURIComponent(said); } catch { return said; } };
   //: The entry a hash names, or null when the hash is not a route (an empty
   //: one, an in-page anchor, a tab that does not exist, an id that is not one).
   function routeEntry(hash) {
     //: The manual and Statistics are overlays with an address of their own (`#/Manual`, in either case), kept as `{tab: "Manual"}` (router-overlays.js opens them).
-    const overlay = /^#\/(manual|statistics)$/i.exec(String(hash || ""));
+    hash ||= "";
+    const overlay = /^#\/(manual|statistics)$/i.exec(hash);
     if (overlay) return { tab: overlay[1][0].toUpperCase() + overlay[1].slice(1).toLowerCase(), section: null };
-    //: The notes with one tag, which an answer that names a tag links to.
-    const tagged = /^#\/notes\?tag=([^&#]+)$/.exec(String(hash || ""));
-    if (tagged) return { tab: "notes", section: `tag:${ROUTE_WORD(tagged[1])}` };
-    const match = /^#\/([a-z-]+)(?:\/(.*))?$/.exec(String(hash || ""));
-    if (!match) return null;
-    const tab = ROUTE_TABS[match[1]];
+    //: An answer that names a tag links to it.
+    if (/^#\/notes\?tag=./.test(hash)) return { tab: "notes", section: `tag:${new URLSearchParams(hash.slice(8)).get("tag")}` };
+    const match = /^#\/([a-z-]+)(?:\/(.*))?$/.exec(hash);
+    const tab = match && ROUTE_TABS[match[1]];
     if (!tab) return null;
     const rest = match[2] || "";
     if (!rest) return { tab, section: null };

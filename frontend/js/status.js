@@ -225,34 +225,6 @@ function renderNotificationBadge() {
   );
 }
 
-// The mute toggle's own state, kept in sync wherever it's shown: the bell
-// icon above, and this button inside the panel it opens.
-function renderNotifMuteToggle() {
-  const button = $("notif-mute-toggle");
-  if (!button) return;
-  const muted = notificationsMuted();
-  //: Always the crossed bell, lit while on: an open bell here was the panel's own icon twice.
-  setLabel(button, "ph:bell-slash");
-  button.title = muted
-    ? "Stop muting notifications"
-    : "Mute notifications except reminders";
-  button.setAttribute("aria-pressed", muted);
-  //: Icon-only since the head lost its second row, so the tooltip is no
-  //: longer backed by a visible word, the accessible name has to carry it.
-  button.setAttribute("aria-label", button.title);
-  button.classList.toggle("active", muted);
-}
-
-async function toggleNotificationMute() {
-  const next = !notificationsMuted();
-  prefsCache = await apiJson("/preferences", {
-    method: "PUT",
-    body: JSON.stringify({ notifications_muted_except_reminders: next }),
-  });
-  renderNotifMuteToggle();
-  renderNotificationBadge();
-}
-
 $("notif-activity-mode")?.addEventListener("change", async (event) => {
   const value = event.currentTarget.value === "centre" ? "centre" : "toasts";
   try {

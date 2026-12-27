@@ -38,7 +38,7 @@ def kept(session):
     ("whats the weather today", "The weather is not something this app knows by itself", "general knowledge"),
     ("is it safe to eat chicken thats been out on the counter overnight", "Throw it out", "Sourdough"),
     ("radiator is hot at the bottom and cold at the top", "trapped air", "Raj"),
-    ("how do i set a reminder that repeats every week", "a repeat (once, daily, weekly or monthly)", "I found no reminders"),
+    ("how do i set a reminder that repeats every week", "a repeat (daily, weekly or monthly)", "I found no reminders"),
 ])
 def test_chat_answers_it(client, kept, ask, held, never):
     said = _chat(client, ask)

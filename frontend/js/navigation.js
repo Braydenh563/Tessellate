@@ -1248,14 +1248,10 @@ async function openHistoryEntry(entry, { from = null } = {}) {
 }
 openHistoryEntry.section = async (entry) => {
   // After the tab: both restore paths below act on elements the tab switch has just revealed.
-  if (entry.tab === "notes" && entry.section?.startsWith("note:")) {
-    //: A note: the list, scrolled to it and lit (`flashEntry`, which every
-    //: way to a note already goes through).
-    flashEntry(Number(entry.section.slice("note:".length)));
-  } else if (entry.tab === "notes" && entry.section?.startsWith("tag:")) {
-    filterNotesByTag(entry.section.slice("tag:".length));
-  } else if (entry.tab === "notes" && entry.section) {
-    showNotesSection(entry.section);
+  if (entry.tab === "notes" && entry.section) {
+    //: The list, scrolled to a note and lit, or filtered by a tag.
+    const [, kind, of] = /^(note|tag):(.*)$/.exec(entry.section) || [];
+    ({ note: (id) => flashEntry(Number(id)), tag: filterNotesByTag }[kind] || showNotesSection)(of || entry.section);
   } else if (entry.tab === "library") {
     // Reuses the real click handler (whiteboard.js) rather than
     // duplicating its section-show/whiteboard-landing/gallery-render

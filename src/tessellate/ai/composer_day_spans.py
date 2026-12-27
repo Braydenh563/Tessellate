@@ -11,6 +11,7 @@ import re
 from datetime import date, datetime, timedelta
 
 from tessellate.ai import recognise, study
+from tessellate.ai.recognise_windows import _WEEKDAY_CODES
 from tessellate.core.lazyre import lazy_compile
 
 _MOVED = lazy_compile(r"\b(?:moved|pushed|postponed|changed|shifted|rescheduled|brought forward|put back|delayed)\b", re.I)
@@ -18,7 +19,6 @@ _STARTS = lazy_compile(r"[\s,;(]*\b(?:start(?:s|ing)?|begin(?:s|ning)?|from)(?: 
 _MEETS = lazy_compile(r"\b(\d{1,2}) (?:weeks?|sessions|classes|lessons|evenings|mornings)\b", re.I)
 _NOT_THAT = lazy_compile(r"\b(?:not|no longer|instead of|rather than|from)(?: on)?(?: the)?\W*$", re.I)
 _DAY_ONLY = lazy_compile(r"\bBYDAY=(MO|TU|WE|TH|FR|SA|SU)\b(?!,)")
-_BYDAY = ("MO", "TU", "WE", "TH", "FR", "SA", "SU")
 #: Longer than this is a term or a lease, not something that is on.
 _LONGEST = timedelta(days=62)
 
@@ -70,7 +70,7 @@ def _course(sentence: str, content: str, found: list) -> list[Stretch]:
     if start is None:
         return []
     first = _day(start.value)
-    first += timedelta(days=(_BYDAY.index(weekly[1]) - first.weekday()) % 7)
+    first += timedelta(days=(_WEEKDAY_CODES.index(weekly[1]) - first.weekday()) % 7)
     meets = _MEETS.search(next((row for row in content.splitlines() if sentence in row), sentence))
     later = _STARTS.sub("", sentence[:start.start]) + sentence[start.end:]
     days = [first + timedelta(weeks=n) for n in range(int(meets[1]) if meets else 1)]

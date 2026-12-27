@@ -191,6 +191,7 @@ PIECE_CAP = 32_000
 #: 2026-12-22, an event's span, end and whole day (`reminderDueText`, status.js): 250,678, 228 over. The insight verdicts
 #: (`insightVerdictItems`, `insightSend`) moved from status.js to the lazy status-late.js, which their callers load. The cap did not move.
 #: 2026-12-26, a lock made in another tab: 250,475, 25 over. `saveShortcutOverrides` moved from settings-wiring.js to the lazy shortcut-sheet.js, its one caller. The cap did not move.
+#: 2026-12-27, a tag's own address (`routeEntry`, router.js): 250,563, 113 over. `toggleNotificationMute` and `renderNotifMuteToggle` moved from status.js to the lazy status-late.js, and `noteClampRefit` from note-cards.js to the lazy entry-card.js. The cap did not move.
 TOTAL_CAP = 250_450
 
 

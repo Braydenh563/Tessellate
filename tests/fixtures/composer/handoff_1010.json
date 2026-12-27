@@ -5,7 +5,7 @@
    "title": "Dentist",
    "note": "Dentist appointment with Dr Patel on Tuesday at 3pm.",
    "question": "when is the dentist?",
-   "composed": "Dentist appointment with Dr Patel on Tuesday at 3pm."
+   "composed": "Dentist appointment with Dr Patel on Tuesday 6 October at 3pm."
   },
   {
    "title": "Budget for the trip",
@@ -89,7 +89,7 @@
    "title": "Quarterly review",
    "note": "The quarterly review moved to Thursday at 10am.",
    "question": "when is the quarterly review?",
-   "composed": "The quarterly review moved to Thursday at 10am."
+   "composed": "The quarterly review moved to Thursday 8 October at 10am."
   },
   {
    "title": "Bike lock",

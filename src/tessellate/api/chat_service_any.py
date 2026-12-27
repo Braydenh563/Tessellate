@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import act_registry, acts, app_howto, ask_for_whom, composer_general, day_pinned, find_it, intent, parity_reads, personal, query_kinds, question_source, recognise, said_where, task_acts, composer_study
+from tessellate.ai import act_registry, acts, app_howto, ask_for_whom, ask_meals, composer_general, day_pinned, find_it, intent, parity_reads, personal, query_kinds, question_source, recognise, said_where, task_acts, composer_study, told_facts
 from tessellate.api import chat_extra, typed_line
 from tessellate.api.chat_cited import _closing_name
 from tessellate.repo import chat_pool as chat_pool_repo, documents, references
@@ -151,8 +151,8 @@ def _with_its_day(session, question: str, today) -> tuple[str, str]:  # noqa: AN
 
 
 def _own_choice(session, question: str) -> bool:  # noqa: ANN001
-    """"what should i eat": a favourite their notes name comes before a card of ideas."""
-    return bool(personal.asked(question) and personal.answer(question, lambda: personal.notes_of(session)))
+    """"what should i eat": the recipes they keep, or a favourite their notes name, come before a card of ideas."""
+    return ask_meals.keeps_recipes(session, question) or bool(personal.asked(question) and personal.answer(question, lambda: personal.notes_of(session)))
 
 
 #: The notebook's own shape: "what are the clusters" are its clusters, not the word's meaning.
@@ -354,18 +354,21 @@ def _its_day_is_noted(session, question: str) -> bool:  # noqa: ANN001
     return bool(words) and any(day_pinned.says_when(row.content or "", None) or recognise.date_mentions((row.content or "").lower()) for row in _holding(session, words))
 
 
+def _changes_a_note(session, question: str, now) -> bool:  # noqa: ANN001
+    """"The pottery class is cancelled" changes what a note says, and is no ask for a card on pottery."""
+    return any(change.note_id for change in told_facts.changes(session, question, now))
+
+
 def _claimed(session, general: composer_general.General, question: str, now) -> bool:  # noqa: ANN001
     """Whether the question is about something of theirs, whatever the card says: what they keep ("python files"), or the
     app itself ("what keyboard shortcuts are there")."""
-    if general.loose and general.kind == "advice" and _nearer_than_a_guess(session, question):
-        return True
-    if _INTERESTING.match(question) and chat_pool_repo.containing_text(session, "", 1):
+    if general.loose and general.kind == "advice" and _nearer_than_a_guess(session, question) or _INTERESTING.match(question) and chat_pool_repo.containing_text(session, "", 1):
         return True
     if general.kind in _NOTES_COULD and (_HOW_MANY_MINE.search(question) or _its_day_is_noted(session, question) or app_howto.answer(question) is not None or chat_extra.keeps_any(session, question, now)):
         return True
     if general.kind in ("draft", "reword") and chat_extra.composer_kinds.composer_note_into.answer(session, question):
         return True  # "draft an email to the team about my standup note" is written from the note
-    return _on_their_own(session, question, general.kind) or _reminded_of(session, general, question)
+    return _changes_a_note(session, question, now) or _on_their_own(session, question, general.kind) or _reminded_of(session, general, question)
 
 
 def _unless_theirs(req, general: composer_general.General, question: str, held: str, now) -> list[dict] | None:  # noqa: ANN001

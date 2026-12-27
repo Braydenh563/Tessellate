@@ -144,7 +144,8 @@ def _said(client, question: str) -> str:
 @pytest.mark.parametrize("ask, told", [(ask, TOLD[i % len(TOLD)]) for i, ask in enumerate(ASKS)])
 def test_the_answer_is_the_bare_questions_own(client, ask, told):
     for note in NOTES:
-        assert client.post("/entries", json={"content": note}).status_code == 201
+        made = client.post("/entries", json={"content": note})
+        assert made.status_code == 201
     assert _said(client, told.format(ask)) == _said(client, ask)
 
 

@@ -24,10 +24,10 @@ from tessellate.ai import act_registry
 from tessellate.core.lazyre import lazy_compile
 
 _LEAD = r"^\s*(?:(?:please|ok|okay|so|hey|hi|atlas)\W+)*(?:(?:can|could|would) you\s+)?"
-#: How a person asks to be shown a process; the rest of the sentence is the process.
+#: How a person asks to be shown a process; the rest of the sentence is the process. "Teach me the quadratic equation" names a subject.
 _HOW = lazy_compile(
     _LEAD + r"(?:how (?:do|can|would|should|might) (?:i|we)|how to|(?:walk|guide|talk|take) me through(?: how to)?"
-    r"|show me how(?: to| do i| i)?|teach me(?: how)?(?: to)?|help me(?: to)?|what are the steps (?:to|for)|(?:the )?steps (?:to|for))\s+",
+    r"|show me how(?: to| do i| i)?|teach me (?:how(?: to)?|to)|help me(?: to)?|what are the steps (?:to|for)|(?:the )?steps (?:to|for))\s+",
     re.I,
 )
 #: A tool asked for by a verb of using it ("run the skill").

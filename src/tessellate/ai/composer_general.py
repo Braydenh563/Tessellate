@@ -1091,12 +1091,22 @@ def looked_for(question: str) -> list[str]:
     return [w for w in note_words(said) if w not in composer_known.ASKING and w not in ("everything", "everyone", "anything", "something")]
 
 
+#: "Does Maya like surprises", "do I know a Sam": somebody, by name.
+_OF_SOMEBODY = re.compile(r"(?i:does|did|is|was|has|can|will|would|do (?:i|we) know(?: an?| any)?) (?P<who>[A-Z][a-z]+)\b(?! [A-Z])")
+
+
+def somebody(question: str) -> str:
+    """The name a yes or no question is about, or ""."""
+    m = _OF_SOMEBODY.match((question or "").strip())
+    return m["who"] if m else ""
+
+
 def not_held(request: Request) -> str:
     """The honest line for a general question nothing here covers, with the two ways on."""
     about = re.sub(r"(?<=\w) (?:work|works|happen|happens|mean|form|made of|made)$", "", request.object.strip(" ?.!"))
     #: "What did Sam say about X": what is left after "what" is no name for a thing.
     a_name = 0 < len(about.split()) < 9 and not re.match(r"(?:did|does|do|is|are|was|were|has|have|had|can|could|will|would|should)\b", about, re.I)
-    named = f"“{about}”" if a_name else "that"
+    named = f"“{about}”" if a_name else somebody(request.text) or "that"
     first = choose(request, (f"I don't have {named} in your notes or in the reference built into the app.", f"Neither your notes nor the built-in reference covers {named}."), "unknown")
     return f"{first} Two ways on: turn on {WEB} and I'll look it up, or connect a model in {MODEL} to talk it through."
 

@@ -19,6 +19,7 @@ from tessellate.api import chat_by_name, chat_chips, chat_items, chat_nearest, c
 from tessellate.api.chat_meta import lean_row, meta_event
 from tessellate.core import deps
 from tessellate.entry import task_lines
+from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.core.config import user_now
 from tessellate.api.chat_request import _StreamRequest, _resolve_mode
 from tessellate.api.chat_web import _can_start_searxng, _offer_events, _search_service, _web_allowed, _web_chip, _web_pref_on
@@ -517,6 +518,8 @@ def _of_the_world(req: _StreamRequest) -> str:
         return own or personal.general_reply(allowed, web_pref=pref, by_choice=req.body.answer_from == "notes" and req.ollama.is_running())
     if composer_general.one_of_theirs(question):  # "what day does the bin lorry come", "where is my umbrella"
         return "None of your notes has that yet. Keep it in one and I can tell you whenever you ask."
+    if (who := composer_general.somebody(question)) and chat_pool_repo.containing_text(req.session, who, 1):  # "does Maya like surprises"
+        return f"Your notes mention {who}, but none says that."
     meant = composer_general.meant(question, user_now(deps.get_config()).date(), _reply_seed(req)[1])
     return meant.text if meant else _near_card(req) or composer_general.not_held(composer_general.read(question, _reply_seed(req)[1]))
 

@@ -4,6 +4,7 @@ unit asked for, whose job a thing is, the pennies of a split, a misspelling a no
 from __future__ import annotations
 
 import datetime
+import json
 
 import pytest
 
@@ -104,3 +105,19 @@ def test_a_note_settles_a_misspelling_between_two_words():
         assert question_noise._between(("counsel", "council"), "councel", ("for", "tax", "councel tax"), ())[0] == "council"  # noqa: SLF001
     finally:
         typo_context.CTX.reset(held)
+
+
+def test_a_debt_with_its_reason_before_the_sum_is_counted():
+    from tessellate.ai import composer_worked_sums
+
+    ctx = Ctx("who owes me money", [{"id": 1, "content": "Money\nTom owes me for the tickets £20. Ana owes me £5.", "created_at": NOW}], now=NOW)
+    theirs, _, _ = composer_worked_sums._debts_written(ctx)  # noqa: SLF001
+    assert sorted(theirs) == [("Ana", "£5", ""), ("Tom", "£20", " for the tickets")]
+
+
+def test_a_question_about_somebody_the_notes_name_says_so(client):
+    client.post("/entries", json={"content": "Maya moved to Leeds in March"})
+    with client.stream("POST", "/chat/stream", json={"question": "does Maya like surprises"}) as response:
+        said = "".join(json.loads(line).get("delta", "") for line in response.iter_lines() if '"answer"' in line)
+    assert "Maya" in said
+    assert composer_general.somebody("do I know a Sam") == "Sam" and composer_general.somebody("does it rain") == ""

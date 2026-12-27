@@ -71,6 +71,12 @@
 
   const MEETING_EMPTY_ITEM = /^[ \t]*(?:(?:[-*+]|\d{1,3}[.)])[ \t]*)?(?:\[[ xX]\][ \t]*)?$/;
 
+  //: Measure a card again after its text or its fold changed: a ResizeObserver only speaks on a change of size.
+  function noteClampRefit(content) {
+    noteClampFit.unobserve(content);
+    noteClampFit.observe(content);
+  }
+
   function meetingGlance(entry) {
     const types = (entry?.properties?.type || []).map((value) => String(value).toLowerCase());
     if (!types.includes("meeting")) return null;

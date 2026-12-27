@@ -9,7 +9,7 @@ import math
 import re
 from fractions import Fraction
 
-from tessellate.ai import composer_figures_kitchen
+from tessellate.ai import composer_figures_kitchen, composer_span
 from tessellate.ai.composer_figures_words import mixed
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.composer_worked_base import AMOUNT, best, live, noise, number, overlap, reply, said, sentences, stems, title
@@ -152,9 +152,10 @@ def _rows(note: dict) -> list[tuple[str, str, float, bool, str]]:
     """`(sentence, label, figure, about, sign)` of each "label amount" in the note's lines and comma lists."""
     out = []
     for sentence in sentences(note):
-        for part in re.split(r"[,;]\s+(?=[A-Za-z])|\.$", sentence):
-            if (m := _ROW.match(part.strip())) and not _INCOME.search(m["label"]):
-                out.append((sentence, m["label"].strip(), number(m["n"]), bool(m["about"]), m["cur"] or ""))
+        out += [
+            (sentence, m["label"].strip(), number(m["n"]), bool(m["about"]), m["cur"] or "")
+            for part in re.split(r"[,;]\s+(?=[A-Za-z])|\.$", sentence) if (m := _ROW.match(part.strip())) and not _INCOME.search(m["label"])
+        ]
     return out
 
 
@@ -198,7 +199,7 @@ _NAME = r"(?P<who>[A-Z][a-z]+(?: [A-Z][a-z]+)?)"
 _FIGURE = r"(?P<sum>(?:about )?[£$€]\s?\d[\d,]*(?:\.\d+)?)"
 _FOR = r"(?P<why>(?: for| from)[^.;,]*)?"
 _THEY = lazy_compile(rf"\b{_NAME} (?:still )?owes me {_FIGURE}{_FOR}")
-_THEY_LATE = lazy_compile(rf"\b{_NAME} (?:still )?owes me{_FOR.replace('why', 'why2')}? {_FIGURE}")
+_THEY_LATE = lazy_compile(rf"\b{_NAME} (?:still )?owes me{_FOR.removesuffix('?')} {_FIGURE}")
 _MINE = lazy_compile(rf"\bI (?:still )?owe {_NAME} {_FIGURE}{_FOR}")
 _PAID = lazy_compile(r"\b(?:paid (?:me )?back|settled|paid up|all square)\b", re.I)
 
@@ -210,7 +211,7 @@ def _debts_written(ctx: Ctx) -> tuple[list, list, list]:
         for sentence in sentences(note, ticked=False):
             if _PAID.search(sentence):
                 continue
-            for pattern, into in ((_THEY, theirs), (_MINE, mine)):
+            for pattern, into in ((_THEY, theirs), (_THEY_LATE, theirs), (_MINE, mine)):
                 for m in pattern.finditer(sentence):
                     into.append((m["who"], m["sum"], (m["why"] or "").rstrip()))
                     cited.append((note, sentence))
@@ -331,7 +332,7 @@ def _trips(ctx: Ctx) -> list[tuple[dict, list]]:
 
 def _stays_asked(ctx: Ctx, question: str) -> tuple[dict, list] | None:
     """The trip note asked about and the stays it lists."""
-    if not (_NIGHTS_ASK.search(question) and _ALL.search(question)):
+    if composer_span.counts(question) or not (_NIGHTS_ASK.search(question) and _ALL.search(question)):
         return None
     held = _trips(ctx)
     wanted = stems(question) - _STAY_NOISE

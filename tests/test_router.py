@@ -156,7 +156,7 @@ def test_opening_a_note_gives_it_an_address():
     body = app_js_text()
     flash = body[body.index("function flashEntry(") :]
     flash = flash[: flash.index("\n}\n")]
-    assert 'recordTabVisit("notes", `note:${id}`' in flash
+    assert 'recordTabVisit("notes", `note:${at}`' in flash
 
 
 # "Copy app link" (INBOX 483): one address table for entry-to-hash and
@@ -340,4 +340,4 @@ def test_a_tag_address_filters_the_notes_by_it():
                "filterNotesByTag('big plan'); filterNotesByTag('harbor'); return out;")
     assert said == ['tag:"big plan"', "tag:harbor"]
     section = app_js_text().split("openHistoryEntry.section = async (entry) => {", 1)[1]
-    assert 'filterNotesByTag(entry.section.slice("tag:".length))' in section.split('entry.tab === "library"', 1)[0]
+    assert 'tag: filterNotesByTag' in section.split('entry.tab === "library"', 1)[0]

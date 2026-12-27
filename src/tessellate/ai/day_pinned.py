@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import date, datetime, time
 
 from tessellate.ai import day_sense
@@ -50,7 +51,16 @@ Say = Callable[[str, date, date], str]
 def _read(text: str, written: date) -> tuple:
     from tessellate.ai import recognise
 
-    return tuple(s for s in recognise.recognise(text, now=datetime.combine(written, time(12))) if not s.rank and s.kind in ("date", "datetime"))
+    return tuple(_past_weekday(s) for s in recognise.recognise(text, now=datetime.combine(written, time(12))) if not s.rank and s.kind in ("date", "datetime"))
+
+
+#: "On Wednesday the 23rd" keeps its weekday: only "the 23rd" is said again.
+_WEEKDAY_THE = lazy_compile(rf"^(?:on )?(?:{WEEKDAY_ALT}),? (?=the \d)", re.I)
+
+
+def _past_weekday(found):  # noqa: ANN001, ANN202
+    lead = _WEEKDAY_THE.match(found.text)
+    return replace(found, start=found.start + lead.end(), text=found.text[lead.end():]) if lead else found
 
 
 def _in_a_title(text: str, found) -> bool:  # noqa: ANN001

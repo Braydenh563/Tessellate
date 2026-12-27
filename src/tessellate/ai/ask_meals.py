@@ -167,6 +167,12 @@ def _to_cook(notes: list, question: str) -> tuple[str, int, str] | None:
     return f"There are {len(found)} recipes in your notes:\n\n" + "\n".join(lines) + more, found[0][0], "recipes"
 
 
+def keeps_recipes(session: Session, question: str) -> bool:
+    """Whether "what should I cook tonight" is answered from recipes of their own."""
+    asked = " ".join((question or "").split())
+    return bool(_COOK.match(asked)) and _to_cook(ask_claim.notes(session, lambda _: ()), asked) is not None
+
+
 def said(session: Session, question: str, now: datetime, words: ask_claim.Words) -> tuple[str, int, str] | None:  # noqa: ARG001
     """(the answer, the note it leads with, what it is about) of a question about what somebody eats or what to cook."""
     asked = " ".join((question or "").split())

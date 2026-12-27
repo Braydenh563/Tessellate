@@ -289,7 +289,7 @@ $("notif-clear").addEventListener("click", clearNotifications);
 // not only three screens away in Settings, and the bell itself says
 // whether it's on, so muting isn't a setting you have to remember you set.
 $("notif-mute-toggle").addEventListener("click", () => {
-  toggleNotificationMute().catch((e) => toast(e.message, true));
+  ensureModule("notifications").then(() => toggleNotificationMute()).catch((e) => toast(e.message, true));
 });
 // Click-away and Escape, the same two gestures every other popup here honours.
 document.addEventListener("click", (event) => {

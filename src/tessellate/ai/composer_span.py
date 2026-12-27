@@ -98,6 +98,11 @@ def _verb(q: str) -> str:
     return "was" if " was my " in f" {q} " else "is"
 
 
+def counts(question: str) -> bool:
+    """"How many nights in total in Japan": the place's own count, said here."""
+    return _COUNT.match(question.lower().strip(" ?.!")) is not None
+
+
 def _count(q: str, views: list):  # noqa: ANN202
     m = _COUNT.match(q)
     if not m:
