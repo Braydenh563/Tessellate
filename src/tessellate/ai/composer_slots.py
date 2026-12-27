@@ -11,8 +11,6 @@ is read in code, so it stays linear (`tests/test_composer_regex_linear_1029.py`)
 
 from __future__ import annotations
 
-from dataclasses import replace
-
 import functools
 import re
 from collections.abc import Callable
@@ -24,7 +22,7 @@ from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_digest_words, composer_doings, composer_lists, composer_notime, composer_subject, realise, recognise
 from tessellate.ai import composer_ask, composer_how_often, composer_table_rows, recognise_reminders
 from tessellate.ai import composer_body, composer_side_by_side
-from tessellate.ai import composer_named_days, composer_covers, composer_slot_words, said_by_me
+from tessellate.ai import composer_named_days, composer_covers, composer_slot_words, composer_said_by_me
 from tessellate.search import query
 from tessellate.ai.composer_span import pair_subject as _pair_subject
 from tessellate.ai import when as when_words
@@ -471,7 +469,8 @@ def _say_did(out, view, s, verb_word: str, today: date) -> None:  # noqa: ANN001
         _verdict(out, view, s, verb_word)
     elif _UNDONE.search(s.text):
         _say_line(out, view, s, f"No, {_note_of(view, today)} says")
-    elif planned(s.text) or said_by_me.doubted(s.text, _verb_forms(verb_word), _stems) or _GATE.search(s.text) or recognise_reminders.scheduled_for_later(s.text) or _imperative_of(s.text, verb_word):
+    elif (planned(s.text) or composer_said_by_me.doubted(s.text, _verb_forms(verb_word), _stems) or _GATE.search(s.text)
+          or recognise_reminders.scheduled_for_later(s.text) or _imperative_of(s.text, verb_word)):
         _say_line(out, view, s, f"Not yet, as far as your notes go. {_cap(_note_of(view, today))} only plans it")
     else:
         _say_line(out, view, s, f"Yes, {_note_of(view, today)} says so", via=_title_of(view, s))
@@ -482,15 +481,16 @@ def _not_said(out, views: list, obj, words: list[str], today: date, verb: frozen
     plain no, never the question echoed back ("says you written")."""
     thing = _yours(_asked_thing(words))
     seen = _first_did(views, frozenset(), obj)
-    if seen:
+    #: A note titled for the thing that says the doing outranks one that only mentions it (round 1 D4).
+    if titled := _titled_first(views, obj, verb):
+        _say_line(out, *titled, f"Your {composer_lists._title(titled[0])} note does not say it outright, but it has")  # noqa: SLF001
+    elif seen:
         _say_line(out, seen[0], seen[1], f"No note of yours says so. {_cap(_named(seen[0], today))} mentions {thing}")
     elif empty := next((v for v in views if not v.sentences and _titled_for(v, obj)), None):
         line = f"Your {composer_lists._title(empty)} note has a title but nothing written under it, so it does not say."  # noqa: SLF001
         out.lines.append(line)
         out.rows.append({"sentence": line, "note_id": empty.note.get("source_id", empty.id), "source": empty.title,
                          "start": 0, "end": 0, "score": 1.0, "digest": True})
-    elif titled := _titled_first(views, obj, verb):
-        _say_line(out, *titled, f"Your {composer_lists._title(titled[0])} note does not say it outright, but it has")  # noqa: SLF001
     elif near := _nearest(views, obj):
         _say_line(out, *near, f"No note of yours says so. The closest is {_note_of(near[0], today)}")
     elif words[0].lower() in _TRIP_VERBS and (place := _titled_any(views, obj)):
@@ -607,31 +607,40 @@ def _of_the_days(rest: str, views: list, today: date) -> tuple[str, list]:
     return (left, then) if obj and _first_did(then, frozenset(), obj) else (rest, views)
 
 
-def _did(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
-    rest, views = _of_the_days(rest, views, today)
-    words = rest.split()
-    #: "Pick up my glasses", "drop off the parcel": the particle is the doing's, no part of the thing's name.
-    if len(words) > 3 and words[1] in _PARTICLES:
-        del words[1]
-    if len(words) < 2:
-        return False
-    verb = _verb_forms(words[0])
-    obj = _stems(_asked_thing(words))
-    if not obj:
-        return False
+def _say_without_verb(out, words: list[str], obj, views: list, today: date) -> bool:  # noqa: ANN001
+    """A liking is answered by the verdict noted, and a writing by any note that names the thing."""
     if words[0] in _TASTE and (best := _taste_said(views, obj) or _one_line(_first_did(views, frozenset(), obj))):
         _say_taste(out, *best, today)
         return True
     if words[0].lower() in _WRITING and (seen := _first_did(views, frozenset(), obj)):
         _say_line(out, *seen, f"Yes, {_note_of(seen[0], today)} mentions {_asked_thing(words)}")
         return True
-    thing = _asked_thing(words).split()
-    own = [replace(v, sentences=[s for s in v.sentences if s.kind == "task" or not said_by_me.of_another(s.text, words[0], thing)]) for v in views]
+    return False
+
+
+def _doing_words(rest: str) -> list[str]:
+    """"Pick up my glasses", "drop off the parcel": the particle is the doing's, no part of the thing's name."""
+    words = rest.split()
+    if len(words) > 3 and words[1] in _PARTICLES:
+        del words[1]
+    return words
+
+
+def _did(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
+    rest, views = _of_the_days(rest, views, today)
+    words = _doing_words(rest)
+    if len(words) < 2:
+        return False
+    verb = _verb_forms(words[0])
+    obj = _stems(_asked_thing(words))
+    if not obj:
+        return False
+    if _say_without_verb(out, words, obj, views, today):
+        return True
+    own = composer_said_by_me.mine(views, verb, obj, _stems)
     best = _first_did(own, verb, obj)
     if best is None and (theirs := _first_did(views, verb, obj)):
-        mine = _first_did(own, frozenset(), obj)
-        view, s = mine or theirs
-        _say_line(out, view, s, f"No note of yours says you did. {_cap(_note_of(view, today))} says")
+        _say_not_mine(out, *(_first_did(own, frozenset(), obj) or theirs), today)
         return True
     if best is not None and best[1].kind == "task" and not best[1].done:
         best = _done_later(views, verb, obj, best[0]) or best
@@ -640,9 +649,17 @@ def _did(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
         _not_said(out, views, obj, words, today, verb)
         return True
     _say_did(out, *best, words[0], today)
-    if since := said_by_me.undone_since(own, *best, words[0], lambda s: _holds(s, obj)):
-        _say_line(out, *since, f"Since then, though, {_note_of(since[0], today)} says")
+    _say_since(out, composer_said_by_me.undone_since(own, *best, verb, lambda s: _holds(s, obj)), today)
     return True
+
+
+def _say_not_mine(out, view, s, today: date) -> None:  # noqa: ANN001
+    _say_line(out, view, s, f"No note of yours says you did. {_cap(_note_of(view, today))} says")
+
+
+def _say_since(out, since, today: date) -> None:  # noqa: ANN001
+    if since:
+        _say_line(out, *since, f"Since then, though, {_note_of(since[0], today)} says")
 
 
 def _need_to(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001

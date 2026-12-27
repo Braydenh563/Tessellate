@@ -462,7 +462,9 @@ def _told(session: Session, ask: told_when.Ask, since: date | None, until: date 
     return told_when.answer(asks, of_then or rows, now)
 
 
-def _instead(session: Session, ask: told_when.Ask, since: date | None, until: date | None, now: datetime, instead_of: tuple[str, set[int]] | None) -> tuple[tuple[str, list[dict]] | None, tuple[str, set[int]] | None]:
+def _instead(
+    session: Session, ask: told_when.Ask, since: date | None, until: date | None, now: datetime, instead_of: tuple[str, set[int]] | None,
+) -> tuple[tuple[str, list[dict]] | None, tuple[str, set[int]] | None]:
     """What the notes say, and the older answer it must add something to; None for that where the older one gave
     somebody else's day or one of a thing not done, which is replaced outright."""
     older, cited = instead_of or ("", set())

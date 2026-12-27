@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 7 | 0 |
-| chat | 0 | 23 | 4 | 1 | 21 | 27 |
+| chat | 0 | 25 | 4 | 1 | 21 | 29 |
 | whiteboard | 0 | 2 | 0 | 0 | 2 | 2 |
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 8 | 0 | 0 | 3 | 8 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
 | general | 0 | 49 | 8 | 0 | 18 | 57 |
-| all | 0 | 111 | 15 | 1 | 98 | 126 |
+| all | 0 | 113 | 15 | 1 | 98 | 128 |
 
 ## Dispatch
 
@@ -81,6 +81,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-11953** `chat` open, S: With no model, "how often do I get migraines" gives one of two, "how many migraines have I had" says "You migrained twice". From w-lifetimes4 probe 2026-12-27. Evidence: two migraine notes
 - [ ] **L-chat-11954** `chat` open, S: With no model, "when is my next appointment" finds nothing though a dentist note has one. From w-lifetimes4 probe 2026-12-27. Evidence: POST /chat/stream probe
 - [ ] **L-chat-11955** `chat` open, S: With no model, "are my glasses ready" says yes from "ready next week" after a later "picked up" note. From w-lifetimes4 probe 2026-12-27. Evidence: POST /chat/stream probe
+- [ ] **L-chat-14150** `chat` open, M: With no model, "did I lend Jo money" is reread as "did I lent Jo money" and finds nothing about Jo money over "Lent Jo £20.". From w-lifetimes5 60 questions 2026-12-27. Evidence: both builds, hub-b and w-lifetimes5, no model
+- [ ] **L-chat-14151** `chat` open, M: With no model, "did I reply to Omar" over "Omar replied." says the note has a title and nothing under it, naming nobody's reply. From w-lifetimes5 60 questions 2026-12-27. Evidence: both builds, hub-b and w-lifetimes5, no model
 
 ## whiteboard
 - [ ] **L-whiteboard-10100** `whiteboard` open, M: Board changes waiting for the server are lost if the window is closed or crashes. From w-roam-sonnet11-1227. Evidence: whiteboard-instances.js jobs array, never stored

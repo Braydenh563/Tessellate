@@ -29,6 +29,11 @@ CASES = [
     (("Tom moved to Glasgow.",), "did I move to Glasgow", ("Tom",), ("Yes",)),
     (("I haven't finished painting the shed.",), "did I finish painting the shed", ("No",), ("Yes",)),
     (("Might quit the choir.",), "did I quit the choir", ("Might quit",), ("Yes",)),
+    (("Meant to cancel the gym.",), "did I cancel the gym", ("Meant to",), ("Yes",)),
+    (("Cake needs ordering.",), "did I order the cake", ("Cake needs ordering",), ("Yes",)),
+    (("The plumber called.",), "did I call the plumber", ("plumber called",), ("Yes",)),
+    (("Never finished the report.",), "did I finish the report", ("No, ",), ("Yes",)),
+    (("Haven't sent the invoice yet.",), "did I send the invoice", ("No, ",), ("Yes",)),
     (("Thinking of selling the car.",), "did I sell the car", ("Thinking of selling",), ("Yes",)),
 ]
 
@@ -36,7 +41,8 @@ CASES = [
 @pytest.mark.parametrize("notes, question, holds, lacks", CASES, ids=[f"{c[1]}-{len(c[0])}" for c in CASES])
 def test_yes_only_from_a_note_that_says_so(client, notes, question, holds, lacks):
     for text in notes:
-        assert client.post("/entries", json={"content": text}).status_code in (200, 201)
+        made = client.post("/entries", json={"content": text})
+        assert made.status_code in (200, 201)
     said = _ask(client, question, [])["text"]
     for part in holds:
         assert part.lower() in said.lower(), said
