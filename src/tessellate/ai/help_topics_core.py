@@ -588,7 +588,7 @@ HELP_TOPICS: list[dict] = [
             "## The No model connected banner\n- It sits above Ask, Chat and the writing desk, and Atlas still answers from your notes.\n"
             "- Its close button hides it until the next start of the app.\n"
             "- Under {name:modelServer}, Hide the \"No model connected\" notices hides it for good, saved on this device.\n"
-            "- Or use the arrow beside Connect a model: Hide these popups, then Show them again in the toast."
+            "- Or press Hide these notices, the eye beside Connect a model; Show them again is in the toast."
         ),
         "badge": {"label": "Models", "section": "models"},
     },
@@ -615,8 +615,8 @@ HELP_TOPICS: list[dict] = [
             "- Export full backup saves everything in one file, sealed with a password if you like.\n"
             "- Under Backups, Back up now copies at once, Restore puts one back, Look inside searches it and takes one thing out.\n"
             "- Restore from a file reads a full backup.\n"
-            "- Export notebook folder saves each note as markdown with attachments and a .json of every field.\n"
-            "- It also saves documents, boards, pictures, recordings and bookmarks; From a Tessellate folder reads it back.\n"
+            "- Export notebook folder saves each note as markdown with its attachments. Unzipped, Obsidian opens it as a vault: titles, links and boards work.\n"
+            "- It also saves documents, boards, pictures, recordings and bookmarks.\n- From a Tessellate folder reads it back. A note you changed in the files comes in beside the one here.\n"
             "## Find the folder\n- Settings, About names the folder, and its Health section says how big it is.\n"
             "- Health also lists where the space goes: the notebook, attached files, pictures, what only backups hold, and optional features.\n"
             "- The five add up to less than the folder, which also holds the search index, logs and working files."

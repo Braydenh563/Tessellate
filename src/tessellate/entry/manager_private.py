@@ -28,6 +28,7 @@ from tessellate.core.database import (
     EntryRevision,
 )
 from tessellate.entry import (
+    filing_record,
     names_let_go,
     private_answers,
     private_board,
@@ -325,7 +326,7 @@ def _scrub_derived(session: Session, entry_id: int) -> None:
         .values(reason="")
     )
     _scrub_pair_payloads(session, entry_id)
-    importlib.import_module("tessellate.entry.filing_offer").scrub(session, entry_id)
+    filing_record.scrub(session, entry_id)
 
 
 def _scrub_pair_payloads(session: Session, entry_id: int) -> None:

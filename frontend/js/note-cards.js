@@ -260,11 +260,12 @@ const noteClampFit = new ResizeObserver((seen) => {
     return room > 0 && target.scrollHeight * (target.wholeWords / Math.max(1, shown)) <= room * 1.25;
   }
 
+  //: A tenth over is a tick box's taller line, not a hidden one: one more line than a clamp's five is a fifth.
   //: Every read first, then the writes: an unclip between two cards' reads made each next read a forced layout.
   const fits = [];
   for (const { target } of seen) {
     if (!target.isConnected) noteClampFit.unobserve(target);
-    else if (target.clientHeight && target.classList.contains("entry-clamped") && target.scrollHeight <= target.clientHeight + 2) fits.push([target, target.wholeWords ? noteWholeMayFit(target) : null]);
+    else if (target.clientHeight && target.classList.contains("entry-clamped") && target.scrollHeight <= target.clientHeight * 1.1) fits.push([target, target.wholeWords ? noteWholeMayFit(target) : null]);
   }
   //: A trimmed preview that fits says nothing about the whole note (L-chat-710): the whole is read and measured
   //: when it may fit, and a really long note keeps its toggle without a read.

@@ -718,7 +718,8 @@ body.scroll-top-visible #library-view-skills {
     gap: var(--space-2);
   }
   #tab-library .library-filters {
-    margin-block: calc(var(--space-3) * -1) 0;
+    /* Room below: a list row's name keeps a finger's height and reaches above its row. */
+    margin-block: calc(var(--space-3) * -1) var(--space-1);
   }
 }
 
@@ -12138,23 +12139,28 @@ sheet-host.doc-history-dialog {
 #doc-assist-model-line,
 #doc-ai-offline {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   column-gap: var(--space-2);
   row-gap: var(--space-1);
   align-items: start;
 }
 
-/* The action is the split button once offline-split.js has wrapped it (INBOX
-   904 B05), not a bare `.ghost`: matched only as `.ghost`, the 237px split took
-   the auto column and the words were squeezed into 42px, one per line (348px
-   tall, wrapzoom 2026-11-11). Its own sheet's `margin-inline-start: auto`
-   would push it to the far edge of the grid cell. */
-#doc-assist-model-line > :is(.ghost, .ai-offline-split),
-#doc-ai-offline > .ghost,
-#doc-ai-offline > .ai-offline-split {
+#doc-assist-model-line > .ai-offline-text,
+#doc-ai-offline > .ai-offline-text {
+  grid-column: 2 / -1;
+}
+
+#doc-assist-model-line > .ghost,
+#doc-ai-offline > .ghost {
   grid-column: 2;
   justify-self: start;
   margin-inline-start: 0;
+}
+
+#doc-assist-model-line > .notice-end,
+#doc-ai-offline > .notice-end {
+  grid-area: 2 / 3 / 3 / 4;
+  align-self: center;
 }
 
 @media (pointer: coarse) {

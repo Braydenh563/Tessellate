@@ -1332,7 +1332,7 @@
       //: on that fill (`wbCoreInkFor`), not the theme's: a dark blue card in
       //: the light theme drew dark text on it (the owner at release, the
       //: README's board shot).
-      textEl.style("color", d.data.color || (d.data.bg && wbCoreInkFor(d.data.bg)) || "")
+      textEl.style("color", d.data.color || (d.data.bg && wbCoreInkFor(d.data.bg, d.data.bg_alpha)) || "")
         .style("font-size", sticker ? `${wbStickerSize(d)}px` : d.data.font_size ? `${d.data.font_size}px` : "")
         .style("text-align", d.data.align || "")
         .style("line-height", d.data.line_height || "")

@@ -36,7 +36,7 @@
       onClose: () => { manageCategoriesRedraw = null; },
       build: (card) => {
         card.classList.add("manage-cat-card");
-        manageCatHead(card);
+        manageSheetHead(card, "manage-cat-help", "About managing categories");
         const sub = document.createElement("p");
         sub.className = "muted manage-cat-sub";
         sub.textContent = "Rename, merge, split or delete categories. Your notes are always kept.";
@@ -48,27 +48,7 @@
         ], "manage-categories#Change a category");
         const tools = document.createElement("div");
         tools.className = "manage-cat-tools";
-        const filter = document.createElement("input");
-        filter.type = "search";
-        filter.className = "search-field-input";
-        filter.placeholder = "Filter categories";
-        filter.setAttribute("aria-label", "Filter categories");
-        //: A search field says so: a leading magnifier, and a clear that shows
-        //: once there is something to clear (the owner: "the filter has no
-        //: search icon").
-        const search = document.createElement("span");
-        search.className = "search-field manage-cat-search";
-        const glass = document.createElement("i");
-        glass.className = "ph ph-magnifying-glass search-field-icon";
-        glass.setAttribute("aria-hidden", "true");
-        const clear = smallButton("ph:x", "Clear the filter", () => {
-          filter.value = "";
-          filter.dispatchEvent(new Event("input"));
-          filter.focus();
-        });
-        clear.classList.add("manage-cat-clear", "hidden");
-        clear.setAttribute("aria-label", "Clear the filter");
-        search.append(glass, filter, clear);
+        const { filter, search, clear } = manageSearchField("Filter categories");
         const create = smallButton("ph:plus New category", "Make an empty category to move notes into", () => openCategoryLook([], listFilter.words(filter)));
         const state = {
           selected: new Set(),
@@ -136,33 +116,6 @@
         requestAnimationFrame(() => (start || filter).focus());
       },
     });
-  }
-
-  //: The doc-ai head built into the sheet's own head: the '?' goes beside the
-  //: title, and the Close moves into the icon group as a ghost icon.
-  function manageCatHead(card) {
-    const head = card.querySelector(".sheet-head");
-    if (!head) return;
-    head.classList.add("dialog-head");
-    const help = document.createElement("button");
-    help.type = "button";
-    help.className = "icon-only ghost small dialog-head-btn";
-    help.setAttribute("data-help-for", "manage-cat-help");
-    help.setAttribute("aria-controls", "manage-cat-help");
-    help.setAttribute("aria-expanded", "false");
-    help.title = "About managing categories";
-    help.setAttribute("aria-label", "About managing categories");
-    const helpIcon = document.createElement("i");
-    helpIcon.className = "ph ph-question";
-    helpIcon.setAttribute("aria-hidden", "true");
-    help.appendChild(helpIcon);
-    const closeButton = head.querySelector(".sheet-close");
-    closeButton?.classList.add("dialog-head-btn");
-    const actions = document.createElement("span");
-    actions.className = "dialog-head-actions";
-    if (closeButton) actions.appendChild(closeButton);
-    head.querySelector(".sheet-title")?.after(help);
-    head.appendChild(actions);
   }
 
   function drawManageCategoryRows(list, footer, state) {
@@ -339,37 +292,18 @@
   //: a row's first cell, `.manage-cat-main`, the one stop of the grid; the ⋯
   //: cell keeps its own keys (its menu stops them) bar Left, which comes back.
   function wireManageCategoryKeys(list, state) {
-    list.addEventListener("keydown", (event) => {
-      if (!event.target.matches?.(".manage-cat-main")) return;
-      const row = event.target.closest("[data-category]");
-      if (!row) return;
-      const rows = [...list.querySelectorAll(".manage-cat-row")];
-      const at = rows.indexOf(row);
-      const move = (to) => {
-        const next = rows[Math.max(0, Math.min(rows.length - 1, to))];
-        if (!next) return;
-        for (const r of rows) r.querySelector(":scope > .manage-cat-main").tabIndex = r === next ? 0 : -1;
-        state.active = next.dataset.category;
-        next.querySelector(":scope > .manage-cat-main").focus();
-        next.scrollIntoView({ block: "nearest" });
-      };
-      const meta = categoryMeta.get(row.dataset.category);
-      if (event.key === "ArrowDown") move(at + 1);
-      else if (event.key === "ArrowUp") move(at - 1);
-      else if (event.key === "Home") move(0);
-      else if (event.key === "End") move(rows.length - 1);
-      else if (event.key === "ArrowRight") row.querySelector(".manage-cat-menu > button")?.focus();
-      else if (event.key === " ") {
+    manageRowKeys(list, state, "category", (key, name) => {
+      const meta = categoryMeta.get(name);
+      if (key === " ") {
         if (meta) {
           state.selected[state.selected.has(meta.name) ? "delete" : "add"](meta.name);
           syncManageSelection(list, state.footer, state);
         }
-      } else if (event.key === "Enter") showCategoryNotes(row.dataset.category);
-      else if (event.key === "F2" && meta && meta.name !== "Uncategorised") renameCategory(meta, meta.name);
-      else if ((event.key === "Delete" || event.key === "Backspace") && meta && meta.name !== "Uncategorised") deleteCategoryFromPanel(meta);
-      else if (event.key === "ContextMenu" || (event.key === "F10" && event.shiftKey)) row.querySelector(".manage-cat-menu > button")?.click();
-      else return;
-      event.preventDefault();
+      } else if (key === "Enter") showCategoryNotes(name);
+      else if (key === "F2" && meta && meta.name !== "Uncategorised") renameCategory(meta, meta.name);
+      else if ((key === "Delete" || key === "Backspace") && meta && meta.name !== "Uncategorised") deleteCategoryFromPanel(meta);
+      else return false;
+      return true;
     });
   }
 

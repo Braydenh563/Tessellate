@@ -252,11 +252,6 @@
     return { drawn, cut };
   }
 
-  //: A built row reported its height: kept, so the shell that replaces it is as tall.
-  function rowWindowMeasured(o, learn, at, height) {
-    if (height) learn(o.keyOf(at.items[at.i]), height);
-  }
-
   //: The run spacer that stands for the row `key` (dropping the ones no longer in the page), or null.
   function rowWindowRunHolding(o, runs, info, key) {
     for (const run of runs) {
@@ -374,7 +369,11 @@
         const { target, isIntersecting } = entry;
         const at = info.get(target);
         if (!at || !target.parentElement) continue;
-        if (!target.classList.contains("row-shell")) rowWindowMeasured(o, learn, at, entry.boundingClientRect.height);
+        //: A built row reported its height: kept, so the shell that replaces it is as tall.
+        if (!target.classList.contains("row-shell")) {
+          const height = entry.boundingClientRect.height;
+          if (height) learn(o.keyOf(at.items[at.i]), height);
+        }
         else if (isIntersecting && runs.has(target)) open(target);
         else if (isIntersecting) queue.near(target, entry);
         else queued.delete(target);

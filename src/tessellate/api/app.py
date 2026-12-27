@@ -674,7 +674,7 @@ def _install_pending_extras() -> None:
     pending = Path(deps.get_config().data_dir) / "pending-extras.txt"
     if not pending.is_file():
         return
-    ids = [part.strip() for part in pending.read_text(encoding="utf-8").split(",") if part.strip()]
+    ids = [part.strip() for part in pending.read_text(encoding="utf-8", errors="replace").split(",") if part.strip()]
     #: A retired id (python-docx, `docx`, went in Brief 42) from a Setup older
     #: than this app would otherwise fail the whole list with "No such extra".
     ids = [extra_id for extra_id in ids if extra_id in extras.EXTRAS_BY_ID]

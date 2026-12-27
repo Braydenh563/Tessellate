@@ -485,7 +485,8 @@ function mountChatActionsMenu() {
           data: { needsModel: "Compressing needs a model", modelOffer: "" },
           run: () => lazyScript("/js/chat-late.js").then((ok) => (ok ? compressChatContext() : lazyLoadFailed())),
         },
-        { ...featureModelMenuItem("chat"), group: "chat" },
+        //: The sheet names the model when it opens: a row built once would go stale.
+        { label: "ph:cube Model for this feature", group: "chat", title: "Pick the model this feature runs on", run: () => openFeatureModelSheet("chat") },
         //: The way into Activity when nothing runs: its status slot appears only while something does (HR6).
         { label: "ph:activity Activity and past runs", group: "chat", run: () => openActivity("runs") },
         { label: "ph:download-simple Export as Markdown", group: "keep", run: () => chatCopyDoor("save") },

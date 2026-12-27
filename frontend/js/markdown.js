@@ -644,64 +644,13 @@ function mdDocumentCard(doc, name = "", plain = false) {
   return card;
 }
 
-// A `.note-embed` element for `![[name]]`.
+// A `.note-embed` element for `![[name]]`, drawn by notes-list-late.js (`mdEmbedElement.draw`), in its place once that file is in.
 function mdEmbedElement(name, depth) {
-  //: **A board or a map is not text to transclude, it is a picture** (INBOX
-  //: 309). Everything else a note can embed is words, and the card below
-  //: renders those words inline; a whiteboard has no words to inline, so
-  //: this branch draws the same miniature the Library and the dashboard
-  //: draw and makes it the way in.
-  //:
-  //: Both spellings land here, because both already exist in real notes:
-  //: `![[board:12|House jobs]]`, which the "/" menu writes, and a plain
-  //: `![[House jobs]]` that happens to name a board, which `resolveWikiTarget`
-  //: has resolved to a board since the map chips were built and which this
-  //: function then rendered as "Nothing called House jobs yet" (measured on
-  //: 8793 before this change: the embed of a live board claimed it did not
-  //: exist).
-  const ref = boardEmbedRef(name);
-  const named = ref ? null : resolveWikiTarget(name);
-  if (ref) return boardEmbedElement(ref);
-  if (named && named.kind === "board") {
-    return boardEmbedElement({
-      id: named.entry.id,
-      title: named.entry.title || String(name || "").trim(),
-      map: named.entry.type !== "board",
-    });
-  }
-
+  const at = Math.max(depth, mdEmbedElement.depth || 0); // an embed inside a sentence is drawn by `wikiLinks.layer`, which knows no depth
+  if (mdEmbedElement.draw) return mdEmbedElement.draw(name, at);
   const box = document.createElement("div");
   box.className = "note-embed";
-
-  const head = document.createElement("p");
-  head.className = "note-embed-head";
-  const marker = document.createElement("i");
-  marker.className = "ph ph-paperclip";
-  marker.setAttribute("aria-hidden", "true");
-  head.append(marker, document.createTextNode(` Embedded: ${name}`));
-  box.appendChild(head);
-
-  const body = document.createElement("div");
-  body.className = "note-embed-body";
-  const target = named;
-  if (depth >= MD_MAX_DEPTH) {
-    // A embeds B embeds A. The cap is what stops that hanging the tab, and
-    // saying so beats rendering nothing and looking like a bug.
-    body.textContent = "…(embedded too deep to show)";
-  } else if (target && target.kind === "note") {
-    renderMarkdown(body, target.entry.content || "", depth + 1);
-    wikiLinks.layer?.(body);
-  } else if (target && target.kind === "document") {
-    // Documents have no content in the list payload (routes_documents._summary),
-    // so this is a way in rather than an inline copy. See renderMarkdown's own
-    // note on why a fetch does not belong in this path.
-    body.appendChild(mdDocumentCard(target.doc, name));
-  } else {
-    body.textContent = `Nothing called \u{201C}${name}\u{201D} yet.`;
-    //: A recording or a file the index has not loaded yet is swapped in when it arrives (documents-embeds.js).
-    (window.docEmbedFill || noteRecording)(body, name, { keep: true });
-  }
-  box.appendChild(body);
+  lazyScript("/js/notes-list-late.js").then((ok) => ok && box.replaceWith(mdEmbedElement.draw(name, at)));
   return box;
 }
 

@@ -231,6 +231,11 @@ const setTimeout = () => 0, ensureModule = () => {};
 const grid = { parentElement: { querySelector: () => held }, after: (el) => (held = el) };
 const document = { createElement: () => ({ setAttribute() {}, remove() { held = null; } }) };
 const applyLibraryMediaView = {};
+const skeletonBox = () => {
+  const el = Object.assign(document.createElement("div"), { className: "skeleton" });
+  el.classList = { add: (name) => (el.className += ` ${name}`) };
+  return el;
+};
 """
         + pane
         + """

@@ -165,6 +165,36 @@ def test_tags_an_older_version_left_plain_are_swept_at_unlock(signed_in):
     assert client.get(f"/entries/{entry_id}").json()["tags"] == [CANARY]
 
 
+def test_a_long_past_version_left_plain_is_swept_with_the_rest(signed_in):
+    """A long revision is kept packed, so the sweep met bytes, threw, and sealed nothing at all at any unlock."""
+    from tessellate.core.database_base import PackedText
+    from tessellate.entry import private_tags
+
+    client = signed_in
+    entry_id = _note(client, private=True)
+    long = f"{CANARY} " + "a long line of the note as it was, " * 20
+    sealed_already = "a second line, kept sealed, " * 20
+    pack = PackedText().process_bind_param
+    conn = sqlite3.connect(deps.get_config().db_path)
+    conn.execute("UPDATE entries SET tags = ? WHERE id = ?", (f'["{CANARY}"]', entry_id))
+    made = "INSERT INTO entry_revisions (entry_id, content, tags, created_at) VALUES (?, ?, '[]', '2026-01-01 00:00:00')"
+    conn.execute(made, (entry_id, pack(long, None)))
+    with vault.request_scope(client.token):
+        conn.execute(made, (entry_id, pack(crypto.encrypt(vault.key(), sealed_already), None)))
+    conn.commit()
+    conn.close()
+    with vault.request_scope(client.token):
+        assert private_tags.seal_legacy() >= 2
+        assert private_tags.seal_legacy() == 0
+        conn = sqlite3.connect(deps.get_config().db_path)
+        kept = [PackedText().process_result_value(row[0], None) for row in conn.execute(
+            "SELECT content FROM entry_revisions WHERE entry_id = ?", (entry_id,))]
+        conn.close()
+        assert all(c.startswith(crypto.PREFIX) for c in kept if c), kept
+        assert {long, sealed_already} <= {crypto.decrypt(vault.key(), c) for c in kept if c}
+    assert CANARY not in _dump()
+
+
 def test_tags_open_after_a_vault_key_rotation(signed_in):
     client = signed_in
     entry_id = _note(client, private=True)

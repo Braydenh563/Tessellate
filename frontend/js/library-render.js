@@ -235,7 +235,8 @@ withLibraryCopyActions.copies = function libraryCopyActions(kind, title, id) {
   const name = String(title || "").replace(/^#{1,6}\s+/, "").trim();
   if (!name || kind === "activity" || kind === "tag" || kind === "highlight") return [];
   const out = [
-    makeMenuItem("ph:copy Copy title", "Copy the name to the clipboard", () => copyToClipboard(name)),
+    //: A card with only this one gets it as a button, which is handed over to flash its tick.
+    makeMenuItem("ph:copy Copy title", "Copy the name to the clipboard", (button) => copyToClipboard(name, button)),
   ];
   if (libraryIsDoc(kind)) {
     out.push(

@@ -897,3 +897,12 @@ def open_vault(session):
     session.commit()
     yield
     vault.close()
+
+
+def pytest_runtest_logfinish(nodeid, location):
+    """Drop what each model remembers about the finished test's engine (tests/test_engine_memory.py): a long worker
+    held every engine it had opened, 908 MB against 660 MB over 1,600 tests."""
+    from tessellate.core.database import Base
+
+    for mapper in Base.registry.mappers:
+        mapper.__dict__.pop("_compiled_cache", None)

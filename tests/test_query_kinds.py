@@ -12,7 +12,7 @@ import pytest
 from sqlalchemy import event
 
 from tessellate.ai import query_answer, query_kinds, query_read, query_say
-from tessellate.core.database import Base, Entry, EntryLink, Reminder, Space
+from tessellate.core.database import Base, Entry, EntryLink, EntryRevision, Reminder, Space
 from tessellate.core.database_models_more import Document
 from tests import _composer_asked as asked
 from tests import _composer_book as nb
@@ -197,6 +197,21 @@ def test_what_a_note_says_is_not_answered_with_a_fact_of_the_note(book, question
     """ "What have I saved about running" was told the day the note Running was written, "where is the wifi password" its category."""
     got = query_answer.answer(question, book, nb.NOW)
     assert not isinstance(got, query_say.Said) or got.plan.agg != "tell", got
+
+
+@pytest.mark.parametrize("word", ["revision", "versions", "flashcards", "flash cards", "entities"])
+def test_a_word_after_about_is_a_subject_and_no_kind(book, word):
+    note = Entry(content="# Heron\n\nRevision for the exam: flashcards, entities, two versions.", created_at=nb.NOW)
+    book.add(note)
+    book.flush()
+    book.add(EntryRevision(entry_id=note.id, content="# Heron", created_at=nb.NOW))
+    book.commit()
+    for asked_as in (f"what did I write about {word}", f"anything about {word}"):
+        said = _said(book, asked_as)
+        assert not said or not re.search(r"\b(?:one revision|no flashcards|(?:no|one|two|\d+) entit(?:y|ies))", said), said
+    assert "revision" in _said(book, "how many revisions do I have")
+    where = query_answer.answer("where is Heron", book, nb.NOW)
+    assert not isinstance(where, query_say.Said) or where.plan.kind != "revision", where
 
 
 def test_a_fact_of_the_note_is_still_told(book):
