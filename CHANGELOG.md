@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- **Fixed: reminders offered from plain words.** A repeat from the 31st (or a leap day) keeps its day after a short month; "every day this week" ends with the week; no offer for somebody's habit typed without a capital, hearsay, "I might", a shut door, something forgotten or "open tomorrow's note"; "tomorrow's meeting" keeps its words.
 - A reminder restored from the bin leaves a note that is still in it; restoring a note says its reminders came back; a ticked repeat is in what you have done.
 - A reminder offer that could not be made (offline) stays to be pressed again.
 - Taking a note's reminder offer brings up the next one, and repeats worded alike are offered apart.

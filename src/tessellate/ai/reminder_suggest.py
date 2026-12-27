@@ -89,7 +89,7 @@ _NOUN_HEAD = re.compile(r"^(?:[\w-]+ ){1,2}(?:is|are|was|were|isn't|aren't|wasn'
 _ASKS_APP = re.compile(
     r"^(?:\w+ )?me\b|\bremind(?:ing)? me\b"
     r"|^(?:show|find|search|open|list|summari[sz]e|sort|tidy|read|download|export|delete|remove|cancel|move|change|snooze|set|stop)\b"
-    r"[^,.]*\b(?:my|the) (?:[\w-]+ )?(?:notes?|reminders?)\b"
+    r"[^,.]*\b(?:my|the|(?:today|tomorrow|yesterday|\w+day)'s) (?:[\w-]+ )?(?:notes?|reminders?)\b"
     r"|^(?:draft|write|plan|make) (?:a |an |my |the )?(?:plan|list|summary|outline|poem|story|day|week|month)\b",
     re.IGNORECASE,
 )
@@ -102,6 +102,8 @@ _QUESTION_FIRST = re.compile(
     r"|^(?:do|have)\s+(?:(?:the|my|our|these|those)\s+)?[\w-]+\s+(?:go|goes|gone|come|got|been|have|need|get|start|happen|want|still|open|close)\b",
     re.IGNORECASE,
 )
+#: An "'s" left alone once the date before it was taken out.
+_ORPHAN = re.compile(r"(?:^| )'s\b")
 _HAVE_DONE = re.compile(r"\s*have \w+(?:ed|en)\b", re.IGNORECASE)
 
 
@@ -179,12 +181,32 @@ _SOMEBODY = re.compile(
 _NO_TURN = re.compile(r"\b(?:used to|stopped|cancelled|canceled|closed|shut|except|nearly|almost)\b", re.IGNORECASE)
 
 
+#: What a person does on their own, after their name.
+_DOES = (
+    r"(?:goes|has|does|plays|works|swims|runs|visits|takes|sees|attends|teaches|walks|rides|sings|dances|trains|volunteers|studies"
+    r"|practi[cs]es|comes|leads|mows|hosts|chairs|makes|cooks|cleans|drives|drops|picks|brings|waters|washes|feeds)\b"
+)
+#: A lower-case first word that is a thing on a schedule, not a person typed without their capital.
+_THING = (
+    r"(?:the|a|an|this|that|our|my|it|rent|standup|payday|recycling|rubbish|garbage|post|school|work|training|club|choir|market|service"
+    r"|practice|meeting|class|lesson|gym|yoga|pilates|football|netball|band|assembly|scrum|sync|review|rota|shift|term|bill)"
+)
 #: A telling, not a plan: what happened ("came every Sunday"), what a named person does, what nature does on its own.
 _TOLD = re.compile(
     r"(?i:\b(?:came|went|ran|rang|was|were|had|took|got|met|did|ate|swam|drove|sang|visited|played|walked|called|happened)\b.*\b(?:every|each)\b)"
-    r"|^(?!(?:The|A|An|This|That|Our|My)\b)[A-Z][a-z]+ (?:goes|has|does|plays|works|swims|runs|visits|takes|sees|attends|teaches|walks|rides|sings|dances|trains|volunteers|studies|practi[cs]es|comes|leads|runs|mows|hosts|chairs|takes|makes|cooks|cleans|drives|drops|picks|brings|waters|washes|feeds)\b"
+    r"|^(?!(?:The|A|An|This|That|Our|My)\b)[A-Z][a-z]+ " + _DOES
+    + r"|^(?!" + _THING + r"\b)[a-z]+ " + _DOES + r"(?! (?:out|off|round)\b)"
     r"|^(?i:the|a|an) (?:\w+ )?\w+ (?:rises|sets|shines|sings|crows|barks|chirps|howls)\b"
     r"|^(?i:our|my|the) (?i:neighbou?r|boss|brother|sister|friend|flatmate|son|daughter|partner|wife|husband|landlord|manager|colleague|teacher) \w+s\b"
+)
+#: Said by somebody else, hedged, somebody else's outing, a shut door or a thing forgotten: a date in it is no duty
+#: of the person's. "Forgot to call mum on Sunday" says the Sunday that was missed, so a next one would be invented.
+_NOT_THEIRS = re.compile(
+    r"\b(?:according to|apparently|reportedly|supposedly)\b|\b(?:web ?site|sign|poster|leaflet|flyer|timetable|article) (?:says|said)\b"
+    r"|^(?:(?:and|but|so|oh) )?(?:i|we) (?:might|may|could)\b|^(?:might|could)\b"
+    r"|^(?:he|she|they)(?:'s|'re| is| are) (?:going|off|heading|flying|driving|travelling)\b"
+    r"|(?:\b(?:is|are|will be)|'s) (?:closed|shut)\b|^(?:(?:i|we) )?(?:totally |completely )?forgot\b",
+    re.IGNORECASE,
 )
 
 
@@ -193,7 +215,9 @@ def declined(sentence: str) -> bool:
     plain = _FORGET.sub("", _plain(sentence)).strip()
     if plain.endswith("?") or _QUESTION_FIRST.match(plain) or _refused(sentence):
         return True
-    return not intends(_plain(sentence)) and bool(over(plain) or _ASKS_APP.search(plain))
+    if intends(_plain(sentence)):
+        return False
+    return bool(over(plain) or _ASKS_APP.search(plain) or (not _imperative(plain) and _NOT_THEIRS.search(plain)))
 
 
 def no_duty(sentence: str) -> bool:
@@ -330,12 +354,13 @@ def _read(sentence: str, now: datetime) -> dict | None:
 
 def _rolled(parsed: dict, now: datetime) -> None:
     """A repeat's turn that is now or gone has a next one."""
-    due = parsed["due_at"]
-    if parsed.get("recurring", "none") == "none" or due is None:
+    start = due = parsed["due_at"]
+    rule = parsed.get("recurring", "none")
+    if rule == "none" or due is None:
         return
     while due <= now.replace(tzinfo=due.tzinfo):
-        due = next_occurrence(parsed["recurring"], due, parsed["due_at"].day)
-    parsed["due_at"] = due
+        due = next_occurrence(rule, due, start.day)
+    parsed["due_at"], parsed["recurring"] = due, reminder_parser.anchored(rule, start.month, start.day, due)
 
 
 def _offer(sentence: str, now: datetime) -> dict | None:
@@ -351,6 +376,9 @@ def _offer(sentence: str, now: datetime) -> dict | None:
     if guessed:
         parsed["guess"] = True
     parsed["text"] = _tidy(parsed["text"]) or parsed["text"]
+    if _ORPHAN.search(parsed["text"]):
+        #: "Call about tomorrow's meeting": the day is the meeting's too, so the words keep it.
+        parsed["text"] = reminder_parser.worded(_INTENT.sub(" ", _BARE_HEAD.sub("", said), count=1).strip())
     yearly(said, parsed)
     _rolled(parsed, now)
     #: A time already gone ("yesterday", "a week ago") is the recogniser's

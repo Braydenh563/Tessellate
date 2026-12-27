@@ -80,7 +80,9 @@ def _sentence(text: str, start: int, end: int) -> tuple[int, int]:
 
 def _reminder_words(text: str, span: recognise.Span) -> str:
     head, tail = _sentence(text, span.start, span.end)
-    words = (text[head:span.start] + " " + text[span.end:tail]).strip()
+    #: "friday's homework": the day is part of the words, so none of it is taken out.
+    owned = text[span.end:span.end + 2] in ("'s", "\u2019s")
+    words = (text[head:tail] if owned else text[head:span.start] + " " + text[span.end:tail]).strip()
     words = re.sub(r" ([,;:])", r"\1", re.sub(r"\s+", " ", words))
     words = _DANGLING.sub("", words).strip(" ,;:-")
     return words[:120]

@@ -447,3 +447,92 @@ def test_a_ticked_repeat_is_in_what_i_have_done(client):
     events = activity._events(session, date(2020, 1, 1), date(2035, 1, 1), None)
     session.close()
     assert [e[3] for e in events if e[1:3] == ("done", "reminder")] == ["Water the plants"]
+
+
+#: The third review's findings, both sides. A Wednesday.
+REVIEW_NOW = datetime(2026, 12, 23, 10, 0)
+
+REVIEW_SILENT = [
+    "sam goes swimming every friday",
+    "sam runs every morning",
+    "priya works every saturday",
+    "the shop opens at 9 every day, according to the website",
+    "apparently the library opens at 10 every saturday",
+    "the sign says the pool opens at 7 every morning",
+    "i might call mum on sunday",
+    "we may visit nan on friday",
+    "he's going to the dentist tomorrow",
+    "she is going to the airport on friday",
+    "the gym is closed on sunday",
+    "the office will be shut on friday",
+    "forgot to call mum on sunday",
+    "open tomorrow's note",
+    "show friday's notes",
+]
+
+REVIEW_OFFERED = [
+    "bins go out every tuesday",
+    "recycling goes out every tuesday",
+    "rent comes out on the 1st of every month",
+    "standup every weekday at 9am",
+    "call mum on sunday",
+    "don't forget to call mum on sunday",
+    "i might need to leave early, but i must call mum on sunday",
+    "i need to close the gym account on sunday",
+    "reply to the email that says to pay by friday",
+    "call about tomorrow's meeting",
+    "finish friday's homework tonight",
+]
+
+
+@pytest.mark.parametrize("said", REVIEW_SILENT)
+def test_the_third_reviews_false_offers_are_gone(session, said):
+    assert reminder_suggest.suggest(said, REVIEW_NOW) is None
+    assert [o for o in offers.offers(session, said, now=REVIEW_NOW) if o["kind"] == "reminder"] == []
+
+
+@pytest.mark.parametrize("said", REVIEW_OFFERED)
+def test_what_the_third_reviews_fixes_must_keep(said):
+    found = reminder_suggest.suggest(said, REVIEW_NOW)
+    assert found and not found["text"].startswith("'s") and " 's" not in found["text"]
+
+
+@pytest.mark.parametrize(
+    "said, first, then",
+    [
+        ("pay rent monthly from 31 january", date(2028, 2, 29), date(2028, 3, 31)),
+        ("pay gym every month starting 31 jan", date(2028, 2, 29), date(2028, 3, 31)),
+        ("pay rent every month starting 30 january", date(2028, 2, 29), date(2028, 3, 30)),
+        ("pay rent quarterly from 30 november", date(2028, 2, 29), date(2028, 5, 30)),
+        ("pay rent monthly from 15 january", date(2028, 2, 15), date(2028, 3, 15)),
+    ],
+)
+def test_a_repeat_keeps_the_day_it_starts_on(said, first, then):
+    found = reminder_suggest.suggest(said, datetime(2028, 1, 31, 23, 10))
+    assert found["due_at"].date() == first
+    assert next_occurrence(found["recurring"], found["due_at"], found["due_at"].day).date() == then
+
+
+def test_a_yearly_leap_day_stays_the_leap_day():
+    found = reminder_suggest.suggest("pay the club yearly from 29 february", datetime(2028, 3, 1, 9, 0))
+    turns = [found["due_at"]]
+    for _ in range(3):
+        turns.append(next_occurrence(found["recurring"], turns[-1], turns[-1].day))
+    assert [t.date() for t in turns] == [date(2029, 2, 28), date(2030, 2, 28), date(2031, 2, 28), date(2032, 2, 29)]
+
+
+@pytest.mark.parametrize(
+    "said, last",
+    [
+        ("water plants every day this week", "20261227"),
+        ("water plants every day this month", "20261231"),
+        ("water plants daily for the rest of the week", "20261227"),
+    ],
+)
+def test_a_repeat_for_a_stretch_ends_with_it(said, last):
+    assert reminder_suggest.suggest(said, REVIEW_NOW)["recurring"] == f"FREQ=DAILY;UNTIL={last}"
+
+
+@pytest.mark.parametrize("said", ["water plants every day", "review this week's notes every friday"])
+def test_a_repeat_with_no_stretch_has_no_end(said):
+    assert "UNTIL" not in reminder_suggest.suggest(said, REVIEW_NOW)["recurring"]

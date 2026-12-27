@@ -21,7 +21,7 @@ from tessellate.core.calendar_words import MONTH_ALT_LOWER, WEEKDAYS_LOWER
 from tessellate.ai import presets
 from tessellate.ai import recognise, recognise_reminders
 from tessellate.ai.recognise_days import ahead
-from tessellate.ai.recognise_rules import next_occurrence
+from tessellate.ai.recognise_rules import _rule_parts, next_occurrence
 
 PRIORITIES = ("low", "normal", "high")
 
@@ -117,12 +117,78 @@ def read_by_rule(text: str, now: datetime, locale: str | None = None, *, pair: b
         return None
     parsed["text"] = worded(parsed["text"])
     _already_started(parsed, text, now)
+    _bounded(parsed, text, now)
     return parsed
+
+
+def anchored(rule: str, month: int, day: int, at: datetime) -> str:
+    """The rule with the start's day written into it, when a shorter month put `at` before it: a repeat from the 31st
+    that next falls on 29 February is still on the 31st, and a reminder made from `at` alone would forget that."""
+    parts = _rule_parts(rule)
+    if day <= 28 or at.day >= day or parts.get("FREQ") not in ("MONTHLY", "YEARLY"):
+        return rule
+    if parts.keys() & {"BYDAY", "BYMONTHDAY", "BYSETPOS"}:
+        return rule
+    if parts["FREQ"] == "YEARLY":
+        parts["BYMONTH"] = str(month)
+    parts["BYMONTHDAY"] = str(day)
+    return ";".join(f"{key}={value}" for key, value in parts.items())
+
+
+#: A repeat said for a stretch ("every day this week") ends with it; "from this week" only starts there.
+_STRETCH = re.compile(r"(?<!from )(?<!starting )\b(?:this|for the|(?:the )?rest of (?:the|this)) (week|month|year)\b(?!['\u2019]s)", re.I)
+
+
+def _bounded(parsed: dict, text: str, now: datetime) -> None:
+    said, rule, due = _STRETCH.search(text), parsed.get("recurring", "none"), parsed.get("due_at")
+    if not said or rule == "none" or due is None:
+        return
+    today, stretch = now.date(), said[1].lower()
+    if stretch == "week":
+        last = today + timedelta(days=6 - today.weekday())
+    elif stretch == "month":
+        last = (today.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
+    else:
+        last = today.replace(month=12, day=31)
+    parts = _rule_parts(rule)
+    parts["UNTIL"] = f"{last:%Y%m%d}"
+    parsed["recurring"] = ";".join(f"{key}={value}" for key, value in parts.items()) if due.date() <= last else "none"
+
+
+#: "starting 30 january", "from march 3rd": a day of the year with no year.
+_STARTING_DAY = re.compile(
+    rf"\b(?:from|starting|beginning)(?: on| from)?(?: the)? (?:(?P<d1>\d{{1,2}})(?:st|nd|rd|th)?(?: of)? (?P<m1>{MONTH_ALT_LOWER})"
+    rf"|(?P<m2>{MONTH_ALT_LOWER}) (?:the )?(?P<d2>\d{{1,2}})(?:st|nd|rd|th)?)\b(?!,? \d{{4}})",
+    re.I,
+)
+#: How far back a start still counts as begun rather than as next year's.
+_BEGUN = timedelta(days=92)
+
+
+def _begun(parsed: dict, text: str, now: datetime) -> bool:
+    """"Every month starting 30 January", said on the 31st, started yesterday: the next turn is in February."""
+    said, due, rule = _STARTING_DAY.search(text), parsed.get("due_at"), parsed.get("recurring", "none")
+    if not said or due is None or rule == "none":
+        return False
+    month = datetime.strptime((said["m1"] or said["m2"])[:3], "%b").month
+    day, wall = int(said["d1"] or said["d2"]), now.replace(tzinfo=due.tzinfo)
+    for year in (now.year, now.year - 1):
+        length = (datetime(year, month, 28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
+        start = due.replace(year=year, month=month, day=max(1, min(day, length.day)))
+        if timedelta(0) <= wall - start <= _BEGUN and start.date() < wall.date():
+            at = start
+            while at <= wall:
+                at = next_occurrence(rule, at, day)
+            parsed["due_at"], parsed["recurring"] = at, anchored(rule, month, day, at)
+            return True
+    return False
 
 
 def _already_started(parsed: dict, text: str, now: datetime) -> None:
     """"Every Saturday starting January", said in January, has started: the first day of the month having gone by must
     not put the next turn a year off."""
+    if _begun(parsed, text, now):
+        return
     month, due, rule = _STARTING_MONTH.search(text), parsed.get("due_at"), parsed.get("recurring", "none")
     if not (month and due and rule != "none" and month[1][:3].lower() == now.strftime("%b").lower() and due.year > now.year):
         return
