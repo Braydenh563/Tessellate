@@ -7012,21 +7012,26 @@ def test_a_live_view_mark_reveals_per_span() -> None:
     One rule (`docLiveSpanTouched`), named in DESIGN.md's recipe index; the
     line-wide reveal survives only as the code fence's block rule, and the
     Guide has a topic for it. The browser half is scratchpad/ui-sweeps/cm-reveal.js.
+    Source text: for the recipe index row and the one definition; the reveal itself is run.
     """
     index_rows = [line for line in design_text().splitlines() if line.startswith("|") and "`docLiveSpanTouched(" in line]
     assert index_rows, "the span rule is not in the recipe index"
     js = ROOT / "frontend" / "js"
     defined = [p.name for p in js.glob("*.js") if "function docLiveSpanTouched(" in p.read_text(encoding="utf-8")]
     assert defined == ["documents-live-table.js"], f"the span rule is defined in {defined}; one recipe, one place"
-    #: The build's own two rules, run on "alpha **one** beta" with the caret in "beta": a span stays rendered, a block reveals.
+    #: The build's own two rules, run on "alpha **one** beta" (the span is 6 to 13) as the caret moves.
     build = (js / "documents-cm.js").read_text(encoding="utf-8")
     rules = "\n".join(re.search(rf"^ *const {name} = \([^)]*\) =>[^;]*;", build, re.M)[0] for name in ("rangeRevealed", "blockRevealed"))
     stands = """
-    const probe = (from, to) => docLiveSpanTouched([{ from: 16, to: 16 }], from, to);
+    let caret;
+    const probe = (from, to) => docLiveSpanTouched([{ from: caret, to: caret }], from, to);
     const touched = probe, doc = { lineAt: () => ({ from: 0, to: 18 }) };
     """
-    seen = run(js_function("documents-live-table.js", "docLiveSpanTouched"), stands, rules + " return [rangeRevealed(6, 13), blockRevealed(6, 13)];")
-    assert seen == [False, True]
+    seen = run(js_function("documents-live-table.js", "docLiveSpanTouched"), stands, rules + """
+    return [16, 14, 13, 9, 6, 5].map((at) => ((caret = at), [rangeRevealed(6, 13), blockRevealed(6, 13)]));
+    """)
+    #: In "beta" or one past the closing marks the span stays rendered and only the block reveals; in or beside it, both.
+    assert seen == [[False, True], [False, True], [True, True], [True, True], [True, True], [False, True]]
     assert any(t["id"] == "live-view-marks" for t in help_chat.HELP_TOPICS)
 
 
