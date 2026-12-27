@@ -131,6 +131,9 @@
     //: The manual and Statistics are overlays with an address of their own (`#/Manual`, in either case), kept as `{tab: "Manual"}` (router-overlays.js opens them).
     const overlay = /^#\/(manual|statistics)$/i.exec(String(hash || ""));
     if (overlay) return { tab: overlay[1][0].toUpperCase() + overlay[1].slice(1).toLowerCase(), section: null };
+    //: A tag's own link, in a reply or a table: the Notes list showing that tag.
+    const tagged = /^#\/notes\?tag=([^&]+)$/.exec(String(hash || ""));
+    if (tagged) return { tab: "notes", section: null, tag: tagged[1].replace(/(?:%[0-9a-f]{2})+/gi, (run) => { try { return decodeURIComponent(run); } catch { return run; } }) };
     const match = /^#\/([a-z-]+)(?:\/(.*))?$/.exec(String(hash || ""));
     if (!match) return null;
     const tab = ROUTE_TABS[match[1]];
@@ -247,6 +250,7 @@
         return true;
       }
       await openHistoryEntry(entry);
+      if (entry.tag) filterNotesByTag(entry.tag);
     } finally {
       routerReplacing = false;
     }

@@ -10,6 +10,8 @@ name (`PARTS`, `LEFT_OUT`), never by oversight. Reads only, by `select` over the
 
 from __future__ import annotations
 
+from urllib.parse import quote
+
 import json
 from collections import defaultdict
 from collections.abc import Callable, Iterable
@@ -499,7 +501,7 @@ def _links(book: Book) -> list[dict]:
 
 
 def _tag_rows(book: Book) -> list[dict]:
-    return _held_by(book, "tags", (), lambda name: {"_open": f"#/notes?tag={name}"})
+    return _held_by(book, "tags", (), lambda name: {"_open": f"#/notes?tag={quote(str(name))}"})
 
 
 def _category_rows(book: Book) -> list[dict]:

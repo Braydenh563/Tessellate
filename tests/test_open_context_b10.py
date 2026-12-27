@@ -52,7 +52,8 @@ def test_a_one_point_note_is_one_sentence(client, notebook):
     #: One sentence, one fact. The name would only repeat the fact's own first
     #: clause (“Gym: squats at 80 kg”), so the note is told by its day instead
     #: (`composer_digest._this_note`, the owner's one-name rule 2026-11-10).
-    assert re.fullmatch(r"Your note of \d{1,2} [A-Z][a-z]+, in Health, says: Squats at 80 kg\.", text), text
+    #: "Your note of {day}" became "This note, from {day}": a note is never named by its day alone (L-chat-8504).
+    assert re.fullmatch(r"This note, from \d{1,2} [A-Z][a-z]+, in Health, says: Squats at 80 kg\.", text), text
 
 
 def test_with_no_note_open_the_open_category_is_summed_up(client, notebook):
