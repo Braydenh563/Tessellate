@@ -1807,7 +1807,7 @@ let wbPresent = null;
 const WB_RECORDED = [
   "wbMapSetTheme", "wbMapClearEveryTopic", "wbMapSetNumbered", "wbMapExpandAll", "wbMapFoldToLevel", "wbMapAddChild",
   "wbMapAddRootAt", "wbMapAddReference", "wbMapDuplicateTopic", "wbMapClearToOneTopic",
-  "wbMapToggleCollapse", "wbMapCopyBranch", "wbMapPasteTopics", "wbMapRemoveKeepingBranch", "wbMapSever",
+  "wbMapToggleCollapse", "wbMapCopyBranch", "wbMapRemoveKeepingBranch", "wbMapSever",
   "wbMapReverseCrossLink", "wbMapCrossLinkToBranch", "wbMapCutCrossLink", "wbMapReverseEdge",
   "wbMapSetLayout", "wbMapInsertBetween", "wbMapOutdent", "wbMapMoveAmongSiblings", "wbMapSortChildren",
   "wbMapTidy", "wbMapUseLookForLevel",

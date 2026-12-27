@@ -84,8 +84,9 @@
   //: The Guide is such a panel in an overlay's clothes: its card is what counts (the owner, 2026-12-26: a notice lay on its
   //: Send, and its close button could not be pressed).
   //: A minimised panel is hidden but keeps its box, so it no longer counts: the toast goes home to its corner.
+  const panels = () => all("[role=dialog]:not(.modal-overlay, [aria-modal=true], .hidden, [data-panel-min]), .sheet-modeless:not(.hidden, [data-panel-min]) > .sheet-card").filter(Boolean);
   function beside(box, card) {
-    const lefts = all("[role=dialog]:not(.modal-overlay, [aria-modal=true], .hidden, [data-panel-min]), .sheet-modeless:not(.hidden, [data-panel-min]) > .sheet-card").filter((r) => r && over(card, r)).map((r) => r[0]);
+    const lefts = panels().filter((r) => over(card, r)).map((r) => r[0]);
     const to = Math.min(...lefts) - GAP;
     if (!lefts.length || to - (card[2] - card[0]) < GAP) return card;
     box.dataset.placed = "side";
@@ -135,12 +136,28 @@
     return true;
   }
 
+  //: A phone's notice held at the top is under the open sheet's title and Close, not on them, unless what is in use is
+  //: there: for its whole life the sheet could not be closed by its own button.
+  function underHead(box, modal) {
+    const card = rect([...box.children].find((el) => el.getClientRects().length));
+    const shut = rect(modal?.querySelector(".sheet-close") || modal?.querySelector("button")); // a headless page starts with its Back
+    if (!card || !shut || !over(card, shut)) return;
+    const to = shut[3] + GAP, used = focused();
+    if (used && over([card[0], to, card[2], to + card[3] - card[1]], used)) return;
+    box.dataset.placed = "head";
+    box.style.top = `${to}px`;
+    box.style.bottom = "auto";
+  }
+
   function place() {
     const box = document.getElementById("toast-box");
     //: A mouse resting on a toast is about to press it: it is not moved from under the pointer.
     if (!box || (box.matches?.(":hover") && matchMedia("(hover: hover)").matches)) return;
     release(box);
-    if (box.childElementCount && overSheet(box)) return settle(box);
+    if (box.childElementCount && overSheet(box)) {
+      window.toastYield?.();
+      return hold(box);
+    }
     //: A phone's sheet and the tour have their own rules (`toastYield`, `.is-above`); a native dialog has its own box (`toastHost`).
     const modal = dialog();
     const elsewhere = innerWidth < 600 ? modal || document.querySelector("dialog:modal, [data-sheet][role=dialog]") : !modal && document.querySelector("dialog:modal");
@@ -150,14 +167,14 @@
       const foot = modal ? [] : [...document.querySelectorAll("#status-bar, #bottom-tabs")].map(rect).filter(Boolean);
       const head = modal ? null : rect(document.querySelector("header"));
       const band = [head ? head[3] : GAP, Math.min(innerHeight - (modal ? GAP : 0), ...foot.map((r) => r[1]))];
-      const at = inSettings(modal, card, band, top(card, keepClear(modal).filter(Boolean), band));
+      //: As wide as the page (a phone's sheet), the panel has no beside: the toast goes above it, where a look tried on
+      //: keeps its Apply and Cancel.
+      const on = modal ? [] : panels().filter((r) => over(card, r));
+      const at = on.length ? top(card, on, band) : inSettings(modal, card, band, top(card, keepClear(modal).filter(Boolean), band));
       if (at !== null) anchor(box, at - (card[1] - box.getBoundingClientRect().top));
     }
-    settle(box);
-  }
-
-  function settle(box) {
     window.toastYield?.();
+    if (elsewhere) underHead(box, modal);
     hold(box);
   }
 

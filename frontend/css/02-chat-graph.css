@@ -1526,17 +1526,23 @@ button.recording.live-level {
   height: 3.2rem;
   border-radius: var(--radius-lg);
   border: 1px solid var(--border);
-  /* **A slow, soft pass** (INBOX 777, the owner: "very fast ... jittery"). It
-     was a 30%-wide band on a 250% image travelling 6 box-widths in 1.8s
-     (3.3 widths a second, twice that mid-ease). Now a 50%-wide band on a 200%
-     image that crosses the box once, 2 box-widths in 2s, eased, resting
-     off-screen at both ends of the loop. */
-  background: linear-gradient(100deg, transparent 25%, color-mix(in srgb, var(--ink) 7%, transparent) 50%, transparent 75%) var(--card);
-  background-size: 200% 100%;
+  background: var(--card);
   /* It arrives after a beat (DESIGN.md, "Loading, one family"): a load that is
      in by --motion-slow never flashes a placeholder. */
-  animation: shimmer 2s ease-in-out infinite, ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards;
+  animation: ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards;
   margin-bottom: var(--space-3);
+}
+/* **A slow, soft pass** (INBOX 777, the owner: "very fast ... jittery"): a band as wide as the box crosses it once,
+   2 box-widths in 2s, eased, out of sight at both ends and at rest. **Moved, never repainted** (L-graph-8550): as a
+   `background-position` it painted the box again every frame, and one the size of a page took 107 ms to do so at
+   1920, which was the Graph's stutter while a big notebook settled. */
+.skeleton-sheen {
+  position: absolute;
+  inset: 0 -50%;
+  background: linear-gradient(100deg, transparent 25%, color-mix(in srgb, var(--ink) 7%, transparent) 50%, transparent 75%);
+  transform: translateX(-50%);
+  animation: skeleton-sweep 2s ease-in-out infinite;
+  pointer-events: none;
 }
 .skeleton::before,
 .skeleton::after {
@@ -1566,11 +1572,15 @@ button.recording.live-level {
 :where(:root[data-motion="reduced"]) .skeleton,
 :where(:root[data-motion="reduced"]) .entry-list li.skeleton {
   animation: ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards;
-  background-position: 200% 0;
 }
 :where(:root[data-motion="reduced"]) .skeleton::before,
 :where(:root[data-motion="reduced"]) .skeleton::after {
   animation: skeleton-breathe 1.6s ease-in-out infinite alternate;
+}
+@keyframes skeleton-sweep {
+  to {
+    transform: translateX(50%);
+  }
 }
 @keyframes skeleton-breathe {
   to {
@@ -1863,13 +1873,9 @@ button.ghost.setting-keys:is(:hover, :focus-visible) {
    only when motion is on (`data-motion`, which the system's request sets under
    Follow the system), or when "Always move" was chosen
    explicitly (data-progress-chosen, settings.js). */
-:root[data-progress-chosen][data-progress-motion="always"] .skeleton,
-:root[data-progress-chosen][data-progress-motion="always"] .entry-list li.skeleton {
-  animation: shimmer 2s ease-in-out infinite, ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards !important;
-}
-:root[data-progress-motion="always"]:not([data-motion="reduced"]) .skeleton,
-:root[data-progress-motion="always"]:not([data-motion="reduced"]) .entry-list li.skeleton {
-  animation: shimmer 2s ease-in-out infinite, ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards !important;
+:root[data-progress-chosen][data-progress-motion="always"] .skeleton-sheen,
+:root[data-progress-motion="always"]:not([data-motion="reduced"]) .skeleton-sheen {
+  animation: skeleton-sweep 2s ease-in-out infinite !important;
 }
 
 :root[data-progress-motion="always"] button.recording {
@@ -2506,6 +2512,11 @@ button.ghost.setting-keys:is(:hover, :focus-visible) {
     margin-inline: calc(-1 * var(--ring-room));
     padding-inline: var(--ring-room);
   }
+  .action-menu.menu-nested,
+  .wb-board-menu.menu-nested {
+    margin-left: var(--nest-x);
+    margin-top: var(--nest-y);
+  }
   .action-menu.menu-nested > :not(.menu-group-open),
   .wb-board-menu.menu-nested > :not(.menu-group-open),
   .menu-group-open > .menu-item:first-child {
@@ -3010,13 +3021,13 @@ html {
    which point the map is a corner of the canvas and a click target that says
    nothing (`graphMinimapFrame` sets this class). Not `display: none`: it
    comes back the moment you zoom in, and a box that appears and disappears
-   from the layout would shift the canvas under the pointer. Still reachable
-   on hover, so the drag and the wheel stay available to someone who wants
-   them. */
+   from the layout would shift the canvas under the pointer. */
 /* 0, not 0.12 (L-ui-modernisation-1369): at 0.12 it was a ghost box with an edge in the map's corner at
-   every fit, the one piece of furniture on the canvas that read as unfinished. Hover still finds it. */
+   every fit, the one piece of furniture on the canvas that read as unfinished. Nor does it take the pointer
+   (2026-12-26): it came up over the note pointed at in that corner, which could not be opened. Tab finds it. */
 .graph-minimap-redundant:not(:hover):not(:focus-within) {
   opacity: 0;
+  pointer-events: none;
 }
 .graph-minimap-dragging {
   cursor: grabbing;

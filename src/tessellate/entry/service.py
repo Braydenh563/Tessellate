@@ -37,6 +37,7 @@ from tessellate.entry import (
 from tessellate.entry.filing_check import RECENT_WHY, check_why, runner_up
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import relation_types
+from tessellate.search.snippet import clip_words
 
 #: How many candidate sources a references scan will read. The same cap
 #: `routes_documents._backlinks` uses, and for the same reason: the scan is a
@@ -373,7 +374,8 @@ def connection_label(entry, length: int = 80) -> str:  # noqa: ANN001
         return manager.PRIVATE_SPACE_NOTE
     if entry.is_private:
         return manager.PRIVATE_LABEL
-    return manager_text.plain_label(manager_text.readable_content(entry), length)
+    #: Cut at a word: "and wants hel" stood at the end of a row with nothing to say it went on.
+    return clip_words(manager_text.plain_label(manager_text.readable_content(entry), 4 * length), length)
 
 
 def connected_files(session: Session, text: str) -> list[dict]:

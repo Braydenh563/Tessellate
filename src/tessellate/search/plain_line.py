@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 
 from tessellate.core.task_line import BOX
-from tessellate.entry.manager_text import join_blocks, strip_inline_markdown, wiki_shown
+from tessellate.entry.manager_text import embeds_named, join_blocks, strip_inline_markdown, wiki_shown
 
 #: Heading/blockquote markers, stripped before the whitespace collapse below
 #: erases the line starts they depend on. The frontend card renderer does
@@ -86,7 +86,7 @@ def plain_line(text: str) -> str:
     # Each line's own heading, quote or list marker goes as its kind is read,
     # and the blocks stay apart (`join_blocks`, INBOX 464): "oat milk · eggs",
     # not "oat milk eggs".
-    text = join_blocks(text, strip=lambda line: _MD_LIST_MARKER.sub("", _MD_BLOCK_MARKER.sub("", line)))
+    text = join_blocks(embeds_named(text), strip=lambda line: _MD_LIST_MARKER.sub("", _MD_BLOCK_MARKER.sub("", line)))
     text = _MD_WIKI_LINK.sub(lambda m: wiki_shown(f"{m.group(1)}|{m.group(2) or ''}"), text)
     # An image-only note (a sketch, most often, but any note that's just a
     # pasted image works the same way) read as literal `![sketch](/media/

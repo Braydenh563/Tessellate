@@ -149,10 +149,8 @@
   width: 100%;
 }
 
-/* Meetings (INBOX 644, meetings.js): the New meeting sheet's people field
-   is the edit form's tag field on a property row, and the meeting sheet's
-   action items are DESIGN.md's row in a list: a mark, the content (the
-   task over one line of facts), one actions cell centred on the row. */
+/* Meetings (INBOX 644, meetings.js): the New meeting sheet's people field is the edit form's tag field on a property
+   row. The meeting page's own rules are in meetings-lazy.css. */
 .prop-row > .meeting-people {
   display: flex;
   flex-wrap: wrap;
@@ -167,89 +165,14 @@
   margin: 0;
 }
 
-/* Nothing said yet, no row held for it: the gap above the buttons was an
-   empty status line. */
-.meeting-new > .status:empty,
-.meeting-view > .status:empty {
+/* Nothing said yet, no row held for it. */
+.meeting-new > .status:empty {
   display: none;
 }
 
 /* The sheet's fields are targets too: 44px under touch, as its buttons are. */
 .meeting-new .prop-row input {
   min-height: var(--target-min);
-}
-
-.meeting-actions-list,
-.meeting-decisions,
-.meeting-proposal-list {
-  margin: 0 0 var(--space-3);
-  padding: 0;
-  list-style: none;
-}
-
-.meeting-actions-list {
-  display: grid;
-  gap: var(--row-gap);
-}
-
-.meeting-decisions > li,
-.meeting-proposal-list > li {
-  padding: var(--space-1) 0;
-}
-
-.meeting-decisions > li::before {
-  content: "\2022";
-  margin-inline-end: var(--space-2);
-  color: var(--muted);
-}
-
-.meeting-action {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: var(--row-h);
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-}
-
-.meeting-action:hover,
-.meeting-action:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--surface-2);
-  border-color: var(--divider);
-}
-
-.meeting-action-main {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.meeting-action-text {
-  overflow-wrap: anywhere;
-}
-
-.meeting-action.is-done .meeting-action-text {
-  color: var(--muted);
-  text-decoration: line-through;
-}
-
-.meeting-action-facts {
-  font-size: var(--text-sm);
-}
-
-.meeting-action-act {
-  align-self: center;
-}
-
-.meeting-proposal-list > li {
-  display: flex;
-  flex-direction: column;
-}
-
-.meeting-cite {
-  font-size: var(--text-sm);
 }
 
 /* GRAPH_PLAN KG7: a structural query's bar over the notes list. */
@@ -667,7 +590,6 @@ header#top-bar select,
 :root[data-glass="off"] .notes-subtabs,
 :root[data-glass="off"] .library-subtabs,
 :root[data-glass="off"] .graph-zoom,
-:root[data-glass="off"] .scroll-top,
 :root[data-glass="off"] .toast,
 /* Found by tests/test_ui_recipes.py the day it was written: nineteen
    surfaces that blurred on their own and stayed glassy with the setting
@@ -677,9 +599,6 @@ header#top-bar select,
 :root[data-glass="off"] #global-find-bar,
 :root[data-glass="off"] #status-clock-detail,
 :root[data-glass="off"] .answer,
-:root[data-glass="off"] .modal-overlay,
-:root[data-glass="off"] #sketch-overlay,
-:root[data-glass="off"] #improve-overlay,
 :root[data-glass="off"] .help-popover,
 :root[data-glass="off"] .chat-dock-more-panel,
 :root[data-glass="off"] .graph-popup,
@@ -690,7 +609,6 @@ header#top-bar select,
 :root[data-glass="off"] .wb-object-text,
 :root[data-glass="off"] .wb-topbar,
 :root[data-glass="off"] .wb-context,
-:root[data-glass="off"] dialog::backdrop,
 :root[data-glass="off"] .chord-guide,
 /* The phone's bottom bar is the box around the tab strip now, and the box
    is what carries the ground and the blur (10-responsive.css, Phase 11). */
@@ -2352,7 +2270,11 @@ button.chat-trail-link {
   align-items: start;
 }
 
-#dash-grid .ai-offline-note > .ghost:not(.icon-only) {
+#dash-grid .ai-offline-note > .ai-offline-text {
+  grid-column: 2 / -1;
+}
+
+#dash-grid .ai-offline-note.notice > .ghost:not(.icon-only) {
   grid-area: 2 / 2 / 3 / 3;
   justify-self: start;
   margin-inline-start: 0;
@@ -2360,10 +2282,9 @@ button.chat-trail-link {
   font-weight: 600;
 }
 
-#dash-grid .ai-offline-note > .icon-only {
-  grid-area: 1 / 3 / 3 / 4;
-  align-self: start;
-  margin-block: calc(-1 * var(--space-1));
+#dash-grid .ai-offline-note > .notice-end {
+  grid-area: 2 / 3 / 3 / 4;
+  align-self: center;
 }
 
 /* The dashboard's widgets wait unseen while they draw and their spans
@@ -2383,7 +2304,11 @@ button.chat-trail-link {
     align-items: start;
   }
 
-  .ai-offline-note > .ghost:not(.icon-only) {
+  .ai-offline-note > .ai-offline-text {
+    grid-column: 2 / -1;
+  }
+
+  .ai-offline-note.notice > .ghost:not(.icon-only) {
     grid-area: 2 / 2 / 3 / 3;
     justify-self: start;
     margin-inline-start: 0;
@@ -2397,15 +2322,18 @@ button.chat-trail-link {
   }
 
   /* The children named: a universal child after `:has` restyles the whole pane (test_tab_entry_cost). */
-  #chat-main:has(.msg.assistant) #chat-offline > .ai-offline-connect,
-  #chat-main:has(.msg.assistant) #chat-offline > .split-button {
+  #chat-main:has(.msg.assistant) #chat-offline > .ai-offline-connect {
     grid-area: 1 / 2;
     align-self: center;
   }
 
-  .ai-offline-note > .icon-only {
-    grid-area: 1 / 3 / 3 / 4;
-    align-self: start;
+  .ai-offline-note > .notice-end {
+    grid-area: 2 / 3 / 3 / 4;
+    align-self: center;
+  }
+
+  #chat-main:has(.msg.assistant) #chat-offline > .notice-end {
+    grid-area: 1 / 3;
   }
 
   /* With the keyboard up the composer is what matters: the line steps aside
@@ -2925,25 +2853,35 @@ button.answer-figure-open {
    under half a pixel on the 24px bottom-bar mark, so after the landing the
    mark read as frozen (owner, 2026-10-12: "the animated logos keep perma
    freezing ... after a loop or two"). 6% is about 1.5px there and 4.5px on
-   the 76px lock screen: seen, not pulling the eye. */
+   the 76px lock screen: seen, not pulling the eye.
+   In steps of 70ms, each under half a pixel of a 2x screen: a smooth loop has the window put together again at every
+   refresh, blurred glass included, for as long as it is open, and every press waits behind that. The stops are
+   --ease-in-out each way, spelt out because a stepped loop has no curve of its own. The bottom bar's mark, 24px and on
+   every tab, takes half as many for the same step. */
 @keyframes emblem-breathe {
-  0%,
-  100% {
-    transform: none;
-  }
-  50% {
-    transform: translateY(-6%) rotate(-2deg);
-  }
+  0%, 100% { transform: none; }
+  10% { transform: translateY(-0.804%) rotate(-0.268deg); }
+  20% { transform: translateY(-3.684%) rotate(-1.228deg); }
+  30% { transform: translateY(-5.256%) rotate(-1.752deg); }
+  40% { transform: translateY(-5.85%) rotate(-1.95deg); }
+  50% { transform: translateY(-6%) rotate(-2deg); }
+  60% { transform: translateY(-5.196%) rotate(-1.732deg); }
+  70% { transform: translateY(-2.316%) rotate(-0.772deg); }
+  80% { transform: translateY(-0.744%) rotate(-0.248deg); }
+  90% { transform: translateY(-0.15%) rotate(-0.05deg); }
 }
 
 @keyframes emblem-shadow-breathe {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.5;
-  }
+  0%, 100% { opacity: 1; }
+  10% { opacity: 0.933; }
+  20% { opacity: 0.693; }
+  30% { opacity: 0.562; }
+  40% { opacity: 0.512; }
+  50% { opacity: 0.5; }
+  60% { opacity: 0.567; }
+  70% { opacity: 0.807; }
+  80% { opacity: 0.938; }
+  90% { opacity: 0.988; }
 }
 
 /* While the AI works (`syncEmblemBusy`): each cell lifts and resettles in
@@ -2966,11 +2904,15 @@ button.answer-figure-open {
 }
 
 :root:not([data-motion="reduced"]):not([data-ui-motion="off"]) .emblem-art:not(.is-still) .emblem-float {
-  animation: emblem-breathe 7s var(--ease-in-out) infinite;
+  animation: emblem-breathe 7s steps(10) infinite;
 }
 
 :root:not([data-motion="reduced"]):not([data-ui-motion="off"]) .emblem-art:not(.is-still) .emblem-shadow-breathe {
-  animation: emblem-shadow-breathe 7s var(--ease-in-out) infinite;
+  animation: emblem-shadow-breathe 7s steps(10) infinite;
+}
+
+:root:not([data-motion="reduced"]):not([data-ui-motion="off"]) .emblem-mark .emblem-art:not(.is-still) :is(.emblem-float, .emblem-shadow-breathe) {
+  animation-timing-function: steps(5);
 }
 
 :root:not([data-motion="reduced"]):not([data-ui-motion="off"]) .emblem-art.is-arriving:not(.is-still) .emblem-cell-c {
@@ -3761,8 +3703,8 @@ button.answer-figure-open {
      see that rule's comment. */
   background: var(--modal-bg);
   box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
+  backdrop-filter: var(--glass-filter-float);
+  -webkit-backdrop-filter: var(--glass-filter-float);
   --control-h: 1.875rem;
 }
 

@@ -37,6 +37,7 @@ HELP_TOPICS: list[dict] = [
             "generate title",
             "generate a title",
             "title from its words",
+            "earlier notes", "notes like this one",
             "draft",
             "tag",
             "category",
@@ -51,6 +52,7 @@ HELP_TOPICS: list[dict] = [
             "- Or type into \"Capture a thought\" and Save.\n"
             "- Save as draft keeps it unfiled under Drafts. After saving, Write another takes you back to the box.\n"
             "- A local AI files it into a category and suggests tags; you can re-file or edit anytime.\n"
+            "- Earlier notes like this one, under Save: up to three as you write (or a count by Save).\n- Press one to read it; Link writes its name at the end.\n"
             "## Add more to a note\n- Add pictures and files (any the chat takes) by paperclip, paste or drop. They wait as removable chips until you save.\n"
             "- There is also Draw for a sketch, a colour, tags and a reminder bell.\n"
             "- Use a template, dictate with the microphone icon or sketch with the palette icon.\n"
@@ -337,6 +339,7 @@ HELP_TOPICS: list[dict] = [
             "- Right-click a selection for Export selection, Copy as image and Copy as SVG.\n"
             "- Paste text from another app onto a board: a link becomes a link box, one line a text box, a list a grid of stickies.\n"
             "## Work with items\n- Drag an item to move it, or type its X and Y in the Format panel.\n"
+            "- A note's menu, Add to a board or map, has Undo.\n"
             "- The bar over a selection starts with Open, Crop, Add row or Rename, then colour, line and words. Order is in More.\n"
             "- In the command palette, say what to do with the selection or board: \"arrange as a grid of 3\" or \"align left\".\n"
             "- \"put them in a row\", \"stack them\", \"space them evenly\" and \"same width\" work too; Undo takes it back.\n"
@@ -475,8 +478,8 @@ HELP_TOPICS: list[dict] = [
             "- Density's Auto (the default) is Compact on a window 700px tall or less, else the look's own spacing.\n"
             "- The sliders' numbers (Zoom, Corner rounding, Blur) type in too.\n"
             "## Glass and speed\n- Settings, Appearance, Glass has four kinds: Clear, Light, Frosted and Thick. Each sets opacity and blur.\n"
-            "- Change either for a kind of your own. Lower Opacity shows more of the background.\n"
-            "- Shine is the light along a panel's top edge. Turn Glass panels off for solid ones. Glass controls puts icon buttons in the same glass.\n"
+            "- New looks Ice, Smoke, Dew and Opal each wear one. Change either; less Opacity shows more.\n"
+            "- Shine lights a panel's top edge. Glass panels off makes them solid. Glass controls puts buttons, switches and tabs in glass.\n"
             "- Performance mode turns off blur, large animations and background, and slows graph physics.\n"
             "- Auto switches it on at 2 cores or 4 GB or fewer, and On or Off overrides that.\n"
             "## Open it beside the app\n- The Appearance panel holds the same settings: Pop out, {keys:palette}, Appearance, or right-click the theme button.\n"
@@ -585,7 +588,7 @@ HELP_TOPICS: list[dict] = [
             "## The No model connected banner\n- It sits above Ask, Chat and the writing desk, and Atlas still answers from your notes.\n"
             "- Its close button hides it until the next start of the app.\n"
             "- Under {name:modelServer}, Hide the \"No model connected\" notices hides it for good, saved on this device.\n"
-            "- Or use the arrow beside Connect a model: Hide these popups, then Show them again in the toast."
+            "- Or press Hide these notices, the eye beside Connect a model; Show them again is in the toast."
         ),
         "badge": {"label": "Models", "section": "models"},
     },
@@ -686,7 +689,7 @@ HELP_TOPICS: list[dict] = [
             "- A search with a note's words, or a page you did not name, asks first and shows it.\n"
             "## Where it works\n- In Agent mode the assistant looks things up when asked.\n"
             "- A Chat question your notes miss is answered from pages found, each line cited by address.\n"
-            "- Ask, and Chat's Ask mode, answer from your notes only; the Web panel still searches by hand.\n"
+            "- Ask, and Chat's Ask mode, never search the web; the Web panel still searches by hand.\n"
             "- Pages sit in the Web results fold: a title reads one as text, the arrow opens it outside.\n"
             "- Paste a link and ask to read it: with no model you get main points, terms and sections.\n"
             "- With web search off you are told and given the setting.\n"
@@ -766,7 +769,7 @@ HELP_TOPICS: list[dict] = [
             "- But a board, a mind map and a document keep their last hundred steps.\n"
             "- Four things have no Undo: Delete for good, Empty bin, sending a chat message, and asking the model.\n"
             "- Sign-in, lock and background work are not undone either.\n"
-            "- In a text box, Ctrl+Z undoes typing. Escape puts an Undo notice away, and Ctrl+Z still undoes.\n- {keys:toast} goes to the newest notice's button from anywhere, and back again."
+            "- In a text box, Ctrl+Z undoes typing. Escape puts an Undo notice away, and Ctrl+Z still undoes.\n- {keys:toast} goes to the newest notice's button from anywhere and back; in a window, so does Tab past its end."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -808,7 +811,7 @@ HELP_TOPICS: list[dict] = [
         ),
         "badge": {"label": "Notes", "tab": "notes"},
     },
-    #: INBOX 644: meetings are one shape of note with a sheet of their own.
+    #: INBOX 644: meetings are one shape of note with a page of their own.
     {
         "id": "meetings",
         "keywords": (
@@ -828,20 +831,21 @@ HELP_TOPICS: list[dict] = [
             "next meeting",
         ),
         "body": (
-            "New meeting asks for a title, when and who, then opens a note with Agenda, Notes, Decisions and Action items.\n"
-            "## Start one\n- Use the Dashboard's Quick access, the command palette, Library's Create or Tools and features.\n"
-            "- A title like \"Sync with Ana friday 2pm\" fills When and Who.\n"
-            "- Start and open recorder records into its Notes. In the recorder press Record ({keys:recordMeeting}).\n"
-            "## Actions and the sheet\n- Write an action item as \"- [ ] Send the deck @Sam by Friday\": @Name is its owner, the plain words its due.\n"
-            "- The meeting chip (or ... menu, Meeting) opens the sheet. Remind me makes an action item a reminder.\n"
-            "- Tick it in the sheet or the note, or reword it, and its reminder follows; a new day in its words moves it.\n"
-            "- Before a meeting to come, the sheet shows how the last one ended, what is open with each person and a birthday near.\n"
+            "A meeting is one page: what to talk about, the notes, what was decided and who does what. It is saved as an ordinary note.\n"
+            "## Start one\n- New meeting is on the Dashboard's Quick access, the command palette, Library's Create and Tools and features.\n"
+            "- A title like \"Sync with Ana friday 2pm\" fills When and Who, and Who offers your contacts. To talk about takes one point per line.\n"
+            "## Run it\n- Add a point like \"Cabinet 10 min\" and press Enter. Drag, or Alt and Up or Down, to reorder.\n"
+            "- Start meeting times each point and says when it is over; ticking it moves on. Finish tidies the note, with Undo; Start again carries on.\n"
+            "- In the notes, start a line with [] for an action item or ! for a decision. \"Send the deck @Sam by Friday\" reads as Sam, by Friday.\n"
+            "- Remind me makes a job a reminder. Finish can do it for every job that says when, and set the next meeting.\n"
+            "## More\n- The meeting chip on a note, or its ... menu, opens the page.\n"
+            "- Before you meet shows how the last one ended, what is open with each person and a birthday near.\n"
             "- Remind me there rings ten minutes before, and moves with the meeting.\n"
-            "- Ask \"prepare me for my next meeting\" or \"when did I last meet Ana\" in Ask or Chat.\n- \"How many meetings this month\" counts each by its own date.\n"
-            "- Record into it transcribes on this computer, and Date and people changes when and who.\n## Wrap up\n- In the sheet, type its decisions, its action items and the next meeting's date, then press Save.\n- An action item that says when gets a reminder. One Undo takes it all back.\n- \"Wrap up a meeting\" in the command palette opens the last one.\n"
-            "- Summarise finds decisions and actions, each with its words, and adds them only when you press Add. Undo removes them.\n"
-            "- With no AI, Summarise reads lines saying decided, agreed, Action or TODO, or a name taking a task.\n- With the AI on it rewords the same list.\n"
-            "## Where it lives\n- Every meeting is under Notes, Meetings, and sits on the Timeline at its own date.\n- Its card shows the first agenda item, the decisions and the open action items; Show the whole note opens the text."
+            "- Ask \"prepare me for my next meeting\" or \"when did I last meet Ana\" in Ask or Chat; \"how many meetings this month\" counts each by its own date.\n"
+            "- Record a meeting with Record ({keys:recordMeeting} in the recorder): this computer writes its words into the notes.\n"
+            "- The ... menu: Date and people, Summarise, Edit as text, Print, Next meeting. \"Wrap up a meeting\" in the command palette opens the last one.\n"
+            "- Summarise shows the words each line came from and adds only when you press Add. With no AI it reads lines saying decided, agreed, Action or TODO.\n"
+            "## Where it lives\n- Every meeting is under Notes, Meetings, and on the Timeline at its own date."
         ),
         "badge": {"label": "Notes", "tab": "notes"},
     },

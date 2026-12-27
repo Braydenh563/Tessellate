@@ -5,19 +5,22 @@ for a box in a note. The items are the ones Statistics counts (`stats_book`), so
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import datetime
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import composer_frame, composer_small, realise, stats_book
+from tessellate.ai import composer_frame, composer_plan, composer_small, realise, stats_book, study
 from tessellate.ai.stats_book import Item
 from tessellate.core import clock, request_words
 from tessellate.core.database import Document, Entry, Goal, GoalItem
+from tessellate.entry import manager
 
 SHOWN = 5
 MOST = 20
+#: How many of the newest notes are read for the doing of a task written earlier.
+NOTES_READ = 400
 
 _NEW = r"newest|latest|most recent(?:ly (?:added|written))?|last added"
 _AGE = rf"(?P<age>oldest|earliest|first|longest[- ](?:standing|open|running|outstanding|waiting)|{_NEW})"
@@ -172,15 +175,26 @@ def _line(session: Session, item: Item, now: datetime, done: bool, linked: bool)
     return f"- {item.title} (reminder {'ticked off' if done else 'set'} {day}{_due(item, now, done)})"
 
 
-def answer(
-    want: Asked, session: Session, now: datetime, linked: bool = True,
-    keep: Callable[[list[Item]], list[Item]] | None = None,
-) -> str:
-    """What was asked, said. `keep` drops what a later note records as done."""
+def _not_done_since(session: Session, book: stats_book.Book, items: list[Item]) -> list[Item]:
+    """The items less those a later note records as done, as "what is left" leaves them out. The notes read are the
+    newest and those the boxes are in: the oldest task is often in a note past the ones a turn reads."""
+    held = {item.id for item in items if item.kind == "note"}
+    if not held:
+        return items
+    rows = session.execute(manager.note_filter(select(Entry.id, Entry.content, Entry.created_at)).where(Entry.is_private.is_(False), Entry.archived_at.is_(None)).order_by(Entry.created_at.desc())).all()
+    notes = [{"id": i, "content": text or "", "created_at": book.local(made).replace(tzinfo=None)} for at, (i, text, made) in enumerate(rows) if at < NOTES_READ or i in held]
+    boxes = [(study.clean(item.title), {"id": item.id}) for item in items if item.kind == "note"]
+    left = {(note["id"], task) for task, note in composer_plan.not_done_later(notes, boxes)}
+    return [item for item in items if item.kind != "note" or (item.id, study.clean(item.title)) in left]
+
+
+def answer(want: Asked, session: Session, now: datetime, linked: bool = True) -> str:
+    """What was asked, said."""
     now = clock.on_users_zone(now)
-    items = _items(stats_book.book(session, now), want)
-    if keep and not want.done:
-        items = keep(items)
+    book = stats_book.book(session, now)
+    items = _items(book, want)
+    if not want.done:
+        items = _not_done_since(session, book, items)
     total = len(items)
     if not total:
         kinds = "checklist item" if want.boxes else "task"

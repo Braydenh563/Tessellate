@@ -19,4 +19,4 @@ def test_a_link_followed_between_notes_is_a_step_back_returns_from():
     """Source text: history lives in the browser; measured there, see the CHANGELOG line."""
     text = app_js_text()
     assert "refine: at === path[0]" in text
-    assert "flashEntry(link.id, { from: data.subject })" in text
+    assert "flashEntry)(link.id, { from: data.subjectId })" in text

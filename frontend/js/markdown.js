@@ -153,31 +153,25 @@ function mdQuoteAttribution(quoted) {
   return { body: lines.slice(0, -1), cite: last[1].trim() };
 }
 
-//: The headings a `[TOC]` lists, outside code fences, as level and text.
-function mdTocEntries(text) {
-  const entries = [];
-  let fenced = false;
-  for (const line of String(text || "").split("\n")) {
-    if (MD_CODE_FENCE.test(line)) {
-      fenced = !fenced;
-      continue;
-    }
-    if (fenced) continue;
-    const heading = /^(#{1,6})\s+(.*\S)\s*$/.exec(line);
-    if (heading) entries.push({ level: heading[1].length, text: heading[2].replace(/\s+#+$/, "") });
-  }
-  return entries;
-}
-
 //: A display maths block opening on `lines[start]`: `$$` alone on its line
 //: down to the next `$$`, or `$$ ... $$` on one line. Prices (`$5 and $10`)
 //: never open one: the opener is two dollars, alone or around the whole line.
+//: `\[ ... \]`, a model's way of writing the same, may hold its first and last lines beside the brackets.
 function mdMathBlockFrom(lines, start) {
   const line = String(lines[start] || "").trim();
   const single = /^\$\$(.+)\$\$$/.exec(line);
   if (single && single[1].trim()) return { tex: single[1].trim(), end: start + 1 };
-  if (line !== "$$") return null;
   const body = [];
+  if (line.startsWith("\\[")) {
+    for (let i = start; i < lines.length; i += 1) {
+      const [, inside, after] = /^(.*?)(\\\][.,;]?)?$/.exec(i === start ? line.slice(2) : lines[i].trim());
+      if (inside.includes("\\]")) return null;
+      body.push(inside);
+      if (after) return body.join("").trim() ? { tex: body.join("\n").trim(), end: i + 1 } : null;
+    }
+    return null;
+  }
+  if (line !== "$$") return null;
   for (let i = start + 1; i < lines.length; i += 1) {
     if (lines[i].trim() === "$$") return { tex: body.join("\n").trim(), end: i + 1 };
     body.push(lines[i]);
@@ -728,19 +722,6 @@ function boardEmbedElement(ref) {
   //: The card's fill (`boardEmbedFill`, board-embed.js) is lazy, for the boot gzip.
   ensureModule("boardEmbed").then((ok) => ok && fill(false));
   return box;
-}
-
-//: The reference a note carries for one board, the one place the text form is
-//: written. Read by the "/" menu and by the board's own "Add to a note", so
-//: the two cannot write two different spellings of the same object.
-function boardEmbedMarkdown(board) {
-  const isMap = board?.type !== "board";
-  const title = String(board?.title || (isMap ? "Untitled map" : "Untitled board"))
-    .replace(/[[\]|]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 80);
-  return `![[${isMap ? "map" : "board"}:${board?.id}|${title}]]`;
 }
 
 //: How deep a callout or an embed may nest before rendering stops.

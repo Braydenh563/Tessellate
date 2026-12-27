@@ -195,6 +195,19 @@
     for (const button of buttons) button.tabIndex = button === stop ? 0 : -1;
   }
 
+  //: After the typing pauses, not on every key: building the matched pane (Appearance reads the page's styles) was
+  //: 100 to 190 ms of the key that changed the match at 4x CPU, and a fast "dark mode" switched panes twice on the way
+  //: (scratchpad/ui-sweeps/handlerlag.js). The result list and the nav filter above are already on screen.
+  function settingsMatchSoon(query, first, row) {
+    clearTimeout(filterSettings.showTimer);
+    if (!first || (first === currentSettingsSection && !row)) return;
+    filterSettings.showTimer = setTimeout(function showFirstSettingsMatch() {
+      if ($("settings-search").value.trim().toLowerCase() !== query) return;
+      if (first !== currentSettingsSection) showSettingsSection(first, true);
+      window.settingRowPeek?.(row);
+    }, 160);
+  }
+
   function filterSettings(term) {
     const query = term.trim().toLowerCase();
     const count = $("settings-search-count");
@@ -208,6 +221,8 @@
       oneTabStop(buttons);
       count.classList.add("hidden");
       if (typeof renderSettingResults === "function") renderSettingResults("");
+      clearTimeout(filterSettings.showTimer);
+      window.settingRowPeek?.(null);
       return;
     }
 
@@ -259,15 +274,7 @@
     // The first match is shown rather than leaving the pane on what it was
     // (dog2 item 18: "phone" listed results over the Models pane).
     const first = settingsFound ? renderSettingResults.found[0]?.section : buttons.find((b) => !b.classList.contains("hidden"))?.dataset.section;
-    //: After the typing pauses, not on every key: building the matched pane (Appearance reads the page's styles) was
-    //: 100 to 190 ms of the key that changed the match at 4x CPU, and a fast "dark mode" switched panes twice on the way
-    //: (scratchpad/ui-sweeps/handlerlag.js). The result list and the nav filter above are already on screen.
-    clearTimeout(filterSettings.showTimer);
-    if (first && first !== currentSettingsSection) {
-      filterSettings.showTimer = setTimeout(function showFirstSettingsMatch() {
-        if (first !== currentSettingsSection && $("settings-search").value.trim().toLowerCase() === query) showSettingsSection(first, true);
-      }, 160);
-    }
+    settingsMatchSoon(query, first, settingsFound ? renderSettingResults.found[0] : null);
   }
 
 

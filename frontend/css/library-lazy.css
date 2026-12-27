@@ -718,7 +718,8 @@ body.scroll-top-visible #library-view-skills {
     gap: var(--space-2);
   }
   #tab-library .library-filters {
-    margin-block: calc(var(--space-3) * -1) 0;
+    /* Room below: a list row's name keeps a finger's height and reaches above its row. */
+    margin-block: calc(var(--space-3) * -1) var(--space-1);
   }
 }
 
@@ -4907,6 +4908,16 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   gap: 2px;
 }
 
+/* Which lines a pick is for, and the way back: the row's whole width, no name column. */
+.wb-map-strip-menu .wb-map-line-for > :first-child {
+  grid-column: 1 / -1;
+  white-space: nowrap;
+}
+.wb-map-strip-menu #wb-map-line-reset {
+  justify-self: start;
+  min-height: var(--target-min);
+}
+
 .wb-map-strip-menu .wb-menu-row.has-map-pick-grid {
   align-items: start;
   row-gap: var(--space-2);
@@ -4940,11 +4951,11 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
    column inside the 21rem door: below the tablet band and under touch the
    name goes over its previews instead, and the previews still never wrap. */
 @media (max-width: 819.98px), (pointer: coarse) {
-  .wb-map-strip-menu .wb-menu-row.has-map-picks {
+  .wb-map-strip-menu .wb-menu-row.has-map-picks:not(.has-map-pick-few) {
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--space-1);
   }
-  .wb-map-strip-menu .wb-menu-row > .wb-map-picks {
+  .wb-map-strip-menu .wb-menu-row:not(.has-map-pick-few) > .wb-map-picks {
     grid-row: 2;
   }
   .wb-map-strip-menu .wb-map-icon-more {
@@ -5436,7 +5447,7 @@ textarea.has-gutter {
 }
 
 @media (max-width: 819.98px), (pointer: coarse) {
-.wb-map-strip-menu .wb-menu-row.has-map-picks > :not(:first-child) {
+.wb-map-strip-menu .wb-menu-row.has-map-picks:not(.has-map-pick-few) > :not(:first-child) {
     grid-column: 1;
   }
 }
@@ -6849,7 +6860,10 @@ Every other embed in this editor draws an *object* through the renderer
 .doc-margin-open:is(:hover, :focus-visible):not(:disabled) {
   border-radius: var(--radius-sm);
   background: none;
-  color: var(--accent-text);
+}
+.doc-margin-open:is(:hover, :focus-visible):not(:disabled) .doc-margin-card-title,
+.doc-margin-open:is(:hover, :focus-visible):not(:disabled) .doc-margin-card-text {
+  text-decoration: underline;
 }
 .doc-margin-open .chip {
   margin-inline-end: var(--space-1);
@@ -8763,6 +8777,13 @@ Every other embed in this editor draws an *object* through the renderer
 .wb-map-node.wb-radial-open .wb-map-actions {
   visibility: hidden;
 }
+/* Several topics picked have no one "child of this" to offer, and their pairs
+   lay over each other down a column (L-whiteboard-9600). The pointed-at one
+   keeps its own. */
+.wb-map-node.wb-selected:not(:hover):has(~ .wb-map-node.wb-selected) > .wb-map-actions,
+.wb-map-node.wb-selected ~ .wb-map-node.wb-selected:not(:hover) > .wb-map-actions {
+  visibility: hidden;
+}
 
 /* **The node's add buttons are buttons** (INBOX 791, the owner: "a little
    hard to see and interact with"). They were transparent ghost glyphs in the
@@ -8991,7 +9012,63 @@ Every other embed in this editor draws an *object* through the renderer
    "this connection is softer", while a cross-link is not part of the tree at
    all. Two dash patterns is how the two stay distinguishable. */
 .wb-map-edge.wb-map-edge-dashed {
-  stroke-dasharray: 3 4;
+  stroke-dasharray: 9 8;
+}
+
+/* The other line styles (L-mindmap-8501). Dots are round caps on a dash of no
+   length; the double line and the pen's are paths of their own, drawn thin.
+   An even main branch is half as thick again, and a gap grows
+   with the line, or the round caps of a thick one would close it. */
+.wb-map-edge.wb-map-edge-main {
+  stroke-width: 4.5;
+}
+
+.wb-map-edge.wb-map-edge-main.wb-map-edge-thin {
+  stroke-width: 2.5;
+}
+
+.wb-map-edge.wb-map-edge-main.wb-map-edge-thick {
+  stroke-width: 7;
+}
+
+.wb-map-edge.wb-map-edge-dashed.wb-map-edge-thick {
+  stroke-dasharray: 11 12;
+}
+
+.wb-map-edge.wb-map-edge-dotted {
+  stroke-dasharray: 0.01 8;
+  stroke-width: 4;
+}
+
+.wb-map-edge.wb-map-edge-dotted.wb-map-edge-thin {
+  stroke-width: 2.6;
+}
+
+.wb-map-edge.wb-map-edge-dotted.wb-map-edge-thick {
+  stroke-dasharray: 0.01 11;
+  stroke-width: 6;
+}
+
+.wb-map-edge.wb-map-edge-double {
+  stroke-width: 1.6;
+}
+
+/* One line where Double is two, so it is drawn with a heavier pen: at Double's
+   weight, Thick was thinner than another style's normal (3px). */
+.wb-map-edge.wb-map-edge-hand {
+  stroke-width: 2.2;
+}
+
+.wb-map-edge.wb-map-edge-double.wb-map-edge-thick {
+  stroke-width: 2.6;
+}
+
+.wb-map-edge.wb-map-edge-hand.wb-map-edge-thick {
+  stroke-width: 4;
+}
+
+.wb-map-edge.wb-map-edge-thin:is(.wb-map-edge-double, .wb-map-edge-hand) {
+  stroke-width: 1;
 }
 
 /* The Files row's reading, opened in place (see buildFileReadingSummary).
@@ -11931,6 +12008,7 @@ sheet-host.doc-history-dialog {
 
 /* A code file's AI control is the code panel's Assistant (INBOX 788): the
    prose AI edit beside it would be a second sparkle for the same file. */
+#tab-documents.doc-is-code #doc-cite,
 #tab-documents.doc-is-code #doc-ai {
   display: none;
 }
@@ -12061,23 +12139,28 @@ sheet-host.doc-history-dialog {
 #doc-assist-model-line,
 #doc-ai-offline {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   column-gap: var(--space-2);
   row-gap: var(--space-1);
   align-items: start;
 }
 
-/* The action is the split button once offline-split.js has wrapped it (INBOX
-   904 B05), not a bare `.ghost`: matched only as `.ghost`, the 237px split took
-   the auto column and the words were squeezed into 42px, one per line (348px
-   tall, wrapzoom 2026-11-11). Its own sheet's `margin-inline-start: auto`
-   would push it to the far edge of the grid cell. */
-#doc-assist-model-line > :is(.ghost, .ai-offline-split),
-#doc-ai-offline > .ghost,
-#doc-ai-offline > .ai-offline-split {
+#doc-assist-model-line > .ai-offline-text,
+#doc-ai-offline > .ai-offline-text {
+  grid-column: 2 / -1;
+}
+
+#doc-assist-model-line > .ghost,
+#doc-ai-offline > .ghost {
   grid-column: 2;
   justify-self: start;
   margin-inline-start: 0;
+}
+
+#doc-assist-model-line > .notice-end,
+#doc-ai-offline > .notice-end {
+  grid-area: 2 / 3 / 3 / 4;
+  align-self: center;
 }
 
 @media (pointer: coarse) {
@@ -18076,7 +18159,7 @@ button.library-image-text:is(:hover, :focus-visible) {
   text-underline-offset: 0.2em;
 }
 .doc-cite a:is(:hover, :focus-visible) {
-  color: var(--accent-text);
+  color: var(--text);
   text-decoration-style: solid;
 }
 
@@ -18111,4 +18194,16 @@ button.library-image-text:is(:hover, :focus-visible) {
 .cite-preview p {
   margin: var(--space-2) 0 0;
   overflow-wrap: anywhere;
+}
+
+/* On a phone Cite is its marks alone, a square like AI edit's wand beside it (L-documents-9604). */
+@media (max-width: 599.98px) {
+  #tab-documents #doc-cite {
+    flex: none;
+    inline-size: var(--target-min);
+    justify-content: center;
+    padding-inline: 0;
+  }
+  #tab-documents #doc-cite > span { display: none; }
+  #tab-documents #doc-cite > .ph-lead { margin: 0; }
 }

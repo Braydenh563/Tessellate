@@ -202,17 +202,17 @@ MORE_TOPICS: list[dict] = [
         "id": "background-art",
         "keywords": (
             "animated background", "background animation", "moving background", "wallpaper", "background style", "fireflies",
-            "rain background", "lightest background", "background cost", "wander", "drift", "pen strokes", "paused background", "screensaver as a background", "lake background", "shuffle backgrounds", "rotate backgrounds",
+            "rain background", "lightest background", "background cost", "wander", "drift", "contour lines", "raked sand", "marbled paper", "marbling", "pen strokes", "paused background", "screensaver as a background", "lake background", "shuffle backgrounds", "rotate backgrounds",
         ),
         "body": (
             "Settings, Appearance, Animated background: Style has three groups of cards, lightest first in each.\n"
             "## Choose\n- Each card has a preview and its cost, Light, Medium or Heavy. Picking one turns the background on.\n"
-            "- Wander draws pen strokes that walk and fade; Drift is slow colour noise.\n- Nearly still ones, such as Clock faces, are drawn once a minute or less. Places, such as the lake, use the most power.\n"
+            "- Wander draws pen strokes that walk and fade; Drift is slow colour noise.\n- Contour lines is a map whose hills move, Raked sand a stone garden being raked, Marbled paper inks on water.\n- Nearly still ones, such as Clock faces, are drawn once a minute or less. Places, such as the lake, use the most power.\n"
             "- Shuffle backgrounds shows another each time the app opens, every 15 minutes, each hour or each day, from the ones you tick. Next background moves on now.\n"
             "- View background, or {keys:viewBackground}, hides all but the bottom bar. Exit, any key or a press brings the app back.\n"
             "- Draw another gives a new picture, Use as screensaver takes it there, and Reset to default undoes it all.\n"
             "## Tune\n- A place also has its hour, weather, season, colours and pace, and Clock faces has the face.\n"
-            "- Movement sets how much it moves, Intensity how strong it is, and Page background in Colour the colour under it.\n"
+            "- Lean with the mouse moves near things more than far ones.\n- Movement sets how much it moves, Intensity how strong it is, and Page background in Colour the colour under it.\n"
             "- Paused for 20 seconds (hidden window, idle, covered), it becomes a picture of itself until you come back.\n"
             "- Performance mode, Battery-efficient mode and Motion off all stop it."
         ),
@@ -232,13 +232,18 @@ MORE_TOPICS: list[dict] = [
             "- Point at a star for its name (12 or fewer are all named), press to open the note, press a category to look closer.\n"
             "- The line under the sky says how many notes are new this week and names the newest.\n"
             "- It appears once three notes are written and one is filed in a category.\n"
-            "## Larger view\n- In Larger view a press reads the note over the sky, with its linked notes, Previous and Next.\n"
-            "- Press again, or Open note, to open it. Larger view comes back at that note.\n"
-            "- Find a note lights the stars with that name, and Enter reads the next one.\n"
-            "- The slider shows any past day, and Watch it grow fills the sky from its first star.\n"
+            "## Larger view\n- In Larger view a press reads the note beside the sky, sketches, pictures and files too.\n"
+            "- Its linked notes are listed under it. Follow one, and Back returns to where you were.\n"
+            "- The arrows step through its category, or what you searched for.\n"
+            "- Press the star again, or Open note, to open it. The app's Back returns to the sky at that note.\n"
+            "## Move in the larger view\n- Drag to move the sky. Scroll, pinch or the buttons zoom, and Fit (0) shows all of it.\n"
+            "- Press a category to look closer: Whole sky goes back, Show in Notes lists its notes.\n"
+            "- Key says what the stars and lines mean.\n"
+            "- Find a note (or your search key) lights the stars with that name, and Enter reads the next one. Its x or Fit ends the search.\n"
+            "- The slider shows any past day, and Watch it grow fills the sky from its first star, those to come shown faintly. Each category says its count that day.\n"
             "- The most linked and the newest notes are named, and more as you look closer. Escape leaves a category.\n"
             "- The menu beside its title and the card's have {name:rearrange} and Save PNG.\n"
-            "- Arrows walk the stars, Enter opens (here, reads), Space looks closer and Escape goes back a step."
+            "- Arrows walk the stars, with Shift they move the sky, Enter opens (here, reads), Space looks closer and Escape goes back a step."
         ),
         "badge": {"label": "Dashboard", "tab": "dashboard"},
     },
@@ -251,21 +256,23 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "A theme sets the whole look in one go, and what you change by hand afterwards wins.\n"
-            "## Themes\n- Settings, Appearance.\n"
-            "- Each theme tile shows four dots. Press the eye in its corner to try it, then Apply or Cancel.\n"
-            "- Leaving Appearance or Settings cancels a preview.\n"
-            "- Random theme picks one for you, or save and switch your own. Show new looks lists twelve more, still being tried.\n"
-            "- Export look and Import look move one between devices as a JSON file. Import says what it skipped, with Undo.\n"
-            "## Colour\n- It has Palette, Mode (light, dark or system), Accent colour or a custom one, and Accent per tab.\n"
-            "- Also Page background and Build a scheme from one colour (or a picture): your own palette, Yours.\n"
+            "## Themes\n- Settings, Appearance shows your look, Mode and six suggestions. One press changes the app; Undo puts it back.\n"
+            "- All looks lists every theme; chips list Calm, Warm, Cool, Vivid or High contrast ones.\n"
+            "- To try a look first, press the eye on its card, then Apply or Cancel.\n"
+            "- Random theme picks one; you can save your own.\n"
+            "- Export look and Import look move one as JSON.\n"
+            "## Colour\n- It has Palette, Accent colour or a custom one, Accent per tab and Page background.\n"
+            "- Dark mode palette gives dark mode its own.\n"
+            "- Build a scheme makes your own palette, Yours, from a colour, a picture or words (rainy library).\n"
+            "- Hint, Tinted or Deep is how much of it the page carries.\n"
+            "- Page material adds a faint texture.\n"
             "- Mix palette, accent and density picks those three at random, with Undo.\n"
-            "- A colour that button words cannot be read on is offered at the nearest shade that can.\n"
             "- {keys:toggleTheme} switches light and dark from anywhere.\n"
             "## Type and layout\n- The app's text size: Settings, Appearance, Text & layout, Text size. A document has its own.\n- Font: System, Serif, Literata, Mono, Arial, Readable, Lexend or OpenDyslexic.\n"
             "- Also Density, Line spacing, Line width, Corner rounding, Zoom, Border style and Shadow intensity.\n"
             "- Note text has a face of its own, and so has Code (Courier New).\n"
-            "- Text size, Density and Zoom carry a small screen: On this device only. Colours and fonts follow you.\n"
-            "## Effects\n- Effects & accessibility has Performance mode and Progress indicators; Glass has the kinds of glass, Opacity, Blur and Shine.\n"
+            "- Text size, Density and Zoom carry a small screen: On this device only. Colours and fonts follow you. A change to a look offers Undo.\n"
+            "## Effects\n- Effects & accessibility has Performance mode and Progress indicators; Glass picks a kind first; Fine tune has Opacity, Blur and Shine.\n"
             "- It also has Motion (Follow the system, Always on or Off) and Interface animations with Reveal replies.\n"
             "- Interface animations are on by default, and Reveal replies covers replies no model wrote.\n"
             "- Motion off stills Atlas, the background art, the Graph and the whiteboard.\n"
@@ -414,7 +421,7 @@ MORE_TOPICS: list[dict] = [
             "- With no room, as on a phone, the best one is one line at the foot.\n"
             "- The text and the cursor never move. With nothing to say, nothing is there.\n"
             "- Press a note to read it beside the page. Cite it here puts a link to it at the cursor.\n"
-            "- Not this hides it for good beside that document or note, with Undo.\n"
+            "- Not this hides it beside that document or note, with Undo. To bring one back: Settings, What it knows about you, Learned from your notes.\n"
             "- Alt+M goes to it from the text, and Escape goes back.\n"
             "## What the labels mean\n"
             "- Differs means the same thing with a different number or a not, or what the model judges a disagreement.\n"
@@ -644,19 +651,19 @@ MORE_TOPICS: list[dict] = [
             "make a space private", "seal a space", "secret space", 
         ),
         "body": (
-            "A private space seals everything in it with your password, as a private note is. That covers notes, documents and boards, and the bytes on disk of recordings, pictures and note files.\n"
+            "A private space seals everything in it with your password, as a private note is. That covers notes, documents, boards and goals, and the bytes on disk of recordings, pictures and note files.\n"
             "## Make one\n- Turn on Private in New space or Edit space, which asks once with the count of what gets sealed.\n"
             "- Edit space opens from {keys:palette}, Rename space, or the pencil beside a space in the picker.\n"
-            "- Turning it off asks the same.\n"
             "## Unlock and lock\n- Opening it asks for your password, or your PIN or Windows Hello on this computer.\n"
             "- One password opens every private space.\n- Words you were typing for a note stay there, sealed, when you leave.\n"
-            "- They lock after the idle minutes in Settings, Account & security, and always when the window closes.\n"
-            "- The setting is Lock private spaces when idle, ten minutes by default.\n"
-            "## While locked\n- A locked space shows only its name with a lock.\n"
-            "- Its contents are out of search, the Graph, timeline, dashboard, exports and Atlas. Goals and lists still show: they belong to no space.\n"
+            "- They lock after the idle minutes in Settings, Account & security, and when the window closes.\n"
+            "- Lock private spaces when idle is ten minutes by default. Lock private spaces in a space's menu locks now.\n"
+            "## While locked\n- A locked space shows its name and Unlock.\n"
+            "- Its contents are out of search, the Graph, timeline, dashboard, exports and Atlas. So are its goals and lists; one in no space still shows.\n"
             "- A reminder from it says A private reminder, as a private note's does. A private document's reminder is sealed with it.\n"
             "- A link from an ordinary note into it shows as A private note.\n"
             "- A picture shared with one shows Locked picture, unlock to see it.\n"
+            "- An answer that quoted something in it is hidden until you unlock.\n"
             "- It cannot be deleted or brought back with Undo.\n"
             "## Moving and exporting\n- Inside one, a note's Make private is locked on: Move it out of this space to share it.\n"
             "- Moving notes out asks Keep it private (the default) or Make it ordinary.\n"
@@ -711,11 +718,12 @@ MORE_TOPICS: list[dict] = [
             "hide get started", "mark all as done", "show get started", "hide first steps", "show first steps", "three steps to a working notebook", "fold the first steps",
         ),
         "body": (
-            "A new notebook opens on one welcome card, with what Tessellate is and Get started to close it.\n"
-            "## The welcome card\n- It offers your name (optional), Where are my notes kept? and, on a fresh setup, Make a recovery key.\n"
-            "- After it closes, a note offers the tour. The tour never starts by itself.\n"
+            "A new notebook's Dashboard shows First steps, a card with the welcome in it; nothing lies over the page.\n"
+            "## The welcome\n- The card holds Where are my notes kept?, Bring a notebook or backup in and, until there is one, Make a recovery key.\n"
+            "- Take the tour is in the card's head. The tour never starts by itself.\n"
+            "- Settings, Help, Replay the welcome shows it as a card of its own.\n"
             "- Settings holds regional choices such as week start and date order.\n"
-            "## The three steps\n- A new notebook's Dashboard shows First steps once the welcome closes, a card titled Three steps to a working notebook.\n"
+            "## The three steps\n- The card is titled Three steps to a working notebook.\n"
             "- The steps are Add your name, "
             "Write a note and Ask your notes. A bar shows how many are done.\n"
             "- The name is typed in its row and saved by Enter or by leaving the field.\n"
@@ -727,7 +735,6 @@ MORE_TOPICS: list[dict] = [
             "- Undo removes them. It is offered until you write your own first note.\n"
             "- Try asking \"where is the spare key?\" and see them linked in the Graph, whose empty page offers them too.\n"
             "- Remove the sample notes moves them all to the bin, and takes away the categories they made. Restore brings one back.\n"
-            "- Take the tour is in the card's head.\n"
             "## Hide it or bring it back\n- The steps leave once all three are done and the sample notes are gone.\n"
             "- Mark all as done ticks every step and puts the card away; Hide first steps hides the card.\n"
             "- Show first steps brings them back, from Settings, Help, or Customise, the palette ({keys:palette}) or the hide notice's Show again.\n"
@@ -996,7 +1003,7 @@ MORE_TOPICS: list[dict] = [
             "- Once a day it says a line from your notes beside it (never a private one); clicks pass through it.\n"
             "- It keeps still when Fades only is on or Windows animation effects are off.\n"
             "## Click and right-click\n- Press it for a remark from your notes, Quick note (files wait as chips until Save) and Quick search.\n"
-            "- Also New reminder, Open today, Open Tessellate, Come here, Take a nap, Sit on a window, Hide for 10 minutes.\n"
+            "- Also New reminder, Open today, Open Tessellate, Come here, Go for a ride, its own trick, Take a nap, Sit on a window, Hide for 10 minutes.\n"
             "- Right-click it for Companion (Atlas masculine or feminine, your own or a saved one, summoned once).\n"
             "- Also Stay here or Roam, Activity (Calm, Lively or Still; only Lively takes trips).\n"
             "- Settings or Turn off are there too; settings keep it open.\n"
@@ -1278,7 +1285,7 @@ TOPIC_META: dict[str, dict] = {
     "notes-list": {"title": "Sorting and browsing notes", "path": "Notes tab, Your notes"},
     "card-content": {"title": "What a note's card draws", "path": "Notes tab, a note's card"},
     "addresses": {"title": "Every view has an address", "path": "The browser's address bar"},
-    "bookmarks": {"title": "Bookmarks", "path": "Library tab, Bookmarks"}, "contacts": {"title": "Contacts", "path": "Library tab, Contacts"}, "contacts-web": {"title": "How contacts connect", "path": "Library tab, Contacts, See the web; Graph tab, Contacts"},
+    "bookmarks": {"title": "Bookmarks", "path": "Library tab, Bookmarks"}, "contacts": {"title": "Contacts", "path": "Library tab, Contacts; on a phone also More, Contacts"}, "before-you-meet": {"title": "Before you meet someone", "path": "Library tab, Contacts, a contact, Before you meet"}, "contacts-web": {"title": "How contacts connect", "path": "Library tab, Contacts, See the web; Graph tab, Contacts"},
     "contact-names": {"title": "Mentions and nicknames", "path": "Any text box, @; Library tab, Contacts, Also called"},
     "contents": {"title": "Contents, the notebook's outline", "path": "Library tab, Contents"},
     "answers-from-notes": {"title": "Answers from your notes, no AI", "path": "Notes tab, Ask, the AI switch", "steps": (
@@ -1330,7 +1337,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "mind-map-structure", "mind-map-lines", "mind-map-callouts", "board-current-layer", "board-ink", "board-keyboard-create", "board-group-edit", "board-structure", "board-text-more", "board-drawn-shapes", "board-format-options", "board-hand-drawn", "board-effects", "board-tables", "board-shape-points", "board-mermaid", "board-edit-data", "board-colours",
     )),
     ("Library and files", (
-        "library", "library-controls", "bookmarks", "contacts", "contacts-web", "contact-names", "web-clipper-bookmark", "contents", "library-skills",
+        "library", "library-controls", "bookmarks", "contacts", "before-you-meet", "contacts-web", "contact-names", "web-clipper-bookmark", "contents", "library-skills",
         "files-images", "image-viewer", "ocr-workspace", "ocr-correct", "ocr-engine", "object-move", "archive", "undo-bin",
     )),
     ("Graph, Timeline, Reminders and Dashboard", (
@@ -1474,8 +1481,8 @@ MORE_TOPICS.append({
     "badge": {"label": "Chat", "tab": "chat"},
     "body": (
         "Say what you want the way you would to a person.\n"
-        "## With a model\n- \"teach me the quadratic equation\" is taught from what the model knows, and a line under it says so.\n"
-        "- What is about you or your notes comes from your notes.\n- \"show me an example\" is an example of the answer before it.\n"
+        "## With a model\n- Ask anything: a lesson, a poem, code, advice. What the model knows answers it, in Chat, Ask and Agent, and a line under it says so.\n"
+        "- What is about you or your notes comes from your notes.\n- With From your notes chosen, a miss offers the same question from general knowledge.\n- \"show me an example\" is an example of the answer before it.\n"
         "## Save and plan\n- \"jot this down: ...\", \"note to self: ...\" or \"save this as a note: ...\" makes a note.\n"
         "- Line breaks are kept; \"remember that I am allergic to nuts\" goes to What it remembers.\n"
         "- \"schedule lunch with Priya on Thursday at 1pm\" adds an event.\n"
@@ -1617,7 +1624,7 @@ MORE_TOPICS.append({
         "- Drag or use the arrows on the square (Shift for bigger steps). Escape puts the old colour back.\n"
         "- On a phone, Done keeps the colour and Cancel puts it back. Back or a tap outside closes only the picker.\n"
         "## In lists of swatches\n"
-        "- More colours, last in the row, keeps any colour for a category, a note type, a cover or a diagram."
+        "- More colours, last in the row, keeps any colour for a category, a note, a note type, a Quick access tile, a bookmark, a cover or a diagram."
     ),
     "badge": {"label": "Appearance", "section": "appearance"},
 })

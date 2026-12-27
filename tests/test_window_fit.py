@@ -130,8 +130,6 @@ def _dotnet():
         "delegate": lambda fn: fn,
         "size": lambda w, h: _box(Width=w, Height=h),
         "rect": lambda x, y, w, h: _box(X=x, Y=y, Width=w, Height=h),
-        "point": lambda x, y: _box(X=x, Y=y),
-        "maximized": 2,
     }
 
 
@@ -439,16 +437,11 @@ NORMAL_BOUNDS = (200, 100, 1800, 1200)
 
 
 class _StateForm(_Form):
-    """`_Form` with WinForms' window states and pywebview 6.2.1's toggle."""
+    """`_Form` with WinForms' window states and its restore bounds."""
 
     def __init__(self, bounds=NORMAL_BOUNDS, state=0):
-        self._state, self.is_fullscreen, self.log = 0, False, []
+        self._state, self.is_fullscreen, self.seen = 0, False, []
         super().__init__(bounds=bounds, minimum=(840, 752), state=state)
-
-    def move(self, x, y, w, h):
-        super().move(x, y, w, h)
-        if self._state == 0:
-            self.RestoreBounds = self.Bounds
 
     Bounds = property(lambda self: self._bounds, lambda self, v: self._set(v))
 
@@ -456,6 +449,8 @@ class _StateForm(_Form):
         self._bounds = box
         if self._state == 0:
             self.RestoreBounds = box
+        if not self.seen or self.seen[-1] != _xywh(box):
+            self.seen.append(_xywh(box))
 
     @property
     def WindowState(self):  # noqa: N802
@@ -466,29 +461,45 @@ class _StateForm(_Form):
         if state == self._state:
             return
         self._state = state
-        self.log.append(state)
         if state == 2:
-            self._bounds = _box(**dict(zip(("X", "Y", "Width", "Height"), MAXIMISED)))
+            self.Bounds = _box(**dict(zip(("X", "Y", "Width", "Height"), MAXIMISED)))
         elif state == 0:
-            self._bounds = self.RestoreBounds
+            self.Bounds = self.RestoreBounds
 
     def Invoke(self, delegate):  # noqa: N802
         delegate()
 
-    def pywebview_toggle(self):
-        """`BrowserView.BrowserForm.toggle_fullscreen`, without the DWM calls."""
-        b = self.Bounds
-        if not self.is_fullscreen:
-            self.old_size = _box(Width=b.Width, Height=b.Height)
-            self.old_location = _box(X=b.X, Y=b.Y)
-            self.move(0, 0, 2560, 1600)
-            self.WindowState = 2
-            self.is_fullscreen = True
-        else:
-            self.WindowState = 0
-            self.is_fullscreen = False
-            self.move(self.old_location.X, self.old_location.Y, b.Width, b.Height)
-            self.move(self.old_location.X, self.old_location.Y, self.old_size.Width, self.old_size.Height)
+
+class _Placing(_User32Win):
+    """user32 over a `_StateForm`: its style, its placement, and where it is moved."""
+
+    def __init__(self, form):
+        super().__init__()
+        self.form = form
+
+    def SetWindowLongW(self, handle, index, style):  # noqa: N802
+        assert (handle, index) == (4242, -16)
+        self.style = style
+
+    def SetWindowPos(self, handle, after, x, y, w, h, flags):  # noqa: N802
+        if not flags & 0x0001:  # SWP_NOSIZE
+            self.form.Bounds = _box(X=x, Y=y, Width=w, Height=h)
+        return 1
+
+    def GetWindowPlacement(self, handle, ref):  # noqa: N802
+        place, b = ref._obj, self.form.RestoreBounds
+        place.showCmd = 3 if self.form.WindowState == 2 else 1
+        rc = place.rcNormalPosition
+        rc.left, rc.top, rc.right, rc.bottom = b.X, b.Y, b.X + b.Width, b.Y + b.Height
+        return 1
+
+    def SetWindowPlacement(self, handle, ref):  # noqa: N802
+        place = ref._obj
+        rc, form = place.rcNormalPosition, self.form
+        form.RestoreBounds = _box(X=rc.left, Y=rc.top, Width=rc.right - rc.left, Height=rc.bottom - rc.top)
+        form._state = 2 if place.showCmd == 3 else 0
+        form.Bounds = _box(**dict(zip(("X", "Y", "Width", "Height"), MAXIMISED))) if form._state == 2 else form.RestoreBounds
+        return 1
 
 
 class _Dwm:
@@ -496,13 +507,16 @@ class _Dwm:
         self.calls = []
 
     def DwmSetWindowAttribute(self, handle, attribute, value, size):  # noqa: N802
-        self.calls.append((attribute, value._obj.value))
+        self.calls.append((attribute, value._obj.value & 0xFFFFFFFF))
 
 
-def _full(form, dwm=None):
-    window = SimpleNamespace(native=form, toggle_fullscreen=form.pywebview_toggle)
+SCREEN = (0, 0, 2560, 1600)
+
+
+def _full(form, dwm=None, user32=None):
+    window = SimpleNamespace(native=form, toggle_fullscreen=lambda: pytest.fail("pywebview's toggle moves the window twice"))
     return window_fit.fullscreen_toggle(
-        window, dwm=dwm or _Dwm(), user32=_User32Win(), work=lambda _u, _h: OWNER_WORK, dotnet=_dotnet
+        window, dwm=dwm or _Dwm(), user32=user32 or _Placing(form), monitor=lambda _u, _h: (SCREEN, OWNER_WORK), dotnet=_dotnet
     )
 
 
@@ -510,27 +524,27 @@ def _xywh(box):
     return box.X, box.Y, box.Width, box.Height
 
 
-def test_leaving_full_screen_from_maximised_stays_maximised_with_its_normal_bounds():
+@pytest.mark.parametrize("state", [2, 0])
+def test_full_screen_and_back_are_one_move_each_and_keep_the_state(state):
+    # L-general-3530: pywebview's leave went restore bounds, border, old place, maximised.
     form, dwm = _StateForm(), _Dwm()
-    form.WindowState = 2
-    toggle = _full(form, dwm)
+    form.WindowState = state
+    user32 = _Placing(form)
+    toggle = _full(form, dwm, user32)
+    before = _xywh(form.Bounds)
+    form.seen = [before]
     toggle()
-    assert form.is_fullscreen
+    assert form.is_fullscreen and form.seen == [before, SCREEN]
+    assert user32.style & 0x00CF0000 == 0, "no frame in full screen"
+    form.seen = [SCREEN]
     toggle()
-    assert form.WindowState == 2 and not form.is_fullscreen
-    assert _xywh(form.RestoreBounds) == NORMAL_BOUNDS
+    assert form.seen == [SCREEN, before]
+    assert form.WindowState == state and not form.is_fullscreen
+    assert user32.style == 0x00CF0000 and _xywh(form.RestoreBounds) == NORMAL_BOUNDS
     form.WindowState = 0  # the owner's restore-down
     assert _xywh(form.Bounds) == NORMAL_BOUNDS
-    # No animated second jump: transitions off around the leave, then back on.
-    assert dwm.calls == [(3, 1), (3, 0)]
-
-
-def test_leaving_full_screen_from_normal_goes_back_to_its_own_bounds():
-    form = _StateForm()
-    toggle = _full(form)
-    toggle()
-    toggle()
-    assert form.WindowState == 0 and _xywh(form.Bounds) == NORMAL_BOUNDS
+    # Square and borderless while full, as before after; no animation on the way back.
+    assert dwm.calls == [(33, 1), (34, 0xFFFFFFFE), (3, 1), (33, 0), (34, 0xFFFFFFFF), (3, 0)]
 
 
 def test_oversized_normal_bounds_are_not_kept_through_full_screen():

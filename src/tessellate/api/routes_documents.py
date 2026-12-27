@@ -7,7 +7,6 @@ AI's retrieved context unless the user asks for them by name.
 
 from __future__ import annotations
 
-import hashlib
 import json
 import logging
 import re
@@ -25,7 +24,6 @@ from tessellate.api.chat_agent import stop_when_gone
 from tessellate.api.downloads import attachment_headers
 from tessellate.core.safe_filename import safe_filename
 from pydantic import BaseModel, Field, ValidationError, field_validator
-from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.api.edit_conflicts import refuse_if_stale
@@ -40,7 +38,8 @@ from tessellate.core.database import (
 )
 from tessellate.api import bounds
 from tessellate.core.deps import get_session
-from tessellate.entry import by_address, link_offers, manager_text, private_space
+from tessellate.entry import by_address, holds, link_offers, manager_text, private_space
+from tessellate.repo import uploads as uploads_repo
 from tessellate.repo import content as content_repo
 from tessellate.repo.content import DOCUMENTS, unshelved
 from tessellate.repo import bookmarks as bookmark_repo
@@ -252,7 +251,9 @@ def _cover(content: str) -> str:
     return ""
 
 
-def _summary(document: Document) -> dict:
+def _summary(document: Document, sketches: frozenset[str] | set[str] = frozenset()) -> dict:
+    #: A code file's card shows its first lines as written (L-documents-165).
+    preview = filetypes.code_preview(document.content, PREVIEW_CHARS) if filetypes.is_code(document.file_type) else _preview(document.content)
     return {
         "id": document.id,
         "title": document.title,
@@ -262,9 +263,10 @@ def _summary(document: Document) -> dict:
         #: words just now" for a script); the card says lines and type.
         #: A last newline ends a line, it does not start one: the status bar counts this way, so the two agree.
         "lines": filetypes.code_lines(document.content),
-        #: A code file's card shows its first lines as written (L-documents-165).
-        "preview": filetypes.code_preview(document.content, PREVIEW_CHARS) if filetypes.is_code(document.file_type) else _preview(document.content),
+        "preview": preview,
         "cover": _cover(document.content),
+        #: "A table", "2 pictures": what a row with no words of its own says instead (entry/holds.py).
+        **holds.of_document(document, preview, sketches),
         # Normalised on the way out as well as in: a row written before this
         # column existed, or by a restore from an older backup, can hold
         # anything at all, and the editor picks its whole mode from this.
@@ -529,7 +531,8 @@ def list_documents(
     held = study_repo.held_ids(session, {d.id for d in rows})
     rows = [d for d in rows if not (term and d.id in held)]
     filed = library_meta.shown(session, rows)
-    return [_summary(d) | docmeta.with_filed(d.content or "", filed[d.id]) | ({"preview": ""} if d.id in held else {}) for d in rows]
+    sketches = uploads_repo.sketches_shown(session, (d.content or "" for d in rows))
+    return [_summary(d, sketches) | docmeta.with_filed(d.content or "", filed[d.id]) | ({"preview": ""} if d.id in held else {}) for d in rows]
 
 
 #: How many documents and how many headings per document the Library's
@@ -581,7 +584,7 @@ def create_document(
     parent_id = _parent_or_refuse(session, None, body.parent_id)
     _within_limit(body.file_type, body.content)
     title = body.title.strip() or "Untitled"
-    if body.imported and (here := _already_here(session, title, body.content)):
+    if body.imported and (here := document_repo.already_here(session, deps.get_config().data_dir, title, body.content, private_space.is_private_space)):
         return _kept(session, here)
     document = document_repo.create(
         session,
@@ -696,37 +699,6 @@ def _refuse_unwritable(items: list[ContentItem], documents: dict[int, Document])
 
 
 #: A bundle's pictures are stored afresh on each import, so their addresses are not part of "the same".
-_MEDIA_ADDRESS = re.compile(r"\]\(/media/[^)\s]*")
-
-
-def _picture_bytes(content: str) -> list[bytes | None]:
-    """What each picture the words name holds: two uploads of one picture have two addresses."""
-    folder = deps.get_config().data_dir / "media"
-    files = [folder / Path(address).name for address in re.findall(r"\]\((/media/[^\s)]+)", content)]
-    return [hashlib.sha256(f.read_bytes()).digest() if f.is_file() else None for f in files]
-
-
-def _already_here(session: Session, title: str, content: str) -> Document | None:
-    """The oldest document of this space with these words: an import answers with it, no second copy (L-general-8512).
-
-    Private documents are left out: their titles and words stay behind the lock."""
-    text = content.strip()
-    if not text:
-        return None
-    pictured = "](/media/" in text
-    query = select(Document).where(
-        Document.deleted_at.is_(None), Document.is_private.is_(False),
-        Document.title == title if pictured else func.trim(Document.content, " \t\r\n") == text,
-    ).order_by(Document.id)
-    for other in session.scalars(query):
-        if private_space.is_private_space(session, other.workspace_id):
-            continue
-        if not pictured or (_MEDIA_ADDRESS.sub("](", other.content.strip()) == _MEDIA_ADDRESS.sub("](", text)
-                            and _picture_bytes(other.content) == _picture_bytes(text)):
-            return other
-    return None
-
-
 def _kept(session: Session, document: Document) -> dict:
     return {**_full(document, session), "already_here": {"id": document.id, "title": document.title}}
 
@@ -752,7 +724,7 @@ def _import_bundle(session: Session, file: UploadFile, name: str) -> dict:
     here = None
     try:
         with document_bundle.opened(data, name, session, MAX_IMPORT_BYTES, _check_saveable) as (title, content):
-            if here := _already_here(session, title, content):
+            if here := document_repo.already_here(session, deps.get_config().data_dir, title, content, private_space.is_private_space):
                 raise _AlreadyHere  # inside the block, so the pictures just stored are taken back
             document = document_repo.create(session, title=title, content=content, file_type="md")
             log_action(session, "imported", "document", document.id, private_space.audit_title(session, document))
@@ -849,7 +821,7 @@ def import_document(
 
     title = document_files.import_title(name, suffix, viewed)
     said = _said_of_import(viewed, suffix)
-    if here := _already_here(session, title, viewed.text):
+    if here := document_repo.already_here(session, deps.get_config().data_dir, title, viewed.text, private_space.is_private_space):
         return {**_kept(session, here), **said}
     document = document_repo.create(
         session,

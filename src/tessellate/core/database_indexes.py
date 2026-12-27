@@ -15,7 +15,7 @@ from typing import Any
 class IndexesMixin:
     engine: Any
 
-    def _ensure_fts5(self) -> None:
+    def _ensure_fts5(self, refill: bool = False) -> None:
         """An FTS5 index over `entries`, kept in sync by triggers.
 
         ROADMAP.md item 32: `keyword_search` used to be a leading-wildcard
@@ -77,18 +77,18 @@ class IndexesMixin:
             # A fresh virtual table starts empty even when `entries` already
             # has rows (a database from before this existed), the
             # external-content trick means FTS5 never scanned the real table
-            # on its own. `INSERT INTO ... SELECT` once, guarded by the
-            # trigger's own existence so it can't re-run and duplicate rows
-            # on every subsequent startup.
+            # on its own. Filled where its triggers are missing: a new index, or one
+            # whose `entries` was rebuilt (`database_ids`), which takes them with it.
+            # `rebuild` empties it first: an INSERT of every note into the index a
+            # rebuilt table left standing held each one twice, a deleted note's words
+            # stayed in it, and SQLite called it malformed (v0.3.2 to v0.7.0
+            # notebooks, L-general-6552). `refill` mends the ones left so.
             already_wired = connection.exec_driver_sql(
                 "SELECT count(*) FROM sqlite_master "
                 "WHERE type='trigger' AND name='entries_fts_ai'"
             ).scalar()
-            if not already_wired:
-                connection.exec_driver_sql(
-                    "INSERT INTO entries_fts(rowid, content, tags) "
-                    "SELECT id, content, tags FROM entries"
-                )
+            if refill or not already_wired:
+                connection.exec_driver_sql("INSERT INTO entries_fts(entries_fts) VALUES ('rebuild')")
             connection.exec_driver_sql(
                 "CREATE TRIGGER IF NOT EXISTS entries_fts_ai "
                 "AFTER INSERT ON entries BEGIN "

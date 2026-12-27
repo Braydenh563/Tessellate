@@ -85,6 +85,12 @@ def note_texts(session: Session, ids: Iterable[int]) -> dict[int, str]:
     return {row.id: row.content or "" for row in session.execute(query)}
 
 
+def facets(session: Session, ids: Iterable[int]) -> dict[int, tuple[str, object]]:
+    """`{id: (stored tags JSON, created_at)}` of the visible notes among `ids`: why two notes sit together."""
+    rows = session.execute(select(Entry.id, Entry.tags, Entry.created_at).where(Entry.id.in_(list(ids)), *_visible()))
+    return {row.id: (row.tags or "[]", row.created_at) for row in rows}
+
+
 def matching(session: Session, like: str, *, limit: int) -> list[Entry]:
     """Visible notes whose text matches the escaped LIKE pattern `like`, newest first.
 
@@ -102,11 +108,6 @@ def with_figures(session: Session, *, limit: int) -> list:
         .where(*_visible(), Entry.is_board == False, Entry.is_draft == False, Entry.content.op("GLOB")("*[0-9]*"))  # noqa: E712
         .order_by(Entry.created_at.desc()).limit(limit)
     ).all()
-
-
-def ids_here(session: Session) -> frozenset[int]:
-    """The ids of the visible notes in the asker's space."""
-    return frozenset(session.scalars(select(Entry.id).where(*_visible())))
 
 
 def ids_anywhere(session: Session) -> set[int]:

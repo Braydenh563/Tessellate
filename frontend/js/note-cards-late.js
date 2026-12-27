@@ -256,6 +256,14 @@ function filingChoiceChips(entry, categoryChip, rowOn, options) {
 Object.assign(filingChoiceChips, {
   waiting: new Map(),
   due: 0,
+  //: One note's offers, for a menu: the card's own when the list has asked, else asked here. A read that fails is asked again.
+  async of(entry) {
+    if (entry.filing_choices === undefined) {
+      const got = await apiJson(`/entries/filing-offer/choices?ids=${entry.id}`, { silent: true }).catch(() => null);
+      if (got) entry.filing_choices = got[entry.id] || null;
+    }
+    return entry.filing_choices;
+  },
   //: The cards of one draw are one read. A read that fails is asked again by the next draw.
   async read() {
     filingChoiceChips.due = 0;
@@ -450,8 +458,10 @@ function notePropRows(table, props, press, verb) {
     const dt = Object.assign(document.createElement("dt"), { textContent: key });
     const dd = document.createElement("dd");
     for (const value of (values || []).filter(Boolean)) {
-      const shown = wikiLinks.name(value);
-      const find = chip(shown, "refs", (event) => (event.stopPropagation(), press(key, shown)));
+      //: A link shows the words it was given (`[[@Sam Lee#12|@Sam Lee]]`); the search asks for the whole of it.
+      const whole = wikiLinks.name(value);
+      const shown = /^\[\[.*\]\]$/.test(value) ? whole.split("|").at(-1) : whole;
+      const find = chip(shown, "refs", (event) => (event.stopPropagation(), press(key, whole)));
       find.title = `${verb} the notes whose ${key} is ${shown}`;
       dd.append(find);
     }
@@ -511,7 +521,7 @@ noteMetaFit.observe = (meta) => {
 //: What sizes a chip besides its words: the window, the fonts, the root's look and density, the list's view.
 noteMetaFit.key = () => {
   const root = document.documentElement;
-  return [innerWidth, document.fonts?.status, ...[...root.attributes].map((a) => (a.name === "data-scrolling" ? "" : `${a.name}=${a.value}`))].join("|");
+  return [innerWidth, document.fonts?.status, ...[...root.attributes].map((a) => `${a.name}=${a.value}`)].join("|");
 };
 //: The line's words but the "+N", which the fit itself rewrites.
 noteMetaFit.text = (meta, more) => [...meta.children].map((el) => (el === more ? "" : el.textContent + (el.dataset.categoryDot ? el.firstElementChild?.className : ""))).join("\u0001");

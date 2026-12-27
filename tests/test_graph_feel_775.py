@@ -223,7 +223,7 @@ def test_topic_hulls_belong_to_the_force_layout_and_a_tree_fits_at_0_4():
     # The 0.4 rule moved to graph-tree-wrap.js (2026-12-22): past it a tree pans at the zoom its columns were chosen for.
     assert "const fit = radial || whole ? both : gcLayouts.treeWrap.fit(both, (width - 20 - over) / spanX, own);" in GRAPH
     wrap = frontend_text("graph-tree-wrap.js")
-    assert "const WHOLE = 0.4;" in wrap and "both >= WHOLE ? both : own &&" in wrap  # the arc moved to `arcFrame` (lane AF); `over` keeps the names that overhang the right edge in (L-graph-1800)
+    assert "const WHOLE = 0.4;" in wrap and "both >= WHOLE || (own && gcTab.fitWhole) ? both : own &&" in wrap  # the arc moved to `arcFrame` (lane AF); `over` keeps the names that overhang the right edge in (L-graph-1800)
     assert "gcTweenFromPrior(s, nodes, prior);" in CANVAS
 
 

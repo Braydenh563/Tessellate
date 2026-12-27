@@ -141,9 +141,30 @@ showSettingsSection.markNav = (name) => {
   }
 };
 
+//: Where the section being left stands, read before the switch writes anything.
+showSettingsSection.leaves = (name) => {
+  const [leaving, coming] = [currentSettingsSection, name].map((section) => document.getElementById(`settings-${section}`));
+  if (leaving && leaving !== coming && !leaving.classList.contains("hidden") && !coming?.dataset.arrived) pageArrives.stay(leaving, true);
+};
+//: A scroller never looked for has not been scrolled since: it is found after the frame, as its walk up reads the style
+//: of a window the press has just opened (67 ms at 4x).
+showSettingsSection.toTop = (name) => {
+  const scroller = $(`settings-${name}`)?.parentElement?._scroller;
+  if (!scroller) afterFrames(() => setTimeout(() => settingsScroller(name)), 1);
+  if (scroller?._top) {
+    scroller.scrollTop = 0;
+    scroller._top = 0;
+  }
+};
+//: The section Settings was closed on is not a page being left: it stood in the opening window until the one asked for
+//: had come, and holding it there laid the window out inside the press.
+showSettingsSection.closedOn = (section) => {
+  if (section !== currentSettingsSection) document.getElementById(`settings-${currentSettingsSection}`)?.classList.add("hidden");
+};
 //: `settle`: the first match of a settings search (`showFirstSettingsMatch`) paints the pane first; what is not on its face (the back/forward
 //: entry, the job-run lines) runs two frames on, if that pane is still the one shown; the pane's selects are enhanced before its first frame, so none shows native (L-ui-modernisation-455).
 function showSettingsSection(name, settle = false) {
+  showSettingsSection.leaves(name);
   showSettingsSection.markNav(name);
   //: Each pane is a surface of its own, built on its first visit (L675).
   surfaceBuild(`settings-${name}`);
@@ -163,11 +184,7 @@ function showSettingsSection(name, settle = false) {
   //: Reported: reopening Settings lands on Models "but the scroll doesn't
   //: reset", so the first section opened halfway down. The section's own
   //: scrolling ancestor goes back to the top whenever the section changes.
-  const scroller = settingsScroller(name);
-  if (scroller?._top) {
-    scroller.scrollTop = 0;
-    scroller._top = 0;
-  }
+  showSettingsSection.toTop(name);
   document.dispatchEvent(new Event("settings-section-shown")); // the jump row marks the top again (`paneTabsFollow`)
   currentSettingsSection = name;
   if (name === "about") window.loadChangelog?.(); // the 1 MB changelog is fetched with About, not every open (L-general-161)
@@ -193,6 +210,8 @@ function showSettingsSection(name, settle = false) {
   //: rects laid the window out inside the press (54ms style and 14 layout at 4x, INBOX 1111).
   if (!$("settings-search").value) afterFrames(() => nearestScrollParent.reveal(document.querySelector(`#settings-nav button[data-section="${name}"]`)), 1);
   updatePeekAvailability(name);
+  //: The pane already in front has no arrival, and is filled all the same: an Undo there left the old value in its field.
+  if (!arrival) fillSettingsSection(name);
   arrival?.ready(fillSettingsSection(name));
   //: The "Last run" lines on this section's controls, and the Background jobs
   //: overview (INBOX 438): one fetch fills every line on the page.
@@ -286,6 +305,7 @@ async function openSettingsModal(section = "general", scrollToId = null) {
     await ensureModule("settingsControls");
   }
   window.uiSettlingUntil = performance.now() + 400; // again: a first open's files outlast the first mark, and the companion's reaction read the window half built (60 to 90ms at 4x)
+  showSettingsSection.closedOn(section);
   const arrival = pageArrives($("settings-modal").querySelector(".modal-card, .card"));
   $("settings-modal").classList.remove("hidden");
   $("settings-modal").dispatchEvent(new Event("panel-open", { bubbles: true })); // minimised: the pill gives it back (panel-movable.js)
@@ -301,46 +321,56 @@ async function openSettingsModal(section = "general", scrollToId = null) {
   afterFrames(() => $("settings-close").focus(), 1);
   //: What a pane shows that can change while the window is closed is read per pane, now for a built pane and
   //: at its build for the rest (settings-controls.js; L675: reading it here built About, Data and Appearance).
-  openSettingsModal.refresh();
+  openSettingsModal.refresh?.();
   //: The setting search's results, each long section's index and the model
   //: cards arrive with the first open (lazy-entries.js `LAZY_MODULES.settingsUi`);
   //: every call into them is behind a `typeof` guard.
   await ensureModule("settingsUi");
   //: The search rows are read in idle slots from here, so the first key finds them (settings-find.js).
   window.settingRowsScan?.warmSoon?.(1500);
-  if (window.helpPage) onSurface("settings-help", helpPage.credits);
+  onSurface("settings-help", () => window.helpPage?.credits());
   showSettingsSection(section);
   arrival?.ready();
-  await openSettingsModal.models();
+  const models = openSettingsModal.models();
   if (scrollToId) {
-    requestAnimationFrame(() => {
-      const found = $(scrollToId);
-      if (!found) return;
-      //: A deep link into a folded group opens the fold first (a closed
-      //: `details.settings-fold` has no box, so the jump below would be
-      //: skipped and the link would land on the section's top).
-      for (let fold = found.closest("details"); fold; fold = fold.parentElement?.closest("details")) fold.open = true;
-      window.toolGroupOpen?.(found);
-      // **Scroll to what the user can see.** `enhanceSelect` replaces every
-      // `<select>` with an opener button and keeps the native one as a 1x1
-      // transparent box, so a deep link scrolled to nothing visible and flashed
-      // an invisible element. `.select-shell` wraps both: it is the target; a
-      // select never enhanced has no shell and is its own target.
-      const target = found.closest(".select-shell") || found;
-      // No layout box (a setting gated on a missing backend is hidden outright):
-      // the section still opens, where the explanation lives; scroll and flash are skipped.
-      if (!target.getClientRects().length) return;
-      //: **The ring is `flashRevealed`'s now** (app.js), the one every
-      //: catalogue row lands with. This used to add `flash` alone, which
-      //: draws only on an element that already carries `flash-target`: the
-      //: one caller whose group did (Search relevance) got a ring, and a deep
-      //: link to anything else scrolled and drew nothing. Measured while
-      //: making the Tools and features rows land on their settings.
-      flashRevealed(target);
-      // The helper takes the ring off again (a static outline under reduced motion would stay).
-    });
+    //: **The landing waits for what its own section draws, not for the models**: it scrolled once `/models/suggested`
+    //: had answered, so on a slow computer the page moved under a press already begun and the press was lost
+    //: (Account, Forget PIN on a Mac; 1.5 s late here with that answer held 1.5 s).
+    await openSettingsModal.drawnFor(section, models);
+    requestAnimationFrame(() => settingLandOn(scrollToId));
   }
+  await models;
 }
+//: The jump of a deep link, once its section is on screen.
+function settingLandOn(id) {
+  const found = $(id);
+  if (!found) return;
+  //: A deep link into a folded group opens the fold first (a closed
+  //: `details.settings-fold` has no box, so the jump below would be
+  //: skipped and the link would land on the section's top).
+  for (let fold = found.closest("details"); fold; fold = fold.parentElement?.closest("details")) fold.open = true;
+  window.toolGroupOpen?.(found);
+  // **Scroll to what the user can see.** `enhanceSelect` replaces every
+  // `<select>` with an opener button and keeps the native one as a 1x1
+  // transparent box, so a deep link scrolled to nothing visible and flashed
+  // an invisible element. `.select-shell` wraps both: it is the target; a
+  // select never enhanced has no shell and is its own target.
+  const target = found.closest(".select-shell") || found;
+  // No layout box (a setting gated on a missing backend is hidden outright):
+  // the section still opens, where the explanation lives; scroll and flash are skipped.
+  if (!target.getClientRects().length) return;
+  //: **The ring is `flashRevealed`'s now** (app.js), the one every
+  //: catalogue row lands with. This used to add `flash` alone, which
+  //: draws only on an element that already carries `flash-target`: the
+  //: one caller whose group did (Search relevance) got a ring, and a deep
+  //: link to anything else scrolled and drew nothing. Measured while
+  //: making the Tools and features rows land on their settings.
+  flashRevealed(target);
+  // The helper takes the ring off again (a static outline under reduced motion would stay).
+}
+
+//: What a link's landing waits for: the Models pane is drawn by the models' answer, any other by its own reads.
+openSettingsModal.drawnFor = (section, models) => (section === "models" ? models : openSettingsModal.drawn);
 openSettingsModal.models = async () => {
   if (!suggestedCatalog) {
     suggestedCatalog = await apiJson("/models/suggested").catch(() => null);
@@ -633,6 +663,7 @@ currentAccentHex.worn = (...more) => {
     ...["--accent", ...more].map((one) => root.style.getPropertyValue(one)),
     prefs.get("custom-css", ""),
     currentAccentHex.system.matches,
+    LOOK.turn,
   ].join("|");
 };
 function currentAccentHex() {
@@ -703,7 +734,8 @@ const APPEARANCE_DEFAULTS = {
   fontsize: "normal",
   font: "system", // system | serif | mono
   density: "comfortable", // comfortable | compact | spacious
-  "palette-own": "", // "#rrggbb/kind": the colour your own palette is made from (own-palette.js)
+  "palette-dark": "", // another palette in dark mode; "" is the same one
+  "palette-own": "", // "#rrggbb/kind[/depth]": the colour your own palette is made from (own-palette.js)
   "note-font": "app", // app | serif | literata | readable | lexend | opendyslexic | mono: a note's own face (L-ui-modernisation-507)
   "code-font": "mono", // mono | courier: code's face, through `--mono`
   "read-leading": "normal", // tight | normal | roomy: a note's and a document's line height
@@ -804,12 +836,14 @@ const APPEARANCE_DEFAULTS = {
   "glass-controls": "off",
   // The flat looks' soft ground light (owner: "maybe it can be togglable").
   "page-wash": "on",
+  //: A faint tile on the page ground (look-reach.js).
+  "page-material": "none",
   // 0-100, how strong the sheen reads when it's on: its own dial, separate
   // from whether it's on at all.
   "glass-sheen-strength": "100",
   zoom: "100", // §37E: interface-wide scale, percent: multiplies the root font-size
-  "bg-turn": "never", "bg-mix": "", "bg-hour": "look", "bg-pace": "calm", "bg-colours": "look", "bg-sky": "any", "bg-year": "now", "bg-face": "any",
-  "bg-style": "aurora", // aurora | constellation | waves | bubbles | mesh | microbes | mycelium | dusk | ripples | fireflies | rain | wander | drift
+  "bg-turn": "never", "bg-mix": "", "bg-hour": "look", "bg-pace": "calm", "bg-colours": "look", "bg-sky": "any", "bg-year": "now", "bg-face": "any", "bg-lean": "on",
+  "bg-style": "aurora", // aurora | constellation | waves | bubbles | mesh | microbes | mycelium | dusk | ripples | fireflies | rain | wander | drift | contours | sand | marble
   palette: "default", // which curated colour set; themes select one
   // No accent by default: the palette supplies the colour until you pick one
   // yourself. Named here so appearancePref("accent") has a defined answer
@@ -969,6 +1003,15 @@ const THEME_PRESETS = {
     label: "Seaglass", values: LOOK.themes.seaglass },
   aurora: {
     label: "Aurora", values: LOOK.themes.aurora },
+  //: One look per kind of glass; the Settings note on each kind is in css/glass-material-lazy.css.
+  ice: {
+    label: "Ice", values: LOOK.themes.ice },
+  smoke: {
+    label: "Smoke", values: LOOK.themes.smoke },
+  dew: {
+    label: "Dew", values: LOOK.themes.dew },
+  opal: {
+    label: "Opal", values: LOOK.themes.opal },
 };
 
 //: A theme under the pointer in Settings (settings-controls.js previewTheme):
@@ -988,11 +1031,6 @@ function activeThemePreset() {
   //: the same fallback so the first paint agrees.
   const name = prefs.get("themePreset", null) ?? DEFAULT_THEME_PRESET;
   return THEME_PRESETS[name] ? name : "";
-}
-
-//: The themes to choose from: one is new when its palette is.
-function offeredThemes() {
-  return Object.keys(THEME_PRESETS).filter((name) => LOOK.offered("palette", THEME_PRESETS[name].values.palette || "default", themeValue("palette")));
 }
 
 // What the selected theme says about one setting, or undefined.
@@ -1121,6 +1159,10 @@ function readableTone(hex, grounds, min = ACCENT_MIN_RATIO) {
   }
   return best;
 }
+
+//: **A person's own hex, drawn in either mode**: the nearest shade that reads on each mode's card (3:1 as a mark, 4.5
+//: for words), chosen by `color-scheme`, so a change of mode repaints nothing. Stored values are never touched.
+readableTone.both = (hex, min = 3) => `light-dark(${readableTone(hex, ["#ffffff"], min)}, ${readableTone(hex, ["#1d212e"], min)})`;
 
 function accentTone(hex, dark) {
   return readableTone(hex, [accentInk(dark)]);
@@ -1394,6 +1436,7 @@ function applyAppearance() {
   // Cards thin out slightly while the art is on, so it reads through the page
   // rather than only in the margins.
   root.dataset.bgArt = bgArtOn() ? "on" : "off";
+  if (LOOK.material || appearancePref("page-material") !== "none") ensureModule("lookReach").then((ok) => ok && LOOK.material());
   root.style.setProperty("--radius", `${appearancePref("radius")}px`);
   root.style.setProperty("--glass-blur", `${appearancePref("glass-blur")}px`);
   root.style.setProperty("--glass-opacity", Number(appearancePref("glass-opacity")) / 100);
@@ -1464,6 +1507,7 @@ function renderThemeToggle() {
 
 function applyResolvedMode() {
   document.documentElement.dataset.mode = resolvedTheme();
+  if (appearancePref("palette-dark")) applyPalette(activePalette(), false);
   renderThemeToggle();
   //: A picked accent is toned per mode (`accentTone`), so it is re-toned here.
   applyEffectiveAccent();
@@ -1471,6 +1515,8 @@ function applyResolvedMode() {
   // is written inline: so it has to be re-picked here rather than left to the
   // stylesheet, which cannot outrank it.
   applyPageBackground(currentPageBackground());
+  //: The emblem and an open Appearance page are drawn from the mode's own accent.
+  renderBrandLogo(), LOOK.drawn?.();
 }
 
 // Follow the OS while the choice is "System", without a reload.
@@ -1507,7 +1553,6 @@ function applyThemeChoice(choice, remember = true) {
       if ($("page-bg-custom")) $("page-bg-custom").value = "#f5f7fb";
     }
     applyResolvedMode();
-    renderBrandLogo();
   });
   // The dashboard constellation reads light-or-dark when it is built, so it
   // has to be rebuilt too, the background art already was, which is why only
@@ -1704,7 +1749,7 @@ const PALETTES = [
 function activePalette() {
   // Through appearancePref, so a theme supplies the palette until you pick one
   // yourself: at which point yours wins and stays won.
-  const saved = appearancePref("palette");
+  const saved = (resolvedTheme() === "dark" && appearancePref("palette-dark")) || appearancePref("palette");
   //: "own" is the palette made from one colour or a picture (own-palette.js): there once a seed is kept.
   return PALETTES.some((p) => p.id === saved) || (saved === "own" && prefs.get("palette-own", null)) ? saved : "default";
 }
@@ -1742,7 +1787,9 @@ function stopBgArt() {
 }
 
 // Which generative background to paint, persisted like the other appearance prefs (more variety of art).
-const BG_ART_STYLES = ["aurora", "constellation", "waves", "bubbles", "mesh", "microbes", "mycelium", "dusk", "ripples", "fireflies", "rain", "wander", "drift", "home", "lake", "night", "sky", "deep", "tiles", "meadow", "paper", "wash", "relief", "pond", "turning", "moon", "faces", "leaf", "windows", "year"];
+const BG_ART_STYLES = ["aurora", "constellation", "waves", "bubbles", "mesh", "microbes", "mycelium", "dusk", "ripples", "fireflies", "rain", "wander", "drift", "contours", "sand", "marble", "home", "lake", "night", "sky", "deep", "atlantis", "tiles", "meadow", "lanterns", "cave", "isles", "balloons", "library", "paper", "wash", "relief", "pond", "turning", "moon", "faces", "leaf", "windows", "year"];
+//: The scenes with no edge in them: glass over one has nothing to blur (css/glass-material-lazy.css).
+bgArtStyle.soft = ["aurora", "drift", "dusk", "fireflies", "mesh", "waves"];
 // One source of truth for the chosen style: it once read a "bgArtStyle" key nothing writes (the picker saves "bg-style").
 function bgArtStyle() {
   const saved = appearancePref("bg-style");
@@ -1759,6 +1806,7 @@ function startBgArt() {
     stopBgArt();
     return;
   }
+  document.documentElement.dataset.bgSoft = bgArtStyle.soft.includes(bgArtStyle());
   // Wanting a calm background isn't the same as wanting a calm interface, so
   // the art has its own setting. "Moving" is an explicit request and wins over
   // the reduced-motion hint: the hint exists to protect people from motion

@@ -80,6 +80,16 @@ def _exists(connection, name: str, kind: str = "table") -> bool:  # noqa: ANN001
     return bool(_run(connection, "SELECT count(*) FROM sqlite_master WHERE type = ? AND name = ?", (kind, name)).fetchone()[0])
 
 
+def left_empty(connection) -> bool:  # noqa: ANN001
+    """Whether the index is still to be made, or holds nothing in a notebook that has notes to find: a start of
+    an earlier version ended between making the table and filling it (L-general-6552)."""
+    if not _exists(connection, "search_docs"):
+        return True
+    if _run(connection, "SELECT EXISTS (SELECT 1 FROM search_docs)").fetchone()[0]:
+        return False
+    return bool(_run(connection, "SELECT EXISTS (SELECT 1 FROM entries WHERE NOT is_deleted AND NOT is_private)").fetchone()[0])
+
+
 #: Take every index row of entry `OLD.id` out, with the text it was indexed with.
 _LEAVE = (
     "INSERT INTO search_index (search_index, rowid, title, body, tags) "
@@ -277,4 +287,6 @@ def insert(connection, rowid: int, *, title: str, body: str, tags: str, kind: st
         f"SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?{unless}",
         (rowid, title or "", tags or "", kind, int(ref_id), source, space or "default", flags or "", written or "", extra or "", from_entry, *asked),
     )
-    _run(connection, f"INSERT INTO search_index (rowid, title, body, tags) SELECT ?, ?, ?, ?{unless}", (rowid, title, body, tags, *asked))  # noqa: S608
+    #: The words are read back from the row, never taken from `body`: a writer holding an older copy of a note would index
+    #: other words than the 'delete' reads later, and FTS5 answers that with "database disk image is malformed".
+    _run(connection, "INSERT INTO search_index (rowid, title, body, tags) SELECT rowid, title, body, tags FROM search_rows WHERE rowid = ?", (rowid,))

@@ -204,15 +204,15 @@
     const plan = planOf(c.doc);
     if (!plan) return;
     const seen = (from) => from >= visible.from && from < visible.to;
-    const draw = (from, to, said, set) => {
+    const mark = (from, to, said, set) => {
       if (!c.widgetRevealed(from, to)) c.ranges.push(d.Decoration.replace({ widget: new d.DocCiteWidget(said, set) }).range(from, to));
     };
-    for (const group of plan.marks) if (group.said.length && seen(group.from)) draw(group.from, group.to, group.said, plan.style === "numbers" ? "numbers" : "words");
+    for (const group of plan.marks) if (group.said.length && seen(group.from)) mark(group.from, group.to, group.said, plan.style === "numbers" ? "numbers" : "words");
     for (const line of plan.lines) {
       if (!seen(line.from)) continue;
       const text = lineText(plan, line);
       const key = line.from + 2;
-      if (text) draw(line.from, line.to, [{ key: line.key, text }], "entry");
+      if (text) mark(line.from, line.to, [{ key: line.key, text }], "entry");
       else c.ranges.push(d.Decoration.mark({ class: "cm-md-footnote" }).range(key, key + line.key.length));
       if (text || c.rangeRevealed(line.from, line.to)) continue;
       c.hide(line.from, key);
@@ -229,6 +229,20 @@
   }
 
   //: The form for a source (documents-cite-form.js), fetched the first time one is opened.
+  //: **The bar's Cite button.** From Read it goes back to editing; a box nobody has put the cursor in cites at the
+  //: end of the writing, not before its first word.
+  function atCursor() {
+    if (docView === "rendered") setDocView("live");
+    const box = docSurfaceById("doc-content");
+    if (box && !box.selectionStart && !box.selectionEnd) {
+      const lines = box.value.split("\n");
+      const stop = lines.findIndex((line) => /^\[@[^\]\s]+\]:/.test(line) || Engine.HEADING.test(line));
+      const at = lines.slice(0, stop < 0 ? lines.length : stop).join("\n").trimEnd().length;
+      box.setSelectionRange(at, at);
+    }
+    applyMarkdown("cite");
+  }
+
   async function form(then) {
     if (!(await lazyScript("/js/documents-cite-form.js"))) return toast("The form could not be loaded.", true, { action: ["Try again", () => form(then)] });
     return then(docCite.source);
@@ -269,5 +283,5 @@
     if (picked && picked !== now) setStyle(picked);
   }
 
-  window.docCite = { KEY, choose, edit, forPage, form, fullAddresses, live, planOf, propsRow, setStyle, widgets, write };
+  window.docCite = { KEY, atCursor, choose, edit, forPage, form, fullAddresses, live, planOf, propsRow, setStyle, widgets, write };
 })();

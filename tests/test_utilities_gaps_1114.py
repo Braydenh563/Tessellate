@@ -58,11 +58,12 @@ def test_word_numbers_are_read(question, value):
 
 def test_weeks_until_a_day_are_said_in_weeks():
     said = _said("how many weeks until 1 December")
-    assert "2 weeks and 3 days away" in said, said
+    #: Moved 2026-12-26: every count in weeks has its days beside it, one wording from notes, sums and dates alike.
+    assert "2 weeks and 3 days (17 days) away" in said, said
 
 
 def test_weeks_until_a_day_a_whole_number_of_weeks_away():
-    assert "3 weeks away" in _said("how many weeks until 5 December")
+    assert "3 weeks (21 days) away" in _said("how many weeks until 5 December")
 
 
 def test_days_until_stays_in_days():

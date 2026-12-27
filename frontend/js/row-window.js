@@ -252,11 +252,6 @@
     return { drawn, cut };
   }
 
-  //: A built row reported its height: kept, so the shell that replaces it is as tall.
-  function rowWindowMeasured(o, learn, at, height) {
-    if (height) learn(o.keyOf(at.items[at.i]), height);
-  }
-
   //: The run spacer that stands for the row `key` (dropping the ones no longer in the page), or null.
   function rowWindowRunHolding(o, runs, info, key) {
     for (const run of runs) {
@@ -323,7 +318,7 @@
     }
     function rowFor(key) {
       const el = els.get(key);
-      if (el?.isConnected) return el;
+      if (el?.isConnected) return ahead?.show(el), el; //: a row to go to is there to go to
       const run = rowWindowRunHolding(o, runs, info, key);
       if (!run) return null;
       open(run);
@@ -343,6 +338,7 @@
       o.onFill?.(li);
       return li;
     }
+    let ahead = null; //: the rows off screen, empty while the list is hidden (`windowRows.lead`, notes-list-view-late.js)
     const queue = rowWindowQueue(runs, fill, () => off, o.batch);
     const queued = queue.shells;
     function settle() {
@@ -359,6 +355,7 @@
       }
       if (o.run) for (const list of owned) fold(list, box);
       held();
+      if (o.lead) (ahead ||= windowRows.lead?.(info, o.stays, root))?.see(live);
       o.onSettle?.();
     }
     const fold = (list, box) => (list.isConnected
@@ -366,11 +363,17 @@
       : owned.delete(list));
     const observer = new IntersectionObserver((seen) => {
       if (off) return;
+      if (ahead && !root.checkVisibility()) return ahead.hide(live);
+      ahead?.wake();
       for (const entry of seen) {
         const { target, isIntersecting } = entry;
         const at = info.get(target);
         if (!at || !target.parentElement) continue;
-        if (!target.classList.contains("row-shell")) rowWindowMeasured(o, learn, at, entry.boundingClientRect.height);
+        //: A built row reported its height: kept, so the shell that replaces it is as tall.
+        if (!target.classList.contains("row-shell")) {
+          const height = entry.boundingClientRect.height;
+          if (height) learn(o.keyOf(at.items[at.i]), height);
+        }
         else if (isIntersecting && runs.has(target)) open(target);
         else if (isIntersecting) queue.near(target, entry);
         else queued.delete(target);
@@ -400,6 +403,7 @@
       observer.disconnect();
       clearTimeout(timer);
       queue.stop();
+      ahead?.stop();
       runs.clear();
       els.clear();
       owned.clear();

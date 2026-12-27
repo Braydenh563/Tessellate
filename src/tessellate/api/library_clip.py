@@ -10,6 +10,8 @@ from __future__ import annotations
 import re
 
 from tessellate.entry.manager_text import (
+    embed_only,
+    embeds_named,
     extract_title,
     readable_embeds,
     remove_title,
@@ -32,8 +34,11 @@ def title_and_preview(text: str, empty: str = "Empty note") -> tuple[str, str]:
     else, and a card that ran on into the next paragraph read "Catch-up with Lena · We agreed to c"."""
     own = extract_title(text) if text else None
     if own:
-        return own, remove_title(text)
+        return embeds_named(own), remove_title(text)
     first, _, rest = strip_properties(text or "").strip().partition("\n")
+    #: A note opening with an embed is called what it embeds, as everywhere else (L-ui-modernisation-9200).
+    if embedded := embed_only(first):
+        return embedded[:TITLE_CHARS], rest
     name = _clip(first)
     if rest.strip() and len(name) <= TITLE_CHARS and re.search(r"\w", name) and not _NOT_A_NAME.match(first.lstrip()):
         return name, "" if _clip(rest) == name else rest  # a sketch note: the caption, then its picture named by it

@@ -20,16 +20,17 @@ from __future__ import annotations
 
 import hashlib
 import re
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 
 from tessellate.ai import common_words, promises_dated, promises_deeds, promises_doubt, promises_guess, recognise, tag_stem
 from tessellate.core import text_memo
 from tessellate.core.calendar_words import WEEKDAYS_LOWER
+from tessellate.core.lazyre import LazyPattern, lazy_compile
 from tessellate.core.note_marks import FENCE
 from tessellate.core.sentence_end import NOT_ABBREVIATED
-from tessellate.entry import task_lines
+from tessellate.entry import properties, task_lines
 
 MINE = "mine"
 THEIRS = "theirs"
@@ -127,8 +128,22 @@ _GAVE = (
 )
 
 
-def _rx(pattern: str) -> re.Pattern[str]:
-    return re.compile(pattern)
+#: Every pattern here that is compiled on its first use, for `make_ready`.
+_LAZY: list[LazyPattern] = []
+
+
+def _rx(pattern: str) -> LazyPattern:
+    """Compiled on first use, or by `make_ready`: these fifty were 240 ms of the import the first page waits behind."""
+    made = lazy_compile(pattern)
+    _LAZY.append(made)
+    return made
+
+
+def make_ready(rest: Callable[[], None]) -> None:
+    """Compile every pattern now, with a pause between them for a page that asks (`api/app.py` `_warm_code`)."""
+    for pattern in _LAZY:
+        pattern.compiled()
+        rest()
 
 
 #: The sentences that make a promise: (side, pattern, how the thing reads). The first that fits is the reading, so
@@ -238,6 +253,8 @@ _NOT_A_DEED = frozenset(
 _NOT_SAID = re.compile(r"^\s*(?:>|#|\||```|~~~)")
 _MARK = re.compile(r"^\s*(?:[-*+]|\d{1,3}[.)])\s+(?:\[(?P<box>[ xX])\]\s+)?")
 _SPLIT = re.compile(r"(?<=[.!?;])" + NOT_ABBREVIATED + r"\s+(?=[\"'“‘(]?[A-Z0-9])")
+#: "@Ines Varga" is Ines Varga; an address ("a@b") is not a name.
+_AT_NAME = re.compile(r"(?<![^\s(“\"'])@(?=[^\W\d_])")
 _EMPHASIS = re.compile(r"\*\*|__|`|\[\[|\]\]|(?<!\w)[*_](?=\w)|(?<=\w)[*_](?!\w)")
 #: Where the thing promised stops: a reason or a second thought is not part of it.
 _CLAUSE = re.compile(r"\s*(?:[;:()]|,? (?:because|since|so that|so we|so I|but|although|though|unless|(?:even )?if|when|once|which|and (?:then|also|I|he|she|they|we))\b|,(?= )).*$", re.IGNORECASE)
@@ -436,6 +453,9 @@ class _Reader:
     def _sentence(self, sentence: str, *, listed: bool, box: bool | None, at: int) -> None:
         said, before = sentence, len(self.found)
         self.written = self._dated.of(said)
+        #: On a task "@Sam" says whose it is (promises_owned.py), unless the line speaks for itself: "I will send @Sam ...".
+        if box is None or sentence.startswith("I "):
+            sentence = _AT_NAME.sub("", sentence)
         #: A known name written small is read as the name, at the same length, and quoted as it was written.
         if self._small:
             sentence = self._small.sub(lambda m: m.group(0).title(), sentence)
@@ -839,4 +859,6 @@ def read_note(
     said before each edit, for the sentences added since; `guesses` are the keys of those the person marked as guesses."""
     if not content or not (guesses or _WORTH.search(content) or promises_guess.worth(content)):
         return []
+    if end := properties.block_end(content):  # its properties are facts, not sentences; the lines keep their numbers
+        content = "\n" * content.count("\n", 0, end) + content[end:]
     return _Reader(content, written, known, versions, guesses).read()

@@ -31,9 +31,9 @@ from tessellate.entry import people_names
 
 STRUCTURAL = ("type", "prop", "links", "rel", "entity")
 #: `key<op>"a value"` is one token (2026-10-10): a property's value with a
-#: space in it, as a card's and the graph panel's value chips write it.
+#: space in it, as a card's and the graph panel's value chips write it. A key with a space is quoted too.
 _TOKEN = re.compile(
-    r'(-?)(?:(\w+):)?(\[\[[^\]]{1,120}\]\]|"[^"]{1,200}"|[^\s"=<>!]{1,60}[=<>!]{1,2}"[^"]{1,200}"|\S+)'
+    r'(-?)(?:(\w+):)?(\[\[[^\]]{1,120}\]\]|"[^"=<>!]{1,60}"[=<>!]{1,2}(?:"[^"]{1,200}"|[^\s"]{1,200})|"[^"]{1,200}"|[^\s"=<>!]{1,60}[=<>!]{1,2}"[^"]{1,200}"|\S+)'
 )
 _OPERATORS = ("!=", ">=", "<=", "=", ">", "<")
 
@@ -46,6 +46,11 @@ def _split_compare(text: str) -> tuple[str, str, str] | None:
         return None
     op = next((o for o in _OPERATORS if text.startswith(o, at)), None)
     return (text[:at], op, text[at + len(op):]) if op else None
+
+
+def _compares(rest: str) -> bool:
+    """False for a key alone in quotes, whatever is in it."""
+    return not (rest.startswith('"') and rest.find('"', 1) == len(rest) - 1)
 
 
 @dataclass(frozen=True)
@@ -71,7 +76,8 @@ def parse(raw: str) -> list[Term]:
     for match in _TOKEN.finditer(raw or ""):
         negate, kind, rest = match.group(1) == "-", (match.group(2) or "").lower(), match.group(3)
         if kind == "prop":
-            compare = _split_compare(_unwrap(rest)) if not rest.startswith('"') else None
+            #: A quote opens the key's own quotes (`"raise with"=...`), or holds a key alone.
+            compare = _split_compare(rest.replace('"', "", 2) if rest.startswith('"') else _unwrap(rest)) if _compares(rest) else None
             if compare:
                 key, op, value = compare
                 terms.append(Term("prop", _unwrap(value), key.strip().lower(), op, negate))

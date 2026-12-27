@@ -711,7 +711,7 @@ function dashGlanceFacts({ reminders = [], goals = [], stats = null, entries = [
       : upcoming.when >= now
         ? `${name(upcoming.entry)} at ${time(upcoming.when)}`
         : `${name(upcoming.entry)} was at ${time(upcoming.when)}`,
-    go: n ? { entry: upcoming.entry.id } : "meetings",
+    go: n ? { meeting: upcoming.entry.id } : "meetings",
   };
 
   //: Null when the stats read failed: "Nothing to file" would be a claim.
@@ -794,7 +794,7 @@ async function renderDashGlance() {
   };
   host.replaceChildren(
     ...facts.map((fact) => {
-      const run = typeof fact.go === "object" ? () => flashEntry(fact.go.entry) : press[fact.go];
+      const run = fact.go.meeting ? () => openMeetingSheet(fact.go.meeting) : typeof fact.go === "object" ? () => flashEntry(fact.go.entry) : press[fact.go];
       const tile = quickLinkButton({ icon: fact.icon, label: fact.label, hint: fact.hint, run });
       tile.classList.remove("quick-action");
       tile.dataset.glance = fact.id;
@@ -1372,22 +1372,6 @@ function wireDashDensity() {
   applyDashDensity(dashDensity(), { persist: false });
 }
 
-//: **A tile's highlight** (INBOX 589, the owner: "only the new note link
-//: widget is a different colour. should the one in the first position be
-//: highlighted by default with the option to highlight the others other
-//: colours too??"). The key a tile is painted with: a choice the person made
-//: (`dashboard_quick_tints`, tile id to "accent", "none" or a
-//: `CATEGORY_PALETTE` key; set from the tile's menu while arranging) wins;
-//: without one, the first tile is the accent and the rest are plain. By
-//: position, not by name: whatever is put first is where the eye starts, so
-//: New note moved to third is no longer the row's suggestion. "" is plain.
-function quickTintKey(id, index, tints) {
-  const chosen = tints && typeof tints === "object" ? tints[id] : undefined;
-  if (chosen === "none") return "";
-  if (chosen === "accent" || Object.hasOwn(CATEGORY_PALETTE, chosen ?? "")) return chosen;
-  return index === 0 ? "accent" : "";
-}
-
 //: A tint key as the colour CSS mixes from, and the colour its icon takes:
 //: the accent's icon is `--accent-text` (the accent itself is a fill colour
 //: and can sit under 3:1 on the card), a palette hue is its own icon, since
@@ -1395,7 +1379,9 @@ function quickTintKey(id, index, tints) {
 function quickTintColours(key) {
   if (key === "accent") return ["var(--accent)", "var(--accent-text)"];
   const hex = CATEGORY_PALETTE[key];
-  return [hex, hex];
+  if (hex) return [hex, hex];
+  //: A colour of the person's own: the tile's wash is it, and the icon the shade of it that reads in the mode.
+  return [key, window.readableTone?.both(key) || key];
 }
 
 function quickLinkButton(link, tint = "") {

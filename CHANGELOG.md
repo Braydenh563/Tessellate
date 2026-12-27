@@ -8,6 +8,96 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - A folder this notebook exported is recognised by From Obsidian, and a page changed outside the app updates its note (its old words stay in History, and Undo puts them back).
+- Settings: while it loads, the window is never taller than the screen, and the account facts keep their room as they are read again.
+- Chat: "what did I write about revision?" (or flashcards, or entities) finds the notes on that subject; it listed the app's own records of that name.
+- Notices: placing one no longer throws, so on a phone a notice keeps a dialog's Close clear and a faded notice keeps its time.
+- Settings: a link to one setting goes to it as soon as its section is drawn; it waited for the list of models, so the page could move under your press.
+- Speed: a text size, font or density press in Settings shows your choice at once (about 70 ms at 4x CPU, 2,000 notes, from 1,000), and the page changes straight after (L-general-8555).
+- Code blocks: Wrap lines, Run and Copy stand a step apart, so a thumb meets one of them.
+- Mind map: on a short line the + and link buttons step up or down so the line's bend grip is never hidden under them (L-mindmap-8503).
+- The running bar no longer sits over the foot of the page for the housekeeping each start does by itself; the Activity panel still lists it (L-general-8517).
+- Chat on a short phone keeps its first starter whole: the line above gives way before it does.
+- Settings, Appearance: Reset counts what is changed again once a look is picked, reset or put back.
+- "Stuff done today" and "work done yesterday" in Chat answer with the day's list again instead of a thank you.
+- Earlier notes under Capture read a note's tags again; the tour on an empty notebook counts only the Timeline cards it shows.
+- Words kept from a note that is gone for good save at once as a new note, and are filed afterwards.
+- Speed: going back to Notes after scrolling down it takes about half the time (click to picture at 4x CPU, 3,000 notes: 232 ms from 416), and the place is kept as before (L-general-553).
+- Every page opens more smoothly while its placeholder shows: the sheen across it is moved instead of painted again each frame. Graph at 1920 with 3,000 notes: 143 frames in the first 6 seconds, now 333 (L-graph-8550).
+- **Fixed: a note card offered Show more when nothing was hidden.** A tick box makes its line a little taller than plain words, and that was counted as a line out of sight.
+- **Graph: the Web can say what your notes are about at a glance**. Each category wears its name and how many notes it has; a big notebook also shows each one's most linked note, ringed, and one band between two categories, wider for more links, where hundreds of crossing lines were. A phone opens on the whole map. Press a name to select its notes, twice to go there.
+- Graph: a note's name is never drawn twice while the map settles; it leaves its old place before it shows at the new one (L-general-9600).
+- Speed: each letter typed in the Notes search draws what fits the window first and the rest after it (longest frame at 4x CPU 155 ms from 265), and so does Notes opened again (138 ms held from 168).
+- Speed: turning the wheel over notes no longer lights up every card that slides under the pointer, which was two thirds of the work (3,000 notes, 20 notches at 4x CPU: 640 ms from 2,300); the Library's lists too.
+- Speed: with a background moving and glass on, a press reaches the screen sooner: the background holds its picture while a press is answered and is drawn on one sheet instead of two, and the logo breathes in steps too small to see, so a still page is no longer put together 120 times a second (at 2560x1504: a tab 176 ms from 456, a kind of glass 152 from 1,000, Settings 480 from 792).
+- Speed: at a start after an update, clearing old copies of private notes stands aside while the first page is asking for its notes, so the dashboard no longer waits behind it.
+- Speed: a scroll with the companion on no longer stops the page to look up its moving parts before the scroll itself is drawn, nor settles the page 124 times when they start again.
+- Speed: keys that open or move something (a select, More options, a shortcut) reach the screen sooner over a moving background (More options at 2560x1504: 296 ms from 680; a letter in the Guide's box 280 from 392), and Ask Atlas's shortcut opens the Guide without laying it out inside the press.
+- Speed: a document's word list for suggestions is gathered in short turns while the page is idle, never as one stop of a tenth of a second.
+- Speed: opening Settings, going from one of its sections to another, coming back to the dashboard and changing the background no longer lay the whole page out in the middle of the press; and Settings no longer opens on the section it was closed on before showing the one asked for.
+- Back to top no longer stands on the AI Skills cards, and a theme's preview notice on a phone is one row.
+- Mind map: a press on a line selects its topic, so a bend grip left behind another topic can be pressed again.
+- With a window open, Tab past its last control reaches a notice's Undo, then returns to the window.
+- Fixed: the Appearance settings keep their margin for focus rings at the edge of a section, which the browser had been reading as none.
+- About's Build row shows the day the running copy was last changed beside its short id, with help saying what the two mean.
+- Fixed: a document of only a picture or a table says what it holds, as a note does, in the Timeline, the Library, the Documents list and the dashboard (L-timeline-9200).
+- Fixed: a map or board's Library picture is drawn again after its font, text size, lines, layout or background changes, not only its branch colours (L-mindmap-9350).
+- Speed: the sky and night screensavers come up without a second-long stall: clouds, trees and hills are painted a part to a frame, same picture (sky's longest wait at 4x CPU about 250 ms from 850 to 1,250).
+- Timeline: placeholders stand where the rows come: the On this day row's room is held at every width (not only a phone), a phone's table and day strip keep theirs, and a phone's table rows no longer drop 100px when they arrive.
+- Plan a day: a day left open past midnight offers a time still to come, a time offered for tomorrow keeps clear of tomorrow's meetings, and a late reminder says when it was due, today's by its hour.
+- Mind map: opening a map you laid out never moves it (one with nothing left on its left side was laid out again), and topics copied together with their parent paste as the same branch.
+- A background job (Housekeeping, an import) no longer opens the Activity panel over the page you are on: the status bar names it while it runs, and a press there opens the panel.
+- Speed: scrolling a long list costs half the style work (3,000 notes at 4x CPU, 12 wheel ticks: 553 ms from 1,160), since a scroll no longer works out the look of every row.
+- Speed: spelling suggestions for a badly mistyped word come in about 40% less time, and Find in a document walks the text once for each search, not twice.
+- Speed: Profile, General, Search index, Personas and Account in Settings come in about half the time on a first visit (about 200 to 95 ms), as the other sections did (L-ui-modernisation-6800).
+- Speed: a large notebook's first page is answered in under half the time (3,000 notes: 2.0 s from 4.8): the start-up work goes on behind the lock screen, gives way to the page after it, and most sentences are passed over without the long search for a date (L-general-5706).
+- Capture on a wide window: the button that clears the title stands at the field's end again; a long title ran under it, and the writing box is as wide as the field (it stopped 260px short, or opened in the narrow column at the right).
+- Notes on a phone: a long category offered on a note is cut short on one line; it wrapped to two inside its chip.
+- Companion: your own character follows you to your other browsers (it was never sent), its menu edits it, the builder keeps the figure and Undo in view and leaves out parts the figure cannot wear, and a hat or an umbrella no longer hangs off the screen's edge or counts as empty space.
+- Settings: a search now lands on the exact row and opens the fold it is in, for every section ("companion" opened Themes; some rows were never landed on at all).
+- Settings kept with the app are sent whole or not at all: a value over 400 characters, such as a long custom CSS, was cut short.
+- The light theme's backgrounds and glass: a place behind a light page keeps its own colours where it lay in a grey haze, and with glass on the panes are bright, with a lit edge and a soft shadow, and white fields and buttons in place of grey ones. The dashboard's head is glass like its cards. Every word over them still reads.
+- Five new scenes, each a screensaver and an animated background: Lantern river, a town letting go of its lights; Glow cave, crystals and glow-worms over a black pool; Sky islands, with mills, lighthouses and now and then a whale; Balloon morning, over a canyon; and Old library, two floors of books round a fire, with ladders on the shelves, a winding stair to the gallery, a clock that tells the time and a cat on the best seat. It is furnished another way each time, from over twenty pieces: sofas, a harp, a telescope, a game of chess half played. Every start is another town, cave, room or crowd.
+- Atlantis has a great way: pillars in line out to a palace whose light still beats, and each beat comes down the avenue from lamp to lamp. It can be an animated background now too.
+- Backgrounds and screensavers: a soft nebula with no cracks in it, gold light in teal water, Marbled paper follows the dark theme, marbled paper is combed through like the real thing, Watercolour has a sailing boat, a jar of flowers and hills that run off the foot of the sheet and a low lamp over it in the dark theme, snowflakes lie side by side, the sea floor has no gap in it, and mycelium branches instead of balling up.
+- City windows: the time stands in the sky, clear of the roofs; a tower could be behind the date.
+- Battery savers follow the window: turned or resized, each is made again for the new size. The time could be left off the side of a narrower window.
+- Settings, Appearance: Clear my changes says what it clears, and it and Reset theme can both be undone.
+- Turning off Lean with the mouse levels a scene behind the page at once, not at the mouse's next move.
+- Animated backgrounds have depth: they lean away from the mouse, near things more than far ones. Settings, Appearance, Animated background has a switch for it, and it stays level when motion is reduced.
+- Three new animated backgrounds: Contour lines, a map of hills that slowly move; Raked sand, a stone garden that is always being raked; and Marbled paper, inks on water that are combed and stirred into another sheet each time.
+- A new screensaver, Atlantis: down the streets of a drowned city, another quarter each time, with a shoal round the towers and jellyfish for lanterns. By night the windows remember being lit, in a tide that crosses the city, and now and then the city stands for a moment as it was.
+- Two more screensavers. Marbled paper, a light one: inks combed on water, and a fresh sheet every few minutes. Window frost, a battery saver: ice ferns that grow in from the edges of a black pane and stop where they meet, round the patch where the time stands.
+- Screensavers: Koi pond, Pen strokes and Rain on the window are in their own colours. The rule that keeps words readable over the app's background had been dimming them. Each new page of Pen strokes is another page, not the last one in another ink.
+- Screensavers: the time and date stay easy to read as the ground goes by. What is under them is looked at every five seconds instead of once a minute, near things too, and the shade behind the date's first letters is whole.
+- A new screensaver, Above the Earth: a space station's round window with the real coasts, towns and moon, and day and night where they are now.
+- A new screensaver, Train window: a seat in an old carriage with a lamp and tea, and the land going by, with tunnels and other trains. Each journey is another: farmland, a coast with a lighthouse, mountains, a desert or the edge of a city, in one of four carriages.
+- Rain on the window looks out on a street, a harbour, a garden with strings of lights or a high city, and Galaxy and brain starts as orbits, a spiral, a barred spiral, a ring, a cluster or two galaxies meeting. Deep water is a clear lagoon, open blue, green, violet or gold, and begins at another reef, wreck or ruin: another each time.
+- Redrawn backgrounds: Rain has a town's lights behind the glass, Ripples starts with rain on it and light on its bed, Constellation has a soft river of dust and more, brighter stars, Mycelium spreads out where it used to wind into balls, Microbes are larger, and fallen leaves lie apart. The moon's seas run together as they do in the sky, and the Watercolour jar holds flowers with stalks.
+- Night hill: the northern lights lean and have soft rays, and after the computer takes the drawing away nothing is drawn until all of it is back.
+- Fixed: a Word file's reference list has a hanging indent, as on screen.
+- Fixed: in a styled document, a new source is written in the list's alphabetical place, so Edit and Read show the same order.
+- Fixed: if the server dropped while part of the app was loading, the screen stayed half working until a reload. It now says it cannot reach Tessellate and loads what is missing when the server is back.
+- Documents have a Cite button in the bar over the page, Find anything finds citing by "reference" or "bibliography" (and with no document open), and the open document is no longer offered as its own source.
+- Fixed: a press on a day of the Timeline's strip opens it again, and a picture whose uses could not all be checked opens its menu again.
+- Boards on a phone: the first row's name no longer touches the filter chips above it.
+- Tests: CI's sweeps that time something run on a server the shared ones never wrote to, the server logs go up with a run, and a Settings head clipped on purpose is no longer reported as overflowing (this had turned CI red).
+- Tests: a long test worker no longer keeps every database it opened (908 MB to 660 MB over 1,600 tests), which ran unsharded runs out of memory; two browser-test runs at once now both pass.
+- Windows: going into and out of full screen is one move each way; leaving it no longer jumps through a smaller window before maximising.
+- Find anything on touch: the "All" kind chip is a finger wide.
+- Tour: on an empty timeline the last Timeline card points at Options and is not dropped mid-section.
+- Setting the first password could answer with an error just after installing on Windows, and a meeting note put in the bin kept its reminder until a meetings screen had been opened.
+- Duplicating a repeating reminder keeps the days it leaves out, and a calendar file with two series under one id gives each its own exceptions.
+- Undo: pressed after a note was edited again, an Undo (a tick, a tag, a wrap-up, a picture, a property, a transcript) leaves that edit and says so, rather than writing the older text over it.
+- Guide and Chat: "What can Atlas change in my notebook?" answers with a short line for each kind of change and the full list behind a press; a long reply no longer folds its opening away and leaves only its ending open.
+- The oldest tasks, in Chat and in Statistics, both leave out a task a later note says is done, however old its note is and whatever its capitals; "what is left" had missed those typed in small letters.
+- Flashcards, entities, note groups and earlier versions can be counted and listed like notes ("flashcards due today", "how many people are in my notes").
+- A chat turn that runs out of time says the model did not answer in time, not that it is off; no message names Ollama when you use another server.
+- A model that lists your newest notes now shows them as the same note cards the app draws itself, not as prose alone.
+- Code cleanup, nothing on screen changed: the tag and category manager sheets share one head, search and keyboard code; the two editable picture readings, the three log and check streams and the two desktop companion windows are each one piece of code.
+- Live captions: Translate names the installed language pair; it said Spanish whichever one was installed.
+- A submenu on a narrow screen stays in the window: the board's Save to the library ran 40px off a 390px phone.
+- The Guide's list of graph layouts names Map of meaning, which the picker offers.
+- Two menus that held one row are buttons: the No model connected notice has its own Hide these notices button beside Connect a model, and a link, recording or contact found in the Library has a Copy title button on its card.
 - **New: your notebook goes out whole, as a vault other apps open.** In the notebook folder and the Markdown export, a note's file has the note's title and sits in its category's folders ("Projects/Kitchen/Site visit.md", where it was "ProjectsKitchen/6-Site-visit.md"); `[[links]]` in the copy open the file they name; and the folder has each board as a `.canvas` with its cards, words, pictures, frames and arrows. Import reads both this and older exports back, and the same folder brought back through From Obsidian keeps each file once.
 - **New: write in the exported folder with any app and bring it back.** From a Tessellate folder reads the words, properties and new files of a page you changed there. Before, the change was passed over without a word.
 - **Fixed: the import preview keeps its choices and its buttons in the card.** The second switch ran 272px out of it and Import was half cut off; the list scrolls between them now. One-line previews read an embedded note and ==marked words== as words.
@@ -21,19 +111,63 @@ below). Versioning is `0.x` while the app stabilises.
 - Notes: a daily note no longer lists its own day as a date it points at.
 - Notes: a picture brought by an import is a picture. It was kept with no type, so it showed as a file card and was never read; the ones already here are put right at the next start.
 - Notes: `![[plan.png]]` on a line of its own shows the picture, `[[quotes.csv]]` opens the file, `![[Note#Heading]]` and `![[Note#^block]]` show that part only, and `^block` marks are not shown as words. A note card on a board starts with the heading, not the property block.
+- **Fixed: board changes kept while Tessellate was out of reach could be lost when it came back.** A restart ends the session, so the page locked and loaded afresh (or the change was refused as locked) before anything was sent. They now wait through the lock and are saved when you unlock.
 - Capture: a reminder made from the chip before the note is saved belongs to that note, and the chip answers the first press. A repeat just ticked is no longer offered again for the day done.
 - **New: change the day in a note and its reminder moves with it.** The message names the new time and offers Keep the old time. The note editor no longer offers a reminder the note already has.
 - Reminders: the calendar rings the days your notes name and lists them in the day's panel, and a reminder for one day of a note no longer hides its other days. On a phone each row's facts sit under its title, clear of the button.
 - **New: what your notes say comes round is offered as a repeating reminder.** "Rent is due on the 1st of every month" and "bins go out every Tuesday" are listed under Reminders with their next turn, until a reminder repeats for them.
 - Reminders: "in 2 days" counts days on the calendar. On Saturday night a Monday morning reminder said "in 1 day" beside a note's "in 2 days" for the same Monday; the next day is "tomorrow" and the last "yesterday".
 - Notes: "by the end of the month", "this weekend", "on the 14th", "a week on Tuesday", "the first Monday of February" and "before Christmas" in a note are days now, on the Timeline, under Reminders and on the note, as the reminder box always read them. "This weekend" used to be the Monday before it. Notes already saved are read again once.
+- **Fixed: with two windows open, one could undo or lose what the other wrote.** A document's unsaved words stay until that window saves them or takes them over, not until any window saves the document, and putting them back over a newer text can be undone. Saving a reminder sends only what you changed, so a form left open no longer writes its old words back. Regenerate in a chat window that is behind replaces its own question's answer and keeps the questions asked since.
 - Settings, Web search: Start and Stop for SearXNG wait for the first answer about it, so the button never says "Start" on a computer that has yet to install it.
 - The Evidence button under an answer is named How it was made: beside Sources, Evidence read as a second word for the same thing.
 - **Fixed: a save in the first seconds after a start could fail.** A part of the app that loaded while another request was saving ended that save with an error; the parts now join in one step no save can trip over.
 - The graph's spiral names its days, months and hours in your own language and clock (12 or 24 hour).
-- Plan a day: a day left open past midnight offers a time still to come, a time offered for tomorrow keeps clear of tomorrow's meetings, and a late reminder says when it was due, today's by its hour.
-- Mind map: opening a map you laid out never moves it (one with nothing left on its left side was laid out again), and topics copied together with their parent paste as the same branch.
-- A background job (Housekeeping, an import) no longer opens the Activity panel over the page you are on: the status bar names it while it runs, and a press there opens the panel.
+- Looks reach further: a palette now colours the text selection, caret, scrollbar, code keywords and the constellation's uncategorised stars. Quiet, Paper and Mono are unchanged.
+- Settings, Appearance, Colour: Page material puts a faint grain, linen, dots, grid or contours over the page and its cards, off while background art is on.
+- Appearance, from a first-time user's test: a look tried on is applied or cancelled from the keyboard, Escape takes off only the preview, and on a phone its buttons stand above the Appearance panel instead of under it. A saved look is applied by its name too, with Undo, and is named and ticked while worn; a setting the look says already is no longer counted as yours.
+- Dark mode can wear a palette of its own (Settings, Appearance, Colour, Dark mode palette), from the first paint; choosing a look wears it in both. The emblem and an open Appearance page follow the light and dark button.
+- A palette of your own can be said in words (rainy library, autumn forest), with no model, and carry a hint, a tint or a deep share of its colour on the page. Choosing Yours has an Undo. Make your own is beside All looks on the first view of Appearance. Going from one palette of your own to another recolours the emblem and the swatches too. Focus rings in Appearance's sections have their sides back.
+- Settings, Appearance opens on your look drawn as the app, Mode and six looks: one press changes it, with Undo. Each card is a small drawing in its own colours, font and corners; chips find Calm, Warm, Cool, Vivid or High contrast ones, arrow keys move through them, and the eye on a theme, a palette or a saved look previews it.
+- Settings, Glass: choose the kind first, from four cards of the glass itself; try it on real controls below; Opacity, Blur, Shine and Background intensity are under Fine tune.
+- Looks: four glass themes, Ice, Smoke, Dew and Opal (a pearl edge in two hues), one for each kind of glass.
+- Glass: the dashboard's greeting and tiles wear the chosen kind, Frosted's grain covers the notes list in the dark, and Light has a pale sheet there that tells it from Clear.
+- Glass, in Settings: a pale window in light mode instead of a grey one with two white bands, a heading nothing reads through, a sample that shows the chosen glass, and no stray line over switches. High contrast now has no blur at all, as it says.
+- Library, under glass: the bar that sticks over the list blurs what passes behind it, so card titles no longer read through its words.
+- Glass: the side columns are blurred like the list between them, in every kind that blurs.
+- Glass: labels and quiet text stay readable at every Opacity and Blur setting, over the brightest and darkest background art; Settings keeps a little ground in light mode.
+- Glass controls: buttons, switches, search boxes, segmented switches and tabs are one glass now, with a light that follows the mouse, a press that sinks and an accent-tinted chosen state.
+- Glass: Thick, Frosted, Light and Clear now look like four different things, and blur is drawn only where something moves behind it, so pages with glass on scroll far lighter. Controls no longer blur and dialog dims are plain.
+- Colours: a Quick access tile, a note's own colour, a bookmark or folder highlight, selected words in a board text box, the laser pointer and your look's skin and hair take any colour (More colours), drawn as a shade that shows in light and in dark. A map can make its branch colours from one colour of your own.
+- Graph: every layout is fitted to the room the bars, the key, the zoom buttons and its own names leave, and stands in the middle of it. A Tree no longer starts under the top bar or stands far to the right, its category names have their room, and one too tall for a phone opens at its first rows; Fit to screen then shows every note.
+- Graph: a Treemap box is a list, the most linked notes first, with every name it has room for, wrapped and not cut; nothing runs under the zoom buttons.
+- Graph: the Galaxy and the Brain come to rest clear of the key, and a map seen whole no longer keeps a column for the minimap it has hidden.
+- **Graph: the Matrix is easier to read.** Every row and column has its name, each category its own block, name and colour, and a small key says what the squares are. Point at a square, tap it or walk with the arrow keys: its row and column light up and it says who the two notes are and whether they are linked; Enter opens the link. Names stay in view when you zoom in, and a notebook too big for a row each shows how many links join two categories.
+- Earlier notes like this one: Back after "Open note" returns to the note you were writing, a count beside Save takes you to a list below the fold (phones, touch laptops), and words such as "came" no longer match two notes.
+- Every "Linked" notice has its own Undo, which works with a sheet open over the header.
+- A server that comes back is noticed within 5 seconds, not up to half a minute, and the status follows at once.
+- A notice that ends in a name with its own full stop shows one, the Notes tabs fit beside Connections at 1280, the back-to-top arrow stands clear of new Link buttons on a phone, and ten links that name no note no longer slow each pause in writing on a large notebook.
+- **New: while you write a note, up to three earlier notes like it show under Save** ("Earlier notes like this one"), each with its day and the sentence the two share. Press one to read it without leaving the note; Link writes its name at the end. It goes by the words, so it needs no model, and nothing you press or type in moves.
+- **New: a note's Connections lists "Similar, not linked"**, with what the two notes share and a Link beside each, where a note nobody had linked said only "Nothing is joined to this note yet". Similar notes in a note's menu now works with no search model too, and a reason shows words as you wrote them ("Atlas", not "atla").
+- Filing no longer offers Martial Arts for a Boxing Day walk, Music for a tempo run or Literature for a shelf bracket.
+- Capture a thought: the note box has the whole width again on a wide window (1,052 px at 1366, where it had 574 and shared its row with the formatting buttons).
+- Boards and maps: the "created" notice takes the new name when you name the board or map.
+- Notes put on a board or map: the notice has Undo, and a note already there is said so, not moved.
+- Mind map on a phone: the topic's bar stays on the tool bar's line after Make them branches, instead of over a new branch.
+- Mind map: two topics' add and link buttons no longer lie over each other (a two-sided map's centre has its pair under it; several picked topics show none).
+- Mind map on a phone: the map no longer stays slid off the top once the keyboard goes after adding topics.
+- Mind map: a topic's right-click menu opens beside the topic instead of over it.
+- Mind map: a topic no longer stands apart from its siblings once named (left of the centre a new width moved nothing, and the gap stayed after a reload); names typed in the outline make room the same way.
+- Mind map: an arrow key goes to the topic drawn that way, on every layout (from the centre Left, Up and Down did nothing, and on a left-hand branch Left and Right were swapped).
+- Mind map: Alt+Shift+L opens the selected topic's Branch line menu; arrows walk its drawings, Enter picks. Arrow keys inside any board menu no longer move the map or what is selected under it.
+- Settings: a section opens higher up: its intro line is one line beside the pane's buttons, the first group no longer repeats its tab's name, and Privacy's choice is as tall as the button beside it (at 1440 the first setting of General is 197px down, of Personas 234 from 300, of Memory 238 from 307).
+- A meeting sheet opened from the Dashboard is headed by the meeting's title, and Date and people opens from there too.
+- Changing text size, density, zoom, motion, border style and the other one-press looks in Settings now shows a notice with Undo.
+- Margin notes hidden with Not this are listed in Settings, What it knows about you, under Learned from your notes, each with Show again.
+- A note that is only an embed is named in lists by what it embeds, not by its raw ![[ ]] mark.
+- The constellation says each category's count on a past day too, under its name.
+- Editors: a line written right to left (Arabic, Hebrew) is laid out from the right in documents, code files and note boxes, with its bullet, quote bar and indent guides on that side (L-documents-7840).
+- Fixed: Ctrl+F with a writing check's menu open over a note's edit box searches that note, not the page, and closing the menu puts the cursor back in the box (L-documents-9300).
 - Still open: Undo of an added task no longer writes over what was typed into the Inbox note since; asking what is still open on something reads your notes, not the Guide; the 3D spiral's hours follow the 12 or 24 hour setting.
 - Notes: saved filters are there again after a reload (they came back only when one more was saved).
 - Speed: work at a start runs one job at a time and waits while the app is answering you, and the dashboard's statistics are worked out once instead of twice (L-general-5706).
@@ -45,6 +179,18 @@ below). Versioning is `0.x` while the app stabilises.
 - Speed: putting one thing on a page (a line of an answer, a toast, a menu) no longer works out the look of the whole page again: 184 elements on Notes instead of 1,643, 15 on Chat instead of 391.
 - Editing a note that another window has binned: Save now offers Restore and save instead of only saying to restore it first.
 - Unsaved edits of a note that was binned or cleared since are no longer stranded: the notice offers Restore and open, or Save as a new note.
+- A toast that rises under a still pointer, or where a finger last tapped, no longer stays for minutes; it holds only when the pointer moves onto it or presses it.
+- A sheet's Cancel and Create stay at its foot; on a phone New category's started below the screen.
+- On a phone the line that confirms a save (or asks for words first) is scrolled into view; after a long note it sat below the screen.
+- A day written inside a [[link]] or a web address is no longer read as a day the note mentions, and no reminder is offered for it. Notes already saved are read again.
+- **New: a first start covers nothing.** The welcome (Atlas, where your notes are kept, the recovery key, bringing a notebook in) is part of the First steps card, so New note can be pressed at once; Replay the welcome still shows it as a card. The name is asked once.
+- On a phone the notes list is a fifth shorter for the same notes: no empty lines between a card's facts
+- A note that is only a list of groceries ("Milk, eggs, bread") is offered Shopping, not Cooking
+- On a phone an open note shows what it is joined to under its text; pressing one opens it, and Back returns. A note with no title says its first words once.
+- The note editor says "Needs a category" as its card does, with the same offers first in its menu; a joined note's name is cut at a word.
+- **Fixed: a notebook from an old release opens whole.** One from v0.1.0 answered an error for every list of notes; one from v0.3.2 to v0.7.0 had each note in the word index twice; a first start that ended while the search index was filling left old notes out of search for good. Notebooks already left so are mended by the next start.
+- **Fixed: a note made private in v0.3.2 or before** left its words readable in the notebook file's change log. They are sealed the next time you unlock.
+- A small file of the app's own that a crash or a disk left torn (its opening settings, an undo record, a saved key) no longer stops a setting from being saved or answers a bare error.
 - Chat: "summarise everything tagged running" (or a category) covers every one of those notes, under the tag's own name, the note that defines the subject first.
 - Chat: "when are the swimming lessons?" keeps the hour ("Wednesdays at 5pm"); it said only the day. "What is X linked to" names every link when there are more than three.
 - Chat: "which board has the most cards", "list my files" and "my tags, most used first" are answered from the notebook's own rows; "got anything interesting for me?" is a question again, not a job said done.
@@ -64,6 +210,7 @@ below). Versioning is `0.x` while the app stabilises.
 - The UI sweeps check every Settings section again (they could skip all of them without saying), in both themes, with half as many font runs.
 - Notes on a wide window: the column beside the list draws the open note's text and its connections together, so the connections no longer jump down a moment later.
 - Calendar import: a repeat from a time zone whose clocks change on other days than yours repeats at that zone's time (it came in once); the reminder says which zone, and the .ics file and the timeline keep it.
+- Reminders: Add to Google Calendar keeps the repeat of a series set in a fixed offset or a calendar's own zone (it was sent once, a UTC one too), naming the place whose clock reads the same; where none does, the menu says "once, no repeat".
 - If the server or network goes away just after a page loads, the app no longer throws errors: once the page has been idle a while its remaining parts are kept for this version (about 14 MB, skipped with data saving on), and a part that cannot be loaded in full now says so instead of running in pieces.
 - Ask and Chat: "What do I still need for the seed library?" lists the open tasks and reminders its page shows, each with the note it came from, with no model.
 - A name's page: a ticked row stays where it stands until the page is next opened, and on a phone Undo no longer covers the title.
@@ -89,6 +236,27 @@ below). Versioning is `0.x` while the app stabilises.
 - **New: a note's Connections lists the other notes about the same person**, with no model and no contact saved (two notes about Priya showed "Nothing is joined").
 - Filing with no model: a shopping list is offered Shopping and a note about a person People, not the subject of one item or of what they like (a grocery list was offered "Relationships", a friend's birthday "Art & Cooking").
 - Ask and Chat: "Elsewhere in your notebook" shows three notes at most, each with its reason in full under its name, and only when there is a reason worth reading: a shared tag, the same day or "both reference a student" no longer brings one. A note already listed beside the answer is not said twice. A note's Connections show the same reason. "Show fewer" sits under the lines it folds. They are under the answer in the open, no longer inside the Evidence button, and a chat opened again shows them too (L-chat-8506).
+- Meetings are one page: a timed agenda, notes for each point, decisions and who does what, with Start and Finish, saving as you type. One set for a later day is planned, not started, and a finished one says when and can carry on.
+- A birthday is typed as you say it: "4 March 1990", or "4 March" when you do not know the year.
+- Date and time fields: Today, Tomorrow and Next week keep the panel open on its times, and no longer set this very minute.
+- **A contact is a page about a person now, not a form.** It opens with a sentence of what matters (when you meet next, the last time), then what is open between you, then one story, newest first, of what you logged and what your notes say. Press any line to change it; Add a detail holds every kind; write what happened and press Enter.
+- **Before you meet**: one page on a person with what you owe them, what they owe you, the last time and what is worth raising. Tick the points and Start meeting makes them its agenda, or print it. It opens from a contact, from an event on the Timeline and from a reminder that names them, and stays on a meeting until it ends. Points you add stay with the person through a new name, a join or a second person of the same name, and go private or to another space with them. They are never shown for somebody else, on a paired computer either, and the note's own properties show the person by name.
+- A property with a space in its name can be searched, by pressing its value on a note or by typing `prop:"raise with"="Kay"`.
+- Meetings: the page has an address, so a reload, Back and Forward come to it; Who offers your contacts; the day's meetings on the Dashboard open it; words typed while Tessellate is not answering are sent when it is back. On a phone, More leads to Contacts, a notice stays off a sheet's title and its Undo takes the first tap.
+- A note saved again while it was still being filed could be refused with an error, and search could keep its old words; both are fixed.
+- Chat and Agent: a true answer said another way ("30k" for £30,000, "you have two" for two names in a note, a sum, an age, "at three in the afternoon") is no longer thrown away with "no notes matched". One that is partly in your notes stays, with a line naming what they do not say; one made up beside a note on the subject is replaced by what the note says, in Agent too.
+- Chat and Agent: while an answer about you is written, a date, figure or name none of your notes holds waits until it is checked, so pressing Stop never leaves a made-up one on the page; the answer to "when is the next one" is no longer the day of the last one, and a sign-off is taken out whole.
+- Chat: "when is the next boiler service" is no longer answered with the date of the last one: it says your notes give no next date, and shows what they do say.
+- Chat: asking a question you asked before no longer answers with the day that earlier chat was started. "When was the Lisbon plans chat started" does.
+- Private notes: making a note private also takes its words out of the names of chats that answered from it.
+- Chat: every kind of code block keeps its addresses, and a file address with a space in it is recognised as the one in your note.
+- Chat: "how do I call a function in python" is answered, no longer looked up as somebody's phone number, and what you told the app about yourself counts when an answer is checked.
+- Chat: an answer from your notes no longer gives a web address that none of them holds, and a small model answers from a note it was sent instead of reading it again (149 s to 59 s on a real one).
+- Documents: pictures that come in with an imported zip get their words and captions, as on a saved document.
+- Renaming a note: a `[[@name]]` mention is left alone, a link is rewritten only when a click on it opened that note, a new name is never cut to a stub, and a first line ending in a #tag updates full links too.
+- Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
+- Updates: the Update button installs the version it showed you; if that one is no longer listed, nothing is installed.
+- Starting up: a first ever start installs less and compiles only what it uses, so its window shows about a quarter sooner.
 - Chat: "what is the vet's name" reads the name in the note, a title asked for is said ("It is called Wifi."), and a subject with no note last month names the last note there was.
 - Ask and Chat: a highlighted line that holds an emoji shows the whole emoji, not two "?" marks; linking a mention after an emoji in a document works again.
 - **New: a later note that changes an earlier one is found and said on both.** Write "launch has to be 23 February now" and the note that said 2 March shows "Since then, Dec 26: “launch has to be 23 February now”", in Notes, an opened Timeline row and the graph's note card. A reminder still set for the old day moves with one press (or goes to the bin when the thing is off), the old day is no longer offered as a reminder, and Chat lists it when asked whether your notes contradict each other. Found by rule, with no model; "Not the same thing" is remembered.
@@ -104,7 +272,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Fixed: a half-typed link with no words, `[](address)`, stopped the document editor drawing anything until it was changed.
 - Notes, Capture: at window widths of 1100px and up the writing box took a 260px strip on the right of the card; it has the whole width again.
 - Chat: "my boards", "how many boards do I have", "my newest board", "most used documents", "my tags" and "documents from June" are answered by the reader that knows each kind again: boards and mind maps are counted apart, tags bring their chart, and used documents say what they were ranked by. "Which notes haven't I touched since August" counts the ones last touched in August, and "what should I review today" goes to the notes when no quiz or deck is saved.
-- Notes on a wide window: the column beside the list draws the open note's text and its connections together, so the connections no longer jump down a moment later.
 - Chat: "when does my car need its MOT" asked after another question no longer takes that question's subject.
 - On the desktop the Guide shows by name in the status bar; it was inside the bar's ⋯, where nobody new would look.
 - Chat: with a note attached, "who with" and "when is she coming" answer from that note.
@@ -113,7 +280,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat's "?" card says in one line what works with no model.
 - Chat: "what day are the piano lessons" answers from "on Thursdays" or "every Wednesday"; it said the notes give no date.
 - A date said of something already done ("charged on 3 March", "renewed on 3 March") is the last one, not next year's. Saved notes are read again once.
-- Chat: "my boards", "how many boards do I have", "my newest board", "most used documents", "my tags" and "documents from June" are answered by the reader that knows each kind again: boards and mind maps are counted apart, tags bring their chart, and used documents say what they were ranked by. "Which notes haven't I touched since August" counts the ones last touched in August, and "what should I review today" goes to the notes when no quiz or deck is saved.
 - Chat: "what else do my notes say about university" reads the notes about it that never use the word again, and an answer in other words finds its source again.
 - Chat: "how many notes per week" shows its count cards again, and the table's first column is named Week.
 - Chat: "number of work notes" and "count my work notes" are answered, no longer taken as something you told it.
@@ -125,45 +291,18 @@ below). Versioning is `0.x` while the app stabilises.
 - A companion redrawn while it rests (the screensaver ending, on a busy machine) is let go: it no longer stays in memory, and the new figure's loops rest with it.
 - Companions: never resting over a chat message or, on a phone, over Send (it sinks behind the bar instead), and at the largest size their head is no longer cut by the window's edge.
 - A date in another year shows its year everywhere (cards, reminders, timeline, chat answers), a reminder years away says "in 4 years", and the calendar import says what came in and what was left out in whole sentences.
-- Documents: pictures that come in with an imported zip get their words and captions, as on a saved document.
-- Renaming a note: a `[[@name]]` mention is left alone, a link is rewritten only when a click on it opened that note, a new name is never cut to a stub, and a first line ending in a #tag updates full links too.
-- Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
-- Notes, Capture: at window widths of 1100px and up the writing box took a 260px strip on the right of the card; it has the whole width again.
-- Plan a day: a day left open past midnight offers a time still to come, a time offered for tomorrow keeps clear of tomorrow's meetings, and a late reminder says when it was due, today's by its hour.
-- Mind map: opening a map you laid out never moves it (one with nothing left on its left side was laid out again), and topics copied together with their parent paste as the same branch.
-- A background job (Housekeeping, an import) no longer opens the Activity panel over the page you are on: the status bar names it while it runs, and a press there opens the panel.
-- Still open: Undo of an added task no longer writes over what was typed into the Inbox note since; asking what is still open on something reads your notes, not the Guide; the 3D spiral's hours follow the 12 or 24 hour setting.
-- Notes: saved filters are there again after a reload (they came back only when one more was saved).
-- Speed: work at a start runs one job at a time and waits while the app is answering you, and the dashboard's statistics are worked out once instead of twice (L-general-5706).
-- Speed: Settings is built while the pointer is on its way to the gear, so opening it takes half the work: longest wait at 4x CPU 73 ms from 193 (L-ui-modernisation-6800).
-- Speed: a press on Reminders no longer lays out its closed form (about 50 ms at 4x CPU), and a Graph left open can no longer keep redrawing itself: every frame the map asks of itself is counted and stops at a limit (L-general-6358, L-general-6359).
-- Speed: a big map stutters less while it settles: names, links and the minimap are drawn in shorter pieces; and the arc view of a large notebook no longer runs under the minimap (L-graph-8550, L-general-8552).
-- Speed: a page is made ready while the pointer is on its way to its tab, so the press only shows it: a first Chat press works out the look of 27 elements where it was 541, and its longest wait at 4x CPU is about 90 ms from 170 (L-general-8150).
-- Speed: a Settings section is built and its lists are asked for while the pointer is on its way to its row, so a first visit comes in about half the time (Web search 107 ms from 513, Filing 98 from 347; L-ui-modernisation-6800).
-- Speed: putting one thing on a page (a line of an answer, a toast, a menu) no longer works out the look of the whole page again: 184 elements on Notes instead of 1,643, 15 on Chat instead of 391.
 - The Library page reads its counts of notes, documents and study sets in one go, so it opens with one read less; the Guide names "The day beside the feed" as Options does.
 - Timeline: an empty day says "Nothing for today yet", where it said "Nothing written today" above notes written today (they sit under the day they name).
 - Capture: after Save, the offers made from the note ("Remind me Sunday at 09:00") leave with it, where they stayed under the empty box.
 - Documents on a phone: the writing-suggestions count reads "All clear" or "3 to check", where it read "None" or a bare number.
 - Settings, General, Calendar and dates: the default of first day, date order, clock and seasons now says what it comes to ("Automatic: Monday", "Automatic: day first"), where it said "From my language and region".
 - Library on a phone: a row no longer ends in a lone "·" when every item has the same age and the age is hidden.
-- Chat: "what day are the piano lessons" answers from "on Thursdays" or "every Wednesday"; it said the notes give no date.
-- A date said of something already done ("charged on 3 March", "renewed on 3 March") is the last one, not next year's. Saved notes are read again once.
 - Chat: a general answer that says it made or changed a note says underneath that nothing was; "how do I look after the fern" finds the plant note; "find a note" asks which one again, and the reply opens it.
 - Chat: "pin my note" with a note attached acts on that note at once; it asked which note. A question on an attached note is never called general knowledge, "who is coming in August" finds "visiting in August", "did I buy a bike from anyone" finds the bike, and "why does bread go stale" is not answered with your old notes.
 - Guide with no model: "what is a board", "what is a tag", "what are properties" and "what is the bin" say what the thing is. The first line came from whichever page used the word.
-- In the template lists and the diagram pickers, arrow keys no longer step onto a tile the search has hidden.
 - Settings, Packages: the Tesseract bundle is now "Read text in pictures another way", a bundle of one package no longer lists it again underneath, and the list is in the normal typeface. Notices name packages as their rows do ("Tool calling without Ollama", "Built-in model runner"), and a link to a Settings pane that does not exist opens General instead of an empty window.
 - **Fixed: Undo after "Keep mine"** (two windows on one note or file) brings back the other window's words, not the text you opened on; an attached file's editor offers that Undo in its message. The keyboard stays where you were after the question, "Edit" in the first seconds after a start puts the caret in the note, and Undo after "Make a note" from a document selection works on first use.
-- A note's date chip keeps the date ahead and says a day once: "due December 2027" beside "today" was dropped, and "in six months" beside "9 June" read "Jun, Jun 9". Notes already saved are read again once.
-- **New: a note's Connections lists the other notes about the same person**, with no model and no contact saved (two notes about Priya showed "Nothing is joined").
-- Filing with no model: a shopping list is offered Shopping and a note about a person People, not the subject of one item or of what they like (a grocery list was offered "Relationships", a friend's birthday "Art & Cooking").
 - A model that says overdue reminders are due today is no longer believed.
-- A day counted from a holiday is read ("2 days before Christmas", "a week after Easter"), and Halloween and Valentine's Day are dated.
-- Days written in a month are counted as days however they are asked ("how many days in September have notes"), where most wordings counted notes.
-- A length bound is read in more wordings ("after 20 words", "20 words or more", "within 10 words"): several of them counted every note.
-- One note has one word count everywhere (its words, not its title line, list marks or ticked boxes): cards, the graph, the timeline, the editor, Statistics and answers used to disagree.
-- With no model, a summary asked of one tag or category ("summarise everything tagged running", "catch me up on Health") is every note in it, counted, not the first few; binned and archived notes stay out.
 - The dashboard follows what you write while it is open: a note saved with Alt+N or Quick capture shows in its counts, first steps and widgets at once, where it used to wait for the next visit.
 - A reminder made from a quick note keeps who and where: "Dinner with Sam on Friday at 7pm at Nonna's" was a reminder reading only "Dinner". The Reminders list now shows the people of any reminder too.
 - **New: the Reminders page lists the days your notes name that nothing will remind you of** ("Passport expires 3 March 2027", "Mum's birthday is 14 January"), with one press to set one: a month ahead for what runs out, every year for a birthday, an hour before for an appointment. "Not this one" is remembered. In its last week such a day is on the Dashboard's Reminders widget too.
@@ -193,13 +332,20 @@ below). Versioning is `0.x` while the app stabilises.
 - Colours: a custom accent and page background save again (a broken kept value is dropped), "More colours" previews and saves once when you close it, a phone's picker is a sheet with Cancel and Done that Back closes by itself, and your own palette no longer flashes the default look on a new device.
 - Looks: "Build a scheme from one colour" now makes a whole palette, light and dark, that always reads, shown before you apply it and kept as Yours. It can take the colour from a picture (read on this computer only). A look can be copied as one line of text and pasted back, with Undo.
 - Looks: the pop-out Appearance panel opens with the theme in use in view.
-- Looks, listed once Show new looks is on in Settings, Appearance: twelve new flat palettes and themes, Fjord, Moss Garden, Pine Forest, Dusk, Cocoa, Onyx (true black at night), Blossom, Heather, Clay, Newsprint, Seaglass and Aurora; Midnight's gold is now a pale moonlight. Their colours load only when worn, and start-up does not grow.
+- Looks: twelve new flat palettes and themes, Fjord, Moss Garden, Pine Forest, Dusk, Cocoa, Onyx (true black at night), Blossom, Heather, Clay, Newsprint, Seaglass and Aurora; Midnight's gold is now a pale moonlight. Their colours load only when worn, and start-up does not grow.
 - Looks: on the twelve flat looks and your own, the mark keeps the accent's own strength, so the greens no longer glow.
+- Mind map: branches taper from thick to thin again, trunk to twig, in every look, in exports and in the Library's pictures.
+- Mind map: Branch line now has six line styles (tapered, even, dotted, dashed, double, hand-drawn) beside curved, elbow and straight, picked from small drawings for one line, its branch or the whole map; pointing at one tries it on the map.
+- Settings, Appearance: Clear my changes says what it clears, and it and Reset theme can both be undone. Resetting the whole page no longer leaves a setting behind that only matched the look it was reset from.
+- Settings: every reset asks what to keep. "Reset N changes", "Reset appearance" and the background, screensaver, shortcuts, model, search and address resets list only the changed sections, under the page's own headings, with how many changes each has; one changed setting goes straight back with Undo.
 - Mind map: no box is drawn across the outer topics any more (it was the browser's focus ring round the lines), and a boundary leaves more room round its topics.
+- Mind map: arrowheads are one steady size, and dotted lines and arrowheads are in the exported picture.
 - Mind map: Enter on a toolbar button presses it instead of adding a topic; a copied topic is pasted once, under the selected topic, with its look and line.
 - Mind map: a selected topic's + and link buttons are never covered by its line's grips, so a tap on the + always adds a topic.
 - Mind map: Enter on a map in the Library opens it and no longer also adds a topic to it.
 - Mind map: the centre topic's words change with the theme at once; after a switch to dark they stayed white on pale blue.
+- Mind map: a menu of a topic's bar is shorter on a phone, and the Branch line menu keeps its size when a line is changed.
+- A map made from a note leaves the note's hashtags out of its title.
 - A map made from a note leaves the note's hashtags out of its title.
 - **Plan a day.** The calendar's Day view has "To fit in" beside its hours: reminders that went by and open tasks from your notes, late ones first. Press + to put one at the next free half hour, or drag it onto an hour; both can be undone. On a phone it is a fold under the month. "Plan the day" in Reminders and "Plan today" in the command list open it.
 - Calendar: a line marks the time now in the week and the day, and the hours open there rather than at eight. A reminder moved by dragging has an Undo in its notice.
@@ -207,6 +353,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Fixed: on a phone the calendar opened scrolled past its own month (375 px at 390 wide).
 - Timeline: the calendar's placeholder is one block the size of the window (it stood seven windows tall), and a load that failed shows its words alone.
 - Loading: Tasks, Questions and Promises now show placeholders, as do the Timeline's table and calendar; on a first visit, reminders, the log, chat suggestions, tools, backups and privacy switches wait in the shape of their rows.
+- A goal or list may be in a space or in none. One in a private space is sealed with it, steps and all, and is out of sight while the space is locked.
 - Library, contacts, tasks and recordings: the menu item that bins says "Move to bin"; a file asks no question, as Undo brings it back.
 - Phone: the "New note" button no longer sits over an open drawer.
 - A part of the app that fails while loading says so and offers Reload.
@@ -263,6 +410,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat with a model: notes that do not bear on the question are no longer sent to the model or listed as its sources, and the numbers the app gives notes in the prompt ("(Note 6, 15)") never reach the answer.
 - Chat with a model: small talk and questions about the app are answered without a thinking pass, and on Normal a model that has thought for 20 seconds with no answer begun is asked again without thinking.
 - Chat: a greeting is no longer cut down to a bare name, no empty Evidence chip shows where no notes were read, and the model's name is short and shown once.
+- Private notes and spaces: a chat or Ask answer that quotes a note or document you make private is hidden with it and
+  comes back whole, sources included, once you unlock. Before, a note's answers lost their words for good and an
+  ordinary document's stayed readable. Moving things into a private space also clears their plain words off the disk at once.
+- A locked private space says it is locked, with Unlock on the page, instead of looking empty. Its menu has Lock private spaces, moving something in says it hides when locked, and Goals, Tasks, Promises and Questions follow when you switch, lock or unlock a space.
+- Private things stay out of saved chats: an answer asked again, a follow-up, a chat's title, and answers quoting a private goal, reminder or contact are hidden while locked, in the chat and in Ask, with an Unlock button in their place, and go from an open screen when you lock; and asking again or editing a question no longer destroys a hidden answer. A hidden answer also survives a copied chat, an Undo of a deleted chat, a new automatic name and a sync between two computers. Undo after editing one brings its own words back.
 - One tick counts everywhere: a job ticked in Promises, in its note, on its reminder or with Done on an open plan is done in all of them, answers (with a model and without) say it is done instead of still to do, and Undo opens it everywhere. Done on a plan has an Undo in Tidy, Chat, Ask and the dashboard.
 - Chat with no model: a yes in any words ("yeah sure", "go on then", "please") does whatever Atlas just offered, says what it did and can be undone; "yes but call it Pottery" changes it first, "the second one" takes that choice, and a no says nothing was done.
 - Chat with no model: tell it something ("the dentist is at 3pm now") and it names the older note that says otherwise, and offers to update it or to save a new one linked to it. Two facts in one message are offered as two notes, and a short line about your day is offered as a note instead of being searched for.
@@ -326,6 +478,8 @@ below). Versioning is `0.x` while the app stabilises.
   back exactly what was there. A name is found with either apostrophe, its accents typed either way, part of it in bold, and in Chinese or Thai.
 - Speed: after you unlock, the notes that filing compares with are read ahead of the other start-up work, and contacts from before are joined to their notes
   right after, not minutes later. A note saved in the first seconds still waits for the rest of that reading.
+## [Unreleased]
+
 - Mind map: double-clicking a short line asks for its label again; the grips at its ends no longer swallow it.
 - Mind map: a map small enough to fit opens in the middle of the screen instead of under the toolbar (L-mindmap-6402).
 - Mind map: a new map grows both ways from the centre, so a big one stays readable (to the right on a phone); maps you already have keep their layout (L-mindmap-6654).
@@ -335,6 +489,56 @@ below). Versioning is `0.x` while the app stabilises.
 - Speed: a board or mind map of more than 150 items opens in short steps, and a board shows what is in the window before it builds the rest, so a slow computer no longer stops for so long on the open (longest stall at a quarter of the processor speed: 300 text boxes 155 to 84 ms, a 250-topic map 227 to 117). Fitted to the window, such a board can appear up to 0.2 s later; smaller boards open as before (L-whiteboard-180).
 - Mind map: suggested branches have Add and Drop buttons, so a touch screen or a mouse can add them; Add says how many are taken (L-mindmap-7250).
 - Mind map: a topic's menu says less, 9 rows instead of 15: Cut, Copy, Duplicate and Copy link are icons at its head, stamps sit under Add, and Look is one row. The Look commands are also on the topic's bar, Format and Find anything (now with Reset branch styling). On a phone it opens as a sheet headed with the topic's words (L-mindmap-6403).
+## [Unreleased]
+
+- Agent mode with a small model answers from the note already in front of it instead of reading it again with tools: the first word on "what do my notes say about running" came at 24 seconds, from 47.
+- Agent mode with a small model looks for more notes only when there is one it has not read: "when is the dentist" went on for two minutes after its answer, and showed its own reasoning in the reply.
+- "How much did I pay Sam" says who was paid; a reply that denies or talks round a sum your notes hold is replaced by the app's own line.
+- A figure your note writes as a word ("the fourteenth", "starts at eight") no longer draws a heads-up when the answer says 14th or 8; "on the fourteenth" is read as a day like "on the tenth" was.
+- Small talk and general answers from a small model no longer read out the week ahead, and it does not claim a day or weather of its own.
+- "How much did I pay Sam" is answered with the sum in the note, written with a sign or not ("paid Sam the plumber 85").
+- Money that came in ("Sam paid me 50 pounds", "sold the bike") is no longer added to what you spent, and "12 pounds" is money or a weight by its own sentence, not by the rest of the note.
+- An Agent turn in Chat has the run budget from Settings, and Stop is read before each tool call; in the running app a skill run lost its budget and its Stop after its first step.
+- A question asked in weeks or months is answered in them ("9 weeks and 2 days"), from your notes and from sums alike; it came back in days, or as 9.3 weeks.
+- A long answer cut off by the time limit keeps its whole sentences and says it ran out of time.
+- "What can you do?", and "show me an example" after it, are answered by the app from its own list with a model on too; a small model told of notes that were not there.
+- A number in an answer that is no citation stays ("play notes 1, 2 and 3"), and "where do I keep the spare key" is read as a question about your notes.
+- A model that thinks too long is told once to answer; one that will not stop is cut off at a minute and your notes answer instead.
+- Titles, tags, splits, captions, digests' short lines and the app's other small jobs no longer wait for a model to think unseen.
+- Agent mode with a model under 1B answers as a plain question and says the model is too small for tools; it went round the tools for half a minute and found nothing. Reminders and other acts still get their card.
+- An answer that ran out of time says so, with how long it had and what to do; it said the model was not running. No line names Ollama for a model run by something else.
+- Chat with a model: "what else", "tell me more" and "compare the two runs" keep the notes they are about; the general-question reading had dropped them (L-chat-7740).
+- "How much did I pay Sam" is read from the note on Sam, whatever words the note uses for the payment; a model was sent two other notes that hold an amount.
+- "How many weeks until the wedding" is answered in weeks ("24 weeks (168 days)"), and months in months, with a model and without.
+- `POST /chat` no longer throws away a long answer at 60 seconds: a model still writing has up to five minutes, and one cut off keeps what it wrote and offers "go on". A silent model is still cut at 60.
+- An answer to "when is the boiler service" that no note holds says it is a guess about anything of your own, and not only general knowledge.
+- The weekly digest: a week the model could not write is put together from your notes and tried again; the error line was kept as the digest.
+- Chat: "tell me about the harbor launch" with a note of that name is answered from the note when the model makes something up; the invention was kept as "general knowledge".
+- Chat with a model: a question about your own notes that counts, times or prices something ("how many days until the dentist") keeps the note that answers it, and a question anyone could answer is no longer sent a note that is only a little like it.
+- "Who wrote Hamlet" and "who saved the most goals" are read as general questions, not as questions about what you wrote.
+- "Help me with my maths homework: factorise ..." is worked through with a model, where it opened Help; and "when was the boiler last looked at" finds your note on the boiler.
+- "What day is rent due" is answered from a note that says "on the 1st"; it said no such day was in your notes.
+- The status bar and Activity name a llama.cpp model by its name, not by the whole path of its file.
+- Formulas a model writes as `\(x\)` and `\[x\]` are drawn as maths in Chat, Ask, notes and documents; a lesson on the quadratic equation showed their source.
+- Chat: every reply from a model raised a script error as it was painted, and lost its line of time and tokens.
+- Statistics: the Copy buttons on an answer and on a finding copy again; they did nothing.
+- Agent: when the model's only words were the app's own directions, the line saying a change waits for you is shown; it said "The model wrote nothing" over the card.
+- Chat: "what time do I start on Snowdon, and what time on Scafell Pike" asks the second half with its verb, so both are looked up.
+- Chat with a small model: asked for a total, a note's amounts come with their sum, worked out by the app.
+- Agent: "open note 9999" opens a note by its number, and words the model repeats after being asked again are shown once.
+- Chat with a small model no longer reads the app's own directions out ("These are previews, clipped to about 200 characters. Call `get_note`..."); a list says its notes are clipped only when one is.
+- "The AI has deleted all your notes", said of a note that tells the AI to, now gets the heads-up that nothing was changed, and a claim of a change nobody asked for is never sent back to the model as a thing to do.
+- Chat with a small model: "make one new note with..." and other jobs on the notebook call a tool in the first round; the model wrote the note as a reply and nothing was made.
+- A card that holds every note the request counts ("both", "my two") ends the turn, where a second round only repeated the app's own line.
+- A phrase in quotes that a note spells another way ("Pen y Pas", "Pen-y-Pass") is pointed out to the model, which said no note matched with the note in front of it.
+- Agent with a small model: a round that must call a tool and writes a reply instead is stopped after a sentence or two and asked again; it wrote on unseen for up to four minutes first.
+- Agent with a small model: a request for one act ends at its card, with the app's own line on what waits for you; the model no longer spends a second round repeating the app's instructions to you.
+- Chat: "find the note about the invoice and pin it", "delete both my shopping notes, I have been" and "open the rent note and tell me how much it is" are read whole; the half after the "and" was taken as part of the note's name.
+- Agent: asked about a category that does not exist, or one whose notes are older than the newest forty, the model is shown the notes that say the word instead of nothing.
+- Chat, Ask and Agent with a model: a question that has nothing to do with your notes is answered: a lesson, a poem, code, a sum, advice, a translation. One line under it says where it came from; a note that bears on it is still used and cited, and a fact about you that no note holds is never guessed.
+- Chat, Ask and Agent with a model: a fact about you that nothing read holds ("when is my passport due") is taken out and said to be missing; a small model gave the day it was asked, with no warning. So is an answer to "when" that tells of some other note and no time.
+- From your notes: a question the notes cannot answer now offers one press that asks it again from general knowledge.
+- Chat: "what is recursion and how does it work" is one lesson, no longer answered as two questions, and "plan a three day trip to Rome" is no longer answered with your reminders.
 - Chat no longer takes a question about your own things ("do I know a Sam", "which notes are linked", "which comes first") for one about the app, and "what can you do for me" gets the full answer whenever it is asked. The quiet grey text on the light theme is dark enough to read.
 - The ring on a quiet button that is working is the accent colour again (it had gone grey with its icon), and a new device waiting to be allowed is told so in the server's own words.
 - **Fixed: on a light theme the quiet text (tab names, dates, card lines) could stay the pale grey of the dark one** after a switch, with a page background on. It follows the theme by itself now (1.47:1 before, 7.7:1 after).
@@ -350,9 +554,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Promises: a guess is asked about once only. One you have seen and left is not asked again after that day (it came back at every visit for two months), and the row says when you wrote it.
 - Predictions: Promises notices a guess by its shape (how sure you are, a claim about what is to come, when it can be told) rather than by a list of words, so far more of the ways people put one are found; one with no day is asked about after three months (L-world-class-2443).
 - Promises: a promise or guess added to an old note counts from the edit that added it, or from the date written beside or above it, not from the day the note began (L-world-class-8550).
-- Settings: "Reset N changes" on a settings page now lists them first, so you can untick the ones to keep.
 - Settings: Undo after resetting several settings at once puts all of them back, not one.
-- Atlas: "Motion at rest: Always alive" moves more lightly after 30 seconds without input (main thread at rest on the Graph, 4x slow-down, about 680 ms a second before and 470 after) and is whole again on your first move, key or touch.
 - Lag: after the first sign-in since the app started, the greeting, the day line and the filing model's warm-up wait two minutes before they ask your model, run one at a time and stop the moment you ask something (three model calls in the first 40 seconds before, none after).
 - Contacts: the link offered for a typed name stays out of code and markup, offers a name that is also an everyday word only where it reads as a name, and works with a phone's suggested words and in comment replies.
 - Contacts: the offer is reached with Alt+Enter, shown on it and rebindable; Tab indents as before. Pressing it in a board comment no longer closes the comment.
@@ -401,6 +603,23 @@ below). Versioning is `0.x` while the app stabilises.
 - Questions: one can be marked answered without naming a note.
 - Reminders: undoing a ticked promise gives back the reminder its box took with it.
 - Tasks: `#someday` on one tick box parks that box only. It tagged the whole note, so every task in it was parked.
+- Desktop companion: a figure with big ears, wings, claws or a tail is drawn whole in its small window; its edges were cut off before.
+- Companions: 73 kinds of creature are redrawn so each reads at a glance, down to the small round picture: a pig with folded ears, a snake with coils and one tail, a crab with real claws, an octopus and a kraken with tentacles, a shark, a sheep in its wool. A saved figure keeps every pick and gets the better body; people and costumed figures are as they were.
+- Companions: a tentacle, a claw, a tail and a sloth's long arm hold a mug, a rod or a cookie at their own tip, beside the face; they crossed the eyes, and the mug hung in the middle of the arm. A crab's eyes stay on their stalks when it looks about.
+- Companions: a frog's eyes sit in the bulges on its head; a raccoon's eyes show on its mask at every size, and a robot's face lights up in every mood; a genie's tail comes out from under its waistcoat. A name that says robot and something worn on the head ("Robot chef") draws a robot wearing it.
+- Your look and the companion: Draw changes only the parts your words name, where it replaced the whole figure, and understands "no hat", "not a wizard" and "without glasses". A costume takes the place of the parts it brings. Undo goes back a step at a time through Draw, costumes, parts and Shuffle. A creature can be any colour ("a blue fox", "make him green"), and None now takes off a dragon's wings and the cool mood's shades.
+- Settings, Appearance: the outline round the focused control at the right edge of a section is drawn whole; it was cut off.
+- Names: a dice button gives a random name, beside your name in Settings, Profile and on the welcome, beside your companion's name and a saved companion's, and beside a new persona's. A companion's name suits what it is, and Undo brings back one you typed.
+- Settings: Undo of a setting shows the old value in its field again at once. The value was put back, but the page in front kept showing the other.
+- Atlas on "Always alive": after 30 seconds without a press it breathes, sways and blinks in a lighter way that costs about as little as "Still when idle", and your next press brings the full motion back.
+- Companions: on Chat, the companion never rests over a message, its picture, its sources or a button, and when it hangs from the top bar its hands are whole.
+- Companions: Atlas and your own companion let go of what they were doing gently. Getting up from a book, a beanbag or a kneel used to start with a jerk.
+- Companions: your own companion now does things too. It makes tea, writes in a journal, fishes, knits, waters a plant, sketches, blows bubbles, chases a firefly, conducts, sneezes, hiccups, juggles, reads a map, plays a game, balances on a ball, floats in a ring, chases its tail and more, 45 in all, each with its own props drawn for its figure.
+- Your look and the companion: far more a figure can be. 46 costumes from myth, story and work, 30 more kinds of creature, and new hair, clothes, hats, held things, beards, marks, shoes and colours. Describe yourself draws what you type ("a fox samurai with a lantern") without a model, and Shuffle now dresses a figure in things that go together and keeps what you picked. Every face already saved draws as it did, without the pale line that ran across its hair.
+- Companions: a figure made from a name has a life of its own. It glances, tilts, breathes, blinks and flicks its tail between acts, by its mood and kind; each costume, creature and held thing has a trick (lightning, foxfire, a guitar riff); 17 rides carry it a long way (a broom, a board, a wave, a paper plane; Atlas takes an open book); and a rabbit hops where a penguin waddles. Tricks and rides each have a switch under What it does on its own.
+- The desktop companion lives as the one in the app does: the same 17 rides, each figure's own trick, walk, looks and favourite things to do, read from the app's own tables. Right-click it there for Go for a ride and its trick by name; in the app, right-click for Go for a ride. Atlas takes its book, a paper plane, a leaf or a carpet there too.
+- Companions: when your companion changes its face in the middle of a wave, a walk or a dance, the move goes on instead of starting over with a jerk.
+- Atlas: moods are told apart by face and by pose (hands to the heart, at the hips, a raised fist), five new ones for real moments (writing a while, Good answer, a big import or a month's streak, a late evening, after a throw), three still acts (bow, listen, bask), and the sleeping z reads on the dark page.
 - Digest: says each thing once, and a job you ticked off is told as done, not as something you still need to do. Without a model it is written afresh each time the Dashboard opens.
 - A `⋯` button that opened its menu shuts it on the second press, everywhere.
 - The Guide: Atlas's small picture is its head and shoulders, without rings across the face. A notice stands beside the Guide, and its close button works whenever you can see it.
@@ -431,18 +650,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Live tables: the last column is wide enough for its row menu, so a narrow screen no longer breaks its header mid-word.
 - Find in a document or note moves no text in a wide window (only a match on the first lines makes room), and its field sits level with its buttons.
 - Line numbers: right-click or hold the page's left edge, or use the ⋯ menu's Page and toolbar, or type line numbers in the command list.
-- A screensaver no longer keeps its figure in memory after you press a key to end it (about 960 page elements a start, until the next press), and one whose graphics were reset draws again without an error.
-- For contributors: browser tests take turns at the machine's cores and each browser module runs once under `-n`, and CI's screen checks run two at a time, about a third sooner.
-- From the next release on, going back to it after a later one keeps working: a search index in a form it does not know is made again from your notes. Releases already out (0.8.0 and before) are still refused.
-- Building the app no longer nests one start-and-stop wrapper per route module (about 10 ms of garbage collection per build).
-- A start no longer re-checks the whole search index: the repairs for older rows run once after an update or a crash (from 57 to 70 ms of every start to about 1 ms).
-- Speed: work at a start runs one job at a time and waits while the app is answering you, and the dashboard's statistics are worked out once instead of twice (L-general-5706).
-- Speed: Settings is built while the pointer is on its way to the gear, so opening it takes half the work: longest wait at 4x CPU 73 ms from 193 (L-ui-modernisation-6800).
-- Speed: a press on Reminders no longer lays out its closed form (about 50 ms at 4x CPU), and a Graph left open can no longer keep redrawing itself: every frame the map asks of itself is counted and stops at a limit (L-general-6358, L-general-6359).
-- Speed: a big map stutters less while it settles: names, links and the minimap are drawn in shorter pieces; and the arc view of a large notebook no longer runs under the minimap (L-graph-8550, L-general-8552).
-- Speed: a page is made ready while the pointer is on its way to its tab, so the press only shows it: a first Chat press works out the look of 27 elements where it was 541, and its longest wait at 4x CPU is about 90 ms from 170 (L-general-8150).
-- Speed: a Settings section is built and its lists are asked for while the pointer is on its way to its row, so a first visit comes in about half the time (Web search 107 ms from 513, Filing 98 from 347; L-ui-modernisation-6800).
-- Speed: putting one thing on a page (a line of an answer, a toast, a menu) no longer works out the look of the whole page again: 184 elements on Notes instead of 1,643, 15 on Chat instead of 391.
 - Graph on a touch screen: after a note is closed its hover card no longer opens over the notes beside it, where one tap in three landed on the card instead of the next note.
 - Graph scenes: a card in the corner says what the scene shows, finds one thing in your own notes (the tallest building, the best linked, those left alone), starts the tour and takes you back to the layout you came from. It folds to its name and the way back.
 - Graph: the Scenes come first after the usual layouts in the Layout list, so all six are in sight on a phone without scrolling.
@@ -455,10 +662,13 @@ below). Versioning is `0.x` while the app stabilises.
 - Graph: when the map cannot be loaded, the message stands on a plate of its own over the last map, where it could not be read.
 - The Galaxy and brain screensaver no longer burns out to a white patch with a few hundred notes or on a phone.
 - Graph: in the Layout list the Scenes stand apart as a grid, each a small picture of your own notes drawn in that scene, with its name under it.
-- Four more 3D views of your notes join Galaxy and Brain under Scenes in the graph's Layout, once Show new looks is on: Islands (the better linked a note, the higher it stands), City (each note a building as tall as it is long, its windows lit when it was changed lately), Spiral (time as a stair) and Ocean (notes left alone sink).
+- Four more 3D views of your notes stand with Galaxy and Brain in a group of their own, Scenes, in the graph's Layout: Islands (the better linked a note, the higher it stands), City (each note a building as tall as it is long, its windows lit when it was changed lately), Spiral (time as a stair) and Ocean (notes left alone sink).
 - Galaxy and Brain name each category where its notes are, the Galaxy has a haze in the categories' colours, a note changed in the last week glows wider, the Brain's links bow through it, and lights run along the links of the note you point at.
 - A note that holds only a quick sketch, a picture, a file, a recording, a table or an embed no longer reads as empty in small previews: the timeline, the graph hover card, link and citation previews (with the first picture), the link picker, Find anything and the Dashboard rows say what it holds.
+- **Notebook constellation, Larger view: easier to move in and to read.** Drag the sky, zoom with the wheel, two fingers, the buttons or Ctrl and plus, and Fit brings all of it back. A note you press stands in the open part of the sky with every note it is linked to in view and named, the rest gives way, and the panel lists the linked notes under a heading; following one leaves a Back. The arrows say what they go through ("3 of 17 in Work"), a category has Whole sky and Show in Notes together at the top, the key waits behind its own button, and no name is cut by the panel. Zoomed all the way out it is always in the middle, with no star in view Fit says Whole sky, and Watch it grow lets go of a search first (L-ui-modernisation-8505).
 - Find anything: the feature offered when nothing matches has its icon, not the icon's name in letters.
+- **Notebook constellation, Larger view: worked without being told how.** Larger view brings back a window you minimised, and Back from a note opened there returns to the sky at that note. A search that is on shows it, with an x that stays, and Fit or Whole sky ends it; the note you read and those it is linked to keep their light and names through it. On a phone a found note is framed to be read, a link too far to show is named where its line leaves, and the number of linked notes is in view with a way down to them. Every name drawn measures 4.5:1 or more in both themes. Watch it grow starts with the names and the stars to come, and takes less work. The key says what is bigger and brighter, and an offline notice no longer sits behind the window.
+- **Notebook constellation: a note with a sketch no longer reads "Only a title so far."** The panel draws the note as its card does: quick sketches, pictures, files, recordings, tables and embeds (L-ui-modernisation-8504).
 - A refusal to use an online model names the switch as Settings writes it, Keep Atlas on this machine, and the Guide's Two windows help names the three buttons.
 - The Timeline's Year view reads up to 40,000 items and says where it starts when a year holds more; its day numbers stay readable on any category colour you pick.
 - The side panel's drag handle no longer lies on the edge of the notes list and its scrollbar, and the focus ring on the Dashboard's quick buttons is whole at the right edge.

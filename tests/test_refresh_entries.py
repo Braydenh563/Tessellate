@@ -50,7 +50,7 @@ def test_the_named_paths_patch_rather_than_re_read():
         ("capture-save.js", "watchFiling"),
         ("note-cards.js", "binNoteWithUndo"),
         ("entry-card.js", "publishDraft"),  # moved with its only callers (boot gzip budget)
-        ("status.js", "pushEntryPutUndo"),
+        ("undo-kit.js", "pushEntriesPutUndo"),  # the one store every note Undo goes through
         ("selection-popup.js", "appendSelectionToNote"),
     ):
         body = _code(_function(file, name))

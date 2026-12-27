@@ -84,11 +84,47 @@ function wireCategoryDropTarget(li, category) {
 
 //: A property's value as a filter (the owner, 2026-10-10: "is it possible to
 //: add and customise the metadata a little more??"): `prop:key=value`, the
-//: value quoted when it has a space (query.py's `_TOKEN`), a [[note]] by name.
+//: key and the value quoted when they have a space (query.py's `_TOKEN`), a [[note]] by name.
 function propQuery(key, value) {
   const v = wikiLinks.name(value).replace(/"/g, "");
-  return `prop:${key}=${/[\s=<>!]/.test(v) ? `"${v}"` : v}`;
+  return `prop:${/\s/.test(key) ? `"${key}"` : key}=${/[\s=<>!]/.test(v) ? `"${v}"` : v}`;
 }
+
+//: **A list comes back as the rows that were on screen** (L-general-553): hidden with every row the window had built, 15
+//: where 8 fit and 40 once it had been scrolled, its next arrival styled and laid out all of them before it could be shown.
+//: The rows off screen keep their place and height and skip their contents (`contain-intrinsic-height`,
+//: 01-forms-settings.css), and are let back two a frame once the list is seen.
+windowRows.lead = (info, stays, root) => {
+  const waiting = new Set();
+  const away = new WeakSet(); //: the rows last seen off screen; one not reported yet is shown
+  const show = (li) => (waiting.delete(li), li.style.removeProperty("content-visibility"));
+  const eye = new IntersectionObserver((seen) => {
+    if (!root.checkVisibility()) return;
+    for (const { target, isIntersecting } of seen) {
+      away[isIntersecting ? "delete" : "add"](target);
+      if (isIntersecting) show(target);
+      if (!target.isConnected) eye.unobserve(target);
+    }
+  }, { root, rootMargin: "400px 0px" });
+  function see(live) {
+    for (const li of live) eye.observe(li);
+  }
+  function hide(live) {
+    for (const li of live) {
+      if (!away.has(li) || li.tabIndex === 0 || stays(li)) continue;
+      li.style.contentVisibility = "hidden";
+      waiting.add(li);
+    }
+  }
+  let framed = false;
+  function wake() {
+    for (const li of [...waiting].slice(0, 2)) show(li);
+    if (framed || !waiting.size) return;
+    framed = true;
+    afterFrames(() => ((framed = false), root.checkVisibility() && wake()), 1);
+  }
+  return { see, hide, show, wake, stop: () => eye.disconnect() };
+};
 
 //: **Cards is a gallery** (L-ui-modernisation-414, the owner 2026-12-12: "like the library view or smth ... a
 //: more gallery view instead of stacked vertically"). Where the list holds two `CARD_MIN_REM` cards it becomes a

@@ -20,5 +20,5 @@ def test_a_force_fit_does_not_balance_a_layout_it_did_not_fit():
 def test_the_treemap_frame_is_centred_in_the_free_map_and_leaves_no_corner():
     """Changed 2026-12-24: the box fills the width, and framed whole it hides the minimap, so no corner is kept."""
     layout = _text("graph-layout.js")
-    assert "whole ? gcFitInsets(gcTab, false)" in layout
+    assert "own ? gcFitInsets(gcTab, false)" in layout
     assert "gcWholeShift" not in layout + _text("graph-canvas-frame.js")

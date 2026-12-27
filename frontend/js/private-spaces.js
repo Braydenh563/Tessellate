@@ -11,8 +11,39 @@
 (() => {
   const state = { status: null, touched: 0, watching: false };
 
-  //: Locking or unlocking changes which notes the whole notebook shows, so the one full re-read is here.
-  const reread = () => loadEntries().catch(() => {});
+  //: Locking or unlocking changes what the whole notebook shows, so the one full re-read is here: the notes, the
+  //: chats' names, the tab on screen and the Notes sub-tab last shown (its goals and tasks stood after a lock).
+  async function reread() {
+    paintShut();
+    await loadEntries().catch(() => {});
+    await Promise.allSettled([loadConversationList(), refreshActiveTab(), showLazyNotesSection.again()]);
+  }
+
+  //: **A locked space says so** (a first-time tester, 2026-12-26): it read "0 notes" and "No goals yet", as an empty
+  //: one does, with no way in. Its reads are empty and its writes refused, so its page stands in for every tab.
+  function paintShut() {
+    const space = spacesCache.find((s) => s.id === activeSpaceId());
+    const shut = Boolean(space?.is_private && state.status && !state.status.open);
+    document.body.classList.toggle("space-shut", shut);
+    let page = $("space-shut");
+    if (!page && !shut) return;
+    if (!page) {
+      page = document.createElement("section");
+      page.id = "space-shut";
+      page.className = "empty-state";
+      page.setAttribute("aria-labelledby", "space-shut-title");
+      page.innerHTML = '<span class="empty-icon" aria-hidden="true"><i class="ph ph-lock-simple"></i></span><h2 class="empty-title" id="space-shut-title"></h2><p>Unlock it to see what is in it.</p>';
+      page.append(smallButton("ph:lock-open Unlock", "Unlock private spaces", unlock, false));
+      $("app-main").prepend(page);
+    }
+    $("space-shut-title").textContent = `${space?.name || "This space"} is locked`;
+  }
+  document.addEventListener("spacechange", paintShut);
+
+  //: Every word to the lock itself: open, still here, shut.
+  function tell(path, opts = {}) {
+    return apiJson(path, { method: "POST", ...opts });
+  }
 
   async function status() {
     state.status = await apiJson("/private-spaces/status", { silent: true }).catch(() => null);
@@ -29,7 +60,7 @@
         : "Your password opens every private space.",
       submitLabel: "Unlock",
       submit: (secret) =>
-        apiJson("/private-spaces/unlock", { method: "POST", body: JSON.stringify({ secret }), ownsAuthErrors: true }),
+        tell("/private-spaces/unlock", { body: JSON.stringify({ secret }), ownsAuthErrors: true }),
     });
     if (known?.pin) {
       $("lock-password").placeholder = "Password or PIN";
@@ -43,8 +74,11 @@
     vaultOpen = true;
     state.touched = Date.now();
     watch();
+    if (state.said) dismissToast(state.said); // "locked", with an Unlock no longer needed
     toast("Private spaces unlocked.");
     await reread();
+    //: The Unlock pressed went with the locked page: the keys go to the tab that came in its place.
+    if (document.activeElement === document.body) document.querySelector('#app-main > [role="tabpanel"]:not(.hidden)')?.focus({ preventScroll: true });
     document.dispatchEvent(new CustomEvent("private-spaces-open")); // words sealed under this lock come back (kept-words.js)
     return true;
   }
@@ -56,8 +90,11 @@
 
   async function enter() {
     const known = await status();
+    paintShut();
     if (known?.open) return watch() || true;
-    return unlock();
+    const opened = await unlock();
+    if (!opened) $("space-shut")?.querySelector("button").focus();
+    return opened;
   }
 
   //: The person's own input keeps them open, at most one report a minute;
@@ -70,7 +107,7 @@
       if (Date.now() - state.touched < 60e3) return;
       state.touched = Date.now();
       const was = state.status?.open;
-      const now = await apiJson("/private-spaces/touch", { method: "POST", silent: true }).catch(backgroundWriteFailed);
+      const now = await tell("/private-spaces/touch", { silent: true }).catch(backgroundWriteFailed);
       if (!now) return;
       state.status = { ...(state.status || {}), open: now.open };
       if (was && !now.open) return closed();
@@ -97,6 +134,13 @@
     }, wait ?? Math.max(1e3, state.touched + idle + 2e3 - Date.now()));
   }
 
+  //: The space menu's own way to lock before stepping away; one password opens them all, so they lock together.
+  async function lock() {
+    if (!(await status())?.open) return toastAction("Private spaces are locked already.", "Unlock", unlock);
+    await tell("/private-spaces/lock");
+    return closed();
+  }
+
   //: The one "private spaces closed" moment: every surface holding private words listens to
   //: `private-spaces-closed` (the open document goes, documents-save.js). Also from a 423.
   async function closed() {
@@ -106,7 +150,7 @@
     document.dispatchEvent(new CustomEvent("private-spaces-closed"));
     if (was === false) return;
     await reread();
-    toastAction("Private spaces locked.", "Unlock", unlock);
+    state.said = toastAction("Private spaces locked.", "Unlock", unlock);
   }
 
   //: Two answers and a way out: "Keep it private" is the default and holds
@@ -263,7 +307,7 @@
     api("/private-spaces/lock", { method: "POST", keepalive: true, silent: true, readOnly: true }).catch(backgroundWriteFailed);
   });
 
-  const ACTIONS = { edit, enter, unlock, askKeep, mount, save, closed, seen, export: exportSpace };
+  const ACTIONS = { edit, enter, lock, unlock, askKeep, mount, save, closed, seen, export: exportSpace };
   function privateSpaces(action, ...args) {
     return ACTIONS[action]?.(...args);
   }

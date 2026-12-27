@@ -106,7 +106,7 @@ def test_the_runs_that_time_nothing_share_the_box_and_the_rest_run_alone(tmp_pat
     sweeps.mkdir(parents=True)
     (tmp_path / "scripts").mkdir()
     shutil.copy(ROOT / "scripts" / "ci_sweeps.sh", tmp_path / "scripts")
-    (sweeps / "serve.sh").write_text("exit 0\n", encoding="utf-8")
+    (sweeps / "serve.sh").write_text('mkdir -p "$2" && echo "port $1" > "$2/server.log"\n', encoding="utf-8")
     (sweeps / "stable.txt").write_text("errors 9s\nfontmatrix 9s\nanimcost 9s\n", encoding="utf-8")
     stub = (
         "const fs = require('fs'); const name = require('path').basename(__filename, '.js');\n"
@@ -122,6 +122,10 @@ def test_the_runs_that_time_nothing_share_the_box_and_the_rest_run_alone(tmp_pat
     assert seen["fontmatrix", "start"][0] < seen["errors", "end"][0]
     assert seen["errors", "start"][1] != seen["fontmatrix", "start"][1]
     assert seen["animcost", "start"][0] >= max(seen["errors", "end"][0], seen["fontmatrix", "end"][0])
+    # Nor on a server they wrote to: in list order they ran first, and what they left broke later sweeps.
+    assert seen["animcost", "start"][1] not in (seen["errors", "start"][1], seen["fontmatrix", "start"][1])
+    # A 500 or a traceback is in the server's log, so it goes up with the sweeps' logs.
+    assert len(list((tmp_path / ".sweeps").glob("server-*.log"))) == 3
 
 
 def test_the_slices_split_the_runs_and_each_fits_the_job() -> None:

@@ -9,7 +9,7 @@ import re
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
-from tessellate.core import first_line
+from tessellate.core import first_line, task_line
 from tessellate.core.lookahead import Ahead
 
 if TYPE_CHECKING:
@@ -359,6 +359,15 @@ def join_blocks(text: str, strip=lambda line: line, limit: int | None = None) ->
     return "".join(out)
 
 
+#: The marks a line opens with, and a drawn table's or code fence's own lines.
+_LINE_MARKS = re.compile(rf"^(?:#{{1,6}}(?:[ \t]|$)|>[ \t]?|(?:[-*+]|\d{{1,3}}[.)])(?:[ \t]{task_line.BOX})?(?:[ \t]|$)|\|)+")
+
+
+def bare_line(line: str) -> str:
+    """One line's own words: its heading, list, box or quote marks off, its links and emphasis read."""
+    return strip_inline_markdown(wiki_plain(_LINE_MARKS.sub("", line.strip()))).strip()
+
+
 #: A picture's `|` options in its alt (`![A river|300|right](url)`): a width in
 #: pixels (or `300x200`) and left, centre or right. Not words.
 _IMAGE_OPTION = re.compile(r"\d{1,4}(?:x\d{1,4})?|left|centre|center|right|wrap", re.IGNORECASE)
@@ -461,10 +470,33 @@ def strip_bidi(text: str) -> str:
     return _BIDI_CONTROLS.sub("", text or "")
 
 
+#: A note, board, map or section shown in place (`unpictured` has taken the pictures and files).
+_SHOWN_IN_PLACE = re.compile(r"!\[\[([^\]\n|]{1,300})(?:\|([^\]\n]{0,200}))?\]\]")
+
+
+def _embed_name(match: re.Match) -> str:
+    """What an embed is called (L-ui-modernisation-9200): the words after its bar unless they are a width, else its
+    target without a block's id (shell-reminders.js `wikiLinks.unpictured`)."""
+    alias = (match.group(2) or "").strip()
+    return alias if alias and not alias.isdigit() else match.group(1).split("#^")[0].strip()
+
+
+def embeds_named(text: str) -> str:
+    """`text` with each `![[embed]]` as the name of what it shows, never the raw mark."""
+    return _SHOWN_IN_PLACE.sub(_embed_name, text)
+
+
+def embed_only(line: str) -> str | None:
+    """What a line that is only an embed of a note, board or section is called; None for any other line, pictures and files included."""
+    line = line.strip()
+    return embeds_named(line) if _SHOWN_IN_PLACE.fullmatch(line) and not FILE_SHOWN.fullmatch(line) else None
+
+
 def wiki_plain(text: str) -> str:
-    """Some text with each `[[link]]` replaced by the words it draws, bidi
-    controls dropped (it builds previews)."""
-    return WIKI_LINK.sub(lambda match: wiki_shown(match.group(1)), unpictured(strip_bidi(text)))
+    """Some text with each `[[link]]` and `![[embed]]` replaced by the words it
+    draws, bidi controls dropped (it builds previews)."""
+    text = embeds_named(unpictured(strip_bidi(text)))
+    return WIKI_LINK.sub(lambda match: wiki_shown(match.group(1)), text)
 
 
 def preview(text: str, length: int = 60) -> str:

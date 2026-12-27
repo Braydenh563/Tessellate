@@ -30,4 +30,5 @@ def test_the_tour_is_offered_not_started():
     js = frontend_text("onboarding.js")
     body = js.split("async function onboardingNext() {", 1)[1].split("\n  }\n", 1)[0]
     assert "offerTour()" in body and "openTour" not in body
-    assert 'prefs.set("tourDone", "1")' in js.split("function closeOnboarding() {", 1)[1].split("\n  }\n", 1)[0]
+    assert "rememberWelcomed();" in js.split("function closeOnboarding() {", 1)[1].split("\n}\n", 1)[0]
+    assert 'prefs.set("tourDone", "1")' in js.split("function rememberWelcomed() {", 1)[1].split("\n  }\n", 1)[0]

@@ -28,10 +28,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
-from tessellate.ai import learning, taxonomy
+from tessellate.ai import learning, presets, taxonomy
 from tessellate.ai.tools._common import ToolError
 from tessellate.ai.tools.categories import _create_category, _merge_categories
-from tessellate.entry.schemas import NOTE_COLOURS
+from tessellate.entry.schemas import known_note_colour
 from tessellate.core import deps
 from tessellate.core.database import UNCATEGORISED
 from tessellate.core.deps import get_session
@@ -58,9 +58,6 @@ class RenameBody(BaseModel):
     _clean = field_validator("name")(_no_nul)
 
 
-_HEX_COLOUR = re.compile(r"#[0-9a-fA-F]{6}")
-
-
 class ColourBody(BaseModel):
     """A palette key, a `#rrggbb` hex, or null for automatic.
 
@@ -75,13 +72,7 @@ class ColourBody(BaseModel):
     @field_validator("colour")
     @classmethod
     def _known_colour(cls, value: str | None) -> str | None:
-        if value is None:
-            return None
-        if value in NOTE_COLOURS:
-            return value
-        if _HEX_COLOUR.fullmatch(value):
-            return value.lower()
-        raise ValueError("Pick one of the swatches, or a #rrggbb colour")
+        return known_note_colour(value)
 
 
 class IconBody(BaseModel):
@@ -260,6 +251,7 @@ def _ask_split(ollama, source, shown: list) -> str | None:
                 {"role": "system", "content": SPLIT_PROMPT.format(category=source.name)},
                 {"role": "user", "content": lines},
             ],
+            mode=presets.BACKGROUND_MODE,
         )
     except Exception:  # noqa: BLE001  # any model failure falls back to tags
         logger.warning("the AI split proposal failed", exc_info=True)

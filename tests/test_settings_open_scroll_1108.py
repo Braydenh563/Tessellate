@@ -15,7 +15,7 @@ from tests._app_js import frontend_text
 
 def _show_section() -> str:
     text = frontend_text("settings.js")
-    start = text.index("function showSettingsSection(name, settle = false) {")
+    start = text.index("showSettingsSection.toTop = (name) => {")
     return text[start : text.index("\n}\n", start)]
 
 

@@ -102,13 +102,16 @@
     paint();
   }
 
-  //: **A lone open first section draws no head** (L-ui-modernisation-6972): its tab, chosen on arrival, says the
-  //: same word. Decided as the pane is shown, so opening a second section moves nothing; shutting the first gives
-  //: its head back, and a keyboard reaching it shows it. A head holding a control of its own stays.
+  //: **An open first section draws no head** (L-ui-modernisation-6972): its tab, chosen on arrival, says the same
+  //: word, whatever is open below it. Decided as the pane is shown; shutting it gives its head back, and a keyboard
+  //: reaching it shows it. A head holding a control of its own stays, and so does one with another group above it
+  //: (Privacy): there the tab's words are not what stands under it.
   function watchLoneFold(box, tabs, aim) {
     const echoFold = () => {
-      const [first, ...rest] = tabs().map(aim).filter((fold) => fold?.matches("details"));
-      first?.classList.toggle("fold-echo", first.open && !rest.some((fold) => fold.open)
+      const first = tabs().map(aim).find((fold) => fold?.matches("details"));
+      let above = first?.closest(".fold-help-wrap") || first;
+      while ((above = above?.previousElementSibling) && !above.matches(".settings-group, .fold-help-wrap"));
+      first?.classList.toggle("fold-echo", first.open && !above
         && !first.querySelector(":scope > summary :is(button, input, select, .pop-count)"));
     };
     echoFold();
@@ -144,7 +147,7 @@
       folds.forEach((fold, i) => {
         const head = fold.querySelector(":scope > summary")?.cloneNode(true);
         if (!head) return;
-        head.querySelectorAll(".pop-count, button").forEach((x) => x.remove());
+        head.querySelectorAll(".pop-count, .fold-now, button").forEach((x) => x.remove());
         const title = head.textContent.replace(/\s+/g, " ").trim();
         let tab = tabs.find((t) => home().querySelector(t.dataset.target) === fold);
         if (!tab && (fold.dataset.foldKey || fold.id)) {
@@ -401,8 +404,8 @@
     const facts = $("account-facts");
     showSkeletons(facts, 3, "li");
     const info = await apiJson("/auth/account").catch(() => null);
-    clearSkeletons(facts);
     if (!info) {
+      clearSkeletons(facts);
       const li = Object.assign(document.createElement("li"), { className: "muted" });
       const said = Object.assign(document.createElement("span"), { textContent: "Couldn't read the account state." }); //: One span, so the column does not stretch the button.
       said.append(" ", smallButton("ph:arrow-clockwise Try again", "Read the account again", () => renderAccount()));
@@ -447,6 +450,7 @@
       li.append(name, text);
       return li;
     }));
+    clearSkeletons(facts); // after: cleared before the recovery key's answer, the pane under the list jumped up and back
   }
 
   //: "PIN for this computer" (owner, 2026-10-12): the fields show only where a
@@ -627,8 +631,8 @@
   function renderRunBudget(prefs) {
     const tokens = $("run-budget-tokens");
     const seconds = $("run-budget-seconds");
-    if (tokens) tokens.value = String(prefs.run_budget_tokens ?? 20000);
-    if (seconds) seconds.value = String(prefs.run_budget_seconds ?? 90);
+    if (tokens) tokens.value = String(prefs.run_budget_tokens ?? "");
+    if (seconds) seconds.value = String(prefs.run_budget_seconds ?? "");
   }
 
   //: **One save at a time.** Each save is a read-modify-write of `disabled_tools`

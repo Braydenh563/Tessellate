@@ -1,9 +1,9 @@
-"""Source text: the clocks are drawn by frontend JS and the setting is declared in routes_settings.py and index.html; pytest cannot run the JS, so the test holds that each clock uses the setting.
+"""Source text: the setting is declared in routes_settings.py and index.html, and every clock in the app has to take it; only the source shows that.
 
 One 12 or 24 hour setting for every clock the app shows (WORLD_CLASS_PLAN
 22.2). `time_format` is a preference ("auto" follows the browser's region);
-prefs.js turns it into `clockOptions()` and `clockOptions.formatter()`, and every
-frontend time formatter takes one of them. The lint is the second test: a new
+prefs.js turns it into `clockOptions()` and `clockOptions.formatter()` (both run in
+node here), and every frontend time formatter takes one of them. The lint: a new
 `toLocaleTimeString`, `timeStyle` or `hour:` that skips them fails here."""
 
 
@@ -12,6 +12,7 @@ import re
 from pathlib import Path
 
 from tessellate.core import config as config_module
+from tests._js_run import function, run
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = {p.name: p.read_text(encoding="utf-8") for p in sorted((ROOT / "frontend/js").glob("*.js"))}
@@ -25,14 +26,26 @@ def test_the_preference_exists_with_an_auto_default():
 
 
 def test_the_helpers_pick_the_hour_cycle():
-    text = JS["prefs.js"]
-    body = text.split("function clockOptions()", 1)[1].split("\n}\n", 1)[0]
-    assert '"12"' in body and 'hourCycle: "h12"' in body
-    assert '"24"' in body and 'hourCycle: "h23"' in body
-    assert "clockOptions.formatter = (options)" in text
+    """Five past midnight, written by the shipped helpers under each setting, both as spread options and as a kept formatter."""
+    source = "\n".join(function("prefs.js", name) for name in ("clockOptions", "clockOptions.choice", "clockOptions.formatter"))
+    seen = run(source, "let prefsCache;", """
+    const at = new Date(2026, 0, 2, 0, 5), shape = { hour: "2-digit", minute: "2-digit" };
+    const kept = clockOptions.formatter(shape);
+    return ["12", "24", "auto", "12"].map((time_format) => {
+      prefsCache = { time_format };
+      return [kept.format(at), at.toLocaleTimeString("en-US", { ...shape, ...clockOptions() }), Object.keys(clockOptions()).length];
+    });
+    """)
+    twelve, day, auto, again = seen
+    for said in twelve[:2] + again[:2]:
+        assert said.startswith("12") and "05" in said, seen
+    for said in day[:2]:
+        assert said.startswith("00") and "05" in said, seen
+    assert auto[2] == 0, "auto leaves the region's own clock"
 
 
 def test_every_time_formatter_takes_the_setting():
+    """Source text: a lint over every frontend file, so a clock added tomorrow is held to the setting too."""
     bare = []
     for name, text in JS.items():
         if name == "prefs.js":
@@ -48,6 +61,8 @@ def test_every_time_formatter_takes_the_setting():
                 continue
             if "Intl.DateTimeFormat(" in code and not re.search(r"hour|timeStyle", span):
                 continue  # a date-only formatter or the time zone name
+            if ".resolvedOptions().hour12" in code:
+                continue  # asks which clock the region keeps (what "automatic" comes to), writes no time
             if "timeZoneName" in span and "hour" not in span:
                 continue
             bare.append(f"{name}:{i + 1}: {line.strip()[:90]}")

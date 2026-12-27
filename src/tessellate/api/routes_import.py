@@ -33,6 +33,7 @@ from starlette.formparsers import MultiPartException
 
 from tessellate.api import import_undo, library_clip, vault_whole
 from tessellate.core import activity, deps, jobruns, limits
+from tessellate.core.atomic_io import atomic_write_text
 from tessellate.core.deps import get_session
 from tessellate.entry import app_import, dir_import, export_folder, filing_background, import_report, importer, manager, provenance
 from tessellate.entry.cleantext import import_path
@@ -149,7 +150,7 @@ def add_to_batch(batch_id: str, files: list[UploadFile], source: str = "") -> di
             with open(folder / str(len(staged)), "wb") as out:
                 shutil.copyfileobj(upload.file, out)
             staged.append([upload.filename or "note", size])
-        (folder / "files.json").write_text(json.dumps(staged), encoding="utf-8")
+        atomic_write_text(folder / "files.json", json.dumps(staged))
     return {"files": len(staged)}
 
 
