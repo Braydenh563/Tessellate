@@ -7,5 +7,5 @@ from tests._app_js import frontend_text
 
 
 def test_a_timeline_search_loads_the_rest_of_the_range() -> None:
-    js = frontend_text("timeline-scrubber.js").split('$("timeline-search").addEventListener("input"', 1)[1][:700]
+    js = frontend_text("timeline-scrubber.js").split('debounced(paintTimeline));', 1)[1][:700]
     assert "timelineNextCursor" in js and "await timelineLoadMore(" in js
