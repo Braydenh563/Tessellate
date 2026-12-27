@@ -2993,7 +2993,7 @@ def test_every_status_bar_control_has_a_way_in_on_a_phone() -> None:
     assert rows, "PHONE_STATUS_ROWS is gone from app.js"
     in_menu = set(re.findall(r'id: "([^"]+)"', rows.group(1)))
     docker = app.split("function dockPhoneStatus", 1)[1][:2000]
-    for name in ("status-back", "status-undo", "ai-status"):
+    for name in ("status-back", "status-undo", "status-find", "ai-status"):
         assert f'$("{name}")' in docker, f"{name} is no longer moved into the phone header"
     moved = {"status-back", "status-undo", "ai-status"}
     exceptions = {"status-notes", "status-command", "status-clock"}

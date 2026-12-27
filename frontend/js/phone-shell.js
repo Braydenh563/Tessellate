@@ -732,6 +732,7 @@ const PHONE_STATUS_ROWS = [
   { id: "status-nav-history", label: "ph:clock-counter-clockwise Recent places" },
   { id: "status-redo", label: "ph:arrow-clockwise Redo" },
   { id: "status-task", label: "ph:gear Background tasks" },
+  //: Drawn in the header from 360 up, and a row only below that, where the bar has no room.
   { id: "status-find", label: "ph:magnifying-glass Find" },
   //: INBOX 896: the bar's button opens a sheet itself when it has no box.
   { id: "status-lan", label: "ph:wifi-high Other devices" },
@@ -792,7 +793,8 @@ function initPhoneHeaderMore() {
         row.hidden =
           !source ||
           source.classList.contains("hidden") ||
-          source.classList.contains("status-slot-off");
+          source.classList.contains("status-slot-off") ||
+          Boolean(source.closest("#top-bar") && source.checkVisibility());
         if (spec.live && source?.dataset.menuLabel) setLabel(row, source.dataset.menuLabel);
         const unavailable = Boolean(source?.disabled);
         row.classList.toggle("menu-item-unavailable", unavailable);
@@ -821,11 +823,10 @@ function watchStatusBarIdle() {
 
 watchStatusBarIdle();
 
-// The three status-bar controls that move into the phone header, and back
-// above 600. Moved, never copied: a marker holds each one's place in the bar,
+// The status-bar controls that move into the phone header, and back above 600. Moved, never copied: a marker holds each one's place in the bar,
 // as `floatPrimaryActions` does for the floating +. Back and Undo sit after
 // the space switcher, where a phone keeps its back chevron (the HIG's
-// navigation-bar order); the AI dot sits before the bell, since both say
+// navigation-bar order), with Find after them (one press, DESIGN.md rule 9); the AI dot sits before the bell, since both say
 // what the app is doing rather than go anywhere.
 const PHONE_STATUS = `${PHONE_TABS}, ${PHONE_SIDE.media}`;
 
@@ -843,6 +844,7 @@ function dockPhoneStatus(phone) {
   const moves = [
     { el: $("status-back"), into: nav, first: false },
     { el: $("status-undo"), into: nav, first: false },
+    { el: $("status-find"), into: nav, first: false },
     { el: $("ai-status")?.closest(".ai-status-wrap"), into: bellCluster, first: true },
   ];
   for (const { el, into, first } of moves) {

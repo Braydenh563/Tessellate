@@ -1100,6 +1100,12 @@ sheet-host[hidden] {
     display: none;
   }
 }
+/* Under 500px the empty chat needs it too: the header's AI dot still says there is no model. */
+@media (max-height: 499.98px) {
+  #tab-chat:has(#chat-messages > .chat-empty) #chat-offline {
+    display: none;
+  }
+}
 /* Skills stays in the composer on a phone (L-ui-modernisation-3105); its list takes the composer's width, as at
    its own button's left edge it ran 49px off a 390 screen. */
 /* By the box's own width, not the window's: beside an open panel it is as narrow as a phone's, and Plan and the gear

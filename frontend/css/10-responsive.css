@@ -539,6 +539,12 @@
   #top-bar :is(.notif-wrap, .menu-wrap) > button.icon-only {
     padding-inline: 0;
   }
+  @media (max-width: 359.98px) {
+    /* No room for a seventh square: it stays a row of the header's menu. */
+    #top-bar #status-find {
+      display: none;
+    }
+  }
   /* The status bar's own item style, at the header's height and the band's
      floor, so the two moved squares match the bell beside them. */
   #top-bar .header-cluster-nav > .status-item,

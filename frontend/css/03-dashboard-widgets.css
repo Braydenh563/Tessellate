@@ -2316,24 +2316,27 @@ button.chat-trail-link {
     font-weight: 600;
   }
 
-  /* Folded to its button once an answer is on screen (L-general-3102). */
-  #chat-main:has(.msg.assistant) #chat-offline .ai-offline-text {
-    display: none;
-  }
+  /* A short window's empty chat folds it to its button, so the starters stay in reach. With an answer on
+     screen it goes altogether (09-editor.css, L-general-3102). */
+  @media (max-height: 639.98px) {
+    #chat-main:has(.chat-empty) #chat-offline .ai-offline-text {
+      display: none;
+    }
 
-  /* The children named: a universal child after `:has` restyles the whole pane (test_tab_entry_cost). */
-  #chat-main:has(.msg.assistant) #chat-offline > .ai-offline-connect {
-    grid-area: 1 / 2;
-    align-self: center;
+    /* The children named: a universal child after `:has` restyles the whole pane (test_tab_entry_cost). */
+    #chat-main:has(.chat-empty) #chat-offline > .ai-offline-connect {
+      grid-area: 1 / 2;
+      align-self: center;
+    }
+
+    #chat-main:has(.chat-empty) #chat-offline > .notice-end {
+      grid-area: 1 / 3;
+    }
   }
 
   .ai-offline-note > .notice-end {
     grid-area: 2 / 3 / 3 / 4;
     align-self: center;
-  }
-
-  #chat-main:has(.msg.assistant) #chat-offline > .notice-end {
-    grid-area: 1 / 3;
   }
 
   /* With the keyboard up the composer is what matters: the line steps aside
