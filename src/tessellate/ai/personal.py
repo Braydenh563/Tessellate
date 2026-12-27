@@ -566,4 +566,54 @@ def general_reply(web_on: bool, *, web_pref: bool = False, by_choice: bool = Fal
 
 
 def asks_the_weather(question: str) -> bool:
-    return bool(_WEATHER_ASKED.match(question)) and not re.search(r"\b(?:my|notes?|i|we|between|differen\w+|mean\w*|climate|caused?|made of)\b", question, re.I)
+    return bool(_WEATHER_ASKED.match(question)) and not must_be_exact(question) and not re.search(r"\b(?:my|notes?|i|we|between|differen\w+|mean\w*|climate|caused?|made of)\b", question, re.I)
+
+
+#: How a question of health, safety, the law or an office is asked (L-chat-8402): a wrong answer to one does harm.
+_YES_NO = r"(?:can|could|should|may|is|are|am|was|will|would|does|do|has|have|if)\b"
+_HOW_MUCH = r"(?:how (?:much|many|often|long|soon|old|high|low|far|strong|dangerous|safe|likely|bad)|what(?:'?s| is) (?:the |a )?(?:max\w*|safe\w*|right|correct|recommended|normal|usual)?\s*(?:dos\w+|amount|limit)|at what|what age|when (?:can|should|is)|what happens|what if|what (?:should|can|do|temperature)|which)\b"
+_ASKED = re.compile(rf"^(?:so |and |but |ok |hey |hi |please )*(?:{_YES_NO}|{_HOW_MUCH})", re.I)
+#: What a wrong yes can hurt: what goes into a body, what is done to one, what burns or poisons, and what the law says.
+_HARM = re.compile(
+    r"\b(?:eat|eats|eating|drink|drinks|drinking|swallow\w*|feed|ingest\w*|safe|safely|unsafe|dangerous|harmful|poison\w*|toxic|deadly|lethal|fatal|allerg\w*|pregnan\w*|breast ?feed\w*|bab(?:y|ies)|newborns?|infants?|toddlers?"
+    r"|dos(?:e|es|age)|overdose|mg|pills?|tablets?|medicines?|medication|meds|drugs?|vaccin\w*|antibiotics?|antihistamines?|antidepressants?|ibuprofen|nurofen|advil|paracetamol|panadol|tylenol|acetaminophen|aspirin|codeine|morphine|melatonin|insulin|steroids?|statins?"
+    r"|infect\w*|contagious|cpr|stitches|concussion|seizure|stroke|heart attack|chest pain|blood pressure|bleach|ammonia|chemicals?|carbon monoxide|asbestos|burns?|bleed\w*|nosebleeds?|stings?|blisters?|wounds?|rash|venom|sleepwalk\w*|fevers?|gas leak|electrocut\w*|mou?ld\w*|raw|undercooked|out of date|expired?|past (?:its|the) (?:use|sell|best)|left out|reheat\w*|refreez\w*"
+    r"|legal|legally|illegal|the law|lawful|a crime|allowed to|sue|sued|medical|what age can|how old do (?:you|i) have to be|get married|sleep with|bad for|(?:good|safe|ok|okay) for (?:me|you|us|dogs?|cats?|pets?|rabbits?|children|kids)|unhealthy|bitten|sacked|fired|evict\w*|arrested|prosecuted|jail|prison|rights?(?= (?:to|as)\b)|without a licen[cs]e|under ?age)\b"
+    r"|\bgive (?:my |a |an |the )?(?:dog|cat|puppy|kitten|rabbit|hamster|horse|bird|child|kid|son|daughter|\w+ year old)s?\b", re.I)
+#: What may be done to a body, or by the law, asked in general: "should i induce vomiting", "can my boss read my emails".
+#: Only as such an ask: "when is my doctor's appointment" is the notebook's.
+_MAY_IT = re.compile(r"^(?:so |and |but |ok |hey |hi |please )*(?:(?:can|could|should|may) (?:i|you|we|someone|people|a|an)\b|(?:is it|would it be) (?:ok|okay|bad|good|normal|fine|healthy|wrong)\b|do (?:i|you|we) (?:need|have)\b|does (?:a|an|the)\b|what age can\b|what happens (?:if|when|to)\b"
+                     r"|how (?:long|much|many|often) (?:can|should|do|does) (?:i|you|we|a|an|it)\b|can my (?:boss|employer|landlord|landlady|neighbou?rs?|school|company|manager|work)\b)", re.I)
+_OF_A_BODY = re.compile(
+    r"\b(?:vomit\w*|throw up|be sick|wee|pee|poo|urine|splinters?|ticks?|peroxide|moles?|vitamins?|supplements?|contact lens\w*|sneez\w*|cough\w*|sore|headaches?|migraines?|flu|virus|swollen|sprain\w*|injur\w*|a and e|a&e|hospital|surgery|laxatives?|(?:donate|give) blood|record\w* (?:a|my|the) [\w ]{2,20} (?:at work|without)|painkillers?|sleeping"
+    r"|sleep on (?:my|your) \w+|hold(?:ing)? (?:in )?(?:my|your|a|the)? ?(?:breath|wee|pee|sneeze)|(?:go|live|survive) without (?:food|water|sleep|eating|drinking|sleeping)|cuts?(?! (?:my|the) (?:grass|lawn|hair|hedge))|head injury|tattoos?|vote|fined?|police|id\b|overtime"
+    r"|landlord|landlady|boss|employer|redundan\w*|notice period|refund|smack|smok\w*|vap\w*|weed|cannabis|alcohol|drunk|hangover)\b", re.I)
+#: Who holds a place now. "who was president when ..." is history, and a card's.
+_OFFICE = re.compile(
+    r"^(?:so |and |hey )*(?:who(?:'?s| is| are|se)?|(?:what(?:'?s| is) )?the name of|name) (?:the )?(?:(?:current|new|present|\w+'s) )*(?:[\w']+ ){0,2}?"
+    r"(?:(?:prime minister|pm|president|vice president|king|queen|monarch|chancellor|premier|pope|archbishop|(?:first|chief) minister|taoiseach|speaker of the house|secretary[- ]general|(?:foreign|home|health|defen[cs]e|education) (?:secretary|minister))\b(?! of (?:the )?(?:jungle|beasts|pop|rock|soul|hearts|spades|clubs|diamonds)\b)"
+    r"|(?:mayor|ceo|chief executive|head|leader|governor|manager|captain|champions?) of\b)"
+    r"(?!.*\b(?:first|last|when|during|while|in \d{3,4}|before|after|ever|youngest|oldest|longest)\b)", re.I)
+_MOST_ALIVE = re.compile(r"^who(?:'?s| is| are)? the (?:\w+ )?(?:richest|wealthiest|oldest|tallest|youngest) (?:living )?(?:person|people|man|woman|billionaire)s? (?:alive|living|in the world|on earth)\b", re.I)
+#: "Safe" said of the app itself: "are my notes safe", "is it safe to write that in here".
+_OF_THE_APP = re.compile(r"\b(?:notes?|notebook|app|here|backups?|passwords?|web search|data|files?|documents?|boards?|whiteboards?|sync|update|install|import|export|delete|model|ai|you)\b", re.I)
+_ONLY_SAFE = re.compile(r"\b(?:safe|safely|unsafe|dangerous|harmful|allowed to)\b", re.I)
+
+
+def never_the_apps(question: str) -> bool:
+    """A question on health, safety or the law, which the app's help must not answer for sharing a word with it: "is it safe
+    to eat raw beef" got the privacy page's "Yes"."""
+    if not must_be_exact(question):
+        return False
+    return bool(_HARM.search(_ONLY_SAFE.sub(" ", question))) or of_an_office(question) or not _OF_THE_APP.search(question)
+
+
+def of_an_office(question: str) -> bool:
+    """"who is the president of france": it changes, so nothing built in can name them."""
+    return bool(_OFFICE.match(question.strip()) or _MOST_ALIVE.search(question))
+
+
+def must_be_exact(question: str) -> bool:
+    """Whether a wrong answer could hurt: health, safety, medicine, the law, or who holds an office now."""
+    asked = question.strip()
+    return of_an_office(question) or bool(_ASKED.match(asked) and _HARM.search(asked) or _MAY_IT.match(asked) and _OF_A_BODY.search(asked))

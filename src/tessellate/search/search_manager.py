@@ -24,7 +24,6 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import clock
 from tessellate.ai import recognise, variants
-from tessellate.ai import common_words, typo_context
 from tessellate.ai.help_words import one_edit_apart
 from tessellate.ai.note_recency import is_recency_ask
 from tessellate.ai.embeddings import (
@@ -312,7 +311,7 @@ def _corrected_terms(session: Session, terms: list[str]) -> list[str]:
     for term in terms:
         #: A word of the language is not a typo (VC8): "casual" in a notebook that says "causal" is not searched as "causal".
         if len(term) < CORRECT_MIN_LEN or is_exact_term(term) or term in variants.english():
-            corrected.append(_rare_slip(session, term) or term)
+            corrected.append(term)
             continue
         #: A word a title, tag, file reading, category or entity holds is the person's (L-general-181).
         own = own_vocabulary.protected(session) if own is None else own
@@ -336,17 +335,6 @@ def _nearest_real(session: Session, term: str, vocabulary: list[str]) -> str | N
     # correction offered, and searched, is a word a note really uses.
     real = _word_for_stem(session, close[0], term) if close else None
     return real or next((w for w in _one_edit_words(term, vocabulary) if _word_for_stem(session, w[:-1], term)), None)
-
-
-def _rare_slip(session: Session, term: str) -> str | None:
-    """A rare word of the language that no note holds, one slip from one they write ("manger" for "manager")."""
-    if term in common_words.ordinary() or not term.isalpha() or (vocabulary := _vocabulary_at(session, term[0])) is None:
-        return None
-    if any(word.startswith(term) for word in vocabulary):
-        return None
-    #: The index holds stems ("manag"), so the words the notes write are read back from each near one.
-    written = {w for stem in vocabulary if abs(len(stem) - len(term)) <= 3 and stem[:3] == term[:3] and (w := _word_for_stem(session, stem, term))}
-    return typo_context.notebook_word(term, frozenset(written))
 
 
 def nearest_words(session: Session, terms: list[str]) -> dict[str, str]:

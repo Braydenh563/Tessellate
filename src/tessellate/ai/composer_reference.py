@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import quote
 
+from tessellate.ai import variants
 from tessellate.core import shelf
 
 _DATA = Path(__file__).resolve().parents[1] / "data"
@@ -86,7 +87,7 @@ def near(name: str, articles: bool = True) -> str:
     from rapidfuzz import fuzz, process
 
     said = _forms(name)[0] if _forms(name) else ""
-    if len(said) < _NEAR_LENGTH or len(said) > 60:
+    if len(said) < _NEAR_LENGTH or len(said) > 60 or said in variants.english():  # a "statin" is no slip for satin
         return ""
     shelf = _articles() if articles else _words()
     found = process.extractOne(said, [k for k in shelf.places if abs(len(k) - len(said)) < 3 and k[:1] == said[:1]], scorer=fuzz.ratio, score_cutoff=_NEAR_SCORE)

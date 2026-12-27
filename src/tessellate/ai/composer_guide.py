@@ -16,6 +16,7 @@ import re
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.ai import personal
 from tessellate.core.sentence_end import SENTENCE_END
 
 _FRAMED = re.compile(
@@ -93,7 +94,7 @@ def answer(session: Session, typed: str) -> str | None:
     from tessellate.ai import help_chat
 
     question = " ".join(str(typed or "").replace("?", " ").split())
-    if len(question) > 140 or not _FRAMED.match(question) or _NOTES_COMPARE.search(question):
+    if len(question) > 140 or not _FRAMED.match(question) or _NOTES_COMPARE.search(question) or personal.never_the_apps(question):
         return None
     #: "Can I see more statistics" asks for the figures, not how to read them (the owner, 2026-12-13).
     from tessellate.ai.recognise_questions import stats_is_subject
@@ -117,6 +118,10 @@ def answer(session: Session, typed: str) -> str | None:
     if not scored:
         return None
     picked = _picked(scored, bodies)
+    #: "How to clean a cat litter tray" shares only "tray" with moving a card: the topic has at least half of what is asked.
+    asked, topic = _stems(" ".join(words)), picked[0][4]
+    if 2 * len(asked & _stems(" ".join([topic.get("body") or "", *topic.get("keywords", ())]))) < len(asked):
+        return None
     said = " ".join(row[3] for row in picked)
     return f"{said}\n\nThe Guide's {help_chat.topic_title(picked[0][4])} topic has the rest."
 

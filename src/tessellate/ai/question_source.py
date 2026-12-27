@@ -172,6 +172,8 @@ def _of_their_state(text: str, lean: str) -> bool:
 
 def _by_its_shape(text: str, lean: str) -> Choice | None:
     """The choice the question's own shape settles, before any note or help topic is looked at."""
+    if personal.never_the_apps(text):  # "is it safe to eat raw beef" got the privacy page's "Yes"
+        return Choice(NOTES, sure=False)
     if intent.asks_the_kind(text):
         return Choice(APP)
     if lean == NOTES and (_a_line_for_chat(text) or of_the_notebook_itself(text)):

@@ -17,11 +17,11 @@ under `src/tessellate/vendor/` or `frontend/vendor/` is missing from this page.
 
 What the composer answers general questions from with no model running, built by `scripts/build_reference.py` and read by `ai/composer_reference.py`. An answer that uses one names it.
 
-| Data | Files | Version | Licence | Source | Changed |
+| Library | Files | Version | Licence | Source | Changed |
 | --- | --- | --- | --- | --- | --- |
-| WordNet | `dictionary.shelf` | 3.0 | WordNet licence (kept inside the file) | https://wordnet.princeton.edu | the commoner words only, up to a few senses each |
-| Simple English Wikipedia | `reference.shelf` | November 2023 | CC BY-SA 4.0 | https://simple.wikipedia.org | openings only, of about 14,000 articles; the text stays under CC BY-SA 4.0 |
-| potion-base-2M, the table of words only | `likeness.bin` | December 2026 | MIT | https://huggingface.co/minishlab/potion-base-2M | 26,503 plain English words, 64 numbers each, a byte a number; built by `scripts/build_likeness.py`, read by `ai/likeness.py`; no model is shipped or run |
+| WordNet | `dictionary.shelf`, `thesaurus.json` | 3.0 | WordNet licence (kept inside each file) | https://wordnet.princeton.edu | the commoner words only, up to a few senses each; the thesaurus holds words of one meaning, built by `scripts/build_thesaurus.py` |
+| Simple English Wikipedia | `reference.shelf` | November 2023 | CC BY-SA 4.0 | https://simple.wikipedia.org | openings only, of about 14,000 articles, without the sentences whose figure or foreign word the dump had lost, and dated where one says who holds a place now; the text stays under CC BY-SA 4.0 |
+| potion-base-2M, the table of words only | `likeness.bin` | December 2026 | MIT (`likeness.LICENSE.txt`) | https://huggingface.co/minishlab/potion-base-2M | 26,503 plain English words, 64 numbers each, a byte a number; built by `scripts/build_likeness.py`, read by `ai/composer_words_alike.py`; no model is shipped or run |
 | Wikidata | `countries.json` | December 2026 | CC0 1.0 | https://www.wikidata.org | capital, currency, language, continent and population of each country |
 | United Nations, World Population Prospects 2024 | `countries.json` | December 2026 | CC BY 3.0 IGO | https://population.un.org/wpp/ | population, mid-2024, rounded, of the countries whose Wikidata figure is years old |
 
@@ -189,6 +189,19 @@ labels engine `sherpa-onnx` (Apache-2.0, on ONNX Runtime, MIT), read by
   Tatoeba (https://tatoeba.org, by its contributors, CC BY 2.0) and this app's
   own help. Changes: counts only, no sentence is kept; pairs met fewer than 20
   times are left out. https://creativecommons.org/licenses/by/2.0/
+- Written for this project, with an AI assistant, from general knowledge and
+  with no outside text copied in; under the project's licence. In `ai/data/`:
+  `general_advice.json`, `general_code.txt`, `general_compare.json`,
+  `general_draft.json`, `general_explain.json`, `general_facts.json`,
+  `general_feelings.json`, `general_idioms.json`, `general_lists.json`,
+  `general_maths.json`, `general_origins.json`, `general_phrases.json`,
+  `general_places.json`, `general_proscons.json`, `general_twenty.txt`,
+  `study_terms.json` and `category_icons.json` (its icon names are the app's
+  own set). In `data/`: `composer_tables.json`, `noise_examples.json`,
+  `noise_slang.json`, `noise_social.json` and `noise_social_phrases.json`.
+- Measured or pinned by this project's own scripts, with nothing borrowed but
+  names, addresses and hashes: `ai/data/skill_rates.json`,
+  `data/bundled_pins.json` and `data/llama_server.json`.
 
 ## Elsewhere in the repository
 

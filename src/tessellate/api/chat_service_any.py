@@ -190,19 +190,44 @@ def beside_the_point(req, result: dict, missed: bool, today, seed: str) -> list[
     """A general question the notes were read for and do not hold: said plainly, or the nearest card there is, with a press that
     searches the notes, in place of a note that only shares a word ("chicken"). Read after the notebook's own readers, never before."""
     question = req.body.question or req.question or ""
-    words = composer_general.looked_for(question)
-    if len(words) < 2 or _attached(req.body) or _COUNTED.match(question):
+    exact = personal.never_the_apps(question)
+    words = composer_general.looked_for(question, exact)
+    if len(words) < 2 - exact or _attached(req.body) or _counts_their_own(question, exact):
         return None
     held = {w for w in words if _saying(req.session, w, 1)}
-    if not (missed or _only_shares_a_word(result, words, held)):
+    if not missed and (_asks_of_a_name(req.session, question) or not _off_the_point(result, words, held, exact)):
         return None
-    asks = [f"What do my notes say about {max(held, key=len)}"] if held else []
+    asks = [f"What do my notes say about {word}" for word in sorted(held, key=len)[-1:]]
     if (meant := composer_general.meant(question, today, seed)) is not None:
         return _said(meant.text, [*asks, *meant.asks])
     near = composer_general.answer(question, today, seed)
     if near is not None and near.kind == "near":
         return _said(near.text, asks)
     return _said(composer_general.unknown(question, seed), [*asks, *composer_general.near_asks(question)])
+
+
+def _counts_their_own(question: str, exact: bool) -> bool:
+    """"How many", "what happens after lunch": worked out from the notes, unless it is on health, safety or the law."""
+    return bool(_COUNTED.match(question)) and not exact
+
+
+def _off_the_point(result: dict, words: list[str], held: set[str], exact: bool) -> bool:
+    """`exact`: on health, safety or the law, a note that lacks one of the words asked is no answer."""
+    return exact and len(held) < len(words) or _only_shares_a_word(result, words, held)
+
+
+#: What a yes or no question is asked of: "is biscuit overweight", "does Lena eat fish".
+_ASKED_OF = re.compile(r"^(?:is|was|are|does|did|has|can|should|will) (?P<name>[a-z]{3,})\b", re.I)
+
+
+def _asks_of_a_name(session, question: str) -> bool:  # noqa: ANN001
+    """"Is biscuit overweight": a word their notes only ever write with a capital is a name, and the note on it answers, or
+    comes nearest to it. "Chicken" is written small somewhere, and is food."""
+    said = _ASKED_OF.match(question.strip())
+    if not said or not (rows := _saying(session, said["name"], 30)):
+        return False
+    written = re.findall(rf"\b{re.escape(said['name'])}\b", " ".join(row.content or "" for row in rows), re.I)
+    return bool(written) and all(word[0].isupper() for word in written)
 
 
 def _only_shares_a_word(result: dict, words: list[str], held: set[str]) -> bool:
@@ -415,7 +440,7 @@ def carry_on(body, today, by_model: bool) -> None:  # noqa: ANN001
 
 
 def _said(text: str, asks) -> list[dict]:  # noqa: ANN001
-    return [{"type": "answer", "delta": text, "read_by": STEP, "from": question_source.NEITHER}, *([{"type": "offer", "offer": {"kind": "ask", "label": "", "asks": asks}}] if asks else [])]
+    return [{"type": "answer", "delta": text, "read_by": STEP, "from": question_source.NEITHER}, *([{"type": "offer", "offer": {"kind": "ask", "label": "", "asks": list(asks)}}] if asks else [])]
 
 
 def with_act(question: str, now) -> tuple[str, str]:  # noqa: ANN001

@@ -114,11 +114,19 @@ def notebook_word(word: str, vocabulary: frozenset[str]) -> str | None:
     return near[0] if len(near) == 1 else None
 
 
+#: Where a word of the language is still a slip: "who's my manger", "when is the plumper coming" ask after one of their own.
+_ONE_OF_THEIRS = re.compile(r"^\W*(?:who|when)(?:'?s| is| are| does)? (?:my|our|the) (?P<word>[a-z]+)\b", re.I)
+
+
 def notebook_words(question: str, vocabulary: frozenset[str], fixed: list | None = None) -> str:
     """`question` with every such slip read as the notebook's word; `fixed` gets (typed, chosen), as the speller's do.
-    A name typed with a capital and a line asked "As typed: ..." are left as they are."""
+    A name typed with a capital and a line asked "As typed: ..." are left as they are, and so is a word of the language:
+    "what is a loin" is no question about the lion in a note."""
+    from tessellate.ai import variants
+
+    theirs = _ONE_OF_THEIRS.match(question)
     tokens = question.split(" ")
-    given = GIVEN.get()
+    given = GIVEN.get() | (frozenset(re.findall(r"[a-z]+", question.lower())) & variants.english() - {theirs["word"].lower() if theirs else ""})
     for i, token in enumerate(tokens):
         word = token.strip("?.!,;:")
         if (word[:1].isupper() and i) or word.lower() in given or not (chosen := notebook_word(word.lower(), vocabulary)):

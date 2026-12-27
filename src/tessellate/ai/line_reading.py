@@ -523,12 +523,25 @@ def read(tokens: list[str], known=frozenset(), slang=MappingProxyType({})) -> li
         return []
     ends = [t != c or i + 1 == len(cores) for i, (t, c) in enumerate(zip(tokens, cores, strict=True))]
     _asked_of_a_thing(cores, ways)
+    _asked_what_it_is(cores, ways)
     return _changes(cores, ends, ways, book)
 
 
 _VOWEL = frozenset("aeiouy")
 _ASKS = frozenset(("do", "can", "could", "should", "would", "did"))
 _A_THING = frozenset(("a", "an", "the", "my", "this", "that", "these", "those", "your", "all", "it", "them"))
+
+
+#: A line that only asks what a word is: "what is a loin", "define statin", "what does manger mean".
+_WHAT_IS = re.compile(r"(?:(?:so|ok|okay|and|hey) )?(?:what(?:'?s| is| are) (?:a |an )?|define |(?:the )?(?:meaning|definition) of |what does (?:a |an )?)([a-z]+)(?: mean)?")
+
+
+def _asked_what_it_is(cores: list[str], ways: list) -> None:
+    """A real word asked about by itself is the word asked about, however near another it stands: a loin is no lion."""
+    asked = _WHAT_IS.fullmatch(" ".join(cores).lower().replace("’", "'"))
+    if asked and asked[1] in variants.english():
+        i = max(n for n, core in enumerate(cores) if core.lower() == asked[1])
+        ways[i] = ways[i][:1]
 
 
 def _asked_of_a_thing(cores: list[str], ways: list) -> None:

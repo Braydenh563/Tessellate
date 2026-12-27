@@ -18,6 +18,8 @@ from pathlib import Path
 MAGIC = b"SHELF1"
 #: Texts to a block: small enough that one look-up is a fraction of a millisecond.
 PER_BLOCK = 48
+#: What a file cut short or written wrong raises: bytes that do not unpack, and an index or a block of another shape.
+_DAMAGED = (OSError, ValueError, TypeError, KeyError, IndexError, struct.error, zlib.error)
 
 
 def write(path: Path, rows: list[tuple[str, object]], about: dict) -> int:
@@ -49,10 +51,10 @@ class Shelf:
                     return
                 size = struct.unpack(">I", f.read(4))[0]
                 index = json.loads(zlib.decompress(f.read(size)))
-        except (OSError, ValueError, struct.error, zlib.error):
+            about, ends, places = dict(index["about"]), [int(end) for end in index["ends"]], {str(key): i for i, key in enumerate(index["keys"])}
+        except _DAMAGED:
             return
-        self.about, self._ends = index["about"], index["ends"]
-        self.places = {key: i for i, key in enumerate(index["keys"])}
+        self.about, self._ends, self.places = about, ends, places
         self._start = len(MAGIC) + 4 + size
         self._block = functools.lru_cache(maxsize=16)(self._read_block)
 
@@ -71,5 +73,5 @@ class Shelf:
             return None
         try:
             return self._block(place // PER_BLOCK)[place % PER_BLOCK]
-        except (OSError, ValueError, zlib.error, IndexError):
+        except _DAMAGED:
             return None

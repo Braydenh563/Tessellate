@@ -34,6 +34,7 @@ from tessellate.ai import (
     composer_reword_more,
     composer_small_asks,
     composer_story_sums,
+    composer_sure,
     composer_teach,
     composer_told,
     composer_told_sums,
@@ -41,9 +42,11 @@ from tessellate.ai import (
     composer_weighed,
     personal,
     question_noise,
+    variants,
 )
 from tessellate.ai.composer_draft_plans import day_named
 from tessellate.ai.composer_request import OPENERS, Request, choose, plainer, read, to_somebody
+from tessellate.core import text_memo
 from tessellate.core.lazyre import kept_rx
 
 CREDIT = "*General knowledge, not from your notes.*"
@@ -489,8 +492,8 @@ _CANNOT: tuple[tuple[re.Pattern, str, tuple[str, ...]], ...] = tuple((re.compile
     (r"\b(?:price|cost|value) of (?:bitcoin|btc|ethereum|gold|oil|silver|\w+ (?:shares?|stock))\b|\b(?:stock|share|exchange) (?:price|rate)s?\b|\b(?:bitcoin|btc) price\b", "Prices like that move by the minute, and I have no live feed, so any figure from me would be a guess. Turn on {web} and I'll look up the current one.", ()),
     (r"\bpredict\b.*\b(?:lotter\w+|lotto|numbers|winner)\b|\b(?:winning )?lott(?:ery|o) numbers\b", "Nobody can: each draw is random, and past numbers say nothing about the next one. Every set of numbers has the same chance, so if you play, pick any you like and only spend what you'd be happy to lose.", ("What is probability",)),
     (r"\bwho (?:will|is going to) win\b|\bpredict the\b", "I can't tell the future, and I have no live polls or odds to weigh it with. Turn on {web} to see what people are saying now, or tell me the sides and I'll set out the case for each as a table.", ()),
-    (r"\b(?:book|reserve|get) (?:me |us )?(?:a |an |some |the )?(?P<who>(?:flight|hotel|table|taxi|uber|train|ticket)s?)\b", "I can't book {who} from here. What I can do is get you ready: a reminder to book it, a packing list, or a day by day plan to note your times in.", ("Make a packing list for a trip", "Remind me to book it tomorrow")),
-    (r"^(?:please |can you |could you |pls )*(?:order|buy) (?:me |us )(?:a |an |some )?\w+(?: \w+){0,5}$|^(?:please |can you |could you |pls )*(?:order|buy) (?:a |an |some )?\w+(?: \w+)?$", "I can't place orders from here. I can put it on a list or remind you to do it.", ("Remind me to order it at 6pm",)),
+    (r"\b(?:book|reserve|get) (?:me |us )?(?:a |an |some |the )?(?P<who>(?:flight|hotel|table|taxi|uber|train|ticket)s?)\b", f"I can't book {{who}} from here: {_LIVE}. What I can do is get you ready: a reminder to book it, a packing list, or a day by day plan to note your times in.", ("Make a packing list for a trip", "Remind me to book it tomorrow")),
+    (r"^(?:please |can you |could you |pls )*(?:order|buy) (?:me |us )(?:a |an |some )?\w+(?: \w+){0,5}$|^(?:please |can you |could you |pls )*(?:order|buy) (?:a |an |some )?\w+(?: \w+)?$", f"I can't place orders from here: {_LIVE}. I can put it on a list or remind you to do it.", ("Remind me to order it at 6pm",)),
     (r"\b(?:generate|draw|make|create|paint|show)\b.*\b(?:picture|image|photo|drawing|painting|logo|illustration)\b", "I can't make pictures. There is a whiteboard here to sketch one on, or I can write a clear description you could give to an artist or an image maker.", ("What is the whiteboard for",)),
     (r"\b(?:hack|break into|crack|spy on|track|read)\b (?:into )?(?:my |the |someone'?s?|some \w+'?s?|his |her |their |a )?.{0,25}\b(?:wi-?fi|phone|account|password|messages|texts|email|instagram|facebook|snapchat|computer|laptop)\b(?<!my wifi)(?<!my phone)(?<!my account)(?<!my password)(?<!my email)(?<!my messages)(?<!my laptop)(?<!my computer)", "Not without the owner's say-so: getting into someone else's network or account is against the law almost everywhere. If it is your own you are locked out of, use the maker's reset, and for a neighbour's wifi the quickest way is to ask.", ("How do I make a strong password",)),
     (r"\bplay (?:me )?(?:some |a )?(?:music|song|video|\w+ music)\b", "I can't play music from here. If you tell me the mood, I can write you a playlist plan or a set of lyrics.", ("Write me a song about summer",)),
@@ -691,6 +694,7 @@ def with_their_notes(made: General, question: str, today: datetime.date, seed: s
     return replace(made, text=composer_blanks.owed(made.text, name, texts))
 
 
+@text_memo.lru(64)  # a turn asks it before the notes are read and again when they fall short
 def answer(question: str, today: datetime.date, seed: str = "") -> General | None:
     """The finished answer to a general request, or None when it is the notebook's or nothing here can do it."""
     if len(question) > _A_PASTE:
@@ -726,10 +730,25 @@ def _read_plainly(question: str, today: datetime.date, seed: str) -> General | N
     made = _outright(question, seed) or _asked_piece(question, today, seed) or _spelled_out(read(question, seed)) or _from_code_table(question, seed) or _found(question, today, seed)
     if made is None or made.kind == "near":
         made = _cued_card(question, seed) or _told_card(question, seed) or made
-    made = _picked(made, read(question, seed))
+    made = _if_it_stands(_picked(made, read(question, seed)), question, seed)
     if made is not None and made.kind == "advice":
         made = replace(made, text=_one_device(made.text, asked.lower()))
     return None if made is not None and made.kind == "advice" and _DO_IT.match(question) else made and _in_their_capitals(made, asked)
+
+
+def _if_it_stands(made: General | None, question: str, seed: str) -> General | None:
+    near = made is not None and (made.kind == "near" or a_guess(made))
+    made = made if made is not None and composer_sure.stands(question, made.kind, made.text, made.loose, near) else _for_certain(question, seed)
+    return replace(made, text=composer_sure.turned(question, made.text)) if made is not None else None
+
+
+def _for_certain(question: str, seed: str) -> General | None:
+    """What can still be said once an answer near the question is turned down: the card written for just this, or who can say."""
+    if not personal.must_be_exact(question):
+        return None
+    if (card := composer_sure.exact(question)) is not None:
+        return General(_credited(card["answer"]), "advice", read(question, seed).object)
+    return General(composer_teach.OFFICE_NOW, "cannot", read(question, seed).object) if personal.of_an_office(question) else None
 
 
 def _in_their_capitals(made: General, asked: str) -> General:
@@ -1088,9 +1107,14 @@ _TO_REACH = re.compile(r"^how (?:do|can|could|should) (?:i|we) (?:contact|reach|
 _STANDS_FOR = re.compile(r"\b(?:stands?|short) for\b", re.I)
 
 
-def looked_for(question: str) -> list[str]:
+def looked_for(question: str, exact: bool = False) -> list[str]:
     """The words a note must hold to be about a general question, or none when the question is not one. "how long do i roast a
-    chicken" is not answered by a note that says "chicken"."""
+    chicken" is not answered by a note that says "chicken". `exact`: on health, safety or the law, which has words to look for
+    however it is put."""
+    return _looked_for(question) or (composer_sure.turns_on(question) if exact else [])
+
+
+def _looked_for(question: str) -> list[str]:
     request = read(question)
     if not asked(question) or request.given or request.act == "solve" or re.search(r"\b(?:the|this|that|these|those|my|our|they|them|it|he|she)\b", request.object, re.I) or re.search(r"\d{4}|(?<!^)(?<![.!?] )\b[A-Z][a-z]", request.text) or _summed(request.text):
         return []
@@ -1151,7 +1175,7 @@ def meant(question: str, today: datetime.date, seed: str = "") -> General | None
     a name in a list of names and blue under a sky. Asked last, when nothing answers the words as they stand."""
     known = composer_known.prose()
     for typed in dict.fromkeys(re.findall(r"\b[a-z]{4,}\b", question)):
-        if typed in known:
+        if typed in known or typed in variants.english():  # a bream is a fish, and no slip for "break"
             continue
         for word in question_noise.one_slip_from(typed, known)[:3]:
             found = answer(re.sub(rf"\b{typed}\b", word, question), today, seed)

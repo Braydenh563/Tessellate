@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_ood, composer_property, realise, toolwords
+from tessellate.ai import composer_ood, composer_property, personal, realise, toolwords
 
 #: A note, a notebook, "my ...": the person is asking about their own record,
 #: whose home is the notes (the web is a chip, never the first stop).
@@ -117,7 +117,7 @@ def lookup(message: str) -> bool:
         return True
     if len(words) < 3:
         return bool(_TOPIC.search(q)) and len(words) == 2
-    return bool(_ASK_OPEN.match(q) or _LOOKUP_VERB.match(q) or _TOPIC.search(q) or _OF.match(q) or q.startswith("how to "))
+    return personal.never_the_apps(q) or bool(_ASK_OPEN.match(q) or _LOOKUP_VERB.match(q) or _TOPIC.search(q) or _OF.match(q) or q.startswith("how to "))
 
 
 def worthy(message: str) -> bool:

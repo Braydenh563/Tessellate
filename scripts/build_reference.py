@@ -5,6 +5,7 @@
 `<folder>` holds `wordnet/` (Princeton WordNet 3.0's dict files), `simple.parquet` (Simple English Wikipedia, the
 wikimedia/wikipedia 20231101.simple dataset) and `countries.json` (Wikidata: capital, currency, language, continent,
 population). Needs pyarrow, which the app does not. The shelves are checked in; run this again only to change a rule.
+`--mend` in place of the folder takes what a changed rule leaves out from the checked-in reference.
 
 Licences travel inside each file (`about`) and in docs/THIRD_PARTY.md: WordNet's own, CC BY-SA 4.0 for the Wikipedia
 openings (cut to their first sentences, otherwise as written), CC0 for Wikidata.
@@ -13,6 +14,7 @@ openings (cut to their first sentences, otherwise as written), CC0 for Wikidata.
 from __future__ import annotations
 
 import collections
+import functools
 import json
 import re
 import sys
@@ -108,6 +110,39 @@ _CAUSE = re.compile(r"\b(?:because|caused by|causes?|due to|works? by|is made (?
 #: A sentence whose figure was a template the dump leaves out: "It is about high.", "an area of .", "born in , France".
 _HOLE = re.compile(r"\b(?:about|around|over|nearly|almost|approximately|only|measures?|weigh(?:s|ed)?|reach(?:es|ed)?) (?:high|tall|long|wide|deep|away|above|below|square|and|in|from|of|at|to|per)\b(?! (?:the|a|an|which|\w+ing)\b)"
                    r"|\b(?:area|total|population|length|height|elevation|distance|depth|speed|size|value) of\s*[.,;]|\b(?:about|approximately)\s*[.,;]|\(\s*[,;)]|\(as in\)|,\s*,", re.I)
+#: What is measured, then the word that comes before a figure, and no figure: "Some large males weigh over."
+_SIZED = (r"\b(?:weigh\w*|measur(?:e|es|ing|ed)|grow\w*|reach\w*|runs?|sizes?|heights?|lengths?|depths?|weight|width|wingspan|speeds?|temperatures?|distances?|areas?|surface|elevations?|population|diameter|radius|winds|deeper|longer|taller|higher|wider|heavier|faster|lower|tall|long)"
+          r"(?: \w+){0,4} (?:over|about|around|than|up to|of|between|approximately|nearly|almost|roughly|only|at least)\s*[.,;)]")
+_NO_FIGURE = re.compile(
+    _SIZED + r"|\b(?:from to|between and|less than per|more than per|of per)\b|\bup to\s*[.,;)]|\bup to (?:tall|long|high|wide|deep|in (?:length|height|weight|diameter)|by)\b"
+    r"|^(?:It|At [^.]{4,30}, it|The [\w ]{3,40}?) is (?:long|wide|deep|high|tall)(?: and (?:long|wide|deep|high|tall))?\.$|\bareas?(?: \w+){0,3} is\s*[.,]", re.I)
+#: A foreign or drawn word the dump leaves out: "comes from the, meaning sphere", "often written as or.", "" is the ancient Greek word for ...
+_NO_WORD = re.compile(
+    r"\b(?:from|as|called|named|like|by|of|in|pron\.) (?:the|or|and|an)\s*[.,;)](?!\w)|\b(?:symbolized|written|known|is|was) (?:as |by )?or\s*[.,;)]|\bsuch as,? and\b|, at, (?:on|at|though)\b|\bin; in\b|\b(?:is|was) an? that\b|\bmeaning \W*$|\bknown as\s*[,.]"
+    r"|(?:^|[\s(])[\"“]\s*[\"”](?=[\s.,;)]|$)")
+#: Who holds a place today is out of date before the shelf is built.
+_PLACE = r"(?:president|prime minister|premier|chancellor|king|queen|monarch|emperor|pope|mayor|governor|leader|head|chair\w*|ceo|minister|secretary|coach|manager|captain|champions?|holders?)\b"
+_WHO_NOW = re.compile(rf"\b(?:is|are|as|serving) (?:[^.]{{0,60}} )?(?:current|incumbent|present)(?:ly)? (?:[\w-]+ ){{0,4}}?{_PLACE}|\b(?:the|its|\w+'s) (?:current|incumbent|present) (?:[\w-]+ ){{0,4}}?{_PLACE}[^.]* (?:is|are)\b", re.I)
+_WRITTEN = "November 2023"
+#: Openings that say what a thing is and would go with the word they lost.
+_MENDED = ((r"346 kilometres \(235 statute miles\)", "346 kilometres (215 miles)"), (r"\); shortened in Chinese as or, also known", "), also known"), (r"lies between and, just under north", "lies north"), (r"^, also known as, is ", "It is "), (r"^The, (?:abbreviated|shortened) as,? ", "The, "))
+
+
+def _sound(sentences: list[str], title: str) -> list[str]:
+    """The sentences worth keeping: none with its figure or its word missing, and none on who holds a place now, but for the
+    first, which says who somebody is and is dated instead."""
+    out = []
+    for i, said in enumerate(sentences):
+        said = re.sub(r" ?\([^()]*\)", lambda m: "" if _NO_WORD.search(m[0]) else m[0], said)
+        said = re.sub(r"^The,(?= \w)", f"The {re.sub('^The ', '', title)},", re.sub(r"^The,(?= (?:is|was) )", f"The {re.sub('^The ', '', title)}", said))
+        said = functools.reduce(lambda s, m: re.sub(m[0], m[1], s), _MENDED, said)
+        now = _WHO_NOW.search(said) and not re.match(r"An? |For example|.*\bcurrent (?:title|office)\b", said)
+        if _NO_FIGURE.search(said) or _NO_WORD.search(said) or i and now:
+            continue
+        out.append(f"{said.rstrip('.')} (as of {_WRITTEN})." if now and _WRITTEN not in said else said)
+    return out
+
+
 _BREAK = re.compile(r"(?<=[a-z0-9)\]\"”'][.!?])\s+(?=[A-Z\"“])")
 
 
@@ -133,16 +168,16 @@ def _opening(text: str, size: int, title: str) -> str:
             break
         else:
             (body if lead else rest).append(_tidy(p))
-    said, out = [s for p in body for s in _BREAK.split(p)], ""
+    said, out = _sound([s for p in body for s in _BREAK.split(p)], title), ""
     for s in said:
         if out and len(out) + len(s) > size:
             break
-        if s.endswith((":", ";")) or "ː" in s or not re.search(r"[.!?][\"”')]*$", s) or _HOLE.search(s):
+        if s.endswith((":", ";")) or "ː" in s or not re.search(r"[.!?][\"”')]*$", s):
             continue
         out = f"{out} {s}".strip()
     why = [s for p in rest for s in _BREAK.split(p) if _CAUSE.search(s) and 40 < len(s) < 260 and s.endswith(".") and re.match(r"[A-Z]", s) and not re.match(r"(?:This|These|That|It|They|He|She|However|But|Also|Because)\b", s)]
     head = title.split(" (")[0].split()[-1][:5]
-    for s in [s for s in why if head in s.lower()][:2]:
+    for s in _sound(["", *(s for s in why if head in s.lower())], title)[1:3]:
         if size == LONG and len(out) + len(s) < size + 160:
             out = f"{out} {s}"
     return out
@@ -225,12 +260,28 @@ UN_2024 = {
 }
 
 
+def mend() -> None:
+    """The checked-in reference with the sentences the rules above leave out taken out, for a changed rule and no dump at hand."""
+    held = shelf.Shelf(DATA / "reference.shelf")
+    rows = []
+    for name in held.places:
+        title, text = held.get(name)
+        kept = " ".join(_sound(_BREAK.split(text), title))
+        if len(kept) > 30:
+            rows.append((name, [title, kept]))
+    names = {name for name, _row in rows}
+    held.about["also"] = {said: name for said, name in held.about["also"].items() if name in names}
+    print("reference", shelf.write(DATA / "reference.shelf", rows, held.about), f"{len(rows)} of {len(held.places)}")
+
+
 def main() -> None:
+    if sys.argv[1:] == ["--mend"]:
+        return mend()
     folder = Path(sys.argv[1])
     print("dictionary", shelf.write(DATA / "dictionary.shelf", words := dictionary(folder / "wordnet"), {"source": "WordNet 3.0", "licence": WORDNET_LICENCE}), len(words))
     rows, also = reference(folder, {w for w, _senses in words})
     about = {"source": "Simple English Wikipedia", "url": "https://simple.wikipedia.org/wiki/", "licence": "CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/",
-             "changed": "Openings only, November 2023.", "also": also}
+             "changed": f"Openings only, {_WRITTEN}.", "also": also}
     print("reference", shelf.write(DATA / "reference.shelf", rows, about), len(rows))
     nations = json.loads((folder / "countries.json").read_text(encoding="utf-8"))
     nations = {k.removeprefix("Kingdom of Denmark") or "Denmark": v for k, v in nations.items() if k not in GONE}

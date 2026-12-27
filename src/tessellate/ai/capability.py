@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import guide_intent, persona_voices
+from tessellate.ai import guide_intent, persona_voices, personal
 from tessellate.core.lazyre import lazy_compile
 from dataclasses import dataclass
 
@@ -312,8 +312,9 @@ def _clean(question: str) -> str:
 #: "do my notes go online", "is my data private", "where are my notes
 #: stored": a question about where the notes go, answered by "privacy".
 _PRIVACY = lazy_compile(
-    r"^(?:do|does|will|would|are|is|can|could) (?:my|your|the|all my) (?:notes?|data|stuff|files|information|info|entries)\b.*"
+    r"^(?:do|does|will|would|are|is|can|could) (?:my|your|the|all my) (?:notes?|data|stuff|files|information|info|entries|backups?|passwords?|notebook)\b.*"
     r"\b(?:go|leave|sent|send|online|cloud|private|safe|secure|shared|uploaded|stored|seen)\b"
+    r"|^how (?:safe|secure|private) (?:is|are) (?:my|the|this) (?:notes?|data|stuff|files|information|info|entries|backups?|passwords?|notebook|app)\b"
     r"|^(?:is|are) (?:this|it|the app|this app|atlas|memorymap) (?:private|safe|secure|online|offline|local)\b"
     r"|^where (?:are|is|do|does) (?:my|the) (?:notes?|data|stuff|files) (?:stored|kept|go|saved|live)\b",
     re.I,
@@ -361,7 +362,7 @@ def asks(question: str) -> bool:
     text = _clean(question)
     if safe_doing(question) or _OF_THE_LAW.search(text):
         return False
-    if _CHANGES.match(text) or _OVERVIEW.match(text) or _PRIVACY.match(text) or _overview_in_other_words(text):
+    if _CHANGES.match(text) or _OVERVIEW.match(text) or _asks_if_private(text) or _overview_in_other_words(text):
         return True
     m = _LEAD.match(text)
     if not m:
@@ -382,17 +383,22 @@ def _private(c, text: str) -> str:  # noqa: ANN001  # a capability row
     return f"{'No.' if sending else 'Yes.'} {c.how}"
 
 
+def _asks_if_private(text: str) -> bool:
+    """"Is it safe" of what is written here, never of what is eaten."""
+    return bool(_PRIVACY.match(text)) and not personal.never_the_apps(text)
+
+
 def privacy_line(question: str) -> str | None:
     """The yes or no a privacy question gets ("is my data sent anywhere": No,
     and where it stays), or None for any other question: the Guide leads
     with it rather than with the Privacy topic's first sentence."""
     text = _clean(question)
-    return answer(question) if _PRIVACY.match(text) else None
+    return answer(question) if _asks_if_private(text) else None
 
 
 def _named(text: str) -> list[Capability]:
     """The capabilities a tidied question asks after; none for the whole tour."""
-    if _PRIVACY.match(text):
+    if _asks_if_private(text):
         return [c for c in CAPABILITIES if c.key == "privacy"]
     return [] if _OVERVIEW.match(text) else [c for c in CAPABILITIES if c.words.search(text)]
 

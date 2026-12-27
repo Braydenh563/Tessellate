@@ -28,14 +28,16 @@ def _plain(cell: str) -> str:
 #: folders, which mean nothing to the person reading the credits).
 TITLES = {
     "Python": "In the server",
+    "Reference data": "What it knows with no model running",
     "Python packages": "In the server, installed with pip",
     "Browser": "In the app",
     "Comes with the installers": "Comes with the installed app",
     "Optional downloads": "Optional downloads",
     "Board library": "The whiteboard's shapes",
 }
-#: The Data section is prose, not a table; its one outside source by hand.
-DATA = {"title": "Data", "rows": [{"name": "Wikipedia's lists of common misspellings", "licence": "CC BY-SA 4.0", "source": "https://en.wikipedia.org/wiki/Wikipedia:Lists_of_common_misspellings"}]}
+#: The Data section is prose, not a table; its two outside sources by hand.
+DATA = {"title": "Data", "rows": [{"name": "Wikipedia's lists of common misspellings", "licence": "CC BY-SA 4.0", "source": "https://en.wikipedia.org/wiki/Wikipedia:Lists_of_common_misspellings"},
+                                    {"name": "Tatoeba's English sentences, counted", "licence": "CC BY 2.0", "source": "https://tatoeba.org"}]}
 
 
 def credits() -> list[dict]:

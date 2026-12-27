@@ -247,7 +247,6 @@ def _abroad(low: str, today: datetime.date) -> str | None:
     dated = _DATED.search(low)
     if not dated:  # the plain clock question is the calculator's, which reads it whole
         return None
-        return None
     day = _day_said(dated, today)
     if day is None:
         return None

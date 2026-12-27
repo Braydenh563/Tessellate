@@ -113,7 +113,7 @@ def test_what_the_app_cannot_do_is_told_no_plainly(ask, session, asked, no):
     session.commit()
     events = ask(asked)
     said = _said(events)
-    assert no in said and "guitar" not in said and "did not catch" not in said and said.count("I answer from your notes") < 2, said
+    assert no in said and "guitar" not in said and "did not catch" not in said and said.count("I answer from your notes") == 1, said
 
 
 @pytest.mark.parametrize("told", ["I sent the parcel to Lena", "I finished the glaze order", "I promised Lena the kiln key", "I called the vet"])

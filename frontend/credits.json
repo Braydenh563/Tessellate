@@ -16,6 +16,36 @@
    ]
   },
   {
+   "title": "What it knows with no model running",
+   "rows": [
+    {
+     "name": "WordNet",
+     "licence": "WordNet licence",
+     "source": "https://wordnet.princeton.edu"
+    },
+    {
+     "name": "Simple English Wikipedia",
+     "licence": "CC BY-SA 4.0",
+     "source": "https://simple.wikipedia.org"
+    },
+    {
+     "name": "potion-base-2M, the table of words only",
+     "licence": "MIT",
+     "source": "https://huggingface.co/minishlab/potion-base-2M"
+    },
+    {
+     "name": "Wikidata",
+     "licence": "CC0 1.0",
+     "source": "https://www.wikidata.org"
+    },
+    {
+     "name": "United Nations, World Population Prospects 2024",
+     "licence": "CC BY 3.0 IGO",
+     "source": "https://population.un.org/wpp/"
+    }
+   ]
+  },
+  {
    "title": "In the server, installed with pip",
    "rows": [
     {
@@ -392,6 +422,11 @@
      "name": "Wikipedia's lists of common misspellings",
      "licence": "CC BY-SA 4.0",
      "source": "https://en.wikipedia.org/wiki/Wikipedia:Lists_of_common_misspellings"
+    },
+    {
+     "name": "Tatoeba's English sentences, counted",
+     "licence": "CC BY 2.0",
+     "source": "https://tatoeba.org"
     }
    ]
   }
