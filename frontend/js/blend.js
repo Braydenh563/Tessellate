@@ -727,8 +727,6 @@ blend.one.dress = () => {
   const acts = blend.el("div", "blend-one-acts");
   acts.setAttribute("role", "group");
   acts.setAttribute("aria-label", "What to do with these words");
-  const says = blend.el("p", "blend-one-says");
-  says.setAttribute("aria-live", "polite");
   const does = { remind: ["Remind me", blend.one.remind], note: ["Keep as a note", blend.one.keep], ask: ["Ask", blend.one.ask], find: ["Find", null] };
   let kind = "find";
   let chosen = "";
@@ -736,7 +734,7 @@ blend.one.dress = () => {
   const run = async (name) => {
     const text = field.value.trim();
     if (!text) return field.focus();
-    if (name === "find") return finderState.enter();
+    if (name === "find") return kind === "find" ? finderState.enter() : (light((chosen = "find")), field.focus());
     prefs.remove("boxDraft");
     closeFinder(true);
     try {
@@ -750,6 +748,7 @@ blend.one.dress = () => {
     const b = blend.el("button", "blend-word", word);
     b.type = "button";
     b.dataset.does = name;
+    if (name === "note") b.replaceChildren("Keep", blend.el("span", "", " as a note"));
     b.addEventListener("click", () => run(name));
     acts.append(b);
   }
@@ -758,7 +757,7 @@ blend.one.dress = () => {
   more.title = more.ariaLabel = "Something else that can be new";
   acts.append(more);
   const light = (name) => {
-    kind = name;
+    card.dataset.lit = kind = name;
     for (const b of acts.querySelectorAll("[data-does]")) b.classList.toggle("is-lit", b.dataset.does === name), b.dataset.does === name ? b.setAttribute("aria-keyshortcuts", "Enter") : b.removeAttribute("aria-keyshortcuts");
   };
   const guess = (text, day) => {
@@ -771,16 +770,19 @@ blend.one.dress = () => {
     const text = field.value.trim();
     if (!text) chosen = blend.one.starts || "";
     card.classList.toggle("is-empty", !text);
-    says.textContent = "";
     light(guess(text));
     kind === "note" ? prefs.set("boxDraft", field.value) : prefs.remove("boxDraft");
-    const at = ++read;
-    if (text.includes(" ") && !text.startsWith(">")) quickAddSlots(field).then((slots) => {
-      if (at !== read || !slots?.due) return;
-      light(guess(text, true));
-      const due = new Date(slots.due);
-      says.textContent = `${due.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}, ${blend.clock(due)}`;
-    }).catch(() => {});
+    clearTimeout(read);
+    read = text.includes(" ") && !text.startsWith(">") && setTimeout(dated, 200);
+  };
+  //: A day in the words makes them a reminder. Asked once the typing rests, and by an Enter that comes sooner.
+  const dated = async () => {
+    clearTimeout(read);
+    read = 0;
+    const words = field.value;
+    const slots = await quickAddSlots(field).catch(() => null);
+    //: What the box has already worked out (a timer, a sum) is its own row, not a reminder.
+    if (slots?.due && field.value === words && !finderState.view?.rows.some((row) => row.told)) light(guess(words.trim(), true));
   };
   field.addEventListener("input", typed);
   //: An arrow into the list means the row, whatever the words were; otherwise Enter is the lit word.
@@ -788,14 +790,20 @@ blend.one.dress = () => {
   field.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") rowed = true;
     else if (e.key !== "Enter") rowed = false;
-    if (e.key !== "Enter" || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key !== "Enter" || e.isComposing) return;
+    //: The two chords the box teaches are two of the words, so they do what the words do.
+    const by = { ctrlKey: "note", metaKey: "note", altKey: "ask" };
+    const chord = Object.keys(by).find((key) => e[key]);
+    if (chord) return e.preventDefault(), e.stopImmediatePropagation(), run(by[chord]);
     if (e.shiftKey) return e.stopImmediatePropagation();
-    if (rowed || kind === "find" || field.value.startsWith(">")) return;
+    if (rowed || field.value.startsWith(">") || (kind === "find" && !read)) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    run(kind);
+    read ? Promise.race([dated(), new Promise((done) => setTimeout(done, 900))]).then(() => run(kind)) : run(kind);
   });
-  card.querySelector(".finder-head").after(says, acts);
+  card.querySelector(".finder-head").after(acts);
+  //: The words over the list are what the box offers to do with what is typed; the list is what was found.
+  overlay.dataset.says = "new ask remind";
   //: The line about the results keeps what is done with a search: sort it, save it, read how it works.
   card.querySelector(".finder-countline").append($("finder-save"), card.querySelector('[data-help-for="finder-help"]'));
   //: A note in the results wears its subject.

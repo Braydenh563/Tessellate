@@ -628,6 +628,7 @@
           : slots.both ? "two reminders" : "when?";
       return {
         group: "Do it",
+        does: "remind",
         label: `${thingIcon("reminder")} Remind you: ${slots.title || query.trim()} (${words})`,
         about: "Makes the reminder the chips under the box describe. A missing day or time is asked in Reminders.",
         run: () => qaPaletteRemind(query.trim(), slots),

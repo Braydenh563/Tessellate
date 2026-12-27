@@ -4354,6 +4354,9 @@
   border: 0;
 }
 :root[data-design="blend"] .finder-card .finder-head .search-field {
+  height: auto;
+  margin-right: 0.5rem;
+  padding: 0;
   min-height: 0;
   background: none;
   border: 0;
@@ -4380,17 +4383,38 @@
   color: var(--muted);
   opacity: 1;
 }
+/* What was read in the words, said as words. */
 :root[data-design="blend"] .finder-card > .qa-chips {
-  padding: 0 1.5rem;
+  gap: 0.5rem;
+  padding: 0.35rem 1.5rem 0;
 }
-:root[data-design="blend"] .blend-one-says {
-  margin: 0.35rem 1.5rem 0;
+:root[data-design="blend"] .finder-card > .qa-chips > * {
+  padding: 0;
+  background: none;
+  border: 0;
   color: var(--muted);
   font-size: var(--text-sm);
-  line-height: 1.4;
 }
-:root[data-design="blend"] .blend-one-says:empty {
-  display: none;
+:root[data-design="blend"] .finder-head > :is(.panel-place, .dialog-head-btn) {
+  align-self: flex-start;
+}
+/* A window's own controls wait at its top corner until the pointer or the keyboard is there. */
+:root[data-design="blend"] .finder-head > .panel-place {
+  order: 1;
+}
+:root[data-design="blend"] .finder-head > .panel-min {
+  order: 2;
+}
+:root[data-design="blend"] .finder-head > #finder-close {
+  order: 3;
+}
+@media (hover: hover) {
+  :root[data-design="blend"] .finder-card:not(:has(> .finder-head:hover, > .finder-head > :not(.finder-bar):focus-within, .panel-place [aria-expanded="true"])) :is(.panel-place, .panel-min) {
+    opacity: 0;
+  }
+  :root[data-design="blend"] .finder-card:not(:hover) > .panel-grip {
+    opacity: 0;
+  }
 }
 :root[data-design="blend"] .blend-one-acts {
   display: flex;
@@ -4442,9 +4466,10 @@
   border: 0;
   border-top: 1px solid var(--line);
 }
-:root[data-design="blend"] .finder-card .finder-filters {
+:root[data-design="blend"] .finder-card > .finder-controls > .finder-filters:not(#glide) {
   gap: 0;
-  margin-inline: -0.625rem;
+  margin: 0 -0.625rem;
+  padding: 0;
 }
 :root[data-design="blend"] .finder-card .finder-filters .library-chip:not(#glide) {
   min-height: var(--control-h-rail);
@@ -4546,6 +4571,7 @@
   display: none;
 }
 :root[data-design="blend"] .finder-row mark {
+  padding: 0;
   background: none;
   color: inherit;
   font-weight: 600;
@@ -4566,12 +4592,106 @@
   padding: 0.5rem 1.5rem;
   text-align: left;
 }
+/* While the words are to be kept, asked or set for a day, what is near them is enough: the search's own words wait for Find. */
+:root[data-design="blend"] .finder-card:not(.is-empty, [data-lit="find"]) > :is(.finder-controls, .finder-countline, .finder-nothing) {
+  display: none;
+}
+:root[data-design="blend"] .finder-card:not(.is-empty, [data-lit="find"]) > .finder-results:not(:empty) {
+  margin: 0 1.5rem;
+  padding: 0.5rem 0 0.75rem;
+  border-top: 1px solid var(--line);
+}
+:root[data-design="blend"] .finder-card:not(.is-empty, [data-lit="find"]) > .finder-results > .finder-row {
+  width: calc(100% + 1.5rem);
+  margin-inline: -0.75rem;
+}
+:root[data-design="blend"] .finder-card > .finder-results:empty {
+  display: none;
+}
+:root[data-design="blend"] .finder-card:has(> .finder-nothing) > .finder-countline {
+  display: none;
+}
+/* Its keys are in the "?" beside the count; the chords are on Shortcuts. */
 :root[data-design="blend"] .finder-card > .finder-foot {
-  max-width: none;
-  margin: 0;
-  padding: 0.6rem 1.5rem 0.8rem;
-  border: 0;
-  font-size: var(--text-sm);
+  display: none;
+}
+:root[data-design="blend"] .finder-card:not(.is-empty) .finder-group:first-child {
+  display: none;
+}
+
+/* On a phone it rises over the keyboard, and what can be done is at the thumb. */
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #finder-overlay:not(.hidden) {
+    align-items: flex-end;
+    padding: 0 0 var(--keyboard-inset, 0px);
+    background: rgb(0 0 0 / 0.32);
+  }
+  :root[data-design="blend"] .finder-card {
+    width: 100%;
+    max-height: calc(100% - 3rem);
+    padding-top: 0.5rem;
+    border: 0;
+    border-radius: 24px 24px 0 0;
+  }
+  :root[data-design="blend"] .finder-card::before {
+    content: "";
+    flex: none;
+    width: 2.25rem;
+    padding-top: 0.3125rem;
+    margin: 0 auto;
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--ink) 18%, transparent);
+  }
+  :root[data-design="blend"] .finder-card > .finder-head {
+    padding: 0.5rem 0.5rem 0 1.25rem;
+  }
+  :root[data-design="blend"] .finder-card > .qa-chips {
+    padding-inline: 1.25rem;
+  }
+  :root[data-design="blend"] .finder-card > .finder-controls {
+    margin-inline: 1.25rem;
+    border: 0;
+  }
+  :root[data-design="blend"] .finder-card > .finder-countline {
+    padding: 0 0.5rem 0 1.25rem;
+  }
+  :root[data-design="blend"] .finder-card > .finder-results,
+  :root[data-design="blend"] .finder-card:not(.is-empty, [data-lit="find"]) > .finder-results:not(:empty) {
+    margin: 0;
+    padding: 0.25rem 0.5rem 0.5rem;
+    border: 0;
+  }
+  :root[data-design="blend"] .finder-card:not(.is-empty, [data-lit="find"]) > .finder-results > .finder-row {
+    width: 100%;
+    margin: 0;
+  }
+  /* The glyph says which kind it is; the line is for the name and its day. */
+  :root[data-design="blend"] .finder-row .finder-kind {
+    display: none;
+  }
+  :root[data-design="blend"] .finder-row > .finder-row-head {
+    flex-wrap: nowrap;
+  }
+  :root[data-design="blend"] .finder-card > .blend-one-acts {
+    order: 9;
+    gap: 0;
+    padding: 0.5rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--line);
+  }
+  :root[data-design="blend"] .blend-one-acts > .blend-one-more {
+    order: -1;
+    margin: 0 auto 0 0;
+  }
+  :root[data-design="blend"] .blend-one-acts > .is-lit {
+    order: 1;
+    margin-inline: 0.25rem 0.25rem;
+  }
+  :root[data-design="blend"] .blend-one-acts > [data-does="note"] > span {
+    position: absolute;
+    width: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 /* === Alerts =========================================================================================================== */

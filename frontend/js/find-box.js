@@ -17,7 +17,9 @@
         .map((text) => ({ kind: "action", section: "Recent searches", label: `ph:clock-counter-clockwise ${text}`, stay: true, run: () => finderUse(text) }));
       rows.splice(rows.findLastIndex((row) => row.section === "Recent") + 1, 0, ...recent);
     }
-    return rows;
+    //: What the box already offers as buttons of its own (`data-says`) is not a row as well.
+    const said = (finderOverlay().dataset.says || "").split(" ");
+    return rows.filter((row) => !said.includes(row.special || row.does));
   }
 
   //: The rows the box writes itself (find-order.js `special`): what each says and does.
