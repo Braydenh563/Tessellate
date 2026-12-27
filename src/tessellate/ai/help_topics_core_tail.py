@@ -1092,7 +1092,7 @@ TAIL_TOPICS.extend(
                 "- Ctrl+; , Ctrl+Shift+; , Ctrl+' , Alt+= and Ctrl+Shift+' open emoji, icon, symbol, equation and calculator.\n"
                 "- Tab and Shift+Tab indent and outdent, and Esc then Tab leaves the editor. Alt+Up and Alt+Down move the block.\n"
                 "- Ctrl+/ comments the selection (Enter ends the remark). Ctrl+Alt+E adds a footnote.\n"
-                "- Typing / opens the blocks menu. Citation picks a note or address.\n"
+                "- Typing / opens the blocks menu. Cite picks a source.\n"
                 "## Find and move around\n- Ctrl+F finds and Ctrl+H (Mac: Cmd+Option+F) replaces. F3 or Ctrl+G next, Shift+Enter previous.\n"
                 "- Ctrl+Alt+G goes to a line, and Ctrl+Shift+F finds in every document.\n"
                 "- The sidebar's Outline lists the headings, and they fold.\n"
