@@ -160,6 +160,11 @@ def _no_measure(question: str, card: dict, text: str) -> bool:
     return bool(_OF_MEASURE.match(question)) and not _A_FIGURE.search(text) and all(_kind(ask) in ("what", "why", "named") for ask in card["ask"])
 
 
+def _a_yes_to_a_how(question: str, card: dict, text: str) -> bool:
+    """"How do i read my email" opened with "usually yes", from "can my boss read my emails": that answers another question."""
+    return _kind(question) != "yes or no" and bool(_ANSWERS.search(text[:200])) and all(_kind(ask) == "yes or no" for ask in card["ask"])
+
+
 def stands(question: str, kind: str, text: str, loose: bool, near: bool) -> bool:
     """Whether an answer may be given to this question; `near` when it is only a card close to the words."""
     if kind in _NO_CARD:
@@ -174,5 +179,5 @@ def stands(question: str, kind: str, text: str, loose: bool, near: bool) -> bool
     if _no_measure(question, card, text):
         return False
     if near:
-        return not _named_elsewhere(question, card)
+        return not _named_elsewhere(question, card) and not _a_yes_to_a_how(question, card, text)
     return not (loose and _named_elsewhere(question, card))

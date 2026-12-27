@@ -6,6 +6,8 @@ answer, so the turn is left to the notebook's own readers; one that only mention
 
 from __future__ import annotations
 
+from typing import NamedTuple
+
 import re
 
 from tessellate.ai import act_registry, acts, app_howto, ask_for_whom, ask_meals, composer_general, day_pinned, find_it, intent, parity_reads, personal, query_kinds, question_source, recognise, said_where, task_acts, composer_study, told_facts
@@ -411,13 +413,40 @@ def _unless_theirs(req, general: composer_general.General, question: str, held: 
     if _claimed(req.session, general, question, now):
         return None
     about, mentioned = _own_notes(req.session, general)
-    if about or general.kind == "advice" and _own_choice(req.session, question) or _own_quote(req.session, question):
+    if about or general.kind in ("advice", "list") and _own_choice(req.session, question) or _own_quote(req.session, question):
         return None
     if general.kind == "advice" and (due := said_where.to_do(question, now, False)):  # "I need to renew my passport" is to be done, and here is how
         return _said(f"{general.text}\n\n{due[0]['delta']}", general.asks)
     asks = general.kind == "feeling" and chat_extra.felt_about(req.session, question) or composer_general.next_asks(general, question)
     whose = ask_for_whom.known(req.session, question, now.date(), composer_general.day_named) if general.kind in ("advice", "draft", "list") else ""
+    if personal.must_be_exact(question) and (theirs := _what_they_wrote(req.session, question)):
+        if theirs.whole:  # their note has every word of it: the notebook answers, in their words
+            return None
+        whose = theirs.line + "\n\n"
     return _said(whose + general.text + held + _mentions(mentioned), asks)
+
+
+class _Theirs(NamedTuple):
+    whole: bool
+    line: str
+
+
+#: Of the asking and not of what is asked about.
+_OF_THE_ASKING = frozenset("take takes taking much many should safe eat drink give have get long often need".split())
+
+
+def _what_they_wrote(session, question: str) -> _Theirs | None:  # noqa: ANN001
+    """Their own note on a question of health, money or law leads: a card never stands in for "I take one tablet on Sundays"."""
+    words = composer_general.note_words(" ".join(composer_general.looked_for(question, True)))
+    subject = [w for w in words if w not in _OF_THE_ASKING]
+    if not subject or not (rows := _holding(session, subject)):
+        return None
+    text = rows[0].content or ""
+    lines = [line.strip(" #-*") for line in text.splitlines() if line.strip(" #-*")]
+    #: The line under the one that names it says more than a title does.
+    at = next((i for i, line in enumerate(lines) if set(subject) & set(composer_general.note_words(line))), 0)
+    said = " ".join(lines[at: at + 2])[:200]
+    return _Theirs(set(words) <= set(composer_general.note_words(text)), f"From your notes: “{said}”")
 
 
 def _of_their_notes(body, last: dict) -> bool:  # noqa: ANN001

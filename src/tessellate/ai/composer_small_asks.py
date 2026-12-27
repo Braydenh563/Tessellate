@@ -15,7 +15,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from tessellate.ai import composer_known, composer_word_forms, realise, composer_reference as reference
-from tessellate.ai.composer_request import Request, choose
+from tessellate.ai.composer_request import Request, choose, read
 from tessellate.ai.variants import is_english
 
 _DATA = Path(__file__).resolve().parent / "data"
@@ -399,6 +399,12 @@ def _asked_and_answered(held: list[dict], article) -> list[str]:  # noqa: ANN001
 
 
 _PASSWORD = re.compile(r"^(?:please |can you |could you )*(?:give me|make(?: me)?|generate|create|suggest|come up with|i need) (?:an? |some |me )*(?:(?:new|strong|random|secure|good|safe) )*(?:passwords?|passphrases?)(?: for .{2,40})?$")
+
+
+def by_chance(question: str) -> bool:
+    """Drawn afresh each time, so never held over from the last asking."""
+    low = read(question).low.strip(" ?.!")
+    return bool(_PASSWORD.match(low) or _PLAYS.match(low))
 
 
 def _password(request: Request) -> str | None:

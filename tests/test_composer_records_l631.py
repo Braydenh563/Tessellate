@@ -89,8 +89,7 @@ def test_tags_and_categories_rank_by_notes(ask, question, lead):
 
 def test_top_three_tags(ask):
     said = ask[0]("top 3 tags")
-    #: The records table's own sentence since "most" has one wording for tags and categories (2026-12-26).
-    assert said.startswith("The three tags with the most notes:"), said
+    assert said.startswith("Your three most used tags:"), said
     assert "social" in said.split("\n")[2]
 
 

@@ -48,7 +48,7 @@ def urgent(text: str) -> str | None:
     if card is None or not (other := composer_scope.beyond(said, card)):
         return card and card["answer"]
     #: CPR or choking steps for a grown-up can harm a baby or an animal: the card written for them, else only who to call.
-    if own := composer_known.written("facts", said.rstrip(" ?.!")):
+    if own := composer_known.written("advice", said.rstrip(" ?.!")):
         return own["answer"]
     who = "**Ring a vet now.**" if composer_scope.animal(other) else "**Call your emergency number now** (000, 999, 112 or 911) and do as the operator says."
     return f"{who} The steps I have are not written for {other}, so I won't give them to you as if they were."

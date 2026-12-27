@@ -695,9 +695,14 @@ def with_their_notes(made: General, question: str, today: datetime.date, seed: s
     return replace(made, text=composer_blanks.owed(made.text, name, texts))
 
 
-@text_memo.lru(64)  # a turn asks it before the notes are read and again when they fall short
 def answer(question: str, today: datetime.date, seed: str = "") -> General | None:
     """The finished answer to a general request, or None when it is the notebook's or nothing here can do it."""
+    held = _answered.__wrapped__ if composer_small_asks.by_chance(question) else _answered  # a password is never the same twice
+    return held(question, today, seed)
+
+
+@text_memo.lru(64)  # a turn asks it before the notes are read and again when they fall short
+def _answered(question: str, today: datetime.date, seed: str) -> General | None:
     if len(question) > _A_PASTE:
         return _of_a_paste(question, today, seed)
     if game := composer_twenty.played(question):
@@ -741,7 +746,7 @@ def _if_it_stands(made: General | None, question: str, seed: str) -> General | N
     near = made is not None and (made.kind == "near" or a_guess(made))
     if made is not None and not composer_sure.stands(question, made.kind, made.text, made.loose, near):
         card = composer_sure.card_of(made.text)
-        made = _for_certain(question, seed, turned_down=True) or _not_for(question, card, seed)
+        made = _for_certain(question, seed, turned_down=True) or _not_for(question, card, seed) or (cannot(read(question, seed)) if personal.must_be_exact(question) else None)
     elif made is None:
         made = _for_certain(question, seed)
     return replace(made, text=composer_sure.turned(question, made.text)) if made is not None else None
@@ -1196,19 +1201,40 @@ def meant(question: str, today: datetime.date, seed: str = "") -> General | None
             found = answer(re.sub(rf"\b{typed}\b", word, question), today, seed)
             if found is not None and found.kind not in ("near", "cannot", "vague"):
                 return replace(found, text=f"Taking “{typed}” as “{word}”.\n\n{found.text}")
+    return _meant_whole(question, today, seed, known)
+
+
+def _meant_whole(question: str, today: datetime.date, seed: str, known: frozenset[str]) -> General | None:
+    """Two slips at once, or one that is a word too ("bactria"): read as meant only when a card is written for just that."""
+    fixed = question
+    for typed in dict.fromkeys(re.findall(r"\b[a-z]{4,}\b", question)):
+        for word in question_noise.one_slip_from(typed, known)[:2] if typed not in known else ():
+            tried = re.sub(rf"\b{typed}\b", word, fixed)
+            if (card := composer_sure.exact(tried)) is not None and not composer_scope.beyond(tried, card):
+                return General(f"Taking “{typed}” as “{word}”.\n\n{_credited(card['answer'])}", "advice", read(tried, seed).object)
+            if typed not in variants.english():
+                fixed = tried
+                break
     return None
 
 
 def near_asks(question: str) -> list[str]:
     """What the built-in reference can answer that is nearest to a question it cannot, to press; never a crisis line as a guess."""
-    return [composer_known.titled(c["ask"][0]) for c in composer_known.nearby(read(question).low) if composer_advise.urgent(c["ask"][0]) is None]
+    return _to_press(question, composer_known.nearby(read(question).low))
 
 
 def next_asks(general: General, question: str) -> list[str]:
     """What goes under a general answer to press: its own asks, or the nearest questions to it the reference answers."""
     if general.asks or general.kind not in _TAUGHT:
         return general.asks
-    return [composer_known.titled(c["ask"][0]) for c in composer_known.beside(read(question).low) if composer_advise.urgent(c["ask"][0]) is None]
+    return _to_press(question, composer_known.beside(read(question).low))
+
+
+def _to_press(question: str, cards: list[dict]) -> list[str]:
+    """Each card's title once ("a sunburn" is "sunburn"), those on the same person or animal first."""
+    kept = sorted((c for c in cards if composer_advise.urgent(c["ask"][0]) is None), key=lambda c: bool(composer_scope.beyond(question, c)))
+    titles = {composer_known.plain(c["ask"][0]): composer_known.titled(c["ask"][0]) for c in reversed(kept)}
+    return list(reversed(titles.values()))[:3]
 
 
 #: The kinds a card of the reference gives.

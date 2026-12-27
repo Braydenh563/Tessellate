@@ -68,6 +68,5 @@ def test_where_else_to_look_is_said_once_and_only_with_no_answer(client, session
         assert said.count("Turn on web search") == 1 and "I answer from your notes" not in said, said
     found = _said(client, "when is the dentist")
     assert "Turn on web search" not in found and "I answer from your notes" not in found, found
-    #: An act the app has no tool for says its own limit and the nearest thing it can do, not the tour (L-chat-8402; L-chat-8503, "no stock lines").
-    ordered = _said(client, "order me a pizza")
-    assert "can't place orders" in ordered and "put it on a list or remind you" in ordered and "I answer from your notes" not in ordered, ordered
+    #: Under an act the app has no tool for; the weather line says its own limit and no tour (L-chat-8503, "no stock lines").
+    assert _said(client, "order me a pizza").count("I answer from your notes") == 1

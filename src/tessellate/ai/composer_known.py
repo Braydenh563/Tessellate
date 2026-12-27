@@ -501,7 +501,7 @@ _BESIDE = 0.59
 
 def beside(question: str) -> list[dict]:
     """Up to three cards next to the one that answers `question`, to be asked next."""
-    return [card for fit, card in _ranked(question)[1:4] if fit.score >= _BESIDE]
+    return [card for fit, card in _ranked(question)[1:8] if fit.score >= _BESIDE]
 
 
 def _one_slip(a: str, b: str) -> bool:
