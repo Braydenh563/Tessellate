@@ -1095,7 +1095,7 @@ TOPIC_META: dict[str, dict] = {
     "privacy": {"title": "Privacy", "path": "Settings, Privacy"},
     "undo-bin": {"title": "Undo and the bin", "path": "the bin: the Library's Include the bin, or {keys:undo} right after (the app's Undo lasts for the session)"},
     "autonomous": {"title": "Autonomous background AI", "path": "Settings, Background tasks"},
-    "guide": {"title": "Atlas, the guide", "path": "The status bar, Guide ({keys:askAtlas})"},
+    "guide": {"title": "Atlas, the guide", "path": "The status bar's ⋯ menu, Guide ({keys:askAtlas})"},
     "command-palette": {"title": "The command palette", "path": "{keys:palette}"},
     "security": {"title": "Account and security", "path": "Settings, Account & security"},
     "troubleshooting": {"title": "When something does not work", "path": "Settings, Models, then Settings, Logs", "steps": (

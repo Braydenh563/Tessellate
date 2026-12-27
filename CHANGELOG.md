@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Fixed: on a short screen the new chat's mark no longer touches the title, and a wide short window keeps the no-model notice.
+- Find anything and the agent palette stop the panes behind them blurring and scrolling, as other dialogs do.
+- The Guide says where its button is now: in the status bar's ⋯ menu.
+- Checks: `scripts/ci_red.py` passes over runs with no suite leg read and names each leg that was cancelled or is still running.
 - The status bar at rest is back to three doorways: the Guide is a row of its ⋯ again, so Find stays one press.
 - Chat with no model: "tick the first one" ticks the first line listed, a promise by what was promised; "what is the table number" is asked of the notes, not the help; a date asked of one thing ("Jo's passport") is no longer read off another's line; the category and tag lists keep their chart.
 - Checks: `scripts/ci_red.py` reads the newest finished test job, names the commit it tested, and says how many jobs are still going.

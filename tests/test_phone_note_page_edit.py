@@ -38,6 +38,10 @@ const scrollEditingEntryIntoView = () => order.push('scroll');
 const renderEntries = () => order.push('render');
 const swapNoteRows = () => false; // the row swap is a fast path; these cases are the full redraw
 let shown = {{ closest: () => null }};
+let notesHidden = false; // Notes is the tab on screen unless a case says otherwise
+const $ = () => ({{ classList: {{ contains: () => notesHidden }} }});
+const switchTab = (name) => order.push(`tab ${{name}}`);
+const showNotesSection = () => {{}};
 const noteRowFor = () => shown;
 const refreshEntries = async (ids) => order.push(`fetch ${{ids}}`);
 const flashEntry = async (id) => order.push(`bring ${{id}}`);
@@ -86,3 +90,9 @@ def test_a_note_the_list_does_not_show_is_brought_there_first():
 
 def test_a_note_on_screen_is_left_where_it_is():
     assert _run("let notePageClose = null;", "openNoteEditor(7)")["order"] == ["render", "scroll"]
+
+
+def test_from_another_tab_notes_comes_first():
+    """A form drawn while its tab is hidden cannot take the caret."""
+    got = _run("let notePageClose = null; notesHidden = true;", "openNoteEditor(7)")
+    assert got["order"][:2] == ["tab notes", "render"], got["order"]

@@ -126,3 +126,4 @@ claude/w-codeql2-1227 14000
 claude/w-roam-sonnet16-1227 14050
 claude/w-reds5-1227 14100
 claude/w-roam-sonnet15-1227 12650
+claude/w-reds7-1226 14150

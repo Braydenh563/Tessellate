@@ -507,7 +507,7 @@ HELP_TOPICS: list[dict] = [
             "- The notebook works with no model.\n"
             "- At rest it shows open reminders. A job, timer or something needing you (reminders due, offline, battery saver) replaces them.\n"
             "## Buttons\n- Find anything, back, forward, undo and redo are always there. Right-click back or forward for where you have been.\n"
-            "- The bar shows the Guide by name. The ⋯ holds Commands ({keys:palette}), the agent, your note count, the tray, other devices ({keys:lanPanel}) and Navigation history.\n"
+            "- The ⋯ holds the Guide ({keys:askAtlas}), Commands ({keys:palette}), the agent, your note count, the tray, other devices ({keys:lanPanel}) and Navigation history.\n"
             "- One with news comes out beside the ⋯: the agent working or asking you something, cards in the tray, a device using the app.\n"
             "- In Recent places, X or Delete removes a row and Clear this list keeps where you are.\n"
             "## Badges and choosing\n- The offline and power-saver badges and the running-job slot appear only when there is something to say.\n"

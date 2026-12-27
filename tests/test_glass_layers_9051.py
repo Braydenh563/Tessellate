@@ -31,7 +31,7 @@ def test_no_control_has_a_backdrop_filter():
 
 
 def test_a_dim_does_not_blur_behind_a_window_that_does():
-    scrims = [s for _n, s in _blurred() if re.search(r"(\.modal|#palette|#sketch|#improve)-overlay(?![\w-])[^ ]*$|::backdrop", s)]
+    scrims = [s for _n, s in _blurred() if re.search(r"(\.modal|\.finder|\.command-palette|#sketch|#improve)-overlay(?![\w-])[^ ]*$|::backdrop", s)]
     assert not scrims, scrims
 
 
@@ -55,8 +55,10 @@ def test_an_open_dialog_stops_the_panes_below():
     body = body.split("}", 1)[0]
     assert all(f"{t}: none;" in body for t in ("--glass-filter", "--glass-filter-float", "--bar-blur"))
     nav = Path("frontend/js/navigation-scroll.js").read_text(encoding="utf-8")
-    #: The one Find box replaced the palette, and no `#palette-overlay` is left to name.
-    assert ".modal-overlay" in re.search(r"const OVERLAY_SELECTOR = [^;]+;", nav).group(0)
+    #: Find anything and the agent palette are `.lock-overlay`s, so `.modal-overlay` alone misses them.
+    named = re.search(r'const OVERLAY_SELECTOR = "([^"]+)";', nav).group(1).split(", ")
+    for overlay in (".modal-overlay", "#finder-overlay", "#command-palette-overlay"):
+        assert overlay in named, overlay
 
 
 def test_page_cards_blur_only_over_moving_art():

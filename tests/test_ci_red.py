@@ -45,7 +45,41 @@ def test_the_newest_finished_job_is_read_while_the_rest_of_its_run_goes_on(tmp_p
     monkeypatch.setattr(ci_red, "ROOT", tmp_path)
     ci_red.main()
     out = capsys.readouterr().out
-    assert "at bbbbbbbbbb" in out and "1 red in 1 finished test jobs, 1 test jobs still going" in out
+    assert "at bbbbbbbbbb" in out and "1 red in 1 finished test jobs; still running, so not read: Tests (Python 3.13, leg 1 of 2)\n" in out
+
+
+def _run(monkeypatch, tmp_path, *runs: list[dict]) -> int:
+    """The script against these runs' jobs, newest first; job 1's log has one red."""
+    answers = {"runs?": json.dumps({"workflow_runs": [{"id": n, "head_sha": str(n) * 40, "created_at": "t"} for n in range(len(runs))]})}
+    answers |= {f"runs/{n}/": json.dumps({"jobs": jobs}) for n, jobs in enumerate(runs)}
+    answers["jobs/1/"] = "x FAILED tests/test_a.py::test_two - boom\n"
+    monkeypatch.setattr(ci_red, "ROOT", tmp_path)
+    monkeypatch.setattr(ci_red, "_git", lambda *a: "https://example.com/someone/thing.git")
+    monkeypatch.setattr(ci_red, "_api", lambda path: next(v for k, v in answers.items() if k in path))
+    monkeypatch.setattr("sys.argv", ["ci_red.py", "a-branch", "--list"])
+    return ci_red.main()
+
+
+LEG_ONE, LEG_TWO = "Tests (Python 3.11, leg 1 of 2)", "Tests (Python 3.11, leg 2 of 2)"
+
+
+def test_a_run_where_only_the_gate_or_the_pdf_job_passed_is_passed_over(tmp_path, monkeypatch, capsys):
+    """It said "0 red" for a newer run whose legs were cancelled, with an older run's leg red."""
+    newer = [_job("Gate (lint set)", "success"), _job("Tests (PDF extra)", "success"), _job(LEG_ONE, "cancelled")]
+    _run(monkeypatch, tmp_path, newer, [_job(LEG_ONE, "failure")])
+    out = capsys.readouterr().out
+    assert "at 1111111111" in out and "1 red in 1 finished" in out
+
+
+def test_a_cancelled_leg_is_named(tmp_path, monkeypatch, capsys):
+    _run(monkeypatch, tmp_path, [_job(LEG_ONE, "success"), _job(LEG_TWO, "cancelled", 2)])
+    assert f"cancelled, so not read: {LEG_TWO}" in capsys.readouterr().out
+
+
+def test_no_leg_read_is_never_nought_red(tmp_path, monkeypatch, capsys):
+    assert _run(monkeypatch, tmp_path, [_job("Gate (lint set)", "success"), _job(LEG_ONE, "cancelled")], [_job(LEG_TWO, None)]) == 1
+    out = capsys.readouterr().out
+    assert "unknown" in out and "0 red" not in out
 
 
 def test_the_job_names_are_the_workflows_own():
@@ -53,7 +87,9 @@ def test_the_job_names_are_the_workflows_own():
     text = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     for name in ("Tests (Python ${{ matrix.python-version }}, leg ${{ matrix.shard }} of 2)", "Tests (PDF extra)", "Gate (lint set)"):
         assert f"name: {name}" in text
-        assert ci_red.LEG.match(name.replace("${{ matrix.python-version }}", "3.12").replace("${{ matrix.shard }}", "1"))
+        job = name.replace("${{ matrix.python-version }}", "3.12").replace("${{ matrix.shard }}", "1")
+        assert ci_red.LEG.match(job)
+        assert bool(ci_red.SUITE.match(job)) == ("matrix" in name)
 
 
 @pytest.mark.parametrize("body, code", [("assert True", 0), ("assert False", 1)])
@@ -63,7 +99,7 @@ def test_the_exit_code_is_the_state_here_not_the_state_in_ci(tmp_path, monkeypat
     legs = [_job(f"Tests (Python 3.11, leg {n} of 2)", c, n) for n, c in ((1, "failure"), (2, "success"))]
     answers = {
         "runs?": json.dumps({"workflow_runs": [{"id": 8, "head_sha": "b" * 40, "created_at": "later"}, {"id": 7, "head_sha": "a" * 40, "created_at": "now"}]}),
-        "runs/8/": json.dumps({"jobs": [_job("Gate (lint set)", "cancelled")]}),
+        "runs/8/": json.dumps({"jobs": [_job("Gate (lint set)", "failure")]}),
         "runs/7/": json.dumps({"jobs": legs}),
         "jobs/1/": "x FAILED tests/test_a.py::test_two - boom\n",
     }

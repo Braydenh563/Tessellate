@@ -1100,8 +1100,9 @@ sheet-host[hidden] {
     display: none;
   }
 }
-/* Under 500px the empty chat needs it too: the header's AI dot still says there is no model. */
-@media (max-height: 499.98px) {
+/* A phone under 500px tall: the empty chat needs the room too, and the header's AI dot still says there is no model.
+   A wide window keeps the notice: 1280x480 has it and all four starters. */
+@media (max-width: 599.98px) and (max-height: 499.98px) {
   #tab-chat:has(#chat-messages > .chat-empty) #chat-offline {
     display: none;
   }

@@ -436,10 +436,8 @@ textarea, input:not([type]), input[type="text"], input[type="search"], .msg-body
   }
 
   .chat-empty.is-short .empty-title {
-    padding-inline: var(--space-8);
-  }
-
-  .chat-empty.is-short .empty-title {
+    /* Clear of the mark in the corner, on both sides so it stays centred. */
+    padding-inline: calc(2rem + var(--space-2));
     font-size: var(--text-lg);
   }
 }
