@@ -18,11 +18,13 @@ HELD = [
     ("Window cleaner charges £12", "Window cleaner now charges £15, he told me in June", (1, 5), (6, 15), "how much does the window cleaner charge", "£15", "£12"),
     ("Parking permit costs £80", "Parking permit now costs £95 as of 1 March, chat in January", (1, 5), (3, 2), "how much is the parking permit", "£95", "£80"),
     ("Rent is $1,800 a month.", "Rent went up to $1,950 in January", (1, 5), (2, 3), "what is my rent", "$1,950", "$1,800"),
+    ("Internet is £22 a month", "Internet became £27 a month as of September", (1, 5), (12, 20), "how much is internet", "£27", "£22"),
     ("Gym is £30 a month", "Gym went from £30 to £34 a month, starting in March", (1, 5), (4, 1), "how much is the gym", "£34", "£30"),
     ("Water bill is £20 a month", "Water bill is £24 a month now, I will ring them in January", (1, 5), (12, 20), "how much is the water bill", "£24", "£20"),
 ]
 #: (first note, later note, question, the figure that holds, the one to come)
 TO_COME = [
+    ("Storage unit is £60 a month", "Storage unit is due to go to £72 a month in January", "how much is the storage unit", "£60", "£72"),
     ("Rent is $1,800 a month.", "Rent goes up to $1,950 in January.", "what is my rent", "$1,800", "$1,950"),
     ("Broadband is £25 a month", "Broadband will be £31 a month from February", "how much is broadband", "£25", "£31"),
     ("Netflix is £10 a month", "Netflix is going to be £13 a month in January", "how much is Netflix", "£10", "£13"),

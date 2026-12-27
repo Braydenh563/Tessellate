@@ -36,7 +36,7 @@ _MOVED = re.compile(
     r"\b(?:now|mov(?:e|es|ed|ing)|push(?:ed|es)?|put (?:back|off|forward)|br(?:ought|ing) forward|shift(?:s|ed)?|slip(?:s|ped)?|reschedul\w+"
     r"|postpon\w+|delay(?:s|ed)?|chang(?:e|es|ed|ing)|instead|swapped|new date)\b|\bnot (?:on |by )?(?:the )?\d", re.I)
 _REPRICED = re.compile(
-    r"\b(?:now|(?:goes|go|went|gone|going) (?:up|down|from)|will (?:be|cost)|going to (?:be|cost)|ris(?:es|en|ing)|rose|increas\w+|(?:up|down) to|drop(?:s|ped)?|reduced|cut to|chang(?:e|es|ed)|instead)\b", re.I)
+    r"\b(?:now|(?:goes|go|went|gone|going) (?:up|down|from)|will (?:be|cost)|going to (?:be|cost)|(?:is|are) (?:due|set) to (?:be|go|cost)|became|raised|ris(?:es|en|ing)|rose|increas\w+|(?:up|down) to|drop(?:s|ped)?|reduced|cut to|chang(?:e|es|ed)|instead)\b", re.I)
 #: The month a figure is said for: "in May", "from next April", "starting on 1st March", "as of 1 March".
 STARTS = re.compile(
     rf"\b(?:in|(?P<onward>from|starting|as of|with effect from))\s+(?:(?:on|from|in|next|the)\s+)*"
@@ -377,7 +377,7 @@ def _amounts(note: Note, place: int, sentence: str) -> list[Fact]:
         #: Two figures side by side are a breakdown ("setup £1,200, plus £300 for photos").
         if len(stays) != 1:
             continue
-        about, words = _named(clause, before, stays[0].said, *(m[0] for m in STARTS.finditer(clause)))
+        about, words = _named(clause, before, stays[0].said, *(m[0] for p in (STARTS, _REPRICED) for m in p.finditer(clause)))
         #: "From January, it costs £95": a month the figure starts is a change, wherever the sentence puts it.
         onward = any(m["onward"] for m in STARTS.finditer(sentence))
         out.append(Fact(note, AMOUNT, about, words, sentence, place, stays[0].value, stays[0].said, onward or bool(_REPRICED.search(clause)), away))
