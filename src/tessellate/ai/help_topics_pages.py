@@ -676,6 +676,8 @@ PAGE_TOPICS: list[dict] = [
             "- Main lines, the first setting, draws only the lines that keep notes joined, and every link with a reason. All lines (Options, View) draws the rest.\n"
             "- Point at a note to see all its links. Search and Ask always use every one.\n"
             "- Zoom a Web map far out and each category becomes one bubble. Press a bubble to go to its notes.\n"
+            "- A Web map names each category and counts its notes. Press a name to select them.\n"
+            "- On a big map a ring marks each category's most linked note, and a wider band between two means more links.\n"
             "- A bigger dot has more links, and a small dark spot on it means the note has references.\n"
             "## Layouts\n- Web lets links pull notes together. Tree, Radial and Arc lay them out from one note.\n"
             "- Treemap boxes notes by category, each box a list with the most linked first. Tessellation gives each note its own tile.\n"

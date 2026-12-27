@@ -65,6 +65,7 @@ SCRIPT = "\n".join(
         """
 const document = { documentElement: { dataset: {} } };
 const gcFitInsets = () => null;
+const GraphCanvasKit = { gcGroupsOn: () => false }; // a map with no named clouds
 const reducedMotionWanted = () => false;
 const gcVisibleAtTime = () => true;
 let got = null;
