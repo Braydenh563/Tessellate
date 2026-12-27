@@ -20,3 +20,10 @@ def test_a_line_that_says_something_is_brought_on_screen():
 def test_the_page_does_not_move_under_the_next_note_but_an_error_is_shown():
     assert seen('typed = "next"; saveEntry.seen(line("Filed under Home."));') == []
     assert seen('typed = "kept"; saveEntry.seen(line("Tessellate is not answering.", true));') == ["nearest"]
+
+
+def test_every_way_a_save_ends_brings_its_line_on_screen():
+    for name in ("saveEntry", "saveEntryAsDraft"):
+        body = function("capture-save.js", name)
+        #: Nothing written, over the limit, and done (saved or failed).
+        assert body.count("saveEntry.seen(status)") == 3, name

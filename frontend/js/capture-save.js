@@ -195,6 +195,7 @@ function settleCaptureStatus(status, from = filedByText({ filing_state: "pending
   if (text.nodeValue !== from) return false;
   if (line.dataset.entryId && line.dataset.entryId !== String(status.id)) return false;
   text.nodeValue = filingOutcomeText(status);
+  queueMicrotask(() => saveEntry.seen(line)); // once the line has its buttons
   //: A pick the app is not sure of (`manager.needs_check`) keeps its "Go to it" and
   //: gets the same one-tap alternatives; a pick nothing could make is
   //: replaced by "Choose category".
@@ -345,18 +346,11 @@ saveEntry.seen = (line) => {
   if (!line.textContent || (!line.classList.contains("error") && $("entry-content")?.value)) return;
   line.scrollIntoView({ block: "nearest" });
 };
-saveEntry.watch = (line) => {
-  if (saveEntry.watching) return;
-  saveEntry.watching = new MutationObserver(() => saveEntry.seen(line));
-  saveEntry.watching.observe(line, { childList: true, subtree: true, characterData: true });
-};
-
 async function saveEntry() {
   const contentBox = $("entry-content");
   const titleBox = $("entry-title");
   const status = $("save-status");
   const button = $("save-btn");
-  saveEntry.watch(status);
 
   const sent = heldOffline.form();
   const content = withTitle(contentBox.value.trim(), titleBox?.value);
@@ -369,9 +363,9 @@ async function saveEntry() {
     //: an empty box left an error sitting under the composer for the rest of
     //: the session, long after it had stopped being true.
     captureNeedsWords();
-    return;
+    return saveEntry.seen(status);
   }
-  if (captureNeedsWords.overLimit(content)) return lazyScript("/js/note-over-limit.js").then((ok) => ok && captureNeedsWords.offerDocument(content, $("save-status")));
+  if (captureNeedsWords.overLimit(content)) return lazyScript("/js/note-over-limit.js").then(async (ok) => ok && (await captureNeedsWords.offerDocument(content, status), saveEntry.seen(status)));
   //: One save at a time, Save and Save as draft together (L-ui-modernisation-436):
   //: a double-click reached the POST twice because the button was only disabled after awaits.
   if (saveEntry.busy) return;
@@ -478,6 +472,7 @@ async function saveEntry() {
   } finally {
     button.disabled = false;
     saveEntry.busy = false;
+    saveEntry.seen(status);
   }
 }
 
@@ -492,7 +487,6 @@ async function saveEntryAsDraft() {
   const contentBox = $("entry-content");
   const titleBox = $("entry-title");
   const status = $("save-status");
-  saveEntry.watch(status);
   const button = $("save-draft-btn");
 
   const sent = heldOffline.form();
@@ -506,9 +500,9 @@ async function saveEntryAsDraft() {
     //: an empty box left an error sitting under the composer for the rest of
     //: the session, long after it had stopped being true.
     captureNeedsWords();
-    return;
+    return saveEntry.seen(status);
   }
-  if (captureNeedsWords.overLimit(content)) return lazyScript("/js/note-over-limit.js").then((ok) => ok && captureNeedsWords.offerDocument(content, $("save-status")));
+  if (captureNeedsWords.overLimit(content)) return lazyScript("/js/note-over-limit.js").then(async (ok) => ok && (await captureNeedsWords.offerDocument(content, status), saveEntry.seen(status)));
   const tags = $("entry-tags").value.split(",").map((t) => t.trim()).filter(Boolean);
 
   if (saveEntry.busy) return;
@@ -540,5 +534,6 @@ async function saveEntryAsDraft() {
   } finally {
     button.disabled = false;
     saveEntry.busy = false;
+    saveEntry.seen(status);
   }
 }
