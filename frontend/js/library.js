@@ -1029,7 +1029,7 @@ filterLibraryImagesGallery.steps = {
         { label: "ph:file-plus New note with this", title: "Start a note that holds this", run: () => saveSelectionAsNote(markdown) });
     }
     //: The line under the name shows on hover and focus; under a finger it is here (the places it is used are rows already).
-    const unknown = image.usage_incomplete && !links.length ? ", use unknown" : "";
+    const unknown = image.usage_incomplete && !(image.used_by || []).length ? ", use unknown" : "";
     if (image.created_at) rows.splice(-1, 0, { label: `ph:clock Added ${relativeTime(image.created_at)}${unknown}`, disabled: true });
     const menu = kebabMenu(rows, `More actions for “${pictureName(image)}”`);
     //: What is marked shows without opening the menu: a picture's on its corner (`corner`), a file's before its menu.

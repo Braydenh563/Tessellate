@@ -1273,9 +1273,15 @@ def web_view_port(cdp: int):  # noqa: ANN201
 def sign_in(page, secret: str = PASSWORD) -> None:  # noqa: ANN001
     page.wait_for_selector("#lock-password", state="visible", timeout=60_000)
     page.evaluate("() => { for (const key of ['onboardingDone', 'tourDone']) localStorage.setItem(key, '1'); localStorage.setItem('nm-buddy-hint', 'done'); }")
+    # The page can have asked before `signed_in` set the password, and then still says "choose one": asked again.
+    if page.get_attribute("#lock-overlay", "data-mode") != "unlock":
+        page.reload(wait_until="domcontentloaded")
+        page.wait_for_selector("#lock-overlay[data-mode=unlock] #lock-password", state="visible", timeout=60_000)
     page.fill("#lock-password", secret)
     page.click("#lock-submit")
     page.wait_for_selector("#tab-btn-notes", state="visible", timeout=60_000)
+    # The tabs are drawn under the lock too: only the lock gone says the page is signed in.
+    page.wait_for_selector("#lock-overlay", state="hidden", timeout=60_000)
     time.sleep(4)
 
 
