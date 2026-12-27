@@ -114,9 +114,14 @@ def test_a_document_with_none_of_it_is_handed_back_untouched() -> None:
     assert _js(f"(()=>{{ {view}\n return window.docRefs.forPage(given.text).text; }})()", text=plain) == plain
 
 
+@node
 def test_the_editor_contents_read_headings_without_their_ids_or_marks() -> None:
-    cm = (ROOT / "frontend" / "js" / "documents-cm.js").read_text(encoding="utf-8")
-    assert "mdTocEntries(docCommentStrip(docBlockStripIds(docStr(doc))))" in cm
+    source = (ROOT / "frontend" / "js" / "markdown.js").read_text(encoding="utf-8")
+    start = source.index("function mdTocEntries(")
+    reader = source[start : source.index("\n}\n", start) + 3]
+    text = "## Birds %%index: birds%% ^birds\n## Night %%later%%\n# Plain ##"
+    got = _js(f"(()=>{{ const MD_CODE_FENCE = /^```/;\n{reader}\n return mdTocEntries(given.text).map((e) => e.text); }})()", text=text)
+    assert got == ["Birds", "Night", "Plain"]
 
 
 @node

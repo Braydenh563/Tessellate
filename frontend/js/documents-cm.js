@@ -602,7 +602,7 @@
       let tocEntries = null;
       scan(/^[ \t]*\[toc\][ \t]*$/gim, (match, from, to) => {
         if (widgetRevealed(from, to)) return;
-        if (!tocEntries) tocEntries = mdTocEntries(docCommentStrip(docBlockStripIds(docStr(doc))));
+        if (!tocEntries) tocEntries = mdTocEntries(docStr(doc));
         ranges.push(Decoration.replace({ widget: new DocTocWidget(tocEntries) }).range(from, to));
       });
     }

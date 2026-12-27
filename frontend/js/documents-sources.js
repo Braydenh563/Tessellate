@@ -49,21 +49,36 @@
     docRefs.write(next.value, next.caret);
   }
 
-  //: The same source in other documents, corrected there too, each through the ordinary save: history keeps the old
-  //: text, and a document changed since it was read is left alone (`base_hash`).
-  async function correct(ids, old, said) {
-    let left = 0;
-    for (const id of ids) {
+  //: Writes each change's `side` through the ordinary save; a document changed since it was read is left alone
+  //: (`base_hash`) and dropped. Answers the ones written.
+  async function writeCorrections(changes, side) {
+    const written = [];
+    for (const change of changes) {
       try {
-        const doc = await apiJson(`/documents/${id}`);
-        const content = Refs.reword(doc.content, old, said, Cite.parse);
-        if (content !== doc.content) await apiJson(`/documents/${id}`, { method: "PUT", body: JSON.stringify({ content, base_hash: doc.content_hash }) });
+        const body = JSON.stringify({ content: change[side], base_hash: change.hash });
+        change.hash = (await apiJson(`/documents/${change.id}`, { method: "PUT", body })).content_hash;
+        written.push(change);
       } catch {
-        left += 1;
+        /* counted by the caller */
       }
     }
-    if (left) toast(`${left} could not be saved and ${left === 1 ? "was" : "were"} left as before`, true);
-    else toast(ids.length === 1 ? "Corrected in the other document too" : `Corrected in ${ids.length} other documents too`, "info");
+    const left = changes.length - written.length;
+    if (left) toast(`${left} changed since and ${left === 1 ? "was" : "were"} left as before`, "info");
+    return written;
+  }
+
+  //: The same source in other documents, corrected there too; history keeps the old text, and Undo puts it back.
+  async function correct(ids, old, said) {
+    const changes = [];
+    for (const id of ids) {
+      const doc = await apiJson(`/documents/${id}`);
+      const after = Refs.reword(doc.content, old, said, Cite.parse);
+      if (after !== doc.content) changes.push({ id, before: doc.content, after, hash: doc.content_hash });
+    }
+    const done = await writeCorrections(changes, "after");
+    if (!done.length) return;
+    const many = done.length === 1 ? "the other document" : `${done.length} other documents`;
+    offerUndo("Correct a source", `Corrected in ${many} too`, () => writeCorrections(done, "before"), () => writeCorrections(done, "after"));
   }
 
   async function edit(one, others) {

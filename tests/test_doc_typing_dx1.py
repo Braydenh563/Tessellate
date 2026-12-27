@@ -375,7 +375,7 @@ def test_a_patched_live_set_is_the_set_a_full_rebuild_draws(text):
         _LOAD
         + 'vm.runInContext(read("js/documents-props.js"), ctx);\n'
         + f"vm.runInContext({json.dumps(helpers + chr(10) + anchor + _STUBS)}, ctx);\n"
-        + 'vm.runInContext(read("js/cite-engine.js") + read("js/documents-cite.js"), ctx);\n'
+        + 'vm.runInContext(read("js/cite-engine.js") + read("js/documents-cite.js") + read("js/documents-refs.js") + read("js/documents-refs-view.js"), ctx);\n'
         + 'vm.runInContext(read("js/documents-cm.js"), ctx);\n'
         + 'vm.runInContext(read("js/documents-cm-widgets.js"), ctx);\n'
         + f"ctx.DOC = {json.dumps(text)};\n"
