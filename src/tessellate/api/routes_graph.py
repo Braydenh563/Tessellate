@@ -330,7 +330,7 @@ def _centrality(
 
 
 @router.get("/graph/match")
-def graph_match(q: bounds.SearchWords = Query(default=""), session: Session = Depends(get_session)) -> dict:
+def graph_match(q: bounds.SearchWords = "", session: Session = Depends(get_session)) -> dict:
     """The note ids a group's words match (GRAPH_PLAN Phase 3).
 
     A group is a saved search painted one colour, resolved on every render

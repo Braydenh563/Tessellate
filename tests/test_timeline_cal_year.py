@@ -142,10 +142,13 @@ def test_an_open_board_stands_in_from_both_edges_alike():
 def test_a_filter_the_feed_does_not_hold_is_kept_while_the_calendar_shows_it() -> None:
     """The key can name a category from a year the feed has not read: a reload cleared it and left the Show menu blank."""
     text = frontend_text("timeline.js")
-    load = text[text.index("timelineOpenKey = null;\n  if (timelineFilter") :]
-    assert "&& !timelineFilterOnCalendar()) {" in load[:300]
+    # The check is a step of its own now, so the load must still take it, after the rows it reads are in.
+    assert "timelineOpenKey = null;\n  timelineRenders.dropFilter();" in _fn(text, "renderTimeline")
+    drop = text[text.index("timelineRenders.dropFilter = () => {") :]
+    assert "|| timelineFilterOnCalendar()) return;" in drop[: drop.index("\n};\n")]
     options = _fn(text, "fillTimelineBandOptions")
-    assert "if (timelineFilterOnCalendar()) select.appendChild(new Option(timelineFilter, timelineFilter));" in options
+    # Under a search too (2026-12-27): the rows are the search's own now, so a filter they lack is still the one chosen.
+    assert "if (timelineQuery.words() || timelineFilterOnCalendar()) select.appendChild(new Option(timelineFilter, timelineFilter));" in options
     assert "fillTimelineBandOptions();" in _fn(text, "timelineShowOnly")
 
 

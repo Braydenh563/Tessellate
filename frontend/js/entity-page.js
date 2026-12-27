@@ -226,7 +226,7 @@
       ...entitySection("Bookmarks", rowsOf(parts.bookmarks), parts.bookmarks.total),
       ...entitySection("Named with", others.length ? [entityNames(others)] : []),
       ...entitySection("Linked notes", linked),
-      ...entitySection("Dates", page.dates.map(entityDateRow)),
+      ...entitySection("Dates", page.dates.map(entityDateRow), page.dates_total),
       //: Its other names, set here by hand (other-names.js).
       ...entitySection("Also called", [alsoCalled(page, `/entities/${page.id}`)]),
     );
@@ -265,7 +265,7 @@
     if ((folded || rows.length > shown + 1) && !entityRoom.shown.has(title)) {
       const hidden = rows.slice(shown);
       for (const row of hidden) row.hidden = true;
-      const words = folded ? "Show" : total > rows.length ? `Show the newest ${rows.length}` : `Show all ${rows.length}`;
+      const words = folded ? "Show" : total > rows.length ? `Show ${rows.length} of ${total}` : `Show all ${rows.length}`;
       const more = smallButton(`ph:caret-down ${words}`, `${words} under ${title}`, () => {
         for (const row of hidden) row.hidden = false;
         entityRoom.shown.add(title);
@@ -575,17 +575,11 @@
     return row;
   }
 
-  function entityDateRow(d) {
-    const row = document.createElement("p");
-    row.className = "entity-date";
-    const when = document.createElement("strong");
-    when.textContent = entityWhen(d.at);
-    const phrase = document.createElement("span");
-    phrase.className = "muted";
-    phrase.textContent = ` “${d.phrase}”`;
-    row.append(when, phrase);
-    return row;
-  }
+  //: Said as a note's card says it ("week of 5 Mar", not a day nobody named), and it opens the note at those words.
+  const entityDateRow = ({ at, ...date }) => {
+    const said = clockOptions.named({ ...date, at: at.slice(0, 10), time: at.slice(11, 16) });
+    return entityNoteButton(date.entry_id, said, `“${date.phrase}”`, date.phrase);
+  };
 
   async function entitySave(page, patch, done) {
     const saved = await apiJson(`/entities/${page.id}`, { method: "PATCH", body: JSON.stringify(patch) }).catch((e) => {

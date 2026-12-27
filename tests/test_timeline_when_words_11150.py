@@ -69,8 +69,6 @@ let answer = null, found = 3;
 const apiJson = async (url) => { did.push("read"); return answer; };
 const syncTimelineWhenChip = () => {};
 const renderTimeline = async () => did.push("range");
-const timelineReadAll = async () => did.push("all");
-const paintTimeline = () => did.push("paint");
 const surfaceRecovered = () => {}, timelineBodyEmpty = () => {};
 const timelineScrollToToday = () => did.push("today");
 const timelineViewMode = () => "feed";
@@ -101,10 +99,11 @@ def test_the_box_applies_the_range_and_gives_it_back():
         re.search(rf"^( *)async function {name}\(.*?^\1\}}", source, re.S | re.M).group(0) for name in ("timelineWhenSaid", "timelineSearch")
     )
     out = json.loads(subprocess.run(["node", "-e", SEARCH % found], capture_output=True, text=True, check=True, timeout=20).stdout)
-    assert out["range"] == {"did": ["read", "range", "all"], "asked": {"words": "", "since": "2026-03-01"}}
+    assert out["range"] == {"did": ["read", "range"], "asked": {"words": "", "since": "2026-03-01"}}
     #: An emptied box reads the range in Options again.
-    assert out["cleared"] == {"did": ["range", "all"], "asked": None}
-    assert out["words"] == {"did": ["read", "paint", "all"], "asked": {"words": "heat", "since": None}}
+    assert out["cleared"] == {"did": ["range", "today"], "asked": None}
+    #: Its words are the server's to look for over the range (L-timeline-10650): each search is one load, no more pages.
+    assert out["words"] == {"did": ["read", "range"], "asked": {"words": "heat", "since": None}}
     #: The reader away: the words are looked for as they stand.
     assert out["away"]["asked"] == {"words": "invoices", "since": None}
     #: Nothing in the range for the words beside it: the whole text is looked for instead.

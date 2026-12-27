@@ -507,9 +507,8 @@ function timelineResolvedScale() {
 }
 
 //: The loaded range, as rows, plus the one row opened in place and the one
-//: group filter that is on. Search, filter and sort all run over this array
-//: (decision 2), so the feed and the table cannot disagree, and a keystroke
-//: costs a repaint rather than a request.
+//: group filter that is on. Filter and sort run over this array (decision 2),
+//: so the feed and the table cannot disagree.
 //: One page of rows per request, and what the endpoint said came after it.
 //: 300 is `PAGE_SIZE` in `routes_timeline.py`; the two are not enforced to
 //: agree because neither has to, the endpoint is the one with the ceiling.
@@ -607,8 +606,11 @@ function timelineQuery() {
   //: the same four.
   const kinds = timelineKindChoice();
   if (kinds.length < TIMELINE_KINDS.length || kinds.includes("photo")) url += `&kind=${kinds.join(",")}`;
-  return url;
+  const words = timelineQuery.words();
+  return words ? `${url}&q=${encodeURIComponent(words)}` : url;
 }
+//: The words in the box, less a range said in them (`timelineSearch`): what they find is the server's answer, Find's own (L-timeline-10650).
+timelineQuery.words = () => timelineRenders.asked?.words || "";
 
 //: A range with nothing in it is not a notebook with nothing in it: it says so, and the way out is the whole of it.
 function timelineEmptySays(box) {
@@ -666,8 +668,8 @@ function timelinePlace() {
   };
 }
 
-//: A search reads the whole range, not the pages scrolled to so far (L-general-10654), whichever render it is typed over.
-async function timelineReadAll(more = () => timelineRenders.asked?.words) {
+//: Reads on from the pages scrolled to so far while `more` says so: up to a day the calendar opens the feed on.
+async function timelineReadAll(more) {
   const render = timelineRenders.n;
   const wanted = () => render === timelineRenders.n && more() && timelineNextCursor;
   while (wanted()) {
@@ -705,14 +707,21 @@ function timelineUnmoved(render) {
   return render === timelineRenders.n && timelineRenders.placed !== render && !timelineRenders.asked && timelineOpenKey === null;
 }
 
+//: A filter naming a category that is not in the new range would hide everything with no way to tell why. A search keeps it.
+timelineRenders.dropFilter = () => {
+  if (!timelineFilter || timelineQuery.words() || timelineFilterOnCalendar()) return;
+  if (!timelineRows.some((row) => timelineRowGroups(row).includes(timelineFilter))) timelineFilter = null;
+};
+
 async function renderTimeline() {
   const render = (timelineRenders.n += 1);
   const range = `${timelineBucketKey(new Date(), "day")}|${timelineQuery()}`;
   //: The reader stays where they are when the range on screen is read again (a write, the way back from a note): the rows
-  //: they had, the row at the top of the view and the open one. A new range starts at today.
+  //: they had, the row at the top of the view and the open one. A new range starts at today, and a search keeps what is drawn until its answer.
   const quiet = timelineRenders.quiet || (timelineRenders.range === range && timelineRows.length > 0);
   timelineRenders.quiet = false;
-  const url = `${timelineQuery()}&limit=${quiet ? Math.min(TIMELINE_MOST, Math.max(TIMELINE_FIRST, timelineRows.length)) : TIMELINE_FIRST}`;
+  const again = quiet && quiet !== "search";
+  const url = `${timelineQuery()}&limit=${again ? Math.min(TIMELINE_MOST, Math.max(TIMELINE_FIRST, timelineRows.length)) : TIMELINE_FIRST}`;
   const feed = $("timeline-feed");
   timelineRecall.hold(); //: the recall row's room is there under the placeholders, not opened when the rows come
   if (!quiet && !feed.closest(".hidden") && timelineViewMode() === "feed") showSkeletons(feed, 5); //: the view is applied with the data: a table is not drawn as feed rows
@@ -739,12 +748,13 @@ async function renderTimeline() {
   }
   surfaceRecovered($("timeline-empty"));
   timelineBodyEmpty(false);
-  const place = quiet ? timelinePlace() : null;
+  const place = again ? timelinePlace() : null;
   timelineRenders.landed = render;
   timelineRenders.range = range;
   timelineDensity = body.density || {};
   timelineNextCursor = body.next_cursor || null;
   timelineRenders.total = Number.isFinite(body.total) ? body.total : null;
+  timelineRenders.beside = () => thingKind.beside(timelineQuery.words(), body, body.everywhere - body.total);
   timelineRows = body.rows.map(timelineRow);
   // Newest first by the moment the row *sits* on, not by when it was typed.
   // Those differ for every note placed by what it mentions, and the old grid
@@ -753,17 +763,13 @@ async function renderTimeline() {
   timelineRows.sort((a, b) => b.when - a.when);
   timelineById = new Map(timelineRows.map((row) => [row.key, row]));
   timelineOpenKey = null;
-  if (timelineFilter && !timelineRows.some((row) => timelineRowGroups(row).includes(timelineFilter)) && !timelineFilterOnCalendar()) {
-    // A filter naming a category that is not in the new range would hide
-    // everything with no way to tell why.
-    timelineFilter = null;
-  }
+  timelineRenders.dropFilter();
   fillTimelineBandOptions();
   renderTimelineKinds();
   if (!quiet) timelineOpenOnNewest();
   paintTimeline();
+  timelineRecall.show();
   place?.();
-  timelineReadAll();
   if (!quiet && timelineViewMode() !== "calendar") timelineRenders.asked ? ($("timeline-scroll").scrollTop = 0) : timelineScrollToToday();
   //: The rows are the answer to the click (TIMELINE_PLAN 10 row 8): they
   //: paint first, and the scrubber, the day strip and the recall row a
@@ -773,6 +779,7 @@ async function renderTimeline() {
     setTimeout(() => {
       //: The strip, the recall row and the row gap's 0.3s ease all move Today.
       drawTimelineScrubber();
+      if (quiet === "search") return timelineRecall.late();
       if (!arrival) renderTimelineDayStrip({ fresh: true });
       else $("timeline-days-later").disabled = timelineStripEnd >= timelineMonth.last(); // drawn before the rows said what is ahead
       if (!quiet) {
@@ -784,10 +791,7 @@ async function renderTimeline() {
       //: (perf 1031 row 53: seven requests on open, the second page of rows and
       //: the recall row's two among them). A second after the rows, so they are
       //: not in the tab's first seconds; scrolling pages on its own (`scroll`).
-      setTimeout(() => {
-        renderTimelineRecall();
-        timelineLoadMore(TIMELINE_PAGE - TIMELINE_FIRST);
-      }, TIMELINE_LATE_MS);
+      timelineRecall.late();
     }, 0)
   );
 }
@@ -823,6 +827,17 @@ timelineRecall.hold = () => {
   const held = prefs.get("timeline-recall-day", "") === `${timelineRecall.today()}:1`;
   row.classList.toggle("is-held", held);
   row.classList.toggle("hidden", !held);
+};
+timelineRecall.late = () => setTimeout(() => {
+  renderTimelineRecall();
+  timelineLoadMore(TIMELINE_PAGE - TIMELINE_FIRST);
+}, TIMELINE_LATE_MS);
+//: The row's chips, and before them what a search has beyond this page: other kinds, other days, a kind switched off.
+timelineRecall.show = (chips = [...$("timeline-recall").querySelectorAll(".library-chip")]) => {
+  const row = $("timeline-recall");
+  row.replaceChildren(...(timelineRenders.beside?.() || []), ...chips);
+  if (row.children.length) row.classList.remove("hidden", "is-held");
+  else if (!row.classList.contains("is-held")) row.classList.add("hidden");
 };
 async function renderTimelineRecall() {
   const now = new Date();
@@ -882,9 +897,8 @@ async function renderTimelineRecall() {
     chips.splice(0, chips.length, out);
   }
   syncTimelineYears(range);
-  row.replaceChildren(...chips);
   row.classList.remove("is-held");
-  row.classList.toggle("hidden", !chips.length);
+  timelineRecall.show(chips);
   prefs.set("timeline-recall-day", `${md}:${chips.length ? 1 : 0}`);
 }
 
@@ -1000,17 +1014,24 @@ function timelineCountLine(shown, loaded, tail) {
   const total = timelineRenders.total;
   const known = timelineNextCursor && total >= loaded && total > 0;
   const more = timelineNextCursor && !known ? "+" : "";
-  let count = shown === loaded ? `${shown}${more}` : `${shown} of ${loaded}${more}`;
+  const [some, all, whole] = [shown, loaded, total || 0].map((n) => n.toLocaleString());
+  let count = shown === loaded ? `${some}${more}` : `${some} of ${all}${more}`;
   //: All of it, whatever is read so far: "300 of 460" read as a filter left on, and it changed while a person scrolled.
-  if (known) count = shown === loaded ? `${total}` : `${shown} of ${loaded}`;
-  const range = known && shown !== loaded ? ` (${total} in the range)` : "";
+  if (known) count = shown === loaded ? whole : `${some} of ${all}`;
+  const range = known && shown !== loaded ? ` (${whole} in the range)` : "";
   //: The days drawn so far say nothing of the range's: left off until the whole is in, or each page moved the search along.
-  const said = known && /^\d/.test(tail) ? "" : ` · ${tail}`;
+  //: And under a search when the whole line had none.
+  const said = (known || (timelineCountLine.bare && timelineRenders.asked)) && /^\d/.test(tail) ? "" : ` · ${tail}`;
   return `${count} item${(shown === loaded ? shown : loaded) === 1 && !more && !known ? "" : "s"}${range}${said}`;
 }
 //: The one place that writes the count: the figure is the dock's title (`.dock-chip > strong`), the kinds its hover; nothing counted, the page's name.
-timelineCountLine.write = (line, [, count, rest = ""] = line.match(/^(.*?)( · .*)?$/)) =>
+//: The dock keeps the whole line's width while something is searched for, so the box does not move under the typing.
+timelineCountLine.write = (line, [, count, rest = ""] = line.match(/^(.*?)( · .*)?$/)) => {
+  const { style, offsetWidth } = $("timeline-count").parentElement;
+  if (!timelineRenders.asked) [style.minWidth, timelineCountLine.bare] = ["", !rest];
+  else if (!style.minWidth) style.minWidth = `${offsetWidth}px`;
   $("timeline-count").replaceChildren(...[["strong", count || "Timeline"], ["span", rest]].map(([tag, textContent]) => Object.assign(document.createElement(tag), { textContent })));
+};
 timelineCountLine.show = (loaded, tail, rows) => {
   timelineCountLine.write(rows.length ? timelineCountLine(rows.length, loaded, tail) : "");
   const strong = $("timeline-count").firstChild;
@@ -1153,7 +1174,7 @@ function fillTimelineBandOptions() {
     select.appendChild(option);
   }
   if (timelineFilter && !counts.has(timelineFilter)) {
-    if (timelineFilterOnCalendar()) select.appendChild(new Option(timelineFilter, timelineFilter));
+    if (timelineQuery.words() || timelineFilterOnCalendar()) select.appendChild(new Option(timelineFilter, timelineFilter));
     else timelineFilter = null;
   }
   select.value = timelineFilter || "";
@@ -1183,30 +1204,23 @@ function syncTimelineFilterChip() {
   }
 }
 
-// Search and the band filter, applied to the array (decision 2). They filter
-// rather than dim: a dimmed row still takes its space, still answers Ctrl+F
-// and still has to be read past, which is why the old view's search was
-// reported as doing nothing useful.
+// The band filter, applied to the array (decision 2). It filters rather than dims: a dimmed row still takes its space,
+// still answers Ctrl+F and still has to be read past. What the search box finds is not read here: the rows in hand are
+// the server's answer to it (`timelineQuery.words`), whole texts and all, as Find has it.
 function timelineVisibleRows(from = timelineRows, only = timelineFilter) {
-  const query = (timelineRenders.asked?.words || "").toLowerCase();
-  let rows = from;
-  if (only) {
-    rows = rows.filter((row) => timelineRowGroups(row).includes(only));
-  }
-  if (query) {
-    rows = rows.filter((row) =>
-      `${row.title} ${row.snippet} ${row.category} ${row.tags.join(" ")}`
-        .toLowerCase()
-        .includes(query)
-    );
-  }
-  return rows;
+  return only ? from.filter((row) => timelineRowGroups(row).includes(only)) : from;
 }
+
+//: The title over an empty list. "Shown here" only where Find holds some: a line that says why nothing was found is not that.
+const timelineNothing = (words) => {
+  const inFind = timelineRenders.beside?.().some((said) => said.matches(".things-in-find"));
+  return words ? `Nothing ${inFind ? "shown here " : ""}matches \u201c${words}\u201d` : "Nothing matches";
+};
 
 //: Everything that is true of both views, in one place: which of them is
 //: showing, the two empty states, and the rows they share. A view change, a
-//: sort, a search keystroke, a filter and a change of bucket all land here, and
-//: none of them fetches anything (TIMELINE_PLAN decision 2).
+//: sort, a filter and a change of bucket all land here, and none of them
+//: fetches anything (TIMELINE_PLAN decision 2); a search and a range do, first.
 function paintTimeline() {
   //: Callers on other surfaces (skills.js's select mode) repaint this one too;
   //: a missing feed means there is nothing built to repaint (INBOX 492).
@@ -1218,12 +1232,14 @@ function paintTimeline() {
   const calendar = mode === "calendar";
   //: The calendar reads its own period and says its own emptiness: a month
   //: with nothing in it is still a month to look at and drop a reminder on.
-  const nothingLoaded = timelineRows.length === 0 && !calendar;
+  const words = timelineQuery.words();
+  const nothingLoaded = timelineRows.length === 0 && !calendar && !words;
   $("timeline-empty").classList.toggle("hidden", !nothingLoaded);
   if (nothingLoaded && !$("timeline-empty").classList.contains("is-failed")) timelineEmptySays($("timeline-empty"));
   //: With nothing loaded there is no day to jump back to: Today sat alone over the empty card (L-timeline-3160).
   $("timeline-jump-today").classList.toggle("hidden", nothingLoaded);
   timelineBodyEmpty(!calendar && rows.length === 0);
+  $("timeline-no-match").querySelector(".empty-title").textContent = timelineNothing(words);
   $("timeline-no-match").classList.toggle("hidden", calendar || nothingLoaded || rows.length > 0);
   $("timeline-scroll").classList.toggle("hidden", !calendar && rows.length === 0);
   $("tab-timeline").classList.toggle("is-calendar", calendar);

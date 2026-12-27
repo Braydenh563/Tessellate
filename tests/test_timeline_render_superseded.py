@@ -38,7 +38,7 @@ const painted = [];
 const paintTimeline = () => painted.push(timelineRows.map((r) => r.key).join(","));
 const timelineViewMode = () => "table";
 const requestAnimationFrame = () => {};
-const timelineRecall = { hold: () => {} };  // the on-this-day row's hold, outside this test
+const timelineRecall = { hold: () => {}, show: () => {} };  // the on-this-day row, outside this test
 const timelineBodyEmpty = () => {};  // toggles a class on the feed body, no DOM here
 const timelineBucketKey = (d) => d.toISOString().slice(0, 10), timelinePlace = () => null, timelineReadAll = () => {};
 const timelineOpenOnNewest = () => {};
@@ -62,6 +62,7 @@ HARNESS = HARNESS.replace("__DAY_WORDS__", day_words_js())
 def _render(source: str) -> str:
     """`renderTimeline` with the placeholder it shows while it waits."""
     found = [re.search(rf"^(async )?function {name}\(.*?^\}}", source, re.S | re.M) for name in ("timelineViewWaiting", "renderTimeline")]
+    found.append(re.search(r"^timelineRenders\.dropFilter = .*?^\};", source, re.S | re.M))  # the step of the load that keeps or drops the filter
     assert all(found), "renderTimeline or its placeholder is gone from the timeline script"
     return "\n".join(m.group(0) for m in found)
 

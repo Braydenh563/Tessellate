@@ -28,7 +28,9 @@ const titles = [];
 const nounCount = {{ dock: (dock, n, one, many, of) =>
   titles.push(n < of ? `${{n}} of ${{of}} ${{many}}` : n ? `${{n}} ${{n === 1 ? one : many}}` : many[0].toUpperCase() + many.slice(1)) }};
 {count}
-libraryDockCount.of = (key) => counts;
+// The bin is not in the index, so a search there counts the cards it left: nothing is found past them.
+const renderLibrary = {{ found: () => 0 }};
+libraryDockCount.of = (key, from = counts) => from;
 let counts = 0;
 libraryDockCount(0, ""); libraryDockCount(0, "milk");
 counts = 2; libraryDockCount(2, ""); libraryDockCount(0, "milk");

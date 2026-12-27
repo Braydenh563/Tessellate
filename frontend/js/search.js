@@ -71,6 +71,7 @@ function finderOverlay() { return document.getElementById("finder-overlay"); }
 
 //: What the route says beside its hits: the reading it corrected to, the nearest title, a date that held it back.
 finderState.said = (body) => {
+  if (body.page === 1) finderState.everywhere = body.everywhere; // past the best few hundred listed, how many hold the words
   finderState.corrected = body.corrected || "";
   finderState.nearest = body.nearest?.title || "";
   finderState.undated = body.undated || null;

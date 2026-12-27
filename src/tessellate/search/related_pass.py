@@ -11,6 +11,7 @@ under one the typed words found and says "matched a related word".
 from __future__ import annotations
 
 import logging
+from dataclasses import replace
 
 from sqlalchemy.orm import Session
 
@@ -48,9 +49,10 @@ def related_rows(session: Session, terms: list, asked, kinds: list, space, depth
     expressions = related_match.expressions(terms, asked.excluded)[: 1 if have else None]
     room = RELATED_UNDER - len(have) if have else None
     wanted_is, _has = engine._flag_filters(asked)  # noqa: SLF001
+    scored = replace(asked, texts=True)  # the nearest of them lead, whoever asks
     for expression in expressions:
         try:
-            found = engine._candidates(session, expression, kinds, space, asked.since, asked.until, depth, flags=wanted_is, tags=asked.filters["tag"], asked=asked)  # noqa: SLF001
+            found = engine._candidates(session, expression, kinds, space, asked.since, asked.until, depth, flags=wanted_is, tags=asked.filters["tag"], asked=scored)  # noqa: SLF001
         except Exception:  # noqa: BLE001  # a list word FTS5 will not read is no reason to fail a search
             logger.debug("related-word match failed over %d term(s)", len(terms))
             return []

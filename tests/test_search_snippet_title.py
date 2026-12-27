@@ -29,20 +29,20 @@ def row(title: str, body: str) -> dict:
     ],
 )
 def test_the_title_line_is_not_quoted_again(body):
-    assert engine._own_snippet(row("Flights", body), ["lisbon"]) == "Out to Lisbon, back from Porto."
+    assert engine.quoted(row("Flights", body), ["lisbon"]) == "Out to Lisbon, back from Porto."
 
 
 def test_a_word_found_only_in_the_title_quotes_the_text_under_it():
-    assert engine._own_snippet(row("Flights", "Flights\nSeats 14A."), ["flights"]) == "Seats 14A."
+    assert engine.quoted(row("Flights", "Flights\nSeats 14A."), ["flights"]) == "Seats 14A."
 
 
 def test_a_first_line_that_only_begins_with_the_title_is_kept_whole():
     body = "Flights to Lisbon are booked.\nSeats 14A."
-    assert engine._own_snippet(row("Flights", body), ["lisbon"]).startswith("Flights to Lisbon are booked.")
+    assert engine.quoted(row("Flights", body), ["lisbon"]).startswith("Flights to Lisbon are booked.")
 
 
 def test_a_note_that_is_only_its_title_still_quotes_something():
-    assert engine._own_snippet(row("Flights", "Flights"), ["flights"]) == "Flights"
+    assert engine.quoted(row("Flights", "Flights"), ["flights"]) == "Flights"
 
 
 def test_the_finder_marks_the_typed_words_in_titles_and_quotes():

@@ -49,9 +49,11 @@ def with_the_words(q: str, asked, read: Callable[..., tuple]) -> tuple:  # noqa:
         for word in re.findall(r"\w+", asked.when_phrase)
         if word.lower() not in query_understanding.STOPWORDS
     ]
-    said, terms, _ = read(query_understanding.understand(q, dates=False))
+    said, terms, _by_limit = read(query_understanding.typed(q, dates=False))
     since = asked.since.year if asked.since else 0
     said = [scored for scored in said if _says(scored.row, words, since)]
+    if asked.unsure and said:
+        return said, terms, _by_limit
     seen = {(scored.row["kind"], scored.row["ref_id"]) for scored in said}
     then, then_terms, by_limit = read(asked)
     rest = [scored for scored in then if (scored.row["kind"], scored.row["ref_id"]) not in seen]

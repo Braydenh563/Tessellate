@@ -376,14 +376,15 @@ HELP_TOPICS: list[dict] = [
         "id": "timeline",
         "keywords": ("timeline", "search the timeline", "search a month", "find a week"),
         "body": (
-            "The Timeline tab lists what you wrote newest first, grouped by day, week, month or year. Auto picks the finest grouping that reads well.\n"
+            "The Timeline tab lists what you wrote newest first, grouped by day, week, month or year. Auto picks the grouping.\n"
             "## Views and filters\n- The feed opens on today with the week ahead above it. An empty day ahead has Add.\n"
             "- It shows as a feed, a sortable table, or a calendar of a month, a week or a day.\n"
             "- Kinds chooses notes, boards and maps, documents, reminders, goals and images (off at first).\n"
-            "- A plain note has no icon; every other kind, and a note placed by a date it names or a meeting, does.\n"
+            "- Only a plain note has no icon; one placed by a date it names or a meeting has one.\n"
             "- Options sets the grouping, Group by (category, tag or thread), Show group and the Time range.\n"
             "- On this day shows today's date in earlier months and years (Time range).\n"
-            "- Search takes days too: March 2026, invoices last month (\"the past month\" is 30 days).\n- A chip says which days; press it for all.\n"
+            "- Search reads whole notes, and days: yesterday, invoices last week. A chip says which; press it for all.\n"
+            "- \"In Find\" opens what is not here.\n"
             "## Zoom and jump\n- In the feed, Ctrl and the wheel, a pinch, or plus and minus on a row make the date groups finer or coarser.\n"
             "- Press or drag the strip at the right edge to jump.\n"
             "- Options, Dates beside the strip hides its labels.\n"

@@ -47,7 +47,6 @@
  "graph.js::initGraphMinimap": 160,
  "icon-picker.js::openIconPicker": 351,
  "library-render.js::libraryActions": 241,
- "library-render.js::renderLibrary": 222,
  "library-selectbars.js::arrow": 353,
  "lightbox-doc.js::lightboxShow": 592,
  "lightbox-doc.js::showDocument": 231,

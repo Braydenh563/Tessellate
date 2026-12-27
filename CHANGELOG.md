@@ -49,6 +49,19 @@ below). Versioning is `0.x` while the app stabilises.
 - Light and dark, high contrast, a first look at Appearance and the first document you open answer sooner: a press does its own work first, and the art, the list of recent changes and the rest follow it.
 - The first half minute after a start: files, pages and saves no longer wait on the app's own work. The housekeeping and the first readings of your notes finish in seconds instead of minutes, and clearing old copies of private text no longer holds up a save and stops at once when you write. What a private note said before is also cleared from the notebook's log file while the app runs, when you quit, or at the next start if something still had the notebook open.
 - Chat: the four suggestions on an empty page keep one size; their width followed their words, so they jumped sideways as they arrived.
+- Search: signs and small words ("c++", "c#", "5", "%", "the") are found as typed on every page, with what a minus leaves out left out; the Library and the Timeline showed the whole notebook for them, and Find only spaces with that letter in their names. Only an empty box shows everything.
+- Search: how "reminders about the boiler" was read is said in the Library and the Timeline as Find says it ("Only reminders."), "documents for the visa" no longer says there are no documents beside one, and "-boiler" offers no title about the boiler.
+- Search: a long passage pasted into the Library's box is answered (1,100 words gave an error), and a long gap between two words no longer holds a page up (15 seconds for 9,000 spaces; every search box cuts what it is sent now, which none did).
+- Search: "-boiler" alone finds nothing on every page and says why; the Library and the Timeline showed everything, boiler notes too. "has:banana" says on every page that no filter answers it, as Find did.
+- A quiz or deck made from a note that is now private, archived or in the bin, shows no words of it in the Library and answers no search for them.
+- Search: Find, the Library and the Timeline read the same words the same way and find the same things; each had its own reading, and one search gave 163, 158 and 161. "Reminders about the boiler" is the reminders alone, "lisbon september" is September, two words are found wherever both are said, and letters inside a title still find it when no word does.
+- Find counts every match of a common word ("30 of 4,324", it stopped at 200) and its kind chips count them too; one read 0 beside twelve documents.
+- The Library's Documents tab reads a search as the rest of the app does; it looked for the words as one piece of text, so "boiler lit" missed "how the boiler is lit".
+- The Library and the Timeline say what a search found that they do not show ("5 reminders in Find"), and one press opens it there. A Timeline search reads whole notes, not their titles and first words, and answers in one step.
+- The Library and the Timeline say when they read a slip ("Showing results for boiler"), as Find does, and "5 reminders in Find" opens on the reminders. A Library search that got no answer says so with Try again; offline it gave 156 of 4,325 as the answer.
+- Search: "last week" finds a document edited then as well as made then, on every page. `created:2026-09`, `on:2026` and `until:2026-09` mean the whole month or year; each read its first day alone.
+- The Library's and the Timeline's search boxes stay still while you type; the count beside them grew and pushed them up to 75px.
+- A person's or place's page lists what is coming first, then the latest past dates, and "last week" and its like after them; it was the oldest twenty. Each date opens its note at those words.
 - Find anything keeps what you type in the first moment after Ctrl+K; the first letters were lost the first time it opened.
 - Restoring a full backup from an older version now joins the links in its notes that were waiting, at the next start; they stayed off the graph.
 - The first switch to Notes shows the finished page at once: it waits drawn and laid out from an idle moment after the start, where its outline used to come first, and nothing in it moves once it is up. The other tab pages wait laid out too.
@@ -152,7 +165,6 @@ below). Versioning is `0.x` while the app stabilises.
 - A half-typed change to a reminder is still there after a reload or a restart.
 - Removing an optional package on Windows no longer asks for a restart because the Settings page happened to be reading it.
 - Back works after a reload: the first press did nothing and the next could show the wrong page. The Back button names where it goes, and Forward returns.
-- The Library's search box stays where it is while you type; it jumped right as the heading changed to "17 of 31 items".
 - Speed: with more than 1,200 notes the dashboard appears about 0.6 s sooner after a start (1.8 to 1.2 s at 2,000 notes); the rest of the list is read once the page is up.
 - Graph: names alike at both ends show the part that differs.
 - The notebook constellation has a Today button beside its day slider.
