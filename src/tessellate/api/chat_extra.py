@@ -301,7 +301,8 @@ def starter_leads(session: Session, now: datetime) -> list[str]:
         week = now.date() + timedelta(days=7)
         if any(not r["done"] and r["due_at"] is not None and now.date() <= r["due_at"].date() <= week for r in _reminders(session)):
             leads.append("What's due this week?")
-        leads += [str(s["query"]) for s in composer_voice.suggested_searches(_notes(session), today=now.date(), limit=2)]
+        #: "What else" follows an answer; a starter has none before it (L-general-12852).
+        leads += [str(s["query"]).replace("What else do", "What do", 1) for s in composer_voice.suggested_searches(_notes(session), today=now.date(), limit=2)]
     except Exception:  # noqa: BLE001  # the category chips stand in
         log.exception("chat: the starter leads failed")
     return leads

@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Ask: Try asking and Ask again are one block of plain rows with one edge, three questions each, instead of nine boxes in
+  two alignments. Small talk, "and tomorrow" and requests that change something are no longer offered again, and the two
+  lists never offer the same question in other words. The list's menu forgets one question or all of them.
+- Ask uses the whole page when you open it while Notes is still loading; an empty column could stay at the right.
 - Glass panels have one even edge. A bright line and a dark one were drawn inside the border, with a band of light under
   them, and a crescent showed in the corners of the Notes, Library, Timeline and Settings panes.
 - Settings: the row of sections at the top of each page is one even line at the same height on every page. Its arrows have room of their own instead of covering the next name, the section you are in is always whole, and the search box stays put while the list under it scrolls.

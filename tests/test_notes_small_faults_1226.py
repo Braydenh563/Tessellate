@@ -6,7 +6,8 @@ from pathlib import Path
 
 from tests._app_js import app_js_text, index_html_text
 
-ROOT_CSS = (Path(__file__).resolve().parents[1] / "frontend/css/07-whiteboard-misc.css").read_text(encoding="utf-8")
+ROOT = Path(__file__).resolve().parents[1]
+ROOT_CSS = (ROOT / "frontend/css/07-whiteboard-misc.css").read_text(encoding="utf-8")
 
 
 def test_a_sidebar_row_with_nothing_in_it_says_no_zero():
@@ -37,5 +38,6 @@ def test_a_phone_card_offer_shares_the_category_line():
 
 
 def test_the_suggested_questions_are_the_empty_page():
-    assert "#ask > #suggested-questions:not(.hidden) {" in ROOT_CSS
+    #: One block with what was asked before since 2026-12-27 (L-general-12852, test_ask_starters_1227.py).
+    assert ".ask-starters {\n  display: grid;" in (ROOT / "frontend/css/ask-starters-lazy.css").read_text(encoding="utf-8")
     assert "body:not(.scroll-top-visible) #ask > .ask-query-row,\n  body:not(.scroll-top-visible) #ask > .notice {" in ROOT_CSS

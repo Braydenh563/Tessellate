@@ -712,8 +712,6 @@ function scheduleNotesRail(browse) {
     delete rail.dataset.section;
     rail.hidden = false;
   }
-  const handle = rail && renderNotesRail.handle;
-  if (handle) handle.hidden = rail.hidden;
   clearTimeout(notesRailTimer);
   //: 120 ms only for a walk down the list: beside one just drawn it moves in the list's own write (a space switch: 0.101).
   const still = document.getElementById("notes-rail")?.hidden || !allEntries.length;
@@ -778,7 +776,8 @@ async function renderNotesRail() {
   body.dataset.asked = key;
   //: The rows are drawn by connections.js (the sheet's own bundle), which also draws the answer (`drawNotesRail`).
   return (renderNotesRail.asked = Promise.all([ensureModule("connections"), spy]).then(() => {
-    if (!mark) window.notesRailMark?.(entry); // the first draw: its text comes with it too
+    //: The first draw: its text comes with it too. Left meanwhile, the next draw marks it: a kept width is read off the column drawn.
+    if (!mark && !rail.hidden) window.notesRailMark?.(entry);
     return drawNotesRail(entry, key);
   }));
 }

@@ -3540,11 +3540,7 @@ i.category-mark:not([data-emoji=""])::before {
    2. The thread's mark was an icon in a tinted accent square (the same
       metric-card tell as the stat tiles). In the flat looks it is the icon
       alone, in muted ink. */
-/* 3. "Ask again" and "Try asking" sit on the same Ask screen and were two
-      chips: the history ones the filled accent-soft generic chip, the
-      suggestions this hairline (INBOX 394 a). One style for both; a past
-      question is told apart by its clock icon (`loadRecentQuestions`). */
-:is(#chat-suggest, #suggested-questions, #recent-questions, .ask-again-tail) > .chip-interactive {
+#chat-suggest > .chip-interactive {
   /* A question you press is an action, so it has the button's corner rather
      than a label's (DESIGN.md, "Pills are rare"). */
   border-radius: var(--radius-md);
@@ -6129,18 +6125,6 @@ button.manage-cat-count:is(:focus-visible, :has(:focus-visible)) {
 /* The SearXNG state chip sat at 4.28:1 on the chip fill; ink-leaning text clears 4.5. */
 #searxng-host-state.chip {
   color: var(--ink);
-}
-
-/* The last "Ask again" question and the row's ⋯, one unit that wraps together. */
-.ask-again-tail {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-4);
-  max-width: 100%;
-  min-width: 0;
-}
-.ask-again-tail > .chip {
-  min-width: 0;
 }
 
 /* A theme's preview notice on a phone is one row, the words then Apply and Cancel: stacked it stood 110px tall

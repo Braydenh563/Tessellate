@@ -163,7 +163,7 @@ const SURFACES = Object.assign(new Map(), {
   //: CPU the Settings gear took 428 ms to paint, and 567 ms once the body was text. So one surface at a time is
   //: parsed (not put in the page) in an idle slot a few seconds after load, Settings first, and a later open
   //: only moves the ready fragment in. A surface opened before its turn simply parses then, as before.
-  firstPress: ["notesWire", "statusQuick", "captureAskMore", "askCompose", "notesSidebar", "notesRail", "categories", "connections", "featureModelSheet"],
+  firstPress: ["notesWire", "statusQuick", "askStarters", "captureAskMore", "askCompose", "notesSidebar", "notesRail", "categories", "connections", "featureModelSheet"],
   warm() {
     //: A tab page already parsed goes into the page now, hidden (L-ui-modernisation-391: its insert and sweeps were 90 to 135 ms of the first press at 4x).
     const ready = ["notes", "chat", "reminders", "library"].find((name) => SURFACES.get(name)?.frag && !SURFACES.get(name).done);

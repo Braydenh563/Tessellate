@@ -10,9 +10,11 @@ layer list in `routes_chat.py`'s docstring, never back to `routes_chat`.
 from __future__ import annotations
 
 import logging
+import re
 
 from sqlalchemy.orm import Session
 
+from tessellate.ai import ask_again
 from tessellate.api.chat_request import ChatRequest
 from tessellate.core import question_seal
 from tessellate.repo import chat_pool as chat_pool_repo
@@ -90,7 +92,9 @@ def _recent_questions(session: Session, limit: int = 5) -> list[str]:
         elif row.detail and row.detail != question_seal.QUESTION_HIDDEN and _asked_key(row.detail) not in passed:
             #: One question however it was typed, as it was last: "What do I need" and "what do I need" stood side by side.
             passed.add(_asked_key(row.detail))
-            questions.append(row.detail)
+            #: Read before it is counted, so small talk does not use up a question's place ("yeah", "why"; L-general-12852).
+            if ask_again.worth_asking_again(row.detail):
+                questions.append(row.detail)
         if len(questions) == limit:
             break
     return questions
@@ -99,11 +103,9 @@ def _recent_questions(session: Session, limit: int = 5) -> list[str]:
 def _asked_key(question: str) -> str:
     """One spelling of a question, for comparing the two suggestion rows.
 
-    Only case and surrounding space: a chip is clicked verbatim, so a repeat
-    is character-for-character the same string, and anything cleverer here
-    (dropping the question mark, stemming) would start deciding that two
-    *different* questions are the same one."""
-    return " ".join(question.split()).casefold()
+    Case, spacing and the mark at its end: "where is the key" and "Where is the key?" stood side by side. Which wordings mean
+    the same is `ask_again.meaning_of`'s, used between the two rows and never to drop one of the person's own."""
+    return " ".join(question.split()).casefold().rstrip(" ?.!") or question
 
 
 #: **The two suggestion rows do not show each other's chips.** Reported (INBOX
@@ -122,20 +124,28 @@ def _asked_key(question: str) -> str:
 SUGGESTIONS_SHOWN = 4
 
 
-def _fill(candidates: list[str], asked: set[str]) -> list[str]:
-    """The first `SUGGESTIONS_SHOWN` candidates that are neither a repeat of
-    each other nor already offered by "Ask again"."""
+#: Where a suggestion names its subject, so what stands before is its kind: "What have I saved | about jokes?".
+_NAMED = re.compile(r" (?:about|in|on) ")
+
+
+def _fill(candidates: list[str], asked: list[str], shown: int = SUGGESTIONS_SHOWN) -> list[str]:
+    """The first `shown` candidates that neither repeat each other nor ask what "Ask again" already offers, in whatever words
+    ("jokes" there, "What have I saved about jokes?" here).
+
+    Fewer than the four cards are for a list read top to bottom (the Ask page), where "What have I saved about ..." three
+    times over is one suggestion: one of each kind leads."""
+    said = {_asked_key(question) for question in asked}
+    meant = {ask_again.meaning_of(question) for question in asked} - {frozenset()}
     picks: list[str] = []
-    seen: set[str] = set()
     for candidate in candidates:
         key = _asked_key(candidate)
-        if key in seen or key in asked:
-            continue
-        seen.add(key)
-        picks.append(candidate)
-        if len(picks) == SUGGESTIONS_SHOWN:
-            break
-    return picks
+        if key not in said and ask_again.meaning_of(candidate) not in meant:
+            said.add(key)
+            picks.append(candidate)
+    if shown < SUGGESTIONS_SHOWN:
+        kinds = [_NAMED.split(pick)[0] for pick in picks]
+        picks = [pick for n, pick in sorted(enumerate(picks), key=lambda at: kinds[: at[0]].count(kinds[at[0]]))]
+    return picks[:shown]
 
 
 # Shown when the chat is empty, to teach the feature (Round 1).

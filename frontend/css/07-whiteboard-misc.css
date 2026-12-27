@@ -2558,7 +2558,7 @@ dialog::backdrop {
   display: none;
 }
 /* One empty state with no model (L-chat-15): the no-model notice and its
-   "Try asking" chips already say what Ask does, so the idle card steps aside
+   "Try asking" list already say what Ask does, so the idle card steps aside
    while the notice shows and returns when it is dismissed. */
 #ask-offline:not(.hidden) ~ .ask-idle {
   display: none;
@@ -2575,10 +2575,8 @@ dialog::backdrop {
    sits on. `--space-4` is the token that 9.6 is, and it is the token the
    capture rows already name, so the two cards cannot drift apart by one of
    them being edited in pixels.
-   The chip rows carry it as a top margin rather than the `.recent` recipe's
-   own 0.5rem, which is shared with the sidebar's most-used list. */
+   The two lists that were those chip rows are one block of their own now (ask-starters-lazy.css). */
 #ask > .ask-query-row,
-#ask > .recent,
 #ask > .ask-idle {
   margin-top: var(--space-4);
   margin-bottom: 0;
@@ -16171,18 +16169,6 @@ header#top-bar[data-scrolled="1"],
   body:not(.scroll-top-visible) #ask > .notice {
     margin-right: calc(var(--card-pad-x) - var(--scroll-top-clearance) - var(--space-3));
   }
-}
-#ask > #suggested-questions:not(.hidden) {
-  display: flex;
-  flex-flow: row wrap;
-  justify-content: center;
-}
-#ask > #suggested-questions > span {
-  flex-basis: 100%;
-  text-align: center;
-}
-#ask > #suggested-questions > .chip-interactive {
-  flex: 0 0 auto;
 }
 
 /* A phone's bar keeps one row: the filled action says "+ New", its name says what (L-ui-modernisation-8254). */

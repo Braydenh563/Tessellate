@@ -736,8 +736,6 @@ Link to another note with [[its first few words]], or name somebody with @."></t
             <button id="ask-history-more" class="ghost small hidden" type="button">Load more</button>
           </div>
           <div id="ask-offline" class="ai-offline-note notice hidden"></div>
-          <div id="suggested-questions" class="recent hidden"></div>
-          <div id="recent-questions" class="recent hidden"></div>
           <p id="ask-status" class="status" role="status"></p>
           <!-- Shown until the first answer arrives, hidden by `showAskIdle`
   (app.js) from then on. A tab whose whole body is `hidden` until
@@ -835,6 +833,11 @@ Link to another note with [[its first few words]], or name somebody with @."></t
               <div id="ask-threads" class="ask-threads hidden" role="group" aria-label="Threads in this answer"></div>
               <ul id="raw-results" class="entry-list"></ul>
             </div>
+          </div>
+          <!-- What to try and what was asked before, one piece (ask-starters.js). After the answer, so its showing puts them away in CSS. -->
+          <div class="ask-starters">
+            <section id="suggested-questions" class="ask-starter hidden"><h3>Try asking</h3><ul></ul></section>
+            <section id="recent-questions" class="ask-starter hidden"><h3>Ask again</h3><ul></ul></section>
           </div>
         </section>
 

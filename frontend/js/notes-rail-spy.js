@@ -92,7 +92,6 @@
   //: hairline goes on that card and off every other, and the column fades
   //: across when the note changes.
   function notesRailMark(entry) {
-    if (notesRail.handle) notesRail.handle.hidden = !entry; // the drag handle follows the rail
     if (entry && notesRail.restore) notesRail.restore();
     notesRailText(entry);
     const list = $("entry-list");
@@ -227,5 +226,4 @@
   const notesRail = pageAside.resize($("notes-rail"), { key: "notesRailWidth", page: () => $("entry-list"), reading: NOTES_RAIL_MIN_READING, name: "the connections column" });
   notesRailMark.text = notesRailText.draw;
   Object.assign(window, { notesRailMark });
-  renderNotesRail.handle = notesRail.handle; // a cramped rail hides its grip too (notes-list-load.js)
 })();
