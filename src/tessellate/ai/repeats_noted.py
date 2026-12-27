@@ -74,7 +74,7 @@ def noted(session: Session, now: datetime, kept_back: set[str]) -> list[dict]:
             mark = said["text"].casefold()[:_MARK_MOST]
             #: Of the words and not the note, so "Not this one" holds for the same line in another; hashed, as a no keeps no words.
             key = f"repeat:{hashlib.sha256(mark.encode()).hexdigest()[:20]}"
-            is_open = not (key in kept_back or mark in ringing or (entry.id, said["recurring"]) in ringing)
+            held = key in kept_back or mark in ringing or (entry.id, said["recurring"]) in ringing
             ringing.add(mark)
-            out.append({**said, "open": is_open, "key": key, "entry": entry, "sentence": sentence, "due": _next(said, wall)})
+            out.append({**said, "open": not held, "key": key, "entry": entry, "sentence": sentence, "due": _next(said, wall)})
     return out

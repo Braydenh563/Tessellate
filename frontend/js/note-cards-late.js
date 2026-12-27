@@ -256,11 +256,13 @@ function filingChoiceChips(entry, categoryChip, rowOn, options) {
   };
   if (entry.filing_choices !== undefined) return draw();
   filingChoiceChips.waiting.set(entry, draw);
-  filingChoiceChips.due ||= setTimeout(() => pageArrives.soon($("entry-list"), filingChoiceChips.read()), 0);
+  filingChoiceChips.due ||= setTimeout(() => pageArrives.soon($("entry-list"), filingChoiceChips.read()), Math.max(0, filingChoiceChips.again - performance.now()));
 }
 Object.assign(filingChoiceChips, {
   waiting: new Map(),
   due: 0,
+  //: The first draw asks at once; cards a scroll draws two a frame then share a read each quarter second (a request a frame, L-general-10950).
+  again: 0,
   //: One note's offers, for a menu: the card's own when the list has asked, else asked here. A read that fails is asked again.
   async of(entry) {
     if (entry.filing_choices === undefined) {
@@ -272,6 +274,7 @@ Object.assign(filingChoiceChips, {
   //: The cards of one draw are one read. A read that fails is asked again by the next draw.
   async read() {
     filingChoiceChips.due = 0;
+    filingChoiceChips.again = performance.now() + 250;
     const rows = [...filingChoiceChips.waiting];
     filingChoiceChips.waiting = new Map();
     for (let from = 0; from < rows.length; from += 100) {

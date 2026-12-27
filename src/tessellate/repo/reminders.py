@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import event_times, recognise_holidays, recognise_reminders, recognise_rules, recognise_windows, reminder_detail
 from tessellate.core import clock, config, deps, ics_zones
-from tessellate.core.database import AuditLog, Entry, Reminder, utcnow
+from tessellate.core.database import AuditLog, Document, Entry, Reminder, utcnow
 from tessellate.entry import people_names
 from tessellate.entry.bin import including_binned
 from tessellate.entry.manager import log_action
@@ -70,6 +70,16 @@ def its_note(session: Session, reminder: Reminder) -> Entry | None:
     return session.get(Entry, reminder.entry_id) if reminder.entry_id is not None else None
 
 
+def abouts(session: Session, reminders: list[Reminder]) -> list[Entry | Document]:
+    """The notes and documents a page of reminders is about, in one reading of each. Hold the answer while the rows
+    are written out: the session keeps only what somebody holds, so each row read its note twice (400 queries a page)."""
+    held: list[Entry | Document] = []
+    for kind, ids in ((Entry, {r.entry_id for r in reminders}), (Document, {r.document_id for r in reminders})):
+        if wanted := ids - {None}:
+            held += session.scalars(select(kind).where(kind.id.in_(wanted)))
+    return held
+
+
 def get(session: Session, reminder_id: int) -> Reminder:
     reminder = find(session, reminder_id)
     if reminder is None:
@@ -122,9 +132,10 @@ def page(
     if q and q.strip():
         found = [r for r in session.scalars(select(Reminder).where(*filters).order_by(*order)) if matches(r, q)]
         return found[offset : offset + limit], len(found)
-    total = session.scalar(select(func.count(Reminder.id)).where(*filters)) or 0
-    rows = session.scalars(select(Reminder).where(*filters).order_by(*order).limit(limit).offset(offset))
-    return list(rows), total
+    rows = list(session.scalars(select(Reminder).where(*filters).order_by(*order).limit(limit).offset(offset)))
+    #: A first page with room left holds them all: nothing to count. (A total on the rows themselves sorts the table.)
+    total = len(rows) if not offset and len(rows) < limit else session.scalar(select(func.count(Reminder.id)).where(*filters)) or 0
+    return rows, total
 
 
 def matches(reminder: Reminder, q: str) -> bool:

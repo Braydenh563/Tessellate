@@ -180,7 +180,7 @@ GAPS_LATE_TOPICS.append(
     {
         "id": "document-references",
         "keywords": (
-            "caption", "captions", "figure number", "table number", "list of figures", "list of tables", "cross-reference",
+            "caption", "captions", "number figures", "number the tables", "list of figures", "list of tables", "cross-reference",
             "cross reference", "index of a document", "mark for the index", "reference not found", "endnotes",
         ),
         "body": (

@@ -240,7 +240,7 @@ MORE_TOPICS: list[dict] = [
             "- Press a category to look closer: Whole sky goes back, Show in Notes lists its notes.\n"
             "- Key says what the stars and lines mean.\n"
             "- Find a note (or your search key) lights the stars with that name, and Enter reads the next one. Its x or Fit ends the search.\n"
-            "- The slider shows any past day, and Watch it grow fills the sky from its first star, those to come shown faintly. Each category says its count that day.\n"
+            "- The slider shows past days (Today comes back). Watch it grow fills the sky; each category counts that day.\n"
             "- The most linked and the newest notes are named, and more as you look closer. Escape leaves a category.\n"
             "- The menu beside its title and the card's have {name:rearrange} and Save PNG.\n"
             "- Arrows walk the stars, with Shift they move the sky, Enter opens (here, reads), Space looks closer and Escape goes back a step."

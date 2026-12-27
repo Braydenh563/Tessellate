@@ -1699,8 +1699,9 @@ function notesScroller(list) {
 }
 onViewportResize({ write: () => (notesScroller.kept = null) });
 
-//: Built on a first draw; unbuilt rows go in runs of `run` (L-world-class-873).
-const NOTE_WINDOW = { first: 12, run: 50 };
+//: Built on a first draw; unbuilt rows go in runs of `run` (L-world-class-873), and the ones a scroll reaches land
+//: `batch` at once (L-general-10950).
+const NOTE_WINDOW = { first: 12, run: 50, batch: 6 };
 //: **Read before the list is emptied** (`resetNoteList`): on a phone `innerWidth` lays the page out, and a layout
 //: of an emptied list clamps the scroll to 0, so Save changes threw the reader to the top (a tester, 390px).
 noteWindow.screenful = () => (noteWindow.first = windowRows.firstScreenful(notesViewMode, innerWidth, innerHeight, NOTE_WINDOW.first));
@@ -1738,6 +1739,7 @@ function renderWindowed(list, items, buildItem, { keep, afterChunk, settled, gro
     guess: notesViewMode === "rows" ? 50 : 132,
     keyOf: (item) => item[0].id,
     run: NOTE_WINDOW.run,
+    batch: NOTE_WINDOW.batch,
     //: Cards sit `--space-3` apart (01-forms-settings.css); rows touch.
     gap: notesViewMode === "rows" ? "" : "var(--space-3)",
     tag: (li, item) => { li.dataset.id = item[0].id; },

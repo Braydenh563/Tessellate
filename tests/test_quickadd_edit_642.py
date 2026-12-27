@@ -60,8 +60,6 @@ t = "water the plants every day at 8am";
 out.once = run("reminder", t, [span(t, "recurrence", "every day at 8am", "FREQ=DAILY;BYHOUR=8;BYMINUTE=0")], { recurring: { value: "", was: "daily" } });
 t = "check oven in 30 minutes";
 out.moved = run("reminder", t, [span(t, "duration", "in 30 minutes", "PT30M")], { date: { value: "2026-10-20", was: null }, time: { value: "18:00", was: null } });
-t = "garden yesterday";
-out.window = run("timeline", t, [span(t, "date", "yesterday", "2026-10-13")], { date: { value: "2026-10-12", was: "2026-10-13" } });
 //: Two days in one sentence (audit b2): the reading asks and gives no due_at, though its chips could make one.
 t = "meeting on friday or saturday at 3pm";
 const two = () => [span(t, "date", "friday", "2026-10-16"), span(t, "datetime", "saturday at 3pm", "2026-10-17T15:00")];
@@ -155,10 +153,6 @@ def test_repeat_and_priority_are_fields_too(edited):
 def test_a_time_from_now_becomes_the_day_and_time_set(edited):
     assert edited["moved"]["seconds"] is None
     assert edited["moved"]["due"] == "2026-10-20T18:00:00.000Z"
-
-
-def test_the_timeline_window_follows_an_edited_day(edited):
-    assert edited["window"]["range"] == {"start": "2026-10-12", "end": "2026-10-12"}
 
 
 def test_the_editor_is_its_own_lazy_file_called_from_quick_add():

@@ -534,6 +534,7 @@ def list_reminders(
     paging.finish(response, offset, limit, total)
     moved = moved_out.for_rows(session, rows)
     stepped = private_step_reminders(session, [r.id for r in rows])  # read once for the page, not once a row
+    held = reminder_repo.abouts(session, rows)  # noqa: F841  (what the rows are about, kept while they are written)
     return [_to_out(session, r, moved, stepped) for r in rows]
 
 
