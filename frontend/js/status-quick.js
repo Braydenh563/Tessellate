@@ -52,9 +52,9 @@ async function loadMostUsed() {
     li.title = entry.is_private ? name : entry.content;
     const count = document.createElement("span");
     count.className = "count";
-    count.textContent = `×${entry.access_count}`;
-    //: What the number counts (blind test 2026-10-31: "x4, of what?").
-    count.title = `Opened or asked about ${entry.access_count} ${entry.access_count === 1 ? "time" : "times"}`;
+    //: "4 views", the graph's word for it: a bare "×4" said nothing of what (blind tests 2026-10-31 and 2026-12-26).
+    count.textContent = nounCount(entry.access_count, "view");
+    count.title = `Opened or asked about ${nounCount(entry.access_count, "time")}`;
     li.append(text, count);
     li.addEventListener("click", () => flashEntry(entry.id));
     list.appendChild(li);

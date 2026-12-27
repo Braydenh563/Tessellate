@@ -25,6 +25,6 @@ def test_leaving_notes_leaves_the_rail_as_it_is() -> None:
 
 
 def test_a_list_not_drawn_is_not_a_cramped_list() -> None:
-    body = _fn(frontend_text("notes-wire.js"), "renderNotesRail.ro = new ResizeObserver(", 1200)
+    body = _fn(frontend_text("notes-wire.js"), "renderNotesRail.ro = new ResizeObserver(", 1600)
     assert "if (!width || width >= NOTES_RAIL_MIN_READING) continue;" in body, "a width of 0 is the tab away"
     assert body.index("continue;") < body.index("rail.hidden = true")

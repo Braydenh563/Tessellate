@@ -49,7 +49,7 @@ jobs:
       matrix:
         part: ${{ fromJSON(inputs.windows && '["picked"]' || '["screen", "start", "page", "day"]') }}
     env:
-      SCREEN: splash hotkey parse-memory overlay overlay-looks overlay-repaint overlay-feet-hang overlay-bubble overlay-click fullscreen bat-marks scale-150 splash fullscreen overlay-looks overlay-bubble scale-175 splash fullscreen
+      SCREEN: splash hotkey parse-memory overlay overlay-looks overlay-repaint overlay-feet-hang overlay-bubble overlay-click overlay-interval fullscreen bat-marks scale-150 splash fullscreen overlay-looks overlay-bubble scale-175 splash fullscreen
       START: launchers llama-server start-and-restart start-tab start-desktop desktop-restart desktop-console desktop-ways companion-card
       PAGE: webview-paste webview-touch second-device first-draws companion-one companion-late reminder-toast tray-maximised
       DAY: day pin settings-file public-network packages rates ollama-warm
@@ -161,7 +161,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          PICKED: ${{ inputs.packaged || 'upgrade-last-release setup-packages installed-day installed-pin installed-settings-file installed-packages installed-needle installed-tray-companion installed-ocr' }}
+          PICKED: ${{ inputs.packaged || 'updater-old-installer upgrade-last-release setup-packages installed-day installed-pin installed-settings-file installed-packages installed-needle installed-tray-companion installed-capture installed-snap installed-ocr' }}
         run: |
           version=$(sed -n 's/^__version__ = "\([^"]*\)".*/\1/p' src/tessellate/__init__.py)
           [ -e "dist/installer/Tessellate-Setup-$version-windows-x86_64.exe" ] ||

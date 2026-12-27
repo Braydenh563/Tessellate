@@ -252,6 +252,7 @@ const apiJson = async () => [{{ id: 1, content: {json.dumps(content)}, access_co
 {_function("chat-attach.js", "noteNamePlain")}
 {_function("chat-attach.js", "flattenNoteMarkdown")}
 const notePreviewText = (t) => t, clipText = (t) => t;
+{_function("prefs.js", "nounCount")}
 {_function("status-quick.js", "loadMostUsed")}
 const list = made();
 document.getElementById = () => list;

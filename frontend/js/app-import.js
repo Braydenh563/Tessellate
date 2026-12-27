@@ -20,18 +20,22 @@
 //: closed it. A note already here starts unticked: the run would skip it.
 (() => {
   //: The words of an import, and what each says of the rows ticked. A backup looked inside brings its own (`asks`).
-  const importWords = (label, rows, more) => ({
+  const importWords = (label, rows, more, moreHere = 0) => ({
     title: "Import preview",
     sub: `${notesAndBoards(rows.filter((row) => !row.board).length + more, rows.filter((row) => row.board).length)} from ${label}. Untick any you do not want.`,
     verb: "Import", what: "note", stop: "Import nothing", off: false,
-    count(ticked) {
+    count(ticked, query = "") {
+      const changed = query.includes(UPDATE_OFF) ? 0 : rows.filter((row, at) => ticked[at] && row.edited).length;
       const mend = rows.filter((row, at) => ticked[at] && row.already && row.missing).length;
       const boards = rows.filter((row, at) => ticked[at] && row.board).length;
-      const n = ticked.filter(Boolean).length + more - boards;
+      const n = ticked.filter(Boolean).length + more - moreHere - boards;
       const back = mend ? ` ${nounCount(mend, "note")} already here ${mend === 1 ? "gets its" : "get their"} missing files.` : "";
-      return `${notesAndBoards(n - mend, boards)} will be imported.${back}` + (more ? ` The ${more} past the first ${rows.length} come too.` : "");
+      const over = changed ? ` ${nounCount(changed, "note")} here will be updated.` : "";
+      const made = changed && n === mend + changed && !boards ? "" : `${notesAndBoards(n - mend - changed, boards)} will be imported.`;
+      return `${made}${over}${back}`.trim() + (more > moreHere ? ` The ${more - moreHere} past the first ${rows.length} come too.` : "")
+        + (moreHere ? ` ${moreHere} past the first ${rows.length} ${moreHere === 1 ? "is" : "are"} already here.` : "");
     },
-    state: (row) => (row.edited ? "Changed in the files, so it comes in beside the one here. " : row.board ? `${row.already ? "Already here. " : ""}A canvas, which becomes a board: ${nounCount(row.items, "thing")} on it. ` : !row.already ? "" : row.missing ? `Already here, ${nounCount(row.missing, "file")} missing. ` : "Already here. "),
+    state: (row, query = "") => (row.edited ? (query.includes(UPDATE_OFF) ? "Changed in the files, so it comes in beside the one here. " : "Changed in the files: updates the note here, and its old words stay in History. ") : row.board ? `${row.already ? "Already here. " : ""}A canvas, which becomes a board: ${nounCount(row.items, "thing")} on it. ` : !row.already ? "" : row.missing ? `Already here, ${nounCount(row.missing, "file")} missing. ` : "Already here. "),
   });
 
   //: Read on a row that carries all its words (`asks.find`): they open under it, drawn at the first press.
@@ -76,9 +80,10 @@
   }
 
   const LOOSE_OFF = "&loose=0";
+  const UPDATE_OFF = "&update=0";
 
   //: Resolves to the keys left unticked, or null when it was closed.
-  function importPreview({ label, rows, more = 0, skipped = "", asks = importWords(label, rows, more), choices = {}, loose = 0 }) {
+  function importPreview({ label, rows, more = 0, skipped = "", moreHere = 0, asks = importWords(label, rows, more, moreHere), choices = {}, loose = 0, looseNames = [], refused = [] }) {
     return new Promise((resolve) => {
       let answered = false;
       const answer = (value) => {
@@ -111,9 +116,9 @@
           }, false);
           run.classList.add("accent");
           const refresh = () => {
-            const n = ticked.filter(Boolean).length + more;
+            const n = ticked.filter(Boolean).length + more - moreHere;
             const files = loose && !(choices.query || "").includes(LOOSE_OFF) ? loose : 0;
-            summary.textContent = asks.count(ticked);
+            summary.textContent = asks.count(ticked, choices.query);
             setLabel(run, `ph:check ${asks.verb} ${n || nounCount(files, "file")}`);
             run.disabled = n + files === 0;
           };
@@ -138,6 +143,7 @@
             box.checked = true;
             box.addEventListener("change", () => {
               choices.query = (choices.query || "").replace(off, "") + (box.checked ? "" : off);
+              for (const say of drawn) say();
               refresh();
             });
             line.append(box, words);
@@ -146,6 +152,7 @@
           //: The folders the notes were kept in are their categories unless this is off (L-general-4632).
           if (rows.some((row) => row.folder)) choice("Use folder names as categories", "&folders=0");
           if (loose) choice(`Add ${loose === 1 ? "the file" : `the ${loose} files`} no note shows to the Library`, LOOSE_OFF);
+          if (rows.some((row) => row.edited)) choice("Update the notes here from the changed pages", UPDATE_OFF);
           const list = document.createElement("ul");
           list.className = "entry-list import-report-list";
           const item = (row, at) => {
@@ -168,7 +175,7 @@
             detail.className = "muted task-detail";
             const say = () => {
               li.hidden = !shows(at);
-              detail.textContent = asks.state(row) + (row.folder ? `${row.folder}: ` : "") + around(row, needle);
+              detail.textContent = asks.state(row, choices.query) + [row.folder, around(row, needle)].filter(Boolean).join(": ");
             };
             say();
             drawn.push(say);
@@ -206,8 +213,10 @@
           actions.append(smallButton("Cancel", asks.stop, close), run);
           const left = document.createElement("p");
           left.className = "muted small";
-          left.textContent = skipped;
-          left.hidden = !skipped;
+          const named = looseNames.length && `No note shows ${looseNames.join(", ")}${loose > looseNames.length ? ` and ${loose - looseNames.length} more` : ""}.`;
+          const no = refused.length && `${refused.join(", ")} cannot be shown here, so ${refused.length === 1 ? "it stays" : "they stay"} in the folder.`;
+          left.textContent = [skipped, named, no].filter(Boolean).join(" ");
+          left.hidden = !left.textContent;
           card.append(summary, left, ...(asks.find ? [findWell(asks.find, narrow), none] : []), tools, list, actions);
           refresh();
         },
@@ -306,13 +315,16 @@
   //: What an import did, for its status line. `nothing`: the words for none found; `unused`: files of the folder no note points at.
   function importedLine(body, label, nothing, unused) {
     const parts = [`Imported ${notesAndBoards(body.imported, body.boards?.length || 0)} from ${label}.`];
+    //: Only changed pages: "Imported 0 notes" says nothing, so their line leads.
+    if (body.updated && !body.imported && !body.boards?.length) parts.length = 0;
+    if (body.updated) parts.push(`${nounCount(body.updated, "note")} updated from the changed pages.`);
     if (body.reminders?.length) parts.push(`${nounCount(body.reminders.length, "reminder")} set.`);
     if (body.attachments) parts.push(`${nounCount(body.attachments, "file")} came in.`);
     if (body.library) parts.push(`${nounCount(body.library, "file")} no note shows ${body.library === 1 ? "is" : "are"} in the Library.`);
     if (body.already) parts.push(`${body.already} ${body.already === 1 ? "was" : "were"} already here.`);
-    if (body.skipped && body.skipped.length) parts.push(`Left out ${body.skipped.length}: ${body.skipped.slice(0, 2).join("; ")}.`);
+    if (body.skipped && body.skipped.length) parts.push(`Left out ${body.skipped.length}: ${body.skipped.slice(0, 2).map((line) => line.replace(/\.+$/, "")).join("; ")}.`);
     if (unused) parts.push(`${nounCount(unused, "file")} no note points at stayed in the folder.`);
-    if (!body.found && !body.library && !body.boards?.length) parts.splice(0, parts.length, nothing);
+    if (!body.found && !body.library && !body.boards?.length && !body.already && !body.updated) parts.splice(0, parts.length, nothing);
     if (body.stopped) parts.unshift("Stopped part way.");
     return parts.join(" ");
   }
@@ -324,7 +336,7 @@
     status.textContent = line(body);
     if (body.imported >= 50) window.atlasOn?.("haul");
     if (body.report) status.append(" ", importReportButton(body.report));
-    if ((ids.length || body.media?.length) && (await ensureModule("settingsData"))) undoImport(body, status);
+    if ((ids.length || body.media?.length || body.updated) && (await ensureModule("settingsData"))) undoImport(body, status);
     refreshEntries([...ids, ...(body.mended || [])]).catch(() => {});
     refreshJobRuns();
   }
@@ -348,6 +360,7 @@
     let batch = "";
     const drop = () => batch && api(`/import/app/batches/${batch}`, { method: "DELETE", silent: true }).catch(() => {});
     let left = [];
+    let here = 0; //: already here and left unticked: not sent, so the server never counts them
     const choices = { query: "" };
     try {
       setLabel(status, `ph:spin Reading ${spec.label}…`);
@@ -359,18 +372,19 @@
         await api.upload(`/import/app/batches/${batch}?source=${spec.source}`, part);
       }
       const seen = await (await api.upload(`/import/app?source=${spec.source}&dry_run=1&batch=${batch}`)).json();
-      if (!seen.found && !seen.loose) {
+      if (!seen.found && !seen.loose && !seen.refused?.length) {
         drop();
         status.textContent = nothing;
         return;
       }
-      const chosen = await importPreview({ label: spec.label, rows: seen.notes, more: seen.more, loose: seen.loose, choices });
+      const chosen = await importPreview({ label: spec.label, rows: seen.notes, more: seen.more, moreHere: seen.more_here, loose: seen.loose, looseNames: seen.loose_names, refused: seen.refused, choices });
       if (chosen === null) {
         drop();
         status.textContent = "Nothing was imported.";
         return;
       }
       left = chosen;
+      here = seen.notes.filter((row) => row.already && chosen.includes(row.key)).length;
     } catch (error) {
       drop();
       status.textContent = error.message || `Couldn't read ${spec.label}.`;
@@ -384,7 +398,7 @@
       //: `api.upload` throws the server's own words on a refusal; the catch
       //: below shows them.
       const response = await api.upload(`/import/app?source=${spec.source}&batch=${batch}${choices.query}`, form);
-      await importedWithUndo(await response.json().catch(() => ({})), status, (body) => importedLine(body, spec.label, nothing, unused));
+      await importedWithUndo(await response.json().catch(() => ({})), status, (body) => importedLine({ ...body, already: (body.already || 0) + here }, spec.label, nothing, unused));
     } catch (error) {
       status.textContent = error.message || `Couldn't import from ${spec.label}.`;
       status.classList.add("error");
@@ -450,6 +464,46 @@
     return line;
   }
 
+  //: The one press that takes an import back, or brings it again, from its report: there after a reload too.
+  async function importReportUndo(report) {
+    const row = document.createElement("div");
+    row.className = "row align-center";
+    if (!(await ensureModule("settingsData"))) return row;
+    const said = document.createElement("span");
+    said.className = "muted small";
+    said.setAttribute("role", "status");
+    const kept = undoKept(report.id, said);
+    let undone = !!report.undone;
+    const button = smallButton("", "", async () => {
+      button.disabled = true;
+      try {
+        await (undone ? kept.again() : kept.back());
+        undone = !undone;
+      } catch (error) {
+        said.textContent = error.message;
+      }
+      button.disabled = false;
+      say();
+    });
+    const say = () => {
+      setLabel(button, undone ? "ph:arrow-clockwise Bring this import back" : "ph:arrow-counter-clockwise Undo this import");
+      button.title = undone ? "Restore what this import made" : "Bin the notes and files it brought in";
+    };
+    say();
+    row.append(button, said);
+    return row;
+  }
+
+  //: The last import, said where imports are made: its report, and the Undo in it, survive a reload.
+  async function sayLastImport() {
+    const status = $("import-app-status");
+    const last = await apiJson("/import/latest", { silent: true }).catch(() => null);
+    if (!last?.id || !status || status.textContent.trim()) return;
+    status.textContent = `Last import: from ${last.label}, ${whenText(last.finished_at)}. `;
+    status.append(importReportButton(last.id));
+  }
+  sayLastImport();
+
   async function openImportReport(id) {
     //: The sheet opens at once and says it is loading (L-ui-modernisation-2052: nothing showed for the whole wait of a slow read).
     let body = null;
@@ -481,6 +535,7 @@
     sub.textContent = `From ${report.label}, ${when}${report.stopped ? ", stopped part way" : ""}.`;
     body.replaceWith(sub);
     card.appendChild(importReportCounts(report));
+    if (report.made && Object.values(report.made).some((list) => list.length)) card.appendChild(await importReportUndo(report));
     importReportSection(card, "Skipped", report.skipped, "Nothing was left out.");
     if (report.notes.length) importReportSection(card, "Worth knowing", report.notes, "");
   }

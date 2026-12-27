@@ -262,6 +262,19 @@
     return null;
   }
 
+  //: One row drawn afresh where it stands (a note opened in a list that has not changed, `flashEntry.inPlace`).
+  function rowWindowAgain(o, { rowFor, fill, info, make, live, observer }, key) {
+    const was = rowFor(key);
+    if (!was || was.classList.contains("row-shell")) return was && fill(was);
+    const at = info.get(was);
+    const li = make(at.items, at.i, was);
+    live.delete(was);
+    observer.unobserve(was);
+    was.replaceWith(li);
+    o.onFill?.(li);
+    return li;
+  }
+
   //: Inside `windowRows`: a run opens into its shells and the observer builds the ones in the window;
   //: `rowFor(key)` opens the run holding a row first. A shell is hidden, so it cannot take focus: the
   //: keyboard (Home, End, the arrows) has `fill` build the row it moves to first (a run's last when
@@ -338,6 +351,7 @@
       o.onFill?.(li);
       return li;
     }
+    const again = (key) => rowWindowAgain(o, { rowFor, fill, info, make, live, observer }, key);
     let ahead = null; //: the rows off screen, empty while the list is hidden (`windowRows.lead`, notes-list-view-late.js)
     const queue = rowWindowQueue(runs, fill, () => off, o.batch);
     const queued = queue.shells;
@@ -409,7 +423,7 @@
       owned.clear();
     }
     const keys = (list) => (lists.get(list) || []).map(o.keyOf);
-    return { add, fill, rowFor, keys, stop };
+    return { add, fill, rowFor, again, keys, stop };
   }
 
   //: **Keyed rows** (L462: a refresh redrew every row, so nothing could fade in or out). A list calls

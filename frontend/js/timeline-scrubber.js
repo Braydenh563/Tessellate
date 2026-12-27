@@ -327,6 +327,13 @@
     mark.setAttribute("aria-label", timelineKindName(row));
     title.append(mark, row.title);
     title.title = row.title;
+    if (row.named) {
+      const why = document.createElement("span");
+      why.className = "timeline-row-snippet";
+      why.textContent = row.snippet;
+      title.append(why);
+      title.title += `\n${row.snippet}`;
+    }
     tr.appendChild(title);
 
     const kind = document.createElement("td");

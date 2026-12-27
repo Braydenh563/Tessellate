@@ -185,6 +185,8 @@
     ctx.globalAlpha = 1;
     if (!over) { GC.gcDrawSelection(ctx, k, s); GC.gcDrawTraceEnds(ctx, k, s); }
     if (!s.paintMode) GC.gcDrawLasso(ctx, k, s);
+    //: A grouped Matrix is walked by its squares, which it lights itself: the note standing in for a category is not ringed.
+    if (s.tree?.matrix?.mode === "groups") return;
     gcDrawInsets(f, ringed);
     for (const item of ringed) {
       const node = item.node;
