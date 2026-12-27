@@ -499,15 +499,17 @@
     }
     if (!body?.isConnected) return; //: closed while it loaded
     const when = whenText(report.finished_at);
-    const card = body.parentElement;
+    //: Put in as one piece where "Loading" was: a row added to the card itself landed under its resize handle.
+    const card = document.createDocumentFragment();
     const sub = document.createElement("p");
     sub.className = "muted sheet-sub";
     sub.textContent = `From ${report.label}, ${when}${report.stopped ? ", stopped part way" : ""}${report.resumed ? ", finished after the app closed on it" : ""}.`;
-    body.replaceWith(sub);
+    card.appendChild(sub);
     card.appendChild(importReportCounts(report.counts));
     if (report.here?.length) card.appendChild(importReportUndo(report, close));
     importReportSection(card, "Skipped", report.skipped, "Nothing was left out.");
     if (report.notes.length) importReportSection(card, "Worth knowing", report.notes, "");
+    body.replaceWith(card);
   }
   Object.assign(window, { importPreview, openImportReport, watchLeftImports, pickedMarkdown, watchImport });
 })();

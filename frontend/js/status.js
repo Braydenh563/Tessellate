@@ -1496,8 +1496,9 @@ function lowDisk(left) {
     return;
   }
   if (!lowDisk.on) return;
-  toastAction("This disk is full. Your notes still save, in room kept for this. Pictures, files and backups wait.", "Find room", () => openSettingsModal("data", "backup-now"), {
-    go: { settings: "data", focus: "backup-now" },
+  //: To how many backups are kept, with the list under it: fewer of them is room, and "Back up now" is refused.
+  toastAction("This disk is full. Your notes still save, in room kept for this. Pictures, files and backups wait.", "Find room", () => openSettingsModal("data", "backup-retention"), {
+    go: { settings: "data", focus: "backup-retention" },
     about: "low-disk",
     sticky: true,
   });

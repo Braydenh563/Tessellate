@@ -122,7 +122,8 @@ def test_the_notice_comes_once_and_goes_with_the_last_change_it_is_true_of():
       const said = [];
       const toast = (words) => said.push(words);
       toast.over = (about) => said.push("over " + about);
-      const toastAction = (words, label, run, opts) => said.push(label + " " + opts.about + " " + opts.sticky);
+      const openSettingsModal = (tab, id) => said.push(tab + " " + id);
+      const toastAction = (words, label, run, opts) => {{ said.push(label + " " + opts.about + " " + opts.sticky); run(); }};
       {carved_body(app_js_text(), "lowDisk")}
       for (const left of [null, "24000000", "23000000", null, undefined]) lowDisk(left);
       console.log(JSON.stringify(said));
@@ -130,5 +131,7 @@ def test_the_notice_comes_once_and_goes_with_the_last_change_it_is_true_of():
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=30).stdout
     said = json.loads(out)
     assert said[0] == "Find room low-disk true"
-    assert said[1] == "over low-disk"
-    assert len(said) == 3 and "room" in said[2]
+    # Where room is made, not "Back up now", which a full disk refuses.
+    assert said[1] == "data backup-retention"
+    assert said[2] == "over low-disk"
+    assert len(said) == 4 and "room" in said[3]
