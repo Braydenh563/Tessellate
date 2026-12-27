@@ -23,6 +23,7 @@ from tests._app_js import documents_text, with_pieces
 from tests import _js_scope
 from tests._app_js import frontend_text
 from tests._css_paths import sheets
+from tests._js_run import function, run
 from tests._wait import Patience
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -74,19 +75,56 @@ def test_a_note_filed_by_the_person_says_user(client):
     assert client.get(f"/entries/{created['id']}/filing").json()["filed_by"] == "user"
 
 
+#: A page whose unknown names answer to any read or call, and elements that keep their listeners.
+PAGE_STANDS = r"""
+const anything = new Proxy(function () {}, {
+  get: (_, key) => (key === Symbol.toPrimitive ? () => "" : key === Symbol.iterator ? () => [][Symbol.iterator]() : key === "then" ? undefined : anything),
+  apply: () => anything, construct: () => anything,
+});
+const element = () => {
+  const on = {};
+  const own = { addEventListener: (type, fn) => (on[type] ||= []).push(fn), dispatchEvent: (event) => (on[event.type] || []).forEach((fn) => fn(event)), [Symbol.toPrimitive]: () => "" };
+  return new Proxy(own, { get: (t, key) => (key in t ? t[key] : anything), set: (t, key, value) => ((t[key] = value), true) });
+};
+const own = {};
+const scope = new Proxy(own, { has: () => true, get: (_, key) => (key === Symbol.unscopables ? undefined : key in own ? own[key] : key in globalThis ? globalThis[key] : anything) });
+own.KeyboardEvent = class { constructor(type, init) { Object.assign(this, { type, defaultPrevented: false }, init); } preventDefault() { this.defaultPrevented = true; } };
+"""
+
+
 def test_ctrl_enter_reaches_the_box_under_the_editor():
-    keymap = _function(documents_text(), "noteSurfaceKeymap")
-    assert '"Mod-Enter"' in keymap
-    assert "host.dispatchEvent" in keymap and "defaultPrevented" in keymap
-    # The capture listener claims the chord (or the editor inserts a line too)
-    # and answers Cmd on a Mac.
-    wiring = _read("settings-wiring.js")
-    #: One listener on each of the form's fields since L-ui-modernisation-329.
-    capture = wiring[wiring.index('for (const id of ["entry-title", "entry-content", "entry-tags"])'):][:400]
-    assert "preventDefault" in capture and "metaKey" in capture
-    # The edit form has the same chord.
-    form = _function(_read("note-edit-panels.js"), "renderEditForm")
-    assert 'event.key === "Enter"' in form and "saveButton.click()" in form
+    #: The editor's own keymap forwards the chord to the box under it, where the real wiring hears it: the capture
+    #: form's fields, and the textarea of an edit form drawn by `renderEditForm`. All in node.
+    wiring = (FRONTEND / "js" / "settings-wiring.js").read_text(encoding="utf-8")
+    source = "\n".join([wiring, function("documents-wiring.js", "noteSurfaceKeymap"), function("note-edit-panels.js", "renderEditForm")])
+    seen = run(f"with (scope) {{\n{source}\nObject.assign(renderEditForm, {{ once: (fn) => fn, current: () => {{}}, categorySelect: () => element(), margin: () => ({{ marginBtn: element(), marginHost: element() }}), chipsHost: () => element() }}); globalThis.page = {{ noteSurfaceKeymap, renderEditForm }}; }}", PAGE_STANDS + r"""
+    const ids = {}, made = [], saved = [];
+    own.$ = (id) => (ids[id] ||= Object.assign(element(), { value: "" }));
+    own.document = element();
+    own.document.createElement = () => (made.push(element()), made.at(-1));
+    own.onSurface = (_, wire) => wire();
+    own.HTMLElement = class {};
+    own.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+    own.saveEntry = () => saved.push("capture");
+    own.smallButton = (label) => Object.assign(element(), { click: () => saved.push(label) });
+    own.restoreKeptNoteEdit = () => null;
+    own.noteFormParts = (content) => ({ title: "", body: content });
+    """, """
+    const chord = (host, platform) => {
+      own.navigator = { platform };
+      saved.length = 0;
+      const taken = page.noteSurfaceKeymap(host).find((k) => k.key === "Mod-Enter").run();
+      return [taken, [...saved]];
+    };
+    const plain = (host) => { saved.length = 0; host.dispatchEvent(new own.KeyboardEvent("keydown", { key: "Enter" })); return [...saved]; };
+    const capture = ["entry-title", "entry-content", "entry-tags"].map((id) => chord(own.$(id), "Linux x86_64"));
+    const mac = chord(own.$("entry-content"), "MacIntel");
+    page.renderEditForm(element(), { id: 1, content: "Body", tags: [] });
+    const edit = made.find((el) => el.id === "entry-edit-content");
+    return { capture, mac, edit: chord(edit, "Linux x86_64"), editMac: chord(edit, "MacIntel"), plain: [plain(own.$("entry-content")), plain(edit)] };
+    """)
+    captured, edited = [True, ["capture"]], [True, ["Save changes"]]
+    assert seen == {"capture": [captured] * 3, "mac": captured, "edit": edited, "editMac": edited, "plain": [[], []]}
 
 
 def test_the_filing_outcome_is_said_once_and_never_as_zero_percent():
