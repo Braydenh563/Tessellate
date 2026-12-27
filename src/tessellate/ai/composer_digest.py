@@ -1022,7 +1022,9 @@ def _looked_up(out: _Out, asked: str, question: str, views: list, today: date) -
         return True
     if toolwords.ASKS_WHAT_IS_IN.match(question):
         return composer_slots.answer(out, asked, views, today)  # its ticks, and never one price of several
-    return composer_sum.listed(out, question, views) or composer_money_kind.answer(out, question, views, today) or _exact_lookup(out, asked, question, views, today)
+    if composer_sum.listed(out, question, views) or composer_money_kind.answer(out, question, views, today):
+        return True
+    return _exact_lookup(out, asked, question, views, today)
 
 
 def _exact_lookup(out: _Out, asked: str, question: str, views: list, today: date) -> bool:

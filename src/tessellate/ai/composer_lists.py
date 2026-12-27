@@ -17,7 +17,8 @@ import re
 from datetime import date, timedelta
 
 from tessellate.core import task_line
-from tessellate.ai import composer, composer_body, composer_done, composer_named_days, composer_opening, composer_versus, composer_which_day, filed_name, note_recency, realise, recognise, recognise_questions, utilities
+from tessellate.ai import composer, composer_body, composer_done, composer_named_days, composer_opening, composer_versus, composer_which_day
+from tessellate.ai import filed_name, note_recency, realise, recognise, recognise_questions, utilities
 from tessellate.ai.composer_metadata import is_metadata
 from tessellate.core.calendar_words import WEEKDAY_ALT_LOWER
 from tessellate.core.lazyre import lazy_compile
@@ -367,7 +368,8 @@ def _days_for(view, wanted: set, today: date, tense: str) -> list[tuple[date, in
     """`(day, place)` of a note's days on the side asked. Of several, those in a sentence that names the thing: "MOT runs
     out on 14 March" for the MOT."""
     days = _dated(view, today, "future") + _dated(view, today, "past") if tense == "any" else _dated(view, today, tense)
-    said = [(d, at) for d, at in days if (s := _sentence_at(view, at)) is not None and wanted & {composer._stem(w) for w in composer._words(s.text)}]  # noqa: SLF001
+    said = [(d, at) for d, at in days
+            if (s := _sentence_at(view, at)) is not None and wanted & {composer._stem(w) for w in composer._words(s.text)}]  # noqa: SLF001
     return said or days
 
 

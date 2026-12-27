@@ -142,17 +142,22 @@ def _whole(text: str, asked: Callable[[str], bool]) -> list[tuple[int, int, str,
             if PER.match(text, m.end()) and asked(_named(_clause(text, m.start())[0]))]
 
 
+def _next_name(m: re.Match[str], sure: bool, asked: Callable[[str], bool] | None) -> str:
+    """What the next part of a list prices; "" when its figure is no price. A whole figure is one once the list has gone on
+    to another (`sure`): "walked 12" after the first is none."""
+    verb = _GAVE_UP.search(m["name"])
+    name = m["name"][verb.end():] if verb else m["name"]
+    if _NO_NAME.search(name) or PERIOD_ASKED.search(m["name"]):
+        return ""
+    priced = sure or verb or m["sign"] or m["own"] or "." in m["n"]
+    return name if priced or asked is not None and asked(name) else ""
+
+
 def _listed(text: str, first: Amount, asked: Callable[[str], bool] | None) -> list[Amount]:
     """What a list goes on to price by `first`'s period: each named, with `first`'s sign or, after a figure with none, none."""
     more: list[Amount] = []
     at = _tail(text, first.end)[1]
-    while (m := _NEXT.match(text, at)) and (m["sign"] or not first.sign) and not PERIOD_ASKED.search(m["name"]):
-        verb = _GAVE_UP.search(m["name"])
-        name = m["name"][verb.end():] if verb else m["name"]
-        #: A whole figure is a price once the list has gone on to another: "walked 12" after the first is none.
-        priced = m["sign"] or m["own"] or "." in m["n"] or more or verb or asked is not None and asked(name)
-        if _NO_NAME.search(name) or not priced:
-            break
+    while (m := _NEXT.match(text, at)) and (m["sign"] or not first.sign) and _next_name(m, bool(more), asked):
         per = PER.match(m["own"])["per"].lower() if m["own"] else first.per
         more.append(_amount(text, (m.start("sign"), m.end(), m["sign"] or first.sign, float(m["n"])), per, m.start("name")))
         at = _tail(text, m.end())[1]

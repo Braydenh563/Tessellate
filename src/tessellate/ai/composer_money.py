@@ -505,6 +505,19 @@ def _priced_elsewhere(view, sentence, subject: list[str]) -> bool:  # noqa: ANN0
     return any(s is not sentence and set(subject) & set(s.words) and re.search(r"\d", s.text) for s in view.sentences)
 
 
+def _asked_for(view, sentence, hits: list, subject: list[str]) -> list:  # noqa: ANN001
+    """"What do I pay for the gym" is the gym's figure, not the first of the list it stands in."""
+    if own := [r for r in hits if set(subject) & set(composer._words(r.clause))]:
+        return own
+    return [] if subject and _priced_elsewhere(view, sentence, subject) else hits
+
+
+def _rate_said(rate: standing_amounts.Amount, view, sentence, named: bool) -> tuple[str, Item]:  # noqa: ANN001
+    label = rate.name or _note_name(view).partition(":")[0]  # noqa: SLF001
+    said = f"{label if named else label.lower()} {'about ' if _APPROX.search(rate.clause) else ''}{_money(rate.sign, rate.value)} a {rate.per}"
+    return said, Item(label, rate.sign, rate.value, view, sentence)
+
+
 def _rates(views: list, subject: list[str]) -> list[tuple[str, Item]]:
     """The standing amounts the notes give about the subject, each as the
     words to say it and its Item (for the citation)."""
@@ -516,14 +529,8 @@ def _rates(views: list, subject: list[str]) -> list[tuple[str, Item]]:
         #: A list with a capital past its first word is of names: "Netflix 10.99 a month, Spotify 11.99".
         named = any(r.name[:1].isupper() for _, hits in paid for r in hits[1:])
         for sentence, hits in paid:
-            if not hits or not _about(view, sentence, subject):
-                continue
-            #: "What do I pay for the gym" is the gym's figure, not the first of the list it stands in.
-            own = [r for r in hits if set(subject) & set(composer._words(r.clause))]
-            for hit in own or ([] if subject and _priced_elsewhere(view, sentence, subject) else hits):
-                label = hit.name or _note_name(view).partition(":")[0]  # noqa: SLF001
-                said = f"{label if named else label.lower()} {'about ' if _APPROX.search(hit.clause) else ''}{_money(hit.sign, hit.value)} a {hit.per}"
-                found.append((said, Item(label, hit.sign, hit.value, view, sentence)))
+            if hits and _about(view, sentence, subject):
+                found += [_rate_said(r, view, sentence, named) for r in _asked_for(view, sentence, hits, subject)]
     return found
 
 
@@ -1359,7 +1366,11 @@ def records_amounts(text: str, measured: bool = True) -> bool:
     """A note that names spending, a refund or a budget and holds an amount, or (`measured`) holds a measure: "500 g strong
     flour" is no part of what was spent."""
     #: A standing amount ("£412 a year") is an amount a note records, whatever its words (R9-10).
-    return bool(_read(text) and (_SPENDING.search(text) or _REFUND.search(text) or _TARGET_WORD.search(text))) or bool(standing_amounts.read(text)) or composer_money_goal.holds_savings(text) or measured and any(m[0] != "money" for m in recognise.measures(text))
+    if _read(text) and (_SPENDING.search(text) or _REFUND.search(text) or _TARGET_WORD.search(text)):
+        return True
+    if standing_amounts.read(text) or composer_money_goal.holds_savings(text):
+        return True
+    return measured and any(m[0] != "money" for m in recognise.measures(text))
 
 
 def recorded_notes(list_page, holds=None) -> Scanned:  # noqa: ANN001

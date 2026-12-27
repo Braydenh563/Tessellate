@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat with no model: what you pay for leaves out what you gave up however the note says it ("Cancelled Disney, 7.99 a month", "Disney 7.99, got rid of it"), and keeps what was nearly cancelled or taken back.
+- Chat: "how much do I pay for the gym" gives the gym's price from a line that lists several ("Netflix is 10.99 a month, Spotify 11.99, gym 32"); it gave the first. Asked of something you cancelled, it says "Nothing now".
+- Chat: "when is the kiln deadline" says how far off the day is again, and shows the other note on that deadline under Also.
+- Chat and Ask with no model: "tell me about" a thing no note mentions says there is nothing in your notes about it.
 - Chat, Ask and the Guide: something anyone could teach ("explain recursion", "teach me the quadratic equation", "what is an import tax") is no longer read as a question about your notes or the app's help: 25 of 40 were in Chat, 3 now. A note you have on it is still looked in first, and "explain agent mode" gets the help.
 - Chat and Ask with no model: a lesson or a sum is told what would answer it (a model, or web search); they said "Not sure what you mean", or read out a list of shopping for "what is a linked list".
 - Chat and Ask with no model: "best way to learn guitar", "how many calories in a banana" and "can you help me with my homework" are told what would answer them; they were not understood, marked as from your notes, or given the app's own help.
