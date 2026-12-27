@@ -119,13 +119,27 @@ def test_words_become_the_parts_they_name(words: str, parts: dict, tmp_path: Pat
 
 @pytest.mark.parametrize(
     ("words", "size"),
-    [("a tiny cat", "small"), ("make it bigger", "large"), ("a big red dog", "large"), ("a fox with a big scarf", None), ("a small bag and a hat", None), ("not too big", None)],
+    [("a tiny cat", "small"), ("make it bigger", "large"), ("a big red dog", "large"), ("a fox with a big scarf", None), ("a small bag and a hat", None), ("not too big", None),
+     ("large ears", None), ("a girl with a big smile", None), ("long big nose", None), ("tiny stars", None), ("medium length hair", None), ("make the ears bigger", None),
+     ("a cat and its ears are huge", None), ("a tiny fluffy cat", "small"), ("make it bigger with a hat", "large"), ("a small and cute cat", "small"),
+     ("the cat is tiny", "small"), ("a tiny one", "small"), ("make the hat bigger", None), ("a big and red hat", None), ("make it a little bit pink", None)],
 )
 def test_a_size_word_said_of_the_figure_is_its_size(words: str, size: str | None, tmp_path: Path):
     """A blind tester typed "a tiny cat" and nothing was said of the size (L-general-8500)."""
     got = run(f"console.log(JSON.stringify(AvatarKit.nameMarkFromWords({json.dumps(words)})));", tmp_path)
     assert got.get("size", "") == (size or ""), got
     assert (size in got["said"]) == bool(size), got
+
+
+@pytest.mark.parametrize(
+    ("words", "missed"),
+    [("large ears", ["large ears"]), ("a girl with a long big nose", ["big nose"]), ("medium length hair", ["medium length hair"]), ("make the ears bigger", ["bigger ears"]),
+     ("a fox with a big scarf", []), ("a girl with a big smile", []), ("a tiny cat", [])],
+)
+def test_a_size_asked_of_something_no_part_draws_is_said_back(words: str, missed: list, tmp_path: Path):
+    """"Large ears" made the whole figure large and said "Drawn: large." (a review of L-general-8500)."""
+    got = run(f"console.log(JSON.stringify(AvatarKit.nameMarkFromWords({json.dumps(words)})));", tmp_path)
+    assert got.get("missed", []) == missed, got
 
 
 def test_a_colour_is_said_back_with_its_thing(tmp_path: Path):

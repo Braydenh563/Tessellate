@@ -46,6 +46,7 @@ def test_the_page_knows_each_deed_by_its_request():
         ["PUT", "/reminders/4", '{"done": true}'],
         ["PUT", "/reminders/4", '{"done":false}'],
         ["PUT", "/reminders/4", '{"due_at":"x"}'],
+        ["PUT", "/reminders/4", '{"done": true, "restore": true}'],
         ["POST", "/reminders/4/complete"],
         ["POST", "/entries/9/links"],
         ["DELETE", "/entries/9/links"],
@@ -58,7 +59,7 @@ def test_the_page_knows_each_deed_by_its_request():
         ["GET", "/documents"],
     ]
     assert _asked(calls) == [
-        "reminder_done", "", "", "reminder_done", "notes_linked", "", "backup_made", "", "brought_back", "brought_back",
+        "reminder_done", "", "", "", "reminder_done", "notes_linked", "", "backup_made", "", "brought_back", "brought_back",
         "board_made", "document_made", "",
     ]
 
@@ -131,3 +132,37 @@ def test_a_long_think_ends_in_a_stretch_and_a_quick_one_in_a_nod():
     end = WORK[WORK.index("  function nameMarkBuddyWork("):WORK.index('if (typeof window.fetch === "function")')]
     assert end.index("nameMarkBuddyLongDone(") < end.index('nameMarkBuddyCue(kind === "file" ? "carry" : "nod")')
     assert re.search(r"long_answer: \{[^}]*\"stretch\"", MIND)
+
+
+def test_what_was_so_already_is_no_deed():
+    start = WORK.index("  function nameMarkBuddyDeedDone(")
+    code = "const did = [], nameMarkBuddyDid = (deed) => did.push(deed[2]);" + _table() + WORK[start:WORK.index("  //: A chat answer that took", start)] + """
+    const ask = (method, path, body, data) => nameMarkBuddyDeedDone(nameMarkBuddyDeed(method, path, body), new Response(JSON.stringify(data)));
+    (async () => {
+      await ask("POST", "/documents", '{"imported":true}', { already_here: { id: 4 } });
+      await ask("PUT", "/reminders/4", '{"done":true}', { was_done: true });
+      await ask("POST", "/reminders/4/complete", undefined, { was_done: true });
+      const none = did.length;
+      await ask("POST", "/documents", '{"imported":true}', { already_here: null });
+      await ask("PUT", "/reminders/4", '{"done":true}', { was_done: false });
+      await ask("POST", "/documents", "{}", {});
+      console.log(JSON.stringify([none, did]));
+    })();
+    """
+    done = subprocess.run(["node", "-e", code], capture_output=True, text=True, timeout=30, check=True)
+    assert json.loads(done.stdout) == [0, ["document_made", "reminder_done", "document_made"]]
+
+
+def test_a_reminder_ticked_again_or_put_back_is_noted_once(client, monkeypatch):
+    now = [1000.0]
+    monkeypatch.setattr(ce, "clock", lambda: now[0])
+    due = "2999-01-01T09:00:00Z"
+    one = client.post("/reminders", json={"text": "Water them", "due_at": due}).json()["id"]
+    start = ce.latest()
+    for body in ({"done": True}, {"done": True}, {"done": False}, {"done": True, "restore": True}):
+        sent = client.put(f"/reminders/{one}", json=body)
+        assert sent.is_success
+        now[0] += 5  # past the pause between two of a kind, so only the route's own check holds the second back
+    again = client.post(f"/reminders/{one}/complete").json()
+    assert again["was_done"] is True
+    assert [r["kind"] for r in ce.since(start)].count("reminder_done") == 1

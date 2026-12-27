@@ -191,7 +191,7 @@ def test_settings_row_warm_reads_a_pane_in_slices():
     # Appearance (1,260 elements) read whole was 118 ms at 4x, landing on the arrow key after its first visit
     # (L-world-class-621): the read stops at a deadline, the vocabulary is the next slice, and a changed pane starts over.
     find = read("settings-find.js")
-    assert "settingRowsScan.pane = function (pane, until = 0)" in find
+    assert "settingRowsScan.pane = function (pane, until = 0, name = " in find  # a page not built yet brings its own name
     assert "if (until && performance.now() > until) return null;" in find
     assert "settingRowsScan.pane(pane, performance.now() + 6)" in find
     assert "settingRowsWarm.words" in find

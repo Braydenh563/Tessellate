@@ -38,14 +38,16 @@
   ];
   //: **Things you do that it notices** (L-general-8500): the method, the address, the reaction (`NMB_REACTIONS`; the
   //: desk's names, `companion_events.DEEDS`), the face Atlas wears for it wherever he is drawn, and, where one address
-  //: does many things, what the request must say. Only an answer that worked counts.
+  //: does many things, what the request must say. Only an answer that worked counts, and not one whose last-named field says it
+  //: was so already (a file brought in twice, a reminder ticked twice).
   const NMB_DEEDS = [
-    ["PUT", /^\/reminders\/[^/]+$/, "reminder_done", "proud", /"done":\s*true/],
-    ["POST", /^\/reminders\/[^/]+\/complete$/, "reminder_done", "proud"],
+    ["PUT", /^\/reminders\/[^/]+$/, "reminder_done", "proud", /^(?!.*"restore":\s*true).*"done":\s*true/s, "was_done"],
+    ["POST", /^\/reminders\/[^/]+\/complete$/, "reminder_done", "proud", null, "was_done"],
     ["POST", /^\/entries\/[^/]+\/links$/, "notes_linked", "love"],
     ["POST", /^\/backups$/, "backup_made", "grateful"],
     ["POST", /^\/(?:entries|documents)\/[^/]+\/restore$/, "brought_back", "delighted"],
     ["POST", /^\/whiteboard\/boards$/, "board_made", "curious"],
+    ["POST", /^\/documents$/, "document_made", "happy", /"imported":\s*true/, "already_here"],
     ["POST", /^\/documents$/, "document_made", "happy"],
   ];
   function nameMarkBuddyDeed(method, path, body) {
@@ -54,6 +56,11 @@
   function nameMarkBuddyDid([, , kind, face]) {
     if (typeof setAtlasMood === "function") setAtlasMood(face, 2600, { quiet: true, backEaseMs: 1200 });
     nameMarkBuddyReact(kind);
+  }
+  function nameMarkBuddyDeedDone(deed, response) {
+    const already = deed[5];
+    if (!already) return nameMarkBuddyDid(deed);
+    return response.clone().json().then((data) => data?.[already] || nameMarkBuddyDid(deed), () => {});
   }
   //: A chat answer that took this long to think through and write is worth a stretch after (`long_answer`).
   const NMB_LONG_WORK_MS = 20000;
@@ -142,7 +149,7 @@
       const deed = work || filing || saving ? null : nameMarkBuddyDeed(method, path, init?.body);
       if (deed) {
         return send(input, init).then((response) => {
-          if (response.ok) nameMarkBuddyDid(deed);
+          if (response.ok) nameMarkBuddyDeedDone(deed, response);
           return response;
         });
       }

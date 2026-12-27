@@ -26,7 +26,7 @@
     bottoms: { trousers: "pants|jeans", skirt: "short skirt" }, shoes: { trainers: "sneakers", wellies: "wellington boots|rain boots|gumboots", skates: "roller skates", pumps: "heels|high heels", dress: "smart shoes" }, build: { slim: "thin|skinny", sturdy: "strong|muscular|buff", round: "chubby|plump|tubby" },
     hand: { mug: "coffee|tea|cup of tea|mug", boba: "boba tea", lightblade: "lightsaber|light sabre|lightsabre|light saber", thunderbolt: "lightning", lamp: "lamp", plant: "plant", monsterball: "pokeball|poke ball", basketball: "basket ball", football: "soccer ball|ball", teddy: "teddy bear|plush", laptop: "computer", throwingstar: "shuriken", kitten: "pet cat", controller: "gamepad|video game|gamer", mic: "singing|singer" },
     build: { slim: "skinny|thin|slender|lanky|skinny build", sturdy: "strong|muscular|muscly|buff|burly|stocky|broad", round: "chubby|plump|tubby|chunky|fat|curvy" },
-    mood: { happy: "smiling|cheerful|joyful", angry: "grumpy|cross", calm: "peaceful|chill", sleepy: "tired", love: "in love|loving", evil: "villain", cool: "cool", cute: "kawaii|adorable" },
+    mood: { happy: "smiling|cheerful|joyful|smile|big smile|huge smile|little smile|small smile|grin|big grin", angry: "grumpy|cross", calm: "peaceful|chill", sleepy: "tired", love: "in love|loving", evil: "villain", cool: "cool", cute: "kawaii|adorable" },
   };
   //: A colour said before one of these is that thing's colour; "clothes" and the like are the garment's without choosing one.
   const COLOUR_OF = { kind: "coat", outfit: "outfittone", hat: "hattone", hair: "hairtone", bottoms: "bottomtone", neck: "extratone", back: "extratone", hand: "handtone" };
@@ -85,21 +85,47 @@
     return [0, ""];
   }
 
+  //: Where the words a size is said of stop ("bigger with a hat"), and the words that mean the figure itself ("a tiny one").
+  const ENDS = /^(with|wearing|in|on|holding|riding|and|but|than|please|now|again|too|for|of|to|as|give|add|put|who|that|which)$/;
+  const FIGURE = /^(it|he|she|they|this|that|who|which|one|version|figure|character|companion|creature|buddy|friend|avatar|animal|thing)$/;
+  const ofFigure = (rows) => Boolean(rows?.length) && rows.every(([part]) => /^(kind|costume|look|build|mood)$/.test(part));
+  //: The noun a size at the end is said of: "the ears are big", "make the ears bigger".
+  const SAID_OF = /(?:^| )(?:(\S+) (?:(?:that|who|which) )?(?:is|are|looks?)|(?:the|his|her|its|their|my) (\S+))(?: (?:too|very|so|really|much|be|a))*$/;
+
+  //: What the size word before `at` is said of: `true` for the whole figure, or the name of a thing no part draws. An ear
+  //: or a nose has no part, and "large ears" made the whole figure large (a review of L-general-8500).
+  function sizeSaidOf(left, at) {
+    const phrase = [];
+    for (let i = left[at] === "and" ? at + 1 : at; i < left.length && !ENDS.test(left[i]); i += 1) {
+      if (FILLER.test(left[i]) || isColour(left[i]) || partIn(SIZES, left[i])) continue;
+      const rows = FIGURE.test(left[i]) ? [["kind"]] : sayings().get(longestAt(left, i)[1]);
+      if (rows) return ofFigure(rows) || (rows.every(([part]) => part === "colour") ? [...phrase, left[i]].join(" ") : "");
+      phrase.push(left[i]);
+    }
+    if (phrase.length) return phrase.slice(0, 3).join(" ");
+    const noun = SAID_OF.exec(left.slice(0, at).join(" "));
+    const thing = noun?.[1] || noun?.[2] || "it";
+    const rows = sayings().get(singular(thing));
+    return FIGURE.test(thing) || ofFigure(rows) || (rows ? "" : thing);
+  }
+
   //: The size words taken out, and the size they give: none of a thing worn or held ("a big hat"), nor after a "not".
+  //: `missed`: the sizes asked of something no part draws, to be said back.
   function sizeOut(words) {
     let size = "";
     const left = [...words];
+    const missed = [];
     for (let at = 0; at < left.length; at += 1) {
       const long = partIn(SIZES, left.slice(at, at + 2).join(" "));
       const one = long || partIn(SIZES, left[at]);
       if (!one || longestAt(left, at)[0] > 1 || left.slice(Math.max(0, at - 3), at).some((word) => NOT.test(word))) continue;
-      left.splice(at, long ? 2 : 1);
-      const next = left.findIndex((word, i) => i >= at && !FILLER.test(word) && !isColour(word));
-      const named = next < 0 ? [] : sayings().get(longestAt(left, next)[1]) || [];
-      if (named.every(([part]) => /^(kind|costume|look|build|mood)$/.test(part))) size ||= one;
+      const word = left.splice(at, long ? 2 : 1).join(" ");
+      const whose = sizeSaidOf(left, at);
+      if (whose === true) size ||= one;
+      else if (whose) missed.push(`${word} ${whose}`);
       at -= 1;
     }
-    return { size, sized: size ? [size] : [], words: left };
+    return { size, sized: size ? [size] : [], missed, words: left };
   }
 
   //: What a saying takes off: a costume or a kind goes as itself (never a hat with it), a look is neutral again, the rest is without.
@@ -144,7 +170,7 @@
   };
   const endsNot = (words, next) => (/^(off|gone|away)$/.test(words[next]) ? { word: "no", left: 0 } : null);
   //: Ways of talking that hold a part's word and mean none: "I would love a cat", "a hat would be cool".
-  const TALK = /\b(i|we|id|would|you|really|also) (really )?(love|like)\b|\bwould (be|look) (so |really |very )?\w+/g;
+  const TALK = /\b(i|we|id|would|you|really|also) (really )?(love|like)\b|\bwould (be|look) (so |really |very )?\w+|\b(a )?(little|tiny|wee) bit\b/g;
 
   //: A colour with nothing named is for the whole of it.
   function wholeColour(word, say) {
@@ -153,9 +179,9 @@
     return whole;
   }
 
-  //: `{ style, said, size }`: the parts the words ask for ("none" for one taken off), and what was understood, in the order it was said.
+  //: `{ style, said, size, missed }`: the parts the words ask for ("none" for one taken off), and what was understood, in the order it was said.
   function nameMarkFromWords(text) {
-    const { size, sized, words } = sizeOut(plainOf(text).replace(TALK, " ").split(" ").filter(Boolean));
+    const { size, sized, missed, words } = sizeOut(plainOf(text).replace(TALK, " ").split(" ").filter(Boolean));
     const [style, said] = [{}, sized];
     let colour = "";
     //: The colour's place in the last thing said, for "make the raincoat pink".
@@ -222,7 +248,7 @@
     const whole = last ? "" : wholeColour(left, say);
     //: A kind said beside a costume wears it ("a fox knight"), and a person's words choose a person only when nothing else did.
     if (style.kind === "person" && K.NM_COSTUMES[style.costume]) delete style.kind;
-    return { style, said, ...(size && { size }), ...(whole && { whole }) };
+    return { style, said, ...(size && { size }), ...(missed.length && { missed }), ...(whole && { whole }) };
   }
 
   //: **Said whole, it is a new figure** (L-general-8500, a blind tester: "a cosy cat with round glasses and a scarf" kept the last one's

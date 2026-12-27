@@ -739,10 +739,11 @@ def update_reminder(
     tz_offset_minutes: int = Query(default=0, ge=-840, le=840),
     session: Session = Depends(get_session),
 ) -> dict:
+    was_done = reminders.writable(session, reminder_id).done
     reminder = reminders.update(session, reminder_id, body, tz_offset_minutes)
-    if body.done:
+    if body.done and not was_done and not body.restore:  # a tick, not one sent again nor an undo putting it back
         companion_events.record("reminder_done")
-    return _to_out(session, reminder)
+    return {**_to_out(session, reminder), "was_done": was_done}
 
 
 @router.post("/{reminder_id}/complete")
@@ -767,10 +768,11 @@ def complete_reminder(
             "message": "That reminder already moved on. Reload to see it.",
             "reminder": _to_out(session, reminder),
         })
-    was = reminder.due_at.isoformat()
+    was, was_done = reminder.due_at.isoformat(), reminder.done
     reminders.complete(session, reminder, tz_offset_minutes)
-    companion_events.record("reminder_done")
-    return {**_to_out(session, reminder), "was_due_at": was}
+    if not was_done:
+        companion_events.record("reminder_done")
+    return {**_to_out(session, reminder), "was_due_at": was, "was_done": was_done}
 
 
 @router.post("/{reminder_id}/notification-token")

@@ -10,6 +10,8 @@ below). Versioning is `0.x` while the app stabilises.
 - The companion keeps off the buttons of a question or notice under the top bar, a speech bubble is never cut off by the window's edge, and a frog in a wizard's spectacles wears them on its eyes.
 - Describe a companion: "a cat with a scarf" is drawn new instead of on top of the last one (Undo brings that back), and "holding something pink" puts something pink in its hand.
 - The command palette finds a setting without Settings having been opened first, and picking from a list on a phone after a search in Settings no longer brings the results back over the page.
+- Describe a companion: "large ears" no longer makes the whole figure large, and what it could not draw is said back; "something pink" says what it became.
+- A companion no longer celebrates a document that was here already, or a reminder ticked twice.
 - Atlas's hand shows in front of his face: a facepalm, a rubbed eye, a sneeze and hiding his eyes were the face's own blue on blue.
 - Atlas's hands arrive: the cup, the biscuit and the spoon reach the mouth and stay level on the way, a sneeze has its own face with a hand to the nose, a head scratch finds the head, a facepalm covers shut eyes, a hug wraps right round, and knitting needles meet at their points.
 - A companion of your own brings its cup and its biscuit all the way to its lips, opens its mouth for a yawn, and sneezes with a sneeze's face.

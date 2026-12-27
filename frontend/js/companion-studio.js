@@ -50,7 +50,7 @@
 
   //: What the words became, or that they became nothing: said under the box, and to a screen reader.
   function describe(input, note, { read, write, seed, size }) {
-    const { style, said, whole, size: stands = "" } = AvatarKit.nameMarkFromWords(input.value);
+    const { style, said, whole, missed = [], size: stands = "" } = AvatarKit.nameMarkFromWords(input.value);
     const fresh = AvatarKit.nameMarkIsNew(input.value, style);
     const under = fresh ? {} : read();
     //: A colour with no thing named ("make him blue"): a creature's own, or a person's clothes.
@@ -63,9 +63,16 @@
       return;
     }
     const gone = fresh && Object.keys(read()).some((part) => !(part in style));
-    write(AvatarKit.nameMarkPutOn(under, style), sized);
+    const drawn = AvatarKit.nameMarkPutOn(under, style);
+    write(drawn, sized);
     const told = said.filter((one) => size || one !== stands);
+    //: "Something pink" was handed a thing to hold, or coloured the one held: which, by name.
+    const held = drawn.handtone && style.handtone === drawn.handtone && !style.hand && drawn.hand;
+    if (held && held !== "none") told.push(`${AvatarKit.nmWord(drawn.handtone)} ${AvatarKit.nmWord(held)}`);
+    //: "A girl" picks only a look, which is not said among others: alone, it is.
+    if (!told.length) told.push(...[[style.look, style.kind].filter((one) => one && one !== "none").map((one) => AvatarKit.nmWord(one)).join(" ")].filter(Boolean));
     note.textContent = told.length ? `Drawn: ${told.join(", ")}.` : "Drawn.";
+    if (missed.length) note.textContent += ` Not a part yet: ${missed.join(", ")}.`;
     if (gone) note.textContent += " Undo brings back the one before.";
   }
 
