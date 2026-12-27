@@ -187,9 +187,12 @@ def _tag_note(session: Session, args: dict) -> dict:
             continue
 
         held = manager.entry_tags(entry)
-        #: The tags alone: a whole-note undo wrote the text of this moment back over anything written since.
-        undos.append({"tool": "edit_note", "arguments": {"note_id": entry.id, "tags": held}})
         tags = tagnames.retagged(held, add_tags, remove_tags)
+        if tags != held:
+            #: Only what this call changed, so a tag added or taken off since stays so (L-chat-7401).
+            was, now = {t.casefold() for t in held}, {t.casefold() for t in tags}
+            back = {"note_id": entry.id, "add": [t for t in held if t.casefold() not in now], "remove": [t for t in tags if t.casefold() not in was]}
+            undos.append({"tool": "tag_note", "arguments": back})
         manager.update_entry(session, entry, tags=tags)
 
         tagged.append(entry.id)
@@ -205,7 +208,7 @@ def _tag_note(session: Session, args: dict) -> dict:
         # Every note's undo, not just the first. The batch version originally
         # kept `undos[0] if len(undos) == 1 else None`, which meant tagging
         # two notes at once could not be undone at all.
-        "undo": undos[0] if len(undos) == 1 else {"tool": "batch", "steps": undos},
+        "undo": undos[0] if len(undos) == 1 else {"tool": "batch", "steps": undos} if undos else None,
     }
     if len(tagged) == 1:
         # A single-note call keeps the shape the one-note tool always had, so

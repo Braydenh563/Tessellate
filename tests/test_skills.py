@@ -612,7 +612,8 @@ def test_what_changed_comes_back_as_a_list_with_a_way_to_undo_it(
     assert len(result["changes"]) == 1
     change = result["changes"][0]
     assert change["note_id"] == note["id"]
-    assert change["undo"]["tool"] == "edit_note"
+    #: The reverse tag change, not the whole tag list of before (L-chat-7401).
+    assert change["undo"]["tool"] == "tag_note"
     # And the undo actually undoes it, through the endpoint the UI uses.
     ai_client.post(
         "/chat/tools/execute",
