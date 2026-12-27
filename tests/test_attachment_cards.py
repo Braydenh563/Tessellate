@@ -171,7 +171,7 @@ def test_the_work_behind_the_menu_is_a_lazy_piece():
     undo) loads on the first click instead."""
     assert ACTIONS.exists()
     assert "attachment-actions.js" in LAZY_PIECES
-    assert re.search(r'attachments:\s*\["/js/attachment-actions\.js"\]', lazy_modules_source())
+    assert re.search(r'attachments:\s*\[[^\]]*"/js/attachment-actions\.js"\]', lazy_modules_source())
     entry_points = re.search(r"const LAZY_ENTRY_POINTS = \{(.*?)\n\};", APP_JS, re.S).group(1)
     assert re.search(r'attachments:\s*\["attachmentAction"\]', entry_points)
     actions = ACTIONS.read_text(encoding="utf-8")

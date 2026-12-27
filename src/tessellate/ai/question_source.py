@@ -25,7 +25,7 @@ from dataclasses import dataclass, replace
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity_new, app_howto, general_ask, guide_lead, guide_outside, help_chat, intent, notebook_stats
+from tessellate.ai import act_registry, activity_new, app_howto, general_ask, guide_lead, guide_outside, help_chat, intent, notebook_stats
 from tessellate.ai import personal, question_noise, setting_asks, utilities
 from tessellate.core.lazyre import lazy_compile
 
@@ -174,6 +174,9 @@ def _by_its_shape(text: str, lean: str) -> Choice | None:
     """The choice the question's own shape settles, before any note or help topic is looked at."""
     if intent.asks_the_kind(text):
         return Choice(APP)
+    #: "What is the table number" is a booking's, not the help's line on numbered tables.
+    if act_registry.numbered_ask(text) and not (guide_outside.HOW_TO_APP.match(text) or help_chat.names_app(text)):
+        return Choice(NOTES)
     if lean == NOTES and (_a_line_for_chat(text) or _of_the_notebook_itself(text)):
         return Choice(NOTES)
     if utilities.kind_of(text) in _SUMS:

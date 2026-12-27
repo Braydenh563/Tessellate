@@ -770,6 +770,12 @@
   draw();
   show("rest");
   probe();
+  //: An empty animation ends on the first frame after the figure is up (a window not yet shown has no frames).
+  if (!overlay) {
+    const report = () => document.body.animate([], 0).finished.then(() => ask("page_drawn", Math.round(performance.now())));
+    if (host()) report();
+    else window.addEventListener("pywebviewready", report, { once: true });
+  }
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) probe();
   });

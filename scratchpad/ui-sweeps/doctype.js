@@ -74,10 +74,13 @@ const PHRASE = " the quick brown fox jumps over the lazy dog";
       window.__renders = 0;
       if (!window.__wrapped) {
         const orig = window.renderMarkdown;
-        window.renderMarkdown = function (...a) {
-          window.__renders += 1;
-          return orig.apply(this, a);
-        };
+        //: A Proxy, not a new function: `renderMarkdown.tasks` (read-tasks.js) stays on it (L-general-11601).
+        window.renderMarkdown = new Proxy(orig, {
+          apply(target, self, args) {
+            window.__renders += 1;
+            return Reflect.apply(target, self, args);
+          },
+        });
         window.__wrapped = true;
       }
       if (window.__po) window.__po.disconnect();

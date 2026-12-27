@@ -442,10 +442,15 @@ def restore_bundle(request: Request, file: UploadFile = File(...), password: str
     # SEC-A1: each one through the checks `PUT /preferences` applies; a value
     # that fails is dropped and only its key name is logged.
     from tessellate.api import routes_settings
+    from tessellate.entry import relink
 
     kept, dropped = routes_settings.checked_restored_preferences(result.get("preferences") or {})
     if dropped:
         logging.getLogger(__name__).warning("A restored backup's settings were dropped: %s", ", ".join(sorted(dropped)))
+    #: A backup from before the links were joined (`entry/relink.py`) has them joined at the next start; anything
+    #: but a number this version knows reads as not yet.
+    joined = kept.get(relink.DONE_KEY)
+    kept[relink.DONE_KEY] = joined if type(joined) is int and 0 <= joined <= relink.VERSION else 0
     config.merge_preferences(kept)
     session = deps.get_db().session()
     try:

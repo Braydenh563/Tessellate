@@ -1507,3 +1507,13 @@ def test_the_living_tail_varies_each_behaviour_and_is_never_held_still():
     assert "tail.ph3 +=" in frame and "/ 1.73" in frame
     bend = life[life.index("function atlasTailBend"):life.index("function atlasTailShape")]
     assert "ph3" in bend
+
+
+def test_a_live_head_on_a_page_moves_as_one_box_and_blinks_once_a_sway():
+    """L-general-11600: loops on groups inside the head's svg restyled it every frame (9.9 s a minute idle)."""
+    sway = _keyframes("atl-head-sway") + _keyframes("atl-head-breathe")
+    assert set(re.findall(r"([a-z-]+)\s*:", sway.replace("@keyframes", ""))) <= {"rotate", "scale"}
+    assert ".nm-live.nm-head-box:not(#nm-buddy *) {\n    animation: atl-head-sway" in CSS
+    for inner in (".atl-rig", ".atl-sway", ".atl-blink .atl-lid", ".atl-blink > .atl-lashes"):
+        assert f".nm-atlas.atl-head {inner},\n" in CSS, inner
+    assert 'if (e.animationName !== "atl-head-sway") return;' in ATLAS
