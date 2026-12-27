@@ -591,6 +591,9 @@ def test_a_getting_said_another_way_still_counts(client, keep, thing, note):
     ("when did we buy a house", "Good thing you didn't buy the house after all"),
     ("how long since the wedding", "You were planning the wedding"),
     ("how long have i been running", "Haven't started running yet"),
+    ("when did i join the choir", "Thinking about joining the choir."),
+    ("when did i have the operation", "Operation is booked for next month."),
+    ("how long since the operation", "The operation was cancelled."),
 ])
 def test_what_has_not_happened_gives_no_day(client, keep, question, note):
     answer = _asked(client, keep, question, note)

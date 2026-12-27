@@ -613,9 +613,7 @@ def _stream_request(body: ChatRequest, session: Session, seen: tuple | None = No
     if (body.as_of is not None or body.continue_from) and not skill:
         use_tools = False
     question, address, full_question = _asked(body, session, skill)
-    if not skill and (as_long := told_when.as_how_long(question)) != question:
-        body.question = question = as_long
-    if not skill and (filled := chat_extra.slot_reply(session, question, history)) != question:
+    if not skill and (filled := chat_extra.slot_reply(session, told_when.as_how_long(question), history)) != question:
         #: A reply that filled an act's slot is that act to every reader, the typed-words readers too: "like the
         #: interesting bean note" is "Pin note 3", never a records filter "containing the interesting bean note".
         body.question = question = filled

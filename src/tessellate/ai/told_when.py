@@ -67,7 +67,7 @@ _LASTED = lazy_compile(
     r"\b(?:have|has|had|'ve)\b.*\b(?:since|for \w+ (?:days?|weeks?|months?|years?))\b|\bin a row\b|\b(?:day|week|month) \w+ of\b", re.I)
 #: Said of a doing not done, or not yet, in its own clause. It only orders the notes: each is shown in its own words.
 _NOT_DONE = lazy_compile(
-    r"\b(?:not|never|no|nobody|cannot|dream(?:t|ed|ing)?|imagin\w+|pretend\w*|\w+n't|nearly|almost|forgot|missed|if|hop(?:e|ing)|must|need\w*|should|would|could|will(?! \w+ed\b)|might|want\w*|plan(?:s|ned|ning)?|tomorrow|yet"
+    r"\b(?:not|never|no|nobody|cannot|dream(?:t|ed|ing)?|imagin\w+|pretend\w*|\w+n't|nearly|almost|forgot|missed|cancell?ed|thinking (?:of|about)|next (?:week|month|year)|if|hop(?:e|ing)|must|need\w*|should|would|could|will(?! \w+ed\b)|might|want\w*|plan(?:s|ned|ning)?|tomorrow|yet"
     r"|(?:have|has|time|got|remember) to)\b|\?", re.I)
 #: A sum of doings ("Ran twice", in a week's review) is not the day of one, unless it says so.
 _TALLY = lazy_compile(r"\b(?:twice|times)\b", re.I)
@@ -551,21 +551,20 @@ def never_told(ask: Ask, rows: list[dict]) -> tuple[Told, bool] | None:
     for row in rows:
         lines = list(sentences(str(row["content"] or "")))
         said += [(row, lines, i) for i, (_, _, s, _) in enumerate(lines) if of_it & {*map(_key, _words(s))}]
-    undone = theirs = bool(said)
-    for _, lines, i in said:
-        _, _, sentence, box = lines[i]
-        clause = next((c for c in _CLAUSE.split(sentence) if of_it & {*map(_key, _words(c))}), sentence)
-        words = _words(sentence)
-        #: "Mum gave me her watch" has me in it, whoever opens it.
-        other = ask.mine and _anothers(ask, words, words) and not {w.lower() for w in words} & {"i", "we", "me", "us"}
-        unmade = _not_done(ask, clause, box.lower())
-        undone, theirs = undone and unmade, theirs and other
-        if not (other or unmade):
-            return None
-    if not said:
+    why = [_why_untold(ask, of_it, lines[i][2], lines[i][3]) for _, lines, i in said]
+    if not (why and all(map(any, why))):
         return None
     row, lines, i = said[0]
-    return as_told(row, lines, i, NEAR), theirs and not undone
+    return as_told(row, lines, i, NEAR), all(other for other, _ in why) and not all(unmade for _, unmade in why)
+
+
+def _why_untold(ask: Ask, of_it: set[str], sentence: str, box: str) -> tuple[bool, bool]:
+    """Whether a sentence speaks of somebody else's, and whether of a thing not done."""
+    clause = next((c for c in _CLAUSE.split(sentence) if of_it & {*map(_key, _words(c))}), sentence)
+    words = _words(sentence)
+    #: "Mum gave me her watch" has me in it, whoever opens it.
+    other = ask.mine and _anothers(ask, words, words) and not {w.lower() for w in words} & {"i", "we", "me", "us"}
+    return other, _not_done(ask, clause, box.lower())
 
 
 def _speaks_of(ask: Ask, text: str) -> bool:
@@ -635,9 +634,9 @@ def _to_read(ask: Ask, notes: list[dict]) -> tuple[list[dict], int]:
     return kept or notes[-_READ:], len(notes) - len(kept or notes[-_READ:])
 
 
-def _since_it_ended(found: list[Told]) -> list[Told]:
+def _since_it_ended(ask: Ask, found: list[Told]) -> list[Told]:
     """A bike given away and another bought: the one still had is the one spoken of."""
-    ended = max((t.day for t in found if t.turn == 2), default=None)
+    ended = max((t.day for t in found if t.turn == 2), default=None) if ask.ends and not ask.last else None
     after = [t for t in found if ended and t.day > ended and t.level == TELLS and t.turn != 2]
     return after or found
 
@@ -652,7 +651,7 @@ def answer(asks: list[Ask], notes: list[dict], now: datetime) -> tuple[str, list
         return None
     if all(t.words.startswith("☐") for t in found):
         return still_open(found[-1], today)
-    story, beside = chosen(_since_it_ended(found) if ask.ends and not ask.last else found, ask.last)
+    story, beside = chosen(_since_it_ended(ask, found), ask.last)
     if ask.counted and len(story) == 1 and _STATED.search(story[0].title + " " + story[0].words):
         return "", []
     return say(story, beside, len(found) + unread - len(story) - len(beside), today, says=max(t.level for t in story) >= HALF, first=ask.began, unit=ask.unit)
