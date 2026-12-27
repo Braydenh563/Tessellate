@@ -299,7 +299,7 @@ def _run_of_days(first: date, last: date, year: int) -> str:
     return f"on {shown[0]}" if first == last else f"from {shown[0]} to {shown[1]}"
 
 
-def _days_said(phrase: str, first: date, today: date) -> str:
+def _days_said(phrase: str, first: date, today: date, from_stays: bool = False) -> str:
     """ "this week", "on Tuesday", "last Christmas (2025)", "in December 2025": the days as an answer says them, with
     the year where a phrase that points back is of another one."""
     if sided := re.fullmatch(rf"(before|after|since|until|by) ({recognise_holidays.HOLIDAY_NAMES})", phrase):
@@ -310,8 +310,8 @@ def _days_said(phrase: str, first: date, today: date) -> str:
         return f"in {first:%B %Y}"
     if pointed := re.fullmatch(rf"(last|next|this) ({recognise_holidays.HOLIDAY_NAMES})", phrase):
         return recognise_holidays.with_holiday_year(f"{pointed[1]} {pointed[2].title()}", first)
-    #: "Made in June", "made last week", and never "made from June".
-    phrase = re.sub(rf"^from (?=(?:{_MONTHS})(?: \d{{4}})?$)", "in ", re.sub(r"^from (?=(?:last|this|yesterday|today)\b(?!.* (?:to|until|till)\b))", "", phrase))
+    #: "Made in June", "made last week", and never "made from June"; "you wrote 4 notes from June" reads as asked.
+    phrase = phrase if from_stays else re.sub(rf"^from (?=(?:{_MONTHS})(?: \d{{4}})?$)", "in ", re.sub(r"^from (?=(?:last|this|yesterday|today)\b(?!.* (?:to|until|till)\b))", "", phrase))
     return recognise_windows.proper_days(recognise_windows.adverbial(phrase))
 
 
@@ -361,6 +361,9 @@ class _Reading:
         for step in (self._quoted, self._laid_out, self._linked_to, self._tagged, self._once, self._empty, self._undone, self._missing, self._compared, self._habits, self._spelt, self._dates, self._flags, self._negated, self._placed, self._says,
                      self._group, self._holding, self._average, self._ends, self._nouns, self._valued, self._figures, self._rest):
             step()
+        #: "How many boards did I make" counts boards, as Statistics does; maps are their own figure unless said.
+        if self.kind.key == "board" and self.plan.part is None and self.plan.agg == "count" and not self.plan.group and "map" not in self.asked.lower():
+            self.plan = replace(self.plan, part=next(part for part in self.kind.parts if part.one == "board"))
         return self.plan
 
     def _quoted(self) -> None:
@@ -561,7 +564,7 @@ class _Reading:
                 continue
             verb = re.search(rf"\b(?:(?:that |which )?(?:are |is |were |was |i |fall(?:s|ing)? )*(?:{self._verbs(key)}) (?:by |on |in |for |during |from )?|(?:from|in|on|by|for|during) )$", lead)
             self.words.text = f"{lead[:verb.start()] if verb else lead} | {self.words.text[end:]}"
-            said = _days_said(phrase, span[0], self.book.now.date())
+            said = _days_said(phrase, span[0], self.book.now.date(), from_stays=self.kind.key == "note")
             if key == "birthday":
                 self.add(key, "month", (span[0], span[1]), f"with a birthday {said}")
                 continue
