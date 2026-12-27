@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 0 | 2 | 2 |
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
-| ui-modernisation | 0 | 15 | 0 | 0 | 21 | 15 |
+| ui-modernisation | 0 | 16 | 0 | 0 | 21 | 16 |
 | timeline | 0 | 14 | 0 | 0 | 3 | 14 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
 | general | 0 | 46 | 9 | 0 | 17 | 55 |
-| all | 0 | 99 | 16 | 1 | 97 | 115 |
+| all | 0 | 100 | 16 | 1 | 97 | 116 |
 
 ## Dispatch
 
@@ -102,6 +102,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-519** `ui-modernisation` open, S: Windows laptop: narrow the window below 600 px, tap each bottom bar tab, then scroll a long sidebar: its top rows fade with the scroll. From BACKLOG audit 2026-12-19, BL-device-and-owner-52, area mobile, impact 2. Evidence: emulated 2026-12-26, not checked on a device: Chromium touch 390: bar taps work. Runner: check_webview_touch with the window narrowed below 600 px asserts a finger tap on each bottom bar tab opens it (the row fade exists only from 820 px up, frontend/css/glass-bars-lazy.css:208, so that half of the row is stale).
 - [ ] **L-ui-modernisation-10940** `ui-modernisation` open, S: Small crowding the CI data does not reach: task log, dashboard greeting, timeline row, sidebar drafts row. From w-sweeps2 2026-12-27. Evidence: gaps.js, seeded data only: 1.3px r pre.task-log-lines 390; 3.2px v #dash-greeting/.dash-sub-bit 1440 error; 1px v timeline title/snippet; 2.7px v drafts row 1440
 - [ ] **L-ui-modernisation-12050** `ui-modernisation` open, S: Phone: a toast lands on top of an open sheet and hides its rows. From w-sheets-1227 blind test. Evidence: 390: reminders toast about 370x110 covers the first search result and Sort; a theme toast covered both forks in Forks of this chat
+- [ ] **L-ui-modernisation-12650** `ui-modernisation` open, M: Dashboard idle costs a fifth of a core: Atlas's SVG rig restyles every frame with no input; pause it when idle or move to compositor-only layers (companion owner). From free roam Sonnet 15. Evidence: Dashboard idle 189-205 ms/s main thread (102-115 style, 60 recalcs/s) at 1440x900; Atlas's atl-* SVG animations alone are ~105 ms/s; pausing them: 70
 
 ## timeline
 - [ ] **L-timeline-28** `timeline` open, S: Windows laptop: with the app in the background, let a reminder one minute ahead come due: the notification shows Done and Snooze, and Snooze works (macOS: no owner device). From BACKLOG audit 2026-12-19, BL-timeline-parked--5, area timeline, impact 2. Evidence: emulated 2026-12-26, not checked on a device: Notification stubbed only. Runner: check_reminder_toast also presses "Snooze 10 minutes" on a banner with the window minimised and asserts the reminder is not done and due 10 minutes on (HISTORY L-world-class-1011 records run 52004265627 doing it once; the check as written presses only Done).
