@@ -22,8 +22,8 @@ from sqlalchemy.orm import Session
 from tessellate.core import board_thumbs, deps, text_memo
 from tessellate.core.deps import get_session
 from starlette.concurrency import run_in_threadpool
-from tessellate.core.board_model import MAP_REFERENCE_KINDS, MAP_TOPIC_KIND, map_look_names
-from tessellate.entry.board_state import _board_entry, _board_settings, _board_theme
+from tessellate.core.board_model import DEFAULT_BOARD_LAYOUT, MAP_REFERENCE_KINDS, MAP_TOPIC_KIND, map_look_names
+from tessellate.entry.board_state import _board_background, _board_entry, _board_layers, _board_numbered, _board_settings, _board_theme
 
 router = APIRouter()
 
@@ -1083,6 +1083,23 @@ def _preview_fingerprint(db: Session, board_id: int | None, stamps: list | None 
     )
 
 
+def _drawn_settings(entry: Entry | None) -> str:
+    """The board's own settings that change its picture and no row on it: the map's whole theme (font, text size,
+    lines, boxes), the layout, the background, what each layer shows and numbering. Empty for a board that set none,
+    so its stored picture keeps the fingerprint it was made under."""
+    if entry is None:
+        return ""
+    layout = _board_settings(entry)[1]
+    drawn = {
+        "theme": _board_theme(entry),
+        "layout": layout if layout != DEFAULT_BOARD_LAYOUT else "",
+        "background": _board_background(entry),
+        "hidden": [layer["id"] for layer in _board_layers(entry) if layer.get("hidden")],
+        "numbered": _board_numbered(entry),
+    }
+    return json.dumps({k: v for k, v in drawn.items() if v}, sort_keys=True) if any(drawn.values()) else ""
+
+
 def _preview_fields(db: Session, board_id: int | None, stamps: list | None = None) -> dict:
     """A board's three preview fields, ready to splat into `BoardOut`, from
     the cache when the board has not moved since it was last drawn.
@@ -1094,8 +1111,9 @@ def _preview_fields(db: Session, board_id: int | None, stamps: list | None = Non
     #: The map's palette is in the key (decision 8): picking one changes the
     #: board's settings and no row on it, so a key of the rows alone would
     #: serve the old colours until something else on the board moved.
-    look, palette, rainbow, calm = _preview_look(whiteboard_repo.entry(db, board_id) if board_id else None)
-    key = (*_preview_fingerprint(db, board_id, stamps), look, rainbow)
+    entry = whiteboard_repo.entry(db, board_id) if board_id else None
+    look, palette, rainbow, calm = _preview_look(entry)
+    key = (*_preview_fingerprint(db, board_id, stamps), look, rainbow, _drawn_settings(entry))
     drawn_at = board_thumbs.sizes_stamp(deps.get_config().data_dir, board_id or DEFAULT_BOARD_THUMB_ID)
     cached = _PREVIEW_CACHE.get((*key, drawn_at))
     if cached is not None:
@@ -1137,7 +1155,8 @@ def _thumb_fp(db: Session, key: tuple) -> str:
     #: A picture stored while cards still showed a private note's words is retired.
     labels = [_card_label(entry) for entry in notes] + ["masked" for entry in notes if entry.is_private][:1]
     # "looks": a picture kept before there was one per look is retired.
-    return board_thumbs.fingerprint_hash((key[1], scope, stamps, key[4], tuple(labels), "looks"))
+    drawn = (key[6],) if key[6] else ()  # the theme, rainbow included
+    return board_thumbs.fingerprint_hash((key[1], scope, stamps, key[4], tuple(labels), "looks", *drawn))
 
 
 #: The default board is the one board with no note, so no id to name it by in
@@ -1162,7 +1181,7 @@ def _current_thumb_fp(db: Session, board_id: int) -> str:
     entry = whiteboard_repo.entry(db, board_id) if board_id > 0 else None
     look, _, rainbow, _ = _preview_look(entry)
     scope = board_id if board_id != DEFAULT_BOARD_THUMB_ID else None
-    return _thumb_fp(db, (*_preview_fingerprint(db, scope), look, rainbow))
+    return _thumb_fp(db, (*_preview_fingerprint(db, scope), look, rainbow, _drawn_settings(entry)))
 
 
 def _tells_a_private_note(db: Session, board_id: int, fp: str) -> bool:

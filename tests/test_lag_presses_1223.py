@@ -240,4 +240,4 @@ def test_a_link_into_settings_lands_when_its_section_is_drawn_not_when_the_model
     assert waits < landing.index("settingLandOn(scrollToId)") < landing.index("await models;")
     assert "flashRevealed(target)" in opening[opening.index("function settingLandOn(") :]
     sections = _read("settings-sections.js").split("function openSettingsSection(name) {", 1)[1].split("\n  }\n", 1)[0]
-    assert "openSettingsModal.drawn = ready ? early.work : Promise.all(sectionAhead.works);" in sections
+    assert "openSettingsModal.drawn = ready ? filled : Promise.all(sectionAhead.works);" in sections

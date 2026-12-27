@@ -12,6 +12,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Notices: placing one no longer throws, so on a phone a notice keeps a dialog's Close clear and a faded notice keeps its time.
 - Settings: a link to one setting goes to it as soon as its section is drawn; it waited for the list of models, so the page could move under your press.
 - Speed: a text size, font or density press in Settings shows your choice at once (about 70 ms at 4x CPU, 2,000 notes, from 1,000), and the page changes straight after (L-general-8555).
+- Code blocks: Wrap lines, Run and Copy stand a step apart, so a thumb meets one of them.
 - Mind map: on a short line the + and link buttons step up or down so the line's bend grip is never hidden under them (L-mindmap-8503).
 - The running bar no longer sits over the foot of the page for the housekeeping each start does by itself; the Activity panel still lists it (L-general-8517).
 - Chat on a short phone keeps its first starter whole: the line above gives way before it does.
@@ -31,6 +32,15 @@ below). Versioning is `0.x` while the app stabilises.
 - Speed: keys that open or move something (a select, More options, a shortcut) reach the screen sooner over a moving background (More options at 2560x1504: 296 ms from 680; a letter in the Guide's box 280 from 392), and Ask Atlas's shortcut opens the Guide without laying it out inside the press.
 - Speed: a document's word list for suggestions is gathered in short turns while the page is idle, never as one stop of a tenth of a second.
 - Speed: opening Settings, going from one of its sections to another, coming back to the dashboard and changing the background no longer lay the whole page out in the middle of the press; and Settings no longer opens on the section it was closed on before showing the one asked for.
+- Back to top no longer stands on the AI Skills cards, and a theme's preview notice on a phone is one row.
+- Mind map: a press on a line selects its topic, so a bend grip left behind another topic can be pressed again.
+- With a window open, Tab past its last control reaches a notice's Undo, then returns to the window.
+- Fixed: the Appearance settings keep their margin for focus rings at the edge of a section, which the browser had been reading as none.
+- About's Build row shows the day the running copy was last changed beside its short id, with help saying what the two mean.
+- Fixed: a document of only a picture or a table says what it holds, as a note does, in the Timeline, the Library, the Documents list and the dashboard (L-timeline-9200).
+- Fixed: a map or board's Library picture is drawn again after its font, text size, lines, layout or background changes, not only its branch colours (L-mindmap-9350).
+- Speed: the sky and night screensavers come up without a second-long stall: clouds, trees and hills are painted a part to a frame, same picture (sky's longest wait at 4x CPU about 250 ms from 850 to 1,250).
+- Timeline: placeholders stand where the rows come: the On this day row's room is held at every width (not only a phone), a phone's table and day strip keep theirs, and a phone's table rows no longer drop 100px when they arrive.
 - Plan a day: a day left open past midnight offers a time still to come, a time offered for tomorrow keeps clear of tomorrow's meetings, and a late reminder says when it was due, today's by its hour.
 - Mind map: opening a map you laid out never moves it (one with nothing left on its left side was laid out again), and topics copied together with their parent paste as the same branch.
 - A background job (Housekeeping, an import) no longer opens the Activity panel over the page you are on: the status bar names it while it runs, and a press there opens the panel.
@@ -66,6 +76,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Fixed: in a styled document, a new source is written in the list's alphabetical place, so Edit and Read show the same order.
 - Fixed: if the server dropped while part of the app was loading, the screen stayed half working until a reload. It now says it cannot reach Tessellate and loads what is missing when the server is back.
 - Documents have a Cite button in the bar over the page, Find anything finds citing by "reference" or "bibliography" (and with no document open), and the open document is no longer offered as its own source.
+- Settings: a link to one setting goes to it as soon as its section is drawn; it waited for the list of models, so the page could move under your press.
 - Fixed: a press on a day of the Timeline's strip opens it again, and a picture whose uses could not all be checked opens its menu again.
 - Boards on a phone: the first row's name no longer touches the filter chips above it.
 - Tests: CI's sweeps that time something run on a server the shared ones never wrote to, the server logs go up with a run, and a Settings head clipped on purpose is no longer reported as overflowing (this had turned CI red).
@@ -157,9 +168,6 @@ below). Versioning is `0.x` while the app stabilises.
 - The constellation says each category's count on a past day too, under its name.
 - Editors: a line written right to left (Arabic, Hebrew) is laid out from the right in documents, code files and note boxes, with its bullet, quote bar and indent guides on that side (L-documents-7840).
 - Fixed: Ctrl+F with a writing check's menu open over a note's edit box searches that note, not the page, and closing the menu puts the cursor back in the box (L-documents-9300).
-- Back to top no longer stands on the AI Skills cards, and a theme's preview notice on a phone is one row.
-- Mind map: a press on a line selects its topic, so a bend grip left behind another topic can be pressed again.
-- With a window open, Tab past its last control reaches a notice's Undo, then returns to the window.
 - Still open: Undo of an added task no longer writes over what was typed into the Inbox note since; asking what is still open on something reads your notes, not the Guide; the 3D spiral's hours follow the 12 or 24 hour setting.
 - Notes: saved filters are there again after a reload (they came back only when one more was saved).
 - Speed: work at a start runs one job at a time and waits while the app is answering you, and the dashboard's statistics are worked out once instead of twice (L-general-5706).

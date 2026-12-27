@@ -1625,6 +1625,7 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
         if here or security._session_is_live(request.headers.get("x-auth-token") or ""):
             body.update(
                 source_commit=build_stamp.source_commit(),
+                source_date=build_stamp.source_date(),
                 started_at=build_stamp.STARTED_AT,
                 data_dir_id=instance_lock.data_dir_id(resolved_data_dir())[:12],
                 data_dir_writable=build_stamp.data_dir_writable(resolved_data_dir()),

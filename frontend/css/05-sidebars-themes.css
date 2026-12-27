@@ -2771,7 +2771,7 @@ body.resizing-sidebar {
   flex: none;
   align-items: center;
   flex-wrap: nowrap;
-  gap: 2px;
+  gap: var(--space-1);
   padding: 2px;
   border-radius: var(--radius-pill);
   background: var(--chip-bg);

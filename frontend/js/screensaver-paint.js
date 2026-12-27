@@ -43,6 +43,15 @@
     ctx.lineCap = ctx.lineJoin = "round";
     return { canvas, ctx, width, height };
   }
+  //: A canvas only records until something reads it, so a turn's clock saw none of a heavy painting's cost and the
+  //: hand-over to the card paid it all in one frame (L-general-6801: the sky's clouds, 1.9 s at 4x). A dot of it read
+  //: into another canvas paints what is recorded now. For a painter's own steps only: on the woods it cost half again.
+  let dot = null;
+  function raster(ctx) {
+    dot ||= cloth(1, 1, 1, { willReadFrequently: true }).ctx;
+    dot.drawImage(ctx.canvas, 0, 0, 1, 1, 0, 0, 1, 1);
+    dot.getImageData(0, 0, 1, 1);
+  }
   function line(ctx, points, width, colour) {
     ctx.beginPath();
     points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
@@ -521,5 +530,5 @@
   const lateNow = () => { const hour = new Date().getHours(); return hour < 6 || hour >= 18; };
   const darkly = ({ rec, run }, hours = false) => (hours || run.behind ? BY_HOUR[rec.hour] : null) ?? (run.behind ? lateNow() : document.documentElement.dataset.mode === "dark");
 
-  window.screensaverPaint = { darkly, TAU, dice, clamp, ease, mix, css, tone, wave, cloth, line, shape, disc, glow, fade, land, wood, limb, leaves, broadleaf, pine, blades, bloom, mace, seeds, stone, boards, sheet, cells, moon };
+  window.screensaverPaint = { darkly, TAU, dice, clamp, ease, mix, css, tone, wave, cloth, raster, line, shape, disc, glow, fade, land, wood, limb, leaves, broadleaf, pine, blades, bloom, mace, seeds, stone, boards, sheet, cells, moon };
 })();

@@ -105,12 +105,12 @@
     const early = sectionAhead.kept;
     sectionAhead.kept = null;
     sectionAhead.works = [];
-    const ready = early?.name === name && performance.now() - early.at < 4000;
     const ofPrefs = SECTIONS_OF_PREFS.includes(name);
+    const ready = early?.name === name && performance.now() - early.at <= 4000;
     let filled;
     if (!ready) filled = fillSettingsSection(name, ofPrefs && renderPrefs());
     else filled = ofPrefs ? Promise.all([early.work, renderPrefs(loadPreferences.kept).catch(() => {})]) : early.work;
-    openSettingsModal.drawn = ready ? early.work : Promise.all(sectionAhead.works); // a link's landing waits for it
+    openSettingsModal.drawn = ready ? filled : Promise.all(sectionAhead.works); // a link's landing waits for it
     return filled;
   }
   document.getElementById("settings-nav")?.addEventListener("pointerover", (event) => {
