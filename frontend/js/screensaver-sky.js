@@ -58,7 +58,8 @@ void main(){ vec2 q = vec2(uv.x * 1.6 + drift, uv.y);
 
   // --- what is painted ----------------------------------------------------------
   //: A bank of cloud whose ends meet: soft heaps lit from above, darker and fuller towards its foot.
-  function clouds(ctx, roll, w, h, light, dark) {
+  //: A few heaps a step: each is a soft gradient, and a bank of them painted whole was seconds in one frame.
+  function* clouds(ctx, roll, w, h, light, dark) {
     const top = (x) => h * 0.34 + 24 * Math.sin(x / w * P.TAU * 2 + 1) + 15 * Math.sin(x / w * P.TAU * 5);
     const heap = (x, y, r, colour, alpha) => { for (const by of [-w, 0, w]) if (x + by > -r && x + by < w + r) P.glow(ctx, x + by, y, r, colour, alpha, 0.18); };
     for (let row = 0; row < 7; row += 1) {
@@ -69,6 +70,7 @@ void main(){ vec2 q = vec2(uv.x * 1.6 + drift, uv.y);
         const y = top(x + row * 170) + deep * h * 0.5 - roll() ** 3 * 34 * (1 - deep);
         heap(x, y + r * 0.42, r, mix(dark, light, 0.12), 0.5);
         heap(x - r * 0.12, y - r * 0.06, r * 0.72, mix(light, dark, deep * 0.7), 0.42);
+        if (i % 40 === 39) yield P.raster(ctx);
       }
     }
     const g = ctx.createLinearGradient(0, h * 0.6, 0, h);
