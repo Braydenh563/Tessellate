@@ -30,7 +30,7 @@ def _function(source: str, head: str) -> str:
 
 STUBS = """
 const box = (value = "") => ({ value, children: [], dataset: {}, classList: { add() {}, remove() {}, contains() { return false; }, toggle() {} },
-  append() {}, replaceChildren() {}, addEventListener() {}, dispatchEvent() {}, setSelectionRange() {} });
+  append() {}, replaceChildren() {}, addEventListener() {}, dispatchEvent() {}, setSelectionRange() {}, scrollIntoView() {} });
 const fields = {};
 const $ = (id) => (fields[id] ??= box());
 class Event { constructor(type) { this.type = type; } }
