@@ -95,7 +95,8 @@ def _read_plain(text: str, book: query_kinds.Book, before: Plan | None) -> Plan 
         return against
     if before is not None and (on := query_follow.go_on(text, book, before, said)) is not None:
         return on
-    best, tried = query_read._best(text, book, said or tuple(query_kinds.KINDS))
+    #: With no kind said ("average?") it is of notes first, whatever order the kinds' nouns are looked for in.
+    best, tried = query_read._best(text, book, said or ("note", *query_kinds.KINDS))
     if best is not None and query_read._enough(best, text, bool(said)):
         return query_read._settled(best, text)
     if said:
