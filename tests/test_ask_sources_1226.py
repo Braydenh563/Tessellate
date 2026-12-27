@@ -69,6 +69,8 @@ def test_no_line_is_guessed(sentence):
     "sentence, counted",
     [
         ("Here is what your notes say:", False),
+        ("Two of your notes mention the hall:1", False),
+        ("Your notes on the hall say this: [2]", False),
         ("Would you like me to add a reminder?", False),
         ("Hello, happy to help with that.", False),
         ("The drawer is in the hall.", True),
@@ -77,6 +79,18 @@ def test_no_line_is_guessed(sentence):
 )
 def test_greetings_lead_ins_and_questions_are_not_counted(sentence, counted):
     assert run(f"P.claimsSomething({json.dumps(sentence)})") is counted
+
+
+@pytest.mark.parametrize("sentence, counted", [
+    ("These are the notes I found.", False),
+    ("I found the following in your notes.", False),
+    ("The hall drawer holds the seed packets.", True),
+    ("These are due on 3 May.", True),
+])
+def test_a_sentence_that_only_introduces_the_list_under_it_is_not_counted(sentence, counted):
+    """The owner's answer said "2 of 9 sentences have no source" of a line that only led into its list (L-chat-8504)."""
+    assert run(f"P.claimsSomething({json.dumps(sentence)}, true)") is counted
+    assert run(f"P.claimsSomething({json.dumps(sentence)})") is True
 
 
 def test_the_foot_says_one_thing_about_the_whole_answer():

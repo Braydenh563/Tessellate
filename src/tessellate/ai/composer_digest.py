@@ -32,7 +32,7 @@ from __future__ import annotations
 
 import re
 import zlib
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 
 from tessellate.ai.composer_small import MY_LIST, list_title
 from tessellate.core.lazyre import lazy_compile
@@ -346,26 +346,6 @@ _SINGLE_CUES = {
 }
 
 
-_IN_A_ROW = lazy_compile(r"\b(\d{1,4})\s+days?\s+(?:in a row|running|straight)\b", re.I)
-_STARTED = lazy_compile(r"\b(?:start|started|begin|began|begun)\b", re.I)
-
-
-def _streak_start(out: _Out, lead: Fact, rest: list[Fact], question: str, today: date) -> list[Fact] | None:
-    """"when did I start learning Spanish" with "42 days in a row" in a note of
-    25 October: the day it began is worked out (day one is 41 days before the
-    note), said as worked out, and ahead of any day a sentence names (audit
-    1031: the note's own day is the day it was last counted, not the start)."""
-    streak = next((m for sentence in [lead.sentence, *lead.view.sentences] for m in [_IN_A_ROW.search(sentence.text)] if m), None)
-    if not (streak and lead.view.written and _STARTED.search(clean(question))):
-        return None
-    n = int(streak.group(1))
-    began = lead.view.written - timedelta(days=max(n - 1, 0))
-    line = f"About {_day(began, today)}: your note of {_day(lead.view.written, today)} says {n} days in a row."
-    out.lines.append(line)
-    out.rows.append(_row(line, lead))
-    return [f for f in rest if f.view.id == lead.view.id]
-
-
 def _say_fact_ahead(out: _Out, lead: Fact, today: date, question: str) -> None:
     """`_say_fact` for a "when" ask, where a day still ahead is said by its distance (R9-17), not by the write date."""
     token = _WHEN_ASK.set(True)
@@ -378,9 +358,8 @@ def _say_fact_ahead(out: _Out, lead: Fact, today: date, question: str) -> None:
 def _single_when(out: _Out, lead: Fact, rest: list[Fact], question: str, today: date) -> list[Fact]:
     """A "when" ask: the day of one thing that happened, or a habit's days; the facts still to say."""
     lead, rest = composer_when_lead.when(lead, rest, question)
-    started = _streak_start(out, lead, rest, question, today)
-    if started is not None or composer_digest_members.say_routine(out, lead, today, _second_person, _from_source, _row):
-        return [] if started is None else started
+    if composer_digest_members.say_routine(out, lead, today, _second_person, _from_source, _row):
+        return []
     began = composer_doings.first(clean(question), list(_VIEWS.get()), today)
     if began is not None:
         #: The earliest line that says the doing was done, not a plan's weekday.
@@ -1508,6 +1487,8 @@ def _routed_away(question: str, notes: list[dict], today: date) -> tuple:
     #: "When did I write about Harbor pricing" leads with the day that note was written (L-chat-375).
     if dated := composer_small.when_written_about(question, notes, today=today):
         return dated, question, None
+    if began := composer_small.when_started(question, notes, today=today):
+        return _plain_result(*began), question, None
     #: "Where did I write about squats" is a sentence naming the note (A22), not a digest of what it says.
     if located := composer_small.where_written(question, notes, today=today):
         return located, question, None

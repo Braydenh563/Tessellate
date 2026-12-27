@@ -25,7 +25,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import date, datetime
 
-from tessellate.ai import realise
+from tessellate.ai import cite_marks, realise
 from tessellate.core import clock, first_line, text_memo
 from tessellate.core.calendar_words import day_said
 from tessellate.core.lazyre import lazy_compile
@@ -238,16 +238,19 @@ def _written(note: dict) -> date | None:
         return None
 
 
+def _by(fact: Fact, today: date) -> str:
+    """", going by your [About me](#/notes/3) note of 3 May": the note a fact was read in, by its name."""
+    return f", going by {cite_marks.named(fact.note, _written(fact.note), today)}"
+
+
 def _line(fact: Fact, today: date) -> str:
-    day = _day(fact, today)
-    text = fact.said[0].upper() + fact.said[1:]
-    return f"{text}, going by your note of {day}." if day else f"{text}."
+    return f"{fact.said[0].upper() + fact.said[1:]}{_by(fact, today)}."
 
 
 def _row(fact: Fact, line: str) -> dict:
     content = str(fact.note.get("content") or "")
     start = content.find(fact.source)
-    row = {"sentence": line, "note_id": fact.note.get("id"), "source": fact.source, "score": 1.0, "digest": True,
+    row = {"sentence": cite_marks.plain(line), "note_id": fact.note.get("id"), "source": fact.source, "score": 1.0, "digest": True,
            "label": first_line.unmarked(content)[:60]}
     if start >= 0:
         row.update(start=start, end=start + len(fact.source))
@@ -269,7 +272,7 @@ def _age(_what: str, held: list[Fact], today: date) -> tuple:
     born = next((f for f in held if f.key == "born" and re.search(r"\b(19|20)\d\d\b", f.value)), None)
     if born:
         year = int(re.search(r"\b((?:19|20)\d\d)\b", born.value).group(1))
-        line = f"You're about {today.year - year}: you were born in {year}, going by your note of {_day(born, today)}."
+        line = f"You're about {today.year - year}: you were born in {year}{_by(born, today)}."
         return [line], [_row(born, line)]
     birthday = next((f for f in held if f.key == "birthday"), None)
     if birthday:
@@ -284,7 +287,7 @@ def _favourite(what: str, held: list[Fact], today: date) -> tuple:
     hit = next((f for f in favs if f.value.split("=")[0].rstrip("s") in (what, f"{what}s")), None)
     if hit:
         value = hit.value.split("=", 1)[1]
-        line = f"{value[0].upper() + value[1:]}, going by your note of {_day(hit, today)}."
+        line = f"{value[0].upper() + value[1:]}{_by(hit, today)}."
         return [line], [_row(hit, line)]
     if not favs:
         return [f"Your notes don't name a favourite {what}."], []
@@ -297,7 +300,7 @@ def _person(what: str, held: list[Fact], today: date) -> tuple:
     if not hit:
         return [f"Your notes don't name your {what}."], []
     name = hit.value.split("=", 1)[1]
-    line = f"Your {what} is {name}, going by your note of {_day(hit, today)}."
+    line = f"Your {what} is {name}{_by(hit, today)}."
     return [line], [_row(hit, line)]
 
 
@@ -313,7 +316,7 @@ def _learning(_what: str, held: list[Fact], today: date) -> tuple:
     found = [f for f in held if f.key == "learning"]
     if not found:
         return ["Your notes don't say you're learning anything yet."], []
-    line = f"{realise.join_items([f.value for f in found])}, going by your note{'s' if len(found) > 1 else ''} of {_day(found[0], today)}."
+    line = f"{realise.join_items([f.value for f in found])}, going by {realise.join_items(list(dict.fromkeys(cite_marks.named(f.note, _written(f.note), today) for f in found)))}."
     return [line[0].upper() + line[1:]], [_row(f, line[0].upper() + line[1:]) for f in found]
 
 
@@ -340,7 +343,7 @@ def _advice(what: str, held: list[Fact], today: date) -> tuple | None:
         #: No favourite to go by: the notes may still say ("Next up is Past Lives"), so the search answers.
         return None
     value = hit.value.split("=", 1)[1]
-    line = f"Your call, but your favourite {topic} is {value}, going by your note of {_day(hit, today)}."
+    line = f"Your call, but your favourite {topic} is {value}{_by(hit, today)}."
     return [line], [_row(hit, line)]
 
 

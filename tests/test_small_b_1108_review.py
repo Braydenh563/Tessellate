@@ -74,13 +74,13 @@ def test_where_prefers_the_titled_note_over_an_untitled_one_that_says_it_too():
     assert out["text"].startswith("It is in **Gym plan**, in Fitness, written seven days ago. It is in one other note too. It reads: Squats on Monday")
 
 
-def test_where_names_an_untitled_note_by_its_day_once():
+def test_where_names_a_one_line_note_once_and_never_by_its_day_alone():
     from datetime import date
 
     from tessellate.ai import composer_small
 
     out = composer_small.where_written("where did I write about shoes", NOTES, today=date(2026, 11, 8))
-    assert out["text"] == "It is in your note from 1 October. It reads: Squats shoes buy tomorrow"
+    assert out["text"] == "It is in your [Squats shoes buy tomorrow](#/notes/3) note of 1 October."
 
 
 def test_where_did_i_write_down_the_habits_over_the_route(client, session):

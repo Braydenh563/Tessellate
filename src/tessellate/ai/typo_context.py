@@ -169,6 +169,7 @@ CONFUSIONS: dict[str, tuple[str, ...]] = {
 }
 #: Words so common in their own sense that only a plain cue moves them (a bare "not" is a word).
 _RARE = frozenset(("lest", "fiend"))
+_ARTICLES = frozenset(("the", "an", "my", "our", "your"))
 _STAYS = frozenset(("not", "note", "then", "than", "from", "quite", "list", "last"))
 
 
@@ -284,7 +285,11 @@ def real_slip(tokens: list[str], i: int, words: Counter | None = None) -> tuple[
     others = CONFUSIONS.get(word)
     if not others:
         return None
-    return lean(word, list(others), tokens[i - 1] if i else "", tokens[i + 1] if i + 1 < len(tokens) else "", seen(tokens) if words is None else words, True)
+    #: "the IT note" is a note about IT: after an article "it" names something, so it is no cue for "not" ("it not to").
+    named = i > 1 and _plain(tokens[i - 1]) == "it" and _plain(tokens[i - 2]) in _ARTICLES
+    before = tokens[i - 1] if i and not named else ""
+    after = tokens[i + 1] if i + 1 < len(tokens) else ""
+    return lean(word, list(others), before, after, seen(tokens) if words is None else words, True)
 
 
 def prefers(word: str, reading: str) -> bool:

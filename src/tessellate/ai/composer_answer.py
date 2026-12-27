@@ -14,7 +14,7 @@ import hashlib
 import re
 from datetime import date
 
-from tessellate.ai import composer_flavor, composer_stale, composer_subject, composer_tables, grounding, realise, recognise as rec
+from tessellate.ai import cite_marks, composer_flavor, composer_stale, composer_subject, composer_tables, grounding, realise, recognise as rec
 from tessellate.ai.composer_ask import _stem
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_read import NoteView, Sentence
@@ -36,15 +36,8 @@ _OWNS_IT = re.compile(r"\b(?:in your note|you noted)\b", re.I)
 
 
 def _address_of(view: NoteView) -> str:
-    """The in-app address of a source that is not a note, by its own id ("" for a note or a web page).
-    Written here as the composer writes "#/notes/<id>" (router.js `ROUTE_OBJECTS`): importing
-    `tool_say_links` for two f-strings widened the composer boundary (`tests/test_composer_boundary.py`)."""
-    own = int(view.note.get("source_id", view.id))
-    if view.kind == "document":
-        return f"#/docs/{own}"
-    if view.kind in ("image", "file", "recording") and view.note.get("source"):
-        return f"#/library/{view.kind}/{own}"
-    return f"#/library/board/{own}" if view.kind in ("board", "map") else ""
+    """The in-app address of a source that is not a note ("" for a note, which the page opens from its row)."""
+    return "" if view.kind == "note" else cite_marks.address({"id": view.id, **view.note, "kind": view.kind})
 
 
 class _Answer:
@@ -407,9 +400,13 @@ class _Answer:
     def count(self, n: int) -> str:
         return _count_word(n)
 
+    def _line_opens_on(self, day: str) -> bool:
+        line = self.parts[max((i + 1 for i, p in enumerate(self.parts) if "\n" in p[1]), default=0):]
+        return len(line) > 1 and ("measure", day) in line[:2] and sum(p[0] == "measure" for p in line) == 1
+
     def dated(self, view: NoteView) -> _Answer:
-        """" (3 March)" after a note's name, when the day is known."""
-        if view.written:
+        """" (3 March)" after a note's name, when the day is known and the line did not open with it ("On 3 March you noted: ...")."""
+        if view.written and not self._line_opens_on(self.day(view.written)):
             self.t("open_paren").m(self.day(view.written))
             changed = str(view.note.get("changed_in_window") or "")
             #: Written earlier and edited in the window asked about (L-chat-310): both days.

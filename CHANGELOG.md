@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- **New: an answer names the note it speaks of, and the name opens it.** "Your Harlow note of 11 December", or the note's first words when it has no title, in Ask, Chat and the lines about what changed; it used to say only "your note of December 11".
+- **New: Chat answers "which note did I link to the IT one?"**, "what is Harlow linked to" and "what do I know about IT": a name in capitals is read as the name, not the small word.
+- Ask: a sentence that only leads into the list under it is no longer counted as having no source.
 - Ask and Chat: a highlighted line that holds an emoji shows the whole emoji, not two "?" marks; linking a mention after an emoji in a document works again.
 - **New: a later note that changes an earlier one is found and said on both.** Write "launch has to be 23 February now" and the note that said 2 March shows "Since then, Dec 26: “launch has to be 23 February now”", in Notes, an opened Timeline row and the graph's note card. A reminder still set for the old day moves with one press (or goes to the bin when the thing is off), the old day is no longer offered as a reminder, and Chat lists it when asked whether your notes contradict each other. Found by rule, with no model; "Not the same thing" is remembered.
 - **New: Chat answers with what stands now.** "When is the launch", "how much is the fence", "what did I decide for the booking site" and "what's the latest on the fence" give the newer note's value, quote what it replaced and say when a reminder is still set for the old day. The same with no model.

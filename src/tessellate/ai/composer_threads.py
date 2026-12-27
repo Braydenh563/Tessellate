@@ -251,11 +251,10 @@ def picture_name(note: dict) -> str:
     return f"your picture from {day}" if day else "your picture with no title"
 
 
-def note_from(note: dict) -> str:
-    """A note named by its day ("your note from 12 October") when its own
-    words are quoted on the line after: the name must not say them twice."""
+def of_its_day(note: dict, name: str) -> str:
+    """A title-less note by its first words and its day ("your note “Uni days are Tuesday…” of 17 July")."""
     day = _day_said(note)
-    return f"your note from {day}" if day else "a note of yours"
+    return f"your note {name} of {day}" if day else f"your note {name}"
 
 
 # --- group and link lines -----------------------------------------------------

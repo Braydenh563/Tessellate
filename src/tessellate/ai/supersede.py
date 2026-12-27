@@ -34,7 +34,7 @@ import re
 from dataclasses import dataclass
 from datetime import date
 
-from tessellate.ai import realise, recognise_questions
+from tessellate.ai import cite_marks, realise, recognise_questions
 from tessellate.core import clock, first_line
 from tessellate.core.sentence_end import SENTENCE_GAP
 from tessellate.search import query as query_understanding
@@ -218,10 +218,8 @@ def about(subject: str, *texts: str) -> bool:
 
 def changes_line(found: Replaced, today: date) -> str:
     """One change said with both days and both values, newest first."""
-    newer = _day(found.newer)
-    new_day = day_said(newer, today) if newer else "a later day"
-    old_day = day_said(found.written, today) if found.written else "an earlier day"
-    said = f"your note of {new_day} says {_you(found.now)}, and an older one, from {old_day}, said {_you(found.value)}."
+    now = cite_marks.says(found.newer, _you(found.now), _day(found.newer), today)
+    said = f"{now}; before that, {cite_marks.says(found.older, _you(found.value), found.written, today, verb='said')}."
     subject = _subject_of(found)
     return f"{subject}: {said}" if subject else said[0].upper() + said[1:]
 
@@ -326,28 +324,28 @@ def changed(question: str, notes: list[dict], today: date) -> str:
     if not older:
         return f"No, your notes give the same day: {day_said(newest[0], today)}." if len({h[0] for h in held}) == 1 else ""
     before = max(older, key=lambda h: h[2])
-    return f"Yes, from {day_said(before[0], today)} to {day_said(newest[0], today)}. Your note of {day_said(newest[2], today)} has the new day; your note of {day_said(before[2], today)} had the old one."
+    return f"Yes, from {day_said(before[0], today)} to {day_said(newest[0], today)}. The new day is in {cite_marks.named(newest[1], newest[2], today)}; the old one was in {cite_marks.named(before[1], before[2], today)}."
 
 
 _NATURAL = (
-    "An older note, from {when}, said {value}.",
-    "Before that, on {when}, you had written {value}.",
-    "Your earlier note, from {when}, said {value}.",
-    "That replaces what you wrote on {when}: {value}.",
-    "On {when} it was {value}.",
-    "Back on {when}, your note said {value}.",
-    "Earlier, on {when}, you noted {value}.",
-    "It used to be {value}, going by your note from {when}.",
+    "Before that, {note} said {value}.",
+    "Earlier, {note} said {value}.",
+    "It used to be {value}, going by {note}.",
+    "That replaces {value}, from {note}.",
+    "Until then it was {value}, in {note}.",
+    "It was {value} before, going by {note}.",
+    "You had written {value} before that, in {note}.",
+    "An older one, {note}, said {value}.",
 )
 _PROFESSIONAL = (
-    "An earlier note, dated {when}, recorded {value}.",
-    "This supersedes the entry of {when}, which recorded {value}.",
-    "The previous entry, from {when}, stated {value}.",
-    "On {when} the notes recorded {value}.",
-    "An older entry, dated {when}, gave {value}.",
-    "Previously, as of {when}: {value}.",
-    "The entry of {when} recorded {value}, since replaced.",
-    "The record of {when}, {value}, has since been replaced.",
+    "Previously, {note} recorded {value}.",
+    "This supersedes {value}, recorded in {note}.",
+    "The previous entry, {note}, stated {value}.",
+    "Before that, {note} gave {value}.",
+    "An older entry, {note}, gave {value}.",
+    "The earlier entry was {value}, from {note}.",
+    "The record in {note}, {value}, has since been replaced.",
+    "It replaces {value}, as recorded in {note}.",
 )
 
 
@@ -363,12 +361,9 @@ def older_line(replaced: list[Replaced], *, voice: str = "natural", today: date 
         return ""
     first = replaced[0]
     today = today or clock.today()
-    when = ""
-    if first.written:
-        when = day_said(first.written, today)
     lines = _PROFESSIONAL if voice == "professional" else _NATURAL
     line = lines[seed % len(lines)]
-    return line.format(when=when or "an earlier day", value=_you(first.value.rstrip(".")))
+    return line.format(note=cite_marks.named(first.older, first.written, today), value=_you(first.value.rstrip(".")))
 
 
 # --- a window that has closed ---------------------------------------------------------

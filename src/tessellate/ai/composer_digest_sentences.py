@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from functools import lru_cache, wraps
 from tessellate.ai import (
+    cite_marks,
     composer, composer_ahead, composer_answer, composer_ask, composer_frame, composer_property, composer_subject, composer_tidy,
     filed_name, realise,
 )
@@ -53,7 +54,7 @@ _BASE = {
     "this_note": "{Name}‹ of {day}›{where}, in {points}:",
     "this_one": "{Name}‹ of {day}›{where}{pause} says one thing: {fact}.",
     #: A title-less one-liner is named by its own words: say them once.
-    "this_line": "Your note of {day}{where}{pause} says: {fact}.",
+    "this_line": "This note, from {day}{where}, says: {fact}.",
     "this_many": "You have {count} in {topic}‹, {span}›.",
     "this_many_any": "You have {count}‹, {span}›.",  # a tie of categories, none named: no place (L-chat-654)
     "nothing_open": "Nothing is open to sum up. Open a note, or pick a category in the sidebar, and ask again. Or name it, for example “summarise Travel”.",
@@ -667,7 +668,10 @@ def _only_a_title(view, today: date) -> str:  # noqa: ANN001
     fact (C2). The note is named; it holds nothing more. A note with no title is named by its words (audit 1221 C-09)."""
     said = _note_called(view.title)
     day = f" of {_day(view.written, today)}" if view.written and _TIMED.get() else ""
-    return f"{said[0].upper() + said[1:]}{day} has only its title so far." if getattr(view, "titled", True) else f"Your note{day} says only “{str(view.title).strip().rstrip('.')}”."
+    if getattr(view, "titled", True):
+        return f"{said[0].upper() + said[1:]}{day} has only its title so far."
+    note = {**view.note, "id": view.note.get("source_id", view.id)}
+    return f"That is all it says: {cite_marks.quoted(note, str(view.title), view.written if day else None, today)}."
 
 
 def _fact_names_title(view, fact: str) -> bool:  # noqa: ANN001

@@ -1049,13 +1049,13 @@
 
   //: A backlink's sentence with the hit marked, as three nodes (a note's text is
   //: not markup); the offsets come from the server, so the hit found is the one
-  //: marked. Shared by a document's panel and a note's connections (KG1).
+  //: marked, and they are its own count (`textPlace`: an emoji is one there, two here). Shared by a document's panel and a note's connections (KG1).
   function docBacklinkContext(row) {
     const line = document.createElement("p");
     line.className = "doc-backlink-context";
     const text = row.context || "";
-    const from = Math.max(0, Math.min(text.length, row.hit_start | 0));
-    const to = Math.max(from, Math.min(text.length, row.hit_end | 0));
+    const from = Math.max(0, Math.min(text.length, textPlace(text, row.hit_start | 0)));
+    const to = Math.max(from, Math.min(text.length, textPlace(text, row.hit_end | 0)));
     const mark = document.createElement("mark");
     //: A link is said as its words, as the note itself draws it.
     mark.textContent = wikiLinks.words(text.slice(from, to));

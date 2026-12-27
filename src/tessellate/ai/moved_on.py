@@ -20,9 +20,8 @@ from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import study, supersede
+from tessellate.ai import cite_marks, study, supersede
 from tessellate.core import config, text_memo
-from tessellate.core.calendar_words import day_said
 from tessellate.core.sentence_end import LINE_MARK, SENTENCE_GAP
 from tessellate.repo import promises as rows
 
@@ -431,9 +430,12 @@ def changes(notes: list[Note]) -> list[Change]:
 def spoken(change: Change, today: date) -> str:
     """The change as a sentence for chat, both sides in the person's own words."""
     was, now = change.was, change.now
+    old, new = ({"id": f.note.id, "content": f.note.content} for f in (was, now))
     if was.note.id == now.note.id:
-        return f"One note, of {day_said(was.note.at.date(), today)}, says “{was.quoted}” and then “{now.quoted}”."
-    return f"Your note of {day_said(now.at.date(), today)} says “{now.quoted}”; the one of {day_said(was.at.date(), today)} said “{was.quoted}”."
+        said = f"{cite_marks.named(old, was.note.at.date(), today)} says “{was.quoted}” and then “{now.quoted}”."
+    else:
+        said = f"{cite_marks.says(new, f'“{now.quoted}”', now.at.date(), today)}; before that, {cite_marks.says(old, f'“{was.quoted}”', was.at.date(), today, verb='said')}."
+    return said[:1].upper() + said[1:]
 
 
 def _wall(moment: datetime) -> datetime:

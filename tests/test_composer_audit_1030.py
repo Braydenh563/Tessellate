@@ -58,13 +58,14 @@ def _a_fixed_day(monkeypatch):
 
 
 @pytest.mark.parametrize(("question", "lead"), [
+    # The note is named by its title and opens (owner, L-chat-8504), never "your note of 29 October" alone.
     # Z19: a plan is not the doing.
-    ("did I pay rent", "Not yet, as far as your notes go. Your note of 29 October only plans it: Remember to pay rent"),
+    ("did I pay rent", "Not yet, as far as your notes go. Your [Reminders](#/notes/1) note of 29 October only plans it: Remember to pay rent"),
     ("did I call the bank", "Not yet, as far as your notes go."),
     # Z18: writing verbs need only the thing; an irregular past meets its verb.
-    ("did I write about the conference", "Yes, your note of 29 October mentions the conference:"),
-    ("did I mention Tom", "Yes, your note of 29 October mentions Tom:"),
-    ("did I pay the phone bill", "Yes, your note of 29 October says so: Paid the phone bill"),
+    ("did I write about the conference", "Yes, your [Conference](#/notes/2) note of 29 October mentions the conference:"),
+    ("did I mention Tom", "Yes, your [Conference](#/notes/2) note of 29 October mentions Tom:"),
+    ("did I pay the phone bill", "Yes, your [Bills](#/notes/3) note of 29 October says so: Paid the phone bill"),
     # Z18: the no form is a sentence, not the question echoed back.
     ("have I written anything about meditation", "I found nothing in your notes about meditation."),
     ("did I go to the gym", "I found nothing in your notes about the gym."),

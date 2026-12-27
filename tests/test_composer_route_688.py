@@ -60,7 +60,7 @@ def test_from_your_notes_composes_even_with_a_model_running(ai_client, fake_olla
     #: Decision 70: the fact first, then its note by name, not the note's
     #: name over a quote; its day only when the question is about time
     #: (INBOX 1441: never "your note of <date>").
-    assert out["text"].startswith(f"Ship the mobile app to the public on {NEXT_14}, from your Harbor launch plan note.")
+    assert out["text"].startswith(f"Ship the mobile app to the public on {NEXT_14}, from your [Harbor launch plan](#/notes/1) note.")
     assert fake_ollama.librarian_reply not in out["text"]
     #: No model was asked for this answer.
     assert len(fake_ollama.chat_models) == calls_before
@@ -87,7 +87,7 @@ def test_the_composed_turn_is_saved_with_its_rows(ai_client, session, monkeypatc
     turns = ai_client.get("/ask-history").json()["turns"]
     assert len(turns) == 1
     turn = ai_client.get(f"/ask-history/{turns[0]['id']}").json()
-    assert turn["answer"].startswith("Check-up booked for the 21st, from your Dentist note, written on")
+    assert turn["answer"].startswith("Check-up booked for the 21st, from your [Dentist](#/notes/2) note, written on")
     #: L26 moved the row's end: it runs to the end of the prose sentence so the citation mark follows the
     #: whole sentence (E51). The row still starts with the source line, which is what a saved turn keeps.
     assert any(row["sentence"].startswith("Check-up booked for the 21st") for row in turn["grounding"])
@@ -229,7 +229,7 @@ def test_through_the_route_a_typed_request_lists_with_its_links(client, session)
     manager.create_entry(session, "# Harbor launch\n\nShip the app on the 14th.", tags=["harbor"])
     session.commit()
     tags = _answer(client, "shwo me evry tag i hav plz")
-    assert tags.startswith("You have 2 tags") and "](#/notes?tag=harbor)" in tags, tags  # each opens its own notes
+    assert tags.startswith("You have two tags") and "](#/notes?tag=harbor)" in tags, tags  # each opens its own notes
     notes = _answer(client, "shwo all my notes")
     assert re.search(r"\]\(#/notes/\d+\)", notes), notes
 
@@ -298,7 +298,7 @@ def test_a_fact_about_the_person_carries_its_note(client, session):
     about = manager.create_entry(session, "# About me\n\nI live in Perth and I work part time at the cafe.").id
     session.commit()
     said, grounding = _ask_personal(client, "where do i live")
-    assert said.startswith("You live in Perth, going by your note of")
+    assert said.startswith("You live in Perth, going by your [About me](#/notes/1) note of")
     row = grounding[0]["sentences"][0]
     assert row["note_id"] == about and row["source"].startswith("I live in Perth")
 

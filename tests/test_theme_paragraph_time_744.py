@@ -36,4 +36,4 @@ def test_a_stale_name_is_said_by_its_day_in_the_theme_line():
     stale = frozenset(n["id"] for n in NOTES if composer_note_time.says_relative_time(n))
     fixed = composer_frame.group_line(group, NOTES, "uni", by_day=stale)
     assert "this week" not in fixed and "omorrow" not in fixed
-    assert "your note from 17 July" in fixed and "your note from 22 July" in fixed
+    assert "your note “your uni days…” of 17 July" in fixed and "your note “I have three…” of 22 July" in fixed

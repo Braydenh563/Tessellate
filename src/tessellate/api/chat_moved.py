@@ -12,10 +12,12 @@ from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import moved_on, study
+from tessellate.ai import cite_marks, moved_on, study
+from tessellate.ai.tools._common import _visible
 from tessellate.api import library_offers, moved_out
 from tessellate.core import config
 from tessellate.core.calendar_words import day_said
+from tessellate.core.database import Entry
 from tessellate.repo import reminders as reminder_repo
 
 _WHEN = re.compile(r"^(?:(?:so|and|ok|hey) )?(?:when(?:'s| is| are| does| do| will)\b|(?:what|which) (?:day|date|time)\b)(?P<about>.+)$|^is (?P<still>.+) still (?:on|happening|going ahead)\b", re.I)
@@ -31,6 +33,8 @@ _COMING_BACK = re.compile(r"\b(?:back|return(?:ing)?|home|leave|leaving|end(?:s|
 #: "The latest on the fence price" is its amount alone, though the fence has a new supplier too.
 _PRICED = re.compile(r"\b(?:price|cost|costs|quote|budget|fee|rent|deposit)\b", re.I)
 _ASKS = ((_LATEST, (moved_on.DATE, moved_on.OFF, moved_on.AMOUNT, moved_on.PICK)), (_WHEN, (moved_on.DATE, moved_on.OFF)), (_MUCH, (moved_on.AMOUNT,)), (_CHOSE, (moved_on.PICK,)))
+#: The newer notes read to see that a change is the latest word on its subject.
+_NEWER_READ = 200
 #: What a question says besides the thing it asks about.
 _ASKING = frozenset(study.content_stems(
     "when what which who day date time much price cost costs quote budget fee rent decide decided choose chose chosen pick picked use used using go going with went "
@@ -63,16 +67,33 @@ def _is_about(change: moved_on.Change, asked: frozenset[str]) -> bool:
     return bool(asked & (change.was.about | change.now.about)) and asked <= said | _names(change)
 
 
-def _note(note: moved_on.Note, at: datetime, today: date) -> str:
-    return f"[your note of {day_said(at.date(), today)}](#/notes/{note.id})"
+def _is_its_news(session: Session, change: moved_on.Change, asked: frozenset[str]) -> bool:
+    """"What's the latest on Harlow": the launch in the note headed Harlow moved, and no note about Harlow is newer."""
+    if not asked <= _names(change):
+        return False
+    written = session.query(Entry.created_at).filter(Entry.id == change.now.note.id).scalar_subquery()
+    since = session.query(Entry.content).filter(Entry.created_at > written, *_visible()).order_by(Entry.created_at.desc()).limit(_NEWER_READ)
+    return not any(asked <= frozenset(study.content_stems(content or "")) for (content,) in since)
+
+
+def _held(fact: moved_on.Fact) -> dict:
+    return {"id": fact.note.id, "content": fact.note.content}
+
+
+def _from(fact: moved_on.Fact, today: date) -> str:
+    """The words and the note they are in: "“moved to 26 January”, from your [Harlow](#/notes/3) note of 11 December"."""
+    note = _held(fact)
+    if cite_marks.is_its_name(note, fact.quoted):
+        return cite_marks.quoted(note, fact.quoted, fact.at.date(), today)
+    return f"“{fact.quoted}”, from {cite_marks.named(note, fact.at.date(), today)}"
 
 
 def _lead(change: moved_on.Change, today: date) -> str:
     now = change.now
     if now.kind == moved_on.OFF:
-        return f"It is off: “{now.quoted}”"
+        return f"It is off: {_from(now, today)}"
     value = f"{now.value:%A} {day_said(now.value.date(), today)}" if now.kind == moved_on.DATE else now.phrase
-    return f"**{value}**: “{now.quoted}”"
+    return f"**{value}**: {_from(now, today)}"
 
 
 def _left_behind(session: Session, change: moved_on.Change, today: date) -> str:
@@ -98,7 +119,7 @@ def _each(held: list[moved_on.Change], today: date) -> str:
     """Several things changed about what is asked: each as it stands, the newest first."""
     last = {(c.now.note.id, c.now.place, c.now.clause): c for c in sorted(held, key=lambda c: c.was.at)}
     newest = sorted(last.values(), key=lambda c: c.now.at, reverse=True)
-    return "\n".join(f"- {_lead(c, today)}, from {_note(c.now.note, c.now.at, today)}; before that “{c.was.quoted}”" for c in newest)
+    return "\n".join(f"- {_lead(c, today)}; before that “{c.was.quoted}”" for c in newest)
 
 
 def answer(session: Session, question: str, now: datetime) -> str:
@@ -107,15 +128,17 @@ def answer(session: Session, question: str, now: datetime) -> str:
     if not asked:
         return ""
     no, today = set(library_offers.kept_back()), now.date()
-    held = [c for c in moved_on.ledger(session).changes if c.kind in kinds and c.key not in no and _is_about(c, asked)]
+    news = bool(_LATEST.search(" ".join(question.split())))
+    changes = [c for c in moved_on.ledger(session).changes if c.kind in kinds and c.key not in no]
+    held = [c for c in changes if _is_about(c, asked)] or [c for c in changes if news and _is_its_news(session, c, asked)]
     change = _the_one(held, question)
     if change is None:
-        return _each(held, today) if _LATEST.search(question.strip()) else ""
+        return _each(held, today) if news else ""
     was = change.was
     if change.kind == moved_on.DATE and change.now.value.date() < today:
         return ""
-    before = f"One line up it said “{was.quoted}”." if was.note.id == change.now.note.id else f"Before that, {_note(was.note, was.at, today)} said “{was.quoted}”."
-    return f"{_lead(change, today)}, from {_note(change.now.note, change.now.at, today)}. {before}{_left_behind(session, change, today)}"
+    before = f"One line up it said “{was.quoted}”." if was.note.id == change.now.note.id else f"Before that, {cite_marks.says(_held(was), f'“{was.quoted}”', was.at.date(), today, verb='said')}."
+    return f"{_lead(change, today)}. {before}{_left_behind(session, change, today)}"
 
 
 def events(session: Session, question: str, now: datetime) -> list[dict] | None:

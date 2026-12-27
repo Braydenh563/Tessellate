@@ -26,7 +26,7 @@ def ask(client, session, monkeypatch):
     (34, "summarise this", "Your note “Weekend plans” is only a title so far"),
     (35, "what is in this note", "Your note “Ideas” is only a title so far"),
     # A title-less one-liner is said once, not named by its own words.
-    (22, "summarise this", "Your note of 27 October says: Need to call the bank about the card"),
+    (22, "summarise this", "This note, from 27 October, says: Need to call the bank about the card"),
     # Z33: state words about the open checklist are the note's.
     (2, "what is not done yet", "Still open here: Charger"),
     (2, "how many are left", "What is left in this note: Charger"),

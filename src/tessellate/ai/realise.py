@@ -36,6 +36,7 @@ from tessellate.core import clock
 from tessellate.core.listing import listed, numbered
 from tessellate.core.lazyre import lazy_compile, outside
 from datetime import date, datetime
+from urllib.parse import quote
 
 from tessellate.ai import day_sense, quote_marks
 from tessellate.ai.recognise_holidays import NOTE_DEICTIC, deictic_day
@@ -664,9 +665,9 @@ _NAMED_IN_LEAD = 6
 def named_lead(rows: list[dict], noun: str, name: str = "name", notes: str = "notes") -> str:
     """"You have three categories: Uni (3), Hobbies (2) and Personal (2)."
     Every one named when they are few (INBOX 1357, class I: "list my
-    categories" named only the biggest); past `_NAMED_IN_LEAD`, the most used."""
-    mark = "#" if noun == "tag" else ""
-    said = [f"{mark}{r.get(name)} ({r.get(notes)})" for r in rows]
+    categories" named only the biggest); past `_NAMED_IN_LEAD`, the most used. A tag opens its own notes."""
+    called = lambda said: f"[#{said}](#/notes?tag={quote(str(said))})" if noun == "tag" else said  # noqa: E731
+    said = [f"{called(r.get(name))} ({r.get(notes)})" for r in rows]
     if len(rows) <= _NAMED_IN_LEAD:
         return f"You have {count_noun(len(rows), noun)}: {join_items(said)}."
     return f"You have {count_noun(len(rows), noun)}; the most used are {join_items(said[:3])}."

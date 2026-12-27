@@ -11,7 +11,8 @@ import logging
 
 
 from tessellate.ai import composer_money, composer_retry, composer, composer_unplaced, composer_aware, composer_digest, composer_digest_sentences, composer_extra, composer_suggest, composer_tone, composer_web, personal
-from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link, grounding, guide_outside, persona_answer, persona_jobs, persona_vary, realise, said_where
+from tessellate.ai import app_howto, cite_marks
+from tessellate.ai import ask_chips, composer_dialogue, feature_link, grounding, guide_outside, persona_answer, persona_jobs, persona_vary, realise, said_where
 from tessellate.ai import (
     validate,
 )
@@ -151,9 +152,10 @@ def _composed_result(req: _StreamRequest, prepared: dict) -> tuple:
         return _answered(req, prepared)
 
 
-def _unmarked(result: dict) -> None:
-    """A task's "!high" is its chip, not its words (L-general-4703): the one point every composed answer passes."""
-    result["text"] = task_lines.without_marks(str(result.get("text") or ""))
+def _unmarked(result: dict, notes: list[dict]) -> None:
+    """The one point every composed answer passes: a task's "!high" is its chip, not its words (L-general-4703), and a
+    note named opens (L-chat-8504)."""
+    result["text"] = cite_marks.opened(task_lines.without_marks(str(result.get("text") or "")), notes)
     for said in result.get("grounding") or []:
         said.update({k: task_lines.without_marks(v) for k, v in said.items() if isinstance(v, str)})
 
@@ -172,7 +174,7 @@ def _answered(req: _StreamRequest, prepared: dict) -> tuple:
     from tessellate.ai import composer_extra  # its front door (tests/test_composer_boundary.py)
 
     composer_extra.composer_realise_check.mend(result, current)
-    _unmarked(result)
+    _unmarked(result, current)
     _with_frame(result, follow, req, current, today)
     if follow is not None and follow.kind == "more" and not result.get("grounding"):
         #: Nothing left unsaid: say so, with how much there is (B8).

@@ -29,9 +29,10 @@ from tessellate.core.calendar_words import day_said
 from tessellate.core import clock, deps, events, mcp_scope
 from tessellate.repo import memberships
 from tessellate.core.config import days_from_today, user_now
-from tessellate.core.database import EmbeddingRecord, Entry
+from tessellate.core.database import LIKE_ESCAPE, EmbeddingRecord, Entry, like_escape
 from tessellate.entry import manager
 from tessellate.entry import manager_text
+from tessellate.search.query import STOPWORDS, called
 
 __all__ = [
     "ONLINE_TOOLS",
@@ -327,6 +328,17 @@ def _visible(*extra):
         *(() if (scoped := mcp_scope.current.get()) is None else (Entry.id.in_(scoped),)),
         *extra,
     )
+
+
+def notes_called(session: Session, name: str, most: int = 60) -> tuple[list[tuple[int, str]], list[int]]:
+    """The visible notes that have `name` in them as `(id, text)`, and the ids of those with it as whole words. A small
+    word names nothing, unless it is typed in capitals ("IT")."""
+    if name.lower() in STOPWORDS and not name.isupper():
+        return [], []
+    holds = Entry.content.ilike(f"%{like_escape(name)}%", escape=LIKE_ESCAPE)
+    rows = [(i, content or "") for i, content in session.query(Entry.id, Entry.content).filter(holds, *_visible()).limit(most)]
+    whole = called(name)
+    return rows, [i for i, content in rows if whole.search(content)]
 
 
 def _listed(*extra):

@@ -10,6 +10,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
+from tessellate.ai import acronym_ask
 from tessellate.ai import act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, forms, query_answer, query_say, realise, run_query, which_one
 from tessellate.ai import composer_digest_sentences
 from tessellate.ai.composer_study import Ctx, Reply
@@ -155,7 +156,7 @@ def _drawn_rows(session: Session, said: query_say.Said, result: dict, for_model:
 def table_events(session: Session, question: str, history: list[dict] | None, now: datetime, *, for_model: bool = False, model_up: bool = False, note_open: bool = False, ask: bool = False) -> list[dict] | None:
     """A question any kind of thing the notebook keeps answers by its fields ("any notes with no tag", "the biggest file"),
     read, counted and said by the reader the Statistics page asks (`ai/query_answer`), model or none (L-chat-3660)."""
-    if composer_suggest.open_ended(question):
+    if composer_suggest.open_ended(question) or acronym_ask.name_asked(question):
         return None  # "find a note": which one is asked, and the reply names it
     if _an_act(question, now) or _OF_THE_WORDS.search(question) or _is_drawn(question):
         return None
@@ -648,13 +649,14 @@ def name_events(session: Session, question: str) -> list[dict] | None:
 
 def figures_events(session: Session, typed: str, history: list[dict], today, open_ids: tuple = ()) -> list[dict] | None:  # noqa: ANN001  # a date
     """A comparison, count or sum over the figures the last answers showed (`ai/composer_figures`, F6),
-    or the links of the note "it" is (`ai/composer_openlinks`, F13 j)."""
+    the links of the note "it" is (`ai/composer_openlinks`, F13 j), or the notes on a name such as IT (`ai/acronym_ask`)."""
     from tessellate.ai import composer_aliases, composer_checklist, composer_figures, composer_openlinks
     from tessellate.api import chat_people
 
     try:
         with composer_aliases.called(chat_people.groups(session, [])):  # a birthday goes under its person's own name
-            said = composer_figures.answer(session, typed, history, today) or composer_openlinks.answer(session, typed, history, list(open_ids)) or composer_checklist.finished(session, typed)
+            said = (composer_figures.answer(session, typed, history, today) or composer_openlinks.answer(session, typed, history, list(open_ids))
+                    or composer_checklist.finished(session, typed) or acronym_ask.answer(session, typed, today))
     except Exception:  # noqa: BLE001  # the ordinary readers answer
         log.exception("chat: the figures reader failed")
         return None

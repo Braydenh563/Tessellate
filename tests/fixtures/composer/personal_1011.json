@@ -11,11 +11,11 @@
  "questions": [
   [
    "where do i live",
-   "You live in Perth, going by your note of"
+   "You live in Perth, going by your [About me](#/notes/1) note of"
   ],
   [
    "whats my sisters name",
-   "Your sister is Jess, going by your note of"
+   "Your sister is Jess, going by your "
   ],
   [
    "when is my birthday",
@@ -27,7 +27,7 @@
   ],
   [
    "what's my favourite food",
-   "Ramen, going by your note of"
+   "Ramen, going by your "
   ],
   [
    "who is jess",
@@ -39,7 +39,7 @@
   ],
   [
    "what languages am i learning",
-   "Spanish, going by your note of"
+   "Spanish, going by your "
   ],
   [
    "do i have any pets",
@@ -47,7 +47,7 @@
   ],
   [
    "whats my fav band??",
-   "Radiohead, going by your note of"
+   "Radiohead, going by your "
   ],
   [
    "how are you",

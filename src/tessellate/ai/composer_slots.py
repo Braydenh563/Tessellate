@@ -19,7 +19,7 @@ from typing import NamedTuple
 
 from tessellate.core import task_line
 from tessellate.core.lazyre import lazy_compile
-from tessellate.ai import composer, composer_digest_words, composer_doings, composer_lists, composer_notime, composer_subject, realise, recognise
+from tessellate.ai import cite_marks, composer, composer_digest_words, composer_doings, composer_lists, composer_notime, composer_subject, realise, recognise
 from tessellate.ai import composer_ask, composer_how_often, composer_table_rows, recognise_reminders
 from tessellate.ai import composer_body, composer_side_by_side
 from tessellate.ai import composer_named_days, composer_covers, composer_slot_words
@@ -396,26 +396,28 @@ def open_doings(content: str) -> list[str]:
 _WRITING = frozenset({"write", "written", "wrote", "mention", "mentioned", "note", "noted", "record", "recorded", "log", "logged", "jot", "jotted"})
 
 
+def _noted(view) -> dict:  # noqa: ANN001
+    return {"id": view.id, **view.note, "kind": view.kind}
+
+
 def _note_of(view, today: date) -> str:  # noqa: ANN001
-    day = view.written
-    return f"your note of {composer_lists._day(day, today)}" if day else "one note"  # noqa: SLF001
+    return cite_marks.named(_noted(view), view.written, today)
 
 
-def _title_of(view, s) -> str:  # noqa: ANN001
-    """The note's title when its sentence does not say it, so the answer names the note (R9-7)."""
-    held = set(composer._words(s.text))  # noqa: SLF001
-    return view.title if getattr(view, "titled", False) and view.title and not set(view.title_words) & held else ""
-
-
-def _say_line(out, view, s, lead: str, via: str = "") -> None:  # noqa: ANN001
-    text = _MARKED.sub("", s.text).strip()
-    out.lines.append(f"{lead}: {text.rstrip('.') + f' ({via}).' if via else text}")
+def _say_line(out, view, s, lead: str) -> None:  # noqa: ANN001
+    out.lines.append(f"{lead}: {_MARKED.sub('', s.text).strip()}")
     composer_lists._cite(out, view, s, s.text)  # noqa: SLF001
 
 
-def _named(view, today: date) -> str:  # noqa: ANN001
-    """A titled note is named by its title, an untitled one by its day (R9-7)."""
-    return f"your {realise.in_quotes(view.title)} note" if getattr(view, "titled", False) and view.title else _note_of(view, today)
+def _say_noted(out, view, s, said: str, own: str, today: date) -> None:  # noqa: ANN001
+    """The note by its name in `said` ("Yes, {note} says so"), then its sentence. A title-less note's first line is its
+    name: said once, as the link that opens it, after `own` ("Yes: [“Paid the phone bill”](...), on 29 October.")."""
+    text = _MARKED.sub("", s.text).strip()
+    if not cite_marks.is_its_name(_noted(view), text):
+        note = _note_of(view, today)
+        return _say_line(out, view, s, said.replace("{note}", note).replace("{Note}", _cap(note)))
+    out.lines.append(f"{own}: {cite_marks.quoted(_noted(view), text, view.written, today)}.")
+    return composer_lists._cite(out, view, s, s.text)  # noqa: SLF001
 
 
 def _cap(text: str) -> str:
@@ -451,11 +453,11 @@ def _say_did(out, view, s, verb_word: str, today: date) -> None:  # noqa: ANN001
     if s.kind == "task":
         _verdict(out, view, s, verb_word)
     elif _UNDONE.search(s.text):
-        _say_line(out, view, s, f"No, {_note_of(view, today)} says")
+        _say_noted(out, view, s, "No, {note} says", "No", today)
     elif planned(s.text) or _GATE.search(s.text) or recognise_reminders.scheduled_for_later(s.text) or _imperative_of(s.text, verb_word):
-        _say_line(out, view, s, f"Not yet, as far as your notes go. {_cap(_note_of(view, today))} only plans it")
+        _say_noted(out, view, s, "Not yet, as far as your notes go. {Note} only plans it", "Not yet, as far as your notes go, only the plan", today)
     else:
-        _say_line(out, view, s, f"Yes, {_note_of(view, today)} says so", via=_title_of(view, s))
+        _say_noted(out, view, s, "Yes, {note} says so", "Yes", today)
 
 
 def _not_said(out, views: list, obj, words: list[str], today: date, verb: frozenset[str] = frozenset()) -> None:  # noqa: ANN001
@@ -464,19 +466,19 @@ def _not_said(out, views: list, obj, words: list[str], today: date, verb: frozen
     thing = _yours(_asked_thing(words))
     seen = _first_did(views, frozenset(), obj)
     if seen:
-        _say_line(out, seen[0], seen[1], f"No note of yours says so. {_cap(_named(seen[0], today))} mentions {thing}")
+        _say_noted(out, *seen, f"No note of yours says so. {{Note}} mentions {thing}", f"No note of yours says so. This one mentions {thing}", today)
     elif empty := next((v for v in views if not v.sentences and _titled_for(v, obj)), None):
-        line = f"Your {composer_lists._title(empty)} note has a title but nothing written under it, so it does not say."  # noqa: SLF001
+        line = f"{_cap(cite_marks.named(_noted(empty)))} has a title but nothing written under it, so it does not say."
         out.lines.append(line)
         out.rows.append({"sentence": line, "note_id": empty.note.get("source_id", empty.id), "source": empty.title,
                          "start": 0, "end": 0, "score": 1.0, "digest": True})
     elif titled := _titled_first(views, obj, verb):
-        _say_line(out, *titled, f"Your {composer_lists._title(titled[0])} note does not say it outright, but it has")  # noqa: SLF001
+        _say_line(out, *titled, f"{_cap(cite_marks.named(_noted(titled[0])))} does not say it outright, but it has")
     elif near := _nearest(views, obj):
-        _say_line(out, *near, f"No note of yours says so. The closest is {_note_of(near[0], today)}")
+        _say_noted(out, *near, "No note of yours says so. The closest is {note}", "No note of yours says so. The closest is", today)
     elif words[0].lower() in _TRIP_VERBS and (place := _titled_any(views, obj)):
         #: "have I been to Tokyo" with a Tokyo trip note: the note is the nearest thing, not "nothing" (R3-21, E3).
-        _say_line(out, *place, f"No note of yours says so. Your {composer_lists._title(place[0])} note only has")  # noqa: SLF001
+        _say_line(out, *place, f"No note of yours says so. {_cap(cite_marks.named(_noted(place[0])))} only has")
     else:
         out.lines.append(f"I found nothing in your notes about {thing}.")
 
@@ -583,7 +585,7 @@ def _did(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
         _say_taste(out, *best, today)
         return True
     if words[0].lower() in _WRITING and (seen := _first_did(views, frozenset(), obj)):
-        _say_line(out, *seen, f"Yes, {_note_of(seen[0], today)} mentions {_asked_thing(words)}")
+        _say_noted(out, *seen, f"Yes, {{note}} mentions {_asked_thing(words)}", "Yes", today)
         return True
     best = _first_did(views, verb, obj)
     if best is not None and best[1].kind == "task" and not best[1].done:
@@ -625,7 +627,7 @@ def _later_line(out, got, view, today: date, *, asks_done: bool) -> None:  # noq
     """An item done in a later note, its box never ticked: that note is the
     record, said as the note (second eye F3), never as a tick."""
     later, said = got
-    line = f"{'Yes' if asks_done else 'No'}, {_note_of(later, today)} ({composer_lists._title(later)}) says it is done; the box in {composer_lists._title(view)} is still unticked."  # noqa: SLF001
+    line = f"{'Yes' if asks_done else 'No'}, {_note_of(later, today)} says it is done; the box in {cite_marks.named(_noted(view))} is still unticked."
     out.lines.append(line)
     composer_lists._cite(out, later, said, line)  # noqa: SLF001
 

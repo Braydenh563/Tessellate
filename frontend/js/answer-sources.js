@@ -79,10 +79,16 @@
     return best(near) || best(units);
   }
 
-  //: A greeting, a lead-in and a question claim nothing, so they are not counted or said to lack a source.
-  function claimsSomething(sentence) {
-    const text = String(sentence || "").trim();
-    if (/[?？]["'”’)\]*_]*$/.test(text) || /[:：][*_]*$/.test(text)) return false;
+  //: A greeting, a lead-in and a question claim nothing, so they are not counted or said to lack a source. A lead-in
+  //: ends on its colon (the answer's own marks may follow it) or, with the list right under it (`leads`), says only
+  //: that the list comes ("These are the notes I found.").
+  const POINTS_DOWN =
+    /\b(?:following|below|as follows|(?:these|those) are|(?:this|that) is (?:what|how|where)|what i found|i found these|in (?:short|summary)|in order)\b/i;
+
+  function claimsSomething(sentence, leads = false) {
+    const text = String(sentence || "").trim().replace(/([:：][*_]*)(?:\s*\[?\d{1,2}\]?)+$/, "$1");
+    if (/[?？]["'”’)\]*_]*$/.test(text) || /[:：]["'”’)\]*_]*$/.test(text)) return false;
+    if (leads && POINTS_DOWN.test(text) && !/\d/.test(text)) return false;
     const greeting = /^(?:hi|hello|hey|good (?:morning|afternoon|evening)|sure|of course|certainly|absolutely|here(?:'|’)?s|here (?:is|are)|thanks|thank you|you(?:'|’)?re welcome|happy to help|no problem)\b/i;
     return !(greeting.test(text) && text.split(/\s+/).length <= 9);
   }
@@ -183,14 +189,15 @@
 
   //: The rows behind a sentence on the page: the server's, else the one line among the answer's notes that says
   //: it. Null is a sentence that claims nothing, or one not yet looked up (the notes are still on their way).
-  function sentenceSaid(state, text, block) {
+  function sentenceSaid(state, text, block, last) {
     const key = Kit.citationKey(text);
     if (!key) return null;
     const rows = state.keyed.filter((row) => sameSentence(key, row.key)).map((row) => row.g);
     const unique = [...new Map(rows.map((g) => [Kit.citeKey(g.kind, g.note_id), g])).values()];
     if (unique.length) return { rows: unique, text };
     //: A heading claims nothing of its own, and one word in a table cell is a label.
-    if (block.matches("h1, h2, h3, h4, h5, h6, th") || !claimsSomething(text) || sourceTerms(text).size < (block.matches("td") ? 2 : 1)) return null;
+    const leads = last && Boolean(block.nextElementSibling?.matches("ul, ol, table, :has(> table)"));
+    if (block.matches("h1, h2, h3, h4, h5, h6, th") || !claimsSomething(text, leads) || sourceTerms(text).size < (block.matches("td") ? 2 : 1)) return null;
     //: What a model wrote and the server judged unsupported is not argued with.
     if (state.support?.by_model !== false && state.unbacked.some((other) => sameSentence(key, other))) return { rows: [], text };
     return state.pool ? { rows: foundRows(state, text), text } : null;
@@ -219,7 +226,7 @@
           const link = appLink(nodes, from, to);
           if (link) state.links.push(link.getAttribute("href"));
           else {
-            const said = sentenceSaid(state, text.slice(from, to), block);
+            const said = sentenceSaid(state, text.slice(from, to), block, !text.slice(to).trim());
             if (said) found.push({ from, to, said });
           }
         }
