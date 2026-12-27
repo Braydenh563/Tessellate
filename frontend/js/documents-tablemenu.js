@@ -265,6 +265,28 @@
     return wrap;
   }
   const DOC_GRIP_DRAG_PX = 4;
+  //: **Only the space the words above leave** (L-documents-10901): the column handles stand over the
+  //: header, and over the sentence straight above it when nothing parts the two.
+  function docTableRoom(view, first) {
+    let above = first.row === 0 ? view.contentDOM.querySelector(".cm-line.cm-md-table-head") : null;
+    const headTop = above?.getBoundingClientRect().top;
+    do above = above?.previousElementSibling;
+    while (above?.classList.contains("cm-line") && !above.textContent.trim());
+    let words = above;
+    if (above?.classList.contains("cm-line")) {
+      words = document.createRange();
+      words.selectNodeContents(above);
+    }
+    return words ? Math.floor(headTop - words.getBoundingClientRect().bottom) : 16;
+  }
+
+  //: Under 8px of room the column handle is a strip along the inside of the header's top instead.
+  function docTableColBand(geo, band) {
+    const inside = geo.room < 8;
+    const high = inside ? 6 : Math.min(band, geo.room);
+    return { inside, high, top: inside ? geo.box.top : geo.box.top - high };
+  }
+
   function docTableGripsPlugin(CM) {
     if (docViewState.tableGrips) return docViewState.tableGrips;
     const { ViewPlugin } = CM.view;
@@ -336,19 +358,8 @@
           const left = Math.min(...rows.map((r) => r.x));
           const right = Math.max(...rows.map((r) => r.x + r.w));
           const last = rows[rows.length - 1];
-          //: **Only the space the words above leave** (L-documents-10901): the column handles stand over the
-          //: header, and over the sentence straight above it when nothing parts the two.
-          let above = rows[0].row === 0 ? view.contentDOM.querySelector(".cm-line.cm-md-table-head") : null;
-          const headTop = above?.getBoundingClientRect().top;
-          do above = above?.previousElementSibling;
-          while (above?.classList.contains("cm-line") && !above.textContent.trim());
-          let words = above;
-          if (above?.classList.contains("cm-line")) {
-            words = document.createRange();
-            words.selectNodeContents(above);
-          }
           return {
-            room: words ? Math.floor(headTop - words.getBoundingClientRect().bottom) : 16,
+            room: docTableRoom(view, rows[0]),
             from: table.from,
             delim: table.delim,
             columns: table.columns,
@@ -381,21 +392,15 @@
             this.layer.appendChild(el);
             return el;
           };
-          //: The hit areas are as high and as wide as the band the table's own
-          //: spacing leaves (16px above the header, what the content's left
-          //: padding allows beside the rows); the visible bar is drawn inside
-          //: them by the stylesheet.
+          //: Hit areas take the band the table's spacing leaves (16px above the header, the left
+          //: padding beside the rows); the stylesheet draws the visible bar inside them.
           const band = 16;
-          //: Under 8px of room the handle is a strip along the inside of the header's top instead.
-          const inside = geo.room < 8;
-          const high = inside ? 6 : Math.min(band, geo.room);
-          const top = inside ? geo.box.top : geo.box.top - high;
-          const tight = inside ? " is-inside" : "";
+          const { inside, high, top } = docTableColBand(geo, band);
           const side = Math.max(8, Math.min(band, geo.box.left));
           const lastCol = geo.cols[geo.cols.length - 1];
           geo.cols.forEach((c) => {
             const shorten = c === lastCol ? band + 2 : 0;
-            put(`doc-table-grip doc-table-grip-col${tight}`, "col", c.col, { x: c.x, y: top, w: Math.max(8, c.w - shorten), h: high },
+            put(`doc-table-grip doc-table-grip-col${inside ? " is-inside" : ""}`, "col", c.col, { x: c.x, y: top, w: Math.max(8, c.w - shorten), h: high },
               `Column ${c.col + 1}: click to select, drag to move, right-click for more`);
           });
           geo.rows.forEach((r) => {

@@ -85,7 +85,23 @@ def export_name(title: str, ext: str) -> str:
     return safe_filename(title, ext, "document", same=filetypes.spellings(ext))
 
 
-def with_pictures(session: Session, words: str, pictures: list[tuple[str, bytes]]) -> str:
+def reviewed_pictures(staged: Path) -> tuple[str, list[tuple[str, bytes]]]:
+    """The words and pictures of a Word file with tracked changes, which our own reader converts and
+    leaves picture-free for a view; none for any other file."""
+    if staged.suffix != ".docx" or not docview.docx_has_revisions(staged):
+        return "", []
+    return docview.docx_with_pictures(staged)
+
+
+def with_pictures(session: Session, viewed: docview.ViewedFile, words: str, pictures: list[tuple[str, bytes]]) -> docview.ViewedFile:
+    """`viewed` with `words` as its text, their pictures stored; `viewed` itself when there are none."""
+    if not pictures:
+        return viewed
+    text, cut = docview._clip(_stored(session, words, pictures))  # noqa: SLF001
+    return docview.ViewedFile(text=text, kind=viewed.kind, source=viewed.source, truncated=cut, encoding=viewed.encoding)
+
+
+def _stored(session: Session, words: str, pictures: list[tuple[str, bytes]]) -> str:
     """A Word file's pictures stored as a pasted upload is (same types, opening bytes and sealing), and
     their markers in `words` turned into addresses. Nothing is committed: the caller's commit keeps them.
     One that cannot be shown (EMF, WMF, an SVG nothing has cleaned) leaves its words."""
