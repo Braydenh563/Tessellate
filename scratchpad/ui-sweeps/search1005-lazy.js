@@ -116,7 +116,7 @@ async function firstUse() {
         await page.evaluate(() => document.activeElement?.blur?.());
         await page.keyboard.press('Control+k');
       },
-      result: () => { const o = document.getElementById('palette-overlay'); return { ok: Boolean(o && !o.classList.contains('hidden') && document.querySelectorAll('#palette-list > *').length > 0) }; },
+      result: () => { const o = document.getElementById('finder-overlay'); return { ok: Boolean(o && !o.classList.contains('hidden') && document.querySelectorAll('#finder-results [role="option"]').length > 0) }; },
     },
     guide: {
       bundle: 'helpChat',
@@ -267,11 +267,11 @@ const LIBRARY = ['showDetailDialog', 'calloutMenuItems', 'pickNotesDialog', 'add
   // --- Command palette ---------------------------------------------------------
   checks['palette: not loaded at boot'] = noneReal(await types(['notesPaletteCommands']));
   await page.evaluate(() => openPalette());
-  await page.waitForSelector('#palette-overlay:not(.hidden)', { timeout: 8000 });
-  await page.fill('#palette-input', '');
-  await page.type('#palette-input', 'manage cat', { delay: 20 });
+  await page.waitForSelector('#finder-overlay:not(.hidden)', { timeout: 8000 });
+  await page.fill('#finder-input', '');
+  await page.type('#finder-input', 'manage cat', { delay: 20 });
   await page.waitForTimeout(800);
-  const pal = await page.evaluate(() => [...document.querySelectorAll('#palette-list > *')].map((e) => e.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 8));
+  const pal = await page.evaluate(() => [...document.querySelectorAll('#finder-results [role="option"]')].map((e) => e.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 8));
   console.log('palette rows', JSON.stringify(pal));
   checks['palette: the notes rows draw (Manage categories)'] = pal.some((t) => /Manage categories/i.test(t));
   await page.keyboard.press('Escape');

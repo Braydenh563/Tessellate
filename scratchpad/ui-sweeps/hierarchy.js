@@ -365,7 +365,6 @@ function confirmCounts() {
       ['overlay/move to category', 'chooseNoteCategory([allEntries[0].id], allEntries[0].category)', '.sheet-overlay, .modal-overlay:not(.hidden)'],
       ['overlay/note editor', 'openNoteEditor(allEntries[0].id)', '#tab-notes'],
       ['overlay/find anything', 'openFinder()', '#finder-overlay, .modal-overlay:not(.hidden)'],
-      ['overlay/command palette', "document.getElementById('status-command').click()", '#palette-overlay'],
       ['overlay/guide', 'ensureModule("helpChat").then(openHelpChat)', '.modal-overlay:not(.hidden), #help-chat-panel, [id*="help-chat"]'],
     ];
     for (const [name, js, scope] of OVERLAYS) {

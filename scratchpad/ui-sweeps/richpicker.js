@@ -1,5 +1,5 @@
 // The rich picker (DESIGN.md's recipe index, rich-picker.js) on every list
-// converted to it: the command palette (Ctrl+K) and the capture box's [[ link
+// converted to it: the search box (Ctrl+K) and the capture box's [[ link
 // suggest. The owner: "I reallllllyyyy like the design of this popup panel
 // menu for the / commands. can we do more similar design styles elsewhere in
 // the app??"
@@ -48,7 +48,7 @@ const want = (name) => !process.env.ONLY || process.env.ONLY.split(",").includes
     if (!list || !box || box.classList.contains("hidden") || !box.getClientRects().length) return { open: false };
     const rows = [...list.querySelectorAll(rowSel)];
     const heights = rows.map((r) => Math.round(r.getBoundingClientRect().height)).sort((a, b) => a - b);
-    const active = list.querySelectorAll(".active");
+    const active = list.querySelectorAll(".active, .is-active");
     const pane = previewSel ? document.querySelector(previewSel) : null;
     const paneOn = pane && !pane.classList.contains("hidden") && getComputedStyle(pane).display !== "none";
     const b = box.getBoundingClientRect();
@@ -62,10 +62,10 @@ const want = (name) => !process.env.ONLY || process.env.ONLY.split(",").includes
       abouts: rows.filter((r) => r.querySelector(".rich-picker-about")).length,
       keys: rows.filter((r) => r.querySelector("kbd")).length,
       keysText: rows.map((r) => r.querySelector("kbd")?.textContent).filter(Boolean).slice(0, 4),
-      groups: [...list.querySelectorAll(".rich-picker-group, .palette-group-header")].map((g) => g.textContent).slice(0, 6),
+      groups: [...list.querySelectorAll(".rich-picker-group, .finder-group")].map((g) => g.textContent).slice(0, 6),
       lit: active.length,
       litIndex: rows.indexOf(active[0]),
-      litLabel: active[0] ? (active[0].querySelector(".rich-picker-label") || active[0]).textContent.trim().slice(0, 40) : null,
+      litLabel: active[0] ? (active[0].querySelector(".rich-picker-label, .finder-row-title") || active[0]).textContent.trim().slice(0, 40) : null,
       activedescendant: list.getAttribute("aria-activedescendant") || "",
       pane: paneOn ? {
         w: Math.round(pane.getBoundingClientRect().width),
@@ -84,7 +84,7 @@ const want = (name) => !process.env.ONLY || process.env.ONLY.split(",").includes
 
   if (want("palette")) {
     // --- the command palette -------------------------------------------------
-    const PAL = ["#palette-list", "li[role=option], li:not(.palette-group-header):not(.rich-picker-group)", "#palette-preview", "#palette-card"];
+    const PAL = ["#finder-results", "[role=option]", null, "#finder-overlay .finder-card"];
     if (phone) await page.evaluate(() => openPalette());
     else await page.keyboard.press("Control+k");
     await page.waitForTimeout(500);
@@ -105,7 +105,7 @@ const want = (name) => !process.env.ONLY || process.env.ONLY.split(",").includes
       await page.keyboard.press("ArrowUp");
       await page.waitForTimeout(150);
       const up = await measure(...PAL);
-      const order = await page.evaluate(() => renderPalette.sweep.paletteMatches("").map((r) => r.label.replace(/^ph:[\w-]+\s+/, "")));
+      const order = await page.evaluate(() => paletteFind.sweep.paletteMatches("").map((r) => r.label.replace(/^ph:[\w-]+\s+/, "")));
       check("palette: ArrowDown x3 lights the fourth row", down.litLabel === order[3], `"${down.litLabel}" vs "${order[3]}" (from "${first}")`);
       check("palette: ArrowUp lights the third", up.litLabel === order[2], `"${up.litLabel}"`);
       if (down.pane) await shot("palette-row4");
@@ -117,7 +117,7 @@ const want = (name) => !process.env.ONLY || process.env.ONLY.split(",").includes
       await shot("palette-new");
       await page.keyboard.press("Escape");
       await page.waitForTimeout(250);
-      const closed = await page.evaluate(() => document.getElementById("palette-overlay").classList.contains("hidden"));
+      const closed = await page.evaluate(() => document.getElementById("finder-overlay").classList.contains("hidden"));
       check("palette: Escape closes", closed);
       //: Enter runs the lit row: "Toggle light/dark" is the one command whose
       //: effect is visible without leaving the page, and it is run twice so the
@@ -134,7 +134,7 @@ const want = (name) => !process.env.ONLY || process.env.ONLY.split(",").includes
         await page.waitForTimeout(400);
         const after = await page.evaluate(() => ({
           theme: document.documentElement.dataset.theme || localStorage.getItem("theme"),
-          closed: document.getElementById("palette-overlay").classList.contains("hidden"),
+          closed: document.getElementById("finder-overlay").classList.contains("hidden"),
         }));
         runs.push(`${before}->${after.theme}${after.closed ? " closed" : " OPEN"}`);
       }

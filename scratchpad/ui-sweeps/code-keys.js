@@ -57,12 +57,14 @@ const CODE = "function alpha(n) {\n  if (n) {\n    return n + 1;\n  }\n  return 
     //: Tab is the editor's way out (`docTabEscapes`), not an indent.
     await page.keyboard.press("Escape").catch(() => {});
     await page.keyboard.press("ArrowLeft").catch(() => {});
+    //: The ArrowLeft above can step to the tab before; come back first.
+    await page.evaluate(() => (document.getElementById("tab-documents").classList.contains("hidden") ? switchTab("documents") : null));
+    await page.waitForTimeout(300);
     await page.evaluate(([t, line, col, word]) => {
-      for (const id of ["palette-overlay", "finder-overlay", "doc-keys-overlay"]) {
+      for (const id of ["finder-overlay", "doc-keys-overlay"]) {
         const el = document.getElementById(id);
         if (el && !el.classList.contains("hidden")) {
-          if (id === "palette-overlay") closePalette();
-          else if (id === "finder-overlay") closeFinder();
+          if (id === "finder-overlay") closeFinder();
           else document.querySelector("#doc-keys-overlay button[aria-label=\"Close\"]")?.click();
         }
       }
@@ -95,7 +97,7 @@ const CODE = "function alpha(n) {\n  if (n) {\n    return n + 1;\n  }\n  return 
       head: v.state.selection.main.head,
       panels: [...v.dom.querySelectorAll(".cm-panel")].map((p) => p.className).join("|"),
       tab: docRun ? docRun.tab : null,
-      palette: !document.getElementById("palette-overlay").classList.contains("hidden") ? document.getElementById("palette-input").value : null,
+      palette: document.querySelector("#finder-overlay:not(.hidden)") ? document.getElementById("finder-input").value : null,
       finder: !document.getElementById("finder-overlay")?.classList.contains("hidden"),
       keys: Boolean(document.getElementById("doc-keys-overlay") && !document.getElementById("doc-keys-overlay").classList.contains("hidden")),
       menus: visible("[role=menu], .kebab-menu"),
@@ -262,17 +264,17 @@ const CODE = "function alpha(n) {\n  if (n) {\n    return n + 1;\n  }\n  return 
   await page.keyboard.press("Control+Shift+P");
   await page.waitForTimeout(900);
   const palette = await page.evaluate(() => ({
-    rows: document.querySelectorAll("#palette-list [role=option]").length,
+    rows: document.querySelectorAll("#finder-results [role=option]").length,
     table: docPaletteCommands().length,
-    groups: [...document.querySelectorAll("#palette-list .palette-group-header")].map((g) => g.textContent),
-    keyed: [...document.querySelectorAll("#palette-list [role=option]")].filter((r) => /\S/.test(r.querySelector("kbd, .rich-picker-keys, [class*=key]")?.textContent || "")).length,
+    groups: [...document.querySelectorAll("#finder-results .finder-group")].map((g) => g.textContent),
+    keyed: [...document.querySelectorAll("#finder-results [role=option]")].filter((r) => /\S/.test(r.querySelector("kbd, .rich-picker-keys, [class*=key]")?.textContent || "")).length,
   }));
   console.log(`palette commands: ${palette.rows} (the editor's ${palette.table}), ${palette.keyed} showing a key`);
-  //: The palette draws its first PALETTE_WINDOW (24) rows and more as the lit row nears the end (app-palette.js), so the drawn count is the window, not the table.
-  ok("the palette lists the editor's commands, a window of them, and nothing else", palette.rows === Math.min(palette.table, 24) && palette.groups.join() === "This document", J(palette));
+  //: The palette draws its first DRAWN (30) rows and more as the lit row nears the end (find-box.js), so the drawn count is the window, not the table.
+  ok("the palette lists the editor's commands, a window of them, and nothing else", palette.rows === Math.min(palette.table, 30) && palette.groups.join() === "This document", J(palette));
   await page.keyboard.type("run tests");
   await page.waitForTimeout(400);
-  const fuzzy = await page.evaluate(() => [...document.querySelectorAll("#palette-list [role=option]")].slice(0, 3).map((r) => r.textContent.slice(0, 60)));
+  const fuzzy = await page.evaluate(() => [...document.querySelectorAll("#finder-results [role=option]")].slice(0, 3).map((r) => r.textContent.slice(0, 60)));
   ok("fuzzy: 'run tests' finds Run the tests in this file first", /Run the tests in this file/.test(fuzzy[0] || ""), J(fuzzy));
   ok("no page errors", errors.length === 0, J(errors));
   console.log(`${good}/${good + bad}`);

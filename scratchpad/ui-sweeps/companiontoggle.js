@@ -30,10 +30,10 @@ const { boot } = require('./lib.js');
   await page.waitForTimeout(400);
   await page.keyboard.type('companion');
   await page.waitForTimeout(400);
-  const paletteRow = await page.evaluate(() => [...document.querySelectorAll('#palette-overlay [role="option"]')].map((el) => el.textContent.trim()).find((t) => /^(Hide|Show) companion/.test(t)) || '');
+  const paletteRow = await page.evaluate(() => [...document.querySelectorAll('#finder-results [role="option"] .finder-row-title')].map((el) => el.textContent.trim()).find((t) => /^(Hide|Show) companion/.test(t)) || '');
   steps.push(['palette says hide', /Hide companion/.test(paletteRow), true]);
   await page.keyboard.press('Backspace');
-  await page.evaluate(() => { const i = document.querySelector('#palette-overlay input'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.evaluate(() => { const i = document.querySelector('#finder-input'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); });
   await page.keyboard.type('hide companion');
   await page.waitForTimeout(400);
   await page.keyboard.press('Enter');
@@ -46,7 +46,7 @@ const { boot } = require('./lib.js');
   await page.waitForTimeout(1200);
   const row = await page.evaluate(() => [...document.querySelectorAll('#finder-results [role="option"], #finder-results li, #finder-results button')].find((el) => /companion/i.test(el.textContent))?.textContent.trim().slice(0, 60) || '');
   steps.push(['find lists it', !!row, true]);
-  await page.evaluate(() => { const hit = finderHits.find((h) => h.kind === 'action' && /companion/i.test(h.title)); hit?.run(); });
+  await page.click('#finder-results [role="option"]:has-text("Show companion")').catch(() => {});
   await page.waitForTimeout(1200);
   steps.push(['find shows', await shown(), true]);
   await page.keyboard.press('Escape');
@@ -75,7 +75,7 @@ const { boot } = require('./lib.js');
     window.__said = [];
     for (const name of ['toast', 'toastAction']) {
       const was = window[name];
-      window[name] = (m, ...rest) => { window.__said.push(m); return was(m, ...rest); };
+      window[name] = Object.assign((m, ...rest) => { window.__said.push(m); return was(m, ...rest); }, was); // keeps toast.oneStop
     }
   });
   await page.keyboard.press('Alt+Shift+C');

@@ -218,10 +218,10 @@ async function popups(page) {
     // A dialog: the command palette (app-palette.js).
     openPalette();
     await frame();
-    const live = document.getElementById('palette-overlay');
+    const live = document.getElementById('finder-overlay');
     out.dialog = { id: live?.id, firstFrameOpacity: +(+getComputedStyle(live).opacity).toFixed(2), anims: live.getAnimations({ subtree: true }).map((a) => a.transitionProperty || a.animationName).filter(Boolean).slice(0, 6) };
     await wait(350);
-    closePalette();
+    closeFinder();
     await frame();
     await wait(30);
     out.dialog.closing = { display: getComputedStyle(live).display, opacity: +(+getComputedStyle(live).opacity).toFixed(2) };

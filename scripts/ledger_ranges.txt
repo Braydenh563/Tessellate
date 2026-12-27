@@ -95,3 +95,4 @@ claude/w-composer6-1226 11200
 claude/w-moved-1226 11250
 claude/w-readers2-1226 11300
 claude/w-slop10-1226 11600
+agent/pal-1227 11650
