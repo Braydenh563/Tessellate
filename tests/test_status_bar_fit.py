@@ -22,14 +22,37 @@ def _rule(css: str, selector: str) -> str:
     return match.group(1)
 
 
+def _declared(selector: str, within: str = "") -> dict[str, str]:
+    """What the sheets declare for exactly `selector`, later rules winning; `within` is the `@media` it must be in."""
+    said: dict[str, str] = {}
+    for sheet in sorted(CSS.glob("*.css")):
+        open_blocks: list[str] = []
+        for head, brace in re.findall(r"(?:(?<=[{}])|\A)([^{}]*)([{}])", re.sub(r"/\*.*?\*/", "", sheet.read_text(encoding="utf-8"), flags=re.S)):
+            if brace == "{":
+                open_blocks.append(" ".join(head.split(";")[-1].split()))
+                continue
+            names = [n.strip() for n in open_blocks.pop().split(",")]
+            media = " ".join(b for b in open_blocks if b.startswith("@media"))
+            if selector in names and media == (f"@media {within}" if within else ""):
+                for line in head.split(";"):
+                    name, colon, value = line.partition(":")
+                    if colon:
+                        said[name.strip()] = value.strip()
+                        if name.strip() == "flex":
+                            said["flex-grow"] = value.split()[0]
+    return said
+
+
 def test_a_job_label_is_sized_from_nothing_and_grows_into_the_room():
-    task = _rule(SHELL, "#status-bar #status-task")
-    assert "width: 0;" in task
-    assert "max-width: max-content;" in task
-    assert "min-width: calc(var(--status-h) + var(--space-3));" in task
-    # The zone takes the free room so the bar needs no spacer.
-    state = SHELL[SHELL.index('.status-zone[data-status-zone="state"] {') :][:4000]
-    assert "flex-grow: 1000;" in state[: state.index("}")]
+    """Source text: the suite has no browser to lay the bar out (errors.js at 768 and 1024 measures it)."""
+    task = _declared("#status-bar #status-task")
+    assert task["width"] == "0", "a nowrap label's own width must not push the bar"
+    assert task["max-width"] == "max-content", "it grows to its whole label and no further"
+    assert "var(--status-h)" in task["min-width"], "the gear still shows that a job runs"
+    #: The state zone takes the free room: no other zone, and no spacer, competes with it for more than a sliver.
+    zones = {name: _declared(f'.status-zone[data-status-zone="{name}"]') for name in ("state", "tools", "control")}
+    assert float(zones["state"]["flex-grow"]) >= 100
+    assert [float(zones[name]["flex-grow"]) for name in ("tools", "control")] == [0.0, 0.0]
 
 
 def test_no_width_hides_what_the_more_button_holds():
@@ -49,22 +72,17 @@ def test_a_tool_row_fills_its_grid_cell_and_keeps_its_lines_packed():
 
 
 def test_below_1024_the_bar_keeps_slack_for_a_running_job():
-    """Source text: the words go only while a job runs in a window under 1024, and the sheet says so whatever is running."""
+    """Source text: a width rule has no behaviour without a browser (errors.js at 820 measures it). Below 1024 each
+    count's words take no room on screen and are still there for a screen reader."""
     # 2026-10-03, errors.js at 820: the filing model warming up (a spinner,
     # "1 running") put Redo at 854 in an 820 window. Below 1024 reminders and
-    # the running count keep their icon and number; the words stay readable to
-    # a screen reader (clipped, never `display: none`). The key hint went with
+    # the running count keep their icon and number. The key hint went with
     # the Commands button's own chip: it is a row of the ⋯ now, keys beside it
     # (L-ui-modernisation-6975).
-    block = SHELL[SHELL.index("@media (max-width: 1023.98px) {") :]
-    block = block[: block.index("\n}\n")]
     # INBOX 618: Agent, Guide and Find are icons at every width now
     # (tests/test_bars_618.py), so only the two counts' words go here.
-    for selector in (
-        "#status-reminders > span:not(:first-child)",
-        "#status-activity > span:not(:first-child)",
-    ):
-        assert selector in block, selector
-    hidden = block[block.index("#status-activity > span:not(:first-child) {") :]
-    hidden = hidden[: hidden.index("}")]
-    assert "clip-path: inset(50%);" in hidden and "display: none" not in hidden
+    for selector in ("#status-reminders > span:not(:first-child)", "#status-activity > span:not(:first-child)"):
+        words = _declared(selector, "(max-width: 1023.98px)")
+        assert (words.get("position"), words.get("width"), words.get("overflow")) == ("absolute", "1px", "hidden"), (selector, words)
+        for rules in (words, _declared(selector)):
+            assert rules.get("display") != "none" and rules.get("visibility") != "hidden", (selector, rules)

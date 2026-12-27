@@ -140,7 +140,8 @@ def test_a_library_cards_menu_rows_are_built_on_its_first_open():
     # L-general-673: the card holds the stub opener (`kebabMenu(null)`) and `rowMenu`; the grid's one click listener
     # fills the stub in place, rows and all, on the first press (L-ui-modernisation-1367: the opener keeps its node).
     library = frontend_text("library.js")
-    assert "const stub = kebabMenu(null, label);" in library
+    #: Source text: the stub is what keeps the rows unbuilt until the first press; one action gets a button of its own.
+    assert ": kebabMenu(null, label);" in library
     assert "stub.rowMenu = { items: actions, ariaLabel: label };" in library
     wire = library[library.index("libraryCard.records = new WeakMap();") :][:1200]
     assert "kebabMenu.fill(menu, rec.actions, rec.label).press();" in wire

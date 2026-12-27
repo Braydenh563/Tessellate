@@ -68,5 +68,5 @@ def test_the_card_hands_every_long_note_to_the_measurement():
     assert "if (!entry.content_truncated) noteClampFit.observe(content);" not in body
     assert "content.wholeWords = entry.content_truncated ? entry.word_count : 0; noteClampFit.observe(content);" in body
     # The whole text, once read, is measured again, and so is a card folded back.
-    assert body.count("noteClampRefit(content)") == 2
+    assert body.count("noteClampRefit(content);") == 2
     assert "clipped = false; content.wholeWords = 0;" in body

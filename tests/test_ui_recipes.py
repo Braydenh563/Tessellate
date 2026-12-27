@@ -5709,14 +5709,8 @@ def test_the_no_model_notice_is_one_row_on_the_notice_recipe() -> None:
     status = app_js_text()
     start = status.index("function renderAiOfflineNotice(")
     body = status[start : status.index("\n}\n", start)]
-    order = [
-        body.index('setLabel(container, "ph:plugs")'),
-        body.index("container.append(text, link)"),
-        body.index("container.append(close)"),
-    ]
-    assert order == sorted(order), "the row's order is icon, sentence, button, close"
+    assert 'setLabel(container, "ph:plugs")' in body  # the row's order is run in tests/test_ui_1017b.py
     assert 'text.className = "ai-offline-text"' in body
-    assert "detail" in body and "link.title" in body, "the long half lives in the button's title"
 
     #: Every container draws the recipe's box, so none keeps a private one.
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
@@ -5748,8 +5742,8 @@ def test_the_no_model_notice_is_one_row_on_the_notice_recipe() -> None:
     phone = re.search(r"@media \(max-width: 599\.98px\) \{\s*\.ai-offline-note\.notice \{(.*?)\n  \}(.*?)\n\}\n", css, re.S)
     assert phone and "display: grid" in phone.group(1), "under 600px (599.98px) the row is a grid"
     assert re.search(r"\.icon-only\) \{[^}]*grid-area: 2 / 2", phone.group(2)), "the button sits under the sentence"
-    assert re.search(r"\.ai-offline-note > \.icon-only \{[^}]*grid-area: 1 / 3", phone.group(2)), (
-        "the close stays at the end of the first row on a phone"
+    assert re.search(r"\.ai-offline-note > \.notice-end \{[^}]*grid-area: 2 / 3", phone.group(2)), (
+        "the eye and the close sit beside the button, so the sentence has the whole first row"
     )
 
 
@@ -7009,21 +7003,26 @@ def test_a_live_view_mark_reveals_per_span() -> None:
     One rule (`docLiveSpanTouched`), named in DESIGN.md's recipe index; the
     line-wide reveal survives only as the code fence's block rule, and the
     Guide has a topic for it. The browser half is scratchpad/ui-sweeps/cm-reveal.js.
+    Source text: for the recipe index row and the one definition; the reveal itself is run.
     """
     index_rows = [line for line in design_text().splitlines() if line.startswith("|") and "`docLiveSpanTouched(" in line]
     assert index_rows, "the span rule is not in the recipe index"
     js = ROOT / "frontend" / "js"
     defined = [p.name for p in js.glob("*.js") if "function docLiveSpanTouched(" in p.read_text(encoding="utf-8")]
     assert defined == ["documents-live-table.js"], f"the span rule is defined in {defined}; one recipe, one place"
-    #: The build's own two rules, run on "alpha **one** beta" with the caret in "beta": a span stays rendered, a block reveals.
+    #: The build's own two rules, run on "alpha **one** beta" (the span is 6 to 13) as the caret moves.
     build = (js / "documents-cm.js").read_text(encoding="utf-8")
     rules = "\n".join(re.search(rf"^ *const {name} = \([^)]*\) =>[^;]*;", build, re.M)[0] for name in ("rangeRevealed", "blockRevealed"))
     stands = """
-    const probe = (from, to) => docLiveSpanTouched([{ from: 16, to: 16 }], from, to);
+    let caret;
+    const probe = (from, to) => docLiveSpanTouched([{ from: caret, to: caret }], from, to);
     const touched = probe, doc = { lineAt: () => ({ from: 0, to: 18 }) };
     """
-    seen = run(js_function("documents-live-table.js", "docLiveSpanTouched"), stands, rules + " return [rangeRevealed(6, 13), blockRevealed(6, 13)];")
-    assert seen == [False, True]
+    seen = run(js_function("documents-live-table.js", "docLiveSpanTouched"), stands, rules + """
+    return [16, 14, 13, 9, 6, 5].map((at) => ((caret = at), [rangeRevealed(6, 13), blockRevealed(6, 13)]));
+    """)
+    #: In "beta" or one past the closing marks the span stays rendered and only the block reveals; in or beside it, both.
+    assert seen == [[False, True], [False, True], [True, True], [True, True], [True, True], [False, True]]
     assert any(t["id"] == "live-view-marks" for t in help_chat.HELP_TOPICS)
 
 
@@ -9344,14 +9343,6 @@ def test_a_settings_jump_row_never_comes_before_its_pane_dock() -> None:
         if nav >= 0 and dock >= 0 and nav < dock:
             early.append(name)
     assert not early, early
-
-
-def test_the_no_model_banner_action_is_one_control_pushed_to_the_banner_end() -> None:
-    """L-ui-modernisation-472: the Connect split took the notice's grow rule (measured 480px wide at 1440, label
-    mid-pill, 6px short of the close only by luck of the text); it is `flex: none` at the end of the row."""
-    css = (ROOT / "frontend" / "css" / "offline-split-lazy.css").read_text(encoding="utf-8")
-    rule = css.split(".ai-offline-note.notice > .ai-offline-split {", 1)[1].split("}", 1)[0]
-    assert "flex: none;" in rule and "margin-inline-start: auto;" in rule
 
 
 def test_the_no_model_banners_say_no_model_is_needed() -> None:
