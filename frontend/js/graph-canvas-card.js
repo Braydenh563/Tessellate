@@ -494,7 +494,7 @@
     }
     return (
       `${node.preview}\n[${node.category}] · ${nounCount(links, "connection")}` +
-      `${node.access_count ? ` · used ${node.access_count}×` : ""}` +
+      `${node.access_count ? ` · ${nounCount(node.access_count, "view")}` : ""}` +
       gcTooltipMatches(node, s)
     );
   }

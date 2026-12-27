@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Sidebar: Most used says "12 views" where it said "×12", and the graph's tooltip uses the same word.
 - Notifications: the bell counts each due reminder once. The "9 reminders are due" popup was filed beside their rows and counted again.
 - Reminders: a reminder for a debt or a promise that a later note says is done ("Paid Priyanka the $45 today") says so on its row, with Tick it.
 - Fixed: a press on a day of the Timeline's strip opens it again, and a picture whose uses could not all be checked opens its menu again.
