@@ -27,6 +27,11 @@
     return path(`M${pts.join(" L")} Z`, fill, line);
   };
   const heart = (x, y, r, fill, line) => path(`M${x} ${y + r} C${x - 2.4 * r} ${y - r * 0.4} ${x - r * 0.8} ${y - r * 1.9} ${x} ${y - r * 0.5} C${x + r * 0.8} ${y - r * 1.9} ${x + 2.4 * r} ${y - r * 0.4} ${x} ${y + r} Z`, fill, line);
+  //: A biscuit, whole or with the bite out of the side the lips were on.
+  const biscuit = (x, y, bitten) =>
+    (bitten ? path(`M${x - 5} ${y - 4} a6.4 6.4 0 1 1 0 8 q3 -1 1.6 -3.2 q2 -1.6 0 -3 q0.4 -2 -1.6 -1.8 Z`, "#d99a5b", "#8a5a2b")
+      : circle(x, y, 6.4, "#d99a5b", "#8a5a2b") + circle(x - 3, y - 1.6, 1.1, "#5a3720", "#5a3720"))
+    + circle(x + 2.4, y + 2, 1.1, "#5a3720", "#5a3720") + circle(x + 2.2, y - 2.8, 1, "#5a3720", "#5a3720");
   const steam = (x, y) => stroke(`M${x} ${y} q-2.4 -3 0 -6 q2.4 -3 0 -6`, "#c3c8d2", 1.3);
   const puff = (x, y, r) => circle(x, y, r, "#eef1f6", "#aeb6c6");
   const note = (x, y, fill = "#6c5ce7") => oval(x, y, 2.6, 2, fill, "#3b2f8a") + stroke(`M${x + 2.3} ${y} V${y - 9} q3 1 4 3.5`, "#3b2f8a", 1.3);
@@ -42,10 +47,13 @@
   //: should look in the pose. `arms` turns each shoulder (degrees, left then right) as the act holds them; `legs`
   //: marks an act only a figure with legs can do; `face` the mood it starts with; `paws` draws raised arms reaching
   //: where a stubby arm cannot (rubbing eyes, hugging itself); `empty` puts down what the figure carries; `eyes` is drawn about the middle of its eyes, wherever
-  //: this figure's are; `tail` marks an act only a figure with a tail can do. `nmd-floor` things stand on the ground.
+  //: this figure's are; `lift` is what one long arm brings to the lips, drawn where the lips are, in place of the stubby one (the cup and the
+  //: biscuit went up and down beside the cheek); `tail` marks an act only a figure with a tail can do. `nmd-floor` things stand on the ground.
   const DOINGS = {
     tea: {
       empty: true,
+      lift: (x, y) => box(x - 5, y - 5, 10, 10, 2.4, "#fdf8ec", "#8a6d4a") + path(`M${x + 5} ${y - 2.4} q4.6 0 4.6 2.6 q0 2.8 -4.6 2.8`, "none", "#8a6d4a")
+        + g("nmd-hot nmd-hot1", steam(x - 1.5, y - 7)) + g("nmd-hot nmd-hot2", steam(x + 2, y - 8)),
       arms: [10, -112],
       face: "happy",
       back: g("nmd-floor", box(-4, 80, 13, 10, 4, "#7fb3d5", "#3f6e8e") + stroke("M9 82 q6 -1 6 -6", "#3f6e8e", 2) + path("M-4 82 q-5 0 -5 4 q0 3 5 3", "none", "#3f6e8e") + oval(2.5, 80, 5, 1.8, "#a9d2ea", "#3f6e8e") + circle(2.5, 77.4, 1.6, "#f5c518", "#8a6d00")),
@@ -123,7 +131,7 @@
     },
     sneeze: {
       arms: [24, -24],
-      face: "calm",
+      face: "surprised",
       front: g("nmd-achoo", puff(30, 48, 3.4) + puff(20, 52, 4.4) + puff(42, 52, 4) + puff(31, 56, 2.6)) + g("nmd-bang", stroke("M8 36 l-7 2 M9 44 l-6 5 M56 36 l7 2 M55 44 l6 5", "#8c93a8", 1.6)),
     },
     hiccup: {
@@ -164,6 +172,7 @@
     snack: {
       arms: [6, -112],
       face: "happy",
+      lift: (x, y) => g("nmd-cookie nmd-c1", biscuit(x, y, false)) + g("nmd-cookie nmd-c2", biscuit(x, y, true)),
       armR: g("nmd-cookie nmd-c1", circle(55, 43, 7, "#d99a5b", "#8a5a2b") + circle(52.5, 41, 1.2, "#5a3720", "#5a3720") + circle(57, 45, 1.2, "#5a3720", "#5a3720") + circle(57.5, 39.5, 1, "#5a3720", "#5a3720")) + g("nmd-cookie nmd-c2", path("M55 36 a7 7 0 1 0 7 7 q-3 1 -3 -2 q-4 1 -4 -5 Z", "#d99a5b", "#8a5a2b") + circle(52.5, 41, 1.2, "#5a3720", "#5a3720") + circle(57, 47, 1.2, "#5a3720", "#5a3720")),
       front: g("nmd-crumbs", circle(49, 52, 1.2, "#d99a5b", "#8a5a2b") + circle(55, 54, 1, "#d99a5b", "#8a5a2b") + circle(45, 55, 0.9, "#d99a5b", "#8a5a2b")) + g("nmd-yum", heart(62, 26, 3.2, "#f7a1b5", "#b0456a")),
     },
@@ -357,6 +366,14 @@
     }).join("");
   }
 
+  //: One arm that brings a thing to the lips: long enough to get there, turned out beside the face between sips (the sheet's `nmd-lift`),
+  //: with the thing in it turned back by as much, so a cup stays level.
+  function liftArm(thing, { coat, line }, [lx, rx, y]) {
+    const [x, at] = [(lx + rx) / 2, y + 11.5];
+    const d = `M50.5 56 Q57 ${at + 9} ${x + 7} ${at + 3}`;
+    return g("nmd-lift", stroke(d, line, 9.2) + stroke(d, coat, 6) + circle(x + 7.5, at + 3, 4, coat, line) + g("nmd-level", thing(x + 2, at), `${x + 6} ${at + 2}`), "50.5 56");
+  }
+
   //: One layer's parts as their own boxes, each with its shapes in a small picture: an animated SVG group is laid out
   //: and painted on the main thread every frame, a box with a picture in it is the compositor's (avatars-mark.js).
   function boxes(source, view, into) {
@@ -446,13 +463,18 @@
     held("l", act, spec, arms[0], grip, full[0]);
     held("r", act, spec, arms[1], grip, full[1]);
     let front = spec.front || "";
-    if (spec.paws || spec.eyes) {
+    if (spec.paws || spec.eyes || spec.lift) {
       const eyes = mark.querySelector(".nm-eyes");
       const [x, y, w, h] = eyes ? unitsOf(eyes) : [16, 20, 32, 12];
       if (spec.eyes) front = spec.eyes(Math.round(x + w / 2), Math.round(y + h / 2)) + front;
       const eyesAt = () => [+(x + w * 0.28).toFixed(1), +(x + w * 0.72).toFixed(1), +(y + h / 2).toFixed(1)];
       //: A kind whose one "arm" is its tail has no paws to raise.
-      if (spec.paws && !mark.querySelector(".nmc-tailarm")) front = pawArms(spec.paws, tintFor(buddy.dataset.seed || ""), eyesAt()) + front;
+      const paws = !mark.querySelector(".nmc-tailarm");
+      if (spec.lift && paws) {
+        front = liftArm(spec.lift, tintFor(buddy.dataset.seed || ""), eyesAt()) + front;
+        arms[1]?.classList.add(`nmd-lifts-${act}`);
+      }
+      if (spec.paws && paws) front = pawArms(spec.paws, tintFor(buddy.dataset.seed || ""), eyesAt()) + front;
     }
     if (front) layer("front", act, front, [0, 0, 64, 92], null, mark);
   }
