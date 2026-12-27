@@ -284,6 +284,7 @@
       // lines here and four in the dashboard's own widget, which is how the two
       // came to disagree about what to call a map's objects.
       const count = document.createElement("span");
+      count.className = "library-card-fact";
       count.textContent = mapCountLabel(board);
       meta.appendChild(count);
       //: **When it last changed**, which every other Library card says and this

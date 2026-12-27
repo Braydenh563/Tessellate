@@ -225,10 +225,13 @@
   //: pane's hand-over, the saved views) sees the shape it always read. A
   //: node that carries its keys (`/graph/local`, an entity, a tag) is left as
   //: it came.
-  function graphFill(data) {
-    //: The whole answer, before the legend and the other filters take notes off the map: the search counts what they hid (L-graph-70).
+  function graphWhole(data) {
     graphLate.fullNodes = data?.nodes || [];
     graphLate.fullEdges = data?.edges || []; // the map's own are fewer: a filter, or a drawing still under way
+  }
+  function graphFill(data) {
+    //: The whole answer, before the legend and the other filters take notes off the map: the search counts what they hid (L-graph-70).
+    graphWhole(data);
     for (const n of graphLate.fullNodes) {
       if (n.kind && n.kind !== "note") continue;
       n.kind ??= "note";
@@ -252,7 +255,7 @@
       e.link_type ??= null;
       e.two_way ??= false;
     }
-    if (data) graphLate.filled?.(data); // a design that draws the map its own way too
+    graphLate.filled?.(data); // a design that draws the map its own way too
     return data;
   }
 
@@ -476,10 +479,8 @@
       // kept reopening the note it was grown from, that was Space/Enter, on
       // every keystroke, being read as "open the currently keyboard-selected
       // node" instead of being typed. Any real text field wins outright.
-      const typingTarget =
-        ["INPUT", "TEXTAREA", "SELECT"].includes(event.target?.tagName) || event.target?.closest?.(".blend-ground") || //: the blend's own ground answers the same keys
-        event.target?.isContentEditable;
-      if (typingTarget) return;
+      //: The new look's own ground answers the same keys itself.
+      if (event.target?.matches?.("input, textarea, select, [contenteditable], .blend-ground, .blend-ground *")) return;
       //: A button inside a popup (Private, Add to map) keeps its own Space and Enter (INBOX 1736: the map ate them to open a note).
       if (event.target?.closest?.(".graph-popup")) return;
       if (!graphNodesRef?.length) return;

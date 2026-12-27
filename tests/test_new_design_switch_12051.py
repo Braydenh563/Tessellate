@@ -1,4 +1,6 @@
-"""The new design has a switch in the app: the owner could not find it, and the desktop window has no address bar to
+"""Source text: what the switch does ends in a page read again, which no test page can follow.
+
+The new design has a switch in the app: the owner could not find it, and the desktop window has no address bar to
 type `?design=blend` into (L-ui-modernisation-12051)."""
 
 import re
@@ -24,7 +26,7 @@ def test_a_press_keeps_the_choice_and_reads_the_page_again_without_the_address_d
     pressed = wired[wired.index('wire("design-toggle")') :]
     #: Kept at the press: a pane's Reset sets several rows in one go, before the page goes.
     assert pressed.index('prefs.set("design"') < pressed.index("afterFrames(() => prefs.design(") < pressed.index("\n  });")
-    body = _js("prefs.js")
+    body = _js("status-late.js")
     body = body[body.index("prefs.design = ") :]
     kept, dropped, reload = (body.index(word) for word in ('prefs.set("design"', 'searchParams.delete("design")', "location.reload()"))
     assert kept < dropped < reload
@@ -33,7 +35,7 @@ def test_a_press_keeps_the_choice_and_reads_the_page_again_without_the_address_d
 def test_the_new_design_says_what_it_is_once_with_the_way_back():
     said = _js("blend.js")
     said = said[said.index('sessionStorage.removeItem("design-new")') :]
-    assert '["Old design", () => prefs.design("now")]' in said[:400]
+    assert '["Old design", () => lazyScript("/js/status-late.js").then(() => prefs.design("now"))]' in said[:400]
 
 
 def test_it_can_be_found_and_put_back():

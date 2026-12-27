@@ -551,7 +551,7 @@
     if (reminderComposeBusy) return;
     reminderComposeBusy = true;
     try {
-      await reminderComposeAddOnce();
+      (await reminderComposeLines()) || (await reminderComposeAddOnce());
     } finally {
       reminderComposeBusy = false;
     }
@@ -562,14 +562,19 @@
     return $("reminder-compose").dataset.dueByHand ? slots : qaAssume(slots);
   }
 
-  async function reminderComposeAddOnce() {
-    reminderFormClear();
+  //: Several lines that each name a time are a reminder each, as in the sentence box.
+  async function reminderComposeLines() {
     const box = $("reminder-text");
-    let text = box.value.trim();
     const problem = $("reminder-form-error");
-    //: Several lines that each name a time are a reminder each, as in the sentence box.
-    if (/\n\s*\S/.test(text) && (await quickLines.add(box, problem, reminderComposeDone))) return problem.classList.toggle("hidden", !problem.textContent);
-    text = text.replace(/\s+/g, " ");
+    reminderFormClear();
+    if (!/\n\s*\S/.test(box.value.trim()) || !(await quickLines.add(box, problem, reminderComposeDone))) return false;
+    problem.classList.toggle("hidden", !problem.textContent);
+    return true;
+  }
+
+  async function reminderComposeAddOnce() {
+    const box = $("reminder-text");
+    let text = box.value.trim().replace(/\s+/g, " ");
     let due = $("reminder-due").value;
     let recurring = $("reminder-recurring").value;
     const slots = text ? await qaFormSlots(await quickAddSlots(box).catch(() => null)) : null;

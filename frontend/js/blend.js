@@ -12,7 +12,7 @@ const blend = {
       openReminders().catch(() => []),
     ]).then(([entries, reminders]) => {
       const notes = entries.filter((e) => !e.is_draft && !e.is_private && !e.is_board && e.created_at)
-        .map((e) => ({ id: e.id, name: blend.name(e), subject: e.category || "Unfiled", at: parseServerTime(e.created_at), pinned: e.pinned, to: (e.links || []).map((l) => l.entry_id), text: e.content }))
+        .map((e) => ({ id: e.id, name: blend.name(e), subject: e.category || "Uncategorised", at: parseServerTime(e.created_at), pinned: e.pinned, to: (e.links || []).map((l) => l.entry_id), text: e.content }))
         .sort((a, b) => a.at - b.at);
       const byId = new Map(notes.map((n) => [n.id, n]));
       const due = reminders.filter((r) => !r.done && r.due_at)
@@ -168,6 +168,12 @@ blend.fold = (icon, word, rows, name) => {
   row.addEventListener("click", (e) => e.stopPropagation());
   return fold;
 };
+//: A list of choices is that sheet too; one inside a window, a sheet or a menu stays with its box.
+blend.choices = (menu, opener, label) => {
+  if (!window.matchMedia(PHONE_ACTION_SHEET).matches || opener.closest("[role='dialog'], [role='menu'], .dock-menu-list, .doc-dock-menu-list")) return false;
+  openKebabSheet(menu, opener, label);
+  return true;
+};
 blend.tucks = () => {
   const help = "Help with this page";
   blend.tuck($("dash-more"), document.querySelector("#dash-customise button"), "sliders-horizontal", "Customise the dashboard", true);
@@ -203,24 +209,10 @@ blend.untuck = () => {
   const chats = document.querySelector("#chat-sidebar-view .kebab-opener[data-was]");
   if (chats) chats.querySelector("i").className = "ph ph-sort-descending", delete chats.dataset.was;
 };
-//: **The bar says where you are and the ways to see it; at its end stand one ⋯, one Find and one main button.** What
-//: looks through a page stands at the head of the page, always top left. Nothing is made here: each page's own controls
-//: are set in these places, and go home when the window is a phone.
-blend.bar = (line) => {
-  const here = blend.el("div", "blend-here");
-  const tools = blend.el("div", "blend-tools");
-  const set = (slot, key, ...nodes) => {
-    const group = blend.el("div");
-    group.dataset.of = key;
-    slot.append(group);
-    group.append(...nodes.filter(Boolean).map(blend.borrow));
-    return group;
-  };
-  const show = (key) => {
-    for (const slot of [here, tools]) for (const group of slot.children) group.classList.toggle("is-here", group.dataset.of === key);
-  };
+//: A page's own bar as one menu: what each of its parts becomes there.
+blend.asMenu = {
   //: The page's one menu: its own where it has one, else one like it.
-  const menuOf = (dock) => {
+  menuOf(dock) {
     const own = dock.querySelector("#timeline-options-menu, .dock-actions > .dock-more") || (dock.dataset.dockName === "timeline" && $("timeline-options-menu"));
     if (own) {
       //: Timeline's says "Options" in a word: here it is the same sign as every page's.
@@ -232,18 +224,18 @@ blend.bar = (line) => {
     const more = blend.el("details", "doc-dock-menu dock-menu dock-more is-made", blend.el("summary", "ghost small icon-only doc-dock-menu-btn", blend.el("i", "ph ph-dots-three")), blend.el("div", "doc-dock-menu-list dock-menu-list"));
     more.firstChild.title = more.firstChild.ariaLabel = "More";
     return more;
-  };
+  },
   //: A button in words is a row of the menu, never a neighbour of pictures.
-  const row = (list, b) => {
+  row(list, b) {
     const last = list.querySelector(".blend-ask-help");
     if (last) last.before(blend.borrow(b)); else list.append(blend.borrow(b));
     if (b.id === "library-docs-today") b.append(blend.el("span", "is-made", "'s document"));
     b.dataset.was = b.className;
     b.className = `doc-dock-menu-item${b.classList.contains("hidden") ? " hidden" : ""}`;
     if (!b.textContent.trim()) b.append(blend.el("span", "is-made", ` ${b.ariaLabel || b.title}`));
-  };
+  },
   //: In a menu a choice says what it chooses, on the line above it.
-  const said = (list) => {
+  said(list) {
     for (const s of list.querySelectorAll("select")) {
       if (s.closest(".dock-menu-section")?.querySelector(".dock-menu-label")) continue;
       const word = (s.ariaLabel || s.title).replace(/^(Sort|Group) .*/, "$1 by").replace(/^Which (\w+) to show$/, "Show");
@@ -251,31 +243,70 @@ blend.bar = (line) => {
       label.ariaHidden = "true"; // the choice has its own name
       (s.closest(".select-shell") || s).before(label);
     }
-  };
+  },
   //: How a page of the Library is shown is two words, the one it opens with first.
-  const listed = (list) => {
+  listed(list) {
     if (!list) return;
     const both = list.parentElement;
     both.append(list);
     both.parentElement.prepend(both);
     list.title = list.ariaLabel = "List";
     for (const b of both.children) if (!b.textContent.trim()) b.classList.remove("icon-only"), b.append(blend.el("span", "is-made", b.ariaLabel));
-  };
-  const folded = (views, list) => {
+  },
+  folded(views, list) {
     if (views.children.length) list.prepend(blend.borrow(views));
     views.classList.add("dock-arrange-folded");
-  };
+  },
   //: "What is this page?" is the menu's last row; the button it presses stands unseen on the menu's opener.
-  const helped = (help, list, group) => {
+  helped(help, list, group) {
     list.append(blend.button("question ph-lead", "Help with this page", () => setTimeout(() => help.click()), "doc-dock-menu-item blend-ask-help"));
     group.append(blend.borrow(help));
     help.classList.add("is-under");
-  };
+  },
   //: What stands on the line from a page's own bar: on a phone and in Notes its menu's way in alone.
-  const lead = (own, part, views, help, more) => {
+  lead(own, part, views, help, more) {
     if (own) return [part("dock-nav")];
     const ways = !views ? [] : [...views.children].filter((n) => n !== more);
     return [...[...(part("dock-identity")?.children || [])].filter((n) => n !== help), ...ways];
+  },
+};
+//: **On a phone a page is looked through from one place on every page**: the sign beside "...", which opens the page's own
+//: field on a line under its name, and puts it away again once it is left empty.
+blend.looking = () => {
+  const look = blend.button("magnifying-glass", "", () => {
+    const dock = look.dock;
+    if (!dock.classList.toggle("is-looking")) return look.ariaExpanded = "false";
+    look.ariaExpanded = "true";
+    dock.querySelector(".dock-find input").focus();
+  }, "ghost small icon-only blend-look");
+  look.title = look.ariaLabel = "Search this page";
+  document.addEventListener("focusout", ({ target }) => {
+    const find = target.closest?.(".is-looking > .dock-find");
+    if (find) setTimeout(() => find.contains(document.activeElement) || find.querySelector("details[open]") || look.matches(":active") || (find.parentElement.classList.remove("is-looking"), (look.ariaExpanded = "false")), 200);
+  });
+  look.at = (box, dock) => {
+    look.dock = dock;
+    look.hidden = !box;
+    if (box) box.placeholder = `Search ${dock.dataset.dockName.replace(/^library-?/, "") || "library"}`;
+  };
+  return look;
+};
+//: **The bar says where you are and the ways to see it; at its end stand one ⋯, one Find and one main button.** What
+//: looks through a page stands at the head of the page, always top left. Nothing is made here: each page's own controls
+//: are set in these places, and go home when the window is a phone.
+blend.bar = (line) => {
+  const { menuOf, row, said, listed, folded, helped, lead } = blend.asMenu;
+  const here = blend.el("div", "blend-here");
+  const tools = blend.el("div", "blend-tools");
+  const set = (slot, key, ...nodes) => {
+    const group = blend.el("div");
+    group.dataset.of = key;
+    slot.append(group);
+    group.append(...nodes.filter(Boolean).map(blend.borrow));
+    return group;
+  };
+  const show = (key) => {
+    for (const slot of [here, tools]) for (const group of slot.children) group.classList.toggle("is-here", group.dataset.of === key);
   };
   const take = (dock, tab) => {
     const key = dock.dataset.dockName;
@@ -314,24 +345,7 @@ blend.bar = (line) => {
   blend.watch(tools, { childList: true, subtree: true }, () => {
     for (const b of tools.querySelectorAll(":scope > div > button:not(.graph-help-toggle)")) row(b.parentElement.querySelector(".dock-menu-list"), b);
   });
-  //: **On a phone a page is looked through from one place on every page**: the sign beside "...", which opens the page's own
-  //: field on a line under its name, and puts it away again once it is left empty.
-  const look = blend.button("magnifying-glass", "", () => {
-    const dock = look.dock;
-    if (!dock.classList.toggle("is-looking")) return look.ariaExpanded = "false";
-    look.ariaExpanded = "true";
-    dock.querySelector(".dock-find input").focus();
-  }, "ghost small icon-only blend-look");
-  look.title = look.ariaLabel = "Search this page";
-  document.addEventListener("focusout", ({ target }) => {
-    const find = target.closest?.(".is-looking > .dock-find");
-    if (find) setTimeout(() => find.contains(document.activeElement) || find.querySelector("details[open]") || look.matches(":active") || (find.parentElement.classList.remove("is-looking"), (look.ariaExpanded = "false")), 200);
-  });
-  const looks = (box, dock) => {
-    look.dock = dock;
-    look.hidden = !box;
-    if (box) box.placeholder = `Search ${dock.dataset.dockName.replace(/^library-?/, "") || "library"}`;
-  };
+  const look = blend.looking();
   const chosen = (tabs) => document.querySelector(`#${tabs} > .active`)?.getAttribute("aria-controls");
   const barOf = (tab, phone) => {
     const section = chosen("notes-subtabs");
@@ -374,7 +388,7 @@ blend.bar = (line) => {
       if (tab === "timeline") blend.timeline?.place(here);
       if (tab === "graph") blend.graph?.place(here);
       //: One word for looking through a page, and the page's own name after it.
-      looks(phone && dock?.querySelector(".dock-search input"), dock);
+      look.at(phone && dock?.querySelector(".dock-search input"), dock);
       line.dataset.of = dock?.dataset.bar || "";
     },
   };
@@ -388,6 +402,31 @@ blend.quick = (row, rule) => {
 //: that pair needs a wider window.
 window.blendAsked = 120;
 window.blendPair = "(min-width: 1100px)";
+//: The one thing a page makes stands at the box's end; where it has none, that is a note.
+blend.makes = (here, main, own) => {
+  const at = document.querySelector(blend.main[here] || "none");
+  const node = at?.closest(".menu-wrap, .split-button, .doc-dock-menu") || at;
+  if (node && node.parentElement !== main) main.append(blend.borrow(node)), node.classList.remove("dock-fab");
+  if (node) node.dataset.main = here; // Images and Files share one Upload
+  const mine = [...main.children].some((k) => k.dataset.main === here);
+  for (const kid of main.children) kid.classList.toggle("is-here", kid.dataset.main === here || (kid === own && !mine));
+  return node;
+};
+//: A phone's title is what you are in: the subject you chose, the chat you opened, else the page.
+blend.titled = (title) => {
+  if (blend.wide.matches) return;
+  const tab = document.body.dataset.tab;
+  //: A chat named by its first question says it there; the bar takes it over once that has gone under it.
+  const own = tab === "chat" && !$("chat-title").classList.contains("is-said") ? $("chat-title") : null;
+  const page = tab === "chat" && !$("chat-private-mark").hidden ? "Private chat" : document.querySelector("#tab-bar > .active .tab-label")?.textContent || "Settings";
+  const name = own?.textContent.trim();
+  title.textContent = name && !["Chat", "New chat"].includes(name) ? name : page;
+};
+//: A day's page nobody wrote in: its date is not the title of the next note.
+blend.undated = ({ target }) => {
+  const named = $("entry-title");
+  if (target.closest('[aria-controls="capture"]') && !$("entry-content")?.value.trim() && /^\d{4}-\d\d-\d\d$/.test(named?.value || "")) named.value = "";
+};
 blend.shell = () => {
   if (blend.shell.on) return;
   blend.shell.on = true;
@@ -406,12 +445,8 @@ blend.shell = () => {
   const parts = blend.el("div", "blend-parts");
   const busy = blend.el("div", "blend-busy");
   const foot = blend.el("div", "blend-foot");
+  $("notes-subtabs")?.addEventListener("click", blend.undated);
   //: Where a page has nothing of its own to make, the button writes; your Quick access is behind the box's plus.
-  //: A day's page nobody wrote in: its date is not the title of the next note.
-  $("notes-subtabs")?.addEventListener("click", ({ target }) => {
-    const named = $("entry-title");
-    if (target.closest('[aria-controls="capture"]') && !$("entry-content")?.value.trim() && /^\d{4}-\d\d-\d\d$/.test(named?.value || "")) named.value = "";
-  });
   const own = blend.button("pencil-simple", "Write", () => blend.one.open(), "blend-new");
   main.append(own);
   const more = blend.button("dots-three", "More", () => blend.more(more));
@@ -427,16 +462,6 @@ blend.shell = () => {
   const side = blend.side();
   const bar = blend.bar(line);
   const part = blend.wall.parts();
-  //: The one thing a page makes stands at the box's end; where it has none, that is a note.
-  const makes = (here) => {
-    const at = document.querySelector(blend.main[here] || "none");
-    const node = at?.closest(".menu-wrap, .split-button, .doc-dock-menu") || at;
-    if (node && node.parentElement !== main) main.append(blend.borrow(node)), node.classList.remove("dock-fab");
-    if (node) node.dataset.main = here; // Images and Files share one Upload
-    const mine = [...main.children].some((k) => k.dataset.main === here);
-    for (const kid of main.children) kid.classList.toggle("is-here", kid.dataset.main === here || (kid === own && !mine));
-    return node;
-  };
   blend.shell.place = () => {
     const tab = document.body.dataset.tab;
     title.textContent = document.querySelector("#tab-bar > .active .tab-label")?.textContent || "Settings";
@@ -453,7 +478,7 @@ blend.shell = () => {
     main.classList.toggle("is-quiet", blend.own.includes(section));
     //: A page that is a box to write in needs no second one over it.
     one.classList.toggle("is-away", ["ask", "capture"].includes(section));
-    const node = makes(blend.main[section] ? section : tab);
+    const node = blend.makes(blend.main[section] ? section : tab, main, own);
     //: What writes at the foot of its own page is that page's box; on a phone the two never stand on each other.
     document.documentElement.toggleAttribute("data-boxless", blend.own.includes(section) || tab === "chat" || (tab === "library" && document.documentElement.hasAttribute("data-board")));
     part.draw();
@@ -467,16 +492,7 @@ blend.shell = () => {
     document.documentElement.style.setProperty("--line-end", `${one.offsetWidth + 32}px`);
   };
   blend.shell.phoneHead = blend.phoneHead();
-  //: A phone's title is what you are in: the subject you chose, the chat you opened, else the page.
-  blend.shell.named = () => {
-    if (blend.wide.matches) return;
-    const tab = document.body.dataset.tab;
-    //: A chat named by its first question says it there; the bar takes it over once that has gone under it.
-    const own = tab === "chat" && !$("chat-title").classList.contains("is-said") ? $("chat-title") : null;
-    const page = tab === "chat" && !$("chat-private-mark").hidden ? "Private chat" : document.querySelector("#tab-bar > .active .tab-label")?.textContent || "Settings";
-    const name = own?.textContent.trim();
-    title.textContent = name && !["Chat", "New chat"].includes(name) ? name : page;
-  };
+  blend.shell.named = () => blend.titled(title);
   blend.shell.fit = () => {
     const wide = blend.wide.matches;
     blend.giveBack();
@@ -773,18 +789,40 @@ blend.one = () => {
   const box = SURFACES.get("finder");
   if (!box.done) box.after.unshift(blend.one.dress);
 };
-blend.one.dress = () => {
-  const overlay = $("finder-overlay");
-  const card = overlay.querySelector(".finder-card");
-  const old = $("finder-input");
+blend.one.field = (old) => {
   const field = blend.el("textarea", old.className);
   for (const a of old.attributes) if (a.name !== "type") field.setAttribute(a.name, a.value);
   field.rows = 1;
   field.placeholder = "Write, find or ask";
   old.replaceWith(field);
-  const acts = blend.el("div", "blend-one-acts");
-  acts.setAttribute("role", "group");
-  acts.setAttribute("aria-label", "What to do with these words");
+  return field;
+};
+blend.one.words = (does, run) => Object.entries(does).map(([name, [word]]) => {
+  const b = blend.el("button", "blend-word", word);
+  b.type = "button";
+  b.dataset.does = name;
+  if (name === "note") b.replaceChildren("Keep", blend.el("span", "", " as a note"));
+  b.addEventListener("click", () => run(name));
+  return b;
+});
+//: What the words are for, while none of the four has been chosen.
+blend.one.guess = (text, day) => {
+  if (/\?$/.test(text)) return "ask";
+  if (/^remind me\b/i.test(text) || day) return "remind";
+  return text.split(/\s+/).length > 6 || text.includes("\n") ? "note" : "find";
+};
+//: A note in the results wears its subject.
+blend.one.coloured = () => blend.watch($("finder-results"), { childList: true }, () => {
+  for (const row of $("finder-results").querySelectorAll('.finder-row[data-obj^="note:"]:not([style])')) {
+    const note = allEntries.find((e) => `note:${e.id}` === row.dataset.obj);
+    row.style.setProperty("--subject", categoryDotColour(note?.category || ""));
+  }
+});
+blend.one.dress = () => {
+  const overlay = $("finder-overlay");
+  const card = overlay.querySelector(".finder-card");
+  const field = blend.one.field($("finder-input"));
+  const acts = Object.assign(blend.el("div", "blend-one-acts"), { role: "group", ariaLabel: "What to do with these words" });
   const does = { remind: ["Remind me", blend.one.remind], note: ["Keep as a note", blend.one.keep], ask: ["Ask", blend.one.ask], find: ["Find", null] };
   let kind = "find";
   let chosen = "";
@@ -802,20 +840,12 @@ blend.one.dress = () => {
       toast(error.message, true);
     }
   };
-  for (const [name, [word]] of Object.entries(does)) {
-    const b = blend.el("button", "blend-word", word);
-    b.type = "button";
-    b.dataset.does = name;
-    if (name === "note") b.replaceChildren("Keep", blend.el("span", "", " as a note"));
-    b.addEventListener("click", () => run(name));
-    acts.append(b);
-  }
   const here = blend.el("button", "blend-one-here");
   here.type = "button";
   const more = blend.button("plus", "Something else", () => blend.menu(more, blend.quick), "blend-one-more");
   more.setAttribute("aria-haspopup", "menu");
   more.title = more.ariaLabel = "Something else that can be new";
-  acts.append(more);
+  acts.append(...blend.one.words(does, run), more);
   const light = (name) => {
     card.dataset.lit = kind = name;
     field.placeholder = name === "remind" ? "Remind me to" : blend.says.any;
@@ -830,17 +860,11 @@ blend.one.dress = () => {
     here.hidden = !act || !text || !(["find", "remind"].includes(kind) || (icon === "plus" && kind === "note")) || text.startsWith(">");
     if (act) here.replaceChildren(blend.el("i", `ph ph-${icon}`), word), (here.act = act);
   };
-  const guess = (text, day) => {
-    if (chosen) return chosen;
-    if (/\?$/.test(text)) return "ask";
-    if (/^remind me\b/i.test(text) || day) return "remind";
-    return text.split(/\s+/).length > 6 || text.includes("\n") ? "note" : "find";
-  };
   const typed = () => {
     const text = field.value.trim();
     if (!text) chosen = blend.one.starts || "";
     card.classList.toggle("is-empty", !text && !["remind", "ask"].includes(chosen));
-    light(guess(text));
+    light(chosen || blend.one.guess(text));
     kind === "note" ? prefs.set("boxDraft", field.value) : prefs.remove("boxDraft");
     clearTimeout(read);
     read = text.includes(" ") && !text.startsWith(">") && setTimeout(dated, 200);
@@ -852,7 +876,7 @@ blend.one.dress = () => {
     const words = field.value;
     const slots = await quickAddSlots(field).catch(() => null);
     //: What the box has already worked out (a timer, a sum) is its own row, not a reminder.
-    if (slots?.due && field.value === words && !finderState.view?.rows.some((row) => row.told)) light(guess(words.trim(), true));
+    if (slots?.due && field.value === words && !finderState.view?.rows.some((row) => row.told)) light(chosen || blend.one.guess(words.trim(), true));
   };
   field.addEventListener("input", typed);
   //: An arrow into the list means the row, whatever the words were; otherwise Enter is the lit word.
@@ -882,13 +906,7 @@ blend.one.dress = () => {
   overlay.dataset.says = "new ask remind";
   //: The line about the results keeps what is done with a search: sort it, save it, read how it works.
   card.querySelector(".finder-countline").append($("finder-save"), card.querySelector('[aria-controls="finder-help"]'));
-  //: A note in the results wears its subject.
-  blend.watch($("finder-results"), { childList: true }, () => {
-    for (const row of $("finder-results").querySelectorAll('.finder-row[data-obj^="note:"]:not([style])')) {
-      const note = allEntries.find((e) => `note:${e.id}` === row.dataset.obj);
-      row.style.setProperty("--subject", categoryDotColour(note?.category || ""));
-    }
-  });
+  blend.one.coloured();
   const shown = () => {
     const open = !overlay.classList.contains("hidden");
     $("blend-find")?.setAttribute("aria-expanded", String(open));
@@ -1248,7 +1266,7 @@ blend.day = (entry) => {
   return day;
 };
 blend.where = (entry) => {
-  const where = blend.el("button", "blend-where", blend.el("i", "blend-hex"), entry.category || "Unfiled");
+  const where = blend.el("button", "blend-where", blend.el("i", "blend-hex"), entry.category || "Uncategorised");
   where.type = "button";
   where.title = "Show its notes";
   where.style.setProperty("--subject", categoryDotColour(entry.category || ""));
@@ -1838,6 +1856,7 @@ blend.start = () => {
   if (typeof whenScriptsLoaded !== "function" || !blend.days) return setTimeout(blend.start, 30);
   return whenScriptsLoaded().then(() => {
     blend.days();
+    enhanceSelect.sheet = blend.choices;
     blend.arrive();
     blend.watch(document.body, { attributes: true, attributeFilter: ["data-tab"] }, () => blend.arrive());
     blend.keys();
@@ -1851,7 +1870,7 @@ blend.start = () => {
     //: Said once, on the page the switch opens: what this is, and the way back in one press.
     if (!sessionStorage.getItem("design-new")) return;
     sessionStorage.removeItem("design-new");
-    toast("This is the new design. Your notes and tools are all here.", "info", { action: ["Old design", () => prefs.design("now")] });
+    toast("This is the new design. Your notes and tools are all here.", "info", { action: ["Old design", () => lazyScript("/js/status-late.js").then(() => prefs.design("now"))] });
   });
 };
 blend.start();

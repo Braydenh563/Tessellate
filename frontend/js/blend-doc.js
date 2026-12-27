@@ -95,7 +95,7 @@
   let on = null;
   //: A name takes as many lines as its width gives it, so it is measured again whenever the width is another.
   let across = 0;
-  const tall = new ResizeObserver(() => resizeNextFrame({ read: () => [head.offsetHeight, name.clientWidth], write: ([h, w]) => (on && (on.style.paddingTop = `${h}px`), w && w !== across && ((across = w), fit()), placed()) }));
+  const tall = { read: () => [head.offsetHeight, name.clientWidth], write: ([h, w]) => (on && (on.style.paddingTop = `${h}px`), w && w !== across && ((across = w), fit()), placed()) };
   const seat = () => {
     const host = rides();
     if (on && on !== host) on.style.paddingTop = "";
@@ -425,9 +425,9 @@
         document.addEventListener("doc-shown", () => (mirror(), offer(), deep(), afterFrames(seat, 2)));
         for (const type of ["doc-saved", "doc-made"]) document.addEventListener(type, mirror);
         blend.watch(remarks, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] }, placed);
-        tall.observe(head);
+        observeSize(head, tall, true);
         document.addEventListener("doc-margin", placed);
-        new ResizeObserver(placed).observe(panes);
+        observeSize(panes, { write: placed });
         lay();
       }
       mirror();

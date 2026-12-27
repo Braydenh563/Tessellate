@@ -31,7 +31,7 @@
   const tip = blend.el("div", "blend-ground-tip", blend.el("b", ""), blend.el("span", ""));
   names.ariaHidden = tip.ariaHidden = "true"; // the svg says it: `say`
   ground.append(svg, names, tip);
-  const subject = (n) => (n.category && n.category !== "Uncategorised" ? n.category : "Unfiled");
+  const subject = (n) => n.category || "Uncategorised";
   const hex = (name) => {
     const mark = blend.el("i", "blend-hex");
     mark.style.setProperty("--subject", categoryDotColour(name));
@@ -194,16 +194,17 @@
       const s = share < 0.5 ? 4 * share ** 3 : 1 - (2 - 2 * share) ** 3 / 2;
       for (const { t, to, was } of steps) t.shape.setAttribute("points", share < 1 ? to.map((v, i) => (was[i] + (v - was[i]) * s).toFixed(1)).join(" ") : to.join(" "));
     };
-    let frame = 0;
-    const step = (now) => {
-      const share = Math.min(1, Math.max(0, (now - began) / 480));
+    let ended = false;
+    const step = () => {
+      if (ended) return;
+      const share = Math.min(1, Math.max(0, (performance.now() - began) / 480));
       place(share);
-      if (share < 1) frame = requestAnimationFrame(step); else over_();
+      if (share < 1) afterFrames(step, 1); else over_();
     };
-    const over_ = () => (cancelAnimationFrame(frame), (state.walking = null), ground.classList.remove("is-walking"));
+    const over_ = () => ((ended = true), (state.walking = null), ground.classList.remove("is-walking"));
     state.walking = { end: over_ }; // stopped where it is, so the next walk starts from there
     place(0);
-    frame = requestAnimationFrame(step);
+    afterFrames(step, 1);
   };
   //: Where a view opens: the whole, or its top left at the size it is read at.
   const opened_ = (m, { start = 1, x0 = 0 }) => d3.zoomIdentity.translate(m.x * (1 - start) - x0 * start, m.y * (1 - start)).scale(start);
@@ -555,7 +556,7 @@
 
   // --- the app's own, told about the land -------------------------------------------------------------------------------
   /* eslint-disable no-func-assign */
-  graphLate.filled = keep;
+  graphLate.filled = (data) => data && keep(data);
   const zoomed = graphZoomBy;
   graphZoomBy = (factor) => (isLand() ? graphGlide(view, zoom, "scaleBy", [factor], 200) : zoomed(factor));
   //: What the map's own drawing has out of view is not what is on screen here.
@@ -642,7 +643,7 @@
     const help = $("graph-help-panel");
     for (const line of help?.querySelectorAll("p, li") || []) line.lastChild.data = line.lastChild.data.replace(/\b(a bigger )?dot(s?)\b/g, "$1tile$2");
     for (const id of ["graph-toggle-group", "graph-colour"]) $(id).addEventListener("change", () => resizeNextFrame({ write: sync }));
-    new ResizeObserver(() => resizeNextFrame({ write: draw })).observe(ground);
+    observeSize(ground, { write: draw }, true);
     blend.watch(document.documentElement, { attributes: true, attributeFilter: ["data-mode"] }, () => isLand() && draw());
     blend.one.here.graph = ["Light these on the graph", (text) => {
       const field = $("graph-search");

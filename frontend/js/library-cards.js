@@ -190,6 +190,7 @@ function libraryCard(item) {
   const when = document.createElement("span");
   when.className = "library-card-when";
   libraryCard.when(when, item);
+  detail.classList.add("library-card-fact");
   foot.append(detail, when);
   card.appendChild(foot);
 

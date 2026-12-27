@@ -363,17 +363,6 @@ prefs.rootPx = () => {
   return was.px;
 };
 
-//: **From one design to the other.** They are two sets of files (theme-boot.js), so the page is read again, at an address
-//: that names neither: `?design=` there would win over the switch.
-prefs.design = (to) => {
-  prefs.set("design", to);
-  if (to === "blend") sessionStorage.setItem("design-new", "1"); // said once on the page it opens (blend.js)
-  const url = new URL(location.href);
-  url.searchParams.delete("design");
-  if (url.href !== location.href) history.replaceState(history.state, "", url);
-  location.reload();
-};
-
 //: `fn` once `count` animation frames have passed: the first has painted what was just changed. The one frame loop for
 //: "after it has drawn" (tests/test_frontend_wake_sources.py counts them). **Here, with the first file both pages load**
 //: (ledger L744): the desk companion's page loads avatars.js and atlas.js, which call it after every mood change, but

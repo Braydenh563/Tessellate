@@ -38,7 +38,7 @@
   const lay = async () => {
     const { notes, due } = await blend.read();
     const tally = new Map();
-    for (const n of notes) if (n.subject !== "Unfiled") tally.set(n.subject, (tally.get(n.subject) || 0) + 1);
+    for (const n of notes) if (n.subject !== "Uncategorised") tally.set(n.subject, (tally.get(n.subject) || 0) + 1);
     state.subjects = [...tally].sort((a, b) => b[1] - a[1]).slice(0, MOST).map(([name]) => name);
     state.due = due;
     lines();
@@ -87,7 +87,7 @@
   const dress = (li, row) => {
     //: A reminder has no subject of its own: it stands on its note's.
     const subject = row.kind === "reminder" ? state.due.find((r) => String(r.id) === String(row.id))?.subject : row.category;
-    const known = subject && subject !== "Uncategorised" && subject !== "Unfiled";
+    const known = subject && subject !== "Uncategorised";
     const lane = state.subjects.indexOf(subject);
     li.classList.toggle("has-subject", Boolean(known));
     if (known) li.style.setProperty("--subject", categoryDotColour(subject));
@@ -107,7 +107,8 @@
     const said = `Now, ${clock(new Date())}`;
     if (rule.lastChild.textContent !== said) rule.lastChild.textContent = said;
   };
-  setInterval(() => document.visibilityState === "visible" && document.body.dataset.tab === "timeline" && tick(), 15e3);
+  //: On the one clock every ticking display shares, while Timeline is the page.
+  const clocked = () => (document.body.dataset.tab === "timeline" ? tick() : secondTick.remove(clocked));
 
   // --- going somewhere ---------------------------------------------------------------------------------------------------
   const rowOf = (key) => timelineRowByKey(key);
@@ -228,7 +229,7 @@
     const now = new Date();
     const mine = notes.filter((n) => n.at.getFullYear() === state.of);
     const tally = new Map();
-    for (const n of mine) if (n.subject !== "Unfiled") tally.set(n.subject, (tally.get(n.subject) || 0) + 1);
+    for (const n of mine) if (n.subject !== "Uncategorised") tally.set(n.subject, (tally.get(n.subject) || 0) + 1);
     const thisYear = state.of === now.getFullYear();
     return {
       mine, tally, thisYear,
@@ -410,11 +411,12 @@
       field.dispatchEvent(new Event("input", { bubbles: true }));
       setTimeout(() => ($("timeline-scroll").scrollTop = 0), 400);
     }];
-    new ResizeObserver(() => state.year && resizeNextFrame({ write: river })).observe(body.parentElement);
+    observeSize(body.parentElement, { write: () => state.year && river() }, true);
   };
   blend.timeline = {
     arrive() {
       wire();
+      secondTick.add(clocked);
       blend.shell.place();
       blend.read().then(({ notes }) => (state.years = notes.map((n) => n.at.getFullYear())));
       lay().then(() => (sync(), state.year || (timelineViewMode() === "feed" && toNow())));

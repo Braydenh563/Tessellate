@@ -1,35 +1,7 @@
 // The blended design's Reminders and Timeline (design/blend/system.md, "Days"), after blend.js: what is coming stands large
 // and near, what is far stands small, each in its subject's colour, with its time in a column of its own. The rows, their
 // menus and what a press does are the app's.
-blend.days = () => {
-  const LISTS = { open: "To do", still: "Still open", done: "Done", all: "All" };
-  const still = () => !$("still-open").classList.contains("hidden");
-  const words = blend.el("div", "blend-words");
-  words.role = "group";
-  words.ariaLabel = "Which list";
-  for (const [key, word] of Object.entries(LISTS)) {
-    const b = blend.el("button", "", blend.el("span", "", word));
-    b.type = "button";
-    b.dataset.list = key;
-    words.append(b);
-  }
-  words.addEventListener("click", ({ target }) => {
-    const key = target.closest("button")?.dataset.list;
-    if (key === "still") return $("still-open-tab").click();
-    if (!key) return;
-    if (still()) $("reminders-list-tab").click();
-    $("reminder-filter").querySelector(`[data-filter="${key}"]`).click();
-  });
-  //: One line of words for the page's lists; the app's own two rows of them are what a press here presses.
-  const read = () => {
-    const on = still() ? "still" : $("reminder-filter").querySelector(".active")?.dataset.filter;
-    for (const b of words.children) b.ariaPressed = String(b.dataset.list === on);
-    const count = $("still-open-tab").textContent.replace(/\D/g, "");
-    const said = words.querySelector('[data-list="still"]');
-    said.querySelector("small")?.remove();
-    if (count) said.append(blend.el("small", "", count));
-  };
-
+(() => {
   //: When, in a column: the clock under a heading that names the day, the weekday this week, else the date.
   const whenShort = (at, timed = true) => {
     const clock = at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
@@ -72,35 +44,20 @@ blend.days = () => {
     sourced(li);
     blend.read().then(({ byId }) => colour(li, byId.get(date.entry_id)?.subject));
   };
-  const drawn = reminderItem;
-  reminderItem = Object.assign((reminder, label) => dress(drawn(reminder, label), reminder, label), drawn); // eslint-disable-line no-func-assign
-
   //: The days of the small calendar wear what falls on them, three at the most.
-  blend.dots = (day, rows) => blend.read().then(({ byId }) => {
-    const dots = blend.el("span", "blend-dots");
-    dots.ariaHidden = "true";
+  const dots = (day, rows) => blend.read().then(({ byId }) => {
+    const row_ = blend.el("span", "blend-dots");
+    row_.ariaHidden = "true";
     for (const row of rows.slice(0, 3)) {
       const dot = blend.el("i", "");
       colour(dot, byId.get(row.entry_id)?.subject);
-      dots.append(dot);
+      row_.append(dot);
     }
-    day.append(dots);
+    day.append(row_);
   });
-
-  onSurface("reminders", () => {
-    //: The form is the sheet New reminder opens, at every width: what fills it in opens it.
-    lazyScript("/js/shell-reminders-late.js").then(() => {
-      const reveal = revealReminderMore;
-      revealReminderMore = () => (reveal(), openReminderCompose()); // eslint-disable-line no-func-assign
-    });
-    for (const id of ["reminders-views", "reminder-filter"]) blend.watch($(id), { attributes: true, attributeFilter: ["class", "aria-selected"], childList: true, subtree: true }, read);
-    blend.watch($("still-open"), { attributes: true, attributeFilter: ["class"] }, () => blend.shell.place());
-    blend.watch($("still-open-groups"), { childList: true }, () => blend.read().then(({ notes }) => {
-      const named = new Map(notes.map((n) => [n.name, n.subject]));
-      for (const row of $("still-open-groups").querySelectorAll(".open-row")) colour(row, named.get((row.querySelector(".open-note") || row.querySelector(".open-what")).textContent.trim()));
-    }));
-    //: **One form.** The sentence is its first field, and every setting is under it: the box reads a day out of the words
-    //: and several lines as several reminders, so there is no short way to go back to (`quickAddAttach`, quickadd.js).
+  //: **One form.** The sentence is its first field, and every setting is under it: the box reads a day out of the words
+  //: and several lines as several reminders, so there is no short way to go back to (`quickAddAttach`, quickadd.js).
+  const oneForm = () => {
     $("reminder-more").open = true;
     const words_ = $("reminder-text");
     words_.placeholder = $("reminder-magic").placeholder;
@@ -137,39 +94,88 @@ blend.days = () => {
     const foot = blend.el("div", "blend-end");
     $("reminder-add").before(foot);
     foot.append(keep, $("reminder-add"));
-    //: They come after the list does, all at once.
-    blend.watch($("reminder-groups"), { childList: true }, () => {
-      const box = $("dates-ahead");
-      if (!box || box.querySelector(".blend-at")) return;
-      [...box.querySelectorAll("li")].forEach((li, i) => dressNoted(li, appState.get("datesNoted")[i]));
-    });
-    //: Once one row is chosen, a press on any other chooses it too, its box included: nothing is ticked off by mistake.
-    $("reminder-groups").addEventListener("click", (event) => {
-      const li = event.target.closest("li[data-id]");
-      if (!li || !document.querySelector("#reminder-list-card .row-selectbar:not(.hidden)")) return;
-      event.preventDefault();
-      event.stopPropagation();
-      document.dispatchEvent(new CustomEvent("rows:select", { detail: li }));
-    }, true);
-    read();
-    loadReminders();
-  });
-
-  const aside = blend.el("p", "blend-aside", "Loose ends from all your notes. Tick one here and its note says so too.");
-  blend.reminders = {
-    page: () => (still() ? "#still-open" : "#reminder-list-card"),
-    //: On the line beside its name's place, or at the head of a phone's page.
-    place(here) {
-      if (blend.wide.matches) {
-        const line = here.querySelector(":scope > .is-here");
-        const kind = $("still-open-kind").closest(".select-shell");
-        line?.prepend(words);
-        if (kind && still()) words.after(kind);
-        $("still-open").after(aside);
-      }
-      else $("tab-reminders").prepend(words);
-      blend.tuck($("reminders-more-menu"), $("reminder-filter").querySelector('[data-filter="all"]'), "list-bullets", "All, with what is done", true);
-      read();
-    },
   };
-};
+
+  blend.days = () => {
+    blend.dots = dots;
+    const LISTS = { open: "To do", still: "Still open", done: "Done", all: "All" };
+    const still = () => !$("still-open").classList.contains("hidden");
+    const words = blend.el("div", "blend-words");
+    words.role = "group";
+    words.ariaLabel = "Which list";
+    for (const [key, word] of Object.entries(LISTS)) {
+      const b = blend.el("button", "", blend.el("span", "", word));
+      b.type = "button";
+      b.dataset.list = key;
+      words.append(b);
+    }
+    words.addEventListener("click", ({ target }) => {
+      const key = target.closest("button")?.dataset.list;
+      if (key === "still") return $("still-open-tab").click();
+      if (!key) return;
+      if (still()) $("reminders-list-tab").click();
+      $("reminder-filter").querySelector(`[data-filter="${key}"]`).click();
+    });
+    //: One line of words for the page's lists; the app's own two rows of them are what a press here presses.
+    const read = () => {
+      const on = still() ? "still" : $("reminder-filter").querySelector(".active")?.dataset.filter;
+      for (const b of words.children) b.ariaPressed = String(b.dataset.list === on);
+      const count = $("still-open-tab").textContent.replace(/\D/g, "");
+      const said = words.querySelector('[data-list="still"]');
+      said.querySelector("small")?.remove();
+      if (count) said.append(blend.el("small", "", count));
+    };
+
+    const drawn = reminderItem;
+    reminderItem = Object.assign((reminder, label) => dress(drawn(reminder, label), reminder, label), drawn); // eslint-disable-line no-func-assign
+
+    onSurface("reminders", () => {
+      //: The form is the sheet New reminder opens, at every width: what fills it in opens it.
+      lazyScript("/js/shell-reminders-late.js").then(() => {
+        const reveal = revealReminderMore;
+        revealReminderMore = () => (reveal(), openReminderCompose()); // eslint-disable-line no-func-assign
+      });
+      for (const id of ["reminders-views", "reminder-filter"]) blend.watch($(id), { attributes: true, attributeFilter: ["class", "aria-selected"], childList: true, subtree: true }, read);
+      blend.watch($("still-open"), { attributes: true, attributeFilter: ["class"] }, () => blend.shell.place());
+      blend.watch($("still-open-groups"), { childList: true }, () => blend.read().then(({ notes }) => {
+        const named = new Map(notes.map((n) => [n.name, n.subject]));
+        for (const row of $("still-open-groups").querySelectorAll(".open-row")) colour(row, named.get((row.querySelector(".open-note") || row.querySelector(".open-what")).textContent.trim()));
+      }));
+      oneForm();
+      //: They come after the list does, all at once.
+      blend.watch($("reminder-groups"), { childList: true }, () => {
+        const box = $("dates-ahead");
+        if (!box || box.querySelector(".blend-at")) return;
+        [...box.querySelectorAll("li")].forEach((li, i) => dressNoted(li, appState.get("datesNoted")[i]));
+      });
+      //: Once one row is chosen, a press on any other chooses it too, its box included: nothing is ticked off by mistake.
+      $("reminder-groups").addEventListener("click", (event) => {
+        const li = event.target.closest("li[data-id]");
+        if (!li || !document.querySelector("#reminder-list-card .row-selectbar:not(.hidden)")) return;
+        event.preventDefault();
+        event.stopPropagation();
+        document.dispatchEvent(new CustomEvent("rows:select", { detail: li }));
+      }, true);
+      read();
+      loadReminders();
+    });
+
+    const aside = blend.el("p", "blend-aside", "Loose ends from all your notes. Tick one here and its note says so too.");
+    blend.reminders = {
+      page: () => (still() ? "#still-open" : "#reminder-list-card"),
+      //: On the line beside its name's place, or at the head of a phone's page.
+      place(here) {
+        if (blend.wide.matches) {
+          const line = here.querySelector(":scope > .is-here");
+          const kind = $("still-open-kind").closest(".select-shell");
+          line?.prepend(words);
+          if (kind && still()) words.after(kind);
+          $("still-open").after(aside);
+        }
+        else $("tab-reminders").prepend(words);
+        blend.tuck($("reminders-more-menu"), $("reminder-filter").querySelector('[data-filter="all"]'), "list-bullets", "All, with what is done", true);
+        read();
+      },
+    };
+  };
+})();
