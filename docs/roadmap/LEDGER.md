@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 1 | 0 | 0 | 7 | 1 |
 | chat | 0 | 18 | 4 | 1 | 21 | 22 |
 | whiteboard | 0 | 4 | 0 | 0 | 2 | 4 |
-| documents | 0 | 5 | 0 | 0 | 2 | 5 |
+| documents | 0 | 6 | 0 | 0 | 2 | 6 |
 | mindmap | 0 | 1 | 0 | 0 | 7 | 1 |
 | ui-modernisation | 0 | 15 | 2 | 0 | 21 | 17 |
 | timeline | 0 | 3 | 0 | 0 | 3 | 3 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
 | general | 0 | 46 | 9 | 0 | 16 | 55 |
-| all | 0 | 95 | 18 | 1 | 96 | 113 |
+| all | 0 | 96 | 18 | 1 | 96 | 114 |
 
 ## Dispatch
 
@@ -91,6 +91,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-10902** `documents` open, S: The word suggestion popup stays open over a table cell while the next cell is typed in. From blind testers, w-citethree 2026-12-27. Evidence: documents-complete.js; type in a cell, Tab, type on
 - [ ] **L-documents-10903** `documents` open, S: Read Pandoc's bracket of several sources, [@a; @b], as one citation. From blind testers, w-citethree 2026-12-27. Evidence: cite-engine.js MARK and core/citations.py take one key a bracket; neighbours [@a][@b] already share one mark
 - [ ] **L-documents-10904** `documents` open, S: The Can't reach Tessellate banner covers the document's toolbar at 390, so nothing can be exported offline until it is dismissed. From blind testers, w-citethree 2026-12-27. Evidence: tester at 390 x 844, offline: quote, Edit, Read and the menu are under it
+- [ ] **L-documents-9100** `documents` open, M: A Word file with tracked changes loses its pictures on import. From hub A, driving docs42d.js, 2026-12-27. Evidence: src/tessellate/core/docview.py docx_to_markdown reads no w:drawing; docWordImport hands a file with tracked changes over as upload; docs42d.js 'the import keeps ... the picture' fails until it is built, everything else in it passes. The browser's half stores pictures through docWordUploadPicture
 
 ## mindmap
 - [ ] **L-mindmap-36** `mindmap` blocked-hardware, M: Map pick-up at 500 topics under 50 ms: trace recalc and hit tests on the first move. From BACKLOG audit 2026-12-19, BL-11-14, area performance, impact 2. Evidence: Measured 72 to 92 ms after two attempts; L-mindmap-26 not open Traced 2026-12-20 (500 topics, unthrottled): single pick-up median 116 ms, branch 61 ms; first move about 56 ms main thread: d3 handler 19 ms (wbMapEdgeContext 3.2, rigidEdge 2.4 to 5, querySelectorAll 4, getBoundingClientRect 2.6), drag hit test forcing 14.4 ms (style 3, layout 3, prepaint 7), paint 6, layerize 6.6, commit 6; will-change: translate on #wb-html-layer made no difference. Worker graph9 2026-12-21: not attempted; needs a measured 4x trace loop with repeated failed attempts behind it, and no change was made (boot bytes at 0 headroom unchanged). Worker graph10 2026-12-21: not reached (context limit after the graph and boot traces); no change. Worker graph11 2026-12-21: mapperf booked the hover onto the topic with the press and first move (hover 14 to 23 ms at 500 topics, 1x); now its own step, as the pan's is. After: branch pick-up 37 to 49 ms over 5 runs (under 50); the first single pick-up 47 to 111 ms (median 70), the first drag after the open, so first-use costs (cold code, first style of the drag classes, idle warms) land in it. Press plus first move profiled: JS about 25 ms, none over 4 ms (wbMapBranchDragOrigin 9.6 incl. wbCaptureBulkMoveOrigin 8.6, wbMapEdgeContext 3.7); the rest is hit tests (9 ms traced), style, prepaint and paint of the 500-topic DOM. Next: trace the first single pick-up against a second one on the same board to name the first-use cost. Worker visual2 2026-12-21: at 500 topics 1x after the L-mindmap-49 cuts, pick-up drag 118/108 ms, branch 55/63 (2 runs); a trace of the drag's first step has main thread 70 ms: JS 20, Layerize 20, LayoutView::HitTest 13, paint 6, style 5. The JS is no longer the bulk; the layerize and hit test of 500 topics are the renderer's, measured on a software raster here, so the under-50 ms target needs a reading on the owner's hardware. Checked 2026-12-21 (w-hw-rest): not doable here; it needs a real GPU raster; Chromium here is software-rasterised (drawImage and layerize cost differ by an order), so a number measured here cannot decide the row. Needs: a computer with a real GPU: record picking up a topic on a 500-topic map (target 50 ms).

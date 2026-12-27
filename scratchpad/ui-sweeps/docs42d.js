@@ -34,9 +34,14 @@ const MD = "# Plan\n\nSome **bold** and *slanted* words with [a link](https://ex
     if (!saved) return { saved: false };
     const file = new File([saved.blob], saved.name);
     const t1 = performance.now();
-    const back = await docWordImport(file);
+    let back = await docWordImport(file);
+    //: Tracked changes go to the server, as the Library's import sends them.
+    if (back.upload) {
+      const form = new FormData(); form.append("file", back.upload, saved.name);
+      back = await apiJson("/documents/import", { method: "POST", headers: authHeaders(), body: form });
+    }
     const importMs = Math.round(performance.now() - t1);
-    const html = (await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() })).value;
+    await lazyScript("/vendor/mammoth/mammoth.browser.min.js"); const html = (await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() })).value;
     const raw = new Uint8Array(await saved.blob.arrayBuffer());
     let bin = ""; for (const b of raw) bin += String.fromCharCode(b);
     return { b64: btoa(bin), saved: true, name: saved.name, bytes: saved.blob.size, exportMs, importMs, md: back.content, title: back.title, tags: ["h1", "strong", "em", "ul", "table", "a"].filter((t) => html.includes(`<${t}`)) };

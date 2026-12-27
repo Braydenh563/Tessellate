@@ -219,6 +219,10 @@ _DOCX_SAFE_LINK = re.compile(r"^(https?://|mailto:)", re.IGNORECASE)
 #: Faces that mean "this is code": a run in one is inline code, a paragraph
 #: of nothing else is a line of a code block.
 _DOCX_MONO = {"consolas", "courier new", "courier", "menlo", "monaco", "cascadia code", "cascadia mono", "source code pro", "lucida console"}
+#: The styles that mean code whatever face they are set in: ours ("Code", "Code js"), Word's and pandoc's
+#: (`DOC_WORD_STYLE_MAP` in documents-word.js is the browser's half).
+_DOCX_CODE_BLOCK = re.compile(r"(?:Code|Source ?Code|HTML ?Preformatted)(?:[ _-]?(?!Char)([a-z]{1,8}))?")
+_DOCX_CODE_RUNS = {"CodeChar", "VerbatimChar", "HTMLCode"}
 
 
 def _docx_part(archive: zipfile.ZipFile, name: str, parse) -> object | None:
@@ -303,7 +307,8 @@ def _docx_is_mono(run) -> bool:  # noqa: ANN001
     props = run.find(f"{_W}rPr")
     fonts = props.find(f"{_W}rFonts") if props is not None else None
     face = (fonts.get(f"{_W}ascii") or fonts.get(f"{_W}hAnsi") or "") if fonts is not None else ""
-    return face.lower() in _DOCX_MONO
+    style = props.find(f"{_W}rStyle") if props is not None else None
+    return face.lower() in _DOCX_MONO or (style is not None and style.get(f"{_W}val") in _DOCX_CODE_RUNS)
 
 
 def _docx_flag(props, name: str) -> bool:  # noqa: ANN001
@@ -437,6 +442,9 @@ def _docx_paragraph(node, kinds: dict, links: dict[str, str]) -> tuple[str, str]
     #: Every run, empty ones too: a blank line inside a code block is a
     #: paragraph holding one empty run in the code face.
     runs = list(node.iter(f"{_W}r"))
+    coded = _DOCX_CODE_BLOCK.fullmatch(style)
+    if coded:
+        return "".join(_docx_run_text(run, False, raw=True) for run in runs), f"code {coded[1] or ''}".strip()
     if runs and all(_docx_is_mono(run) for run in runs) and num is None and not style.startswith(("Heading", "List")):
         #: Every run in a code face: a line of a code block, as it was.
         return "".join(_docx_run_text(run, False, raw=True) for run in runs), "code"
@@ -497,10 +505,10 @@ class _DocxLines:
         self._gap()
         self.lines.extend(rows + [""])
 
-    def code(self, text: str) -> None:
+    def code(self, text: str, lang: str = "") -> None:
         if not self.in_code:
             self._gap()
-            self.lines.append("```")
+            self.lines.append(f"```{lang}")
             self.in_code = True
         self.lines.append(text)
 
@@ -568,12 +576,12 @@ def docx_to_markdown(path: Path) -> str:
         if block.tag not in (f"{_W}tbl", f"{_W}p"):
             continue
         text, kind = _docx_paragraph(block, kinds, links) if block.tag == f"{_W}p" else ("", "table")
-        if kind != "code":
+        if not kind.startswith("code"):
             out.leave_code()
         if kind == "table":
             out.table(_docx_table(block, links))
-        elif kind == "code":
-            out.code(text)
+        elif kind.startswith("code"):
+            out.code(text, kind[5:])
         elif kind == "blank":
             out.blank()
         elif kind == "list":
