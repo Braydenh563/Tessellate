@@ -95,7 +95,6 @@ claude/w-reds-1226 11100
 claude/w-composer6-1226 11200
 claude/w-moved-1226 11250
 claude/w-readers2-1226 11300
-claude/w-win13-1226 11350
 claude/w-reliable3-1226 11450
 claude/w-harness4-1226 11400
 claude/w-lifetimes2-1226 11500
@@ -108,3 +107,5 @@ claude/w-win14-1226 11650
 claude/w-reds2-1226 11700
 claude/w-lifetimes3-1226 11750
 claude/w-ci5-1226 11800
+claude/w-win15-1226 11850
+claude/w-readers3-1226 11900
