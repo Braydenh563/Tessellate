@@ -135,6 +135,8 @@
       renderDashboardGreeting();
       //: Drawn first, then on to the next step: the field that held the focus is gone (audit 1222, it fell to the page).
       await renderFirstSteps(host);
+      //: Only a focus nobody has: Alt+N during the save had the quick note pulled from under the typing.
+      if (document.activeElement && document.activeElement !== document.body && !host.contains(document.activeElement)) return;
       (host.querySelector("button.start-step:not(.is-done)") || host.querySelector("button"))?.focus({ preventScroll: true });
     });
     return form;
