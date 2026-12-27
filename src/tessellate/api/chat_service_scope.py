@@ -65,10 +65,13 @@ def _cited_scope(req: _StreamRequest, follow) -> list[int]:  # noqa: ANN001
     objects = ((req.history or [{}])[-1].get("objects") or []) if req.history else []
     if not objects or req.body.note_ids or (follow is not None and follow.kind != "pronoun") or not composer_dialogue.refers_back(req.question):
         return []
-    label = str(objects[0]).strip().lower()
-    rows = visible_notes.holding(req.session, label, limit=25)
-    ids = [row.id for row in rows if _turn_label(row.content).lower() == label][:1]
+    ids = _labelled(req, str(objects[0]).strip().lower())
     return [] if follow is not None and _names_another(req, follow.question, ids) else ids
+
+
+def _labelled(req: _StreamRequest, label: str) -> list[int]:
+    """The one visible note whose label is `label`, or none."""
+    return [row.id for row in visible_notes.holding(req.session, label, limit=25) if _turn_label(row.content).lower() == label][:1]
 
 
 def _names_another(req: _StreamRequest, question: str, ids: list[int]) -> bool:
