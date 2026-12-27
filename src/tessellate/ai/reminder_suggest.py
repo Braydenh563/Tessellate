@@ -18,6 +18,7 @@ import re
 from datetime import datetime, timedelta
 
 from tessellate.ai import recognise, reminder_parser
+from tessellate.ai.recognise_repeats import says_repeat
 from tessellate.core import ring_times
 from tessellate.core.sentence_end import SENTENCE_END
 
@@ -44,7 +45,8 @@ _BARE_HEAD = re.compile(
 _IMPERATIVE = re.compile(
     r"^(?:call|ring|phone|text|email|message|buy|get|book|pay|send|submit|renew|take|bring|pick up|drop off|order|"
     r"cancel|schedule|return|water|finish|write|clean|fix|check|visit|post|print|pack|prepare|register|sign|"
-    r"reply|file|collect|charge|back up|feed|cook|wash|tidy|organise|organize|plan|apply|update|review)\b",
+    r"reply|file|collect|charge|back up|feed|cook|wash|tidy|organise|organize|plan|apply|update|review|plant|sow|prune|mow|put|empty|hang|"
+    r"replace|refill|top up|defrost|wrap|hand in|hand back|chase|confirm|sort|scan|upload|download|ask|tell|draft|invoice)\b",
     re.IGNORECASE,
 )
 #: A dated fact is a thing to be there for: "exam on 24 november at 9am", "the plumber is coming thursday".
@@ -89,6 +91,47 @@ def intends(sentence: str) -> bool:
     return not _NEGATED.search(_FORGET.sub("", sentence))
 
 
+#: Somebody's habit, a rule with no turn to be ready for, or something over.
+_SOMEBODY = re.compile(
+    r"\b(?:i|we|he|she|they|it|you)(?:['\u2019]\w+)?\b|^(?:my |our )?(?:mum|mom|dad|everyone|everybody|people|someone|nobody)\b(?!['\u2019]s)",
+    re.IGNORECASE)
+_NO_TURN = re.compile(r"\b(?:used to|no longer|stopped|cancelled|canceled|closed|shut|not|never|n['\u2019]t|except|nearly|almost)\b", re.IGNORECASE)
+
+
+def _is_no_plan(sentence: str) -> bool:
+    """A question, what is over or called off, and what somebody else does are nothing to be reminded of. "Don't forget"
+    is a nudge and no refusal."""
+    plain = _FORGET.sub("", sentence)
+    if plain.endswith("?") or _QUESTION_FIRST.match(plain) or _NO_TURN.search(plain) or over(plain):
+        return True
+    return bool(_SOMEBODY.search(plain)) and not intends(plain)
+
+
+def _turn(spans: list) -> bool | None:
+    """Whether the repeat these spans state says its time of day; None when they state none, or none with a day to start on."""
+    turn = next((span for span in spans if span.kind == "recurrence"), None)
+    if turn is None or not (says_repeat(turn.text) or "BYMONTHDAY=" in turn.value or "of" in turn.text.split()):
+        return None
+    clock = "BYHOUR=" in turn.value or any(span.kind in ("time", "datetime") for span in spans)
+    dated = "BYDAY=" in turn.value or "BYMONTHDAY=" in turn.value or any(span.kind == "date" for span in spans)
+    return clock if clock or dated else None
+
+
+def comes_round(sentence: str, now: datetime) -> tuple[dict, bool] | None:
+    """(the repeating reminder a sentence states, read from `now`; whether it says its time of day), or None: the one
+    reader for a note's line (`repeats_noted`), the chat's chip and the note editor's. A line counts when it says which
+    day or what time and tells of a thing rather than of somebody ("I run every morning" is a diary)."""
+    if _is_no_plan(sentence):
+        return None
+    clock = _turn([span for span in recognise.recognise(sentence, now=now, tense="future") if span.rank == 0])
+    if clock is None:
+        return None
+    said = reminder_parser.read_by_rule(sentence, now)
+    if said is None or said.get("due_at") is None or said.get("recurring", "none") == "none" or not said["text"].strip():
+        return None
+    return said, clock
+
+
 def _tidy(text: str) -> str:
     """The reminder's words without a preposition the date left hanging."""
     out = text.strip()
@@ -107,7 +150,7 @@ def _one_time(sentence: str, now: datetime) -> dict | None:
 
 def _read(sentence: str, now: datetime) -> dict | None:
     """The reminder a sentence states: an intention (with or without "I"),
-    a command with a time, or a dated fact."""
+    a command with a time, a dated fact, or a thing that comes round."""
     bare = _BARE_HEAD.match(sentence)
     if bare or _INTENT.search(sentence):
         task = _BARE_HEAD.sub(" ", sentence, count=1) if bare else _INTENT.sub(" ", sentence, count=1)
@@ -120,10 +163,12 @@ def _read(sentence: str, now: datetime) -> dict | None:
             due = (now + timedelta(days=1)).replace(hour=at.hour, minute=at.minute, second=0, microsecond=0)
             return {"text": words, "due_at": due, "priority": "normal", "guess": True}
         return parsed
+    if not (_IMPERATIVE.match(sentence) or _EVENT.search(sentence)):
+        found = comes_round(sentence, now)
+        return found[0] if found else None
     parsed = _one_time(sentence, now)
-    if parsed is None:
-        return None
-    if _IMPERATIVE.match(sentence):
+    #: A repeat's words are already without its days ("Dentist every Tuesday" is "Dentist").
+    if parsed is None or _IMPERATIVE.match(sentence) or parsed.get("recurring"):
         return parsed
     if _EVENT.search(sentence):
         #: A fact reads as itself: the words before its time, not the parser's remains.
@@ -137,15 +182,13 @@ def _read(sentence: str, now: datetime) -> dict | None:
 
 def suggest(text: str, now: datetime) -> dict | None:
     """`{"text", "due_at", "priority", ...}` for the first sentence of `text`
-    that states a dated intention to come, else None. `now` is the person's
+    that states a dated intention to come, or a thing that comes round, else None. `now` is the person's
     clock, as everywhere a time is read."""
     said = " ".join((text or "").replace("’", "'").split())[:_MAX]
     for sentence in _sentences(said):
         if reminder_parser.reminder_head(sentence)[1] is not None:
             continue
         if sentence.endswith("?") or _QUESTION_FIRST.match(sentence) or over(sentence):
-            continue
-        if not intends(sentence) and not (_IMPERATIVE.match(sentence) or _EVENT.search(sentence)):
             continue
         #: The task is what follows the intention: "I should email Priya
         #: tomorrow" is "Email Priya", whatever the verb that carried it.

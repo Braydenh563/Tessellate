@@ -780,7 +780,7 @@
     try {
       const reminder = await apiJson("/reminders", {
         method: "POST",
-        body: JSON.stringify({ text: day.reminder.text, due_at: day.reminder.due_at, priority: "normal", recurring: "none" }),
+        body: JSON.stringify({ text: day.reminder.text, due_at: day.reminder.due_at, priority: "normal", recurring: day.reminder.recurring || "none" }),
       });
       loadReminders();
       toast(`Reminder set: ${relativeWhen(reminder.due_at)}.`);

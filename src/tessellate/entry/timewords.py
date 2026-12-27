@@ -429,6 +429,7 @@ _DAY_NAMES = "|".join(name for name in WEEKDAY_NUMBERS if name.endswith("day"))
 #: the end of the day" is an idiom, and "on the 3rd floor" is no day: an ordinal counts where the clause ends or goes on.
 _CUES = (
     r"\bend of (?:the |this |next )?(?:week|month|year|" + _MONTH_PATTERN + r")\b",
+    r"\b(?:by|at|before|until|till|due) (?:the )?(?:(?:month|year)(?:['\u2019]s)?[ -]end|eo[my])\b",
     r"\b(?:this|next|last|the) weekend\b",
     r"\b(?:on|by|before|until|till|due) the \d{1,2}(?:st|nd|rd|th)\b(?=\s*(?:$|[^\w\s]|\n|(?:at|and|or|if|for|with|so|but|to|from|we|i|he|she|they|the|because) ))",
     r"\ba (?:week|fortnight) on (?:" + _DAY_NAMES + r")\b",

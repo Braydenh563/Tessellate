@@ -913,7 +913,10 @@
       try {
         const making = apiJson("/reminders", {
           method: "POST",
-          body: JSON.stringify({ text: offer.value.text, due_at: offer.value.due_at, entry_id: state.opts.entryId || null, priority: "normal", recurring: "none" }),
+          body: JSON.stringify({
+            text: offer.value.text, due_at: offer.value.due_at, entry_id: state.opts.entryId || null, priority: "normal",
+            recurring: offer.value.recurring || "none",
+          }),
         });
         if (!state.opts.entryId) noteRings.made.push(making);
         const reminder = await making;

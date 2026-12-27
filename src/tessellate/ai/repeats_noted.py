@@ -17,8 +17,7 @@ from functools import lru_cache
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import recognise, reminder_parser, reminder_suggest
-from tessellate.ai.recognise_repeats import says_repeat
+from tessellate.ai import reminder_suggest
 from tessellate.ai.recognise_rules import next_occurrence
 from tessellate.core.sentence_end import LINE_MARK, SENTENCE_END
 from tessellate.repo import reminders as reminder_repo
@@ -31,43 +30,13 @@ _CUE = re.compile("|".join(map(re.escape, WORDS)), re.IGNORECASE)
 _FRESH_DAYS = 365
 _LINE_MOST = 300
 _MARK_MOST = 60
-#: Somebody's habit, a rule with no turn to be ready for, or something over.
-_SOMEBODY = re.compile(
-    r"\b(?:i|we|he|she|they|it|you)(?:['\u2019]\w+)?\b|^(?:my |our )?(?:mum|mom|dad|everyone|everybody|people|someone|nobody)\b(?!['\u2019]s)",
-    re.IGNORECASE)
-_NO_TURN = re.compile(r"\b(?:used to|no longer|stopped|cancelled|canceled|closed|shut|not|never|n['\u2019]t|except|nearly|almost)\b", re.IGNORECASE)
-
-
-def _is_no_plan(sentence: str) -> bool:
-    """A question, what is over or called off, and what somebody else does are nothing to be reminded of."""
-    if sentence.endswith("?") or _NO_TURN.search(sentence) or reminder_suggest.over(sentence):
-        return True
-    return bool(_SOMEBODY.search(sentence)) and not reminder_suggest.intends(sentence)
-
-
-def _turn(spans: list) -> bool | None:
-    """Whether the repeat these spans state says its time of day; None when they state none, or none with a day to start on."""
-    turn = next((span for span in spans if span.kind == "recurrence"), None)
-    if turn is None or not (says_repeat(turn.text) or "BYMONTHDAY=" in turn.value or "of" in turn.text.split()):
-        return None
-    clock = "BYHOUR=" in turn.value or any(span.kind in ("time", "datetime") for span in spans)
-    dated = "BYDAY=" in turn.value or "BYMONTHDAY=" in turn.value or any(span.kind == "date" for span in spans)
-    return clock if clock or dated else None
-
-
 @lru_cache(maxsize=2048)
 def _read(sentence: str, morning: datetime) -> dict | None:
     """The repeating reminder a sentence states, from the start of the day `morning`, or None. Kept by the day: a line
     says the same thing each time the page is opened, and reading one takes about a millisecond."""
-    if _is_no_plan(sentence):
+    if (found := reminder_suggest.comes_round(sentence, morning)) is None:
         return None
-    spans = [span for span in recognise.recognise(sentence, now=morning, tense="future") if span.rank == 0]
-    clock = _turn(spans)
-    if clock is None:
-        return None
-    said = reminder_parser.read_by_rule(sentence, morning)
-    if said is None or said.get("due_at") is None or said.get("recurring", "none") == "none" or not said["text"].strip():
-        return None
+    said, clock = found
     return {"text": said["text"].strip(), "due": said["due_at"].replace(tzinfo=None), "recurring": said["recurring"], "clock": clock}
 
 

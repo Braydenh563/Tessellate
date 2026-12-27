@@ -54,7 +54,7 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "While you write a note (Capture, or a note's Edit form), offers show as chips under the box when you pause.\n"
-                "## What it offers\n- A day becomes Remind me. Press it to set the reminder, with Undo and a Show on calendar button.\n"
+                "## What it offers\n- A day, or a repeat like \"every Tuesday\", becomes Remind me. Press it to set the reminder, with Undo and a Show on calendar button.\n"
                 "- A sum with a wrong answer, or a wrong Total: line under a column, shows the right one. Press to put it in.\n"
                 "- A name another note opens with becomes a [[link]].\n"
                 "- File in names the category a save would use, with its reason. A close call offers two or three.\n"

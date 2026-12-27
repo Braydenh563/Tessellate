@@ -264,6 +264,9 @@ _MONTH_YEAR = _MONTH_RE + r" (?:(?:19|20)\d{2}|" + _YEAR_WORD + r")"
 _PERIODS = (_LEAD_IN + _PART_OF_MONTH, *_SEASON_FIND)
 #: "early March last year", "late last year", "end of next month", "mid 2025".
 _PART_WORD = r"(?:(?:in|at|during|towards?) (?:the )?)?(?:mid|early|late|end of) (?:" + _MONTH_RE + _YEAR_NAMED + r"|(?:this|next|last) (?:month|year)|(?:19|20)\d{2})"
+#: "month end" said the short way, after the word that makes it a day ("by month end"); "the month end report" is a thing.
+_END_SHORT = r"(?:month|year)(?:['\u2019]s)?[ -]end|eo[my]"
+_END_SHORT_SAID = "(?:" + "|".join(rf"(?<=\b{lead}{the} )" for lead in ("by", "at", "before", "until", "till", "due") for the in ("", " the")) + f")(?:{_END_SHORT})"
 #: A day and its month, either way round, with a year or a year word.
 _DAY_FORMS = (
     #: "on the 14th of November" whole, never "on the 14th" of this month
@@ -354,6 +357,7 @@ _DATE_PHRASE_SOURCE = (
             r"\d{1,2}(?:st|nd|rd|th)(?= (?:at \d|\d{1,2}(?::\d{2})? ?(?:am|pm|a\.m\.|p\.m\.)))",
             _PART_WORD,
             r"(?:the )?end of (?:the )?(?:day|week|month|year)|eod",
+            _END_SHORT_SAID,
             r"(?:in|during|from|by) " + _MONTH_RE + _NOT_A_DAY + r"(?: (?:\d{4}|" + _YEAR_WORD + r"))?",
             r"(?:(?:in|during|from|by) )?" + _MONTH_POINTED + _NOT_A_DAY,
             r"(?:in|during) (?:19|20)\d{2}(?![\d:.-])",
@@ -937,10 +941,11 @@ def _span_part_of_month(text: str, a: date, tense: str | None) -> Any:
 
 
 def _span_end_of(text: str, a: date, tense: str | None) -> Any:
-    found = re.fullmatch(r"(?:the )?end of (?:the )?(week|month|year)", text)
+    found = re.fullmatch(r"(?:the )?end of (?:the )?(week|month|year)|(month|year)(?:['\u2019]s)?[ -]end|eo([my])", text)
     if not found:
         return _MISS
-    return _one_day({"week": week_bounds(a)[1], "month": _month_end(a), "year": date(a.year, 12, 31)}[found.group(1)])
+    unit = found[1] or found[2] or {"m": "month", "y": "year"}[found[3]]
+    return _one_day({"week": week_bounds(a)[1], "month": _month_end(a), "year": date(a.year, 12, 31)}[unit])
 
 
 def _span_month(text: str, a: date, tense: str | None) -> Any:

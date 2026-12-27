@@ -22,9 +22,10 @@ from itertools import islice
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import arithmetic, done_jobs, lexical_filing, realise, recognise
+from tessellate.ai import arithmetic, done_jobs, lexical_filing, realise, recognise, reminder_suggest
 from tessellate.core import clock, ring_times
 from tessellate.entry import people_names
+from tessellate.core.sentence_end import LINE_MARK
 from tessellate.repo import reminders as reminder_repo
 
 #: The row under the editor holds this many; more is a list nobody reads.
@@ -100,34 +101,73 @@ def _due(span: recognise.Span, now: datetime) -> tuple[datetime, bool] | None:
     return (due, said) if due > now else None
 
 
+def _reminder_offer(span: recognise.Span, label: str, reason: str, value: dict) -> dict:
+    # B72: the reminder is the timeline's row and the calendar's chip; say so.
+    return {"kind": "reminder", "start": span.start, "end": span.end, "said": span.text, "label": label,
+            "reason": f"{reason}; a reminder goes on the timeline and the calendar", "value": value}
+
+
+#: Lines that say "every" and tell of a habit yield nothing, so only so many are read: a log of them costs a moment.
+_MOST_REPEATS = 8
+
+
+def _repeat_offer(text: str, span: recognise.Span, now: datetime) -> dict | None:
+    """The repeating reminder the line holding `span` states, as the chat's chip reads it; a ticked line is done with."""
+    head, tail = _sentence(text, span.start, span.end)
+    line = text[head:tail]
+    box = LINE_MARK.match(text[text.rfind("\n", 0, span.start) + 1:tail]).group("box")
+    if (box or " ") != " ":
+        return None
+    said = reminder_suggest.suggest(LINE_MARK.sub("", line.strip(), count=1), now)
+    if said is None or said.get("recurring", "none") == "none":
+        return None
+    due = said["due_at"] if said["due_at"].tzinfo else said["due_at"].replace(tzinfo=now.tzinfo)
+    when = span.text + (f" at {due:%H:%M}" if said.get("clock_unsaid") else "")
+    return _reminder_offer(
+        span, f"Remind me {when}", f"“{span.text}” comes round again",
+        {"text": said["text"][:120], "due_at": due.isoformat(timespec="minutes"), "recurring": said["recurring"]},
+    )
+
+
+def _held(taken: list[tuple[int, int]], at: int) -> bool:
+    return any(head <= at < tail for head, tail in taken)
+
+
 def _reminders(text: str, spans: list[recognise.Span], now: datetime, quoted: list) -> Iterator[dict]:
+    spans = [s for s in spans if not s.rank and not _inside(s.start, s.end, quoted)]
+    #: The repeats first: a day in the same line ("from 5 January") is part of one, not an offer of its own.
+    taken: list[tuple[int, int]] = []
+    for span in [s for s in spans if s.kind == "recurrence"][:_MOST_REPEATS]:
+        if not _held(taken, span.start) and (offer := _repeat_offer(text, span, now)):
+            taken.append(_sentence(text, span.start, span.end))
+            yield offer
+    yield from _day_offers(text, [s for s in spans if s.kind in ("date", "datetime") and not _held(taken, s.start)], now)
+
+
+def _day_offers(text: str, spans: list[recognise.Span], now: datetime) -> Iterator[dict]:
     for span in spans:
-        if span.rank or span.kind not in ("date", "datetime") or _inside(span.start, span.end, quoted):
-            continue
         due = _due(span, now)
         if due is None:
             continue
         words = _reminder_words(text, span) or "this note"
         when = span.read_as + ("" if due[1] else f" at {ring_times.default_clock()}")
-        yield {
-            "kind": "reminder", "start": span.start, "end": span.end, "said": span.text,
-            "label": f"Remind me {when}",
-            # B72: the reminder is the timeline's row and the calendar's chip; say so.
-            "reason": f"“{span.text}” reads as {span.read_as}" + ("" if due[1] else "; no time was said")
-            + "; a reminder goes on the timeline and the calendar",
-            "value": {"text": words, "due_at": due[0].isoformat(timespec="minutes")},
-        }
+        yield _reminder_offer(
+            span, f"Remind me {when}", f"“{span.text}” reads as {span.read_as}" + ("" if due[1] else "; no time was said"),
+            {"text": words, "due_at": due[0].isoformat(timespec="minutes")},
+        )
 
 
 def _not_set(session: Session, found: Iterator[dict], entry_id: int | None) -> Iterator[dict]:
-    """The reminder offers the note being edited has no open reminder for already: same moment, same job."""
+    """The reminder offers the note being edited has no open reminder for already: same moment, same job. A repeat is held
+    by the same job on the same repeat, whenever its next turn now is."""
     held = [
-        (clock.naive_utc(reminder.due_at), reminder.text)
+        (clock.naive_utc(reminder.due_at), reminder.text, reminder.recurring)
         for reminder in (reminder_repo.open_on_notes(session, [entry_id]) if entry_id else [])
     ]
     for offer in found:
         due = clock.naive_utc(datetime.fromisoformat(offer["value"]["due_at"]))
-        if not any(at == due and done_jobs.same_job(offer["value"]["text"], words) for at, words in held):
+        repeat = offer["value"].get("recurring", "none")
+        if not any((at == due if repeat == "none" else rule == repeat) and done_jobs.same_job(offer["value"]["text"], words) for at, words, rule in held):
             yield offer
 
 
@@ -334,12 +374,17 @@ def date_chip(text: str, *, now: datetime, locale: str | None = None) -> dict | 
         return None
     quoted = quoted_ranges(text)
     for span in recognise.recognise(text, now=now, locale=locale or "en-GB"):
-        if span.rank or span.kind not in ("date", "datetime") or _inside(span.start, span.end, quoted):
+        if span.rank or span.kind not in ("date", "datetime", "recurrence") or _inside(span.start, span.end, quoted):
             continue
-        value = span.value
+        offer = next(_reminders(text, [span], now, quoted), None)
+        if span.kind == "recurrence":
+            if offer is None:
+                continue
+            value = datetime.fromisoformat(offer["value"]["due_at"])
+        else:
+            value = span.value
         day = value.date() if isinstance(value, datetime) else value
         short = realise.say_day(day, now.date(), short=True) + (f", {value:%H:%M}" if isinstance(value, datetime) else "")
-        offer = next(_reminders(text, [span], now, quoted), None)
         return {"said": span.text, "short": short, "read_as": span.read_as, "start": span.start, "end": span.end,
                 "reminder": offer["value"] if offer else None}
     return None

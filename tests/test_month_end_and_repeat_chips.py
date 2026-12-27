@@ -1,0 +1,80 @@
+"""'By month end', and the reminder chips for a line that repeats or has a deadline (L-general-10050, L-chat-10050, L-general-10053).
+
+One reader: the chat's chip, the note editor's chip and the reminder box read the same words the same way."""
+
+from datetime import date, datetime, timezone
+
+import pytest
+
+from tessellate.ai import offers, recognise, reminder_parser, reminder_suggest
+from tessellate.entry import timewords
+
+NOW = datetime(2026, 12, 10, 10, 0, tzinfo=timezone.utc)
+
+
+@pytest.mark.parametrize(
+    "said, day",
+    [
+        ("File taxes by month end", date(2026, 12, 31)),
+        ("Pay rent at month end", date(2026, 12, 31)),
+        ("Send the accounts before month-end", date(2026, 12, 31)),
+        ("Close the books by the month's end", date(2026, 12, 31)),
+        ("Renew it by year end", date(2026, 12, 31)),
+        ("Invoice due at EOM", date(2026, 12, 31)),
+    ],
+)
+def test_month_end_is_read_by_both_readers(said, day):
+    read = reminder_parser.read_by_rule(said, NOW)
+    assert read and read["due_at"].date() == day
+    assert [m.at for m in timewords.find(said, NOW)] == [day]
+
+
+def test_a_month_end_report_is_a_thing_not_a_day():
+    assert not [s for s in recognise.recognise("Read the month end report", now=NOW) if s.kind == "date"]
+
+
+@pytest.mark.parametrize(
+    "said, words, due, repeat",
+    [
+        ("Bins go out every Tuesday", "Bins go out", date(2026, 12, 15), "weekly"),
+        ("Standup every weekday at 9am", "Standup", date(2026, 12, 11), "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"),
+        ("Plant garlic by the end of the month", "Plant garlic", date(2026, 12, 31), "none"),
+        ("Plant garlic by month end", "Plant garlic", date(2026, 12, 31), "none"),
+    ],
+)
+def test_the_chat_offers_it(said, words, due, repeat):
+    found = reminder_suggest.suggest(said, NOW)
+    assert found and (found["text"], found["due_at"].date(), found.get("recurring", "none")) == (words, due, repeat)
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "I drink coffee every morning",
+        "I love walking on Sundays",
+        "We used to meet every Friday",
+        "The bins no longer go out every Tuesday",
+        "Do bins go out every Tuesday",
+        "Prices rose by the end of the month",
+        "He finished it by Friday",
+        "Read the month end report",
+    ],
+)
+def test_a_habit_a_question_or_what_is_over_is_not_offered(said):
+    assert reminder_suggest.suggest(said, NOW) is None
+
+
+@pytest.mark.parametrize(
+    "line, words, due, repeat",
+    [
+        ("bins go out every Tuesday", "Bins go out", "2026-12-15", "weekly"),
+        ("Standup every weekday at 9am", "Standup", "2026-12-11", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"),
+        ("Pay rent on the 1st of every month", "Pay rent", "2027-01-01", "monthly"),
+    ],
+)
+def test_the_note_editor_offers_a_repeat(session, line, words, due, repeat):
+    found = [o for o in offers.offers(session, line, now=NOW) if o["kind"] == "reminder"]
+    assert len(found) == 1
+    value = found[0]["value"]
+    assert (value["text"], value["due_at"][:10], value["recurring"]) == (words, due, repeat)
+    assert "every" in found[0]["label"].lower() or "weekday" in found[0]["label"].lower()
