@@ -123,3 +123,47 @@ def test_a_fact_asked_both_ways_opens_on_the_fact():
 def test_no_debt_written_is_said_not_advice_on_lending(client, ask, says):
     said = _talk(client, [NIA], ask)
     assert said.startswith(says) and "From your" not in said
+
+
+PAID_BACK = "# Money lent\nLent Jonno £60 on 2 December for the gig tickets. He paid £20 back on 15 Dec."
+
+
+def test_a_debt_paid_in_part_is_what_is_left(client):
+    said = _talk(client, [PAID_BACK], "how much does jonno still owe me")
+    assert "£40" in said and "£60" not in said
+
+
+def test_a_debt_paid_back_whole_is_no_debt(client):
+    assert "No note says anyone owes you money" in _talk(client, [PAID_BACK.replace("£20", "£60")], "who owes me money")
+
+
+def test_every_subscription_of_a_list_is_in_its_sum(client):
+    said = _talk(client, ["# Subscriptions\nNetflix £12.99, Spotify £11.99, gym £34 a month (haven't been since September), cloud storage £2.49."], "what do i pay every month for subscriptions altogether")
+    assert "£61.47" in said and "cloud storage" in said
+
+
+def test_a_day_something_was_done_on_is_behind(client):
+    garden = "# Garden\nPlant garlic done 10 Nov. Cut back the raspberries in February."
+    assert "in about" not in _talk(client, [garden], "when did i plant the garlic")
+
+
+def test_a_question_after_a_groan_is_answered_not_thanked(client):
+    said = _talk(client, ["# Work\nOn leave until 4 January. First day back: chase Marcus about the Q1 budget sheet."], "back to work soon ugh. what have i got to do first day")
+    assert "Marcus" in said and "Thanks for telling me" not in said
+
+
+def test_a_trip_in_the_ask_is_added_from_the_ask(client):
+    """A quiz note's "£2 each" answered it."""
+    quiz = "# Quiz night\nThursdays 8pm at the Railway, £2 each. We came second."
+    said = _talk(client, [quiz], "if the flights are 130 each for 2 of us plus 4 nights at 90 a night whats that")
+    assert "620" in said and "Quiz" not in said
+
+
+def test_a_note_to_a_neighbour_is_written(client):
+    said = _talk(client, ["# Spare keys\nSpare front door key is with Mrs Adeyemi at number 14."], "note to mrs adeyemi asking if she can let the plumber in on wednesday")
+    assert "Dear Mrs Adeyemi" in said and "let the plumber in" in said and "Subject" not in said
+
+
+def test_a_job_not_done_is_chased_politely(client):
+    said = _talk(client, [NIA], "reword this so its more polite: you still havent fixed the fence and its doing my head in")
+    assert "the fence hasn't been fixed yet" in said and "Could you let me know" in said and "head in" not in said

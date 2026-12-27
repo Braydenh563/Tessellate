@@ -94,7 +94,7 @@ def _halves(sentence: str) -> list[str]:
 def facts(text: str) -> list[str]:
     """The facts `text` tells, in its own words, or [] when it asks, orders or only talks."""
     said = " ".join((text or "").split())
-    if not said or len(said) > 1200 or said.endswith("?") or repair_turn.is_repair(said):
+    if not said or len(said) > 1200 or said.endswith("?") or composer_smalltalk.ends_asking(said) or repair_turn.is_repair(said):
         return []
     found = [half for unit in promises_read.sentences(said) for half in _halves(_LEAD.sub("", unit).strip().rstrip(".!"))]
     return [half for half in found if _is_fact(half)]

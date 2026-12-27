@@ -328,7 +328,26 @@ def _calendar(low: str, _today: datetime.date) -> str | None:
     return f"**{total:,.0f}**. A {span} is {working}{note}"
 
 
-_READERS = (_overtime, _saving, _moving_time, _paint, _drive, _treadmill, _abroad, _dinner, _calendar)
+# --- a trip added up: "130 each for 2 of us plus 4 nights at 90 a night" -----------------------------
+
+_HEADS = re.compile(rf"[$£€]?({_NUM}) (?:each|a head|a person|per person|pp|apiece)\b,? (?:for|times|x) (?:the )?({_NUM})(?: of us| people| adults| friends)?\b")
+_AT_A_RATE = re.compile(rf"\b({_NUM}) (?:(night|day|week|month|hour|ticket|person|seat|room|flight|meal|coffee|box|pack)(?:e?s)?|people) (?:at|for|@|x) [$£€]?({_NUM})(?: (?:quid|pounds|dollars|euros))? (?:an? \w+|per \w+|each|pp)\b")
+
+
+def _added_up(low: str, _today: datetime.date) -> str | None:
+    """Two or more things bought by the number, each at its own price: every figure of the ask is in one of them."""
+    parts = [(_value(m[2]), _value(m[1]), m) for m in _HEADS.finditer(low)] + [(_value(m[1]), _value(m[3]), m) for m in _AT_A_RATE.finditer(low)]
+    if len(parts) < 2 or _figures(low) != 2 * len(parts):
+        return None
+    if not re.search(r"\b(?:what'?s|how much|total|altogether|in all|come to|cost|add up|work out)\b", low):
+        return None
+    parts.sort(key=lambda p: p[2].start())
+    shown = " + ".join(f"{n:g} × {_sign(low)}{each:g}" for n, each, _m in parts)
+    sums = " + ".join(f"{_sign(low)}{n * each:,g}" for n, each, _m in parts)
+    return f"**{_sign(low)}{sum(n * each for n, each, _m in parts):,g}** in all: {shown}, which is {sums}."
+
+
+_READERS = (_added_up, _overtime, _saving, _moving_time, _paint, _drive, _treadmill, _abroad, _dinner, _calendar)
 #: Something to do or to write, or asked of what they keep, whatever figures it holds.
 _NOT_A_SUM = re.compile(r"\b(?:remind\w*|my notes?|notebook|calendar)\b|^(?:please |can you )*(?:note|write|save|add|log|rewrite|summari[sz]e|translate)\b")
 

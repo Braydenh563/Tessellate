@@ -514,6 +514,11 @@ _IN_THE_RUN = lazy_compile(r"^\s*(?P<label>[a-z][\w'-]*(?: [\w'-]+){0,2}?):? (?P
 _CLAUSES = lazy_compile(r"[;,](?!\d)|\band\b")
 
 
+def _said_so(rate: _Rate, one: re.Match) -> _Rate:
+    """The rate of the list, at the amount this one of it says."""
+    return rate._replace(said=f"{one['sign']}{one['n']}", value=float(one["n"].replace(",", "")))
+
+
 def _standing(text: str) -> list[tuple[str, _Rate]]:
     """Every standing amount in a sentence with the clause before it. "Rent is $300 a week and I earn $420 a week" is two
     (L-chat-320), and a bare run ("rent £950, food £280, transport £90 a month") is one of each."""
@@ -525,7 +530,14 @@ def _standing(text: str) -> list[tuple[str, _Rate]]:
             one = _IN_THE_RUN.match(clause)
             if not one or one["sign"] != rate.sign or _PAID.search(clause):
                 break
-            mine.insert(0, (one["label"], rate._replace(said=f"{one['sign']}{one['n']}", value=float(one["n"].replace(",", "")))))
+            mine.insert(0, (one["label"], _said_so(rate, one)))
+        #: "Netflix £12, gym £34 a month, storage £2": one that ends the list is billed as the rest of it.
+        after = _CLAUSES.split(text[rate.start :])[1:] if len(mine) > 1 else []
+        for clause in after:
+            one = _IN_THE_RUN.match(clause.rstrip(" ."))
+            if not one or one["sign"] != rate.sign:
+                break
+            mine.append((one["label"], _said_so(rate, one)))
         found += mine
     return [one for one in found if not _NOT_SPENT.search(f"{one[0]}{one[1].said}")]
 

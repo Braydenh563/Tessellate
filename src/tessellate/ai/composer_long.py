@@ -11,7 +11,7 @@ subject term. Now:
 - the message is cut into sentences (`units`): newlines and list bullets end
   one, so do `.`, `!`, `?` and an ellipsis, but not one inside quotes, after
   "Dr." or "e.g.", or in "3.5";
-- the asking sentences are found (`_asks`): a question word, a question mark
+- the asking sentences are found (`asks`): a question word, a question mark
   on something that is not a hedge ("It was about a launch, maybe January?"),
   or an ask ("tell me", "I want to know");
 - only they are answered; the rest is context, which gives an ask only what
@@ -236,7 +236,7 @@ def units(text: str) -> list[str]:
 
 def _after_reported(sentence: str) -> list[str]:
     found = _REPORTED.search(sentence)
-    if not found or not _asks(sentence[found.end() :]):
+    if not found or not asks(sentence[found.end() :]):
         return [sentence]
     return [sentence[: found.end()].strip(), sentence[found.end() :].strip()]
 
@@ -250,7 +250,7 @@ def unfilled(sentence: str) -> str:
     return bare if bare.strip(" ?.!") else sentence.strip()
 
 
-def _asks(sentence: str) -> bool:
+def asks(sentence: str) -> bool:
     """Whether a sentence asks for something."""
     bare = unfilled(_without_reported(sentence))
     marked = bare.rstrip().endswith("?")
@@ -283,7 +283,7 @@ def _last_clause_ask(sentence: str):
 
 def _split_trailing(sentence: str) -> list[str]:
     """A sentence that tells, then asks after a comma, as its two halves."""
-    if _asks(sentence):
+    if asks(sentence):
         return [sentence]
     found = _TRAILING_ASK.search(sentence) or _last_clause_ask(sentence)
     #: "Lisbon or Tokyo, which is cheaper": the half before the comma is the choice the ask is between, not a
@@ -405,7 +405,7 @@ def _joined_alternatives(sentences: list[str]) -> list[str]:
     (two windows, 1206)."""
     out: list[str] = []
     for s in sentences:
-        if out and _ALTERNATIVE.match(s.strip()) and not _asks(s) and _asks(out[-1]):
+        if out and _ALTERNATIVE.match(s.strip()) and not asks(s) and asks(out[-1]):
             out[-1] = f"{out[-1]} {s.strip()}"
         else:
             out.append(s)
@@ -419,7 +419,7 @@ def read(text: str) -> Reading:
     sentences = [half for s in units(flat) for half in _split_trailing(s) if half.strip()]
     sentences = _joined_alternatives(sentences)
     reading.units = sentences
-    reading.asks = [s for s in sentences if _asks(s)]
+    reading.asks = [s for s in sentences if asks(s)]
     reading.context = [s for s in sentences if s not in reading.asks]
     if not reading.asks:
         reading.statement = _is_statement(flat, sentences)

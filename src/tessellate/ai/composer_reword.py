@@ -290,7 +290,7 @@ _ORDER = re.compile(r"^(?:please |just |hey,? |you (?:need|have) to |you must |i
 
 #: "send me the report now i've been waiting all week": the order and the grumble, run together.
 _RUN_ON = re.compile(r"(?<![.!?,;:]) (?=(?:i've|i'm|i have|i am|we've|we're|it's) )|, (?=(?:you're|you are) )", re.I)
-_FED_UP = re.compile(r"\b(?:sick of|fed up|annoyed|angry|furious|frustrat\w+)\b", re.I)
+_FED_UP = re.compile(r"\b(?:sick of|fed up|annoyed|angry|furious|frustrat\w+|(?:doing|driving) (?:my head in|me (?:mad|crazy|nuts|up the wall)))\b", re.I)
 _BLAMED = re.compile(r"\byou(?: people| guys| lot)? (?P<how>never|always|don'?t ever|keep) (?P<what>[^.!?]+)", re.I)
 
 
@@ -310,6 +310,18 @@ _NOT_SENT = re.compile(r"\byou (?:still )?(?:haven'?t|have not) (?:sent|given|em
 _NEED_NOW = re.compile(r"\bi (?:really )?need (?:it|this|that|them) (?:right )?(?:now|immediately|asap|today)\b[.!]*", re.I)
 
 
+#: "You still haven't fixed the fence": the job said as not done yet, with a day asked for in place of the blame.
+_NOT_DONE = re.compile(r"\byou (?:still )?(?:haven'?t|have not) (?P<did>[a-z]+(?:ed|t|n)) (?P<what>(?:the|that|my|our|this) [\w ]{2,30}?)(?: yet)?(?:,? and (?:it'?s|its|i'?m|im|that'?s) [^.!?]+)?(?=[.!?,]|$)", re.I)
+
+
+def _job_chased(text: str) -> str:
+    def said(m: re.Match) -> str:
+        verb = "haven't" if re.search(r"[^s]s$", m["what"]) else "hasn't"
+        return f"I noticed {m['what']} {verb} been {m['did'].lower()} yet. Could you let me know when you can get to it?"
+
+    return _NOT_DONE.sub(said, text)
+
+
 def _chased(text: str) -> str:
     made = _NOT_SENT.sub(lambda m: f"I haven't had the {m[1].strip()} yet", text)
     return _NEED_NOW.sub("Could you send it over today, please? It's quite urgent.", made)
@@ -326,7 +338,7 @@ _THREAT = re.compile(
 def polite(text: str) -> str:
     if (calm := _THREAT.sub("", text).strip(" ,;")) and calm != text.strip(" ,;"):
         return polite(calm)
-    if (chased := _chased(text)) != text:
+    if (chased := _chased(_job_chased(text))) != text:
         return chased if re.search(r"\bthank", chased, re.I) else f"{_cap(chased)} Thank you."
     if (kinder := _less_blame(text)) != text:
         said = _cap(kinder[kinder.index("Could you try"):] if "Could you try" in kinder else kinder)

@@ -240,18 +240,33 @@ _BORROWED = lazy_compile(rf"(?:^|\bI (?:have )?)(?i:borrowed) {_FIGURE} (?:from|
 _PAID = lazy_compile(r"\b(?:paid (?:me |him |her |them )?back|settled|paid up|all square)\b", re.I)
 
 
+#: "He paid £20 back on 15 Dec", "paid me back £20": part of a debt its note tells before.
+_PART_BACK = lazy_compile(r"\b(?:paid|gave|sent|transferred) (?:me |him |her |them )?(?:(?P<a>[£$€]\s?\d[\d,]*(?:\.\d+)?) back|back (?P<b>[£$€]\s?\d[\d,]*(?:\.\d+)?))", re.I)
+
+
 def _debts_written(ctx: Ctx) -> tuple[list, list, list]:
     """`(owed to you, owed by you, the lines cited)` of every debt the notes hold that is not ticked or paid."""
     theirs, mine, cited = [], [], []
     for note in live(ctx):
+        held, back = [], []
         for sentence in sentences(note, ticked=False):
-            if _PAID.search(sentence):
-                continue
-            for pattern, into in ((_THEY, theirs), (_THEY_LATE, theirs), (_MINE, mine), (_LENT, theirs), (_BORROWED, mine)):
-                for m in pattern.finditer(sentence):
-                    into.append((m["who"], m["sum"], (m["why"] or "").rstrip()))
-                    cited.append((note, sentence))
+            back += [(note, sentence, m["a"] or m["b"]) for m in _PART_BACK.finditer(sentence)]
+            if not _PAID.search(sentence):
+                held += [(into, m, (note, sentence)) for pattern, into in ((_THEY, theirs), (_THEY_LATE, theirs), (_MINE, mine), (_LENT, theirs), (_BORROWED, mine)) for m in pattern.finditer(sentence)]
+        for into, m, line in held:
+            left = _left_to_pay(m["sum"], [paid for *_x, paid in back]) if len(held) == 1 else m["sum"]
+            if left:
+                into.append((m["who"], left, (m["why"] or "").rstrip()))
+                cited += [line] + [(n, s) for n, s, _paid in back if left != m["sum"]]
     return theirs, mine, cited
+
+
+def _left_to_pay(lent: str, back: list[str]) -> str:
+    """"£60" less the "£20" a later line of its note says came back; empty when that is all of it."""
+    if not back:
+        return lent
+    left = number(re.sub(r"[^\d.]", "", lent)) - sum(number(re.sub(r"[^\d.]", "", b)) for b in back)
+    return "" if left <= 0 else said(left, re.search(r"[£$€]", lent)[0])
 
 
 def _a_stranger(low: str) -> bool:

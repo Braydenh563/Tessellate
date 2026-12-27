@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- What was paid back is taken off a debt, every subscription of a list is in its sum, a trip priced in the question is added up from the question, and a day something was done on is never "in about 11 months" (L-chat-8402).
+- "Note to Mrs Adeyemi asking…" is written, a question after "ugh" is answered, and "you still haven't fixed the fence" can be put politely (L-chat-8402).
 - A follow-on is read against the answer before it in more ways: "what day is that", "double it" after a recipe, "what about for Nia" and "and mum?"; money you lent is money owed to you; "dads birthday" is never someone else's; two runs written on one line are two runs (L-chat-8402).
 - "Text Rhys asking if he can come" and "reply to mum saying I'll ring" are written as messages, with the name in the greeting, whether or not a note names them: "rhys" is no longer read as "rays" (L-chat-8402).
 - Under an answer on a phone or in a narrow pane the first two sources show and the rest wait behind "8 more sources"; an answer from ten notes was over 2,000 pixels tall (L-chat-8402).

@@ -216,12 +216,17 @@ def _asked_at_length(last: str) -> list[str]:
 
 
 #: "text rhys asking if he can come", "reply to mum saying I'll ring": who it goes to, before what it says.
-_TO_THEM = re.compile(r"^(?P<form>text|sms|whatsapp|message|reply to|respond to|write back to) (?P<who>(?:(?:my|our|the) )?[a-z][\w'-]+) (?P<say>(?:asking|saying|telling|to say|to ask|to tell)\b.+)$", re.I)
+_TO_THEM = re.compile(r"^(?P<form>(?:text|sms|whatsapp|message|reply to|respond to|write back to)|(?:an? )?(?:quick |short |little )?(?P<named>note|letter|email|text|message|card) (?:to|for)) (?P<who>(?!self\b|myself\b|me\b)(?:(?:mr|mrs|ms|miss|dr|prof)\.? )?(?:(?:my|our|the) )?[a-z][\w'-]+) (?P<say>(?:asking|saying|telling|to say|to ask|to tell)\b.+)$", re.I)
 
 
 def to_somebody(question: str) -> bool:
     """A message to a person, with what it says: the app writes it, whatever notes name them."""
     return bool(_TO_THEM.match(unwrapped(question).strip(" ?.!")))
+
+
+def _written_to(found: re.Match) -> str:
+    form = (found["named"] or ("message" if found["form"].lower() == "message" else "text")).lower()
+    return f"write {'an' if form == 'email' else 'a'} {form} to {found['who']} {found['say']}"
 
 
 def _turned(last: str) -> list[str]:
@@ -232,7 +237,7 @@ def _turned(last: str) -> list[str]:
     if found := re.match(r"(?i)^(?:my |an? |the )?(?:essay |report )?(?P<part>intro(?:duction)?|conclusion|opening) (?:on|about|for|to|arguing|saying) (?P<of>.+)$", last):
         return [f"write an {found['part']} about {found['of']}".replace("an conclusion", "a conclusion")]
     if found := _TO_THEM.match(last):
-        return [f"write a {'message' if found['form'].lower() == 'message' else 'text'} to {found['who']} {found['say']}"]
+        return [_written_to(found)]
     if found := _TWO_THINGS.match(last):
         return [f"difference between {found['a']} and {found['b']}"]
     if found := _THEN_MAKE.match(last):

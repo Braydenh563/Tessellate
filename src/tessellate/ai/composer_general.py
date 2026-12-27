@@ -883,7 +883,7 @@ def _told_card(question: str, seed: str) -> General | None:
 
 def _found(question: str, today: datetime.date, seed: str) -> General | None:
     first = _answer(question, today, seed)
-    if _HELD.search(question) and first is None:
+    if _HELD.search(question) and first is None and not to_somebody(question):
         return None
     if (card := _named_card(read(question, seed), first) or _plainly_named(question, seed, first)) is not None:
         return card

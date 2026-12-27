@@ -270,7 +270,8 @@ def render(ask: Ask, letter: Letter) -> str:
     if ask.has(r"\bcasual\b|\binformal\b") and close in ("Kind regards", "Yours sincerely", "Thank you"):
         close = "Cheers"
     body = letter.body[:2] if ask.has(r"\b(?:short|brief|quick)\b") else letter.body
-    parts = [] if spoken or not letter.subject else [f"**Subject:** {upper_first(letter.subject)}"]
+    by_hand = ask.has(r"\bnotes? (?:to|for) ") and not ask.has(r"\bemail\b")  # a note through the door has no subject line
+    parts = [] if spoken or by_hand or not letter.subject else [f"**Subject:** {upper_first(letter.subject)}"]
     parts.append(f"{letter.greeting or greeting(ask)},")
     parts += body
     if close and not (spoken and close in ("Thanks", "Sincerely", "Kind regards")):

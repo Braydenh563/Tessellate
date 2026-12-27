@@ -475,6 +475,12 @@ _ENTRY = re.compile(
 _DAY_WORD = re.compile(r"\b(?:today|tonight|yesterday|this (?:morning|afternoon|evening)|last night|just now)\b", re.I)
 
 
+def ends_asking(text: str) -> bool:
+    """ "Back to work soon ugh. what have I got to do first day" asks, whatever it opened by telling."""
+    units = composer_long.units(text)
+    return len(units) > 1 and composer_long.asks(units[-1])
+
+
 def entry(text: str) -> str | None:
     """"long" or "short" when `text` is an entry about the writer's day, with nothing asked; else None."""
     if composer_long.read(text).statement:

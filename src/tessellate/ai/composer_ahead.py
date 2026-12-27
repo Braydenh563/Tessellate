@@ -15,6 +15,10 @@ _DAY_FIRST = re.compile(rf"\b(?P<d>\d{{1,2}})(?:st|nd|rd|th)?(?: of)? (?P<m>{_NA
 _MONTH_FIRST = re.compile(rf"\b(?P<m>{_NAMES}) (?P<d>\d{{1,2}})(?:st|nd|rd|th)?\b(?:,? (?P<y>\d{{4}}))?", re.IGNORECASE)
 
 
+#: "Plant garlic done 10 Nov": a day something was done on is behind, never the next one of that name.
+_OVER = re.compile(r"\b(?:done|finished|completed|planted|sown|bought|paid|sent|posted|fitted|serviced|cleaned|replaced|returned|ended|came|went|arrived)(?: back| off)?(?: on)?(?: (?:mon|tue|wed|thu|fri|sat|sun)\w*)?,? $", re.I)
+
+
 def date_in(fact: str, today: date) -> date | None:
     found = _DAY_FIRST.search(fact) or _MONTH_FIRST.search(fact)
     if not found:
@@ -29,8 +33,9 @@ def _abbreviated(fact: str, today: date) -> date | None:
     """"Thu 12 Nov 9:30": the day the one reader finds when the month is not spelled out (bt-compcomp-1109 item 3)."""
     from tessellate.ai import recognise
 
-    for start, end, phrase in recognise.find(fact):
-        found = recognise.span(phrase, today, "future") if phrase[:1].isdigit() else None
+    for start, _end, phrase in recognise.find(fact):
+        way = "past" if _OVER.search(fact[:start]) else "future"
+        found = recognise.span(phrase, today, way) if phrase[:1].isdigit() else None
         if found and found[0] == found[1] and found[2] == "day":
             return found[0]
     return None
