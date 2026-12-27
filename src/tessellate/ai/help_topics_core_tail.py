@@ -1915,10 +1915,10 @@ TAIL_TOPICS.extend(
                 "## Rows and strips\n- Arrow keys, Home and End walk the rows, Enter opens a row and Esc closes it.\n"
                 "- Notes of one name (Kiln log 3) get a strip between them that says what changed.\n"
                 "- In Select mode Space ticks a row, and the bar moves, tags or deletes them.\n"
-                "- The density strip beside the feed shows how much you wrote: press or drag.\n"
+                "- The strip beside the feed shows how much you wrote.\n"
                 "- On a wide window The day beside the feed, in Options, shows or hides it.\n"
                 "- Above the feed, the calendar strip shows the last seven days and any ahead, with a dot under each day that has a page.\n"
-                "- Press a day to see it in the list. The button beside the month opens or starts that day's page.\n- Arrows move a week, and the month opens a calendar."
+                "- Press a day to see it in the list. The button beside the month is its page.\n- Arrows move a week, and the month opens a calendar."
             ),
             "badge": {"label": "Timeline", "tab": "timeline"},
         },

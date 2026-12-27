@@ -7,7 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
-- Timeline: the search box takes days as well as words. "March 2026", "yesterday" or "invoices last week" shows those days in the feed, the table and the calendar as you type, and a chip says which days they are. What the list is narrowed to stands above it, so the search box keeps its width.
+- Timeline: the search box takes days as well as words. "March 2026", "yesterday" or "invoices last week" shows those days in the feed, the table and the calendar as you type, and a chip says which days they are; pressing it brings every day back. What the list is narrowed to stands above it, so the search box keeps its width.
 - Timeline: a custom range starts and ends at your own midnight, not at midnight UTC.
 - Timeline: a day pressed in the strip shows that day in the list, with a button beside the month for its page. It used to leave for a blank page on Notes.
 - Timeline: the menu beside the month names the range in use, and goes back to it after a year.

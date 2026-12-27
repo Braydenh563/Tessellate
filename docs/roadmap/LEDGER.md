@@ -14,10 +14,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 1 | 0 | 0 | 7 | 1 |
 | ui-modernisation | 0 | 14 | 2 | 0 | 21 | 16 |
-| timeline | 0 | 2 | 0 | 0 | 3 | 2 |
+| timeline | 0 | 8 | 0 | 0 | 3 | 8 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
 | general | 0 | 40 | 8 | 0 | 17 | 48 |
-| all | 0 | 79 | 17 | 1 | 97 | 96 |
+| all | 0 | 85 | 17 | 1 | 97 | 102 |
 
 ## Dispatch
 
@@ -109,6 +109,12 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 ## timeline
 - [ ] **L-timeline-28** `timeline` open, S: Windows laptop: with the app in the background, let a reminder one minute ahead come due: the notification shows Done and Snooze, and Snooze works (macOS: no owner device). From BACKLOG audit 2026-12-19, BL-timeline-parked--5, area timeline, impact 2. Evidence: emulated 2026-12-26, not checked on a device: Notification stubbed only. Runner: check_reminder_toast also presses "Snooze 10 minutes" on a banner with the window minimised and asserts the reminder is not done and due 10 minutes on (HISTORY L-world-class-1011 records run 52004265627 doing it once; the check as written presses only Done).
 - [ ] **L-timeline-10650** `timeline` open, M: Timeline search matches titles and snippets, not full text, so it disagrees with Find and Notes. From w-roam-sonnet12-1227. Evidence: frontend/js/timeline.js timelineVisibleRows; 113 hits for boiler from title, snippet, category, tags only
+- [ ] **L-timeline-13100** `timeline` open, S: Timeline: a past year opens on this month's empty heading. From blind tester, w-timewords 2026-12-27. Evidence: 2025 (82) lists "December 2026, Nothing for this month yet." first and the strip stays on December 2026; typing 2025 says No notes match, march 2025 finds 5.
+- [ ] **L-timeline-13101** `timeline` open, S: Timeline kinds: the menu moves 46 px sideways at the first switch. From blind tester, w-timewords 2026-12-27. Evidence: Switch x 908 to 862 at 1366 as the button grows to "5 of 6 kinds"; a press on the old spot misses.
+- [ ] **L-timeline-13102** `timeline` open, S: Timeline calendar, Year: Today hides the calendar's head. From blind tester, w-timewords 2026-12-27. Evidence: Desktop scrolls 104 px, so the span strip and the year's title leave the window. Phone 390 not measured.
+- [ ] **L-timeline-13103** `timeline` open, S: Timeline calendar on a phone: a day pressed in Year opens the month on its 1st. From blind tester, w-timewords 2026-12-27. Evidence: March 18 opens March with Mar 1 selected; day cells are 21.8 x 18 px.
+- [ ] **L-timeline-13104** `timeline` open, S: Timeline calendar on a phone: a day a note only names has no dot. From blind tester, w-timewords 2026-12-27. Evidence: Dec 2 and 4 say Nothing for this day yet at 390; the desktop month shows Bug hunt 3 and Bug hunt 2 there.
+- [ ] **L-timeline-13105** `timeline` open, S: Timeline small: a search while away, days ahead first after a clear, the page button's place. From blind tester, w-timewords 2026-12-27. Evidence: Away, March 2025 says No notes match, not that it cannot be reached; after a clear or reload the list stood at January 2027, not today; the phone's page button pushes the strip down 48 px; 3 items read as none under an empty Today.
 
 ## world-class
 - [ ] **L-world-class-953** `world-class` blocked-hardware, S: Calculator widget pointerout lag not reproduced as script or style; check the hover repaint of the dashboard layer on Windows. From L-general-435. Evidence: owner log: 1800 ms pointerout on div.calc-head, 504 ms on button.calc-key; here style 0.5 to 1 ms, hover repaints the dashboard tab layer 69 to 278 ms Paint at load 26 to 58. From owner lag log 12-12 (agents). Lane E, 2026-12-12 (4x CPU, Calculator first on the dashboard, head then 8 keys hovered, invalidation trace): each key hover restyles 1 to 7 elements (worst 33 ms at 4x); the rest is frame work over 49 paints of the root layers (1440x900 and 1440x1660, 14 to 21 ms each), 78 commits (314 ms) and 40 ms of raster, about 115 ms a hover at 4x; 372 of the 422 animation restyles are the always-running .emblem-float and .emblem-shadow-breathe, 50 are the key's own transition. Nothing here comes near 1800 ms; it needs the owner's Windows GPU and raster to attribute. Checked 2026-12-21 (w-hw-world): Needs the Windows repaint timing on real hardware; Chromium here has no Windows compositor. No Windows host or Windows browser in this Linux sandbox (Chromium, Firefox, WebKit only), so it cannot be run here. Needs: the owner's Windows PC: hover the calculator widget's head and keys, then send the lag log (Settings, Logs, Copy diagnostics).

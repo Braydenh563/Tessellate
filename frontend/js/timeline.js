@@ -677,6 +677,11 @@ async function timelineReadAll(more = () => timelineRenders.asked?.words) {
   }
 }
 
+//: Whether the list still stands where its own render put it: nothing newer, no day pressed, searched for or opened since.
+function timelineUnmoved(render) {
+  return render === timelineRenders.n && timelineRenders.placed !== render && !timelineRenders.asked && timelineOpenKey === null;
+}
+
 async function renderTimeline() {
   const render = (timelineRenders.n += 1);
   const range = `${timelineBucketKey(new Date(), "day")}|${timelineQuery()}`;
@@ -714,10 +719,10 @@ async function renderTimeline() {
   const place = quiet ? timelinePlace() : null;
   timelineRenders.landed = render;
   timelineRenders.range = range;
-  timelineDensity = body?.density || {};
-  timelineNextCursor = body?.next_cursor || null;
-  timelineRenders.total = Number.isFinite(body?.total) ? body.total : null;
-  timelineRows = body ? body.rows.map(timelineRow) : [];
+  timelineDensity = body.density || {};
+  timelineNextCursor = body.next_cursor || null;
+  timelineRenders.total = Number.isFinite(body.total) ? body.total : null;
+  timelineRows = body.rows.map(timelineRow);
   // Newest first by the moment the row *sits* on, not by when it was typed.
   // Those differ for every note placed by what it mentions, and the old grid
   // ordered by one and bucketed by the other, so a note about next Friday
@@ -748,8 +753,7 @@ async function renderTimeline() {
       else $("timeline-days-later").disabled = timelineStripEnd >= timelineMonth.last(); // drawn before the rows said what is ahead
       if (!quiet) {
         setTimeout(() => {
-          const placed = render !== timelineRenders.n || timelineRenders.placed === render || timelineRenders.asked;
-          if (!placed && timelineOpenKey === null) timelineScrollToToday();
+          if (timelineUnmoved(render)) timelineScrollToToday();
         }, 700);
       }
       //: **The two reads nobody is waiting for come after the first screen**

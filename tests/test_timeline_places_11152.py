@@ -1,4 +1,6 @@
-"""The Timeline's places: the range named after a year, a day of the strip shown in the list, the editor's way out and
+"""Source text: the functions are lifted out of the page's scripts and run in node, as no browser runs in this suite.
+
+The Timeline's places: the range named after a year, a day of the strip shown in the list, the editor's way out and
 back, a phone's week, and the way back from a calendar day (L-timeline-11152 to L-timeline-11159, 2026-12-27).
 
 Run in node over the functions as they ship; the running app was measured with a driver at 1366 and 390."""
@@ -124,7 +126,7 @@ def test_a_strip_day_moves_the_list_and_its_page_is_a_button_of_its_own():
     assert 'timelineCalendarCall("timelineCalendarOn", key, { feed: true })' in strip and "openDayPage" not in strip
     picked = _fn(TIMELINE, "timelineDayPicked")
     assert "openDayPage(of)" in picked and '"aria-pressed"' in picked
-    assert "timelineRenders.placed === render" in _fn(TIMELINE, "renderTimeline")
+    assert "timelineRenders.placed !== render" in _fn(TIMELINE, "timelineUnmoved")
 
 
 def test_open_in_editor_opens_the_form_where_it_can_take_the_caret():
@@ -226,6 +228,11 @@ console.log(JSON.stringify(moved.map((m) => m.top)));
 
 def test_tab_passes_the_gaps_and_escape_inside_a_note_closes_it():
     assert re.search(r"start\.tabIndex = -1;.*?marker\.append\(line, start\)", TIMELINE, re.S)
-    keys = _fn(frontend_text("timeline-scrubber.js"), "timelineRowKeys")
-    inside = keys.split("event.target !== timelineRowStop(row)", 1)[1].split("return;\n    }", 1)[0]
+    inside = _fn(frontend_text("timeline-scrubber.js"), "timelineRowInsideKey")
     assert "closeTimelineRow(row)" in inside and "timelineRowStop(row).focus()" in inside
+
+
+def test_the_range_chip_takes_its_words_out_of_the_box():
+    """Its x left "last week" in the box, looked for as words, over "No notes match"."""
+    press = frontend_text("timeline-scrubber.js").split('$("timeline-when-clear").addEventListener("click"', 1)[1].split("});", 1)[0]
+    assert '$("timeline-search").value = timelineRenders.asked?.words' in press and "literal" not in press

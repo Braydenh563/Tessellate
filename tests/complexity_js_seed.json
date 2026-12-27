@@ -186,7 +186,7 @@
  "ocr-engine.js::ocrEnginePaint#0": 33,
  "palette.js::cmdPaletteAsk#0": 38,
  "panel-movable.js::panelAdopt#0": 34,
- "quickadd.js::qaSlotsOf#0": 43,
+ "quickadd.js::qaSlotsOf#0": 40,
  "reply-calc-tex.js::walk#0": 29,
  "reply-kit.js::replyRecordCards#0": 29,
  "run-debug.js::enter#1": 77,

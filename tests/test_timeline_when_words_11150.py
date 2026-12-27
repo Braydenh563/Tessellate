@@ -95,9 +95,11 @@ const timelineVisibleRows = () => Array(found).fill(0);
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_the_box_applies_the_range_and_gives_it_back():
-    found = re.search(r"^( *)async function timelineSearch\(.*?^\1\}", frontend_text("timeline-scrubber.js"), re.S | re.M)
-    assert found
-    out = json.loads(subprocess.run(["node", "-e", SEARCH % found.group(0)], capture_output=True, text=True, check=True, timeout=20).stdout)
+    source = frontend_text("timeline-scrubber.js")
+    found = "\n".join(
+        re.search(rf"^( *)async function {name}\(.*?^\1\}}", source, re.S | re.M).group(0) for name in ("timelineWhenSaid", "timelineSearch")
+    )
+    out = json.loads(subprocess.run(["node", "-e", SEARCH % found], capture_output=True, text=True, check=True, timeout=20).stdout)
     assert out["range"] == {"did": ["read", "range", "all"], "asked": {"words": "", "since": "2026-03-01"}}
     #: An emptied box reads the range in Options again.
     assert out["cleared"] == {"did": ["range", "all"], "asked": None}

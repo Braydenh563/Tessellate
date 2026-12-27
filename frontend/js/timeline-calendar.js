@@ -229,42 +229,48 @@
     const pressed = document.activeElement?.closest?.("#timeline-calendar [data-cal-act]");
     if (pressed) box.dataset.refocusAct = pressed.dataset.calAct;
     if (url !== timelineCal.url) {
-      //: The same period read again (something added, moved or undone in it) keeps what is drawn until the new rows are here.
-      const again = timelineCal.painted === `${span}:${first}` && (span === "agenda" || span === "weeklist" || box.querySelector(".timeline-cal-month, .timeline-cal-weekwrap, .timeline-cal-year"));
-      if (!again) timelineCalMount(box, timelineCalHead(span, first));
-      //: The head is already mounted, so `showSkeletons(box)` saw a non-empty
-      //: box and drew nothing (owner, 2026-10-12: no loading state). The
-      //: placeholder is the Timeline list's own five rows, in a holder of its own.
-      const loading = document.createElement("div");
-      loading.className = "timeline-cal-loading";
-      loading.id = "timeline-cal-loading"; //: its shape is the grid's (`skeletonGuess`)
-      if (!again) box.appendChild(loading);
-      if (!again) showSkeletons(loading, 5);
-      let read = null;
-      try {
-        const marks = lazyScript("/js/timeline-cal-holidays.js").then((ok) => (ok ? timelineHolidays.load(first, last) : {}));
-        const fit = ["day", "agenda"].includes(span) && lazyScript("/js/timeline-cal-fit.js").then((ok) => ok && timelineFit.load());
-        [read, timelineCal.holidays] = await Promise.all([timelineCalFetch(url, span === "year" ? TIMELINE_CAL_YEAR_PAGES : TIMELINE_CAL_PAGES), marks, lazyScript("/js/timeline-cal-blocks.js"),
-          span === "agenda" && ensureModule("dateField"), span === "year" && lazyScript("/js/timeline-cal-year.js"), fit]);
-      } catch {
-        read = null;
-      }
-      if (render !== timelineCal.renders) return;
-      loading.remove();
-      if (!read) {
-        timelineCal.url = "";
-        surfaceFailed($("timeline-empty"), "your calendar", paintTimelineCalendar);
-        timelineBodyEmpty(true);
-        return;
-      }
-      surfaceRecovered($("timeline-empty"));
-      timelineBodyEmpty(false);
-      timelineCal.url = url;
-      timelineCal.rows = read.rows;
-      timelineCal.more = read.more;
-      timelineCal.readTo = read.readTo;
+      if (!(await timelineCalRead(box, span, first, last, url, render))) return;
     } else if (span === "day" || span === "agenda") window.timelineFit?.renew();
     timelineCalDraw(box, span, first, last);
+  }
+
+  //: The period's rows, holidays and drawing files; false when a later paint overtook it, or nothing came.
+  async function timelineCalRead(box, span, first, last, url, render) {
+    //: The same period read again (something added, moved or undone in it) keeps what is drawn until the new rows are here.
+    const again = timelineCal.painted === `${span}:${first}` && (span === "agenda" || span === "weeklist" || box.querySelector(".timeline-cal-month, .timeline-cal-weekwrap, .timeline-cal-year"));
+    if (!again) timelineCalMount(box, timelineCalHead(span, first));
+    //: The head is already mounted, so `showSkeletons(box)` saw a non-empty
+    //: box and drew nothing (owner, 2026-10-12: no loading state). The
+    //: placeholder is the Timeline list's own five rows, in a holder of its own.
+    const loading = document.createElement("div");
+    loading.className = "timeline-cal-loading";
+    loading.id = "timeline-cal-loading"; //: its shape is the grid's (`skeletonGuess`)
+    if (!again) box.appendChild(loading);
+    if (!again) showSkeletons(loading, 5);
+    let read = null;
+    try {
+      const marks = lazyScript("/js/timeline-cal-holidays.js").then((ok) => (ok ? timelineHolidays.load(first, last) : {}));
+      const fit = ["day", "agenda"].includes(span) && lazyScript("/js/timeline-cal-fit.js").then((ok) => ok && timelineFit.load());
+      [read, timelineCal.holidays] = await Promise.all([timelineCalFetch(url, span === "year" ? TIMELINE_CAL_YEAR_PAGES : TIMELINE_CAL_PAGES), marks, lazyScript("/js/timeline-cal-blocks.js"),
+        span === "agenda" && ensureModule("dateField"), span === "year" && lazyScript("/js/timeline-cal-year.js"), fit]);
+    } catch {
+      read = null;
+    }
+    if (render !== timelineCal.renders) return false;
+    loading.remove();
+    if (!read) {
+      timelineCal.url = "";
+      surfaceFailed($("timeline-empty"), "your calendar", paintTimelineCalendar);
+      timelineBodyEmpty(true);
+      return false;
+    }
+    surfaceRecovered($("timeline-empty"));
+    timelineBodyEmpty(false);
+    timelineCal.url = url;
+    timelineCal.rows = read.rows;
+    timelineCal.more = read.more;
+    timelineCal.readTo = read.readTo;
+    return true;
   }
 
   function timelineCalDraw(box, span, first, last) {
@@ -316,13 +322,7 @@
     timelineCalRefocus(box);
     timelineCal.keep = undefined;
     timelineBlocks.shown(box);
-    if (timelineCal.toDay) {
-      timelineCal.toDay = false;
-      const day = span === "weeklist" ? feed.querySelector(`[data-bucket="${timelineCal.focus}"]`) : span === "year" && box.querySelector(".is-today")?.closest("section");
-      const pane = $("timeline-scroll").getBoundingClientRect();
-      const out = day && day.getBoundingClientRect();
-      if (out && (out.top < pane.top || out.bottom > pane.bottom)) day.scrollIntoView({ block: span === "year" ? "center" : "start" });
-    }
+    if (timelineCal.toDay) timelineCalShowDay(box, span);
     if (span === "day" || span === "agenda") window.timelineFit?.refocus(box);
   }
 
@@ -341,6 +341,16 @@
     pane.dataset.moreHint = "1";
     pane.addEventListener("scroll", set, { passive: true });
     const stop = onViewportResize({ read: () => (pane.isConnected ? more() : stop()), write: (on) => on !== undefined && mark(on) }); // the one resize phase (prefs.js); ends with the pane
+  }
+
+  //: The day asked for, where it is out of the window: today's month in the year, the day in a phone's week.
+  function timelineCalShowDay(box, span) {
+    timelineCal.toDay = false;
+    const year = span === "year";
+    const day = year ? box.querySelector(".is-today")?.closest("section") : span === "weeklist" && $("timeline-feed").querySelector(`[data-bucket="${timelineCal.focus}"]`);
+    if (!day) return;
+    const [pane, at] = [$("timeline-scroll").getBoundingClientRect(), day.getBoundingClientRect()];
+    if (at.top < pane.top || at.bottom > pane.bottom) day.scrollIntoView({ block: year ? "center" : "start" });
   }
 
   function timelineCalShowToday(box) {

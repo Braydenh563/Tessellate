@@ -526,21 +526,22 @@
     }, { passive: true });
   }
 
+  function timelineRowInsideKey(event, row) {
+    //: From inside an open row, Escape closes it and gives the focus back to its title; a box being typed in keeps its own.
+    const typing = event.target.closest("textarea, input:not([type=checkbox]), [contenteditable=true]");
+    if (event.key !== "Escape" || event.defaultPrevented || typing || !timelineRowIsOpen(row)) return;
+    event.preventDefault();
+    closeTimelineRow(row);
+    timelineRowStop(row).focus();
+  }
+
   //: The feed and table rows' keys: arrows move between rows, Enter and Space open one, Escape closes it.
   function timelineRowKeys(event) {
     const gap = event.target.closest?.(".timeline-gap");
     const detail = event.target.closest?.(".timeline-detail-row");
     const row = gap || detail?.previousElementSibling || event.target.closest?.(".timeline-row");
     if (!row) return;
-    if (!gap && event.target !== timelineRowStop(row)) {
-      //: From inside an open row, Escape closes it and gives the focus back to its title; a box being typed in keeps its own.
-      const typing = event.target.closest("textarea, input:not([type=checkbox]), [contenteditable=true]");
-      if (event.key !== "Escape" || event.defaultPrevented || typing || !timelineRowIsOpen(row)) return;
-      event.preventDefault();
-      closeTimelineRow(row);
-      timelineRowStop(row).focus();
-      return;
-    }
+    if (!gap && event.target !== timelineRowStop(row)) return timelineRowInsideKey(event, row);
     //: A gap's button is a stop of the walk, not of Tab: from a row, Tab went to a gap three months down (L-timeline-11158).
     const rows = [...$("timeline-scroll").querySelectorAll(".timeline-row, .row-shell, .timeline-gap")];
     const at = rows.indexOf(row);
@@ -555,7 +556,11 @@
     if (event.key === "ArrowUp") return go(at - 1);
     if (event.key === "Home") return go(0);
     if (event.key === "End") return go(rows.length - 1);
-    if (gap) return;
+    if (!gap) timelineRowOwnKey(event, row);
+  }
+
+  //: What a key does to the row it is pressed on: Space ticks it, Enter opens it, Escape closes it.
+  function timelineRowOwnKey(event, row) {
     if (event.key === " " && selectMode && row.tagName === "TR") {
       event.preventDefault();
       const model = timelineById.get(row.dataset.key);
@@ -584,22 +589,24 @@
     }
   }
 
+  //: The server's reading of a text's days: null when it names none, or nothing came back.
+  async function timelineWhenSaid(text) {
+    const asks = new URLSearchParams({ q: text.slice(0, 400), tz: -new Date().getTimezoneOffset(), locale: navigator.language || "" });
+    const read = await apiJson(`/timeline/when?${asks}`, { silent: true }).catch(() => null);
+    return read?.when ? read : null;
+  }
+
   //: **What the search box says** (L-timeline-11150): a range in words ("March 2026", "queued last week") is the range,
   //: its chip on, and the rest is looked for in it. The range is the server's reading (`/timeline/when`, the search's own),
-  //: so the box agrees with Find. The chip's press, or a range with none of the words in it, looks for the text as typed.
+  //: so the box agrees with Find. A range with none of the words in it looks for the text as typed; the chip's press takes the days out.
   async function timelineSearch({ literal = false } = {}) {
     const box = $("timeline-search");
     const text = box.value.trim();
     const was = timelineRenders.asked;
     if (was?.text === text && !literal) return;
-    let read = null;
-    if (text && !literal) {
-      const asks = new URLSearchParams({ q: text.slice(0, 400), tz: -new Date().getTimezoneOffset(), locale: navigator.language || "" });
-      read = await apiJson(`/timeline/when?${asks}`, { silent: true }).catch(() => null);
-      if (box.value.trim() !== text) return; //: typed on since: that text's own answer is coming
-    }
-    const said = read?.when ? read : null;
-    timelineRenders.asked = text ? { text, words: said ? said.words : text, when: said?.when || "", since: said?.since, until: said?.until } : null;
+    const said = text && !literal ? await timelineWhenSaid(text) : null;
+    if (box.value.trim() !== text) return; //: typed on since: that text's own answer is coming
+    timelineRenders.asked = text ? { text, words: text, when: "", ...said } : null;
     syncTimelineWhenChip();
     if (said || was?.when) {
       await renderTimeline();
@@ -615,7 +622,7 @@
     timelineReadAll();
   }
 
-  //: The range said in words, beside the box, and the way to look for the words themselves.
+  //: The range said in words, above the list, and the way out of it.
   function syncTimelineWhenChip() {
     const said = timelineRenders.asked?.when ? timelineRenders.asked : null;
     const chip = $("timeline-when-clear");
@@ -625,7 +632,7 @@
     const days = !said.since ? `Until ${day(said.until)}` : !said.until ? `From ${day(said.since)}`
       : said.since === said.until ? day(said.since) : `${day(said.since)} to ${day(said.until)}`;
     setLabel(chip, `ph:x ${days}`);
-    chip.title = `Showing ${days}. Press to look for the words "${said.when}" instead`;
+    chip.title = "Show every day again";
   }
 
   onSurface("timeline", () => {
@@ -833,7 +840,9 @@
     //: A paste and a key held down ask once.
     $("timeline-search").addEventListener("input", debounced(() => timelineSearch()));
     $("timeline-when-clear").addEventListener("click", () => {
-      timelineSearch({ literal: true });
+      //: Out of the box as well: the words "last week" left in it found nothing, under a press that says remove.
+      $("timeline-search").value = timelineRenders.asked?.words || "";
+      timelineSearch();
       $("timeline-search").focus();
     });
     $("timeline-clear-search")?.addEventListener("click", () => {
