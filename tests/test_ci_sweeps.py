@@ -10,6 +10,7 @@ also runs.
 
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 
@@ -107,25 +108,30 @@ def test_the_runs_that_time_nothing_share_the_box_and_the_rest_run_alone(tmp_pat
     (tmp_path / "scripts").mkdir()
     shutil.copy(ROOT / "scripts" / "ci_sweeps.sh", tmp_path / "scripts")
     (sweeps / "serve.sh").write_text('mkdir -p "$2" && echo "port $1" > "$2/server.log"\n', encoding="utf-8")
-    (sweeps / "stable.txt").write_text("errors 9s\nfontmatrix 9s\nanimcost 9s\n", encoding="utf-8")
+    (sweeps / "stable.txt").write_text("errors 9s\nfontmatrix 9s\ndocks 9s\nanimcost 9s\n", encoding="utf-8")
     stub = (
         "const fs = require('fs'); const name = require('path').basename(__filename, '.js');\n"
         "const log = (w) => fs.appendFileSync('seen', `${name} ${w} ${Date.now()} ${process.env.BASE}\\n`);\n"
         "log('start'); setTimeout(() => { log('end'); process.exit(name === 'fontmatrix' ? 1 : 0); }, 1500);\n"
     )
-    for name in ("errors", "fontmatrix", "animcost"):
+    for name in ("errors", "fontmatrix", "docks", "animcost"):
         (sweeps / f"{name}.js").write_text(stub, encoding="utf-8")
-    done = subprocess.run(["bash", "scripts/ci_sweeps.sh"], cwd=tmp_path, capture_output=True, text=True, timeout=60)
+    # Its own ports: the script ends by killing what serves them, and at the default it killed a real run beside it.
+    done = subprocess.run(["bash", "scripts/ci_sweeps.sh"], cwd=tmp_path, capture_output=True, text=True, timeout=60, env={**os.environ, "PORT": "59100"})
     assert done.returncode == 1 and "failed: fontmatrix" in done.stdout, done.stdout + done.stderr
     seen = {(a, b): (int(c), d) for a, b, c, d in (line.split() for line in (tmp_path / "seen").read_text().splitlines())}
     assert seen["errors", "start"][0] < seen["fontmatrix", "end"][0]
     assert seen["fontmatrix", "start"][0] < seen["errors", "end"][0]
     assert seen["errors", "start"][1] != seen["fontmatrix", "start"][1]
-    assert seen["animcost", "start"][0] >= max(seen["errors", "end"][0], seen["fontmatrix", "end"][0])
+    walkers = (seen["errors", "start"][1], seen["fontmatrix", "start"][1])
+    # A layout sweep overlaps them too, on a server no walker writes to.
+    assert seen["docks", "start"][0] < min(seen["errors", "end"][0], seen["fontmatrix", "end"][0])
+    assert seen["docks", "start"][1] not in walkers
+    assert seen["animcost", "start"][0] >= max(seen[n, "end"][0] for n in ("errors", "fontmatrix", "docks"))
     # Nor on a server they wrote to: in list order they ran first, and what they left broke later sweeps.
-    assert seen["animcost", "start"][1] not in (seen["errors", "start"][1], seen["fontmatrix", "start"][1])
+    assert seen["animcost", "start"][1] not in (*walkers, seen["docks", "start"][1])
     # A 500 or a traceback is in the server's log, so it goes up with the sweeps' logs.
-    assert len(list((tmp_path / ".sweeps").glob("server-*.log"))) == 3
+    assert len(list((tmp_path / ".sweeps").glob("server-*.log"))) == 4
 
 
 def test_the_slices_split_the_runs_and_each_fits_the_job() -> None:
