@@ -40,6 +40,7 @@ ALLOWED = {
     "media-acts.js:mediaRename": "the bodies are {filename} or {original_name} of one file",
     "whiteboard-commands.js:wbNoteFromStickies": _NEW,
     "quick-note.js:flushNoteOutbox": "sends edits the editor queued from the whole text while offline",
+    "note-edit-kept.js:bringBackKept": "POSTs a new note from the words kept on this device, only when the note they were for is gone for good",
     "quick-note.js:createNoteSafely": "the create path every new note goes through; its callers pass fresh text",
     "documents-prose.js:docSelectionToNote": "its POST makes a new note from the selection (nothing to lose); the Add to note path reads the note whole first",
     "batch-more.js:batchPut": "its callers pass flag bodies only ({pinned}, {is_draft}), never content",
