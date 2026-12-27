@@ -11,6 +11,19 @@ _VERB = r"(?:pin|unpin|star|unstar|favou?rite|unfavou?rite|delete|remove|archive
 _ACT_AND_ACT = re.compile(rf"^(?P<a>{_VERB}\b.+?)[,;]?\s+and\s+(?:then\s+)?(?P<b>{_VERB}\b.+)$", re.I)
 _SAME_VERB = re.compile(r"^(?P<verb>pin|unpin|delete|remove|archive|unarchive|open)\s+(?P<a>(?:the|my)\s+.+?\bnotes?)\s+and\s+(?P<b>(?:the|my)\s+.+)$", re.I)
 
+#: "Delete my garden notes and water plants reminder": one verb for notes and then a named thing of another kind.
+_AND_A_THING = re.compile(r"^(?P<verb>delete|remove|bin)\s+(?P<a>(?:the|my)\s+.+?\bnotes?)\s+and\s+(?P<b>(?!(?:the|my|all|any)\b)\S.*\s(?:reminder|task))$", re.I)
+#: "Delete my notes and reminders about soup": the words after may belong to both kinds, so neither is guessed.
+_TWO_KINDS = re.compile(r"^(?:delete|remove|bin|clear|archive)\s+(?:all\s+)?(?:(?:the|my)\s+)?(?:notes|reminders|tasks)\s+and\s+(?:(?:the|my)\s+)?(?:notes|reminders|tasks)\b.*\S$", re.I)
+
+
+def two_kinds_line(text: str) -> str:
+    """What to say to one verb over two kinds of thing, or ""."""
+    said = " ".join(str(text or "").strip().rstrip(".!?").split())
+    if not _TWO_KINDS.match(said):
+        return ""
+    return "That names notes and reminders together, so nothing is planned. Say one at a time, like “delete my notes about soup”."
+
 
 _POINTS_BACK = re.compile(r"^(?:pin|unpin|star|unstar|favou?rite|unfavou?rite|delete|remove|archive|unarchive|open)\s+(?:it|that|this|them)$", re.I)
 
@@ -67,7 +80,7 @@ def split(text: str) -> tuple[str, str] | None:
     said = " ".join(str(text or "").strip().rstrip(".!?").split())
     if any(pattern.match(said) for pattern, _plain in _FIND_THEN):
         return None  # a look-up that only names the note the act is for is one act
-    same = _SAME_VERB.match(said)
+    same = _SAME_VERB.match(said) or _AND_A_THING.match(said)
     if same:
         return f"{same['verb']} {same['a']}", f"{same['verb']} {same['b']}"
     found = _ACT_AND_ACT.match(said)

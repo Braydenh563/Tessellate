@@ -98,3 +98,35 @@ def asks(unread: str, how: str = "Say which notes to leave out by title, tag, ca
     """The question back: the words nobody read, and that nothing is planned."""
     short = unread if len(unread) <= 80 else unread[:80].rsplit(" ", 1)[0] + " ..."
     return f"I did not understand “{short}”, so nothing is planned. {how}"
+
+
+#: A number of notes said for an act ("one of my work notes", "2 recipe notes"): that many, or it asks which. An end
+#: of a list ("the 2 newest") says which, and is the reader's own.
+_COUNTED = lazy_compile(
+    r"(?P<lead>\b(?:delete|remove|bin|trash|erase|chuck|bin|move|put|file|pin|unpin|archive|unarchive|restore|tag|untag|label|complete|finish|cancel|off|from|to|on|rid of)\s+(?:(?:just|only|all)\s+)?(?:(?:the|my|these|those)\s+)?)"
+    r"(?P<said>(?:any\s+)?(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,3}(?![\s-]*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)))(?![\s:]*(?:newest|oldest|latest|longest|shortest|last|first|most|day|week|month|year|hour|minute))"
+    r"|a couple|both|a few|some|half|most|either|another|an?)\b(?P<of>\s+of)?\s+"
+    r"(?=(?:(?:my|the|our|these|those)\s+)?(?:(?!(?:to|from|on|off|in|of|and|tags?|labels?|categor\w+)\b)[\w'-]+\s+){0,3}?(?P<noun>notes?|entry|entries|ones|reminders?|tasks?)\b)",
+    re.IGNORECASE)
+_NUMBERS = {"one": 1, "a": 1, "an": 1, "another": 1, "either": 1, "two": 2, "a couple": 2, "both": 2, "three": 3, "four": 4, "five": 5,
+            "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12}
+
+
+def counted(text: str) -> tuple[str, str, int] | None:
+    """(the sentence without its number, the number as said, how many that is; 0 for one that is never all of a set)."""
+    found = _COUNTED.search(text)
+    if not found:
+        return None
+    said = found["said"].lower().removeprefix("any ")
+    number = int(said) if said.isdigit() else _NUMBERS.get(said, 0)
+    #: "A work note" is left as said: the older readers find one note by it, and the card is checked against it after.
+    plural = bool(found["of"]) or found["noun"].lower().endswith("s")
+    rest = f"{text[: found.start('said')]}{text[found.end():]}" if plural else text
+    return rest, found["said"], number
+
+
+def wrong_count(said: str, number: int, items: list[str]) -> str:
+    """The question back where a card would act on another number of things than was said."""
+    named = ", ".join(items[:5]) + (f" and {len(items) - 5} more" if len(items) > 5 else "")
+    return (f"You said “{said}”, and that could be {len(items)}: {named}. So nothing is planned. "
+            "Say which by title, or leave the number off to mean all of them.")

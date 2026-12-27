@@ -180,6 +180,11 @@ def _act_events(req: _StreamRequest, prepared: dict) -> Iterator[dict]:
     client too (L-chat-392): it runs the act in place, with the same card."""
     from tessellate.ai import act_registry
 
+    from tessellate.ai import two_acts
+
+    if kinds := two_acts.two_kinds_line(req.question):
+        yield {"type": "answer", "delta": kinds}
+        return
     if (both := _two_acts_events(req, prepared)) is not None:
         yield from both
         return

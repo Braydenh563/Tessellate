@@ -459,6 +459,8 @@ def read(text: str, now: datetime, locale: str | None = None) -> dict | None:
     if not command or composer_calendar.bulk(command) or intents.asks_of_a_kind(command):
         return None
     command = two_acts.as_one(composer_calendar.restate(command))
+    if (counted := set_limits.counted(command)):
+        command = counted[0]
     #: "move the lentil soup note to the bin" says delete in other words.
     binned = _TO_THE_BIN.match(" ".join(command.split()))
     if binned:
@@ -479,6 +481,8 @@ def _of_a_set(found: dict | None, readings: tuple[str | None, ...], text: str, *
             found = {**found, "dropped": left}
         if found and found["intent"] in _NARROWED_TOO and set_limits.in_sentence(text, ()):
             found = {**found, "limited": text}
+        if found and (counted := set_limits.counted(text)):
+            found = {**found, "counted": counted[1:]}
     return None if found and _not_the_whole(found["intent"], text, str(readings[1])) else found
 
 
@@ -1007,6 +1011,9 @@ def _limits_read(session: Session, parsed: dict, planned: dict) -> dict:
     is old"): whichever reader drew the card, a limit is never dropped (L-chat-7401)."""
     if parsed.get("limited"):
         return _limit_of_no_note(parsed["limited"], planned)
+    items = (planned.get("card") or {}).get("items")
+    if items and parsed.get("counted") and len(items) != parsed["counted"][1]:
+        return {"line": set_limits.wrong_count(*parsed["counted"], items)}
     #: `table_sets` has read its own limits, and asked about the ones it could not.
     its_own = parsed.get("set") == "described" and not planned.get("by_older")
     if its_own or not planned.get("card") or parsed["intent"] not in _NARROWED_INTENTS:
