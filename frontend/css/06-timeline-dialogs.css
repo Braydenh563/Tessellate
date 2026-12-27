@@ -3773,7 +3773,7 @@ aside[data-resizable="1"] {
   background: none;
 }
 /* A dot under the number for a day with a page, as the strip's days have. */
-.timeline-monthday.is-written::after {
+.timeline-monthday:is(.is-written, .is-noted)::after {
   content: "";
   position: absolute;
   bottom: var(--space-1);

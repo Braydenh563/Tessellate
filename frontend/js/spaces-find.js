@@ -258,6 +258,7 @@ function spaceMenuOption({ id, name, icon, deletable, hiddenFromAll, isPrivate }
     run();
   };
   const items = [{ label: "ph:export Export as a zip", group: "file", run: act(() => privateSpaces("export", id)) }];
+  if (isPrivate) items.push({ label: "ph:lock-simple Lock private spaces", group: "file", run: act(() => privateSpaces("lock")) });
   if (deletable) {
     items.unshift(
       { label: "ph:pencil-simple Rename", group: "file", run: act(() => privateSpaces("edit", id)) },
@@ -271,41 +272,6 @@ function spaceMenuOption({ id, name, icon, deletable, hiddenFromAll, isPrivate }
   actions.firstElementChild.setAttribute("role", "menuitem");
   row.appendChild(actions);
   return row;
-}
-
-// Flip a space in or out of the everything-view. A view filter, not a
-// privacy boundary: the space stays completely usable when selected.
-async function toggleSpaceHidden(id, hidden) {
-  try {
-    await apiJson(`/spaces/${id}`, {
-      method: "PUT",
-      body: JSON.stringify({ hidden_from_all: hidden }),
-    });
-    pushRequestUndo(
-      hidden ? "Hid a space from All spaces" : "Showed a space in All spaces",
-      `/spaces/${id}`,
-      "PUT",
-      { hidden_from_all: !hidden },
-      { hidden_from_all: hidden },
-      async () => {
-        await loadSpaces();
-        renderSpaceMenu();
-        if (activeSpaceId() === SPACE_ALL) await loadEntries();
-      }
-    );
-    await loadSpaces();
-    renderSpaceMenu();
-    toast(
-      hidden
-        ? "Hidden from All spaces. It still opens normally when you pick it."
-        : "Showing in All spaces again."
-    );
-    // The everything-view's contents just changed under whatever is on
-    // screen, so it has to be re-read rather than left stale.
-    if (activeSpaceId() === SPACE_ALL) await loadEntries();
-  } catch (error) {
-    toast(error.message || voiceLine("failed", "change that space"), true);
-  }
 }
 
 function renderSpaceMenu() {

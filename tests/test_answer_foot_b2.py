@@ -144,7 +144,7 @@ def test_the_foot_is_the_sources_then_one_evidence_chip() -> None:
     1440 on one fake Ask answer: 4 chips to 2, the row 70 to 36 px."""
     #: The cited notes are listed beside the answer (L-chat-8500), so the Sources chip is the rest of what was read.
     assert 'spec.key === "sources" ? "sources" : "evidence"' in KIT
-    assert "ph:list-checks Evidence" in KIT
+    assert "ph:list-checks How it was made" in KIT
     gather = _body(KIT, "function answerFootGather(scope) {")
     assert "const chips = groups.map(" in gather
     #: Several parts in one chip keep their own heads (and open or shut).

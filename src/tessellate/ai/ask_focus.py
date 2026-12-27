@@ -117,12 +117,13 @@ def said(session: Session, question: str, history: list[dict] | None, now: datet
     frame = _framed(history)
     ids = [i for i in frame.get("note_ids") or [] if type(i) is int][:3]
     ask = read(question, now) if ids else None
-    if ask and ask.kind == "per" and _listed_figures(history):
+    if ask is None or ask.kind == "per" and _listed_figures(history):
         return None
-    rows = visible_notes.by_ids(session, ids) if ask else []
-    told = answer(ask, [(row.id, row.content or "") for row in rows], str(frame.get("subject") or ""), now) if rows else None
+    notes = [(row.id, row.content or "") for row in visible_notes.by_ids(session, ids)]
+    told = answer(ask, notes, str(frame.get("subject") or ""), now) if notes else None
     #: "Who with" names nothing to search for: the one note it is about says it, or does not.
-    return told or (unsaid(session, question, history, now) if ask and ask.kind == "after" and len(question.split()) == 2 else None)
+    bare = ask.kind == "after" and len(question.split()) == 2
+    return told or (unsaid(session, question, history, now) if bare else None)
 
 
 _UNSAID = {"where": "where", "cost": "how much", "long": "for how long", "days": "which days"}

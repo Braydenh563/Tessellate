@@ -17,8 +17,9 @@ import re
 from datetime import date, timedelta
 
 from tessellate.core import task_line
-from tessellate.ai import composer, composer_body, composer_done, composer_named_days, composer_opening, composer_versus, filed_name, note_recency, realise, recognise, utilities
+from tessellate.ai import composer, composer_body, composer_done, composer_named_days, composer_opening, composer_versus, filed_name, note_recency, realise, recognise, recognise_questions, utilities
 from tessellate.ai.composer_metadata import is_metadata
+from tessellate.core.calendar_words import WEEKDAY_ALT_LOWER
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai.realise import numbered
 
@@ -401,6 +402,9 @@ def _the(subject: str) -> str:
 _ENDING_VERB = lazy_compile(r"^(?P<noun>.+?) (?P<verb>expires|ends|starts|begins|arrives|happens|renews|finishes)$", re.I)
 
 
+_DID = lazy_compile(r"^(?:i|we|you)\b", re.I)
+
+
 def _the_and_verb(subject: str) -> tuple[str, str]:
     found = _ENDING_VERB.match(subject.strip())
     return (_the(found.group("noun")), found.group("verb").lower()) if found else (_the(subject), "is")
@@ -413,8 +417,9 @@ def _until(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
         return False
     view, day, sentence = found
     the, verb = _the_and_verb(subject)
-    the = realise.opening(the)
-    n = abs((day - today).days)
+    #: "How long since I started the job": what they did is no noun to put before "was".
+    the = "That" if _DID.match(subject) else realise.opening(the)
+    n, gap = abs((day - today).days), recognise_questions.asked_gap(asked, day, today, realise.count_word)
     if n == 0:
         line = f"{the} {verb} today." if tense == "future" else f"{the} was today."
     elif n == 1:
@@ -424,9 +429,9 @@ def _until(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
     #: November" (the words "how many days until" is answered in); the count asked
     #: for stays exact.
     elif tense == "future":
-        line = f"{the} {verb} {realise.count_word(n)} days from today, on {_day(day, today)}."
+        line = f"{the} {verb} {gap} from today, on {_day(day, today)}."
     else:
-        line = f"{the} was {realise.count_word(n)} days ago, on {_day(day, today)}."
+        line = f"{the} was {gap} ago, on {_day(day, today)}."
     out.lines.append(line)
     _cite(out, view, sentence, line)
     return True
@@ -693,6 +698,10 @@ def _due_window(asked: str, window: tuple[str, int] | None, today: date) -> tupl
     return today, today + timedelta(days=3650), "ahead in your notes"
 
 
+#: A day said with no month: "on the 1st", "every Friday", "monthly".
+_LOOSE_DAY = lazy_compile(rf"\b(?:\d{{1,2}}(?:st|nd|rd|th)|every|each|daily|weekly|monthly|yearly|{WEEKDAY_ALT_LOWER})\b", re.IGNORECASE)
+
+
 def _filed_words(view) -> set[str]:  # noqa: ANN001
     """The words the person filed a note under or named it by: its category,
     tags and heading, as stems."""
@@ -728,12 +737,20 @@ def _due_for(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
     inside = [i for i in items if start <= i[0] <= end] or _due_said(views, wanted, (start, end), today)
     label = " ".join([*(w for w in asked.lower().split() if composer._stem(w) in wanted)]) or " ".join(kinds)
     if not inside:
-        if not named or not (subject or kinds) or not _DUE_WORD.search(asked):
+        if not (wanted or kinds) or not _is_due_miss(asked, named, wanted):
             return False
         out.lines.append(f"Nothing in your {label or 'notes'} notes has a day {said}.")
         return True
     _say_due(out, inside, label, said, today)
     return True
+
+
+def _is_due_miss(asked: str, named: list, wanted: set) -> bool:
+    """Whether a due question no dated line answers is a miss to say. It is not when a note names the subject with a day
+    and no month ("Rent is 1150 on the 1st"): there is no date to list, and the note still answers it."""
+    if not named or not _DUE_WORD.search(asked):
+        return False
+    return not any(wanted & {composer._stem(w) for w in s.words} and _LOOSE_DAY.search(s.text) for v in named for s in v.sentences)
 
 
 def _due_said(views: list, wanted: set, span: tuple, today: date) -> list:

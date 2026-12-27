@@ -67,7 +67,17 @@ def _cited_scope(req: _StreamRequest, follow) -> list[int]:  # noqa: ANN001
         return []
     label = str(objects[0]).strip().lower()
     rows = visible_notes.holding(req.session, label, limit=25)
-    return [row.id for row in rows if _turn_label(row.content).lower() == label][:1]
+    ids = [row.id for row in rows if _turn_label(row.content).lower() == label][:1]
+    return [] if follow is not None and _names_another(req, follow.question, ids) else ids
+
+
+def _names_another(req: _StreamRequest, question: str, ids: list[int]) -> bool:
+    """Whether the follow-on carried in a thing that is another note's title: "when does it start" after "what should I
+    pack" was answered from Packing for Tokyo still means the Tokyo trip, not the note the packing was read from."""
+    typed = composer_dialogue.subject_terms(req.question)
+    carried_in = [t for t in composer_dialogue.subject_terms(question) if t not in typed][:1]
+    rows = visible_notes.holding(req.session, carried_in[0], limit=25, besides=ids) if carried_in else []
+    return any((name := _turn_label(row.content).lower()) and re.search(rf"\b{re.escape(name)}\b", question.lower()) for row in rows)
 
 
 def _bound_scope(req: _StreamRequest, follow) -> list[int]:  # noqa: ANN001

@@ -134,6 +134,11 @@ _MORE = lazy_compile(
 )
 
 
+def asks_more(question: str) -> bool:
+    """Whether the whole turn asks for the rest of the subject before it ("what else", "tell me more")."""
+    return bool(_MORE.match(question or ""))
+
+
 _ORDINAL = lazy_compile(r"\bthe (first|1st|second|2nd|third|3rd|fourth|4th|fifth|5th|last) (?:one|note)\b", re.I)
 
 
@@ -402,11 +407,6 @@ _NOT_THIS: Any = object()
 
 #: "What else have I saved about Priya?", as a chip says it and as it is typed.
 _ELSE = lazy_compile(r"^\W*(?:and\s+)?(?:what|anything)\s+else\b(?:.{0,40}?\s(?:about|on))\s+(?P<t>[^?.!]{2,60})[?.! ]*$", re.I)
-
-
-def asks_more(text: str) -> bool:
-    """Whether a turn asks only for the rest of the answer before it ("more", "what else?")."""
-    return bool(_MORE.match(text))
 
 
 def _follow_else(text: str, previous: str, last: dict, turns: list[dict]) -> Any:

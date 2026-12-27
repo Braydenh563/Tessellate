@@ -6,7 +6,7 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Entry
+from tessellate.core.database import Entry, private_step_reminders
 from tessellate.core.database_models_more import Document
 
 #: What a reminder linked to a private note is called to a model and in chat:
@@ -46,4 +46,5 @@ def reminder_texts(session: Session, rows: list) -> dict[int, str]:
     papers_of = Document.__table__.c
     on = {r.document_id for r in rows if r.document_id is not None}
     papers = set(session.scalars(select(papers_of.id).where(papers_of.id.in_(on), papers_of.is_private.is_(True)))) if on else set()
-    return {r.id: PRIVATE_REMINDER if r.entry_id in private or r.document_id in papers else (r.text or "") for r in rows}
+    stepped = private_step_reminders(session, [r.id for r in rows])  # a private goal's step
+    return {r.id: PRIVATE_REMINDER if r.id in stepped or r.entry_id in private or r.document_id in papers else (r.text or "") for r in rows}

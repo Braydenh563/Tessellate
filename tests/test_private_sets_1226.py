@@ -178,13 +178,15 @@ def test_the_next_unlock_redacts_the_quiz_turns_an_older_version_left_once(clien
     session.query(Vault).one().answers_checked_at = None  # as the auto-migrator leaves an older notebook's
     chat = _chat_kept(session)
     with monkeypatch.context() as old:
-        old.setattr(private_answers, "redact", lambda *_: 0)
+        old.setattr(private_answers, "hold", lambda *_: 0)
         private_space.switch(session, note if shut == "note" else doc, True)
         session.commit()
     assert len(_said(session, chat)) == 4
     private_files.seal_legacy()
     assert _said(session, chat) == ["Any time."]
-    later = _chat_kept(session)
+    with monkeypatch.context() as unlooked:  # kept without the look every write gets, to see the sweep alone
+        unlooked.setattr(private_answers, "private_now", lambda *_: private_answers.Shut())
+        later = _chat_kept(session)
     private_files.seal_legacy()
     assert len(_said(session, later)) == 4, "the look through every chat is done once"
 

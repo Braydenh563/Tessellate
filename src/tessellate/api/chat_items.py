@@ -434,7 +434,14 @@ def ref(row) -> int | str:  # noqa: ANN001
     return f"{kind}:{row.kind_source}:{row.id}" if kind and kind not in ("board", "map") else row.id
 
 
-def rows_from_refs(session: Session, refs: list) -> dict[str, EntryOut]:
+def _private_documents(session: Session, keys: list[tuple[str, str, int]]) -> dict:
+    """The private documents among these, as the index, which leaves them out, would give them."""
+    asked = {key[2]: key for key in keys if key[0] in DOCUMENT_KINDS}
+    own = documents_repo.by_ids(session, list(asked)) if asked else []
+    return {asked[d.id]: {"title": d.title, "body": d.content, "written": d.created_at.isoformat() if d.created_at else ""} for d in own if d.is_private}
+
+
+def rows_from_refs(session: Session, refs: list, private: bool = False) -> dict[str, EntryOut]:
     """The item rows a saved turn named, by their ref, as they read now; a space, saved search or
     template found again by its name, as it reads now (gone, it is left out)."""
     keys, extra = [], []
@@ -444,7 +451,8 @@ def rows_from_refs(session: Session, refs: list) -> dict[str, EntryOut]:
             keys.append((kind, source, int(ref_id)))
         elif kind in EXTRA_KINDS and source and ref_id:
             extra.append((kind, source, ref_id))
-    rows = _rows(session, keys) + [row for key in extra if (row := _extra_again(session, *key)) is not None]
+    opened = _private_documents(session, keys) if private else {}
+    rows = _rows(session, keys) + timed(session, [_row(key, held) for key, held in opened.items()]) + [row for key in extra if (row := _extra_again(session, *key)) is not None]
     return {ref(row): row for row in rows}
 
 

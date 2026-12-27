@@ -3224,12 +3224,12 @@ body.notebook-locked #toast-box {
   #toast-box.is-yielding > .toast.toast {
     opacity: 0;
   }
-  /* Never an error (L-ui-modernisation-2931): it goes to the top, where the focus is not. */
-  #toast-box.is-yielding:has(> .error) {
+  /* Never an error (L-ui-modernisation-2931), nor an Undo: it goes to the top, where the focus is not. */
+  #toast-box.is-yielding:has(> .error, .toast-action) {
     top: calc(env(safe-area-inset-top, 0px) + var(--space-3));
     bottom: auto;
   }
-  #toast-box.is-yielding:has(> .error) > .toast.toast {
+  #toast-box.is-yielding:has(> .error, .toast-action) > .toast.toast {
     opacity: 1;
     pointer-events: auto;
   }
@@ -5922,8 +5922,8 @@ select {
   :root.modal-open #toast-box > .toast {
     pointer-events: none;
   }
-  :root.modal-open #toast-box > .toast button,
-  :root.modal-open #toast-box > .toast a {
+  :root.modal-open #toast-box:not(.is-yielding) > .toast button,
+  :root.modal-open #toast-box:not(.is-yielding) > .toast a {
     pointer-events: auto;
   }
 }

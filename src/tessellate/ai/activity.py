@@ -51,7 +51,7 @@ _LISTED = re.compile(r"\b(?:notes?|entries|entry)\b", re.I)
 #: doing said of no thing in particular is "what did I do", with or without an "I"
 #: (lane DT, the owner's screenshot). The noun is a frame word, so a subject
 #: ("what did I write about work") still goes to the notes search.
-_GENERIC = re.compile(
+GENERIC_DOING = re.compile(
     r"\b(?:(?:stuff|things?|work|everything|anything|bits)(?: (?:that|which))?|what)"
     r"(?: (?:i|we)(?:'ve| have| had)?)?(?: (?:have|has|was|were|been))?(?: (?:got|get|gotten))? (?:done|did|achieved|accomplished)\b",
     re.I,
@@ -148,8 +148,8 @@ def _is_dated_listing(text: str, back: object) -> bool:
 
 def _doing_of(text: str, phrase: str, back: object) -> str | None:
     """The most specific doing wins: "what did I delete" is binned, not "did".
-    "Stuff done", "what I got done" is every doing (`_GENERIC`)."""
-    generic = _GENERIC.search(text)
+    "Stuff done", "what I got done" is every doing (`GENERIC_DOING`)."""
+    generic = GENERIC_DOING.search(text)
     if generic:
         return _doing_of(text[: generic.start()] + " " + text[generic.end() :], phrase, True)
     bare = text.replace(phrase, " ")
@@ -188,7 +188,7 @@ def _read_windowed(question: str, today: date) -> Asked | None:
     #: "What is on 14 August" with the day gone asks what that day held, in the
     #: present tense and with no "I": the plan's one date reader says so.
     back = composer_plan.lookback(text, today)
-    generic = _GENERIC.search(text)
+    generic = GENERIC_DOING.search(text)
     if not (back or _OWN.search(text) or _HAPPENED.match(text) or generic) or _is_dated_listing(text, back):
         return None
     window = _gone_window(text, today, back)

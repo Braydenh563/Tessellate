@@ -7,7 +7,7 @@ from datetime import datetime
 
 import pytest
 
-from tessellate.ai import composer_names
+from tessellate.ai import cite_marks, composer_names
 import tests._seed_fc_1110 as seed
 from tests._clock import pin_clock
 
@@ -45,7 +45,7 @@ def notebook(client, session):
 def test_f8_a_typo_in_my_shopping_list_finds_the_shopping_note(notebook):
     said = notebook("wats on my shoping list")
     #: The list as the line without the slips has it (L-chat-3247), after how it was read.
-    assert "Shopping note" in said and "Milk" in said and said.endswith(notebook("what is on my shopping list")), said
+    assert "Shopping note" in cite_marks.plain(said) and "Milk" in said and said.endswith(notebook("what is on my shopping list")), said
     assert "Reading list" not in said, said
 
 

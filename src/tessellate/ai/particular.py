@@ -25,8 +25,9 @@ _WORLD = lazy_compile(
 )
 #: A deed that names its own answer, whoever did it.
 _FAMOUS_DEED = lazy_compile(
-    r"^who (?:first )?(?:wrote|invented|discovered|painted|composed|founded|directed|sang|sings|assassinated|formulated|designed the)\b"
-    r"|\b(?:invented|discovered|founded|abolished|go extinct|become extinct|became extinct|happened in \d{3,4}|used for|made (?:of|from)|best (?:time|way|place) to)\b",
+    r"^(?:who|which \w+) (?:first )?(?:wrote|invented|discovered|painted|composed|founded|directed|sang|sings|assassinated|formulated|designed the)\b"
+    r"|\b(?:invented|discovered|founded|abolished|go extinct|become extinct|became extinct|happened in \d{3,4}|used for|made (?:of|from)|best (?:time|way|place) to)\b"
+    r"|^who (?:has |have )?(?:saved|scored|won|sold) the most\b|^whose (?:theory|law|invention|discovery|painting|poem|novel|symphony) ",
     re.IGNORECASE,
 )
 #: "Newton's second law", "Moore's law": a name owned by what it named.
@@ -66,10 +67,19 @@ _LOOKED_UP = lazy_compile(r"^what (?:(?:is|are) (?:in|on|at|under|behind|due|lef
 _OF_THEIRS = lazy_compile(r"^(?:compare|contrast)\b.*\b(?:both|those|these|them|the (?:two|three|last|latest))\b", re.IGNORECASE)
 #: "How long can leftovers stay in the fridge": what may be done, whoever asks.
 _MAY = lazy_compile(r"^how (?:much|many|long|often|far|hot) (?:can|should|could) (?!i\b|we\b)", re.IGNORECASE)
+#: "How long does it take to fly from London to Tokyo": the same for anyone.
+_FOR_ANYONE = lazy_compile(r"^how (?:long|much) (?:does|do|would|will) it (?:take|cost) to\b", re.IGNORECASE)
 _WHICH_ONE = lazy_compile(r"^(?:when|where|who|whose|which)\b", re.IGNORECASE)
 #: "Where do mangoes come from", "which is faster", "who are the Beatles": asked of a kind.
 _OF_A_KIND = lazy_compile(r"^(?:(?:when|where) (?:do|does|can|should|are|is) (?:an? |most |all )?(?!the\b)[a-z]+\b|which (?:is|are)\b|which \w+ (?:has|have|is|are) the \w+(?:st|most)\b)", re.IGNORECASE)
 _WH = lazy_compile(r"^(what|where|who|when|how|why)(?:'?s|'re) ", re.IGNORECASE)
+
+
+#: What stays theirs beside a word of the world: "the internet password", "who is coming for Christmas", "lunch at Sam's".
+_AT_HOME = lazy_compile(
+    r"\b(?:pass ?words?|passcode|pin)$|\b(?:is|are) coming (?:for|to|over|at)\b|\bat (?!st\b)[a-z]+'s\b"
+    r"|^(?:where|what) (?:is|are|did) the .*\b(?:box(?:es)?|decorations|tree|presents?|lights|service cost)$", re.IGNORECASE
+)
 
 
 def _of_the_world(text: str) -> bool:
@@ -85,9 +95,11 @@ def _of_a_life(text: str) -> bool:
 def asks_one_thing(question: str) -> bool:
     """Whether `question` (its lead-in off, its spaces single) asks after one thing of the person's own life."""
     text = _WH.sub(lambda m: f"{m[1]} is ", question).rstrip("?.! ")
-    if _of_the_world(text):
+    if _of_the_world(text) and not _AT_HOME.search(text):
         return False
     theirs, named = bool(_THEIRS.search(text)), bool(_NAMED.search(text))
+    if _FOR_ANYONE.match(text):
+        return theirs
     does = bool(re.search(_PERSON_VERB, text, re.IGNORECASE))
     if theirs and does or not does and _PUBLIC_NAME.search(text):
         return does

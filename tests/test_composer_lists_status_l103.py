@@ -9,6 +9,7 @@ from datetime import datetime
 import pytest
 
 import tests._seed_composer_1110 as seed
+from tessellate.ai import cite_marks
 from tessellate.core import clock
 from tessellate.entry import manager
 from tests._clock import pin_clock
@@ -36,7 +37,7 @@ def _post(client, question):
 def test_the_status_of_the_todo_list_is_its_boxes(client, session, question):
     seed.seed(session)
     said = _post(client, question)
-    assert "Todo note has one of four checklist items done" in said and "[x] Book flights" in said, said
+    assert "Todo note has one of four checklist items done" in cite_marks.plain(said) and "[x] Book flights" in said, said
 
 
 @pytest.mark.parametrize(

@@ -36,8 +36,8 @@ def test_ai12_the_guide_gives_one_instruction_per_switch_state(app_state):
 
 
 def test_ai19_a_cancelled_rename_says_nothing_and_a_blank_one_cannot_be_saved():
-    attach = _text("chat-attach.js")
-    body = attach[attach.index("async function promptTitle"):attach.index("function chatWriteRecord")]
+    late = _text("chat-attach-late.js")
+    body = late[late.index("async function promptTitle"):].split("\n}", 1)[0]
     assert "field.required = true" in body
     assert "toast(" not in body
 

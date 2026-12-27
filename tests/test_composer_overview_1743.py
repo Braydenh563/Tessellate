@@ -14,7 +14,7 @@ from datetime import date, datetime, timedelta
 
 import pytest
 
-from tessellate.ai import composer_story, librarian
+from tessellate.ai import cite_marks, composer_story, librarian
 from tessellate.entry import manager
 from tessellate.entry import manager_links
 from tests import _courses_1665 as fx
@@ -91,7 +91,7 @@ def test_no_filler_and_no_read_back(answer, filler):
 
 def test_a_definition_is_defined_not_retold_as_said(answer):
     assert "You mentioned that Cloud computing" not in answer["text"]
-    assert re.search(r"[Yy]our Cloud computing note defines the term as the delivery of computing services", answer["text"])
+    assert re.search(r"[Yy]our Cloud computing note defines the term as the delivery of computing services", cite_marks.plain(answer["text"]))
 
 
 def test_slang_is_quoted_not_revoiced(answer):
