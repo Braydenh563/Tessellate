@@ -12,13 +12,13 @@ Ask and in Chat.
 from __future__ import annotations
 
 import re
-from datetime import date
+from datetime import date, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import note_recency, toolwords
-from tessellate.core.calendar_words import MONTH_ALT
+from tessellate.core.calendar_words import MONTHS, WEEKDAY_ALT
 from tessellate.core.request_words import ACT_LEAD
 
 INTENTS = frozenset({"open_object"})
@@ -35,11 +35,15 @@ _ASK = re.compile(rf"{ACT_LEAD}{_VERB}\s+(?P<rest>.+?)\s*[.!]*$", re.I)
 _KIND_FIRST = re.compile(rf"^{_ARTICLE}(?P<kind>{_KIND_WORD})\s+(?:(?:called|named|titled)\s+)?(?P<name>.+)$", re.I)
 _KIND_LAST = re.compile(rf"^{_ARTICLE}(?P<name>.+?)\s+(?P<kind>{_KIND_WORD})$", re.I)
 _QUOTES = " '\"“”‘’"
-#: A note with no title, as an answer names it: "your note of 2 December", or "December 2" (`day_said`, either order).
-_BY_DAY = re.compile(
-    r"^(?:your|my|the) note of (?P<day>today|yesterday|(?:\w+day,? )?(?:\d{1,2} (?:" + MONTH_ALT + r")|(?:" + MONTH_ALT + r") \d{1,2})(?:,? \d{4})?)$",
-    re.I,
-)
+#: A note with no title, as an answer names it ("your note of 2 December"), and every other way of typing that day
+#: that has one reading, whatever the date setting: month first or last, "2nd", "the 2nd of", "Dec", a weekday, ISO.
+_MONTH = "|".join(f"{m[:3]}(?:{m[3:]})?" if len(m) > 3 else m for m in MONTHS)
+_NTH = r"(?:\d{1,2})(?:st|nd|rd|th)?"
+_DAY = (rf"(?:(?:{WEEKDAY_ALT}|mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)\.?,? )?"
+        rf"(?:(?:the )?(?P<d>{_NTH}) (?:of )?(?P<m>{_MONTH})\.?(?:,? (?P<y>\d{{4}}))?"
+        rf"|(?P<m2>{_MONTH})\.? (?:the )?(?P<d2>{_NTH})(?:,? (?P<y2>\d{{4}}))?"
+        r"|(?P<y3>\d{4})-(?P<m3>\d\d)-(?P<d3>\d\d))")
+_BY_DAY = re.compile(rf"^(?:your|my|the) note of (?P<day>today|yesterday|{_DAY})$", re.I)
 #: A topic or a question, not a title: these stay with the note search and the composer.
 _TOPIC = re.compile(
     r"^(?:(?:my |the |all |every |any |some )?(?:notes?|entries|documents|docs|boards|maps)\b(?: (?:about|on|from|with|that|in|of|for|tagged)\b.*)?$"
@@ -193,25 +197,30 @@ def plan(session: Session, parsed: dict) -> dict:
     return _offered(found, parsed)
 
 
+def _day_typed(said: str, today: date) -> tuple[int, int, int] | None:
+    """(year, month, day) of the words `_BY_DAY` took; a day with no year is this year's, as `day_said` says it."""
+    word = said.casefold()
+    if word in ("today", "yesterday"):
+        day = today - timedelta(days=word == "yesterday")
+        return day.year, day.month, day.day
+    if not (found := re.fullmatch(_DAY, said, re.I)):
+        return None
+    if found["y3"]:
+        return int(found["y3"]), int(found["m3"]), int(found["d3"])
+    month = [m[:3].casefold() for m in MONTHS].index((found["m"] or found["m2"])[:3].casefold()) + 1
+    return int(found["y"] or found["y2"] or today.year), month, int(re.match(r"\d+", found["d"] or found["d2"])[0])
+
+
 def _written_on(session: Session, said: str) -> list[dict]:
-    """The notes written on the day `said` names, as the answer that named it said it (`day_said`)."""
+    """The notes written on the day `said` names."""
     from tessellate.core import deps
-    from tessellate.core.calendar_words import day_said
     from tessellate.core.config import loaded_users_clock, user_now
     from tessellate.core.database import Entry
 
-    def plain(words: str) -> str:
-        return re.sub(r"^\w+day,? ", "", words.casefold()).replace(",", "") if words.casefold() != "today" and words.casefold() != "yesterday" else words.casefold()
-
-    def names(day: date) -> set[str]:
-        ago = {0: "today", 1: "yesterday"}.get((today - day).days)
-        #: A year said, this year's too: a `today` of another year makes `day_said` add it.
-        return {plain(day_said(day, today)), plain(day_said(day, date(1, 1, 1))), ago}
-
-    today, wanted = user_now(deps.get_config()).date(), plain(said)
+    wanted = _day_typed(said, user_now(deps.get_config()).date())
     rows = {r["id"]: r for r in _note_rows(session, {r["id"] for r in _board_rows(session)}) if r["title"]}
     made = session.execute(select(Entry.id, Entry.created_at).where(Entry.id.in_(rows))).all()
-    return [rows[i] for i, at in made if wanted in names(loaded_users_clock(at).date())]
+    return [rows[i] for i, at in made if (on := loaded_users_clock(at).date()) and (on.year, on.month, on.day) == wanted]
 
 
 def _offered(found: list[dict], parsed: dict) -> dict:
