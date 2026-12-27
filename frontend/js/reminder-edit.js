@@ -194,14 +194,12 @@
           toast(error.field ? error.message : "An event needs a start.", "info");
           return (error.field || dueInput).focus();
         }
-        //: **The time goes only when it changed** (INBOX 1468). An overdue
-        //: reminder's own past time was sent back on every Save and refused as a
-        //: past date, so no overdue or repeating-overdue reminder could be edited.
+        //: **The time goes only when it changed** (INBOX 1468): an overdue reminder's own past time, sent back, was
+        //: refused as a past date and no overdue one could be edited. **Only what changed is sent** at all: a form
+        //: open since another window saved the same reminder wrote every field back and undid that save.
         const timeChanged = dueInput.value !== toLocalInputValue(reminder.due_at);
         const before = { text: reminder.text, priority: reminder.priority || "normal", recurring: reminder.recurring || "none", alert_minutes: alertNow, description: reminder.description || "", location: reminder.location || "", people: reminder.people || [], importance: reminder.importance || "normal" };
         const after = { text, priority: prioritySelect.value, recurring: recurringSelect.value, alert_minutes: Number(alertSelect.value), description: descriptionInput.value.trim(), location: placeInput.value.trim(), people: peopleOf(peopleInput.value), importance: importanceSelect.value };
-        //: **Only what was changed here is sent.** A form open since before another window saved the same
-        //: reminder wrote every field back and undid that save.
         for (const key in after) if (JSON.stringify(after[key]) === JSON.stringify(before[key])) delete after[key], delete before[key];
         if (moved) {
           if (JSON.stringify(moved) !== JSON.stringify(times.was)) Object.assign(before, times.was), Object.assign(after, moved);
