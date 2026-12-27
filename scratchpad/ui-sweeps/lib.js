@@ -11,10 +11,10 @@ const engine = engines[ENGINE];
 // it before its first page.
 //
 // **Updates ask once** (the owner, 2026-10-05): a fresh data dir is asked
-// "Check for updates automatically?" after unlock, a dialog that would sit
-// over every click a sweep makes. It is answered "Don't check" here (nothing
-// touches the network either way); UPDATE_ASK=1 leaves it for a sweep that
-// measures the dialog itself.
+// "Check for updates automatically?" after unlock, a notice that would move
+// the page under a sweep's measurements. It is answered "Don't check" here
+// (nothing touches the network either way); UPDATE_ASK=1 leaves it for a sweep
+// that measures the notice itself.
 //
 // **By watching for the card, not by waiting for it** (L-general-20). The
 // card comes behind the first-run queue, and when is not a number a sweep can
@@ -27,8 +27,7 @@ async function quietFirstRun(ctx) {
   if (!process.env.UPDATE_ASK) {
     await ctx.addInitScript(() => {
       const answer = () => {
-        const card = [...document.querySelectorAll('.confirm-overlay')]
-          .find((o) => /Check for updates automatically/.test(o.textContent));
+        const card = document.getElementById('update-ask');
         const no = card && [...card.querySelectorAll('button')].find((b) => /Don.t check/.test(b.textContent));
         if (no) no.click();
       };
@@ -338,11 +337,11 @@ async function boot(opts={}) {
   }
   await page.waitForTimeout(800);
   //: **Updates ask once** (the owner, 2026-10-05): a fresh data dir is asked
-  //: "Check for updates automatically?" after unlock, a dialog that would sit
-  //: over every click a sweep makes. Answered "Don't check" here (nothing
+  //: "Check for updates automatically?" after unlock, a notice that would move
+  //: the page under a sweep's measurements. Answered "Don't check" here (nothing
   //: touches the network either way); UPDATE_ASK=1 leaves it for a sweep
-  //: that measures the dialog itself. Answered through the API first, and the
-  //: card, if it still comes, by `quietFirstRun`'s observer (L-general-20).
+  //: that measures the notice itself. Answered through the API first, and the
+  //: notice, if it still comes, by `quietFirstRun`'s observer (L-general-20).
   if (!process.env.UPDATE_ASK) {
     await page.waitForFunction(() => typeof prefsCache !== 'undefined' && prefsCache, null, {timeout: 8000}).catch(() => {});
     await page.evaluate(async () => {
