@@ -230,8 +230,12 @@ let held = null, libraryMediaKind = "files", files = [];
 const setTimeout = () => 0, ensureModule = () => {};
 const grid = { parentElement: { querySelector: () => held }, after: (el) => (held = el) };
 const document = { createElement: () => ({ setAttribute() {}, remove() { held = null; } }) };
-const held_name = (el, name) => (el.className += ` ${name}`);
-const applyLibraryMediaView = {}, skeletonBox = () => Object.assign(document.createElement("div"), { className: "skeleton", classList: { add(name) { held_name(this, name); } } });
+const applyLibraryMediaView = {};
+const skeletonBox = () => {
+  const el = Object.assign(document.createElement("div"), { className: "skeleton" });
+  el.classList = { add: (name) => (el.className += ` ${name}`) };
+  return el;
+};
 """
         + pane
         + """
