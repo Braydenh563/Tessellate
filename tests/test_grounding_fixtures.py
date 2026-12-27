@@ -28,7 +28,7 @@ from pathlib import Path
 
 import pytest
 
-from tessellate.ai.grounding import ground_answer_sentences, note_passage_scores, split_sentences
+from tessellate.ai.grounding import _note_passage_scores, _pool_passages, ground_answer_sentences, split_sentences
 
 CASES = json.loads(
     (Path(__file__).parent / "fixtures" / "chat" / "grounding_cases.json").read_text(
@@ -160,7 +160,7 @@ def test_a_claim_scattered_through_a_note_does_not_earn_a_second_mark():
     sentence = case["sentences"][0]
     got = {row["note_id"] for row in _marks(case).get(sentence["text"], [])}
     assert got == {802}
-    scores = note_passage_scores(sentence["text"], case["notes"])
+    scores = _note_passage_scores(sentence["text"], _pool_passages(case["notes"]))
     assert scores[802] > scores[801], scores
 
 
