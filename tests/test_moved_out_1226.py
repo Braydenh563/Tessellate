@@ -175,3 +175,44 @@ def test_chat_leaves_what_no_note_changed_to_the_other_readers(client, question)
     _write(client, NEW)
     _write(client, "Launch party is 9 October at Nonna's")
     assert "Before that" not in client.post("/chat", json={"question": question}).json()["ai_response"]
+
+
+DEBT = "I owe Priyanka $45 for the tickets. Pay her on Friday."
+
+
+def _reminder(client, text: str, note: int | None = None) -> None:
+    answer = client.post("/reminders", json={"text": text, "due_at": "2026-12-01T09:00:00Z", "entry_id": note})
+    assert answer.status_code == 201, answer.text
+
+
+def _offered(client) -> dict[str, dict]:
+    return {row["text"]: row["moved"] for row in client.get("/reminders").json() if row["moved"]}
+
+
+def test_a_debt_a_later_note_paid_offers_the_tick(client):
+    """L-general-9653: Promises said square while "pay her" stayed open with nothing on its row."""
+    note = _write(client, DEBT)
+    _reminder(client, "pay her", note)
+    _reminder(client, "Pay Priyanka back")
+    #: Another person's, another thing on the same note, and nobody's name on no note: none of them was paid.
+    _reminder(client, "Pay Dana back")
+    _reminder(client, "call her", note)
+    _reminder(client, "pay her")
+    assert _offered(client) == {}
+    paid = _write(client, "Paid Priyanka the $45 today.")
+    offered = _offered(client)
+    assert sorted(offered) == ["Pay Priyanka back", "pay her"]
+    line = offered["pay her"]
+    assert (line["done"], line["way"], line["entry_id"], line["said"]) == (True, "since", paid, "Paid Priyanka the $45 today.")
+    assert client.post("/entries/moved/not-now", json={"key": line["key"]}).status_code == 200
+    assert _offered(client) == {}
+
+
+def test_a_debt_still_owed_keeps_its_reminder_as_it_is(client):
+    note = _write(client, DEBT)
+    _write(client, "Paid Priyanka the $45 today.")
+    _write(client, "I owe Priyanka $20 for the taxi.")
+    _reminder(client, "Pay Priyanka back")
+    assert "Pay Priyanka back" not in _offered(client)
+    _reminder(client, "pay her for the tickets", note)
+    assert "pay her for the tickets" in _offered(client)
