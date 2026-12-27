@@ -755,6 +755,8 @@
   //: kind; INBOX 898): the step writes `before` or `after` and repaints the
   //: board list, and reopens the board when the change redraws it (a kind).
   function wbBoardPutStep(label, boardId, before, after, reopen = false) {
+    //: Every rename's history step comes through here, so the "created" notice follows it.
+    if (after.title) wbBoardPutStep.renamed(after.title);
     const put = (body) => async () => {
       const board = await apiJson(`/whiteboard/boards/${boardId}`, { method: "PUT", body: JSON.stringify(body) });
       await refreshBoardList(board);
@@ -762,6 +764,15 @@
     };
     return wbPushCall(label, put(before), put(after));
   }
+
+  //: The "created" notice (`about: "board-made"`) takes the board's new name (L-whiteboard-9602).
+  wbBoardPutStep.renamed = (name) => {
+    for (const note of document.querySelectorAll(".toast")) {
+      if (note.about !== "board-made") continue;
+      const words = note.querySelector(".toast-msg");
+      words.textContent = note.toastText = words.textContent.replace(/“.*”/, () => `“${name}”`);
+    }
+  };
 
   //: A step that is a pair of calls rather than a board edit (the library
   //: panel's acts, INBOX 898): the history swaps the two on every press.

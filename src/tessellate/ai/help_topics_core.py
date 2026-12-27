@@ -337,6 +337,7 @@ HELP_TOPICS: list[dict] = [
             "- Right-click a selection for Export selection, Copy as image and Copy as SVG.\n"
             "- Paste text from another app onto a board: a link becomes a link box, one line a text box, a list a grid of stickies.\n"
             "## Work with items\n- Drag an item to move it, or type its X and Y in the Format panel.\n"
+            "- A note's menu, Add to a board or map, has Undo.\n"
             "- The bar over a selection starts with Open, Crop, Add row or Rename, then colour, line and words. Order is in More.\n"
             "- In the command palette, say what to do with the selection or board: \"arrange as a grid of 3\" or \"align left\".\n"
             "- \"put them in a row\", \"stack them\", \"space them evenly\" and \"same width\" work too; Undo takes it back.\n"

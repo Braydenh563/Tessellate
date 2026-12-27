@@ -184,8 +184,11 @@
     if (data.effect === "shadow" || data.effect === "glow") node.dataset.effect = data.effect;
     else delete node.dataset.effect;
     //: A downward tree's siblings sit in a row, so the far-zoom + hangs under
-    //: the topic instead of on its left over the sibling (L360).
-    const downward = wbMapLayout() === "tree-down" || wbMapLayout() === "org";
+    //: the topic instead of on its left over the sibling (L360). A two-sided
+    //: map's centre hangs its pair under too: beside it they lay over the
+    //: left-hand branches' own (L-whiteboard-9600).
+    const under = d.parent_id == null ? ["tree-down", "org", "tree-both"] : ["tree-down", "org"];
+    const downward = under.includes(wbMapLayout());
     if (downward) node.dataset.flow = "down";
     else delete node.dataset.flow;
     const align = wbMapDrawn(data, "align");

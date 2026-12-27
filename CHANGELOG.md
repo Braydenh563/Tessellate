@@ -7,6 +7,15 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Boards and maps: the "created" notice takes the new name when you name the board or map.
+- Notes put on a board or map: the notice has Undo, and a note already there is said so, not moved.
+- Mind map on a phone: the topic's bar stays on the tool bar's line after Make them branches, instead of over a new branch.
+- Mind map: two topics' add and link buttons no longer lie over each other (a two-sided map's centre has its pair under it; several picked topics show none).
+- Mind map on a phone: the map no longer stays slid off the top once the keyboard goes after adding topics.
+- Mind map: a topic's right-click menu opens beside the topic instead of over it.
+- Mind map: a topic no longer stands apart from its siblings once named (left of the centre a new width moved nothing, and the gap stayed after a reload); names typed in the outline make room the same way.
+- Mind map: an arrow key goes to the topic drawn that way, on every layout (from the centre Left, Up and Down did nothing, and on a left-hand branch Left and Right were swapped).
+- Mind map: Alt+Shift+L opens the selected topic's Branch line menu; arrows walk its drawings, Enter picks. Arrow keys inside any board menu no longer move the map or what is selected under it.
 - A meeting sheet opened from the Dashboard is headed by the meeting's title, and Date and people opens from there too.
 - Changing text size, density, zoom, motion, border style and the other one-press looks in Settings now shows a notice with Undo.
 - Margin notes hidden with Not this are listed in Settings, What it knows about you, under Learned from your notes, each with Show again.

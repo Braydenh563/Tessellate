@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 4 | 0 | 0 | 7 | 4 |
 | chat | 0 | 32 | 4 | 1 | 21 | 36 |
-| whiteboard | 0 | 3 | 0 | 0 | 3 | 3 |
+| whiteboard | 0 | 0 | 0 | 0 | 3 | 0 |
 | documents | 0 | 8 | 0 | 0 | 2 | 8 |
 | mindmap | 0 | 2 | 0 | 2 | 7 | 2 |
 | ui-modernisation | 0 | 16 | 4 | 1 | 23 | 20 |
 | timeline | 0 | 1 | 0 | 0 | 4 | 1 |
 | world-class | 0 | 7 | 3 | 0 | 19 | 10 |
 | general | 0 | 49 | 8 | 0 | 21 | 57 |
-| all | 0 | 122 | 19 | 4 | 107 | 141 |
+| all | 0 | 119 | 19 | 4 | 107 | 138 |
 
 ## Dispatch
 
@@ -473,7 +473,6 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-chat-7401** `chat` open, M: Read acts over a filtered set. From composer worker, 2026-12-26. Evidence: 'tag my notes from last week as recent' and 'move all notes with no category to Home' are refused; query_read already gives the set, the act has to take it with one confirmation
 - [ ] **L-chat-7410** `chat` open, S: Read a day counted from a holiday. From composer worker, 2026-12-26. Evidence: '2 days before christmas what is due' is read as before Christmas; src/tessellate/ai/recognise_windows.py
 - [ ] **L-chat-7402** `chat` open, M: Answer trends and vague gaps over the tables. From composer worker, 2026-12-26. Evidence: 'are my notes getting longer', 'how do my goals compare', 'what are my notes missing', 'who do i have more details for', 'longest title' are not read; '3 random notes' gives one
-- [ ] **L-whiteboard-9602** `whiteboard` open, S: A new map's notice keeps its old name, and Placed offers no Undo. From blind tester, w-stillopen 2026-12-26. Evidence: The created notice still says Untitled map 1 after the map is renamed; Placed (a note put on a map) has no Undo button, though Ctrl+Z works
 - [ ] **L-chat-7409** `chat` open, S: Read a length bound with no kind of comparison word. From composer worker, 2026-12-26. Evidence: 'how many notes after 20 words' answers 37 in Chat; src/tessellate/ai/query_read.py
 - [ ] **L-chat-7400** `chat` open, L: Retire the older records readers behind the table reader. From composer worker, 2026-12-26. Evidence: query_* answers first in Chat, Ask and Statistics; composer_records, composer_query, composer_sources and stats_read, stats_say, stats_book still run behind it for the shapes it gives way on and for charts. Move those shapes over, then delete them
 - [ ] **L-mindmap-9350** `mindmap` open, S: A map's Library picture is stale after changing only its theme font or text size. From w-maptwo agent, 2026-12-26. Evidence: _thumb_fp (api/wb_preview.py) covers the look name and rainbow only; read in code, not reproduced
@@ -488,7 +487,5 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-chat-7405** `chat` open, S: Flashcards, entities, note groups and revisions as kinds the table reader knows. From composer worker, 2026-12-26. Evidence: query_kinds LEFT_OUT names them; they are not counted or listed
 - [ ] **L-chat-7406** `chat` open, S: Seal the words of a reminder on a private document at rest. From composer worker, 2026-12-26. Evidence: a reminder on a private document outside a private space is masked in every answer (d6460b16) but its text is stored plain
 - [ ] **L-chat-7404** `chat` open, S: Summary of a tag or category says all of it, by its name. From composer worker, 2026-12-26. Evidence: 'summarize everything tagged running' uses 3 of 5 notes; 'quick summary of my health notes' says 'about running'
-- [ ] **L-whiteboard-9600** `whiteboard` open, S: Two neighbouring map topics' add and link buttons lie over each other. From blind tester, w-stillopen 2026-12-26. Evidence: Seen at 1440 and 390 on a map of 4 branches: the template + and the link button of one topic lie over the next topic's when both are shown. Files: frontend/js/whiteboard-map-*.js, the map node's handles
 - [ ] **L-chat-7408** `chat` open, S: Check a model's count of today's reminders apart from the overdue ones. From composer worker, 2026-12-26. Evidence: a model's 'You have 3 reminders today' stands when three are overdue and none is due today; tests/test_fact_check_1027.py asks the other windows
-- [ ] **L-whiteboard-9601** `whiteboard` open, S: On a phone the topic toolbar hides a branch. From blind tester, w-stillopen 2026-12-26. Evidence: 390 wide, after Make them branches: the selected topic's floating toolbar stands over one new branch until the map is tapped. Placement should ask for free space as board-floats.js stand() does
 - [ ] **L-general-8514** `general` open, S: Filing proposes a new category 'Relationships' for a shopping list. From Opus free roam 2026-12-26. Evidence: Seen in the running app by the roam agent; not reproduced again
