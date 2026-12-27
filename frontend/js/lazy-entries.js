@@ -218,7 +218,7 @@ Object.assign(LAZY_MODULES, {
   //: The OCR workspace's own files and its sheet, out of the Library list and the documents bundle (L-ui-modernisation-2053): fetched on the first read or reader open through the `libraryOcr` stand-ins below, after the Library list's own files (they call into library.js and library-docs-images.js; a file loads once). `library-ocr-reads.js` and the tile steps stay in `libraryList` and `library`. The order is the order they had.
   libraryOcr: [...LAZY_MODULES.libraryList, "/js/value-field.js", "/js/library-ocr-live.js", "/js/library-ocr-regions.js", "/js/library-ocr-text.js", "/js/library-ocr-link.js", "/js/library-ocr-correct.js", "/js/library-ocr-actions.js", "/js/library-ocr-pages.js", "/js/library-ocr-workspace.js", "/js/library-ocr-readers.js", "/js/library-ocr-tools.js", "/js/library-ocr-edit.js", "/js/library-ocr-wire.js", "/css/ocr-lazy.css"],
   //: The contact book (contacts.js's header, L-general-747): its sheet wears the entity page's rows, "Also called" (other-names.js) among them.
-  contacts: ["/css/inbox-lazy.css", "/css/file-preview-lazy.css", "/js/mention.js", "/js/other-names.js", "/js/side-pane.js", "/js/library-offers.js", "/js/contact-page.js", "/js/pick-row.js", "/js/contact-join.js", "/js/person-menu.js", "/js/contacts.js"],
+  contacts: ["/css/inbox-lazy.css", "/css/file-preview-lazy.css", "/js/mention.js", "/js/other-names.js", "/js/side-pane.js", "/js/library-offers.js", "/js/contact-lines.js", "/js/contact-brief.js", "/js/contact-page.js", "/js/pick-row.js", "/js/contact-join.js", "/js/person-menu.js", "/js/contacts.js"],
   //: The .vcf preview (contacts-vcf.js), fetched when a file is chosen.
   contactsVcf: ["/css/inbox-lazy.css", "/js/contacts-vcf.js"],
   //: Typing on Chat or Ask goes to the message box (type-focus.js), fetched when either page is first built.
@@ -366,7 +366,7 @@ Object.assign(LAZY_MODULES, {
   spaceSwap: ["/js/space-swap.js"],
   //: Unlocking, editing and leaving a private space (private-spaces.js's header; INBOX 1727).
   //: hello-unlock.js: Windows Hello on the lock card and in Settings (its header).
-  privateSpaces: ["/js/private-spaces.js", "/js/hello-unlock.js"],
+  privateSpaces: ["/css/private-spaces-lazy.css", "/js/private-spaces.js", "/js/hello-unlock.js"],
   //: What the companion says about the notebook now and then (companion-remark.js's header).
   companionRemark: ["/js/companion-remark.js"],
   remindersLate: ["/js/shell-reminders-late.js"],
@@ -415,7 +415,7 @@ Object.assign(LAZY_MODULES, {
   //: The hero's menu and its clock's look (dash-hero.js), after the dashboard's first draw.
   dashHero: ["/css/dash-hero-lazy.css", "/js/dash-hero.js"],
   //: Its Boards & maps widget (INBOX 553(d)): see dash-boards.js.
-  meetings: ["/css/meetings-lazy.css", "/css/goals-lazy.css", "/js/list-kit.js", "/js/media-late.js", "/js/filed.js", "/js/meetings.js", "/js/meetings-wrap.js", "/js/meetings-before.js", "/js/meetings-recordings.js", "/js/meetings-recordings-more.js", "/css/file-preview-lazy.css", "/js/side-pane.js", "/js/meetings-recordings-page.js"],
+  meetings: ["/css/meetings-lazy.css", "/css/goals-lazy.css", "/js/list-kit.js", "/js/media-late.js", "/js/filed.js", "/js/meetings.js", "/js/meetings-wrap.js", "/js/meetings-before.js", "/js/meetings-page-model.js", "/js/meetings-page.js", "/js/meetings-recordings.js", "/js/meetings-recordings-more.js", "/css/file-preview-lazy.css", "/js/side-pane.js", "/js/meetings-recordings-page.js"],
   dashBoards: ["/js/notes-list-late.js", "/js/picture-name.js", "/js/pick-row.js", "/js/chat-picker.js", "/js/dash-boards.js"],
   dashArt: ["/css/dash-art-lazy.css", "/js/dash-art-still.js", "/js/dash-art-sky.js", "/js/dash-art-touch.js", "/js/dash-art.js"],
   //: The Appearance quick panel (appearance-panel.js, INBOX 1435).
@@ -605,7 +605,7 @@ installStandIns({
   skills: ["loadSkills", "skillEditor", "runSkill", "startSkill", "loadChatSkills", "renderChatNudge", "resetChatNudge", "saveSkillList", "downloadJson", "blobToBase64", "downloadFromApi", "downloadBlob", "saveFile", "downloadExport", "askPrivateExport", "offerFreshBackup", "updateBatchCount", "enterSelectMode", "exitSelectMode", "batchMove", "batchTag", "batchEach", "batchDelete"],
   libraryBulk: ["libraryMeta"],
   filed: ["filedLine"],
-  batchSpace: ["batchMoveToSpace", "rmSpace", "moveNotesToSpace", "moveThingsToSpace"],
+  batchSpace: ["batchMoveToSpace", "rmSpace", "moveNotesToSpace", "moveThingsToSpace", "toggleSpaceHidden"],
   //: The web panel's doors: nobody reads a return value (the two synchronous readers stay in chat.js).
   statusTasks: ["noticeTaskTransitions"],
   statusSettings: ["renderSettings"],

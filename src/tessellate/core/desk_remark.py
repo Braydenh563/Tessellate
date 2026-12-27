@@ -11,7 +11,7 @@ import threading
 from datetime import datetime
 from typing import Any, Callable
 
-from tessellate.core.database import Entry, Reminder, Space
+from tessellate.core.database import Entry, Reminder, Space, private_step_reminders
 
 logger = logging.getLogger(__name__)
 
@@ -64,6 +64,9 @@ def pick(session: Any, config: Any, now: datetime) -> str | None:
     quiet = adapt_feeds.quiet()
     #: An "overdue" line quotes several reminders and names only the first, so the words are checked too.
     hidden = [r.text.strip() for r in session.query(Reminder).filter(Reminder.done.is_(False), Reminder.entry_id.is_not(None)) if not _open(session, r.entry_id)]
+    open_ones = session.query(Reminder).filter(Reminder.done.is_(False)).all()
+    stepped = private_step_reminders(session, [r.id for r in open_ones])  # a private goal's steps are not said aloud
+    hidden += [r.text.strip() for r in open_ones if r.id in stepped]
     for remark in _remarks(session, now):
         if (not quiet or remark["kind"] == "due") and _sayable(session, remark) and not any(t and t in remark["text"] for t in hidden):
             return remark["text"].replace("**", "")

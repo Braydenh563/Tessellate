@@ -644,19 +644,20 @@ MORE_TOPICS: list[dict] = [
             "make a space private", "seal a space", "secret space", 
         ),
         "body": (
-            "A private space seals everything in it with your password, as a private note is. That covers notes, documents and boards, and the bytes on disk of recordings, pictures and note files.\n"
+            "A private space seals everything in it with your password, as a private note is. That covers notes, documents, boards and goals, and the bytes on disk of recordings, pictures and note files.\n"
             "## Make one\n- Turn on Private in New space or Edit space, which asks once with the count of what gets sealed.\n"
             "- Edit space opens from {keys:palette}, Rename space, or the pencil beside a space in the picker.\n"
             "- Turning it off asks the same.\n"
             "## Unlock and lock\n- Opening it asks for your password, or your PIN or Windows Hello on this computer.\n"
             "- One password opens every private space.\n- Words you were typing for a note stay there, sealed, when you leave.\n"
-            "- They lock after the idle minutes in Settings, Account & security, and always when the window closes.\n"
-            "- The setting is Lock private spaces when idle, ten minutes by default.\n"
-            "## While locked\n- A locked space shows only its name with a lock.\n"
-            "- Its contents are out of search, the Graph, timeline, dashboard, exports and Atlas. Goals and lists still show: they belong to no space.\n"
+            "- They lock after the idle minutes in Settings, Account & security, and when the window closes.\n"
+            "- Lock private spaces when idle is ten minutes by default. Lock private spaces in a space's menu locks now.\n"
+            "## While locked\n- A locked space shows its name and Unlock.\n"
+            "- Its contents are out of search, the Graph, timeline, dashboard, exports and Atlas. So are its goals and lists; one in no space still shows.\n"
             "- A reminder from it says A private reminder, as a private note's does. A private document's reminder is sealed with it.\n"
             "- A link from an ordinary note into it shows as A private note.\n"
             "- A picture shared with one shows Locked picture, unlock to see it.\n"
+            "- An answer that quoted something in it is hidden until you unlock.\n"
             "- It cannot be deleted or brought back with Undo.\n"
             "## Moving and exporting\n- Inside one, a note's Make private is locked on: Move it out of this space to share it.\n"
             "- Moving notes out asks Keep it private (the default) or Make it ordinary.\n"
@@ -1278,7 +1279,7 @@ TOPIC_META: dict[str, dict] = {
     "notes-list": {"title": "Sorting and browsing notes", "path": "Notes tab, Your notes"},
     "card-content": {"title": "What a note's card draws", "path": "Notes tab, a note's card"},
     "addresses": {"title": "Every view has an address", "path": "The browser's address bar"},
-    "bookmarks": {"title": "Bookmarks", "path": "Library tab, Bookmarks"}, "contacts": {"title": "Contacts", "path": "Library tab, Contacts"}, "contacts-web": {"title": "How contacts connect", "path": "Library tab, Contacts, See the web; Graph tab, Contacts"},
+    "bookmarks": {"title": "Bookmarks", "path": "Library tab, Bookmarks"}, "contacts": {"title": "Contacts", "path": "Library tab, Contacts; on a phone also More, Contacts"}, "before-you-meet": {"title": "Before you meet someone", "path": "Library tab, Contacts, a contact, Before you meet"}, "contacts-web": {"title": "How contacts connect", "path": "Library tab, Contacts, See the web; Graph tab, Contacts"},
     "contact-names": {"title": "Mentions and nicknames", "path": "Any text box, @; Library tab, Contacts, Also called"},
     "contents": {"title": "Contents, the notebook's outline", "path": "Library tab, Contents"},
     "answers-from-notes": {"title": "Answers from your notes, no AI", "path": "Notes tab, Ask, the AI switch", "steps": (
@@ -1330,7 +1331,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "mind-map-structure", "mind-map-lines", "mind-map-callouts", "board-current-layer", "board-ink", "board-keyboard-create", "board-group-edit", "board-structure", "board-text-more", "board-drawn-shapes", "board-format-options", "board-hand-drawn", "board-effects", "board-tables", "board-shape-points", "board-mermaid", "board-edit-data", "board-colours",
     )),
     ("Library and files", (
-        "library", "library-controls", "bookmarks", "contacts", "contacts-web", "contact-names", "web-clipper-bookmark", "contents", "library-skills",
+        "library", "library-controls", "bookmarks", "contacts", "before-you-meet", "contacts-web", "contact-names", "web-clipper-bookmark", "contents", "library-skills",
         "files-images", "image-viewer", "ocr-workspace", "ocr-correct", "ocr-engine", "object-move", "archive", "undo-bin",
     )),
     ("Graph, Timeline, Reminders and Dashboard", (

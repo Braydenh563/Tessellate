@@ -495,7 +495,7 @@ Tessellate/
 │   ├── icon-picker.js       # the one emoji and icon picker (with
 │   │                        #   css/icon-picker.css); lazy, on first use
 │   ├── screensaver*.js      # the screensavers and their scenes
-│   ├── statistics*.js · contacts*.js · graph-contacts.js # the Statistics
+│   ├── statistics*.js · contact*.js · graph-contacts.js # the Statistics
 │   │                        #   page; Contacts, and their web in the Graph
 │   ├── run-core.js · run-debug.js · run-tests.js · documents-code-*.js
 │   │                        #   running, debugging and testing a code document
@@ -648,7 +648,7 @@ gate** (`routes_auth.require_unlock`). Routers are grouped by feature area:
 | `routes_library` | `/library` | **everything you have made, in one list**: notes, documents, chats, files, tags, bin, activity, assembled server-side |
 | `routes_whiteboard` | `/whiteboard` | note cards and freehand sketches on a pannable canvas (§39C). A *board* is itself an entry, so it is searchable and filable like anything else; `board_id IS NULL` is the unnamed scratch board |
 | `routes_statistics` | `/statistics` | the Statistics page: the figures for a stretch of days, the things behind any figure, and a question over the same counts, all with no model |
-| `routes_contacts` | `/contacts` | contacts, each with an interaction log and linked notes (`repo/contacts.py`) |
+| `routes_contacts` | `/contacts` | contacts, each with an interaction log and linked notes (`repo/contacts.py`), and `brief`, what to know before you meet (`api/contact_brief.py`, read from the notes, events and log, stored nowhere) |
 | `routes_debug` | `/debug` | `GET /debug/health`: one cheap, under-20ms read across data that already exists elsewhere (running jobs, task history, the log), for "is this notebook okay" in one glance |
 | `routes_search` | `/search` | one search over every kind of thing (WORLD_CLASS_PLAN B3) |
 | `routes_learned` · `routes_learned_audit` · `routes_night` · `routes_resurface` | `/learned`, `/learned/audit`, `/night`, `/resurface` | what the notebook worked out for itself (facts you can correct), the night pass on demand, three notes a day slipping out of reach |

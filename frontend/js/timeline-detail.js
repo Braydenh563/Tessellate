@@ -52,6 +52,7 @@
         })
       );
       detail.appendChild(actions);
+      timelineEvent.meet(row, actions);
       return;
     }
 

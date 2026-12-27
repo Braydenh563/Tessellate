@@ -44,7 +44,8 @@ def test_compose_writes_the_one_shape() -> None:
     for heading in ("## Agenda", "## Notes", "## Decisions", "## Action items"):
         assert heading in body
     assert "1. Budget" in body
-    assert body.rstrip().endswith("- [ ]")
+    #: Headings only (L-general-8509): an empty `- [ ]` read as a task nobody had written.
+    assert "- [ ]" not in body
     assert meetings.is_meeting(text)
 
 
@@ -304,10 +305,10 @@ def test_append_refuses_a_note_that_is_not_a_meeting(client) -> None:
 
 
 def test_the_sheet_refuses_a_note_that_is_not_a_meeting():
-    """Source text: the sheet is drawn by the page's script, which no Python test runs (L-general-636)."""
+    """Source text: the page is drawn by its own script, which no Python test runs (L-general-636, then L-general-8509)."""
     from tests._app_js import frontend_text
 
-    js = frontend_text("js/meetings.js")
+    js = frontend_text("js/meetings-page.js")
     assert "if (data.is_meeting === false)" in js and "isn't a meeting" in js
 
 

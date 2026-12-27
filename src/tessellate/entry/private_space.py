@@ -15,11 +15,13 @@ from __future__ import annotations
 
 import importlib
 
-from sqlalchemy import func, select, update
+from sqlalchemy import event, func, select, update
+from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.orm import Session
 
 from tessellate.core import chat_folders, database, deps, event_words, vault
 from tessellate.core.database import (
+    private_step_reminders,
     AskTurn,
     Conversation,
     Document,
@@ -38,7 +40,6 @@ from tessellate.core.database import (
 )
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import private_answers, private_board, private_log, private_sets
-from tessellate.repo import study as study_repo
 from tessellate.repo import conversations as conversations_repo
 
 #: The note's Private switch, locked on inside a private space.
@@ -159,8 +160,7 @@ def seal_document(session: Session, document: Document, at: str = "") -> bool:
             _log_shut_away(session, document)
         return False
     importlib.import_module("tessellate.entry.private_files").owe_scrub(session)
-    if study_repo.record_of(document.properties):
-        private_answers.redact(session, private_answers.of_set(document.content))
+    private_answers.hold(session, private_answers.of_document(document))
     document.is_private = True
     document.sealed_by_space = True
     seal_row(document, every_column=True)
@@ -187,6 +187,7 @@ def unseal_document(session: Session, document: Document, at: str = "") -> bool:
     document.sealed_by_space = False
     unseal_row(document)
     session.flush()
+    private_answers.release(session, "document", document.id)
     for row in _document_history(session, document.id):
         unseal_row(row)
     _log_document_switch(session, document, False, at)
@@ -250,7 +251,8 @@ def _members(session: Session, space_id: str) -> tuple[list[Entry], list[Documen
 
 
 #: What a private space owns outright (`database._SPACE_SEALED`, L697).
-SPACE_OWNED = (Conversation, AskTurn, Reminder, Bookmark, Recording, MediaUpload, Attachment, database.Contact, database.Category, database.NoteGroup)
+SPACE_OWNED = (Conversation, AskTurn, Reminder, Bookmark, Recording, MediaUpload, Attachment, database.Contact, database.Category,
+               database.NoteGroup, database.Goal)
 
 
 def file_of(row: object):  # noqa: ANN201  # Path | None
@@ -306,11 +308,15 @@ def _owned_rows(session: Session, space_id: str) -> list:
 
 
 def _with_contact_log(session: Session, rows: list) -> list:
-    """A contact's log has no space of its own: it goes with its contact (L-general-747)."""
+    """A contact's log and a goal's steps have no space of their own: they go with their owner (L-general-747, 8440)."""
     contact_ids = [row.id for row in rows if isinstance(row, database.Contact)]
     if contact_ids:
         log = database.ContactInteraction
         rows = [*rows, *session.scalars(select(log).where(log.contact_id.in_(contact_ids)))]
+    goal_ids = [row.id for row in rows if isinstance(row, database.Goal)]
+    if goal_ids:
+        step = database.GoalItem
+        rows = [*rows, *session.scalars(select(step).where(step.goal_id.in_(goal_ids)))]
     return rows
 
 
@@ -401,6 +407,79 @@ def _unseal_owned(session: Session, owned: list) -> None:
     private_files.read_after_commit(session, owned)
 
 
+def seal_step_reminders(session: Session, ids: set[int]) -> None:
+    """The reminders of a private goal's steps, sealed, out of the search index and unworded in the log."""
+    from tessellate.entry.bin import including_binned
+
+    ids = {i for i in ids if i is not None}
+    if not ids or vault.key() is None:
+        return
+    with session.no_autoflush, including_binned(session), database.impersonate_workspace(session, ""):
+        rows = list(session.scalars(select(Reminder).where(Reminder.id.in_(ids))))
+        for row in rows:
+            seal_row(row, every_column=True)
+        if rows:
+            private_log.hide_rows(session, rows)
+            _hide_unwritten_lines(session, ids)
+            importlib.import_module("tessellate.entry.private_files").owe_scrub(session)
+
+
+def _hide_unwritten_lines(session: Session, ids: set[int]) -> None:
+    """The log line of a reminder made in this same write is not in the table yet, so `hide_rows` cannot reach it."""
+    for line in session.new:
+        if isinstance(line, AuditLog) and line.entity_type == "reminder" and line.entity_id in ids:
+            line.detail, line.payload = event_words.PRIVATE_LABELS["reminder"], None
+
+
+def _newly(obj, names: tuple[str, ...]) -> bool:  # noqa: ANN001
+    state = sa_inspect(obj)
+    return not state.has_identity or any(state.attrs[name].history.has_changes() for name in names)
+
+
+def _in_a_private_goal(session: Session, step) -> bool:  # noqa: ANN001
+    goals = database.Goal.__table__
+    held = session.identity_map.get(sa_inspect(database.Goal).identity_key_from_primary_key((step.goal_id,)))
+    if held is not None:
+        return bool(held.is_private)
+    return bool(session.connection().execute(select(goals.c.is_private).where(goals.c.id == step.goal_id)).scalar())
+
+
+@event.listens_for(Session, "before_flush")
+def _seal_new_step_reminders(session, flush_context, instances):  # noqa: ANN001, ANN202
+    """Whichever route links a reminder to a private goal's step, or makes a goal with steps private: the
+    reminder is sealed in the same write."""
+    ids: set[int] = set()
+    steps = database.GoalItem.__table__
+    with session.no_autoflush:
+        for obj in [*session.new, *session.dirty]:
+            if isinstance(obj, database.GoalItem) and obj.reminder_id is not None and _newly(obj, ("reminder_id", "goal_id")):
+                if _in_a_private_goal(session, obj):
+                    ids.add(obj.reminder_id)
+            elif isinstance(obj, database.Goal) and obj.is_private and obj.id is not None and _newly(obj, ("is_private",)):
+                ids.update(session.connection().execute(select(steps.c.reminder_id).where(steps.c.goal_id == obj.id)).scalars())
+    seal_step_reminders(session, ids)
+
+
+def _step_reminders_of(session: Session, goal) -> list:  # noqa: ANN001
+    """The reminders of this goal's steps that no private space holds, the binned ones too."""
+    from tessellate.entry.bin import including_binned
+
+    ids = [step.reminder_id for step in session.scalars(select(database.GoalItem).where(database.GoalItem.goal_id == goal.id))]
+    with including_binned(session), database.impersonate_workspace(session, ""):
+        rows = list(session.scalars(select(Reminder).where(Reminder.id.in_([i for i in ids if i is not None]))))
+    shut = private_space_ids(session)
+    return [row for row in rows if row.workspace_id not in shut]
+
+
+def make_goal_ordinary(session: Session, goal) -> None:  # noqa: ANN001
+    """A goal private in its own right, made readable. In a private space it stays sealed by the space."""
+    _key()
+    goal.is_private = False
+    session.flush()
+    if not is_private_space(session, goal.workspace_id):
+        _unseal_owned(session, _not_privately_noted(session, [*_with_contact_log(session, [goal]), *_step_reminders_of(session, goal)]))
+
+
 def seal_rows(session: Session, rows: list) -> None:
     """These rows joined a private space, one by one rather than with it (`moving_things`)."""
     if rows:
@@ -422,7 +501,17 @@ def _not_privately_noted(session: Session, rows: list) -> list:
 
     private_contacts = {row.id for row in rows if isinstance(row, database.Contact) and row.is_private}
 
+    private_goals = {row.id for row in rows if isinstance(row, database.Goal) and row.is_private}
+
+    stepped = private_step_reminders(session, [row.id for row in rows if isinstance(row, Reminder)])
+
     def own(row) -> bool:  # noqa: ANN001
+        if isinstance(row, Reminder) and row.id in stepped:
+            return True
+        if isinstance(row, database.Goal):
+            return row.id in private_goals
+        if isinstance(row, database.GoalItem):
+            return row.goal_id in private_goals
         if isinstance(row, database.Contact):  # private in its own right (L-general-747): stays sealed
             return row.id in private_contacts
         if isinstance(row, database.ContactInteraction):
@@ -467,10 +556,10 @@ def unseal_space_files(session: Session, space_id: str) -> int:
     return _seal_files(owned, False)
 
 
-def _contacts_stay_private(session: Session, space_id: str) -> list[int]:
-    """The space's contacts, sealed by it alone, are private in their own right from here on: with neither, a contact
+def _stay_private(session: Session, space_id: str, model: type) -> list[int]:
+    """The space's contacts or goals, sealed by it alone, are private in their own right from here on: with neither, one
     was still sealed on disk and its next edit, or a name given to it, was written in the clear. Their ids."""
-    kept = [row for row in _owned_rows(session, space_id) if isinstance(row, database.Contact) and not row.is_private]
+    kept = [row for row in _owned_rows(session, space_id) if isinstance(row, model) and not row.is_private]
     for row in kept:
         row.is_private = True
     session.flush()
@@ -493,25 +582,24 @@ def open_filing(session: Session, space_id: str, moved: dict[str, list[int]] | N
     session.flush()
 
 
-def forget_sealed_by_space(session: Session, space_id: str) -> tuple[list[int], list[int], list[int]]:
+def forget_sealed_by_space(session: Session, space_id: str) -> tuple[list[int], list[int], list[int], list[int]]:
     """A private space deleted into an ordinary one: its notes and documents
     stay private of their own, no longer sealed by a space that is gone, so a
     later move into another private space and out cannot unseal them
-    (L-world-class-842, 892), and its contacts likewise. The note, document and contact ids, for Undo to mark again."""
+    (L-world-class-842, 892), and its contacts and goals likewise. The note, document, contact and goal ids, for Undo to mark again."""
     entries, documents = _members(session, space_id)
     ids = [entry.id for entry in entries if entry.sealed_by_space]
     doc_ids = [document.id for document in documents if document.sealed_by_space]
     for row in (*entries, *documents):
         row.sealed_by_space = False
     session.flush()
-    return ids, doc_ids, _contacts_stay_private(session, space_id)
+    return ids, doc_ids, _stay_private(session, space_id, database.Contact), _stay_private(session, space_id, database.Goal)
 
 
-def mark_sealed_by_space(session: Session, space_id: str, ids: list[int], doc_ids: list[int] | None = None, contact_ids: list[int] | None = None) -> None:
-    """Undo of that delete: the notes, documents and contacts the space had sealed are its again."""
-    for row in _owned_rows(session, space_id) if contact_ids else ():
-        if isinstance(row, database.Contact) and row.id in contact_ids:
-            row.is_private = False
+def mark_sealed_by_space(session: Session, space_id: str, ids: list[int], doc_ids: list[int] | None = None, contact_ids: list[int] | None = None,
+                         goal_ids: list[int] | None = None) -> None:
+    """Undo of that delete: the notes, documents, contacts and goals the space had sealed are its again."""
+    _end_own_privacy(session, space_id, {database.Contact: contact_ids, database.Goal: goal_ids})
     if not ids and not doc_ids:
         return
     entries, documents = _members(session, space_id)
@@ -523,13 +611,23 @@ def mark_sealed_by_space(session: Session, space_id: str, ids: list[int], doc_id
             document.sealed_by_space = True
 
 
+def _end_own_privacy(session: Session, space_id: str, taken: dict[type, list[int] | None]) -> None:
+    """The space seals these again, so they are no longer private of their own."""
+    if not any(taken.values()):
+        return
+    for row in _owned_rows(session, space_id):
+        if row.id in (taken.get(type(row)) or ()):
+            row.is_private = False
+
+
 def keep_members_private(session: Session, space_id: str) -> None:
     """A space turned ordinary with "Keep it private": each note becomes an
-    ordinary private note, its own switch again, and each contact a private one. A document stays sealed."""
+    ordinary private note, its own switch again, and each contact and goal a private one. A document stays sealed."""
     entries, _documents = _members(session, space_id)
     for entry in entries:
         entry.sealed_by_space = False
-    _contacts_stay_private(session, space_id)
+    _stay_private(session, space_id, database.Contact)
+    _stay_private(session, space_id, database.Goal)
 
 
 def seal_if_private_space(session: Session, obj: Entry | Document) -> bool:

@@ -8,21 +8,24 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable
-from dataclasses import dataclass
-from datetime import datetime, time
+from dataclasses import dataclass, replace
+from datetime import datetime, time, timedelta
+from functools import cached_property
 
 from sqlalchemy.orm import Session
 
 from tessellate.core import config, deps
 from tessellate.entry import meetings as shape
 from tessellate.entry import people
-from tessellate.entry.manager_text import extract_title, plain_label
+from tessellate.entry.manager_text import extract_title, plain_label, readable_content
 from tessellate.repo import references
 
 #: Meetings a contact's page lists; the notes naming them follow below.
 MOST = 8
 #: A title that is only the word and its day ("Meeting 2026-10-07 14:00") names no series.
 _DATED = re.compile(r"\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2})?")
+#: How long a meeting or an event is that says no end of its own.
+USUAL = timedelta(hours=1)
 
 
 def title_of(content: str) -> str:
@@ -33,20 +36,27 @@ def title_of(content: str) -> str:
 class Meeting:
     id: int
     title: str
-    #: As written: "2026-10-07 14:00", a day alone, or "" for none.
+    #: As written: "2026-10-07 14:00", a day alone, or "" for none; when it was finished, where that was sooner.
     at: str
     attendees: tuple[str, ...]
     content: str
+    #: When Finish was pressed, None for one nobody has finished.
+    over: datetime | None = None
 
     @property
     def starts(self) -> datetime | None:
         return shape.starts(self.at)
 
-    @property
+    @cached_property
     def ends(self) -> datetime | None:
-        """When it is over for a list: its start, or the end of a day with no time."""
+        """When it is over: once it is finished, else after an hour or as long as its agenda says, or with the day
+        where it has no time."""
         start = self.starts
-        return start if start is None or ":" in self.at else datetime.combine(start.date(), time.max)
+        if start is None:
+            return None
+        planned = timedelta(minutes=sum(shape.read_point(row)["minutes"] or 0 for row in shape.section_items(self.content, shape.AGENDA))) if " min" in self.content else USUAL
+        usual = start + max(USUAL, planned) if ":" in self.at else datetime.combine(start.date(), time.max)
+        return min(self.over, usual) if self.over else usual
 
     @property
     def series(self) -> str:
@@ -56,8 +66,13 @@ class Meeting:
 
 
 def read(entry) -> Meeting:  # noqa: ANN001
-    content = entry.content or ""
-    return Meeting(entry.id, title_of(content), shape.meeting_date(content), tuple(shape.attendees(content)), content)
+    content = readable_content(entry)
+    finished = shape.finished_at(content)
+    over = shape.starts(finished) if finished else None
+    meeting = Meeting(entry.id, title_of(content), shape.meeting_date(content), tuple(shape.attendees(content)), content, over)
+    #: Held early, or on a day with no time: it was held when Finish says so, not when its date comes.
+    early = over and meeting.starts and over < (meeting.starts if ":" in meeting.at else meeting.ends)
+    return replace(meeting, at=finished) if early else meeting
 
 
 def now() -> datetime:
@@ -73,6 +88,14 @@ def every(session: Session) -> list[Meeting]:
 
 def _met(meeting: Meeting, directory: people.Directory, person: people.Person) -> bool:
     return any(directory.named(name) == person for name in meeting.attendees)
+
+
+def met(session: Session, contact_id: int) -> list[Meeting]:
+    """Every meeting a contact was named at, newest first."""
+    directory = people.known(session)
+    person = next((p for p in directory.people if p.contact == contact_id), None)
+    mine = [m for m in every(session) if _met(m, directory, person)] if person else []
+    return sorted(mine, key=lambda m: m.starts, reverse=True)
 
 
 def of(directory: people.Directory, person: people.Person | None, meetings: Iterable[Meeting]) -> list[dict]:

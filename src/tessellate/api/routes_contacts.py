@@ -13,12 +13,12 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Respon
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.api import bounds, contact_between, library_offers, paging
+from tessellate.api import bounds, contact_between, contact_brief, library_offers, paging
 from tessellate.api.downloads import attachment_headers
 from tessellate.entry.schemas import WikiRenameIn
 from tessellate.core import textdecode, vcard
 from tessellate.core.deps import get_session
-from tessellate.entry import manager_private, people
+from tessellate.entry import manager_private, people, points_kept
 from tessellate.entry.people_names import NAME_MAX
 from tessellate.entry import kept_bin
 from tessellate.repo import address_book, contact_join, contact_relations, contacts, other_names
@@ -59,6 +59,20 @@ class ContactUpdate(BaseModel):
     fields: list[FieldIn] | None = Field(default=None, max_length=contacts.MAX_FIELDS)
     birthday: str | None = Field(default=None, max_length=40)
     entity_id: int | None = None
+
+
+class PointIn(BaseModel):
+    text: str = Field(min_length=1, max_length=20_000, pattern=r"\S")
+    #: The line of the note it stood on, for one put back.
+    line: int | None = Field(default=None, ge=0)
+    #: The note that went to the bin with it, its last point: it comes back rather than a new one.
+    entry_id: int | None = None
+
+
+class PointGoneIn(BaseModel):
+    #: As the page shows it: a line written in the note itself can be longer than one typed here.
+    text: str = Field(min_length=1, max_length=20_000)
+    entry_id: int
 
 
 class PrivacyIn(BaseModel):
@@ -228,7 +242,10 @@ def contacts_named(body: NamedIn, session: Session = Depends(get_session)) -> di
 def join_contact(contact_id: int, body: JoinIn, session: Session = Depends(get_session)) -> dict:
     """Bring another contact into this one. `joined` is what `/part` needs to undo it."""
     keep = contacts.get(session, contact_id)
-    joined = contact_join.join(session, keep, contacts.get(session, body.other_id))
+    other = contacts.get(session, body.other_id)
+    points = points_kept.of(session, other)
+    joined = contact_join.join(session, keep, other)
+    points_kept.joined(session, points, keep)
     session.commit()
     return {**people.page(session, keep), "joined": joined.model_dump(mode="json")}
 
@@ -236,7 +253,7 @@ def join_contact(contact_id: int, body: JoinIn, session: Session = Depends(get_s
 @router.post("/{contact_id}/part")
 def part_contact(contact_id: int, body: contact_join.Joined, session: Session = Depends(get_session)) -> dict:
     keep = contacts.get(session, contact_id)
-    contact_join.part(session, keep, body)
+    points_kept.parted(session, keep, contact_join.part(session, keep, body))
     session.commit()
     return people.page(session, keep)
 
@@ -261,8 +278,20 @@ def remove_relation(contact_id: int, relation_id: int, session: Session = Depend
 @router.get("/{contact_id}")
 def get_contact(contact_id: int, session: Session = Depends(get_session)) -> dict:
     """The whole record: details, fields, the log with each line's notes, the notes naming it, its events, and what is
-    between you (`contact_between`): the promises open with them and who they are named with."""
-    return contact_between.between(session, people.page(session, contacts.get(session, contact_id)))
+    between you (`contact_between`): the promises open with them and who they are named with. `brief` is what to know
+    before you meet (`contact_brief`)."""
+    return contact_brief.brief(session, contact_between.between(session, people.page(session, contacts.get(session, contact_id))))
+
+
+@router.post("/{contact_id}/raise", status_code=201)
+def add_point(contact_id: int, body: PointIn, session: Session = Depends(get_session)) -> dict:
+    """A point of your own to bring up with them, a line of the note "To raise with <name>"."""
+    return contact_brief.add_point(session, contacts.get(session, contact_id), body.text, body.line, body.entry_id)
+
+
+@router.delete("/{contact_id}/raise")
+def drop_point(contact_id: int, body: PointGoneIn, session: Session = Depends(get_session)) -> dict:
+    return contact_brief.drop_point(session, contacts.get(session, contact_id), body.entry_id, body.text)
 
 
 @router.patch("/{contact_id}")
@@ -274,6 +303,7 @@ def update_contact(contact_id: int, body: ContactUpdate, session: Session = Depe
     contact = contacts.get(session, contact_id)
     old = contact.name
     contacts.update(session, contact, changes)
+    points_kept.renamed(session, contact, old)
     renamed = people.renamed(session, contact, old)
     session.commit()
     return {**people.page(session, contact), "renamed_from": renamed}
@@ -294,7 +324,13 @@ def contact_wiki_rename(contact_id: int, body: WikiRenameIn, session: Session = 
 
 @router.post("/{contact_id}/privacy")
 def set_privacy(contact_id: int, body: PrivacyIn, session: Session = Depends(get_session)) -> dict:
-    contact = contacts.set_private(session, contacts.get(session, contact_id), body.private)
+    contact = contacts.get(session, contact_id)
+    points = points_kept.of(session, contact)
+    contacts.set_private(session, contact, body.private)
+    if body.private:
+        points_kept.shut(session, points)
+    else:
+        points_kept.opened(session, contact)
     session.commit()
     if body.private:
         manager_private.scrub_private_leftovers(session)  # no plain name left in the file or its log

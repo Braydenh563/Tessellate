@@ -26,7 +26,7 @@ from tessellate.ai import reminder_detail
 from tessellate.ai.recognise_repeats import rule_words
 from tessellate.core import activity, clock, deps, ics_import, ics_zones, netbind, reminder_feed, reminder_token, ring_times, textdecode
 from tessellate.core.config import on_users_clock
-from tessellate.core.database import paper_private, PRIVATE_SPACES, Entry, utcnow
+from tessellate.core.database import PRIVATE_SPACES, Entry, paper_private, private_step_reminders, utcnow
 from tessellate.core.deps import get_session
 from tessellate.entry import private_space, reminders
 from tessellate.entry.reminders import Priority, Recurring, ReminderUpdate
@@ -154,7 +154,7 @@ def _to_out(session: Session, reminder, moved: dict[int, dict] | None = None) ->
         "done": reminder.done,
         "entry_id": reminder.entry_id,
         "entry_preview": entry_preview,
-        "private": private,
+        "private": private or bool(private_step_reminders(session, [reminder.id])),
         #: Laid over the row where it is announced (a notification, the toast,
         #: the centre): a private space's reminder without its words or what
         #: it is about (INBOX 1727); null for any other.
@@ -331,7 +331,10 @@ def end_feed_link(session: Session = Depends(get_session)) -> dict:
 
 
 def _keeps_to_itself(session: Session, reminder) -> bool:  # noqa: ANN001
-    """A reminder about a private or binned note or document stays out of a followed link whole: its own words are about it."""
+    """A reminder about a private or binned note or document, or of a private goal's step, stays out of a followed
+    link whole: its own words are about it."""
+    if private_step_reminders(session, [reminder.id]):
+        return True
     if reminder.document_id is not None:
         document = documents_repo.find(session, reminder.document_id)
         if document is None or document.is_private or document.deleted_at is not None:

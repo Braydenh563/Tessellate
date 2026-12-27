@@ -52,7 +52,7 @@
 
   //: The tab's own icon, read from its button so a renamed icon follows.
   function navHistoryTabIcon(tab) {
-    const own = { settings: "gear", documents: "file-text", Manual: "book-open-text", Statistics: "chart-bar" }[tab];
+    const own = { settings: "gear", documents: "file-text", Manual: "book-open-text", Statistics: "chart-bar", Meeting: "users-three" }[tab];
     if (own) return own;
     const mark = document.querySelector(`#tab-bar button[data-tab="${tab}"] .tab-icon`);
     return ([...(mark?.classList || [])].find((name) => name.startsWith("ph-")) || "ph-squares-four").slice(3);

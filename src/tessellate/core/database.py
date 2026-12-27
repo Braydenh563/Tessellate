@@ -14,7 +14,7 @@ need a real migration tool, so don't do those casually.
 from __future__ import annotations
 
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import datetime
 
@@ -47,6 +47,7 @@ from sqlalchemy.orm import (
 from sqlalchemy.orm.attributes import flag_modified
 
 from tessellate.core import changed
+from tessellate.core.actor import ACTOR_AGENT_PREFIX, current_actor
 from tessellate.core.filed import SEALED as FILED, Filed
 from tessellate.core.packed_vector import PackedVector
 from tessellate.core.photo_marks import PhotoMarks
@@ -56,6 +57,7 @@ from tessellate.core.database_base import (  # callers and tests read them here
     DateTime,
     LinkReason,
     PackedText,
+    private_step_reminders,
     SealedText,
     SealedTitle, readable_name,
     PermanentIds, EventFields,
@@ -160,6 +162,41 @@ def workspace_scoped_models() -> tuple[type, ...]:
         if issubclass(mapper.class_, WorkspaceMixin)
     )
 
+#: `session.info` key: sync is reading, and must know of the sealed rows it keeps home (`carrying_sealed`).
+CARRIES_SEALED = "carries_sealed"
+
+
+@contextmanager
+def carrying_sealed(session: Session) -> Iterator[None]:
+    """For sync alone: with a shut goal left out, the other computer is told nothing and keeps its readable copy.
+    What it reads stays ciphertext without the key, and none of it is sent."""
+    old = session.info.get(CARRIES_SEALED)
+    session.info[CARRIES_SEALED] = True
+    try:
+        yield
+    finally:
+        session.info[CARRIES_SEALED] = old
+
+
+def _hide_private_goals(execute_state) -> None:  # noqa: ANN001
+    """A private goal, its own or its space's, is out of every read while the vault is shut, request or no
+    request (an MCP client, a background job), and out of an outside agent's tool call even when it is open,
+    as a private note reads as missing to one. Its title would only read "A private goal", but the day, the
+    ticks and the counts would still be told."""
+    actor = current_actor()
+    outside = actor.startswith(ACTOR_AGENT_PREFIX) and not actor.startswith(f"{ACTOR_AGENT_PREFIX}api@")
+    if execute_state.session.info.get(CARRIES_SEALED) or (LinkReason.key_source() is not None and not outside):
+        return
+    goals, spaces = Goal.__table__, Space.__table__
+    private = select(spaces.c.id).where(spaces.c.is_private.is_(True))
+    shut = select(goals.c.id).where(or_(goals.c.is_private.is_(True), goals.c.workspace_id.in_(private)))
+    execute_state.statement = execute_state.statement.options(
+        with_loader_criteria(Goal, Goal.is_private.is_(False), include_aliases=True),
+        with_loader_criteria(Goal, or_(Goal.workspace_id.is_(None), Goal.workspace_id.notin_(private)), include_aliases=True),
+        with_loader_criteria(GoalItem, GoalItem.goal_id.notin_(shut), include_aliases=True),
+    )
+
+
 @event.listens_for(Session, "do_orm_execute")
 def _add_workspace_filter(execute_state):
     # Organisation, not a boundary (SECURITY.md, audit 1028 K16): this narrows
@@ -175,17 +212,24 @@ def _add_workspace_filter(execute_state):
             execute_state.statement = execute_state.statement.options(
                 with_loader_criteria(
                     WorkspaceMixin,
-                    lambda cls: cls.workspace_id.notin_(sealed),
+                    lambda cls: or_(cls.workspace_id.is_(None), cls.workspace_id.notin_(sealed)) if cls is Goal else cls.workspace_id.notin_(sealed),
                     include_aliases=True
                 )
             )
+            # A step has no space of its own: it is out of reach with its goal (L-general-8440).
+            goals = Goal.__table__
+            execute_state.statement = execute_state.statement.options(
+                with_loader_criteria(GoalItem, GoalItem.goal_id.notin_(select(goals.c.id).where(goals.c.workspace_id.in_(sealed))), include_aliases=True)
+            )
+        _hide_private_goals(execute_state)
         workspace_id = execute_state.session.info.get("workspace_id")
         if workspace_id and workspace_id != "all":
             # Add criteria to all entities that have a workspace_id column
             execute_state.statement = execute_state.statement.options(
                 with_loader_criteria(
                     WorkspaceMixin,
-                    lambda cls: true() if cls is EntryLink else cls.workspace_id == workspace_id,
+                    lambda cls: true() if cls is EntryLink else or_(cls.workspace_id.is_(None), cls.workspace_id == workspace_id) if cls is Goal
+                    else cls.workspace_id == workspace_id,
                     include_aliases=True
                 ),
                 # A link is the user's own and is never dropped by a move
@@ -216,7 +260,7 @@ def _add_workspace_filter(execute_state):
                 execute_state.statement = execute_state.statement.options(
                     with_loader_criteria(
                         WorkspaceMixin,
-                        lambda cls: cls.workspace_id.notin_(hidden),
+                        lambda cls: or_(cls.workspace_id.is_(None), cls.workspace_id.notin_(hidden)) if cls is Goal else cls.workspace_id.notin_(hidden),
                         include_aliases=True
                     )
                 )
@@ -281,15 +325,20 @@ def _stamp_edited_at(session, flush_context, instances):
 def _sealed_by_space(session: Session, obj: object, private_spaces: set | None) -> bool:
     """A row its space seals, or its own flag, or the private note it is kept in."""
     # Before `_set_workspace` has stamped a new row: the request's space.
-    space = obj.workspace_id or session.info.get("workspace_id") or "default"
+    # A goal with no space is in none: it is never taken for the request's.
+    space = obj.workspace_id if isinstance(obj, Goal) else obj.workspace_id or session.info.get("workspace_id") or "default"
     private = space in (_private_space_ids(session) if private_spaces is None else private_spaces)
     flag = _OWN_PRIVATE.get(type(obj))  # private in its own right: a picture in a private note (L-general-784), a contact
     if flag:
         return private or bool(getattr(obj, flag))
     #: A reminder can be set on a private note while locked (it rings either way): the unlock seals it.
     keyed = isinstance(obj, Attachment) or (isinstance(obj, Reminder) and LinkReason.key_source() is not None)
-    paper = obj.document_id if keyed and isinstance(obj, Reminder) else None  # L-chat-7406: its words follow a document too
-    return private or (keyed and (note_private(session, obj.entry_id) or paper_private(session, paper)))  # L-general-643
+    if private or not keyed:
+        return private
+    if isinstance(obj, Reminder):  # its words follow a private goal's step and a private document (L-chat-7406) too
+        if private_step_reminders(session, [obj.id]) or paper_private(session, obj.document_id):
+            return True
+    return note_private(session, obj.entry_id)  # L-general-643
 
 
 def _sealed_owner_private(session: Session, obj: object, private_spaces: set | None = None, boards: dict | None = None) -> bool:
@@ -377,6 +426,9 @@ def _set_workspace(session, flush_context, instances):
         for obj in session.new:
             if isinstance(obj, WorkspaceMixin):
                 # Ensure we don't overwrite if manually set elsewhere
+                # A goal says which space it is in, "none" included (`repo/goals.create`).
+                if isinstance(obj, Goal) and "workspace_id" in obj.__dict__:
+                    continue
                 if not obj.__dict__.get("workspace_id"):
                     obj.workspace_id = workspace_id
 
@@ -1276,6 +1328,8 @@ class Conversation(Base, WorkspaceMixin, PermanentIds):
     #: Sealed in a private space (INBOX 1727): a chat opened inside one reads its notes.
     title: Mapped[str] = mapped_column(SealedTitle(120, locked="Private chat"))
     messages: Mapped[str] = mapped_column(SealedText(locked="[]"), default="[]")
+    #: The title, sealed, while it quotes something private and `title` holds a stand-in (`entry/private_answers.py`).
+    sealed_title: Mapped[str] = mapped_column(Text, default="", server_default="")
     # Pinned chats sort above the rest. The list is flat and grows forever,
     # so the thread you keep coming back to sinks under a week of one-offs.
     # (Added by the auto-migrator on existing databases, defaulting to false.)
@@ -1338,6 +1392,9 @@ class AskTurn(Base, WorkspaceMixin):
     # sentences. The sources list needs nothing here, it is built from
     # `raw_result_ids`, which this table has always kept.
     grounding: Mapped[str] = mapped_column(SealedText(locked="[]"), default="[]")
+    #: The whole answer, encrypted, while something it quotes is private; the columns above say so meanwhile
+    #: (`entry/private_answers.py`, the only reader).
+    sealed_answer: Mapped[str] = mapped_column(Text, default="", server_default="")
     #: No model wrote the answer (the composer did), so a reopened turn counts
     #: its support as the live one did (`grounding.composed_support`), never
     #: with the model counter and its draft warning (chatfoot L6, W1 A5).
@@ -1405,26 +1462,30 @@ class Bookmark(Base, WorkspaceMixin, PermanentIds):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 
-class Goal(Base, PermanentIds):
+class Goal(Base, PermanentIds, WorkspaceMixin):
     """A goal or a list (Brief 98): titled, ticked-off items with progress. `kind` is "goal" (`target_date`, achieved with `done_at`) or "list".
     `term` (L-chat-304) is short, medium, long, someday or "". `repeat` (daily, weekly, monthly; lists only), its `period_start` and the JSON
-    `history` of past periods are L-chat-303 (`repo/goal_repeat.py`). Additive columns: `_add_missing_columns` puts them on an old database."""
+    `history` of past periods are L-chat-303 (`repo/goal_repeat.py`). `workspace_id` is its space, NULL for none: shown everywhere (L-general-8440).
+    Additive columns: `_add_missing_columns` puts them on an old database."""
 
     __tablename__ = "goals"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    title: Mapped[str] = mapped_column(String(200))
+    title: Mapped[str] = mapped_column(SealedTitle(200, locked="A private goal"))
     kind: Mapped[str] = mapped_column(String(8), default="goal")
     target_date: Mapped[str] = mapped_column(String(10), default="")
     done_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
     term: Mapped[str] = mapped_column(String(8), default="")
     repeat: Mapped[str] = mapped_column(String(8), default="")
     period_start: Mapped[str] = mapped_column(String(10), default="")
-    history: Mapped[str] = mapped_column(Text, default="")
+    history: Mapped[str] = mapped_column(SealedText(), default="")
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)  # in the bin since (`entry/kept_bin.py`)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     #: When the goal, a step or a note of it last changed (`core/changed.py`); None before that.
     updated_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
+    workspace_id: Mapped[str | None] = mapped_column(String, default=None, index=True)
+    #: Private in its own right, as a contact can be: it came out of a private space that was deleted, or was kept private.
+    is_private: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
 
 
 class GoalItem(Base):
@@ -1434,7 +1495,7 @@ class GoalItem(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     goal_id: Mapped[int] = mapped_column(ForeignKey("goals.id", ondelete="CASCADE"), index=True)
-    text: Mapped[str] = mapped_column(String(300))
+    text: Mapped[str] = mapped_column(SealedTitle(300, locked="A private step"))
     done_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
     #: The reminder this step is (L-chat-292); ticking that reminder ticks the step (`repo/goal_reminders.py`).
     #: Additive: `_add_missing_columns` puts it on an existing database.
@@ -1860,6 +1921,7 @@ _SEALED_COLUMNS.update(
         Conversation: ("title", "messages", "folder"), Category: ("name", "description"), NoteGroup: ("name",),
         AskTurn: ("question", "answer", "when_phrase", "match_info", "grounding"),
         Reminder: ("text", "description", "location", "people"),
+        Goal: ("title", "history"), GoalItem: ("text",),
         Bookmark: ("url", "title", "note", "group_name", "tags", "favicon", "excerpt", "page_text", "picture"),
         PageRead: ("text", "caption", "regions"),
         BinnedReading: ("text", "caption", "regions", "label"),
@@ -1870,6 +1932,10 @@ _SEALED_COLUMNS.update(
 )
 
 
-_SPACE_SEALED.extend((Conversation, AskTurn, Reminder, Bookmark, Recording, MediaUpload, Attachment, Category, NoteGroup))
+_SPACE_SEALED.extend((Conversation, AskTurn, Reminder, Bookmark, Recording, MediaUpload, Attachment, Category, NoteGroup, Goal))
+
+# A goal is private by its space or its own flag, as a contact is; a step goes as its goal does.
+_OWN_PRIVATE[Goal] = "is_private"
+_SEALED_BY_OWNER[GoalItem] = (Goal, "goal_id")
 
 changed.listen(Goal, GoalItem, GoalNote)  # what a sync has to know of a change

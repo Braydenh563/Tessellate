@@ -224,6 +224,7 @@ def rekey_private_extras(session: Session, old_key: bytes, new_key: bytes) -> No
             revision.content = swap(revision.content)
     _rekey_audit_payloads(session, swap)
     _rekey_link_columns(session, swap)
+    private_answers.rekey(session, swap)
     _rekey_sealed_columns(session, swap)
 
 
@@ -354,8 +355,8 @@ def set_private(session: Session, entry: Entry, private: bool, at: str = "") -> 
         private_files.owe_scrub(session)
         if not crypto.is_encrypted(entry.content):
             plain: str | None = entry.content
-            # Before the text is sealed: the redaction looks for its sentences.
-            private_answers.redact(session, private_answers.of_note(entry.id, entry.content))
+            # Before the text is sealed: it is found by its sentences.
+            private_answers.hold(session, private_answers.of_note(entry.id, entry.content))
             scrub_excerpts(session, entry.id)
             scrub_tool_details(session, entry.id)
             entry.content = crypto.encrypt(key, entry.content)
@@ -419,6 +420,7 @@ def set_private(session: Session, entry: Entry, private: bool, at: str = "") -> 
         entry.is_private = False
         session.flush()
         private_sets.reopen(session, entry.id, entry.content, key)
+        private_answers.release(session, "note", entry.id)
         private_tags.unseal(session, entry)  # L-general-779
         entry.source_path = provenance.opened_path(entry.source_path, key)
         record_dates(session, entry)  # readable again, so it can be read again
