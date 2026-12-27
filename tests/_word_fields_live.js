@@ -14,8 +14,14 @@ const { boot } = require(process.env.SWEEPS + "/lib.js");
   });
   const out = { errors, back: {}, files: {} };
   const essay = fs.readFileSync(process.env.ESSAY, "utf8");
-  for (const style of ["apa", "numbers"]) {
-    const text = essay.replace("citations: apa\n", style === "apa" ? "citations: apa\n" : "");
+  //: An added footnote style and an added numbered one, each kept in the notebook as the picker keeps it.
+  for (const name of ["footnote", "ieee"]) {
+    out[name] = await page.evaluate(async (csl) => (await apiJson("/citation-styles", { method: "POST", body: JSON.stringify({ csl }) })).slug, fs.readFileSync(`${process.env.CSL}/${name}.csl`, "utf8"));
+  }
+  await page.evaluate(() => lazyScript("/js/documents-cite-styles.js").then(() => docCiteStyles.load(true)));
+  for (const style of ["apa", "numbers", "footnote", "ieee"]) {
+    const text = essay.replace("citations: apa\n", style === "numbers" ? "" : `citations: ${out[style] || style}\n`);
+    if (out[style]) await page.evaluate((slug) => docCiteStyles.want(slug), out[style]);
     out.files[style] = await page.evaluate(async (content) => {
       const made = await apiJson("/documents", { method: "POST", body: JSON.stringify({ title: "Essay", content, file_type: "md" }) });
       await loadDocuments(made.id);

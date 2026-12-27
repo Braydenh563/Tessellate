@@ -135,6 +135,7 @@
     { group: "Contents", id: "toc", label: "Table of contents", icon: "ph:list-dashes", run: () => oneList("toc", "[TOC]"), ownRow: true },
     { group: "Contents", id: "figures", label: "List of figures", icon: "ph:images", run: () => oneList("figures", "[List of figures]"), about: "Every figure caption, as links" },
     { group: "Contents", id: "tables", label: "List of tables", icon: "ph:table", run: () => oneList("tables", "[List of tables]"), about: "Every table caption, as links" },
+    { group: "Contents", id: "styles", label: "Styles", icon: "ph:paint-brush", run: () => docStyles.open(), own: true },
     { group: "Notes", id: "footnote", label: "Footnote", icon: "ph:push-pin", run: md("footnote"), own: true },
     { group: "Notes", id: "notesplace", label: "Notes at the foot or the end", icon: "ph:arrow-line-down", run: notesPlace, about: "Head the footnotes Endnotes, or not" },
     { group: "Captions", id: "caption", label: "Caption", icon: "ph:text-aa", run: addCaption, about: "Number a figure or a table" },
@@ -154,9 +155,9 @@
   const paletteRows = () =>
     COMMANDS.filter((one) => !one.own).map((one) => ({ id: `refs-${one.id}`, icon: one.icon, label: one.label, keys: "none", prose: true, run: () => one.run() }));
 
-  //: Every row but Sources writes in the document, so a press in Read goes back to editing first.
+  //: Every row but Sources and Styles writes in the document, so a press in Read goes back to editing first.
   function press(one) {
-    if (one.id !== "sources" && docView === "rendered") setDocView("live");
+    if (!["sources", "styles"].includes(one.id) && docView === "rendered") setDocView("live");
     one.run();
   }
 

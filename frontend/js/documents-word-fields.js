@@ -68,13 +68,14 @@
     const text = CiteEngine.written(CiteEngine.spliced(source, quiet.map((mark) => [mark.from, mark.from, put({ quiet: true })])), {
       mark: (group) => field(citation(group.marks), group.words),
       note: (words, key, at) => field(citation([{ key, locator: at }]), words, true),
+      cluster: (words, group) => field(citation(group.marks), words, true),
       list: (entries) => over("BIBLIOGRAPHY", entries),
     });
     const [, front] = FRONT.exec(source) || [];
     const lines = text.replace(FRONT, "").split("\n");
     const masked = CiteEngine.mask(lines.join("\n")).split("\n");
     const found = survey(lines, masked);
-    const tools = { put, field, over, planned, found };
+    const tools = { put, field, over, planned, found, source };
     const out = lines.map((line, index) => (masked[index].trim() || !line.trim() ? dressed(line, masked[index], index, tools) : line));
     return { text: out.join("\n"), events, contents: found.contents, planned, front };
   }
@@ -114,7 +115,7 @@
   const bare = (line) => line.replace(/%%[^%\n]*%%/g, "").replace(/\uE008\d+\uE009/g, "").replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_`=~]{1,3}/g, "").trim();
 
   function dressed(line, mask, at, tools) {
-    const { put, field, over, planned, found } = tools;
+    const { put, field, over, planned, found, source } = tools;
     const caption = found.captions.find((one) => one.at === at);
     if (caption) {
       const label = `${caption.kind} ${field(` SEQ ${caption.kind} \\* ARABIC `, String(caption.number))}`;
@@ -137,7 +138,7 @@
     const some = /^\[Bibliography:[ \t]*([^\]]+)\]\s*$/i.exec(mask);
     if (some && planned) {
       const keys = some[1].split(",").map((key) => key.trim()).filter((key) => planned.defs.has(key));
-      const said = keys.map((key) => CiteEngine.entry(factsOf(planned.defs.get(key).text), planned.style));
+      const said = docRefs.bibliography(source, keys);
       if (said.length) return over(`BIBLIOGRAPHY ${keys.map((key) => `\\m ${key}`).join(" ")}`, said).join("\n\n");
     }
     return named(line, mask, at, tools);

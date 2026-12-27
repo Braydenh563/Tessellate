@@ -44,8 +44,8 @@
 
 .doc-styles-editor {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: var(--space-3) var(--space-2);
   padding: var(--space-3);
   border-block-end: 1px solid var(--border);
 }
@@ -57,6 +57,24 @@
   justify-content: flex-start;
   gap: var(--space-1);
   min-inline-size: 0;
+  margin: 0;
+}
+
+/* One height for a list, a number and a colour, and no margin of their own: the grid's gap is the only space. */
+.doc-styles-editor .doc-styles-field input {
+  margin: 0;
+  block-size: var(--target-min);
+}
+
+.doc-styles-editor .doc-styles-field input[type="number"] {
+  inline-size: 6rem;
+}
+
+.doc-styles-editor .checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  gap: var(--space-2);
 }
 
 .doc-styles-sample {

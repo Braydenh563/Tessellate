@@ -582,12 +582,25 @@
   }
   docHeadingsApply.all = (preview, style) => {
     if (!style.font && !style.size && !style.color) return;
-    const bases = { 1: 1.8, 2: 1.5, 3: 1.25, 4: 1.1, 5: 1, 6: 1 };
+    const bases = docHeadingsApply.BASES;
     for (const head of preview.querySelectorAll(".md-h1, .md-h2, .md-h3, .md-h4, .md-h5, .md-h6")) {
       if (style.font) head.style.fontFamily = DOC_HEADING_FONTS[style.font];
       if (style.color) head.style.color = style.color;
       if (style.size) head.style.fontSize = +(bases[head.className.match(/md-h(\d)/)[1]] * DOC_HEADING_SCALES[style.size]).toFixed(3) + "em";
     }
+  };
+  docHeadingsApply.BASES = { 1: 1.8, 2: 1.5, 3: 1.25, 4: 1.1, 5: 1, 6: 1 };
+  //: The live editor's rules, `scope` naming the one editor; the colour reaches the spans the highlighter draws in a line.
+  docHeadingsApply.live = (text, scope) => {
+    const style = docHeadingStyleOf(docFrontmatterParse(text)?.entries);
+    const heads = `${scope} .cm-line[class*="cm-md-h"]`;
+    const rules = [];
+    if (style.font) rules.push(`${heads} { font-family: ${DOC_HEADING_FONTS[style.font]}; }`);
+    if (style.color) rules.push(`${heads}, ${heads} span { color: ${style.color}; }`);
+    for (const [level, em] of style.size ? Object.entries(docHeadingsApply.BASES) : []) {
+      rules.push(`${scope} .cm-line.cm-md-h${level} { font-size: ${+(em * DOC_HEADING_SCALES[style.size]).toFixed(3)}em; }`);
+    }
+    return rules.join("\n");
   };
   //: The saved HTML's rules: that page's own h1 to h6 sizes times the scale.
   docHeadingsApply.css = (text) => {
@@ -669,5 +682,8 @@
 
   //: The file's whole surface: what documents.js and documents-cm.js call.
   Object.assign(window, { docColumnsBlocks, docColumnsField, docColumnsArrowKeymap });
-  Object.assign(docColumnsField, { run: docColumnsRun, selectRow: docPropsSelectRow, apply: docColumnsApply, propsRow: docColumnsPropsRow, headingsRow: docHeadingsPropsRow, headings: docHeadingsApply, pageBreak: docPageBreakPlugin, fonts: DOC_HEADING_FONTS, wordFonts: DOC_WORD_FONTS });
+  Object.assign(docColumnsField, {
+    run: docColumnsRun, selectRow: docPropsSelectRow, apply: docColumnsApply, propsRow: docColumnsPropsRow, headingsRow: docHeadingsPropsRow,
+    headings: docHeadingsApply, liveHeadings: docHeadingsApply.live, pageBreak: docPageBreakPlugin, fonts: DOC_HEADING_FONTS, wordFonts: DOC_WORD_FONTS,
+  });
 })();

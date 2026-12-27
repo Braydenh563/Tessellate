@@ -5,7 +5,7 @@
   // DOC-STYLES-BEGIN (pure; tests/test_doc_styles.py runs this region in node)
 
   //: The styles, in the gallery's order. `word` is Word's own name, `own` what Word draws with no words of ours (never read
-  //: back), `em` the size of the row's sample in the gallery.
+  //: back), `em` the size of the row's sample in the gallery, `drawn` what a page draws with none chosen.
   const STYLES = [
     { id: "title", name: "Title", word: "Title", em: 1.6, own: { size: [28] } },
     { id: "heading-1", name: "Heading 1", word: "Heading 1", em: 1.4, own: { size: [16], color: ["#2e74b5", "#2f5496", "#0f4761"] } },
@@ -14,7 +14,7 @@
     { id: "body", name: "Body", word: "Normal", em: 1, own: { size: [11, 12], color: ["#000000"] } },
     { id: "quote", name: "Quote", word: "Quote", em: 1, own: { color: ["#404040"], italic: true }, base: { italic: true, color: "#404040" } },
     { id: "caption", name: "Caption", word: "Caption", em: 0.9, own: { size: [9], color: ["#44546a", "#0e2841"], italic: true }, base: { italic: true, color: "#44546a", size: 9 } },
-    { id: "code", name: "Code", word: "Code", em: 0.95, own: { font: "mono", size: [10] } },
+    { id: "code", name: "Code", word: "Code", em: 0.95, own: { font: "mono", size: [10] }, drawn: { font: "mono" } },
   ];
   const styleKey = (id) => `style-${id}`;
   const styleOfId = (id) => STYLES.find((style) => style.id === id);
@@ -29,6 +29,10 @@
   const SIZE = /^(\d{1,2}(?:\.\d)?)pt$/;
   const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/;
   const SIZES = [6, 72];
+  //: Line spacing in Word's own measure, `1.5 lines`: a multiple of the font's natural line, which a page draws as 1.2 em.
+  const LINES = /^(\d(?:\.\d{1,2})?) lines?$/;
+  const SPACINGS = [0.8, 4];
+  const lineHeight = (lines) => String(+(lines * 1.2).toFixed(2));
 
   //: A property's words as a look. A word not known is kept in `other`, so changing one part never drops it.
   function read(value) {
@@ -38,7 +42,9 @@
       if (!word) continue;
       const low = word.toLowerCase();
       const size = SIZE.exec(low);
+      const lines = LINES.exec(low);
       if (size && +size[1] >= SIZES[0] && +size[1] <= SIZES[1]) spec.size = +size[1];
+      else if (lines && +lines[1] >= SPACINGS[0] && +lines[1] <= SPACINGS[1]) spec.lines = +lines[1];
       else if (HEX.test(low)) spec.color = low;
       else if (Object.hasOwn(WORDS, low)) spec[WORDS[low][0]] = WORDS[low][1];
       else spec.other.push(word);
@@ -54,6 +60,7 @@
     if (spec.size) words.push(`${spec.size}pt`);
     if (spec.color) words.push(spec.color);
     for (const part of ["weight", "italic", "align", "rule"]) if (spec[part]) words.push(word(part, spec[part]));
+    if (spec.lines) words.push(spec.lines === 1 ? "1 line" : `${spec.lines} lines`);
     return [...words, ...(spec.other || [])].join(", ");
   }
 
@@ -79,6 +86,7 @@
     if (spec.weight) out.push(["font-weight", spec.weight === "bold" ? "700" : "400"]);
     if (spec.italic) out.push(["font-style", "italic"]);
     if (spec.align) out.push(["text-align", spec.align]);
+    if (spec.lines) out.push(["line-height", lineHeight(spec.lines)]);
     if (spec.rule) out.push(["border-bottom", "1px solid #888888"]);
     return out;
   }
@@ -185,7 +193,7 @@
   const BUILT_IN = [
     { name: "Plain", looks: {} },
     { name: "Report", looks: { "heading-1": { rule: true }, "heading-2": { rule: true } } },
-    { name: "Academic", looks: { title: serif, "heading-1": serif, "heading-2": serif, "heading-3": serif, body: { font: "serif", align: "justify" } } },
+    { name: "Academic", looks: { title: serif, "heading-1": serif, "heading-2": serif, "heading-3": serif, body: { font: "serif", align: "justify", lines: 1.4 } } },
   ];
   const builtInValues = (set) => Object.fromEntries(Object.entries(set.looks).map(([id, spec]) => [styleKey(id), write(spec)]));
 
@@ -221,6 +229,9 @@
     if (italic !== undefined) spec.italic = italic;
     const jc = { left: "left", start: "left", center: "center", right: "right", end: "right", both: "justify", distribute: "justify" }[attr(para, "jc")];
     if (jc) spec.align = jc;
+    //: 259, 276, 278 and 279 are what Word sets when nobody chose a spacing (1.08 to 1.16 lines).
+    const line = /w:lineRule="(?:exact|atLeast)"/.test(para) ? 0 : Number(attr(para, "spacing", "w:line"));
+    if (line && ![259, 276, 278, 279].includes(line)) spec.lines = Math.min(SPACINGS[1], Math.max(SPACINGS[0], +(line / 240).toFixed(2)));
     if (/<w:pBdr>[\s\S]*?<w:bottom\b(?![^>]*w:val="(?:none|nil)")/.test(para)) spec.rule = true;
     return spec;
   }
@@ -283,10 +294,16 @@
     if (spec.weight) run.bold = spec.weight === "bold";
     if (spec.italic) run.italics = true;
     if (spec.align) paragraph.alignment = spec.align === "justify" ? "both" : spec.align;
+    //: 1.15 lines is a hair under Word's own untouched 276, so a spacing chosen here is not taken for no choice on the way back.
+    if (spec.lines) paragraph.spacing = { line: spec.lines === 1.15 ? 275 : Math.round(spec.lines * 240), lineRule: "auto" };
     if (spec.rule) paragraph.border = { bottom: { style: "single", size: 6, color: "888888", space: 2 } };
     return { run, paragraph };
   }
-  const laid = (under, over) => ({ ...under, ...over, run: { ...under?.run, ...over.run }, paragraph: { ...under?.paragraph, ...over.paragraph } });
+  const laid = (under, over) => {
+    const paragraph = { ...under?.paragraph, ...over.paragraph };
+    if (under?.paragraph?.spacing && over.paragraph?.spacing) paragraph.spacing = { ...under.paragraph.spacing, ...over.paragraph.spacing };
+    return { ...under, ...over, run: { ...under?.run, ...over.run }, paragraph };
+  };
 
   //: Word's default styles (Title, Heading 1 to 3, and Normal as the document's defaults) with the looks laid over `base`.
   function wordDefaults(looks, base, fonts) {
@@ -385,7 +402,8 @@
         }
         this.head = text.length;
         const looks = ofText(text);
-        const next = liveSheet(looks, `.cm-editor[data-doc-styles="${this.scope}"]`, fontStacks());
+        const scope = `.cm-editor[data-doc-styles="${this.scope}"]`;
+        const next = [docColumnsField.liveHeadings(text, scope), liveSheet(looks, scope, fontStacks())].filter(Boolean).join("\n");
         if (next !== this.text) {
           this.text = next;
           this.sheet.replaceSync(next);
@@ -466,7 +484,8 @@
     node.style.cssText = "";
     node.style.fontSize = `${style.em}em`;
     if (style.id === "title" || style.id.startsWith("heading")) node.style.fontWeight = "700";
-    for (const [property, value] of declarations({ ...style.base, ...spec, size: undefined }, fontStacks())) node.style.setProperty(property, value);
+    const drawn = { ...style.drawn, ...style.base, ...spec, size: undefined, lines: undefined };
+    for (const [property, value] of declarations(drawn, fontStacks())) node.style.setProperty(property, value);
     if (spec.size) node.style.fontSize = `${Math.min(spec.size, 28)}pt`;
   }
 
@@ -474,8 +493,9 @@
   function styleEditor(style, spec, changeLook) {
     const form = el("div", "doc-styles-editor");
     form.id = `doc-styles-editor-${style.id}`;
-    const sample = el("p", "doc-styles-sample", "The quick brown fox jumps over the lazy dog.");
+    const sample = el("p", "doc-styles-sample", "The quick brown fox jumps over the lazy dog, then sits down in the shade to wait for the evening.");
     dress(sample, { ...style, em: 1 }, spec);
+    if (spec.lines) sample.style.lineHeight = lineHeight(spec.lines);
     const field = (label, control) => {
       const wrap = el("label", "doc-styles-field");
       control.dataset.part = label;
@@ -487,7 +507,8 @@
       const select = document.createElement("select");
       for (const [value, words] of options) select.append(new Option(words, value));
       select.value = spec[part] || "";
-      select.addEventListener("change", () => changeLook(style.id, { [part]: select.value || undefined }, label));
+      const chosen = () => (part === "lines" ? Number(select.value) : select.value) || undefined;
+      select.addEventListener("change", () => changeLook(style.id, { [part]: chosen() }, label));
       field(label, select);
     };
     choose("Font", "font", [["", "As is"], ["serif", "Serif"], ["sans", "Sans"], ["mono", "Mono"]]);
@@ -505,6 +526,9 @@
     field("Colour", colour);
     choose("Weight", "weight", [["", "As is"], ["bold", "Bold"], ["regular", "Regular"]]);
     choose("Alignment", "align", [["", "As is"], ["left", "Left"], ["center", "Centre"], ["right", "Right"], ["justify", "Justified"]]);
+    const spacings = [["", "As is"], ["1", "Single"], ["1.15", "1.15"], ["1.5", "1.5"], ["2", "Double"]];
+    if (spec.lines && !spacings.some(([value]) => value === String(spec.lines))) spacings.push([String(spec.lines), String(spec.lines)]);
+    choose("Line spacing", "lines", spacings);
     const italic = el("input");
     italic.type = "checkbox";
     italic.checked = Boolean(spec.italic);

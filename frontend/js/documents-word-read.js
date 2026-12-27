@@ -501,7 +501,13 @@
     body.kids.splice(end < 0 ? body.kids.length : end, 0, ...lines);
     const styles = await part("word/styles.xml");
     const looks = docStyles.fromWord(styles).map(([key, value]) => [key, value.includes("#") ? JSON.stringify(value) : value]);
-    const props = [...carried(await part("docProps/custom.xml"), looks), ...looks, ...((seen.cited || seen.listed) && sources.style !== "numbers" ? [["citations", sources.style]] : []), ...(count.endnote && !count.footnote && lines.length ? [["notes", "end"]] : [])];
+    const own = propertyLines(await part("docProps/custom.xml"));
+    //: Word has no name for a style added here, so its file is marked as numbers: read as such, it is still the added one.
+    const cites = sources.style === "numbers" ? added(own) : sources.style;
+    const props = [
+      ...carried(own, looks), ...looks, ...((seen.cited || seen.listed) && cites ? [["citations", cites]] : []),
+      ...(count.endnote && !count.footnote && lines.length ? [["notes", "end"]] : []),
+    ];
     //: The server hands back a document made, so its properties go in as its first lines.
     if (tracked && props.length) body.kids.unshift(paraOf(runOf(front(props))));
     const rels = tree(await part("word/_rels/document.xml.rels"));
@@ -541,10 +547,20 @@
 
   const front = (props) => `---\n${props.map(([key, value]) => (key ? `${key}: ${value}` : value)).join("\n")}\n---`;
 
-  //: The properties this app's own file carries, less the ones Word can have changed since, which the file itself says.
-  function carried(xml, looks) {
+  //: The properties this app's own file carries, a line each.
+  function propertyLines(xml) {
     const box = xml && nodes(tree(xml)).flatMap(nodes).find((one) => attr(one, "name") === docWordFields.PROPERTIES);
-    const lines = box ? decoded(nodes(box)[0]?.kids.join("") || "").split("\n") : [];
+    return box ? decoded(nodes(box)[0]?.kids.join("") || "").split("\n") : [];
+  }
+
+  //: The style those lines name, when it is not one of the app's own.
+  function added(lines) {
+    const id = lines.map((line) => /^citations[ \t]*:[ \t]*["']?([a-z0-9-]+)/i.exec(line)?.[1]).find(Boolean);
+    return id && !CiteEngine.STYLES.some((one) => one.id === id) ? id : "";
+  }
+
+  //: Those lines less the ones Word can have changed since, which the file itself says.
+  function carried(lines, looks) {
     const kept = lines.filter((line) => line.trim() && !/^(?:citations|notes)[ \t]*:/i.test(line) && !looks.some(([key]) => line.startsWith(`${key}:`)));
     return kept.length ? [["", kept.join("\n")]] : [];
   }

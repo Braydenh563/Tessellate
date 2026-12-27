@@ -184,7 +184,7 @@ GAPS_LATE_TOPICS.append(
             "cross reference", "index of a document", "mark for the index", "reference not found", "endnotes",
         ),
         "body": (
-            "A document numbers its figures and tables. All of this is under References, beside Formatting, and in the / menu.\n"
+            "A document numbers its figures and tables. All of this is under References, beside Formatting, and in the / menu, with Styles for how headings and text look.\n"
             "## Captions\n- A line reading Figure: Words or Table: Words shows as Figure 2: Words, counted down the page.\n"
             "- End it with ^a-name to point at it. The name is hidden until you are on the line.\n"
             "## Cross-references\n- [[#^a-name]] reads Figure 2, the heading's words or the number of a list line, and jumps there.\n"

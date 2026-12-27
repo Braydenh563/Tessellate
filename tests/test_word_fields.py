@@ -1,4 +1,6 @@
-"""Row L-documents-10001: citations, captions, references, contents, lists and the index are real fields in a Word file,
+"""Source text: a missing script's wording is read, since no browser run can lose a file; the rest is run in the app.
+
+Row L-documents-10001: citations, captions, references, contents, lists and the index are real fields in a Word file,
 and are the document's own lines again when it comes back, from here or from Word."""
 
 from __future__ import annotations
@@ -97,7 +99,7 @@ def trip(tmp_path_factory: pytest.TempPathFactory) -> dict:
     essay.write_text(ESSAY, encoding="utf-8")
     word = _word_docx.write(data / "word.docx")
     tracked = _word_docx.write(data / "tracked.docx", tracked=True)
-    return run_node(data, "_word_fields_live.js", ESSAY=str(essay), WORD=str(word), TRACKED=str(tracked))
+    return run_node(data, "_word_fields_live.js", ESSAY=str(essay), WORD=str(word), TRACKED=str(tracked), CSL=str(ROOT / "tests" / "fixtures" / "csl"))
 
 
 def _halves(text: str) -> tuple[set[str], str]:
@@ -113,6 +115,14 @@ def test_a_document_comes_back_from_word_as_it_left(trip: dict) -> None:
 
 def test_numbered_notes_come_back_as_citations(trip: dict) -> None:
     assert _halves(trip["back"]["numbers"]) == _halves(ESSAY.replace("citations: apa\n", ""))
+
+
+def test_an_added_style_comes_back_too_its_notes_as_citations(trip: dict) -> None:
+    for name in ("ieee", "footnote"):
+        assert _halves(trip["back"][name]) == _halves(ESSAY.replace("citations: apa", f"citations: {trip[name]}")), name
+    #: Each citation is a field in its note; the numbered style's stands in the text.
+    assert "CITATION walker-2017 \\p 12" in _instructions(trip, "footnote", "word/endnotes.xml")
+    assert 'CITATION smith-2020 \\m who-2019 \\s ", ch. 3"' in _instructions(trip, "ieee")
 
 
 def _instructions(trip: dict, style: str, part: str = "word/document.xml") -> list[str]:

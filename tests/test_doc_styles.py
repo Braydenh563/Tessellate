@@ -32,7 +32,7 @@ const region = (s, name) => s.split("// " + name + "-BEGIN")[1].split("// " + na
 vm.runInContext(region(tables, "DOC-TABLE") + region(props, "DOC-FRONTMATTER"), ctx);
 vm.runInContext(region(cols, "DOC-BLOCKS") + cols.slice(cols.indexOf("const DOC_HEADING_KEYS"), cols.indexOf("// The page break in Live"))
   .replace(/\\/\\/ -+\\s*$/, ""), ctx);
-vm.runInContext("docColumnsField = { fonts: DOC_HEADING_FONTS, wordFonts: DOC_WORD_FONTS, headings: docHeadingsApply };", ctx);
+vm.runInContext("docColumnsField = { fonts: DOC_HEADING_FONTS, wordFonts: DOC_WORD_FONTS, headings: docHeadingsApply, liveHeadings: docHeadingsApply.live };", ctx);
 vm.runInContext(read(STYLES), ctx);
 if (typeof DOCXSRC_PATH !== "undefined") { ctx.DOCXSRC = read(DOCXSRC_PATH); for (const n of ["setTimeout", "clearTimeout", "setImmediate", "TextEncoder", "TextDecoder", "Uint8Array", "ArrayBuffer", "Blob", "Buffer"]) ctx[n] = globalThis[n]; }
 const out = vm.runInContext("(async () => { " + BODY + " })()", ctx);
@@ -172,8 +172,8 @@ def test_from_word_reads_back_what_the_writer_wrote() -> None:
         "style-heading-1": "serif, 20pt, #1f3a5f, bold, center, rule",
         "style-heading-2": "mono, italic, right",
         "style-heading-3": "regular",
-        "style-body": "sans, 13pt, #333333, justify",
-        "style-quote": "serif, #555555, center",
+        "style-body": "sans, 13pt, #333333, justify, 1.5 lines",
+        "style-quote": "serif, #555555, center, 1.15 lines",
         "style-caption": "8pt, #222222",
         "style-code": "14pt",
     }
@@ -213,6 +213,22 @@ def test_from_word_on_a_word_made_stylesheet() -> None:
         "style-heading-1": "sans, 18pt, bold",
         "style-heading-2": "#c00000, regular",
     }
+
+
+def test_line_spacing_is_words_own_measure() -> None:
+    got = _node("""
+      const css = (value) => docStyles.css(`---\\nstyle-body: "${value}"\\n---\\n`).trim();
+      const xml = (spacing) => `<w:styles><w:docDefaults><w:pPrDefault><w:pPr>${spacing}</w:pPr></w:pPrDefault></w:docDefaults></w:styles>`;
+      return [css("1.5 lines"), css("1 line"), css("9 lines"), ...[480, 276, 259, 278].map((line) => docStyles.fromWord(xml(`<w:spacing w:after="160" w:line="${line}" w:lineRule="auto"/>`))),
+        docStyles.fromWord(xml('<w:spacing w:line="300" w:lineRule="exact"/>'))];""")
+    assert "line-height: 1.8;" in got[0] and "line-height: 1.2;" in got[1] and got[2] == "", "a multiple of the font's natural line"
+    assert got[3] == [["style-body", "2 lines"]], "a paper asked for in double spacing keeps it"
+    assert got[4:] == [[], [], [], []], "what Word sets by itself, and an exact height, say nothing"
+
+
+def test_the_older_heading_properties_are_drawn_in_edit() -> None:
+    got = _node("""return docColumnsField.liveHeadings('---\\nheading-font: serif\\nheading-size: large\\nheading-color: "#c00000"\\n---\\n', ".it");""")
+    assert "Georgia" in got and ".it .cm-line.cm-md-h1 { font-size: 2.16em; }" in got and "span { color: #c00000; }" in got
 
 
 def test_every_surface_asks_the_styles_file() -> None:

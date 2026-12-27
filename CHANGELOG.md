@@ -8,6 +8,12 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Lists: a lettered or roman list inside a numbered one is drawn as a list, letters go on after z, and Word files keep a., i., 1) and a list that starts at 4, both ways.
+- Styles: a style has a line spacing, Single to Double as in Word, kept both ways in a Word file; Academic is set wider. Edit draws a document's older heading font, size and colour too.
+- Citing: sources cited with a space between them share one bracket, and Harvard puts the earliest first inside it.
+- Citing in an added style: a document with 240 citations is written again in under 10 ms after a change (it was 200 ms to 1.3 s).
+- Word files: a document in a citation style you added comes back with its citations and that style, and its footnotes are Word citations inside notes.
+- References menu: Styles, beside the contents that the headings feed.
+- Fixed: Undo after adding a citation style also puts the document back to the style it had, and Redo brings the new one back.
 - Documents have Styles, as in Word: eight styles to apply or change, built-in and saved sets, drawn in Edit, Read, print, HTML and Word (from /, the palette or the ⋯ menu).
 - Word files: citations, sources, footnotes and endnotes, captions, cross-references, the contents, lists of figures and tables, and the index are Word's own fields, so its References tab updates them and changes the style.
 - A Word file added to the Library brings those fields in as citations, sources, captions, links and [TOC] lines you can edit, with its citation style and the look of its headings and other styles; one with tracked changes keeps them too.
