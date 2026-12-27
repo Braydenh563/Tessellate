@@ -136,3 +136,40 @@ def test_a_note_that_only_talks_of_a_deadline_does_not_hide_it(client, session, 
     session.commit()
     said = _chat(client, "when is the harbor deadline")["text"]
     assert said.startswith(f"{_day(44)}, in 44 days: ") and "ask for the deadline to move" in said, said
+
+
+@pytest.mark.parametrize(("asked", "text", "price"), [
+    ("how much is the gym", "£30 a month for the gym", "30"),  # the amount opens the sentence: this one raised
+    ("how much do I pay for the gym", "$30 a month for the gym", "30"),
+    ("how much is water", "Water used to be £30 a month, now it is £36", "36"),
+    ("how much is the phone bill", "Phone bill used to be £20 a month, now £25", "25"),
+    ("how much is water", "Water used to be £30 a month, now it's £36 a month", "36"),
+    ("how much is PureGym", "Cancelled my old gym and joined PureGym, £25 a month", "25"),
+    ("how much is PureGym", "Cancelled my old gym, then joined PureGym, £25 a month", "25"),
+    ("how much is the newspaper", "Newspaper: dropped Saturday delivery, £14 a month", "14"),
+])
+def test_a_price_that_stands_beside_something_given_up_is_still_said(client, session, asked, text, price):
+    manager.create_entry(session, text)
+    session.commit()
+    for said in (_said(asked, text), _chat(client, asked)["text"]):
+        assert price in said and "nothing now" not in said.lower(), said
+
+
+@pytest.mark.parametrize(("text", "standing"), [
+    ("£30 a month for the gym", [("gym", 30.0)]),
+    ("Joined PureGym, £25 a month", [("PureGym", 25.0)]),
+    ("Water used to be £30 a month, now it is £36", [("Water", 36.0)]),
+    ("Cancelled my old gym and joined PureGym, £25 a month", [("PureGym", 25.0)]),
+    ("Cancelled Disney and Hulu, £7.99 a month", []),
+    ("Subscriptions: cancelled Disney, £7.99 a month", []),
+    ("Used to pay £30 a month for the gym, now walks 12 miles", []),
+])
+def test_what_stands_in_a_sentence_is_named(text, standing):
+    got = [(a.name, a.value) for a in standing_amounts.read(text) if not a.over]
+    assert got == standing
+
+
+def test_what_is_paid_in_all_names_the_thing_not_the_amount():
+    said = _said("how much do I pay a month", "£30 a month for the gym. Joined Bannatyne, £12 a month. Water used to be £20 a month, now £25.")
+    assert "gym £30 a month" in said and "bannatyne £12 a month" in said and "£67 a month in all" in said, said
+    assert "£ month" not in said and "joined" not in said, said

@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 7 | 0 |
-| chat | 0 | 20 | 4 | 1 | 21 | 24 |
+| chat | 0 | 23 | 4 | 1 | 21 | 27 |
 | whiteboard | 0 | 2 | 0 | 0 | 2 | 2 |
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 8 | 0 | 0 | 7 | 8 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 3 | 0 | 0 | 3 | 3 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
 | general | 0 | 54 | 8 | 0 | 18 | 62 |
-| all | 0 | 113 | 15 | 1 | 98 | 128 |
+| all | 0 | 116 | 15 | 1 | 98 | 131 |
 
 ## Dispatch
 
@@ -73,6 +73,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-14300** `chat` open, M: Land claude/w-chat6-1226 (f20349569: told that a job is done): with a many-job offer standing, a new message is read as a pick. From hub B's reviews, 2026-12-27. Evidence: the review: "paid the water bill and the gas bill" then "the gas bill was huge" or "paid the phone bill" ticks water and gas with no yes; "paid the bills" then "paid the gas bill?" ticks all four, then "call the gas company" ticks gas (the same without the branch). Cause: composer_offers.py `_with_more` and `_picked` take any reply of eight words or fewer that holds a choice word. Also "paid half the electricity bill" now offers Mark it done; "the water one is done" offers only "water her plants"; "Sam took out the bins" ticks the user's own reminder; "1. **[S1]** x" leaves "****", "[S1, S2]" shows. Conflicts: told_done.py keeps the branch's helpers and split, `_theirs` hub B's `said` with the branch's `_their_deed`
 - [ ] **L-chat-14301** `chat` open, M: Land claude/w-lifetimes5-1226 (541edbe9: did I, is it still so): passives lose their Yes and doubt is read as sure. From hub B's reviews, 2026-12-27. Evidence: the review: three red, tests/test_told_when_review_of_lifetimes3.py::test_an_irregular_past_is_the_doing_done; "Alex cleaned the gutters while I was away." asked "have the gutters been cleaned" says "No note of yours says you did" (also "The boiler was serviced.", "The lawn got mowed by Ravi."); "Quit coffee." then "Had a coffee at the station, back on it I guess." asked "did I quit coffee" says no note does. Also without the branch: a false Yes for "I think I sent the tax form but I can't remember.", "Tried to fix the printer, still broken.", "My sister returned the library book.", "If I finish the report on Friday I can take Monday off."; "Not yet" for "have I found the keys" over "Found the house keys in my gym bag."; "did I fix the tap on 20 March" says "mentions the tap on:". Its rows 14150 to 14151 and 11950 to 11955 need new numbers
 - [ ] **L-chat-14302** `chat` open, M: Land claude/w-composer10-1226 (7d7f86ec8: chat answers, tag links, dates): tag links stay raw text and a debtor is lost. From hub B's reviews, 2026-12-27. Evidence: the review: "what tags do I have" shows "[**money**](#/notes?tag=money)" as text: `appAddressHash` is "" for `#/notes?tag=x` (router.js `routeEntry`), so `isRenderableUrl` refuses it, and test_chat_nudge_reads_11950.py only greps the source. "who owes me money" drops Kit from "Who owes what: Kit owes me 7 dollars, I owe Kim 9 dollars"; "how much am I owed in total" gives no total; "find untagged notes, tag them for me" loses the Agent offer in Ask mode (chat-nudge.js `AGENT_THEN_RE`). Without the branch too: "what is my rent" says 850 after "went up to 900"; "what's the latest on rent" returns a kitchen note. Conflict: chat_extra.py `_read_off_the_tables` keeps hub B's block with the branch's `grounding.listed_event`
+- [ ] **L-chat-14303** `chat` open, S: A question about subscriptions leaves out those not under the heading. From hub B's reviews, 2026-12-27. Evidence: "what do I spend on subscriptions a month" over a "Subscriptions" note (Disney, iCloud) and separate Netflix and Spotify notes says £10.98 in all, the heading's two only
+- [ ] **L-chat-14304** `chat` open, S: "Summary of this month" quotes the words of a binned note in its changes ("Also changed: binned the note ..."). From hub B's reviews, 2026-12-27. Evidence: the review of w-reds6, on every tree; ask api/activity_note.py and ai/activity.py for a name without its text, with w-readers5
+- [ ] **L-chat-14305** `chat` open, M: Land claude/w-readers5-1226 (3a0a4301: private and binned things in every reader): better than the hub, four leaks left. From hub B's reviews, 2026-12-27. Evidence: the security review: list_notes and summarize_notes with an unknown category name the private-only and binned-only categories (chat and MCP); a binned contact is offered as "Assuming you meant"; "how many notes in <hidden-only category>" answers unlike an unknown word; GET /search counts binned boards and one reminder over; purging a binned note brings its reminder back. Against w-remind4 1739206c: remind4 wins (words, restore, purge), keep the branch's query filter, and ai/activity.py about line 364 calls reminder_texts, no longer imported: said={r.id for r in spoken(session,[r for r,_ in rolled])}, use r.text. chat_extra.py keeps the hub's _drawn_bar
 
 ## whiteboard
 - [ ] **L-whiteboard-10100** `whiteboard` open, M: Board changes waiting for the server are lost if the window is closed or crashes. From w-roam-sonnet11-1227. Evidence: whiteboard-instances.js jobs array, never stored

@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: "used to be £30 a month, now £36" gives £36, a gym joined as another was cancelled is still paid, and "£30 a month for the gym" is read as the gym's; the first two said "Nothing now" and the last stopped the answer.
 - Restoring a backup from before typed links joined the graph joins them at the next start, instead of leaving them off for good.
 - Two icons the first screen draws come from the small icon file again, so they no longer wait for the large one.
 - Tests: twelve checks that no longer matched the app follow it (the clock on a quick-add chip, which does take the 12 or 24 hour setting, the timeline's search by its new name, a chat turn cut by its question, a note file named by its title, an index row read back, a lead in one sentence, a counted title marked by a class).
@@ -77,7 +78,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat with no model, money and deadlines: a list under a heading ("Insurance: car 45 a month, home 12 a month") is added up whole, a price that went up, will go up or was cancelled is said as it stands today, "thesis", "holiday" or "site" finds the note that says dissertation, vacation or website, and a debt to someone no note names is said to be unrecorded.
 - Chat with no model: "when is Christmas" gives the day, "recap my career notes" no longer reads "recap" as part of the subject, a note that is only its title no longer leaves a colon hanging in a list, and "how do I add a caption" or "how do table numbers work" reach the Guide.
 
-- Fixed: one part of the app failing to load no longer refuses your saves as if the server were gone.
 - Chat: the deadline or budget of something no note names is said to be missing, where another project's was given.
 - Chat: "what is the table number" reads your notes again, and "how do I number a table" is answered from the Guide.
 - Chat with no model: "when is Jo's birthday" no longer gives the day of something else of Jo's.

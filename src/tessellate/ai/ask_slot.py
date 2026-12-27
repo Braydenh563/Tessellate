@@ -96,11 +96,15 @@ _NOTHING_NOW = "nothing now"
 def _beside(words: ask_claim.Words, slot: Slot, sentence: str) -> str:
     """The standing amount beside the thing asked about: "32 a month" of "Netflix is 10.99 a month, gym 32", asked of the gym."""
     asked = [w for w in slot.about if w != "subscription"]
-    for amount in standing_amounts.read(sentence, lambda name: any(ask_claim.same(w, set(words(name))) for w in asked)):
-        if any(ask_claim.same(w, set(words(amount.clause))) for w in asked):
-            figure = ask_focus._figure(amount.value, amount.sign)  # noqa: SLF001
-            return _NOTHING_NOW if amount.over and not slot.past else f"{figure} a {amount.per}"
-    return ""
+    of_it = [a for a in standing_amounts.read(sentence, lambda name: any(ask_claim.same(w, set(words(name))) for w in asked))
+             if any(ask_claim.same(w, set(words(a.clause))) for w in asked)]
+    if not of_it:
+        return ""
+    #: "Water used to be £30 a month, now it is £36": asked what it is, the price that stands; asked what it was, the first.
+    amount = of_it[0] if slot.past else next((a for a in of_it if not a.over), of_it[0])
+    if amount.over and not slot.past:
+        return _NOTHING_NOW
+    return f"{ask_focus._figure(amount.value, amount.sign)} a {amount.per}"  # noqa: SLF001
 
 
 def _amount(words: ask_claim.Words, slot: Slot, sentence: str, spans: list, typed: list) -> str:

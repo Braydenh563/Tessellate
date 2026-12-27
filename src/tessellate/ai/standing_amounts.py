@@ -51,7 +51,19 @@ _AFTER = lazy_compile(
 _NOT_NAME = lazy_compile(
     r"\s+renews?\b.*$|^.*\b(?:cancel(?:ling)?|stop(?:ping)?|drop(?:ping)?|quit(?:ting)?|get(?:ting)? rid of|giv(?:e|ing) up)\s+(?=\w)"
     r"|\s+(?:(?:has|have) )?(?:dropped|went (?:up|down)|gone (?:up|down)|rose|risen|fell|fallen|increased|used to (?:be|cost)|is now|now)(?: (?:to|at))?\s*$", re.I)
-_ONLY_POINTS = lazy_compile(r"(?:\b(?:it|that|this|which|they|then|now|at|for)\b|\W)*", re.I)
+#: Taken up in the same breath as another was given up: "cancelled my old gym and joined PureGym" is still paid.
+_TOOK_UP = lazy_compile(
+    r"^(?:.*(?:,|\b(?:and|then|but)\b))?\s*(?:(?:then|i|we|have|has|just|now)\s+)*"
+    r"(?:joined|signed up (?:to|for|with)|switched to|moved to|went (?:to|with)|subscribed to|took out|bought|started(?: with| at)?)\s+(?!(?:it|them|up|back|again)\b)(?=\w)", re.I)
+#: "Newspaper: dropped Saturday delivery": a part of one thing was given up. "Subscriptions: cancelled Disney" heads a list.
+_PART_OF = lazy_compile(rf"^[-*#\s]*(?P<whole>[\w &'’/-]*[^\Ws])\s*:\s*(?:i\s+|we\s+)?{_GONE}\s+(?!(?:it|this|that|them)\b)\w", re.I)
+#: What a price became after what it was: "used to be £30 a month, now it is £36" gives the period once.
+_NOW = lazy_compile(
+    r"\s*[,;:(–-]*\s*(?:(?:but|and)\s+)?(?:it(?:['’]s| is)\s+)?now\s+(?:(?:it(?:['’]s| is)?|is|at|costs?|only)\s+)*(?P<sign>[$£€¥]?)(?P<n>\d{1,6}(?:\.\d{2})?)"
+    r"(?=\s*(?:$|[,;.()\n]))(?!\.\d)", re.I)
+#: "£30 a month for the gym": the thing after its amount, where nothing names one before.
+_FOR = lazy_compile(r"\s+(?:for|on)\s+(?:(?:the|my|our)\s+)?(?P<name>[\w][\w &'’/-]*?)(?=\s*(?:$|[,;.()\n:]|\b(?:and|but|from|since|until|now)\b))", re.I)
+_ONLY_POINTS = lazy_compile(r"(?:\b(?:it|that|this|which|they|then|now|at|for)(?:['’]s)?\b|\W)*", re.I)
 
 
 class Amount(NamedTuple):
@@ -99,10 +111,16 @@ def _clause(text: str, start: int) -> tuple[str, bool]:
     #: "Cancelled Disney, then took it back, 7.99": what was done with it is not its name.
     while len(pieces) > 1 and _TAKEN_BACK.search(pieces[-1]):
         pieces.pop()
+    if took := _TOOK_UP.match(before):
+        return before[took.end():], _given_up(before[took.end():]) is not None
+    if part := _PART_OF.match(before):
+        return part["whole"], False
     #: "Netflix used to be 8.99 a month, now 10.99": what it was is over, what it is now is not.
     if re.search(r"\bnow\b", own, re.I):
         return pieces[-1].partition(" used to ")[0], False
-    return pieces[-1], _given_up(",".join([pieces[-1], before.partition(pieces[-1])[2]])) is not None
+    #: "£30 a month for the gym": nothing comes before the amount.
+    after = before.partition(pieces[-1])[2] if pieces[-1] else ""
+    return pieces[-1], _given_up(",".join([pieces[-1], after])) is not None
 
 
 def _tail(text: str, end: int) -> tuple[bool, int]:
@@ -116,6 +134,8 @@ def _tail(text: str, end: int) -> tuple[bool, int]:
 def _amount(text: str, figure: tuple[int, int, str, float], per: str, at: int | None = None) -> Amount:
     start, end, sign, value = figure
     clause, over = _clause(text, start)
+    if not re.search(r"\w", clause) and (after := _FOR.match(text, end)):
+        clause = after["name"]
     name = _named(clause)
     return Amount(text[start if at is None else at: end].strip(" ,"), sign, value, per, start, end, clause, name, over or _tail(text, end)[0])
 
@@ -134,7 +154,7 @@ def read(text: str, asked: Callable[[str], bool] | None = None) -> list[Amount]:
     for at, end, sign, value in figures:
         if per := PER.match(text, end):
             found.append(_amount(text, (at, per.end(), sign, value), per["per"].lower()))
-            found += _listed(text, found[-1], asked)
+            found += _listed(text, found[-1], asked) or _became(text, found[-1])
     return list({a.start: a for a in found}.values())
 
 
@@ -142,6 +162,14 @@ def _whole(text: str, asked: Callable[[str], bool]) -> list[tuple[int, int, str,
     """"Gym 32 a month": a whole figure with a period, of the thing asked about."""
     return [(m.start(), m.end(), "", float(m[0])) for m in re.finditer(r"(?<![\w.,$£€¥])\d{1,6}(?![\w.,]*\d)", text)
             if PER.match(text, m.end()) and asked(_named(_clause(text, m.start())[0]))]
+
+
+def _became(text: str, was: Amount) -> list[Amount]:
+    """£36 of "Water used to be £30 a month, now it is £36", by the period of what it was."""
+    m = _NOW.match(text, was.end) if was.over else None
+    if m is None or not (m["sign"] or not was.sign):
+        return []
+    return [_amount(text, (m.start("sign"), m.end(), m["sign"] or was.sign, float(m["n"])), was.per)]
 
 
 def _next_name(m: re.Match[str], sure: bool, asked: Callable[[str], bool] | None) -> str:
