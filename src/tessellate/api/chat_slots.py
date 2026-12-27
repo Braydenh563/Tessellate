@@ -13,9 +13,16 @@ from tessellate.api.chat_request import ChatRequest, ChatResponse
 from tessellate.core import ai_reads, concurrency
 
 
+def _reads_for(body: ChatRequest, session: Session) -> None:
+    """What this turn may read: the words of it and of the two questions before, and the notes handed over."""
+    ai_reads.answer_for_ai(session)
+    asked = " ".join([body.question, *(turn.question for turn in body.history[-2:])])
+    ai_reads.as_notes_show(session, asked, body.note_ids)
+
+
 def stream_response(body: ChatRequest, session: Session) -> StreamingResponse:
     """`chat_service.stream_lines` as the NDJSON response; the slot goes back when the stream ends or is closed."""
-    ai_reads.answer_for_ai(session)
+    _reads_for(body, session)
     slot = concurrency.take_turn()
     try:
         lines = concurrency.holding(slot, chat_service.stream_lines(body, session))
@@ -31,7 +38,7 @@ def stream_response(body: ChatRequest, session: Session) -> StreamingResponse:
 
 def blocking_turn(body: ChatRequest, session: Session) -> ChatResponse:
     """`chat_service.blocking_turn`, holding a slot while it runs."""
-    ai_reads.answer_for_ai(session)
+    _reads_for(body, session)
     slot = concurrency.take_turn()
     try:
         return chat_service.blocking_turn(body, session)
