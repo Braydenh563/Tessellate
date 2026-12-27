@@ -172,7 +172,8 @@ const store = new Map(), tab = {{}}, tabStorage = tab, puts = [], toasts = [];
 let server = null, serverHeld = {{}}, opens = true, keyed = {json.dumps(key)};
 const window = globalThis;
 globalThis.Event ||= class {{}}; globalThis.CustomEvent ||= class {{}};
-const document = {{ activeElement: null, getElementById: (id) => page[id] || null, dispatchEvent() {{}} }};
+const spacesCache = [{{ id: "shed", is_private: true }}], activeSpaceId = () => (scope === "space" ? "shed" : "default");
+const document = {{ activeElement: null, getElementById: (id) => page[id] || null, dispatchEvent() {{}}, addEventListener() {{}} }};
 const $ = (id) => page[id] || null;
 for (const [name, value] of Object.entries({{ getItem: (k) => tab[k] ?? null, setItem: (k, v) => (tab[k] = v), removeItem: (k) => delete tab[k] }})) {{
   Object.defineProperty(tab, name, {{ value, writable: true }}); // as in a browser, not among its keys
@@ -413,8 +414,11 @@ await typedWords("leave");
 scope = "vault"; shutNow.space = true; await typedWords("restore");
 page["entry-content"].value = "merlin"; await typedWords("leave");
 out.sealed = sealedNow(); await typedWords("restore"); out.first = [page["entry-content"].value, page["chat-input"].value];
-delete shutNow.space; await typedWords("restore");
+delete shutNow.space; await typedWords("restore"); out.open = page["chat-input"].value;
+scope = "space"; await typedWords("restore");
 """)
+    #: Open is not enough (the security read of 2026-12-27): they come back in a private space alone.
+    assert got["open"] == ""
     assert got["sealed"] == [["space", {"chat-input": "kestrel in private"}], ["vault", {"entry-content": "merlin"}]]
     assert got["first"] == ["merlin", ""] and got["page"]["chat-input"] == "kestrel in private" and got["tab"] == []
 
@@ -425,7 +429,9 @@ scope = "space"; page["entry-content"].value = "kestrel in private"; page["chat-
 await typedWords("leave");
 scope = "vault"; page["entry-content"].value = "merlin"; await typedWords("restore"); out.sealed = sealedNow();
 """)
-    assert got["sealed"] == [["space", {"entry-content": "kestrel in private"}]]
+    #: All of it: "back at once" came back to an ordinary space's chat box until the security read of 2026-12-27.
+    assert got["sealed"] == [["space", {"entry-content": "kestrel in private", "chat-input": "back at once"}]]
+    assert got["page"]["chat-input"] == ""
 
 
 def test_a_private_edit_the_server_would_not_take_stays_sealed():
@@ -516,9 +522,9 @@ startApp(); console.log(JSON.stringify(lockNow));
 
 
 def test_a_private_edit_goes_into_the_seal_once_the_session_is_gone():
-    hold = _cut((JS / "note-edit-kept.js").read_text(encoding="utf-8"), "  async function holdDraft(key, text) {", "  //: The held draft: ")
+    hold = _cut((JS / "note-edit-kept.js").read_text(encoding="utf-8"), "  async function holdDraft(key, text", "  //: The held draft: ")
     got = _node(f"""
-const document = {{ addEventListener() {{}} }}, window = document, prefs = {{ has: () => false }}, spacesCache = [], activeSpaceId = () => "all";
+const document = {{ addEventListener() {{}} }}, window = document, prefs = {{ has: () => false }}, spacesCache = [], allEntries = [], activeSpaceId = () => "all";
 const sent = [], SPACE_ALL = "all", api = async (path) => {{ sent.push(path); return {{ ok: true, json: () => ({{}}) }}; }};
 {hold}
 (async () => {{

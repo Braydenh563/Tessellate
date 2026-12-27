@@ -87,6 +87,38 @@ def test_a_draft_from_a_private_space_waits_for_the_spaces_own_lock(client, key,
     assert _held(client) == {} and "document:99" in _held(client, **{"X-Auth-Token": "open"})
 
 
+def _den(client, monkeypatch) -> dict:
+    from tessellate.core import spacelock
+
+    monkeypatch.setattr(spacelock, "opened", lambda token: token == "open")
+    space = client.post("/spaces", json={"name": "Den"}).json()["id"]
+    assert client.put(f"/spaces/{space}/private", json={"private": True}, headers={"X-Auth-Token": "open"}).status_code == 200
+    return {"X-Auth-Token": "open", "X-Workspace-ID": space}
+
+
+def test_a_locks_words_from_a_private_space_wait_for_it(client, key, monkeypatch):
+    """The set a lock takes in a private space went back into whatever space the app's own unlock opened."""
+    here = _den(client, monkeypatch)
+    client.put("/kept-words", json={"fields": {"question": WORDS}, "add": True}, headers=here)
+    client.put("/kept-words", json={"fields": {"question": "ordinary"}, "add": True})
+    seen = client.get("/kept-words").json()
+    assert (seen["fields"], seen["more"]) == ({"question": "ordinary"}, [])
+    #: What was not shown is not the page's to let go, whether it writes its own set or clears them all.
+    client.put("/kept-words", json={"fields": {"question": "ordinary still"}})
+    client.delete("/kept-words")
+    kept = client.get("/kept-words", headers=here).json()
+    assert kept["fields"]["question"] == WORDS and kept["fields"]["@space"] and kept["more"] == []
+    client.delete("/kept-words", headers=here)
+    assert client.get("/kept-words", headers=here).json()["fields"] == {}
+
+
+def test_a_desk_written_in_a_private_space_waits_for_it(client, key, monkeypatch):
+    """Its words quote nothing private, so the server could not know: the page says it."""
+    open_ = {"X-Auth-Token": _den(client, monkeypatch)["X-Auth-Token"]}
+    client.put("/kept-words", json={"held": {"desk:draft": json.dumps({"text": WORDS, "space": True})}}, headers=open_)
+    assert _held(client) == {} and WORDS in str(_held(client, **open_))
+
+
 PAGE = """
 const store = {}, sent = [], toasts = [], held = HELD;
 const clone = (v) => JSON.parse(JSON.stringify(v));
@@ -96,6 +128,7 @@ const prefs = {
 };
 async function holdDraft(key, text) { sent.push([key, text]); if (text) held[key] = text; else delete held[key]; return true; }
 async function heldDraft(key) { return held[key] ? JSON.parse(held[key]) : null; }
+const lockForDraft = () => "vault";
 const toastAction = (message, label) => toasts.push([message, label]);
 """
 
@@ -222,13 +255,16 @@ const prefs = {
 const NOTE_EDIT_KEPT = "note-edit-draft", rows = new Map(), offerKeptNoteEdit = () => {};
 const spacesCache = [{ id: "home", is_private: false }, { id: "den", is_private: true }];
 let activeSpaceId = () => """ + json.dumps(on) + """;
+const allEntries = [{ id: 21, workspace_id: "home" }, { id: 22, workspace_id: "den" }];
 const gone = () => { if (!up) throw new TypeError("Failed to fetch"); };
 const api = async (path, init) => {
   gone();
-  for (const [key, text] of Object.entries(JSON.parse(init.body).held)) if (text) held[key] = text; else delete held[key];
+  const { held: asked, again } = JSON.parse(init.body);
+  const newer = (key, text) => again && JSON.parse(held[key] || "{}").at > JSON.parse(text).at;
+  for (const [key, text] of Object.entries(asked).filter(([key, text]) => !newer(key, text))) if (text) held[key] = text; else delete held[key];
   return { ok: true, json: async () => ({ kept: 0 }) };
 };
-const apiJson = async () => (gone(), { held });
+let apiJson = async () => (gone(), { held });
 const ensureModule = async () => true, toast = (text) => toasts.push(text);
 const heldFilesKeep = {
   seal: async (text, lock) => (lock === "space" && !privateKey ? null : { scope: lock, box: Buffer.from(text).toString("base64") }),
@@ -261,6 +297,53 @@ console.log(JSON.stringify([Boolean(took), rest.includes("zqxdraft"), scope, bac
 @pytest.mark.parametrize(("on", "lock"), [("home", "vault"), ("den", "space"), ("all", "space")])
 def test_it_rests_under_its_own_spaces_key(on, lock):
     assert _away('await holdDraft("document:7", words("x", 1)); console.log(JSON.stringify(scopeOf("document:7")));', on) == lock
+
+
+@needs_node
+def test_an_ordinary_notes_draft_typed_in_all_is_kept_while_the_private_spaces_are_shut():
+    """It asked for the private spaces' key, which was not there, and was kept nowhere (the read of 2026-12-27)."""
+    got = _away("""
+const took = [await holdDraft("note:21", words("mine", 1)), await holdDraft("note:22", words("private", 1))];
+console.log(JSON.stringify([took.map(Boolean), [...rows.values()].map((row) => [row.key, row.sealed.scope])]));""", "all", False)
+    assert got == [[True, False], [["note:21", "vault"]]]
+
+
+@needs_node
+def test_a_private_spaces_draft_keeps_its_lock_after_the_space_is_left():
+    """Handed over in vain from another space, it was sealed again under that space's key."""
+    got = _away("""
+await holdDraft("note:9", words("private", 1)); activeSpaceId = () => "home";
+let asked = 0; apiJson = async () => (asked++, { held }); await on["server-back"]();
+console.log(JSON.stringify([asked, scopeOf("note:9"), rows.size]));""", "den")
+    assert got == [1, "space", 1]
+
+
+@needs_node
+def test_words_typed_while_the_older_ones_are_handed_over_win():
+    got = _away("""
+await holdDraft("note:21", words("older", 1)); up = true;
+const plain = apiJson; let first = true;
+apiJson = async () => { const seen = await plain(); if (first) { first = false; await holdDraft("note:21", words("newer", 9)); } return { held: {} }; };
+await on["server-back"]();
+const typedOn = [JSON.parse(held["note:21"]).content, rows.size];
+//: From another window, straight to the server and into this browser, as the older ones are on their way.
+up = false; await holdDraft("note:22", words("older", 1)); up = true; first = true;
+apiJson = async () => { held["note:22"] = words("newer", 9); rows.set("draft:note:22", { ...rows.get("draft:note:22"), when: Date.now() + 50 }); return { held: {} }; };
+await on["server-back"]();
+console.log(JSON.stringify([typedOn, JSON.parse(held["note:22"]).content, rows.size]));""")
+    assert got == [["newer", 0], "newer", 1]
+
+
+def test_a_draft_handed_over_late_is_not_taken_over_a_newer_one(client, key):
+    _note_four(client)
+    say = lambda words, at, **more: client.put("/kept-words", json={"held": {"note:4": json.dumps({"content": words, "at": at})}, **more})  # noqa: E731
+    say("newer", 9)
+    say("older", 5, again=True)
+    assert json.loads(_held(client)["note:4"])["content"] == "newer"
+    say("newest", 12, again=True)
+    assert json.loads(_held(client)["note:4"])["content"] == "newest"
+    say("typed on a device whose clock is behind", 3)
+    assert "behind" in _held(client)["note:4"]
 
 
 @needs_node

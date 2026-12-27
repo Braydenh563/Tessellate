@@ -14,22 +14,24 @@
   //: whole text of a note that is sealed on disk). Only its id stays, and the server seals the words under the vault
   //: key (`held`, /kept-words), at a pause in the typing, or at once (`now`) when the page goes or the app locks.
   //: Answers null when the server refuses for want of the key: private words, and private notes locked.
-  async function holdDraft(key, text) {
+  //: `row`: words kept here before, handed over now. The server takes them only over older ones (`again`), and what was
+  //: typed since goes instead of them; refused or unanswered, the row stays as it is, under the lock it has.
+  async function holdDraft(key, text, { lock = lockForDraft(key), row } = {}) {
     //: The session is gone and this tab with it: vault-unlock.js seals what lands here (`leaveTyped`).
-    if (api.heldAway) return { held: (api.heldAway[key] = text) !== null };
-    const body = JSON.stringify({ held: { [key]: text } });
+    if (api.heldAway) return !row && { held: (api.heldAway[key] = text) !== null };
+    const began = row?.when ?? Date.now(), body = JSON.stringify({ held: { [key]: text }, again: Boolean(row) });
     //: `keepalive` outlives the page, for a body under the browser's 64 KB.
     const init = { method: "PUT", body, silent: true, readOnly: true, ownsAuthErrors: true, keepalive: new Blob([body]).size < 6e4 };
     //: Asked from outside its space: the page going away shuts the private ones, and a request from inside one was refused (423).
     if (!key.endsWith(":new")) init.headers = { "X-Workspace-ID": SPACE_ALL };
-    const lock = lockForDraft(), turn = (turns[key] = (turns[key] || 0) + 1);
+    const turn = row ? turns[key] : (turns[key] = (turns[key] || 0) + 1);
     try {
       const response = await api("/kept-words", init);
-      if (response.ok && turns[key] === turn) await dropHere(key);
+      if (response.ok && turns[key] === turn) await dropHere(key, began);
       return response.ok && (await response.json());
     } catch (error) {
       const no = error.status === 409 ? null : false;
-      return error.status || key.startsWith("desk:") ? no : holdHere(key, text, lock, turn); // the desk says it itself
+      return error.status || row || key.startsWith("desk:") ? no : holdHere(key, text, lock, turn); // the desk says it itself
     }
   }
 
@@ -50,13 +52,18 @@
     anyHere = all.length > old.length;
     return all.filter((row) => !old.includes(row.id));
   };
-  async function dropHere(key) {
-    if (anyHere) await heldRows().then((all) => all.some((row) => row.key === key) && heldFilesKeep.rows.write([], [rowOf(key)])).catch(() => {});
+  //: The row of `key`, unless another window wrote it after `until`.
+  async function dropHere(key, until = Infinity) {
+    const old = (all) => all.some((row) => row.key === key && row.when <= until) && heldFilesKeep.rows.write([], [rowOf(key)]);
+    if (anyHere) await heldRows().then(old).catch(() => {});
   }
-  //: From All a note may be any space's: the stricter key, while there is a private space or that is not known.
-  function lockForDraft() {
-    const on = activeSpaceId(), rows = on === SPACE_ALL || !spacesCache.length ? spacesCache : spacesCache.filter((one) => one.id === on);
-    return rows.length && !rows.some((one) => one.is_private) ? "vault" : "space";
+  //: The space the note or document is in, asked as it is typed: by the time it is sealed another may be on screen. Of
+  //: one that cannot be named here, the stricter key, while there is a private space or that is not known.
+  function lockForDraft(key) {
+    const [kind, id] = key.split(/[:~]/);
+    const item = kind === "note" ? allEntries.find((one) => String(one.id) === id) : String(window.currentDoc?.id) === id && window.currentDoc;
+    const space = spacesCache.find((one) => one.id === (item?.workspace_id || activeSpaceId()));
+    return (space ? space.is_private : !spacesCache.length || spacesCache.some((one) => one.is_private)) ? "space" : "vault";
   }
 
   async function holdHere(key, text, lock, turn) {
@@ -94,17 +101,18 @@
   }
 
   async function sendHeldHere() {
-    const rows = await heldRows().catch(() => []);
+    const before = { ...turns }, rows = await heldRows().catch(() => []);
     const kept = rows.length ? await apiJson("/kept-words", { silent: true, ownsAuthErrors: true }).catch(() => null) : null;
     if (!kept) return;
     for (const row of rows) {
       const mine = await openRow(row);
       if (!mine) continue;
       const theirs = kept.held?.[row.key] && JSON.parse(kept.held[row.key]);
-      if (theirs?.at > mine.at) await dropHere(row.key); // written since, from another window or device
+      if (turns[row.key] !== before[row.key]) continue; // typed on meanwhile, and on its own way
+      if (theirs?.at > mine.at) await dropHere(row.key, row.when); // written since, from another window or device
       else {
         markAgain(row.key, mine);
-        await holdDraft(row.key, JSON.stringify(mine));
+        await holdDraft(row.key, JSON.stringify(mine), { row });
       }
     }
     if (rows.some((row) => row.key.startsWith("note:"))) offerKeptNoteEdit();
@@ -127,7 +135,8 @@
     const kept = { ...draft, at: Date.now() };
     if (!draft.private) return prefs.setJSON(NOTE_EDIT_KEPT, kept);
     prefs.setJSON(NOTE_EDIT_KEPT, { id: draft.id, sealed: true });
-    const hold = () => ((keptEdit.timer = 0), holdDraft(`note:${draft.id}`, JSON.stringify(kept)));
+    const key = `note:${draft.id}`, lock = lockForDraft(key);
+    const hold = () => ((keptEdit.timer = 0), holdDraft(key, JSON.stringify(kept), { lock }));
     if (now) return hold();
     keptEdit.timer = setTimeout(hold, 800);
   }

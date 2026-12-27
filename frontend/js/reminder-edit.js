@@ -34,13 +34,16 @@
     //: One not opened again since the last reload is kept as it was.
     const kept = Object.fromEntries(Object.entries(prefs.json(EDITS, {}) || {}).filter(([, one]) => one.at > Date.now() - KEEP_FOR));
     for (const [id, form] of forms) {
+      if (form.space !== activeSpaceId() && form.shut) continue; // a private space's, left: not this one's to keep
       if (changed(form)) kept[id] = { at: Date.now(), was: form.was, now: read(form) };
       else delete kept[id];
     }
     Object.keys(kept).length ? prefs.setJSON(EDITS, kept) : prefs.remove(EDITS);
     return kept;
   }
-  addEventListener("pagehide", keepEdits);
+  //: Never readable in this browser from a private space (L-general-12702): a lock seals them (`typed-words-keep`), a reload there drops them.
+  const inPrivate = () => Boolean(spacesCache.find((space) => space.id === activeSpaceId())?.is_private);
+  addEventListener("pagehide", () => inPrivate() || keepEdits());
   //: A lock seals what is kept and then loads the page afresh: written first, and not again as the page goes.
   document.addEventListener("typed-words-keep", () => (keepEdits(), forms.clear()));
   //: The one that was open is open again, once this file is in (the Reminders tab): nobody would think to press Edit to look.
@@ -54,6 +57,7 @@
   //: What it held when it opened, then what was typed in it before a reload.
   function openedAs(form, id) {
     form.was = read(form);
+    Object.assign(form, { space: activeSpaceId(), shut: inPrivate() });
     const kept = prefs.json(EDITS, {})?.[id];
     if (!kept) return;
     forgetEdit(id);
@@ -552,7 +556,7 @@
       if (boxes[1].value) $("reminder-more").open = true;
     }
     prefs.remove("reminder-draft");
-    addEventListener("pagehide", () => (words().some((word) => word.trim()) ? prefs.set("reminder-draft", JSON.stringify(words())) : prefs.remove("reminder-draft")));
+    addEventListener("pagehide", () => (!inPrivate() && words().some((word) => word.trim()) ? prefs.set("reminder-draft", JSON.stringify(words())) : prefs.remove("reminder-draft")));
   }
   keepComposeDraft([$("reminder-magic"), $("reminder-text")]);
 

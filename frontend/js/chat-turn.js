@@ -1508,6 +1508,7 @@
 
   // Delete one Q&A exchange: its assistant bubble AND the user bubble just
   // above it, from the screen, memory, and the saved conversation.
+  const letHeldGo = (bubble) => bubble.held?.drop();
   async function deleteChatTurn(assistantBubble) {
     if (chatQueue.busy()) return toast("Wait for the current answer to finish."); // don't edit a chat mid-stream
     //: A failed exchange is on screen and in no saved turn: it is not counted, and only the screen drops it.
@@ -1516,7 +1517,7 @@
     const index = bubbles.indexOf(assistantBubble);
     if (index === -1 && !unsaved) return;
     if (!(await confirmDialog("Delete this message?"))) return;
-    assistantBubble.held?.drop(); // one still waiting for the app is never sent
+    letHeldGo(assistantBubble); // one still waiting for the app is never sent
 
     let result = null;
     if (chatConv.id !== null && !unsaved) {

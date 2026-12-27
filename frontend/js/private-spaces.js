@@ -25,6 +25,8 @@
     const space = spacesCache.find((s) => s.id === activeSpaceId());
     const shut = Boolean(space?.is_private && state.status && !state.status.open);
     document.body.classList.toggle("space-shut", shut);
+    //: What seals its typed words on the way out (vault-unlock.js, kept-words.js), here before the server can be gone.
+    if (space?.is_private) for (const part of ["vault", "heldFiles"]) ensureModule(part);
     let page = $("space-shut");
     if (!page && !shut) return;
     if (!page) {

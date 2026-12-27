@@ -1113,6 +1113,7 @@ const LAZY_ENTRY_POINTS = {
   packages: ["renderExtras"],
   embedChoices: ["renderEmbedChoices"],
   chordGuide: ["showTabJumpHint"],
+  clockDetail: ["openStatusClockDetail"],
   //: A click on Ask, Enter in its box, an example or a recent question; nobody reads its return.
   askCompose: ["askQuestion", "askReloadAnswer", "renderAskTrail"],
   //: The icon and emoji picker: reached through `pickIconOrEmoji` (editor.js).

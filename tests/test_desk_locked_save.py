@@ -15,7 +15,7 @@ def _body(name: str) -> str:
 
 
 def test_a_refused_desk_says_what_opens_it_and_save_asks_for_the_password():
-    held = _body("async function holdDraft(key, text)")
+    held = _body("async function holdDraft(key, text")
     assert re.search(r"error\.status === 409 \? null : false", held[:1200]), "a locked refusal reads as a lost connection"
     sent = _body("async function sendDesk()")
     assert sent.index("slot.locked = answer === null") < sent.index("deskNotKept(DESK_LOCKED)")

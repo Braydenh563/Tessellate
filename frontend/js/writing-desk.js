@@ -305,7 +305,10 @@
   }
 
   //: What goes to the server for this desk: its words and the slot they are written to, or what to let go.
-  const deskBody = (desk) => JSON.stringify(blankDesk(desk) ? { clear: [[slot.id, slot.rev], ...slot.merged] } : { ...fitted(desk), id: slot.id, base: slot.rev });
+  const deskBody = (desk) => JSON.stringify(
+    blankDesk(desk) ? { clear: [[slot.id, slot.rev], ...slot.merged] } : { ...fitted(desk), id: slot.id, base: slot.rev, space: inPrivate() }
+  );
+  const inPrivate = () => Boolean(spacesCache.find((space) => space.id === activeSpaceId())?.is_private);
 
   async function sendDesk() {
     if (!slot.waiting) return;
@@ -359,7 +362,8 @@
   function loadSealedDesk() {
     slot.load ||= apiJson("/kept-words", { silent: true, ownsAuthErrors: true }).then(
       (kept) => {
-        const found = Object.entries(kept.held || {}).filter(([key]) => key.startsWith("desk:")).map(([, text]) => JSON.parse(text));
+        const desks = Object.entries(kept.held || {}).filter(([key]) => key.startsWith("desk:")).map(([, text]) => JSON.parse(text));
+        const found = desks.filter((desk) => !desk.space || inPrivate()); // one written in a private space shows there alone
         if (found.length) putSealedDesk(found.sort((a, b) => a.at - b.at));
         slot.loaded = true;
       },
@@ -396,6 +400,10 @@
   adoptStoredDesk();
   //: This file is warmed at the lock screen too (app.js), where the server refuses: what it asks waits for unlock.
   const whenUnlocked = (run) => (authToken() ? run() : window.addEventListener("app-started", run, { once: true }));
+  //: Into a private space: a draft written there comes back, onto an empty desk alone.
+  document.addEventListener("spacechange", () => {
+    if (inPrivate() && blankDesk(saveDraftLocally(1))) (slot.load = null), loadSealedDesk();
+  });
   onSurface("notes", () => whenUnlocked(() => loadSealedDesk().then(adoptStoredDesk)));
 
   //: A save refused because private notes are locked, as against words that may not go into that note.
