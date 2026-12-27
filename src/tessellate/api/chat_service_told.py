@@ -6,7 +6,7 @@ offered as a note. The yes that keeps it is `ai/composer_offers.py`'s."""
 
 from __future__ import annotations
 
-from tessellate.ai import acts, composer, composer_frame, composer_smalltalk, open_jobs, task_acts, told_done, told_facts, told_halves, told_need, told_off, told_undone
+from tessellate.ai import acts, composer, composer_frame, composer_smalltalk, open_jobs, told_done, told_facts, told_halves, told_need, told_off, told_undone
 from tessellate.core import deps
 from tessellate.core.config import user_now
 
@@ -70,20 +70,14 @@ def _done_now(session, said: str) -> list[dict] | None:  # noqa: ANN001
 
 
 def _denied_events(req, denial: told_undone.Denial) -> list[dict] | None:  # noqa: ANN001
-    """A job told as not done: one that is open stands, and one marked done is open again, at once when the message says
-    the tick was wrong."""
+    """A job told as not done: one that is open stands, and one marked done is opened again after a yes."""
     if waits := told_undone.not_yet(req.session, denial, _title):
         return _offered(*told_undone.still_open(waits))
     jobs = told_undone.reopened(req.session, denial, req.history, _title)
     if not jobs:
         said = told_need.nothing_ticked(denial.deed, denial.verb) if denial.order else None
         return _offered(said, ["Remind me"] if said.endswith("?") else []) if said else None
-    if told_undone.asked_first(denial, jobs):
-        return _offered(*told_undone.offer(jobs))
-    from tessellate.api import chat_agent
-
-    label = told_undone.label(jobs)
-    return chat_agent.run_card_events(req.session, label, task_acts.done_steps(jobs, done=False), [], {**acts.plain_say(label), "intent": "told_undone"})
+    return _offered(*told_undone.offer(jobs))
 
 
 def _title(note) -> str:  # noqa: ANN001

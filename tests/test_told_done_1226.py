@@ -242,9 +242,12 @@ def test_a_job_taken_back_in_plain_words_is_open_again(chat, session, told, back
     chat(told)
     chat("yes")
     assert _open(session) != before
+    ticked = _open(session)
     said, events = chat(back)
+    #: Asked first since a review of 2026-12-27: it had opened at once, against the owner's rule that an untick waits.
+    assert "is marked done. Open it again?" in said and _open(session) == ticked, said
+    said, events = chat("yes")
     assert _open(session) == before, said
-    assert "open again" in said, said
     assert any(e["type"] == "act" and e["undo"] for e in events)
 
 

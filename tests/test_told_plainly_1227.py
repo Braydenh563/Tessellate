@@ -111,7 +111,10 @@ def test_a_repeat_ticked_by_mistake_is_due_again_when_it_was(chat, session, said
     chat("yes both")
     assert _reminder(session, "Water the houseplants").due_at > was
     answer, _ = chat(said)
-    assert _reminder(session, "Water the houseplants").due_at == was and "open again" in answer, answer
+    #: An untick waits for a yes (owner, 2026-11-10).
+    assert _reminder(session, "Water the houseplants").due_at > was and "Open it again?" in answer, answer
+    chat("yes")
+    assert _reminder(session, "Water the houseplants").due_at == was
     assert _reminder(session, "Renew the passport photos").done
 
 
@@ -124,7 +127,9 @@ def test_a_tick_is_taken_back_in_quick_words(chat, session, said):
     chat("yes")
     assert _reminder(session, "Book the Alfa").done
     answer, _ = chat(said)
-    assert not _reminder(session, "Book the Alfa").done and "open again" in answer, answer
+    assert _reminder(session, "Book the Alfa").done and "Open it again?" in answer, answer
+    chat("yes")
+    assert not _reminder(session, "Book the Alfa").done
 
 
 @pytest.mark.parametrize(("said", "offered"), [

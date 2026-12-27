@@ -2,8 +2,8 @@
 (L-chat-7963), and one that says an open job is not done yet.
 
 `read` finds what was denied, `reopened` the jobs marked done that it is about: named in the message, or what the last
-answers ticked when it only says "it". Said as a correction it opens the job at once, with Undo (`ai/one_tick.py`); said with
-no sign that the tick was wrong it is asked first, and `ai/composer_offers.py` reads the yes."""
+answers ticked when it only says "it". Nothing is opened before a yes, however sure the words are (owner, 2026-11-10: an
+untick waits for Confirm), and `ai/composer_offers.py` reads the yes. "Untick charger" is `ai/task_acts.py`'s."""
 
 from __future__ import annotations
 
@@ -59,7 +59,12 @@ class Denial:
 
 def read(text: str) -> Denial | None:
     """What the message says is not done, or None for one that says nothing of the kind."""
+    from tessellate.ai import task_acts
+
     said, slip = " ".join(plain_typing.spelled(text or "").split()).rstrip(" .!"), False
+    #: "Untick the plants one" points at what was ticked in this talk; any other name is looked for in the lists.
+    if (order := task_acts.read_uncomplete(said)) and not re.search(r" ones?$", order["about"], re.I):
+        return None
     if "?" in said or len(said.split()) > 30:
         return None
     if _ONLY_BACK.match(said):
@@ -209,27 +214,6 @@ def marked_done(session: Session, names: list[str], title) -> list[dict]:  # noq
         mine = [i for i in (*items, *open_jobs.of_plans(session, about, title, True)) if i["text"].casefold().rstrip(".").startswith(short)]
         found += [i for i in open_jobs.joined(mine)[:1] if i not in found]
     return found
-
-
-def asked_first(denial: Denial, jobs: list[dict]) -> bool:
-    """Whether to ask before the job is opened: several fit, nothing in the message says that the tick was wrong, or it
-    says more or less than the job does ("the landlord's wife" of "email the landlord")."""
-    if len(jobs) > 1:
-        return True
-    return denial.deed is not None and not (denial.slip and _just_said(denial, jobs[0]))
-
-
-#: "A car like that" is not the car.
-_ONLY_LIKE = re.compile(r"\blike (?:that|this|it|those|these)\b", re.I)
-
-
-def _just_said(denial: Denial, job: dict) -> bool:
-    """Whether the message names the job and nothing besides. A job ordered back ("the plants one") may be named by less."""
-    said = denial.deed
-    if _ONLY_LIKE.search(said.said) or told_near.shared(said.words, job)[1]:
-        return False
-    thing = open_jobs.verb_and_words(job["text"])[1]
-    return denial.order or not told_near.shared(thing, {"text": " ".join(said.words)})[1]
 
 
 def offer(jobs: list[dict]) -> tuple[str, list[str]]:

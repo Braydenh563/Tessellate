@@ -60,10 +60,12 @@ def test_a_tick_is_not_taken_back_for_other_words(ask, said):
     assert "[ ]" not in ask.note.content
 
 
-@pytest.mark.parametrize("said", ["oh no, I didn't email the landlord", "wait, I haven't actually washed the car yet", "actually I never paid the council tax"])
-def test_a_tick_is_taken_back_for_the_jobs_own_words(ask, said):
-    ask(said, tick=True)
-    assert ask.note.content.count("[ ]") == 1
+@pytest.mark.parametrize("said", [
+    "oh no, I didn't email the landlord", "wait, I haven't actually washed the car yet", "actually I never paid the council tax", "put the landlord one back",
+])
+def test_a_tick_is_taken_back_only_after_a_yes(ask, said):
+    assert "Open it again?" in ask(said, tick=True)
+    assert "[ ]" not in ask.note.content
 
 
 @pytest.mark.parametrize("said", [
