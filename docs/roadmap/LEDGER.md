@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 14 | 0 | 0 | 21 | 14 |
 | timeline | 0 | 14 | 0 | 0 | 3 | 14 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 45 | 9 | 0 | 17 | 54 |
-| all | 0 | 97 | 16 | 1 | 97 | 113 |
+| general | 0 | 44 | 9 | 0 | 17 | 53 |
+| all | 0 | 96 | 16 | 1 | 97 | 112 |
 
 ## Dispatch
 
@@ -151,7 +151,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-10053** `general` open, S: The note editor offers no reminder chip for a line that repeats ('bins go out every Tuesday'). From blind test 2026-12-27. Evidence: ai/offers.py _reminders reads date and datetime spans only
 - [ ] **L-general-10550** `general` open, S: Obsidian import and folder export, after the leftovers: fresh blind tester at 1440 and 390, dark and light; re-drive the update preview at 2,000 notes; own-folder preview does not mark boards already here. From w-import-1227 report.
 - [ ] **L-general-13000** `general` open, M: The first switch to Notes and the first Library open are the slowest tab presses left. From w-notescroll. Evidence: 3,000 notes, 1440x900, 4x CPU, headless: first Notes switch 278 ms to its frame (tasks of 125 and 134 ms), first Library open one task of 195 ms about 200 ms after the press; second visits 75 to 138 ms on every tab. Not yet traced
-- [ ] **L-general-13001** `general` open, S: Nine tests outside the lint set are red on hub A's base. From w-notescroll. Evidence: red on c56d748a as well: test_lazy_boards_split (notes-list-late.js:355 boardEmbedFill), test_lazy_order_1530, test_text_size_press_10504, test_wb_label_rich (3), test_wheel_touch_passive (2: wheel-shield.js:30, dash-art-move.js), test_background_view_1223 (toast not seen after)
 - [ ] **L-general-10200** `general` blocked-hardware, M: Lag: long frames with almost no script in the owner's log need a real graphics card. From owner lag log 2026-12-26, w-lagowner-1226. Evidence: Software drawing at 1x, 2560x1504, glass on: a change of background leaves the longest gap between frames at 395 to 430 ms (468 to 591 before) with 33 ms of script or less; the trace has the time in the compositor's one draw (171 to 182 ms) and the worker's canvas copy. The owner's 1,465 ms frame, the script-less 1,029 and 522 ms frames on chat and timeline, and the 400 ms a key waited before its handler are not reproduced: needs a trace on the owner's PC
 - [ ] **L-general-10740** `general` open, S: UI flows (ui-sweeps.yml) runs on every push of an open PR: its paths filter reads the whole PR diff, so about 100 runner minutes queue per landing push; run it only when the push itself touches a flow's files, keeping every flow before merge. From w-ci4 2026-12-27.
 - [ ] **L-general-10741** `general` open, S: gaps.js flags the .code-actions pill's intended 2px seg as touching, and only when the server's data holds a code block, so shards go red by what earlier sweeps left; seed the views it walks and decide the seg once. From w-ci4 2026-12-27.

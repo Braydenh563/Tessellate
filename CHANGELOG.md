@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A notice that comes while you are looking at the background alone waits, and has its whole time once you are back; it was gone before you could read it.
 - The chat's "Composer" badge no longer opens its card, and takes the keyboard with it, because an answer scrolled it under a mouse at rest; a mouse that moves over it still opens it, and what you are typing keeps the keyboard.
 - Chat: "tick the first one" ticks the first promise of the list just shown, instead of asking which one.
 - Chat: "files" or "images" on its own also says what else the Library holds, and a question about your categories or tags in words draws the same bar chart as its command.
