@@ -122,6 +122,12 @@
     return { fields: [...timed, ...whole, toggle], read, was: read() };
   }
 
+  //: **Only what was changed here is sent.** A form open since before another window saved the same
+  //: reminder wrote every field back and undid that save.
+  function reminderKeepChanged(before, after) {
+    for (const key of Object.keys(after)) if (JSON.stringify(after[key]) === JSON.stringify(before[key])) delete after[key], delete before[key];
+  }
+
   //: `leave`: called once the form is done with (saved or left), when it stands in a sheet and not in its own row (the calendar's card).
   function reminderEditForm(reminder, leave = null) {
     if (forms.has(reminder.id)) return Object.assign(forms.get(reminder.id), { leave });
@@ -200,9 +206,7 @@
         const timeChanged = dueInput.value !== toLocalInputValue(reminder.due_at);
         const before = { text: reminder.text, priority: reminder.priority || "normal", recurring: reminder.recurring || "none", alert_minutes: alertNow, description: reminder.description || "", location: reminder.location || "", people: reminder.people || [], importance: reminder.importance || "normal" };
         const after = { text, priority: prioritySelect.value, recurring: recurringSelect.value, alert_minutes: Number(alertSelect.value), description: descriptionInput.value.trim(), location: placeInput.value.trim(), people: peopleOf(peopleInput.value), importance: importanceSelect.value };
-        //: **Only what was changed here is sent.** A form open since before another window saved the same
-        //: reminder wrote every field back and undid that save.
-        for (const key of Object.keys(after)) if (JSON.stringify(after[key]) === JSON.stringify(before[key])) delete after[key], delete before[key];
+        reminderKeepChanged(before, after);
         if (moved) {
           if (JSON.stringify(moved) !== JSON.stringify(times.was)) Object.assign(before, times.was), Object.assign(after, moved);
         } else if (timeChanged) {
