@@ -50,6 +50,7 @@ const uploadStagedFiles = noop, toast = noop, loadSuggestions = noop;
 let focusCaptureBox = noop, refreshEntries = async () => {}, offerJumpToNewNote = noop;
 const renderEntryAttachmentChips = noop, autoGrow = noop, renderCaptureDocuments = noop, clearCaptureTagSuggestions = noop, renderCaptureFiles = noop;
 const noteOutboxAdd = async () => true;
+const window = globalThis;
 const commitCaptureImages = async () => Object.fromEntries(captureStagedImages.map((i) => [i.key, "/media/" + i.key]));
 const settle = async () => { for (let i = 0; i < 30; i++) await null; };
 """
@@ -60,6 +61,7 @@ def _node(script: str):
     parts = [STUBS, _function(_read("capture-ask-more.js"), "function resetCaptureForm(")]
     parts += [_function(wiring, f"function {name}(") for name in ("stagedImageUrl", "rewriteStagedUrls")]
     parts.append(_function(save, "function clearStagedImages("))
+    parts.append(_function(save, "async function captureCarries("))
     parts.append(save[save.index("async function heldOffline(") :])
     out = subprocess.run(["node", "-e", "\n".join(parts) + script], capture_output=True, text=True, timeout=30, check=False)
     assert out.returncode == 0, out.stderr

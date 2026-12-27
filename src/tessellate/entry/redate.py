@@ -29,7 +29,7 @@ logger = logging.getLogger("tessellate.redate")
 
 #: Raised when `timewords` learns to read something new; a notebook whose
 #: stored version is lower is read again.
-VERSION = 8  # 6: "December 2027"; a month a named day falls in is not kept beside it. 7: a deed already done ("charged on 3 March") is a past day. 8: nothing inside a link
+VERSION = 9  # 6: "December 2027"; a month a named day falls in is not kept beside it. 7: a deed already done ("charged on 3 March") is a past day. 8: "by the end of the month", "this weekend", "on the 14th", "before Christmas". 9: nothing inside a link
 DONE_KEY = "dates_read_version"
 CURSOR_KEY = "dates_read_cursor"
 CHUNK = 200

@@ -25,6 +25,9 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
+from functools import lru_cache
+from itertools import islice
+
 from tessellate.core.calendar_words import WEEKDAY_NUMBERS, without_link_names
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.bare_hours import heard_in, hour24
@@ -200,9 +203,9 @@ _RULES: list[tuple[str, object]] = [
     (r"last night", lambda m, t: (t - timedelta(days=1), DAY)),
     (r"(?:today|tonight|this (?:morning|afternoon|evening))",
      lambda m, t: (t, DAY)),
-    (r"last week", lambda m, t: (_monday(t) - timedelta(days=7), WEEK)),
-    (r"next week", lambda m, t: (_monday(t) + timedelta(days=7), WEEK)),
-    (r"this week", lambda m, t: (_monday(t), WEEK)),
+    (r"last week\b", lambda m, t: (_monday(t) - timedelta(days=7), WEEK)),
+    (r"next week\b", lambda m, t: (_monday(t) + timedelta(days=7), WEEK)),
+    (r"this week\b", lambda m, t: (_monday(t), WEEK)),
     #: "the 14th of next month": that day, not the month (audit 1031 N8).
     (r"the (\d{1,2})(?:st|nd|rd|th)(?: day)? of (last|next|this) month",
      _day_of_month),
@@ -419,6 +422,64 @@ def _with_clock(text: str, span: tuple[int, int], mention: Mention) -> tuple[tup
 
 _SENTENCE_ENDS = lazy_compile(r"\n|[.!?](?:\s|$)")
 
+_DAY_NAMES = "|".join(name for name in WEEKDAY_NUMBERS if name.endswith("day"))
+#: Where a note names a day the rules above have no arithmetic for: "by the end of the month", "this weekend", "on the
+#: 14th", "a week on Tuesday", "the first Monday of February", "by close of business Friday", "before Christmas". The
+#: reminder reader (`ai/recognise.py`) already works each of these out, so it is asked, and only about these places. "At
+#: the end of the day" is an idiom, and "on the 3rd floor" is no day: an ordinal counts where the clause ends or goes on.
+_CUES = (
+    r"\bend of (?:the |this |next )?(?:week|month|year|" + _MONTH_PATTERN + r")\b",
+    r"\b(?:this|next|last|the) weekend\b",
+    r"\b(?:on|by|before|until|till|due) the \d{1,2}(?:st|nd|rd|th)\b(?=\s*(?:$|[^\w\s]|\n|(?:at|and|or|if|for|with|so|but|to|from|we|i|he|she|they|the|because) ))",
+    r"\ba (?:week|fortnight) on (?:" + _DAY_NAMES + r")\b",
+    r"\b(?:" + _DAY_NAMES + r") week\b",
+    r"\b(?:first|second|third|fourth|last) (?:" + _DAY_NAMES + r") (?:of|in) \w",
+    r"\b(?:close of business|end of play|cob|eob|eod) (?:on )?(?:" + _DAY_NAMES + r")\b",
+)
+
+
+#: Some cues turn out to be no day, so more are looked at than are kept.
+_MOST_ASKED = 3 * MAX_MENTIONS
+
+
+@lru_cache(maxsize=1)
+def _cue() -> tuple[re.Pattern, re.Pattern]:
+    """The cues as one pattern, for lower-cased text and for any. The holidays are the recogniser's own list; the bare
+    name is a subject ("Christmas list"), so it counts after "by" and its like, and a named day ("Christmas Eve") anywhere."""
+    from tessellate.ai.recognise_holidays import HOLIDAY_NAMES
+
+    held = r"\b(?:by|before|until|till|due|on|at) (?:" + HOLIDAY_NAMES + r")\b"
+    pattern = "|".join((*_CUES, held, r"\b(?:christmas|xmas|new year['\u2019]?s?) eve\b"))
+    return re.compile(pattern), re.compile(pattern, re.IGNORECASE)
+
+
+def _asked(text: str, lowered: str | None, now: datetime | date):
+    """Each cue's day as the reminder reader has it: (where, what it meant)."""
+    scan, either = _cue()
+    at_noon = now if isinstance(now, datetime) else datetime.combine(now, time(12))
+    cues = scan.finditer(lowered) if lowered is not None else either.finditer(text)
+    #: In reading order, and only the first `MAX_MENTIONS` are kept, so a log of deadlines costs no more than a page.
+    for cue in islice(cues, _MOST_ASKED):
+        from tessellate.ai.recognise import recognise
+
+        start = cue.start() - len(_SENTENCE_ENDS.split(text[max(0, cue.start() - 150) : cue.start()])[-1])
+        line = text[start : cue.start()] + _line_of(text, cue.start(), cue.end())[cue.start() - start :]
+        for span in recognise(line, now=at_noon):
+            where = (start + span.start, start + span.end)
+            if span.rank == 0 and where[0] < cue.end() and cue.start() < where[1] and (mention := _of_span(span)):
+                yield where, mention
+                break
+
+
+def _of_span(span) -> Mention | None:  # noqa: ANN001
+    if span.kind == "date":
+        return Mention(span.text, span.value, DAY)
+    if span.kind == "datetime":
+        return Mention(span.text, span.value.date(), MINUTE, span.value.time())
+    if span.kind == "range" and "weekend" in span.text.lower():
+        return Mention(span.text, span.value[0], RANGE, until=span.value[1])
+    return None
+
 
 def _line_of(text: str, start: int, end: int) -> str:
     """The sentence a phrase is in, a line at most: what its bare hour is read by."""
@@ -428,6 +489,20 @@ def _line_of(text: str, start: int, end: int) -> str:
 
 #: A web address: the day in its path is the address's own.
 _ADDRESS = lazy_compile(r"https?://[^\s<>()\[\]\"]+")
+
+
+def _resolved(resolve, match, today: date) -> Mention | None:  # noqa: ANN001
+    """What a matched phrase means, or None for one we thought we understood and didn't."""
+    try:
+        answer = resolve(match, today)
+    except (ValueError, KeyError, TypeError):
+        return None
+    if answer is None:
+        return None
+    at, precision, *last = answer
+    if precision == DAY and not last:
+        at = _gone_by(match, at, today)
+    return Mention(match.group(0), at, precision, until=last[0] if last else None)
 
 
 def find(text: str, now: datetime | date) -> list[Mention]:
@@ -445,24 +520,24 @@ def find(text: str, now: datetime | date) -> list[Mention]:
     lowered = text.lower()
     if len(lowered) != len(text):  # "İ" lowers to two characters: the places would not match
         lowered = None
+
+    def take(span: tuple[int, int], mention: Mention) -> None:
+        with heard_in(_line_of(text, *span)):
+            span, mention = _with_clock(text, span, mention)
+        claimed[slice(*span)] = b"\1" * (span[1] - span[0])
+        found.append((span[0], mention))
+
+    #: First: "by the end of next month" holds "next month", and "a week on Tuesday" holds "on Tuesday".
+    for span, mention in islice(_asked(text, lowered, now), MAX_MENTIONS):
+        if claimed.find(1, *span) < 0:
+            take(span, mention)
     for pattern, resolve in _COMPILED:
         for match in _matches(pattern, text, lowered):
             span = match.span()
             if claimed.find(1, *span) >= 0:
                 continue
-            try:
-                answer = resolve(match, today)
-            except (ValueError, KeyError, TypeError):
-                continue  # a phrase we thought we understood and didn't
-            if answer is None:
-                continue
-            at, precision, *last = answer
-            if precision == DAY and not last:
-                at = _gone_by(match, at, today)
-            with heard_in(_line_of(text, *span)):
-                span, mention = _with_clock(text, span, Mention(match.group(0), at, precision, until=last[0] if last else None))
-            claimed[slice(*span)] = b"\1" * (span[1] - span[0])
-            found.append((span[0], mention))
+            if (mention := _resolved(resolve, match, today)) is not None:
+                take(span, mention)
     found.sort(key=lambda pair: pair[0])
     return _said_once([mention for _, mention in found])[:MAX_MENTIONS]
 
@@ -477,3 +552,22 @@ def _said_once(found: list[Mention]) -> list[Mention]:
         if not (m.precision == MONTH and (m.at.year, m.at.month) in months) and not (m.precision == YEAR and m.at.year in years)
     ]
 TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90}
+
+
+_MINUTES = re.compile(r"(\d{1,4}) ?(?:m|min|mins)")
+
+
+def minutes(text: str) -> int | None:
+    """"10 min", "10m": nothing but the minutes."""
+    found = _MINUTES.fullmatch(text)
+    return int(found[1]) if found else None
+
+
+def closing_minutes(text: str) -> dict | None:
+    """"Cabinet 10 min" and "Cabinet 10m" as typed: the words and the minutes."""
+    head, _, tail = text.rpartition(" ")
+    minutes = re.fullmatch(r"(\d{1,3})(?:m|min|mins|minutes)", tail)
+    if not minutes and tail in ("m", "min", "mins", "minutes"):
+        head, _, number = head.rpartition(" ")
+        minutes = re.fullmatch(r"(\d{1,3})", number)
+    return {"text": head.rstrip(), "minutes": int(minutes[1])} if minutes and head else None
