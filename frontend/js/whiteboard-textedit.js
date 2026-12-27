@@ -390,6 +390,8 @@
   function wbDetachEditorMenu(el) {
     if (!el?.wbEditorSurface) return;
     if (typeof editorMenuState === "object" && editorMenuState.open && editorMenuState.textarea === el.wbEditorSurface) editorCloseMenu();
+    //: Its text stays selected and in the page, so no `selectionchange` ever takes the format bar down.
+    if (typeof selectionBarState === "object" && selectionBarState.textarea === el.wbEditorSurface) selectionBarHide();
     delete el.wbEditorSurface;
   }
 

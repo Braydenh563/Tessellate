@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Mind map and boards: the text format bar closes when the text box does, instead of staying over the board.
 - Mind map on a narrow phone: every control of the topic bar stays inside its pill or can be swiped to.
 - Mind map: "Export the map" now offers a picture (PNG, SVG or PDF), not only text formats.
 - Mind maps on a phone: a new map says to tap + instead of naming keys, and the notice no longer covers the tools.

@@ -181,3 +181,11 @@ def test_a_narrow_phone_can_reach_the_whole_topic_bar() -> None:
     css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     block = css[css.index("ran past the pill: 2px at 390") :][:200]
     assert "justify-content: safe center;" in block and "overflow-x: auto;" in block
+
+
+def test_the_format_bar_leaves_with_the_topic_editor() -> None:
+    """Source text: a closed editor's words stay selected, so the bar stood over the board, and
+    on a phone over whatever tab came next."""
+    source = (JS / "whiteboard-textedit.js").read_text(encoding="utf-8")
+    body = source[source.index("function wbDetachEditorMenu(el)") :].split("delete el.wbEditorSurface", 1)[0]
+    assert "selectionBarState.textarea === el.wbEditorSurface) selectionBarHide();" in body
