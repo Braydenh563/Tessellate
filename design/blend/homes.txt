@@ -23,6 +23,7 @@ Paste as a note, paste a highlight|The box, then +|m
 Upload a file|The box, then +, New in Library, or drop it anywhere|s
 Undo and redo|Their shortcuts, More, and a message after each change|s
 Back, forward, where you have been|Their shortcuts, and More|m
+
 # Dashboard | One sentence and the map first, the rest one press down
 Dashboard layout|Customise, beside "Keeping up" below|m
 On this day|Below the first view: "A year ago"|r
@@ -42,6 +43,8 @@ Quick access|New holds your own list, in your order|m
 Plan today|One of the sentence's two actions when the day is empty, and commands|m
 First steps|Under the sentence until they are done|s
 Where you left off|The sentence says it when it matters most, and commands|r
+Arrange the ways in|… , Customise the dashboard, with everything else you can move|m
+
 # Notes | Subjects at the left, the open one holding its notes
 Improve writing|Select words, or the note's menu|m
 Writing room|The menu on "Every note"|m
@@ -69,6 +72,8 @@ Note groups|The order at the top of the open subject|m
 Select several, move, share, print|The menu on "Every note". Hold a note on a phone|m
 Translate|Select words, or the note's menu|s
 Review due cards|A line on the Dashboard when some are due, and commands|m
+Fold a note's parts|The heading's own arrow, as before|s
+
 # Ask and Chat | Your words marked, dates at the left, the box at the foot
 Ask your notes|The box anywhere, and Ask as its own page|r
 Chat|Same place in the menu. One row of controls in place of two|r
@@ -86,6 +91,7 @@ Audio overview|The menu on an answer or a document|s
 New chat, private chat|The top of the list at the left of Chat|s
 Compare two models|Settings, Assistant|s
 Ask Atlas about the app|Help in each page's menu, and More|m
+
 # Documents | The page first, tools when you select something
 New document|New, in Library. Its shortcut as before|s
 Document templates|New, in Library|m
@@ -106,6 +112,8 @@ Version history|The document's menu, with a count|s
 AI edit|Select words. The change is shown before it lands|r
 Export a document|The document's menu: Print or export|s
 References and citations|One References row in the document's menu: cite, list, styles|n
+Notes in the margin|Beside the line they are about; on a phone, a press on the mark|s
+
 # Boards and maps | Same boards, one row of tools
 New board|New, in Library|s
 Mind maps|New, in Library|s
@@ -117,6 +125,7 @@ Find a card|Ctrl+F on the board|s
 The tool rail|One row at the foot of the board|r
 Context bar|Appears at what you select|s
 Export a board|The board's menu|s
+
 # Library | Kinds at the left, cards on their subject's colour
 Everything in one place|Same place in the menu|r
 Your documents|A kind at the left|s
@@ -131,6 +140,9 @@ OCR workspace|Opens from any picture or PDF|s
 People and things|A kind at the left, and any underlined name|s
 Numbers you keep|A kind at the left, and beside a note that has the number|m
 Contacts|A kind at the left|s
+Choose several|…, Select: the boxes to tick come with it, and stay until you stop choosing|m
+The filter you left|Stays as you left it, and says so on the button|s
+
 # Graph | Tiles first, the free layout one word away
 Graph view|Same place in the menu. A tile a note, and links for the one you choose|r
 Contacts web|Show, then People|m
@@ -141,6 +153,7 @@ Physics controls|Show, then Pull and spacing|m
 Suggestions|Show, then Suggest links, with a count|m
 Suggested links|Beside the chosen note, and in Show|m
 Kinds of link|Beside a link, and Settings|s
+
 # Timeline and Reminders | Close to today, because you like them
 Timeline|Same place in the menu, with Feed, Table and Calendar|r
 Zoom the timeline|The years at the right, and plus and minus|m
@@ -150,6 +163,10 @@ Reminders in plain words|The box: type it as you would say it|s
 Calendar|A view in Timeline|s
 Calendar in and out, print|The menu on Timeline and on Reminders|s
 Alerts|At the foot of the menu, over Settings|s
+Clock, alarms and timers|Reminders, …, Clock|m
+A reminder with notes, place and people|New reminder: the box takes more than one line, and each detail is a word to press|s
+Pattern|Trends, by its new name|r
+
 # Settings and the rest | Settings and More sit at the foot of the menu
 Theme|Settings, Appearance, and More|s
 Accent colour|Settings, Appearance|s
@@ -196,6 +213,9 @@ Open on your phone|More|m
 Full screen|More, and its shortcut|m
 Quit|More, at the end|m
 All 115 other commands|Typed in the box, by the names they have now|s
+New design|Settings, Appearance: on is the new one, off is the app as you know it|s
+Find a setting|The field at the head of the list in Settings|s
+
 # New this week | From the other sessions, placed in the new design
 Still open|One line under the Dashboard's sentence, and its own list one press in|n
 Changes what you wrote|A line under the older note's title, with both dates|n

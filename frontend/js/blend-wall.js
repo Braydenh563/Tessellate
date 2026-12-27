@@ -146,10 +146,12 @@
     blend.tuck(more, $("manage-categories-btn"), "folders", "Manage subjects");
     const shown = blend.button("squares-four ph-lead", "", () => (gallery.classList.contains("active") ? rows : gallery).click(), "doc-dock-menu-item");
     const say = () => (shown.lastChild.textContent = gallery.classList.contains("active") ? "Show as a list" : "Show as cards");
+    //: A box to tick is Select's sign, and this row ends in a tick of its own.
+    const beside = () => $("notes-rail-toggle")?.querySelector(".ph")?.setAttribute("class", "ph ph-sidebar-simple ph-lead");
     const menu = more.querySelector(".dock-menu-list");
     menu.classList.add("is-wall-menu");
     menu.prepend(shown);
-    more.addEventListener("toggle", () => (say(), more.open && grouped(menu, { shown })));
+    more.addEventListener("toggle", () => (say(), beside(), more.open && grouped(menu, { shown })));
     say();
     blend.watch($("notes-view-gallery"), { attributes: true, attributeFilter: ["class"] }, () => (blend.note.id = null, cards()));
     //: A subject pressed shows its room, the open one's too: its name is the way back to it from a note.

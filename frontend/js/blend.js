@@ -187,6 +187,8 @@ blend.tucks = () => {
   if (!blend.wide.matches) {
     blend.tuck($("chat-actions-menu"), document.querySelector('.phone-sidebar-opener[aria-controls="chat-sidebar"]'), "chats", "Your chats", true);
     blend.tuck($("chat-actions-menu"), $("chat-new-head"), "plus", "New chat", true);
+    //: Two fingers do it on the map itself; this is the way with one.
+    for (const [id, icon, word] of [["fullscreen", "corners-out", "Full screen"], ["zoom-fit", "arrows-in", "Fit the map to the screen"], ["zoom-out", "minus", "Zoom out"], ["zoom-in", "plus", "Zoom in"]]) blend.tuck($("graph-more-menu"), $(`graph-${id}`), icon, word, true);
   }
   blend.tuck($("chat-sidebar-view"), $("chat-new-folder"), "folder-plus", "New folder", true);
   const chats = document.querySelector("#chat-sidebar-view .kebab-opener");
@@ -194,6 +196,10 @@ blend.tucks = () => {
     chats.dataset.was = chats.className;
     chats.querySelector("i").className = "ph ph-dots-three";
     chats.title = chats.ariaLabel = "Sort, group and file your chats";
+  }
+  //: The rail's More is the app's; a page's own says so.
+  for (const opener of document.querySelectorAll('.tab-page .dock-menu > summary, .dash-more > summary, #dash-more .kebab-opener, .blend-tools summary')) {
+    if (/^More( actions)?$/.test(opener.title)) (opener.dataset.said = opener.title), (opener.title = opener.ariaLabel = "More for this page");
   }
   for (const id of ["dash-more", "chat-actions-menu", "chat-sidebar-view"]) {
     const host = $(id);
@@ -206,6 +212,7 @@ blend.tucks = () => {
 blend.untuck = () => {
   for (const row of document.querySelectorAll("[data-tucks]")) row.remove();
   for (const b of document.querySelectorAll(".is-under")) b.classList.remove("is-under");
+  for (const opener of document.querySelectorAll("[data-said]")) (opener.title = opener.ariaLabel = opener.dataset.said), delete opener.dataset.said;
   const chats = document.querySelector("#chat-sidebar-view .kebab-opener[data-was]");
   if (chats) chats.querySelector("i").className = "ph ph-sort-descending", delete chats.dataset.was;
 };
@@ -403,7 +410,7 @@ window.blendPair = "(min-width: 1100px)";
 //: The one thing a page makes stands at the box's end; where it has none, that is a note.
 blend.makes = (here, main, own) => {
   const at = document.querySelector(blend.main[here] || "none");
-  const node = at?.closest(".menu-wrap, .split-button, .doc-dock-menu") || at;
+  const node = at?.closest(".menu-wrap, .split-button, .doc-dock-menu:not(.dock-more)") || at; // a "…" it was folded into stays with its page
   if (node && node.parentElement !== main) main.append(blend.borrow(node)), node.classList.remove("dock-fab");
   if (node) node.dataset.main = here; // Images and Files share one Upload
   const mine = [...main.children].some((k) => k.dataset.main === here);
@@ -582,6 +589,7 @@ blend.sheet = (list, close) => {
   put("sparkle", "What Atlas is doing", "ai-status");
   put("gear", "Background tasks", "status-task");
   put("circle-half", "Light or dark", "", toggleTheme);
+  put("corners-out", "Full screen", "fullscreen-btn");
   put("moon-stars", "Screensaver", "", () => screensaverDo("start"));
   put("lock", "Lock", "lock-btn", lockNow);
   put("power", "Quit Tessellate", "", quitApp);
@@ -1824,6 +1832,7 @@ blend.arrive = () => {
   const name = document.body.dataset.tab;
   blend.shell();
   blend.shell.place?.();
+  blend.wait.later();
   if (name === "dashboard") blend.dashboard();
   if (name === "notes") blend.notes();
   if (name === "chat") blend.chat();
@@ -1853,9 +1862,10 @@ blend.people = () => blend.person($("library-view-contacts"));
 //: After the app has wired itself: the frame moves nodes its own files look up as they load.
 blend.start = () => {
   //: Its own later files arrive in their own time: the last of them is waited for as well.
-  if (typeof whenScriptsLoaded !== "function" || !blend.days) return setTimeout(blend.start, 30);
+  if (typeof whenScriptsLoaded !== "function" || !blend.days || !blend.wait) return setTimeout(blend.start, 30);
   return whenScriptsLoaded().then(() => {
     blend.days();
+    pageArrives.shape = blend.wait;
     enhanceSelect.sheet = blend.choices;
     blend.arrive();
     blend.watch(document.body, { attributes: true, attributeFilter: ["data-tab"] }, () => blend.arrive());

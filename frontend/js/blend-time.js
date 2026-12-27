@@ -86,7 +86,7 @@
   };
   const dress = (li, row) => {
     //: A reminder has no subject of its own: it stands on its note's.
-    const subject = row.kind === "reminder" ? state.due.find((r) => String(r.id) === String(row.id))?.subject : row.category;
+    const subject = row.kind === "reminder" ? state.due?.find((r) => String(r.id) === String(row.id))?.subject : row.category;
     const known = subject && subject !== "Uncategorised";
     const lane = state.subjects.indexOf(subject);
     li.classList.toggle("has-subject", Boolean(known));
