@@ -4,12 +4,13 @@ questions earn none. The same words are read by the chat's chip and, for a note'
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
-from tessellate.ai import offers, reminder_suggest
+from tessellate.ai import composer_plan, offers, reminder_suggest, said_where
 from tessellate.ai.recognise_rules import next_occurrence
 from tests._clock import SUITE_NOW, pin_clock
 
@@ -402,3 +403,9 @@ def test_a_birthday_in_a_note_is_offered_every_year(session):
 def test_the_chip_says_when_the_reminder_was_already_there():
     """Source text: the chip is page script, and the words are all there is to it here."""
     assert "made.duplicate" in (Path(__file__).parent.parent / "frontend/js/chat-turn.js").read_text()
+
+
+def test_a_short_tail_of_days_is_listed_not_counted():
+    day = date(2026, 10, 27)
+    events = [SimpleNamespace(day=day, line=lambda i=i: f"- item {i}") for i in range(16)]
+    assert "more" not in "\n".join(composer_plan._grouped(events, day))

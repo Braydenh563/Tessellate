@@ -488,6 +488,9 @@ def _grouped(found: list[Event], today: date, limit: int = MAX_ITEMS, *, headed:
     lines: list[str] = []
     shown = 0
     last = None
+    #: A short tail is shown: "And 2 more" with nothing to open it cannot be read (L-chat-10803).
+    if len(found) <= limit + 5:
+        limit = len(found)
     for ev in found:
         if shown >= limit:
             break
@@ -497,7 +500,7 @@ def _grouped(found: list[Event], today: date, limit: int = MAX_ITEMS, *, headed:
         lines.append(ev.line())
         shown += 1
     if len(found) > shown:
-        lines += ["", f"And {len(found) - shown} more."]
+        lines += ["", f"And {len(found) - shown} more, all on the Timeline."]
     return lines
 
 
@@ -597,9 +600,10 @@ def _overdue(ctx: Ctx) -> Reply:
         return Reply("Nothing is overdue.", asks=AHEAD_CHIPS)
     n = len(late)
     lines = [f"{n} item{'s are' if n != 1 else ' is'} overdue:" if any(e.kind == "goal" for e in late) else f"{n} reminder{'s are' if n != 1 else ' is'} overdue:", ""]
-    lines += [e.line(overdue=True) for e in late[:MAX_ITEMS]]
-    if n > MAX_ITEMS:
-        lines += ["", f"And {n - MAX_ITEMS} more."]
+    shown = n if n <= MAX_ITEMS + 5 else MAX_ITEMS
+    lines += [e.line(overdue=True) for e in late[:shown]]
+    if n > shown:
+        lines += ["", f"And {n - shown} more, all on the Reminders page."]
     return Reply("\n".join(lines), form=("due", late))
 
 
