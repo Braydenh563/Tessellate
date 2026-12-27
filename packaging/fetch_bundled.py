@@ -90,6 +90,25 @@ def _fetch(url: str, target: Path, item: dict, open_url) -> None:  # noqa: ANN00
         part.unlink(missing_ok=True)
 
 
+def fetch_setup_extras(out: Path, *, open_url=_open) -> None:  # noqa: ANN001
+    """The downloads Setup carries for a PC with no network (L-general-740): the Tools
+    package's, pinned where the app pins them, each saved under its sha256, which is
+    how the app finds it (`core/extra_downloads._carried`)."""
+    from tessellate.core.extras import EXTRAS_BY_ID
+
+    out.mkdir(parents=True, exist_ok=True)
+    for download in EXTRAS_BY_ID["needle"].downloads:
+        if download.platform not in ("", "windows-x86_64"):
+            continue
+        target = out / download.sha256
+        item = {"name": download.url.rsplit("/", 1)[-1], "sha256": download.sha256, "size": download.size}
+        if _matches(target, item):
+            continue
+        target.unlink(missing_ok=True)
+        _fetch(download.url, target, item, open_url)
+        print(f"carried by Setup: {item['name']}, {item['size']:,} bytes, sha256 ok", flush=True)
+
+
 def fetch_all(out: Path, *, pins_path: Path = PINS, open_url=_open, build_for: str | None = None) -> None:  # noqa: ANN001
     """Every pinned file (`build_for`: only that build's) into `out/<folder>/`, and the licence texts beside them."""
     pins = json.loads(pins_path.read_text(encoding="utf-8"))
@@ -115,6 +134,8 @@ def main() -> int:
     parser.add_argument("--all", action="store_true", help="every pinned model, whichever build carries it")
     args = parser.parse_args()
     fetch_all(args.out, build_for=None if args.all else system())
+    if system() == "windows":
+        fetch_setup_extras(ROOT / "setup-extras")
     return 0
 
 

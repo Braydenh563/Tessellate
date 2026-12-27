@@ -103,3 +103,4 @@ claude/w-maptouch-1227 12150
 claude/w-speedsix-1227 10950
 claude/w-win14-1226 11650
 claude/w-win15-1226 11850
+claude/w-ci4-1226 10740

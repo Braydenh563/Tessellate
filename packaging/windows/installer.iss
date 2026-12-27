@@ -105,6 +105,9 @@ Type: filesandordirs; Name: "{app}\_internal"
 ; Everything PyInstaller's COLLECT step produced, recursively — the exe
 ; plus every DLL, the bundled frontend/ folder, and its own Python runtime.
 Source: "..\..\dist\Tessellate\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; The Tools package's files, carried for a PC with no network and laid down only
+; when its box is ticked (packaging/fetch_bundled.py writes them).
+Source: "..\..\setup-extras\*"; DestDir: "{app}\setup-extras"; Flags: ignoreversion; Check: NeedleChosen
 ; The post-install script for optional packages. Placed in {app} so it is
 ; available alongside the installed app, and uninstalled with it.
 
@@ -321,8 +324,8 @@ begin
     + ' notes, and export documents to Word.';
   Y := Lbl.Top + Lbl.Height + ScaleY(12);
 
-  { Needle (L-general-740): fetched by the app itself, pinned and checked, so
-    it needs no Python and adds nothing to an installer nobody ticks it in. }
+  { Needle (L-general-740): Setup carries its files and the app installs them at
+    its first start, pinned and checked, with no Python and no network. }
   ChkNeedle := TNewCheckBox.Create(ExtrasPage);
   ChkNeedle.Parent := ExtrasPage.Surface;
   ChkNeedle.Left := 0;
@@ -341,7 +344,7 @@ begin
   Lbl.AutoSize := True;
   Lbl.WordWrap := True;
   Lbl.Caption := 'A small model that makes notes, sets reminders and searches'
-    + ' for you. It works offline once it is here.';
+    + ' for you. It comes with this Setup, so no network is needed.';
 end;
 
 function GetSelectedExtras(Param: String): String;
@@ -373,6 +376,12 @@ begin
   if Length(Packages) > 0 then
     Packages := Copy(Packages, 1, Length(Packages) - 1);
   Result := Packages;
+end;
+
+function NeedleChosen: Boolean;
+{ Check function for the carried files of the Tools package. }
+begin
+  Result := Pos('needle', GetSelectedExtras('')) > 0;
 end;
 
 function HasSelectedExtras: Boolean;
