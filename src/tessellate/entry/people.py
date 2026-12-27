@@ -19,7 +19,8 @@ from types import SimpleNamespace
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock, first_line, vault
-from tessellate.core.database import Contact, Entity, Entry
+from tessellate.core.database import Contact, Entity, Entry, writes_total
+from tessellate.core.read_scope import scope
 from tessellate.entry import by_address, contact_people, name_matching, people_names, private_space, wiki_names
 from tessellate.entry.manager_text import plain_label, strip_inline_markdown, wiki_plain
 from tessellate.repo import contacts as contacts_repo
@@ -250,8 +251,22 @@ def _so_many(notes: int) -> str:
     return "1 note" if notes == 1 else f"{notes} notes"
 
 
+_KNOWN = "tessellate_people_known"
+
+
 def known(session: Session) -> Directory:
-    """Contacts by name, then the people the notes name who have no contact, most named first."""
+    """Contacts by name, then the people the notes name who have no contact, most named first. Read once by a request:
+    a contact's page asks six times over, 20 ms each at 5,000 notes. One with changes of its own unsaved reads it again."""
+    if session.new or session.dirty or session.deleted:
+        return _known(session)
+    key = (writes_total(), scope(session), vault.key() is None)
+    held = session.info.get(_KNOWN)
+    if not held or held[0] != key:
+        held = session.info[_KNOWN] = (key, _known(session))
+    return held[1]
+
+
+def _known(session: Session) -> Directory:
     everyone = contacts_repo.everyone(session)
     people = [
         Person(c.id, c.entity_id, c.name, _unique([c.name, *([e.name, *(e.aliases or [])] if e else [])]), _detail(c))

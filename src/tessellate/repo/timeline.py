@@ -7,6 +7,7 @@ are the statements. See `repo/__init__.py` for the rules every repository keeps.
 from __future__ import annotations
 
 from datetime import datetime
+from typing import NamedTuple
 
 from sqlalchemy import Select, String, func, select
 from sqlalchemy.orm import Session, aliased
@@ -32,11 +33,27 @@ def dates_of(session: Session, entry_ids: list[int]) -> list[EntryDate]:
     return list(session.scalars(select(EntryDate).where(EntryDate.entry_id.in_(entry_ids)).order_by(EntryDate.id)))
 
 
-def dates_from(session: Session, since_wall: datetime) -> list[tuple[EntryDate, Entry]]:
+class NamedDay(NamedTuple):
+    """A day a note names, by its phrase."""
+
+    phrase: str
+    at: datetime
+    until: datetime | None
+    precision: str
+
+
+class Naming(NamedTuple):
+    """The note that names it."""
+
+    id: int
+    content: str
+
+
+def dates_from(session: Session, since_wall: datetime) -> list[tuple[NamedDay, Naming]]:
     """Every day a note of your own names on or after `since_wall`, soonest first: a week or a year is too loose to be a
     day, and a page saved from the web, a draft, a board and an archived note are not your plans."""
     query = (
-        select(EntryDate, Entry)
+        select(EntryDate.phrase, EntryDate.at, EntryDate.until, EntryDate.precision, Entry.id, Entry.content)
         .join(Entry, Entry.id == EntryDate.entry_id)
         .where(
             EntryDate.at >= since_wall,
@@ -49,7 +66,7 @@ def dates_from(session: Session, since_wall: datetime) -> list[tuple[EntryDate, 
         )
         .order_by(EntryDate.at, EntryDate.id)
     )
-    return [(row[0], row[1]) for row in session.execute(query)]
+    return [(NamedDay(*row[:4]), Naming(*row[4:])) for row in session.execute(query)]
 
 
 def space_names(session: Session) -> dict[str, str]:

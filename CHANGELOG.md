@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Big notebooks open quicker: the dates your notes name on Reminders (at 5,000 notes 1.9 s, now 0.14 s), the Library (0.27 s, now 0.09 s), a contact's page and a name's page (about a quarter less).
 - Saving a note stays quick in a big notebook: the list of what later notes changed is brought up to date with the note just written, not worked out again from all of them (at 2,900 notes a save took 602 ms, now 94 ms).
 - Setting the first password could answer with an error just after installing on Windows, and a meeting note put in the bin kept its reminder until a meetings screen had been opened.
 - Duplicating a repeating reminder keeps the days it leaves out, and a calendar file with two series under one id gives each its own exceptions.

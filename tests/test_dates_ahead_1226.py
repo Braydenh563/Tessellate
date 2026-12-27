@@ -161,3 +161,22 @@ def test_a_birthday_party_is_that_day_alone_at_the_hour_it_says(client):
 def test_an_asking_is_named_by_what_it_asks_for(client, line, named):
     _write(client, line)
     assert [d["text"] for d in _noted(client)] == [named]
+
+
+def test_a_look_again_reads_only_what_changed(client, monkeypatch):
+    """1.9 s a look at 5,000 notes: every day's words were put right again each time (L-general-6366)."""
+    from tessellate.ai import dates_ahead, own_words, reminder_parser
+
+    first = _write(client, "Send the recieved parcel back on 4 February 2027")
+    _write(client, "Passport expires 3 March 2027")
+    before = _noted(client)
+    read: list[str] = []
+    worded = reminder_parser.worded
+    monkeypatch.setattr(dates_ahead.reminder_parser, "worded", lambda said: read.append(said) or worded(said))
+    assert _noted(client) == before and read == []
+    client.put(f"/entries/{first}", json={"content": "Post the parcel on 4 February 2027"})
+    assert [date["text"] for date in _noted(client)] == ["Post the parcel", "Passport expires"]
+    assert read == ["Post the parcel"]
+    own_words.remember({"parcel", "zorblatt"})
+    _noted(client)
+    assert len(read) == 3, "a word that is now the person's own is never respelled, so all are read again"
