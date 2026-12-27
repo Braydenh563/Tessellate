@@ -440,6 +440,15 @@ def in_quotes(name: str) -> str:
     return f"“{quoted_name(quote_marks.inner_quotes(name))}”"
 
 
+_ITEM_LINK = re.compile(r"\[([^\]\n]+)\]\(#/(?!notes/\d)[^)\s]+\)")
+
+
+def items_unlinked(text: str) -> str:
+    """An answer as it was written, before the app linked the reminders, people and boards it names
+    (`api/chat_named_links.py`): "“[Water the plants](#/reminders/1)”" is "“Water the plants”"."""
+    return _ITEM_LINK.sub(r"\1", text or "")
+
+
 def cut_title(title: str, limit: int) -> str:
     """The one clip for a name or a line said back (audit 1029 C9): at most
     `limit` characters, cut at a word with an ellipsis, never through a word

@@ -12,7 +12,7 @@ from dataclasses import dataclass, replace
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import factgraph, filing_noise, open_jobs, plain_typing, promises_deeds, promises_read, realise, told_done, told_near
+from tessellate.ai import factgraph, open_jobs, plain_typing, promises_deeds, promises_read, realise, told_done, told_near
 from tessellate.core.listing import listed
 
 INTENTS = frozenset({"told_undone"})
@@ -163,7 +163,7 @@ def part_done(session: Session, text: str, title) -> str:  # noqa: ANN001
 
 def _ticks(history: list[dict] | None, turns: int) -> list[list[str]]:
     """What each of the last answers says it ticked off."""
-    return [ticked_in(filing_noise.items_unlinked(str((turn or {}).get("answer") or ""))) for turn in (history or [])[-turns:]]
+    return [ticked_in(realise.items_unlinked(str((turn or {}).get("answer") or ""))) for turn in (history or [])[-turns:]]
 
 
 def _ticked_lately(session: Session, history: list[dict] | None, title) -> list[dict]:  # noqa: ANN001

@@ -122,3 +122,11 @@ def test_a_yes_finds_the_reminder_the_app_linked(client, session, monkeypatch, t
         history.append({"question": question, "answer": chat_named_links.link_names(session, said)})
     assert any("](#/reminders/" in turn["answer"] for turn in history), history
     assert session.query(Reminder).one().due_at.day == due, history
+
+
+def test_a_title_ends_no_sentence():
+    """"I emailed Dr. Hughes" was read as "I emailed Dr." and then "Hughes"."""
+    from tessellate.ai import told_done
+
+    assert told_done._told("I emailed Dr. Hughes about the scan.") == ["I emailed Dr. Hughes about the scan."]
+    assert told_done._told("I paid the vet; I emailed Tom. I rang Ana") == ["I paid the vet;", "I emailed Tom.", "I rang Ana"]

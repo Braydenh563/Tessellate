@@ -10,6 +10,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat, with a very small model: it no longer reads out its own instructions or the app's clock as the answer; the app's own answer stands in when nothing else was said. "What year did ww2 end" and "recommend a film for tonight" are answered as general questions, not looked for in your notes.
 - Chat: a job is called off only by its own name or doing, so "the bus was cancelled" no longer offers to remove "renew the bus pass"; a tick is taken back only after a yes, and "untick charger" waits for Confirm again.
 - Fixed: a yes to "Open it again?", "Skip this one?" or "Take it off your list?" of a reminder does it; the app links the name in its answer, and the yes then found no job of that name.
+- Fixed: a told "I emailed Dr. Hughes" is read whole; it was cut at "Dr.".
 - Chat: an errand that ends in a question ("ring the optician, what did I say it was about") is answered as the question; what was done instead of a job, asked of somebody or ordered is not offered as done.
 - Chat: "how do I look after a cactus?" and "how do I compare two files" go to the model when no note answers, in an empty notebook too.
 - Chat: "what do I still need to pack?" after "who is Lena?" is asked of all your notes, "I haven't called the vet, put it back" with nothing ticked says so and offers the reminder, "I called the vet" of a line that names two jobs leaves it open and says what is left, and a day's date is said once.
