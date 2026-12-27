@@ -54,37 +54,49 @@ def _count_in(note: dict, sentence: str, per: str) -> int | None:
     return None
 
 
+def _asked_price(ctx: Ctx, question: str, share: bool) -> tuple[dict, str, re.Match] | None:
+    """The price the question names; "and per head if one can't pay" names nothing, so the ask before it does."""
+    before = str(ctx.history[-1].get("question") or "") if ctx.history else ""
+    return _priced(ctx, question) or (_priced(ctx, before) if before and (share or _ASKED_COUNT.search(question)) else None)
+
+
+def _payers(question: str, count: int) -> int | None:
+    """How many the total is split between: the number asked for, less who drops out; None when neither is said."""
+    split = _ASKED_COUNT.search(question)
+    dropped = _DROPPED.search(question)
+    payers = _count(split["n"] or split["m"]) if split else count
+    if dropped:
+        word = (dropped["n"] or "one").lower()
+        payers -= _count(word) if word in _WORDS or word.isdigit() else 1
+    return None if payers < 1 or not (dropped or split) else payers
+
+
+def _say_share(question: str, count: int, unit: float, cur: str, cited: tuple) -> Reply | None:
+    if not (payers := _payers(question, count)):
+        return None
+    total = unit * count
+    each = total / payers
+    shown = f"{cur}{each:,.2f}" if each % 1 else said(each, cur)
+    return reply(f"**{shown} each** between {payers}: {count} × {said(unit, cur)} = {said(total, cur)}, ÷ {payers}.", cited)
+
+
 def priced(ctx: Ctx, question: str) -> Reply | None:
     share = bool(_SHARE.search(question))
     if not (share or _TOGETHER.search(question)):
         return None
-    #: "And per head if one can't pay" names nothing: the ask before it does.
-    before = str(ctx.history[-1].get("question") or "") if ctx.history else ""
-    found = _priced(ctx, question) or (_priced(ctx, before) if before and (share or _ASKED_COUNT.search(question)) else None)
-    if not found:
+    if not (found := _asked_price(ctx, question, share)):
         return None
     note, sentence, price = found
     per = (price["per"] or "each").lower()
     unit, cur, about = number(price["n"]), price["cur"] or "", "about " if price["about"] else ""
     asked = None if share else _ASKED_COUNT.search(question)
-    split = _ASKED_COUNT.search(question) if share else None
     count = _count(asked["n"] or asked["m"]) if asked else _count_in(note, sentence, per)
     if not count:
         return None
-    total = unit * count
     if share:
-        dropped = _DROPPED.search(question)
-        payers = _count(split["n"] or split["m"]) if split else count
-        if dropped:
-            word = (dropped["n"] or "one").lower()
-            payers -= _count(word) if word in _WORDS or word.isdigit() else 1
-        if payers < 1 or not (dropped or split):
-            return None
-        each = total / payers
-        shown = f"{cur}{each:,.2f}" if each % 1 else said(each, cur)
-        return reply(f"**{shown} each** between {payers}: {count} × {said(unit, cur)} = {said(total, cur)}, ÷ {payers}.", (note, sentence))
+        return _say_share(question, count, unit, cur, (note, sentence))
     label = "a night" if per == "night" else "each" if per == "each" else f"a {per}"
-    return reply(f"**{about.capitalize()}{said(total, cur)}** altogether: {count} × {about}{said(unit, cur)} {label}.", (note, sentence))
+    return reply(f"**{about.capitalize()}{said(unit * count, cur)}** altogether: {count} × {about}{said(unit, cur)} {label}.", (note, sentence))
 
 
 # --- how much covers it --------------------------------------------------------------------------------------
@@ -95,7 +107,8 @@ _AREA = lazy_compile(r"(?:(?:is|are) )?(?:about |around |roughly )?(?P<n>\d+(?:\
 _COATS = lazy_compile(rf"\b(?P<n>{_COUNT_WORD}) coats?\b", re.I)
 
 
-def coverage(ctx: Ctx, question: str) -> Reply | None:
+def _covering(ctx: Ctx, question: str) -> tuple[dict, str, re.Match, str, re.Match, int] | None:
+    """`(note, what one covers, that rate, the area line, the area, coats)` of the note asked about."""
     if not _COVER_ASK.search(question):
         return None
     held = [(n, s, m) for n in live(ctx) for s in sentences(n) if (m := _COVERS.search(s))]
@@ -107,14 +120,21 @@ def coverage(ctx: Ctx, question: str) -> Reply | None:
     if not area:
         return None
     coats = next((_count(m["n"].lower()) for s in sentences(top) if (m := _COATS.search(s))), 1)
-    size, each = number(area[1]["n"]), number(rate["n"])
+    return top, covering, rate, area[0], area[1], coats
+
+
+def coverage(ctx: Ctx, question: str) -> Reply | None:
+    if not (held := _covering(ctx, question)):
+        return None
+    note, covering, rate, area_line, area, coats = held
+    size, each = number(area["n"]), number(rate["n"])
     need = size * coats / each
     unit = rate["unit"].lower()
     loose = unit in ("litre", "liter")
     amount = f"About {said(round(need, 1))}" if loose else f"{math.ceil(need)}"
     plural = unit if amount.endswith(" 1") or amount == "1" else f"{unit}es" if unit == "box" else f"{unit}s"
     working = f"{said(size)} m² × {coats} coat{'s' if coats > 1 else ''} ÷ {said(each)} m² a {unit}"
-    return reply(f"**{amount} {plural}**: {working}{'' if loose else f' = {said(round(need, 2))}, rounded up'}.", (top, area[0]), (top, covering))
+    return reply(f"**{amount} {plural}**: {working}{'' if loose else f' = {said(round(need, 2))}, rounded up'}.", (note, area_line), (note, covering))
 
 
 # --- the sum of a list ----------------------------------------------------------------------------------------
@@ -138,24 +158,29 @@ def _rows(note: dict) -> list[tuple[str, str, float, bool, str]]:
     return out
 
 
-def bills(ctx: Ctx, question: str) -> Reply | None:
+def _list_asked(ctx: Ctx, question: str) -> tuple[dict, list] | None:
+    """The note and rows of the list asked to be added up."""
     if not _SUM_ASK.search(question):
         return None
-    notes = live(ctx)
-    lists = [(n, rows) for n in notes if len(rows := _rows(n)) >= 3]
+    lists = [(n, rows) for n in live(ctx) if len(rows := _rows(n)) >= 3]
     if (years := _YEAR_ASKED.findall(question)):
         lists = [(n, r) for n, r in lists if any(y in str(n.get("content")) for y in years)]
-    wanted = stems(question) - _SUM_NOISE
+    return _list_meant(lists, stems(question) - _SUM_NOISE)
+
+
+def _list_meant(lists: list, wanted: set) -> tuple[dict, list] | None:
+    """The list the words asked name; with none, one that says it is money going out, else the newest."""
     if wanted:
         top = best([n for n, _r in lists], wanted)
-        lists = [(n, r) for n, r in lists if n is top]
-    elif len(lists) > 1:
-        #: Two lists and no name: the one that says it is money going out.
-        named = [(n, r) for n, r in lists if re.search(r"\b(?:bills?|money|budget|outgoings|rent)\b", str(n.get("content")), re.I)]
-        lists = named or lists
-    if not lists:
+        return next(((n, r) for n, r in lists if n is top), None)
+    named = [(n, r) for n, r in lists if re.search(r"\b(?:bills?|money|budget|outgoings|rent)\b", str(n.get("content")), re.I)] if len(lists) > 1 else []
+    return next(iter(named or lists), None)
+
+
+def bills(ctx: Ctx, question: str) -> Reply | None:
+    if not (held := _list_asked(ctx, question)):
         return None
-    note, rows = lists[0]
+    note, rows = held
     cur = next((c for *_x, c in rows if c), "")
     if not cur:
         cur = next((m for m in re.findall(r"[£$€]", str(note.get("content")))), "")
@@ -178,9 +203,8 @@ _MINE = lazy_compile(rf"\bI (?:still )?owe {_NAME} {_FIGURE}{_FOR}")
 _PAID = lazy_compile(r"\b(?:paid (?:me )?back|settled|paid up|all square)\b", re.I)
 
 
-def debts(ctx: Ctx, question: str) -> Reply | None:
-    if not (_DEBT_ASK.search(question) and _DEBT_QUESTION.match(question)):
-        return None
+def _debts_written(ctx: Ctx) -> tuple[list, list, list]:
+    """`(owed to you, owed by you, the lines cited)` of every debt the notes hold that is not ticked or paid."""
     theirs, mine, cited = [], [], []
     for note in live(ctx):
         for sentence in sentences(note, ticked=False):
@@ -190,19 +214,40 @@ def debts(ctx: Ctx, question: str) -> Reply | None:
                 for m in pattern.finditer(sentence):
                     into.append((m["who"], m["sum"], (m["why"] or "").rstrip()))
                     cited.append((note, sentence))
+    return theirs, mine, cited
+
+
+def _a_stranger(low: str) -> bool:
+    """The ask is about a person, and not one of anybody, money or oneself."""
+    someone = re.search(r"\b(?:owe|owes) (?!me\b|who\b|anyone\b|anybody\b|someone\b|people\b|money\b)[a-z]", low)
+    return bool(someone) and not re.search(r"\bwho owes|do i (?:still )?owe (?:anyone|anybody|people|money)", low)
+
+
+def _sides_asked(low: str) -> tuple[bool, bool]:
+    """Whether what is owed to you, and what you owe, is asked for: both when neither is picked out."""
+    theirs = bool(re.search(r"\bowes? (?:who )?me\b|\bowes? (?:who|money)\b|\bwho owes\b|\bowed to me\b|\bam i owed\b", low))
+    mine = bool(re.search(r"\b(?:do|did) i (?:still )?owe\b|\bi owe\b|\bdo i have to pay\b|\bwho owes (?:who|whom)\b|\bam i owing\b", low))
+    return (theirs, mine) if theirs or mine else (True, True)
+
+
+def _debt_lines(theirs: list, mine: list, named: list, sides: tuple[bool, bool]) -> list[str]:
+    """A line a debt, of the sides asked and, where a person is named, theirs alone."""
+    if named:
+        theirs, mine = [r for r in theirs if r[0].lower() in named], [r for r in mine if r[0].lower() in named]
+    lines = [f"{who} owes you {amount}{why}." for who, amount, why in theirs] if sides[0] else []
+    return lines + ([f"You owe {who} {amount}{why}." for who, amount, why in mine] if sides[1] else [])
+
+
+def debts(ctx: Ctx, question: str) -> Reply | None:
+    if not (_DEBT_ASK.search(question) and _DEBT_QUESTION.match(question)):
+        return None
+    theirs, mine, cited = _debts_written(ctx)
     low = question.lower()
     names = {who.lower(): who for who, _s, _w in [*theirs, *mine]}
     named = [n for n in names if re.search(rf"\b{re.escape(n)}\b", low)]
-    if not named and re.search(r"\b(?:owe|owes) (?!me\b|who\b|anyone\b|anybody\b|someone\b|people\b|money\b)[a-z]", low) and not re.search(r"\bwho owes|do i (?:still )?owe (?:anyone|anybody|people|money)", low):
+    if not named and _a_stranger(low):
         return None  # a person no note has a debt with
-    want_theirs = bool(re.search(r"\bowes? (?:who )?me\b|\bowes? (?:who|money)\b|\bwho owes\b|\bowed to me\b|\bam i owed\b", low))
-    want_mine = bool(re.search(r"\b(?:do|did) i (?:still )?owe\b|\bi owe\b|\bdo i have to pay\b|\bwho owes (?:who|whom)\b|\bam i owing\b", low))
-    if not (want_theirs or want_mine):
-        want_theirs = want_mine = True
-    if named:
-        theirs, mine = [r for r in theirs if r[0].lower() in named], [r for r in mine if r[0].lower() in named]
-    lines = [f"{who} owes you {amount}{why}." for who, amount, why in theirs] if want_theirs else []
-    lines += [f"You owe {who} {amount}{why}." for who, amount, why in mine] if want_mine else []
+    lines = _debt_lines(theirs, mine, named, _sides_asked(low))
     if not lines or not cited:
         return None
     return reply(" ".join(lines), *cited)
@@ -231,7 +276,8 @@ def _ingredients(note: dict) -> tuple[int | None, str, str] | None:
     return ((int(serves[1]) if serves else None), listed.rstrip("."), listed) if listed else None
 
 
-def recipe(ctx: Ctx, question: str) -> Reply | None:
+def _recipe_asked(ctx: Ctx, question: str) -> tuple[re.Match | None, re.Match | None, dict] | None:
+    """`(the "half the" match, the "for 6" match, the recipe note)`; one of the matches is None."""
     text = question.rstrip(" ?!.")
     by_word, scaled = _RECIPE_BY.match(text), _RECIPE_FOR.match(text)
     if not (by_word or scaled):
@@ -245,6 +291,13 @@ def recipe(ctx: Ctx, question: str) -> Reply | None:
     #: Every named word is in the note, or "half the lasagne recipe" scales the dal for sharing "recipe".
     if not note or (stems(what) - {"recipe", "curry"} - stems(str(note.get("content")))):
         return None
+    return by_word, scaled, note
+
+
+def recipe(ctx: Ctx, question: str) -> Reply | None:
+    if not (held := _recipe_asked(ctx, question)):
+        return None
+    by_word, scaled, note = held
     serves, items, line = _ingredients(note)
     if by_word:
         factor = _BY[by_word["by"].lower()]
@@ -270,20 +323,32 @@ _STAY = lazy_compile(r"\b(?P<place>[A-Z][a-z]+)(?: for)? (?P<n>\d{1,3}) (?P<unit
 _STAY_NOISE = noise("how many long night total altogether trip holiday stay all together away")
 
 
-def nights(ctx: Ctx, question: str) -> Reply | None:
+def _trips(ctx: Ctx) -> list[tuple[dict, list]]:
+    """Each note listing two or more stays, with them."""
+    held = [(n, [(s, m) for s in sentences(n) for m in _STAY.finditer(s)]) for n in live(ctx)]
+    return [(n, stays) for n, stays in held if len(stays) >= 2]
+
+
+def _stays_asked(ctx: Ctx, question: str) -> tuple[dict, list] | None:
+    """The trip note asked about and the stays it lists."""
     if not (_NIGHTS_ASK.search(question) and _ALL.search(question)):
         return None
-    held = [(n, [(s, m) for s in sentences(n) for m in _STAY.finditer(s)]) for n in live(ctx)]
-    held = [(n, stays) for n, stays in held if len(stays) >= 2]
+    held = _trips(ctx)
     wanted = stems(question) - _STAY_NOISE
     top = best([n for n, _s in held], wanted) if wanted else (held[0][0] if len(held) == 1 else None)
     if not top or (wanted and not overlap(wanted, top)):
         return None
-    stays = next(s for n, s in held if n is top)
+    return top, next(s for n, s in held if n is top)
+
+
+def nights(ctx: Ctx, question: str) -> Reply | None:
+    if not (held := _stays_asked(ctx, question)):
+        return None
+    note, stays = held
     unit = stays[0][1]["unit"].rstrip("s")
     total = sum(int(m["n"]) for _s, m in stays)
     parts = " + ".join(f"{m['place']} {m['n']}" for _s, m in stays)
-    return reply(f"**{total} {unit}s**: {parts}.", *[(top, s) for s, _m in stays])
+    return reply(f"**{total} {unit}s**: {parts}.", *[(note, s) for s, _m in stays])
 
 
 READERS = (debts, recipe, bills, coverage, nights, priced)

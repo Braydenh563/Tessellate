@@ -8,6 +8,7 @@ from __future__ import annotations
 import math
 import re
 from datetime import date
+from typing import NamedTuple
 
 from tessellate.ai import composer_worked_sums, recognise
 from tessellate.ai.composer_study import Ctx, Reply
@@ -94,6 +95,14 @@ def _scored(note: dict, aim_line: str) -> tuple[float, str, str, None] | None:
     return next(((number(m["n"]), s, "", None) for s in sentences(note) if s != aim_line and (m := _SCORED.search(s))), None)
 
 
+def _narrowed_by_hint(held: list, low: str) -> list:
+    """"My goal weight" is the note that weighs, "the savings goal" the one that saves."""
+    for hints, held_by in ((("weigh", "kg"), r"\b(?:kg|lbs?|stone|weigh\w*)\b"), (("sav", "fund"), r"\b(?:sav\w*|fund)\b")):
+        if any(h in low for h in hints):
+            held = [r for r in held if re.search(held_by, str(r[0].get("content")), re.I)]
+    return held
+
+
 def _goal_in(ctx: Ctx, question: str) -> tuple[dict, str, re.Match, bool] | None:
     """`(note, sentence, match, whether it is a pass mark)` of the goal asked about, or None."""
     marks = bool(_PASS_ASK.search(question))
@@ -101,11 +110,7 @@ def _goal_in(ctx: Ctx, question: str) -> tuple[dict, str, re.Match, bool] | None
     held = [(n, s, m) for n in live(ctx) for s in sentences(n) if (m := pattern.search(s))]
     if not held:
         return None
-    low = question.lower()
-    #: "My goal weight" is the note that weighs, "the savings goal" the one that saves.
-    for hints, held_by in ((("weigh", "kg"), r"\b(?:kg|lbs?|stone|weigh\w*)\b"), (("sav", "fund"), r"\b(?:sav\w*|fund)\b")):
-        if any(h in low for h in hints):
-            held = [r for r in held if re.search(held_by, str(r[0].get("content")), re.I)]
+    held = _narrowed_by_hint(held, question.lower())
     wanted = stems(question) - _GOAL_NOISE
     #: Every other word asked is in the note, or "the car fund" reads the bike's.
     held = [r for r in held if wanted <= stems(str(r[0].get("content")))]
@@ -121,45 +126,84 @@ _GOAL_CUE = lazy_compile(r"\b(?:goals?|targets?|aim|fund|sav\w+|weigh\w*|pass\w*
 _UNTIL_DAY = lazy_compile(r"\bhow (?:many (?:days|weeks|months|sleeps)|long) (?:is it )?(?:until|till|to)\b", re.I)
 
 
-def goal(ctx: Ctx, question: str) -> Reply | None:
+class _Goal(NamedTuple):
+    """The figures a goal question is worked from."""
+
+    note: dict
+    line: str
+    found: re.Match
+    marks: bool
+    unit: str
+    mass: bool
+    aim: float
+    cur: str
+    money: bool
+
+
+def _sign_in(note: dict) -> str:
+    """The currency sign the note writes its first signed figure with, or ""."""
+    return next((m["cur"] for s in sentences(note) if (m := re.search(AMOUNT, s)) and m["cur"]), "")
+
+
+def _read_goal(ctx: Ctx, question: str) -> _Goal | None:
     if not (_GOAL_ASK.search(question) and _GOAL_CUE.search(question)) or _UNTIL_DAY.search(question):
         return None
     if not (held := _goal_in(ctx, question)):
         return None
     note, line, found, marks = held
-    today = ctx.now.date()
     unit = "" if marks else (found.groupdict().get("unit") or "")
     if unit and unit.rstrip("s") not in ("kg", "lb", "stone", "%"):
         return None  # a distance or a stretch of time to reach is a sum of what was done (`composer_money`)
     mass = unit.rstrip("s") in ("kg", "lb", "stone")
-    aim = number(found["n"])
-    level = _scored(note, line) if marks else _level(note, line, mass, today)
-    cur = found["cur"] or next((m["cur"] for s in sentences(note) if (m := re.search(AMOUNT, s)) and m["cur"]), "")
+    cur = found["cur"] or _sign_in(note)
     money = not marks and not mass and (bool(cur) or bool(_SAVING.search(f"{note.get('content')} {question}")))
-    if level is None:
-        if money:
-            return reply(f"Your savings goal is {said(aim, cur)}, but no note says how much you have saved.", (note, line))
-        return reply(f"Your goal is {said(aim, cur)}{' ' + unit if unit else ''}, but no note says where you are now.", (note, line))
-    now, now_line, when, began = level
-    cited = [(note, now_line)] + ([(note, line)] if line != now_line else [])
-    down = began is not None and aim < began or (mass and began is None and aim < now)
-    left = now - aim if down else aim - now
-    tail = f" {unit}" if unit else ""
-    if marks:
-        out_of = f" out of {found['of']}" if found["of"] else ""
-        if left <= 0:
-            return reply(f"**No more needed**: you scored {said(now)} and need {said(aim)}{out_of}.", *cited)
-        return reply(f"**{said(left)} more**: you need {said(aim)}{out_of} and scored {said(now)} last time.", *cited)
-    if _BY_ASK.match(question) and not mass:
-        return _by(ctx, question, note, cur, aim, now, cited)
-    if money:
-        if left <= 0:
-            return reply(f"You have reached your {said(aim, cur)} savings goal, with {said(now, cur)} saved.", *cited)
-        what = "savings goal" if _SAVING.search(line) or _SAVING.search(str(note.get("content"))) or _SAVING.search(question) else "goal"
-        return reply(f"You are {said(left, cur)} short of your {said(aim, cur)} {what}, with {said(now, cur)} saved.", *cited)
+    return _Goal(note, line, found, marks, unit, mass, number(found["n"]), cur, money)
+
+
+def _say_no_level(g: _Goal) -> Reply:
+    if g.money:
+        return reply(f"Your savings goal is {said(g.aim, g.cur)}, but no note says how much you have saved.", (g.note, g.line))
+    return reply(f"Your goal is {said(g.aim, g.cur)}{' ' + g.unit if g.unit else ''}, but no note says where you are now.", (g.note, g.line))
+
+
+def _say_marks(g: _Goal, now: float, left: float, cited: list) -> Reply:
+    out_of = f" out of {g.found['of']}" if g.found["of"] else ""
     if left <= 0:
-        return reply(f"You have reached your goal of {said(aim)}{tail}: {said(now)}{tail}{when}.", *cited)
-    return reply(f"**{said(left)}{tail} to go**: {said(now)}{tail}{when}, against a goal of {said(aim)}{tail}.", *cited)
+        return reply(f"**No more needed**: you scored {said(now)} and need {said(g.aim)}{out_of}.", *cited)
+    return reply(f"**{said(left)} more**: you need {said(g.aim)}{out_of} and scored {said(now)} last time.", *cited)
+
+
+def _say_savings(question: str, g: _Goal, now: float, left: float, cited: list) -> Reply:
+    if left <= 0:
+        return reply(f"You have reached your {said(g.aim, g.cur)} savings goal, with {said(now, g.cur)} saved.", *cited)
+    what = "savings goal" if _SAVING.search(g.line) or _SAVING.search(str(g.note.get("content"))) or _SAVING.search(question) else "goal"
+    return reply(f"You are {said(left, g.cur)} short of your {said(g.aim, g.cur)} {what}, with {said(now, g.cur)} saved.", *cited)
+
+
+def _say_measure(g: _Goal, now: float, left: float, when: str, cited: list) -> Reply:
+    tail = f" {g.unit}" if g.unit else ""
+    if left <= 0:
+        return reply(f"You have reached your goal of {said(g.aim)}{tail}: {said(now)}{tail}{when}.", *cited)
+    return reply(f"**{said(left)}{tail} to go**: {said(now)}{tail}{when}, against a goal of {said(g.aim)}{tail}.", *cited)
+
+
+def goal(ctx: Ctx, question: str) -> Reply | None:
+    if not (g := _read_goal(ctx, question)):
+        return None
+    level = _scored(g.note, g.line) if g.marks else _level(g.note, g.line, g.mass, ctx.now.date())
+    if level is None:
+        return _say_no_level(g)
+    now, now_line, when, began = level
+    cited = [(g.note, now_line)] + ([(g.note, g.line)] if g.line != now_line else [])
+    down = began is not None and g.aim < began or (g.mass and began is None and g.aim < now)
+    left = now - g.aim if down else g.aim - now
+    if g.marks:
+        return _say_marks(g, now, left, cited)
+    if _BY_ASK.match(question) and not g.mass:
+        return _by(ctx, question, g.note, g.cur, g.aim, now, cited)
+    if g.money:
+        return _say_savings(question, g, now, left, cited)
+    return _say_measure(g, now, left, when, cited)
 
 
 def _by(ctx: Ctx, question: str, note: dict, cur: str, aim: float, now: float, cited: list) -> Reply | None:
@@ -249,12 +293,12 @@ def _plain_verbs(text: str) -> str:
     return " ".join(_VERB_FORMS.get(w, w) for w in re.findall(r"[a-z0-9']+", text))
 
 
-def change(ctx: Ctx, question: str) -> Reply | None:
+def _series_asked(ctx: Ctx, question: str, words: str) -> tuple[dict, list] | None:
+    """The note and dated results the change is asked of, or None."""
     low = question.lower()
     #: "Heavier than last month" is two stretches compared (`composer_money`), not one series.
     if not _CHANGE_ASK.search(question) or not re.search(r"\b(?:i|my|me)\b", low) or re.search(r"\bthan (?:last|the previous) (?:week|month|year)\b", low):
         return None
-    words = _plain_verbs(low)
     wanted = stems(words) - _CHANGE_NOISE
     held = [(n, rows) for n in live(ctx) if (rows := _series(n, ctx.now.date()))]
     if wanted:
@@ -266,36 +310,49 @@ def change(ctx: Ctx, question: str) -> Reply | None:
         held = [(n, rows) for n, rows in held if top and n["id"] == top["id"]]
     elif not _LAST.search(low):
         return None  # "how much better is it" names nothing
-    if not held:
+    return held[0] if held else None
+
+
+def _direction(kind: str, up: bool) -> str:
+    if kind == "time":
+        return "slower" if up else "faster"
+    if kind == "score":
+        return "better" if up else "worse"
+    return "up" if up else "down"
+
+
+def _yes_or_no(low: str, kind: str, word: str) -> str | None:
+    """"Yes" or "No" where the question put it as one ("did I run faster"), else None."""
+    asked = re.search(r"\b(faster|quicker|slower|better|worse|heavier|lighter)\b", low)
+    if not (asked and re.match(r"(?:did|have|am|was|is|are)\b", low)):
         return None
-    note, rows = held[0]
-    last = bool(_LAST.search(low))
-    first, latest = rows[-2 if last else 0], rows[-1]
+    good = {"faster": "faster", "quicker": "faster", "slower": "slower", "better": "better" if kind == "score" else "faster", "worse": "worse" if kind == "score" else "slower",
+            "heavier": "up", "lighter": "down"}[asked[1]]
+    return "Yes" if good == word else "No"
+
+
+def change(ctx: Ctx, question: str) -> Reply | None:
+    low = question.lower()
+    words = _plain_verbs(low)
+    if not (held := _series_asked(ctx, question, words)):
+        return None
+    note, rows = held
+    first, latest = rows[-2 if _LAST.search(low) else 0], rows[-1]
     kind = latest[3]
     asked_kinds = next((kinds for words_, kinds in _KINDS_ASKED if re.search(words_, low)), None)
     if asked_kinds and kind not in asked_kinds:
         return None  # "heavier" is no question for a log of times
     gap = abs(latest[2] - first[2])
-    up = latest[2] > first[2]
     today = ctx.now.date()
-    thing = next((w for w in re.findall(r"[a-z]+", words) if w in ("run", "swim", "ride", "row", "walk", "lift")), "result")
     length = _DISTANCE.search(latest[4])
     now = f"{latest[1]}{f' for {length.group(0)}' if length and length.group(0) != latest[1] else ''} on {_day_said(latest[0], today)}"
     then = f"{first[1]} on {_day_said(first[0], today)}"
     cited = [(note, latest[4]), (note, first[4])]
     if not gap:
         return reply(f"No change: {now}, and {then}.", *cited)
-    if kind == "time":
-        word = "slower" if up else "faster"
-    elif kind == "score":
-        word = "better" if up else "worse"
-    else:
-        word = "up" if up else "down"
-    asked = re.search(r"\b(faster|quicker|slower|better|worse|heavier|lighter)\b", low)
-    if asked and re.match(r"(?:did|have|am|was|is|are)\b", low):
-        good = {"faster": "faster", "quicker": "faster", "slower": "slower", "better": "better" if kind == "score" else "faster", "worse": "worse" if kind == "score" else "slower",
-                "heavier": "up", "lighter": "down"}[asked[1]]
-        lead = "Yes" if good == word else "No"
+    word = _direction(kind, latest[2] > first[2])
+    if lead := _yes_or_no(low, kind, word):
+        thing = next((w for w in re.findall(r"[a-z]+", words) if w in ("run", "swim", "ride", "row", "walk", "lift")), "result")
         return reply(f"{lead}, your latest {thing} was {word}: {now}, against {then} ({_span(gap, kind)}).", *cited)
     return reply(f"**{_span(gap, kind)} {word}**: {then}, {now}.", *cited)
 
@@ -315,6 +372,32 @@ _CHANGE_STOP = noise("much cost costs paying pay will be going now what when is 
 _ASKED_MONTH = lazy_compile(rf"\bin (?P<m>{_MON})\b", re.I)
 
 
+def _stated_change(notes: list[dict], wanted: set, today: date) -> tuple[dict, str, re.Match, date] | None:
+    """The newest note that says the asked figure goes to another from a day."""
+    return next(((n, s, m, day) for n in notes for s in sentences(n)
+                 if (m := _TO_FIGURE.search(s)) and (day := _ahead_day(m, today)) and wanted <= stems(f"{title(n)} {s}")), None)
+
+
+def _standing_figure(notes: list[dict], wanted: set, changed: dict) -> tuple[dict, str, re.Match] | None:
+    """What another note says the figure is, before the change."""
+    return next(((n, s, m) for n in notes for s in sentences(n) if n["id"] != changed["id"] and (m := _STANDS.search(s)) and wanted <= stems(f"{title(n)} {s}")), None)
+
+
+def _say_in_month(month: int, day: date, today: date, new: str, was: str, cited: list) -> Reply | None:
+    """"In April": the figure of that month; None when it is the old one and no note says what that is."""
+    when = date(today.year + (month < today.month), month, 1)
+    if when >= day.replace(day=1):
+        return reply(f"**{new}** in {MONTHS[when.month - 1]}: it changes on {_day_said(day, today)}.", *cited)
+    return reply(f"**{was}** in {MONTHS[when.month - 1]}: it only changes to {new} on {_day_said(day, today)}.", *cited) if was else None
+
+
+def _say_as_of_today(day: date, today: date, new: str, was: str, cited: list) -> Reply:
+    start = _day_said(day, today)
+    if day <= today:
+        return reply(f"**{new}**, since {start}{f' (it was {was})' if was else ''}.", *cited)
+    return reply(f"**{was}** now, changing to **{new}** from {start}.", *cited) if was else reply(f"**{new}** from {start}.", *cited)
+
+
 def figure_changed(ctx: Ctx, question: str) -> Reply | None:
     """"How much is my rent" where a note says it changes from a day: what it is then, or now and the change to come."""
     if not _PRICE_ASK.match(question):
@@ -325,24 +408,17 @@ def figure_changed(ctx: Ctx, question: str) -> Reply | None:
         return None
     today = ctx.now.date()
     notes = live(ctx)
-    changes = [(n, s, m, day) for n in notes for s in sentences(n) if (m := _TO_FIGURE.search(s)) and (day := _ahead_day(m, today)) and wanted <= stems(f"{title(n)} {s}")]
-    if not changes:
+    if not (change_said := _stated_change(notes, wanted, today)):
         return None
-    note, line, found, day = changes[0]  # newest first
-    old = next(((n, s, m) for n in notes for s in sentences(n) if n["id"] != note["id"] and (m := _STANDS.search(s)) and wanted <= stems(f"{title(n)} {s}")), None)
+    note, line, found, day = change_said
+    old = _standing_figure(notes, wanted, note)
     cur, rate = found["cur"] or "", found["rate"] or (old[2]["rate"] if old else "") or ""
     new = f"{said(number(found['n']), cur)}{rate}"
     was = f"{said(number(old[2]['n']), old[2]['cur'] or cur)}{old[2]['rate'] or rate}" if old else ""
     cited = [(note, line)] + ([(old[0], old[1])] if old else [])
-    start = _day_said(day, today)
     if month:
-        when = date(today.year + (_month(month["m"]) < today.month), _month(month["m"]), 1)
-        if when >= day.replace(day=1):
-            return reply(f"**{new}** in {MONTHS[when.month - 1]}: it changes on {start}.", *cited)
-        return reply(f"**{was}** in {MONTHS[when.month - 1]}: it only changes to {new} on {start}.", *cited) if old else None
-    if day <= today:
-        return reply(f"**{new}**, since {start}{f' (it was {was})' if was else ''}.", *cited)
-    return reply(f"**{was}** now, changing to **{new}** from {start}.", *cited) if old else reply(f"**{new}** from {start}.", *cited)
+        return _say_in_month(_month(month["m"]), day, today, new, was, cited)
+    return _say_as_of_today(day, today, new, was, cited)
 
 
 def day_moved(ctx: Ctx, question: str) -> Reply | None:
