@@ -480,6 +480,8 @@ summary .fold-now {
     & > [class], & > [data-help-for] { flex: none; }
     & > .dock-identity { margin-inline-start: auto; block-size: var(--settings-control-h); }
     & > .dock-actions { margin-inline-start: 0; }
+    /* The head stands on the pane's scrolling edge, so its rings go inside, as the search field's beside it does. */
+    & button:focus-visible { outline-offset: -2px; }
   }
   #settings-modal .settings-section.pane-head-over > .dock.settings-pane-title + * {
     --pane-head-w: inherit;

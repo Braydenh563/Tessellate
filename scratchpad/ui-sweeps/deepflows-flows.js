@@ -1192,9 +1192,12 @@ flows.views = async (env) => {
   }
 };
 
-//: Find anything: the notebook-wide search, by the way a person reaches it on this screen (a phone: the header's App menu, not the tab bar's More).
+//: Find anything: the notebook-wide search, by the way a person reaches it on this screen (a phone: its button in the header, or below 360
+//: the App menu's row, which the header's button takes away).
 async function openFind(env) {
-  if (env.phone) {
+  const inHeader = env.page.locator('#top-bar #status-find:visible');
+  if (env.phone && (await inHeader.count())) await inHeader.tap();
+  else if (env.phone) {
     // The sheet may still be animating out from the last use: wait until no menu rows
     // are showing, open it, and wait for the Find row itself (a real condition).
     const find = env.page.locator('[role="menuitem"]:visible', { hasText: /^Find/ }).first();
