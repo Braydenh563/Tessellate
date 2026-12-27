@@ -206,7 +206,8 @@ function libraryCard(item) {
   //: ⋯ is the stub opener (`kebabMenu(null)`), filled in place on the first press (`kebabMenu.fill`) (the `onSurface` wire below); `rowMenu` keeps the rows for a right-click and F2 before that.
   const label = `Actions for ${item.title}`;
   if (actions.length) {
-    const stub = kebabMenu(null, label);
+    //: One action is its own button, not a ⋯ that opens one row (a search's link, recording or contact: Copy title).
+    const stub = actions.length === 1 ? libraryCard.single(actions[0], item.title) : kebabMenu(null, label);
     stub.rowMenu = { items: actions, ariaLabel: label };
     stub.classList.add("library-card-menu");
     card.appendChild(stub);
@@ -216,6 +217,14 @@ function libraryCard(item) {
   setLibraryCardStop(card, false);
   return card;
 }
+libraryCard.single = (action, title) => {
+  const [icon, ...words] = action.label.split(" ");
+  const wrap = document.createElement("span");
+  wrap.className = "menu-wrap";
+  wrap.dataset.rowMenu = ""; // a right-click still opens its row (navigation.js)
+  wrap.append(smallButton(icon, `${words.join(" ")}: ${title}`, (event) => action.run(event.currentTarget)));
+  return wrap;
+};
 //: A chat shows when it was last spoken in (`last_at`), not when its row last changed (a pin or a rename moves that).
 libraryCard.age = (item) => item.clock || relativeTime(item.last_at || item.updated_at);
 libraryCard.when = (when, item) => {
@@ -295,7 +304,7 @@ onSurface("library", () => {
     if (menu || event.target.closest(".library-card-tick")) {
       event.stopPropagation();
       //: Built once: an open menu leaves its wrap for the page (`wireEscapedActionMenu`), so the wrap is no test of it.
-      if (menu && !rec.built) {
+      if (menu && !rec.built && rec.actions.length > 1) {
         rec.built = true;
         kebabMenu.fill(menu, rec.actions, rec.label).press();
       }

@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import event_times, recognise_reminders
 from tessellate.ai.repeat_exceptions import APP_ONLY
 from tessellate.api.downloads import attachment_headers
-from tessellate.core import clock, deps
+from tessellate.core import clock, deps, ics_zones
 from tessellate.core.config import loaded_users_clock
 from tessellate.core.database import utcnow
 from tessellate.entry.manager_text import readable_content
@@ -87,6 +87,29 @@ def _on_clock(at: datetime, zone: tzinfo | None) -> datetime:
     return (moment.astimezone(zone) if zone else loaded_users_clock(moment)).replace(tzinfo=None)
 
 
+def _series_zone(series, zone: tzinfo | None) -> tzinfo | None:  # noqa: ANN001
+    """The clock a repeat is written on: the zone it keeps, else `zone`."""
+    return ics_zones.series_zone(series.repeat_zone, zone) if series.recurring != "none" else zone
+
+
+def link_zone(reminder) -> tzinfo | None:  # noqa: ANN001
+    """The zone an add-event link's repeat is named in: the person's, or for a series that keeps another, that zone, or
+    where it has no name the place that keeps the same time. None where none does: the link then carries no repeat."""
+    if not reminder.repeat_zone or reminder.recurring == "none":
+        return repeat_zone()
+    zone = ics_zones.series_zone(reminder.repeat_zone, repeat_zone())
+    if getattr(zone, "key", None):
+        return zone
+    wall = _on_clock(reminder.due_at, zone)
+    name = ics_zones.named_like(reminder.repeat_zone, wall.hour, wall.minute, wall.year)
+    return ZoneInfo(name) if name else None
+
+
+def google_once(reminder) -> bool:  # noqa: ANN001
+    """Whether Google's page gets a repeat only once, which the menu says before the press."""
+    return bool(reminder.repeat_zone and reminder.recurring != "none" and link_zone(reminder) is None)
+
+
 def _times(name: str, walls: list, zone: tzinfo | None, whole_day: bool = False) -> str:
     """One time property, the one way all of them are written, so a series' exceptions are the same kind of value as
     its start (RFC 5545 3.8.4.4): days; UTC moments; clock times with their TZID; or, with no zone, clock times alone
@@ -94,7 +117,7 @@ def _times(name: str, walls: list, zone: tzinfo | None, whole_day: bool = False)
     if whole_day:
         return f"{name};VALUE=DATE:" + ",".join(f"{at:%Y%m%d}" for at in walls)
     mark = "Z" if zone is timezone.utc else ""
-    head = f";TZID={zone.key}" if isinstance(zone, ZoneInfo) else ""
+    head = "" if zone is None or mark else f";TZID={ics_zones.zone_key(zone)}"
     return f"{name}{head}:" + ",".join(f"{at:%Y%m%dT%H%M%S}{mark}" for at in walls)
 
 
@@ -136,7 +159,7 @@ _ZONE_YEARS = 20
 
 
 @lru_cache(maxsize=16)
-def zone_lines(zone: ZoneInfo, first_year: int, last_year: int) -> tuple[str, ...]:
+def zone_lines(zone: tzinfo, first_year: int, last_year: int) -> tuple[str, ...]:
     """The `VTIMEZONE` a `TZID` points at: every clock change between the two years, listed as dates."""
     def offset(at: datetime) -> timedelta:
         return at.astimezone(zone).utcoffset()
@@ -164,10 +187,10 @@ def zone_lines(zone: ZoneInfo, first_year: int, last_year: int) -> tuple[str, ..
         minutes = int(by.total_seconds()) // 60
         return f"{'-' if minutes < 0 else '+'}{abs(minutes) // 60:02d}{abs(minutes) % 60:02d}"
 
-    lines = ["BEGIN:VTIMEZONE", f"TZID:{zone.key}"]
+    lines = ["BEGIN:VTIMEZONE", f"TZID:{ics_zones.zone_key(zone)}"]
     for (kind, before, now, name), times in found.items():
         lines += [f"BEGIN:{kind}", f"DTSTART:{times[0]}", *([f"RDATE:{','.join(times[1:])}"] if times[1:] else []),
-                  f"TZOFFSETFROM:{said(before)}", f"TZOFFSETTO:{said(now)}", f"TZNAME:{name}", f"END:{kind}"]
+                  f"TZOFFSETFROM:{said(before)}", f"TZOFFSETTO:{said(now)}", *([f"TZNAME:{name}"] if name else []), f"END:{kind}"]
     return (*lines, "END:VTIMEZONE")
 
 
@@ -251,7 +274,7 @@ def _left_out(reminders: list) -> tuple[dict, dict]:
     for series in reminders:
         if series.recurring == "none" or not series.skip_dates:
             continue
-        first = loaded_users_clock(clock.aware_utc(series.due_at)).date()
+        first = _on_clock(series.due_at, _series_zone(series, None)).date()
         for day, moved in sorted(event_times.skipped(series.skip_dates).items()):
             if day <= first:
                 continue
@@ -294,12 +317,15 @@ def _repeat_lines(reminder, zone: tzinfo | None, whole_day: bool, excluded: list
 
 def ics_event(session: Session, reminder, stamp: str, zone: tzinfo | None, excluded: list, stands_for: tuple | None,
               *, notes: bool = True) -> list[str]:
+    #: A moved time's RECURRENCE-ID is written as its series' own start is.
+    theirs = _series_zone(stands_for[0], zone) if stands_for else zone
+    zone = _series_zone(reminder, zone)
     span = ics_span(reminder, zone)
     lines = [
         "BEGIN:VEVENT",
         f"UID:{_uid(stands_for[0] if stands_for else reminder)}",
         #: A moved time of a series is the series' UID; this says which reminder it is here.
-        *([_series_times("RECURRENCE-ID", stands_for[0], zone, [stands_for[1]]), f"X-TESSELLATE-ID:{_uid(reminder)}"] if stands_for else []),
+        *([_series_times("RECURRENCE-ID", stands_for[0], theirs, [stands_for[1]]), f"X-TESSELLATE-ID:{_uid(reminder)}"] if stands_for else []),
         f"DTSTAMP:{stamp}",
         *span,
         f"SUMMARY:{ics_text(reminder.text)}",
@@ -313,6 +339,8 @@ def ics_event(session: Session, reminder, stamp: str, zone: tzinfo | None, exclu
     if reminder.location:
         lines.append(f"LOCATION:{ics_text(reminder.location)}")
     lines += _repeat_lines(reminder, zone, ";VALUE=DATE:" in span[0], excluded)
+    if reminder.repeat_zone and reminder.recurring != "none":
+        lines.append(f"X-TESSELLATE-ZONE:{reminder.repeat_zone}")
     if reminder.done:
         lines.append("STATUS:COMPLETED")
     lines += [
@@ -335,8 +363,14 @@ def ics_response(session: Session, reminders: list, filename: str, *, notes: boo
     for reminder in reminders:
         events += ics_event(session, reminder, stamp, zone, excluded.get(reminder.id, []), stands_for.get(reminder.id),
                             notes=notes)
-    if isinstance(zone, ZoneInfo) and (starts := [int(line.rpartition(":")[2][:4]) for line in events if line.startswith("DTSTART;TZID=")]):
-        lines += zone_lines(zone, min(starts) - 1, max(*starts, utcnow().year) + _ZONE_YEARS)
+    #: A VTIMEZONE for every TZID the events point at, from its first year on.
+    named: dict[str, list[int]] = {}
+    for line in events:
+        if line.startswith("DTSTART;TZID="):
+            head, _, at = line.removeprefix("DTSTART;TZID=").rpartition(":")
+            named.setdefault(head, []).append(int(at[:4]))
+    for name, starts in named.items():
+        lines += zone_lines(ics_zones.zone_named(name), min(starts) - 1, max(*starts, utcnow().year) + _ZONE_YEARS)
     lines += events
     lines.append("END:VCALENDAR")
     body = "".join(ics_fold(line) for line in lines)

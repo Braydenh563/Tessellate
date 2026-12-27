@@ -71,16 +71,10 @@ function startClockTicker() {
   if (clockTimer === null) clockTimer = startMinuteTicker(tickClocks);
 }
 
-function stopClockTicker() {
-  if (clockTimer !== null) {
-    clockTimer();
-    clockTimer = null;
-  }
-}
-
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
-    stopClockTicker();
+    clockTimer?.();
+    clockTimer = null;
   } else {
     tickClocks();
     startClockTicker();
@@ -811,8 +805,11 @@ const wikiLinks = {
   //: A name says no picture: `![[harbour.png|360|left]] Harbour walk` is "Harbour walk", a picture alone its file (`manager_text.unpictured`).
   unpictured: (text) => {
     const put = (word) => text.replace(/!\[\[([^\]\n|#]{1,300}\.\w{2,5})(?:[|#][^\]\n]{0,200})?\]\]/g, word);
-    return /[^\s#>*-]/.test(put(" ")) ? put(" ") : put("$1");
+    return wikiLinks.said(/[^\s#>*-]/.test(put(" ")) ? put(" ") : put("$1"));
   },
+  //: `![[board:12|House jobs]]` is "House jobs".
+  said: (text) => text.replace(/!\[\[([^\]\n|]{1,300})(?:\|([^\]\n]{0,200}))?\]\]/g,
+    (_, to, as = "") => (/[^\s\d]/.test(as) ? as : to.split("#^")[0]).trim()),
   name: (value) => String(value).replace(/^\[\[|\]\]$/g, ""),
   embed: (line) => /^\s*!\[\[([^[\]]{1,120})\]\]\s*$/.exec(line)?.[1].trim(),
 };
@@ -830,7 +827,7 @@ function wikiLinkShown(name) {
   const text = String(name ?? "");
   if (boardEmbedRef(text)) return text;
   const bar = text.indexOf("|");
-  if (bar === -1) return text;
+  if (bar === -1) return text.replace(/(.)#\^[A-Za-z0-9-]+$/, "$1"); // a block's address is not words
   return text.slice(bar + 1).trim() || text.slice(0, bar).trim();
 }
 
@@ -861,13 +858,26 @@ function stripFrontmatter(text) {
   return source;
 }
 
+//: A ` ^drain` at the end of a line is an address (`[[Site visit#^drain]]` points at it), never words. A bare number is left
+//: ("x ^2"), and so is a fence, where it is code. The server's twin is `plain_line._MD_BLOCK_ID`.
+function stripBlockIds(text) {
+  const source = String(text ?? "");
+  if (!source.includes("^")) return source;
+  let fenced = false;
+  return source.split("\n").map((line) => {
+    if (/^\s*(?:```|~~~)/.test(line)) fenced = !fenced;
+    return fenced ? line : line.replace(/(^|[ \t])\^(?=[A-Za-z0-9-]{2,32}[ \t]*$)(?=\d*[A-Za-z])[A-Za-z0-9-]+[ \t]*$/, "");
+  }).join("\n");
+}
+
 //: What a one-line preview cannot draw (audit 1031 N38): a fence's own line,
 //: a block formula, a table's divider row and its pipes, a task's box. One pass for both
 //: preview helpers (`notePreviewText` here, `stripMarkdownPreview` in
 //: navigation.js), so a table reads "a · b" in the timeline, the rail, the
 //: dashboard and chat alike, and never as "| a | b | |---|---|".
 function previewBlocks(text) {
-  return String(text || "")
+  return stripBlockIds(text || "")
+    .replace(/!?(\[\[[^\]\n|#]+)#\^[A-Za-z0-9-]+(?=[|\]])/g, "$1")
     .replace(/^(```|~~~)[^\n]*\n([\s\S]*?)(?:\n\1[^\n]*|(?![\s\S]))/gm, "$2")
     .replace(/\$\$[\s\S]*?\$\$/g, "formula")
     .replace(/^([ \t]*(?:[-*+]|\d+[.)])[ \t]+)\[[ xX]\][ \t]+/gm, "$1")
@@ -1233,7 +1243,7 @@ function reminderItem(reminder, label) {
     //: private note's words are never in it. What a provider's page has no place for is said here, before the press;
     //: the calendar file above carries all of it.
     {
-      label: `ph:google-logo Add to Google Calendar${/;(?:HOLIDAYS|NOTON)=/.test(reminder.recurring) ? " (days left out stay in)" : ""}`,
+      label: `ph:google-logo Add to Google Calendar${reminder.google_once ? " (once, no repeat)" : /;(?:HOLIDAYS|NOTON)=/.test(reminder.recurring) ? " (days left out stay in)" : ""}`,
       run: late(() => snoozeReminderTo.calendarPage(reminder.id, "google")),
       group: "go",
     },
@@ -1335,11 +1345,21 @@ function relativeWhen(iso) {
   const diff = when.getTime() - Date.now();
   const mins = Math.abs(diff) / 60000;
   if (mins < 0.75) return diff >= 0 ? "now" : "just now";
-  const [amount, unit] = mins < 60 ? [mins, "minute"] : mins < 1440 ? [mins / 60, "hour"]
-    : mins < 10080 ? [mins / 1440, "day"] : mins < 86400 ? [mins / 10080, "week"] : mins < 496800 ? [mins / 43200, "month"] : [mins / 525960, "year"];
-  const value = Math.round(amount);
-  const label = `${value} ${unit}${value === 1 ? "" : "s"}`;
-  return diff >= 0 ? `in ${label}` : `${label} ago`;
+  if (mins < 60) return relativeSpan(diff / 60000, "minute");
+  if (mins < 1440) return relativeSpan(diff / 3600000, "hour");
+  return relativeDays(Math.round((new Date(when).setHours(0, 0, 0, 0) - new Date(Date.now()).setHours(0, 0, 0, 0)) / 86400000));
+}
+
+//: From a day away it is the calendar's days that are counted, never the hours: 10 on Monday was "in 1 day" on Saturday night.
+function relativeDays(days) {
+  const far = Math.abs(days);
+  if (far < 7) return relativeSpan(days, "day", "auto");
+  return far < 60 ? relativeSpan(days / 7, "week") : far < 345 ? relativeSpan(days / 30, "month") : relativeSpan(days / 365.25, "year");
+}
+
+//: "auto" is "tomorrow" and "yesterday" where "always" is "in 1 day".
+function relativeSpan(amount, unit, numeric = "always") {
+  return new Intl.RelativeTimeFormat("en", { numeric }).format(Math.round(amount), unit);
 }
 
 // Convert an ISO timestamp to the value a <input type=datetime-local> wants.
@@ -1506,20 +1526,6 @@ function refreshReminderDefaults() {
     syncPartsFromDue();
     updateDueReadout();
   }
-}
-
-//: Create's inverse is the bin, and its redo the bin's restore, so the
-//: reminder that comes back is the same one, its id and target kept.
-//: Two said in one sentence (`also`, from /reminders/parse) are one act, undone together.
-function reminderMadeUndo(reminder) {
-  if (!reminder?.id) return;
-  const ids = [reminder.id, reminder.also?.id].filter(Boolean);
-  const call = (path, method) => async () => {
-    for (const id of ids) await apiJson(`/reminders/${id}${path}`, { method });
-    loadReminders();
-  };
-  pushUndo(ids.length > 1 ? "Added two reminders" : "Added a reminder", call("", "DELETE"), call("/restore", "POST"));
-  lazyScript("/js/reminder-notify.js").then((ok) => ok && offerStartWith());
 }
 
 // Magic Add (`magicAddReminder`) is quickadd.js's, with the chips.

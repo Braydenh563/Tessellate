@@ -8,7 +8,7 @@ import json
 from datetime import date, datetime, time, timedelta
 
 from tessellate.ai import recognise_reminders
-from tessellate.core import clock
+from tessellate.core import clock, ics_zones
 
 #: How a whole day ends in the store: the last minute of the event's last day.
 DAY_ENDS = time(23, 59)
@@ -100,3 +100,19 @@ def coming(rule: str, start: datetime, end: datetime | None, window: tuple[datet
         if at > now and at + long >= window[0] and at.date() not in skips:
             out.append((at, at + long if end else None))
     return out
+
+
+def across(at: datetime | None, clock_from, clock_to) -> datetime | None:  # noqa: ANN001
+    """A wall clock in one zone as the wall clock in another."""
+    return at.replace(tzinfo=clock_from).astimezone(clock_to).replace(tzinfo=None) if at else None
+
+
+def coming_on(kept: str | None, mine, rule: str, start: datetime, end: datetime | None, window: tuple[datetime, datetime], now: datetime,  # noqa: ANN001
+              anchor: int | None = None, skips=()) -> list[tuple[datetime, datetime | None]]:  # noqa: ANN001
+    """`coming`, with every clock the person's (`mine`), for a repeat that may keep another zone (`Reminder.repeat_zone`):
+    it is stepped on that zone's clock, its left-out days and last day are that zone's."""
+    zone = ics_zones.series_zone(kept, mine)
+    if zone is mine:
+        return coming(rule, start, end, window, now, anchor, skips)
+    first, till, since, until, at = (across(one, mine, zone) for one in (start, end, *window, now))
+    return [(across(a, zone, mine), across(b, zone, mine)) for a, b in coming(rule, first, till, (since, until), at, anchor, skips)]

@@ -718,7 +718,8 @@ body.scroll-top-visible #library-view-skills {
     gap: var(--space-2);
   }
   #tab-library .library-filters {
-    margin-block: calc(var(--space-3) * -1) 0;
+    /* Room below: a list row's name keeps a finger's height and reaches above its row. */
+    margin-block: calc(var(--space-3) * -1) var(--space-1);
   }
 }
 
@@ -1107,16 +1108,8 @@ details.library-image-reading:not([open]) > .library-image-reading-body {
   padding-bottom: var(--space-2);
 }
 
-@media (forced-colors: active) {
 .doc-item-button {
   color: inherit;
-}
-}
-
-@media (forced-colors: none) {
-.doc-item-button {
-  color: inherit;
-}
 }
 
 .doc-item-title {
@@ -2080,16 +2073,8 @@ button.outline-twist:focus-visible {
   padding-bottom: var(--space-1);
 }
 
-@media (forced-colors: active) {
 .doc-suggest-item {
   color: var(--ink);
-}
-}
-
-@media (forced-colors: none) {
-.doc-suggest-item {
-  color: var(--ink);
-}
 }
 
 /* Remove shows on the row under the pointer or with focus in it; on a touch
@@ -2116,16 +2101,8 @@ button.outline-twist:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-@media (forced-colors: active) {
 .outline-tasks {
   color: var(--muted);
-}
-}
-
-@media (forced-colors: none) {
-.outline-tasks {
-  color: var(--muted);
-}
 }
 
 /* from 06-timeline-dialogs.css (L-ui-modernisation-51) */
@@ -2137,32 +2114,14 @@ button.outline-twist:focus-visible {
    all, so the same click read as two different kinds of thing. The box is a
    real rect now (`.wb-sketch-selection-box`, drawn by `wbRenderSketchHandles`)
    and both are 1px. */
-@media (forced-colors: active) {
 .node-card.wb-selected {
   outline: 1px solid var(--accent);
   outline-offset: 2px;
 }
-}
 
-@media (forced-colors: none) {
-.node-card.wb-selected {
-  outline: 1px solid var(--accent);
-  outline-offset: 2px;
-}
-}
-
-@media (forced-colors: active) {
 .wb-object.wb-selected {
   outline: 1px solid var(--accent);
   outline-offset: 2px;
-}
-}
-
-@media (forced-colors: none) {
-.wb-object.wb-selected {
-  outline: 1px solid var(--accent);
-  outline-offset: 2px;
-}
 }
 
 /* from 07-whiteboard-misc.css (L-ui-modernisation-51) */
@@ -2316,16 +2275,8 @@ button.outline-twist:focus-visible {
   color: color-mix(in srgb, var(--wb-paper) 18%, black);
 }
 
-@media (forced-colors: active) {
 .wb-object-grip {
   color: var(--muted);
-}
-}
-
-@media (forced-colors: none) {
-.wb-object-grip {
-  color: var(--muted);
-}
 }
 
 .wb-object-grip {
@@ -2439,16 +2390,8 @@ button.outline-twist:focus-visible {
   border: 0;
 }
 
-@media (forced-colors: active) {
 .doc-prop-btn {
   color: var(--muted);
-}
-}
-
-@media (forced-colors: none) {
-.doc-prop-btn {
-  color: var(--muted);
-}
 }
 
 /* from 00-tokens-shell.css (L-ui-modernisation-51) */
@@ -2659,16 +2602,8 @@ math .math-cancel {
   line-height: calc(var(--target-min) - 0.3rem);
 }
 
-@media (forced-colors: active) {
 .doc-crumb {
   color: var(--muted);
-}
-}
-
-@media (forced-colors: none) {
-.doc-crumb {
-  color: var(--muted);
-}
 }
 
 .doc-crumb {
@@ -2932,7 +2867,8 @@ math .math-cancel {
    height would make the whole grid reflow while you type in one cell of it. */
 /* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 /* from 00-tokens-shell.css (L-ui-modernisation-51) */
-.library-image-caption-input {
+.library-image-caption-input,
+.library-image-ocr-input {
   width: 100%;
   min-height: calc(var(--control-h-lg) * 1.5);
   margin: 0;
@@ -2955,16 +2891,9 @@ math .math-cancel {
   font-size: inherit;
 }
 
-@media (forced-colors: active) {
-.library-image-caption-input {
+.library-image-caption-input,
+.library-image-ocr-input {
   color: var(--ink);
-}
-}
-
-@media (forced-colors: none) {
-.library-image-caption-input {
-  color: var(--ink);
-}
 }
 
 .library-image-rename-input {
@@ -2987,16 +2916,8 @@ math .math-cancel {
   font-size: inherit;
 }
 
-@media (forced-colors: active) {
 .library-image-rename-input {
   color: var(--ink);
-}
-}
-
-@media (forced-colors: none) {
-.library-image-rename-input {
-  color: var(--ink);
-}
 }
 
 /* from 05-sidebars-themes.css (L-ui-modernisation-51) */
@@ -3035,16 +2956,8 @@ math .math-cancel {
   white-space: nowrap;
 }
 
-@media (forced-colors: active) {
 .outline-link {
   color: var(--muted);
-}
-}
-
-@media (forced-colors: none) {
-.outline-link {
-  color: var(--muted);
-}
 }
 
 .outline-link {
@@ -3094,16 +3007,8 @@ math .math-cancel {
   padding-bottom: var(--space-1);
 }
 
-@media (forced-colors: active) {
 .doc-prose-jump {
   color: var(--ink);
-}
-}
-
-@media (forced-colors: none) {
-.doc-prose-jump {
-  color: var(--ink);
-}
 }
 
 .doc-prose-jump {
@@ -3202,40 +3107,6 @@ math .math-cancel {
   white-space: pre-wrap;
 }
 
-.library-image-ocr-input {
-  width: 100%;
-  min-height: calc(var(--control-h-lg) * 1.5);
-  margin: 0;
-  padding-right: 0;
-  border: 0;
-  border-bottom: 1px solid var(--accent);
-  border-radius: 0;
-  background: none;
-  font-style: inherit;
-  font-variant: inherit;
-  font-stretch: inherit;
-  line-height: inherit;
-  font-family: inherit;
-  resize: none;
-  min-width: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  padding-left: 0;
-  font-weight: inherit;
-  font-size: inherit;
-}
-
-@media (forced-colors: active) {
-.library-image-ocr-input {
-  color: var(--ink);
-}
-}
-
-@media (forced-colors: none) {
-.library-image-ocr-input {
-  color: var(--ink);
-}
-}
 
 /* from 04-chat-dock-appearance.css (L-ui-modernisation-51) */
 /* How many of this source are attached, on its own tab, so the other four
@@ -3254,16 +3125,8 @@ math .math-cancel {
   padding-bottom: 0;
 }
 
-@media (forced-colors: active) {
 .note-picker-tab-count {
   color: var(--on-accent);
-}
-}
-
-@media (forced-colors: none) {
-.note-picker-tab-count {
-  color: var(--on-accent);
-}
 }
 
 .note-picker-tab-count {
@@ -3293,16 +3156,8 @@ math .math-cancel {
   padding-bottom: 0;
 }
 
-@media (forced-colors: active) {
 .outline-twist {
   color: var(--muted);
-}
-}
-
-@media (forced-colors: none) {
-.outline-twist {
-  color: var(--muted);
-}
 }
 
 .outline-twist {
@@ -3402,16 +3257,8 @@ math .math-cancel {
   padding-bottom: var(--space-3);
 }
 
-@media (forced-colors: active) {
 .wb-map-node {
   color: var(--text);
-}
-}
-
-@media (forced-colors: none) {
-.wb-map-node {
-  color: var(--text);
-}
 }
 
 /* from 06-timeline-dialogs.css (L-ui-modernisation-51) */
@@ -7014,7 +6861,8 @@ Every other embed in this editor draws an *object* through the renderer
   border-radius: var(--radius-sm);
   background: none;
 }
-.doc-margin-open:is(:hover, :focus-visible):not(:disabled) :is(.doc-margin-card-title, .doc-margin-card-text) {
+.doc-margin-open:is(:hover, :focus-visible):not(:disabled) .doc-margin-card-title,
+.doc-margin-open:is(:hover, :focus-visible):not(:disabled) .doc-margin-card-text {
   text-decoration: underline;
 }
 .doc-margin-open .chip {
@@ -7186,7 +7034,8 @@ Every other embed in this editor draws an *object* through the renderer
    guessed (it did: 41.6px tall fields at 13.6px in a row of 28px controls,
    and a panel 210px tall for three properties). */
 .doc-props input.doc-prop-input,
-.doc-props input.doc-prop-add {
+.doc-props input.doc-prop-add,
+.doc-props select.doc-prop-select {
   font: inherit;
   font-size: var(--text-md);
   color: var(--text);
@@ -8926,6 +8775,13 @@ Every other embed in this editor draws an *object* through the renderer
   visibility: visible;
 }
 .wb-map-node.wb-radial-open .wb-map-actions {
+  visibility: hidden;
+}
+/* Several topics picked have no one "child of this" to offer, and their pairs
+   lay over each other down a column (L-whiteboard-9600). The pointed-at one
+   keeps its own. */
+.wb-map-node.wb-selected:not(:hover):has(~ .wb-map-node.wb-selected) > .wb-map-actions,
+.wb-map-node.wb-selected ~ .wb-map-node.wb-selected:not(:hover) > .wb-map-actions {
   visibility: hidden;
 }
 
@@ -12283,23 +12139,28 @@ sheet-host.doc-history-dialog {
 #doc-assist-model-line,
 #doc-ai-offline {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   column-gap: var(--space-2);
   row-gap: var(--space-1);
   align-items: start;
 }
 
-/* The action is the split button once offline-split.js has wrapped it (INBOX
-   904 B05), not a bare `.ghost`: matched only as `.ghost`, the 237px split took
-   the auto column and the words were squeezed into 42px, one per line (348px
-   tall, wrapzoom 2026-11-11). Its own sheet's `margin-inline-start: auto`
-   would push it to the far edge of the grid cell. */
-#doc-assist-model-line > :is(.ghost, .ai-offline-split),
-#doc-ai-offline > .ghost,
-#doc-ai-offline > .ai-offline-split {
+#doc-assist-model-line > .ai-offline-text,
+#doc-ai-offline > .ai-offline-text {
+  grid-column: 2 / -1;
+}
+
+#doc-assist-model-line > .ghost,
+#doc-ai-offline > .ghost {
   grid-column: 2;
   justify-self: start;
   margin-inline-start: 0;
+}
+
+#doc-assist-model-line > .notice-end,
+#doc-ai-offline > .notice-end {
+  grid-area: 2 / 3 / 3 / 4;
+  align-self: center;
 }
 
 @media (pointer: coarse) {
@@ -15200,6 +15061,34 @@ textarea.field-lines,
   left: calc(100% + var(--space-1) + var(--space-1) * var(--wb-inv-zoom));
   transform-origin: 0 50%;
 }
+/* **The calm look's levels are closer than the offsets above were measured on** (56 board pixels, not 76, decision
+   49): the + and link pair fell on the neighbouring topic from half zoom down. Its topics have no edge bar or border
+   to clear, so the pair stands 2 board pixels off. Below half zoom the gap is narrower than the 20px +: a topic with
+   no children takes it on its open far side, and one with children lets it lie 6px over its own edge. */
+:is(#whiteboard-container, .wb-embed) .wb-map-node[data-look=calm]:not([data-flow=down]) > .wb-map-actions {
+  right: calc(100% + 2px);
+}
+:is(#whiteboard-container, .wb-embed) .wb-map-node-mirrored[data-look=calm]:not([data-flow=down]) > .wb-map-actions {
+  right: auto;
+  left: calc(100% + 2px);
+}
+:is(#whiteboard-container, .wb-embed)[data-wb-zoom-far] .wb-map-node[data-look=calm]:not([data-flow=down]) > .wb-map-actions {
+  right: calc(100% - 6px * var(--wb-inv-zoom));
+}
+:is(#whiteboard-container, .wb-embed)[data-wb-zoom-far] .wb-map-node-mirrored[data-look=calm]:not([data-flow=down]) > .wb-map-actions {
+  right: auto;
+  left: calc(100% - 6px * var(--wb-inv-zoom));
+}
+:is(#whiteboard-container, .wb-embed)[data-wb-zoom-far] .wb-map-node.wb-map-leaf[data-look=calm]:not([data-flow=down]) > .wb-map-actions {
+  right: auto;
+  left: calc(100% + 2px * var(--wb-inv-zoom));
+  transform-origin: 0 50%;
+}
+:is(#whiteboard-container, .wb-embed)[data-wb-zoom-far] .wb-map-node-mirrored.wb-map-leaf[data-look=calm]:not([data-flow=down]) > .wb-map-actions {
+  left: auto;
+  right: calc(100% + 2px * var(--wb-inv-zoom));
+  transform-origin: 100% 50%;
+}
 
 /* **The tools sheet names its tiles** (U21): the icon over its word, the word
    from the button's own name (whiteboard.js, `wbOpenToolsSheet`). A tile
@@ -16897,16 +16786,6 @@ button.wb-present-handle.card.glass:is(:hover, :focus-visible) {
 }
 
 /* L-documents-254: the columns property's select wears the property field's own look. */
-.doc-props select.doc-prop-select {
-  font: inherit;
-  font-size: var(--text-md);
-  color: var(--text);
-  background: var(--field-inset);
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  padding: var(--space-1) var(--space-2);
-  min-width: 0;
-}
 
 /* Whole-document columns (`columns: 2` or 3): Read view and print only, Live editing stays one column.
    A heading never splits from its first lines across a column, and what is wide (a table, a code block, a

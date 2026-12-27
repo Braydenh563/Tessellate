@@ -45,10 +45,10 @@ def test_has_unsaved_work_reads_the_three_existing_flags() -> None:
     assert 'typeof docDirty !== "undefined"' in body
 
 
-def test_one_beforeunload_guard_and_two_that_load_late() -> None:
-    """One guard for the flags every surface shares, built on `hasUnsavedWork`. Two files that load on first use hold
-    the page for a state only they know: an item in the pointer on a board (L-world-class-97) and a draft the server
-    has not kept (writing-desk.js). Neither reads a shared flag again. A listener that only saves, and never holds
+def test_one_beforeunload_guard_and_three_that_load_late() -> None:
+    """One guard for the flags every surface shares, built on `hasUnsavedWork`. Three files that load on first use hold
+    the page for a state only they know: an item in the pointer on a board (L-world-class-97), a draft the server
+    has not kept (writing-desk.js) and a meeting's save that failed (meetings-page-model.js). Neither reads a shared flag again. A listener that only saves, and never holds
     the page (chat-turn-after.js keeps a half-written answer), is not a guard."""
     from tests._app_js import FRONTEND_DIR
 
@@ -60,10 +60,10 @@ def test_one_beforeunload_guard_and_two_that_load_late() -> None:
             if "preventDefault" in found[0] or "returnValue" in found[0]:
                 assert path.name not in guards, f"two beforeunload guards in {path.name}"
                 guards[path.name] = found[0]
-    assert set(guards) == {"navigation.js", "whiteboard.js", "writing-desk.js"}
+    assert set(guards) == {"navigation.js", "whiteboard.js", "writing-desk.js", "meetings-page-model.js"}
     assert "hasUnsavedWork()" in guards["navigation.js"]
     assert "event.preventDefault()" in guards["navigation.js"]
-    for late in ("whiteboard.js", "writing-desk.js"):
+    for late in ("whiteboard.js", "writing-desk.js", "meetings-page-model.js"):
         assert not re.search(r"docDirty|noteFormDirty|hasUnsavedWork", guards[late])
 
 
@@ -83,7 +83,7 @@ def test_switch_tab_asks_before_leaving_unsaved_work() -> None:
     down."""
     app = app_js_text()
     guard = _function(app, "confirmLeavingUnsavedWork")
-    assert 'prefs.get("activeTab", null) === name' in guard, (
+    assert 'prefs.get("activeTab") === name' in guard, (
         "re-pressing the tab already on screen is not a departure"
     )
     # INBOX 711: an open note form stays open with its words kept, so only a

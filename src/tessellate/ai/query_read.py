@@ -137,6 +137,11 @@ _ONCE = {"once": 1, "twice": 2, "just once": 1, "only once": 1, "exactly once": 
 _TIMES = rf"(?P<n>once|twice|{_NUM} times?)"
 _TIMES_BOUND = rf"(?:(?P<least>at least|no (?:less|fewer) than|a minimum of)|(?P<most>at most|no more than|up to)|(?P<over>{_OVER})|(?P<under>{_UNDER}))"
 _BOUND_SAID = {"least": "at least", "most": "at most", "over": "more than", "under": "fewer than"}
+#: "how many days", "the number of days", "count the days": a count of days, never of days until or since (L-chat-7411).
+#: "How many days did I not write", read as "missed days" by then, and the days that are listed, all of them or a share.
+_DAYS_ASKED = (r"(?:on )?(?:how many|(?:the )?number of|count(?: up)?(?: the)?) (?:different |separate |distinct )?(?:(?P<which>missed|listed|whole|share) )?days"
+               r"(?! (?:since|until|till|left|ago|to|between|away|is|was|of))(?: (?:did|have|do))?(?: i)?(?: have)?")
+_HOLDING = r"(?:have|with|add(?:ed)?|make|made)"
 _GRAINS = {"day of the week": "weekday", "day of week": "weekday", "weekday": "weekday", "weekdays": "weekday", "month": "month", "months": "month", "monthly": "month", "year": "year", "years": "year", "yearly": "year", "week": "week", "weeks": "week", "weekly": "week", "day": "day", "days": "day", "daily": "day"}
 _PER = r"(?:(?:grouped|split|broken down|broken up|divided|sorted|counted|organi[sz]ed|arranged)(?: up)? (?:by|into|per)|break(?:down)? (?:of|by)|per|by|for each|in each|on each|with each|does each|has each|each|in every|on every|for every|every)(?: my| the| each)?"
 #: What is done to a kind to make one, where "made" is not said of it.
@@ -174,9 +179,17 @@ def _word(text: str) -> re.Pattern[str]:
 def _shapes_compared(called: tuple[str, ...]) -> tuple[tuple[re.Pattern[str], str], ...]:
     """The ways a size is asked for, of the fields of one kind that have one, by what they are `called`."""
     of = _any_of(called)
-    unit = rf"(?! (?:of )?(?:{_MONTHS})\b)(?: ?(?P<unit>{_any_of(_UNITS)}))?(?: (?:of |in )?(?P<field>{of}))?(?: (?:long|big|in size|in length|or so|on (?:them|it)))?"
-    lead = rf"(?:(?:with|that have|have|has|having|which have)(?: got)? |(?:that |which )?(?:are|is) )?(?:an? |the )?(?:(?P<before>{of}) (?:of |is |are )?)?"
+    no_month, named = rf"(?! (?:of )?(?:{_MONTHS})\b)", rf"(?: ?(?P<unit>{_any_of(_UNITS)}))"
+    tail = rf"(?: (?:of |in )?(?P<field>{of}))?(?: (?:long|big|in size|in length|or so|on (?:them|it)))?"
+    #: `unit` may be left out; `must` may not: "after 20 words" is a length, "after 20 may" a date (L-chat-7409).
+    unit = f"{no_month}{named}?{tail}"
+    must = rf"(?= ?(?:{_any_of(_UNITS)}|{of})(?![\w-])){unit}"
+    lead = rf"(?:(?:with|that have|have|has|having|which have|of)(?: got)? |(?:that |which )?(?:are|is) )?(?:an? |the )?(?:(?P<before>{of}) (?:of |is |are )?)?"
+    least, most = r"(?:or (?:more|over|above|longer)|and (?:up|over|above)|up(?:wards?)?|plus)", r"(?:or (?:fewer|less|under|below)|and (?:under|below)|max(?:imum)?)"
     shapes = (
+        (rf"{lead}(?:(?:that |which )?(?:exceeds?|exceeding)|after|past|beyond|in excess of) (?P<n>{_NUM}){must}", "over"), (rf"{lead}before (?P<n>{_NUM}){must}", "under"),
+        (rf"{lead}within (?P<n>{_NUM}){must}", "most"), (rf"{lead}(?P<n>{_NUM}){must} {least}", "least"), (rf"{lead}(?P<n>{_NUM}){must} {most}", "most"),
+        (rf"{lead}from (?P<n>{_NUM}){must}(?: {least})?", "least"),
         (rf"{lead}between (?P<n>{_NUM}) and (?P<m>{_NUM}){unit}", "between"), (rf"{lead}(?P<n>{_NUM}) (?:or more|or over|or longer|or bigger|\+|plus){unit}", "least"), (rf"{lead}(?P<n>{_NUM}) (?:or fewer|or less|or under|or shorter){unit}", "most"),
         (rf"{lead}(?:at least|no (?:less|fewer) than|a minimum of) (?P<n>{_NUM}){unit}", "least"), (rf"{lead}(?:at most|no more than|up to|a maximum of) (?P<n>{_NUM}){unit}", "most"),
         (rf"{lead}(?:{_OVER}) (?P<n>{_NUM}){unit}", "over"), (rf"{lead}(?:{_UNDER}) (?P<n>{_NUM}){unit}", "under"),
@@ -190,13 +203,37 @@ def _any_of(words: Iterable[str]) -> str:
     return "(?:" + "|".join(sorted((re.escape(w).replace(r"\ ", " ") for w in words), key=len, reverse=True)) + ")"
 
 
+#: The ways of asking for days written on, each said as "how many [missed|listed|whole|share] days did i write".
+_WROTE = (r"(?:write|wrote|written|writing|journal(?:ed|led|ing|ling)?|(?:take|took|taken|taking|make|made|making|add|added|adding|log|logged|jot down|jotted down)"
+          r"(?: down)? (?:a note|notes?|anything|something)(?: down)?)(?: (?:a note|notes|anything|something))?(?: on)?")
+_DAYS_HEADS = tuple((re.compile(pattern), said) for pattern, said in (
+    (r"^(?:can you |please )?(?:(?:tell|show) me )?(?:(?:the )?number of|count(?: up)?(?: the)?) (?:different )?days\b", "how many days"),
+    (r"^days (?=(?:that )?i )", "how many days "),
+    (r"^(?:and )?(?:which|what) days(?: (?:were|are) (?:those|they)| was that)?$", "and how many listed days did i write"),
+    (r"^(?:on )?(?:which|what) days (?=(?:did|have|was) i\b)", "how many listed days "),
+    (r"\bdays ((?:did|have) i) not\b", r"missed days \1"),
+    (rf"^(?:did|have) i {_WROTE} (?P<when>.*?)\b(?:every|each)(?: single)? day\b", r"how many whole days did i write \g<when>"),
+    (r"^(?:what |how much of )?(?:the )?(?:percentage|percent|share|proportion|fraction) of (?:the )?days\b", "how many share days"),
+))
+
+
+def _days_written(text: str) -> str:
+    """ "Count the days I wrote in May", "which days did I journal": in the one way the reader knows."""
+    for pattern, said in _DAYS_HEADS:
+        text = pattern.sub(said, text)
+    if re.match(r"(?:on )?how many (?:\w+ )?days\b", text):
+        text = re.sub(rf"\b(?:(?:did|have|was) i|i (?:have |was )?)(?: {_WROTE})\b", "did i write", text)
+    return " ".join(text.split())
+
+
 def plain(question: str) -> str:
     """The question in the words the reader knows: lower case, contractions written out, no closing marks."""
     text = " ".join((question or "").lower().split())
     for pattern, said in _SAME:
         text = re.sub(pattern, said, text)
     text = re.sub(r"[?!;]+", " ", text)
-    return " ".join(re.sub(r"(?<![.,])[.,]+(?=\s|$)", " ,", text).strip(" ,.").split())
+    text = " ".join(re.sub(r"(?<![.,])[.,]+(?=\s|$)", " ,", text).strip(" ,.").split())
+    return _days_written(text) if "day" in text else text
 
 
 @dataclass
@@ -860,8 +897,12 @@ class _Reading:
     def _figures(self) -> None:
         """What the figure is: rows counted, a measure added up or averaged, or one kept from the noun ("how long")."""
         plan = self.plan
-        if self.words.take(r"(?:on )?how many (?:different |separate |distinct )?days(?! (?:since|until|till|left|ago|to|between|away|is|was|of))(?: (?:did|have|do))?(?: i)?(?: have)?") and re.search(rf"\b(?:{_VERBS['created_at']})\b", self.asked):
-            self.plan = replace(plan, agg="days")
+        writing = re.search(rf"\b(?:{_VERBS['created_at']}|{_HOLDING} (?:a )?notes?)\b", self.asked)
+        if writing and (days := self.words.take(_DAYS_ASKED)):
+            #: "... days have notes", "... did i add a note": the notes the days are of, not words of their own.
+            self.words.take(rf"{_HOLDING}(?: a)?(?: notes?)?|(?:a )?(?:notes?|something|anything)")
+            which = days["which"]
+            self.plan = replace(plan, agg="days", tells=(which,) if which else ())
             return
         if plan.agg in ("average", "median"):
             one = self._measured()
@@ -925,13 +966,31 @@ def _language(word: str) -> str:
 # --- which kind, and is it one of these at all
 _PEOPLE = re.compile(r"\b(?:who|whose|whom|anyone|people|person|somebody|someone)\b")
 
+#: "Make flashcards", "show me how to make flashcards": a set to be made or studied, and none to be counted.
+_TO_BE_MADE = re.compile(r"^\W*(?:(?:can you|could you|please) )?(?:make|create|generate|write|build|study|start)\b|\bhow (?:do i|to|can i)\b")
+_NAMED_IN_NOTES = re.compile(r"\b(?:my|the) notes\b|\bmention")
+
+
+#: "What did I write about revision": the word after "about" is the subject of the notes, not a kind of thing kept.
+_SUBJECT = re.compile(r"(\b(?:write|wrote|written|jot(?:ted)?(?: down)?|say|said|notes?|anything|something|know) about )((?:flash |review )?\w+)")
+
+
+def _words_of(kind: Kind, text: str) -> list[str]:
+    """The words that name this kind in this question, none where it cannot be the one asked of."""
+    if kind.key == "flashcard" and _TO_BE_MADE.search(text):
+        return []
+    #: "People" are a contact's unless the notes are what is asked of: "how many people are in my notes".
+    parts = kind.parts if kind.key != "entity" or _NAMED_IN_NOTES.search(text) else ()
+    return [*kind.called, *(w for p in parts for w in p.called)]
+
 
 def _kinds_said(text: str) -> list[tuple[int, str]]:
     """The kinds whose noun is said, in the order they are."""
     found = []
+    text = _SUBJECT.sub(lambda hit: hit[0] if hit[2] in ("my", "the", "our") else hit[1] + "_" * len(hit[2]), text)
     for at, kind in enumerate(KINDS.values()):
-        words = [*kind.called, *(w for p in kind.parts for w in p.called)]
-        if hit := _word(_any_of(words)).search(text):
+        words = _words_of(kind, text)
+        if words and (hit := _word(_any_of(words)).search(text)):
             found.append((hit.start() * 100 + at, kind.key))
     if re.search(r"\bfiles?\b", text):
         found.append((99_999, "document"))

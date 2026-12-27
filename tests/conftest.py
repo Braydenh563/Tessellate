@@ -6,27 +6,25 @@ real database, and singletons are rebuilt between tests.
 
 from __future__ import annotations
 
+import importlib
 import os
 import re
-import importlib
-from contextvars import Context, ContextVar
 import shutil
 import sys
 import tempfile
 import traceback
 import warnings
-from pathlib import Path
+from contextvars import Context, ContextVar
 from datetime import date
+from pathlib import Path
 
 import pytest
-
-from tests import _own_data
 from fastapi.testclient import TestClient
 
 from tessellate.ai import model_manager, spelling, wiring
 from tessellate.core import crypto, deps, extras, jobs, selfcheck, taskhistory, vault
 from tessellate.core.database_manager import DatabaseManager
-from tests import _no_model_server, _one_copy, _test_map
+from tests import _no_model_server, _one_copy, _own_data, _test_map
 from tests._surface_assets import inline_surfaces
 
 assert os.environ["TESSELLATE_DATA_DIR"] == _own_data.FOLDER, "`_own_data` comes before the app: it reads its data folder at import"
@@ -110,6 +108,16 @@ _share_route_dependants()
 # to simulate its own copy (the CI profile of 1109: up to four runs of one hour). The controller makes one folder, the
 # workers inherit the variable, and `tests/overlay_sim_1670.disk_memo` computes each hour once and shares it.
 
+@pytest.hookimpl(optionalhook=True)
+def pytest_xdist_make_scheduler(config, log):
+    """`-n`'s default sharing, with each browser module on one worker (tests/_live_files.py)."""
+    if config.getoption("dist") != "load":
+        return None
+    from tests._live_files import LiveFilesTogether
+
+    return LiveFilesTogether(config, log)
+
+
 def pytest_addoption(parser):
     parser.addoption("--shard", default=None, help="i/n: run only the test files of leg i of n (tests/_shard.py), for parallel CI legs")
     parser.addoption("--named-files", action="append", default=None, help="filled in by _one_scan: the test files the command line named")
@@ -189,7 +197,8 @@ def pytest_collection_modifyitems(config, items):
 def pytest_configure(config):
     _one_scan(config)
     #: The workers read the command line again, not the option changed here, so they are told through the environment.
-    if os.environ.get("PYTEST_XDIST_WORKER"):
+    #: By `workerinput`, not the environment: a pytest that a test starts inherits a worker's name and is not one.
+    if hasattr(config, "workerinput"):
         config.option.loadgroup = config.option.loadgroup or "TESSELLATE_LOADGROUP" in os.environ
     elif getattr(config.option, "dist", "no") == "load":
         config.option.dist = "loadgroup"
@@ -467,19 +476,31 @@ def session(app_state):
     s.close()
 
 
+def _started_app():
+    """`create_app()`, with the Tidy badge's warm-up over: it reads the notebook on its own thread, and a test that
+    counts scans or lists what runs would pass or fail on which came first."""
+    from tessellate.api.app import create_app
+    from tessellate.core import jobs
+
+    app = create_app()
+    for job in jobs._seated("thread"):
+        if job.name == "tidy-warmup" and job.thread is not None:
+            job.thread.join(10)
+    return app
+
+
 @pytest.fixture()
 def client(app_state):
     """TestClient with ALL AI unavailable, proves capture and keyword
     search work with zero AI, and keeps results identical whether or not
     the developer happens to have Ollama running."""
-    from tessellate.api.app import create_app
     from tests.fakes import FakeEmbeddingService, FakeOllama
 
     deps.override_ai(
         ollama=FakeOllama(running=False),
         embeddings=FakeEmbeddingService(available=False),
     )
-    return TestClient(create_app())
+    return TestClient(_started_app())
 
 
 @pytest.fixture()
@@ -507,9 +528,7 @@ def ai_client(app_state, fake_ollama, fake_embeddings):
     The categories the fake model names exist already: since L-general-600 a name the notebook
     lacks is a chip, never a write, so a test of "the model files it" starts from a notebook
     that has the category."""
-    from tessellate.api.app import create_app
-
-    client = TestClient(create_app())
+    client = TestClient(_started_app())
     for name in ("Dad Jokes", "Shopping", "Sport Results", "Misc"):
         client.post("/categories", json={"name": name})
     return client
@@ -878,3 +897,12 @@ def open_vault(session):
     session.commit()
     yield
     vault.close()
+
+
+def pytest_runtest_logfinish(nodeid, location):
+    """Drop what each model remembers about the finished test's engine (tests/test_engine_memory.py): a long worker
+    held every engine it had opened, 908 MB against 660 MB over 1,600 tests."""
+    from tessellate.core.database import Base
+
+    for mapper in Base.registry.mappers:
+        mapper.__dict__.pop("_compiled_cache", None)

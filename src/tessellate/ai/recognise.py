@@ -33,7 +33,7 @@ from tessellate.core.lazyre import lazy_compile
 from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta
 
-from tessellate.ai.recognise_units import COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN_TEXT, SUM_OF_MONEY, bare_prices, sum_of, counted_noun, SPACED_CAPITALS, CURRENCY_NAMES, UNITS, WRITTEN_SHAPES
+from tessellate.ai.recognise_units import COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN_TEXT, SUM_OF_MONEY, bare_prices, worded_money, sum_of, counted_noun, SPACED_CAPITALS, CURRENCY_NAMES, UNITS, WRITTEN_SHAPES
 from tessellate.ai.recognise_around import only_window_leftover
 from tessellate.ai.recognise_days import _SPOKEN_HOURS, _WORD_MINUTES, _spoken_clock, _word_clock, _word_clock_ok, ahead, counted_days, dotted_clocks, in_part, parts_alone, said_half, small_hours, window_opens, with_weekday
 from tessellate.ai.recognise_holidays import with_holiday_year
@@ -96,7 +96,7 @@ from tessellate.ai.recognise_windows import (
     without_ahead_words,
     without_windows,
 )
-from tessellate.core.calendar_words import ISO_DATE, MONTHS, MONTH_ALT_LOWER, ORDINALS, WEEKDAYS, WEEKDAY_ALT, WEEKDAY_ALT_LOWER, WEEKDAY_NUMBERS, day_said, usual_clock, localised_days, reads_month_first
+from tessellate.core.calendar_words import ISO_DATE, MONTHS, MONTH_ALT_LOWER, ORDINALS, WEEKDAYS, WEEKDAY_ALT, WEEKDAY_ALT_LOWER, WEEKDAY_NUMBERS, day_said, usual_clock, localised_days, reads_month_first, without_link_names
 
 #: Re-exported for callers that read these as `recognise.NAME`.
 __all__ = [
@@ -384,6 +384,12 @@ def _nearest_year(month: int, day: int, now: datetime) -> date | None:
 _RELATIVE_DAYS = (("day after tomorrow", 2), ("tomorrow", 1), ("today", 0), ("tonight", 0), ("yesterday", -1))
 
 
+def says_today(text: str) -> bool:
+    """Whether a text calls something today's ("today", "tonight")."""
+    low = (text or "").lower()
+    return any(word in low for word, offset in _RELATIVE_DAYS if offset == 0)
+
+
 def days_named(text: str, now: datetime) -> set[date]:
     """The days a text names: its stated dates (a year-less one in the year
     nearest `now`), "today", "tomorrow", "yesterday", and each weekday word
@@ -429,7 +435,9 @@ _NO_DATE = lazy_compile(
 
 
 def _without_no_date(text: str) -> str:
-    """`text` with each such day blanked to a word of the same length, so every offset stays."""
+    """`text` with each such day, and each link's name (`without_link_names`), blanked to a word of the same
+    length, so every offset stays."""
+    text = without_link_names(text)
     if not ("9999" in text or "000" in text):
         return text
     return _NO_DATE.sub(lambda m: "x" * len(m[0]), text)
@@ -960,8 +968,9 @@ _SOURCES: dict[str, object] = {
     "phone": r"(?<![\w+])(?:\+\d{8,15}(?![\w])|(?:\+\d{1,3}[ .-]?)?(?:\(\d{1,5}\)[ .-]?)?\d{2,8}(?:[ .-]\d{2,8}){0,4}(?![\w]))",
     "tag": r"(?<![\w&#/])#([a-z][\w-]{0,40})",
     "at_person": r"(?<![\w.@])@([a-z][\w-]{0,30})",
-    "person": r"\b(?:(?i:with|call|ring|meet|email|text|ask|tell|phone|message|thank)|(?:Dr|Mr|Mrs|Ms|Miss|Mx|Prof|Professor)\.?)\s+(?!(?:Dr|Mr|Mrs|Ms|Miss|Mx|Prof|Professor)\b)([A-Z][a-z]+(?: [A-Z][a-z]+)?)\b",
-    "place": r"\b(?i:in|to|at|from|near|visit|visiting)\s+(?:the\s+)?([A-Z][\w'-]+(?: [A-Z][\w'-]+){0,2})",
+    #: On one line: "# Site visit" above "Met Tom Hadley" is a heading and a sentence, never a visit to "Met Tom Hadley".
+    "person": r"\b(?:(?i:with|call|ring|meet|email|text|ask|tell|phone|message|thank)|(?:Dr|Mr|Mrs|Ms|Miss|Mx|Prof|Professor)\.?)[^\S\n]+(?!(?:Dr|Mr|Mrs|Ms|Miss|Mx|Prof|Professor)\b)([A-Z][a-z]+(?: [A-Z][a-z]+)?)\b",
+    "place": r"\b(?i:in|to|at|from|near|visit|visiting)[^\S\n]+(?:the[^\S\n]+)?([A-Z][\w'-]+(?: [A-Z][\w'-]+){0,2})",
     "nth_in_month": _NTH_IN_MONTH,
     #: An early alert: "1 day before", "an hour before", "the day before".
     "alert": (
@@ -1896,6 +1905,7 @@ def measures(text: str) -> list[Measure]:
     is (money, 86.0, "$", offset), "$1.5k" is 1500 and "£3m" three million."""
     raw = text or ""
     found = [Measure("money", sum_of(*m.groups()), m.group(1), m.start(), m.end()) for m in SUM_OF_MONEY.finditer(raw)]
+    found += [Measure("money", value, sign, start, end) for sign, value, start, end in worded_money(raw)]
     for m in _rx("quantity").finditer(raw.lower()):
         name, glued, written = m.group(3), not m.group(2), raw[m.start(3):m.end(3)]
         if name in NOT_IN_TEXT or name in CURRENCY_NAMES or (name in GLUED_ONLY and not glued and written not in SPACED_CAPITALS):
@@ -1929,6 +1939,14 @@ def amount_minutes(amount: str, unit: str) -> int:
     n = 0.5 if word.startswith("half") else 1.0 if word in ("a", "an", "one") else float(word)
     per = 1440 if unit.lower().startswith("d") else 60 if unit.lower().startswith("h") else 1
     return round(n * per)
+
+
+#: "2027", "this year", "today": which year is meant is said. "3 May" leaves it open.
+_WHICH_YEAR = lazy_compile(r"\b(?:19|20)\d\d\b|\b(?:this|last|next) year\b|\b(?:today|tomorrow|yesterday|tonight)\b", re.I)
+
+
+def says_which_year(text: str) -> bool:
+    return bool(_WHICH_YEAR.search(text))
 
 
 _NAMES_A_TIME = lazy_compile(r"\b(?:week|day|today|tomorrow|weekend|month|morning|afternoon|evening|tonight|" + WEEKDAY_ALT_LOWER + r")\b", re.I)

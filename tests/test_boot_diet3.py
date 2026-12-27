@@ -310,7 +310,7 @@ def test_a_deep_link_paints_through_its_target_until_the_card_exists():
 def test_a_file_that_never_arrives_says_so_instead_of_leaving_a_blank_list():
     for name, needle in (
         ("notes-list.js", 'lazyLoadFailed("Notes")'),
-        ("phone-gestures.js", 'ensureModule("entryCard").then((ok) => (ok && window.entryItem ? openNotePage(entry, returnFocus) : lazyLoadFailed('),
+        ("phone-gestures.js", 'ensureModule("entryCard").then((ok) => (ok && window.entryItem ? openNotePage(entry, returnFocus, via) : lazyLoadFailed('),
         ("documents-embeds.js", 'ensureModule("entryCard").then((ok) => (ok && window.entryItem ? list.appendChild(entryItem(target.entry)) : lazyLoadFailed('),
     ):
         pieces = (name, "notes-list-view.js", "notes-list-load.js") if name == "notes-list.js" else (name,)

@@ -33,7 +33,8 @@ def _text(client, note):
 def test_two_ticks_on_one_note_both_land(client, said):
     note = client.post("/entries", json={"content": HOME}).json()["id"]
     card, line = _ask(client, said)
-    assert card and len(card["steps"]) == 1, (said, line)
+    #: A step a job, each found in the note as it is when it runs, so neither puts back the other's box.
+    assert card and [s["name"] for s in card["steps"]] == ["mark_job", "mark_job"], (said, line)
     assert _text(client, note) == "# Home\n\n- [x] email landlord\n- [x] call plumber\n- [ ] water plants"
     assert "“email landlord” and “call plumber” done" in card["label"]
 

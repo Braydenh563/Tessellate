@@ -14,8 +14,10 @@ const header = (page, name) => page.evaluate((n) => {
   return b && !b.hidden ? b.textContent : null;
 }, name);
 const press = async (page, selector) => { await page.click(selector); await wait(page, 700); };
-const read = (page) => page.evaluate(() => {
+const read = (page) => page.evaluate(async () => {
   const o = document.querySelector('.confirm-overlay');
+  //: The card grows in: its place is read once it stands.
+  await Promise.all((o?.getAnimations({ subtree: true }) || []).map((a) => a.finished.catch(() => {})));
   const toast = [...document.querySelectorAll('.toast')].pop()?.textContent || '';
   if (!o) return { dialog: null, toast };
   const card = o.querySelector('.confirm-card').getBoundingClientRect();

@@ -18,6 +18,7 @@ from pathlib import Path
 import pytest
 from tests._browsers import browser_run
 
+
 ROOT = Path(__file__).resolve().parents[1]
 QUIET = ("turning", "moon", "faces", "leaf", "windows", "year")
 PLACES = ("home", "sky", "meadow", "pond")
@@ -145,11 +146,12 @@ def test_a_place_is_drawn_in_a_thread_of_its_own(live: dict) -> None:
         one = seen[name]
         assert one["seen"] and one["moves"] and one["threads"] == 1 and one["drawn"], (name, one)
         assert one["load"] < 0.3, (name, one)
+        assert one["canvases"] == 1, "a second canvas the window's size doubles what the card does for every frame"
     assert seen["blur"] == [True, True]  # it rests while the window is not looked at, and goes on after
     assert seen["sizes"] and all(told == [[1200, 800]] for told in seen["sizes"]), seen["sizes"]  # by thread
     assert seen["sizedThreads"] == 1  # and the one before it has gone
     assert seen["stopped"] == 0
-    assert seen["without"] == [True, 0]
+    assert seen["without"] == [True, 0, 1]
 
 
 def test_a_change_shows_each_once_before_any_again(live: dict) -> None:

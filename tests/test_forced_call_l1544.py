@@ -75,3 +75,47 @@ def test_the_schema_is_one_shape_per_tool_with_its_own_parameters():
     schema = forced_call.call_schema(TOOLS)
     assert [s["properties"]["name"] for s in schema["anyOf"]] == [{"const": "web_search"}, {"const": "read_url"}]
     assert schema["anyOf"][0]["properties"]["arguments"]["required"] == ["query"]
+
+
+def _prose_stream(read: list, pieces: int, piece: str = "Here is all I know about Lisbon, at length. "):
+    """A reply of `pieces` chunks that notes how many were read."""
+    def lines():
+        for n in range(pieces):
+            read.append(n)
+            yield sse({"choices": [{"delta": {"content": piece}}]})[0]
+        yield "data: [DONE]"
+    return lines()
+
+
+def test_a_forced_round_s_prose_is_cut_short_not_waited_for(app_state, openai_client, capture_post):
+    """2026-12-26, a real 1.5B told to tag two notes: 2,048 tokens of prose nobody saw, 235 s, then the schema ask. The
+    agent's reply cap reads what is shown, and a forced round shows nothing."""
+    read: list[int] = []
+    call = json.dumps({"name": "web_search", "arguments": {"query": "Lisbon"}})
+    capture_post.queue.extend([FakeResponse(lines=_prose_stream(read, 400)), _schema_answer(call)])
+    events = _run(openai_client)
+    assert len(read) < 12
+    assert [c["name"] for c in events[-1]["final"]["tool_calls"]] == ["web_search"]
+    assert not [e for e in events if "content_delta" in e]
+
+
+def test_a_sentence_before_the_call_is_not_cut(app_state, openai_client, capture_post):
+    frames = [{"choices": [{"delta": {"content": "I will search the web for the population of Lisbon now. "}}]},
+              {"choices": [{"delta": {"tool_calls": [{"index": 0, "id": "a", "function": {"name": "web_search", "arguments": '{"query": "Lisbon"}'}}]}}]}]
+    capture_post.queue.append(FakeResponse(lines=sse(*frames)))
+    assert [c["name"] for c in _run(openai_client)[-1]["final"]["tool_calls"]] == ["web_search"]
+    assert len(capture_post.sent) == 1
+
+
+def test_a_server_without_schemas_still_gives_its_whole_answer(app_state, openai_client, capture_post):
+    """The cut reply is not shown as the answer: the round is asked again unforced, and the next forced one is let run."""
+    whole = "Lisbon has about 550,000 people. " * 12
+    long = {"choices": [{"delta": {"content": whole}}]}
+    capture_post.queue.extend([FakeResponse(lines=_prose_stream([], 40)), FakeResponse(status=400, text="unsupported"), FakeResponse(lines=sse(long))])
+    events = _run(openai_client)
+    assert "".join(e.get("content_delta", "") for e in events) == whole
+    assert "tool_choice" not in capture_post.sent[2]["json"]
+    read: list[int] = []
+    capture_post.queue.extend([FakeResponse(lines=_prose_stream(read, 40)), FakeResponse(status=400, text="unsupported")])
+    _run(openai_client)
+    assert len(read) == 40

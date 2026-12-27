@@ -10,6 +10,7 @@ in localStorage until Save or Cancel, and the next start offers it back once.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -49,6 +50,8 @@ def _offer(kept: dict | None, note_content: str, api_error: str | None = None) -
     parts = [
         _function(source, "function keepNoteEditLocally(draft, now = false) {"),
         _function(source, "function forgetNoteEditLocally() {"),
+        re.search(r"(?m)^ *const keptName = .+$", source).group(0),
+        re.search(r"(?m)^ *const keptLabel = .+$", source).group(0),
         _function(source, "async function offerKeptNoteEdit() {"),
     ]
     script = (
@@ -71,6 +74,7 @@ async function apiJson() {
 }
 function withTitle(content, title) { return title ? `# ${title}\\n\\n${content}` : content; }
 function clipText(t) { return t; }
+function noteNamePlain(t) { return t; }
 function notePreviewText(t) { return t; }
 """
         + f"const NOTE_CONTENT = {json.dumps(note_content)};\n"
@@ -117,8 +121,15 @@ def test_an_unreachable_server_keeps_the_edit_too():
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
-def test_a_note_that_is_gone_lets_the_edit_go():
-    out = _offer(KEPT, "x", api_error=json.dumps({"status": 404}))
+def test_a_note_that_is_gone_still_offers_its_words():
+    # Purged for good, the typed words are the only copy: they were dropped, and are now offered as a new note.
+    out = _offer({"id": 4, "title": "Bike", "content": "the lock code is 2210"}, "x", api_error=json.dumps({"status": 404}))
+    assert out == {"toasts": [["Your unsaved changes to “Bike” were kept.", "Save as a new note"]], "kept": True, "waiting": False}, out
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_note_that_is_gone_with_no_words_kept_lets_the_edit_go():
+    out = _offer({"id": 4, "title": "", "content": ""}, "x", api_error=json.dumps({"status": 404}))
     assert out == {"toasts": [], "kept": False, "waiting": False}, out
 
 

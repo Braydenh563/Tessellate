@@ -40,6 +40,16 @@
     appName.refresh();
   });
 
+  //: **The press is answered, then the page is restyled** (L-general-8555): every size is in rem, so these
+  //: restyle all of it (about a second at 4x CPU, 2,000 notes), and the choice just made waited behind that.
+  //: A task after the frame, not the next frame's callback: a restyle forced inside one cost 1.7 times as much.
+  function applyAfterPress() {
+    afterFrames(() => setTimeout(() => {
+      applyAppearance();
+      renderAppearance();
+    }), 1);
+  }
+
   // Wave O: expanded appearance controls.
   onSurface("settings-appearance", () => {
     for (const b of document.querySelectorAll("#theme-seg button")) {
@@ -51,28 +61,25 @@
     for (const b of document.querySelectorAll("#fontsize-seg button")) {
       b.addEventListener("click", () => {
         prefs.set("fontsize", b.dataset.fontsize);
-        applyAppearance();
-        renderAppearance();
+        for (const other of b.parentElement.querySelectorAll("button")) setActiveChoice(other, other === b);
+        applyAfterPress();
       });
     }
   });
   wire("font-seg").addEventListener("change", (e) => {
     prefs.set("font", e.target.value);
-    applyAppearance();
-    renderAppearance();
+    applyAfterPress();
   });
   wire("density-seg").addEventListener("change", (e) => {
     //: Auto is no choice at all: the window's height decides.
     if (e.target.value === "auto") prefs.remove("density");
     else prefs.set("density", e.target.value);
-    applyAppearance();
-    renderAppearance();
+    applyAfterPress();
   });
   for (const key of ["read-leading", "read-measure", "note-font", "code-font"]) {
     wire(key).addEventListener("change", (e) => {
       prefs.set(key, e.target.value);
-      applyAppearance();
-      renderAppearance();
+      applyAfterPress();
     });
   }
   wire("perf-mode").addEventListener("change", (e) => {
@@ -234,8 +241,26 @@
     clearTimeout(holdPlace.late);
     holdPlace.late = setTimeout(settle, 400);
   }
+  //: A look no `/preferences` answer reports (this device's own, or one that is not a theme's): compared around each
+  //: press on a row, for the same toast and Undo every other look has.
+  function noteOwnLooks(event) {
+    if (!event.target.closest?.(":is(.setting-row, .setting-check)")) return;
+    const rows = paintSettingRow.looks.map((row) => row.key).filter((key) => !LOOK_KEYS.includes(key));
+    const keys = [...new Set([...rows, "zoom", "avatar-buddy-size", "avatar-buddy-motion", "avatar-buddy-rest", "avatar-buddy-actions"])];
+    const before = keys.map((key) => prefs.get(key, null));
+    const look = Object.fromEntries(LOOK_KEYS.map((key) => [key, prefs.get(key, null)]));
+    setTimeout(() => {
+      const changes = keys.map((key, at) => ({ key, old: before[at], new: prefs.get(key, null) })).filter((c) => c.old !== c.new);
+      //: What the same press moved in a theme's look too (Motion off stills the background) goes in the one Undo.
+      if (changes.length) LOOK_KEYS.forEach((key) => prefs.get(key, null) !== look[key] && changes.push({ key, old: look[key], new: prefs.get(key, null) }));
+      if (changes.length) ensureModule("settingsData").then(() => settingsPrefsSeen.onDevice(changes));
+    });
+  }
   //: On the page, not on a pane: the Appearance panel takes the same rows out of the Settings window.
-  for (const type of ["click", "input", "change"]) document.addEventListener(type, holdPlace, true);
+  for (const type of ["click", "input", "change"]) {
+    document.addEventListener(type, holdPlace, true);
+    document.addEventListener(type, noteOwnLooks, true);
+  }
   onSurface("settings-appearance", () => {
     $("glass-looks").addEventListener("click", (event) => {
       const name = event.target.closest("button")?.dataset.glassLook;

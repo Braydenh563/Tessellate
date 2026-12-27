@@ -38,7 +38,12 @@ def test_a_checklist_is_read_out_as_items_not_boxes(answers):
 
 
 def test_the_notes_words_are_quoted_with_curly_marks_and_said_to_you(answers):
-    text = answers["what did I write about the kitchen"]
+    text = answers["what did I write yesterday"]
     assert "“" in text and '"' not in text.replace('"]', ""), text
     assert text.count("You ") + text.count("Your ") >= 2, text
     assert not re.search(r"\b(I|my|me)\b", re.sub(r"“[^”]*”", "", text)), text
+
+
+def test_a_table_told_in_a_sentence_has_no_bars(answers):
+    text = answers["what did I write about the kitchen"]
+    assert "Marek £7,200, BuildRight £9,100" in text and "|" not in text, text

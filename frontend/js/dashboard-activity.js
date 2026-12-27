@@ -245,7 +245,7 @@ async function renderDocumentsWidget(body) {
   const ul = document.createElement("ul");
   ul.className = "dash-list";
   for (const doc of docs.slice(0, 6)) {
-    const words = doc.words ? `${doc.words.toLocaleString()} word${doc.words === 1 ? "" : "s"}` : "Empty";
+    const words = doc.words ? nounCount(doc.words, "word") : doc.holds || "Empty";
     dashActionRow(ul, {
       title: doc.title || "Untitled document",
       obj: `document:${doc.id}`,
@@ -474,24 +474,50 @@ async function renderPaceWidget(body) {
   body.append(headline, dashDayBars(days.rows, "word", "Words written each day"), caption, dashStatsButton("pace-statistics"));
 }
 
-//: After the app has painted: the agent log stream, then the wheel-scroll wiring
-//: (the strips built at run time, the Library sub-tabs and editor toolbars, are in
-//: the DOM by then; idempotent per element, `data-wheel-x`). Then recordings a
-//: killed tab left: the server finishes them at each start and meetings.js says
-//: so once. Hooked here, not in agent-activity.js: that file is wrapped whole and
-//: a `window.startApp =` there is a second owner of app.js's global (audit 1028 S66);
-//: app.js and the files up to agent-activity.js sit under a gzip total (tests/test_static_compression.py).
-const startAppBeforeRecover = window.startApp;
-window.startApp = async function () {
-  if (startAppBeforeRecover) await startAppBeforeRecover.apply(this, arguments);
-  wireHorizontalWheelScrolling();
-  //: Not beside the first page: they held it back, and the write emptied what it had asked for (`pageAhead`).
-  pageArrives.after(() => {
-    streamAgentLogs();
-    apiJson("/recordings/recover", { method: "POST", silent: true }).then((r) => r.length && ensureModule("meetings").then(() => noteRecoveredRecordings(r))).catch(() => {});
-  });
-  window.dispatchEvent(new Event("app-started"));
-};
+(() => {
+  //: The log lines the activity monitor shows (`appendAgentLog`), read as they are written; a dropped stream is asked for again.
+  let agentLogStreamStarted = false;
+  async function streamAgentLogs() {
+    if (agentLogStreamStarted) return;
+    agentLogStreamStarted = true;
+    let cursor = 0;
+    while (true) {
+      try {
+        await ensureModule("ndjson");
+        // `api.stream` (F5), silent: a 401 or a refusal throws into the wait
+        // below without the lock screen, as the hand-rolled fetch did.
+        const response = await api.stream(`/logs/stream?after=${cursor}`, { silent: true });
+
+        await api.ndjson(response, (msg) => {
+          if (msg.cursor) cursor = msg.cursor;
+          if (msg.type === "open") cursor = msg.latest || cursor;
+          else if (msg.type === "record") appendAgentLog(msg.record);
+        }, { label: "Activity stream" });
+      } catch (e) {
+        await new Promise(r => setTimeout(r, 5000));
+      }
+    }
+  }
+
+  //: After the app has painted: the agent log stream, then the wheel-scroll wiring
+  //: (the strips built at run time, the Library sub-tabs and editor toolbars, are in
+  //: the DOM by then; idempotent per element, `data-wheel-x`). Then recordings a
+  //: killed tab left: the server finishes them at each start and meetings.js says
+  //: so once. Hooked here, not in agent-activity.js: that file is wrapped whole and
+  //: a `window.startApp =` there is a second owner of app.js's global (audit 1028 S66);
+  //: app.js and the files up to agent-activity.js sit under a gzip total (tests/test_static_compression.py).
+  const startAppBeforeRecover = window.startApp;
+  window.startApp = async function () {
+    if (startAppBeforeRecover) await startAppBeforeRecover.apply(this, arguments);
+    wireHorizontalWheelScrolling();
+    //: Not beside the first page: they held it back, and the write emptied what it had asked for (`pageAhead`).
+    pageArrives.after(() => {
+      streamAgentLogs();
+      apiJson("/recordings/recover", { method: "POST", silent: true }).then((r) => r.length && ensureModule("meetings").then(() => noteRecoveredRecordings(r))).catch(() => {});
+    });
+    window.dispatchEvent(new Event("app-started"));
+  };
+})();
 
 //: The grid once the draw that is filling it has taken its veil down (its settle reads `dashSettled`, which a refresh
 //: in place moves); null when the person has left the page, which is then drawn afresh on their return.

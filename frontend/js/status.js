@@ -42,13 +42,6 @@ function announcedReminders() {
   }
 }
 
-function rememberAnnounced(ids) {
-  // Bounded, and trimmed from the front: without a cap this grows forever in a
-  // notebook that has been used for years.
-  const kept = [...announcedReminders(), ...ids].slice(-200);
-  prefs.set(ANNOUNCED_KEY, JSON.stringify(kept));
-}
-
 // --- the notifications centre (§36E) ----------------------------------------
 //
 // Tessellate already *produces* all of these events (a reminder comes due, a
@@ -464,11 +457,6 @@ function paintTitle() {
   document.title = pageTitle.count > 0 ? `(${pageTitle.count}) ${base}` : base;
 }
 
-function setTitleCount(count) {
-  pageTitle.count = count;
-  paintTitle();
-}
-
 function setTitleView(view) {
   pageTitle.view = String(view || "").trim();
   paintTitle();
@@ -550,7 +538,8 @@ function paintReminderList(all) {
   const due = all.filter((r) => !r.done && reminderDueText.rings(r) <= Date.now());
   armReminderTimer(all);
   updateReminderBadge(all);
-  setTitleCount(due.length);
+  pageTitle.count = due.length;
+  paintTitle();
   return due;
 }
 
@@ -616,7 +605,8 @@ async function checkDueReminders() {
   const quiet = presetDate.quietEnd();
   const fresh = [...due.filter((r) => !already.has(r.id)), ...early].filter((r) => !quiet || r.kind === "alarm" || r.text === "Alarm").map((r) => ({ ...r, ...r.notice }));
   if (!fresh.length) return;
-  rememberAnnounced(fresh.map((r) => r.id));
+  //: Trimmed from the front: without a cap it grows for as long as the notebook is used.
+  prefs.set(ANNOUNCED_KEY, JSON.stringify([...announcedReminders(), ...fresh.map((r) => r.id)].slice(-200)));
   playReminderChime();
   //: The companion holds up a small bell (avatars.js).
   if (typeof nameMarkBuddyCue === "function") nameMarkBuddyCue("bell");
@@ -938,14 +928,16 @@ function dismissToast(note) {
 
 //: A toast holds while pointed at or focused, then gets its whole life again
 //: (audit 1028 S19, WCAG 2.2.1). A held one keeps its timer id: unset is sticky.
+//: **Pointed at is a pointer that moved onto it or pressed it**: a toast that rose under a still pointer was held for
+//: minutes over a card's menu button (a tester on a phone). A lifted finger leaves :hover behind, so it holds nothing.
 function toastHold(event, on) {
   const note = event.target.closest?.(".toast");
   if (!note?.toastTimer || note.classList.contains("is-leaving")) return;
   if (!on && note.contains(event.relatedTarget)) return;
   clearTimeout(note.toastTimer);
-  if (!on && !note.matches(":hover, :focus-within")) note.toastTimer = setTimeout(() => dismissToast(note), note.toastLife || TOAST_LIFE_MS);
+  if (!on && !note.matches(event.pointerType === "touch" ? ":focus-within" : ":hover, :focus-within")) note.toastTimer = setTimeout(() => dismissToast(note), note.toastLife || TOAST_LIFE_MS);
 }
-for (const [kind, on] of [["pointerover", true], ["pointerout", false], ["focusin", true], ["focusout", false]]) {
+for (const [kind, on] of [["pointermove", true], ["pointerdown", true], ["pointerout", false], ["focusin", true], ["focusout", false]]) {
   document.addEventListener(kind, (event) => toastHold(event, on));
 }
 
@@ -1008,7 +1000,7 @@ function toastYield(target = document.activeElement) {
   const box = $("toast-box");
   const bare = (el) => !el || el === document.body;
   //: Nothing focused: the open sheet is still where the work is. On CI the focus never reached the import preview, so the box was never measured (E2E import, 2026-11-02: no class at all).
-  if (!target || target === document.body) target = [...document.querySelectorAll("[data-sheet][role=dialog]")].pop() || target;
+  if (bare(target)) target = [...document.querySelectorAll("[data-sheet][role=dialog]")].pop() || target;
   if (bare(target)) target = [...document.querySelectorAll(".modal-overlay[role=dialog][aria-modal=true]:not(#settings-modal)")].pop() || target;
   //: Focus on a row of an open menu stands for the whole menu: the first row takes the focus, and a note's Undo toast sat on the menu's last row, Move to bin (E2E notes, 2026-12-20).
   target = target?.closest?.(".action-menu:not(.hidden), .note-picker-panel:not(.hidden)") || target;
@@ -1020,7 +1012,8 @@ function toastYield(target = document.activeElement) {
   target = panelOf(target);
   //: Focus in the toast (a press on its button) leaves it where it is: dropping `is-above` moved it from under the finger.
   const inToast = () => box?.contains(target);
-  if (inToast()) return box.classList.remove("is-yielding");
+  //: Nor is `is-yielding` on touch, where it holds the toast at the top: the first press on Undo there was lost.
+  if (inToast()) return matchMedia("(hover: none)").matches || box.classList.remove("is-yielding");
   if (!box?.children.length || bare(target)) return box?.classList.remove("is-yielding", "is-above");
   const meets = (b, r) => r.width > 0 && b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top;
   const focused = target.getBoundingClientRect();
@@ -1056,10 +1049,11 @@ function toastYield(target = document.activeElement) {
   box.classList.remove("is-yielding");
   const spot = $("tour-spot");
   const lit = spot && !spot.classList.contains("hidden") ? spot.getBoundingClientRect() : null;
+  //: An Undo in a phone's sheet goes to the top of the window instead of fading (status-late.js).
   box.classList.toggle("is-yielding", [...box.children].some((el) => {
     const b = el.getBoundingClientRect();
     return (!wide && meets(b, focused)) || (lit && meets(b, lit)) || ((area?.role == "dialog" || !el.toastTimer) && work.some((r) => meets(b, r)));
-  }));
+  }) && !globalThis.toastLifts?.(box, area));
 }
 document.addEventListener("focusin", (e) => toastYield(e.target));
 document.addEventListener("pointerdown", (e) => (toastYield.pressed = e.target), true);
@@ -1238,11 +1232,14 @@ function voiceLine(key, what = "", why = "") {
   return VOICE[key === "failed" && why ? "failed_why" : key].replace(/\{(\w+)\}/g, (_, name) => (name === "why" ? why : what));
 }
 
-//: What an import cut off, said once for every caller of `POST /documents/import` (the route sets
-//: `truncated` and `kept_chars` when a file is longer than it keeps), else how an old encoding was read.
-toast.importCut = function (document_) {
-  if (!document_ || !document_.truncated) return document_?.encoding_note || "";
-  return `${toastName(document_.title)} is longer than ${Number(document_.kept_chars || 0).toLocaleString("en")} characters, so only the first part is kept.`;
+//: Every import: says what was cut, or that the words are already held (L-general-8512).
+toast.importFile = async (path, init) => {
+  const made = await apiJson(path, init);
+  const cut = made.truncated ? `${toastName(made.title)} cut to ${made.kept_chars?.toLocaleString("en")} characters.` : made.encoding_note;
+  cut && toast(cut, "info");
+  const was = made.already_here;
+  was && toastAction(`Already in Documents: ${toastName(was.title)}`, "Open", () => openDocumentFromNote(made.id));
+  return made;
 };
 
 //: A plain toast's life (UI_MODERNISATION decision 21: the transient channel,
@@ -1250,6 +1247,7 @@ toast.importCut = function (document_) {
 const TOAST_LIFE_MS = 6000;
 
 function toast(message, isError = false, { exempt = false, about, retry, action = retry && ["Try again", retry] } = {}) {
+  message = toast.oneStop(message);
   //: A read dropped by a space switch (app.js, the request helper) is nothing to report.
   if (isError && String(message).endsWith("Space changed.")) return;
   if (isError === "info" || (isError === true && [...toast.refused].some((m) => String(message).includes(m)))) {
@@ -1316,6 +1314,9 @@ function toast(message, isError = false, { exempt = false, about, retry, action 
   toastStack(box, () => box.appendChild(note));
 }
 toast.refused = new Set();
+
+//: A name that ends a sentence and ends in a stop of its own ("figs.") read "figs..": one stop is kept, every toast's.
+toast.oneStop = (message) => String(message).replace(/([^.\s/])\.(["”’']?\.)(?![./\w])/g, "$1$2");
 //: A change the server refused that nothing caught is still said: a press that does nothing reads as done. A read is not: nobody asked.
 window.addEventListener("unhandledrejection", ({ reason: error }) => {
   if (error?.write) toast(error.message, true);
@@ -1337,54 +1338,6 @@ toast.words = (el, message, isError) => {
 // A toast with one action button, used for Undo (Wave J). The button
 // stays until clicked or the toast times out (a bit longer than usual,
 // since the user has to react to it).
-//: **A toast that stays until the work it is announcing finishes.**
-//:
-//: Reported of OCR: *"if i close the lightbox as I am generating ocr, then it
-//: stops and I have to restart it again. also ocr generation is slow and i
-//: dont even know if it is working."* The second half is this function's job.
-//: Every other toast in the app is a six-second notice about something that
-//: already happened; a job that takes thirty seconds needs the opposite, a
-//: notice that persists *while* it happens and then reports what it found.
-//:
-//: Returns a handle rather than a node: the caller finishes the job, and
-//: finishing it is one call rather than a DOM edit at each of its exits.
-function toastProgress(message) {
-  const box = toastHost();
-  const note = document.createElement("div");
-  note.className = "toast";
-  const text = document.createElement("span");
-  text.className = "toast-msg";
-  setLabel(text, `ph:spin ${message}`);
-  note.append(text);
-  toastMark(note, null, { text: String(message) });
-  toastStack(box, () => box.appendChild(note));
-  return {
-    say(next) {
-      setLabel(text, `ph:spin ${next}`);
-    },
-    //: What it was waiting for is on the screen, and says so itself.
-    drop: () => dismissToast(note),
-    //: `done` swaps the spinner for the outcome and starts the ordinary
-    //: six-second life every other toast has, so a finished job does not
-    //: leave a permanent line on screen.
-    //: Its action is the toast recipe's button and is kept in the bell like
-    //: any other (INBOX 584: a bare link here read "this file.Show it").
-    done(finalMessage, { isError = false, actionLabel = null, onAction = null, go = null, record = true } = {}) {
-      //: A new element for a failure: an alert is heard on arrival, not when added later.
-      const words = isError ? text.cloneNode() : text;
-      toast.words(words, finalMessage, isError);
-      text.replaceWith(words);
-      note.classList.toggle("error", Boolean(isError));
-      if (actionLabel && onAction) {
-        note.appendChild(toastActions(toastActionButton(note, actionLabel, keepToastAction(finalMessage, actionLabel, onAction, { go, record }))));
-      }
-      note.toastLife = toast.life(isError, onAction);
-      note.toastTimer = setTimeout(() => dismissToast(note), note.toastLife);
-      note.appendChild(toastCloseButton(note, note.toastTimer));
-    },
-  };
-}
-
 //: **A notification's actions are their own row** (INBOX 847: "notification
 //: buttons are still in line with the x close button ... it looks weird"): the
 //: message and the close button are the first row, the actions sit under the
@@ -1424,6 +1377,7 @@ function toastActionButton(note, label, run, title = "", category = "") {
 //: keeps the one action it always had. `ms` is how long it stays (8 s by
 //: default; a clear that can be undone passes 10 s).
 function toastAction(message, actionLabel, onAction, opts = {}) {
+  message = toast.oneStop(message);
   const box = toastHost();
   const key = `a:${message}:${actionLabel}`;
   if (toastMerge(box, key, onAction)) return;
@@ -1449,34 +1403,11 @@ function toastAction(message, actionLabel, onAction, opts = {}) {
   return note;
 }
 
-//: The notebook file's check at start (`GET /backups/integrity`, WORLD_CLASS
-//: 25e) in one sentence that says what to do. Shared by the boot notice and
-//: Settings, Import & export, so both say the same thing.
-function integrityWords() {
-  return "Your notebook file failed its check at start. Restore the newest backup in Settings, Import & export.";
-}
-
 //: At boot and, once the start's own backup has had time to run, every six hours while the page is open.
 function watchBackups(wait = 120000) {
-  apiJson("/backups/integrity", { silent: true }).then(watchBackups.say).catch(() => {});
+  apiJson("/backups/integrity", { silent: true }).then(async (check) => (await lazyScript("/js/status-late.js")) && watchBackups.say(check)).catch(() => {});
   setTimeout(watchBackups, wait, 6 * 3600 * 1000);
 }
-
-watchBackups.say = (check) => {
-  //: Once for each start that mended it, not once a page: `at` names the start.
-  if (check?.index_mended && prefs.get("indexMendedAt") !== check.at) {
-    prefs.set("indexMendedAt", check.at);
-    toast(check.index_mended);
-  }
-  //: `stale_backup`: the daily backup keeps failing and the last good one is old (core/daily_backup.py).
-  const words = check?.ok === false ? integrityWords() : check?.stale_backup;
-  if (!words || words === watchBackups.said) return; // said once a page, then only when the days move on
-  watchBackups.said = words;
-  toastAction(words, "Open backups", () => openSettingsModal("data", "backup-now"), {
-    go: { settings: "data", focus: "backup-now" },
-    sticky: true,
-  });
-};
 
 //: The second button of every "Moved to the bin." notice: the bin is the
 //: Library with "Include the bin" ticked (`library-bin` in REVEAL_TARGETS), so
@@ -1561,17 +1492,7 @@ function settleUndoFromToast(action) {
 // removed from the body, a tag/category change from the edit form), since
 // all of them are just this one request with a different body.
 function pushEntryPutUndo(entryId, label, beforeBody, afterBody) {
-  pushUndo(
-    label,
-    async () => {
-      await api(`/entries/${entryId}`, { method: "PUT", body: JSON.stringify(beforeBody) });
-      await refreshEntries([entryId]);
-    },
-    async () => {
-      await api(`/entries/${entryId}`, { method: "PUT", body: JSON.stringify(afterBody) });
-      await refreshEntries([entryId]);
-    }
-  );
+  return pushEntriesPutUndo(label, [{ id: entryId, before: beforeBody, after: afterBody }]);
 }
 
 //: **Whose stack a press belongs to.** The board keeps its own history
@@ -1638,7 +1559,11 @@ function appStackIsNewer(dir) {
 const historyQueue = { step: Promise.resolve() };
 
 function historyTurn(now) {
-  const run = Promise.allSettled([historyQueue.step, historyQueue.drawing]).then(() => new Promise((r) => setTimeout(r))).then(now);
+  const run = Promise.allSettled([historyQueue.step, historyQueue.drawing]).then(() => new Promise((r) => setTimeout(r))).then(() => {
+    //: The step's own notice goes first: "Linked" must not stand beside "Undone".
+    for (const note of toastHost().children) if (note.toastUndo) dismissToast(note);
+    return now();
+  });
   historyQueue.step = run.catch(() => {});
   return run;
 }
@@ -1666,7 +1591,7 @@ async function performUndoNow() {
     await action.undo();
     action.undoneAt = Date.now();
     redoStack.push(action);
-    toast(`Undone: ${action.label}`);
+    toast(`Undone: ${action.label}`, "info");
   } catch (error) {
     // Nothing changed: put it back rather than silently dropping it off
     // the stack, so a transient network error doesn't cost the undo itself.
@@ -1690,7 +1615,7 @@ async function performRedoNow() {
     if (action.space && !(await spaceEnterFor(action))) throw new Error("Couldn't go back to the space it was made in.");
     await action.redo();
     undoStack.push(action);
-    toast(`Redone: ${action.label}`);
+    toast(`Redone: ${action.label}`, "info");
   } catch (error) {
     if (!error.refused) redoStack.push(action);
     toast(error.message || voiceLine("failed", "redo that"), true);

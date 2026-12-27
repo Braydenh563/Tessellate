@@ -80,7 +80,7 @@
   async function bringBackKept(kept, note, binned) {
     if (!note) {
       const words = { content: withTitle(kept.content, kept.title), is_private: Boolean(kept.private) };
-      const saved = await apiJson("/entries", { method: "POST", body: JSON.stringify(words) });
+      const saved = await apiJson("/entries", { method: "POST", body: JSON.stringify({ ...words, defer_filing: true }) });
       forgetNoteEditLocally();
       pushEntryCreateUndo(saved, "Saved your kept words");
       await refreshEntries([saved.id]);

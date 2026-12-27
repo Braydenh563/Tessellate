@@ -116,13 +116,13 @@ MID_TOPICS: list[dict] = [
             "search chats",
         ),
         "body": (
-            "Find anything ({keys:findAnything}, or the dashboard's search box) searches your notes and everything else, by your words and by meaning.\n"
+            "Find anything ({keys:findAnything}, or the dashboard's search box) searches your notes and everything else, by words and by meaning, and runs commands.\n"
             "## What it looks through\n- Notes, documents, boards, mind maps, files, links, reminders, chats and recordings (by title and by what was said).\n"
             "- Each result wears its kind, and the chips narrow to one.\n"
             "- A document is matched by meaning a section at a time, and opens at that section.\n"
             "- Each result has a line saying why it was found, and a note you open from one has your words marked.\n"
             "- Sums, unit conversions and date questions are answered at the top.\n"
-            "- Point at a result for its handle, then drag it onto the chat, a board, a document or the tray.\n"
+            "- Drag a result by its handle onto the chat, a board, a document or the tray.\n"
             "## Narrow and save\n- Typed filters such as tag:work, cat:work, -word, status:open (a property) or tags:<2 (how many tags) narrow a search.\n"
             "- is:deleted looks in the bin, which is otherwise left out.\n"
             "- The star saves a search as a row in the Notes sidebar.\n"
@@ -437,7 +437,7 @@ MID_TOPICS: list[dict] = [
         ),
         "body": (
             "Settings, About says which version you have and has the Check for updates button.\n"
-            "## What About shows\n- It shows the build, start time, address and port, and where the data folder is.\n"
+            "## What About shows\n- It shows the build, start time, address and port, and where the data folder is.\n- The build is the exact copy running: its date and short id, such as 26 Dec 2026, bdedd11.\n"
             "- Copy details puts them on the clipboard for a bug report.\n"
             "## Installing\n- A found update shows a bar with Update and close; the Windows app installs only when pressed.\n"
             "- Closing the bar hides it for that version, and Show the update bar turns it off.\n"

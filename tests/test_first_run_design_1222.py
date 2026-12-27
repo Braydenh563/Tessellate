@@ -57,7 +57,7 @@ def test_a_phone_is_not_told_a_key_chord():
 
 def test_an_answered_welcome_is_kept_at_once():
     """Measured 2026-12-22: the notebook heard of it 15 seconds later, so a window closed before then asked again."""
-    close = WELCOME.split("function closeOnboarding() {", 1)[1].split("\n}\n", 1)[0]
+    close = WELCOME.split("function rememberWelcomed() {", 1)[1].split("\n}\n", 1)[0]
     assert close.index('prefs.set("tourDone", "1");') < close.index("flushUiState();")
     assert "keepalive: true" in frontend_text("ai-tools.js").split("function flushUiState() {", 1)[1].split("\n}\n", 1)[0]
 

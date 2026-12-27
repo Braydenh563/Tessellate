@@ -484,6 +484,10 @@ summary .fold-now {
     --pane-head-w: inherit;
     padding-inline-end: var(--pane-head-w);
   }
+  /* The intro line's cap counted the head's room as its own, and a line of 88 characters took two. */
+  #settings-modal .settings-section.pane-head-over > .dock.settings-pane-title + p.muted {
+    max-width: calc(68ch + var(--pane-head-w));
+  }
   /* Peek holds the head's buttons in the clear while the pane behind them is faded. */
   #settings-modal.peeking .dock.settings-pane-title > .dock-actions {
     background: color-mix(in srgb, var(--card) 88%, transparent);
@@ -494,7 +498,7 @@ summary .fold-now {
     margin-top: 0;
   }
 }
-/* The head of a lone open first section, clipped (`fold-echo`): the recipe, so it stays a summary and a heading. */
+/* The head of an open first section, clipped (`fold-echo`): the recipe, so it stays a summary and a heading. */
 #settings-modal details.fold-echo[open] {
   position: relative;
 }
@@ -1505,6 +1509,11 @@ summary .fold-now {
   margin: 0;
   margin-inline-end: auto;
 }
+/* The choice is the height of the button beside it (it stood 40px against 32), each half at the target floor. */
+#privacy-range {
+  --settings-control-h: var(--target-min);
+  padding: max(2px, calc((var(--control-h-lg) - var(--target-min)) / 2));
+}
 /* A group whose head shares its row with a control has the size of every other group's head. */
 #settings-modal .settings-group > .row:first-child > h3.flush {
   font-size: var(--text-lg);
@@ -1590,8 +1599,8 @@ summary .fold-now {
 }
 /* A link inside a sentence is the sentence's line, as in a help paragraph. */
 #settings-modal #privacy-your-data .linklike {
-  display: inline;
   min-height: 0;
+  padding-block: 0;
 }
 /* A finger needs the whole target, so on touch the sentence's lines open up to it and the two never overlap. */
 @media (pointer: coarse) {
@@ -1863,7 +1872,7 @@ summary .fold-now {
 @media (max-width: 599.98px) {
   #settings-modal .settings-group .setting-row.is-act {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(min-content, 1fr) minmax(0, auto); /* the name keeps its longest word; the press gives way */
     align-items: center;
     gap: 0 var(--space-3);
   }
@@ -1876,6 +1885,11 @@ summary .fold-now {
   #settings-modal .settings-group .setting-row.is-act > .setting-control {
     grid-area: 1 / 2;
     width: auto;
+    min-width: 0;
+    white-space: normal;
+  }
+  #settings-modal .settings-group .setting-row.is-act > .setting-control button {
+    white-space: normal;
   }
   /* The '?' keeps its 44px reach without opening the lines of a name that wraps. */
   #settings-modal .setting-label > span > .graph-help-toggle {

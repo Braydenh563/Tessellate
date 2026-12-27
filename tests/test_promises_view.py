@@ -51,7 +51,8 @@ def test_the_sub_tab_a_link_opens_scrolls_into_the_strip():
 def test_the_brief_puts_what_is_open_before_the_notes():
     js = frontend_text("reminder-notify.js")
     assert js.index('listOf("Promises", brief.promises') < js.index('listOf("Last notes", brief.notes')
-    assert "brief.promises.length ? brief : null" in js
+    #: What is open is enough for a brief, and so is a contact (L-general-8508).
+    assert "brief.promises.length || brief.contacts.length ? brief : null" in js
 
 
 def test_the_guide_knows_the_promises_tab():

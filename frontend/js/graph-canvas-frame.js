@@ -102,14 +102,17 @@
     const { s, ctx, k, inView } = f;
     if (f.unseen) {
       s.simScoreLabels = [];
+      GC.gcSeatGroups(f);
       return;
     }
     const scene = !f.over && !f.drag;
+    if (f.drag) s.groupSet = null; // a note moved: the clouds are measured again
     if (scene) {
       if (!s.tree?.matrix) gcDrawNebulae(ctx, s, inView); // a glow down a Matrix's diagonal greyed its squares
       gcDrawTreemap(ctx, s, k);
       if (s.tree?.paint) s.tree.paint(ctx, s, k);
       gcDrawTopicHulls(ctx, s, k);
+      GC.gcSeatGroups(f);
       gcDrawMeaningNames(ctx, s, k);
     }
     //: A Matrix paints its own squares, lit ones too.
@@ -119,8 +122,9 @@
   }
 
   //: What a layout keeps readable over its notes (the Timeline's dates); the hover layer never repaints it.
-  function gcDrawFront({ s, ctx, k, over }) {
+  function gcDrawFront({ s, ctx, k, over, drag }) {
     if (!over && s.tree?.front) s.tree.front(ctx, s, k);
+    if (!over && !drag) GC.gcDrawGroupNames(ctx, s, k);
   }
 
   //: The fit balance waits for the timed label seating (L-graph-67).
@@ -315,11 +319,12 @@
   //: state (`s`, the context, the camera, the cull box, what is lit, what is still fading).
   //: The lines a frame draws: a hover's own, a resting tree's in steps (`treeWrap.trunks`), else every one whole.
   //: No note can leave its row (nothing is dragged in a computed layout, `gcMakeDrag`), so no step leaves a gap.
-  function gcEdgeList({ s, over, hl, moving }) {
+  function gcEdgeList({ s, over, hl, moving, drag }) {
     if (over && !s.searchOver) return gcOverEdges(s);
+    const edges = over || drag ? s.edges : GC.gcOutsideRibbons(s);
     const whole = over || moving || s.gliding || hl.active || hl.hovering || s.timeCutoff != null;
-    if (hl.hovering && !over && s.restEdges?.length) return s.edges.concat(s.restEdges.filter((e) => e.source.id === s.hoveredId || e.target.id === s.hoveredId));
-    if (whole || s.layoutKind !== "tree") return s.edges;
+    if (hl.hovering && !over && s.restEdges?.length) return edges.concat(s.restEdges.filter((e) => e.source.id === s.hoveredId || e.target.id === s.hoveredId));
+    if (whole || s.layoutKind !== "tree") return edges;
     if (s.trunks?.of !== s.edges || s.trunks.n !== s.edges.length) s.trunks = { of: s.edges, n: s.edges.length, list: gcLayouts.treeWrap.trunks(s.edges) };
     return s.trunks.list;
   }

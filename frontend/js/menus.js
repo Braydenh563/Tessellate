@@ -1298,6 +1298,15 @@
     submenu.classList.toggle("submenu-left", onLeft);
   };
 
+  //: A nested level can be wider or taller than the rows its menu was placed for.
+  function pullIntoWindow(menu) {
+    menu.style.removeProperty("--nest-x");
+    menu.style.removeProperty("--nest-y");
+    const { right, bottom } = menu.getBoundingClientRect();
+    menu.style.setProperty("--nest-x", `${Math.min(0, window.innerWidth - 8 - right)}px`);
+    menu.style.setProperty("--nest-y", `${Math.min(0, window.innerHeight - 8 - bottom)}px`);
+  }
+
   // A grouped trigger ("Atlas ›") that opens a side flyout of its own items,
   // to cut a 15-item flat list down to something scannable. Hover (150 ms), a
   // click, Right arrow or Enter opens it; Left arrow or Escape closes it back to
@@ -1374,6 +1383,8 @@
         backRow();
         groupWrap.classList.add("menu-group-open");
         groupWrap.parentElement.classList.add("menu-nested");
+        const host = groupWrap.closest(".action-menu, .wb-board-menu");
+        if (host) pullIntoWindow(host);
         submenu.firstElementChild.focus();
       } else {
         submenu._escapedHome = { parent: submenu.parentElement, next: submenu.nextSibling };

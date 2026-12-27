@@ -240,7 +240,8 @@ withLibraryCopyActions.copies = function libraryCopyActions(kind, title, id) {
   const name = String(title || "").replace(/^#{1,6}\s+/, "").trim();
   if (!name || kind === "activity" || kind === "tag" || kind === "highlight") return [];
   const out = [
-    makeMenuItem("ph:copy Copy title", "Copy the name to the clipboard", () => copyToClipboard(name)),
+    //: A card with only this one gets it as a button, which is handed over to flash its tick.
+    makeMenuItem("ph:copy Copy title", "Copy the name to the clipboard", (button) => copyToClipboard(name, button)),
   ];
   if (libraryIsDoc(kind)) {
     out.push(
@@ -564,12 +565,11 @@ async function linkNoteFromLibrary(item) {
   }
   try {
     const made = await apiJson(`/entries/${item.id}/links`, { method: "POST", body: JSON.stringify({ target_id: other.id }) });
-    pushLinkCreateUndo(item.id, other.id, made, { target_id: other.id });
+    offerUndo.shown(await pushLinkCreateUndo(item.id, other.id, made, { target_id: other.id }), voiceLine("done", "Linked"));
   } catch (error) {
     toast(error.message, true);
     return;
   }
-  toast(voiceLine("done", "Linked"));
   refreshEntries([item.id, other.id]);
 }
 

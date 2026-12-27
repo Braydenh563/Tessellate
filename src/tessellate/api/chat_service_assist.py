@@ -41,9 +41,9 @@ def _answer_voice() -> str:
     """The voice an answer with no model is said in (CHAT_PLAN decision 72),
     the `composer_voice` preference: "natural" (Warm and concise, the
     default), "professional" (Neutral), "playful" or "plain"."""
-    from tessellate.ai import needle_provider
+    from tessellate.ai import provider
 
-    return value if (value := needle_provider.voice_now()) in ("natural", "professional", "playful", "plain") else "natural"
+    return value if (value := provider.voice_now()) in ("natural", "professional", "playful", "plain") else "natural"
 
 
 def _chat_voice(req: _StreamRequest) -> str:

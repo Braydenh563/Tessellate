@@ -11,8 +11,8 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import event_times, recognise_reminders, reminder_detail
 from tessellate.ai.reminder_parser import PRIORITIES
-from tessellate.core import clock
-from tessellate.core.database import Document, Entry, Reminder
+from tessellate.core import clock, ics_zones
+from tessellate.core.database import Document, Entry, Reminder, private_step_reminders
 from tessellate.entry.sync_facts import iso, when
 from tessellate.entry.sync_rows import Kind
 from tessellate.entry.sync_segments import _find, note_sid
@@ -27,6 +27,12 @@ def _skips_of(line: dict) -> str | None:
     return event_times.kept_skips(event_times.skipped(json.dumps(line.get("skip_dates") or [])))
 
 
+def _zone_of(line: dict) -> str | None:
+    """The zone a synced repeat keeps: only one that can be read back."""
+    name = str(line.get("repeat_zone") or "")[:120]
+    return name if name and ics_zones.zone_named(name) else None
+
+
 class Reminders(Kind):
     name = "reminder"
     said = "reminder"
@@ -39,9 +45,10 @@ class Reminders(Kind):
         docs = {d.id: d for d in session.execute(select(Document.id, Document.is_private)
                                                  .where(Document.id.in_(select(Reminder.document_id))))}
         out: dict[int, dict[str, str] | None] = {}
+        stepped = private_step_reminders(session, session.scalars(select(Reminder.id)).all())
         for i, note_id, doc_id in session.execute(select(Reminder.id, Reminder.entry_id, Reminder.document_id)):
             note, doc = notes.get(note_id), docs.get(doc_id)
-            if any(owner is not None and owner.is_private for owner in (note, doc)):
+            if i in stepped or any(owner is not None and owner.is_private for owner in (note, doc)):
                 out[i] = None
             elif note is not None:
                 out[i] = {"note": note_sid(note, names.device)}
@@ -55,7 +62,8 @@ class Reminders(Kind):
                 "done": bool(row.done), "priority": row.priority or "normal", "importance": row.importance or "normal",
                 "recurring": row.recurring or "none", **{k: getattr(row, k) for k in _COUNTS},
                 **{k: iso(getattr(row, k)) for k in _TIMES},
-                **({"skip_dates": json.loads(row.skip_dates)} if row.skip_dates else {})}
+                **({"skip_dates": json.loads(row.skip_dates)} if row.skip_dates else {}),
+                **({"repeat_zone": row.repeat_zone} if row.repeat_zone else {})}
 
     def values(self, line: dict) -> dict[str, Any]:
         text, times = str(line.get("text") or "").strip()[:500], {k: clock.naive_utc(when(line.get(k))) for k in _TIMES}
@@ -69,6 +77,7 @@ class Reminders(Kind):
             "priority": line["priority"] if line.get("priority") in PRIORITIES else "normal",
             "importance": reminder_detail.importance_of(line.get("importance")),
             "recurring": recognise_reminders.kept_repeat(str(line.get("recurring") or "none")),
+            "repeat_zone": _zone_of(line),
             **{k: n if type(n) is int and 0 < n <= _COUNTS[k] else None for k, n in counts.items()},
             "skip_dates": _skips_of(line),
             # `done` stamps `done_at` with now, so the time it was ticked is set after it.

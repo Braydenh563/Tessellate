@@ -412,21 +412,40 @@
     return button;
   }
 
-  //: The dialog head: the title, its '?' beside it, a ghost icon Close at the
+  //: The end of a row, in both panels: the count after the name, then the row's ⋯, or its empty place for a row
+  //: with nothing to do (Uncategorised) so the columns stay in line.
+  function manageRowTail(li, main, count, onShow, items, name) {
+    main.append(manageCountButton(count, onShow));
+    li.appendChild(main);
+    const tail = items ? kebabMenu(items, `Actions for ${name}`) : document.createElement("span");
+    tail.classList.add(items ? "manage-cat-menu" : "manage-cat-spacer");
+    tail.setAttribute("role", "gridcell");
+    li.appendChild(tail);
+    if (!items) return;
+    tail.addEventListener("click", (event) => event.stopPropagation());
+    tail.addEventListener("keydown", (event) => {
+      event.stopPropagation();
+      //: Left from the ⋯ goes back to the row's first cell, as Right came here.
+      if (event.key === "ArrowLeft" && event.target === tail.querySelector(":scope > button")) {
+        event.preventDefault();
+        main.focus();
+      }
+    });
+  }
 
-  //: right (the Manage categories panel's head, `manageCatHead`).
-  function tagManagerHead(card) {
+  //: Both manage sheets' dialog head, built into the sheet's own: the title, its '?' beside it, and the Close moved into the icon group as a ghost icon.
+  function manageSheetHead(card, helpId, about) {
     const head = card.querySelector(".sheet-head");
     if (!head) return;
     head.classList.add("dialog-head");
     const help = document.createElement("button");
     help.type = "button";
     help.className = "icon-only ghost small dialog-head-btn";
-    help.setAttribute("data-help-for", "manage-tags-help");
-    help.setAttribute("aria-controls", "manage-tags-help");
+    help.setAttribute("data-help-for", helpId);
+    help.setAttribute("aria-controls", helpId);
     help.setAttribute("aria-expanded", "false");
-    help.title = "About managing tags";
-    help.setAttribute("aria-label", "About managing tags");
+    help.title = about;
+    help.setAttribute("aria-label", about);
     const icon = document.createElement("i");
     icon.className = "ph ph-question";
     icon.setAttribute("aria-hidden", "true");
@@ -438,6 +457,55 @@
     if (closeButton) actions.appendChild(closeButton);
     head.querySelector(".sheet-title")?.after(help);
     head.appendChild(actions);
+  }
+
+  //: A search field says so: a leading magnifier, and a clear that shows once there is something to clear (the owner: "the filter has no search icon").
+  function manageSearchField(placeholder) {
+    const filter = document.createElement("input");
+    filter.type = "search";
+    filter.className = "search-field-input";
+    filter.placeholder = placeholder;
+    filter.setAttribute("aria-label", placeholder);
+    const search = document.createElement("span");
+    search.className = "search-field manage-cat-search";
+    const glass = document.createElement("i");
+    glass.className = "ph ph-magnifying-glass search-field-icon";
+    glass.setAttribute("aria-hidden", "true");
+    const clear = smallButton("ph:x", "Clear the filter", () => {
+      filter.value = "";
+      filter.dispatchEvent(new Event("input"));
+      filter.focus();
+    });
+    clear.classList.add("manage-cat-clear", "hidden");
+    search.append(glass, filter, clear);
+    return { filter, search, clear };
+  }
+
+  //: The keys of a manage grid: one roving stop on the rows' first cells (`data-<kind>` names the row), Right to its ⋯, and `act` for the sheet's own keys.
+  function manageRowKeys(list, state, kind, act) {
+    list.addEventListener("keydown", (event) => {
+      if (!event.target.matches?.(".manage-cat-main")) return;
+      const row = event.target.closest(`[data-${kind}]`);
+      if (!row) return;
+      const rows = [...list.querySelectorAll(".manage-cat-row")];
+      const at = rows.indexOf(row);
+      const move = (to) => {
+        const next = rows[Math.max(0, Math.min(rows.length - 1, to))];
+        if (!next) return;
+        for (const r of rows) r.querySelector(":scope > .manage-cat-main").tabIndex = r === next ? 0 : -1;
+        state.active = next.dataset[kind];
+        next.querySelector(":scope > .manage-cat-main").focus();
+        next.scrollIntoView({ block: "nearest" });
+      };
+      if (event.key === "ArrowDown") move(at + 1);
+      else if (event.key === "ArrowUp") move(at - 1);
+      else if (event.key === "Home") move(0);
+      else if (event.key === "End") move(rows.length - 1);
+      else if (event.key === "ArrowRight") row.querySelector(".manage-cat-menu > button")?.focus();
+      else if (event.key === "ContextMenu" || (event.key === "F10" && event.shiftKey)) row.querySelector(".manage-cat-menu > button")?.click();
+      else if (!act(event.key, row.dataset[kind])) return;
+      event.preventDefault();
+    });
   }
 
   async function openTagsSheet(focusName = null) {
@@ -456,7 +524,7 @@
       onClose: () => { tagManagerRedraw = null; },
       build: (card) => {
         card.classList.add("manage-cat-card");
-        tagManagerHead(card);
+        manageSheetHead(card, "manage-tags-help", "About managing tags");
         const sub = document.createElement("p");
         sub.className = "muted manage-cat-sub";
         sub.textContent = "Rename, merge or remove a tag everywhere it is used. What it was on is always kept.";
@@ -467,23 +535,7 @@
         ], "tag-manager#Rename, merge, remove");
         const tools = document.createElement("div");
         tools.className = "manage-cat-tools";
-        const filter = document.createElement("input");
-        filter.type = "search";
-        filter.className = "search-field-input";
-        filter.placeholder = "Filter tags";
-        filter.setAttribute("aria-label", "Filter tags");
-        const search = document.createElement("span");
-        search.className = "search-field manage-cat-search";
-        const glass = document.createElement("i");
-        glass.className = "ph ph-magnifying-glass search-field-icon";
-        glass.setAttribute("aria-hidden", "true");
-        const clear = smallButton("ph:x", "Clear the filter", () => {
-          filter.value = "";
-          filter.dispatchEvent(new Event("input"));
-          filter.focus();
-        });
-        clear.classList.add("manage-cat-clear", "hidden");
-        search.append(glass, filter, clear);
+        const { filter, search, clear } = manageSearchField("Filter tags");
         tools.append(search, ...manageListControls({
           sortKey: "manage-tags-sort",
           state,
@@ -640,20 +692,8 @@
       label.className = "manage-cat-name";
       label.textContent = `${name} `;
       label.title = name;
-      main.append(glyph, label, manageCountButton(count, () => showTagNotes(name)));
-      li.appendChild(main);
-      const menu = kebabMenu(tagMenuItems(name), `Actions for ${name}`);
-      menu.classList.add("manage-cat-menu");
-      menu.setAttribute("role", "gridcell");
-      menu.addEventListener("click", (event) => event.stopPropagation());
-      menu.addEventListener("keydown", (event) => {
-        event.stopPropagation();
-        if (event.key === "ArrowLeft" && event.target === menu.querySelector(":scope > button")) {
-          event.preventDefault();
-          main.focus();
-        }
-      });
-      li.appendChild(menu);
+      main.append(glyph, label);
+      manageRowTail(li, main, count, () => showTagNotes(name), tagMenuItems(name), name);
       //: A click selects (Ctrl or Shift adds); a double click shows the notes.
       li.addEventListener("click", (event) => {
         if (!(event.ctrlKey || event.metaKey || event.shiftKey)) {
@@ -674,36 +714,16 @@
   }
 
   function wireTagKeys(list, state, redraw) {
-    list.addEventListener("keydown", (event) => {
-      if (!event.target.matches?.(".manage-cat-main")) return;
-      const row = event.target.closest("[data-tag]");
-      if (!row) return;
-      const rows = [...list.querySelectorAll(".manage-cat-row")];
-      const at = rows.indexOf(row);
-      const move = (to) => {
-        const next = rows[Math.max(0, Math.min(rows.length - 1, to))];
-        if (!next) return;
-        for (const r of rows) r.querySelector(":scope > .manage-cat-main").tabIndex = r === next ? 0 : -1;
-        state.active = next.dataset.tag;
-        next.querySelector(":scope > .manage-cat-main").focus();
-        next.scrollIntoView({ block: "nearest" });
-      };
-      const name = row.dataset.tag;
-      if (event.key === "ArrowDown") move(at + 1);
-      else if (event.key === "ArrowUp") move(at - 1);
-      else if (event.key === "Home") move(0);
-      else if (event.key === "End") move(rows.length - 1);
-      else if (event.key === "ArrowRight") row.querySelector(".manage-cat-menu > button")?.focus();
-      else if (event.key === " ") {
+    manageRowKeys(list, state, "tag", (key, name) => {
+      if (key === " ") {
         if (state.selected.has(name)) state.selected.delete(name);
         else state.selected.add(name);
         redraw();
-      } else if (event.key === "Enter") showTagNotes(name);
-      else if (event.key === "F2") renameTagEverywhere(name);
-      else if (event.key === "Delete" || event.key === "Backspace") removeTagsEverywhere([name]);
-      else if (event.key === "ContextMenu" || (event.key === "F10" && event.shiftKey)) row.querySelector(".manage-cat-menu > button")?.click();
-      else return;
-      event.preventDefault();
+      } else if (key === "Enter") showTagNotes(name);
+      else if (key === "F2") renameTagEverywhere(name);
+      else if (key === "Delete" || key === "Backspace") removeTagsEverywhere([name]);
+      else return false;
+      return true;
     });
   }
 
@@ -869,5 +889,7 @@
       },
     });
   }
-  Object.assign(window, { manageCountButton, manageListControls, manageRecent, manageScroll, manageSorted, manageStored, openBulkProperty, openBulkTags, openTagsSheet, removeTagFromNote, removeTagsEverywhere, renameTagEverywhere, runTagEdit, tagChangeSheet });
+  Object.assign(window, { manageListControls, manageRecent, manageRowKeys, manageRowTail, manageScroll, manageSearchField, manageSheetHead, manageSorted, manageStored });
+  Object.assign(window, { openBulkProperty, openBulkTags, openTagsSheet, removeTagFromNote, removeTagsEverywhere, renameTagEverywhere });
+  Object.assign(window, { runTagEdit, tagChangeSheet });
 })();

@@ -343,6 +343,11 @@ button.stats-figure:is(:focus-visible, :has(:focus-visible)),
   stroke-width: 3;
 }
 
+.stats-overlay .stats-rows > li,
+.stats-overlay .cat-row {
+  min-height: max(var(--row-h), var(--target-min));
+}
+
 .stats-rows {
   list-style: none;
   margin: 0 calc(-1 * var(--space-1));

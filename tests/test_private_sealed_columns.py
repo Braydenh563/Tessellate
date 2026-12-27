@@ -128,7 +128,7 @@ def test_a_private_links_tags_and_group_are_sealed(client, session):
 #: Why a text column is not sealed. Every other one must be in `database._SEALED_COLUMNS`.
 _APP = "the app's own words: a kind, state, key, id, model or colour, never a person's text"
 _SHARED = "no private owner: it is a list the whole notebook shares"
-_OWN = "sealed by its own path (note text, its history, link reasons), not the flush hook"
+_OWN = "sealed by its own path (note text, its history, link reasons, an answer held), not the flush hook"
 _REMOVED = "rows are deleted or scrubbed when the note is made private"
 _RUNS = "a run's words: sealed as the row is written when they quote a person"
 _JOBS = "counts, the app's own reasons, stored file names and ids, or a chosen folder's path"
@@ -158,14 +158,15 @@ PLAIN = {
         derived_facts.kind derived_facts.model document_ai_edits.verb document_revisions.source entry_dates.precision
         entry_links.link_type entry_links.origin entry_links.workspace_id entry_opens.day note_scores.workspace_id
         promise_marks.key promise_marks.state reminders.priority reminders.recurring reminders.importance
-        reminders.workspace_id reminders.kind reminders.skip_dates review_cards.key whiteboard_nodes.group_id whiteboard_nodes.client_key
+        goals.workspace_id reminders.workspace_id reminders.kind reminders.skip_dates reminders.repeat_zone review_cards.key
+        whiteboard_nodes.group_id whiteboard_nodes.client_key
         whiteboard_nodes.workspace_id whiteboard_objects.kind whiteboard_objects.group_id whiteboard_objects.client_key
         whiteboard_objects.workspace_id whiteboard_sketches.group_id whiteboard_sketches.client_key
         whiteboard_sketches.workspace_id""",
-    _SHARED: """board_libraries.name goals.title goals.history goal_items.text
+    _SHARED: """board_libraries.name
         note_types.name relation_types.name relation_types.inverse spaces.name users.username
         user_preferences.content web_pages.url web_pages.title web_pages.domain web_pages.text""",
-    _OWN: "entries.content entry_revisions.content entry_links.reason entries.source_path",
+    _OWN: "entries.content entry_revisions.content entry_links.reason entries.source_path ask_turns.sealed_answer conversations.sealed_title",
     _REMOVED: """entry_properties.key entry_properties.value entry_dates.phrase derived_facts.text
         derived_facts.original_text derived_facts.payload tensions.reason entities.name""",
     #: `quotes` or an agent run seals them (test_private_run_history_3094); any other run's words are the app's own.

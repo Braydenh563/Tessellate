@@ -609,7 +609,7 @@ function timelineViewWaiting(load) {
   const id = `timeline-${mode}-loading`;
   $(id)?.remove(); //: a newer load's, in place of the one it overtook
   const holder = Object.assign(document.createElement("div"), { id });
-  table.before(holder);
+  $("timeline-feed").before(holder); //: before the feed, whose empty padding put them 30px under where the table comes
   showSkeletons(holder, 8, "div", load);
   load.finally(() => holder.remove());
 }
@@ -620,6 +620,7 @@ async function renderTimeline() {
   timelineRenders.quiet = false;
   const url = `${timelineQuery()}&limit=${quiet ? Math.min(TIMELINE_PAGE, Math.max(TIMELINE_FIRST, timelineRows.length)) : TIMELINE_FIRST}`;
   const feed = $("timeline-feed");
+  timelineRecall.hold(); //: the recall row's room is there under the placeholders, not opened when the rows come
   if (!quiet && !feed.closest(".hidden") && timelineViewMode() === "feed") showSkeletons(feed, 5); //: the view is applied with the data: a table is not drawn as feed rows
   const arrival = pageArrives.over(feed);
   if (arrival) [renderTimelineRecall(), renderTimelineDayStrip({ fresh: true })].forEach((work) => arrival.wait(work)); //: both with the page (the recall row moves the rows), not after it
@@ -661,7 +662,6 @@ async function renderTimeline() {
   }
   fillTimelineBandOptions();
   renderTimelineKinds();
-  timelineRecall.hold();
   paintTimeline();
   if (!quiet && timelineViewMode() !== "calendar") timelineScrollToToday();
   //: The rows are the answer to the click (TIMELINE_PLAN 10 row 8): they
@@ -695,15 +695,15 @@ async function renderTimeline() {
 //: How long after the rows the recall row and the second page are asked.
 const TIMELINE_LATE_MS = 1500;
 const timelineRecall = { day: "", memories: [], years: {} };
-//: **No 44px jump on a phone** (LEDGER L479). The chips arrive after the rows,
-//: so on a phone the row pushed the list down by one chip. The day's answer
+//: **No one-chip jump** (LEDGER L479, L-general-7301). The chips arrive after the
+//: rows, so the row pushed the list down by one chip. The day's answer
 //: is remembered ("MM-DD:1" had chips, ":0" had none); a later open that day
 //: holds the row's one-chip slot from the first frame, and the chips fill it.
 //: Only the first open of a day can still move the list.
 timelineRecall.today = (now = new Date()) => `${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 timelineRecall.hold = () => {
   const row = $("timeline-recall");
-  if (!row || !window.matchMedia("(max-width: 599.98px)").matches || row.children.length) return;
+  if (!row || row.children.length) return;
   const held = prefs.get("timeline-recall-day", "") === `${timelineRecall.today()}:1`;
   row.classList.toggle("is-held", held);
   row.classList.toggle("hidden", !held);
@@ -1365,10 +1365,11 @@ function timelineStreakPaint(journal) {
 //: A day to come with something on it says so and shows it; its page is one more press, from there.
 function timelineDayAhead(button, face, long) {
   const coming = timelineRows.filter((row) => timelineBucketKey(row.when, "day") === button.dataset.key).length;
-  if (!coming) return;
+  if (!coming) return false;
   button.classList.add("is-written");
   button.title = `Show what is on ${long}`;
   button.setAttribute("aria-label", `${face}, ${long}, ${nounCount(coming, "thing")} ahead`);
+  return true;
 }
 
 async function renderTimelineDayStrip({ fresh = false } = {}) {
@@ -1427,7 +1428,7 @@ async function renderTimelineDayStrip({ fresh = false } = {}) {
     const face = `${day.toLocaleDateString(undefined, { weekday: "short" })} ${day.getDate()}`;
     button.setAttribute("aria-label", `${face}, ${label}`);
     button.title = has === false ? `Start the page for ${long}` : `Open the page for ${long}`;
-    if (key > today && !has) timelineDayAhead(button, face, long);
+    const ahead = key > today && !has && timelineDayAhead(button, face, long);
     const name = document.createElement("span");
     name.className = "timeline-day-name";
     //: A trailing space: the weekday and the number are read apart ("Fri 23").
@@ -1439,7 +1440,7 @@ async function renderTimelineDayStrip({ fresh = false } = {}) {
     dot.className = "timeline-day-dot";
     dot.setAttribute("aria-hidden", "true");
     button.append(name, num, dot);
-    button.addEventListener("click", () => (coming.length ? timelineCalendarCall("timelineCalendarOn", key) : openDayPage(key)));
+    button.addEventListener("click", () => (ahead ? timelineCalendarCall("timelineCalendarOn", key) : openDayPage(key)));
     host.appendChild(button);
   }
   //: A day picked in the month popover lands here with the focus on it, so a

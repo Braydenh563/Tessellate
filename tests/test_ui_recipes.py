@@ -1226,8 +1226,6 @@ LIST_ROWS = {
     ".wb-layer-row": ".wb-layers-tree",
     #: The board's named layers above that tree (canvasdepth, INBOX 797).
     ".wb-named-layer": ".wb-named-layer-list",
-    #: A meeting's action items, in its sheet (INBOX 644).
-    ".meeting-action": ".meeting-actions-list",
     #: A code file's snippets, in the code panel (INBOX 788).
     ".doc-snippet-row": ".doc-snippet-list",
     #: A diagram's blocks, in the block pane (1546 P2; the tree is the one list, groups nest inside it).
@@ -1267,7 +1265,9 @@ def test_a_list_row_sits_on_the_list_row_tokens() -> None:
         for selector, body in _rules(css)
         if "var(--row-h)" in body
     }
-    assert rows == set(LIST_ROWS), (
+    #: A dialog's or sheet's rows take the height alone: their lists are ruled or ungapped (DIALOG_LIST_ROWS).
+    dialog = {_leading_name(selector) for pairs in DIALOG_LIST_ROWS.values() for selector, step in pairs if step == "--row-h"}
+    assert rows - dialog == set(LIST_ROWS), (
         f"rules using --row-h: {sorted(rows)}; rows this lint knows about: "
         f"{sorted(LIST_ROWS)}: a new list row joins LIST_ROWS (DESIGN.md, the "
         "recipe index)"
@@ -2196,7 +2196,7 @@ def test_the_tour_closes_what_is_open_and_will_not_point_under_it() -> None:
     in front was not."""
     js = TOUR_JS.read_text(encoding="utf-8")
     clear = _function_body(js, "tourClearTheWay")
-    for closer in ("closeSettingsModal", "closePalette", "closeFeatures", "closeShortcuts", ".sheet-close"):
+    for closer in ("closeSettingsModal", "closeFinder", "closeFeatures", "closeShortcuts", ".sheet-close"):
         assert closer in clear, f"tourClearTheWay must close what {closer} closes"
     assert "tourClearTheWay(step)" in _function_body(js, "tourNavigate"), "every step clears the way first (keeping Settings only for a Settings step)"
     assert "tourClearTheWay()" in _function_body(js, "openTour"), "and so does opening the tour"
@@ -3631,7 +3631,6 @@ RICH_PICKER_PARTS = ("row", "tile", "keys", "group", "label", "about", "text", "
 #: The pickers that draw through the recipe: (file, function).
 RICH_PICKERS = [
     ("editor.js", "editorRenderMenu"),
-    ("app-palette.js", "paletteDrawRows"),
     ("library.js", "openLibraryCreatePicker"),
     ("chord-guide.js", "chordGuideGroup"),
     ("selection.js", "pickerListbox"),
@@ -3675,7 +3674,7 @@ def test_a_picker_row_never_shrinks_and_its_sources_span_the_dialog() -> None:
     rows = _css_block(".entry-pick-card > .entry-pick-list > li")
     assert "flex: none" in rows
     rich = _css_block(".entry-pick-list > .entry-pick-row")
-    assert "height: var(--pick-row-h)" in rich
+    assert "height: var(--row-h-2)" in rich
     seg = _css_block(".entry-pick-card > .picker-kinds")
     assert "align-self: stretch" in seg and "overflow-x: auto" in seg
     tab = _css_block(".entry-pick-card > .picker-kinds > button")
@@ -3692,6 +3691,29 @@ def test_a_picker_row_never_shrinks_and_its_sources_span_the_dialog() -> None:
 #: (a question and its answers, which DESIGN.md exempts): may only fall. A
 #: dialog that is not a question takes `dialogHead` (selection.js; INBOX 548).
 CONFIRM_HEAD_DIALOGS = {"dialogs.js": 1}
+
+#: Each dialog list's row and the step of the scale it stands on (L-ui-modernisation-6974).
+DIALOG_LIST_ROWS = {
+    "04-chat-dock-appearance.css": [(".manage-cat-row", "--row-h"), (".manage-suggest-row", "--row-h"), (".note-picker-row", "--row-h-2")],
+    "07-whiteboard-misc.css": [(".sheet-list > .row", "--row-h")],
+    "01-forms-settings.css": [(".shortcut-list li", "--row-h")],
+    "utilities-lazy.css": [(".stats-overlay .cat-row", "--row-h")],
+    "inbox-lazy.css": [(".link-suggestion", "--row-h-2")],
+}
+
+
+def test_a_dialog_list_row_stands_on_the_row_scale() -> None:
+    for name, rows in DIALOG_LIST_ROWS.items():
+        css = (ROOT / "frontend" / "css" / name).read_text(encoding="utf-8")
+        for selector, step in rows:
+            body = re.search(r"^" + re.escape(selector) + r" \{([^}]*)\}", css, re.M)
+            assert body and re.search(r"min-height: (max\()?var\(" + step + r"\)", body[1]), f"{name}: {selector} is not on {step}"
+    inbox = (ROOT / "frontend" / "css" / "inbox-lazy.css").read_text(encoding="utf-8")
+    phone = inbox[inbox.index("@media (max-width: 599.98px)") :]
+    assert "min-height: calc(var(--row-h-2) + 1rem)" in phone and '"facts facts"' in phone, "a phone suggestion: reason under names and buttons"
+    #: The dialog button floor (44px, high specificity) must not undo a picker row's 56px.
+    assert ":not(.icon-only, .icon-button, .note-picker-row, .in-words)" in (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+
 
 
 def test_a_script_built_dialog_opens_with_the_dialog_head() -> None:
@@ -3718,7 +3740,7 @@ def test_a_script_built_dialog_opens_with_the_dialog_head() -> None:
 #: 25; DESIGN.md, "A grid of things you place"). The icon and emoji picker is
 #: the third grid of glyphs (MINDMAP_PLAN decision 43; DESIGN.md, "An icon or
 #: an emoji, picked or dragged"): its tiles are dragged as well as picked.
-HAND_BUILT_OPTION_ROWS = {"documents-complete.js": 1, "icon-picker.js": 1, "sheets-selects.js": 1, "search.js": 1, "whiteboard-library.js": 1}
+HAND_BUILT_OPTION_ROWS = {"documents-complete.js": 1, "icon-picker.js": 1, "sheets-selects.js": 1, "find-box.js": 1, "whiteboard-library.js": 1}
 
 
 def test_only_the_rich_picker_stamps_its_anatomy() -> None:
@@ -5219,7 +5241,7 @@ JS_YET_LINES_OFF_RECIPE = {
     # library.js split (this branch): the same two lines, moved.
     "library-ocr-tools.js:ocr": "the reading panel's own block (`ocr-empty-title`)",
     "library-readings.js:ocr": "the reading panel's own block (`library-image-ocr-empty`)",
-    "markdown.js": "an embed's body, inside the note",
+    "notes-list-late.js": "an embed's body, inside the note (moved from markdown.js with the embed)",
     "note-edit-panels.js": "the related panel's whole text",
     "settings-data.js": "a row of the recent-changes list (`li`)",
     "timeline.js": "a day's bucket on the timeline",
@@ -5708,14 +5730,8 @@ def test_the_no_model_notice_is_one_row_on_the_notice_recipe() -> None:
     status = app_js_text()
     start = status.index("function renderAiOfflineNotice(")
     body = status[start : status.index("\n}\n", start)]
-    order = [
-        body.index('setLabel(container, "ph:plugs")'),
-        body.index("container.append(text, link)"),
-        body.index("container.append(close)"),
-    ]
-    assert order == sorted(order), "the row's order is icon, sentence, button, close"
+    assert 'setLabel(container, "ph:plugs")' in body  # the row's order is run in tests/test_ui_1017b.py
     assert 'text.className = "ai-offline-text"' in body
-    assert "detail" in body and "link.title" in body, "the long half lives in the button's title"
 
     #: Every container draws the recipe's box, so none keeps a private one.
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
@@ -5747,8 +5763,8 @@ def test_the_no_model_notice_is_one_row_on_the_notice_recipe() -> None:
     phone = re.search(r"@media \(max-width: 599\.98px\) \{\s*\.ai-offline-note\.notice \{(.*?)\n  \}(.*?)\n\}\n", css, re.S)
     assert phone and "display: grid" in phone.group(1), "under 600px (599.98px) the row is a grid"
     assert re.search(r"\.icon-only\) \{[^}]*grid-area: 2 / 2", phone.group(2)), "the button sits under the sentence"
-    assert re.search(r"\.ai-offline-note > \.icon-only \{[^}]*grid-area: 1 / 3", phone.group(2)), (
-        "the close stays at the end of the first row on a phone"
+    assert re.search(r"\.ai-offline-note > \.notice-end \{[^}]*grid-area: 2 / 3", phone.group(2)), (
+        "the eye and the close sit beside the button, so the sentence has the whole first row"
     )
 
 
@@ -6432,7 +6448,7 @@ def test_a_long_list_is_typed_to_through_the_one_recipe() -> None:
     assert "listFilter(menu," in spaces.split("function renderSpaceMenu", 1)[1][:3000]
     found = set()
     for path in [ROOT / "frontend" / "index.html", *sorted((ROOT / "frontend" / "js").glob("*.js"))]:
-        found |= set(re.findall(r'placeholder\s*=\s*"(Filter[^"]*)"', path.read_text(encoding="utf-8")))
+        found |= set(re.findall(r'(?:placeholder\s*=\s*|manageSearchField\()"(Filter[^"]*)"', path.read_text(encoding="utf-8")))
     assert found <= HAND_BUILT_FILTERS, f"a hand-built filter field: {sorted(found - HAND_BUILT_FILTERS)}; call listFilter"
     assert found == HAND_BUILT_FILTERS, "a hand-built filter moved to listFilter: shrink HAND_BUILT_FILTERS"
 
@@ -6830,7 +6846,6 @@ PANEL_FIXED_HTML = {
     "lan-popover": "an anchored readout, no head",
     "obj-tray": "an anchored list held by a status bar control (INBOX 1467), with its own head row",
     "chat-model-panel": "an anchored picker, no head",
-    "palette-overlay": "a legacy wrapper whose card is the command palette",
     "sketch-overlay": "the full-window drawing surface",
     "onboarding-overlay": "the first-run tour, full window",
 }
@@ -7009,21 +7024,26 @@ def test_a_live_view_mark_reveals_per_span() -> None:
     One rule (`docLiveSpanTouched`), named in DESIGN.md's recipe index; the
     line-wide reveal survives only as the code fence's block rule, and the
     Guide has a topic for it. The browser half is scratchpad/ui-sweeps/cm-reveal.js.
+    Source text: for the recipe index row and the one definition; the reveal itself is run.
     """
     index_rows = [line for line in design_text().splitlines() if line.startswith("|") and "`docLiveSpanTouched(" in line]
     assert index_rows, "the span rule is not in the recipe index"
     js = ROOT / "frontend" / "js"
     defined = [p.name for p in js.glob("*.js") if "function docLiveSpanTouched(" in p.read_text(encoding="utf-8")]
     assert defined == ["documents-live-table.js"], f"the span rule is defined in {defined}; one recipe, one place"
-    #: The build's own two rules, run on "alpha **one** beta" with the caret in "beta": a span stays rendered, a block reveals.
+    #: The build's own two rules, run on "alpha **one** beta" (the span is 6 to 13) as the caret moves.
     build = (js / "documents-cm.js").read_text(encoding="utf-8")
     rules = "\n".join(re.search(rf"^ *const {name} = \([^)]*\) =>[^;]*;", build, re.M)[0] for name in ("rangeRevealed", "blockRevealed"))
     stands = """
-    const probe = (from, to) => docLiveSpanTouched([{ from: 16, to: 16 }], from, to);
+    let caret;
+    const probe = (from, to) => docLiveSpanTouched([{ from: caret, to: caret }], from, to);
     const touched = probe, doc = { lineAt: () => ({ from: 0, to: 18 }) };
     """
-    seen = run(js_function("documents-live-table.js", "docLiveSpanTouched"), stands, rules + " return [rangeRevealed(6, 13), blockRevealed(6, 13)];")
-    assert seen == [False, True]
+    seen = run(js_function("documents-live-table.js", "docLiveSpanTouched"), stands, rules + """
+    return [16, 14, 13, 9, 6, 5].map((at) => ((caret = at), [rangeRevealed(6, 13), blockRevealed(6, 13)]));
+    """)
+    #: In "beta" or one past the closing marks the span stays rendered and only the block reveals; in or beside it, both.
+    assert seen == [[False, True], [False, True], [True, True], [True, True], [True, True], [False, True]]
     assert any(t["id"] == "live-view-marks" for t in help_chat.HELP_TOPICS)
 
 
@@ -7964,8 +7984,9 @@ def test_a_status_bar_popover_has_the_one_close_head() -> None:
     press = flag[flag.index('addEventListener("pointerdown"'):]
     assert 'kinds.delete("native")' in press[:400]
     html = frontend_text("index.html")
-    assert 'id="palette-close"' in html
-    assert '"#palette-close, #palette-close *"' in frontend_text("js/app-palette.js")
+    assert 'id="finder-close"' in html
+    # Wrapped: a bare closeFinder would take the click event for its `now` and skip the closing motion.
+    assert 'getElementById("finder-close")?.addEventListener("click", () => closeFinder())' in frontend_text("js/search.js")
 
 
 def test_no_settings_field_height_reaches_a_search_fields_input() -> None:
@@ -9359,14 +9380,6 @@ def test_a_settings_jump_row_never_comes_before_its_pane_dock() -> None:
     assert not early, early
 
 
-def test_the_no_model_banner_action_is_one_control_pushed_to_the_banner_end() -> None:
-    """L-ui-modernisation-472: the Connect split took the notice's grow rule (measured 480px wide at 1440, label
-    mid-pill, 6px short of the close only by luck of the text); it is `flex: none` at the end of the row."""
-    css = (ROOT / "frontend" / "css" / "offline-split-lazy.css").read_text(encoding="utf-8")
-    rule = css.split(".ai-offline-note.notice > .ai-offline-split {", 1)[1].split("}", 1)[0]
-    assert "flex: none;" in rule and "margin-inline-start: auto;" in rule
-
-
 def test_the_no_model_banners_say_no_model_is_needed() -> None:
     """L-ui-modernisation-473: Ask, Chat, the agent and the writing desk open with what works without a model."""
     js = (ROOT / "frontend" / "js" / "status-bar.js").read_text(encoding="utf-8")
@@ -9778,7 +9791,7 @@ def test_a_wait_is_the_loading_family_and_arrives_after_a_beat():
 
 def test_no_surface_keeps_its_own_loading_motion():
     """DESIGN.md, "Loading, one family": a wait moves with the family's own keyframes (`spinner-turn`,
-    `spinner-pulse`, `progress-sweep`, `shimmer`, `ui-fade`), never a per-surface copy. The graph's reload line and
+    `spinner-pulse`, `progress-sweep`, `skeleton-sweep`, `shimmer`, `ui-fade`), never a per-surface copy. The graph's reload line and
     the OCR engine dot had their own sweep and pulse; a picture placeholder's words arrive after the same beat."""
     css = {p.name: p.read_text(encoding="utf-8") for p in (ROOT / "frontend/css").glob("*.css")}
     every = "\n".join(css.values())

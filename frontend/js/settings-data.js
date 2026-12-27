@@ -511,25 +511,35 @@
     const empty = count(/: empty$/);
     const binned = count(/: in .+ bin$/);
     const failed = (result.skipped || []).length - empty - binned;
-    const parts = [`Imported ${nounCount(made, "note")}`, result.already && `skipped ${result.already} already here`];
+    const parts = [`Imported ${notesAndBoards(made, result.boards?.length || 0)}`, result.library && `filed ${nounCount(result.library, "file")} in the Library`, result.already && `skipped ${result.already} already here`];
     parts.push(empty && `${empty} empty ${empty === 1 ? "file" : "files"} left out`, binned && `${binned} from the bin left out`, failed && `${failed} failed`);
     return `${parts.filter(Boolean).join(", ")}.`;
   }
 
   function undoImport(result, status) {
     const ids = result.ids || [];
-    if (!ids.length) {
+    //: Files no note shows, filed in the Library by the same press: they go and come back with the notes.
+    let filed = result.media || [];
+    if (!ids.length && !filed.length) {
       toast(importSummary(result));
       return;
     }
     const n = ids.length;
-    //: Eight at a time, each settled on its own, so one note already gone does
-    //: not stop the rest; answers how many went.
+    //: Eight at a time, each settled on its own, so one note already gone does not stop the rest; answers how many went.
+    //: The notebook is often still filing what just came in and answers 503, busy: those are asked again, or Undo left
+    //: two notes of six behind and said nothing.
     const each = async (send) => {
       let done = 0;
-      for (let at = 0; at < ids.length; at += 8) {
-        const settled = await Promise.allSettled(ids.slice(at, at + 8).map((id) => send(id, "entries")));
-        done += settled.filter((s) => s.status === "fulfilled").length;
+      let waiting = ids;
+      for (let turn = 0; waiting.length && turn < 6; turn += 1) {
+        if (turn) await new Promise((go) => setTimeout(go, 500 * turn));
+        const busy = [];
+        for (let at = 0; at < waiting.length; at += 8) {
+          const some = waiting.slice(at, at + 8);
+          const settled = await Promise.allSettled(some.map((id) => send(id, "entries")));
+          settled.forEach((s, i) => (s.status === "fulfilled" ? (done += 1) : s.reason?.status === 503 && busy.push(some[i])));
+        }
+        waiting = busy;
       }
       //: The reminders a task list's dates made go and come back with its notes, or they would ring for tasks no longer here.
       await Promise.allSettled((result.reminders || []).map((id) => send(id, "reminders")));
@@ -539,15 +549,25 @@
     };
     //: Rule 1.8: the import is one entry on the undo stack (the bar, Ctrl+Z, the history menu) and the toast's Undo is that
     //: entry. Undo bins exactly the notes it made; redo takes them back out of the bin.
+    const eachFile = async (list, send) => {
+      const out = [];
+      for (const one of list) await send(one).then((made) => out.push(made), () => {});
+      return out;
+    };
+    const left = (went) => (went < n ? ` ${n - went} could not be moved.` : "");
+    let tokens = [];
     const binThem = async () => {
       const binned = await each((id, kind) => apiJson(`/${kind}/${id}`, { method: "DELETE", silent: true }));
-      if (status) status.textContent = `Undone: ${binned} imported note${binned === 1 ? "" : "s"} moved to the bin.`;
+      tokens = await eachFile(filed, async (id) => (await apiJson(`/media/${id}`, { method: "DELETE", silent: true })).undo_token);
+      const files = tokens.length ? ` ${nounCount(tokens.length, "file")} left the Library.` : "";
+      if (status) status.textContent = `Undone: ${binned} imported ${binned === 1 ? "item" : "items"} moved to the bin.${files}${left(binned)}`;
     };
     const restoreThem = async () => {
+      filed = await eachFile(tokens, async (token) => (await apiJson("/media/restore", { method: "POST", body: JSON.stringify({ token }), silent: true })).id);
       const back = await each((id, kind) => apiJson(`/${kind}/${id}/restore`, { method: "POST", silent: true }));
-      if (status) status.textContent = `Imported ${nounCount(back, "note")} again.`;
+      if (status) status.textContent = `Brought back ${nounCount(back, "item")}.${left(back)}`;
     };
-    offerUndo(`Imported ${nounCount(n, "note")}`, importSummary(result), binThem, restoreThem);
+    offerUndo(`Imported ${notesAndBoards(n - (result.boards?.length || 0), result.boards?.length || 0)}`, importSummary(result), binThem, restoreThem);
   }
 
   //: What to send, `{files, exclude}`, or null when the preview was closed. A loose file's row is read here, from its
@@ -957,7 +977,18 @@
     const text = String(value);
     return text.length > 24 ? `${text.slice(0, 23)}…` : text;
   }
-  const SETTING_NAMES = { custom_templates: "templates", sensitive_filing: "topics that file themselves", bgArt: "background art", "bg-style": "background style", "bg-motion": "background motion", "bg-lean": "background leaning with the mouse", "bg-intensity": "background intensity", "bg-hour": "background time of day", "bg-pace": "background pace", "bg-colours": "background colours", "bg-sky": "background weather", "bg-year": "background season", "bg-face": "background clock face", "bg-turn": "when the background changes", "bg-mix": "backgrounds to change between", "ui-motion": "interface motion", "wb-bg-color": "whiteboard background colour", "page-bg": "page background" }; //: an abbreviation would read as "Bg style" (347; tests/test_setting_names_347.py)
+  const SETTING_NAMES = {
+    fontsize: "text size", contrast: "high-contrast mode", perf: "performance mode", "ui-motion": "interface animations",
+    "reply-motion": "reveal replies", "panel-pos": "panels open where you left them", "panel-push": "move the app aside for a docked panel",
+    "progress-motion": "progress indicators", "avatar-motion": "avatar animation", "avatar-follow": "faces follow the pointer",
+    "avatar-buddy": "corner companion", "avatar-buddy-size": "companion size", "avatar-buddy-motion": "companion movement",
+    "avatar-buddy-rest": "motion at rest", "avatar-buddy-actions": "companion behaviour", "face-look": "face looks", "dash-mark": "dashboard mark",
+    custom_templates: "templates", sensitive_filing: "topics that file themselves", bgArt: "background art", "bg-style": "background style",
+    "bg-motion": "background motion", "bg-lean": "background leaning with the mouse", "bg-intensity": "background intensity", "bg-hour": "background time of day",
+    "bg-pace": "background pace", "bg-colours": "background colours", "bg-sky": "background weather", "bg-year": "background season",
+    "bg-face": "background clock face", "bg-turn": "when the background changes", "bg-mix": "backgrounds to change between",
+    "wb-bg-color": "whiteboard background colour", "page-bg": "page background"
+  }; //: an abbreviation would read as "Bg style" (347; tests/test_setting_names_347.py)
   function settingName(key) {
     const words = SETTING_NAMES[key] || String(key).replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
     return words.charAt(0).toUpperCase() + words.slice(1);
@@ -1063,9 +1094,23 @@
     const [was, now] = sent && !sent.has("ui_state") ? [{}, {}] : [before.ui_state || {}, data.ui_state || {}];
     const looks = [...new Set([...Object.keys(was), ...Object.keys(now)])]
       .filter((key) => (LOOK_KEYS.includes(key) || key === "themePreset") && was[key] !== now[key])
+      .filter((key) => {
+        const { [key]: said } = settingsPrefsSeen.said;
+        delete settingsPrefsSeen.said[key];
+        return said === undefined || said !== now[key];
+      })
       .map((key) => ({ key, old: was[key] ?? null, new: now[key] ?? null }));
     if (looks.length) noteSettingChange({ kind: "look", changes: looks });
   }
+
+  //: A look kept on this device, or not part of a theme (text size, zoom, motion), is in no `/preferences` diff above:
+  //: the pane reports it, for the same toast and Undo.
+  settingsPrefsSeen.onDevice = (changes) => {
+    for (const c of changes) if (LOOK_KEYS.includes(c.key)) settingsPrefsSeen.said[c.key] = c.new;
+    noteSettingChange({ kind: "look", changes });
+  };
+  //: Theme looks already said by the line above, so the `/preferences` answer that follows does not say them again.
+  settingsPrefsSeen.said = {};
 
   //: The change a coalescing tick continues, and the toast that will offer its Undo.
   const settingFresh = { last: null };
@@ -1272,6 +1317,7 @@
         //: The path a fresh load applies the look by (the saved themes' own Apply).
         applyThemeChoice(prefs.get("theme", "system"), false);
         applyAppearance();
+        await settingsRedrawOwn(kept.changes);
         settingsLookDrawn();
         //: The Undo's own copy to the notebook, sent now and marked, so the debounced mirror has nothing left to send. A
         //: 2.5 s busy window used to cover it and swallowed the next real change too (L-world-class-49).
@@ -1326,6 +1372,19 @@
     if (bgArtOn()) startBgArt();
     else stopBgArt();
     if (currentSettingsSection === "appearance") renderAppearance();
+  }
+
+  //: What a control of its own draws besides `applyAppearance`, for an Undo of the look it set.
+  async function settingsRedrawOwn(changes) {
+    if (changes.some((c) => c.key === "contrast")) document.documentElement.dataset.contrast = prefs.get("contrast", "off");
+    if (!changes.some((c) => /^(atlas|face|assistant|dash|avatar)-/.test(c.key))) return;
+    await ensureModule("characters");
+    await ensureModule("companionSettings");
+    atlasRepaint();
+    nameMarkRepaintAll();
+    repaintAssistantAvatars();
+    paintDashEmblem();
+    nameMarkBuddyMotionApply();
   }
 
   async function settingsHistoryUndo(change) {

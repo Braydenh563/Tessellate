@@ -931,20 +931,13 @@
       : ready
       ? "The model is on this computer, so search matches by meaning. On, missing files are fetched again."
       : `Off, search uses keywords. A one-time download of ${prefs.limits.search_download} from huggingface.co and pypi.org.`;
+    //: Only while installing: missing and turned off are said by the status line and the switch's own hint.
     const note = $("builtin-embed-note");
     if (note) {
-      let text = "";
-      if (status.builtin_embedding_installing) {
-        text =
-          "Installing what the built-in engine needs. Once, about a minute; search uses keywords until then.";
-      } else if (status.semantic_turned_off) {
-        text = "Search by meaning is turned off. Turn it on from its menu in Settings, Packages.";
-      } else if (status.builtin_embedding_installed === false) {
-        text =
-          "The built-in engine needs one download first: switch on Download search by meaning, below.";
-      }
-      note.textContent = text;
-      note.classList.toggle("hidden", !text);
+      note.textContent = status.builtin_embedding_installing
+        ? "Installing what the built-in engine needs. Once, about a minute; search uses keywords until then."
+        : "";
+      note.classList.toggle("hidden", !status.builtin_embedding_installing);
     }
     // The backend radios only reflect the saved value while the user has no
     // pending choice of their own. A focus check alone was not enough (switching

@@ -624,6 +624,130 @@
       ],
       "on_conflict": "abstain_or_retain_alternatives",
       "status": "declarative_only_not_executed"
+    },
+    {
+      "rule_id": "sense_seed_034",
+      "language": "en",
+      "term": "boxing",
+      "candidate_topic": "Martial Arts",
+      "scope": "same_sentence_or_clause",
+      "positive_cues_any": [
+        "glove",
+        "ring",
+        "sparring",
+        "coach",
+        "gym",
+        "bout",
+        "class",
+        "punch"
+      ],
+      "competing_cues_any": [
+        "boxing day"
+      ],
+      "on_conflict": "abstain_or_retain_alternatives",
+      "status": "declarative_only_not_executed"
+    },
+    {
+      "rule_id": "sense_seed_035",
+      "language": "en",
+      "term": "tempo",
+      "candidate_topic": "Music",
+      "scope": "same_sentence_or_clause",
+      "positive_cues_any": [
+        "song",
+        "beat",
+        "bpm",
+        "metronome",
+        "piano",
+        "guitar",
+        "drum",
+        "bar"
+      ],
+      "competing_cues_any": [
+        "km",
+        "mile",
+        "run",
+        "ran",
+        "pace",
+        "jog",
+        "common",
+        "interval",
+        "park",
+        "treadmill"
+      ],
+      "on_conflict": "abstain_or_retain_alternatives",
+      "status": "declarative_only_not_executed"
+    },
+    {
+      "rule_id": "sense_seed_036",
+      "language": "en",
+      "term": "tempo",
+      "candidate_topic": "Fitness",
+      "scope": "same_sentence_or_clause",
+      "positive_cues_any": [
+        "km",
+        "mile",
+        "run",
+        "ran",
+        "pace",
+        "jog",
+        "common",
+        "interval",
+        "park",
+        "treadmill"
+      ],
+      "competing_cues_any": [
+        "song",
+        "bpm",
+        "metronome"
+      ],
+      "on_conflict": "abstain_or_retain_alternatives",
+      "status": "declarative_only_not_executed"
+    },
+    {
+      "rule_id": "sense_seed_037",
+      "language": "en",
+      "term": "shelf",
+      "candidate_topic": "Literature",
+      "scope": "same_sentence_or_clause",
+      "positive_cues_any": [
+        "book",
+        "novel",
+        "read",
+        "author"
+      ],
+      "competing_cues_any": [
+        "bracket",
+        "screw",
+        "drill",
+        "fixed",
+        "spirit level",
+        "rawlplug",
+        "timber"
+      ],
+      "on_conflict": "abstain_or_retain_alternatives",
+      "status": "declarative_only_not_executed"
+    },
+    {
+      "rule_id": "sense_seed_038",
+      "language": "en",
+      "term": "shelf",
+      "candidate_topic": "Home",
+      "scope": "same_sentence_or_clause",
+      "positive_cues_any": [
+        "bracket",
+        "screw",
+        "drill",
+        "spirit level",
+        "rawlplug",
+        "timber"
+      ],
+      "competing_cues_any": [
+        "book",
+        "novel"
+      ],
+      "on_conflict": "abstain_or_retain_alternatives",
+      "status": "declarative_only_not_executed"
     }
   ]
 }

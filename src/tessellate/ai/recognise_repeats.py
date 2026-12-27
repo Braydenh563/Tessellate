@@ -22,6 +22,8 @@ from tessellate.core.calendar_words import ORDINALS, WEEKDAYS, WEEKDAY_ALT_LOWER
 
 _SHORT = "mon|tues|tue|weds|wed|thurs|thur|thu|fri|sat|sun"
 _NAMES = f"{WEEKDAY_ALT_LOWER}|{_SHORT}"
+#: "Monthly on the fifteenth floor", "the eleventh hour": a place in a row, no day of the month.
+_OF_A_PLACE = r"(?:floor|storey|level|hour|page|street|avenue|row|hole|lap|try|attempt|time|century|birthday|anniversary)\b"
 _MONTH = "|".join(sorted(_MONTHS, key=len, reverse=True))
 _MONTH_BEFORE = lazy_compile(rf"\b(?:{_MONTH})\s\Z")
 DAY_NAMES = {name[:2].upper(): name for name in WEEKDAYS}
@@ -76,7 +78,7 @@ _SOURCES = {
     "month_day": (
         rf"\b(?:on\s)?(?P<every>every\s)?(?:the\s)?(?P<day>last\sday|(?:\d{{1,2}}(?:st|nd|rd|th)|{'|'.join(ORDINALS)})(?:\sday)?)"
         r"\s(?:of|in)\s(?P<each>every|each|the)\smonth\b"
-        rf"|\b(?:(?:every|each)\smonth|monthly|once\sa\smonth)\son\sthe\s(?P<on>last\sday|\d{{1,2}}(?:st|nd|rd|th)|{'|'.join(ORDINALS)})\b(?!\s(?:{_NAMES}))"
+        rf"|\b(?:(?:every|each)\smonth|monthly|once\sa\smonth)\son\sthe\s(?P<on>last\sday|\d{{1,2}}(?:st|nd|rd|th)|{'|'.join(ORDINALS)})\b(?!\s(?:{_NAMES}|{_OF_A_PLACE}))"
         r"|\b(?:(?:at|on|by)\s)?(?:the\s)?(?P<end>end\sof\s(?:every|each)\smonth|(?:every|each)\smonth[\s-]end)\b"
     ),
     #: "31st monthly", "monthly pay card on 31st": the day of a monthly repeat, wherever in a reminder's words it is said.
@@ -164,6 +166,17 @@ def rule_words(rule: str) -> str:
     if codes:
         return _byday_words(codes, every)
     return _unit_words(parts, every, n)
+
+
+def turn_words(recurring: str, due: date) -> str:
+    """A stored repeat first due on `due`, said with its day: "every Tuesday", "every month on the 1st"; "" for one that does not repeat."""
+    if not recurring or recurring == "none":
+        return ""
+    if recurring == "weekly":
+        return f"every {due:%A}"
+    if recurring == "monthly":
+        return f"every month on the {due.day}{'th' if 10 < due.day < 14 else {1: 'st', 2: 'nd', 3: 'rd'}.get(due.day % 10, 'th')}"
+    return "every day" if recurring == "daily" else rule_words(recurring)
 
 
 def says_repeat(words: str) -> bool:

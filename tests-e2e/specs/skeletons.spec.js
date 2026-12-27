@@ -8,9 +8,7 @@ const { openApp, api } = require("../helpers");
 test.use({ serviceWorkers: "block", bypassCSP: true, viewport: { width: 1440, height: 900 } });
 
 //: Views whose placeholders are known to differ, each with its LEDGER row.
-const OPEN = {
-  "tab:timeline": "L-general-7301: scrolls to today and narrows for its rail as the rows come",
-};
+const OPEN = {};
 const ASSET = /\.(js|css|svg|ico|png|jpe?g|webp|woff2?|webmanifest)(\?|$)|\/(surfaces|vendor|js|css|fonts|media)\//;
 
 async function seed(page) {
@@ -193,4 +191,43 @@ test("the Timeline's table and calendar wait with placeholders of their own", as
     for (const route of waiting.splice(0)) route.fallback().catch(() => {});
     await expect(page.locator(`#${holder}`)).toHaveCount(0);
   }
+});
+
+test("a phone's Timeline table comes where its placeholders stood, recall row and all", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openApp(page);
+  await api(page, "/entries", { method: "POST", body: JSON.stringify({ content: "We moved house." }) });
+  let release = null; //: a promise every /timeline request waits on while the placeholders are read
+  await page.route("**/timeline?*", async (route) => {
+    await release;
+    const url = route.request().url();
+    if (!url.includes("&on=")) return route.fallback();
+    //: The "on this day" answer is given a note from a year back: what gives the recall row its chip.
+    const response = await route.fetch({ url: url.replace(/&on=[0-9-]+/, "") });
+    const body = await response.json();
+    body.rows = body.rows.slice(0, 1).map((row) => ({ ...row, at: `${new Date().getFullYear() - 1}${row.at.slice(4)}` }));
+    return route.fulfill({ response, json: body });
+  });
+  const home = page.url().split("#")[0];
+  const open = async () => {
+    await page.evaluate(() => localStorage.removeItem("activeTab"));
+    await page.goto("about:blank");
+    await openApp(page, home);
+    await page.evaluate(() => { setTimeout(() => switchTab("timeline"), 0); });
+  };
+  const chip = page.locator("#timeline-recall > .library-chip").first();
+  await open();
+  await expect(chip).toBeVisible();
+  let answer;
+  release = new Promise((resolve) => { answer = resolve; });
+  await open();
+  const tops = (selector) => page.locator(selector).evaluateAll((els) => els.slice(0, 3).map((el) => el.getBoundingClientRect().top));
+  await expect(page.locator("#timeline-table-loading > .skeleton").first()).toBeVisible();
+  const held = await tops("#timeline-table-loading > .skeleton");
+  answer();
+  await expect(chip).toBeVisible();
+  await expect(page.locator("#timeline-table-body tr").first()).toBeVisible();
+  //: The table begins where its scroll box does; with days ahead the box is scrolled to Today, so its rows are not read.
+  await expect.poll(async () => Math.abs((await page.locator("#timeline-scroll").boundingBox()).y - held[0]), { message: `held ${held}` }).toBeLessThanOrEqual(4);
 });

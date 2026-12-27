@@ -64,7 +64,7 @@ def test_a12_what_is_due_reads_the_dated_notes_with_no_model(ask):
 
 def test_a13_what_is_open_lists_unticked_items_with_their_notes(ask):
     said = ask("what is open")
-    assert "Eight unticked checklist items are still open" in said and "Renew passport" in said
+    assert "still open" in said and "eight unticked checklist items" in said and "Renew passport" in said
 
 
 def test_a14_what_contradicts_leaves_out_a_plan_left_open(ask):
@@ -79,8 +79,8 @@ def test_a15_patterns_state_recurrence_with_dates(ask):
 
 def test_a16_a_measured_line_states_its_count_and_unit(ask):
     said = ask("how many words have I written")
-    #: Intent unchanged. The sentence is the Statistics page's (one number in both), and the two ticked boxes are no words.
-    assert "831 words" in said and "54 notes" in said, said
+    #: Intent unchanged. The sentence is the Statistics page's (one number in both); ticked boxes and list numbers are no words.
+    assert "829 words" in said and "54 notes" in said, said
 
 
 def test_a20_a_summary_has_a_lead_and_offers_more(ask):

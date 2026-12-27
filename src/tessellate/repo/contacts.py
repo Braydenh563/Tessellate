@@ -41,8 +41,8 @@ from tessellate.core.database import (
 )
 from tessellate.core import backup_tidy, birthday as dates, database
 from tessellate.entry import people_names as said
-from tessellate.entry import name_sources, names_let_go, private_space
-from tessellate.entry.manager_text import strip_inline_markdown, wiki_plain
+from tessellate.entry import meetings, name_sources, names_let_go, private_space, properties
+from tessellate.entry.manager_text import bare_line, join_blocks
 from tessellate.entry.name_matching import let_go_of_matches
 from tessellate.repo import Conflict, Invalid, NotFound, content, other_names
 from tessellate.repo.other_names import LOCKED
@@ -279,6 +279,12 @@ def get(session: Session, contact_id: int) -> Contact:
     return contact
 
 
+def known_fields(session: Session, contact_id: int) -> list[dict]:
+    """The lines written about one contact ("Allergy", "Nuts"); none for a locked one."""
+    contact = session.get(Contact, contact_id)
+    return [] if contact is None or _sealed_unreadable(contact) else _json_list(contact.fields)
+
+
 def _sealed_unreadable(contact: Contact) -> bool:
     """A private contact while the key is not loaded: its name reads as the placeholder."""
     return bool(contact.is_private) and not _vault_open()
@@ -371,7 +377,12 @@ def _visible_notes(session: Session, ids: set[int]) -> dict[int, Entry]:
     return {entry.id: entry for entry in rows}
 
 
-def _title(entry: Entry) -> str:
+def visible_notes(session: Session, ids: set[int]) -> list[Entry]:
+    return sorted(_visible_notes(session, ids).values(), key=lambda e: e.created_at, reverse=True)
+
+
+def title_of(entry: Entry) -> str:
+    """The name every row of a contact's page gives a note."""
     from tessellate.ai.study import note_title  # the one name reader, outside the composer boundary
 
     return note_title(entry.content or "", size=80)
@@ -383,7 +394,8 @@ PASSAGE_CHARS, PASSAGE_LEAD = 220, 80
 
 def _passage(entry: Entry, names: set[str]) -> str:
     """The words around the first place the note names them; "" when its title already says all of it."""
-    raw = entry.content or ""
+    #: Without the property block, and past the title line: the row's link already says it.
+    raw = properties.strip(entry.content or "").lstrip()
     #: Only a window round the name is cleaned of marks: whole long notes, thirty of them, took 80ms.
     #: The name as a word: "Al" is not found in "Also".
     named = re.compile(rf"(?<!\w)(?:{'|'.join(map(re.escape, names)) or '(?!)'})(?!\w)", re.I)
@@ -391,10 +403,10 @@ def _passage(entry: Entry, names: set[str]) -> str:
     first = hit.start() if hit else 0
     opens = max(0, first - 2 * PASSAGE_CHARS)
     closes = first + 3 * PASSAGE_CHARS
-    words = " ".join(strip_inline_markdown(wiki_plain(raw[opens:closes])).split())
-    #: The row's link already says the title, so the passage starts after it.
+    #: A heading is the note's scaffolding, unless it is the line that names them.
+    words = join_blocks(raw[opens:closes], lambda line: "" if line.startswith("#") and not named.search(line) else bare_line(line))
     if not opens:
-        words = words.removeprefix(_title(entry)).lstrip(" .:")
+        words = words.removeprefix(title_of(entry)).lstrip(" .:·")
     hit = named.search(words)
     start = max(0, (hit.start() if hit else 0) - PASSAGE_LEAD)
     cut = words[start : start + PASSAGE_CHARS]
@@ -425,7 +437,7 @@ def _interactions(session: Session, contact: Contact) -> list[dict]:
             "id": item.id,
             "at": item.at.isoformat(),
             "text": item.text,
-            "notes": [{"id": n, "title": _title(notes[n])} for n in links.get(item.id, []) if n in notes],
+            "notes": [{"id": n, "title": title_of(notes[n])} for n in links.get(item.id, []) if n in notes],
         }
         for item in log
     ]
@@ -440,12 +452,24 @@ def note_ids_naming(session: Session, entity_id: int) -> list[int]:
 def _named_in(session: Session, contact: Contact, also: Iterable[int]) -> list[dict]:
     """The notes that name its person, newest first (the entity's mentions and `also`, visible notes only)."""
     ids = {*also, *(note_ids_naming(session, contact.entity_id) if contact.entity_id is not None else [])}
-    notes = sorted(_visible_notes(session, ids).values(), key=lambda e: e.created_at, reverse=True)
+    notes = visible_notes(session, ids)
     names = _names(session, contact)
     return [
-        {"id": n.id, "title": _title(n), "at": n.created_at.isoformat() if n.created_at else None, "passage": _passage(n, names)}
+        {"id": n.id, "title": title_of(n), "at": n.created_at.isoformat() if n.created_at else None, "held": held_at(n), "passage": _passage(n, names)}
         for n in notes[:PAGE_NAMED_IN]
     ]
+
+
+def held_at(entry: Entry) -> str:
+    """The day (and time, where it has one) a meeting's note is about, on the person's own clock, as ISO; "" for any
+    other note, whose day is when it was written."""
+    text = entry.content or ""
+    said_as = meetings.meeting_date(text).strip() if meetings.is_meeting(text) else ""
+    try:
+        when = datetime.fromisoformat(said_as)
+    except ValueError:
+        return ""
+    return said_as if len(said_as) <= 10 else when.replace(tzinfo=None).isoformat(timespec="minutes")
 
 
 def _names(session: Session, contact: Contact) -> set[str]:
@@ -474,12 +498,12 @@ def people_events(session: Session) -> list[tuple[Reminder, set[str]]]:
     return [(r, who) for r, who in named if r.entry_id is None or r.entry_id in shown]
 
 
-def _events(session: Session, contact: Contact) -> list[dict]:
+def events_with(session: Session, contact: Contact) -> list[Reminder]:
     """The events whose people include the contact's name (TIMELINE_PLAN, L-timeline-23), newest first."""
     if _sealed_unreadable(contact):
         return []
     names = _names(session, contact)
-    return [_event(r) for r, who in people_events(session) if who & names][:PAGE_EVENTS]
+    return [r for r, who in people_events(session) if who & names]
 
 
 def mentions(session: Session, found: list[tuple[Contact, Entity | None]]) -> dict[int, dict[int, datetime]]:
@@ -512,7 +536,7 @@ def page(session: Session, contact: Contact, also: Iterable[int] = ()) -> dict:
             "birthday": "" if locked else dates.of(contact.birthday, _json_list(contact.fields)),
             "log": [] if locked else _interactions(session, contact),
             "named_in": [] if locked else _named_in(session, contact, also),
-            "events": _events(session, contact),
+            "events": [_event(r) for r in events_with(session, contact)[:PAGE_EVENTS]],
             "entity_name": None,
             "offered_names": [],
             "created_at": contact.created_at.isoformat() if contact.created_at else None,
@@ -538,6 +562,12 @@ def _space_private_cached(contact: Contact) -> bool:
 
     session = object_session(contact)
     return bool(session) and _space_private(session, contact.workspace_id)
+
+
+def added_alone(session: Session, contact: Contact) -> bool:
+    """Whether no other contact here was added in that very moment, as two of one import can be on a coarse clock."""
+    twin = select(Contact.id).where(Contact.created_at == contact.created_at, Contact.id != contact.id)
+    return session.scalar(twin.limit(1)) is None
 
 
 def create(

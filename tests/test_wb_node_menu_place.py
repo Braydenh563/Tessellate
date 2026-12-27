@@ -138,3 +138,25 @@ def test_the_node_menu_and_the_corner_guard_both_place_through_it():
     assert "wbMenuSpotBeside(anchor, size)" in opener
     assert 'wbSetMenuSpot(menu, spot, "topic menu")' in opener
     assert "wbSetMenuSpot(menu, wbMenuSpotBeside(box" in _function("wbGuardMenuCorner")
+
+
+def test_a_right_click_opens_the_menu_beside_its_topic_not_on_it():
+    """Tester, 2026-12-26: the menu opened at the pointer, which is inside the topic's box."""
+    box = {"left": 600, "top": 300, "right": 720, "bottom": 344, "width": 120, "height": 44}
+    size = {"width": 239, "height": 303}
+    got = _run(
+        "const PHONE_ACTION_SHEET = 'x'; window.matchMedia = () => ({ matches: false });\n"
+        f"const size = {json.dumps(size)};\n"
+        "const at = { left: 0, top: 0 };\n"
+        "const menu = { style: { set left(v) { at.left = parseFloat(v); }, set top(v) { at.top = parseFloat(v); } },\n"
+        "  classList: { remove() {} }, querySelector: () => null,\n"
+        "  getBoundingClientRect: () => ({ ...size, left: at.left, top: at.top }) };\n"
+        "const wbBuildContextMenu = () => menu, wbGuardMenuCorner = () => {};\n"
+        f"const wbMapNodeScreenBox = () => ({json.dumps(box)});\n"
+        + _function("wbMenuAnchorOk")
+        + _function("wbOpenMapNodeMenu")
+        + "wbOpenMapNodeMenu({ id: 1 }, 660, 322); console.log(JSON.stringify(at));",
+        1440,
+        900,
+    )
+    assert not _covers({**got, "maxHeight": None}, size, box), got

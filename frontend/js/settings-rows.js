@@ -601,6 +601,8 @@
       modal?.addEventListener("click", (event) => {
         if (event.target.closest?.(".seg button")) repaint();
       });
+      //: A look picked, reset or put back changes what the title bar's Reset counts, and no control says "change" for it.
+      document.addEventListener("appearance-rendered", () => currentSettingsSection === "appearance" && repaint());
       // The folder's sheet says when it has run: the one last-synced line follows (decision 14).
       document.addEventListener("sync-folder-done", () => paintSync(() => apiJson("/sync/status")));
     }
@@ -819,6 +821,7 @@
   SURFACES.wire("sync-reset", "click", syncReset);
   SURFACES.wire("sync-folder-open", "click", () => openFolderSync());
 
+  paintSettingRow.looks = LOOK_ROWS; //: the looks and their controls, for the change toast (settings-controls-appearance.js)
   Object.assign(window, { paintSettingRow, settingDefaults, settingIsModified, settingRowsIn, settingRowsWatch });
   //: Read by scratchpad/ui-sweeps/settingsrows.js; a property, not a name in the shared scope.
   paintSettingRow.sweep = { SETTING_ROWS, LOOK_ROWS, DEVICE_ROWS, OWN_ROWS, settingRowEl, settingRowName, settingNow, settingsFileSnapshot, importSettingsFile };

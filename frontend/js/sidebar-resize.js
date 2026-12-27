@@ -232,6 +232,8 @@
   }
   function setSidebarSheet(aside, open) {
     aside.classList.toggle("sidebar-sheet-open", open);
+    //: The page's own button hides under the drawer by this class: a `body:has()` is matched again on every DOM change.
+    document.body.classList.toggle("sidebar-drawer-open", Boolean(document.querySelector(".sidebar-sheet-open")));
     syncSidebarInert();
     //: Over a phone's page it is a dialog: it says so, and the focus goes in, not left on the button it covers.
     const dialog = open && window.matchMedia(SIDEBAR_PHONE).matches;

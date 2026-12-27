@@ -18,7 +18,7 @@ from __future__ import annotations
 import re
 
 from tessellate.core.calendar_words import MONTHS_LOWER, WEEKDAYS_LOWER
-from tessellate.ai import act_registry, personal, realise, recognise
+from tessellate.ai import act_registry, note_rank, personal, realise, recognise
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.core.lazyre import lazy_compile
 
@@ -227,3 +227,26 @@ def framed(question: str, result: dict, notes: list[dict]) -> dict:
     if found == "act":
         parts = [*parts, ("template", "\n\n" if shown else " "), ("template", PHRASES["ood_capability"])]
     return {**result, "parts": parts, "text": realise.parts_text(parts, recognise._reads_month_first(None)), "out_of_domain": found, "steps_unsaid": howto}
+
+
+def of_the_note_in_hand(question: str, result: dict, notes: list[dict]) -> bool:
+    """"who with", "when is she coming": the attached notes are all there is, the question points at them or
+    names nothing, and the answer found nothing in them."""
+    if not notes or not all(note.get("attached") for note in notes) or not (result.get("missed") or kind(question, result, notes)):
+        return False
+    return note_rank.points(question) or not note_rank.asked_about(question)
+
+
+#: A note this short is read out whole: the fact asked may be in its second sentence.
+_WHOLE_CHARS = 300
+
+
+def its_words(result: dict, notes: list[dict], *, month_first: bool) -> dict:
+    """`result` answering with the attached notes' own words, whole where short, each cited."""
+    parts: list[tuple] = [("template", "From what you attached: ")]
+    for note in notes:
+        text = " ".join(str(note.get("content") or "").split())
+        parts.append(("quote", text if len(text) <= _WHOLE_CHARS else text[:_WHOLE_CHARS].rsplit(" ", 1)[0] + " …", note["id"]))
+        parts.append(("template", " "))
+    parts.pop()
+    return {**result, "parts": parts, "text": realise.parts_text(parts, month_first), "missed": False, "shape": "what"}

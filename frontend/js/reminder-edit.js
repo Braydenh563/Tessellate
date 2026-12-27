@@ -122,6 +122,12 @@
     return { fields: [...timed, ...whole, toggle], read, was: read() };
   }
 
+  //: **Only what was changed here is sent.** A form open since before another window saved the same
+  //: reminder wrote every field back and undid that save.
+  function reminderKeepChanged(before, after) {
+    for (const key of Object.keys(after)) if (JSON.stringify(after[key]) === JSON.stringify(before[key])) delete after[key], delete before[key];
+  }
+
   //: `leave`: called once the form is done with (saved or left), when it stands in a sheet and not in its own row (the calendar's card).
   function reminderEditForm(reminder, leave = null) {
     if (forms.has(reminder.id)) return Object.assign(forms.get(reminder.id), { leave });
@@ -150,6 +156,8 @@
     );
     prioritySelect.title = "Priority";
     const recurringSelect = repeatSelect(reminder.recurring, reminder.repeat_words);
+    //: A repeat counted in another zone says so where it is chosen; picking another is on the person's clock.
+    if (reminder.repeat_zone) recurringSelect.selectedOptions[0].textContent = reminder.repeat_words.replace(/^./, (c) => c.toUpperCase());
     const alertNow = Number(reminder.alert_minutes) || 0;
     const alertSelect = alertChoice(alertNow, reminder.alert_words);
     //: Details, place, people and importance (L-general-1565): sent whole on Save, an empty one clears.
@@ -198,12 +206,14 @@
         const timeChanged = dueInput.value !== toLocalInputValue(reminder.due_at);
         const before = { text: reminder.text, priority: reminder.priority || "normal", recurring: reminder.recurring || "none", alert_minutes: alertNow, description: reminder.description || "", location: reminder.location || "", people: reminder.people || [], importance: reminder.importance || "normal" };
         const after = { text, priority: prioritySelect.value, recurring: recurringSelect.value, alert_minutes: Number(alertSelect.value), description: descriptionInput.value.trim(), location: placeInput.value.trim(), people: peopleOf(peopleInput.value), importance: importanceSelect.value };
+        reminderKeepChanged(before, after);
         if (moved) {
           if (JSON.stringify(moved) !== JSON.stringify(times.was)) Object.assign(before, times.was), Object.assign(after, moved);
         } else if (timeChanged) {
           before.due_at = reminder.due_at;
           after.due_at = new Date(dueInput.value).toISOString();
         }
+        if (!Object.keys(after).length) return close(false);
         editingReminderId = null;
         try {
           const action = await reminderPutUndoably(reminder.id, "Edited a reminder", before, after);
@@ -353,8 +363,9 @@
     const was = new Date(reminder.due_at).getTime();
     const due = !reminder.done && was > now ? was : Math.ceil((now + 60000) / 3600000) * 3600000;
     const end = reminder.end_at ? new Date(new Date(reminder.end_at).getTime() + (due - was)).toISOString() : null;
-    const keep = ["entry_id", "document_id", "priority", "recurring", "alert_minutes", "description", "location", "people", "importance", "kind"];
-    const body = { text: reminder.text, due_at: new Date(due).toISOString(), end_at: end };
+    const keep = ["entry_id", "document_id", "priority", "recurring", "repeat_zone", "alert_minutes", "description", "location", "people", "importance", "kind"];
+    //: `like`: the days a repeat leaves out and the day of the month it means are the server's to copy.
+    const body = { text: reminder.text, due_at: new Date(due).toISOString(), end_at: end, like: reminder.id };
     for (const key of keep) if (reminder[key] != null) body[key] = reminder[key];
     try {
       const made = await apiJson("/reminders", { method: "POST", body: JSON.stringify(body) });

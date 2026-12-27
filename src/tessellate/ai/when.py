@@ -36,12 +36,14 @@ callers that use them, and reads nothing itself (`tests/test_one_reader.py`).
 
 from __future__ import annotations
 
+import re
 from datetime import date, datetime
 
 from tessellate.ai.day_sense import still_stands, tells_the_day
 from tessellate.ai.recognise import find, only_window_leftover, recognise, resolve, span, window
 from tessellate.ai.recognise_questions import days_since
 from tessellate.ai.recognise_reminders import parse_reminder_text
+from tessellate.core.lazyre import lazy_compile
 
 #: The names callers import from here; the re-export is deliberate (CodeQL reads an
 #: unlisted re-export as an unused import).
@@ -56,3 +58,21 @@ def last_day(text: str, now: datetime) -> date | None:
         if found.kind in ("date", "datetime"):
             return found.value.date() if isinstance(found.value, datetime) else found.value
     return None
+
+
+_WAS_DONE = lazy_compile(r"\b(?:was|were|had|did|went|last|\w{3,}ed)\b", re.IGNORECASE)
+_GOES_ON = lazy_compile(
+    r"\b(?:next|due|until|till|again|will|every|each|yearly|annual(?:ly)?|monthly|weekly|daily|booked|scheduled|planned|moved|expires?|renew\w*|runs? out|ends?|is|are|in \d+|(?:every|once|twice) an?|an? year)\b",
+    re.IGNORECASE,
+)
+_NEXT = lazy_compile(r"\b(?:next|upcoming|coming up|due (?:again|for))\b", re.IGNORECASE)
+
+
+def asks_next(question: str) -> bool:
+    """Whether the day asked for is one to come: the next service, not the last."""
+    return bool(_NEXT.search(question))
+
+
+def is_over(text: str) -> bool:
+    """Whether a line tells of something done, with no day to come in it: "serviced in March"."""
+    return bool(_WAS_DONE.search(text) and not _GOES_ON.search(text))

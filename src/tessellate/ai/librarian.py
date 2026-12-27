@@ -10,13 +10,16 @@ from __future__ import annotations
 import logging
 import re
 
-from tessellate.ai import AI_NAME, clock_words, context, drafting, fence, model_errors, tone
-from tessellate.ai.general_ask import NOT_FROM_NOTES
+from tessellate.ai import AI_NAME, clock_words, context, drafting, fence, model_errors, presets, tone
+from tessellate.ai import added_up, general_ask, quoted_words, whole_answer
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
+from tessellate.core import deadline
+from tessellate.core.calendar_words import WEEKDAYS
+from tessellate.core.lazyre import lazy_compile
 
 OFFLINE_MESSAGE = (
-    "The AI answer isn't available right now (Ollama doesn't seem to be "
+    "The AI answer isn't available right now (the model doesn't seem to be "
     "running), but here are the notes that match your question."
 )
 #: What a route says when the model call failed and the provider's own error
@@ -32,10 +35,47 @@ BUSY_MESSAGE = (
 
 
 def offline_message(ollama) -> str:  # noqa: ANN001
-    """OFFLINE_MESSAGE for a refused or missing server, BUSY_MESSAGE for a quiet one."""
+    """OFFLINE_MESSAGE for a refused or missing server; BUSY_MESSAGE for a quiet one, or a route past its
+    deadline, whose probe is refused by the cut itself (L-chat-7739)."""
     from tessellate.ai import ollama_client
 
-    return BUSY_MESSAGE if ollama_client.is_quiet(getattr(ollama, "base_url", "")) else OFFLINE_MESSAGE
+    stop = deadline.current()
+    late = stop is not None and stop.is_set()
+    return BUSY_MESSAGE if late or ollama_client.is_quiet(getattr(ollama, "base_url", "")) else OFFLINE_MESSAGE
+
+
+#: The route's own clock cut the model off (`core/deadline.py`, L-chat-7739): it was running, and only slower than the time.
+_RAN_OUT = "The model was still writing when the"
+_RAN_OUT_MESSAGE = _RAN_OUT + (
+    " {seconds:.0f} seconds for this answer ran out. The Chat tab waits for as long as "
+    "it takes; a smaller model in Settings, Models answers sooner."
+)
+_WITH_NOTES = " Here are the notes that match your question."
+
+
+def failed_message(with_notes: bool = False) -> str:
+    """What an answer that broke off says: that its time ran out, or that the call failed. Never that the model is off,
+    which `is_running` had just denied."""
+    seconds = deadline.ran_out()
+    said = _RAN_OUT_MESSAGE.format(seconds=seconds) if seconds else AI_FAILED_MESSAGE
+    return said + (_WITH_NOTES if with_notes else "")
+
+
+def is_apology(said: str) -> bool:
+    """Whether `said` is one of the lines above and no answer, or ends with one because it was cut short, so it is
+    neither kept nor shown as a whole answer."""
+    return said.startswith((OFFLINE_MESSAGE, BUSY_MESSAGE, NO_RESULTS_MESSAGE)) or any(
+        f"\n\n{said}".rfind(f"\n\n{line}") >= 0 for line in (AI_FAILED_MESSAGE, _RAN_OUT, whole_answer.CUT)
+    )
+
+
+def _written(ollama: OllamaClient, model: str, messages: list[dict], mode: str | None, with_notes: bool = False) -> tuple[str, str | None]:
+    """(the reply, the model's thinking or None), or why there is none."""
+    try:
+        reply = whole_answer.written(ollama, model, messages, mode)
+    except OllamaError:
+        return failed_message(with_notes), None
+    return reply["content"] + (f"\n\n{failed_message()}" if reply["broke"] else ""), reply["thinking"]
 
 
 NO_RESULTS_MESSAGE = "I couldn't find any saved notes matching that question."
@@ -110,7 +150,9 @@ ASK_OVERVIEW = (
     "You are writing a research overview of the user's own notes, not having "
     "a conversation. Summarise and synthesise what the notes below actually "
     "say about the question: lead with the answer, group related points, and "
-    "name what the notes cover and what they leave out. Use ONLY these notes. "
+    "name what the notes cover and what they leave out. What is about the user "
+    "comes from ONLY these notes; general knowledge the question needs you may "
+    "add, said as not from the notes. "
     "Write two to four short paragraphs, not a line per note: a lead saying "
     "what the notes add up to and the span they cover, then paragraphs grouped "
     "by theme or time, naming the arc (a semester, a project) and ending with "
@@ -134,7 +176,9 @@ ASK_OVERVIEW = (
 CONVERSATIONAL = (
     "This message is small talk, not a question about the notebook. Reply the "
     "way a helpful assistant would: one or two short sentences, "
-    "natural. Do NOT list, summarise, or mention the user's notes unless they "
+    "natural. You are software: never claim a day, weather, a body, food or feelings of your own. "
+    "Greet a greeting back in a whole sentence, never with their name "
+    "alone and a stock question after it. Do NOT list, summarise, or mention the user's notes unless they "
     "ask. Don't offer a menu of features. If a nudge fits, at most one short "
     "question about what they'd like to do."
 )
@@ -165,6 +209,14 @@ GENERAL_BRIEF = (
     "worked example when it helps. No jokes, no small talk, no question back "
     "and no emoji. If you are not sure of a fact, say so. Do not mention the "
     "notes or the notebook."
+)
+
+#: Added when a general-looking question may be about one thing of the person's ("how is the basil"): no note holds
+#: it, and a guess at the person's own life is worse than a miss.
+MAYBE_OWN_BRIEF = (
+    " If it asks about something only the user could know, like their own "
+    "appointment, plant, password or friend, say only that their notes do not "
+    "say, and guess nothing."
 )
 
 # Built-in personas. Users add their own in Settings, Personas.
@@ -242,6 +294,11 @@ STYLE_HINTS = {
     ),
     "concise": "Be as brief as possible, bullet points are fine.",
     "detailed": "Be thorough: mention every relevant note and add context.",
+}
+#: The same tones for a turn with no notes in its prompt. "Mention a link between notes when you spot one" beside "do not
+#: mention the notes" gave a maths lesson a section called "A hidden connection to the notes" (2B model, 2026-12-26).
+STYLE_HINTS_NO_NOTES = {
+    **STYLE_HINTS, "friendly": "Be warm and conversational, a little curious. Keep it brief.", "detailed": "Be thorough and add context.",
 }
 
 
@@ -367,7 +424,8 @@ def history_messages(history: list[dict] | None) -> list[dict]:
         limit = LAST_ANSWER_CHARS if whole else MAX_HISTORY_ANSWER_CHARS
         messages.append({"role": "user", "content": str(turn["question"]).strip()})
         messages.append(
-            {"role": "assistant", "content": str(turn["answer"]).strip()[:limit]}
+            #: The app's own line under an answer is not the model's, and a small one copies what it is shown.
+            {"role": "assistant", "content": general_ask.without_marks(str(turn["answer"]))[:limit]}
         )
     return messages
 
@@ -484,12 +542,12 @@ def build_conversational_messages(
     reply in them.
     """
     persona = (persona_prompt or DEFAULT_PERSONA).strip()
-    style_hint = tone.style_hint_for(style, persona, STYLE_HINTS, DEFAULT_PERSONA)
+    style_hint = tone.style_hint_for(style, persona, STYLE_HINTS_NO_NOTES, DEFAULT_PERSONA)
     profile_hint = f" About the user: {profile.strip()}" if profile.strip() else ""
     if intent == "about_app":
         brief = f"{ABOUT_APP_BRIEF}\n\nWhat you can do: {CAPABILITIES}"
     elif intent == "general":
-        brief = GENERAL_BRIEF
+        brief = GENERAL_BRIEF + (MAYBE_OWN_BRIEF if general_ask.may_be_own(question) else "")
     else:
         brief = CONVERSATIONAL
     if context.strip():
@@ -497,7 +555,7 @@ def build_conversational_messages(
     messages = [
         {
             "role": "system",
-            "content": f"{persona} {brief} {style_hint}{profile_hint}{length_hint(mode)}{clock_hint()}{fence.pinned_block([note_for_prompt(n, can_fetch=False) for n in pinned or []])}",
+            "content": f"{persona} {brief} {style_hint}{profile_hint}{length_hint(mode)}{clock_hint(bool(_NAMES_DAYS.search(question)))}{fence.pinned_block([note_for_prompt(n, can_fetch=False) for n in pinned or []])}",
         }
     ]
     messages.extend(history_messages(history))
@@ -590,6 +648,12 @@ def category_hint(note: dict) -> str:
     names = [] if name.lower() in _NO_CATEGORY else [name]
     names += [str(c) for c in note.get("also_in") or []]
     return f" [{', '.join(names)}]" if names else ""
+
+
+def told_of_note(note: dict) -> str:
+    """All the prompt says of a note but the day it was written: a check on the answer that reads only the words of the
+    note calls a fact off its title, its tags or a picture's caption made up."""
+    return f"{note.get('title') or ''}\n{note.get('content') or ''}{category_hint(note)}{_tags_files_hint(note)}{_dates_hint(note)}".strip()
 
 
 def _written_hint(note: dict) -> str:
@@ -739,17 +803,20 @@ def system_content(
     return f"{persona} {brief} {style_hint}{profile_hint}{length_hint(mode)}{clock_hint()}"
 
 
-def clock_hint() -> str:
-    """The user's weekday, the week ahead and the date and time to the minute,
-    last in a system message so a ticking minute re-reads nothing ahead of it
-    (`tests/test_prompt_prefix_stability.py`). The agent prompt carried this;
-    the plain Ask and Chat prompts did not (owner, 2026-10-17: the AI should
-    know the user's time through the harness context).
+#: A small-talk or general turn that names a day to come, so the week ahead is worth its words. Not "today": that is always said.
+_NAMES_DAYS = lazy_compile(rf"\b(?:{'|'.join(WEEKDAYS)}|tomorrow|week(?:end)?s?|days)\b", re.IGNORECASE)
 
-    The week ahead is stated because a small model that derives a weekday from
-    an ISO date gets it wrong (the owner's transcript, 2026-09-21: a reminder a
-    day out). The daily part goes before the ticking minute for the same prefix
-    cache; minutes, not microseconds, so one turn's tool rounds share it."""
+
+def clock_hint(week_ahead: bool = True) -> str:
+    """The user's weekday, the week ahead and the date and time, last in every system message.
+
+    The user's wall clock, never the server's: "remind me in 10 minutes" is read against it. The days are stated because
+    small models count them wrong (the owner's transcript, 2026-09-21: a reminder two hours before midnight came out a
+    day late, and a note's "due Friday" had no date). To the minute and with the minute last, so a ticking clock re-reads
+    nothing ahead of it on the next round (`tests/test_prompt_prefix_stability.py`).
+
+    `week_ahead` is False for small talk and a general question: a 2B model given the seven days read them out as the
+    reply to "how are you doing today?", and closed a maths lesson with "a note on your calendar" (2026-12-26)."""
     from datetime import timedelta
 
     from tessellate.core import deps
@@ -758,10 +825,10 @@ def clock_hint() -> str:
     #: `peek_config`, not `get_config`: building a prompt must not conjure a
     #: data folder (a test that never started the app wrote the repo's).
     local = user_now(deps.peek_config())
-    #: The day number by hand: `%-d` is glibc's, and Windows' strftime raises on it.
+    #: The day number by hand, not `%-d`: that flag is glibc's, and Windows' strftime raises on it.
     week = ", ".join(f"{day:%a} {day.day} {day:%b}" for day in (local + timedelta(days=n) for n in range(1, 8)))
     return (
-        f" Today is {local.strftime('%A')}, and the next seven days are {week}."
+        f" Today is {local.strftime('%A')}{f', and the next seven days are {week}' if week_ahead else ''}."
         f" The current date and time is {local.replace(second=0, microsecond=0).isoformat()}"
         f" ({local.tzname() or 'local time'})."
     )
@@ -812,10 +879,17 @@ def _app_help(question: str) -> str:
 def app_help_fits(question: str) -> bool:
     """Whether the app's own help is about this question: "how do I solve a quadratic equation" found the equation
     editor's, which holds one word of the three."""
-    from tessellate.ai import general_ask, meaning
+    from tessellate.ai import meaning
 
     asked = general_ask.subject_stems(question)
     return bool(asked) and asked <= {meaning.stem(w) for w in meaning.words_of(_app_help(question))}
+
+
+def asked_hint(question: str, note: dict) -> str:
+    """What the app can read in a note for this question and a small model misses: another spelling of a quoted phrase,
+    the sum of its amounts."""
+    content = str(note.get("content") or "")
+    return f"{quoted_words.hint(question, content)}{added_up.hint(question, content)}"
 
 
 def _note_line(i: int, note: dict, notes: list[dict], question: str, render=lambda note: note_for_prompt(note, UNTOOLED_NOTE_CHARS, can_fetch=False)) -> str:
@@ -842,6 +916,7 @@ def _note_line(i: int, note: dict, notes: list[dict], question: str, render=lamb
         f"{' (not a match: linked to one of the above)' if note.get('connected') else ''}"
         f"{_match_info_hint(note.get('match_info'))}"
         f"{_shown_hint(note, notes)}"
+        f"{asked_hint(question, note)}"
         f"{_tags_files_hint(note)} "
         # No tools on this path by definition, it is the plain librarian
         # prompt: so notes get the larger allowance and an honest marker.
@@ -994,31 +1069,25 @@ def answer(
         model_manager.utility_model() if use_utility_model else model_manager.chat_model()
     )
     full_question = f"{question}\n\n{image_context}" if image_context else question
-    try:
-        reply = ollama.chat(
-            model,
-            build_messages(
-                full_question,
-                notes,
-                style=style,
-                profile=profile,
-                history=history,
-                persona_prompt=persona_prompt,
-                mode=mode,
-                images=images,
-                budget=plan_budget(model, ollama, style, profile, persona_prompt, mode),
-                ask_overview=ask_overview,
-            ),
-            mode=mode,
-        )
-        return reply["content"].strip(), reply["thinking"]
-    except OllamaError:
-        return OFFLINE_MESSAGE, None
+    messages = build_messages(
+        full_question,
+        notes,
+        style=style,
+        profile=profile,
+        history=history,
+        persona_prompt=persona_prompt,
+        mode=mode,
+        images=images,
+        budget=plan_budget(model, ollama, style, profile, persona_prompt, mode),
+        ask_overview=ask_overview,
+    )
+    return _written(ollama, model, messages, mode, with_notes=True)
 
 
 # Said without the model, when Ollama isn't up. A greeting shouldn't produce an
 # error message: the assistant can still say hello.
 OFFLINE_SMALLTALK = "Hello. The AI model isn't running, but your notes are all still here."
+BUSY_SMALLTALK = "Hello. The AI model did not answer in time, but your notes are all still here."
 
 #: What the Notes tab's Ask box says instead of chatting back (§35A).
 #:
@@ -1029,6 +1098,8 @@ OFFLINE_SMALLTALK = "Hello. The AI model isn't running, but your notes are all s
 #:
 #: Written as a prompt rather than a scolding: the useful thing here is an
 #: example of the kind of question that works.
+#: From your notes was chosen for something no note could hold ("write me a poem"); the press to ask the model follows it.
+NOTES_ONLY_CHOSEN = "You chose to answer from your notes only, and this needs the model."
 ASK_IS_FOR_NOTES = (
     "This box searches your notes and answers from them. Try one of these, or "
     "ask about anything you've written. For a general chat, use the Chat tab."
@@ -1049,6 +1120,14 @@ OFFLINE_ABOUT_APP = (
     "summarising notes, and setting reminders. The AI model isn't running "
     "right now, so start it to ask me anything."
 )
+BUSY_ABOUT_APP = OFFLINE_ABOUT_APP.partition(" The AI model")[0] + " The AI model did not answer in time, so ask me again in a moment."
+
+
+def _unanswered(intent: str, ollama) -> str:  # noqa: ANN001
+    busy = offline_message(ollama) == BUSY_MESSAGE
+    if intent == "about_app":
+        return BUSY_ABOUT_APP if busy else OFFLINE_ABOUT_APP
+    return BUSY_SMALLTALK if busy else OFFLINE_SMALLTALK
 
 
 def converse(
@@ -1075,28 +1154,23 @@ def converse(
     this?" with a photo attached used to drop the photo entirely here, since
     this path never accepted images at all before now)."""
     if not ollama.is_running():
-        return (OFFLINE_ABOUT_APP if intent == "about_app" else OFFLINE_SMALLTALK), None
+        return _unanswered(intent, ollama), None
     model = model_override or model_manager.chat_model()
     full_question = f"{question}\n\n{image_context}" if image_context else question
-    try:
-        reply = ollama.chat(
-            model,
-            build_conversational_messages(
-                full_question,
-                intent,
-                style=style,
-                profile=profile,
-                history=history,
-                persona_prompt=persona_prompt,
-                mode=mode,
-                images=images,
-            ),
-            mode=mode,
-        )
-        text = reply["content"].strip()
-        return (f"{text}\n\n{NOT_FROM_NOTES}" if text and intent == "general" else text), reply["thinking"]
-    except OllamaError:
-        return (OFFLINE_ABOUT_APP if intent == "about_app" else OFFLINE_SMALLTALK), None
+    messages = build_conversational_messages(
+        full_question,
+        intent,
+        style=style,
+        profile=profile,
+        history=history,
+        persona_prompt=persona_prompt,
+        mode=mode,
+        images=images,
+    )
+    text, thinking = _written(ollama, model, messages, mode)
+    #: An answer that never came is no general knowledge; one cut short is.
+    came = text and text != failed_message()
+    return (f"{text}\n\n{general_ask.mark_for(question)}" if came and intent == "general" else text), thinking
 
 
 # --- AI writing help -----------------------------------------------------
@@ -1154,7 +1228,7 @@ def improve_writing(
     messages = [{"role": "system", "content": system}, {"role": "user", "content": first or text}]
     if first:
         messages += [{"role": "assistant", "content": text}, {"role": "user", "content": custom_instruction}]
-    reply = ollama.chat(model_manager.utility_model(), messages)
+    reply = ollama.chat(model_manager.utility_model(), messages, mode=presets.BACKGROUND_MODE)
     # Thinking models may reason first; content already has think-tags split.
     return reply["content"].strip()
 
@@ -1181,7 +1255,7 @@ def generate_title(text: str, model_manager: ModelManager, ollama: OllamaClient)
         "leading '#'. It must actually describe what this specific note "
         "says, not a generic label like 'Quick note'."
     )
-    reply = ollama.chat(model_manager.utility_model(), [{"role": "system", "content": system}, {"role": "user", "content": text}])
+    reply = ollama.chat(model_manager.utility_model(), [{"role": "system", "content": system}, {"role": "user", "content": text}], mode=presets.BACKGROUND_MODE)
     #: The prompt's rules kept by the app: a 1.5B ended a title with "." and began one in lower case (L-chat-875).
     title = reply["content"].strip().strip("\"'").lstrip("#").strip()[:GENERATED_TITLE_MAX_CHARS].strip().rstrip(".,;:!").strip()
     return title[:1].upper() + title[1:]
@@ -1230,6 +1304,7 @@ def generate_link_reason(source_text: str, target_text: str, model_manager: Mode
             {"role": "system", "content": system},
             {"role": "user", "content": prompt},
         ],
+        mode=presets.BACKGROUND_MODE,
     )
     reason = reply["content"].strip().strip("\"'").strip()
     return reason
@@ -1296,6 +1371,7 @@ def suggest_tags(
             {"role": "system", "content": system},
             {"role": "user", "content": text},
         ],
+        mode=presets.BACKGROUND_MODE,
     )
     seen = {t.lower() for t in existing}
     tags: list[str] = []
@@ -1335,6 +1411,7 @@ def draft_template(
     reply = ollama.chat(
         model_manager.utility_model(),
         [{"role": "system", "content": system}, {"role": "user", "content": ask}],
+        mode=presets.BACKGROUND_MODE,
     )
     body = str(reply.get("content") or "").strip()
     #: A model that fenced it anyway: the fence is not the template.
@@ -1377,6 +1454,7 @@ def suggest_thinking_words(
     reply = ollama.chat(
         model_manager.utility_model(),
         [{"role": "system", "content": system}],
+        mode=presets.BACKGROUND_MODE,
     )
     words: list[str] = []
     seen: set[str] = set()
@@ -1464,6 +1542,7 @@ def propose_map_outline(
             {"role": "system", "content": system},
             {"role": "user", "content": f"Notes to map:\n{listing}"},
         ],
+        mode=presets.BACKGROUND_MODE,
     )
     return reply["content"].strip()
 

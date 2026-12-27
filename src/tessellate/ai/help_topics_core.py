@@ -37,6 +37,7 @@ HELP_TOPICS: list[dict] = [
             "generate title",
             "generate a title",
             "title from its words",
+            "earlier notes", "notes like this one",
             "draft",
             "tag",
             "category",
@@ -51,6 +52,7 @@ HELP_TOPICS: list[dict] = [
             "- Or type into \"Capture a thought\" and Save.\n"
             "- Save as draft keeps it unfiled under Drafts. After saving, Write another takes you back to the box.\n"
             "- A local AI files it into a category and suggests tags; you can re-file or edit anytime.\n"
+            "- Earlier notes like this one, under Save: up to three as you write (or a count by Save).\n- Press to read (Back closes); Link writes its name at the end.\n"
             "## Add more to a note\n- Add pictures and files (any the chat takes) by paperclip, paste or drop. They wait as removable chips until you save.\n"
             "- There is also Draw for a sketch, a colour, tags and a reminder bell.\n"
             "- Use a template, dictate with the microphone icon or sketch with the palette icon.\n"
@@ -337,6 +339,7 @@ HELP_TOPICS: list[dict] = [
             "- Right-click a selection for Export selection, Copy as image and Copy as SVG.\n"
             "- Paste text from another app onto a board: a link becomes a link box, one line a text box, a list a grid of stickies.\n"
             "## Work with items\n- Drag an item to move it, or type its X and Y in the Format panel.\n"
+            "- A note's menu, Add to a board or map, has Undo.\n"
             "- The bar over a selection starts with Open, Crop, Add row or Rename, then colour, line and words. Order is in More.\n"
             "- In the command palette, say what to do with the selection or board: \"arrange as a grid of 3\" or \"align left\".\n"
             "- \"put them in a row\", \"stack them\", \"space them evenly\" and \"same width\" work too; Undo takes it back.\n"
@@ -502,7 +505,7 @@ HELP_TOPICS: list[dict] = [
             "- The notebook works with no model.\n"
             "- At rest it shows open reminders. A job, timer or something needing you (reminders due, offline, battery saver) replaces them.\n"
             "## Buttons\n- Find anything, back, forward, undo and redo are always there. Right-click back or forward for where you have been.\n"
-            "- The ⋯ holds Commands ({keys:palette}), the agent, the Guide, your note count, the tray, other devices ({keys:lanPanel}) and Navigation history.\n"
+            "- The bar shows the Guide by name. The ⋯ holds Commands ({keys:palette}), the agent, your note count, the tray, other devices ({keys:lanPanel}) and Navigation history.\n"
             "- One with news comes out beside the ⋯: the agent working or asking you something, cards in the tray, a device using the app.\n"
             "- In Recent places, X or Delete removes a row and Clear this list keeps where you are.\n"
             "## Badges and choosing\n- The offline and power-saver badges and the running-job slot appear only when there is something to say.\n"
@@ -585,7 +588,7 @@ HELP_TOPICS: list[dict] = [
             "## The No model connected banner\n- It sits above Ask, Chat and the writing desk, and Atlas still answers from your notes.\n"
             "- Its close button hides it until the next start of the app.\n"
             "- Under {name:modelServer}, Hide the \"No model connected\" notices hides it for good, saved on this device.\n"
-            "- Or use the arrow beside Connect a model: Hide these popups, then Show them again in the toast."
+            "- Or press Hide these notices, the eye beside Connect a model; Show them again is in the toast."
         ),
         "badge": {"label": "Models", "section": "models"},
     },
@@ -612,8 +615,8 @@ HELP_TOPICS: list[dict] = [
             "- Export full backup saves everything in one file, sealed with a password if you like.\n"
             "- Under Backups, Back up now copies at once, Restore puts one back, Look inside searches it and takes one thing out.\n"
             "- Restore from a file reads a full backup.\n"
-            "- Export notebook folder saves each note as markdown with attachments and a .json of every field.\n"
-            "- It also saves documents, boards, pictures, recordings and bookmarks; From a Tessellate folder reads it back.\n"
+            "- Export notebook folder saves each note as markdown with its attachments. Unzipped, Obsidian opens it as a vault: titles, links and boards work.\n"
+            "- It also saves documents, boards, pictures, recordings and bookmarks.\n- From a Tessellate folder reads it back. A note you changed in the files comes in beside the one here.\n"
             "## Find the folder\n- Settings, About names the folder, and its Health section says how big it is.\n"
             "- Health also lists where the space goes: the notebook, attached files, pictures, what only backups hold, and optional features.\n"
             "- The five add up to less than the folder, which also holds the search index, logs and working files."
@@ -652,6 +655,8 @@ HELP_TOPICS: list[dict] = [
             "- \"What are the key terms in lecture 5\" lists definitions; \"summarise lecture 5\" shortens by section.\n"
             "- Say \"more\" or \"shorter\" to adjust the summary.\n"
             "- \"What's due this week\", \"what's left to do\", \"plan my week\" read reminders, dates and checklists.\n"
+            "- \"Which days did I write in May\", \"did I write every day\": days written on.\n"
+            "- \"The oldest tasks\", \"newest checklist items\", then \"and the newest one\": open items by the day written.\n"
             "- So do \"when is my exam\" and \"how long until the exam\".\n"
             "## Sums and text\n- It does percentages, marks needed, dates (\"what day is 3 weeks from friday\", \"how many days since 1 october\") and word counts.\n"
             "- It defines common study terms your notes do not cover.\n"
@@ -684,7 +689,7 @@ HELP_TOPICS: list[dict] = [
             "- A search with a note's words, or a page you did not name, asks first and shows it.\n"
             "## Where it works\n- In Agent mode the assistant looks things up when asked.\n"
             "- A Chat question your notes miss is answered from pages found, each line cited by address.\n"
-            "- Ask, and Chat's Ask mode, answer from your notes only; the Web panel still searches by hand.\n"
+            "- Ask, and Chat's Ask mode, never search the web; the Web panel still searches by hand.\n"
             "- Pages sit in the Web results fold: a title reads one as text, the arrow opens it outside.\n"
             "- Paste a link and ask to read it: with no model you get main points, terms and sections.\n"
             "- With web search off you are told and given the setting.\n"
@@ -764,7 +769,7 @@ HELP_TOPICS: list[dict] = [
             "- But a board, a mind map and a document keep their last hundred steps.\n"
             "- Four things have no Undo: Delete for good, Empty bin, sending a chat message, and asking the model.\n"
             "- Sign-in, lock and background work are not undone either.\n"
-            "- In a text box, Ctrl+Z undoes typing. Escape puts an Undo notice away, and Ctrl+Z still undoes.\n- {keys:toast} goes to the newest notice's button from anywhere, and back again."
+            "- In a text box, Ctrl+Z undoes typing. Escape puts an Undo notice away, and Ctrl+Z still undoes.\n- {keys:toast} goes to the newest notice's button from anywhere and back; in a window, so does Tab past its end."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -806,7 +811,7 @@ HELP_TOPICS: list[dict] = [
         ),
         "badge": {"label": "Notes", "tab": "notes"},
     },
-    #: INBOX 644: meetings are one shape of note with a sheet of their own.
+    #: INBOX 644: meetings are one shape of note with a page of their own.
     {
         "id": "meetings",
         "keywords": (
@@ -826,20 +831,21 @@ HELP_TOPICS: list[dict] = [
             "next meeting",
         ),
         "body": (
-            "New meeting asks for a title, when and who, then opens a note with Agenda, Notes, Decisions and Action items.\n"
-            "## Start one\n- Use the Dashboard's Quick access, the command palette, Library's Create or Tools and features.\n"
-            "- A title like \"Sync with Ana friday 2pm\" fills When and Who.\n"
-            "- Start and open recorder records into its Notes. In the recorder press Record ({keys:recordMeeting}).\n"
-            "## Actions and the sheet\n- Write an action item as \"- [ ] Send the deck @Sam by Friday\": @Name is its owner, the plain words its due.\n"
-            "- The meeting chip (or ... menu, Meeting) opens the sheet. Remind me makes an action item a reminder.\n"
-            "- Tick it in the sheet or the note, or reword it, and its reminder follows; a new day in its words moves it.\n"
-            "- Before a meeting to come, the sheet shows how the last one ended, what is open with each person and a birthday near.\n"
+            "A meeting is one page: what to talk about, the notes, what was decided and who does what. It is saved as an ordinary note.\n"
+            "## Start one\n- New meeting is on the Dashboard's Quick access, the command palette, Library's Create and Tools and features.\n"
+            "- A title like \"Sync with Ana friday 2pm\" fills When and Who, and Who offers your contacts. To talk about takes one point per line.\n"
+            "## Run it\n- Add a point like \"Cabinet 10 min\" and press Enter. Drag, or Alt and Up or Down, to reorder.\n"
+            "- Start meeting times each point and says when it is over; ticking it moves on. Finish tidies the note, with Undo; Start again carries on.\n"
+            "- In the notes, start a line with [] for an action item or ! for a decision. \"Send the deck @Sam by Friday\" reads as Sam, by Friday.\n"
+            "- Remind me makes a job a reminder. Finish can do it for every job that says when, and set the next meeting.\n"
+            "## More\n- The meeting chip on a note, or its ... menu, opens the page.\n"
+            "- Before you meet shows how the last one ended, what is open with each person and a birthday near.\n"
             "- Remind me there rings ten minutes before, and moves with the meeting.\n"
-            "- Ask \"prepare me for my next meeting\" or \"when did I last meet Ana\" in Ask or Chat.\n"
-            "- Record into it transcribes on this computer, and Date and people changes when and who.\n## Wrap up\n- In the sheet, type its decisions, its action items and the next meeting's date, then press Save.\n- An action item that says when gets a reminder. One Undo takes it all back.\n- \"Wrap up a meeting\" in the command palette opens the last one.\n"
-            "- Summarise finds decisions and actions, each with its words, and adds them only when you press Add. Undo removes them.\n"
-            "- With no AI, Summarise reads lines saying decided, agreed, Action or TODO, or a name taking a task.\n- With the AI on it rewords the same list.\n"
-            "## Where it lives\n- Every meeting is under Notes, Meetings, and sits on the Timeline at its own date.\n- Its card shows the first agenda item, the decisions and the open action items; Show the whole note opens the text."
+            "- Ask \"prepare me for my next meeting\" or \"when did I last meet Ana\" in Ask or Chat; \"how many meetings this month\" counts each by its own date.\n"
+            "- Record a meeting with Record ({keys:recordMeeting} in the recorder): this computer writes its words into the notes.\n"
+            "- The ... menu: Date and people, Summarise, Edit as text, Print, Next meeting. \"Wrap up a meeting\" in the command palette opens the last one.\n"
+            "- Summarise shows the words each line came from and adds only when you press Add. With no AI it reads lines saying decided, agreed, Action or TODO.\n"
+            "## Where it lives\n- Every meeting is under Notes, Meetings, and on the Timeline at its own date."
         ),
         "badge": {"label": "Notes", "tab": "notes"},
     },
@@ -921,19 +927,18 @@ HELP_TOPICS: list[dict] = [
         "id": "command-palette",
         "keywords": ("command palette", "jump anywhere", "quick actions", "jump to", "answer in the palette"),
         "body": (
-            "{keys:palette} opens the command palette, to jump to any tab or setting or run a quick action.\n"
-            "## Run something\n- Quick actions include new note, new chat, back up now and toggle the theme.\n"
-            "- Typed words find features in Tools and features, matching settings and every act Chat does (it opens Chat with the words).\n"
-            "- Words match by meaning too (\"trash\" finds the bin, \"keybord\" the shortcuts), and a word a letter out offers the nearest.\n"
-            "- What you ran for the same words comes first next time. Hover a row to see why it is there.\n"
+            "{keys:palette} opens the command palette, the box that finds things and runs commands: the same one as Find anything ({keys:findAnything}).\n"
+            "## Run something\n- Your notebook comes first. Commands sit under Do, or start with > to see only them.\n"
+            "- A command or place typed by its full name is first.\n"
+            "- Words match by meaning too (\"trash\" finds the bin), and a word a letter out offers the nearest.\n"
+            "- What you ran for the same words comes first next time. Hover a command to see why it is there.\n"
             "- A typed act (\"merge these notes\") gets a row that shows what it would do before you run it.\n"
             "## Typed answers\n- Type a reminder (\"remind me friday 9 dentist\") and it is the first row, with its chips under the box.\n"
             "- Type a sum, a conversion or a clock (\"15% of 240\", \"3pm Tokyo in London\") and the answer is first. Enter copies it.\n"
             "- Small tools run here: timer 10 minutes (or 90s timer, countdown 2h), a stopwatch and Count words.\n"
-            "- A line that ends in a question mark, or starts like how do I, where is or can I, is offered to Atlas first.\n"
-            "## Notes and search\n- Type a note's name for the top three matches under the commands. Enter opens one.\n"
-            "- The last row, Search everything for, opens Find anything ({keys:findAnything}) with your words already searched.\n"
-            "- The popup agent ({keys:askAgent}) is a different box. The palette runs fixed commands, while the agent answers open requests.\n"
+            "## Notes and search\n- Every list ends with New note called your words and Ask Atlas about them.\n"
+            "- A short name also offers Everything about it, its own page.\n"
+            "- The popup agent ({keys:askAgent}) is a different box: it answers open requests.\n"
             "- In the Today digest, the counts in each sentence are links to the notes they count."
         ),
         "badge": {"label": "Keyboard shortcuts", "section": "shortcuts"},

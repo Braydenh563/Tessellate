@@ -8,15 +8,16 @@ from typing import Literal
 
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai import promises_read
 from tessellate.api import bounds
 from tessellate.core import clock, config, deps
+from tessellate.core.database import Space
 from tessellate.core.deps import get_session
-from tessellate.entry import kept_bin
+from tessellate.entry import kept_bin, moving_things, private_space
 from tessellate.repo import NotFound, goal_links, goal_reminders, goal_repeat, goals
 from tessellate.repo import reminders as reminder_repo
 
@@ -61,10 +62,17 @@ class GoalCreate(BaseModel):
     id: int | None = Field(default=None, ge=1)
     done_at: str | None = Field(default=None, max_length=40)
     created_at: str | None = Field(default=None, max_length=40)
+    #: A copy of a private goal stays private.
+    is_private: bool = False
     links: list[LinkIn] = Field(default_factory=list, max_length=1000)
+    #: The space it starts in; null or "" is none, and left out is the space the request is in.
+    space: str | None = Field(default=None, max_length=64)
 
 
 class GoalUpdate(BaseModel):
+    #: "" takes it out of every space (into one is `POST /spaces/{id}/move`); `private` false makes a private one ordinary.
+    space: Literal[""] | None = None
+    private: Literal[False] | None = None
     title: bounds.name_of(200) | None = None
     kind: Literal["goal", "list"] | None = None
     target_date: str | None = Field(default=None, max_length=10)
@@ -129,7 +137,7 @@ def remind_step(goal_id: int, item_id: int, body: RemindIn, session: Session = D
     item = next((i for i in goals.items_of(session, goals.get(session, goal_id).id) if i.id == item_id), None)
     if item is None:
         raise NotFound("That step could not be found.")
-    made = reminder_repo.create(session, text=item.text, due_at=clock.aware_utc(body.due_at).astimezone(timezone.utc))
+    made = reminder_repo.create(session, text=item.text, due_at=clock.aware_utc(body.due_at).astimezone(timezone.utc), **goals.where(session, goal_id))
     item.reminder_id = made.id
     session.commit()
     return {"id": made.id}
@@ -171,18 +179,33 @@ def goal_history(goal_id: int, session: Session = Depends(get_session)) -> dict:
     return {"id": goal.id, "title": goal.title, "repeat": goal.repeat, "periods": list(reversed(goal_repeat.history_of(goal)))}
 
 
+def _asked_space(session: Session, body: GoalCreate) -> object:
+    """The space the body names, checked; `goals.HERE` when it names none. A locked private space is refused."""
+    if "space" not in body.model_fields_set:
+        return goals.HERE
+    if body.space:
+        deps.get_or_404(session, Space, body.space, "That space could not be found.")
+        if body.space in session.info.get("sealed_workspaces", []):
+            raise HTTPException(status_code=423, detail="Unlock your private spaces first.")
+    return body.space
+
+
 @router.post("", status_code=201)
 def create_goal(body: GoalCreate, session: Session = Depends(get_session)) -> dict:
     goal = goals.create(session, body.title, body.kind, body.target_date, [i.model_dump() for i in body.items], body.term, body.repeat, body.period_start, body.history,
-                        restore=body.model_dump(include={"id", "done_at", "created_at", "links"}))
+                        restore=body.model_dump(include={"id", "done_at", "created_at", "links", "is_private"}), space=_asked_space(session, body))
     session.commit()
     return _out(session, goal)
 
 
 @router.patch("/{goal_id}")
 def update_goal(goal_id: int, body: GoalUpdate, session: Session = Depends(get_session)) -> dict:
-    goal = goals.update(session, goal_id, **body.model_dump())
+    goal = goals.update(session, goal_id, **body.model_dump(exclude={"space", "private"}))
+    if body.private is False:
+        private_space.make_goal_ordinary(session, goal)
     session.commit()
+    if body.space == "":
+        moving_things.to_space(session, None, "goal", [goal_id], keep_private=False)
     return _out(session, goal)
 
 

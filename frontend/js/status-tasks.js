@@ -69,6 +69,13 @@ function noticeTaskTransitions(running, history) {
   const taskKey = (task) => `${task.kind || "job"}:${task.name || ""}`;
   //: A bar only for a job that reports a real fraction.
   const fraction = (task) => (typeof task.progress === "number" ? task.progress : null);
+  //: No run when the run list's surface never arrived (the server went away first).
+  const keepRunRow = (key, run, task) => {
+    if (!run) return;
+    run.progress = fraction(task);
+    renderAgentRunSummary(run);
+    backgroundRunRows.set(key, run);
+  };
   const now = new Map(running.map((task) => [taskKey(task), task]));
   const firstPoll = !noticeTaskTransitions.polled;
   noticeTaskTransitions.polled = true;
@@ -104,9 +111,7 @@ function noticeTaskTransitions(running, history) {
       //: Stop is the same cancel the Running tab's Stop sends, for a job that can stop part way.
       stop: task.cancellable ? () => ensureModule("activity").then(() => ActivityKit.stopJob(`task:${task.kind}:${task.name || ""}`, task.kind)) : null,
     });
-    run.progress = fraction(task);
-    renderAgentRunSummary(run);
-    backgroundRunRows.set(key, run);
+    keepRunRow(key, run, task);
     //: Upkeep the app starts itself is not news for the bell: only its
     //: failure is, which agentActivityNotice records below (audit 1030 Y7).
     if (!QUIET_TASK_KINDS.has(task.kind)) task.noticeId = recordNotification({

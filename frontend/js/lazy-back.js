@@ -10,6 +10,8 @@
   document.addEventListener("load", (e) => ran.add(e.target), true);
   document.addEventListener("error", ({ target: el }) => {
     if (!["SCRIPT", "LINK"].includes(el.tagName) || el.ownerDocument !== document || !src(el)) return;
+    //: A preload is only a hint: whatever needs the file asks for it itself, and is seen here if that fails.
+    if (el.rel === "preload") return;
     keep(el);
     lazyLoadFailed.at = Date.now(); // one message: the banner's, not a toast as well
     window.noteServerDown?.();

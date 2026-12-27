@@ -14,6 +14,7 @@ import contextlib
 import ctypes
 import ctypes.wintypes
 import datetime as dt
+import functools
 import http.cookiejar
 import json
 import os
@@ -32,6 +33,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # a test loads this file by its path
 import device_day  # noqa: E402
+import device_upgrade  # noqa: E402
+import frozen_smoke  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -588,7 +591,8 @@ def splash_process(status: Path, *more: str) -> subprocess.Popen:
 def taskbar_ids() -> list[str]:
     """Every taskbar button's automation id and name: the id carries the program's own taskbar id."""
     script = (
-        "Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes; $a = [System.Windows.Automation.AutomationElement];"
+        # A note's name is in curly quotes, which the console's own code page cannot carry.
+        "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes; $a = [System.Windows.Automation.AutomationElement];"
         "$bar = $a::RootElement.FindFirst('Children', (New-Object System.Windows.Automation.PropertyCondition($a::ClassNameProperty, 'Shell_TrayWnd')));"
         "$bar.FindAll('Descendants', [System.Windows.Automation.Condition]::TrueCondition) |"
         " ForEach-Object { $_.Current.AutomationId + ' ' + $_.Current.Name } | Where-Object { $_.Trim() }"
@@ -1269,9 +1273,15 @@ def web_view_port(cdp: int):  # noqa: ANN201
 def sign_in(page, secret: str = PASSWORD) -> None:  # noqa: ANN001
     page.wait_for_selector("#lock-password", state="visible", timeout=60_000)
     page.evaluate("() => { for (const key of ['onboardingDone', 'tourDone']) localStorage.setItem(key, '1'); localStorage.setItem('nm-buddy-hint', 'done'); }")
+    # The page can have asked before `signed_in` set the password, and then still says "choose one": asked again.
+    if page.get_attribute("#lock-overlay", "data-mode") != "unlock":
+        page.reload(wait_until="domcontentloaded")
+        page.wait_for_selector("#lock-overlay[data-mode=unlock] #lock-password", state="visible", timeout=60_000)
     page.fill("#lock-password", secret)
     page.click("#lock-submit")
     page.wait_for_selector("#tab-btn-notes", state="visible", timeout=60_000)
+    # The tabs are drawn under the lock too: only the lock gone says the page is signed in.
+    page.wait_for_selector("#lock-overlay", state="hidden", timeout=60_000)
     time.sleep(4)
 
 
@@ -1620,7 +1630,8 @@ def toast_press(name: str, seconds: int) -> str:
         " if ($b.TryGetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern, [ref]$p)) { 'saw: ' + ($saw -join ' / '); $p.Toggle(); 'pressed'; exit } } }"
         " Start-Sleep -Milliseconds 300 }; 'saw: ' + ($saw -join ' / ') + '; windows: ' + (@(Shell | ForEach-Object { $_.Current.Name }) -join ' / ')"
     )
-    said = subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, text=True, timeout=seconds + 60).stdout.strip()
+    ran = subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, encoding="utf-8", errors="replace", timeout=seconds + 60)
+    said = ran.stdout.strip().lstrip("\ufeff")
     TOAST["saw"], _, pressed = said.rpartition("\n") if said.endswith("\npressed") else (said, "", said)
     return pressed
 
@@ -1647,8 +1658,10 @@ def notification_centre() -> None:
     time.sleep(3)
 
 
+@functools.cache
 def banners_on() -> str:
-    """Do not disturb off: a runner has it on, which sends every notification to the centre without a banner."""
+    """Do not disturb off: a runner has it on, which sends every notification to the centre without a banner.
+    Pressed once a run: the button turns it over, so a second check's press put it on again (run 52018750165)."""
     notification_centre()
     quiet = toast_press("Do not disturb", 10)
     if quiet != "pressed":  # the centre opens with its first button, this one, under the keyboard
@@ -1660,10 +1673,10 @@ def banners_on() -> str:
     return quiet
 
 
-def ring(ask, text: str, wait: int) -> int:  # noqa: ANN001
-    """A reminder due in `wait` seconds: its id."""
+def ring(ask, text: str, wait: int, note: int | None = None) -> int:  # noqa: ANN001
+    """A reminder due in `wait` seconds, about `note`: its id."""
     due = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + wait))
-    return ask("/reminders", {"text": text, "due_at": due})["id"]
+    return ask("/reminders", {"text": text, "due_at": due, "entry_id": note})["id"]
 
 
 def check_reminder_toast() -> str:
@@ -1700,15 +1713,79 @@ def check_reminder_toast() -> str:
     return "Done worked in the notification centre after the banner had gone, and on the banner"
 
 
-def installed(extras: list[str]) -> Path:
-    """Setup run silently, with these packages ticked: the folder the app is in."""
-    setup = max((ROOT / "dist" / "installer").glob("Tessellate-Setup-*.exe"), key=lambda p: p.stat().st_mtime)
+def installed(extras: list[str], setup: Path | None = None) -> Path:
+    """Setup (this build's, or `setup`) run silently, with these packages ticked: the folder the app is in."""
+    setup = setup or max((ROOT / "dist" / "installer").glob("Tessellate-Setup-*.exe"), key=lambda p: p.stat().st_mtime)
     folder = Path(tempfile.mkdtemp()) / "Tessellate"
     done = subprocess.run(
         [str(setup), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", f"/DIR={folder}", f"/EXTRAS={','.join(extras)}"], timeout=600,
     )
     need(done.returncode == 0, f"Setup exited {done.returncode}")
     return folder
+
+
+@contextlib.contextmanager
+def no_notes_yet():  # noqa: ANN201
+    """The person's own notes folders put aside while this holds, so the app makes its own, as on a new computer."""
+    roaming, kept = Path(os.environ["APPDATA"]), Path(tempfile.mkdtemp())
+    names = ("Tessellate", "MemoryMap AI")  # brand: keep
+
+    def move(here: Path, there: Path) -> None:
+        for name in names:
+            if (here / name).exists():
+                shutil.move(here / name, there / name)
+
+    move(roaming, kept)
+    try:
+        yield roaming / names[0]
+    finally:
+        used = Path(tempfile.mkdtemp())
+        move(roaming, used)
+        FOLDERS.extend(p for p in used.iterdir())
+        move(kept, roaming)
+
+
+def check_upgrade_last_release() -> str:
+    """The newest published release, used, then this build's Setup over it as the app's own updater runs it: all is still there."""
+    before = Path(tempfile.mkdtemp())
+    repo = os.environ.get("GITHUB_REPOSITORY", "braydenh563/tessellate")
+    subprocess.run(["gh", "release", "download", "--repo", repo, "--pattern", "Tessellate-Setup-*-windows-x86_64.exe", "--dir", str(before)],
+                   check=True, timeout=300)
+    old = next(before.glob("*.exe"))
+    was, port = old.name.split("-")[2], 8799
+    ours = max((ROOT / "dist" / "installer").glob("Tessellate-Setup-*.exe"), key=lambda p: p.stat().st_mtime)
+    exe = installed([], old) / "Tessellate.exe"
+    env = {k: v for k, v in os.environ.items() if k != "TESSELLATE_DATA_DIR"} | {"TESSELLATE_PORT": str(port)}
+    with no_notes_yet() as data:
+        try:
+            subprocess.Popen([str(exe), "--desktop"], env=env, cwd=tempfile.gettempdir())
+            wait_for(lambda: health(port), 90, f"{was} answering /health")
+            ask = signed_in(port)
+            need(ask("/health")["version"] == was, f"not {was}: {ask('/health')}")
+            kept = device_upgrade.fill(ask)
+            shot("upgrade-before")
+            end_app(port)
+            done = subprocess.run([str(ours), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/RELAUNCH=1"], env=env, timeout=600)
+            need(done.returncode == 0, f"Setup exited {done.returncode}")
+            wait_for(main_window, 120, "the app opening again by itself after the update")
+        finally:
+            end_app(port)
+        with driven(None, port, app=exe) as (window, page, ask):
+            now = ask("/health")["version"]
+            need(now == frozen_smoke.source_version(), f"{exe} is still {now}")
+            said = device_upgrade.compare(ask, kept, data)
+            asked = device_day.first_questions(page)
+            need(any("console window" in q for q in asked), f"the first start asked only {asked}")
+            device_day.search(page, "boiler", "Idris Vale")
+            shot("upgrade-after")
+            man = next(e["id"] for e in device_upgrade.rows(ask, "/entries?limit=100") if e["content"].startswith("Idris Vale"))
+            user32().ShowWindow(window[0], 6)
+            quiet = banners_on()
+            ring(ask, "Bleed the radiators", 6, note=man)
+            got = toast_press(f"Snooze {ask('/preferences')['snooze_minutes']} minutes", 60)
+            need(got == "pressed" and "from your note" in TOAST["saw"], f"no banner for a reminder on a note (Do not disturb: {quiet}); {got}; {TOAST['saw'][:300]}")
+            need(not device_day.wrong(ask), f"in Logs: {device_day.wrong(ask)}")
+    return f"{was} to {now}: {said}; it opened again by itself; a reminder on its note was shown"
 
 
 def check_setup_packages() -> str:
@@ -1879,6 +1956,67 @@ def check_served_day() -> str:
     return f"{this_computer()}, {engine}: {kept}; {file}"
 
 
+def check_board_right_drag() -> str:
+    """On a board, a right-drag moves the view and opens no menu; a right-click that stays put opens it (L-world-class-1012)."""
+    from playwright.sync_api import sync_playwright
+
+    engine = "webkit" if sys.platform == "darwin" else "chromium"
+    place = "() => document.getElementById('wb-svg-layer').style.transform"
+    menus = "() => [...document.querySelectorAll('.action-menu')].filter((m) => !m.classList.contains('hidden') && m.getBoundingClientRect().width > 0).length"
+    with served(fresh(), 8789, "board-right-drag") as _, sync_playwright() as play:
+        page = returning_page(getattr(play, engine).launch())
+        page.goto("http://127.0.0.1:8789", wait_until="domcontentloaded")
+        sign_in(page, PASSWORD)
+        page.evaluate("() => switchTab('library')")
+        page.click('#library-subtabs [data-target="library-view-whiteboard"]')
+        page.evaluate(
+            "async () => { await ensureModule('boards'); wbShowCanvasView(); await createNewBoard.sweep.wbCreateBlankBoard('Right drag', 'board'); }"
+        )
+        page.wait_for_function("() => window.currentBoardId && document.getElementById('whiteboard-container').offsetParent")
+        page.wait_for_timeout(1500)
+        box = page.locator("#whiteboard-container").bounding_box()
+        x, y = box["x"] + box["width"] * 0.4, box["y"] + box["height"] * 0.6
+        before = page.evaluate(place)
+        page.mouse.move(x, y)
+        page.mouse.down(button="right")
+        page.mouse.move(x + 180, y - 90, steps=12)
+        page.mouse.up(button="right")
+        page.wait_for_timeout(800)
+        after, opened = page.evaluate(place), page.evaluate(menus)
+        need(after != before, f"the right-drag did not move the board: {before!r}")
+        need(not opened, f"the right-drag opened {opened} menu")
+        page.mouse.click(x, y, button="right")
+        page.wait_for_timeout(800)
+        need(page.evaluate(menus) == 1, "a right-click that stays put opens no menu")
+        page.screenshot(path=str(OUT / "board-right-drag.png"))
+    return f"{this_computer()}, {engine}: a right-drag moved the board ({before!r} to {after!r}) and opened no menu; a still right-click opened it"
+
+
+def check_mac_notification() -> str:
+    """The app in the background on a Mac posts a due reminder's system notification (L-world-class-1011)."""
+    need(sys.platform == "darwin", "a Mac check")
+    port, data, words = 8790, fresh(), "Water the plants on the balcony"
+    env = dict(os.environ, TESSELLATE_DATA_DIR=str(data), TESSELLATE_PORT=str(port), PYTHONPATH=str(ROOT / "src"))
+    python = str(ROOT / ".venv" / "bin" / "python")
+    with (OUT / "mac-notification.log").open("w") as log:
+        app = subprocess.Popen([python, "-m", "tessellate", "--in-background"], cwd=ROOT, env=env, stdout=log, stderr=log)
+        try:
+            wait_for(lambda: health(port), 90, "the app answering /health")
+            ask = signed_in(port)
+            due = dt.datetime.now(dt.timezone.utc) + dt.timedelta(seconds=45)
+            made = ask("/reminders", {"text": words, "due_at": due.isoformat()})
+            fired = data / "notified-reminders.json"
+            wait_for(lambda: fired.exists() and str(made["id"]) in fired.read_text(encoding="utf-8"), 150, "the reminder being posted")
+            time.sleep(2)
+            subprocess.run(["screencapture", "-x", str(OUT / "mac-notification.png")], check=False, timeout=30)
+            time.sleep(8)
+            said = logs_of(data) + (OUT / "mac-notification.log").read_text(encoding="utf-8", errors="replace")
+            need("notification went wrong" not in said and "no system notifier" not in said, "the log says the notification was not shown")
+        finally:
+            kill_tree(app)
+    return f"{this_computer()}: a reminder came due with no window and was posted through osascript; screenshot mac-notification.png"
+
+
 def this_computer() -> str:
     import platform
 
@@ -1938,6 +2076,178 @@ def check_installed_needle() -> str:
         need(ask("/models/status")["tools_engine"] == "needle", f"the app does not use it: {ask('/models/status')}")
         need(not device_day.wrong(ask), f"errors in Logs: {device_day.wrong(ask)}")
     return f"Needle, ticked in Setup, was in {took:.0f} s after the first sign-in, and runs the tools with no model server"
+
+
+def menu_of(user, icon: int):  # noqa: ANN001, ANN201
+    """The tray icon's own menu, opened as a right click opens it: (its handle, {words: (place, item)})."""
+    user.SetCursorPos(500, 500)
+    user.PostMessageW(icon, 0x0400 + 11, 0, 0x0205)  # pystray's WM_NOTIFY with WM_RBUTTONUP, what the shell sends it
+    menu = wait_for(lambda: [w for w in windows_of() if class_of(w[0]) == "#32768"], 20, "the tray's menu")[0][0]
+    hmenu = ctypes.c_void_p(user.SendMessageW(menu, 0x01E1, 0, 0))  # MN_GETHMENU
+    items = {}
+    for place in range(user.GetMenuItemCount(hmenu)):
+        words = ctypes.create_unicode_buffer(128)
+        user.GetMenuStringW(hmenu, place, words, 128, 0x400)
+        box = ctypes.wintypes.RECT()
+        user.GetMenuItemRect(None, hmenu, place, ctypes.byref(box))
+        items[words.value] = (place, ((box.left + box.right) // 2, (box.top + box.bottom) // 2))
+    return hmenu, items
+
+
+def check_installed_tray_companion() -> str:
+    """The installed app's tray "Show desktop companion", pressed in the real menu: the figure comes, see-through, and goes (L-general-7842)."""
+    port = 8801
+    u = user32()
+    u.SendMessageW.restype = ctypes.c_void_p
+    u.GetMenuItemCount.argtypes = [ctypes.c_void_p]
+    u.GetMenuState.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_uint]
+    u.GetMenuStringW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_wchar_p, ctypes.c_int, ctypes.c_uint]
+    u.GetMenuItemRect.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint, ctypes.c_void_p]
+    words = "Show desktop companion"
+
+    def figure():  # noqa: ANN202
+        return [w for w in windows_of(title="Tessellate companion") if class_of(w[0]) == "TessellateOverlayWindow" and w[3][2] - w[3][0] > 40]
+
+    with driven(fresh(), port, app=exe_in_setup()) as (window, _, ask):
+        icon = wait_for(
+            lambda: [w for w in windows_of(window[1], hidden=True) if class_of(w[0]).endswith("SystemTrayIcon")], 30, "the tray icon's window"
+        )[0][0]
+        hmenu, items = menu_of(u, icon)
+        need(words in items, f"the tray menu holds {list(items)}")
+        need(not u.GetMenuState(hmenu, items[words][0], 0x400) & 0x8, "ticked before anyone ticked it")
+        click(*items[words][1])
+        time.sleep(1)
+        u.ShowWindow(window[0], 6)  # minimised: the companion is due
+        began = time.time()
+        said = lambda: re.findall(r'desk companion[^"]*', json.dumps(ask("/logs?limit=500")))  # noqa: E731
+        try:
+            up = wait_for(figure, 30, "the figure")[0]
+        except AssertionError as none:
+            raise AssertionError(f"{none}; Logs: {said()[-6:]}") from None
+        took = time.time() - began
+        time.sleep(5)
+        box = figure()[0][3]
+        shot("tray-companion", (box[0] - 40, box[1] - 40, box[2] + 40, box[3] + 40))
+        seen = grab(box)
+        u.ShowWindow(up[0], 0)
+        time.sleep(0.5)
+        bare = grab(box)
+        u.ShowWindow(up[0], 8)
+        need(drawn_box(seen, bare), "the figure's window draws nothing")
+        wide, tall = seen.size
+        corners = [(2, 2), (wide - 3, 2), (2, tall - 3), (wide - 3, tall - 3)]
+        solid = [p for p in corners if max(abs(a - b) for a, b in zip(seen.getpixel(p), bare.getpixel(p), strict=True)) > 12]
+        need(not solid, f"a square card, not a see-through figure: solid at {solid} of {wide}x{tall}")
+        need(not [line for line in said() if "using the card window" in line], f"the card stood in for the figure: {said()[-6:]}")
+        hmenu, items = menu_of(u, icon)
+        need(u.GetMenuState(hmenu, items[words][0], 0x400) & 0x8, "the menu does not show the tick")
+        click(*items[words][1])
+        wait_for(lambda: not figure(), 15, "the figure gone after unticking")
+    return f"ticked in the tray's menu: the see-through figure ({wide}x{tall}) came {took:.0f} s after minimising, and left when unticked"
+
+
+ENGLISH = "The harvest supper is on Saturday evening."
+ENGLISH_HEARD = ("harvest", "supper", "saturday")
+GREEK = "Η συνάντηση είναι το Σάββατο"
+
+
+def printed(words: str, turn: int = 0) -> str:
+    """A photo of a printed line, as base64 PNG, turned `turn` degrees."""
+    import base64
+    import io
+
+    from PIL import Image, ImageDraw, ImageFont
+
+    face = ImageFont.truetype("arial.ttf", 48)
+    page = Image.new("RGB", (1300, 320), "white")
+    ImageDraw.Draw(page).text((60, 120), words, font=face, fill="black")
+    out = io.BytesIO()
+    page.rotate(turn, expand=True, fillcolor="white").save(out, "PNG")
+    return base64.b64encode(out.getvalue()).decode()
+
+
+#: The Library's Upload, from the app's own page.
+UPLOAD = """async ([png, name]) => {
+  const bytes = Uint8Array.from(atob(png), (c) => c.charCodeAt(0));
+  const form = new FormData();
+  form.append("file", new Blob([bytes], {type: "image/png"}), name);
+  form.append("direct", "true");
+  return apiJson("/media/upload", {method: "POST", headers: authHeaders(), body: form});
+}"""
+
+
+def peak_memory(act) -> tuple[object, int]:  # noqa: ANN001
+    """`act()`, and the most memory in MB the app's processes held while it ran."""
+    most, over = [0], threading.Event()
+
+    def watch() -> None:
+        while not over.is_set():
+            said = powershell("(Get-Process Tessellate -ErrorAction SilentlyContinue | Measure-Object WorkingSet64 -Sum).Sum").strip()
+            most[0] = max(most[0], int(said or 0) // 1_000_000)
+            over.wait(0.2)
+
+    watcher = threading.Thread(target=watch)
+    watcher.start()
+    try:
+        return act(), most[0]
+    finally:
+        over.set()
+        watcher.join()
+
+
+def check_installed_ocr() -> str:
+    """The installed app reads a photo with the reader it came with, cut off from the network, upright and on its side;
+    turns it off and on; then takes the Greek pack, cancelled once, and reads Greek (L-general-4668)."""
+    exe, port, rule = exe_in_setup(), 8802, "tessellate-check-no-network"
+    powershell(f"New-NetFirewallRule -DisplayName {rule} -Direction Outbound -Action Block -Program '{exe}'")
+    need(rule in powershell(f"Get-NetFirewallRule -DisplayName {rule} | Format-List DisplayName"), "the firewall rule was not made")
+    setup = max((ROOT / "dist" / "installer").glob("Tessellate-Setup-*.exe"), key=lambda p: p.stat().st_mtime)
+    try:
+        with driven(fresh(), port, app=exe) as (_, page, ask):
+            row = lambda extra: next(e for e in ask("/extras?sizes=false")["extras"] if e["id"] == extra)  # noqa: E731
+            need(row("rapidocr")["installed"] and row("rapidocr").get("bundled"), f"RapidOCR does not come with the app: {row('rapidocr')}")
+            need(not ask("/ocr-readers?settled=true")["tesseract"], "Tesseract is here, so this proves nothing about RapidOCR")
+
+            def read(words: str, name: str, turn: int = 0, seconds: int = 120) -> tuple[str, dict]:
+                sent = page.evaluate(UPLOAD, [printed(words, turn), name])
+                meta = "/media/meta/" + sent["url"].rsplit("/", 1)[-1]
+                wait_for(lambda: ask(meta)["ocr_text"], seconds, f"words read off {name}")
+                return ask(meta)["ocr_text"], ask(meta)
+
+            (upright, shown), memory = peak_memory(lambda: read(ENGLISH, "page.png"))
+            need(all(w in upright.lower() for w in ENGLISH_HEARD), f"read {upright!r}")
+            turned, _ = read(ENGLISH, "turned.png", 90)
+            need(all(w in turned.lower() for w in ENGLISH_HEARD), f"on its side it read {turned!r}")
+            ask("/extras/rapidocr/bundled", {"on": False})
+            need(not row("rapidocr")["installed"], "turned off, it still says it is here")
+            try:
+                ask(f"/media/{shown['id']}/ocr", {})
+                need(False, "turned off, it still read")
+            except AssertionError as refused:
+                need("answered 4" in str(refused), str(refused))
+            ask("/extras/rapidocr/bundled", {"on": True})
+            again = ask(f"/media/{shown['id']}/ocr", {}, seconds=120)["ocr_text"]
+            need("supper" in again.lower(), f"turned on again it read {again!r}")
+            powershell(f"Remove-NetFirewallRule -DisplayName {rule}")
+            pack = "ocr-lang-greek"
+            ask(f"/extras/{pack}/install", {})
+            cancelled = ask("/tasks/cancel", {"kind": "extra", "name": pack})["stopped"]  # what the row's Cancel sends
+            wait_for(lambda: not row(pack)["installing"], 120, "the cancelled download to stop")
+            left = row(pack)["installed"]
+            if not left:
+                ask(f"/extras/{pack}/install", {})
+                wait_for(lambda: row(pack)["installed"], 600, f"the Greek pack ({row(pack)['step']})")
+            greek, _ = read(GREEK, "greek.png")
+            need("Σάββατο".casefold() in greek.casefold(), f"the Greek page read {greek!r}")
+            newer = ask("/extras/rapidocr/newer", seconds=120)
+            wrong = device_day.wrong(ask)
+    finally:
+        powershell(f"Remove-NetFirewallRule -DisplayName {rule} -ErrorAction SilentlyContinue")
+    how = "cancelled and installed again" if cancelled and not left else "installed (done before Cancel reached it)"
+    return (
+        f"no way out of the app: read {upright!r}, the same on its side, off and on; at most {memory} MB while reading; "
+        f"Greek {how}, read {greek!r}; newer version: {newer}; Setup is {setup.stat().st_size // 1_000_000} MB; errors in Logs: {wrong}"
+    )
 
 
 def check_public_network() -> str:
@@ -2097,6 +2407,154 @@ def check_overlay_bubble() -> str:
         runner.stop()
 
 
+def check_ollama_warm() -> str:
+    """With a real Ollama, the filing model is loaded before the first note, and files it (L-general-757)."""
+    home = Path(tempfile.mkdtemp())
+    packed = home / "ollama.zip"
+    urllib.request.urlretrieve("https://github.com/ollama/ollama/releases/latest/download/ollama-windows-amd64.zip", packed)
+    shutil.unpack_archive(packed, home)
+    packed.unlink()
+    exe_path = next(home.rglob("ollama.exe"))
+    env = dict(os.environ, OLLAMA_MODELS=str(home / "models"))
+    model, port = "smollm2:135m", 8781
+
+    def loaded() -> list[str]:
+        with contextlib.suppress(OSError), urllib.request.urlopen("http://127.0.0.1:11434/api/ps", timeout=5) as r:
+            return [m["name"] for m in json.load(r)["models"]]
+        return []
+
+    def ollama_up() -> bool:
+        with contextlib.suppress(OSError), urllib.request.urlopen("http://127.0.0.1:11434/api/version", timeout=5):
+            return True
+        return False
+
+    with (OUT / "ollama.log").open("w") as log:
+        server = subprocess.Popen([str(exe_path), "serve"], env=env, stdout=log, stderr=log)
+        try:
+            wait_for(ollama_up, 60, "Ollama answering")
+            subprocess.run([str(exe_path), "pull", model], env=env, check=True, capture_output=True, timeout=600)
+            need(not loaded(), f"a model was loaded before the app started: {loaded()}")
+            data = data_folder(console_view_intro_seen=True, update_choice_made=True, close_to_tray=False)
+            began = time.time()
+            with driven(data, port) as (_, page, ask):
+                warmed = wait_for(loaded, 120, "the filing model loaded with no note written")
+                ready = time.time() - began
+                began = time.time()
+                note = device_day.write(page, ask)
+                filed = time.time() - began
+                wait_for(lambda: "filing model warmed up" in json.dumps(ask("/logs?limit=500")), 60, "Logs saying the filing model was warmed up")
+        finally:
+            kill_tree(server)
+    return f"real Ollama, {model}: loaded {warmed} {ready:.0f} s after the app started, before any note; the first note ({note['id']}) saved in {filed:.1f} s"
+
+
+def check_overlay_click() -> str:
+    """A click on a clear part of the companion's box reaches the window behind; one on the figure is the figure's (L-general-687)."""
+    from tessellate.core.overlay import host, win32
+    from tessellate.core.overlay.runner import OverlayRunner
+
+    w = win32.load()
+    u = user32()
+    u.FindWindowW.restype = u.WindowFromPoint.restype = u.GetForegroundWindow.restype = u.GetAncestor.restype = ctypes.c_void_p
+    u.WindowFromPoint.argtypes = [ctypes.wintypes.POINT]
+    u.GetAncestor.argtypes = [ctypes.c_void_p, ctypes.c_uint]
+    u.IsZoomed.argtypes = [ctypes.c_void_p]
+    behind = subprocess.Popen(["notepad.exe"])
+    other = None
+    runner = OverlayRunner(w=w, on_died=lambda: None, reduced=True)
+    try:
+        wait_for(lambda: windows_of(title="Untitled - Notepad"), 30, "a window to lie behind")
+        pad = windows_of(title="Untitled - Notepad")[0][0]
+        u.ShowWindow(pad, 3)
+        need(runner.start(30), "the overlay did not start")
+        runner.show()
+        time.sleep(5)
+        mine = u.FindWindowW(host.CLASS_NAME, None)
+        need(mine, "no overlay window")
+        box = rect_of(mine)
+        up = grab(box)
+        runner.hide()
+        time.sleep(1)
+        bare = grab(box)
+        runner.show()
+        time.sleep(2)
+        wide, tall = up.size
+
+        def drawn(x: int, y: int) -> bool:
+            return max(abs(a - b) for a, b in zip(up.getpixel((x, y)), bare.getpixel((x, y)), strict=True)) > 40
+
+        def all_of(x: int, y: int, want: bool) -> bool:
+            return all(drawn(x + dx, y + dy) == want for dx in (-4, 0, 4) for dy in (-4, 0, 4))
+
+        spots = [(x, y) for y in range(4, tall - 4, 3) for x in range(4, wide - 4, 3)]
+        clear = next(((box[0] + x, box[1] + y) for x, y in spots if all_of(x, y, False)), None)
+        solid = next(((box[0] + x, box[1] + y) for x, y in sorted(spots, key=lambda p: abs(p[0] - wide // 2) + abs(p[1] - tall // 2)) if all_of(x, y, True)), None)
+        need(clear and solid, f"no clear and solid spot in {wide}x{tall}: {clear}, {solid}")
+
+        def under(spot: tuple[int, int]) -> int | None:
+            return u.GetAncestor(u.WindowFromPoint(ctypes.wintypes.POINT(*spot)), 2)
+
+        need(under(solid) == mine, f"a click on the figure at {solid} would go past it")
+        need(under(clear) == pad, f"a click at the clear {clear} would not reach the window behind")
+        # A second window in a corner takes the keyboard, then the clear spot is clicked for real.
+        other = subprocess.Popen(["notepad.exe"])
+        small = wait_for(lambda: [x for x in windows_of(title="Untitled - Notepad") if x[0] != pad], 30, "a second window")[0][0]
+        u.MoveWindow(small, 0, 0, 240, 180, True)
+        time.sleep(1)
+        need(u.GetForegroundWindow() != pad, "the window behind already had the keyboard")
+        click(*clear)
+        time.sleep(1)
+        need(u.GetForegroundWindow() == pad, "the window behind did not take the real click")
+        shot("overlay-click")
+        return f"box {wide}x{tall}: a real click at the clear {clear} went to the window behind; {solid} on the figure is the figure's"
+    finally:
+        runner.stop()
+        for p in (behind, other):
+            if p:
+                kill_tree(p)
+
+
+def rects_while(hwnd: int, act, seconds: float = 2.0) -> list[tuple[int, int, int, int]]:  # noqa: ANN001
+    """Every different place the window was in while `act` ran and for `seconds` after, in order."""
+    seen = [rect_of(hwnd)]
+    over = threading.Event()
+
+    def watch() -> None:
+        while not over.is_set():
+            here = rect_of(hwnd)
+            if here != seen[-1]:
+                seen.append(here)
+            time.sleep(0.002)
+
+    watcher = threading.Thread(target=watch)
+    watcher.start()
+    try:
+        act()
+        time.sleep(seconds)
+    finally:
+        over.set()
+        watcher.join()
+    return seen
+
+
+def check_rates() -> str:
+    """Update rates reads the European Central Bank's real file: its day, and each rate as the file gives it (L-general-3780)."""
+    with served(fresh(), 8791, "rates") as ask:
+        said = ask("/utilities/rates/update", {})
+        held = ask("/utilities/rates")
+    with urllib.request.urlopen("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml", timeout=30) as r:
+        page = r.read().decode()
+    day = re.search(r"time=['\"]([0-9-]+)", page)[1]
+    euro = {code: float(rate) for code, rate in re.findall(r"currency=['\"]([A-Z]{3})['\"] rate=['\"]([0-9.]+)", page)}
+    bank = held["bank"]
+    need(bank and bank["date"] == day, f"the app holds {bank}, the bank's file is from {day}; it said {said}")
+    codes = [c for c in bank["codes"] if c != "USD"]
+    want = {c: (1.0 if c == "EUR" else euro[c]) / euro["USD"] for c in codes}
+    off = {c: (held["rates"][c], round(want[c], 6)) for c in codes if abs(held["rates"][c] / want[c] - 1) > 0.005}
+    need(not off, f"rates that differ from the bank's file: {off}")
+    return f"{len(codes)} rates from the bank's file of {day}, each within 0.5% of it; the app said {said.get('message', said)!r}"
+
+
 def check_fullscreen() -> str:
     """Full screen and back on a real WinForms window: a maximised window stays maximised, a small one keeps its place."""
     import webview
@@ -2113,16 +2571,21 @@ def check_fullscreen() -> str:
             hwnd = windows_of(title="Fit check")[0][0]
             toggle = window_fit.fullscreen_toggle(window)
             for name, maximise in (("maximised", True), ("small", False)):
-                u.ShowWindow(hwnd, 3 if maximise else 9)
+                u.ShowWindow(hwnd, 9)
                 time.sleep(1)
+                small = rect_of(hwnd)
+                if maximise:
+                    u.ShowWindow(hwnd, 3)
+                    time.sleep(1)
                 before = rect_of(hwnd)
-                toggle()
-                time.sleep(2)
+                way_in = rects_while(hwnd, toggle)
                 full = rect_of(hwnd)
-                toggle()
-                time.sleep(2)
-                result[name] = (before, full, rect_of(hwnd), bool(u.IsZoomed(hwnd)))
                 shot(f"fullscreen-{name}-{system_dpi()}")
+                way_back = rects_while(hwnd, toggle)
+                zoomed = bool(u.IsZoomed(hwnd))
+                u.ShowWindow(hwnd, 9)  # the title bar's restore
+                time.sleep(1)
+                result[name] = (before, full, way_in, way_back, zoomed, small, rect_of(hwnd))
         except Exception as exc:  # noqa: BLE001 - reported below
             result["error"] = repr(exc)
         finally:
@@ -2130,11 +2593,37 @@ def check_fullscreen() -> str:
 
     webview.start(run)
     need("error" not in result and len(result) == 2, f"{result}")
-    for name, (before, full, after, zoomed) in result.items():
+    for name, (before, full, way_in, way_back, zoomed, small, restored) in result.items():
         need(full != before, f"{name}: full screen did not change the window")
-        need(after == before, f"{name}: {before} came back as {after}")
+        need(way_in == [before, full], f"{name}: entering full screen went through {way_in}, more than one move")
+        need(way_back == [full, before], f"{name}: leaving full screen went through {way_back}, a second jump")
         need(zoomed == (name == "maximised"), f"{name}: maximised reads {zoomed}")
-    return f"at {system_dpi()} dpi: {result}"
+        need(restored == small, f"{name}: restore gave {restored}, the window before was {small}")
+    return f"at {system_dpi()} dpi, one move each way: {({k: v[:2] for k, v in result.items()})}"
+
+
+def check_tray_maximised() -> str:
+    """A maximised window closed to the tray, or minimised, comes back maximised when the app is opened again (L-general-3530)."""
+    port = 8780
+    data = data_folder(close_to_tray=True, console_view_intro_seen=True, update_choice_made=True)
+    u = user32()
+    with driven(data, port) as (window, _, _ask):
+        hwnd = window[0]
+        u.ShowWindow(hwnd, 3)
+        time.sleep(2)
+        full = rect_of(hwnd)
+        venv = ROOT / ".venv" / "Scripts" / "python.exe"
+        python = str(venv if venv.exists() else sys.executable)
+        env = dict(os.environ, TESSELLATE_DATA_DIR=str(data), TESSELLATE_PORT=str(port), PYTHONPATH=str(ROOT / "src"))
+        for how, put_away in (("closed to the tray", lambda: u.PostMessageW(hwnd, 0x0010, 0, 0)), ("minimised", lambda: u.ShowWindow(hwnd, 6))):
+            put_away()
+            wait_for(lambda: not u.IsWindowVisible(hwnd) or u.IsIconic(hwnd), 15, f"the window {how}")
+            time.sleep(2)
+            subprocess.run([python, "-m", "tessellate", "--desktop"], cwd=ROOT, env=env, capture_output=True, timeout=90)
+            wait_for(lambda: u.IsWindowVisible(hwnd) and not u.IsIconic(hwnd), 30, f"opening again after it was {how}")
+            time.sleep(2)
+            need(u.IsZoomed(hwnd) and rect_of(hwnd) == full, f"{how}, then opened: {rect_of(hwnd)}, maximised {bool(u.IsZoomed(hwnd))}, was {full}")
+    return f"closed to the tray and minimised, each opened again maximised at {full}"
 
 
 # ---- launchers, Windows and macOS --------------------------------------------
