@@ -72,7 +72,7 @@ claude/w-speedfive-1226 9950
 claude/w-roam-opus7-1226 10050
 claude/w-lagowner-1226 10200
 claude/w-roam-opus6-1226 9650
-claude/w-smallthree-1227 10600
+claude/w-smallthree-1227 10800
 claude/w-roam-sonnet11-1227 10100
 claude/w-realskills-1227 10150
 claude/w-graphtime-1227 10750
