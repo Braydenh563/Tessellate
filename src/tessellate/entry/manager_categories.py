@@ -35,8 +35,10 @@ def all_categories(session: Session, *, settle_icons: bool = False) -> list[dict
     """
     by_name = select(Category).order_by(Category.name)
     rows = list(session.scalars(by_name))
-    if settle_icons and category_icons.settle(session, rows):
-        rows = list(session.scalars(by_name))
+    if settle_icons:
+        iconed = category_icons.settle(session, rows)
+        if _settle_places(session, rows) or iconed:
+            rows = list(session.scalars(by_name))
     query = note_filter(select(Entry.category_id, func.count(Entry.id)), include_archived=False)
     counts = {
         category_id: total
@@ -51,11 +53,27 @@ def all_categories(session: Session, *, settle_icons: bool = False) -> list[dict
         counts[category_id] = counts.get(category_id, 0) + total
     automatic = category_icons.automatic_on()
     out = [
-        {"id": c.id, "name": c.name, "count": counts.get(c.id, 0), "colour": c.colour, **category_icons.worn(c, automatic)}
+        {"id": c.id, "name": c.name, "count": counts.get(c.id, 0), "colour": c.colour, "place": c.colour_place, **category_icons.worn(c, automatic)}
         for c in rows
     ]
     out.sort(key=lambda c: (-c["count"], c["name"].lower()))
     return out
+
+
+def _settle_places(session: Session, rows: list[Category]) -> bool:
+    """Give each category without one the lowest place no other in its space holds, oldest first."""
+    taken: dict = {}
+    for row in rows:
+        if row.colour_place is not None:
+            taken.setdefault(row.workspace_id, set()).add(row.colour_place)
+    waiting = sorted((r for r in rows if r.colour_place is None and r.name != UNCATEGORISED), key=lambda r: r.id)
+    for row in waiting:
+        used = taken.setdefault(row.workspace_id, set())
+        row.colour_place = next(n for n in range(len(used) + 1) if n not in used)
+        used.add(row.colour_place)
+    if waiting:
+        session.commit()
+    return bool(waiting)
 
 
 # **A category's name is part of what its notes embed, so renaming one makes

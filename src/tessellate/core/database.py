@@ -588,6 +588,8 @@ class Category(Base, WorkspaceMixin):
     #: The app's own choice, kept so it never moves (`entry/category_icons.py`
     #: names its states). Drawn only while `icon` is NULL.
     auto_icon: Mapped[str | None] = mapped_column(String(40), default=None)
+    #: Its place on the ring of automatic colours, kept from when it is first listed so others coming and going never move it.
+    colour_place: Mapped[int | None] = mapped_column(Integer, default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 

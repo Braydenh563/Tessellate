@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Links written as [[names]] in an imported vault now count in the Graph, not only on the note.
+- A category keeps its colour when others are added, renamed or removed; before, a new one could recolour the rest.
 - A note restored from the Bin after an import was undone comes back in its folder's category, not Uncategorised.
 
 - Settings and Notes: hiding the "Check for updates automatically?" line keeps it hidden after the app locks; it came back at every unlock.
