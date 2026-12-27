@@ -256,7 +256,7 @@
     const words = note ? note.surface : marginDocView().scrollDOM;
     const box = note ? words.parentElement : $("doc-source-wrap");
     const line = note ? null : words.querySelector(".cm-line");
-    const edge = Math.max(words.getBoundingClientRect().right, line?.getBoundingClientRect().right || 0);
+    const edge = (!note && window.blendPage?.().right) || Math.max(words.getBoundingClientRect().right, line?.getBoundingClientRect().right || 0);
     const pad = note ? parseFloat(getComputedStyle(box).paddingRight) || 0 : MARGIN_ROOM.gap;
     const row = box.getBoundingClientRect();
     return { box, words, left: edge - row.left + MARGIN_ROOM.gap, width: row.right - pad - edge - MARGIN_ROOM.gap };
@@ -310,13 +310,15 @@
   }
 
   function marginLine(note, host) {
-    const foot = note ? note.button.parentElement : $("doc-statusbar");
+    //: The blended design has no bar at the foot, so there the line lies over the last of the page.
+    const foot = note ? note.button.parentElement : window.blendPage ? $("doc-panes").parentElement : $("doc-statusbar");
     if (host.parentElement !== foot) {
       if (note) note.button.after(host);
+      else if (window.blendPage) foot.append(host);
       else foot.querySelector(".doc-statusbar-spacer").before(host);
     }
     [...host.querySelectorAll(".doc-margin-card")].forEach((card, i) => { card.hidden = i > 0; });
-    if (note) return;
+    if (note || window.blendPage) return;
     //: A bar with no room for a readable line gives it the whole of itself, but for the file type and Stop reading.
     foot.classList.toggle("is-whispering", host.offsetWidth < 280);
   }
@@ -357,6 +359,7 @@
     host.classList.toggle("hidden", !cards.length);
     if (cards.length) marginPlace();
     else $("doc-statusbar")?.classList.remove("is-whispering");
+    document.dispatchEvent(new Event("doc-margin"));
   }
 
   function marginClear() {

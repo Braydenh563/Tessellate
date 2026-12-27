@@ -65,14 +65,17 @@
   flex: none;
   align-items: center;
   gap: 1.5rem;
-  height: var(--bar);
+  height: calc(2 * var(--control-h-row));
   padding: 0 calc(var(--line-end, 22rem) + 1.5rem) 0 4rem;
 }
 ~~.blend-doc-line > .doc-view-cluster:not(#glide),
 ~~.blend-doc-line .seg:not([hidden]):not(#glide) {
   display: flex;
   flex: none;
+  align-items: center;
   gap: 0.25rem;
+  height: auto;
+  margin: 0;
   padding: 0;
   background: none;
   border: 0;
@@ -106,7 +109,7 @@
 ~~.blend-doc-line .seg > button.active:not(#glide):not(#glide) {
   font-weight: 600;
 }
-~~.blend-doc-line > #doc-statusbar:not(#glide) {
+~~:is(.blend-doc-line, .blend-doc-head) > #doc-statusbar:not(#glide) {
   display: flex;
   flex: 0 1 auto;
   align-items: center;
@@ -155,6 +158,9 @@
 ¶ #doc-statusbar > #doc-word-goal[aria-pressed="false"]:not(#glide):not(#glide) {
   display: none;
 }
+~~#doc-statusbar #doc-saved:not(#glide) {
+  text-transform: lowercase;
+}
 ~~#doc-statusbar .doc-statusbar-item:is(button, [role="button"]):hover:not(#glide):not(#glide) {
   color: var(--ink);
 }
@@ -178,7 +184,7 @@
   left: 0;
 }
 ~~.blend-doc-name:not(#glide) {
-  flex: 1 1 0;
+  flex: 1 1 calc(100% - 4rem);
   box-sizing: border-box;
   min-width: 0;
   min-height: 0;
@@ -202,6 +208,7 @@
   color: var(--muted);
 }
 ~~.blend-doc-more:not(#glide) {
+  align-self: flex-start;
   flex: none;
   width: var(--control-h-body);
   height: var(--control-h-body);
@@ -213,6 +220,7 @@
   color: var(--muted);
 }
 ~~.blend-doc-line > .blend-doc-more:not(#glide) {
+  align-self: center;
   margin: 0 0 0 -0.75rem;
 }
 ~~.blend-doc-more:hover:not(#glide) {
@@ -225,7 +233,7 @@
 /* The page's first heading already says the name, so only the "…" stands here, level with it. */
 ~~.blend-doc-head.is-said {
   justify-content: flex-end;
-  padding-bottom: 0;
+  padding-bottom: 0.75rem;
 }
 ~~.blend-doc-head.is-said > .blend-doc-name {
   display: none;
@@ -234,7 +242,18 @@
   z-index: 1;
   margin-bottom: calc(-0.375rem - var(--control-h-body));
 }
+~~.blend-doc-head > :is(.blend-doc-line, #doc-statusbar):not(#glide) {
+  order: 1;
+  flex: 1 0 100%;
+}
+~~.blend-doc-head.is-said > #doc-statusbar {
+  flex: 1 1 0;
+}
+~~.blend-doc-head.is-said > .blend-doc-more {
+  order: 1;
+}
 ~~.blend-doc-head > .doc-filed:not(.hidden):not(#glide) {
+  order: 2;
   flex: 1 0 100%;
   max-width: none;
   margin: 0.25rem 0 0;
@@ -244,6 +263,10 @@
   display: flex;
   flex: 1 0 100%;
   align-items: center;
+}
+~~.blend-doc-up:not(:has(> .doc-crumbs:not([hidden], .hidden))),
+~~.blend-doc-up > #doc-back:not(#glide) {
+  display: none;
 }
 ~~.blend-doc-up .doc-crumbs:not(#glide) {
   margin: 0;
@@ -295,9 +318,6 @@
   margin-right: 4rem;
   padding: 0 0 40vh;
 }
-¶ .doc-editor .cm-editor:not(.doc-content-code) .cm-line:not(#glide) {
-  padding-inline: 0;
-}
 ¶ #doc-panes > #doc-preview:not(.hidden):not(#glide) {
   position: relative;
   box-sizing: border-box;
@@ -311,6 +331,160 @@
 ¶.doc-is-code .blend-doc-name:not(#glide) {
   font-family: var(--ui-font);
   font-size: var(--text-h1);
+}
+/* The gap between two blocks is not the height of a page's first empty line, where the caret waits. */
+¶ .doc-editor .cm-content > .cm-md-gap:only-child {
+  line-height: 1.5;
+}
+
+/* A file, a table and a drawing take the room there is; a line of prose is what has a measure. */
+¶.doc-is-code {
+  --doc-measure: 100%;
+}
+¶.doc-is-diagram:not(.doc-is-code) #doc-preview:not(#glide),
+¶.doc-is-diagram #doc-preview:not(#glide) {
+  font-family: var(--ui-font);
+}
+¶.doc-is-data .doc-editor .cm-editor:not(.doc-content-code) .cm-content:not(#glide):not(#glide) {
+  max-width: none;
+  margin: 0;
+  padding: 0 1rem 40vh;
+}
+¶.doc-is-code #doc-source-wrap:not(#glide) {
+  padding-left: 3.5rem;
+}
+¶ .blend-doc-line > .doc-diagram-export:not(#glide) {
+  display: none;
+}
+/* The one solid button on a page is the box's own. */
+~~.blend-doc-line > #doc-run-split:not(#glide) {
+  flex: none;
+  margin: 0;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  border: 0;
+  border-radius: 8px;
+  box-shadow: none;
+}
+~~.blend-doc-line > #doc-run-split :is(.split-button-main, .split-button-caret):not(#glide):not(#glide) {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--ink);
+}
+~~.blend-doc-line > #doc-run-split :is(.split-button-main, .split-button-caret):hover:not(#glide):not(#glide) {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+¶ .doc-main > #doc-statusbar:not(#glide) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1.25rem;
+  width: auto;
+  height: var(--control-h-row);
+  min-height: 0;
+  margin: 0;
+  padding: 0 2rem 0 4rem;
+  overflow: visible;
+  background: var(--ground);
+  border: 0;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: var(--text-base);
+  white-space: nowrap;
+}
+¶ .doc-main > #doc-statusbar > :is(.doc-statusbar-item, .doc-type-slot, .doc-dock-status)::before,
+¶ .doc-main > #doc-statusbar #doc-saved:not(#glide)::before {
+  display: none;
+}
+/* The caret is where the page has the focus; a frame round every word of it is not needed to say so. */
+¶ .doc-editor .cm-content:not(#glide):not(#glide) {
+  outline: 0;
+}
+/* Two panes share the room, each from its own edge. */
+¶ #doc-panes.split {
+  --doc-measure: 100%;
+}
+¶ #doc-panes.split .doc-editor .cm-editor:not(.doc-content-code) .cm-content:not(#glide):not(#glide) {
+  margin-right: 2rem;
+}
+¶ #doc-panes.split > #doc-preview:not(.hidden):not(#glide) {
+  padding-inline: 2rem;
+}
+/* The tools for the words, for someone who keeps them out: a row of the page, not a slab over it. */
+¶ .doc-main > #doc-toolbar:not(.hidden):not(#glide) {
+  position: static;
+  flex: none;
+  margin: 0 2rem 0.75rem calc(4rem - 0.75rem);
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+/* An earlier note that bears on the words, beside them, or in one line where there is no room. */
+¶ .doc-main > .doc-margin.is-line:not(.hidden):not(#glide) {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0;
+  padding: 0.25rem 1.25rem;
+  background: var(--ground);
+  border-top: 1px solid var(--line);
+}
+¶ .doc-margin.is-beside .doc-margin-card:not([hidden]):not(#glide) {
+  padding: 0;
+  background: none;
+}
+¶ .doc-margin.is-beside .doc-margin-head:not(#glide) {
+  justify-content: start;
+  gap: 0.25rem;
+  padding: 0;
+}
+¶ .doc-margin .chip:not(#glide) {
+  padding: 0;
+  background: none;
+  color: var(--muted);
+}
+¶ .doc-main > .doc-margin.is-line .doc-margin-card:not([hidden]):not(#glide) {
+  padding: 0;
+  background: none;
+}
+¶ .doc-margin.is-line .doc-margin-open:not(#glide) {
+  flex: 1 1 0;
+  color: var(--muted);
+}
+
+/* What is found in the writing is a list on the page's own ground, beside the words or under them. */
+¶ #doc-prose-panel:not(.hidden):not(#glide) {
+  align-self: stretch;
+  order: 0;
+  width: auto;
+  margin: 0;
+  padding: 0.5rem 1.25rem 0;
+  background: var(--ground);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+¶:not(.doc-focus) #doc-prose-panel.doc-prose-right:not(.hidden):not(#glide) {
+  width: var(--doc-prose-w);
+}
+
+/* Focus: the words alone, in the middle of the screen, and the app's own way out over them. */
+¶.doc-focus .doc-main > :is(.blend-doc-line, #doc-statusbar):not(#glide),
+¶.doc-focus .blend-doc-head > :is(.blend-doc-line, #doc-statusbar):not(#glide) {
+  display: none;
+}
+¶.doc-focus .doc-main:not(#glide) {
+  padding-top: 5.5rem;
+}
+¶.doc-focus .blend-doc-head {
+  margin-left: max(1.25rem, calc((100% - var(--doc-measure)) / 2));
+}
+¶.doc-focus .doc-editor .cm-editor:not(.doc-content-code) .cm-content:not(#glide):not(#glide) {
+  margin-inline: max(1.25rem, calc((100% - var(--doc-measure)) / 2));
+}
+¶.doc-focus #doc-panes > #doc-preview:not(.hidden):not(#glide) {
+  padding-inline: max(1.25rem, calc((100% - var(--doc-measure)) / 2));
 }
 
 /* --- the column at the side ------------------------------------------------------------------------------------------ */
@@ -386,8 +560,374 @@
 ~~.blend-doc-named > i {
   display: none;
 }
-@media (min-width: 600px) and (max-width: 1099.98px) {
-  :root[data-design="blend"] body[data-tab="documents"] {
-    --bar: 7.75rem;
+~~#doc-outline-wrap:not(#glide),
+§ .doc-sidebar-section:not(#glide) {
+  margin: 0;
+  padding: 0;
+}
+§ #doc-sidebar-outline > .sidebar-head:not(#glide),
+§ #doc-attach-bookmark:not(#glide),
+§ #doc-storage-toggle:not(#glide),
+§ #doc-bookmarks-wrap:not(:has(.outline-row, #doc-bookmarks > li, form)):not(#glide),
+§ .outline-row.is-name:not(#glide),
+§ #doc-outline-empty:not(#glide) {
+  display: none;
+}
+§ .outline-row:not(#glide) {
+  display: flex;
+  align-items: center;
+  min-height: 0;
+  margin-block: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+§ .outline-row > .outline-link:not(#glide):not(#glide) {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: var(--control-h-rail);
+  margin: 0;
+  padding: 0.375rem 0.5rem;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  box-shadow: none;
+  color: var(--ink);
+  font-family: var(--own-words);
+  font-size: var(--text-base);
+  font-weight: 400;
+  text-align: left;
+}
+§ .outline-row > .outline-link.is-current:not(#glide):not(#glide) {
+  font-weight: 600;
+}
+§ .outline-row > .outline-link:hover:not(#glide):not(#glide) {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+§ .outline-row > span.outline-twist {
+  display: none;
+}
+§ .outline-row > button.outline-twist:not(#glide):not(#glide) {
+  order: 1;
+  flex: none;
+  width: var(--target-min);
+  height: var(--target-min);
+  margin: 0 0.5rem 0 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--muted);
+}
+§ .doc-outline-title:not(#glide) {
+  margin: 1.5rem 0.5rem 0.25rem;
+  padding: 0;
+  color: var(--muted);
+  font-size: var(--text-base);
+  font-weight: 400;
+}
+/* What else is open, under the parts: one row each, the way out of it at its end. */
+§ > #doc-sidebar-outline:not(.hidden):not(#glide) {
+  display: block;
+  flex: none;
+}
+§ > #doc-tabs-row:not(:has(.doc-tab[aria-selected="false"])):not(#glide) {
+  display: none;
+}
+§ > #doc-tabs-row:not(#glide) {
+  display: block;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  border: 0;
+}
+§ > #doc-tabs-row::before {
+  content: "Also open";
+  display: block;
+  padding: 0 0.5rem 0.25rem;
+  color: var(--muted);
+  font-size: var(--text-base);
+}
+§ #doc-tabs:not(#glide):not(#glide) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  background: none;
+  border: 0;
+  mask-image: none;
+}
+§ #doc-tabs > .doc-tab[aria-selected="true"]:not(#glide):not(#glide) {
+  display: none;
+}
+§ #doc-tabs > .doc-tab:not(#glide):not(#glide) {
+  justify-content: space-between;
+  width: 100%;
+  max-width: none;
+  min-height: var(--control-h-rail);
+  height: auto;
+  margin: 0;
+  padding: 0 0.5rem;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 400;
+  text-align: left;
+}
+§ #doc-tabs > .doc-tab:hover:not(#glide):not(#glide) {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+/* --- beside the words ------------------------------------------------------------------------------------------------ */
+~~.blend-doc-aside {
+  position: absolute;
+  inset-block: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+~~.blend-doc-aside > .doc-comments-wrap:not(.hidden):not(#glide) {
+  position: static;
+  display: block;
+  height: 0;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+}
+~~.blend-doc-aside h3:not(#glide) {
+  display: none;
+}
+~~.blend-doc-aside :is(.doc-comments, .doc-comment-replies):not(#glide) {
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  max-height: none;
+}
+~~.blend-doc-aside :is(.doc-comments > li, .doc-comments-resolved-toggle, #doc-comments-resolved):not(.hidden):not(#glide) {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+~~.blend-doc-aside .doc-comments > li {
+  width: 100%;
+}
+¶ .doc-comment-item:not(#glide) {
+  padding: 0.25rem 0.5rem 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 8px;
+}
+¶ .doc-comment-open:not(#glide):not(#glide) {
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  font-size: var(--text-base);
+}
+¶ .doc-comment-open > i:not(#glide) {
+  display: none;
+}
+¶ .doc-comment-item .doc-comment-body:not(#glide) {
+  margin: 0;
+  padding: 0;
+  font-size: var(--text-base);
+  line-height: 1.4;
+}
+~~.blend-doc-aside .doc-comment-head > .doc-comment-action:not(#glide) {
+  opacity: 0;
+}
+~~.blend-doc-aside .doc-comment-item:is(:hover, :focus-within, [aria-current]) .doc-comment-action:not(#glide) {
+  opacity: 1;
+}
+¶ .doc-comments-wrap > h3:not(#glide) {
+  margin: 1.5rem 0.5rem 0.25rem;
+  padding: 0;
+  color: var(--muted);
+  font-size: var(--text-base);
+  font-weight: 400;
+}
+¶ .doc-outline-wrap:not(#glide) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+@media (min-width: 820px) {
+  ¶.doc-is-diagram #doc-panes > #doc-preview:not(.hidden):not(#glide) {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0.5rem;
+  }
+  ¶.doc-is-diagram #doc-preview > .dgm {
+    flex: 1 1 auto;
+    height: auto;
+  }
+}
+
+/* --- narrower ------------------------------------------------------------------------------------------------------- */
+@media (max-width: 1099.98px) {
+  ~~.blend-doc-head {
+    width: calc(100% - 4rem);
+    margin-left: 2rem;
+  }
+  ~~.blend-doc-line {
+    padding-left: 2rem;
+  }
+  ¶.doc-is-code #doc-source-wrap:not(#glide) {
+    padding-left: 1.5rem;
+  }
+  ¶ .doc-main > #doc-toolbar:not(.hidden):not(#glide) {
+    margin-inline: 1.25rem;
+  }
+  ¶ .doc-main > #doc-statusbar:not(#glide) {
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    height: auto;
+    padding: 0.5rem 1rem 0.5rem 2rem;
+  }
+  ¶ .doc-editor .cm-editor:not(.doc-content-code) .cm-content:not(#glide):not(#glide) {
+    margin-inline: 2rem;
+  }
+  ¶ #doc-panes > #doc-preview:not(.hidden):not(#glide) {
+    padding-inline: 2rem max(2rem, calc(100% - var(--doc-measure) - 2rem));
+  }
+}
+@media (min-width: 820px) and (max-width: 1099.98px) {
+  ~~.blend-doc-line .seg > button:not(#glide):not(#glide) {
+    padding-inline: 0.375rem;
+  }
+  ~~.blend-doc-line .seg > button:first-child:not(#glide):not(#glide) {
+    margin-left: -0.375rem;
+  }
+  §:not(#glide):not(#glide) {
+    width: 14rem;
+  }
+  :root[data-design="blend"] body[data-tab="documents"] > .blend-line.blend-line {
+    left: auto;
+    background: none;
+  }
+  :root[data-design="blend"] body[data-tab="documents"] .blend-one.blend-one {
+    width: 16rem;
+  }
+  :root[data-design="blend"] body[data-tab="documents"] .blend-title:not(#glide) {
+    display: none;
+  }
+}
+@media (min-width: 600px) and (max-width: 819.98px) {
+  ¶ > .doc-layout:not(#glide) {
+    padding-top: 5.5rem;
+  }
+  ¶ .doc-main:not(#glide) {
+    height: 100%;
+  }
+  §:not(.sidebar-sheet-open):not(#glide):not(#glide) {
+    display: none;
+  }
+}
+/* Without the column, the way back stands on the app's head in the place of the title, with the "…" beside it. */
+@media (max-width: 819.98px) {
+  :root[data-design="blend"] body[data-tab="documents"] .blend-title:not(#glide) {
+    display: none;
+  }
+  :root[data-design="blend"] body:not([data-tab="documents"]) :is(.blend-title ~ .blend-doc-out, .blend-title ~ .blend-doc-more):not(#glide) {
+    display: none;
+  }
+  ~~.blend-title ~ .blend-doc-out:not(#glide):not(#glide) {
+    flex: none;
+    width: auto;
+    height: var(--control-h-row);
+    margin: 0 0 0 -0.5rem;
+    padding: 0 0.5rem;
+  }
+  ~~.blend-title ~ .blend-doc-more:not(#glide):not(#glide) {
+    align-self: center;
+    margin: 0;
+  }
+  ~~.blend-doc-head > .blend-doc-line {
+    height: auto;
+    margin-top: 0.25rem;
+    padding: 0;
+  }
+  ~~.blend-doc-parts:not(#glide):not(#glide):not(:hover) {
+    background: none;
+  }
+  ~~.blend-doc-parts:not(#glide):not(#glide) {
+    flex-direction: row-reverse;
+    gap: 0.375rem;
+    min-height: var(--control-h-row);
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    color: var(--ink);
+    font-size: var(--text-base);
+    font-weight: 600;
+  }
+}
+¶ #doc-preview .read-fold:not(#glide) {
+  background: none;
+  color: var(--muted);
+}
+
+@media (max-width: 599.98px) {
+  /* Over the keys while there are any. */
+  ¶ .doc-main:not(:has(> #doc-panes.reading)) > .doc-margin.is-line:not(.hidden):not(#glide) {
+    bottom: var(--target-min);
+  }
+  ¶ > .doc-layout:not(#glide),
+  ¶ .doc-main:not(#glide) {
+    height: 100%;
+  }
+  ~~.blend-title ~ .blend-doc-out:not(#glide):not(#glide) {
+    min-height: var(--control-h-row);
+    gap: 0.75rem;
+    font-size: var(--text-h3);
+  }
+  ~~.blend-title ~ .blend-doc-more:not(#glide):not(#glide) {
+    width: 44px;
+    height: var(--control-h-row);
+    margin: 0 -0.75rem 0 auto;
+  }
+  ~~.blend-doc-head {
+    width: calc(100% - 2.5rem);
+    margin-left: 1.25rem;
+    padding-top: 0.25rem;
+  }
+  ~~.blend-doc-name:not(#glide) {
+    font-size: 1.75rem;
+  }
+  ~~.blend-doc-line .seg > button:not(#glide):not(#glide) {
+    min-height: var(--control-h-row);
+  }
+  ¶ .doc-main > #doc-statusbar:not(#glide) {
+    padding: 0 1.25rem;
+  }
+  ~~#doc-statusbar > :is(#doc-counts, #doc-caret, .doc-type-slot, #doc-problems-chip, #doc-py-chip, #doc-word-goal):not(#glide):not(#glide) {
+    display: none;
+  }
+  ~~.blend-title ~ .doc-dock-status.is-kept:not(#glide),
+  :root[data-design="blend"] body:not([data-tab="documents"]) .blend-title ~ .doc-dock-status:not(#glide) {
+    display: none;
+  }
+  ~~.blend-title ~ .doc-dock-status:not(#glide) {
+    margin: 0 0.5rem 0 auto;
+    color: var(--muted);
+    font-size: var(--text-base);
+  }
+  ~~.blend-title ~ .doc-dock-status:not(.is-kept) ~ .blend-doc-more:not(#glide):not(#glide) {
+    margin-left: 0;
+  }
+  ¶.doc-is-code #doc-source-wrap:not(#glide) {
+    padding-left: 0;
+  }
+  ¶ .doc-editor .cm-editor:not(.doc-content-code) .cm-content:not(#glide):not(#glide) {
+    margin-inline: 1.25rem;
+  }
+  ¶ #doc-panes > #doc-preview:not(.hidden):not(#glide) {
+    padding-inline: 1.25rem;
   }
 }

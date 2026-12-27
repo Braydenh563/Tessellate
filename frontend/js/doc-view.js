@@ -137,9 +137,10 @@
       const el = event.target.closest?.(".cm-editor, #doc-preview");
       const box = el && pageBox();
       if (!box || el !== box || docIsCodeFile() || $("tab-documents").classList.contains("doc-wide") || $("tab-documents").classList.contains("doc-page-view")) return null;
-      const r = box.getBoundingClientRect();
+      //: The blended design keeps its words to the left, so one edge drags there and the other stands.
+      const r = window.blendPage?.() || box.getBoundingClientRect();
       if (!r.width) return null;
-      return Math.abs(event.clientX - r.left) <= EDGE || Math.abs(event.clientX - r.right) <= EDGE ? r : null;
+      return (!r.stands && Math.abs(event.clientX - r.left) <= EDGE) || Math.abs(event.clientX - r.right) <= EDGE ? r : null;
     };
     const tabEl = $("tab-documents");
     tabEl?.addEventListener("pointermove", (event) => {
@@ -159,7 +160,7 @@
       const host = tabEl.getBoundingClientRect();
       let width = 0;
       const move = (e) => {
-        width = Math.round(Math.min(host.width - 24, Math.max(360, 2 * Math.abs(e.clientX - centre))));
+        width = Math.round(Math.min(host.width - 24, Math.max(360, r.stands ? e.clientX - r.left : 2 * Math.abs(e.clientX - centre))));
         applyDocMeasure(width);
       };
       const up = () => {

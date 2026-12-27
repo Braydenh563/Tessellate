@@ -693,7 +693,8 @@
   function applyDocProseDock() {
     const panel = $("doc-prose-panel");
     const panes = $("doc-panes");
-    const bar = $("doc-statusbar");
+    //: The blended design has the bar's facts by the page's name, so there the panel follows the page itself.
+    const bar = document.documentElement.dataset.design === "blend" ? panes : $("doc-statusbar");
     if (!panel || !panes || !bar) return;
     const right = docProseDockSide() === "right";
     const handle = docProseResizeHandle();

@@ -42,11 +42,11 @@ const blend = {
     const all = blend.watched.filter((w) => w.root === root).map((w) => w.options);
     const attributeFilter = all.flatMap((o) => o.attributeFilter || []);
     blend.watcher ||= new MutationObserver(blend.changed);
-    blend.watcher.observe(root, { childList: all.some((o) => o.childList), subtree: all.some((o) => o.subtree), ...(attributeFilter.length ? { attributes: true, attributeFilter } : {}) });
+    blend.watcher.observe(root, { childList: all.some((o) => o.childList), characterData: all.some((o) => o.characterData), subtree: all.some((o) => o.subtree), ...(attributeFilter.length ? { attributes: true, attributeFilter } : {}) });
   },
   changed(changes) {
     for (const { root, options, act } of blend.watched) {
-      const mine = changes.filter((c) => (c.type === "childList" ? options.childList : options.attributeFilter?.includes(c.attributeName)) && (c.target === root || (options.subtree && root.contains(c.target))));
+      const mine = changes.filter((c) => (c.type !== "attributes" ? options[c.type] : options.attributeFilter?.includes(c.attributeName)) && (c.target === root || (options.subtree && root.contains(c.target))));
       if (mine.length) act(mine);
     }
   },
@@ -1799,7 +1799,8 @@ blend.person = (host) => {
 blend.people = () => blend.person($("library-view-contacts"));
 //: After the app has wired itself: the frame moves nodes its own files look up as they load.
 blend.start = () => {
-  if (typeof whenScriptsLoaded !== "function") return setTimeout(blend.start, 30);
+  //: Its own later files arrive in their own time: the last of them is waited for as well.
+  if (typeof whenScriptsLoaded !== "function" || !blend.days) return setTimeout(blend.start, 30);
   return whenScriptsLoaded().then(() => {
     blend.days();
     blend.arrive();
