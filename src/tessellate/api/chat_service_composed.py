@@ -255,7 +255,8 @@ def _told_when(req: _StreamRequest, result: dict, follow, missed: bool) -> list 
     quoted with their own days."""
     typed = req.question or ""
     asked = told_when.alone(getattr(follow, "question", "") or typed, typed)
-    return chat_extra.told_when_events(req.session, asked, user_now(deps.get_config()), bool(req.body.as_of), None if missed else (str(result.get("text") or ""), {r.get("note_id") for r in result["grounding"]}))
+    older = None if missed else (str(result.get("text") or ""), {r.get("note_id") for r in result["grounding"]})
+    return chat_extra.told_when_events(req.session, asked, user_now(deps.get_config()), bool(req.body.as_of), older)
 
 
 def _instead_of_a_miss(req: _StreamRequest, prepared: dict, result: dict, follow, missed: bool) -> list | None:  # noqa: ANN001
