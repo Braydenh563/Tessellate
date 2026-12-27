@@ -17,7 +17,7 @@ from datetime import date, timedelta
 from functools import lru_cache
 
 from tessellate.ai import question_noise, recognise_holidays, recognise_units, recognise_windows, spelling
-from tessellate.ai.query_kinds import KINDS, Book, Field, Kind, Part
+from tessellate.ai.query_kinds import IN_A_NOTE, KINDS, Book, Field, Kind, Part
 from tessellate.core import text_memo
 from tessellate.core.calendar_words import DAY_PARTS, day_said
 
@@ -346,10 +346,19 @@ class _Reading:
     # -- the phrases, in the order they are read
     def read(self) -> Plan:
         self._ages()
-        for step in (self._quoted, self._linked_to, self._tagged, self._once, self._empty, self._undone, self._missing, self._compared, self._habits, self._spelt, self._dates, self._flags, self._negated, self._placed, self._says,
+        for step in (self._of_a_note, self._quoted, self._linked_to, self._tagged, self._once, self._empty, self._undone, self._missing, self._compared, self._habits, self._spelt, self._dates, self._flags, self._negated, self._placed, self._says,
                      self._group, self._holding, self._average, self._ends, self._nouns, self._valued, self._figures, self._rest):
             step()
         return self.plan
+
+    def _of_a_note(self) -> None:
+        """"Versions does Marathon plan have", "the flashcards in Marathon plan": the one note they belong to, by its title."""
+        if self.kind.key not in IN_A_NOTE or not (known := self.book.values(self.kind.key, "note")):
+            return
+        lead = r"(?:does|do|did|has|have|had|of|in|from|for|on|about)(?: the| my| a)?(?: note)?(?: called| titled)?"
+        if found := self.words.take(rf"{lead} \"?(?P<what>{_any_of(known)})\"?(?: note)?(?: have| has| got)?") or self.words.take(rf"\"?(?P<what>{_any_of(known)})\"?(?: note)?'s"):
+            title = known[found["what"]]
+            self.add("note", "is", title, f"{IN_A_NOTE[self.kind.key]} {title}")
 
     def _quoted(self) -> None:
         if found := self.words.take(re.compile(r"(?:\b(?:(?:that )?(?:say|mention|contain|have|use)s?|with|containing|mentioning|about) (?:the (?:words?|phrase) )?)?\"(?P<what>[^\"]+)\"")):
@@ -653,7 +662,7 @@ class _Reading:
 
     def _placed(self) -> None:
         """"in Reading", "from the Studio space", "under Travel"."""
-        for key in ("category", "group_name", "folder", "space", "tags"):
+        for key in ("category", "group_name", "folder", "space", "tags", "note_groups"):
             if key not in self.fields:
                 continue
             word = _any_of(self.fields[key].called)

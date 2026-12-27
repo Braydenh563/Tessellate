@@ -147,6 +147,8 @@ _SPACE = _of("space:text", "space", "spaces", "workspace")
 _WORDS = _of("words:number", "words", "word count", "length", "long", "size", "word")
 _LINKS = _of("links", "links", "linked", "connections", "connected", "link", "linked notes", "backlinks")
 _FILES = _of("files", "files", "attachments", "attachment", "file", "attached files", "attached", "files attached")
+#: The kinds kept inside one note, and the word that joins them to its title: "2 revisions of Marathon plan".
+IN_A_NOTE = {"revision": "of", "flashcard": "in"}
 _TITLE = _of("title:text", "title", "titles", "name", "heading")
 _NOTE = _of("note:text", "note", "notes", "note attached", "linked note")
 _USED_ON = _of("used_on:dates", "days used")
@@ -198,6 +200,8 @@ class Book:
                         found.setdefault(one.lower(), one)
             if key in ("category", "tags", "space"):
                 found.update({name.lower(): name for name in self.known(key)})
+            if key == "note" and kind in IN_A_NOTE:
+                found.update({row["_title"].lower(): row["_title"] for row in self.rows("note")})
             self._values[where] = found
         return self._values[where]
 
@@ -337,6 +341,9 @@ def _notes(book: Book) -> list[dict]:
         files = held.get(row["id"], ())
         row["links"] = list(dict.fromkeys(joined.get(row["id"], ())))
         row.update({key: [f["_title"] for f in files if part in ("", f["mime"])] for key, part in (("files", ""), ("images", "image"), ("pdfs", "PDF"))})
+    for entry, name in book.session.execute(select(NoteGroupMember.entry_id, NoteGroup.name).join(NoteGroup, NoteGroup.id == NoteGroupMember.group_id)):
+        if entry in by_id:
+            by_id[entry].setdefault("note_groups", []).append(name)
     for entry, key, value, number in book.session.execute(select(EntryProperty.entry_id, EntryProperty.key, EntryProperty.value, EntryProperty.number)):
         if entry in by_id:
             by_id[entry].setdefault(f"own:{key.lower()}", number if number is not None else value)
@@ -594,7 +601,7 @@ _KINDS = [
     #: Before notes: "note groups" begins with a note's own word.
     Kind("group", NoteGroup, "note group", "note groups", ("note groups", "note group"), _note_groups, size="notes", holds="notes", shows=("notes",), worked=(_NOTES, _SPACE)),
     Kind("note", Entry, "note", "notes", ("notes", "note", "entries", "entry", "pages", "page"), _notes, holds="words", size="words",
-         worked=(_TITLE, _TAGS, _CATEGORY, _SPACE, _WORDS, _LINKS, _FILES, _of("images", "images", *_TYPED), _of("pdfs", "PDFs", "pdf", "pdfs"),
+         worked=(_TITLE, _TAGS, _CATEGORY, _SPACE, _WORDS, _LINKS, _FILES, _of("note_groups", "note group", "note groups", "group"), _of("images", "images", *_TYPED), _of("pdfs", "PDFs", "pdf", "pdfs"),
                  _of("left", "tasks left", "tasks", "task", "open tasks", "boxes", "unticked boxes", "to dos", "todos", "todo", "to do", "checkboxes", "left to do"), _of("boxes", "checklist", "checklists", "tick list")), shows=("words", "category", "created_at"),
          parts=(Part("checklist", "checklists", ("checklists", "checklist", "tick lists", "tick list"), "checklist", True),)),
     Kind("reminder", Reminder, "reminder", "reminders", ("reminders", "reminder", "to dos", "todos"), _reminders, when="due_at", shows=("due_at", "recurring", "priority", "location"),

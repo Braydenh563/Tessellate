@@ -28,6 +28,7 @@ from tessellate.core import note_words
 from tessellate.core.config import loaded_users_clock
 from tessellate.core.database import UNCATEGORISED
 from tessellate.core.calendar_words import localised_days
+from tessellate.search.plain_line import plain_line
 
 if TYPE_CHECKING:
     from tessellate.api.chat_request import _StreamRequest, _Turn
@@ -94,7 +95,7 @@ def _cards_of(session: Session, note_ids: list[int]) -> dict | None:
     items = []
     for out in outs:
         _, _, body = (out.content or "").strip().partition("\n")
-        items.append({"id": out.id, "title": _name(out), "meta": _meta(out), "snippet": (out.gist or body.strip())[:180]})
+        items.append({"id": out.id, "title": _name(out), "meta": _meta(out), "snippet": plain_line(out.gist or body)[:180]})
     return answer_layout.cards(f"{len(items)} notes", items)
 
 

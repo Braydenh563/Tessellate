@@ -212,7 +212,8 @@ def _in_the_plural(kind: str, text: str) -> bool:
 
 def _by_title(text: str, book: Book, said: list[str], only: tuple[str, ...]) -> Plan | None:
     for kind, row, title in _whole(text, book, said):
-        if kind not in only or " " not in title and _in_the_plural(kind, text):
+        #: A version is called by its note's title, so the title says which note's versions, never one of them.
+        if kind not in only or kind == "revision" or " " not in title and _in_the_plural(kind, text):
             continue
         got = _of(text, kind, row, title, book)
         if got and not got[1]:

@@ -55,7 +55,15 @@ def kept(session, client):
     ("how many note groups do I have", ["1 note group"], []),
     ("list my note groups", ["Race prep"], []),
     ("how many revisions do I have", ["2 revisions"], []),
-    ("how many versions does Marathon plan have", ["2"], ["no "]),
+    ("how many versions does Marathon plan have", ["2 revisions of Marathon plan"], ["42.2"]),
+    ("how many revisions of marathon plan are there", ["2 revisions of Marathon plan"], ["42.2"]),
+    ("list the versions of my marathon plan note", ["2 revisions of Marathon plan"], ["42.2"]),
+    ("how many versions does Soup have", ["no revisions of Soup"], ["leeks"]),
+    ("how many flashcards does Marathon plan have", ["1 flashcard in Marathon plan"], ["Peru"]),
+    ("show Marathon plan's flashcards", ["How far is a marathon"], ["Peru"]),
+    ("how many flashcards are in Capitals", ["1 flashcard in Capitals"], ["marathon"]),
+    ("how many notes are in the race prep group", ["1 note in Race prep"], ["Soup"]),
+    ("which notes are in no group", ["Soup"], ["Marathon"]),
     ("how many times has Marathon plan been edited", ["2"], ["has no changed"]),
 ])
 def test_a_new_kind_is_counted_and_listed(kept, question, said, unsaid):
@@ -64,3 +72,13 @@ def test_a_new_kind_is_counted_and_listed(kept, question, said, unsaid):
         assert one in text, text
     for one in unsaid:
         assert one not in text, text
+
+
+def test_a_model_turns_note_cards_show_words_not_markdown(kept, session):
+    from tessellate.api import chat_layout
+    from tessellate.repo import notes
+
+    ids = [n.id for n in session.query(Entry).filter(Entry.is_private.is_(False)).all()]
+    assert len(ids) == 2 and all(notes.find(session, i) for i in ids)
+    (first, *_) = [c for c in chat_layout._cards_of(session, ids)["items"] if c["title"] == "Marathon plan"]
+    assert first["snippet"] == "Q: How far is a marathon? A: 42.2 km"
