@@ -10,6 +10,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat with no model carries on from a general answer: "what about France", "and in feet", "another one", "more formal" are read as the whole question they stand for (L-chat-8402).
 - Under a general answer the buttons ask on about the same thing: "Can dogs eat apples" after grapes, never "Notebook statistics" (L-chat-8402).
 - An answer that names your tags links each one to its notes again, and one that comes from general knowledge says it is not from your notes (L-chat-8402).
+- Chat: "what does CC stand for" reads your notes' own abbreviation before general knowledge, "who is Sam" is never a grammar answer, and "files" alone also says how many pictures and documents you keep (L-chat-8402).
+- A place name in a question ("tides in Solent") is asked of the web when web search is on and nothing kept here answers it (L-chat-8402).
 - A week told long after says how long ago it was, counted from today (L-chat-8402).
 - Chat with no model: a misspelt general question ("captial of frnace", "why is the sky bleu") gets the answer of its right spelling, "give me a joke" is told one, and "how big is Jupiter" is answered with its width beside Earth's.
 - Chat with no model: a day a note tells from the day it was written ("tomorrow morning", "in a fortnight", "Friday night", "next month") is answered with its date, its year only when that is another one. What you keep comes before general knowledge ("gift for mum?", "how many invoices do I have"), and every tag, file and link is listed, not the first few.
