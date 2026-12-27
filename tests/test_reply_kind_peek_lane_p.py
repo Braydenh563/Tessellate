@@ -94,6 +94,8 @@ def test_the_router_opens_a_library_item_as_its_card_does():
       did.length = 0; await routerOpen({ tab: "library", section }, boot); out.push([...did]);
     }
     //: The card's own Open button is the same item's door.
+    did.length = 0; await itemDoor("recording", 3, "a", { id: 3 })(); out.push([...did]);
+    //: A file opens in the viewer: through the Library it came straight back here (L-general-10652).
     did.length = 0; await itemDoor("file", 3, "a", { id: 3 })(); out.push([...did]);
     return out;
     """)
@@ -103,6 +105,7 @@ def test_the_router_opens_a_library_item_as_its_card_does():
         ["replyKit", ["open", "#/library/image/5"]],
         [["history", "board:6"]],
         ["libraryList", ["item", 3]],
+        [["lightbox"]],
     ]
 
 

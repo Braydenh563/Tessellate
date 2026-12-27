@@ -8,6 +8,8 @@ from pathlib import Path
 
 import pytest
 
+from tests._app_js import md_lists_js
+
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
 
@@ -33,7 +35,7 @@ def _run(script: str):
 def test_a_row_says_which_line_put_its_note_on_the_day(line, said):
     words = _cut("timeline.js", "timelineRow.names = (entry) => {", "\n};\n")
     plain = r"const stripMarkdownPreview = (t) => t.replace(/^\s*[-*+]\s+(\[[ xX]\]\s+)?/, '');"
-    assert _run(f"const timelineRow = {{}}; {plain} {words} console.log(JSON.stringify(timelineRow.names({{names: {json.dumps(line)}}})))") == said
+    assert _run(f"const timelineRow = {{}}; {md_lists_js()} {plain} {words} console.log(JSON.stringify(timelineRow.names({{names: {json.dumps(line)}}})))") == said
 
 
 def test_the_count_reads_a_note_on_three_days_as_one_note():

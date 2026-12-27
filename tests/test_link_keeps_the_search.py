@@ -23,7 +23,7 @@ def test_a_followed_link_keeps_the_search_or_back_brings_it_back():
     opens = _function(app_js_text(), "async function flashEntry(")
     script = f"""
 let noteSearch = "", lastOpenedEntryId, activeCategory, draftsOnly, favouritesOnly, notesCurrentPage;
-const box = {{ value: "" }};
+const box = {{ value: "", dataset: {{}} }};
 const $ = () => box;
 const allEntries = [{{ id: 1, text: "milk" }}, {{ id: 2, text: "milk and eggs" }}, {{ id: 3, text: "trains" }}];
 const matchesSearch = (e) => !noteSearch || e.text.includes(noteSearch);
@@ -37,6 +37,7 @@ const noteLabel = () => "", switchTab = () => {{}}, showNotesSection = () => {{}
 const resolveNotePage = () => 1, expandedRows = new Set(), noteEngine = {{}}, noteListScope = () => "";
 const renderEntries = async () => false;
 {opens}
+flashEntry.inPlace = () => false; // the card is not drawn here
 const type = (words) => {{ noteSearch = box.value = words; }};
 (async () => {{
   const got = {{}};
