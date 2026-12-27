@@ -380,32 +380,43 @@ GAPS_META["document-ai-ask"] = {"title": "Ask a question about a document", "pat
 #: L-documents-251: footnotes, citations, References, the signature block and the print setup's page options.
 GAPS_TOPICS.append({
     "id": "document-notes",
-    "keywords": ("footnote", "footnotes", "cite a source", "renumber footnotes", "references list", "bibliography", "citation by key", "signature block", "citation style", "apa", "harvard", "mla", "chicago", "cite a page", "reference list"),
+    "keywords": ("footnote", "footnotes", "renumber footnotes", "signature block", "signature line"),
     "body": (
-        "In a document, Insert (the / menu) has Footnote, Renumber footnotes, Citation, Citation by key, References and Signature block, and the command palette has the same.\n"
+        "In a document, Insert (the / menu) has Footnote, Renumber footnotes and Signature block, and the command palette has the same.\n"
         "## Footnotes\n- Footnote (Ctrl+Alt+E) puts a numbered mark after the selection and its empty text at the end.\n"
         "- It renumbers numbered footnotes in reading order. Named ones such as [^note] and anything in code are left alone.\n"
         "- Renumber footnotes does that on demand.\n"
-        "## Citations\n- Press Cite in the bar over the page, or type /cite. Pick a source used here, anything kept here, or a new one.\n"
-        "- Its form takes the title, authors, date, place and page, and shows how the source will read.\n"
-        "- In Edit, press a citation or its source to change it. A clipped page fills in its author, day and site.\n"
-        "- Citation by key lists keys already used and takes a new one.\n"
-        "- It puts [@key] at the cursor, and an empty [@key]: line at the end if the key has no source.\n"
-        "- Write [@key, p. 12] to name a page, and [-@key] when the sentence already names the author.\n"
-        "- References adds or refreshes a numbered ## References list at the end, in the order keys are first cited.\n"
-        "- A cited key with no source reads key (no source yet).\n"
-        "## Citation styles\n- Insert, Citation style (also the citations row in Properties) has Numbered notes, APA, Harvard, MLA or Chicago.\n"
-        "- The style writes each citation in the sentence and the list at the end, in Read, print, Word and Markdown files.\n"
-        "- Choosing another style rewrites them all and puts the sources in its order: by name, or as first cited for numbers.\n"
-        "- Sources cited side by side share one mark: 1, 2 or (Ito, 2019; Lee, 2020). A page stands inside it.\n"
-        "- A source is one line: [@lee-2020]: Lee, Kim; Ito, Ren (2020). \"Short naps\". In Sleep, 12(3), 44-59. <https://address>.\n"
-        "- Any other wording is kept and listed as typed.\n"
+        "- Footnotes side by side read 1, 2, and three or more in a row read 1\u20133.\n"
+        "- A source has its own form and styles: see Citing sources.\n"
         "## Signature and printing\n- Signature block adds a line to sign on, a name line and today's date; a picture of a signature is the ordinary Image row.\n"
         "- What stands in the margins of a print (the title, the page number, a different first page) is under printing a document."
     ),
     "badge": {"label": "Documents", "tab": "documents"},
 })
-GAPS_META["document-notes"] = {"title": "Footnotes, references and signatures", "path": "A document, Insert"}
+#: L-documents-9600, 9601: citing outgrew the footnotes' topic.
+GAPS_TOPICS.append({
+    "id": "document-citing",
+    "keywords": ("cite a source", "citation", "references list", "reference list", "bibliography", "citation by key", "citation style", "apa", "harvard", "mla", "chicago", "cite a page", "bibtex", "ris", "doi", "zotero"),
+    "body": (
+        "Press Cite in the bar over the page, or type /cite. Pick a source used here, anything kept here, or a new one.\n"
+        "## The source\n- Its form takes the title, authors, date, place and page, and shows how the source will read.\n"
+        "- A clipped page or a saved link fills in what its page says of itself.\n"
+        "- Paste a BibTeX or RIS entry in the search or the form, and the form is filled in.\n"
+        "- With an address or a DOI, Look it up asks the web for the title, authors and day. It needs Settings, Web search.\n"
+        "- In Edit, press a citation or its source to change it.\n"
+        "## Citation styles\n- Insert, Citation style (also in the form and in Properties) has Numbered notes, APA, Harvard, MLA or Chicago.\n"
+        "- Another style rewrites every citation and puts the sources in its order: by name, or as first cited for numbers.\n"
+        "- Sources cited side by side share one mark: 1, 2 or (Ito, 2019; Lee, 2020). A page stands inside it.\n"
+        "- Print, Word and Markdown files are written in the same style.\n"
+        "## As text\n- Write [@key, p. 12] to name a page, and [-@key] when the sentence already names the author.\n"
+        "- A source is one line: [@lee-2020]: Lee, Kim; Ito, Ren (2020). \"Short naps\". In Sleep, 12(3), 44-59. <https://address>.\n"
+        "- Any other wording is kept and listed as typed. A cited key with no source reads key (no source yet).\n"
+        "- Citation by key puts [@key] at the cursor; References adds or refreshes a numbered list at the end."
+    ),
+    "badge": {"label": "Documents", "tab": "documents"},
+})
+GAPS_META["document-citing"] = {"title": "Citing sources", "path": "A document, Cite"}
+GAPS_META["document-notes"] = {"title": "Footnotes and signatures", "path": "A document, Insert"}
 #: L-documents-254: columns on a selection or the whole document, and the page break command.
 GAPS_TOPICS.append({
     "id": "document-columns",

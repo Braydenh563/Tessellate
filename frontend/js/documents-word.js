@@ -421,6 +421,17 @@
     return runs;
   }
 
+  //: A footnote is a Word footnote: its reference here and its text at the foot of the page. A note cited twice is
+  //: written twice, since Word numbers each reference. Word sets its numbers side by side, so notes that stand together
+  //: get a raised comma between them.
+  function docWordNote(D, mark, ctx) {
+    const target = ctx.holder.querySelector(`#${CSS.escape(mark.dataset.note)}`);
+    const id = Object.keys(ctx.footnotes).length + 1;
+    ctx.footnotes[id] = { children: [new D.Paragraph({ children: target ? docWordRuns(D, target, {}, ctx) : [] })] };
+    const beside = mark.previousSibling?.classList?.contains("md-fn-ref") ? [new D.TextRun({ text: ", ", superScript: true })] : [];
+    return [...beside, new D.FootnoteReferenceRun(id)];
+  }
+
   function docWordRuns(D, node, style = {}, ctx = { mode: "", revision: 1, date: new Date().toISOString(), pictures: new Map() }) {
     const runs = [];
     for (const child of node.childNodes) {
@@ -441,15 +452,7 @@
       } else if (/(?:^|\s)md-math-(inline|block)(?:\s|$)/.test(child.className || "")) {
         runs.push(docWordBlob.math(D, child));
       } else if (tag === "sup" && child.classList.contains("md-fn-ref") && ctx.holder) {
-        //: A footnote is a Word footnote: its reference here and its text at
-        //: the foot of the page. A note cited twice is written twice, since
-        //: Word numbers each reference.
-        //: Word sets its numbers side by side, so notes that stand together get a raised comma between them.
-        const target = ctx.holder.querySelector(`#${CSS.escape(child.dataset.note)}`);
-        if (child.previousSibling?.classList?.contains("md-fn-ref")) runs.push(new D.TextRun({ text: ", ", superScript: true }));
-        const id = Object.keys(ctx.footnotes).length + 1;
-        ctx.footnotes[id] = { children: [new D.Paragraph({ children: target ? docWordRuns(D, target, {}, ctx) : [] })] };
-        runs.push(new D.FootnoteReferenceRun(id));
+        runs.push(...docWordNote(D, child, ctx));
       } else if (tag === "img") {
         const alt = (child.getAttribute("alt") || "").replace(/\|.*$/, "").trim();
         const picture = ctx.pictures.get(child);

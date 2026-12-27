@@ -82,3 +82,17 @@ function editedMarker() {
   tag.title = "Changed after the model wrote it"; tag.setAttribute("aria-description", "You changed this answer after the model wrote it");
   return tag;
 }
+
+//: The name a response gives its file: the UTF-8 `filename*` when there is one (the ASCII `filename=`
+//: has lost every accented or non-Latin letter), else `filename=`, else "".
+function dispositionName(disposition) {
+  const star = /filename\*\s*=\s*UTF-8''([^;]+)/i.exec(disposition || "");
+  if (star) {
+    try {
+      return decodeURIComponent(star[1].trim());
+    } catch {
+      /* a broken escape: fall back to the plain name */
+    }
+  }
+  return /filename="([^"]+)"/i.exec(disposition || "")?.[1] || "";
+}

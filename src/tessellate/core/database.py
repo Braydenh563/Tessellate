@@ -1395,6 +1395,9 @@ class Bookmark(Base, WorkspaceMixin, PermanentIds):
     excerpt: Mapped[str] = mapped_column(SealedTitle(400), default="")
     page_text: Mapped[str] = mapped_column(SealedText(), default="", deferred_group="page_text")
     picture: Mapped[str] = mapped_column(SealedText(), default="", deferred_group="picture")
+    #: What the page says of itself (`webclip.FACTS`: author, day, site, journal and place in it) as JSON, "" until a
+    #: fetch finds any: citing the link fills itself in from them (L-documents-9600).
+    facts: Mapped[str] = mapped_column(SealedText(), default="")
     has_icon: Mapped[bool] = column_property(func.length(func.coalesce(favicon, "")) > 0)
     has_picture: Mapped[bool] = column_property(func.length(func.coalesce(picture, "")) > 0)
     has_text: Mapped[bool] = column_property(func.length(func.coalesce(page_text, "")) > 0)
@@ -1850,7 +1853,7 @@ _SEALED_COLUMNS.update(
         Conversation: ("title", "messages", "folder"), Category: ("name", "description"), NoteGroup: ("name",),
         AskTurn: ("question", "answer", "when_phrase", "match_info", "grounding"),
         Reminder: ("text", "description", "location", "people"),
-        Bookmark: ("url", "title", "note", "group_name", "tags", "favicon", "excerpt", "page_text", "picture"),
+        Bookmark: ("url", "title", "note", "group_name", "tags", "favicon", "excerpt", "page_text", "picture", "facts"),
         PageRead: ("text", "caption", "regions"),
         BinnedReading: ("text", "caption", "regions", "label"),
         Recording: ("title", "segments", "markers", *FILED),

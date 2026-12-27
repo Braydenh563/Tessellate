@@ -802,19 +802,6 @@ function boardEmbedElement(ref) {
   return box;
 }
 
-//: The reference a note carries for one board, the one place the text form is
-//: written. Read by the "/" menu and by the board's own "Add to a note", so
-//: the two cannot write two different spellings of the same object.
-function boardEmbedMarkdown(board) {
-  const isMap = board?.type !== "board";
-  const title = String(board?.title || (isMap ? "Untitled map" : "Untitled board"))
-    .replace(/[[\]|]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 80);
-  return `![[${isMap ? "map" : "board"}:${board?.id}|${title}]]`;
-}
-
 //: How deep a callout or an embed may nest before rendering stops.
 //
 // Both recurse into renderMarkdown, so both can loop: a callout containing a

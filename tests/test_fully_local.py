@@ -54,6 +54,8 @@ ALLOWED = {
     ("contact-page.js", "https://${raw}"),
     # The same, for an address typed into the link picker (L-general-3321).
     ("pick-things.js", "https://${value}"),
+    # A pasted DOI written as the link a source carries; the look-up itself is the server's, behind the web switch.
+    ("documents-cite-form.js", "https://doi.org/${DOI.exec(text"),
 }
 
 #: Requests built into a vendored library, and why each never fires.

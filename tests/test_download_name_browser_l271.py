@@ -10,7 +10,7 @@ def test_the_browser_reads_the_utf8_name_not_the_ascii_fallback():
     import subprocess
     from pathlib import Path
 
-    src = (Path(__file__).resolve().parent.parent / "frontend" / "js" / "skills-boot.js").read_text(encoding="utf-8")
+    src = (Path(__file__).resolve().parent.parent / "frontend" / "js" / "sheets-selects-late.js").read_text(encoding="utf-8")
     fn = re.search(r"function dispositionName\(disposition\) \{.*?\n\}\n", src, re.S).group(0)
     for name in ("Résumé 2026.md", "日本語 notes.md", "Plain.md"):
         header = attachment_headers(name)["Content-Disposition"]

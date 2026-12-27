@@ -360,7 +360,7 @@
       if (id === "apa") said.sort((a, b) => place(a.key) - place(b.key));
       group.said = said;
       //: Words in brackets stand a space from the word before, however close the mark was typed.
-      group.pad = said.length && /[^\s([{"'“‘—–-]/.test(body[group.from - 1] || " ") ? " " : "";
+      group.pad = said.length && /[^\s([{"'“‘\u2014–-]/.test(body[group.from - 1] || " ") ? " " : "";
       group.words = said.length ? `(${said.map((one) => one.text).join("; ")})` : "";
     }
     return {
@@ -499,7 +499,7 @@
         const stop = /[.,;:?!]/.test(next) && !/\S/.test(text[to + 1] || " ") ? next : "";
         return [{ from: from - 1, to: from, insert: stop }, ...(stop ? [{ from: to, to: to + 1, insert: "" }] : [])];
       }
-      if (/[\s([{"'“‘—–-]/.test(before)) return [];
+      if (/[\s([{"'“‘\u2014–-]/.test(before)) return [];
       const ends = /[.,;:?!]/.test(before) && /\S/.test(text[from - 2] || " ") && /^(?:\s*$|\s+[^\p{Ll}\s])/u.test(text.slice(to, to + 3)) || (/[,;:]/.test(before) && /\s/.test(next));
       return ends ? [{ from: from - 1, to: from, insert: " " }, { from: to, to, insert: before }] : [{ from, to: from, insert: " " }];
     });

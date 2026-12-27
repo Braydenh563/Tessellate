@@ -476,6 +476,19 @@ def _paged(found: list[re.Match[str]], taken: set[str]) -> dict[str, dict[str, s
     return notes
 
 
+def _notes_of(line: str, paged: dict[str, dict[str, str]], said: list[str]) -> list[tuple[str, str]]:
+    """The notes one source's line becomes, `(name, words)`: itself, and one for each page of it that is cited."""
+    found = _DEFINITION.match(line)
+    key, text = found.group(1), found.group(2)
+    facts = parse(text)
+    if facts:
+        text = " ".join(_some(*_apa(facts, [_person(name) for name in facts.authors], "")))
+    places = paged.pop(key, {})
+    whole = [(key, text)] if key in said or not places else []
+    stem = text.removesuffix(".")
+    return whole + [(note, f"{stem}, {place.removesuffix('.')}.") for place, note in places.items()]
+
+
 def _as_notes(body: str, planned: Plan) -> str:
     """Numbered notes in a file, where nothing can stand inside a note's number: each page cited is a note of its own
     that ends with the page. A source cited only by its pages needs no note without one."""
@@ -485,17 +498,7 @@ def _as_notes(body: str, planned: Plan) -> str:
     found = [m for m in _MARK.finditer(masked) if m.group(2) in sources and m.start() not in starts]
     paged = _paged(found, set(sources))
     said = [paged[m.group(2)][_place(m.group(3), "apa")] if m.group(3) else m.group(2) for m in found]
-    notes: list[tuple[str, str]] = []
-    for start, end in planned.lines:
-        line = _DEFINITION.match(body[start:end])
-        key, text = line.group(1), line.group(2)
-        facts = parse(text)
-        if facts:
-            text = " ".join(_some(*_apa(facts, [_person(name) for name in facts.authors], "")))
-        places = paged.pop(key, {})
-        if key in said or not places:
-            notes.append((key, text))
-        notes += [(note, f"{re.sub(r'[.]$', '', text)}, {place if place.endswith('.') else place + '.'}") for place, note in places.items()]
+    notes = [note for start, end in planned.lines for note in _notes_of(body[start:end], paged, said)]
     #: The notes stand in the order they are cited, over the lines the sources were typed on.
     first = {note: index for index, note in reversed(list(enumerate(said)))}
     notes.sort(key=lambda one: first.get(one[0], len(said)))
@@ -508,7 +511,7 @@ def _as_notes(body: str, planned: Plan) -> str:
 
 def _pad(body: str, start: int) -> str:
     """Words in brackets stand a space from the word before, however close the mark was typed."""
-    return " " if start and not re.match(r"[\s(\[{\"'“‘—–-]", body[start - 1]) else ""
+    return " " if start and not re.match(r"[\s(\[{\"'“‘\u2014–-]", body[start - 1]) else ""
 
 
 def _spliced(text: str, edits: list[tuple[int, int, str]]) -> str:
