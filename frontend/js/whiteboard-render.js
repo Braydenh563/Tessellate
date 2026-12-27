@@ -564,7 +564,11 @@ async function initWhiteboard() {
     wbPlaceNote(entryId, at);
   });
 
-  //: The first look at the canvas, unless a board made or opened meanwhile is being read already.
+  await wbFirstLook();
+}
+
+//: The first look at the canvas, unless a board made or opened meanwhile is being read already.
+async function wbFirstLook() {
   if (fetchWhiteboardState.begun) return;
   await fetchWhiteboardState();
   wbScheduleRender();

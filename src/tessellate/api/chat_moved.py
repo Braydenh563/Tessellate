@@ -8,11 +8,12 @@ over as facts. A question that names more than one changed thing, or none, is le
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import composer_digest_sentences, grounding, moved_on, study
+from tessellate.ai import grounding, moved_on, study
 from tessellate.api import library_offers, moved_out
 from tessellate.core import config
 from tessellate.core.calendar_words import day_said
@@ -71,8 +72,8 @@ def _note(note: moved_on.Note, at: datetime, today: date) -> str:
 _CHANGED_MIND = re.compile(r"^changed my mind\b", re.I)
 
 
-def _told(change: moved_on.Change) -> str:
-    said = composer_digest_sentences._second_person(change.now.quoted)  # noqa: SLF001
+def _told(change: moved_on.Change, to_you: Callable[[str], str]) -> str:
+    said = to_you(change.now.quoted)
     return f"{said[:1].upper()}{said[1:]}."
 
 
@@ -110,7 +111,7 @@ def _each(held: list[moved_on.Change], today: date) -> tuple[str, list[moved_on.
     return "\n".join(f"- {_lead(c, today)}, from {_note(c.now.note, c.now.at, today)}; before that “{c.was.quoted}”" for c in newest), newest
 
 
-def _answer(session: Session, question: str, now: datetime) -> tuple[str, list[moved_on.Change]]:
+def _answer(session: Session, question: str, now: datetime, to_you: Callable[[str], str]) -> tuple[str, list[moved_on.Change]]:
     """The value as it stands, what it was, and any reminder left on the old day, with the changes it tells; "" when no
     later note changed what is asked."""
     kinds, asked = _asked(question)
@@ -127,7 +128,7 @@ def _answer(session: Session, question: str, now: datetime) -> tuple[str, list[m
     before = f"One line up it said “{was.quoted}”." if was.note.id == change.now.note.id else f"Before that, {_note(was.note, was.at, today)} said “{was.quoted}”."
     source = _note(change.now.note, change.now.at, today)
     if change.kind == moved_on.PICK and _CHANGED_MIND.match(change.now.quoted):
-        return f"{_told(change)} That is from {source}. {before}", [change]
+        return f"{_told(change, to_you)} That is from {source}. {before}", [change]
     return f"{_lead(change, today)}, from {source}. {before}{_left_behind(session, change, today)}", [change]
 
 
@@ -141,8 +142,9 @@ def _rows(told: list[moved_on.Change]) -> list[dict]:
     return out
 
 
-def events(session: Session, question: str, now: datetime) -> list[dict] | None:
-    said, told = _answer(session, question, now)
+def events(session: Session, question: str, now: datetime, to_you: Callable[[str], str]) -> list[dict] | None:
+    """`to_you` says a note's own sentence to the person who wrote it ("I use" to "you use")."""
+    said, told = _answer(session, question, now, to_you)
     rows = _rows(told)
     return [{"type": "answer", "delta": said},
             {"type": "grounding", "sentences": rows, "next": [], "support": grounding.composed_support(None, rows), "exact": True}] if said else None
