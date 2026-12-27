@@ -7,7 +7,7 @@ import pytest
 
 from tessellate.api import import_undo, routes_bin
 from tessellate.core.database import Bookmark, Category, Contact, Document, Entry, Goal, MediaUpload, Reminder
-from tessellate.entry import manager
+from tessellate.entry import import_report, manager
 from tessellate.entry.bin import including_binned
 from tests.test_bin_restore_all_10606 import full  # noqa: F401  # a fixture
 from tests.test_import_touched_1227 import _notebook, _ok, _seen
@@ -152,3 +152,14 @@ def test_an_undo_with_no_word_of_how_things_were_left_still_fills_the_bin(client
     del moved["marks"]
     assert _ok(client.post("/bin/fill", json=moved))["count"] == 8
     assert routes_bin.Lot().marks == {}
+
+
+def test_an_undone_import_whose_bin_was_emptied_is_still_undone_with_nothing_to_bring_back(client, session):
+    """The report took "nothing left in the Bin" for "all of it restored", and said the import stood."""
+    done = _send(client)
+    _undo(client, done["report"])
+    for note in done["ids"]:
+        _ok(client.delete(f"/entries/{note}/purge"))
+    report = import_report.load(import_undo.deps.get_config().data_dir, done["report"])
+    assert import_undo.is_undone(session, report)
+    assert _seen(client, done["report"]) is None

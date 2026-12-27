@@ -93,14 +93,20 @@ def stands(session: Session, report: dict) -> dict | None:
 
 
 def is_undone(session: Session, report: dict | None) -> bool:
-    """Whether its Undo stands: seen through, and something it took is still away. One whose every item was restored
-    from the Bin by hand has nothing left to bring back, and the import can be undone again."""
+    """Whether its Undo stands: seen through, and something it took is still away, or all of it is gone for good. One
+    whose every item was restored from the Bin by hand has nothing left to bring back, and the import can be undone again."""
     done = (report or {}).get("undone")
     if not done or done.get("doing"):
         return False
+    taken = [(kind, done[kind]) for kind in ("notes", *imports.BINNED) if done[kind]]
+    return _away(session, done) or bool(taken) and not any(imports.live(session, kind, ids) for kind, ids in taken)
+
+
+def _away(session: Session, done: dict) -> bool:
+    """Whether "Bring this import back" has something to bring: not once the Bin was emptied."""
     folder = deps.get_config().data_dir
     held = any(undo_bin.holds(folder, token) for token in [*done["chats"], *(kept[0] for kept in done["media"])])
-    return bool(done["updated"]) or held or _binned_again(session, done["media"]) or any(
+    return bool(done["updated"] or held or _binned_again(session, done["media"])) or any(
         len(imports.live(session, kind, done[kind])) < len(imports.by_id(session, kind, done[kind])) for kind in ("notes", *imports.BINNED))
 
 
@@ -115,6 +121,8 @@ def _binned_again(session: Session, media: list) -> dict[str, str]:
 def _stands(session: Session, report: dict) -> dict | None:
     done = report.get("undone")
     if is_undone(session, report):
+        if not _away(session, done):
+            return None
         away = len(imports.by_id(session, "notes", done["notes"])) - len(imports.live(session, "notes", done["notes"]))
         return {"undone": True, "notes": away} | _say_kept(imports.live(session, "notes", sorted(_written_since(session, done))))
     wanted, changed = report["made"], _changed(session, report)
