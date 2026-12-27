@@ -229,7 +229,7 @@
     //: forced style at 4x): `observeSize` reports a box it is newly given on the next frame's resize phase, before paint.
   }
 
-  const remPx = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const remPx = () => prefs.rootPx();
 
   //: **The tab says where the page is** (the owner, 2026-12-22: "when Im on general settings, and I press expand all, the
   //: quick nav selection goes to the last section on what you use even though it is still scrolled to the top"). Each fold
