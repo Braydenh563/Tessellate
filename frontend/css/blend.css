@@ -957,7 +957,8 @@
   --tile-new: oklch(from var(--subject) 0.78 calc(min(c, 0.13) * 0.76) h);
   --tile-old: oklch(from var(--subject) 0.912 calc(min(c, 0.13) * 0.37) h);
 }
-:root[data-mode="dark"] :is(.blend-subject, .blend-said) {
+:root[data-mode="dark"] .blend-subject,
+:root[data-mode="dark"] .blend-said {
   --tile-new: oklch(from var(--subject) 0.56 calc(min(c, 0.13) * 0.76) h);
   --tile-old: oklch(from var(--subject) 0.375 calc(min(c, 0.13) * 0.42) h);
 }
@@ -1152,7 +1153,8 @@
   color: var(--muted);
   font-size: var(--text-sm);
 }
-:root[data-design="blend"] #dash-submessage > :is([data-bit="notes"], [data-bit="reminders"]) {
+:root[data-design="blend"] #dash-submessage > [data-bit="notes"],
+:root[data-design="blend"] #dash-submessage > [data-bit="reminders"] {
   display: none;
 }
 :root[data-design="blend"] #dash-submessage a {
@@ -1446,7 +1448,8 @@
   color: color-mix(in oklab, var(--ink) 82%, var(--field));
   font-size: var(--text-sm);
 }
-:root[data-design="blend"] .blend-field-head :is(.select-shell, .select-opener) {
+:root[data-design="blend"] .blend-field-head .select-shell,
+:root[data-design="blend"] .blend-field-head .select-opener {
   flex: 0 1 auto;
   gap: 0.25rem;
   width: auto;
@@ -1518,7 +1521,13 @@
   top: 100%;
   background: radial-gradient(circle at 0 100%, transparent 13.5px, var(--ground) 14px);
 }
-:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > :is(.row-expand, .entry-more, .entry-links, .entry-media, .entry-attachments, .entry-content, .meeting-glance),
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .row-expand,
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-more,
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-links,
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-media,
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-attachments,
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-content,
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .meeting-glance,
 :root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-meta > *:not(.entry-date) {
   display: none;
 }
@@ -1581,7 +1590,16 @@
 :root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing).is-open-note > .entry-meta > .entry-date {
   color: var(--muted);
 }
-:root[data-design="blend"] #browse.blend-wall #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-content :is(span, p, ul, ol, li, h1, h2, h3, blockquote, .wiki-link) {
+:root[data-design="blend"] #browse.blend-wall #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-content :where(span):is(span, p, ul, ol, li, h1, h2, h3, blockquote, .wiki-link),
+:root[data-design="blend"] #browse.blend-wall #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-content :where(p):is(span, p, ul, ol, li, h1, h2, h3, blockquote, .wiki-link),
+:root[data-design="blend"] #browse.blend-wall #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-content :where(ul):is(span, p, ul, ol, li, h1, h2, h3, blockquote, .wiki-link),
+:root[data-design="blend"] #browse.blend-wall #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-content :where(ol):is(span, p, ul, ol, li, h1, h2, h3, blockquote, .wiki-link),
+:root[data-design="blend"] #browse.blend-wall #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-content :where(li):is(span, p, ul, ol, li, h1, h2, h3, blockquote, .wiki-link),
+:root[data-design="blend"] #browse.blend-wall #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-content :where(h1):is(span, p, ul, ol, li, h1, h2, h3, blockquote, .wiki-link),
+:root[data-design="blend"] #browse.blend-wall #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-content :where(h2):is(span, p, ul, ol, li, h1, h2, h3, blockquote, .wiki-link),
+:root[data-design="blend"] #browse.blend-wall #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-content :where(h3):is(span, p, ul, ol, li, h1, h2, h3, blockquote, .wiki-link),
+:root[data-design="blend"] #browse.blend-wall #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-content :where(blockquote):is(span, p, ul, ol, li, h1, h2, h3, blockquote, .wiki-link),
+:root[data-design="blend"] #browse.blend-wall #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-content :where(.wiki-link):is(span, p, ul, ol, li, h1, h2, h3, blockquote, .wiki-link) {
   display: inline;
   min-height: 0;
   margin: 0;
@@ -1592,7 +1610,10 @@
   font: inherit;
   text-decoration: none;
 }
-:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-content :is(input, img, br, button:not(.wiki-link)) {
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-content :where(input):is(input, img, br, button:not(.wiki-link)),
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-content :where(img):is(input, img, br, button:not(.wiki-link)),
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-content :where(br):is(input, img, br, button:not(.wiki-link)),
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-content :where(button:not(.wiki-link)):is(input, img, br, button:not(.wiki-link)) {
   display: none;
 }
 :root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing).is-favourite-row > .entry-title::before {
@@ -1636,11 +1657,13 @@
 :root[data-design="blend"] #browse.blend-wall.is-cards > #category-list#category-list > li {
   grid-column: 1;
 }
-:root[data-design="blend"] #browse.blend-wall.is-cards :is(li.is-open.has-subject, .blend-field.has-subject) {
+:root[data-design="blend"] #browse.blend-wall.is-cards :where(li.is-open.has-subject):is(li.is-open.has-subject, .blend-field.has-subject),
+:root[data-design="blend"] #browse.blend-wall.is-cards :where(.blend-field.has-subject):is(li.is-open.has-subject, .blend-field.has-subject) {
   --field: oklch(from var(--subject) 0.912 calc(min(c, 0.13) * 0.37) h);
   --mark: var(--subject);
 }
-:root[data-design="blend"][data-mode="dark"] #browse.blend-wall.is-cards :is(li.is-open.has-subject, .blend-field.has-subject) {
+:root[data-design="blend"][data-mode="dark"] #browse.blend-wall.is-cards :where(li.is-open.has-subject):is(li.is-open.has-subject, .blend-field.has-subject),
+:root[data-design="blend"][data-mode="dark"] #browse.blend-wall.is-cards :where(.blend-field.has-subject):is(li.is-open.has-subject, .blend-field.has-subject) {
   --field: oklch(from var(--subject) 0.3 calc(min(c, 0.13) * 0.34) h);
   --mark: oklch(from var(--subject) max(l, 0.7) c h);
 }
@@ -1702,7 +1725,10 @@
   font: 400 var(--text-base) / 1.5 var(--own-words);
   mask: none;
 }
-:root[data-design="blend"] #browse.blend-wall.is-cards #entry-list > li[data-id] > :is(.row-expand, .entry-more, .entry-links, .is-said),
+:root[data-design="blend"] #browse.blend-wall.is-cards #entry-list > li[data-id] > .row-expand,
+:root[data-design="blend"] #browse.blend-wall.is-cards #entry-list > li[data-id] > .entry-more,
+:root[data-design="blend"] #browse.blend-wall.is-cards #entry-list > li[data-id] > .entry-links,
+:root[data-design="blend"] #browse.blend-wall.is-cards #entry-list > li[data-id] > .is-said,
 :root[data-design="blend"] #browse.blend-wall.is-cards #entry-list > li[data-id] > .entry-meta > *:not(.entry-date, .chip.category) {
   display: none;
 }
@@ -1742,7 +1768,9 @@
 /* On a phone the wall is the page, and the open field runs from edge to edge. */
 @media (max-width: 599.98px) {
   :root[data-design="blend"] body.shows-wall[data-tab="notes"],
-  :root[data-design="blend"] body.shows-wall[data-tab="notes"] :is(#top-bar#top-bar, #app-main#app-main, #tab-notes#tab-notes) {
+  :root[data-design="blend"] body.shows-wall[data-tab="notes"] #top-bar#top-bar,
+  :root[data-design="blend"] body.shows-wall[data-tab="notes"] #app-main#app-main,
+  :root[data-design="blend"] body.shows-wall[data-tab="notes"] #tab-notes#tab-notes {
     background: var(--rail-ground);
   }
   :root[data-design="blend"] body.shows-wall #tab-notes#tab-notes,
@@ -1787,7 +1815,8 @@
   }
 }
 /* The wall's own menu: what is shown, what is changed, what is made, what is taken out. */
-:root[data-design="blend"] .dock-menu-list.is-wall-menu > :is(.dock-arrange, .dock-arrange-label):not(#glide):not(#glide) {
+:root[data-design="blend"] .dock-menu-list.is-wall-menu > .dock-arrange:not(#glide):not(#glide),
+:root[data-design="blend"] .dock-menu-list.is-wall-menu > .dock-arrange-label:not(#glide):not(#glide) {
   display: none !important;
 }
 @media (min-width: 600px) {
@@ -1897,7 +1926,9 @@
     background: var(--rail-ground);
     scrollbar-width: none;
   }
-  :root[data-design="blend"] #tab-notes > .layout > :is(#sidebar, #notes-rail, .notes-rail-resize) {
+  :root[data-design="blend"] #tab-notes > .layout > :where(#sidebar):is(#sidebar, #notes-rail, .notes-rail-resize),
+  :root[data-design="blend"] #tab-notes > .layout > :where(#notes-rail):is(#sidebar, #notes-rail, .notes-rail-resize),
+  :root[data-design="blend"] #tab-notes > .layout > :where(.notes-rail-resize):is(#sidebar, #notes-rail, .notes-rail-resize) {
     display: none !important;
   }
 }
@@ -2071,7 +2102,9 @@
   border: 2px solid var(--mark, var(--subject, var(--ink)));
   border-radius: 5px;
 }
-:root[data-design="blend"] :is(.blend-gloss, .blend-due) :is(b, q, span) {
+:root[data-design="blend"] :is(.blend-gloss, .blend-due) b,
+:root[data-design="blend"] :is(.blend-gloss, .blend-due) q,
+:root[data-design="blend"] :is(.blend-gloss, .blend-due) span {
   grid-column: 2;
 }
 :root[data-design="blend"] :is(.blend-gloss, .blend-due) b {
@@ -2612,7 +2645,8 @@
     scrollbar-width: none;
   }
   /* What there is to choose from: the pages, then what only filters, then what is put away. */
-  :root[data-design="blend"] .blend-side > :is(#library-subtabs, #library-filters) {
+  :root[data-design="blend"] .blend-side > #library-subtabs,
+  :root[data-design="blend"] .blend-side > #library-filters {
     display: contents;
   }
   :root[data-design="blend"] body[data-tab="library"] > .blend-side,
@@ -2765,7 +2799,9 @@
     display: none;
   }
 
-  :root[data-design="blend"] :is(.blend-line, .blend-parts, .blend-foot) {
+  :root[data-design="blend"] .blend-line,
+  :root[data-design="blend"] .blend-parts,
+  :root[data-design="blend"] .blend-foot {
     display: none;
   }
   /* The line says where you are; the page does not say it again. */
@@ -3495,11 +3531,14 @@
 :root[data-design="blend"] .library-filters.library-filters:not(#glide) {
   gap: 0 1.25rem;
 }
-:root[data-design="blend"] .library-chip :is(span, i, small):not(#glide) {
+:root[data-design="blend"] .library-chip span:not(#glide),
+:root[data-design="blend"] .library-chip i:not(#glide),
+:root[data-design="blend"] .library-chip small:not(#glide) {
   background: none;
   color: inherit;
 }
-:root[data-design="blend"] .library-chip > :is(i, span:has(> i)) {
+:root[data-design="blend"] .library-chip > :where(i):is(i, span:has(> i)),
+:root[data-design="blend"] .library-chip > :where(span:has(> i)):is(i, span:has(> i)) {
   display: none;
 }
 :root[data-design="blend"] #writing-room .draft-body textarea {
@@ -3629,7 +3668,8 @@
   color: var(--muted);
   font-size: var(--text-sm);
 }
-:root[data-design="blend"] .finder-head > :is(.panel-place, .dialog-head-btn) {
+:root[data-design="blend"] .finder-head > .panel-place,
+:root[data-design="blend"] .finder-head > .dialog-head-btn {
   align-self: flex-start;
 }
 /* A window's own controls wait at its top corner until the pointer or the keyboard is there. */
@@ -3643,7 +3683,8 @@
   order: 3;
 }
 @media (hover: hover) {
-  :root[data-design="blend"] .finder-card:not(:has(> .finder-head:hover, > .finder-head > :not(.finder-bar):focus-within, .panel-place [aria-expanded="true"])) :is(.panel-place, .panel-min) {
+  :root[data-design="blend"] .finder-card:not(:has(> .finder-head:hover, > .finder-head > :not(.finder-bar):focus-within, .panel-place [aria-expanded="true"])) .panel-place,
+  :root[data-design="blend"] .finder-card:not(:has(> .finder-head:hover, > .finder-head > :not(.finder-bar):focus-within, .panel-place [aria-expanded="true"])) .panel-min {
     opacity: 0;
   }
   :root[data-design="blend"] .finder-card:not(:hover) > .panel-grip {
@@ -3761,7 +3802,10 @@
 :root[data-design="blend"] .finder-countline .finder-sort > .muted {
   display: none;
 }
-:root[data-design="blend"] .finder-countline :is(#finder-sort, .select-shell, .select-shell > button, .dialog-head-btn) {
+:root[data-design="blend"] .finder-countline :where(#finder-sort):is(#finder-sort, .select-shell, .select-shell > button, .dialog-head-btn),
+:root[data-design="blend"] .finder-countline :where(.select-shell):is(#finder-sort, .select-shell, .select-shell > button, .dialog-head-btn),
+:root[data-design="blend"] .finder-countline :where(.select-shell > button):is(#finder-sort, .select-shell, .select-shell > button, .dialog-head-btn),
+:root[data-design="blend"] .finder-countline :where(.dialog-head-btn):is(#finder-sort, .select-shell, .select-shell > button, .dialog-head-btn) {
   background: none;
   border: 0;
   box-shadow: none;
@@ -3811,7 +3855,8 @@
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
   color: transparent;
 }
-:root[data-design="blend"] .finder-row :is(.finder-row-snippet, .finder-why) {
+:root[data-design="blend"] .finder-row .finder-row-snippet,
+:root[data-design="blend"] .finder-row .finder-why {
   padding-left: 1.875rem;
 }
 :root[data-design="blend"] .finder-row .finder-row-snippet {
@@ -3849,7 +3894,9 @@
   text-align: left;
 }
 /* While the words are to be kept, asked or set for a day, what is near them is enough: the search's own words wait for Find. */
-:root[data-design="blend"] .finder-card:not(.is-empty, [data-lit="find"]) > :is(.finder-controls, .finder-countline, .finder-nothing) {
+:root[data-design="blend"] .finder-card:not(.is-empty, [data-lit="find"]) > .finder-controls,
+:root[data-design="blend"] .finder-card:not(.is-empty, [data-lit="find"]) > .finder-countline,
+:root[data-design="blend"] .finder-card:not(.is-empty, [data-lit="find"]) > .finder-nothing {
   display: none;
 }
 :root[data-design="blend"] .finder-card:not(.is-empty, [data-lit="find"]) > .finder-results:not(:empty) {
@@ -4073,7 +4120,10 @@
   min-height: 0;
 }
 
-:root[data-design="blend"] :is(.empty-state, #questions .empty-state, .dash-list > .empty-state, .notif-panel .empty-state) {
+:root[data-design="blend"] :where(.empty-state):is(.empty-state, #questions .empty-state, .dash-list > .empty-state, .notif-panel .empty-state),
+:root[data-design="blend"] :where(#questions .empty-state):is(.empty-state, #questions .empty-state, .dash-list > .empty-state, .notif-panel .empty-state),
+:root[data-design="blend"] :where(.dash-list > .empty-state):is(.empty-state, #questions .empty-state, .dash-list > .empty-state, .notif-panel .empty-state),
+:root[data-design="blend"] :where(.notif-panel .empty-state):is(.empty-state, #questions .empty-state, .dash-list > .empty-state, .notif-panel .empty-state) {
   align-items: flex-start;
   justify-content: flex-start;
   justify-items: start;
@@ -6542,7 +6592,9 @@
 }
 /* === the shelves (blend-library.js) ==================================================================================
    **A thing is known by its face on its subject's colour**, its name under it in the hand of whoever wrote it. */
-:root[data-design="blend"] #tab-library #library-view-documents.shows-shelves :is(#library-grid, .pager, #library-pager):not(#glide) {
+:root[data-design="blend"] #tab-library #library-view-documents.shows-shelves :where(#library-grid):is(#library-grid, .pager, #library-pager):not(#glide),
+:root[data-design="blend"] #tab-library #library-view-documents.shows-shelves :where(.pager):is(#library-grid, .pager, #library-pager):not(#glide),
+:root[data-design="blend"] #tab-library #library-view-documents.shows-shelves :where(#library-pager):is(#library-grid, .pager, #library-pager):not(#glide) {
   display: none;
 }
 :root[data-design="blend"] #blend-shelves:not([hidden]) {
@@ -6618,7 +6670,8 @@
     display: none;
   }
 }
-:is(.blend-face, .blend-faced):not(#glide) {
+.blend-face:not(#glide),
+.blend-faced:not(#glide) {
   --field: color-mix(in srgb, var(--ink) 7%, var(--ground));
   --mark: var(--muted);
 }
@@ -6732,7 +6785,8 @@
 .is-map path {
   vector-effect: non-scaling-stroke;
 }
-.is-map > :is(span, b) {
+.is-map > span,
+.is-map > b {
   position: absolute;
   max-width: 44%;
   padding: 0.2rem min(0.6rem, 4cqi);
@@ -6773,7 +6827,8 @@
 }
 
 /* The app's own cards wear the same faces: a name and a line of facts under it, the tick on the face, the menu by the name. */
-:root[data-design="blend"] :is(#library-grid, #library-boards-grid):not(.library-list):not(#glide),
+:root[data-design="blend"] #library-grid:not(.library-list):not(#glide),
+:root[data-design="blend"] #library-boards-grid:not(.library-list):not(#glide),
 :root[data-design="blend"] #library-docs-list.library-docs-cards:not(#glide) {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(max(10.5rem, 22%), 1fr));
@@ -6859,7 +6914,10 @@
   border-color: transparent;
 }
 /* A row is read across, so it is no longer than an eye goes. */
-:root[data-design="blend"] :is(#library-grid.library-list, #library-boards-grid.library-list, #library-docs-list:not(.library-docs-cards), .library-file-rows):not(#glide) {
+:root[data-design="blend"] :where(#library-grid.library-list):is(#library-grid.library-list, #library-boards-grid.library-list, #library-docs-list:not(.library-docs-cards), .library-file-rows):not(#glide),
+:root[data-design="blend"] :where(#library-boards-grid.library-list):is(#library-grid.library-list, #library-boards-grid.library-list, #library-docs-list:not(.library-docs-cards), .library-file-rows):not(#glide),
+:root[data-design="blend"] :where(#library-docs-list:not(.library-docs-cards)):is(#library-grid.library-list, #library-boards-grid.library-list, #library-docs-list:not(.library-docs-cards), .library-file-rows):not(#glide),
+:root[data-design="blend"] :where(.library-file-rows):is(#library-grid.library-list, #library-boards-grid.library-list, #library-docs-list:not(.library-docs-cards), .library-file-rows):not(#glide) {
   max-width: 60rem;
 }
 :root[data-design="blend"] :is(.library-list, #library-docs-list:not(.library-docs-cards)) .blend-face-ground {
@@ -6883,9 +6941,13 @@
   grid-area: 1 / 1 / 2 / 3;
   margin-bottom: 0.6rem;
 }
-:root[data-design="blend"] :is(#library-grid:not(.library-list), #library-boards-grid:not(.library-list)) .blend-faced:not(.is-plain, #glide) > :is(.library-card-preview, .library-card-thumb, .board-minimap),
+:root[data-design="blend"] :is(#library-grid:not(.library-list), #library-boards-grid:not(.library-list)) .blend-faced:not(.is-plain, #glide) > .library-card-preview,
+:root[data-design="blend"] :is(#library-grid:not(.library-list), #library-boards-grid:not(.library-list)) .blend-faced:not(.is-plain, #glide) > .library-card-thumb,
+:root[data-design="blend"] :is(#library-grid:not(.library-list), #library-boards-grid:not(.library-list)) .blend-faced:not(.is-plain, #glide) > .board-minimap,
 :root[data-design="blend"] :is(#library-grid:not(.library-list), #library-boards-grid:not(.library-list)) .blend-faced:not(#glide) .library-card-icon,
-:root[data-design="blend"] .library-docs-cards .blend-faced:not(#glide) :is(.doc-list-page, .doc-list-preview, .doc-list-icon) {
+:root[data-design="blend"] .library-docs-cards .blend-faced:not(#glide) .doc-list-page,
+:root[data-design="blend"] .library-docs-cards .blend-faced:not(#glide) .doc-list-preview,
+:root[data-design="blend"] .library-docs-cards .blend-faced:not(#glide) .doc-list-icon {
   display: none;
 }
 :root[data-design="blend"] :is(#library-grid:not(.library-list), #library-boards-grid:not(.library-list)) .blend-faced:not(#glide) > .library-card-top,
@@ -6897,7 +6959,8 @@
   margin: 0;
   padding: 0;
 }
-:root[data-design="blend"] :is(#library-grid:not(.library-list), #library-boards-grid:not(.library-list), .library-docs-cards) .blend-faced:not(#glide) :is(.library-card-title, .doc-list-title) {
+:root[data-design="blend"] :is(#library-grid:not(.library-list), #library-boards-grid:not(.library-list), .library-docs-cards) .blend-faced:not(#glide) .library-card-title,
+:root[data-design="blend"] :is(#library-grid:not(.library-list), #library-boards-grid:not(.library-list), .library-docs-cards) .blend-faced:not(#glide) .doc-list-title {
   display: block;
   min-height: 0;
   max-height: none;
@@ -6951,13 +7014,15 @@
   background: none;
   mask: none;
 }
-:root[data-design="blend"] :is(#library-grid:not(.library-list), #library-boards-grid:not(.library-list), .library-docs-cards) .blend-faced:not(#glide) > :is(.library-card-menu, .doc-list-menu) {
+:root[data-design="blend"] :is(#library-grid:not(.library-list), #library-boards-grid:not(.library-list), .library-docs-cards) .blend-faced:not(#glide) > .library-card-menu,
+:root[data-design="blend"] :is(#library-grid:not(.library-list), #library-boards-grid:not(.library-list), .library-docs-cards) .blend-faced:not(#glide) > .doc-list-menu {
   position: static;
   grid-area: 2 / 2 / 5 / 3;
   align-self: start;
   margin: calc((1.5rem - var(--target-min)) / 2) -0.5rem 0 0;
 }
-:root[data-design="blend"] :is(#library-grid:not(.library-list), #library-boards-grid:not(.library-list), .library-docs-cards) .blend-faced:not(#glide, #tab-library) :is(.library-card-tick, .doc-list-tick) {
+:root[data-design="blend"] :is(#library-grid:not(.library-list), #library-boards-grid:not(.library-list), .library-docs-cards) .blend-faced:not(#glide, #tab-library) .library-card-tick,
+:root[data-design="blend"] :is(#library-grid:not(.library-list), #library-boards-grid:not(.library-list), .library-docs-cards) .blend-faced:not(#glide, #tab-library) .doc-list-tick {
   position: absolute;
   top: 0.6rem;
   left: 0.6rem;
@@ -7015,7 +7080,8 @@
     display: block;
     scroll-snap-align: start;
   }
-  :root[data-design="blend"] :is(#library-grid, #library-boards-grid):not(.library-list):not(#glide),
+  :root[data-design="blend"] #library-grid:not(.library-list):not(#glide),
+  :root[data-design="blend"] #library-boards-grid:not(.library-list):not(#glide),
   :root[data-design="blend"] #library-docs-list.library-docs-cards:not(#glide),
   :root[data-design="blend"] .library-image-grid:not(.library-file-rows, #glide) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -7204,7 +7270,8 @@
   :root[data-design="blend"] .blend-here > [data-of^="library"] > h2:not(#glide) {
     flex: none;
   }
-  :root[data-design="blend"] .blend-here > [data-of^="library"] > :is(h2:not(.is-some), .dock-chip) {
+  :root[data-design="blend"] .blend-here > [data-of^="library"] > :where(h2:not(.is-some)):is(h2:not(.is-some), .dock-chip),
+  :root[data-design="blend"] .blend-here > [data-of^="library"] > :where(.dock-chip):is(h2:not(.is-some), .dock-chip) {
     display: none;
   }
   /* Looking through the page is a sign until it is wanted. */
@@ -7243,7 +7310,8 @@
     border-color: transparent;
     box-shadow: none;
   }
-  :root[data-design="blend"] .blend-here .dock-find :is(.dock-word, .dock-menu-caret) {
+  :root[data-design="blend"] .blend-here .dock-find .dock-word,
+  :root[data-design="blend"] .blend-here .dock-find .dock-menu-caret {
     display: none;
   }
 }
@@ -7376,7 +7444,8 @@
     order: 3;
   }
   /* Notes and the Library have parts, so the name is the way to them. */
-  :root[data-design="blend"] body:is([data-tab="notes"], [data-tab="library"]) #top-bar#top-bar > :is(.blend-title, .blend-here) {
+  :root[data-design="blend"] body:is([data-tab="notes"], [data-tab="library"]) #top-bar#top-bar > .blend-title,
+  :root[data-design="blend"] body:is([data-tab="notes"], [data-tab="library"]) #top-bar#top-bar > .blend-here {
     display: none;
   }
   :root[data-design="blend"] #top-bar#top-bar > .blend-part {
@@ -7704,7 +7773,10 @@
     border: 0;
     box-shadow: none;
   }
-  :root[data-design="blend"] .tab-page .dock[data-bar]:not(#glide) > :is(.dock-identity, .dock-nav, .dock-actions, .dock-arrange-folded) {
+  :root[data-design="blend"] .tab-page .dock[data-bar]:not(#glide) > .dock-identity,
+  :root[data-design="blend"] .tab-page .dock[data-bar]:not(#glide) > .dock-nav,
+  :root[data-design="blend"] .tab-page .dock[data-bar]:not(#glide) > .dock-actions,
+  :root[data-design="blend"] .tab-page .dock[data-bar]:not(#glide) > .dock-arrange-folded {
     display: none;
   }
   :root[data-design="blend"] .tab-page .dock[data-bar]:not(#glide) > .dock-arrange:not(.dock-arrange-folded) {
@@ -7839,11 +7911,16 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
-:root[data-design="blend"] #ask:is(.is-answered, .is-asking, .is-past) > :is(.recent, .blend-ask-all, #ask-offline):not(#glide),
-:root[data-design="blend"] #ask.is-past > :is(#chat-results, .ask-composer):not(#glide) {
+:root[data-design="blend"] #ask:is(.is-answered, .is-asking, .is-past) > :where(.recent):is(.recent, .blend-ask-all, #ask-offline):not(#glide),
+:root[data-design="blend"] #ask:is(.is-answered, .is-asking, .is-past) > :where(.blend-ask-all):is(.recent, .blend-ask-all, #ask-offline):not(#glide),
+:root[data-design="blend"] #ask:is(.is-answered, .is-asking, .is-past) > :where(#ask-offline):is(.recent, .blend-ask-all, #ask-offline):not(#glide),
+:root[data-design="blend"] #ask.is-past > :where(#chat-results):is(#chat-results, .ask-composer):not(#glide),
+:root[data-design="blend"] #ask.is-past > :where(.ask-composer):is(#chat-results, .ask-composer):not(#glide) {
   display: none;
 }
-:root[data-design="blend"] #ask.is-asking :is(.blend-answer-acts, .answer-head, .ask-records-fold):not(#glide) {
+:root[data-design="blend"] #ask.is-asking .blend-answer-acts:not(#glide),
+:root[data-design="blend"] #ask.is-asking .answer-head:not(#glide),
+:root[data-design="blend"] #ask.is-asking .ask-records-fold:not(#glide) {
   display: none;
 }
 /* Things worth asking: each is the question it asks, in a line of its own. */
@@ -7888,11 +7965,14 @@
 :root[data-design="blend"] #ask #ask-followups > .chip:not(#glide):hover {
   background: var(--rail-ground);
 }
-:root[data-design="blend"] #ask .recent .chip > :is(i, .ph),
-:root[data-design="blend"] #ask #ask-followups > .chip > :is(i, .ph) {
+:root[data-design="blend"] #ask .recent .chip > :where(i):is(i, .ph),
+:root[data-design="blend"] #ask .recent .chip > :where(.ph):is(i, .ph),
+:root[data-design="blend"] #ask #ask-followups > .chip > :where(i):is(i, .ph),
+:root[data-design="blend"] #ask #ask-followups > .chip > :where(.ph):is(i, .ph) {
   display: none;
 }
-:root[data-design="blend"] #ask :is(.recent, #ask-followups) .chip > :is(span, .ph-text):not(#glide) {
+:root[data-design="blend"] #ask :is(.recent, #ask-followups) .chip > :where(span):is(span, .ph-text):not(#glide),
+:root[data-design="blend"] #ask :is(.recent, #ask-followups) .chip > :where(.ph-text):is(span, .ph-text):not(#glide) {
   border: 0;
   overflow: visible;
   text-decoration: none;
@@ -7983,7 +8063,11 @@
   font-size: 1.0625rem;
   line-height: 1.5;
 }
-:root[data-design="blend"] #ask #ai-answer > :is(p, ul, ol, table, blockquote) {
+:root[data-design="blend"] #ask #ai-answer > p,
+:root[data-design="blend"] #ask #ai-answer > ul,
+:root[data-design="blend"] #ask #ai-answer > ol,
+:root[data-design="blend"] #ask #ai-answer > table,
+:root[data-design="blend"] #ask #ai-answer > blockquote {
   margin-block: 0 1.25rem;
 }
 :root[data-design="blend"] #ask #ai-answer [data-day]::before {
@@ -8008,7 +8092,8 @@
   font-weight: 500;
   text-decoration: none;
 }
-:root[data-design="blend"] #ask .has-one-source :is(.answer-citation, .answer-source-number) {
+:root[data-design="blend"] #ask .has-one-source .answer-citation,
+:root[data-design="blend"] #ask .has-one-source .answer-source-number {
   display: none;
 }
 /* The note stands under or beside its line; the line needs no link's rule to say so. */
@@ -8044,13 +8129,15 @@
 :root[data-design="blend"] #ask .answer-foot-bar > .answer-foot-chip:not(#glide) {
   margin: 0;
 }
-:root[data-design="blend"] #ask .answer-half > :is(.answer-head, .answer-foot-bar):not(#glide) {
+:root[data-design="blend"] #ask .answer-half > .answer-head:not(#glide),
+:root[data-design="blend"] #ask .answer-half > .answer-foot-bar:not(#glide) {
   flex: 0 1 auto;
   margin: 0;
   padding: 0;
   border: 0;
 }
-:root[data-design="blend"] #ask .answer-head > :is(.answer-title, .answer-actions) {
+:root[data-design="blend"] #ask .answer-head > .answer-title,
+:root[data-design="blend"] #ask .answer-head > .answer-actions {
   display: none;
 }
 :root[data-design="blend"] #ask #answered-by:not(#glide),
@@ -8067,7 +8154,9 @@
   font-weight: 400;
   text-decoration: none;
 }
-:root[data-design="blend"] #ask :is(#answered-by, .answer-foot-chip, .ask-records-fold):not(#glide):hover {
+:root[data-design="blend"] #ask :where(#answered-by):is(#answered-by, .answer-foot-chip, .ask-records-fold):not(#glide):hover,
+:root[data-design="blend"] #ask :where(.answer-foot-chip):is(#answered-by, .answer-foot-chip, .ask-records-fold):not(#glide):hover,
+:root[data-design="blend"] #ask :where(.ask-records-fold):is(#answered-by, .answer-foot-chip, .ask-records-fold):not(#glide):hover {
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 0.25em;
@@ -8138,19 +8227,23 @@
   color: var(--muted);
   font: 500 0.75rem / 1.5 var(--ui-font);
 }
-:root[data-design="blend"] :is(.answer-source-title, .blend-from > b):not(#glide) {
+:root[data-design="blend"] :where(.answer-source-title):is(.answer-source-title, .blend-from > b):not(#glide),
+:root[data-design="blend"] :where(.blend-from > b):is(.answer-source-title, .blend-from > b):not(#glide) {
   font-weight: 600;
 }
-:root[data-design="blend"] :is(.answer-source-day, .blend-from > small):not(#glide) {
+:root[data-design="blend"] :where(.answer-source-day):is(.answer-source-day, .blend-from > small):not(#glide),
+:root[data-design="blend"] :where(.blend-from > small):is(.answer-source-day, .blend-from > small):not(#glide) {
   color: var(--muted);
   font: 400 var(--text-sm) / 1.4 var(--ui-font);
 }
-:root[data-design="blend"] :is(.answer-source-lines, .blend-from > q) {
+:root[data-design="blend"] :where(.answer-source-lines):is(.answer-source-lines, .blend-from > q),
+:root[data-design="blend"] :where(.blend-from > q):is(.answer-source-lines, .blend-from > q) {
   grid-column: 1 / -1;
   gap: 0.25rem;
   color: var(--muted);
 }
-:root[data-design="blend"] :is(.answer-source-line:not(.answer-source-why), .blend-from > q) {
+:root[data-design="blend"] :where(.answer-source-line:not(.answer-source-why)):is(.answer-source-line:not(.answer-source-why), .blend-from > q),
+:root[data-design="blend"] :where(.blend-from > q):is(.answer-source-line:not(.answer-source-why), .blend-from > q) {
   text-indent: -0.42em;
 }
 /* A quote that only says the name again says nothing. */
@@ -8239,7 +8332,8 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
-:root[data-design="blend"] #ask #raw-results :is(.entry-title, .entry-content):not(#glide) {
+:root[data-design="blend"] #ask #raw-results .entry-title:not(#glide),
+:root[data-design="blend"] #ask #raw-results .entry-content:not(#glide) {
   margin: 0 0 0.125rem;
   font-family: var(--own-words);
   font-size: var(--text-base);
@@ -8333,7 +8427,8 @@
 :root[data-design="blend"] #ask .blend-ask-who > i {
   font-size: 0.75rem;
 }
-:root[data-design="blend"] #ask .ask-controls > :is(#ask-btn, #stop-btn):not(#glide) {
+:root[data-design="blend"] #ask .ask-controls > #ask-btn:not(#glide),
+:root[data-design="blend"] #ask .ask-controls > #stop-btn:not(#glide) {
   flex: none;
   width: auto;
   height: var(--control-h-body);
@@ -8346,7 +8441,8 @@
   font-size: var(--text-sm);
   font-weight: 600;
 }
-:root[data-design="blend"] #ask .ask-composer > :is(#ask-scope, #ask-as-of-row):not(.hidden, #glide) {
+:root[data-design="blend"] #ask .ask-composer > #ask-scope:not(.hidden, #glide),
+:root[data-design="blend"] #ask .ask-composer > #ask-as-of-row:not(.hidden, #glide) {
   display: flex;
   flex-wrap: wrap;
   grid-column: 1 / -1;
@@ -8539,7 +8635,9 @@
   color: var(--muted);
   font: 400 var(--text-sm) / 1.4 var(--ui-font);
 }
-:root[data-design="blend"] :is(button.answer-source-open, .blend-from, #ask .connection-row):hover :is(.answer-source-title, b, .connection-row-title) {
+:root[data-design="blend"] :is(button.answer-source-open, .blend-from, #ask .connection-row):hover :where(.answer-source-title):is(.answer-source-title, b, .connection-row-title),
+:root[data-design="blend"] :is(button.answer-source-open, .blend-from, #ask .connection-row):hover :where(b):is(.answer-source-title, b, .connection-row-title),
+:root[data-design="blend"] :is(button.answer-source-open, .blend-from, #ask .connection-row):hover :where(.connection-row-title):is(.answer-source-title, b, .connection-row-title) {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
@@ -8580,7 +8678,8 @@
   border: 0;
   color: var(--ink);
 }
-:root[data-design="blend"] #ask :is(#ask-history-clear > i, #ask-history-close) {
+:root[data-design="blend"] #ask :where(#ask-history-clear > i):is(#ask-history-clear > i, #ask-history-close),
+:root[data-design="blend"] #ask :where(#ask-history-close):is(#ask-history-clear > i, #ask-history-close) {
   display: none;
 }
 :root[data-design="blend"] #ask #ask-history-list:not(#glide) {
@@ -8591,7 +8690,8 @@
   font-family: var(--own-words);
   font-size: 1.0625rem;
 }
-:root[data-design="blend"] #ask #ask-history-list :is(.ask-history-meta, .ask-history-preview) {
+:root[data-design="blend"] #ask #ask-history-list .ask-history-meta,
+:root[data-design="blend"] #ask #ask-history-list .ask-history-preview {
   margin: 0;
   color: var(--muted);
 }
@@ -8693,7 +8793,8 @@
   text-decoration-color: color-mix(in srgb, var(--ink) 30%, transparent);
   text-underline-offset: 0.25em;
 }
-:root[data-design="blend"] :is(.reminder-group-head, .open-head):not(#glide) {
+:root[data-design="blend"] .reminder-group-head:not(#glide),
+:root[data-design="blend"] .open-head:not(#glide) {
   display: flex;
   align-items: baseline;
   gap: 0.75rem;
@@ -8884,7 +8985,9 @@
   justify-self: center;
   line-height: 1.5rem;
 }
-:root[data-design="blend"] :is(#dates-ahead .entry-actions > button.ghost.small, #still-open .list-add > button, #still-open .open-look):not(.icon-only):not(#glide) {
+:root[data-design="blend"] :where(#dates-ahead .entry-actions > button.ghost.small):is(#dates-ahead .entry-actions > button.ghost.small, #still-open .list-add > button, #still-open .open-look):not(.icon-only):not(#glide),
+:root[data-design="blend"] :where(#still-open .list-add > button):is(#dates-ahead .entry-actions > button.ghost.small, #still-open .list-add > button, #still-open .open-look):not(.icon-only):not(#glide),
+:root[data-design="blend"] :where(#still-open .open-look):is(#dates-ahead .entry-actions > button.ghost.small, #still-open .list-add > button, #still-open .open-look):not(.icon-only):not(#glide) {
   padding-inline: 0;
   background: none;
   border: 0;
@@ -8963,7 +9066,8 @@
     gap: 0 0.875rem;
     padding: 0.375rem 0;
   }
-  :root[data-design="blend"] #reminder-groups .entry-meta > :is(input[type="checkbox"], .date-ahead-mark):not(#glide) {
+  :root[data-design="blend"] #reminder-groups .entry-meta > :where(input[type="checkbox"]):is(input[type="checkbox"], .date-ahead-mark):not(#glide),
+  :root[data-design="blend"] #reminder-groups .entry-meta > :where(.date-ahead-mark):is(input[type="checkbox"], .date-ahead-mark):not(#glide) {
     grid-area: 1 / 1 / 3;
     justify-self: center;
   }
@@ -9171,7 +9275,9 @@
 :root[data-design="blend"] #timeline-feed .timeline-bucket::after,
 :root[data-design="blend"] #timeline-feed .timeline-rows::before,
 :root[data-design="blend"] #timeline-feed .timeline-row-mark,
-:root[data-design="blend"] #timeline-feed:not([data-headed]) :is(.timeline-bucket-head, .timeline-bucket-empty, .timeline-bucket[data-empty]) {
+:root[data-design="blend"] #timeline-feed:not([data-headed]) :where(.timeline-bucket-head):is(.timeline-bucket-head, .timeline-bucket-empty, .timeline-bucket[data-empty]),
+:root[data-design="blend"] #timeline-feed:not([data-headed]) :where(.timeline-bucket-empty):is(.timeline-bucket-head, .timeline-bucket-empty, .timeline-bucket[data-empty]),
+:root[data-design="blend"] #timeline-feed:not([data-headed]) :where(.timeline-bucket[data-empty]):is(.timeline-bucket-head, .timeline-bucket-empty, .timeline-bucket[data-empty]) {
   display: none;
 }
 :root[data-design="blend"] #timeline-feed .timeline-rows {
@@ -9278,7 +9384,8 @@
   white-space: normal;
   text-wrap: balance;
 }
-:root[data-design="blend"] #timeline-feed :is(.timeline-row-open, .timeline-row-snippet):not(#glide) {
+:root[data-design="blend"] #timeline-feed .timeline-row-open:not(#glide),
+:root[data-design="blend"] #timeline-feed .timeline-row-snippet:not(#glide) {
   overflow: clip;
   overflow-clip-margin: 0.25em;
 }
@@ -9451,7 +9558,8 @@
   max-width: 76rem;
   font-size: var(--text-base);
 }
-:root[data-design="blend"] .timeline-table:not(#glide) :is(th, td) {
+:root[data-design="blend"] .timeline-table:not(#glide) th,
+:root[data-design="blend"] .timeline-table:not(#glide) td {
   border-bottom: 1px solid var(--line);
 }
 :root[data-design="blend"] .timeline-table:not(#glide) td {
@@ -9459,7 +9567,8 @@
   color: var(--muted);
   vertical-align: baseline;
 }
-:root[data-design="blend"] .timeline-table:not(#glide) :is(td:nth-child(2), th:nth-child(2) > .timeline-sort) {
+:root[data-design="blend"] .timeline-table:not(#glide) :where(td:nth-child(2)):is(td:nth-child(2), th:nth-child(2) > .timeline-sort),
+:root[data-design="blend"] .timeline-table:not(#glide) :where(th:nth-child(2) > .timeline-sort):is(td:nth-child(2), th:nth-child(2) > .timeline-sort) {
   padding-left: 0;
 }
 :root[data-design="blend"] .timeline-table:not(#glide) td.timeline-col-title {
@@ -9750,7 +9859,8 @@
 }
 :root[data-design="blend"] #graph-card[data-way="free"] .blend-ground,
 :root[data-design="blend"] #graph-card[data-way="land"] :is(#graph-minimap, #graph-empty, .graph-legend-row, .graph-overlay > .dock > :not(.dock-find)),
-:root[data-design="blend"] #graph-card :is(.graph-legend-row, #graph-popup-grow),
+:root[data-design="blend"] #graph-card :where(.graph-legend-row):is(.graph-legend-row, #graph-popup-grow),
+:root[data-design="blend"] #graph-card :where(#graph-popup-grow):is(.graph-legend-row, #graph-popup-grow),
 :root[data-design="blend"] body[data-tab="graph"] .dock-chip:not(#graph-focus-chip) {
   display: none;
 }
@@ -9783,7 +9893,8 @@
   display: none;
 }
 /* Where a name fills its piece nothing is drawn across it: those joined to the note in hand are ringed, and the side lists them. */
-:root[data-design="blend"] .blend-ground.is-filled > svg > :is(.blend-joins, .blend-ground-dots) {
+:root[data-design="blend"] .blend-ground.is-filled > svg > .blend-joins,
+:root[data-design="blend"] .blend-ground.is-filled > svg > .blend-ground-dots {
   display: none;
 }
 :root[data-design="blend"] .blend-ground.is-filled .blend-subject > .blend-tile.is-near {
@@ -9956,7 +10067,12 @@
 :root[data-design="blend"] .blend-ground .blend-borders {
   transition: opacity var(--ui-base) var(--ease-out);
 }
-:root[data-design="blend"] .is-walking :is(.blend-way-words, .blend-way-lines, .blend-borders, .blend-joins, .blend-ground-subjects, .blend-ground-dots) {
+:root[data-design="blend"] .is-walking .blend-way-words,
+:root[data-design="blend"] .is-walking .blend-way-lines,
+:root[data-design="blend"] .is-walking .blend-borders,
+:root[data-design="blend"] .is-walking .blend-joins,
+:root[data-design="blend"] .is-walking .blend-ground-subjects,
+:root[data-design="blend"] .is-walking .blend-ground-dots {
   opacity: 0;
   transition: none;
 }
@@ -10113,7 +10229,8 @@
 }
 :root[data-design="blend"] #graph-card .graph-scene-key.hidden,
 :root[data-design="blend"] #graph-card .graph-overlay > .graph-scene-key,
-:root[data-design="blend"] #graph-card .graph-scene-key > :is(strong, button) {
+:root[data-design="blend"] #graph-card .graph-scene-key > strong,
+:root[data-design="blend"] #graph-card .graph-scene-key > button {
   display: none;
 }
 :root[data-design="blend"] #graph-card .graph-scene-key > .graph-scene-key-more {
@@ -10260,7 +10377,8 @@
   text-wrap: pretty;
   white-space: normal;
 }
-:root[data-design="blend"] #graph-popup .graph-popup-head > :is(#graph-popup-close, #graph-popup-save):not(#glide) {
+:root[data-design="blend"] #graph-popup .graph-popup-head > #graph-popup-close:not(#glide),
+:root[data-design="blend"] #graph-popup .graph-popup-head > #graph-popup-save:not(#glide) {
   position: absolute;
   top: 0;
   right: -0.5rem;
@@ -10401,7 +10519,8 @@
   background: none;
   border: 0;
 }
-:root[data-design="blend"] #graph-trace > :is(.graph-trace-ends, .graph-trace-result):not(.hidden) {
+:root[data-design="blend"] #graph-trace > .graph-trace-ends:not(.hidden),
+:root[data-design="blend"] #graph-trace > .graph-trace-result:not(.hidden) {
   grid-column: 1 / -1;
   gap: 0.75rem;
 }
@@ -10931,7 +11050,8 @@
 :root[data-design="blend"] #chat-messages > .msg.user:first-child:not(#glide) {
   margin-top: 0.5rem;
 }
-:root[data-design="blend"] #chat-messages > .msg.user > :is(.msg-role, .msg-user-mark) {
+:root[data-design="blend"] #chat-messages > .msg.user > .msg-role,
+:root[data-design="blend"] #chat-messages > .msg.user > .msg-user-mark {
   position: absolute;
   overflow: hidden;
   clip-path: inset(50%);
@@ -11010,12 +11130,14 @@
 :root[data-design="blend"] #chat-messages > .msg.assistant > .msg-role:not(#glide) {
   display: contents;
 }
-:root[data-design="blend"] #chat-messages > .msg.assistant > .msg-role > :is(.msg-avatar, .msg-role-name) {
+:root[data-design="blend"] #chat-messages > .msg.assistant > .msg-role > .msg-avatar,
+:root[data-design="blend"] #chat-messages > .msg.assistant > .msg-role > .msg-role-name {
   position: absolute;
   overflow: hidden;
   clip-path: inset(50%);
 }
-:root[data-design="blend"] #chat-messages :is(.bubble-answer, .agent-step):not(#glide) {
+:root[data-design="blend"] #chat-messages .bubble-answer:not(#glide),
+:root[data-design="blend"] #chat-messages .agent-step:not(#glide) {
   margin: 0;
   padding: 0;
   background: none;
@@ -11028,7 +11150,11 @@
   font-size: 1.0625rem;
   line-height: 1.5;
 }
-:root[data-design="blend"] #chat-messages .bubble-answer > :is(p, ul, ol, table, blockquote) {
+:root[data-design="blend"] #chat-messages .bubble-answer > p,
+:root[data-design="blend"] #chat-messages .bubble-answer > ul,
+:root[data-design="blend"] #chat-messages .bubble-answer > ol,
+:root[data-design="blend"] #chat-messages .bubble-answer > table,
+:root[data-design="blend"] #chat-messages .bubble-answer > blockquote {
   margin-block: 0 1rem;
 }
 :root[data-design="blend"] #chat-messages .bubble-answer a:not(#glide) {
@@ -11037,7 +11163,8 @@
   text-decoration-color: var(--muted);
   text-underline-offset: 0.2em;
 }
-:root[data-design="blend"] #chat-messages .has-one-source :is(.answer-citation, .answer-source-number),
+:root[data-design="blend"] #chat-messages .has-one-source .answer-citation,
+:root[data-design="blend"] #chat-messages .has-one-source .answer-source-number,
 :root[data-design="blend"] #chat-messages .has-one-source.msg .answer-citation {
   display: none;
 }
@@ -11267,8 +11394,10 @@
   padding: 0;
   text-align: left;
 }
-:root[data-design="blend"] .chat-empty > :is(#chat-empty-emblem, .chat-empty-line),
-:root[data-design="blend"] .chat-empty.has-starts > :is(#chat-suggest, .chat-empty-fact) {
+:root[data-design="blend"] .chat-empty > :where(#chat-empty-emblem):is(#chat-empty-emblem, .chat-empty-line),
+:root[data-design="blend"] .chat-empty > :where(.chat-empty-line):is(#chat-empty-emblem, .chat-empty-line),
+:root[data-design="blend"] .chat-empty.has-starts > :where(#chat-suggest):is(#chat-suggest, .chat-empty-fact),
+:root[data-design="blend"] .chat-empty.has-starts > :where(.chat-empty-fact):is(#chat-suggest, .chat-empty-fact) {
   display: none;
 }
 :root[data-design="blend"] #chat-messages > .chat-empty > .empty-title:not(#glide) {
@@ -11293,7 +11422,8 @@
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
   content: "";
 }
-:root[data-design="blend"] .chat-empty :is(.help-atlas button, .place-link):not(#glide) {
+:root[data-design="blend"] .chat-empty :where(.help-atlas button):is(.help-atlas button, .place-link):not(#glide),
+:root[data-design="blend"] .chat-empty :where(.place-link):is(.help-atlas button, .place-link):not(#glide) {
   min-height: var(--target-min);
   text-decoration: none;
   padding: 0;
@@ -11375,7 +11505,8 @@
   box-shadow: none;
   color: var(--ink);
 }
-:root[data-design="blend"] .chat-dock-bar > :is(.blend-ask-add, #mic-chat):not(#glide) {
+:root[data-design="blend"] .chat-dock-bar > :where(.blend-ask-add):is(.blend-ask-add, #mic-chat):not(#glide),
+:root[data-design="blend"] .chat-dock-bar > :where(#mic-chat):is(.blend-ask-add, #mic-chat):not(#glide) {
   width: var(--control-h-body);
   min-width: 0;
   padding: 0;
@@ -11404,7 +11535,8 @@
 :root[data-design="blend"] .chat-dock-bar > #mic-chat:not(#glide) {
   margin-left: auto;
 }
-:root[data-design="blend"] .chat-dock-bar > :is(#chat-send, #chat-stop):not(#glide) {
+:root[data-design="blend"] .chat-dock-bar > #chat-send:not(#glide),
+:root[data-design="blend"] .chat-dock-bar > #chat-stop:not(#glide) {
   flex: none;
   width: auto;
   height: var(--control-h-body);
@@ -11427,20 +11559,31 @@
   min-width: 0;
   margin: 0;
 }
-:root[data-design="blend"] .chat-dock-bar :is(.note-picker, .chat-dock-more, .chat-voice-slot, .chat-tool-group):not(#glide) {
+:root[data-design="blend"] .chat-dock-bar .note-picker:not(#glide),
+:root[data-design="blend"] .chat-dock-bar .chat-dock-more:not(#glide),
+:root[data-design="blend"] .chat-dock-bar .chat-voice-slot:not(#glide),
+:root[data-design="blend"] .chat-dock-bar .chat-tool-group:not(#glide) {
   position: static;
   margin: 0;
   padding: 0;
   border: 0;
 }
-:root[data-design="blend"] .chat-dock-bar :is(#attach-note, #chat-skills-btn, #chat-emoji, #chat-mode-seg, #chat-voice-pill, #chat-dock-more-btn):not(#glide),
-:root[data-design="blend"] .chat-dock-bar :is(#web-search-toggle, #chat-plan):not([aria-pressed="true"], #glide) {
+:root[data-design="blend"] .chat-dock-bar #attach-note:not(#glide),
+:root[data-design="blend"] .chat-dock-bar #chat-skills-btn:not(#glide),
+:root[data-design="blend"] .chat-dock-bar #chat-emoji:not(#glide),
+:root[data-design="blend"] .chat-dock-bar #chat-mode-seg:not(#glide),
+:root[data-design="blend"] .chat-dock-bar #chat-voice-pill:not(#glide),
+:root[data-design="blend"] .chat-dock-bar #chat-dock-more-btn:not(#glide),
+:root[data-design="blend"] .chat-dock-bar #web-search-toggle:not([aria-pressed="true"], #glide),
+:root[data-design="blend"] .chat-dock-bar #chat-plan:not([aria-pressed="true"], #glide) {
   position: absolute;
   bottom: 0;
   left: 0;
   visibility: hidden;
 }
-:root[data-design="blend"] .chat-dock-bar :is(#chat-mode-seg, #chat-voice-pill, #chat-dock-more-btn):not(#glide) {
+:root[data-design="blend"] .chat-dock-bar #chat-mode-seg:not(#glide),
+:root[data-design="blend"] .chat-dock-bar #chat-voice-pill:not(#glide),
+:root[data-design="blend"] .chat-dock-bar #chat-dock-more-btn:not(#glide) {
   left: 2.5rem;
 }
 :root[data-design="blend"] .chat-dock-bar :is(#web-search-toggle, #chat-plan)[aria-pressed="true"]:not(#glide) {
@@ -11517,7 +11660,8 @@
   flex: 0 1 auto;
   max-width: none;
 }
-:root[data-design="blend"] #chat-offline :is(.split-button, button):not(#glide) {
+:root[data-design="blend"] #chat-offline :where(.split-button):is(.split-button, button):not(#glide),
+:root[data-design="blend"] #chat-offline :where(button):is(.split-button, button):not(#glide) {
   min-height: var(--target-min);
   margin: 0;
   padding: 0;
@@ -11562,7 +11706,10 @@
 }
 /* How an earlier answer was made is said when you come to it; its room is kept, so nothing moves. */
 @media (min-width: 600px) and (hover: hover) {
-  :root[data-design="blend"] #chat-messages > .msg.assistant:not(:last-child, :hover, :focus-within) :is(.answer-model, .answer-foot-chip, .msg-meta, summary) {
+  :root[data-design="blend"] #chat-messages > .msg.assistant:not(:last-child, :hover, :focus-within) :where(.answer-model):is(.answer-model, .answer-foot-chip, .msg-meta, summary),
+  :root[data-design="blend"] #chat-messages > .msg.assistant:not(:last-child, :hover, :focus-within) :where(.answer-foot-chip):is(.answer-model, .answer-foot-chip, .msg-meta, summary),
+  :root[data-design="blend"] #chat-messages > .msg.assistant:not(:last-child, :hover, :focus-within) :where(.msg-meta):is(.answer-model, .answer-foot-chip, .msg-meta, summary),
+  :root[data-design="blend"] #chat-messages > .msg.assistant:not(:last-child, :hover, :focus-within) :where(summary):is(.answer-model, .answer-foot-chip, .msg-meta, summary) {
     opacity: 0;
   }
 }
@@ -11585,7 +11732,8 @@
     border-radius: 0;
     box-shadow: none;
   }
-  :root[data-design="blend"] #chat-sidebar > :is(.sidebar-resize, .sidebar-collapse-toggle):not(#glide) {
+  :root[data-design="blend"] #chat-sidebar > .sidebar-resize:not(#glide),
+  :root[data-design="blend"] #chat-sidebar > .sidebar-collapse-toggle:not(#glide) {
     display: none;
   }
   :root[data-design="blend"] #conversation-list > li[data-at].active-conv::before,
