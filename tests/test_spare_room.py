@@ -1,4 +1,6 @@
-"""Room kept aside for a full disk (`core/spare_room.py`).
+"""Source text: the notice is the page's own function, carved out and run in node; the rest here is behaviour.
+
+Room kept aside for a full disk (`core/spare_room.py`).
 
 Measured on a 60 MB tmpfs filled to its last byte, before any of this: a note, a delete and "Empty the bin" (which the
 refusal itself names as the way out) all answered 507, and the app did not start again at all.
@@ -57,7 +59,8 @@ def test_a_note_still_saves_when_the_disk_fills(client, monkeypatch):
     assert saved.status_code == 201, saved.text
     assert not spare_room.path(folder).exists()
     assert int(saved.headers["X-Low-Disk"]) == 24 * MB
-    assert client.get("/backups/integrity").json()["low_disk"] == 24 * MB
+    check = client.get("/backups/integrity").json()
+    assert check["low_disk"] == 24 * MB
 
 
 def test_the_room_kept_is_not_spent_on_a_picture(client, monkeypatch):
@@ -74,8 +77,10 @@ def test_the_last_of_it_is_for_making_room(client, monkeypatch):
     monkeypatch.setattr(diskspace, "free_bytes", lambda _path: 500 * MB)
     spare_room.hold(deps.get_config().data_dir)
     _disk(monkeypatch, 0, kept=MB)
-    assert client.post("/entries", json={"content": "No room for this"}).status_code == 507
-    assert client.delete(f"/entries/{note['id']}").status_code < 300
+    refused = client.post("/entries", json={"content": "No room for this"})
+    assert refused.status_code == 507
+    binned = client.delete(f"/entries/{note['id']}")
+    assert binned.status_code < 300
     emptied = client.post("/recycle-bin/empty")
     assert emptied.status_code == 200 and emptied.json()["removed"] == 1
 
@@ -90,7 +95,8 @@ def test_it_is_set_aside_again_once_there_is_room(client, monkeypatch):
     after = client.post("/entries", json={"content": "two"})
     assert "X-Low-Disk" not in after.headers
     assert spare_room.path(folder).exists()
-    assert client.get("/backups/integrity").json()["low_disk"] is None
+    check = client.get("/backups/integrity").json()
+    assert check["low_disk"] is None
 
 
 def test_the_app_opens_on_a_full_disk(tmp_path, monkeypatch):
@@ -113,7 +119,8 @@ def test_a_backup_waits_rather_than_eat_the_room_kept(client, monkeypatch):
     monkeypatch.setattr(spare_room, "SIZE", 24 * MB)
     _disk(monkeypatch, 0)
     client.post("/entries", json={"content": "one"})
-    assert client.post("/backups").status_code == 507
+    refused = client.post("/backups")
+    assert refused.status_code == 507
 
 
 @needs_node
@@ -124,7 +131,10 @@ def test_the_notice_comes_once_and_goes_with_the_last_change_it_is_true_of():
       toast.over = (about) => said.push("over " + about);
       const openSettingsModal = (tab, id) => said.push(tab + " " + id);
       const toastAction = (words, label, run, opts) => {{ said.push(label + " " + opts.about + " " + opts.sticky); run(); }};
+      const lazyScript = () => ({{ then: (run) => run() }});
+      {carved_body(app_js_text(), "sayLowDisk")}
       {carved_body(app_js_text(), "lowDisk")}
+      lowDisk.on = false;
       for (const left of [null, "24000000", "23000000", null, undefined]) lowDisk(left);
       console.log(JSON.stringify(said));
     """

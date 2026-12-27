@@ -516,8 +516,8 @@
     return `${parts.filter(Boolean).join(", ")}.`;
   }
 
-  //: `now`: the report's Undo (app-import.js), which bins at once and offers them back.
-  function undoImport(result, status, now = false) {
+  //: `now`: the report's two buttons (app-import.js): "bin" bins at once and offers them back, "back" the other way.
+  function undoImport(result, status, now = "") {
     const ids = result.ids || [];
     //: Files no note shows, filed in the Library by the same press: they go and come back with the notes.
     let filed = result.media || [];
@@ -526,23 +526,24 @@
       return;
     }
     const n = ids.length;
-    //: The notes in one request, however many (`moveNotes`), so a page closed now does not leave half of them. The
-    //: reminders a task list's dates made go and come back with their notes, or they would ring for tasks no longer here.
-    //: The notebook is often still filing what just came in and answers 503, busy: the request is asked again.
-    const move = async (back) => {
-      let moved = null;
-      for (let turn = 1; !moved; turn += 1) {
-        moved = await moveNotes(ids, back).catch((error) => {
-          if (error?.status !== 503 || turn > 5) throw error;
-        });
-        if (!moved) await new Promise((go) => setTimeout(go, 500 * turn));
+    //: The notes in one request, however many, so a page closed now does not leave half of them. The notebook is often
+    //: still filing what just came in and answers 503, busy: the request is asked again.
+    const patient = async (send, turn = 1) => {
+      try {
+        return (await send()).moved.length;
+      } catch (error) {
+        if (error?.status !== 503 || turn > 5) throw error;
+        await new Promise((go) => setTimeout(go, 500 * turn));
+        return patient(send, turn + 1);
       }
-      await Promise.allSettled((result.reminders || []).map((id) =>
-        apiJson(back ? `/reminders/${id}/restore` : `/reminders/${id}`, { method: back ? "POST" : "DELETE", silent: true })));
+    };
+    const asked = (back) => ({ method: "POST", body: JSON.stringify({ ids: ids.map(Number), back }) });
+    const drawn = () => {
       loadEntries().catch(() => {});
       if ($("tasks")?.checkVisibility()) document.dispatchEvent(new CustomEvent("tasks:show"));
-      return moved.length;
     };
+    //: The reminders a task list's dates made go and come back with their notes, or they would ring for tasks no longer here.
+    const reminders = result.reminders || [];
     //: Rule 1.8: the import is one entry on the undo stack (the bar, Ctrl+Z, the history menu) and the toast's Undo is that
     //: entry. Undo bins exactly the notes it made; redo takes them back out of the bin.
     const eachFile = async (list, send) => {
@@ -553,17 +554,25 @@
     const left = (went) => (went < n ? ` ${n - went} could not be moved.` : "");
     let tokens = [];
     const binThem = async () => {
-      const binned = ids.length ? await move(false) : 0;
+      const binned = ids.length ? await patient(() => apiJson("/entries/bin-many", asked(false))) : 0;
+      await eachFile(reminders, (id) => apiJson(`/reminders/${id}`, { method: "DELETE", silent: true }));
       tokens = await eachFile(filed, async (id) => (await apiJson(`/media/${id}`, { method: "DELETE", silent: true })).undo_token);
       const files = tokens.length ? ` ${nounCount(tokens.length, "file")} left the Library.` : "";
       if (status) status.textContent = `Undone: ${binned.toLocaleString()} imported ${binned === 1 ? "item" : "items"} moved to the bin.${files}${left(binned)}`;
+      drawn();
       return binned;
     };
     const restoreThem = async () => {
       filed = await eachFile(tokens, async (token) => (await apiJson("/media/restore", { method: "POST", body: JSON.stringify({ token }), silent: true })).id);
-      const back = ids.length ? await move(true) : 0;
+      const back = ids.length ? await patient(() => apiJson("/entries/bin-many", asked(true))) : 0;
+      await eachFile(reminders, (id) => apiJson(`/reminders/${id}/restore`, { method: "POST", silent: true }));
+      drawn();
       if (status) status.textContent = `Brought back ${nounCount(back, "item")}.${left(back)}`;
+      return back;
     };
+    if (now === "back") {
+      return restoreThem().then((back) => offerUndo(`Put ${nounCount(n, "item")} back`, `${nounCount(back, "item")} back from the bin.`, binThem, restoreThem));
+    }
     if (now) {
       return binThem().then((binned) => offerUndo(`Undo an import of ${nounCount(n, "item")}`, `Moved ${nounCount(binned, "item")} to the bin.`, restoreThem, binThem));
     }

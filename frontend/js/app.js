@@ -266,7 +266,7 @@ async function api(path, options = {}) {
   //: server answered: the fastest sign it is back after being down, ahead of
   //: the retry poll's own backoff.
   noteServerUp();
-  if (write) lowDisk(response.headers.get("X-Low-Disk"));
+  lowDisk.heard(write, response);
   //: A write that landed tells the other windows (notes-sync.js hears it, L585).
   if (response.ok && !readOnly && !/^(GET|HEAD)?$/.test(fetchOptions.method || "") && typeof document !== "undefined") document.dispatchEvent(new Event("notebook-written"));
   //: **A read that started in the old space is dropped here, for every loader at once.**
@@ -658,8 +658,7 @@ function startApp() {
   api("/models/warm-filing", { method: "POST", silent: true }).catch(() => {});
   // The notebook file's quick check at start: silent when it passed.
   watchBackups();
-  // An import the last run was closed in the middle of: said, and watched to its end (app-import.js).
-  apiJson("/import/left", { silent: true }).then(async (left) => left.length && (await ensureModule("appImport")) && watchLeftImports(left)).catch(() => {});
+  sayLeftImports();
 
   appFullscreen.ask();
 

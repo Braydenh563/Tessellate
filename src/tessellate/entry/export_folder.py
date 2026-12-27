@@ -989,6 +989,17 @@ def _write_extra(landing: folder_files.Landing, extra: dict, idmap: dict) -> tup
     return documents
 
 
+def _cut_off(session, notes: list, idmap: dict, made: list, unpointed: int | None) -> list:  # noqa: ANN001
+    """The notes a cut-off run wrote and never pointed at each other, with their records (`write`'s `unpointed`)."""
+    from tessellate.core.database import Entry
+
+    if unpointed is None:
+        return []
+    new = {entry.id for entry, _ in made}
+    kept = [(idmap.get(note.record.get("id")), note.record) for note in notes]
+    return [(session.get(Entry, here), record) for here, record in kept if here and here > unpointed and here not in new]
+
+
 def write(session, result, uploads_dir: Path, progress: Progress | None = None, known: dict | None = None,  # noqa: ANN001
           unpointed: int | None = None) -> dict:
     """Make the notes, boards and documents not already here. Returns the
@@ -996,14 +1007,11 @@ def write(session, result, uploads_dir: Path, progress: Progress | None = None, 
     `known`: old ids whose notes are here and not in `result` (one thing out of a backup).
     `unpointed`: the notes past this id came from a run that was cut off before its links and boards were
     pointed at them, so the second pass takes them too (`api/import_resume.py`)."""
-    from tessellate.core.database import Entry
-
     progress = progress or Progress()
     _categories_in(session, result.extra.get("categories") or [])
     existing = _existing_notes(session, result.notes)
     idmap: dict = dict(known or {})
     made: list = []
-    earlier: list = []
     said: list[str] = []
     merged = 0
     stopped = False
@@ -1011,16 +1019,14 @@ def write(session, result, uploads_dir: Path, progress: Progress | None = None, 
     landing = folder_files.Landing(session, spaces, said)
     mended = _write_first(landing, result, existing, uploads_dir)
     for done, note in enumerate(result.notes, 1):
-        if progress.stopped is not None and progress.stopped():
-            stopped = True
+        stopped = progress.stopped is not None and progress.stopped()
+        if stopped:
             break
         old = note.record.get("id")
         found = existing.get(_fingerprint(note.created, note.body))
         if found is not None:
             idmap[old] = found
             merged += 1
-            if unpointed is not None and found > unpointed:
-                earlier.append((session.get(Entry, found), note.record))
         else:
             entry = _make_entry(session, note.record, said, spaces)
             idmap[old] = entry.id
@@ -1030,6 +1036,7 @@ def write(session, result, uploads_dir: Path, progress: Progress | None = None, 
                 session.commit()
         if progress.step is not None and (done % progress.every == 0 or done == len(result.notes)):
             progress.step(done, len(result.notes))
+    earlier = _cut_off(session, result.notes, idmap, made, unpointed)
     _second_pass(session, earlier + made, idmap, said)
     documents = (0, 0) if stopped else _write_extra(landing, result.extra, idmap)
     folder_refs.point(landing, earlier + made, result.notes, idmap, same=known is not None)

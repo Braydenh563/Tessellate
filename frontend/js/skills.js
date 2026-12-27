@@ -839,17 +839,19 @@ async function batchDelete() {
   // function established the same pattern (Wave J). Gating an already-
   // reversible action behind an interrupting confirm *and* an undo toast is
   // redundant friction, not extra safety (Tier 3 §30e).
-  await moveNotes(ids);
+  //: One request for all of them: one by one, 3,000 took nine minutes, and a page closed part way left no Undo.
+  const asked = (back) => ({ method: "POST", body: JSON.stringify({ ids: ids.map(Number), back }) });
+  await apiJson("/entries/bin-many", asked(false));
   exitSelectMode();
   await refreshEntries(ids);
   //: The row that had focus when select mode ended may be one of the deleted: the first left takes it.
   restoreFocusTo(() => document.querySelector("#entry-list > li[data-id]") || $("note-search"));
   const restoreAll = async () => {
-    await moveNotes(ids, true);
+    await apiJson("/entries/bin-many", asked(true));
     await refreshEntries(ids);
   };
   const binAll = async () => {
-    await moveNotes(ids);
+    await apiJson("/entries/bin-many", asked(false));
     await refreshEntries(ids);
   };
   const action = pushUndo(`Moved ${nounCount(ids.length, "note")} to the bin`, restoreAll, binAll);

@@ -420,6 +420,7 @@ class SpaceGuard:
         try:
             data_dir = deps.get_config().data_dir
         except Exception:  # noqa: BLE001  # pragma: no cover - before the config exists
+            logging.getLogger(__name__).debug("a write came before the settings were read, so its room is not checked", exc_info=True)
             await self.app(scope, receive, send)
             return
         #: Off the loop while low: the room is written back the moment there is plenty.

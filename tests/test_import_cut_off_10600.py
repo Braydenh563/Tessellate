@@ -61,11 +61,13 @@ def _files(names):
 def test_the_next_start_brings_the_rest_and_counts_the_whole(client, monkeypatch):
     names = ["a", "b", "c", "d", "e"]
     batch = _killed_at(client, monkeypatch, app_import, "_make", 3, "obsidian", _files(names), data={"exclude": '["vault/e.md"]'})
-    assert len(client.get("/entries").json()) == 2
+    here = client.get("/entries").json()
+    assert len(here) == 2
     waiting, after = _restart(client)
     assert waiting == [{"label": "Obsidian", "state": "waiting"}]
     assert after[0]["state"] == "done" and after[0]["made"] == 4, after
-    assert len(client.get("/entries").json()) == 4, "none twice, and the unticked one stays out"
+    here = client.get("/entries").json()
+    assert len(here) == 4, "none twice, and the unticked one stays out"
     report = client.get(f"/import/reports/{after[0]['report']}").json()
     assert report["resumed"] is True and report["counts"]["written"] == 4 and report["counts"]["merged"] == 0
     assert len(report["here"]) == 4, "Undo covers both halves"
@@ -130,10 +132,14 @@ def test_a_report_says_which_of_its_notes_are_still_here(client):
 def test_many_notes_go_to_the_bin_and_back_in_one_change(client):
     ids = client.post("/import/app?source=obsidian", files=_files(["a", "b", "c"])).json()["ids"]
     client.delete(f"/entries/{ids[0]}")
-    assert client.post("/entries/bin-many", json={"ids": [*ids, 99999]}).json() == {"moved": ids[1:]}
-    assert client.get("/entries").json() == []
-    assert client.post("/entries/bin-many", json={"ids": ids[1:], "back": True}).json() == {"moved": ids[1:]}
-    assert len(client.get("/entries").json()) == 2, "the one binned before stays in the bin"
+    done = client.post("/entries/bin-many", json={"ids": [*ids, 99999]}).json()
+    assert done == {"moved": ids[1:]}
+    here = client.get("/entries").json()
+    assert here == []
+    done = client.post("/entries/bin-many", json={"ids": ids[1:], "back": True}).json()
+    assert done == {"moved": ids[1:]}
+    here = client.get("/entries").json()
+    assert len(here) == 2, "the one binned before stays in the bin"
     row = client.get("/events?tail=50&entity_type=entry").json()
     assert str(row).count("restored") >= 2, "each note's own history has it"
 
@@ -152,7 +158,8 @@ def test_a_move_that_fails_part_way_moves_none(client, monkeypatch):
     monkeypatch.setattr(manager, "soft_delete_entry", fails)
     with pytest.raises(RuntimeError):
         client.post("/entries/bin-many", json={"ids": ids})
-    assert len(client.get("/entries").json()) == 3
+    here = client.get("/entries").json()
+    assert len(here) == 3
 
 
 def test_the_bin_says_how_many_it_holds_past_one_page(client, monkeypatch):

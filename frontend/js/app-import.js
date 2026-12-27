@@ -459,7 +459,7 @@
       undo.disabled = true;
       setLabel(undo, `ph:spin Moving ${nounCount(report.here.length, "note")} to the bin…`);
       try {
-        if (await ensureModule("settingsData")) await undoImport({ ids: report.here, reminders: report.reminders, media: report.media }, null, true);
+        if (await ensureModule("settingsData")) await undoImport({ ids: report.here, reminders: report.reminders, media: report.media }, null, "bin");
         close();
       } catch (error) {
         undo.disabled = false;
@@ -491,7 +491,7 @@
     toast.over("import-left");
     for (const row of now) {
       if (row.state === "done") toastAction(`${from(row)} is finished: ${nounCount(row.made, "note")} in all.`, "See the report", () => openImportReport(row.report));
-      else toast(`${from(row)} could not be finished. What came in is kept. ${row.why}`, true);
+      else toastAction(`${from(row)} could not be finished. What came in is kept. ${row.why}`, "Import it again", () => openSettingsModal("data", "import-app-box"));
     }
     refreshEntries([]).catch(() => {});
   }
@@ -503,11 +503,8 @@
     const back = smallButton(words, "Take the notes this import made out of the bin", async () => {
       back.disabled = true;
       try {
-        const moved = await moveNotes(report.binned, true);
-        await Promise.allSettled((report.reminders || []).map((id) => apiJson(`/reminders/${id}/restore`, { method: "POST", silent: true })));
+        if (await ensureModule("settingsData")) await undoImport({ ids: report.binned, reminders: report.reminders }, null, "back");
         close();
-        toast(`${nounCount(moved.length, "note")} back from the bin.`);
-        refreshEntries(moved).catch(() => {});
       } catch (error) {
         back.disabled = false;
         toast(voiceLine("failed", "put them back", error.message), true);

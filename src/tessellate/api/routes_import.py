@@ -317,6 +317,26 @@ def _staged_files(folder: Path, names: list[str]) -> Iterator[tuple[str, BinaryI
             yield name, fh
 
 
+def _write_all(session: Session, source: str, read, progress, asked: dict, mark: tuple[Path, dict] | None,  # noqa: ANN001
+               since: int | None) -> tuple[dict, list]:
+    """Everything the export holds, written: what was made in counts, and its notes. A run finishing one that was cut
+    off (`since`) counts the first run's notes as its own."""
+    uploads, label = deps.get_config().uploads_dir, asked["label"]
+    if source == "memorymap":
+        unpointed = None if since is None or mark[1].get("written") else since
+        written = export_folder.write(session, read, uploads, progress, unpointed=unpointed)
+    else:
+        written = app_import.write(session, source, read.notes, progress, uploads, "dropped" if label == DROPPED_LABEL else "")
+    made = written.pop("entries")
+    vault_whole.write(session, source, read.extra, read.skipped, written, loose=asked["loose"], folders=asked["folders"])
+    written["boards"] = _boards(made) + (written.get("boards") or [])
+    if mark:
+        import_resume.written(*mark)
+    if since is not None:
+        made = import_resume.with_earlier(session, written, made, _earlier_ids(session, source, read.notes, written, since, label))
+    return written, made
+
+
 def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str, dry_run: bool, left_out: set[str],
             session: Session, count: int, label: str | None = None, folders: bool = True, loose: bool = True,
             mark: tuple[Path, dict] | None = None) -> dict:
@@ -339,21 +359,8 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
         "import", _importing(label), ledger=False
     ) as job:
         job.update(0, len(read.notes), f"0 of {len(read.notes)} notes")
-        progress = _progress(run, job)
-        if source == "memorymap":
-            unpointed = None if since is None or mark[1].get("written") else since
-            written = export_folder.write(session, read, deps.get_config().uploads_dir, progress, unpointed=unpointed)
-        else:
-            written = app_import.write(
-                session, source, read.notes, progress, deps.get_config().uploads_dir, "dropped" if label == DROPPED_LABEL else ""
-            )
-        made = written.pop("entries")
-        vault_whole.write(session, source, read.extra, read.skipped, written, loose=loose, folders=folders)
-        written["boards"] = _boards(made) + (written.get("boards") or [])
-        if mark:
-            import_resume.written(*mark)
-        if since is not None:
-            made = import_resume.with_earlier(session, written, made, _earlier_ids(session, source, read.notes, written, since, label))
+        asked = {"label": label, "folders": folders, "loose": loose}
+        written, made = _write_all(session, source, read, _progress(run, job), asked, mark, since)
         for start in range(0, len(made), EMBED_BATCH_NOTES):
             if job.stopped:  # Stop is honoured between batches; the notes are already kept
                 break

@@ -1403,13 +1403,6 @@ function toastAction(message, actionLabel, onAction, opts = {}) {
   return note;
 }
 
-//: The notebook file's check at start (`GET /backups/integrity`, WORLD_CLASS
-//: 25e) in one sentence that says what to do. Shared by the boot notice and
-//: Settings, Import & export, so both say the same thing.
-function integrityWords() {
-  return "Your notebook file failed its check at start. Restore the newest backup in Settings, Import & export.";
-}
-
 //: At boot and, once the start's own backup has had time to run, every six hours while the page is open.
 function watchBackups(wait = 120000) {
   apiJson("/backups/integrity", { silent: true }).then(watchBackups.say).catch(() => {});
@@ -1424,35 +1417,26 @@ watchBackups.say = (check) => {
   }
   lowDisk(check?.low_disk);
   //: `stale_backup`: the daily backup keeps failing and the last good one is old (core/daily_backup.py).
-  const words = check?.ok === false ? integrityWords() : check?.stale_backup;
-  if (!words || words === watchBackups.said) return; // said once a page, then only when the days move on
-  watchBackups.said = words;
-  toastAction(words, "Open backups", () => openSettingsModal("data", "backup-now"), {
-    go: { settings: "data", focus: "backup-now" },
-    sticky: true,
-  });
+  if (check?.ok === false || check?.stale_backup) lazyScript("/js/status-late.js").then(() => sayBackupTrouble(check));
 };
 
 //: A full disk (core/spare_room.py): `left` is what notes can still use, null once there is room again. Every change's
 //: answer carries it (`X-Low-Disk`), so the notice comes with the first save it is true of and goes with the last.
 function lowDisk(left) {
-  const was = lowDisk.on;
-  lowDisk.on = left != null;
-  if (was === lowDisk.on) return;
-  if (was) {
-    toast.over("low-disk");
-    toast("There is room on this disk again. Everything saves as before.");
-    return;
-  }
-  if (!lowDisk.on) return;
-  //: To how many backups are kept, with the list under it: fewer of them is room, and "Back up now" is refused.
-  toastAction("This disk is full. Your notes still save, in room kept for this. Pictures, files and backups wait.", "Find room", () => openSettingsModal("data", "backup-retention"), {
-    go: { settings: "data", focus: "backup-retention" },
-    about: "low-disk",
-    sticky: true,
-  });
+  const on = left != null;
+  if (on === lowDisk.on) return;
+  lowDisk.on = on;
+  lazyScript("/js/status-late.js").then(() => sayLowDisk(on));
 }
 lowDisk.on = false;
+//: Only a write's answer says it: a read needs no room and carries no word of it.
+lowDisk.heard = (write, response) => write && lowDisk(response.headers.get("X-Low-Disk"));
+
+//: An import the last run was closed in the middle of: said, and watched to its end (app-import.js).
+async function sayLeftImports() {
+  const left = await apiJson("/import/left", { silent: true }).catch(() => []);
+  if (left.length && (await ensureModule("appImport"))) watchLeftImports(left);
+}
 
 //: The second button of every "Moved to the bin." notice: the bin is the
 //: Library with "Include the bin" ticked (`library-bin` in REVEAL_TARGETS), so
@@ -1489,12 +1473,6 @@ function pushUndo(label, undo, redo) {
   redoStack.length = 0;
   renderUndoBar();
   return action;
-}
-
-//: Many notes to the bin, or `back` out of it, in one request: one by one, 3,000 took nine minutes, and a page closed
-//: or a server lost part way left some here and some there with no Undo. Answers the ids it moved.
-async function moveNotes(ids, back = false) {
-  return (await apiJson("/entries/bin-many", { method: "POST", body: JSON.stringify({ ids: ids.map(Number), back }) })).moved;
 }
 
 //: **Rule 1.8's one shape** (WORLD_CLASS 1.8) for an act that reached the

@@ -263,3 +263,36 @@ function toastProgress(message) {
     },
   };
 }
+
+//: The words of `lowDisk` (status.js): the disk has filled up, or has room again.
+function sayLowDisk(on) {
+  if (!on) {
+    toast.over("low-disk");
+    toast("There is room on this disk again. Everything saves as before.");
+    return;
+  }
+  //: To how many backups are kept, with the list under it: fewer of them is room, and "Back up now" is refused.
+  toastAction("This disk is full. Your notes still save, in room kept for this. Pictures, files and backups wait.", "Find room", () => openSettingsModal("data", "backup-retention"), {
+    go: { settings: "data", focus: "backup-retention" },
+    about: "low-disk",
+    sticky: true,
+  });
+}
+
+//: The notebook file's check at start (`GET /backups/integrity`, WORLD_CLASS
+//: 25e) in one sentence that says what to do. Shared by the boot notice and
+//: Settings, Import & export, so both say the same thing.
+function integrityWords() {
+  return "Your notebook file failed its check at start. Restore the newest backup in Settings, Import & export.";
+}
+
+//: `watchBackups` (status.js) found the check failed or the last good backup old.
+function sayBackupTrouble(check) {
+  const words = check.ok === false ? integrityWords() : check.stale_backup;
+  if (words === watchBackups.said) return; // said once a page, then only when the days move on
+  watchBackups.said = words;
+  toastAction(words, "Open backups", () => openSettingsModal("data", "backup-now"), {
+    go: { settings: "data", focus: "backup-now" },
+    sticky: true,
+  });
+}
