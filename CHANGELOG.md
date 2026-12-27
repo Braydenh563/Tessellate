@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Tests: the check of every list's placeholders opens three screens at a time on a runner of its own; one by one it outlasted the whole browser job.
 - Chat: a long repeated line in a note can no longer hold up a question about what something costs now.
 - Dashboard: with a slow local model, the day's lines no longer stop with an error when they are asked for again.
 - Graph: the close button on a note's card stays in the corner however long the title is.

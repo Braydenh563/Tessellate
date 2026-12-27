@@ -12,8 +12,7 @@ from collections.abc import Callable
 from datetime import date, datetime
 from typing import NamedTuple
 
-from tessellate.ai import recognise
-from tessellate.core import calendar_words
+from tessellate.ai import recognise, recognise_windows
 from tessellate.core.lazyre import lazy_compile
 
 PER = lazy_compile(r"\s*(?:/|(?:a|per|each|every)\s+)(?P<per>day|week|fortnight|month|quarter|year|time|session|visit|lesson|class)\b", re.I)
@@ -203,7 +202,6 @@ _COMING = lazy_compile(
     r"^[-*\s]*(?:(?:my|the|our)\s+)?(?P<name>[\w'’+ -]{2,40}?)(?:\s+(?:is|are))?\s+(?:going (?:up|down)|goes (?:up|down)|rising|increasing|dropping|changing"
     r"|will (?:go (?:up|down)|rise|increase|drop|fall|be))(?:\s+to)?\s+(?P<sign>[$£€¥]?)(?P<n>\d{1,6}(?:\.\d{2})?)\b(?P<rest>[^.;]*)", re.I)
 #: The words after "cancelled" that are the thing's name, and no more: "cancelled the Disney trip" gives up no "Disney".
-_IN_MONTH = re.compile(rf"\b(?:in|from|as of)\s+(?P<month>{calendar_words.MONTH_ALT_LOWER})\b", re.I)
 _DROPPED = re.compile(
     r"\s+(?:(?:my|the|our)\s+)?(?P<name>[\w+'’ -]+?)(?:\s+(?:subscription|membership|contract|plan))?"
     r"(?=\s+(?:last|this|yesterday|today|in|on|at|from|because|as|since)\b|\s*(?:$|[,.;!)]))", re.I)
@@ -276,10 +274,7 @@ def _day_said(rest: str, written: date) -> tuple[date | None, str]:
         if span.rank == 0 and span.kind in ("date", "datetime"):
             day = span.value.date() if isinstance(span.value, datetime) else span.value
             return day, rest.strip()
-    if m := _IN_MONTH.search(rest):
-        month = calendar_words.MONTHS_LOWER.index(m["month"].lower()) + 1
-        return date(written.year + (month <= written.month), month, 1), m.group()
-    return None, rest.strip()
+    return recognise_windows.month_ahead(rest, written) or (None, rest.strip())
 
 
 def _coming(lines: list[Line], words: Callable[[str], list[str]]) -> dict[frozenset[str], Change]:

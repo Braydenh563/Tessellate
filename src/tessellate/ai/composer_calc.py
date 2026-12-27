@@ -28,7 +28,7 @@ from datetime import date, datetime, time
 from pathlib import Path
 
 from tessellate.ai import arithmetic, realise, recognise, study, utilities
-from tessellate.ai import recognise_holidays, recognise_questions
+from tessellate.ai import recognise_questions
 from tessellate.ai.utilities import NUMBER
 from tessellate.core import cjk
 from tessellate.core.calendar_words import WEEKDAYS
@@ -260,7 +260,7 @@ def _holiday(text: str, today: date) -> Reply | None:
     if not found:
         return None
     said = found["d"].strip()
-    days = (recognise_holidays.holiday_day(said.lower(), year) for year in (today.year, today.year + 1))
+    days = (recognise.holiday_day(said.lower(), year) for year in (today.year, today.year + 1))
     day = next((d for d in days if d and d >= today), None)
     if day is None:
         return None

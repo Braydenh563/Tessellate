@@ -8,6 +8,8 @@ tie waits, and so does a word whose category the meaning puts well behind anothe
 
 from __future__ import annotations
 
+import os
+
 import pytest
 
 from tessellate.ai import janitor
@@ -74,6 +76,8 @@ def test_a_category_of_two_notes_is_not_judged_by_its_average(app_state, session
 def test_the_bundled_search_model_files_new_notes_right_or_waits(app_state, session, fake_ollama):
     """`TESSELLATE_BUNDLED_MODELS=<folder> pytest -m evals`, with fastembed installed."""
     pytest.importorskip("fastembed")
+    if not os.environ.get("TESSELLATE_BUNDLED_MODELS"):
+        pytest.skip("TESSELLATE_BUNDLED_MODELS names no folder")
     from tessellate.core import deps
     from tessellate.core.database import Entry
 

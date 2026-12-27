@@ -19,7 +19,7 @@ from tessellate.ai.recognise_around import AROUND_RX, unit_around
 from tessellate.ai.recognise_years import nearest_year
 from tessellate.ai.recognise_holidays import CALENDAR_TOPICS, HOLIDAY_NAMES, HOLIDAYS, POINTED_HOLIDAY, country_of
 from tessellate.ai.recognise_holidays import holiday_day, holiday_said, region_subdiv, saved_holiday_region
-from tessellate.core.calendar_words import ISO_DATE, MONTH_ALT_LOWER, WEEKDAY_ALT_LOWER, WEEKDAY_NUMBERS
+from tessellate.core.calendar_words import ISO_DATE, MONTH_ALT_LOWER, MONTHS_LOWER, WEEKDAY_ALT_LOWER, WEEKDAY_NUMBERS
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -389,6 +389,18 @@ def count_of(word: str) -> int | None:
 def _month_end(day: date) -> date:
     after = day.replace(day=28) + timedelta(days=4)
     return after - timedelta(days=after.day)
+
+
+_MONTH_AHEAD = lazy_compile(rf"\b(?:in|from|as of)\s+(?P<month>{MONTH_ALT_LOWER})\b", re.I)
+
+
+def month_ahead(said: str, written: date) -> tuple[date, str] | None:
+    """The first of the month a line told as still to come ("going up in September"), after the day it was written, and
+    the words that say it."""
+    if not (m := _MONTH_AHEAD.search(said)):
+        return None
+    month = MONTHS_LOWER.index(m["month"].lower()) + 1
+    return date(written.year + (month <= written.month), month, 1), m.group()
 
 
 def _shift_months(day: date, months: int) -> date:

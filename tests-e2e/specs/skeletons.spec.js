@@ -5,6 +5,8 @@
 const { test, expect } = require("@playwright/test");
 const { openApp, api } = require("../helpers");
 
+//: Side by side: in one line they kept one worker for minutes after the others were done (2026-12-27).
+test.describe.configure({ mode: "parallel" });
 test.use({ serviceWorkers: "block", bypassCSP: true, viewport: { width: 1440, height: 900 } });
 
 //: Views whose placeholders are known to differ, each with its LEDGER row.
@@ -63,7 +65,13 @@ const astray = (page, held) => page.evaluate((boxes) => boxes.flatMap(({ list, b
   return off > 4 ? [`${list} ${box.map(Math.round)} off ${Math.round(off)}`] : [];
 }), held);
 
-test("every list's placeholders stand where its rows come", async ({ page }) => {
+//: Pages at work on the views at once: one after another they are a quarter of an hour, past the test's own limit
+//: (2026-12-27). One test still, so what was compared is counted over them all.
+const LANES = 3;
+//: TESSELLATE_E2E_VIEWS: only the views whose names it matches, for a run by hand.
+const ONLY = new RegExp(process.env.TESSELLATE_E2E_VIEWS || "");
+
+test("every list's placeholders stand where its rows come", async ({ page, browser }, info) => {
   test.setTimeout(600_000);
   await openApp(page);
   await seed(page);
@@ -71,16 +79,19 @@ test("every list's placeholders stand where its rows come", async ({ page }) => 
   const home = page.url().split("#")[0];
   const all = await views(page);
   expect(all.length).toBeGreaterThan(30);
-
-  let holding = false;
-  const waiting = [];
-  await page.route("**/*", (route) => (holding && !ASSET.test(route.request().url()) && route.request().resourceType() !== "document" ? waiting.push(route) : route.fallback()));
-  const release = () => { holding = false; for (const route of waiting.splice(0)) route.fallback().catch(() => {}); };
+  const left = all.filter((view) => ONLY.test(view.name));
 
   const faults = [];
   let compared = 0;
-  for (const view of all) {
-    const go = async (hold) => {
+  //: A browser context each: what a list's rows were is remembered per browser, and one lane's held answers are its own.
+  const lane = async () => {
+    const context = await browser.newContext({ ...info.project.use, serviceWorkers: "block", bypassCSP: true, viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    let holding = false;
+    const waiting = [];
+    await page.route("**/*", (route) => (holding && !ASSET.test(route.request().url()) && route.request().resourceType() !== "document" ? waiting.push(route) : route.fallback()));
+    const release = () => { holding = false; for (const route of waiting.splice(0)) route.fallback().catch(() => {}); };
+    const go = async (view, hold) => {
       release();
       await page.evaluate(() => { for (const key of ["activeTab", "notesSection"]) localStorage.removeItem(key); });
       await page.goto("about:blank");
@@ -90,17 +101,22 @@ test("every list's placeholders stand where its rows come", async ({ page }) => 
       await page.evaluate((code) => { setTimeout(() => (0, eval)(code), 0); }, view.press);
       await page.waitForTimeout(hold ? 2000 : 1500);
     };
-    await go(false);
-    await go(true);
-    const held = await placeholders(page);
-    release();
-    if (!held.length) continue;
-    compared += held.length;
-    await expect(page.locator("[id][aria-busy='true'] > .skeleton:visible")).toHaveCount(0);
-    await page.waitForTimeout(1200);
-    faults.push(...(await astray(page, held)).map((fault) => `${view.name}: ${fault}`));
-  }
-  expect(compared).toBeGreaterThan(20);
+    await openApp(page, home);
+    for (let view = left.shift(); view; view = left.shift()) {
+      await go(view, false);
+      await go(view, true);
+      const held = await placeholders(page);
+      release();
+      if (!held.length) continue;
+      compared += held.length;
+      await expect(page.locator("[id][aria-busy='true'] > .skeleton:visible")).toHaveCount(0);
+      await page.waitForTimeout(1200);
+      faults.push(...(await astray(page, held)).map((fault) => `${view.name}: ${fault}`));
+    }
+    await context.close();
+  };
+  await Promise.all(Array.from({ length: LANES }, lane));
+  if (!process.env.TESSELLATE_E2E_VIEWS) expect(compared).toBeGreaterThan(20);
   expect(faults).toEqual([]);
 });
 

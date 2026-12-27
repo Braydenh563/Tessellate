@@ -9,12 +9,12 @@ import sqlite3
 import subprocess
 import sys
 import textwrap
-import time
 from pathlib import Path
 
 import pytest
 
 from tessellate.core import deps, jobs, log_emptier
+from tests._wait import wait_for
 
 PACKAGES = str(Path(deps.__file__).resolve().parents[2])
 WORDS = b"quokkatown"
@@ -125,10 +125,7 @@ def held(app_state, monkeypatch):
 
 
 def _until(done) -> bool:
-    end = time.monotonic() + 20
-    while not done() and time.monotonic() < end:
-        time.sleep(0.02)
-    return bool(done())
+    return wait_for(done, 20)
 
 
 def test_it_waits_behind_no_other_work(held):

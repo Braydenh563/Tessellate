@@ -20,7 +20,7 @@ from typing import NamedTuple
 from tessellate.core import task_line
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_digest_words, composer_doings, composer_lists, composer_notime, composer_subject, realise, recognise
-from tessellate.ai import composer_ask, composer_how_often, composer_how_well, composer_table_rows, recognise_reminders, recognise_units, recognise_windows
+from tessellate.ai import composer_ask, composer_how_often, composer_how_well, composer_table_rows, recognise_reminders, recognise_windows
 from tessellate.ai import composer_body, composer_side_by_side
 from tessellate.ai import composer_named_days, composer_covers, composer_slot_words
 from tessellate.ai.composer_span import pair_subject as _pair_subject
@@ -580,7 +580,7 @@ _TO_COME = lazy_compile(
 
 def _is_a_time(sentence) -> bool:  # noqa: ANN001
     text = sentence.text
-    return bool(sentence.kind != "task" and recognise_units.says_how_far(text)) and not (_TO_COME.search(text) or _UNDONE.search(text) or planned(text))
+    return bool(sentence.kind != "task" and recognise.says_how_far(text)) and not (_TO_COME.search(text) or _UNDONE.search(text) or planned(text))
 
 
 def _did_bare(out, verb: str, views: list, today: date) -> bool:  # noqa: ANN001
@@ -944,7 +944,7 @@ def _read_temperature(text: str, unit: str | None) -> str | None:
     if found := _temperature_pattern().search(text):
         return found.group(0).strip()
     #: "Bake at 220 for 25 minutes": an oven's figure with no degree sign.
-    return recognise_units.oven_figure(text) or None
+    return recognise.oven_figure(text) or None
 
 
 def _read_quantity(text: str, unit: str | None) -> str | None:

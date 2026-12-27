@@ -113,7 +113,8 @@ test("Ctrl+K types ahead while the palette's own script is still loading", async
   await page.keyboard.press("Control+k");
   await page.keyboard.type("Open the bin");
   await page.keyboard.press("Enter");
-  await expect(page.locator("#tab-library")).toBeVisible();
+  //: The Library may wait drawn out of sight (page-park.js), which counts as visible: up, it has no `hidden`.
+  await expect(page.locator("#tab-library")).not.toHaveClass(/\bhidden\b/);
   await expect(page.locator("#finder-overlay")).toBeHidden();
 });
 

@@ -101,10 +101,16 @@ def test_a_library_that_cannot_be_fetched_seals_nothing():
     assert not got["sealed"]
 
 
-def test_nothing_else_comes_to_rest_on_a_device_that_could_not_seal_before():
-    """The words typed at a lock only: files and private drafts stay in the window there, as they did."""
-    got = _held(False, 'await heldFilesKeep.scope(); return { kept: await heldFilesKeep.seal("a private draft") };')
-    assert got == {"kept": None}
+def test_a_draft_comes_to_rest_sealed_there_and_a_file_not_at_all():
+    """Kept words go through the library's seal too since meeting drafts are sealed (L-general-12002); a file stays in the
+    window, as it did."""
+    got = _held(False, """
+  await heldFilesKeep.scope();
+  const box = await heldFilesKeep.seal("kestrel, a private draft");
+  const files = await heldFilesKeep.pack({ images: [], files: [new File(["kestrel"], "kestrel.txt")] });
+  return { scope: box.scope, clear: JSON.stringify(box).includes("kestrel"), back: await heldFilesKeep.unseal(box), files };
+""")
+    assert got == {"scope": "vault", "clear": False, "back": "kestrel, a private draft", "files": None}
 
 
 @pytest.mark.parametrize("signed_in, back", [(True, "kestrel half a note"), (False, None)])
