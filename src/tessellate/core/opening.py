@@ -131,7 +131,7 @@ def remember(data_dir: str | Path, ui_state: dict | None) -> None:
     path = Path(data_dir) / FILE_NAME
     text = json.dumps(colours(ui_state), indent=1)
     try:
-        if not path.is_file() or path.read_text(encoding="utf-8") != text:
+        if not path.is_file() or path.read_text(encoding="utf-8", errors="replace") != text:
             atomic_write_text(path, text)
     except OSError:
         pass  # the splash then opens in the colours it has

@@ -2506,6 +2506,11 @@ button.ghost.setting-keys:is(:hover, :focus-visible) {
     margin-inline: calc(-1 * var(--ring-room));
     padding-inline: var(--ring-room);
   }
+  .action-menu.menu-nested,
+  .wb-board-menu.menu-nested {
+    margin-left: var(--nest-x);
+    margin-top: var(--nest-y);
+  }
   .action-menu.menu-nested > :not(.menu-group-open),
   .wb-board-menu.menu-nested > :not(.menu-group-open),
   .menu-group-open > .menu-item:first-child {

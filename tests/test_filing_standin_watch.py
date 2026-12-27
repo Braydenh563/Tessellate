@@ -55,6 +55,7 @@ const answers = [
 ];
 let polls = 0;
 function nameMarkBuddyFiled() {}
+const saveEntry = { seen() {} };
 async function apiJson() { return answers[Math.min(polls++, answers.length - 1)]; }
 const text = { nodeType: 3, nodeValue: "" };
 const line = { firstChild: text, dataset: { entryId: "7" }, offsetParent: {}, querySelector: () => null, querySelectorAll: () => [], appendChild() {} };

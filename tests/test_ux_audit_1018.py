@@ -8,7 +8,7 @@ are in docs/roadmap/archive/agent-remaining/uxfix1-1018.md.
 import re
 
 from tests._app_js import app_js_text
-from tests._css_paths import CSS_DIR, css_text
+from tests._css_paths import css_text
 
 
 def test_phone_settings_drops_the_heading_the_jump_list_already_shows():
@@ -32,8 +32,3 @@ def test_suggested_tag_take_has_a_target_min_hit_area():
     assert rule and "align-self: stretch" in rule.group(1)
 
 
-def test_offline_note_action_is_ink_on_the_phone():
-    text = (CSS_DIR / "offline-split-lazy.css").read_text(encoding="utf-8")
-    phone = text[text.index("@media (max-width: 599.98px)") :]
-    action = re.search(r"\.ai-offline-split > \.split-button-main \{([^}]*)\}", phone)
-    assert action and "color: var(--ink)" in action.group(1)

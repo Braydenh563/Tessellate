@@ -364,20 +364,11 @@ def _early_events(session: Session, typed: str, history: list[dict], now: dateti
 
 
 def aged_reply(session: Session, question: str, history: list[dict], now: datetime, linked: bool = True) -> str | None:
-    """The oldest or newest of what is still to do (`ai/aged_tasks`), less what a later note records as done."""
-    from tessellate.ai import aged_tasks, composer_plan
+    """The oldest or newest of what is still to do (`ai/aged_tasks`)."""
+    from tessellate.ai import aged_tasks
 
     want = aged_tasks.of_the_talk(question, [str(turn.get("question") or "") for turn in (history or [])[-6:]])
-    if want is None:
-        return None
-
-    def keep(items: list) -> list:
-        ctx = Ctx(question=question, notes=_notes(session), now=now)
-        boxes = [(item.title, {"id": item.id}) for item in items if item.kind == "note"]
-        left = {(note["id"], task) for task, note in composer_plan._not_done_later(ctx, boxes)}  # noqa: SLF001
-        return [item for item in items if item.kind != "note" or (item.id, item.title) in left]
-
-    return aged_tasks.answer(want, session, now, linked, keep)
+    return aged_tasks.answer(want, session, now, linked) if want else None
 
 
 def events(session: Session, question: str, history: list[dict], *, now: datetime, seed: str, open_ids: list[int],
