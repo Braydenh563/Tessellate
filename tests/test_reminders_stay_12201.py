@@ -2,7 +2,7 @@
 
 from tests._js_run import JS, function, run
 
-SAY = function("status-late.js", "remindersStay")
+SAY = function("item-words.js", "remindersStay")
 STANDS = """
 const asked = [];
 let answer = {};

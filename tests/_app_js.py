@@ -54,7 +54,7 @@ LAZY_PIECES += ("find-order.js", "find-box.js")
 LAZY_PIECES += ("colour-picker.js", "avatars-doings.js")
 LAZY_PIECES += ("timeline-cal-year.js", "timeline-cal-fit.js", "lazy-back.js")
 LAZY_PIECES += ("chat-copy.js", "mac-chords.js", "note-again.js", "moved-lines.js", "documents-written.js", "help-tab.js")
-LAZY_PIECES += ("reset-ask.js",)
+LAZY_PIECES += ("reset-ask.js", "item-words.js")
 
 
 @lru_cache(maxsize=1)
