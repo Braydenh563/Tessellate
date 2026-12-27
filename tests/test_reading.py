@@ -72,7 +72,8 @@ def test_the_ladder_has_four_steps():
     stopped = reading.repair(None, error="timeout", composed="Your boiler note says 1.2 bar.")
     assert stopped.step == "error" and stopped.keep == "Your boiler note says 1.2 bar."
     for line in (step.line, stopped.line, reading.NO_MATCH):
-        assert "!" not in line and chr(0x2014) not in line
+        #: `> [!toggle]` is the fold's markup (b79b29b2), never drawn as words.
+        assert "!" not in line.replace("[!toggle]", "") and chr(0x2014) not in line
 
 
 def test_the_route_serves_the_reading_signed_in(client):
