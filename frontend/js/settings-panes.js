@@ -842,10 +842,6 @@ const ZOOM_MIN = 70;
 const ZOOM_MAX = 130;
 const ZOOM_STEP = 5;
 
-function currentZoom() {
-  return prefs.number("zoom", 100, { min: ZOOM_MIN, max: ZOOM_MAX }) || 100;
-}
-
 function setZoom(percent) {
   const next = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.round(percent / ZOOM_STEP) * ZOOM_STEP));
   prefs.set("zoom", String(next));
@@ -910,7 +906,7 @@ function hud(text) {
 window.hud = hud;
 
 function nudgeZoom(direction) {
-  const next = setZoom(currentZoom() + direction * ZOOM_STEP);
+  const next = setZoom((prefs.number("zoom", 100, { min: ZOOM_MIN, max: ZOOM_MAX }) || 100) + direction * ZOOM_STEP);
   hud(`Zoom ${next}%`);
 }
 

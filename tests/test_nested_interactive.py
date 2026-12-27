@@ -22,6 +22,7 @@ from pathlib import Path
 from tests import _js_scope
 from tests._app_js import index_html_text
 from tests._app_js import frontend_text
+from tests._js_run import function, run
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
@@ -216,9 +217,38 @@ def test_the_category_rows_are_grid_rows_with_the_menu_in_its_own_cell():
 
 
 def test_the_category_keys_act_from_the_row_stop():
-    keys = _function(CATEGORIES, "wireManageCategoryKeys")
-    for key in ('"ArrowDown"', '"ArrowUp"', '"Home"', '"End"', '" "', '"Enter"', '"F2"', '"Delete"', '"ContextMenu"', '"F10"'):
-        assert key in keys, key
-    assert ".manage-cat-main" in keys
+    """The sheet's keys run in node over three rows: arrows rove, ⋯ opens, the rest act on the row's category."""
+    said = run(
+        function("tag-manager.js", "manageRowKeys") + "\n" + function("categories-panel.js", "wireManageCategoryKeys"),
+        """
+        const did = [], categoryMeta = new Map([["A", { name: "A" }], ["Uncategorised", { name: "Uncategorised" }], ["C", { name: "C" }]]);
+        const showCategoryNotes = (n) => did.push("show " + n), renameCategory = (m) => did.push("rename " + m.name);
+        const deleteCategoryFromPanel = (m) => did.push("delete " + m.name), syncManageSelection = () => did.push("sync");
+        const rows = [...categoryMeta.keys()].map((name) => {
+          const menu = { focus: () => did.push("menu focus " + name), click: () => did.push("menu " + name) };
+          const main = { tabIndex: -1, focus: () => did.push("focus " + name), matches: () => true };
+          const row = { dataset: { category: name }, scrollIntoView: () => {}, querySelector: (q) => (q.includes("menu") ? menu : main) };
+          main.closest = () => row;
+          return row;
+        });
+        let press;
+        const list = { addEventListener: (_, f) => (press = f), querySelectorAll: () => rows };
+        const key = (at, name, shiftKey) => {
+          let held = false;
+          press({ key: name, shiftKey, target: rows[at].querySelector(".manage-cat-main"), preventDefault: () => (held = true) });
+          return held;
+        };
+        """,
+        """
+        const state = { selected: new Set() };
+        wireManageCategoryKeys(list, state);
+        const held = [key(0, "ArrowDown"), key(1, "ArrowUp"), key(0, "End"), key(2, "Home"), key(0, "ArrowRight"), key(0, "ContextMenu"),
+          key(2, "F10", true), key(0, " "), key(0, "Enter"), key(0, "F2"), key(2, "Delete"), key(1, "F2"), key(1, "Delete"), key(0, "x")];
+        return { did, held, picked: [...state.selected], active: state.active };
+        """,
+    )
+    assert said["did"] == ["focus Uncategorised", "focus A", "focus C", "focus A", "menu focus A", "menu A", "menu C", "sync", "show A", "rename A", "delete C"]
+    assert said["held"] == [True] * 11 + [False] * 3
+    assert said["picked"] == ["A"] and said["active"] == "A"
     # The row shows the keyboard's place: the ring the focused row had.
     assert ".manage-cat-row:has(> .manage-cat-main:focus-visible)" in CSS

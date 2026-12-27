@@ -4,6 +4,9 @@ Split out of `engine.py` (the file size bar, LEDGER L624); it needs nothing from
 
 from __future__ import annotations
 
+from tessellate.entry.manager_text import extract_title
+from tessellate.entry.properties import strip as strip_properties
+
 
 def has(text: str, terms: list[str]) -> bool:
     return bool(text) and any(term in text for term in terms)
@@ -16,15 +19,17 @@ def explain_words(weight: float, row: dict, terms: list[str]) -> tuple[float, st
     # A note's "title" is its own first line, so on a one-line note the title
     # and the body are the same words and "matched the title" would be a
     # distinction the person cannot see. Only say it when there is a title to
-    # match that the body does not repeat.
-    if body != title and has(title, terms):
+    # match that the body does not repeat. A note with no heading has none: its
+    # first line stands in for one, and is said as the first line.
+    unnamed = row.get("kind") == "note" and not extract_title(row.get("body") or "")
+    if not unnamed and body != title and has(title, terms):
         return weight + 0.01, "matched the title"
     if has((row.get("tags") or "").lower(), terms):
         return weight, "matched a tag"
     said = _BODY_PHRASES.get(row.get("kind") or "")
     if said and has(body, terms):
         return weight, said
-    return weight, where_in_body(row.get("body") or "", terms)
+    return weight, where_in_body(strip_properties(row.get("body") or ""), terms)
 
 
 #: What a word found inside a thing that is not a note's own text says it matched (L-general-179):
