@@ -171,7 +171,7 @@
     //: A clock is written the way Settings says (the server's own words are 24-hour), its note kept.
     const clock = (span.kind === "time" || span.kind === "datetime") && qaDateTime(span.value);
     if (clock?.time) {
-      const at = clockOptions.day(new Date(`2000-01-01T${clock.time}`), { hour: "numeric", minute: "2-digit" });
+      const at = clockOptions.day(new Date(`2000-01-01T${clock.time}`), { hour: "numeric", minute: "2-digit", ...clockOptions() });
       const note = /\s\(.*\)$/.exec(String(span.read_as || ""))?.[0] || "";
       return `${clock.date ? `${qaDayWords(clock.date)} at ` : ""}${at}${note}`;
     }
