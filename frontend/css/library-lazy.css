@@ -17749,14 +17749,15 @@ button.library-image-text:is(:hover, :focus-visible) {
     flex-wrap: nowrap;
     padding-inline: var(--space-3);
   }
-  .library-view-section .selectbar .ph-lead + .ph-text {
+  /* Restore keeps its word: it is what a person came to the bin for. */
+  .library-view-section .selectbar button:not(#library-bulk-restore) > .ph-lead + .ph-text {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
     overflow: hidden;
     clip-path: inset(50%);
   }
-  .library-view-section .selectbar button:has(> .ph-lead + .ph-text) {
+  .library-view-section .selectbar button:not(#library-bulk-restore):has(> .ph-lead + .ph-text) {
     inline-size: var(--target-min);
     padding-inline: 0;
     justify-content: center;
