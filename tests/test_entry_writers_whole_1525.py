@@ -68,7 +68,6 @@ ALLOWED = {
     "chat-edit.js:chatTooLong": _NEW,
     "editor-inline-ai.js:makeWikiTarget": _NEW,
     "gesture-kit.js:saveThought": _NEW,
-    "note-edit-kept.js:bringBackKept": _NEW,  # the note is gone for good: the kept words are all there is
     "graph-canvas-card.js:gcWriteUnresolved": _NEW,
     "graph-minimap.js:saveGraphNewNote": _NEW,
     "library-ocr-actions.js:<top>": _NEW,
