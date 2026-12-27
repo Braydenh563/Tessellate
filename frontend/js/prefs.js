@@ -201,6 +201,17 @@ clockOptions.day = (when, options) => {
   if (!kept.has(key)) kept.set(key, new Intl.DateTimeFormat(undefined, said));
   return Number.isNaN(when.getTime()) ? String(when) : kept.get(key).format(when);
 };
+//: One date a note names, as exact as its words were: a clock with its day, and a week, a month or a year as that and not as
+//: a day in it (audit 1031 N8: "month of Nov 30" read as a date).
+clockOptions.named = ({ at, precision, time }) => {
+  const day = new Date(`${at}T00:00:00`);
+  if (precision === "year") return String(day.getFullYear());
+  if (precision === "month") return clockOptions.day(day, { month: "short" });
+  const said = clockOptions.day(day, { day: "numeric", month: "short" });
+  if (precision === "week") return `week of ${said}`;
+  if (precision !== "minute" || !/^\d{2}:\d{2}$/.test(time || "")) return said;
+  return `${said}, ${new Date(`${at}T${time}:00`).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() })}`;
+};
 
 //: `clockOptions.day` for a list that writes hundreds of dates: the two
 //: formatters are built once.
@@ -321,11 +332,6 @@ function shortcutTitle(base, action) {
 //: A count in words goes through this, never `${n} notes` (tests/test_plural_helper.py).
 function nounCount(n, one, many = `${one}s`) {
   return `${n.toLocaleString()} ${n === 1 ? one : many}`; // 36,003, not 36003 (audit a3)
-}
-
-//: What an import brings, in words: "5 notes and 1 board", "2 boards", "0 notes".
-function notesAndBoards(notes, boards) {
-  return [notes || !boards ? nounCount(notes, "note") : "", boards ? nounCount(boards, "board") : ""].filter(Boolean).join(" and ");
 }
 
 //: **One second's clock for every ticking display** (L-world-class-15): the

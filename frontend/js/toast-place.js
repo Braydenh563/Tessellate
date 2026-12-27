@@ -19,8 +19,9 @@
     return near.length ? Math.round(near.reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a))) : null;
   }
 
+  //: A page waiting laid out has boxes too (page-park.js): on a board a toast stepped over Chat's composer, unseen.
   const rect = (el) => {
-    const r = el?.getClientRects().length ? el.getBoundingClientRect() : null;
+    const r = el?.getClientRects().length && !el.closest?.(".tab-page.hidden") ? el.getBoundingClientRect() : null;
     return r && r.width && r.height ? [r.left, r.top, r.right, r.bottom] : null;
   };
 

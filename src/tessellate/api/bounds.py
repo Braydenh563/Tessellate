@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from typing import Annotated
 
-from fastapi import HTTPException
+from fastapi import HTTPException, Query
 from pydantic import BaseModel, BeforeValidator, Field, StringConstraints, field_validator
 from starlette.formparsers import MultiPartParser
 
@@ -38,7 +38,9 @@ def name_of(max_length: int):
 #: The words of a search box. More than this is a pasted passage: its start is what is looked for. Refused, the box
 #: said that nothing matches (the Library's cold try, 2026-12-23).
 SEARCH_WORDS_MAX = 200
-SearchWords = Annotated[str, BeforeValidator(lambda words: words[:SEARCH_WORDS_MAX] if isinstance(words, str) else words)]
+#: The `Query()` is in the type and a route gives a bare default: beside `= Query("")` FastAPI drops the validator, and
+#: the bound held on no route.
+SearchWords = Annotated[str, Query(), BeforeValidator(lambda words: words[:SEARCH_WORDS_MAX] if isinstance(words, str) else words)]
 
 #: Prior chat turns a request may carry. The page sends at most five
 #: (`MAX_CLIENT_HISTORY`, capture-ask.js); the server clips again to fit the

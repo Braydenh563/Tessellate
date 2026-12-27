@@ -33,16 +33,16 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import day_digest
 from tessellate.core import cjk, clock, note_words
-from tessellate.core.database import Entry, EntryDate, utcnow
+from tessellate.core.database import Attachment, Entry, EntryDate, Goal, MediaUpload, utcnow
 from tessellate.entry import reminder_events
 from tessellate.repo import properties as properties_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import goals as goals_repo
 from tessellate.api import timeline_days, timeline_photos, timeline_repeats, timeline_when
+from tessellate.api.found_words import FoundWords
 from tessellate.repo import reminders as reminder_repo
 from tessellate.repo import timeline as timeline_repo
 from tessellate.repo import uploads as uploads_repo
-from tessellate.repo.documents import Document
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
 from tessellate.entry import manager_purge
@@ -472,6 +472,13 @@ def _add_goal_density(goal_days: list[tuple], density: dict) -> None:
         density[day.isoformat()] = density.get(day.isoformat(), 0) + 1
 
 
+def _notes_or_boards(query, kinds):  # noqa: ANN001, ANN202
+    """A board is an `Entry` with `is_board` set, so "notes only" and "boards only" are one query with a flag."""
+    if ("note" in kinds) == ("board" in kinds):
+        return query
+    return query.where(Entry.is_board.is_("board" in kinds))
+
+
 @router.get("")
 def timeline(
     # Days by default: a month bucket puts a whole month of notes in one
@@ -504,6 +511,8 @@ def timeline(
     #: second or later date (its row stays on the first; `also_on` lists the
     #: rest), so the grid can show it there too (TIMELINE_PLAN decision 23).
     also: bool = False,
+    #: The search box: only what holds the words, as Find finds them (`found_words`).
+    q: str = Query(""),
     session: Session = Depends(get_session),
 ) -> dict:
     """The notebook on a time axis, in bands.
@@ -516,18 +525,14 @@ def timeline(
     kinds = _requested_kinds(kind)
     _check_params(scale, group, limit)
 
-    query = timeline_repo.visible_notes()  # private text stays out of a view
-    #: A board is an `Entry` with `is_board` set, so "notes only" and "boards
-    #: only" are one query with a flag rather than two code paths.
-    if "note" in kinds and "board" not in kinds:
-        query = query.where(Entry.is_board == False)  # noqa: E712
-    elif "board" in kinds and "note" not in kinds:
-        query = query.where(Entry.is_board == True)  # noqa: E712
+    words = FoundWords(session, q)
+    query = _notes_or_boards(words.among(timeline_repo.visible_notes(), Entry), kinds)  # private text stays out of a view
     since, until = _window(start, end, days)
 
     shift = f"{tz:+d} minutes"
     today_here = (utcnow() + timedelta(minutes=tz)).date().isoformat()
-    in_range = partial(_in_range, since=since, until=until, on=on, shift=shift, today_here=today_here)
+    in_window = partial(_in_range, since=since, until=until, on=on, shift=shift, today_here=today_here)
+    in_range = partial(_found_in_range, in_window, words)
 
     #: Where each note sits is read once per note, by a join, and not by a
     #: correlated subquery that the window clauses and the density each ran
@@ -564,23 +569,20 @@ def timeline(
 
     found = _source_pages(session, kinds, query, in_range, marks, limit, stands)
     later_found = timeline_days.page(later, session, marks, limit)
-    goals_found: list = []
-    goal_days: list = []
-    if "goal" in kinds:
-        goal_days = _goal_days_in(session, since, until, on, today_here)
-        goals_found = _goal_page(goal_days, marks, limit)
-        found = (*found, goals_found)
-    photos_found = timeline_photos.page(session, kinds, marks, limit, (since, until, on, today_here))
+    goal_days = _goal_days_in(session, since, until, on, today_here) if "goal" in kinds else []
+    goal_days = [row for row in goal_days if words.holds(Goal, row[0].id)]
+    goals_found = _goal_page(goal_days, marks, limit)
+    found = (*found, goals_found)
+    photos_found = timeline_photos.page(session, kinds, marks, limit, (since, until, on, today_here, words))
     found = (*found, photos_found, later_found)
     standing, documents_found, reminders_found = found[:3]
     entries_found, later_found = timeline_days.on_this_page(standing, later_found, limit)
     coming: list = []
     if not cursor:
-        coming = _coming(session, scale, kinds, also, (since, until, tz))
+        coming = [row for row in _coming(session, scale, kinds, also, (since, until, tz)) if words.holds(reminder_repo.Reminder, row["id"])]
         _add_source_density(session, kinds, in_range, density)
-        if "goal" in kinds:
-            _add_goal_density(goal_days, density)
-        timeline_photos.density(session, kinds, (since, until, on, today_here), density)
+        _add_goal_density(goal_days, density)
+        timeline_photos.density(session, kinds, (since, until, on, today_here, words), density)
 
     placed = _placed_rows(session, entries_found, later_found, documents_found, reminders_found, scale)
     _place_goals(goals_found, placed, scale)
@@ -611,6 +613,11 @@ def timeline(
         #: (a note, document or reminder on its day), so the sum is the total;
         #: only the first page has the strip, and a later page leaves it out.
         "total": None if cursor else sum(density.values()),
+        #: How many things of every kind and day hold the words, for "all in Find"; null when none were asked for.
+        "everywhere": words.everywhere,
+        "corrected": words.corrected,
+        "notices": words.notices,
+        "elsewhere": words.elsewhere(Entry, documents_repo.Document, reminder_repo.Reminder, Goal, *((Attachment, MediaUpload) if "photo" in kinds else ())),
         #: The calendar's own rows, with the first page (`timeline_repeats`).
         "coming": coming,
         "next_cursor": next_cursor,
@@ -665,6 +672,12 @@ def _in_range(statement: Select, column, since, until, on, shift: str, today_her
     return statement
 
 
+def _found_in_range(in_window, words: FoundWords, statement: Select, column) -> Select:  # noqa: ANN001
+    """A source's statement held to the window and, by the table its day is read from, to the words looked for. A
+    note's are applied once, before its day is worked out."""
+    return words.among(in_window(statement, column), column.class_)
+
+
 def _page_of(session: Session, statement: Select, column, id_column, marks: dict, source: str, limit: int) -> list:  # noqa: ANN001
     """One source's next `limit + 1` rows, oldest mark honoured.
 
@@ -688,7 +701,7 @@ def _source_pages(session: Session, kinds, query: Select, in_range, marks: dict,
         clause = _older_than(stands, Entry.id, marks.get("entry"))
         standing = timeline_repo.standing_page(session, query if clause is None else query.where(clause), stands, limit)
 
-    documents_found: list[Document] = []
+    documents_found: list[documents_repo.Document] = []
     if "document" in kinds:
         documents_found = _page_of(
             session, documents_repo.created_in(in_range), *documents_repo.CREATED, marks, "document", limit

@@ -117,10 +117,11 @@
   //: The feed's own query for a window: its grouping and kinds, the range
   //: as the UTC instants of the local days' edges (rows are stored in UTC).
   function timelineCalUrl(first, last) {
+    const words = timelineQuery.words();
     const kinds = timelineCal.only ? [timelineCal.only] : timelineKindChoice();
     const kind = kinds.length < TIMELINE_KINDS.length || kinds.includes("photo") ? `&kind=${kinds.join(",")}` : "";
     return `/timeline?scale=day&group=${$("timeline-group").value}${timelineSpanAsked(first, last)}`
-      + `&tz=${-new Date().getTimezoneOffset()}&limit=1000&also=true${kind}`;
+      + `&tz=${-new Date().getTimezoneOffset()}&limit=1000&also=true${kind}${words && `&q=${encodeURIComponent(words)}`}`;
   }
 
   async function timelineCalFetch(url, pages) {
@@ -129,9 +130,12 @@
     let cursor = null;
     let more = false;
     let coming = [];
+    let beside = null;
     for (let page = 0; page < pages; page += 1) {
       const body = await apiJson(cursor ? `${url}&cursor=${encodeURIComponent(cursor)}` : url);
       rows.push(...(body.rows || []).map(timelineRow));
+      //: What the words found past these days, said in the head as the feed says it.
+      if (!page) beside = (past) => thingKind.beside(timelineQuery.words(), body, body.everywhere - body.total + past);
       coming = [...coming, ...(body.coming || [])];
       cursor = body.next_cursor;
       more = Boolean(cursor);
@@ -142,7 +146,7 @@
     //: A repeat's later days, and an event still on from before the window (L-general-4711): no row of the feed is either.
     const here = new Set(rows.map((row) => row.key));
     rows.push(...coming.map(timelineRow).filter((row) => !here.has(row.key)));
-    return { rows, more, readTo };
+    return { rows, more, readTo, beside };
   }
 
   //: What each day holds (decision 15), by the local day the row sits on.
@@ -211,8 +215,8 @@
   }
 
   //: The view's paint, from `paintTimeline`. A period not yet read is read
-  //: once; a search, a filter or a change of span is a repaint of what is
-  //: here. `renders` drops an answer that arrives after a later paint.
+  //: once, and again for other words; a filter or a change of span is a repaint
+  //: of what is here. `renders` drops an answer that arrives after a later paint.
   async function paintTimelineCalendar() {
     const box = $("timeline-calendar");
     const span = timelineCalSpan();
@@ -226,6 +230,7 @@
     const until = span === "agenda" ? timelineDayShift(last, 14) : span === "day" ? timelineDayShift(last, 1) : last;
     const url = timelineCalUrl(first, until);
     const render = ++timelineCal.renders;
+    if (url !== timelineCal.url) timelineCal.beside = null;
     const pressed = document.activeElement?.closest?.("#timeline-calendar [data-cal-act]");
     if (pressed) box.dataset.refocusAct = pressed.dataset.calAct;
     if (url !== timelineCal.url) {
@@ -268,6 +273,7 @@
     timelineBodyEmpty(false);
     timelineCal.url = url;
     timelineCal.rows = read.rows;
+    timelineCal.beside = read.beside;
     timelineCal.more = read.more;
     timelineCal.readTo = read.readTo;
     return true;
@@ -306,7 +312,7 @@
       trim = timelineCalFit(grid);
     }
     //: After the drawing: a phone's month draws the feed's rows under it, and the feed's own count ("30 of 270") stood here.
-    timelineCountLine.write(`${shown}${timelineCal.more ? "+" : ""} ${shown === 1 ? "item" : "items"}`);
+    timelineCountLine.write(`${shown.toLocaleString()}${timelineCal.more ? "+" : ""} ${shown === 1 ? "item" : "items"}`);
     $("timeline-count").dataset.kinds = timelineKindsText(rows);
     //: The hour rows open on the working day the first time a week is drawn,
     //: not at midnight; a repaint keeps where the reader scrolled to.
@@ -426,7 +432,9 @@
     back.dataset.calAct = "earlier";
     on.dataset.calAct = "later";
     //: Both steps before the title: after it, the later one moved with the date's length.
-    head.prepend(back, on, title, ...(feed ? [feed] : []));
+    //: A phone's month and a day are read past their end (`until`): what lies there is not in the count beside this.
+    const past = timelineCal.rows.filter((row) => row.when >= timelineCalDate(timelineDayShift(timelineBucketKey(to, "day"), 1))).length;
+    head.prepend(back, on, title, ...(feed ? [feed] : []), ...(timelineCal.beside?.(past) || []));
     //: One day on its own has its page at the head, there or not yet written: the pressed day no longer starts one by itself.
     if (span === "day" && document.documentElement.dataset.design === "blend") {
       const page = smallButton("ph:calendar-dot Day page", "Open this day's page, or start it", () => openDayPage(first));

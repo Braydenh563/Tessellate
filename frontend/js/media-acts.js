@@ -1,6 +1,6 @@
 // media-acts.js: renaming and deleting one picture or file, for the Library's card, its selection and the full-screen
 // viewer (L-general-4665). `row` is a `/media` or `/files/gallery` row: `id`, `original_name`, `shown` where the caller
-// has a better name for it than `pictureName` can make, and `_isAttachment` for a note's own file, which is another table with its own routes and ids. In the `library` bundle; the viewer fetches it.
+// has a better name for it than `pictureName` can make, and `_isAttachment` for a note's own file, which is another table with its own routes and ids. Fetched by the act that needs it.
 
 (() => {
   /** Where one file's row lives: an attachment's id could name an unrelated upload, so the two are never mixed. */

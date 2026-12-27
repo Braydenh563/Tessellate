@@ -111,7 +111,7 @@
     "questions-list": [{ h: 90, gap: 8 }, { h: 90, gap: 8 }],
     "promises-sides": [{ h: 165, min: 450, gap: 13 }, { h: 237, gap: 13 }],
     "log-list": [{ h: 44, x: 8, y: 8 }, { h: 98, x: 8, y: 8 }],
-    "chat-suggest": [{ h: 38, w: 584, min: 240, gap: 8, x: 4, y: 4 }, { h: 44, w: 320, gap: 6, x: 4, y: 4 }],
+    "chat-suggest": [{ h: 38, w: 608, min: 240, gap: 8, x: 4, y: 4 }, { h: 44, w: 320, gap: 6, x: 4, y: 4 }],
     "tool-list": [{ h: 39, gap: 4 }, { h: 53, gap: 4 }],
     "backup-list": [{ h: 96, n: 1 }, { h: 185, n: 1 }],
     "privacy-switches": [{ head: 61, h: 39, y: 61 }, { head: 109, h: 39, y: 109 }],

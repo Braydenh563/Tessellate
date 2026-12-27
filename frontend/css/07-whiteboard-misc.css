@@ -7241,6 +7241,10 @@ input[type="file"] {
   white-space: nowrap;
 }
 /* The largest words on the page after a person's own (DESIGN.md, "Page anatomy" 5). */
+.dock-identity,
+.dock-chip > strong {
+  font-variant-numeric: tabular-nums;
+}
 .dock-identity h2,
 .dock-chip > strong {
   color: var(--ink);

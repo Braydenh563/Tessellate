@@ -265,7 +265,7 @@ def _add_workspace_filter(execute_state):
                     )
                 )
 
-#: `session.info` key that lets a block read binned documents and reminders (`entry/bin.including_binned`).
+#: `session.info` key that lets a block read binned documents and reminders (`including_binned`).
 INCLUDE_BINNED = "include_binned"
 
 
@@ -280,6 +280,20 @@ def _hide_binned(execute_state):
     execute_state.statement = execute_state.statement.options(
         *(with_loader_criteria(kind, kind.deleted_at.is_(None), include_aliases=True) for kind in (Document, Reminder, Recording, Bookmark, Goal, Contact))
     )
+
+
+@contextmanager
+def including_binned(session: Session) -> Iterator[Session]:
+    """Read binned documents and reminders too, for the length of a block."""
+    old = session.info.get(INCLUDE_BINNED)
+    session.info[INCLUDE_BINNED] = True
+    try:
+        yield session
+    finally:
+        if old is None:
+            session.info.pop(INCLUDE_BINNED, None)
+        else:
+            session.info[INCLUDE_BINNED] = old
 
 
 #: `session.info` key: the private space ids, read once when a request opens

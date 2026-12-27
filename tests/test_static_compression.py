@@ -196,6 +196,8 @@ PIECE_CAP = 32_000
 #: 2026-12-26, a lock made in another tab: 250,475, 25 over. `saveShortcutOverrides` moved from settings-wiring.js to the lazy shortcut-sheet.js, its one caller. The cap did not move.
 #: 2026-12-26, a meeting's page has an address: 250,501, 51 over. `notePickerUsedIn` moved from chat-attach.js to the lazy picture-name.js, which both of its callers load. The cap did not move.
 #: 2026-12-26, a lock and a switch read the Notes sub-tab again: 250,471, 21 over. `toggleSpaceHidden` moved from spaces-find.js to the lazy batch-space.js, as only a press in the space menu calls it. The cap did not move.
+#: 2026-12-27, the one search met the hub's additions: 250,516, 66 over. `noteFormMayClose` moved from notes-list.js to the lazy notes-list-late.js, which both
+#: of its callers' bundles load. The cap did not move.
 TOTAL_CAP = 250_450
 
 

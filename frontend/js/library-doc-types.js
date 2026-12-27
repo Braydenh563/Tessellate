@@ -299,8 +299,6 @@ function renderIncrementally(container, items, buildItem, options = {}) {
 let libraryItems = [];
 let libraryCounts = {};
 let libraryOverview = {};
-//: What the Everything chip counts, kept so a search can say "12 of 238" (L-ui-modernisation-356).
-let libraryEverything = 0;
 let libraryKind = "all";
 
 //: The Library kinds stored as documents: renamed, deleted and restored by
@@ -513,12 +511,16 @@ function libraryDockCount(shown, query) {
   //: An empty bin is headed by its name: "Items in the bin" read as though there were some.
   const many = kind.key === "all" ? "items" : (whole || kind.key !== "archived") && kind.many || kind.label.toLowerCase();
   const one = kind.key === "all" ? "item" : kind.one || many.replace(/s$/, "");
-  nounCount.dock("library", query ? shown : whole, one, many, whole);
+  //: A search counts all it found, not the newest page of it that the cards are ("200 of 4,900" for 4,300).
+  nounCount.dock("library", query ? Math.max(shown, libraryDockCount.of(kind.key, renderLibrary.found(query))) : whole, one, many, whole);
 }
 
-libraryDockCount.of = function (key) {
-  if (key === "all") return libraryEverything;
-  return libraryCounts[key] || 0;
+libraryDockCount.of = function (key, counts = libraryCounts) {
+  if (key !== "all") return counts?.[key] || 0;
+  //: Not every item: what `renderLibrary` keeps out of the mixed list is not counted in it, or the chip disagrees with
+  //: what pressing it shows (activity alone would be 93% of a real notebook).
+  const out = ["meeting", "activity", "draft", "highlight", "shelved", ...($("library-show-binned")?.checked ? [] : ["archived"])];
+  return Object.entries(counts || {}).reduce((sum, [kind, n]) => sum + (out.includes(kind) ? 0 : n), 0);
 };
 
 function renderLibraryOverview() {
@@ -546,15 +548,12 @@ function renderLibraryFilters() {
   if (!box) return;
   const refocus = nounCount.keepChip(box);
   box.replaceChildren();
-  // Not `libraryItems.length`: activity is unconditionally excluded from
-  // the "Everything" view itself (see renderLibrary()'s own comment on
-  // why: it would be 93%+ log on a real notebook), so a count that
-  // included it disagreed with what pressing the chip actually shows.
-  const out = ["meeting", "activity", "draft", "highlight", "shelved", ...($("library-show-binned")?.checked ? [] : ["archived"])];
-  const everything = Object.entries(libraryCounts).reduce((sum, [key, n]) => sum + (out.includes(key) ? 0 : n), 0);
-  libraryEverything = everything;
+  //: While something is searched for, the chips count what it found: "Notes 158", and a kind with none steps aside.
+  const query = ($("library-search")?.value || "").trim();
+  const counts = renderLibrary.found(query.toLowerCase()) || libraryCounts;
+  const everything = libraryDockCount.of("all", counts);
   for (const kind of LIBRARY_KINDS) {
-    const count = libraryDockCount.of(kind.key);
+    const count = libraryDockCount.of(kind.key, counts);
     const button = document.createElement("button");
     button.type = "button";
     button.className =
@@ -576,21 +575,17 @@ function renderLibraryFilters() {
     icon.setAttribute("aria-hidden", "true");
     const label = document.createElement("span");
     setLabel(label, kind.label);
-    // The count is on the chip, not discovered by pressing it. A filter you
-    // have to try before you learn it is empty is a filter that wastes a click
-    // every time: and with five of them that is most of the toolbar.
+    // The count is on the chip: a filter pressed to learn that it is empty wastes a click.
     const badge = document.createElement("span");
     badge.className = "library-chip-count";
-    badge.textContent = count;
+    badge.textContent = count.toLocaleString();
     //: A new notebook has nothing made but already has log lines, so "Everything 0"
     //: sat beside "Activity 2" (first-run walk row 14). The record's count says
     //: nothing until there is something it is a record of.
     badge.hidden = kind.key === "activity" && everything === 0;
     button.append(icon, label, badge);
     //: **An empty kind is not offered** (the owner's de-vibecoding pass:
-    //: thirteen chips over two rows at 1440, six of them reading 0). The
-    //: count above already says a filter is empty before it is pressed; the
-    //: next step is not drawing a filter that can only show nothing. Kept in
+    //: thirteen chips over two rows at 1440, six of them reading 0). Kept in
     //: the row (a class, not a removal) so the active chip, and a kind that
     //: fills while the tab is open, need no second code path; "Everything"
     //: and whichever chip is selected always show.
@@ -612,8 +607,11 @@ function renderLibraryFilters() {
     });
     box.appendChild(button);
   }
+  const beside = thingKind.beside(query, renderLibrary.failed(query) ? { retry: runLibrarySearch }
+    : libraryServerQuery === query ? { ...refreshLibraryServerSearch.said, notices: renderLibrary.reason(query) ? [] : refreshLibraryServerSearch.said?.notices } : null);
+  box.append(...beside);
   //: One chip is no choice: an empty notebook showed "Everything 0" alone over the empty state.
-  box.classList.toggle("hidden", !box.querySelector(".library-chip:not(.is-empty):not(.active)"));
+  box.classList.toggle("hidden", !beside.length && !box.querySelector(".library-chip:not(.is-empty):not(.active)"));
   refocus();
 }
 

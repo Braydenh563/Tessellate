@@ -29,7 +29,8 @@ def test_a_narrower_name_of_the_same_height_makes_room():
     start = NODE_JS.index("wbBuildMapNode.rename = function")
     rename = NODE_JS[start : NODE_JS.index("\n};\n", start) + 4]
     script = """
-const wbBuildMapNode = {}, window = {}, document = { querySelector: () => null };
+//: Naming the whole map after its centre is not this test's subject.
+const wbBuildMapNode = { nameMap() {} }, window = {}, document = { querySelector: () => null };
 const wbStacks = { undo: [] }, wbMapNodeSizeCache = new Map();
 let asked = 0;
 const wbMapTidy = { makeRoom: () => asked++ }, wbMapCache = { defer: (run) => run() };
@@ -52,7 +53,7 @@ def test_a_name_given_in_the_outline_makes_room():
     start = MAP_JS.index("async function wbOutlineCommit(")
     commit = MAP_JS[start : MAP_JS.index("\n}\n", start) + 3]
     script = """
-const window = {}, WB_MAP_NEW_TOPIC = "New topic", wbMapNodeSizeCache = new Map();
+const wbBuildMapNode = { nameMap() {} }, window = {}, WB_MAP_NEW_TOPIC = "New topic", wbMapNodeSizeCache = new Map();
 const node = { id: 1, kind: "topic", data: { content: "New topic" } };
 const wbState = { objects: [node] }, wbStacks = { undo: [] };
 const wbHistoryFor = () => {}, wbPushUndo = (step) => wbStacks.undo.push(step);

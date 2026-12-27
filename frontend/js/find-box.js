@@ -214,8 +214,8 @@
       return ["Nothing matched.", ...finderState.notices].join(" ") + nearest;
     }
     const shown = rows.filter((row) => !row.special && (!hits || row.section === "notebook")).length;
-    const total = hits ? Math.max(finderState.total || 0, finderHits.length) : shown;
-    const count = total > shown ? `${shown} of ${total}${finderState.capped ? "+" : ""} results` : nounCount(shown, "result");
+    const total = hits ? Math.max(finderState.everywhere || finderState.total || 0, finderHits.length) : shown;
+    const count = total > shown ? `${shown} of ${total.toLocaleString()}${finderState.capped && !finderState.everywhere ? "+" : ""} results` : nounCount(shown, "result");
     const answer = rows[0]?.group === "Answer" ? `Answer: ${rows[0].why.replace(/\.$/, "")}. ` : "";
     const corrected = finderState.corrected ? `, showing results for “${finderState.corrected}”` : "";
     return `${answer}${count}${corrected}${notices.length ? `. ${notices.join(" ")}` : ""}`;

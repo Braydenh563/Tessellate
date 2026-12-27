@@ -3,6 +3,8 @@ without the table it lives in (Matching records, `api/chat_items.py`)."""
 
 from __future__ import annotations
 
+import json
+
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -24,6 +26,16 @@ def indexed(session: Session, keys: list[tuple[str, str, int]]) -> dict[tuple[st
         for row in rows:
             found[(kind, source, int(row["ref_id"]))] = dict(row)
     return found
+
+
+def of_sources(session: Session, sources: tuple[str, ...], ids: list[int]) -> list[dict]:
+    """The indexed title and body of these things of one table, whatever kinds they are shown as."""
+    listed = {f"s{n}": source for n, source in enumerate(sources)}
+    rows = session.execute(
+        text(f"SELECT ref_id, title, body FROM search_rows WHERE source IN ({', '.join(':' + key for key in listed)}) AND ref_id IN (SELECT value FROM json_each(:ids))"),  # noqa: S608  # only placeholders are formatted in
+        {**listed, "ids": json.dumps(ids)},
+    ).mappings()
+    return [dict(row) for row in rows]
 
 
 def newest(session: Session, kinds: list[str], cap: int) -> dict[tuple[str, str, int], dict]:

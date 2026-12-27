@@ -164,6 +164,8 @@ async function touch(cdp, type, points) {
   // --- 1. long-press on a node opens the node menu --------------------------
   if (points.onNode) {
     await hold(points.onNode[0], points.onNode[1]);
+    //: The menu opens with a scale, and a slow runner read a 44px row as 43 part of the way through it.
+    await page.evaluate(() => Promise.allSettled([...document.querySelectorAll('.action-menu, .graph-node-menu')].flatMap((m) => m.getAnimations()).map((a) => a.finished)));
     const menu = await page.evaluate(() => {
       const el = document.querySelector('.action-menu[role="menu"]:not(.hidden), .graph-node-menu:not(.hidden)');
       if (!el) return null;

@@ -3439,6 +3439,14 @@ aside[data-resizable="1"] {
   flex-shrink: 0;
   gap: var(--space-2);
 }
+/* What the search has to say stands level with the chips beside it. */
+.library-filters > .search-says {
+  align-self: center;
+}
+/* The calendar's own bar follows the chips there: they touched (0px at 1440). */
+#tab-timeline.is-calendar .timeline-shown {
+  margin-bottom: var(--space-2);
+}
 /* A line longer than a phone ends in an ellipsis, not at the card's edge. */
 /* No chip shown, no row (and no gap for one). */
 .timeline-shown:not(:has(> button:not(.hidden))) {
@@ -3640,9 +3648,10 @@ aside[data-resizable="1"] {
   .dock[data-dock-name="timeline"] #timeline-count span {
     display: none;
   }
-  /* The switch beside it leaves 81px: "346 items" at the title's size is 88. */
+  /* The switch beside it leaves 82px: "12,726 items" at the title's size, in figures of one width, is 93. */
   .dock[data-dock-name="timeline"] #timeline-count > strong {
-    font-size: var(--text-lg);
+    font-size: var(--text-md);
+    font-variant-numeric: normal;
   }
   .dock[data-dock-name="timeline"] .dock-find > .dock-search {
     order: 1;

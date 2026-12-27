@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import first_line
 from tessellate.entry import people_names
+from tessellate.search import query
 
 EXTRA_KINDS = ("space", "view", "template", "study", "meeting", "contact")
 
@@ -25,7 +26,10 @@ _WORD = re.compile(r"[^\W_]+", re.UNICODE)
 
 
 def _terms(q: str) -> list[str]:
-    """The plain words of a query: an operator (`tag:x`, `-word`) is the engine's, not a name to look for."""
+    """The plain words of a query: an operator (`tag:x`, `-word`) is the engine's, not a name to look for.
+    Signs are looked for as typed, as the engine does: "c++" read as "c" listed every space with a c in its name."""
+    if letters := query.typed(q).letters:
+        return [letters.lower()]
     return [word.lower() for token in q.split() if ":" not in token and not token.startswith("-") for word in _WORD.findall(token)]
 
 

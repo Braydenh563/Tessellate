@@ -298,3 +298,8 @@ prefs.design = (to) => {
   if (url.href !== location.href) history.replaceState(history.state, "", url);
   location.reload();
 };
+
+//: What an import brings, in words: "5 notes and 1 board", "2 boards", "0 notes".
+function notesAndBoards(notes, boards) {
+  return [notes || !boards ? nounCount(notes, "note") : "", boards ? nounCount(boards, "board") : ""].filter(Boolean).join(" and ");
+}

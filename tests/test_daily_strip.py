@@ -176,7 +176,7 @@ console.log(JSON.stringify({ walked, loaded, day, saved: asked.length }));
     #: Walk, save, walk: one more call, not one per step.
     assert json.loads(out.stdout) == {"walked": 1, "loaded": 2, "day": 3, "saved": 4}
     # Sent from the shared write path, so every note save reaches it (review of PR 222), not the composer alone.
-    assert 'document.dispatchEvent(new Event("notebook-written"))' in _function(frontend_text("app.js"), "async function api(")
+    assert 'document.dispatchEvent(new CustomEvent("notebook-written"' in _function(frontend_text("app.js"), "async function api(")
     assert "tessellate:note-saved" not in frontend_text("capture-ask.js")
     assert "if (journal === null) timelineRenders.streak = null;" in body
     assert "renderTimelineDayStrip({ fresh: true })" in _function(TIMELINE, "async function renderTimeline(")

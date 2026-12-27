@@ -169,10 +169,8 @@ def entity_page(
     notes = entities_repo.notes_by_ids(session, note_ids)
     names = people_names.Names(people_names.names_of(entity), entity.kind in (None, "person"))
     mentions = _mention_rows(notes, names)
-    dates = [
-        {"entry_id": d.entry_id, "phrase": d.phrase, "at": d.at.isoformat(), "precision": d.precision}
-        for d in entities_repo.dates_in(session, note_ids, PAGE_DATES)
-    ]
+    named, dates_total = entities_repo.dates_in(session, note_ids, PAGE_DATES, clock.today())
+    dates = [{"entry_id": d.entry_id, "phrase": d.phrase, "at": d.at.isoformat(), "precision": d.precision} for d in named]
     seen = [e.created_at for e in notes.values() if e.created_at]
     since = rooms.new_since(settings, entity.id)
     if look:
@@ -187,6 +185,7 @@ def entity_page(
         "mentions": mentions,
         "related": related_rows(session, entity, note_ids),
         "dates": dates,
+        "dates_total": dates_total,
         "open_items": room_items.open_items(session, entity, notes, names, parts),
         "done_lately": _done_lately(session, entity, notes, names, says, parts),
         "timeline": _timeline(notes),

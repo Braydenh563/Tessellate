@@ -948,7 +948,7 @@
     if (home !== document.body) return;
     if (!tray.matches(":popover-open")) tray.showPopover();
     const page = shown(document.querySelector("#app-main > .tab-page:not(.hidden)"));
-    const dock = shown(document.querySelector(".chat-dock"));
+    const dock = shown(document.querySelector(".tab-page:not(.hidden) .chat-dock"));
     const gap = parseFloat(getComputedStyle(tray).paddingLeft) || 8;
     const left = (dock || page || { left: 0 }).left + gap;
     const floor = dock ? dock.top : window.innerHeight;

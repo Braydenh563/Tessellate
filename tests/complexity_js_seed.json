@@ -164,7 +164,7 @@
  "library-ocr-pages.js::ocrLoadPage#0": 27,
  "library-ocr-readers.js::ocrLoadReadersNow#0": 39,
  "library-ocr-readers.js::ocrSyncReaderButton#0": 28,
- "library-render.js::renderLibrary#0": 36,
+ "library-render.js::renderLibrary#0": 31,
  "library-selectbars.js::<arrow>#1": 34,
  "library.js::renderLibraryImagesGallery#0": 26,
  "lightbox-doc.js::loadExtractedText#0": 29,

@@ -112,7 +112,7 @@
     return hasUnsavedWork() || chatMidStream() || open || seen(".row-editor.is-dirty");
   }
   //: A box with words in it on the page being looked at; a search is not writing.
-  const typed = (el) => el.getClientRects().length > 0 && !/search|query|find/.test(el.id);
+  const typed = (el) => el.checkVisibility() && !/search|query|find/.test(el.id);
   //: Why it may not start by itself now, "" when it may. The lock screen has only its own window to ask about.
   async function busy() {
     if (document.hidden) return "hidden";

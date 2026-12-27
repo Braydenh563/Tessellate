@@ -619,18 +619,14 @@
     timelineBodyEmpty(false);
     timelineRenders.asked = text ? { text, words: text, when: "", ...said } : null;
     syncTimelineWhenChip();
-    if (said || was?.when) {
-      await renderTimeline();
-      await timelineReadAll();
-      const none = said?.words && timelineRenders.asked?.text === text && !timelineVisibleRows().length;
-      if (none && timelineViewMode() !== "calendar") return timelineSearch({ literal: true });
-      return;
-    }
-    paintTimeline();
+    //: The words are the server's to read (`timelineQuery`), so a search is a load; what is drawn stays until it answers.
+    timelineRenders.quiet = "search";
+    await renderTimeline();
+    if ((timelineRenders.asked?.text || "") !== text || timelineViewMode() === "calendar") return;
+    if (said?.words && !timelineVisibleRows().length) return timelineSearch({ literal: true });
     //: What is found is read from its first match, and an emptied box goes back to today: the list kept the place it
     //: stood at, so on a notebook with days ahead the newest matches were above the edge.
-    if (timelineViewMode() !== "calendar") text ? ($("timeline-scroll").scrollTop = 0) : timelineScrollToToday();
-    timelineReadAll();
+    text ? ($("timeline-scroll").scrollTop = 0) : timelineScrollToToday();
   }
 
   //: A search that cannot reach the app says so: the rows on screen are not its answer, and "No notes match" would be a lie.

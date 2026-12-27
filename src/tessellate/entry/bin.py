@@ -20,15 +20,12 @@ deleted space takes its bin with it.
 
 from __future__ import annotations
 
-from contextlib import contextmanager
 from datetime import timedelta
-from typing import Iterator
 
 from sqlalchemy import update
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import (
-    INCLUDE_BINNED,
     Document,
     DocumentAiEdit,
     DocumentAskTurn,
@@ -37,25 +34,12 @@ from tessellate.core.database import (
     DocumentRevision,
     DocumentVector,
     Reminder,
+    including_binned,
     utcnow,
 )
 from tessellate.core import events, reading_bin, recordings
 from tessellate.entry import manager_purge, stay_home
 from tessellate.repo import map_refs
-
-
-@contextmanager
-def including_binned(session: Session) -> Iterator[Session]:
-    """Read binned documents and reminders too, for the length of a block."""
-    old = session.info.get(INCLUDE_BINNED)
-    session.info[INCLUDE_BINNED] = True
-    try:
-        yield session
-    finally:
-        if old is None:
-            session.info.pop(INCLUDE_BINNED, None)
-        else:
-            session.info[INCLUDE_BINNED] = old
 
 
 def purge_document(session: Session, document: Document) -> None:

@@ -340,7 +340,7 @@ def test_a_pinned_panel_minimises_to_a_pill_in_the_status_bar() -> None:
     place = js.split("function panelMinPlace() {", 1)[1].split("function panelChip(", 1)[0]
     assert """shown(bar) ? bar.querySelector('[data-status-zone="state"]') : document.body""" in place
     assert place.index("if (home !== document.body) return;") < place.index("showPopover()")
-    assert 'querySelector(".chat-dock")' in place
+    assert 'querySelector(".tab-page:not(.hidden) .chat-dock")' in place
     in_bar = css.split("#status-bar .minimised-pill {", 1)[1].split("}", 1)[0]
     assert "height: var(--status-h)" in in_bar
     assert "position: static" in css.split("#status-bar #panel-min-tray {", 1)[1].split("}", 1)[0]

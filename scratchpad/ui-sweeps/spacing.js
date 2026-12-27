@@ -223,7 +223,9 @@ const AUDIT = () => {
       else if (/^(IMG|SVG|INPUT|SELECT|TEXTAREA|BUTTON|CANVAS|I|A|LABEL)$/i.test(n.tagName) && shown(n)) rects = [n.getBoundingClientRect()];
       for (const t of rects) {
         if (t.width < 1) continue;
-        if (Math.min(t.bottom, box.bottom) - Math.max(t.top, box.top) > 0.3 * box.height) { beside = true; break; }
+        //: Or the words' own middle is inside the button's box: one 18px line centred beside a 64px face is beside it.
+        const middle = (t.top + t.bottom) / 2;
+        if ((middle > box.top && middle < box.bottom) || Math.min(t.bottom, box.bottom) - Math.max(t.top, box.top) > 0.3 * box.height) { beside = true; break; }
       }
     }
     if (!beside) out.orphan.push(`${where(el)} in ${where(row).slice(0, 60)}`);

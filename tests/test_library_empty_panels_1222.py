@@ -48,7 +48,8 @@ def test_an_empty_page_dims_its_finding_controls_in_one_place():
 
 def test_a_kind_row_with_nothing_to_choose_is_not_drawn():
     body = (JS / "library-doc-types.js").read_text(encoding="utf-8").split("function renderLibraryFilters() {", 1)[1].split("\n}\n", 1)[0]
-    assert 'box.classList.toggle("hidden", !box.querySelector(".library-chip:not(.is-empty):not(.active)"));' in body
+    # Moved 2026-12-27 (L-general-10653): the row also holds what a search found elsewhere, so that alone draws it.
+    assert 'box.classList.toggle("hidden", !beside.length && !box.querySelector(".library-chip:not(.is-empty):not(.active)"));' in body
 
 
 def test_a_folded_captions_button_says_one_name():

@@ -13,7 +13,7 @@
   const page = (item, name) => {
     const code = !["md", "txt", null, undefined].includes(item.file_type);
     const said = words(item, name).trim().replace(/\n\s*\n/g, "\n");
-    return face("", blend.el("span", `blend-leaf${code ? " is-code" : ""}`, blend.el("span", "", said || "Nothing written yet")));
+    return face("", blend.el("span", `blend-leaf${code ? " is-code" : ""}`, blend.el("span", "", said || (item.preview ? name : "Nothing written yet"))));
   };
   const signed = (icon) => (item, name) => face("", blend.el("span", "blend-leaf is-signed", blend.el("i", `ph ph-${icon}`), blend.el("span", "", words(item, name) || item.detail || "")));
   //: A chat is named by what was asked, so its tile holds what was answered.

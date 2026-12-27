@@ -251,6 +251,7 @@ async function bulkDeleteLibraryMedia() {
     },
   );
   if (!answer.ok) return;
+  await lazyScript("/js/media-acts.js");
   const kept = [];
   for (const image of rows) {
     const endpoint = `${mediaActs.endpoint(image)}${answer.checked ? "?strip_references=true" : ""}`;

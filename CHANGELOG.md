@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 - A new design, as a preview: Settings, Appearance, "New design, preview" lays every page out afresh, with every tool kept; the same switch puts the old one back.
 - Ask: only questions that make sense on their own come back under "Ask again"; "yes", "hello" or "the second one" no longer do, and a note called Inbox is no longer offered as something to ask about.
+- The buttons at the top of a Settings page show their whole focus ring, and on a phone the map's topic bar keeps a gap between its controls.
 - Cancel and Escape change nothing in about twenty dialogs where they used to clear what was there: a recording mark's comment, a goal's target day, a version's name, a note type's fields, a link's properties, a picture's description, and tags and labels on boards and diagrams. A mark typed while the app is out of reach is asked for again with its words, and Goals no longer says there are none when they are all finished.
 - Editing a contact or a bookmark saves only what you changed: a page's own title, a phone number or a tag added meanwhile by Chat or another window stays, and words changed in both places are asked about. Undo puts back only your change, and an open contact's page follows it.
 - Saving from the writing room no longer writes over a note that was edited meanwhile: it asks, and shows both. Save as note has an Undo that puts the words back on the desk, words typed while it saves stay, and a double press files one note.
@@ -50,6 +51,20 @@ below). Versioning is `0.x` while the app stabilises.
 - A resting face on the dashboard no longer keeps the page at work: its breathing and blinking take about a quarter of the time they did, so presses are not queued behind them.
 - Light and dark, high contrast, a first look at Appearance and the first document you open answer sooner: a press does its own work first, and the art, the list of recent changes and the rest follow it.
 - The first half minute after a start: files, pages and saves no longer wait on the app's own work. The housekeeping and the first readings of your notes finish in seconds instead of minutes, and clearing old copies of private text no longer holds up a save and stops at once when you write. What a private note said before is also cleared from the notebook's log file while the app runs, when you quit, or at the next start if something still had the notebook open.
+- Chat: the four suggestions on an empty page keep one size; their width followed their words, so they jumped sideways as they arrived.
+- Search: signs and small words ("c++", "c#", "5", "%", "the") are found as typed on every page, with what a minus leaves out left out; the Library and the Timeline showed the whole notebook for them, and Find only spaces with that letter in their names. Only an empty box shows everything.
+- Search: how "reminders about the boiler" was read is said in the Library and the Timeline as Find says it ("Only reminders."), "documents for the visa" no longer says there are no documents beside one, and "-boiler" offers no title about the boiler.
+- Search: a long passage pasted into the Library's box is answered (1,100 words gave an error), and a long gap between two words no longer holds a page up (15 seconds for 9,000 spaces; every search box cuts what it is sent now, which none did).
+- Search: "-boiler" alone finds nothing on every page and says why; the Library and the Timeline showed everything, boiler notes too. "has:banana" says on every page that no filter answers it, as Find did.
+- A quiz or deck made from a note that is now private, archived or in the bin, shows no words of it in the Library and answers no search for them.
+- Search: Find, the Library and the Timeline read the same words the same way and find the same things; each had its own reading, and one search gave 163, 158 and 161. "Reminders about the boiler" is the reminders alone, "lisbon september" is September, two words are found wherever both are said, and letters inside a title still find it when no word does.
+- Find counts every match of a common word ("30 of 4,324", it stopped at 200) and its kind chips count them too; one read 0 beside twelve documents.
+- The Library's Documents tab reads a search as the rest of the app does; it looked for the words as one piece of text, so "boiler lit" missed "how the boiler is lit".
+- The Library and the Timeline say what a search found that they do not show ("5 reminders in Find"), and one press opens it there. A Timeline search reads whole notes, not their titles and first words, and answers in one step.
+- The Library and the Timeline say when they read a slip ("Showing results for boiler"), as Find does, and "5 reminders in Find" opens on the reminders. A Library search that got no answer says so with Try again; offline it gave 156 of 4,325 as the answer.
+- Search: "last week" finds a document edited then as well as made then, on every page. `created:2026-09`, `on:2026` and `until:2026-09` mean the whole month or year; each read its first day alone.
+- The Library's and the Timeline's search boxes stay still while you type; the count beside them grew and pushed them up to 75px.
+- A person's or place's page lists what is coming first, then the latest past dates, and "last week" and its like after them; it was the oldest twenty. Each date opens its note at those words.
 - Find anything keeps what you type in the first moment after Ctrl+K; the first letters were lost the first time it opened.
 - Restoring a full backup from an older version now joins the links in its notes that were waiting, at the next start; they stayed off the graph.
 - The first switch to Notes shows the finished page at once: it waits drawn and laid out from an idle moment after the start, where its outline used to come first, and nothing in it moves once it is up. The other tab pages wait laid out too.
@@ -80,6 +95,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Ask uses the whole page when you open it while Notes is still loading; an empty column could stay at the right.
 - Glass panels have one even edge. A bright line and a dark one were drawn inside the border, with a band of light under
   them, and a crescent showed in the corners of the Notes, Library, Timeline and Settings panes.
+- Settings: the ring round a focused button in a page's head row is whole; its top was cut off on most pages.
+- A notice on a phone's board stands at the foot again: it had moved up over the topic, clear of bars on pages not on screen.
+- Mind maps on a phone: the controls in a topic's bar no longer touch each other.
+- A tab page opened by anything but its tab button takes clicks again.
 - Settings: the row of sections at the top of each page is one even line at the same height on every page. Its arrows have room of their own instead of covering the next name, the section you are in is always whole, and the search box stays put while the list under it scrolls.
 - A vault already brought in by Import files or a folder is recognised when the same files come in as a vault, so nothing is doubled; two imports of files at once take turns.
 - Restore all brings back the whole bin, not only the first 200 of a kind, and says how many.
@@ -153,7 +172,6 @@ below). Versioning is `0.x` while the app stabilises.
 - A half-typed change to a reminder is still there after a reload or a restart.
 - Removing an optional package on Windows no longer asks for a restart because the Settings page happened to be reading it.
 - Back works after a reload: the first press did nothing and the next could show the wrong page. The Back button names where it goes, and Forward returns.
-- The Library's search box stays where it is while you type; it jumped right as the heading changed to "17 of 31 items".
 - Speed: with more than 1,200 notes the dashboard appears about 0.6 s sooner after a start (1.8 to 1.2 s at 2,000 notes); the rest of the list is read once the page is up.
 - Graph: names alike at both ends show the part that differs.
 - The notebook constellation has a Today button beside its day slider.
