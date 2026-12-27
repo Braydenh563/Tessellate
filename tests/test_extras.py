@@ -964,7 +964,7 @@ def test_pip_started_after_a_stop_is_terminated_at_once(client, monkeypatch):
 
 
 def test_the_setup_pick_starts_before_the_housekeeping(app_state, monkeypatch):
-    """Each step can wait 12 s for a calm moment, so a later place was minutes late (L-general-10743)."""
+    """Each step can wait 12 s for a calm moment, so a later place was minutes late (L-general-11803)."""
     from tessellate.api import app as app_module
 
     ran = []

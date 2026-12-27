@@ -21,7 +21,7 @@ permissions:
 jobs:
   # The `paths` filter above reads the whole pull request's diff, so once a pull
   # request touched a flow every later push queued all six legs, about 100 runner
-  # minutes each (L-general-10740). This job asks what the push itself touched.
+  # minutes each (L-general-11800). This job asks what the push itself touched.
   # A skipped push is covered by `gh workflow run ui-sweeps.yml --ref <branch>`
   # before the merge (docs/WORKING.md) and by the run on main after it.
   changes:

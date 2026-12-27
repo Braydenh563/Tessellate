@@ -357,7 +357,7 @@ async function sweep(W) {
   };
   const setText = () => TEXT !== 100 && page.evaluate((t) => { document.documentElement.style.fontSize = `${t}%`; }, TEXT);
   //: A code block and a table in the notes, whatever the server already holds: the bar over each is only measured
-  //: when there is one, so a shard's result must not depend on what an earlier sweep left behind (L-general-10741).
+  //: when there is one, so a shard's result must not depend on what an earlier sweep left behind (L-general-11801).
   await page.evaluate(async () => {
     const have = await apiJson('/entries?limit=50');
     if (!(have.items || have).some((e) => String(e.content || '').startsWith('Gaps code'))) {
