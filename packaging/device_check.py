@@ -2193,7 +2193,7 @@ def check_ollama_warm() -> str:
                 began = time.time()
                 note = device_day.write(page, ask)
                 filed = time.time() - began
-                wait_for(lambda: "filing model warmed up" in logs_of(data), 60, "the log saying the filing model was warmed up")
+                wait_for(lambda: "filing model warmed up" in json.dumps(ask("/logs?limit=500")), 60, "Logs saying the filing model was warmed up")
         finally:
             kill_tree(server)
     return f"real Ollama, {model}: loaded {warmed} {ready:.0f} s after the app started, before any note; the first note ({note['id']}) saved in {filed:.1f} s"
