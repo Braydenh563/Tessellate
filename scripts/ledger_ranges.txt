@@ -84,7 +84,6 @@ claude/w-notefix2-1226 10300
 claude/w-small7-1226 10450
 claude/w-import-1227 10550
 claude/w-roam-sonnet12-1227 10650
-claude/w-roam-opus10-1227 11250
 claude/hub-b-1227 10700
 claude/w-flame-1227 10750
 claude/w-speedseven-1227 11000
