@@ -325,7 +325,7 @@
   const words = blend.el("div", "blend-words");
   words.role = "group";
   words.ariaLabel = "How to see your days";
-  for (const [key, word] of Object.entries({ feed: "Feed", table: "Table", calendar: "Calendar", year: "Year" })) {
+  for (const [key, word] of Object.entries({ feed: "Feed", table: "Table", calendar: "Calendar", year: "Trends" })) {
     const b = press("", () => show(key), blend.el("span", "", word));
     b.dataset.view = key;
     words.append(b);

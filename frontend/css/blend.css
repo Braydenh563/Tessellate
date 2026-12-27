@@ -5222,6 +5222,16 @@
 :root[data-design="blend"] .timeline-cal-hourcell.timeline-cal-hourcell {
   border-color: var(--line);
 }
+/* Now is ink, as on every page of the look; a day's ring stays inside the day, where nothing covers it. */
+:root[data-design="blend"] .timeline-cal-now:not(#glide) {
+  border-color: var(--ink);
+}
+:root[data-design="blend"] .timeline-cal-now:not(#glide)::before {
+  border-color: var(--ink);
+}
+:root[data-design="blend"] .timeline-cal-cell:focus-visible {
+  outline-offset: -2px;
+}
 /* Today is one band down the week, through the gaps between its hours. */
 :root[data-design="blend"] .timeline-cal-week .timeline-cal-cell.is-today.is-today {
   background: color-mix(in srgb, var(--ink) 6%, transparent);
@@ -5230,6 +5240,32 @@
 :root[data-design="blend"] .timeline-cal-week .ghost.small.timeline-cal-dayhead.is-today {
   background: var(--ink);
   color: var(--ground);
+}
+/* Seven days on a tablet: the words have the whole width of their day. */
+@media (max-width: 1099.98px) {
+  :root[data-design="blend"] .timeline-cal-week .ghost.small.timeline-cal-dayhead {
+    padding-inline: 0;
+    white-space: nowrap;
+  }
+  /* A day's own two acts go under its name together, never one up and one down. */
+  :root[data-design="blend"] .timeline-cal-title ~ .ghost.small:not(#glide) {
+    order: 2;
+  }
+  :root[data-design="blend"] .timeline-cal-title ~ .timeline-cal-span:not(#glide) {
+    order: 1;
+    margin-left: auto;
+  }
+  :root[data-design="blend"] .timeline-cal-head:has(> .timeline-cal-tofeed)::after {
+    content: "";
+    flex: 1 0 100%;
+    order: 1;
+  }
+  :root[data-design="blend"] .timeline-cal-weekwrap.is-week .timeline-cal-blockname > .ph {
+    display: none;
+  }
+  :root[data-design="blend"] .timeline-cal-weekwrap.is-week .timeline-cal-item.timeline-cal-item:not(#glide) {
+    padding-inline: 0.25rem 0;
+  }
 }
 :root[data-design="blend"] .timeline-cal-layer .ghost.small.timeline-cal-block.timeline-cal-block:not(.is-repeat) {
   background-color: var(--ground);
@@ -9580,13 +9616,26 @@
 }
 :root[data-design="blend"] #timeline-feed .timeline-row-open:not(#glide) {
   flex: 0 1 auto;
-  margin: 0;
-  padding: 0;
+  /* Room for a finger above and below the words, none of it seen. */
+  margin: calc(var(--space-2) * -1) 0;
+  padding: var(--space-2) 0;
   color: var(--ink);
   font-family: var(--own-words);
   font-size: 1em;
   font-weight: 600;
   line-height: 1.3;
+}
+@media (max-width: 599.98px) {
+  /* A phone's column is narrow: a name takes its second line before it loses its end. */
+  :root[data-design="blend"] #timeline-feed .timeline-row-open:not(#glide) {
+    margin: calc(var(--space-3) * -1.4) 0;
+    padding: calc(var(--space-3) * 1.4) 0;
+    white-space: normal;
+    text-align: left;
+  }
+  :root[data-design="blend"] #timeline-scroll .timeline-sort {
+    min-height: var(--target-min);
+  }
 }
 /* The two things beside now are read whole, on a second line where they need one. */
 :root[data-design="blend"] #timeline-feed .timeline-row[data-near="2"] .timeline-row-title {
@@ -9643,6 +9692,14 @@
   overflow: clip;
   overflow-clip-margin: 0.25em;
 }
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #timeline-feed .timeline-row:not([data-near="2"], [data-open]) > .timeline-row-main {
+    max-height: none;
+  }
+  :root[data-design="blend"] #timeline-feed .timeline-row:not([data-open]) .timeline-row-snippet {
+    display: none;
+  }
+}
 /* Nearness: what is beside now is said large, the rest of today less, everything else in one quiet size. */
 :root[data-design="blend"] #timeline-feed .timeline-row[data-near="2"]:not(#glide) {
   --stop: 0.75rem;
@@ -9684,6 +9741,11 @@
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--ink) 30%, transparent);
   text-underline-offset: 0.2em;
+}
+/* A button has a ground of its own here, so its edge, not its word, stands under the words above it. */
+:root[data-design="blend"] #timeline-feed .timeline-row-actions:not(#glide),
+:root[data-design="blend"] .digest-widget.dash-body:not(#glide) {
+  margin-left: 0;
 }
 :root[data-design="blend"] #timeline-feed .timeline-row-detail {
   grid-column: 2 / -1;
