@@ -117,3 +117,4 @@ claude/w-sweeps2-1226 12600
 claude/w-loose-1227 12350
 claude/w-roam-sonnet14-1227 12200
 claude/w-importback-1227 12400
+claude/w-loose2-1227 12750

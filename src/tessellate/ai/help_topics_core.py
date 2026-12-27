@@ -762,6 +762,7 @@ HELP_TOPICS: list[dict] = [
             "- It holds reminders, bookmarks, goals, contacts, pictures, files, recordings and OCR readings too, and each comes back whole.\n"
             "- Bin ends the Notes sidebar. In the Library: Filter, then Include the bin. {keys:palette} has Open the bin.\n"
             "- A note's toast has Go to bin.\n"
+            "- A binned note's reminders stay set, and the notice says so. Delete for good unlinks them, and asks first.\n"
             "- Restore all, in the bin's strip, puts everything back; ticking several restores only those.\n"
             "- Empty the bin, in the bin's strip, clears everything in it for good, after asking.\n"
             "- A deleted space, board library, past question or learned note (even after Forget everything) is kept for two weeks.\n"

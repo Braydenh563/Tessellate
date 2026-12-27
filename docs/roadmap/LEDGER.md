@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 15 | 0 | 0 | 21 | 15 |
 | timeline | 0 | 14 | 0 | 0 | 3 | 14 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 51 | 9 | 0 | 17 | 60 |
-| all | 0 | 103 | 16 | 1 | 97 | 119 |
+| general | 0 | 48 | 9 | 0 | 17 | 57 |
+| all | 0 | 100 | 16 | 1 | 97 | 116 |
 
 ## Dispatch
 
@@ -158,10 +158,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-12402** `general` open, S: Import preview cuts a very long title mid-letter with no ellipsis. From w-importback-1227. Evidence: blind test, 1440 and 390
 - [ ] **L-general-12403** `general` open, S: A zip-imported note card says 'Linked by 1 note' while Connections says 'Mentioned, not linked'. From w-importback-1227. Evidence: blind test, Loose thought note
 - [ ] **L-general-12404** `general` open, S: Import Obsidian takes a folder only: a zipped vault has to go through Import files. From w-importback-1227. Evidence: blind test; see the zip title row
-- [ ] **L-general-12201** `general` open, S: Binning from the Library or in bulk, and Delete for good, say nothing about the note's reminders. From roam-sonnet14. Evidence: note-cards-late.js says it on a single bin only
-- [ ] **L-general-12203** `general` open, S: Remind me on a low note opens its form below the fold. From roam-sonnet14. Evidence: blind test 2026-12-27: note menu Add, Remind me on a low note opens the form at y 893 to 925 of 900
 - [ ] **L-general-12204** `general` open, S: Six red tests on the hub base 8707b7dd. From roam-sonnet14. Evidence: fail at 8707b7dd too: test_notes_audit_ui_1031 (5, navigation.js previewBlocks), test_daily_strip::test_walking_the_strip_never_asks_the_streak_again
-- [ ] **L-general-12350** `general` open, S: A never-drawn Tasks list's first placeholder is taller than its row. From w-loose 2026-12-27. Evidence: tests-e2e/specs/skeletons.spec.js first-visit test: tasks-list placeholder 137 drawn 119 at 1440, 153 drawn 147 at 390; page-outline.js skeletonGuess
 - [ ] **L-general-10200** `general` blocked-hardware, M: Lag: long frames with almost no script in the owner's log need a real graphics card. From owner lag log 2026-12-26, w-lagowner-1226. Evidence: Software drawing at 1x, 2560x1504, glass on: a change of background leaves the longest gap between frames at 395 to 430 ms (468 to 591 before) with 33 ms of script or less; the trace has the time in the compositor's one draw (171 to 182 ms) and the worker's canvas copy. The owner's 1,465 ms frame, the script-less 1,029 and 522 ms frames on chat and timeline, and the 400 ms a key waited before its handler are not reproduced: needs a trace on the owner's PC
 - [ ] **L-general-10740** `general` open, S: UI flows (ui-sweeps.yml) runs on every push of an open PR: its paths filter reads the whole PR diff, so about 100 runner minutes queue per landing push; run it only when the push itself touches a flow's files, keeping every flow before merge. From w-ci4 2026-12-27.
 - [ ] **L-general-10741** `general` open, S: gaps.js flags the .code-actions pill's intended 2px seg as touching, and only when the server's data holds a code block, so shards go red by what earlier sweeps left; seed the views it walks and decide the seg once. From w-ci4 2026-12-27.

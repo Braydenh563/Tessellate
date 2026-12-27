@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Binning a note from anywhere (card, Library, a selection, boards) says its reminders stay set, and Delete for good and Empty the bin say they will no longer be linked.
+- Remind me on a note low on the screen scrolls its form into view.
+- The Tasks list's first loading placeholder is the height of a task row.
 - The graph's Trace no longer calls a five-step route the shortest beside a three-step one: the first route is the strongest, and says why.
 - The Dashboard no longer raises an error when it is resized while it is still loading.
 - A person's page: the Contact button shows its whole word instead of running under the menu beside it.

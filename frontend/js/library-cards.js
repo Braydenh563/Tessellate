@@ -465,7 +465,8 @@ onSurface("library", () => {
     // The note is on screen and has just been read, so the dialog does not have
     // to quote it back the way the old bin row's did: "this cannot be undone"
     // is the whole of what is left to say.
-    if (!(await confirmDialog("Permanently delete this note?\n\nThis cannot be undone."))) return;
+    await lazyScript("/js/status-late.js");
+    if (!(await confirmDialog(`Permanently delete this note?\n\nThis cannot be undone.${await remindersStay([id], true)}`))) return;
     try {
       await apiJson(`/entries/${id}/purge`, { method: "DELETE" });
       undoStoreClear.purged("note", id);
@@ -659,14 +660,16 @@ onSurface("library", () => {
   });
   $("library-bin-empty").addEventListener("click", async () => {
     const count = libraryCounts.archived || 0;
-    const ok = await confirmDialog(
-      `Permanently delete ${nounCount(count, "item")} in the bin?\n\n` +
-        "This cannot be undone."
-    );
-    if (!ok) return;
-    //: The binned ids, asked for before they are gone, so what this device kept of
+    //: The binned ids, asked for before they are gone: for their reminders, and so what this device kept of
     //: each goes with it (`undoStoreClear.purged`).
     const binned = await binnedItems();
+    await lazyScript("/js/status-late.js");
+    const stays = await remindersStay(binned.filter((item) => binRoutes(item).noun === "note").map((item) => item.id), true);
+    const ok = await confirmDialog(
+      `Permanently delete ${nounCount(count, "item")} in the bin?\n\n` +
+        `This cannot be undone.${stays}`
+    );
+    if (!ok) return;
     try {
       await apiJson("/recycle-bin/empty", { method: "POST" });
       for (const item of binned) undoStoreClear.purged(binRoutes(item).noun, item.id);
