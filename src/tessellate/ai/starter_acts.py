@@ -22,10 +22,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.core.jsontext import json_list
-from tessellate.core import cjk, first_line
+from tessellate.core import first_line
 from tessellate.ai import act_steps, commands, day_digest, filing_noise, lexical_filing, realise, tagging, utilities
 from tessellate.ai import recognise_questions
-from tessellate.ai.composer_frame import note_title, note_words
+from tessellate.ai.composer_frame import note_title
 from tessellate.ai.reminder_private import reminder_texts
 from tessellate.core.database import Document, Entry, EntryLink, Reminder
 from tessellate.core.sentence_end import SENTENCE_END
@@ -175,9 +175,9 @@ def _conversation(session: Session, *, history: list[dict], **_: object) -> tupl
     return _list_answer(head, rows), None
 
 
-def _outline_answer(title: str, text: str, words: int) -> str:
-    """`words` is the count the thing's own surface prints: a document's prose, a note's `note_words`."""
-    rows = [f"{realise.count_noun(words, 'word')}, {utilities.reading_time(words)}"]
+def _outline_answer(title: str, text: str) -> str:
+    counts = utilities.counts(text)
+    rows = [f"{realise.count_noun(counts['words'], 'word')}, {utilities.reading_time(counts['words'])}"]
     heads = [h["text"] for h in utilities.outline(text, max_level=3, limit=7) if h["text"] != title][:6]
     if heads:
         rows.append("Sections: " + ", ".join(heads))
@@ -191,7 +191,7 @@ def _open_document_or_board(session: Session, document_ids: list[int], board_ids
     if document_ids:
         doc = session.get(Document, document_ids[0])
         if doc is not None and not getattr(doc, "deleted_at", None):
-            return _outline_answer(realise.cut_title(doc.title or "Untitled", 80), doc.content or "", cjk.prose_word_count(doc.content)), None
+            return _outline_answer(realise.cut_title(doc.title or "Untitled", 80), doc.content or ""), None
     if board_ids:
         return _open_board(session, board_ids=board_ids)
     return None
@@ -212,7 +212,7 @@ def _open_note(session: Session, *, note_ids: list[int], document_ids: list[int]
         return _open_board(session, board_ids=[entry.id])
     text = entry.content or ""
     title = realise.cut_title(day_digest._first_line(text), 80) or "this note"
-    return _outline_answer(title, text, note_words(text)), None
+    return _outline_answer(title, text), None
 
 
 #: `routes_chat._attached_boards`, set by routes_chat when it loads (it

@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import pytest
 
-from tessellate.ai import composer_frame
 from tessellate.entry import tag_reasons
 
 LONG = "# Plan\n\n" + " ".join(f"word{i}" for i in range(400))
@@ -71,8 +70,7 @@ def test_a_preview_row_carries_the_numbers_of_the_whole_text(client):
     made = client.post("/entries", json={"content": text, "defer_filing": True}).json()
     row = next(r for r in client.get("/entries?preview=60").json() if r["id"] == made["id"])
     assert row["content_truncated"] is True and len(row["content"]) <= 60
-    #: The one word rule (L-chat-7403): not the title line, a bare mark or a ticked box.
-    assert (row["word_count"], row["tasks_open"], row["tasks_done"]) == (composer_frame.note_words(text), 2, 1)
+    assert (row["word_count"], row["tasks_open"], row["tasks_done"]) == (len(text.split()), 2, 1)
     whole = next(r for r in client.get("/entries").json() if r["id"] == made["id"])
     assert whole["word_count"] is None  # a whole row is counted by whoever holds it
 

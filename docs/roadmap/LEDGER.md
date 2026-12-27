@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 2 | 0 | 0 | 7 | 2 |
-| chat | 0 | 27 | 4 | 1 | 21 | 31 |
+| chat | 0 | 28 | 4 | 1 | 21 | 32 |
 | whiteboard | 0 | 2 | 0 | 0 | 3 | 2 |
 | documents | 0 | 3 | 0 | 0 | 2 | 3 |
 | mindmap | 0 | 12 | 2 | 0 | 7 | 14 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 7 | 4 | 0 | 19 | 11 |
 | general | 0 | 53 | 6 | 0 | 21 | 59 |
-| all | 0 | 133 | 16 | 1 | 107 | 149 |
+| all | 0 | 134 | 16 | 1 | 107 | 150 |
 
 ## Dispatch
 
@@ -79,6 +79,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-7400** `chat` open, L: Retire the older records readers behind the table reader. From composer worker, 2026-12-26. Evidence: query_* answers first in Chat, Ask and Statistics; composer_records, composer_query, composer_sources and stats_read, stats_say, stats_book still run behind it for the shapes it gives way on and for charts. Move those shapes over, then delete them
 - [ ] **L-chat-7401** `chat` open, M: Read acts over a filtered set. From composer worker, 2026-12-26. Evidence: 'tag my notes from last week as recent' and 'move all notes with no category to Home' are refused; query_read already gives the set, the act has to take it with one confirmation
 - [ ] **L-chat-7402** `chat` open, M: Answer trends and vague gaps over the tables. From composer worker, 2026-12-26. Evidence: 'are my notes getting longer', 'how do my goals compare', 'what are my notes missing', 'who do i have more details for', 'longest title' are not read; '3 random notes' gives one
+- [ ] **L-chat-7403** `chat` open, S: One word count for a note everywhere. From composer worker, 2026-12-26. Evidence: the total over raw content and the total of note_words differ (793 and 662 on the test notebook); a title-only note is 0 words in answers and more on its card
 - [ ] **L-chat-7404** `chat` open, S: Summary of a tag or category says all of it, by its name. From composer worker, 2026-12-26. Evidence: 'summarize everything tagged running' uses 3 of 5 notes; 'quick summary of my health notes' says 'about running'
 - [ ] **L-chat-7405** `chat` open, S: Flashcards, entities, note groups and revisions as kinds the table reader knows. From composer worker, 2026-12-26. Evidence: query_kinds LEFT_OUT names them; they are not counted or listed
 - [ ] **L-chat-7406** `chat` open, S: Seal the words of a reminder on a private document at rest. From composer worker, 2026-12-26. Evidence: a reminder on a private document outside a private space is masked in every answer (d6460b16) but its text is stored plain

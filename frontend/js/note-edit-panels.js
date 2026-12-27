@@ -509,7 +509,8 @@
     count.className = "char-count muted note-edit-count note-edit-counts";
     count.setAttribute("aria-live", "polite");
     const recount = () => {
-      const words = wordCount(wordCount.own(withTitle(textarea.value, titleInput.value)));
+      const words = wordCount(stripFrontmatter(`${titleInput.value}
+${textarea.value}`));
       const minutes = words / 220;
       const read = !words ? "" : minutes < 1 ? " · under a min" : ` · ${Math.round(minutes)} min read`;
       count.textContent = `${words.toLocaleString()} word${words === 1 ? "" : "s"}${read}`;

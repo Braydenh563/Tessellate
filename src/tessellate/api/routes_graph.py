@@ -25,8 +25,7 @@ from tessellate.api import bounds, contact_between
 from tessellate.core import clock, text_memo
 from tessellate.ai.embeddings import bytes_to_vector, derived_pairs as derive_pairs
 from tessellate.ai.embeddings_pairs import similar_pairs
-from tessellate.ai import composer_frame
-from tessellate.core import activity, companion_events
+from tessellate.core import activity, cjk, companion_events
 from tessellate.core import deps
 from tessellate.core.database import Entry
 from tessellate.core.deps import get_session
@@ -630,8 +629,8 @@ def _add_kept_nodes(session: Session, entries: list, nodes: list[dict], edges: l
 
 
 def _word_count(text: str | None) -> int:
-    """Words in a note's text (`note_words`, the one rule), for the map's size-by-length rule."""
-    return composer_frame.note_words(text)
+    """Words in a note's text, for the map's size-by-length rule."""
+    return cjk.word_count(text)
 
 
 def _payload_key(session: Session, similarity: bool, include_maps: bool, include_tags: bool) -> tuple:

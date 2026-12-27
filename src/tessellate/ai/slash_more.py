@@ -22,7 +22,8 @@ from sqlalchemy.orm import Session
 from tessellate.ai import notebook_filters
 from tessellate.core import task_line
 from tessellate.ai import arithmetic, realise
-from tessellate.ai.composer_frame import note_title, note_words
+from tessellate.core import cjk
+from tessellate.ai.composer_frame import note_title
 from tessellate.ai.reminder_private import reminder_texts
 
 #: How many rows a command shows; the sentence says how many there are.
@@ -304,7 +305,7 @@ def _stats(session: Session, arg: str, now: datetime) -> str:
     rows = session.execute(select(entry.content, entry.created_at, entry.tags).where(*visible)).all()
     if not rows:
         return "You have no notes yet."
-    words = sum(note_words(c) for c, _, _ in rows)
+    words = sum(cjk.word_count(c) for c, _, _ in rows)
     days = {d.date() for _, d, _ in rows}
     tags = {t for _, _, raw in rows for t in _tags_of(raw)}
     newest = max(d for _, d, _ in rows)

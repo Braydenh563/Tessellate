@@ -7,7 +7,6 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
-- A note has one word count everywhere: the card, the editor, the capture box, the map, /stats and answers all leave out the title line, ticked boxes, the properties block and bare marks.
 - Duplicating a repeating reminder keeps the days it leaves out, and a calendar file with two series under one id gives each its own exceptions.
 - Undo: pressed after a note was edited again, an Undo (a tick, a tag, a wrap-up, a picture, a property, a transcript) leaves that edit and says so, rather than writing the older text over it.
 - Guide and Chat: "What can Atlas change in my notebook?" answers with a short line for each kind of change and the full list behind a press; a long reply no longer folds its opening away and leaves only its ending open.
