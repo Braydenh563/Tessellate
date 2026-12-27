@@ -12118,6 +12118,12 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   border-radius: var(--radius-md);
   box-shadow: none;
 }
+/* One with a word on it (a person's Contact) is as wide as the word: in the square it ran over the menu beside it. */
+.dialog-head-actions > .dialog-head-btn.ghost:has(> .ph-text) {
+  width: auto;
+  padding-inline: var(--space-3);
+  display: inline-flex;
+}
 
 /* --- band 4: an icon-only chip is still a target (Phase 11) ---------------
    `touch.js` at 390x844, the one failure on the whole sweep before this: the

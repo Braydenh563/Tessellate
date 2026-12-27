@@ -27,7 +27,7 @@ def _read() -> str:
 
 def _let_go() -> str:
     """`sizeDashWidgets.letGo = ...;` (L-ui-modernisation-477: a new grid width lets the placements go for the read)."""
-    widgets = frontend_text("dashboard-widgets.js")
+    widgets = frontend_text("dashboard.js")
     start = widgets.index("sizeDashWidgets.letGo = ")
     return widgets[start : widgets.index("\n};\n", start) + 4]
 

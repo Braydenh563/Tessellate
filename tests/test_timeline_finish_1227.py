@@ -81,7 +81,7 @@ def test_the_calendars_head_is_the_day_strips_height_and_the_month_uses_the_room
 def test_any_year_is_quiet_beside_its_month():
     """It was filled and ringed at rest, as a pressed control is, beside a month that is not."""
     strip = _css("06-timeline-dialogs.css")
-    assert re.search(r'daystrip-head \.select-shell > \.select-opener \{\s*background: none;\s*box-shadow: none;', strip)
+    assert re.search(r'daystrip-head \.select-shell > \.select-opener:not\(:hover[^{]*\{\s*background: none;\s*box-shadow: none;', strip)
 
 
 def test_the_title_head_stands_over_the_titles():

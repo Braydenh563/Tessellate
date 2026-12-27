@@ -107,3 +107,11 @@ def test_every_modal_overlay_closes_on_an_outside_press_or_says_why_not() -> Non
         assert re.search(r'<button[^>]*id="[^"]*-(close|cancel)"', body), oid
     app = app_js_text()
     assert "overlay._backdropWired = true;" in app and "o.querySelector(OVERLAY_CLOSE)?.click();" in app
+
+
+def test_a_word_on_a_dialog_heads_button_is_not_squeezed_into_the_icon_square() -> None:
+    """A person's Contact, 90px of icon and word, was held to the 32px square and ran over the menu beside it."""
+    css = (ROOT / "frontend/css/07-whiteboard-misc.css").read_text(encoding="utf-8")
+    square = css.index(".dialog-head-actions > .dialog-head-btn.ghost,\n.popover-head")
+    word = css.index(".dialog-head-actions > .dialog-head-btn.ghost:has(> .ph-text) {")
+    assert square < word and "width: auto" in css[word : word + 160]
