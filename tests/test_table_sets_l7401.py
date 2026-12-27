@@ -248,3 +248,10 @@ def test_reminders_take_a_priority_and_give_it_back(client, session, ids, senten
 def test_reminders_are_cancelled_by_what_the_table_knows_of_them(client, session, ids):
     _, card = ask(client, "cancel my low priority reminders")
     assert card and len(card["steps"]) == 1 and "Call Anna" in str(card)
+
+
+@pytest.mark.parametrize("sentence", ["delete all my notes made in January", "bin all my notes made in January", "delete the notes I made in January", "bin the notes i wrote in january"])
+def test_deleting_what_was_made_then_is_the_act_and_not_a_diary(client, ids, sentence):
+    line, card = ask(client, sentence)
+    assert card, line
+    assert reached(card, ids) == {"pack", "wifi"}

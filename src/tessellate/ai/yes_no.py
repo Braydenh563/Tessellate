@@ -17,7 +17,7 @@ _YES_WORDS = (
     r"if you (?:could|can|would|like|want)|you can|might as well|i do|👍|👌|✅"
 )
 _NO_WORDS = (
-    r"no+|nope|nah+|n|cancel|don'?t|do not|never ?mind|stop|forget (?:it|that|about it)|leave (?:it|that)(?: (?:alone|as it is|for now))?|scrap (?:that|it)|"
+    r"no+|nope|nah+|n|cancel|don'?t|do not|never ?mind|nvm|nm|stop|forget (?:it|that|about it)|leave (?:it|that)(?: (?:alone|as it is|for now))?|scrap (?:that|it)|"
     r"not (?:now|yet|today|really|that one|this one|that|this|this time|needed|necessary)|maybe later|later|no need|don'?t (?:do (?:it|that)|bother|worry)|"
     r"do not do (?:it|that)|(?:i'd|i would|i) rather not|i(?:'m| am) (?:good|fine|ok|okay)|skip (?:it|that)|no way|👎"
 )

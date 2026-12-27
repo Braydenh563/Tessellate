@@ -23,7 +23,7 @@ OWN_STEPS = frozenset({"set_priorities"})
 _LEVELS = {"high": "high", "highest": "high", "top": "high", "higher": "high", "urgent": "high", "important": "high", "normal": "normal", "medium": "normal", "regular": "normal", "default": "normal",
            "low": "low", "lowest": "low", "lower": "low"}
 _LEVEL = rf"(?P<level>{'|'.join(sorted(_LEVELS, key=len, reverse=True))})"
-_SET = r"(?:set|make|mark|change|turn|put|flag|move|switch|bump|give)"
+_SET = r"(?:set|make|mark|change|turn|put|flag|move|switch|bump|give|push|drop|lower|raise)"
 _WAYS = tuple(lazy_compile(rf"^{way}$", re.IGNORECASE) for way in (
     rf"{_SET} (?:the )?priority (?:of|for|on) (?P<x>.+?) (?:to|as) (?:a )?{_LEVEL}(?: priority)?",
     rf"{_SET} (?P<x>.+?)(?:'s)? priority (?:to |as )?(?:a )?{_LEVEL}",
@@ -62,11 +62,25 @@ def described(session: Session, phrase: str, now: datetime) -> tuple[list[dict],
     return [i for i in task_acts._reminders(session, False) if i["id"] in ids], query_kinds.noun_of(plan.conds, "reminders")  # noqa: SLF001
 
 
+def _each_named(session: Session, parsed: dict, helpers: dict) -> tuple[list[dict], str] | None:
+    """"Dentist and call Anna": each by its own words, or None when one of them is no reminder."""
+    names = [n for n in re.split(r"\s*,\s*(?:and\s+)?|\s+and\s+", parsed["about"]) if n]
+    items = [task_acts.pick(session, {**parsed, "about": name}, helpers["note_title_of"])[0] for name in names] if len(names) > 1 else []
+    return (list({i["id"]: i for i in items}.values()), "reminders") if items and all(items) else None
+
+
+def _the_described(session: Session, parsed: dict, now: datetime) -> tuple[list[dict], str] | None:
+    """"The overdue reminder": the one a table reading gives, or all of them when there are more."""
+    phrase = re.sub(r"\breminder\b", "reminders", re.sub(r"^(?:the|my)\s+", "my ", parsed["phrase"], flags=re.I), flags=re.I)
+    found = described(session, phrase, now) if "reminders" in phrase else None
+    return found if found and found[0] else None
+
+
 def _chosen(session: Session, parsed: dict, helpers: dict, now: datetime) -> tuple[list[dict], str]:
     """(the reminders named, what they are called), or ([], what to say instead)."""
     if not parsed["many"]:
         item, say = task_acts.pick(session, parsed, helpers["note_title_of"])
-        return ([item], "") if item else ([], say)
+        return ([item], "") if item else _each_named(session, parsed, helpers) or _the_described(session, parsed, now) or ([], say)
     found = described(session, parsed["phrase"], now)
     if found is None:
         return [], f"I could not tell which reminders “{parsed['phrase']}” means. Name one by its words, or say a time, like “my reminders due this week”."

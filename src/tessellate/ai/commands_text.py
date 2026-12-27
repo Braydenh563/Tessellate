@@ -20,7 +20,7 @@ _MAX_TEXT = 300
 # otherwise sit before a separator (CodeQL, polynomial regular expression).
 
 #: Longest first inside a family, so "i'd like you to " goes before "i'd like to ".
-_POLITE = ("please ", "pls ", "plz ", "kindly ", "can you ", "could you ", "would you ", "will you ", "can u ", "could u ",
+_POLITE = ("please be so kind as to ", "be so kind as to ", "be a dear and ", "do me a favour and ", "do me a favor and ", "could you possibly ", "please ", "pls ", "plz ", "kindly ", "can you ", "could you ", "would you ", "will you ", "can u ", "could u ",
            "i want you to ", "i need you to ", "i'd like you to ", "i would like you to ", "i want to ",
            "i'd like to ", "i would like to ", "go ahead and ", "if you could ", "if you can ", "when you can, ", "when you can ",
            "let's ", "lets ", "ok so ", "okay so ", "ok ", "okay ", "just ", "also ", "so ", "and ", "then ")

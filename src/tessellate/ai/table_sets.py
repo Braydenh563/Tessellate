@@ -8,6 +8,7 @@ words alone, stays the older reader's (`older`). The card says how many and whic
 
 from __future__ import annotations
 
+import calendar
 import re
 from datetime import datetime
 
@@ -48,6 +49,8 @@ _WAYS = tuple((intent, lazy_compile(rf"^{pattern}$", re.IGNORECASE)) for intent,
     ("untag", r"(?P<every>un-?tag|un-?label) (?P<x>.+)"),
     ("tag", rf"(?:tag|label|mark|flag) (?P<x>.+) (?:with|as|using)(?: the)?(?: tags?| labels?)? {act_synonyms.NOT_A_STATE}(?P<tags>.+)"),
     ("tag", rf"(?:tag|label) (?P<x>.+?) (?P<tags>{_HASHED})"),
+    #: "Tag the empty ones todo": one word after the set, and no time or place.
+    ("tag", r"(?:tag|label) (?P<x>(?:all|the|my|every|each)\b.*) (?P<tags>(?!today\b|yesterday\b|now\b|again\b|too\b|notes\b|entries\b|ones\b|stuff\b|please\b|properly\b|automatically\b|\d+\b)[^\W\d][\w-]*)"),
     ("tag", rf"{_PUT} (?:the |an? )?(?:(?:tags?|labels?) (?P<tags>.+?)|(?P<tags2>\S+(?: \S+){{0,3}}?) (?:tags?|labels?)|(?P<tags3>{_HASHED})) (?:to|on|onto) (?P<x>.+)"),
     ("tag", r"give (?P<x>.+?) the (?:(?:tags?|labels?) (?P<tags>.+)|(?P<tags2>\S+) (?:tag|label))"),
     ("move", r"(?:change|set|switch) the (?:category|folder) (?:of|for|on) (?P<x>.+) to (?P<to>.+)"),
@@ -58,13 +61,13 @@ _WAYS = tuple((intent, lazy_compile(rf"^{pattern}$", re.IGNORECASE)) for intent,
 ))
 
 _ALL_OF = r"(?:(?:all|both|every|each|any|of|my|the|our|single|one)\s+)*"
-_SET = lazy_compile(rf"^{_ALL_OF}(?P<mods>(?:\S+\s+){{0,6}}?)(?P<noun>notes|entries)(?:\s+(?P<rest>\S.*))?$", re.IGNORECASE)
+_SET = lazy_compile(rf"^{_ALL_OF}(?P<mods>(?:\S+\s+){{0,6}}?)(?P<noun>notes|entries|ones|stuff)(?:\s+(?P<rest>\S.*))?$", re.IGNORECASE)
 _EACH = lazy_compile(r"^(?:every|each|any)\s+(?:single\s+)?(?P<mods>(?:\S+\s+){0,4}?)(?:note|entry)(?:\s+(?P<rest>\S.*))?$", re.IGNORECASE)
 _ONE = lazy_compile(r"^(?:the|my)\s+(?P<mods>(?:\S+\s+){0,2}?(?:longest|shortest|oldest|newest|latest|biggest|smallest|most recent|last|first)\s+)(?:note|entry)(?:\s+(?P<rest>\S.*))?$", re.IGNORECASE)
 #: "The note from yesterday": one note, named by a field.
 _THE_ONE = lazy_compile(r"^(?:the|my|that)\s+(?:note|entry)\s+(?P<rest>(?:from|dated|tagged|(?:that )?i (?:wrote|made|saved|added|edited)|with (?:no|the tag))\b.*)$", re.IGNORECASE)
 _EVERYTHING = lazy_compile(
-    r"^(?:everything|all)(?P<rest>(?:\s+(?:that\s+)?(?:i(?:'ve| have)?\s+)?(?:wrote|made|saved|created|added|written|edited))?"
+    r"^(?:everything|anything|all)(?P<rest>(?:\s+(?:that\s+)?(?:i(?:'ve| have)?\s+)?(?:wrote|made|saved|created|added|written|edited))?"
     r"(?:\s+(?:from|in|since|before|after|during|between|older|newer|longer|shorter|over|under|with|without|that|tagged|untagged|labell?ed|filed|about|last|this|yesterday|today|on|except|apart|but|excluding)\b.*)?)$", re.IGNORECASE)
 #: A word before "notes" that makes them the notes of something else: "the last line of my notes".
 _NOT_THE_NOTES = frozenset("line lines word words section sections paragraph paragraphs title titles tag tags label labels link links list lists picture pictures image images file files reminder reminders "
@@ -72,11 +75,22 @@ _NOT_THE_NOTES = frozenset("line lines word words section sections paragraph par
 #: "Everything" in another kind of thing is not the notes.
 _OTHER_THINGS = lazy_compile(r"\b(?:lists?|calendar|agenda|reminders?|tasks?|to-?dos?|goals?|boards?|whiteboard|maps?|chats?|conversations?|documents?|docs?|files?|photos?|images?|bin|trash|contacts?|clipboard|settings)\b", re.IGNORECASE)
 _EXCEPT = lazy_compile(r"\s+(?:except|excluding|but not|apart from|other than|besides|not including|but (?:keep|leave)|but(?=\s+(?:the|my|those|that)\b))(?:\s+for)?\s+(?P<but>\S.*)$", re.IGNORECASE)
+#: "My work notes but only the team ones": the part of a set an act is on.
+_ONLY = lazy_compile(r",?\s+(?:but |and )?(?:only|just)\s+(?P<but>(?:the|those|my)\s+\S.*)$", re.IGNORECASE)
+#: "Move everything untagged into work, apart from the bees one": the exception said after the place or the tag.
+_AFTER_ALL = lazy_compile(r"^(?P<to>\S.*?),?(?P<but>\s+(?:except|excluding|but not|apart from|other than|besides|not including|but only)(?:\s+for)?\s+\S.*)$", re.IGNORECASE)
+_THEN = lazy_compile(r"\b(older|newer|longer|shorter|more|less|fewer|earlier|later|bigger|smaller) then\b", re.IGNORECASE)
+#: "The reading logs", "all my garden logs from July": things called by what their titles share. Tried where no other reader knows the words.
+_TITLED = lazy_compile(rf"^{_ALL_OF}(?P<what>(?:[\w'-]+\s+){{0,3}}?[\w'-]*[^\Ws]s)(?P<rest>(?:\s+(?:from|in|since|before|after|during|between|older|newer|longer|shorter|over|under|with|without|tagged|that|i|last|this)\b.*)?)$", re.IGNORECASE)
 _EVERY = lazy_compile(r"^(?:all|every|each|everything|my)\b", re.IGNORECASE)
 
 
 def _fold(text: str) -> str:
-    return " ".join(str(text or "").replace("’", "'").split()).strip(" .!?")
+    return _THEN.sub(r"\1 than", " ".join(str(text or "").replace("’", "'").split()).strip(" .!?"))
+
+
+def has_exception(phrase: str) -> bool:
+    return bool(_EXCEPT.search(phrase) or _ONLY.search(phrase))
 
 
 def _is_a_set(phrase: str) -> bool:
@@ -87,19 +101,32 @@ def _is_a_set(phrase: str) -> bool:
         return not _OTHER_THINGS.search(phrase)
     if _THE_ONE.match(phrase):
         return True
-    found = _SET.match(_EXCEPT.sub("", phrase)) or _EACH.match(phrase) or _ONE.match(phrase)
+    if _OTHER_THINGS.search(phrase) and not re.search(r"\b(?:notes?|entry|entries)\b", phrase, re.I):
+        return False
+    found = _SET.match(_EXCEPT.sub("", _ONLY.sub("", phrase))) or _EACH.match(phrase) or _ONE.match(phrase)
     return bool(found) and not _NOT_THE_NOTES & set(found.group("mods").lower().split()) and not re.match(r"(?:these|those)\b", phrase, re.I)
 
 
-def _one(text: str) -> dict | None:
+def _is_titled(phrase: str) -> bool:
+    """"The reading logs": words in the plural that may be what some titles share, which only the notes can say."""
+    found = _TITLED.match(_EXCEPT.sub("", _ONLY.sub("", phrase)))
+    return bool(found) and not _OTHER_THINGS.search(phrase) and not _NOT_THE_NOTES & set(found.group("what").lower().split())
+
+
+def _one(text: str, is_a_set=_is_a_set) -> dict | None:  # noqa: ANN001
     from tessellate.ai.commands_reminders import _move_category
     from tessellate.ai.commands_text import _tags
 
     for intent, way in _WAYS:
         found = way.match(text)
-        if not found or not _is_a_set(phrase := found.group("x").strip()):
+        if not found or not is_a_set(phrase := found.group("x").strip()):
             continue
         said = found.groupdict()
+        for end in ("to", "tags"):
+            if after := _AFTER_ALL.match(said.get(end) or ""):
+                said[end], phrase = after.group("to").rstrip(" ,"), phrase + after.group("but")
+        #: "Both shopping notes" and "the shopping notes" are one set, said one way.
+        phrase = re.sub(r"^(?:the|our|both)\s+(?=(?!notes|entries)\S+\s+(?:\S+\s+){0,4}?(?:notes|entries)\b)", "my ", phrase, flags=re.I)
         out = {"intent": intent, "set": "described", "phrase": phrase}
         if intent == "move":
             space = re.match(r"(?:the |my )?(?P<name>\S.*?) space$", said["to"], re.IGNORECASE)
@@ -116,6 +143,8 @@ def _one(text: str) -> dict | None:
     return None
 
 
+#: The acts a set may be named to by what its titles share.
+_BY_TITLES = frozenset({"tag", "tag_many", "untag", "archive", "run_skill", "delete", "pin", "unpin", "move"})
 #: The older reading of the same act, kept for a phrase the tables do not read. "Tag" said of a time is `tag_many`'s.
 _SAME = {"tag": {"tag", "tag_many"}, "archive": {"archive", "run_skill"}}
 
@@ -125,6 +154,8 @@ def read(texts: tuple[str, ...], older: dict | None) -> dict | None:
     if older and older.get("set"):
         return older
     found = next((got for text in texts if text and (got := _one(_fold(text)))), None)
+    if found is None and older and older["intent"] in _BY_TITLES:
+        found = next((got | {"titled": True} for text in texts if text and (got := _one(_fold(text), _is_titled))), None)
     if found is None or (older and older["intent"] not in _SAME.get(found["intent"], {found["intent"]})):
         return older
     if found["intent"] == "tag" and not (older and older["intent"] == "tag"):
@@ -146,6 +177,8 @@ def says_which(text: str) -> bool:
 
 _POSSESSIVE = lazy_compile(r"\b(yesterday|today|(?:last|this) (?:week|month|year)|(?:mon|tues|wednes|thurs|fri|satur|sun)day)'?s(?= )", re.IGNORECASE)
 _NAMED = lazy_compile(rf"^{_ALL_OF}(?P<mods>(?:\S+\s+){{1,3}})(?:notes|entries)(?P<rest>(?:\s+\S.*)?)$", re.IGNORECASE)
+#: "The January notes": a month before the noun is when they were made.
+_OF_A_MONTH = lazy_compile(rf"^{_ALL_OF}(?P<when>(?:{'|'.join(m for m in calendar.month_name if m)})(?: \d{{4}})?|(?:19|20)\d\d)\s+(?:notes|entries)(?P<rest>(?:\s+\S.*)?)$", re.IGNORECASE)
 #: What "in the Archive" is said as; the notes there are in no other set.
 _ARCHIVED = lazy_compile(r"\s*\b(?:(?:that are |which are )?in (?:the |my )?archive|archived)\b", re.IGNORECASE)
 #: Notes Chat never changes, said outright.
@@ -161,6 +194,7 @@ _TAG_SAID = lazy_compile(r"\b(?:tag(?:ged|s)?|label(?:l?ed|s)?)\b|#", re.IGNOREC
 def _tried(phrase: str):  # noqa: ANN202
     """The phrase in the words a question is asked in, then "trip notes from last week" as "notes about trip from last week"."""
     said = " ".join(_POSSESSIVE.sub(r"\1's", _ARCHIVED.sub("", phrase)).split())
+    said = re.sub(r"\b(?:ones|stuff)\b", "notes", said, count=1, flags=re.I)
     if one := _THE_ONE.match(said):
         said = f"notes {one.group('rest')}"
     for vague, meant in _VAGUE:
@@ -168,6 +202,8 @@ def _tried(phrase: str):  # noqa: ANN202
             said = vague.sub(rf"\g<of>\g<notes> {meant}", said)
     everything = _EVERYTHING.match(said)
     yield f"all notes{everything.group('rest')}" if everything else said
+    if month := _OF_A_MONTH.match(said):
+        yield f"notes from {month.group('when')}{month.group('rest')}"
     if named := _NAMED.match(said):
         yield f"notes about {named.group('mods').strip()}{named.group('rest')}"
 
@@ -188,6 +224,30 @@ def _planned(phrase: str, book: query_kinds.Book) -> Plan | None:
     return None
 
 
+def reads_as(phrase: str, book: query_kinds.Book) -> set[int] | None:
+    """The ids of the notes a phrase describes, or None when it is not read."""
+    plan = _planned(phrase, book) if _is_a_set(phrase) else None
+    return None if plan is None else {row["id"] for row in query_run.run(plan, book).rows}
+
+
+_WORD = lazy_compile(r"[^\W_]+")
+
+
+def _stems(text: str) -> set[str]:
+    return {w.lower().removesuffix("s") for w in _WORD.findall(text)}
+
+
+def _titled(phrase: str, book: query_kinds.Book) -> tuple[Plan, str, set[int]] | None:
+    """(the plan of the rest of the phrase, the words, the notes with them all in their titles), where two or more have."""
+    found = _TITLED.match(phrase)
+    if not found:
+        return None
+    wanted = _stems(found.group("what"))
+    held = {row["id"] for row in book.rows("note") if wanted <= _stems(str(row.get("title") or ""))}
+    rest = _planned(f"all notes{found.group('rest')}", book) if found.group("rest") else Plan("note")
+    return (rest, found.group("what"), held) if len(held) > 1 and rest is not None else None
+
+
 def _by_words(plan: Plan, phrase: str) -> bool:
     """Named by words alone ("my trip notes"): the search reads those better, a tag of that name with them."""
     return bool(plan.conds) and not plan.limit and all(c.op in ("says", "silent") or c.key == "tags" and c.op == "is" and not _TAG_SAID.search(phrase) for c in plan.conds)
@@ -202,14 +262,17 @@ def _is_a_title(phrase: str, book: query_kinds.Book) -> bool:
 def _left_out(session: Session, but: str, book: query_kinds.Book, helpers: dict) -> tuple[set[int], str]:
     """(the notes "except ..." names, how to say them); an empty set when it names none."""
     but = re.sub(r"^(the |my |those |that )?(?:ones|those|anything|everything)\b", "notes", but.strip(), flags=re.I)
-    plan = _planned(but, book) if _is_a_set(but) else None
-    if plan is not None:
+    many = but if re.search(r"\b(?:notes|entries|ones|stuff)\b", but, re.I) or re.search(r"\b(?:note|entry|one)$", but, re.I) else f"{but} notes"
+    plan = _planned(many, book) if _is_a_set(many) else None
+    if plan is not None and not _by_words(plan, but):
         found = query_run.run(plan, book).rows
         return {row["id"] for row in found}, f"the {_Set(plan, found, '').noun(2)}"
-    name = re.sub(r"^(?:(?:the|my|our|one|notes?|about|called)\s+)+|\s+(?:notes?|one|entry|entries)$", "", but.strip(), flags=re.I)
+    name = re.sub(r"^(?:(?:the|my|our|one|notes?|about|called)\s+)+|\s+(?:notes?|ones?|entry|entries|stuff)$", "", but.strip(), flags=re.I)
     found = helpers["notes_about"](session, name, False)
     titled = [e for e in found if all(w in helpers["note_title"](e.content, size=200).lower() for w in helpers["words"](name))]
     found = titled or found
+    if len(found) > 3:
+        return {e.id for e in found}, f"the {len(found)} notes about {name}"
     return {e.id for e in found}, " and ".join(f"“{helpers['note_title'](e.content, size=48)}”" for e in found[:3])
 
 
@@ -228,12 +291,13 @@ def _cond_said(cond: Cond) -> str:
 class _Set:
     """The notes an act is on and the words for them: "2 notes from January"."""
 
-    def __init__(self, plan: Plan, rows: list[dict], but: str, archived: bool = False) -> None:
+    def __init__(self, plan: Plan, rows: list[dict], but: str, archived: bool = False, called: str = "", part: bool = False) -> None:
         self.rows, self.found, self.but = rows, len(rows), but
         self.first = " ".join(c.said for c in plan.conds if c.first)
-        self.after = " and ".join(_cond_said(c) for c in plan.conds if not c.first and c.said)
+        self.after = " and ".join([*([f"called “{called}”"] if called else []), *(_cond_said(c) for c in plan.conds if not c.first and c.said)])
+        self.part = part
         self.lead = _LEADS.get((plan.sort, plan.down), "") if plan.limit else ""
-        self.whole = not plan.conds and not plan.limit
+        self.whole = not plan.conds and not plan.limit and not called
         self.archived = archived
 
     def noun(self, n: int) -> str:
@@ -250,7 +314,12 @@ class _Set:
         if n == 1:
             return self._the_one(title)
         count = f"{n} of {of}" if of > n else f"all {n}" if self.whole and self.found == n and not self.but else str(n)
-        return f"{'the ' if self.lead else ''}{count} {self.lead + ' ' if self.lead else ''}{self.noun(n)}{', leaving out ' + self.but + ',' if self.but else ''}"
+        return f"{'the ' if self.lead else ''}{count} {self.lead + ' ' if self.lead else ''}{self.noun(n)}{self._apart()}"
+
+    def _apart(self) -> str:
+        if not self.but:
+            return ""
+        return f", only {self.but}," if self.part else f", leaving out {self.but},"
 
 
 def _hashed(tags: list[str]) -> str:
@@ -318,7 +387,7 @@ def _none(parsed: dict, described: _Set, state: str) -> str:
     """What is said when the set is empty, or all of it is so already."""
     if not described.found:
         where = " in the Archive" if parsed["intent"] == "unarchive" else ""
-        return f"I found no {described.noun(1)}{where}{', leaving out ' + described.but if described.but else ''}, so there is nothing to {_DOING[parsed['intent']]}."
+        return f"I found no {described.noun(1)}{where}{described._apart().rstrip(',')}, so there is nothing to {_DOING[parsed['intent']]}."
     them = f"Your {described.lead or 'only'} {described.noun(1)} is" if described.found == 1 else f"All {described.found} {described.noun(2)} are"
     if state:
         return f"{them} already {state}, so there is nothing to {_DOING[parsed['intent']]}."
@@ -366,12 +435,17 @@ def _which_one(rows: list[dict], described: _Set, named: str) -> dict:
 def plan(session: Session, parsed: dict, helpers: dict, now: datetime) -> dict | None:
     """The card for the set, or what there is instead; None when the phrase is the older reader's."""
     phrase = parsed["phrase"]
-    cut = _EXCEPT.search(phrase)
-    named = phrase[: cut.start()] if cut else phrase
+    only = _ONLY.search(phrase)
+    cut = only or _EXCEPT.search(phrase)
+    named = phrase[: cut.start()].rstrip(" ,") if cut else phrase
     if _PRIVATE.match(named):
         return {"line": PRIVATE_LINE}
     archived = parsed["intent"] == "unarchive" or bool(_ARCHIVED.search(named))
     book = _book(session, now, archived)
+    if parsed.get("titled"):
+        if not (found := _titled(named, book)):
+            return None
+        return _over(session, parsed, found[0], book, helpers, named, cut.group("but") if cut else "", archived=archived, only=bool(only), called=found[1:])
     asked = _planned(named, book)
     if parsed["older"] and not cut and _the_older_readers(asked, named, book):
         return None
@@ -379,18 +453,21 @@ def plan(session: Session, parsed: dict, helpers: dict, now: datetime) -> dict |
         return not_read(parsed)
     if not (cut or archived) and (stopped := _too_many(parsed, asked, named)):
         return stopped
-    return _over(session, parsed, asked, book, helpers, named, cut.group("but") if cut else "", archived=archived)
+    return _over(session, parsed, asked, book, helpers, named, cut.group("but") if cut else "", archived=archived, only=bool(only))
 
 
-def _over(session: Session, parsed: dict, asked: Plan, book: query_kinds.Book, helpers: dict, named: str, leaving: str, *, archived: bool) -> dict:
-    """The card over the notes `asked` finds, less the ones left out."""
+def _over(session: Session, parsed: dict, asked: Plan, book: query_kinds.Book, helpers: dict, named: str, leaving: str,
+          *, archived: bool, only: bool = False, called: tuple[str, set[int]] | None = None) -> dict:
+    """The card over the notes `asked` finds (of the ones `called` that), less the ones left out, or `only` those."""
     rows, but = query_run.run(asked, book).rows, ""
+    if called:
+        rows = [r for r in rows if r["id"] in called[1]]
     if leaving:
         out, but = _left_out(session, leaving, book, helpers)
         if not out:
-            return {"line": f"I found no note to leave out by “{leaving}”, so nothing is planned. Say its title, or leave that part off."}
-        rows = [r for r in rows if r["id"] not in out]
-    described = _Set(asked, rows, but, archived and parsed["intent"] != "unarchive")
+            return {"line": f"I found no note {'called' if only else 'to leave out by'} “{leaving}”, so nothing is planned. Say its title, or leave that part off."}
+        rows = [r for r in rows if (r["id"] in out) == only]
+    described = _Set(asked, rows, but, archived and parsed["intent"] != "unarchive", called[0] if called else "", only)
     if _THE_ONE.match(named) and len(rows) > 1:
         return _which_one(rows, described, named)
     todo, state = _still_to_do(parsed, rows)

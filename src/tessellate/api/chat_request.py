@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 
 from tessellate.core import limits
-from tessellate.ai import act_follow, slash, captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, edit_lock, frame_refs, librarian, memory, persona_scope, toolwords, presets, question_noise, skills, study_say, task_acts, tools, vocative
+from tessellate.ai import act_follow, set_follow, slash, captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, edit_lock, frame_refs, librarian, memory, persona_scope, toolwords, presets, question_noise, skills, study_say, task_acts, tools, vocative
 from tessellate.api import bounds, chat_held, chat_items
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_notes
 from tessellate.entry.schemas import EntryOut, TurnFrame
@@ -477,6 +477,10 @@ def take_up_offer(req: _StreamRequest) -> bool:
     from tessellate.core import config
 
     now = config.user_now(deps.get_config())
+    #: "Ok bin them" is the act on what was listed, not a yes to what was offered under it.
+    if not req.body.note_ids and (on_the_set := set_follow.read(req.session, req.question, req.history, now)):
+        req.question = on_the_set
+        return True
     listed, taken = _taken(req, now)
     if taken and (taken.act or taken.line):
         req.offer_act, req.offer_line, req.offer_yes = taken.act, taken.line, bool(taken.act)
