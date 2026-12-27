@@ -653,7 +653,9 @@ onSurface("chat", () => {
     //: have not changed) fills the box with the one before; Down walks back to
     //: the newest, then to what you had typed. A box you have typed into keeps
     //: its arrows for moving the caret.
-    if ((e.key === "ArrowUp" || e.key === "ArrowDown") && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey) if (chatRecallStep(e.target, e.key === "ArrowUp" ? -1 : 1)) e.preventDefault();
+    if ((e.key === "ArrowUp" || e.key === "ArrowDown") && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey) {
+      if (chatRecallStep(e.target, e.key === "ArrowUp" ? -1 : 1)) e.preventDefault();
+    }
     //: The insert chords every note box has (L-ui-modernisation-1382): Ctrl+; emoji, Ctrl+' symbols, by the key's place.
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.code === "Semicolon" || e.code === "Quote")) {
       e.preventDefault();

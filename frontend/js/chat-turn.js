@@ -677,7 +677,8 @@
         });
         reminderMadeUndo(made);
         loadReminders();
-        row.replaceChildren(Object.assign(document.createElement("span"), { className: "muted", textContent: `Reminder set: ${relativeWhen(made.due_at)}${repeats(made)}.` }));
+        row.replaceChildren(Object.assign(document.createElement("span"), {
+          className: "muted", textContent: `Reminder set: ${relativeWhen(made.due_at)}${repeats(made)}.` }));
       } catch (error) {
         offer.classList.remove("hidden");
         toast(error.message || voiceLine("failed", "make that reminder"), true);

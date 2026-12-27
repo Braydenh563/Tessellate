@@ -532,17 +532,13 @@ function matchesSearch(entry) {
     if (!query.titles.every((t) => title.includes(t))) return false;
   }
   if ((query.before || query.after || query.on) && !parseNoteQuery.made(query, entry.created_at)) return false;
-  if (query.categories.length && !query.categories.some((c) => category.includes(c))) {
-    return false;
-  }
+  if (query.categories.length && !query.categories.some((c) => category.includes(c))) return false;
   for (const flag of query.flags) {
     //: `is:favourite` is the name the rest of the app now uses; `is:pinned` is
     //: kept because it is in this app's own help text, in saved filters people
     //: already have, and in muscle memory. Two spellings of one flag is a
     //: smaller cost than breaking a filter somebody saved.
-    if (/^(pinned|favou?rites?|starred)$/.test(flag) && !entry.pinned) {
-      return false;
-    }
+    if (/^(pinned|favou?rites?|starred)$/.test(flag) && !entry.pinned) return false;
     if (flag === "private" && !entry.is_private) return false;
     //: A [[wiki link]] in the text is a link too (INBOX 432).
     //: A clipped row holds 300 characters: the server says whether the whole text has one (`wiki_linked`).
@@ -1026,9 +1022,7 @@ function renderInlineMarkdown(element, text, terms, compact = false, options = {
   let sawMath = false;
   while ((mathMatch = INLINE_MATH_RE.exec(text))) {
     sawMath = true;
-    if (mathMatch.index > mathCursor) {
-      appendInlineRun(element, text.slice(mathCursor, mathMatch.index), terms, compact, options);
-    }
+    if (mathMatch.index > mathCursor) appendInlineRun(element, text.slice(mathCursor, mathMatch.index), terms, compact, options);
     element.appendChild(mdInlineMathElement(mathMatch[1].trim()));
     mathCursor = INLINE_MATH_RE.lastIndex;
   }
