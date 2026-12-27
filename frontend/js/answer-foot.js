@@ -38,7 +38,6 @@
         return `ph:lightbulb ${!open ? all : open === parts.length ? `${all} to check` : `${all}, ${open} to check`}`;
       },
     },
-    { key: "related", find: ".answer-related", label: () => "ph:compass Elsewhere in your notebook" },
     //: By its holders: `renderAskWhy` stays the one file naming the fold (B30).
     { key: "why", find: ".why-trail > details, #ask-why > details" },
   ];
@@ -49,6 +48,10 @@
   //: an answer's sentences came from are listed beside it (answer-sources.js);
   //: the Sources chip holds what else was read.
   const footGroup = (spec) => (spec.key === "sources" ? "sources" : "evidence");
+  //: A part's own head in plain words: its fold's summary, else its name, never all it holds.
+  function footPartTitle({ spec, parts }) {
+    return (parts[0].querySelector(":scope > summary")?.textContent || answerFootChipLabel(spec, parts).replace(/^ph:\S+ /, "")).trim();
+  }
   function footGroupLabel(key, items, none) {
     //: What was read and backs none of the answer is not its sources.
     if (key !== "sources") return "ph:list-checks How it was made";
@@ -81,11 +84,12 @@
     };
     //: On a wide window the chat's side panel shows the sources and the notes linked to them (chat-aside.js): not twice.
     const held = ensureModule.chatAside?.holds(scope);
+    //: "Elsewhere in your notebook" is somewhere to go, not how the answer was made: under it in the open, no chip (L-chat-8506).
+    scope.querySelectorAll(".answer-related").forEach((part) => (part.hidden = Boolean(held)));
     const found = [];
     for (const spec of ANSWER_FOOT_PARTS) {
       const parts = [...scope.querySelectorAll(spec.find)].filter((el) => !el.closest(".answer-foot-bar") && !off(el));
-      if (held && spec.key === "related") parts.forEach((part) => (part.hidden = true));
-      else if (parts.length) found.push({ spec, parts });
+      if (parts.length) found.push({ spec, parts });
     }
     return { held, found };
   }
@@ -141,7 +145,7 @@
       }
       //: The parts' own heads, hidden while the chip stands for one part,
       //: are the title: their words and the search mode the chip leaves out.
-      button.title = items.map(({ parts }) => (parts[0].querySelector(":scope > summary") || parts[0]).textContent.trim()).join(" · ");
+      button.title = items.map(footPartTitle).join(" · ");
       const there = held && key === "sources" && Boolean(scope.querySelector(".chat-sources"));
       const on = !there && open === key;
       button.setAttribute("aria-expanded", String(on));

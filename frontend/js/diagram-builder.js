@@ -450,12 +450,6 @@
     const at = all.indexOf(block);
     const go = (target) => target && select(S, target.dataset.key, true);
     const mod = event.ctrlKey || event.metaKey;
-    if (mod && !event.altKey && /^[zy]$/i.test(event.key)) {
-      event.preventDefault();
-      //: Not passed on: the app's Ctrl+Z would undo a second step.
-      event.stopPropagation();
-      return event.shiftKey || /y/i.test(event.key) ? S.io.redo() : S.io.undo();
-    }
     if (event.altKey && !mod) {
       const act = { ArrowUp: () => stepBlock(S, key, -1), ArrowDown: () => stepBlock(S, key, 1), ArrowRight: () => nestBlock(S, key, true), ArrowLeft: () => nestBlock(S, key, false) }[event.key];
       if (!act) return;

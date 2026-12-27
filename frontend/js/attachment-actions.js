@@ -330,7 +330,7 @@
       try {
         const form = new FormData();
         form.append("file", await attachmentBlob(spec), attachmentLabel(spec));
-        const made = await apiJson("/documents/import", { method: "POST", headers: authHeaders(), body: form });
+        const made = await toast.importFile("/documents/import", { method: "POST", headers: authHeaders(), body: form });
         const box = spec.textarea;
         pushUndo(
           `Saved “${made.title}” as a document`,

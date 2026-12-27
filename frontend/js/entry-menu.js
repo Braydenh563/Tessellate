@@ -62,6 +62,7 @@
         label: "ph:check-square Select",
         title: "Select several notes from here", description: "Start selecting multiple notes, beginning with this one",
         run: () => {
+          notePageClose?.();
           enterSelectMode();
           selectedIds.add(entry.id);
           updateBatchCount();
@@ -216,18 +217,12 @@
       //: Continue thought live here, not in Connect or Add.
       { label: "ph:approximate-equals Similar notes", run: () => toggleRelated(entry) },
       { label: "ph:plus Add context", title: "Add detail. Atlas may refile it",
-        run: () => {
-          inlineAction = inlineActionIs(entry.id, "context") ? null : { id: entry.id, kind: "context" };
-          renderEntries();
-        },
+        run: () => toggleInline(entry, "context"),
       },
       {
         label: "ph:arrow-bend-down-right Continue thought",
         title: "Start or extend a thread from this note",
-        run: () => {
-          inlineAction = inlineActionIs(entry.id, "continue") ? null : { id: entry.id, kind: "continue" };
-          renderEntries();
-        },
+        run: () => toggleInline(entry, "continue"),
       },
       //: Left off with no model: translating needs one (INBOX 1488).
       ...(aiIsOff() ? [] : [{
@@ -241,12 +236,7 @@
       {
         label: "ph:file-text Add to a document",
         title: "Attach to a started document", description: "Attach this note to a document you have already started",
-        run: () => {
-          inlineAction = inlineActionIs(entry.id, "document")
-            ? null
-            : { id: entry.id, kind: "document" };
-          renderEntries();
-        },
+        run: () => toggleInline(entry, "document"),
       },
       {
         //: INBOX 246's first sentence. Next to "Add to a document" because
@@ -254,12 +244,7 @@
         //: stays exactly where it is either way.
         label: "ph:squares-four Add to a board or map",
         title: "Put on a whiteboard or mind map", description: "Put this note on a whiteboard or a mind map",
-        run: () => {
-          inlineAction = inlineActionIs(entry.id, "board")
-            ? null
-            : { id: entry.id, kind: "board" };
-          renderEntries();
-        },
+        run: () => toggleInline(entry, "board"),
       },
       {
         label: "ph:file-text Expand into a document",
@@ -318,10 +303,7 @@
         : []),
       {
         label: "ph:alarm Remind me",
-        run: () => {
-          inlineAction = inlineActionIs(entry.id, "remind") ? null : { id: entry.id, kind: "remind" };
-          renderEntries();
-        },
+        run: () => toggleInline(entry, "remind"),
       },
       {
         label: "ph:cards Add to review",
@@ -642,8 +624,12 @@
   }
 
   //: Moved here from the boot files (W27): only this file calls them.
-  function inlineActionIs(id, kind) {
-    return inlineAction && inlineAction.id === id && inlineAction.kind === kind;
+  //: A box under the note's row in the list: a phone's note page covers that row, so the page closes first.
+  function toggleInline(entry, kind) {
+    const open = inlineAction && inlineAction.id === entry.id && inlineAction.kind === kind;
+    inlineAction = open ? null : { id: entry.id, kind };
+    notePageClose?.();
+    renderEntries();
   }
 
   //: **Translate a note from where it is read** (INBOX 405). Writing room

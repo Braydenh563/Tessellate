@@ -66,12 +66,13 @@ def _note(client, text, **more):
 
 
 def test_a_reopened_chat_can_read_the_notes_linked_to_its_sources(client):
-    bread, flour, oven = _note(client, "# Bread\nFlour and water."), _note(client, "# Rye flour\nKeep it dry."), _note(client, "# Oven\nHot.")
+    bread, flour, oven = _note(client, "# Bread\nRye flour and warm water."), _note(client, "# Rye flour\nKeep it dry."), _note(client, "# Oven\nHot.")
     made = client.post(f"/entries/{bread}/links", json={"target_id": flour})
     assert made.status_code < 300
     got = client.get(f"/chat/related?ids={bread}&ids={oven}").json()["items"]
     assert [(row["kind"], row["id"], row["label"]) for row in got] == [("note", flour, "Rye flour")]
-    assert got[0]["reason"]
+    #: A link with no reason of its own shows by the sentence that names the note (L-chat-8506).
+    assert got[0]["reason"] == "“Bread” says: “Rye flour and warm water.”"
     none = client.get(f"/chat/related?ids={bread}&ids={flour}").json()["items"]
     assert none == [], "a source is not said twice"
     none = client.get("/chat/related").json()["items"]

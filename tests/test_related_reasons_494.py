@@ -14,11 +14,11 @@ from tests._clock import SUITE_NOW, pin_clock
 from tests.test_composer_foot_1466 import COACH, GYM, _asked
 
 
-
 @pytest.fixture(autouse=True)
 def _suite_clock(monkeypatch):
     """The notes are dated from utcnow(), and the app reads the same pinned clock."""
     pin_clock(monkeypatch, SUITE_NOW)
+
 
 def _two(session, *, reason=None, tags=(None, None), written=None):
     gym = manager.create_entry(session, GYM)
@@ -44,29 +44,24 @@ def test_the_links_own_reason_is_said(client, session):
     assert _reason(client) == "Coach feedback on the plan"
 
 
-def test_a_shared_tag_is_the_reason_when_the_link_has_none(client, session):
-    _two(session, tags=("fitness", "Fitness"), written=utcnow() - timedelta(days=9))
-    assert _reason(client) == "Shares the tag “fitness”"
+@pytest.mark.parametrize("more", [{}, {"tags": ("fitness", "Fitness")}, {"written": 9}, {"reason": "Both notes reference a student"}])
+def test_a_link_that_says_nothing_brings_nothing(client, session, more):
+    """The owner on this panel, L-chat-8506: a shared tag, the same day, "Linked to" and an overlap with no name were
+    the reasons nobody would act on. They were said here before; now the note is not offered for them."""
+    days = more.get("written", 0)
+    _two(session, reason=more.get("reason"), tags=more.get("tags", (None, None)), written=utcnow() - timedelta(days=days) if days else None)
+    assert "related" not in _asked(client, "what is my gym plan")
 
 
-def test_a_shared_person_is_the_reason(client, session):
+def test_a_shared_person_is_the_reason_in_the_notes_own_words(client, session):
     gym, coach = _two(session, written=utcnow() - timedelta(days=9))
+    coach.content = "Coach notes\nSam says my bench form needs work."
     sam = Entity(name="Sam", kind="person")
     session.add(sam)
     session.flush()
     session.add_all([EntityMention(entity_id=sam.id, entry_id=gym.id), EntityMention(entity_id=sam.id, entry_id=coach.id)])
     session.commit()
-    assert _reason(client) == "Also names Sam"
-
-
-def test_the_same_day_is_the_reason(client, session):
-    _two(session)
-    assert _reason(client) == "Written the same day"
-
-
-def test_otherwise_it_names_the_note_it_is_linked_to(client, session):
-    _two(session, written=utcnow() - timedelta(days=9))
-    assert _reason(client).startswith("Linked to “Gym plan")
+    assert _reason(client) == "“Sam says my bench form needs work.”"
 
 
 def test_a_date_list_carries_no_panel(client, session):
@@ -76,7 +71,7 @@ def test_a_date_list_carries_no_panel(client, session):
     #: 15 days before the pinned 1 August is mid July, last month; the old 35 days
     #: read the real clock and fell in June under the pin.
     old.created_at = old.updated_at = utcnow() - timedelta(days=15)
-    session.add(EntryLink(source_entry_id=old.id, target_entry_id=gym.id))
+    session.add(EntryLink(source_entry_id=old.id, target_entry_id=gym.id, reason="New shoes are for the gym's treadmill days"))
     session.commit()
     out = _asked(client, "notes from last month")
     assert "running shoes" in out["text"]
@@ -89,20 +84,3 @@ def test_a_count_shape_carries_no_panel():
     assert chat_related.no_panel({"shape": "digest:count"})
     assert chat_related.no_panel({"shape": "recall"})
     assert not chat_related.no_panel({"shape": "digest:fact"})
-
-
-def test_an_elsewhere_item_says_the_word_it_holds(session):
-    from tessellate.api.chat_elsewhere import _related_elsewhere
-    from tessellate.core.database import Document
-
-    session.add(Document(title="Passport renewal", content="Forms for the visa office"))
-    session.commit()
-    (item,) = _related_elsewhere(session, "where is my visa form")
-    assert item["reason"] == "Mentions “visa”"
-
-
-def test_the_panel_says_each_reason_once_above_its_notes():
-    from tests._app_js import all_js_text
-
-    js = all_js_text()
-    assert 'mutedSpan("answer-related-why", reason)' in js

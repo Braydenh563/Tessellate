@@ -79,10 +79,10 @@ def written(session: Session, ids: Iterable[int]) -> dict[int, tuple[str, object
     return {row.id: (row.content or "", row.created_at) for row in rows}
 
 
-def facets(session: Session, ids: Iterable[int]) -> dict[int, tuple[str, object]]:
-    """`{id: (stored tags JSON, created_at)}` of the visible notes among `ids`: why two notes sit together."""
-    rows = session.execute(select(Entry.id, Entry.tags, Entry.created_at).where(Entry.id.in_(list(ids)), *_visible()))
-    return {row.id: (row.tags or "[]", row.created_at) for row in rows}
+def note_texts(session: Session, ids: Iterable[int]) -> dict[int, str]:
+    """`{id: content}` of the visible notes among `ids`, no board among them."""
+    query = select(Entry.id, Entry.content).where(Entry.id.in_(list(ids)), *_visible(), Entry.is_board == False)  # noqa: E712
+    return {row.id: row.content or "" for row in session.execute(query)}
 
 
 def matching(session: Session, like: str, *, limit: int) -> list[Entry]:
