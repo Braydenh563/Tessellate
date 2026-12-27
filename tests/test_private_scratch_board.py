@@ -89,16 +89,22 @@ def test_a_resent_change_of_a_deleted_item_is_told_so_with_a_private_space_shut(
     assert _unlock(client).status_code == 200
     kept = client.post("/whiteboard/objects", json={**_box(WORDS), "client_key": "wb-shut"}, headers=_in(client, space)).json()
     box = client.post("/whiteboard/objects", json=_box("plain"), headers=_in(client, "default")).json()
-    assert client.delete(f"/whiteboard/objects/{box['id']}", headers=_in(client, "default")).status_code == 200
-    assert client.post("/private-spaces/lock").status_code == 200
+    answer = client.delete(f"/whiteboard/objects/{box['id']}", headers=_in(client, "default"))
+    assert answer.status_code == 200
+    answer = client.post("/private-spaces/lock")
+    assert answer.status_code == 200
     resent = {**_in(client, "all"), "X-Held-For": "50"}
-    assert client.put(f"/whiteboard/objects/{box['id']}", json=_box("x"), headers=resent).status_code == 404
-    assert client.delete("/whiteboard/made/object/wb-none", headers=resent).status_code == 404
+    answer = client.put(f"/whiteboard/objects/{box['id']}", json=_box("x"), headers=resent)
+    assert answer.status_code == 404
+    answer = client.delete("/whiteboard/made/object/wb-none", headers=resent)
+    assert answer.status_code == 404
     on_no_board = client.post("/whiteboard/objects", json={**_box("x"), "board_id": 999999}, headers=resent)
     assert on_no_board.status_code == 404, on_no_board.text
     #: One the shut space does hold still waits.
-    assert client.put(f"/whiteboard/objects/{kept['id']}", json=_box("x"), headers=resent).status_code == 423
-    assert client.delete("/whiteboard/made/object/wb-shut", headers=resent).status_code == 423
+    answer = client.put(f"/whiteboard/objects/{kept['id']}", json=_box("x"), headers=resent)
+    assert answer.status_code == 423
+    answer = client.delete("/whiteboard/made/object/wb-shut", headers=resent)
+    assert answer.status_code == 423
 
 
 def test_a_scratch_items_history_outlives_an_unlock_and_is_sealed(signed_in) -> None:  # noqa: F811
@@ -108,7 +114,8 @@ def test_a_scratch_items_history_outlives_an_unlock_and_is_sealed(signed_in) -> 
     box = client.post("/whiteboard/objects", json=_box(WORDS), headers=_in(client, space)).json()
     client.put(f"/whiteboard/objects/{box['id']}", json=_box(WORDS + " again"), headers=_in(client, space))
     assert _unlock(client).status_code == 200
-    assert client.put(f"/spaces/{space}/private", json={"private": True}).status_code == 200
+    answer = client.put(f"/spaces/{space}/private", json={"private": True})
+    assert answer.status_code == 200
     client.post("/private-spaces/lock")
     assert _unlock(client).status_code == 200
     assert WORDS not in _db_text()
@@ -142,7 +149,8 @@ def test_history_from_before_a_space_was_private_reads_and_restores_while_it_is_
     moment = client.get("/whiteboard/history", headers=there).json()["moments"][0]["id"]
     assert _unlock(client).status_code == 200
     for private in (True, False):
-        assert client.put(f"/spaces/{space}/private", json={"private": private}).status_code == 200
+        answer = client.put(f"/spaces/{space}/private", json={"private": private})
+        assert answer.status_code == 200
         _unlock(client)
         shown = client.get(f"/whiteboard/history/{moment}", headers=there).json()
         assert WORDS in [o["data"]["content"] for o in shown["objects"]], (private, shown)

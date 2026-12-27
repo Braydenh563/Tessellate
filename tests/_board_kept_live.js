@@ -95,6 +95,8 @@ print(json.dumps(sorted(str(p.relative_to(sys.argv[1])) for p in pathlib.Path(sy
   await page.evaluate(() => heldFilesKeep.scope());
   //: From All, where a held change must find its own space (the read of 2026-12-27).
   await page.evaluate(() => setActiveSpace("all"));
+  //: An open form's note is on the page's list: one that is not has no space to go by, and takes the stricter lock.
+  await page.waitForFunction((ids) => ids.every((id) => allEntries.some((one) => one.id === id)), [note, inShed]);
   await show(secret);
   const shown = await page.evaluate(() => wbState);
   await show(board);

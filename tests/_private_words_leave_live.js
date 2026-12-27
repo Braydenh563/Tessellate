@@ -2,6 +2,9 @@
 // ordinary one with the server dead, and after the app was started and unlocked again with the private spaces shut.
 const { spawn } = require("child_process");
 const BASE = process.env.BASE;
+//: Every box the lock knows of, from the app's own list.
+const VAULT = require("fs").readFileSync(process.env.ROOT + "/frontend/js/vault-unlock.js", "utf8");
+const TYPED_IDS = [.../const TYPED_IDS = \[([^\]]*)\]/.exec(VAULT)[1].matchAll(/"([\w-]+)"/g)].map((one) => one[1]);
 const { boot, fillLock, PW } = require(process.env.SWEEPS + "/lib.js");
 
 let server = null;
@@ -54,7 +57,7 @@ const stop = async () => {
     box.value = `SECRETZQ ${id}`;
     box.dispatchEvent(new Event("input", { bubbles: true }));
     return true;
-  }), process.env.IDS.split(","));
+  }), TYPED_IDS);
   await wait(700);
   const stored = () => page.evaluate(() => [localStorage, sessionStorage].flatMap((store) => Object.keys(store).filter((key) => String(store.getItem(key)).includes("SECRETZQ"))));
   out.readable = await stored();

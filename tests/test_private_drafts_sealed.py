@@ -92,7 +92,8 @@ def _den(client, monkeypatch) -> dict:
 
     monkeypatch.setattr(spacelock, "opened", lambda token: token == "open")
     space = client.post("/spaces", json={"name": "Den"}).json()["id"]
-    assert client.put(f"/spaces/{space}/private", json={"private": True}, headers={"X-Auth-Token": "open"}).status_code == 200
+    answer = client.put(f"/spaces/{space}/private", json={"private": True}, headers={"X-Auth-Token": "open"})
+    assert answer.status_code == 200
     return {"X-Auth-Token": "open", "X-Workspace-ID": space}
 
 

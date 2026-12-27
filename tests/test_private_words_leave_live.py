@@ -9,14 +9,12 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import shutil
 import socket
 import sys
 from pathlib import Path
 
 import pytest
-from tests._app_js import JS_DIR
 from tests._browsers import browser_run
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,11 +30,10 @@ def measured(tmp_path_factory: pytest.TempPathFactory):
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
-    boxes = re.search(r"const TYPED_IDS = \[(.*?)\]", (JS_DIR / "vault-unlock.js").read_text(encoding="utf-8"), re.S)
     env = {
         **os.environ, "PYTHONPATH": str(ROOT / "src"), "TESSELLATE_NO_AUTO_INSTALL": "1", "TESSELLATE_DATA_DIR": str(data),
         "BASE": f"http://127.0.0.1:{port}", "PORT": str(port), "DATA": str(data), "ROOT": str(ROOT), "PYTHON": sys.executable,
-        "SWEEPS": str(ROOT / "scratchpad" / "ui-sweeps"), "SCRATCH": str(data), "IDS": ",".join(re.findall(r'"([\w-]+)"', boxes[1])),
+        "SWEEPS": str(ROOT / "scratchpad" / "ui-sweeps"), "SCRATCH": str(data),
     }
     env.setdefault("PLAYWRIGHT_BROWSERS_PATH", "/opt/pw-browsers")
     env["NODE_PATH"] = os.pathsep.join(filter(None, [env.get("NODE_PATH", ""), "/opt/node22/lib/node_modules"]))

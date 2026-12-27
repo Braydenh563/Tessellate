@@ -54,6 +54,9 @@ def test_what_a_lost_create_made_is_deleted_by_its_key(client, kind: str) -> Non
     """The board has no id for it: its answer never came."""
     made = client.post(f"/whiteboard/{kind}", json={**KINDS[kind][0], "client_key": "wb-lost"}).json()
     url = f"/whiteboard/made/{ {'objects': 'object', 'sketches': 'sketch'}[kind]}/wb-lost"
-    assert client.delete(url).status_code == 200
-    assert client.put(f"/whiteboard/{kind}/{made['id']}", json=KINDS[kind][0]).status_code == 404
-    assert client.delete(url).status_code == 404
+    answer = client.delete(url)
+    assert answer.status_code == 200
+    answer = client.put(f"/whiteboard/{kind}/{made['id']}", json=KINDS[kind][0])
+    assert answer.status_code == 404
+    answer = client.delete(url)
+    assert answer.status_code == 404
