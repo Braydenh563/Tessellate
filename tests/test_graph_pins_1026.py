@@ -28,7 +28,8 @@ def test_reset_releases_pins_and_undo_restores_them():
     body = _body(GRAPH, "graphResetToDefaults")
     assert "graphPinnedRows()" in body and "graphUnpinAllNow" in body
     assert "graphRestorePins(released)" in body  # the server's list: off-screen and document pins too
-    assert "already on its default settings" in body and "!pins.length" in body
+    # askReset says `same` when there is nothing to tick, so pins must count as a row.
+    assert "already on its default settings" in body and 'if (pins.length) items.push({ key: "pins"' in body
 
 
 def test_unpin_all_is_in_the_more_menu_and_undoable():
