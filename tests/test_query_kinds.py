@@ -347,3 +347,12 @@ def test_a_category_only_a_private_note_uses_is_neither_counted_nor_named(book, 
     book.add(empty)
     book.commit()
     assert "Spare" in query_answer.answer("list my categories", book, nb.NOW).text
+
+
+def test_a_lock_drops_the_rows_kept(book, unlocked_vault):
+    from tessellate.core import vault
+
+    query_kinds.book(book, nb.NOW)
+    assert query_kinds._BOOKS  # noqa: SLF001
+    vault.close()
+    assert not query_kinds._BOOKS  # noqa: SLF001

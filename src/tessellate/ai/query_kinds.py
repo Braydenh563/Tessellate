@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import study
 from tessellate.ai.composer_frame import note_words, short_name, stopped_title
 from tessellate.ai.reminder_private import own_space, spoken
-from tessellate.core import cjk, clock, filetypes, task_line
+from tessellate.core import cjk, clock, filetypes, task_line, vault
 from tessellate.core.database import (
     Attachment, Bookmark, Category, Conversation, Entity, EntityMention, Entry, EntryLink, EntryProperty, EntryRevision, Goal, GoalItem,
     NoteGroup, NoteGroupMember, Reminder, Space, UNCATEGORISED,
@@ -710,6 +710,8 @@ _READ = (Entry, Reminder, Document, Attachment, MediaUpload, Recording, Contact,
          ReviewCard, Entity, EntityMention, NoteGroup, NoteGroupMember, EntryRevision)
 _BOOKS: dict[tuple, tuple[tuple, Book]] = {}
 _BOOKS_MAX = 2
+#: A lock or sign-out drops the rows kept: some were read inside a private space.
+vault.ended_hooks.append(lambda _tokens: _BOOKS.clear())
 
 
 def book(session: Session, now: datetime) -> Book:
