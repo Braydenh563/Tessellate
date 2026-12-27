@@ -16,7 +16,7 @@ from tessellate.core import backup_tidy, media_gc
 from tessellate.core.database import (
     Attachment, Bookmark, Category, Contact, Conversation, Document, Goal, GoalItem, MediaUpload, Recording, Reminder, Space, impersonate_workspace,
 )
-from tessellate.entry import manager, manager_private, moving, private_space
+from tessellate.entry import manager, manager_private, moving, points_kept, private_space
 
 KINDS = {
     "document": Document, "media": MediaUpload, "attachment": Attachment, "recording": Recording,
@@ -150,12 +150,18 @@ def _move(session: Session, rows: list, space_id: str | None, said: str, keep_pr
     private = private_space.private_space_ids(session)
     left_private = {id(row) for row in rows if row.workspace_id in private}
     into = space_id in private
+    people = [row for row in rows if isinstance(row, Contact)]
+    with impersonate_workspace(session, ""):
+        points = [(row, points_kept.going(session, row, into)) for row in people]
     _put(session, rows, space_id)
     if into:
         backup_tidy.owe_scrub(session.connection())
     with impersonate_workspace(session, ""):
         _through_the_door(session, rows, left_private, into, keep_private)
         moving.log_placed(session, said, document=[r.id for r in rows if isinstance(r, Document)])
+        session.commit()
+        for row, notes in points:
+            points_kept.gone_to(session, row, notes, space_id)
         session.commit()
     if into:  # what was readable a moment ago leaves no copy in the file's free pages or its log
         manager_private.scrub_private_leftovers(session)

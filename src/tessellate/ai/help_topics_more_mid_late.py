@@ -245,7 +245,7 @@ MID_LATE_TOPICS.extend(
                 "Before you meet is one page on a person, read from your notes, events and log.\n"
                 "## What it says\n- What you owe them and what they owe you, each with Done and Undo.\n"
                 "- What is worth raising, the last time you met, and what you wrote about them since.\n"
-                "## Use it\n- Add your own points under Worth raising. They are kept in a note, To raise with that person.\n"
+                "## Use it\n- Add your own points under Worth raising. They are kept in a note, To raise with that person, which goes private, moves and joins with them.\n"
                 "- Untick what can wait, then Start meeting makes the ticked ones its agenda.\n"
                 "- Print one page puts it on paper.\n"
                 "## Where it is\n- On a contact's page, on an event with a contact in it on the Timeline, and behind Brief on a reminder that names them.\n"

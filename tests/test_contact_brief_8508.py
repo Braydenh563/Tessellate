@@ -422,3 +422,152 @@ def test_a_reminder_is_owed_the_way_it_says(client, text, side):
     _post(client, "/reminders", {"text": text, "due_at": "2026-12-23T18:00:00Z", "people": [NAME]})
     brief = _brief(client, who)
     assert {name for name in ("owe", "owed") if text in [row["text"] for row in brief[name]]} == ({side} if side else set()), brief
+
+
+# ---- whose the points are, by the contact's number (second review) ------------------------------------------------
+
+
+def _content(client, entry_id):
+    return client.get(f"/entries/{entry_id}").json()["content"]
+
+
+def _part(client, keep, joined):
+    return _post(client, f"/contacts/{keep}/part", joined["joined"])
+
+
+def test_a_private_contacts_points_are_never_shown_for_somebody_of_the_same_name(client, unlocked_vault):
+    private, other = _contact(client, "Sam Lee"), _contact(client, "Sam Lee")
+    kept = _raise(client, private, "The surprise party")
+    _post(client, f"/contacts/{private}/privacy", {"private": True})
+    assert _raised(client, other) == []
+    #: The note the app named after them goes private with them, and comes back with them.
+    assert client.get(f"/entries/{kept['entry_id']}").json()["is_private"] is True
+    _post(client, f"/contacts/{private}/privacy", {"private": False})
+    assert (_raised(client, private), _raised(client, other)) == (["The surprise party"], [])
+    assert "private with" not in _content(client, kept["entry_id"])
+
+
+def test_a_points_note_made_private_by_hand_stays_so_when_the_contact_is_made_ordinary(client, unlocked_vault):
+    who = _contact(client, "Sam Lee")
+    kept = _raise(client, who, "The surprise party")
+    assert client.post(f"/entries/{kept['entry_id']}/privacy", json={"private": True}).status_code == 200
+    for private in (True, False):
+        _post(client, f"/contacts/{who}/privacy", {"private": private})
+    assert client.get(f"/entries/{kept['entry_id']}").json()["is_private"] is True
+
+
+def test_a_contact_renamed_while_private_has_their_points_when_ordinary_again(client, unlocked_vault):
+    who = _contact(client, "Sam Lee")
+    kept = _raise(client, who, "The spring dates")
+    _post(client, f"/contacts/{who}/privacy", {"private": True})
+    assert client.patch(f"/contacts/{who}", json={"name": "Robin Vale"}).status_code == 200
+    _post(client, f"/contacts/{who}/privacy", {"private": False})
+    assert _raised(client, who) == ["The spring dates"]
+    assert "# To raise with Robin Vale" in _content(client, kept["entry_id"])
+
+
+def test_a_contact_moved_to_another_space_takes_their_points_along(client):
+    who = _contact(client, "Sam Lee")
+    _raise(client, who, "The spring dates")
+    space = _post(client, "/spaces", {"name": "Allotment"})["id"]
+    _post(client, f"/spaces/{space}/move", {"kind": "contact", "ids": [who]})
+    there = client.get(f"/contacts/{who}", headers={"X-Workspace-ID": space}).json()
+    assert [row["text"] for row in there["brief"]["raise"]] == ["The spring dates"]
+
+
+def test_a_contact_moved_into_a_private_space_takes_their_points_along(client):
+    client.headers["X-Auth-Token"] = client.post("/auth/setup", json={"password": "correct horse"}).json()["token"]
+    who, other = _contact(client, "Sam Lee"), _contact(client, "Sam Lee")
+    _raise(client, who, "The surprise party")
+    space = _post(client, "/spaces", {"name": "Shed", "is_private": True})["id"]
+    _post(client, "/private-spaces/unlock", {"secret": "correct horse"})
+    _post(client, f"/spaces/{space}/move", {"kind": "contact", "ids": [who]})
+    assert _raised(client, other) == []
+    _post(client, "/private-spaces/lock", {})
+    assert "surprise party" not in client.get("/entries").text
+    _post(client, "/private-spaces/unlock", {"secret": "correct horse"})
+    moved = client.post("/spaces/default/move", json={"kind": "contact", "ids": [who], "keep_private": False}, headers={"X-Workspace-ID": space})
+    assert moved.json()["moved"] == 1
+    assert (_raised(client, who), _raised(client, other)) == (["The surprise party"], [])
+
+
+@pytest.mark.parametrize("for_good", [False, True])
+def test_a_deleted_contacts_points_go_to_nobody_else_of_that_name(client, for_good):
+    one, other = _contact(client, "Sam Lee"), _contact(client, "Sam Lee")
+    _raise(client, one, "The spring dates")
+    client.delete(f"/contacts/{one}")
+    if for_good:
+        assert client.delete(f"/contacts/{one}/purge").status_code in (200, 204, 404)
+    assert _raised(client, other) == []
+    assert _raised(client, _contact(client, "Sam Lee")) == []
+
+
+def test_a_join_brings_the_points_to_the_one_kept_and_to_nobody_else(client):
+    third, keep, gone = (_contact(client, "Sam Lee") for _ in range(3))
+    _raise(client, gone, "The spring dates")
+    joined = _post(client, f"/contacts/{keep}/join", {"other_id": gone})
+    assert (_raised(client, keep), _raised(client, third)) == (["The spring dates"], [])
+    _part(client, keep, joined)
+    assert (_raised(client, keep), _raised(client, third), _raised(client, gone)) == ([], [], ["The spring dates"])
+
+
+def test_a_joined_contacts_points_stay_when_the_one_kept_is_renamed_and_the_old_name_is_used_again(client):
+    keep, gone = _contact(client), _contact(client, "Bee")
+    _raise(client, gone, "The spring dates")
+    _post(client, f"/contacts/{keep}/join", {"other_id": gone})
+    client.patch(f"/contacts/{keep}", json={"name": "Beatriz Vale"})
+    assert _raised(client, _contact(client, "Bee")) == []
+    assert _raised(client, keep) == ["The spring dates"]
+
+
+def test_undo_of_a_join_leaves_each_their_own_points_with_one_added_in_between(client):
+    keep, gone = _contact(client, "Sam Lee"), _contact(client, "Sam Leigh")
+    _raise(client, gone, "The spring dates")
+    joined = _post(client, f"/contacts/{keep}/join", {"other_id": gone})
+    _raise(client, keep, "Who has the key?")
+    assert sorted(_raised(client, keep)) == ["The spring dates", "Who has the key?"]
+    _part(client, keep, joined)
+    assert (_raised(client, keep), _raised(client, gone)) == (["Who has the key?"], ["The spring dates"])
+
+
+def test_two_joins_in_a_row_part_one_at_a_time(client):
+    one, two, three = (_contact(client, name) for name in ("Sam Lee", "Sam Leigh", "Sam Lea"))
+    _raise(client, three, "The spring dates")
+    first = _post(client, f"/contacts/{two}/join", {"other_id": three})
+    second = _post(client, f"/contacts/{one}/join", {"other_id": two})
+    assert _raised(client, one) == ["The spring dates"]
+    _part(client, one, second)
+    assert (_raised(client, one), _raised(client, two)) == ([], ["The spring dates"])
+    _part(client, two, first)
+    assert (_raised(client, two), _raised(client, three)) == ([], ["The spring dates"])
+
+
+def _write(client, entry_id, content):
+    assert client.put(f"/entries/{entry_id}", json={"content": content}).status_code == 200
+
+
+def test_a_point_left_in_a_note_without_its_title_is_never_binned_with_another(client):
+    who = _contact(client)
+    first = _raise(client, who, "one")
+    _raise(client, who, "two")
+    _write(client, first["entry_id"], _content(client, first["entry_id"]).replace(f"# To raise with {NAME}\n", ""))
+    assert _take_off(client, who, first).json()["deleted"] is False
+    assert _raised(client, who) == ["two"]
+
+
+def test_the_last_point_leaves_a_note_with_words_of_your_own(client):
+    who = _contact(client)
+    first = _raise(client, who, "one")
+    _write(client, first["entry_id"], _content(client, first["entry_id"]).replace(f"# To raise with {NAME}", "# Sunday lunch"))
+    assert _take_off(client, who, first).json()["deleted"] is False
+    assert "# Sunday lunch" in _content(client, first["entry_id"])
+
+
+def test_the_last_point_put_back_is_in_the_same_note(client):
+    who = _contact(client)
+    first = _raise(client, who, "one")
+    gone = _take_off(client, who, first).json()
+    assert gone["deleted"] is True and _raised(client, who) == []
+    back = _post(client, f"/contacts/{who}/raise", {"text": gone["text"], "line": gone["line"], "entry_id": gone["entry_id"]})
+    assert back["entry_id"] == first["entry_id"] and back["added"] is True
+    assert _raised(client, who) == ["one"]

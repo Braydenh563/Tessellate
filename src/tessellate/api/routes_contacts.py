@@ -65,6 +65,8 @@ class PointIn(BaseModel):
     text: str = Field(min_length=1, max_length=20_000, pattern=r"\S")
     #: The line of the note it stood on, for one put back.
     line: int | None = Field(default=None, ge=0)
+    #: The note that went to the bin with it, its last point: it comes back rather than a new one.
+    entry_id: int | None = None
 
 
 class PointGoneIn(BaseModel):
@@ -240,7 +242,10 @@ def contacts_named(body: NamedIn, session: Session = Depends(get_session)) -> di
 def join_contact(contact_id: int, body: JoinIn, session: Session = Depends(get_session)) -> dict:
     """Bring another contact into this one. `joined` is what `/part` needs to undo it."""
     keep = contacts.get(session, contact_id)
-    joined = contact_join.join(session, keep, contacts.get(session, body.other_id))
+    other = contacts.get(session, body.other_id)
+    points = points_kept.of(session, other)
+    joined = contact_join.join(session, keep, other)
+    points_kept.joined(session, points, keep)
     session.commit()
     return {**people.page(session, keep), "joined": joined.model_dump(mode="json")}
 
@@ -248,7 +253,7 @@ def join_contact(contact_id: int, body: JoinIn, session: Session = Depends(get_s
 @router.post("/{contact_id}/part")
 def part_contact(contact_id: int, body: contact_join.Joined, session: Session = Depends(get_session)) -> dict:
     keep = contacts.get(session, contact_id)
-    contact_join.part(session, keep, body)
+    points_kept.parted(session, keep, contact_join.part(session, keep, body))
     session.commit()
     return people.page(session, keep)
 
@@ -281,7 +286,7 @@ def get_contact(contact_id: int, session: Session = Depends(get_session)) -> dic
 @router.post("/{contact_id}/raise", status_code=201)
 def add_point(contact_id: int, body: PointIn, session: Session = Depends(get_session)) -> dict:
     """A point of your own to bring up with them, a line of the note "To raise with <name>"."""
-    return contact_brief.add_point(session, contacts.get(session, contact_id), body.text, body.line)
+    return contact_brief.add_point(session, contacts.get(session, contact_id), body.text, body.line, body.entry_id)
 
 
 @router.delete("/{contact_id}/raise")
@@ -319,7 +324,13 @@ def contact_wiki_rename(contact_id: int, body: WikiRenameIn, session: Session = 
 
 @router.post("/{contact_id}/privacy")
 def set_privacy(contact_id: int, body: PrivacyIn, session: Session = Depends(get_session)) -> dict:
-    contact = contacts.set_private(session, contacts.get(session, contact_id), body.private)
+    contact = contacts.get(session, contact_id)
+    points = points_kept.of(session, contact)
+    contacts.set_private(session, contact, body.private)
+    if body.private:
+        points_kept.shut(session, points)
+    else:
+        points_kept.opened(session, contact)
     session.commit()
     if body.private:
         manager_private.scrub_private_leftovers(session)  # no plain name left in the file or its log

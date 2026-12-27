@@ -24,7 +24,7 @@ from tessellate.core.database import Entry
 from tessellate.entry import editing, meeting_people, meetings, people, people_names, points_kept, properties
 from tessellate.entry.manager_text import bare_line, join_blocks
 from tessellate.entry.schemas import EntryCreate, EntryUpdate
-from tessellate.repo import contacts
+from tessellate.repo import contacts, content
 
 #: Rows of each on the page: a glance on the way in, not a report.
 MOST_OWED = 12
@@ -285,12 +285,6 @@ def _known(names: Collection[str]) -> frozenset[str]:
     return frozenset(filter(None, map(promises_read.who_key, names)))
 
 
-def _kept(session: Session, directory: people.Directory, contact_id: int) -> tuple[set[int], list[Entry]]:
-    """The notes kept for anybody, and the ones that are for them."""
-    kept = points_kept.every(session, directory)
-    return set(kept), [note for note, person in kept.values() if person and person.contact == contact_id]
-
-
 def brief(session: Session, page: dict) -> dict:
     """`page` with its `brief`; nothing in it for a locked contact."""
     empty = {"next": None, "last": None, "meeting": None, "owe": [], "owed": [], "raise": [], "lately": [], "keeps": False}
@@ -300,12 +294,14 @@ def brief(session: Session, page: dict) -> dict:
     directory = people.known(session)
     others = _others(directory, contact.id)
     now, who = config.loaded_user_now(), _Who(page, others)
-    kept, own = _kept(session, directory, contact.id)
+    #: The notes kept for anybody, and the ones that are for them.
+    kept = points_kept.every(session)
+    own = points_kept.theirs(kept, directory, contact.id)
     notes = [note for note in people.notes_naming(session, contact) if note.id not in kept][:NOTES_READ]
     events, met = contacts.events_with(session, contact), _meetings(session, page)
     last, meeting = _last(page, events, met, now)
     owe, owed = _owed(page, events, met, who, now, _known(others))
-    told = {m.id for m in met} | kept
+    told = {m.id for m in met} | set(kept)
     return {**page, "brief": {
         "next": _next(events, met, now), "last": last, "meeting": meeting, "owe": owe, "owed": owed,
         "raise": _raise(notes, own, met, owe, who, now),
@@ -317,17 +313,36 @@ def brief(session: Session, page: dict) -> dict:
 # ---- a point of your own ---------------------------------------------------------------------------------------
 
 
-def add_point(session: Session, contact: contacts.Contact, text: str, line_at: int | None = None) -> dict:
+def _put_back(session: Session, contact: contacts.Contact, entry_id: int | None, line: str) -> dict | None:
+    """The note that went to the bin with its last point, as it was: its own number, title and properties."""
+    row = session.get(Entry, entry_id) if entry_id is not None else None
+    if row is None or not row.is_deleted or row.is_private:
+        return None
+    content.restore(session, "note", row.id)
+    own = [note for note in points_kept.of(session, contact) if note.id == entry_id]
+    point = next((p for p in points_kept.points(own) if _key(p.text) == _key(line)), None)
+    if point is None:  # no longer theirs, or it does not hold the line: it stays in the bin
+        session.rollback()
+        return None
+    session.commit()
+    return {"entry_id": entry_id, "text": point.raw, "title": contacts.title_of(point.entry), "added": True}
+
+
+def add_point(session: Session, contact: contacts.Contact, text: str, line_at: int | None = None, binned: int | None = None) -> dict:
     """One more line of the note kept for them, made with its first; `added` is False for one waiting there already.
-    `line_at` puts back a line where it was (Undo)."""
+    `line_at` puts back a line where it was, and `binned` the note that went with it (Undo)."""
     if people.hidden(session, contact):
         raise HTTPException(status_code=422, detail="A private contact's name is never written into a note, so nothing was added.")
     line = " ".join(text.split())
-    own = points_kept.of(session, contact)
-    if not own:
+    if back := _put_back(session, contact, binned, line):
+        return back
+    kept = points_kept.of(session, contact)
+    there = next((p for p in _waiting(kept, _meetings(session, {"id": contact.id})) if _key(p.text) == _key(line)), None) if kept else None
+    #: One that came with a join is the other contact's, and goes back with them.
+    own = [note for note in kept if not points_kept.came_with_a_join(note)]
+    if there is None and not own:
         made = routes_entries.create_entry(EntryCreate(content=points_kept.new(contact, line)), session)
         return {"entry_id": made.id, "text": line, "title": points_kept.TITLE + contact.name, "added": True}
-    there = next((p for p in _waiting(own, _meetings(session, {"id": contact.id})) if _key(p.text) == _key(line)), None)
     note = there.entry if there else own[0]
     if there is None:
         points_kept.add(session, note, line, line_at)

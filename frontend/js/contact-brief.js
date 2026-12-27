@@ -174,7 +174,8 @@
   async function keepPoint(page, text) {
     let made = null;
     const add = async () => {
-      made = await point(page.id, "POST", { text });
+      //: Once undone, the note that went with its only point comes back rather than a new one.
+      made = await point(page.id, "POST", { text, entry_id: made?.entry_id });
       await refresh(page.id);
     };
     const drop = async () => {
@@ -194,7 +195,7 @@
       await refresh(page.id);
     };
     const add = async () => {
-      ({ entry_id } = await point(page.id, "POST", { text, line }));
+      ({ entry_id } = await point(page.id, "POST", { text, line, entry_id }));
       await refresh(page.id);
     };
     try {
