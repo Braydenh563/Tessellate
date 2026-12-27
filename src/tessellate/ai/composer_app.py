@@ -12,7 +12,7 @@ from functools import lru_cache
 _FORMS = tuple(re.compile(p, re.I) for p in (
     r"^(?:so |ok |hey |please )*(?:how (?:do|can|would|should|to)(?: (?:i|you|we|u))?|where (?:do|can) (?:i|you|we)|where (?:is|are)|is there (?:a|any) way to) (?P<x>.+)$",
     r"^what(?:'?s| is| are) (?:the |a |an )?(?P<x>[\w &-]+?) (?:for|used for|good for)$",
-    r"^what (?:does|do|can) (?:the |a |an )?(?P<x>[\w &-]+?) (?:do|for me)$",
+    r"^what (?:does|do|can) (?!i\b|we\b)(?:the |a |an )?(?P<x>[\w &-]+?) (?:do|for me)$",
     r"^(?:can|could) (?:i|we) (?P<x>.+)$",
     r"^(?:can|could|do) (?:you|u) (?P<x>(?:back ?up|read(?! my (?:mind|thoughts|palm|lips))|open|export|import|sync|store|keep|print|translate|record|transcribe|encrypt|scan|recogni[sz]e) .+)$",
     r"^(?:does|do|will|is|are) (?P<x>(?:this|it|the app|tessellate|my (?:data|notes|stuff))\b.*)$",
