@@ -26,9 +26,11 @@ def _run(steps: str) -> dict:
     source = documents_text()
     heads = (
         "function docKeptDrafts() {",
+        "function docThisWindow() {",
+        "function adoptKeptDocEdit(id) {",
         "function docStoreDrafts(all, kept) {",
         "function keepDocEditLocally() {",
-        "function forgetDocEditLocally(id) {",
+        "function forgetDocEditLocally(id, landed) {",
         "function markDocDirty() {",
         "function offerKeptDocEdit(doc) {",
     )
