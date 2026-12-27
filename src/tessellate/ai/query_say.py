@@ -150,10 +150,11 @@ class _Teller:
     def cells(self, row: dict) -> list[str]:
         """What is said of a thing in a list, after its name."""
         beside = [key for key in self.plan.beside if key in self.fields]
-        keys = [*beside, *(key for key in self._said_of_each() if key not in beside)][: 3 + len(self.plan.tells) + len(beside)]
+        keys = [*beside, *(key for key in self._said_of_each() if key not in beside)]
         cells = [self._told(row, key) if key in beside else _cell(row, self.fields[key], self.today, counts=key == self.plan.sort)
                  for key in keys if key in self.fields]
-        return [said for said in dict.fromkeys(cells) if said]
+        #: Cut after the empty ones go, so one with nothing to say takes no place ("low priority" on a finished reminder).
+        return [said for said in dict.fromkeys(cells) if said][: 3 + len(self.plan.tells) + len(beside)]
 
     def _said_of_each(self) -> list[str]:
         """The fields a line may say, the ones the question turned on first."""
@@ -394,12 +395,13 @@ class _Teller:
 
     def _columns_with_something(self, rows: list[dict]) -> list[str]:
         first = [self.plan.sort] if self.plan.sort else []
-        return [key for key in dict.fromkeys([*first, *self.kind.shows]) if key in self.fields and any(self.under(row, key) for row in rows)][:2]
+        return [key for key in dict.fromkeys([*first, *(self.kind.tabled or self.kind.shows)]) if key in self.fields and any(self.under(row, key) for row in rows)][:2]
 
     def table(self, rows: list[dict]) -> str:
         """The rows under the columns asked for, or the two a list of these says first."""
         keys = [key for key in self.plan.table if key in self.fields and key not in ("title", "name")] or self._columns_with_something(rows)
-        head = [self.kind.one.capitalize(), *("Due" if key == "due_at" else self.fields[key].called[0].capitalize() for key in keys)]
+        named = {"due_at": "Due", "file_type": "Type", **({"updated_at": "Edited"} if self.plan.kind == "document" else {})}
+        head = [self.kind.one.capitalize(), *(named.get(key) or self.fields[key].called[0].capitalize() for key in keys)]
         cells = [[self.name(row), *(self.under(row, key) for key in keys)] for row in rows]
         return "\n".join("| " + " | ".join(cell.replace("|", "\\|") for cell in line) + " |" for line in (head, ["---"] * len(head), *cells))
 

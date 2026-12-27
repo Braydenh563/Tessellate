@@ -88,6 +88,8 @@ class Kind:
     """What an empty one has none of."""
     shows: tuple[str, ...] = ()
     """The fields a list says of each, in order, where it has them."""
+    tabled: tuple[str, ...] = ()
+    """A table's columns, where they are not those."""
 
 
 #: What a column is called beside its own name, first how an answer says it.
@@ -652,7 +654,7 @@ _KINDS = [
          parts=(Part("checklist", "checklists", ("checklists", "checklist", "tick lists", "tick list"), "checklist", True),)),
     Kind("reminder", Reminder, "reminder", "reminders", ("reminders", "reminder", "to dos", "todos"), _reminders, when="due_at", shows=("due_at", "recurring", "priority", "location"),
          worked=(_NOTE, _ON_DOCUMENT, _SPACE, _of("status:text", "status", "state")), parts=(Part("event", "events", ("events", "event", "appointments", "appointment", "meetings"), "kind", "event"),)),
-    Kind("document", Document, "document", "documents", ("documents", "document", "docs", "doc"), _documents, size="words", holds="words", shows=("words", "category", "created_at"),
+    Kind("document", Document, "document", "documents", ("documents", "document", "docs", "doc"), _documents, size="words", holds="words", shows=("words", "category", "created_at"), tabled=("file_type", "updated_at"),
          worked=(_TITLE, _TAGS, _CATEGORY, _SPACE, _WORDS), parts=(Part("code file", "code files", ("code files", "code file", "scripts", "script"), "code", True),)),
     Kind("board", Entry, "board", "boards", ("boards", "board"), _boards, size="things", holds="things", shows=("type", "things", "created_at"),
          worked=(_TITLE, _TAGS, _CATEGORY, _SPACE, _of("cards", "cards", "card"), _of("things:number", "items", "item", "things on it", "things"), _of("type:text", "kind", "type")),

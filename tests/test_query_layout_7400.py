@@ -95,3 +95,12 @@ def test_rows_skipped_with_no_count_are_left_out(say, what):
 def test_skipping_past_the_end_says_so(say):
     said = say("skip the first 500 reminders")
     assert "none" in said.lower() and "\n- " not in said, said
+
+
+def test_a_table_of_documents_says_type_and_when_edited(say):
+    assert _header(say("documents as a table")) == "| Document | Type | Edited |"
+
+
+def test_a_finished_reminder_keeps_its_priority_in_its_line(say):
+    said = say("done reminders")
+    assert "Book the Lisbon flights" in said and "high priority" in said, said
