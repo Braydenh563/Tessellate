@@ -53,7 +53,8 @@
 #timeline-aside .timeline-row-actions {
   margin: var(--space-3) 0;
 }
-#timeline-aside :is(.note-again-name, .timeline-row-mark:empty) {
+#timeline-aside .note-again-name,
+#timeline-aside .timeline-row-mark:empty {
   display: none;
 }
 .page-aside-item > summary {

@@ -474,11 +474,11 @@
     // scrollTop 0, which is the days ahead, not Today (INBOX 1733).
     //: In the task after the next frame: a year of rows takes longer to build than the pressed segment to draw, and
     //: one task for both held the press back (measured 264 to 656 ms at 4x CPU). The last press is the one painted.
-    requestAnimationFrame(() => setTimeout(() => {
+    afterFrames(() => setTimeout(() => {
       if (mode !== timelineViewMode()) return;
       paintTimeline();
       if (mode === "feed" || mode === "table") timelineScrollToToday();
-    }));
+    }), 1);
   }
 
   //: Today's section at the top of the feed's window, the days ahead above it

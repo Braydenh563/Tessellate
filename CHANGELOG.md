@@ -11,7 +11,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Timeline: the first page is quicker in a big notebook: at 5,000 notes naming three days each, 76 ms, from 132.
 - Timeline calendar: a month or year you step to opens its week or day on today, or on the first day that holds something, not on last month's day number.
 - Timeline: Feed, Table and Calendar answer a press at once in a big notebook (at 2,000 notes on a slow computer, 72 to 96 ms from 264 to 656), and "/" goes to the Timeline's own search.
-- Timeline: "Any year" and the calendar's month are quiet until used, the calendar's bar is the day strip's height, the table's Title stands over the titles, and the drag handle no longer covers a row's date.
+- Timeline: "Any year" is quiet until used, the calendar's bar is the day strip's height, the table's Title stands over the titles, and the drag handle no longer covers a row's date.
 - Timeline on a wide window: the day beside the feed says each name once, with its buttons in line with the words.
 - Timeline calendar on a phone: the count is the month's own, and "To fit in" starts folded so the picked day's items show first.
 - Where the system asks for less motion, the mark under a pressed segment moves without sliding, in every bar.

@@ -552,10 +552,6 @@
   font-size: inherit;
   font-weight: inherit;
 }
-/* Quiet at rest like the day strip's month: a filled name read as the one thing pressed. */
-.timeline-cal-title > .ghost.small.timeline-cal-titlebtn:not(:hover, :focus-visible, [aria-expanded="true"]) {
-  background: none;
-}
 .timeline-cal-week .ghost.small.timeline-cal-dayhead {
   justify-content: center;
   border-color: transparent;

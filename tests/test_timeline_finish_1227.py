@@ -1,4 +1,6 @@
-"""The Timeline read as one page (owner, 2026-12-27): a view press answered at once, one height for the two heads, one
+"""Source text: most of this is CSS and drawing that only a browser renders; the press and the motion scale run in node.
+
+The Timeline read as one page (owner, 2026-12-27): a view press answered at once, one height for the two heads, one
 place each name is said.
 
 The press runs the real handler in node over a hand-turned frame and task queue. The rest is what only a browser
@@ -36,7 +38,7 @@ const syncTimelineViewSeg = () => said.push("seg " + mode);
 const recordTabVisit = () => {};
 const paintTimeline = () => said.push("paint " + mode);
 const timelineScrollToToday = () => said.push("today " + mode);
-const requestAnimationFrame = (fn) => tasks.push(fn);
+const afterFrames = (fn) => tasks.push(fn);
 const setTimeout = (fn) => tasks.push(fn);
 const press = (view) => onTimelineViewPress({ target: { closest: () => ({ dataset: { timelineView: view } }) } });
 """
@@ -76,11 +78,10 @@ def test_the_calendars_head_is_the_day_strips_height_and_the_month_uses_the_room
     assert css.count("(100dvh - 15.75rem)") == 2
 
 
-def test_the_names_at_rest_are_quiet_in_both_heads():
-    """"Any year" and the calendar's month were filled at rest, as a pressed control is."""
+def test_any_year_is_quiet_beside_its_month():
+    """It was filled and ringed at rest, as a pressed control is, beside a month that is not."""
     strip = _css("06-timeline-dialogs.css")
-    assert re.search(r'daystrip-head \.select-shell > \.select-opener:not\(:hover, \[aria-expanded="true"\]\) \{\s*background: none;', strip)
-    assert re.search(r'timeline-cal-titlebtn:not\(:hover, :focus-visible, \[aria-expanded="true"\]\) \{\s*background: none;', _css("timeline-calendar-lazy.css"))
+    assert re.search(r'daystrip-head \.select-shell > \.select-opener \{\s*background: none;\s*box-shadow: none;', strip)
 
 
 def test_the_title_head_stands_over_the_titles():
@@ -93,13 +94,13 @@ def test_the_day_beside_the_feed_says_a_name_once():
     """The item's line, the run's strip and the note's first line each said it; the buttons hung 13 px left of the words."""
     assert ".page-aside-item" in _js("timeline-detail.js").split("function dropSaidTitle", 1)[1][:400]
     css = _css("page-aside-lazy.css")
-    assert re.search(r"#timeline-aside :is\(\.note-again-name, \.timeline-row-mark:empty\) \{\s*display: none;", css)
+    assert re.search(r"#timeline-aside \.note-again-name,\s*#timeline-aside \.timeline-row-mark:empty \{\s*display: none;", css)
     assert re.search(r"#timeline-aside \.timeline-row-actions \{\s*margin: var\(--space-3\) 0;", css)
 
 
 def test_the_drag_grip_ends_before_a_table_rows_date():
     """1920: the grip was 62 to 86 and the date began at 82."""
-    grip = _js("obj-drag.js").split("function show(next)", 1)[1][:1200]
+    grip = _js("obj-drag.js").split("function objGripLeft(", 1)[1][:500]
     assert 'next.matches(".timeline-trow")' in grip and "cell ? 8 - grip.offsetWidth : 2" in grip
 
 
