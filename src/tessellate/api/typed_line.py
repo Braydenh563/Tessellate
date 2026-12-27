@@ -35,10 +35,12 @@ AS_SPELT = [frozenset]
 NAMES = [frozenset]
 #: Words in quotes, a link's or in code are given letter by letter.
 _GIVEN = re.compile(r"“[^“”]*”|\"[^\"]*\"|\[\[[^\[\]]*\]\]")
-#: A name being given to something: "add the tag blindtest" makes that tag, not the word it is one letter from.
+#: A name being given to something: "add the tag blindtest" makes that tag, not the word it is one letter from. And
+#: whoever a message is for: "text rhys asking if he can come" goes to Rhys, whom no note need name, never to "rays".
 _NAMED = re.compile(
     r"\b(?:add|put|give|create|make|start|new|apply)\b[^.?!]{0,30}?\b(?:tags?|category|space)\s+(?:(?:called|named)\s+)?(?P<made>\w+)"
-    r"|\b(?:tag|label|rename)\b[^.?!]*?\b(?:as|with|to)\s+(?P<given>\w+)\s*[.!]?$",
+    r"|\b(?:tag|label|rename)\b[^.?!]*?\b(?:as|with|to)\s+(?P<given>\w+)\s*[.!]?$"
+    r"|\b(?:text|sms|whatsapp|message|email|letter|note|reply|respond|write|tell|ask|remind)(?:\s+back)?(?:\s+(?:to|for))?\s+(?P<whom>[a-z]\w+)\s+(?:asking|saying|telling|thanking|to\s+(?:say|ask|tell|thank)|that|if|whether|about)\b",
     re.I,
 )
 _WORD = re.compile(r"[^\W\d_]{3,}")
@@ -70,7 +72,7 @@ def _plain(text: str) -> bool:
 def _as_written(session: Session, text: str) -> set[str]:
     """The words that stand as they are: those in quotation marks, those the built-in reference uses ("isa", "mac"), and those the notebook itself spells so."""
     given = {w.lower() for quoted in _GIVEN.findall(text) for w in re.findall(r"[^\W\d_]+", quoted)}
-    given |= {w for m in _NAMED.finditer(text) for w in [(m["made"] or m["given"]).lower()] if w not in _JOINS}
+    given |= {w for m in _NAMED.finditer(text) for w in [next(filter(None, m.groups())).lower()] if w not in _JOINS}
     slang = (question_noise.SLANG, question_noise.SOCIAL)
     unread = {w for w in re.findall(r"[^\W\d_]{2,}", text.lower()) if not (any(w in table for table in slang) or spelling.is_word(w))}
     given |= spelling.NAMED & set(re.findall(r"[a-z]{3,}", text.lower()))  # "a mac" is no slip for the map in a title

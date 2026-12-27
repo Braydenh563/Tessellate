@@ -79,6 +79,18 @@ def test_a_message_to_a_person_is_written_whatever_notes_name_them(client, ask, 
     assert said.startswith(greeting) and says in said and "[name]" not in said
 
 
+@pytest.mark.parametrize("ask", ["text rhys asking if he can come wed about the tap", "write a text to rhys asking if he can come on wednesday"])
+def test_a_message_goes_to_a_name_no_note_has(client, ask):
+    """In the app "rhys" was read as "rays" unless a note named him."""
+    said = _talk(client, [NIA], ask)
+    assert "Hi Rhys," in said and "ays" not in said.replace("days", "")
+
+
+def test_a_slip_in_a_message_is_still_put_right(client):
+    said = _talk(client, [NIA], "write a mesage to my neigbour asking about the fence")
+    assert "neighbour" in said.lower() and "neigbour" not in said
+
+
 def test_a_groan_before_a_feeling_is_answered_as_the_feeling():
     assert question_noise.social_kind("ugh im so tired") == "emotion" and question_noise.social_kind("ugh") == "frustrated"
 
