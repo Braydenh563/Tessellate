@@ -218,7 +218,36 @@ def _whose(question: str) -> tuple[str, str]:
     return ("", "") if not thing or _PICKS.search(thing) or named["before"] and _PICKS.search(named["before"]) else (thing, named["label"].lower())
 
 
-def _unnamed(session: Session, words: ask_claim.Words, question: str) -> tuple[str, None, str] | None:
+#: Words one note and one question use for the same thing.
+_SAME_THING = (
+    ("thesis", "dissertation"), ("holiday", "vacation", "trip"), ("site", "website"), ("revamp", "redesign", "overhaul", "refresh", "rebuild"),
+    ("flat", "apartment"), ("talk", "presentation"), ("assignment", "coursework", "essay"), ("car", "vehicle"), ("move", "relocation"),
+)
+#: How a line gives each label without its word: "hand in by 3 May" is a deadline.
+_CUES = {"deadline": r"deadline|due|hand(?:ed)? in by|submit(?:ted)? by|submission", "due date": r"due|hand(?:ed)? in by|submit(?:ted)? by|deadline", "budget": r"budget"}
+
+
+def _kin(word: str, words: ask_claim.Words) -> set[str]:
+    """The stems of the word and of what else it is called."""
+    return {stem for group in _SAME_THING if any(word in words(g) for g in group) for g in group for stem in words(g)} | {word}
+
+
+def _near(session: Session, words: ask_claim.Words, wanted: list[str], label: str) -> tuple[int, str, str, str] | None:
+    """(note id, content, the line, the note's word for the thing) of the line that gives the label for something called
+    nearly the same; the one that shares most of the asked words."""
+    cue = re.compile(rf"\b(?:{_CUES[label]})\b", re.I)
+    best = None
+    for note_id, content, title, sentences in ask_claim.notes(session, words):
+        for line in sentences:
+            said = set(words(line)) | set(title)
+            hits = [w for w in wanted if _kin(w, words) & said]
+            if hits and cue.search(line) and (best is None or len(hits) > best[0]):
+                theirs = next((t for t in re.findall(r"[\w'’-]+", line) if any(set(words(t)) & (_kin(w, words) - {w}) for w in hits)), "")
+                best = (len(hits), note_id, content, line, theirs)
+    return best[1:] if best else None
+
+
+def _unnamed(session: Session, words: ask_claim.Words, question: str, now: datetime) -> tuple[str, int | None, str] | None:
     """"When is the harbor deadline" where no note says harbor: said so, or the reader after this one gives another project's day.
     A word close to one a note has ("orchrd") is a slip, and is left to the readers that mend it."""
     from tessellate.repo import visible_notes
@@ -230,6 +259,11 @@ def _unnamed(session: Session, words: ask_claim.Words, question: str) -> tuple[s
     held = {w for row in visible_notes.texts(session) for w in words(f"{row.content or ''} {row.tags or ''}")}
     if any(ask_claim.same(w, held) or get_close_matches(w, held, 1, 0.75) for w in wanted):
         return None
+    if near := _near(session, words, wanted, label):
+        note_id, content, line, theirs = near
+        days = _how_far(Asked("when", "", ()), line, now) if label != "budget" else ""
+        lead = f"Your notes do not mention {thing}. The nearest is {theirs.lower() or 'this'}{days}"
+        return f"{lead}: {ask_focus.quoted(line)}, {ask_focus._cited(note_id, content)}.", note_id, thing  # noqa: SLF001
     return f"No note mentions {thing}, so your notes give no {label} for it.", None, thing
 
 
@@ -240,7 +274,7 @@ def said(session: Session, question: str, now: datetime, words: ask_claim.Words)
         return None
     facts = sorted(_facts(session, words, asked), key=lambda f: -f.rank)
     if not facts:
-        return _unnamed(session, words, question)
+        return _unnamed(session, words, question, now)
     if len({f.value for f in facts if f.rank == facts[0].rank}) > 1:
         return None
     best = facts[0]

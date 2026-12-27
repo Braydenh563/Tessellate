@@ -127,3 +127,4 @@ claude/w-roam-sonnet16-1227 14050
 claude/w-reds5-1227 14100
 claude/w-roam-sonnet15-1227 12650
 claude/w-reds6-1226 14150
+agent/money-1227 14200

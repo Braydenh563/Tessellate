@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat with no model, money and deadlines: a list under a heading ("Insurance: car 45 a month, home 12 a month") is added up whole, a price that went up, will go up or was cancelled is said as it stands today, "thesis", "holiday" or "site" finds the note that says dissertation, vacation or website, and a debt to someone no note names is said to be unrecorded.
 - Chat with no model: "when is Christmas" gives the day, "recap my career notes" no longer reads "recap" as part of the subject, a note that is only its title no longer leaves a colon hanging in a list, and "how do I add a caption" or "how do table numbers work" reach the Guide.
 
 - Fixed: one part of the app failing to load no longer refuses your saves as if the server were gone.

@@ -9,9 +9,11 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
+from datetime import date, datetime
 from typing import NamedTuple
 
 from tessellate.ai import recognise
+from tessellate.core import calendar_words
 from tessellate.core.lazyre import lazy_compile
 
 PER = lazy_compile(r"\s*(?:/|(?:a|per|each|every)\s+)(?P<per>day|week|fortnight|month|quarter|year|time|session|visit|lesson|class)\b", re.I)
@@ -47,7 +49,7 @@ _AFTER = lazy_compile(
     r"(?=\s+(?:it|this|that|them|in|on|at|last|from|since|now|then|already|yesterday|today)\b|\s*(?:$|[).;,]))[^,;.)]*\)?", re.I)
 #: What a clause says is to be done with the thing, or how its price moved: no part of its name.
 _NOT_NAME = lazy_compile(
-    r"^.*\b(?:cancel(?:ling)?|stop(?:ping)?|drop(?:ping)?|quit(?:ting)?|get(?:ting)? rid of|giv(?:e|ing) up)\s+(?=\w)"
+    r"\s+renews?\b.*$|^.*\b(?:cancel(?:ling)?|stop(?:ping)?|drop(?:ping)?|quit(?:ting)?|get(?:ting)? rid of|giv(?:e|ing) up)\s+(?=\w)"
     r"|\s+(?:(?:has|have) )?(?:dropped|went (?:up|down)|gone (?:up|down)|rose|risen|fell|fallen|increased|used to (?:be|cost)|is now|now)(?: (?:to|at))?\s*$", re.I)
 _ONLY_POINTS = lazy_compile(r"(?:\b(?:it|that|this|which|they|then|now|at|for)\b|\W)*", re.I)
 
@@ -162,3 +164,165 @@ def _listed(text: str, first: Amount, asked: Callable[[str], bool] | None) -> li
         more.append(_amount(text, (m.start("sign"), m.end(), m["sign"] or first.sign, float(m["n"])), per, m.start("name")))
         at = _tail(text, m.end())[1]
     return more
+
+
+#: "Insurance: car 45 a month, home 12 a month": what the list is of, said once before its parts.
+_HEAD = re.compile(r"^[-*#\s]*(?P<head>[A-Za-z][\w &'’/-]{1,30}?)\s*:\s")
+#: A price that moved: the newer words about the same thing take the older ones' place.
+_MOVED = lazy_compile(r"\b(?:now|went (?:up|down)|gone (?:up|down)|rose|risen|fell|fallen|increased|decreased|raised|dropped to|put up)\b", re.I)
+#: A price that will move: "broadband going up to 34 in September".
+_COMING = lazy_compile(
+    r"^[-*\s]*(?:(?:my|the|our)\s+)?(?P<name>[\w'’+ -]{2,40}?)(?:\s+(?:is|are))?\s+(?:going (?:up|down)|goes (?:up|down)|rising|increasing|dropping|changing"
+    r"|will (?:go (?:up|down)|rise|increase|drop|fall|be))(?:\s+to)?\s+(?P<sign>[$£€¥]?)(?P<n>\d{1,6}(?:\.\d{2})?)\b(?P<rest>[^.;]*)", re.I)
+#: The words after "cancelled" that are the thing's name, and no more: "cancelled the Disney trip" gives up no "Disney".
+_IN_MONTH = re.compile(rf"\b(?:in|from|as of)\s+(?P<month>{calendar_words.MONTH_ALT_LOWER})\b", re.I)
+_DROPPED = re.compile(
+    r"\s+(?:(?:my|the|our)\s+)?(?P<name>[\w+'’ -]+?)(?:\s+(?:subscription|membership|contract|plan))?"
+    r"(?=\s+(?:last|this|yesterday|today|in|on|at|from|because|as|since)\b|\s*(?:$|[,.;!)]))", re.I)
+
+
+class Line(NamedTuple):
+    """One sentence of a note, the day the note was written, and what the caller quotes it by."""
+
+    written: date
+    text: str
+    ref: object = None
+    #: The note's id: of two written the same day, the later note is the newer word.
+    note: int = 0
+
+
+class Found(NamedTuple):
+    """One standing amount as a note says it, with the heading of its list ("" for none)."""
+
+    line: Line
+    amount: Amount
+    head: str
+
+    @property
+    def name(self) -> str:
+        """"car" of "Insurance: car"."""
+        return self.amount.name.rpartition(":")[2].strip()
+
+
+class Change(NamedTuple):
+    """A price said to move: what to, when (the words and the day, "" and None when it gives none), and the line."""
+
+    sign: str
+    value: float
+    day: date | None
+    when: str
+    line: Line
+
+
+def cancels(text: str) -> bool:
+    """Whether a note says something was cancelled: it holds no figure, and a sum of what is paid still has to read it."""
+    return bool(re.search(r"\b(?:cancell?ed|unsubscribed|quit|stopped paying)\b", text, re.I)) and _given_up(text) is not None
+
+
+def heading(text: str, amounts: list[Amount]) -> str:
+    m = _HEAD.match(text)
+    return m["head"] if m and amounts and amounts[0].start >= m.end() else ""
+
+
+def found_in(line: Line, asked: Callable[[str], bool] | None = None) -> list[Found]:
+    amounts = read(line.text, asked)
+    head = heading(line.text, amounts)
+    return [Found(line, a, head) for a in amounts]
+
+
+def _dropped(lines: list[Line], words: Callable[[str], list[str]]) -> list[tuple[frozenset[str], date]]:
+    """(the thing, the day) of each "cancelled Disney" the notes hold and do not take back."""
+    out = []
+    for line in lines:
+        for verb in _GAVE_UP.finditer(line.text):
+            name = _DROPPED.match(line.text, verb.end())
+            if name and not _NOT_DONE.search(line.text[: verb.start()]) and not _TAKEN_BACK.search(line.text, verb.end()):
+                out.append((_key(name["name"], words), line.written))
+    return [(name, day) for name, day in out if name]
+
+
+def _day_said(rest: str, written: date) -> tuple[date | None, str]:
+    """The day "in September" or "from 1 September" comes to, read from the day the note was written, and those words."""
+    morning = datetime.combine(written, datetime.min.time().replace(hour=9))
+    for span in recognise.recognise(rest, now=morning):
+        if span.rank == 0 and span.kind in ("date", "datetime"):
+            day = span.value.date() if isinstance(span.value, datetime) else span.value
+            return day, rest.strip()
+    if m := _IN_MONTH.search(rest):
+        month = calendar_words.MONTHS_LOWER.index(m["month"].lower()) + 1
+        return date(written.year + (month <= written.month), month, 1), m.group()
+    return None, rest.strip()
+
+
+def _coming(lines: list[Line], words: Callable[[str], list[str]]) -> dict[frozenset[str], Change]:
+    """The latest change each thing is said to be heading for."""
+    out: dict[frozenset[str], Change] = {}
+    for line in sorted(lines, key=lambda x: x.written):
+        if m := _COMING.match(line.text):
+            day, when = _day_said(m["rest"], line.written)
+            out[_key(m["name"], words)] = Change(m["sign"], float(m["n"]), day, when, line)
+    return out
+
+
+#: Words that are no part of which thing it is: "gym membership" and "gym" are one price.
+_KIND_OF = ("membership", "subscription", "plan", "fee")
+
+
+def _key(name: str, words: Callable[[str], list[str]]) -> frozenset[str]:
+    stems = frozenset(words(name))
+    return stems - {w for kind in _KIND_OF for w in words(kind)} or stems
+
+
+def _newer(line: Line) -> tuple[date, int]:
+    return line.written, line.note
+
+
+def _still(entry: Found, later: list[Found], gone: list, words: Callable[[str], list[str]]) -> bool:
+    """Whether this is still the price: not given up since, and no later words move the same thing's."""
+    name = _key(entry.name, words)
+    if not name:
+        return True
+    if (name, True) in [(thing, day >= entry.line.written) for thing, day in gone]:
+        return False
+    return not any(_key(f.name, words) == name and _MOVED.search(f.amount.clause + f.amount.said) for f in later)
+
+
+def dropped(lines: list[Line], asked: str, words: Callable[[str], list[str]]) -> Line | None:
+    """The line that says the thing asked about was cancelled, and not taken back."""
+    wanted = _key(asked, words)
+    return next((line for line in lines if wanted and any(name == wanted for name, _ in _dropped([line], words))), None)
+
+
+def settle(found: list[Found], lines: list[Line], words: Callable[[str], list[str]], today: date) -> list[tuple[Found, Change | None]]:
+    """What is paid today of the amounts `found`, each with the change still to come. `lines` are every sentence that may
+    say a thing was given up or will cost something else."""
+    ordered = sorted(found, key=lambda f: _newer(f.line))
+    gone, coming = _dropped(lines, words), _coming(lines, words)
+    out = []
+    for at, entry in enumerate(ordered):
+        #: "going up to 34 a month in September" is the change itself, not a second price beside the one it moves.
+        is_change = _COMING.match(entry.line.text) and any(_key(f.name, words) == _key(entry.name, words) for f in ordered[:at])
+        if is_change or not _still(entry, ordered[at + 1:], gone, words):
+            continue
+        change = coming.get(_key(entry.name, words))
+        if change and change.line.written < entry.line.written:
+            change = None
+        if change and change.day and change.day <= today:
+            entry = Found(change.line, entry.amount._replace(value=change.value, sign=change.sign or entry.amount.sign), entry.head)
+            change = None
+        out.append((entry, change))
+    return out
+
+
+def moved(before: list[Found], after: list[tuple[Found, Change | None]]) -> bool:
+    """Whether settling changed what the plain reading gave."""
+    return len(before) != len(after) or any(change or entry not in before for entry, change in after)
+
+
+def of_asked(found: list[Found], asked: list[str], words: Callable[[str], list[str]], same: Callable[[str, set[str]], bool]) -> list[Found]:
+    """The entries the asked words pick: those naming a word of them, else all of a list whose heading does."""
+    heads = [w for w in asked if any(same(w, set(words(f.head))) for f in found)]
+    rest = [w for w in asked if w not in heads]
+    if named := [f for f in found if any(same(w, set(words(f.name))) for w in rest or asked)]:
+        return named
+    return [f for f in found if any(same(w, set(words(f.head))) for w in heads)] if not rest else []
