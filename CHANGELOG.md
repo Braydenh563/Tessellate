@@ -38,6 +38,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Sidebar: Most used says "12 views" where it said "×12", and the graph's tooltip uses the same word.
 - Notifications: the bell counts each due reminder once. The "9 reminders are due" popup was filed beside their rows and counted again.
 - Reminders: a reminder for a debt or a promise that a later note says is done ("Paid Priyanka the $45 today") says so on its row, with Tick it.
+- Remove-image button stays inside an undrawn picture; folded tags no longer pull phone note chips together; the sidebar tags rows and the document trail get their spacing.
+- Opening Settings while its code is still arriving waits for all of it; if it cannot load, you are told, where it failed silently.
+- On a phone, a note's facts stand far enough apart to press, and "Tag" no longer overlaps its neighbour.
+- The focus ring shows whole on a board shown inside a note, a document's trail and a Library card's note link.
 - A dropped connection while part of the app loads no longer leaves that screen dead until a reload: the next open loads what is missing.
 - Changing a look in the first second after Settings opens no longer raises an error, and its Undo is offered.
 - A note shown inside another is named by its title in the Library and list previews; every embed was called a diagram.

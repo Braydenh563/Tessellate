@@ -7978,7 +7978,7 @@ summary > .ph-lead,
   #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) > .entry-meta.note-meta:not(.is-measuring) {
     position: relative;
     flex-wrap: nowrap;
-    column-gap: var(--space-4);
+    column-gap: var(--space-5);
     overflow: visible;
   }
   #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) > .entry-meta > .entry-date {
@@ -11885,15 +11885,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   font-variant-numeric: tabular-nums;
   min-width: 24px;
 }
-/* A finger's "+N" is a box of the floor itself (09-editor.css), so the "+ Tag"
-   after it stands a space-1 off that box, as two chips do (spacing.js cramped): the shortfall this kept when the "+N"
-   was 24px wide drew 40px of blank between the two. */
-@media (max-width: 819.98px), (pointer: coarse) {
-  .entry-meta.note-meta > .note-meta-more:not([hidden]) ~ .chip.tag-add {
-    margin-inline-start: calc(var(--space-3) - var(--space-6));
-  }
-}
-
 /* The note's links and files, the row under the facts: the same quiet
    voice, a hairline outline rather than a filled pill, so a link still
    reads as a thing you can open without competing with the note. */
@@ -16113,7 +16104,7 @@ header#top-bar[data-scrolled="1"],
   }
   /* The time fits beside "+1" and Add tags: by 3px it had a line of its own. */
   #entry-list .entry-meta.note-meta {
-    column-gap: var(--space-4);
+    column-gap: var(--space-5);
   }
   /* The rows' own gap already keeps two presses 44px apart; its margins put 20px more over and under the offer. */
   #entry-list:not(.is-rows) .note-meta > .chip.suggested-tag {

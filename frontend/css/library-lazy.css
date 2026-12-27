@@ -995,6 +995,11 @@ body.scroll-top-visible #library-view-skills {
   white-space: nowrap;
 }
 
+/* The card clips, and the foot's link sits at its edge: the focus ring is drawn inside. */
+.library-card-meta .link-button:focus-visible {
+  outline-offset: -2px;
+}
+
 .library-card-meta {
   row-gap: var(--space-3);
   padding-top: var(--space-2);
