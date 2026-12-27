@@ -79,14 +79,26 @@ def _of_goal(session: Session, goal: Goal) -> list[Reminder]:
     return list(session.scalars(select(Reminder).where(Reminder.id.in_(held))))
 
 
+def _put_away(session: Session, rows: list[Reminder], at: datetime | None) -> int:
+    for row in rows:
+        reminders.move_to_bin(session, row)
+        row.deleted_at = at
+    return len(rows)
+
+
 def goal_binned(session: Session, goal: Goal) -> int:
     """The goal went to the bin: the reminders of its steps go too, at its own time, by which `goal_restored` knows
     them from one put there by hand. How many."""
-    rows = [row for row in _of_goal(session, goal) if row.deleted_at is None]
-    for row in rows:
-        reminders.move_to_bin(session, row)
-        row.deleted_at = goal.deleted_at
-    return len(rows)
+    return _put_away(session, [row for row in _of_goal(session, goal) if row.deleted_at is None], goal.deleted_at)
+
+
+def goal_finished(session: Session, goal: Goal, before: datetime | None) -> None:
+    """Finished with steps still open: their reminders would ring for work that is over, so they wait in the bin at the
+    goal's finishing time. Reopened: those come back. `before` is when it was finished, None for an open goal."""
+    if goal.done_at is not None and before is None:
+        _put_away(session, [row for row in _of_goal(session, goal) if row.deleted_at is None and not row.done], goal.done_at)
+    elif goal.done_at is None and before is not None:
+        goal_restored(session, goal, before)
 
 
 def goal_restored(session: Session, goal: Goal, binned_at: datetime | None) -> None:

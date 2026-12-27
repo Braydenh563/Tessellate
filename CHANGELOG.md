@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Editing a contact or a bookmark saves only what you changed: a page's own title, a phone number or a tag added meanwhile by Chat or another window stays, and words changed in both places are asked about. Undo puts back only your change, and an open contact's page follows it.
 - Saving from the writing room no longer writes over a note that was edited meanwhile: it asks, and shows both. Save as note has an Undo that puts the words back on the desk, words typed while it saves stay, and a double press files one note.
+- Goals: finishing one quiets the reminders of the steps left open, and Reopen or Undo brings them back. Joining two contacts keeps every goal and step that named either.
 - Quick sketch: a drawing you have not saved survives a reload, a crash or an update. It waits sealed on this device, and Carry on opens it with its marks and its words.
 - Text, pictures and passages added to a note keep whatever was written to it in the same moment, and Undo of an added clip or a linked mention never removes later words.
 - A goal's step and its reminder are one thing: the step shows when it rings, its menu sets one, and ticking, renaming, removing or restoring the step does the same to the reminder. A deleted goal's reminders no longer keep ringing.

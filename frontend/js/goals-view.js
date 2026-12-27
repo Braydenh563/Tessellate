@@ -136,7 +136,8 @@
       return null;
     });
     if (!ok) return loadGoals();
-    const where = done ? " It is under Show, Finished." : "";
+    const quiet = done && goal.items?.some((item) => !item.done && item.reminder_id);
+    const where = done ? ` It is under Show, Finished.${quiet ? " Reminders for its open steps are off." : ""}` : "";
     offerUndo(done ? `Finished a ${goal.kind}` : `Reopened a ${goal.kind}`, `${done ? "Finished" : "Reopened"} “${goal.title}”.${where}`, () => flip(!done), () => flip(done));
     return loadGoals();
   }

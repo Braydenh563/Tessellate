@@ -455,7 +455,7 @@ FRONT_TOPICS: list[dict] = [
             "- One in no space shows everywhere; a card's menu has Move to space….\n"
             "- A private space seals its own.\n"
             "- Remind me in a step's menu sets a reminder; its chip changes it.\n"
-            "- Ticking either ticks both; a removed step takes its reminder.\n"
+            "- Ticking either ticks both; a removed step takes its reminder, a finished goal quiets them all.\n"
             "- A date written in a goal or step shows as a chip that sets the target day or a reminder.\n"
             "## In Chat\n- With no model, say make a goal called Learn Spanish with steps vocab and verbs.\n"
             "- Say add grammar to the Learn Spanish goal, or tick vocab on the Learn Spanish goal.\n"

@@ -188,3 +188,28 @@ def test_a_deleted_goal_takes_its_steps_reminders_and_restore_brings_back_those_
     client.post(f"/bin/goal/{goal['id']}/restore")
     assert _open_reminders(client) == [reminder], "one binned by hand before stays there"
     assert _shown(client, goal)["reminder_id"] == reminder
+
+
+def test_a_finished_goals_open_steps_stop_ringing_and_reopening_brings_them_back(client, monkeypatch):
+    goal, _step_id, reminder = _reminded(client, "Book the van", "Pack")
+    pack = goal["items"][1]["id"]
+    ticked = client.post(f"/goals/{goal['id']}/items/{pack}/remind", json={"due_at": "2026-12-05T09:00:00Z"}).json()["id"]
+    client.patch(f"/goals/{goal['id']}/items/{pack}", json={"done": True})
+    pin_clock(monkeypatch, NOW + timedelta(minutes=5))
+    shown = client.patch(f"/goals/{goal['id']}", json={"done": True}).json()
+    assert _open_reminders(client) == [] and not shown["items"][0]["done"], "the step is still open, as it was left"
+    client.patch(f"/goals/{goal['id']}", json={"done": True})
+    client.patch(f"/goals/{goal['id']}", json={"done": False})
+    assert _open_reminders(client) == [reminder] and _shown(client, goal)["reminder_id"] == reminder
+    assert ticked in [row["id"] for row in client.get("/reminders?include_done=true").json()], "a done one was never moved"
+
+
+def test_a_goal_finished_then_deleted_and_restored_still_reopens_with_its_reminders(client, monkeypatch):
+    goal, _step_id, reminder = _reminded(client, "Book the van")
+    client.patch(f"/goals/{goal['id']}", json={"done": True})
+    pin_clock(monkeypatch, NOW + timedelta(minutes=5))
+    client.delete(f"/goals/{goal['id']}")
+    client.post(f"/bin/goal/{goal['id']}/restore")
+    assert _open_reminders(client) == []
+    client.patch(f"/goals/{goal['id']}", json={"done": False})
+    assert _open_reminders(client) == [reminder]

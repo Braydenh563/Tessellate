@@ -250,7 +250,9 @@ def update(session: Session, goal_id: int, title: str | None = None, kind: str |
     if repeat is not None:
         goal_repeat.set_repeat(goal, goal_repeat.check_repeat(repeat))
     if done is not None:
-        goal.done_at = (goal.done_at or utcnow()) if done else None
+        before = goal.done_at
+        goal.done_at = (before or utcnow()) if done else None
+        goal_reminders.goal_finished(session, goal, before)
     session.flush()
     return goal
 
