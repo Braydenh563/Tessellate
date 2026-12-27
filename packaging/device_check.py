@@ -30,6 +30,7 @@ import traceback
 import urllib.error
 import urllib.request
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # a test loads this file by its path
 import device_day  # noqa: E402
@@ -2076,6 +2077,17 @@ def check_installed_needle() -> str:
         need(ask("/models/status")["tools_engine"] == "needle", f"the app does not use it: {ask('/models/status')}")
         need(not device_day.wrong(ask), f"errors in Logs: {device_day.wrong(ask)}")
     return f"Needle, ticked in Setup, was in {took:.0f} s after the first sign-in, and runs the tools with no model server"
+
+
+def check_installed_needle_offline() -> str:
+    """The same with no network for the app, on a new computer's data folder: Setup carries Needle's files (L-general-740)."""
+    dead = "http://127.0.0.1:9"  # nothing listens: every fetch through it fails
+    with mock.patch.dict(os.environ, {"HTTP_PROXY": dead, "HTTPS_PROXY": dead, "NO_PROXY": "127.0.0.1,localhost"}), no_notes_yet():
+        try:
+            urllib.request.build_opener().open("https://github.com", timeout=20)
+        except OSError:
+            return f"With no network: {check_installed_needle()}"
+        raise AssertionError("the network was not off, so this run proves nothing")
 
 
 def menu_of(user, icon: int):  # noqa: ANN001, ANN201
