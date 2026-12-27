@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 7 | 0 |
-| chat | 0 | 17 | 3 | 1 | 21 | 20 |
+| chat | 0 | 17 | 4 | 1 | 21 | 21 |
 | whiteboard | 0 | 3 | 0 | 0 | 2 | 3 |
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 4 | 0 | 0 | 3 | 4 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
 | general | 0 | 49 | 10 | 0 | 17 | 59 |
-| all | 0 | 93 | 18 | 1 | 97 | 111 |
+| all | 0 | 93 | 19 | 1 | 97 | 112 |
 
 ## Dispatch
 
@@ -56,6 +56,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-graph-129** `graph` blocked-hardware, M: Graph search keystroke frame still tops 50 ms at 2,000 notes. From L-graph-97 follow-up. Evidence: After L-graph-97, 2,000 notes at 1x, typing 'note 1': 4 long tasks, max 75 ms (was 120). Rest is spread over the canvas frame (gcDrawEdges, gcPlaceLabels, clashes, scan), no single hotspot; target is no task over 50 ms. Worker visual2 2026-12-21 (gsearch.js, 2,000 notes, 1x, typing 'note 1', 3 runs each, idle box): long tasks 6/3/3 (max 81, sums 399/180/155 ms) before L-graph-1506's sort keys, 2/0/2 (max 77, sums 114/0/130) after; 4x unchanged, 9 to 10 tasks of 100 to 300 ms. What is left is the key's own frame (gcDraw, 664 ms over a 6-key profile, drawImage 158 ms self on this box's software raster, L-general-531) and a seating's first step (gcLabelItems with gcLabelRooms, about 45 ms); the 50 ms target needs a measure on a GPU canvas. Checked 2026-12-21 (w-hw-rest): not doable here; it needs a real GPU raster; Chromium here is software-rasterised (drawImage and layerize cost differ by an order), so a number measured here cannot decide the row. Needs: a computer with a real GPU: record typing "note 1" in graph search at 2,000 notes and read the longest task (target 50 ms).
 
 ## chat
+- [ ] **L-chat-7963** `chat` partly, M: Saying it is done ticks it, taking it back reopens it after a yes, calling it off skips it or takes it off. Built 2026-12-27 (HISTORY has L-chat-8440; `ai/told_done.py`, `told_undone.py`, `told_off.py`, `told_need.py`, `told_halves.py`; `tests/test_told_*`). Nothing is written before a yes. Missing, from a review, each seen again on edf0eb247e: (1) high: another person's thing is offered as the owner's: "Beth's dentist appointment is off", "his ...", "the kids' ...", "Tom's meeting with Priya is off", "Jo's gym membership is cancelled" ask to take my job off, and yes does it. `told_off._STATE` lets any owner into the thing and `_is_it` matches the last word only: an owner who is not me matches only a job that names them, else keep it as a note. (2) medium: a narrower thing ticks the plain one: "I bought almond milk" ticks "buy milk", "I fixed the gate hinge" "fix the gate", "I rang the food bank" "ring the bank", "I called mum's doctor" "call mum", "I watered Sam's plants" "water the plants", and with only "buy oat milk" open, "I bought milk" ticks it. The whole thing must match both ways (`told_done.settled`, `told_near._score`); an article, "my", a time or a place may differ. (3) low: "did the plumber cancel" offers "pay the plumber" as done; "is my dentist appointment off" is answered with a note's tick boxes. (4) low: "remind me to call the plumber" asks when with generic chips: the chips are the times it names. Then 100 fresh sentences, half another person's or a narrower thing, and repeating reminders (skip once, for good), the database compared after each.
 - [ ] **L-chat-9650** `chat` open, S: What's the latest on X, of a note written today that names its own day: "Today, you now fly out Saturday 9 January". The guard is in composer_digest_lines._dated_line; this answer comes from another builder. From roam-1226-blind-tester. Evidence: notebook of 11 notes, AI off, asked the day it was written
 - [ ] **L-chat-9651** `chat` open, S: "When does Harlow launch" says no date where the launch day stands in a note joined to Harlow only by its people. From roam-1226-blind-tester. Evidence: note headed Harlow, launch in a meeting note that does not name it
 - [ ] **L-chat-9652** `chat` open, M: Asked the latest on a person, Chat gives a debt a later note paid. From roam-1226-blind-tester-2. Evidence: tester, not reproduced: note 'Paid Priyanka the $45 today', asked 'what's the latest with Priyanka?': 'You owe Priyanka $45'; 'how much do I still need to pay Priyanka?' was right
