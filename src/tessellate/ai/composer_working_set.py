@@ -58,6 +58,9 @@ class _Turn:
     today: date
 
 
+_LIST_LINE = re.compile(r"(?m)^\s*(?:[-*]|\d+\.) ")
+
+
 def _plain(text: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"\[([^\]]+)\]\([^)]*\)|[*_`]", lambda m: m.group(1) or "", text)).strip()
 
@@ -317,6 +320,8 @@ def answer(ctx: Ctx) -> Reply | None:
         before = [t for t in reversed(ctx.history) if not _PICKED.match(str(t.get("answer") or ""))]
         shown = next(filter(_said_rows, before), {})
         #: "Here are your eight newest notes": the notes themselves are what "the oldest" is of, not that line.
-        return None if not shown or _notes_shown(ctx, shown) else _only(_said_rows(shown), asked)
+        #: Only a list is picked from: a refusal or a quoted note said in a sentence is not one thing of one.
+        listing = _LIST_LINE.search(str(shown.get("answer") or ""))
+        return None if not listing or _notes_shown(ctx, shown) else _only(_said_rows(shown), asked)
     turn = _Turn(ctx, listed, items, ctx.now.date())
     return next((said for shape, reader in _ASKS if (found := shape.match(asked)) and (said := reader(turn, found))), None)

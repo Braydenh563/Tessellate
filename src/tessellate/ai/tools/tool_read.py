@@ -7,12 +7,15 @@ down the layer list in `__init__.py`'s docstring, never back to `__init__`.
 
 from __future__ import annotations
 
+import re
+
+from tessellate.search.query import STOPWORDS
 from tessellate.ai.context import CHARS_PER_TOKEN
 from tessellate.core.database import Category, Entry, LIKE_ESCAPE, like_escape
 from tessellate.ai.tools._common import (
     DEFAULT_CONTEXT_TOKENS, DEFAULT_LIST_LIMIT, FULL_NOTE_CHARS, MAX_LIST_LIMIT, PREVIEW_CHARS, SEARCH_CONTEXT_SHARE, SUMMARY_NOTE_LIMIT, read_more,
     _category_clause, _clip, _limit_arg, _note_summary, _page, WRITTEN_OR_EDITED, _readable, _require_note, _since_days, _none_matched, _since_said,
-    _span_not_category, _listed,
+    _span_not_category, _listed, notes_called,
 )
 import tessellate.ai.tools.names as names
 import tessellate.ai.tools.windows as windows
@@ -58,6 +61,12 @@ def _search_notes(session: Session, args: dict) -> dict:
     )
     notes = []
     entries = _in_ask_order(found, str(args["query"]))[:limit]
+    #: "Show me IT notes": the search drops "it" as a small word, so a name typed in capitals is looked for as typed.
+    named = [word for word in re.findall(r"\b[A-Z]{2,}\b", str(args["query"])) if word.lower() in STOPWORDS]
+    #: A whole line in capitals is shouting, not a name.
+    named = [] if str(args["query"]).isupper() and len(str(args["query"]).split()) > 1 else named
+    if named and (ids := notes_called(session, named[0])[1]):
+        entries, found.mode = [session.get(Entry, i) for i in ids[:limit]], "keyword"
     marked = done_jobs.Marked(session)
     for entry in entries:
         summary = _note_summary(session, entry, marked=marked)
