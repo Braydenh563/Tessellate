@@ -267,6 +267,7 @@ function resetNoteList(list) {
   for (const id of [noteEngine.jumpId, appState.get("note")]) if (id != null) keep.add(id);
   clearTimeout(rowEnterTimer);
   rowEnterTimer = setTimeout(() => { rowEnterIds = null; }, 1000);
+  noteWindow.screenful();
   list.replaceChildren();
   return keep;
 }

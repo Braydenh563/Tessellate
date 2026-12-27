@@ -82,8 +82,14 @@ _ASKS = re.compile(
 _BARE_ONLY = re.compile(r"^(?:paid|sent|\w+ed) \w+(?: \w+)?$", re.I)
 
 
+#: "I finished everything on my list" is held against the list itself (`composer_checklist`).
+_WHOLE_LIST = re.compile(r"^(?:i(?:['’]ve| have)? )?(?:finished|completed|done|ticked off|crossed off) (?:everything|all|it all|the (?:whole )?list)\b(?:.*\b(?:lists?|items|tasks))?[\s.!]*$", re.I)
+
+
 def _asks_for_a_set(sentence: str) -> bool:
     """"Finished reminders as a table", "completed goals from last month": a kind of row by its plural and no "the" is looked for."""
+    if _WHOLE_LIST.match(sentence):
+        return True
     found = re.match(r"^\w+ (\w+)\b", sentence.casefold())
     return bool(found) and (found[1] in ("tasks", "jobs") or any(found[1] == kind.many or found[1] in kind.called and found[1].endswith("s") for kind in KINDS.values()))
 
@@ -92,6 +98,8 @@ def plain_verb(word: str, *, mine: bool = True) -> str:
     """The plain form of a word that says something was done, or "" for one that does not. "Set up a meeting" is an order,
     and "I set up a meeting" (`mine`) is not."""
     low = word.casefold()
+    if low == "complete" and not mine:
+        return ""  # "Complete all overdue reminders" is an order; "the form is complete" is told
     if _IS_DONE.match(low):
         return "" if low == "complete" and not mine else "do"  # "complete all overdue reminders" is an order too
     if low in _WENT:
