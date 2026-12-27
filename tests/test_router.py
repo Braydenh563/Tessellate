@@ -67,6 +67,8 @@ CASES = [
     ({"tab": "notes", "section": "goal:2"}, "#/notes/goals/2"),
     ({"tab": "library", "section": "bookmark:5"}, "#/library/links/5"),
     ({"tab": "library", "section": "contact:6"}, "#/library/contacts/6"),
+    ({"tab": "notes", "section": "tag:garden"}, "#/notes?tag=garden"),
+    ({"tab": "notes", "section": "tag:to do (home)"}, "#/notes?tag=to%20do%20(home)"),
 ]
 
 
@@ -82,7 +84,7 @@ def test_an_entry_has_an_address_and_the_address_is_the_entry(entry, hash_):
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
-@pytest.mark.parametrize("hash_", ["", "#", "#heading-2", "#/nowhere", "#/notes/abc", "#/chat/1x", "#/docs"])
+@pytest.mark.parametrize("hash_", ["", "#", "#heading-2", "#/nowhere", "#/notes/abc", "#/chat/1x", "#/notes?tag=", "#/notes?tag=%E0", "#/docs"])
 def test_an_address_that_is_not_a_view_is_ignored_or_lands_on_its_tab(hash_):
     got = _run(f"routeEntry({json.dumps(hash_)})")
     if hash_ == "#/docs":

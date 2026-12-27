@@ -11,6 +11,7 @@ from tests.test_table_sets_l7401 import _fixed_now, ids  # noqa: F401  # fixture
 
 @pytest.mark.parametrize(("asked", "names", "not_named"), [
     ("if i deleted the january notes what would i lose", ("Packing", "Wifi"), ("Gym log",)),
+    ("if i deleted the old january notes what would i lose", ("Packing", "Wifi"), ("Gym log",)),
     ("should i pin my travel notes", ("Lisbon trip",), ("Diary", "Gym log")),
     ("should i archive notes from january?", ("Packing", "Wifi"), ("Old lease",)),
     ("dont delete anything but which notes would you bin", ("First idea", "Blank page"), ("Gym log",)),

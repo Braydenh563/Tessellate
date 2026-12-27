@@ -1113,6 +1113,8 @@ HELP_TOPICS: list[dict] = [
             "You can ask about the notebook itself, not just what is in it.\n"
             "## Counts and dates\n- \"what are my most common tags\", \"how many notes do I have\", \"how many notes have no tags\".\n"
             "- \"how many open tasks\", \"which are my most linked notes\", \"when do I write most\".\n"
+            "- Over time: \"are my notes getting longer\", \"which log am I keeping up with\", \"what haven't I touched in ages\", \"which goal is furthest along\".\n"
+            "- Before a clear-out: \"which notes would you bin\" or \"if I deleted my January notes what would I lose\" names them and changes nothing.\n"
             "- Ask by season (hemisphere aware; Settings, General, Seasons), part of a month or a weekend.\n"
             "- Parts of months work too, such as \"the first week of October\".\n"
             "- Or by order made: \"the first note I ever wrote\", \"my 5th note\", \"my newest note\".\n"

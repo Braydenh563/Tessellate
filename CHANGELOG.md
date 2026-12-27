@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: go on from a list with an act: "move them all to home", "not the January ones, just archive the rest", "ok bin them". Notes can be named by what their titles share ("archive the running logs") and some left out ("except the bees one"). "Put it back" undoes, "nvm" cancels.
+- Chat: "which log am I keeping up with best", "is there anything I've stopped doing", "what hasn't been touched in ages", "who is mentioned the most" and "which goal is furthest along" (then "and furthest behind?") are answered from your own rows.
+- Chat: "if I deleted my January notes what would I lose", "should I archive my old notes" and "which notes would you bin" name the notes and change nothing.
+- Fixed: a tag named in an answer showed as raw link text; it now opens the notes with that tag, and that address can be pasted or bookmarked.
 - Chat: an act reaches every note a phrase describes: "archive notes from January", "delete all empty notes", "move all notes with no category to Home", "remove the travel tag from my notes from January", "pin my notes from this week". The card says how many and which, Confirm runs it, and one Undo puts them all back. Private notes are never touched or counted.
 - Chat: "are my notes getting longer?", "am I writing more or less each month?", "how do my goals compare?", "what are my notes missing?", "what have I left unfinished?", "who do I have the most details for?" and "longest title" are answered from your own rows with the figures behind them, and "3 random notes about travel" picks three.
 - Chat: "set all reminders due this week to high priority" and "make the dentist reminder low priority" change a reminder's priority, with Undo.

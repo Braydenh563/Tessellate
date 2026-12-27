@@ -408,6 +408,7 @@ MID_TOPICS: list[dict] = [
             "- Press a tag chip to show the notes with that tag. Right-click it (or the menu key) to rename or remove it.\n"
             "## Tag many notes\n- To add a tag to many notes at once, press Select in Notes, tick them, then press Tags.\n"
             "- Or describe them in Chat: \"tag my notes from last week as recent\", \"move all notes with no category to Home\", \"delete all empty notes\".\n"
+            "- Leave some out (\"archive my work notes except the January ones\"), or go on from a list with \"move them all to home\".\n"
             "- The card says how many and which; Confirm changes them, and one Undo puts them all back. Private notes are never touched.\n"
             "## Change a category\n- In Capture, choose one in the Filing menu, or press the File under suggestion (hover for the reason) to set it.\n"
             "- Move a note to another category from its ... menu (Move to category) or its category chip.\n"

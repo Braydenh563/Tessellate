@@ -55,6 +55,7 @@
     if (object) return `#/${object.path}/${section.slice(object.prefix.length)}`;
     switch (tab) {
       case "notes":
+        if (section.startsWith("tag:")) return `#/notes?tag=${encodeURIComponent(section.slice(4))}`;
         return ROUTE_NOTES_SECTIONS.includes(section) ? `#/notes/${section}` : "#/notes";
       case "documents":
         return "#/docs";
@@ -131,6 +132,15 @@
     //: The manual and Statistics are overlays with an address of their own (`#/Manual`, in either case), kept as `{tab: "Manual"}` (router-overlays.js opens them).
     const overlay = /^#\/(manual|statistics)$/i.exec(String(hash || ""));
     if (overlay) return { tab: overlay[1][0].toUpperCase() + overlay[1].slice(1).toLowerCase(), section: null };
+    //: The list under one tag (`#/notes?tag=garden`), what "Which tags do I have" links each name to.
+    const tagged = /^#\/notes\?tag=([^&]+)$/.exec(String(hash || ""));
+    if (tagged) {
+      try {
+        return { tab: "notes", section: `tag:${decodeURIComponent(tagged[1])}` };
+      } catch {
+        return null;
+      }
+    }
     const match = /^#\/([a-z-]+)(?:\/(.*))?$/.exec(String(hash || ""));
     if (!match) return null;
     const tab = ROUTE_TABS[match[1]];

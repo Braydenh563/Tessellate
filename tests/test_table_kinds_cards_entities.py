@@ -82,3 +82,18 @@ def test_a_model_turns_note_cards_show_words_not_markdown(kept, session):
     assert len(ids) == 2 and all(notes.find(session, i) for i in ids)
     (first, *_) = [c for c in chat_layout._cards_of(session, ids)["items"] if c["title"] == "Marathon plan"]
     assert first["snippet"] == "Q: How far is a marathon? A: 42.2 km"
+
+
+def test_a_card_is_quoted_and_two_versions_of_one_note_are_only_counted(kept):
+    """A question's own mark ran into the full stop ("a marathon?."), and versions were listed as one name twice."""
+    cards = _chat(kept, "how many flashcards does Marathon plan have")["text"]
+    assert "“" in cards and "?." not in cards, cards
+    assert "They are" not in _chat(kept, "how many versions does Marathon plan have")["text"]
+
+
+def test_a_tag_links_to_its_notes_whatever_it_is_called(session):
+    from tessellate.ai import query_kinds
+
+    session.add(Entry(content="Paint", tags='["to do (home)"]'))
+    session.commit()
+    assert [r["_open"] for r in query_kinds.book(session, utcnow()).rows("tag")] == ["#/notes?tag=to%20do%20%28home%29"]

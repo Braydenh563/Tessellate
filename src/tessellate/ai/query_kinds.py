@@ -16,6 +16,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import PurePath
+from urllib.parse import quote
 
 from sqlalchemy import func, inspect, select
 from sqlalchemy.orm import Session
@@ -516,7 +517,7 @@ def _links(book: Book) -> list[dict]:
 
 
 def _tag_rows(book: Book) -> list[dict]:
-    return _held_by(book, "tags", (), lambda name: {"_open": f"#/notes?tag={name}"})
+    return _held_by(book, "tags", (), lambda name: {"_open": f"#/notes?tag={quote(name, safe='')}"})
 
 
 def _category_rows(book: Book) -> list[dict]:

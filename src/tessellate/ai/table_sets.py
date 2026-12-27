@@ -28,8 +28,8 @@ DELETE_ALL_LINE = ("I will not delete everything in one go. Name one note instea
 
 _POSSESSIVE = lazy_compile(r"\b(yesterday|today|(?:last|this) (?:week|month|year)|(?:mon|tues|wednes|thurs|fri|satur|sun)day)'?s(?= )", re.IGNORECASE)
 _NAMED = lazy_compile(rf"^{set_words.ALL_OF}(?P<mods>(?:\S+\s+){{1,3}})(?:notes|entries)(?P<rest>(?:\s+\S.*)?)$", re.IGNORECASE)
-#: "The January notes": a month before the noun is when they were made.
-_OF_A_MONTH = lazy_compile(rf"^{set_words.ALL_OF}(?P<when>(?:{MONTH_ALT})(?: \d{{4}})?|(?:19|20)\d\d)\s+(?:notes|entries)(?P<rest>(?:\s+\S.*)?)$", re.IGNORECASE)
+#: "The January notes", "the old January notes": a month before the noun is when they were made.
+_OF_A_MONTH = lazy_compile(rf"^{set_words.ALL_OF}(?:old\s+)?(?P<when>(?:{MONTH_ALT})(?: \d{{4}})?|(?:19|20)\d\d)\s+(?:notes|entries)(?P<rest>(?:\s+\S.*)?)$", re.IGNORECASE)
 #: What "in the Archive" is said as; the notes there are in no other set.
 _ARCHIVED = lazy_compile(r"\s*\b(?:(?:that are |which are )?in (?:the |my )?archive|archived)\b", re.IGNORECASE)
 #: Notes Chat never changes, said outright.

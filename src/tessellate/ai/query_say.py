@@ -229,7 +229,7 @@ class _Teller:
         if plan.kind in ("reminder", "goal") and (opened := self.how_many_open(n)) is not None:
             return f"{lead}{opened}"
         if plan.kind != "reminder" and plan.conds and n and not self.written():
-            return f"{lead} {self.a_few(n)}"
+            return f"{lead} {self.a_few(n)}".rstrip()
         maps = 0 if plan.part else sum(bool(r.get("map")) for r in rows)  # only a board has one
         if 0 < maps < n:
             return f"{lead[:-1]}: {_number(n - maps)} whiteboard{'' if n - maps == 1 else 's'} and {_number(maps)} mind map{'' if maps == 1 else 's'}."
@@ -237,7 +237,13 @@ class _Teller:
 
     def a_few(self, n: int) -> str:
         those = {1: "It is", 2: "They are", 3: "They are"}.get(n, "The newest are" if self.plan.kind == "note" else "Among them are")
-        return f"{those} {realise.join_items([self.name(r) for r in self.found.rows[:3]])}."
+        names = [self.name(r) for r in self.found.rows[:3]]
+        #: Versions of one note all carry its name: said once above, and no way to tell them apart.
+        if n > 1 and len(set(names)) < len(names):
+            return ""
+        #: A flashcard's question keeps its own mark, so it is quoted: "are How far is it?." ran two stops together.
+        names = [f"“{name}”" if str(row["_title"]).strip().endswith(("?", "!", ".")) else name for name, row in zip(names, self.found.rows)]
+        return f"{those} {realise.join_items(names)}."
 
     def how_many_open(self, n: int) -> str | None:
         """How many of them are done with, None where the question has already said which it wants."""

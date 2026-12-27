@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 4 | 0 | 0 | 7 | 4 |
-| chat | 0 | 18 | 4 | 1 | 21 | 22 |
+| chat | 0 | 26 | 4 | 1 | 21 | 30 |
 | whiteboard | 0 | 3 | 0 | 0 | 3 | 3 |
 | documents | 0 | 10 | 0 | 0 | 2 | 10 |
 | mindmap | 0 | 2 | 0 | 2 | 7 | 2 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 4 | 2 |
 | world-class | 0 | 2 | 3 | 0 | 18 | 5 |
 | general | 0 | 41 | 9 | 0 | 19 | 50 |
-| all | 0 | 100 | 20 | 4 | 104 | 120 |
+| all | 0 | 108 | 20 | 4 | 104 | 128 |
 
 ## Dispatch
 
@@ -87,6 +87,14 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-whiteboard-9601** `whiteboard` open, S: On a phone the topic toolbar hides a branch. From blind tester, w-stillopen 2026-12-26. Evidence: 390 wide, after Make them branches: the selected topic's floating toolbar stands over one new branch until the map is tapped. Placement should ask for free space as board-floats.js stand() does
 - [ ] **L-chat-7963** `chat` partly, M: Saying it is done ticks it: a told deed offers Mark it done?, tick off X finds promises too. From hub B 2026-12-26 (owner: comply to absolutely any request); named L-chat-7913 in the brief, a number another branch's range holds. Evidence: ai/told_facts.py, ai/task_acts.py read_complete: 'I called the vet' with that plan open only offers a note; 'tick off send Priya the budget' says no open task. Built 2026-12-26: the offer, the tick everywhere, Undo (ai/told_done.py, ai/open_jobs.py, ai/open_needs.py). Still missing, from a blind test: (1) taking it back in plain words ("actually no, I haven't renewed it yet, put it back", "I haven't returned the books after all") does not reopen a job marked done; (2) a plan or promise marked done shows no mark on its note, only a tick box does; (3) "how much did I spend?" after a question about a person takes that question as its subject ("no amounts spent on about ... eat the noodles"), and so does "what do I still need to pack?"; (4) a job with no verb gets "Remind me to tent tomorrow"; (5) "undo that" after another turn undoes the older act without saying which
 - [ ] **L-chat-8507** `chat` open, S: A one-line note's answer says the same sentence six times. From hub 19, 2026-12-27. Evidence: notebook of six one-line notes, 'What does Sam like?' with no model: the same six words show as the answer, inside 'from your ... note', on the card, as source 1, as its quote and in the Next chip
+- [ ] **L-chat-10100** `chat` open, M: Say who a contact is when their note holds only a title. From w-acts blind test, 2026-12-27. Evidence: 'who is sarah' calls the contact a title-only note; the contact's own card and the notes naming them are the answer
+- [ ] **L-chat-10101** `chat` open, S: Name the private-note rule when the diary is asked for. From w-acts blind test, 2026-12-27. Evidence: 'whats in my diary' and 'delete my diary' answer as if there were none, when the diary is private; say private notes are never read or changed here, without saying any exist
+- [ ] **L-chat-10102** `chat` open, M: Answer how far along one goal is, and whether a named step is done. From w-acts blind test, 2026-12-27. Evidence: 'how close am i to 10k' and 'did i finish painting the hall' are read as note searches; the goal's steps hold the answer
+- [ ] **L-chat-10103** `chat` open, S: Show each reminder's priority when that is what is asked. From w-acts blind test, 2026-12-27. Evidence: 'what priority are my reminders' lists them without it and 'reminders by priority' does not group
+- [ ] **L-chat-10104** `chat` open, S: Say plainly that nothing is waiting when a go-ahead has nothing to act on. From w-acts blind test, 2026-12-27. Evidence: 'ok do it' and 'go on then' with no card pending get a vague reply
+- [ ] **L-chat-10105** `chat` open, M: Restore a described set of notes from the bin in one act. From w-acts blind test, 2026-12-27. Evidence: 'restore my notes from january' is not read; delete, archive and move over a set are (L-chat-7401), restore is the way back once Undo has gone
+- [ ] **L-chat-10106** `chat` open, S: Refresh the category tiles when a set move is undone from its card. From w-acts blind test, 2026-12-27. Evidence: after Undo of 'move all my work notes to home' the sidebar counts stay as they were until a reload; seen by the blind tester, not measured since
+- [ ] **L-chat-10107** `chat` open, S: Keep a quoted title's own words when an answer turns We into You. From w-acts blind test, 2026-12-27. Evidence: 'We talked it through' is quoted from a note as 'You talked it through'; a first-person plural is not the owner alone
 
 ## whiteboard
 
