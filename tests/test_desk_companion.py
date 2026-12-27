@@ -351,7 +351,6 @@ def _wait(cond, timeout=2.0):
 def test_a_slow_app_window_script_never_holds_the_click(monkeypatch, prefs):
     """Owner report 2026-11-04 (d): Settings took 5 to 10 seconds. `evaluate_js` on a
     window that is not drawn yet can wait; the click must not."""
-    import threading
 
     import tessellate.__main__ as launcher
 
@@ -585,7 +584,6 @@ def test_raise_on_desktop_never_rebuilds_the_form_or_waits_on_its_thread():
 
 
 def test_a_stuck_show_never_holds_the_tray_or_the_way_out(made, prefs, monkeypatch):
-    import threading
 
     monkeypatch.setattr(dc, "LOCK_WAIT", 0.05)
     prefs[dc.PREF] = True
