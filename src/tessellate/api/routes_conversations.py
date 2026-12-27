@@ -14,7 +14,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from tessellate.ai.question_source import USED
-from tessellate.api import bounds, chat_items, conversation_drawn, paging
+from tessellate.api import bounds, chat_elsewhere, chat_items, conversation_drawn, paging
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
@@ -26,6 +26,7 @@ from tessellate.repo import uploads as uploads_repo
 from tessellate.core.deps import get_session
 from tessellate.ai import consent_store, forms
 from tessellate.api.onebox import LABELS
+from tessellate.api.chat_related import MOST
 from tessellate.entry.schemas import TurnFrame
 from tessellate.ai.grounding import composed_support, support as grounding_support
 from tessellate.entry.manager import log_action
@@ -97,6 +98,8 @@ class TurnBody(BaseModel):
     # above, reported separately: reopening a chat, or just leaving the
     # tab, dropped the sources line because nothing here ever stored it.
     sentence_grounding: list[dict] | None = None
+    #: Which things "Elsewhere in your notebook" showed, {kind, id} each: what they say is read again on reopening.
+    related: list[dict] | None = Field(default=None, max_length=MOST)
     #: A composed answer's own support as the live stream sent it (digest, shape,
     #: figure, offer), so a reopened chat draws the same foot and notice (INBOX
     #: 1706). Read only when `by.composed`; a model answer's is recounted below.
@@ -497,6 +500,8 @@ def _turn_messages(turn: TurnBody) -> list[dict]:
         #: rather than trusted from the client: the answer and its marks are
         #: both on the turn, and the frontend must not grow a second counter.
         assistant["support"] = _saved_support(turn)
+    if turn.related:
+        assistant["related"] = [{"kind": row.get("kind"), "id": row.get("id")} for row in turn.related]
     if turn.used_tools is not None:
         assistant["used_tools"] = turn.used_tools
     persona = (turn.persona or "").strip()
@@ -827,6 +832,7 @@ def get_conversation(
             message["support"] = composed_support(None, message["sentence_grounding"])
     _hydrate_attachments(session, messages)
     _hydrate_acts(messages)
+    chat_elsewhere.shown_again(session, messages, conversation_id)
     return {**_summary(conversation), "messages": messages}
 
 

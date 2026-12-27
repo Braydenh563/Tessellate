@@ -166,7 +166,8 @@ def test_a_checklist_line_in_a_note_is_ticked_and_undo_unticks_it(session):
     session.commit()
     before = note.content
     planned = _go(session, "tick off hobsbawm chapter 2")
-    assert planned["card"] and "run" not in planned and planned["card"]["steps"][0]["name"] == "edit_note"
+    #: Its own step, not an edit of the note: the tick takes the job's promise, plan and reminder along (L-chat-7963).
+    assert planned["card"] and "run" not in planned and planned["card"]["steps"][0]["name"] == "mark_job"
     done = acts.run(session, planned["card"]["steps"])
     session.expire_all()
     assert done["ok"]
@@ -220,6 +221,9 @@ def test_a_partial_match_is_asked_not_guessed(session):
 def test_nothing_open_that_fits_says_so_and_a_done_one_is_not_a_candidate(session):
     _reminder(session, "Buy milk", done=True)
     planned = _go(session, "tick off buy milk")
+    #: It is said to be done, as a ticked line is, not to be missing (L-chat-7963).
+    assert "card" not in planned and "marked done already" in planned["line"].lower(), planned
+    planned = _go(session, "tick off feed the cat")
     assert "card" not in planned and "found no" in planned["line"].lower(), planned
 
 

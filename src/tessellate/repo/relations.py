@@ -101,11 +101,11 @@ def binned_among(session: Session, ids: set[int]) -> set[int]:
     return set(session.scalars(select(Entry.id).where(Entry.id.in_(ids), Entry.is_deleted == True)))  # noqa: E712
 
 
-def reasons_touching(session: Session, ids: set[int]) -> list[tuple[int, int, str | None]]:
-    """(source, target, stored reason) of every link with an end in `ids`, newest first."""
-    query = select(EntryLink.source_entry_id, EntryLink.target_entry_id, EntryLink.reason)
+def links_touching(session: Session, ids: set[int]) -> list[Row]:
+    """(source, target, stored reason, kind) of every link with an end in `ids`, newest first."""
+    query = select(EntryLink.source_entry_id, EntryLink.target_entry_id, EntryLink.reason, EntryLink.link_type)
     where = or_(EntryLink.source_entry_id.in_(ids), EntryLink.target_entry_id.in_(ids))
-    return [(a, b, r) for a, b, r in session.execute(query.where(where).order_by(EntryLink.id.desc())).all()]
+    return list(session.execute(query.where(where).order_by(EntryLink.id.desc())))
 
 
 def wiki_sources(session: Session, target_id: int) -> list[int]:

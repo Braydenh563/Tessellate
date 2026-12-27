@@ -150,6 +150,8 @@
     );
     prioritySelect.title = "Priority";
     const recurringSelect = repeatSelect(reminder.recurring, reminder.repeat_words);
+    //: A repeat counted in another zone says so where it is chosen; picking another is on the person's clock.
+    if (reminder.repeat_zone) recurringSelect.selectedOptions[0].textContent = reminder.repeat_words.replace(/^./, (c) => c.toUpperCase());
     const alertNow = Number(reminder.alert_minutes) || 0;
     const alertSelect = alertChoice(alertNow, reminder.alert_words);
     //: Details, place, people and importance (L-general-1565): sent whole on Save, an empty one clears.
@@ -357,7 +359,7 @@
     const was = new Date(reminder.due_at).getTime();
     const due = !reminder.done && was > now ? was : Math.ceil((now + 60000) / 3600000) * 3600000;
     const end = reminder.end_at ? new Date(new Date(reminder.end_at).getTime() + (due - was)).toISOString() : null;
-    const keep = ["entry_id", "document_id", "priority", "recurring", "alert_minutes", "description", "location", "people", "importance", "kind"];
+    const keep = ["entry_id", "document_id", "priority", "recurring", "repeat_zone", "alert_minutes", "description", "location", "people", "importance", "kind"];
     const body = { text: reminder.text, due_at: new Date(due).toISOString(), end_at: end };
     for (const key of keep) if (reminder[key] != null) body[key] = reminder[key];
     try {

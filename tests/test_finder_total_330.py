@@ -7,7 +7,7 @@ from tests._app_js import frontend_text
 
 def test_summary_says_n_of_total_and_nothing_matched() -> None:
     js = frontend_text("search.js")
-    assert "`${rows.length} of ${finderState.total} results`" in js
+    assert "`${shown} of ${total} results`" in js
     assert '["Nothing matched.", ...finderState.notices]' in js
     assert "if (body.total != null) finderState.total = body.total;" in js
 

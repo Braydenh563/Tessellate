@@ -195,3 +195,27 @@ def test_slot_patterns_stay_linear(pattern, text):
     start = cpu_now()
     pattern.match(text)
     assert cpu_now() - start < 0.2
+
+
+WEEKLY = [
+    ("Mira's piano lessons are on Thursdays at 4pm with Mrs Okafor.", "what day are the piano lessons", "thursday"),
+    ("Mira's piano lessons are on Thursdays at 4pm with Mrs Okafor.", "when are the piano lessons", "thursday"),
+    ("Put the bins out on Monday nights, recycling is every other week.", "what day do the bins go out", "monday"),
+    ("Gym with Sam every Wednesday at 7am.", "what day is the gym", "wednesday"),
+    ("Pottery class is on Tuesdays at 6pm at the community centre.", "when is the pottery class", "tuesday"),
+    ("Swimming is every Friday after school.", "what day is swimming", "friday"),
+]
+
+
+@MODES
+@pytest.mark.parametrize("note, question, day", WEEKLY, ids=[q for _, q, _ in WEEKLY])
+def test_a_weekly_thing_has_a_day(notebook, note, question, day, chat):
+    said = notebook([(note, D(2026, 10, 24, 9))])(question, chat).lower()
+    assert day in said, said
+    assert "do not say a date" not in said, said
+
+
+@pytest.mark.parametrize("question", ["When does my car need its MOT?", "When does the cat need her jabs?", "when does Biscuit need her jabs"])
+def test_a_pronoun_after_its_own_subject_takes_nothing_from_the_question_before(question):
+    history = [{"role": "user", "content": "What's Sam's phone number?"}, {"role": "assistant", "content": "Sam's phone number is 07700 900123."}]
+    assert composer.follow_on(question, history) is None

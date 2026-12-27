@@ -67,8 +67,9 @@ def test_a_tag_edit_from_the_current_tags_goes_through(client):
 
 def test_the_three_writers_send_their_base():
     lightbox = frontend_text("lightbox-view.js")
-    lightbox = lightbox[lightbox.index("const saveFileBtn") :]
-    lightbox = lightbox[: lightbox.index("saveFileBtn.classList.add")]
+    assert "await writeFileText(" in lightbox[lightbox.index("const saveFileBtn") :]
+    lightbox = lightbox[lightbox.index("async function writeFileText(") :]
+    lightbox = lightbox[: lightbox.index("function lightboxRead(")]
     assert "base_hash" in lightbox and "isEditConflict" in lightbox
     js = canvas_text()
     graph = js[js.index("async function gcTagNodes(") :]

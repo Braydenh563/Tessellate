@@ -51,11 +51,12 @@ class Taken:
     line: str = ""
 
 
-def read(question: str, history: list[dict] | None, now: datetime | None = None) -> Taken | None:
-    """What `question` asks of the offer the answer before ended with, or None when it is no reply to one."""
+def read(question: str, history: list[dict] | None, now: datetime | None = None, as_note: Callable[[str], str] = str) -> Taken | None:
+    """What `question` asks of the offer the answer before ended with, or None when it is no reply to one. `as_note` puts
+    the words an offer keeps the way a note says them (`task_acts.done_note`, given by the caller)."""
     if not history or len(question or "") > 300:
         return None
-    offer = standing(history)
+    offer = standing(history, as_note)
     if offer is None:
         return None
     verdict, rest = yes_no.reply(question)
@@ -116,7 +117,7 @@ def _lines(answer: str) -> list[str]:
     return [ln.strip(" *_") for ln in _LINK.sub(r"“\1”", answer).splitlines() if ln.strip()]
 
 
-def standing(history: list[dict]) -> Offer | None:
+def standing(history: list[dict], as_note: Callable[[str], str] = str) -> Offer | None:
     """The offer the last answer ended with, or None."""
     turn = history[-1] or {}
     lines = _lines(str(turn.get("answer") or ""))
@@ -128,7 +129,7 @@ def standing(history: list[dict]) -> Offer | None:
     sentences = [s.strip() for ln in lines[-2:] if not ln.startswith(("- ", "|", ">")) for s in composer_long.units(ln)]
     for sentence in reversed(sentences[-_LAST_SENTENCES:]):
         for reader in _READERS:
-            if (offer := reader(sentence, " ".join(lines), before)) is not None:
+            if (offer := reader(sentence, " ".join(lines), as_note(before) if reader is _keep_it else before)) is not None:
                 return offer
     return None
 
@@ -276,6 +277,31 @@ def _told(sentence: str, answer: str, before: str) -> Offer | None:  # noqa: ARG
                  amend=(lambda rest: Taken(act=act(first, rest))) if several else None, part=_PART if several else None)
 
 
+#: The offers `told_done.offer` makes: the jobs a message says are done, marked done.
+_DONE = re.compile(r"^(?:mark (?P<all>it|both|them all) done|which one is done)\?$", re.I)
+_MARK_IT = re.compile(r"^(?:mark|tick|check|cross)(?: (?:it|them|that|both|all|off))*(?: (?:as )?(?:done|off))?$", re.I)
+_AS_NOTE = re.compile(r"^(?!.*\b(?:both|and|mark|tick)\b).*\b(?:save|keep|note)\b", re.I)
+_AND_NOTE = re.compile(r"\b(?:and|both)\b.*\bnote\b|^(?:do )?both$", re.I)
+_WHICH = re.compile(r"^(?:.*\b(?:first|second|third|fourth|last|both|all|every ?one|each|\d)\b.*|(?:but )?(?:only|just|not|except|the)\b.*|\S+(?: \S+){0,3})$", re.I)
+
+
+def _done(sentence: str, answer: str, before: str) -> Offer | None:  # noqa: ARG001
+    found = _DONE.match(sentence)
+    if not (found and before):
+        return None
+
+    def act(**more) -> dict:  # noqa: ANN003
+        return {"intent": "told_done", "content": before, **more}
+
+    keep = {"intent": "new_note", "content": before}
+    if found["all"] == "it":
+        return Offer(act=act(), choices=((_AND_NOTE, act(note=True)), (_AS_NOTE, keep)), echo=_MARK_IT)
+    one = lambda rest: Taken(act=keep if _AS_NOTE.search(rest) else act(only=rest))  # noqa: E731
+    if found["all"]:
+        return Offer(act=act(), echo=_MARK_IT, amend=one, part=_WHICH)
+    return Offer(act=act(only="?"), amend=one, part=_WHICH)
+
+
 _SAVE_THEM = re.compile(r"^(?:save|keep|do|update) (?:them|both|all|it|all of them|both of them)$", re.I)
 
 #: "Should I look in your notes, or the web?" after words the app could not place: those words, looked for.
@@ -397,7 +423,7 @@ def _remind_on(sentence: str, answer: str, before: str) -> Offer | None:  # noqa
     return Offer(f"remind me on {found['day']}", no=NOT_SET) if found else None
 
 
-_READERS = (_keep_it, _told, _look, _next_step, _say, _person, _fixed, _with_note, _remind_on)
+_READERS = (_keep_it, _told, _done, _look, _next_step, _say, _person, _fixed, _with_note, _remind_on)
 
 
 # --- the two callers' doors ---------------------------------------------------------

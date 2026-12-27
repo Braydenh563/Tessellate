@@ -24,3 +24,15 @@ def test_a_line_written_to_fd_2_reaches_the_file_the_checks_read(tmp_path, monke
     monkeypatch.setattr(device_check, "OUT", tmp_path)
     device_check.prove_1411_is_seen()  # raises when the planted line is not in what was captured
     assert (tmp_path / "planted-stderr.log").stat().st_size > 0
+
+
+def test_do_not_disturb_is_pressed_once_however_many_checks_want_banners(monkeypatch):
+    """The button turns it over: a second check's press put it on again and hid every banner after it."""
+    pressed = []
+    monkeypatch.setattr(device_check, "notification_centre", lambda: None)
+    monkeypatch.setattr(device_check, "shot", lambda name: None)
+    monkeypatch.setattr(device_check, "toast_press", lambda name, seconds: pressed.append(name) or "pressed")
+    device_check.banners_on.cache_clear()
+    assert [device_check.banners_on(), device_check.banners_on()] == ["pressed", "pressed"]
+    device_check.banners_on.cache_clear()
+    assert pressed == ["Do not disturb"]

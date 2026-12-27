@@ -4,6 +4,7 @@
 
 (() => {
   const FEW = 5;
+  const MOST = 200;
   let all = false;
   let turn = 0;
   let press = -1; // the button pressed, by its place: focus goes to the one now there
@@ -19,16 +20,17 @@
   function when(date, now = new Date()) {
     if (date.precision === "month") return clockOptions.day(localDay(date.on), { month: "long", year: "numeric" });
     const away = Math.round((localDay(date.on) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
-    const far = away === 0 ? "today" : away === 1 ? "tomorrow" : relativeWhen(new Date(Date.now() + away * 86400000).toISOString());
+    const far = relativeDays(away);
     const day = (iso) => clockOptions.day(localDay(iso), { weekday: "short", day: "numeric", month: "short" });
     const said = date.at ? reminderDueText(date.at) : date.until ? `${day(date.on)} to ${day(date.until)}` : day(date.on);
-    return `${said} · ${far}`;
+    if (!date.key.startsWith("repeat:")) return `${said} · ${far}`;
+    return `${date.repeats[0].toUpperCase()}${date.repeats.slice(1)} · next ${said} · ${far}`;
   }
 
   /** What the button will do, said before it is pressed. */
-  function rings(remind) {
+  function rings({ remind, repeats }) {
     const early = remind.alert_minutes ? ", and an hour before" : "";
-    return `Remind me ${reminderDueText(remind.due_at)}${early}${remind.recurring === "none" ? "" : ", every year"}`;
+    return `Remind me ${reminderDueText(remind.due_at)}${early}${repeats && `, then ${repeats}`}`;
   }
 
   const buttons = () => [...($("dates-ahead")?.querySelectorAll(".entry-actions > button") || [])];
@@ -39,7 +41,7 @@
     try {
       const made = await apiJson("/reminders", { method: "POST", body: JSON.stringify(date.remind) });
       reminderMadeUndo(made);
-      toast(`Reminder set: ${reminderDueText(made.due_at)}.`);
+      toast(`Reminder set: ${reminderDueText(made.due_at)}${date.repeats && `, then ${date.repeats}`}.`);
       loadReminders();
     } catch (error) {
       button.disabled = false;
@@ -75,7 +77,7 @@
     main.append(words, facts);
     const actions = document.createElement("span");
     actions.className = "entry-actions";
-    const ask = smallButton("ph:bell Remind me", rings(date.remind), () => remind(date, ask));
+    const ask = smallButton("ph:bell Remind me", rings(date), () => remind(date, ask));
     ask.setAttribute("aria-label", `Remind me: ${date.text}`);
     const menu = kebabMenu(
       [
@@ -101,11 +103,12 @@
     );
     const list = document.createElement("ul");
     list.className = "entry-list";
-    list.append(...found.dates.map(row));
+    list.append(...found.dates.slice(0, all ? undefined : FEW).map(row));
     box.append(head, list);
-    if (found.total > found.dates.length) {
+    if (found.total > list.children.length) {
       box.append(smallButton(`Show all ${found.total}`, "Every date to come in your notes", () => {
         all = true;
+        press = FEW; // the first of those it brings
         onReminders(true);
       }));
     }
@@ -125,8 +128,10 @@
     const shown = $("dates-ahead");
     if (!show) return shown?.remove();
     if (shown) place(shown);
-    const found = await apiJson(`/reminders/noted?limit=${all ? 200 : FEW}`, { silent: true }).catch(() => null);
+    const found = await apiJson(`/reminders/noted?limit=${MOST}`, { silent: true }).catch(() => null);
     if (mine !== turn || !found) return;
+    //: The month beside the list marks these days too (reminder-month.js).
+    appState.set("datesNoted", found.dates);
     $("dates-ahead")?.remove();
     if (!found.total) return;
     place(section(found));
@@ -134,10 +139,10 @@
     press = -1;
   }
 
-  /** Those within a week, for the Dashboard's Reminders widget. */
+  /** Those within a week, for the Dashboard's Reminders widget: not what repeats, which would stand there every week. */
   async function soon(days = 7) {
     const until = Date.now() + days * 86400000;
-    const found = await apiJson(`/reminders/noted?limit=${FEW}`, { silent: true }).catch(() => null);
+    const found = await apiJson(`/reminders/noted?limit=${FEW}&repeats=false`, { silent: true }).catch(() => null);
     return (found?.dates || []).filter((date) => date.precision !== "month" && localDay(date.on) <= until);
   }
 
@@ -148,5 +153,12 @@
     dashActionRow(ul, { title: date.text, meta: `${day}, no reminder yet`, hint: "Open the note", onOpen: open, thumb: mark() });
   }
 
-  window.datesAhead = { when, widgetRow, rings, soon, onReminders };
+  /** A day written again moved the reminder made from it: said, with the way back. */
+  function followed({ id, text, was, due_at }) {
+    const at = (due) => () => apiJson(`/reminders/${id}`, { method: "PUT", body: JSON.stringify({ due_at: due, restore: true }) }).then(() => loadReminders());
+    const back = () => at(was)().then(() => pushUndo("Kept the old time", at(due_at), at(was))).catch((error) => toast(error.message, true));
+    toastAction(`Its reminder moved too: ${text}, ${reminderDueText(due_at)}.`, "Keep the old time", back);
+  }
+
+  window.datesAhead = { when, widgetRow, rings, soon, onReminders, followed };
 })();

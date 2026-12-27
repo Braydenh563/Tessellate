@@ -24,6 +24,7 @@ from pathlib import Path
 import pytest
 from tests._browsers import browser_run
 
+
 ROOT = Path(__file__).resolve().parents[1]
 _LIST = (ROOT / "frontend" / "js" / "screensaver-list.js").read_text(encoding="utf-8")
 SCENES = {scene["id"]: scene for scene in json.loads(_LIST[_LIST.index("= [") + 2 : _LIST.rindex("]") + 1])}

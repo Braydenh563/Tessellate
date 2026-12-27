@@ -36,3 +36,31 @@ def test_a_question_waits_for_a_tour_that_opened_during_its_wait():
     )
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=20)
     assert json.loads(out.stdout) == [False]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runs the check")
+@pytest.mark.parametrize(
+    ("world", "held"),
+    [
+        ("{}", False),
+        ("{ over: 'finder' }", True),
+        ("{ over: 'finder', small: true }", False),
+        ("{ focus: { value: 'boil' } }", True),
+        ("{ focus: { value: ' ' } }", False),
+        ("{ focus: { textContent: 'A line of a document' } }", True),
+    ],
+)
+def test_a_question_waits_for_an_open_window_and_for_someone_typing(world, held):
+    """Seen in the Windows app on 2026-12-26: the backup question opened over Find anything and took the keyboard,
+    so the next Enter or Escape answered it."""
+    src = frontend_text("onboarding.js")
+    check = "function firstRunSurfaceOpen() {" + src.split("function firstRunSurfaceOpen() {", 1)[1].split("\n}\n", 1)[0] + "\n}\n"
+    script = (
+        f"const world = {world};"
+        "const $ = () => null;"
+        "const document = { querySelector: () => null, activeElement: world.focus || {} };"
+        "const inEditable = (el) => (el === world.focus ? el : null);"
+        "const activeOverlay = () => world.over && { matches: () => Boolean(world.small) };" + check + "console.log(Boolean(firstRunSurfaceOpen()));"
+    )
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=20)
+    assert json.loads(out.stdout) is held

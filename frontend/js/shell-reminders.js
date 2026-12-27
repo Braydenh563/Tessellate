@@ -1363,11 +1363,21 @@ function relativeWhen(iso) {
   const diff = when.getTime() - Date.now();
   const mins = Math.abs(diff) / 60000;
   if (mins < 0.75) return diff >= 0 ? "now" : "just now";
-  const [amount, unit] = mins < 60 ? [mins, "minute"] : mins < 1440 ? [mins / 60, "hour"]
-    : mins < 10080 ? [mins / 1440, "day"] : mins < 86400 ? [mins / 10080, "week"] : mins < 496800 ? [mins / 43200, "month"] : [mins / 525960, "year"];
-  const value = Math.round(amount);
-  const label = `${value} ${unit}${value === 1 ? "" : "s"}`;
-  return diff >= 0 ? `in ${label}` : `${label} ago`;
+  if (mins < 60) return relativeSpan(diff / 60000, "minute");
+  if (mins < 1440) return relativeSpan(diff / 3600000, "hour");
+  return relativeDays(Math.round((new Date(when).setHours(0, 0, 0, 0) - new Date(Date.now()).setHours(0, 0, 0, 0)) / 86400000));
+}
+
+//: From a day away it is the calendar's days that are counted, never the hours: 10 on Monday was "in 1 day" on Saturday night.
+function relativeDays(days) {
+  const far = Math.abs(days);
+  if (far < 7) return relativeSpan(days, "day", "auto");
+  return far < 60 ? relativeSpan(days / 7, "week") : far < 345 ? relativeSpan(days / 30, "month") : relativeSpan(days / 365.25, "year");
+}
+
+//: "auto" is "tomorrow" and "yesterday" where "always" is "in 1 day".
+function relativeSpan(amount, unit, numeric = "always") {
+  return new Intl.RelativeTimeFormat("en", { numeric }).format(Math.round(amount), unit);
 }
 
 // Convert an ISO timestamp to the value a <input type=datetime-local> wants.
@@ -1534,20 +1544,6 @@ function refreshReminderDefaults() {
     syncPartsFromDue();
     updateDueReadout();
   }
-}
-
-//: Create's inverse is the bin, and its redo the bin's restore, so the
-//: reminder that comes back is the same one, its id and target kept.
-//: Two said in one sentence (`also`, from /reminders/parse) are one act, undone together.
-function reminderMadeUndo(reminder) {
-  if (!reminder?.id) return;
-  const ids = [reminder.id, reminder.also?.id].filter(Boolean);
-  const call = (path, method) => async () => {
-    for (const id of ids) await apiJson(`/reminders/${id}${path}`, { method });
-    loadReminders();
-  };
-  pushUndo(ids.length > 1 ? "Added two reminders" : "Added a reminder", call("", "DELETE"), call("/restore", "POST"));
-  lazyScript("/js/reminder-notify.js").then((ok) => ok && offerStartWith());
 }
 
 // Magic Add (`magicAddReminder`) is quickadd.js's, with the chips.

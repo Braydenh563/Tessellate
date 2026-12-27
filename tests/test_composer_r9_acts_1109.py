@@ -32,8 +32,13 @@ def _note(session, title):
     return rows[-1].content if rows else None
 
 
-def test_ive_booked_ticks_the_matching_task(act, session):
-    assert "ticked off" in act("I've booked the car service").lower()
+def test_ive_booked_ticks_the_matching_task(act, session, client):
+    """Telling is not asking: the tick is offered, and the yes does it (L-chat-7963)."""
+    said = "I've booked the car service"
+    offered = act(said)
+    assert offered.endswith("Mark it done?") and "[ ] book car service" in _note(session, "Todo"), offered
+    with client.stream("POST", "/chat/stream", json={"question": "yes", "use_tools": False, "history": [{"question": said, "answer": offered}]}) as reply:
+        assert "icked off" in "".join(reply.iter_lines())
     assert "[x] book car service" in _note(session, "Todo")
 
 

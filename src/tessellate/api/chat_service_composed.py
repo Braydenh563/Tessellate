@@ -303,7 +303,7 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
         chat_items.sourced(result["grounding"], prepared["notes"])
         events.append(_composed_grounding_event(req, result, [*asks, *suggested]))
         #: The notes linked to the ones it cited: the related row (INBOX 1466).
-        related = _linked_unless_walk(req, result)
+        related = _linked_unless_walk(req, result, prepared["raw_results"])
         if related:
             events.append({"type": "related", "items": related})
     elif chips := _next_asks(req, result, missed, asks, suggested):
