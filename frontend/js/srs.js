@@ -85,8 +85,8 @@
         status.setAttribute("role", "status");
         const question = document.createElement("p");
         const answer = document.createElement("p");
-        answer.className = "hidden";
         answer.tabIndex = -1;
+        answer.className = "review-answer hidden";
         //: Where the question came from, and the way back to it: a card is a note's, not a thing of its own.
         const source = reviewButton("", () => {
           if (!current) return;

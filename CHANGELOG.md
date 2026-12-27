@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Adding a note's cards to review offers Review on the same notice, and the note's name under a card sits on the question's left edge.
+- The Meetings list, with meetings in it, has a Start a meeting button beside Add a note.
 - Binning a note with a reminder says the reminder stays set, and "Open its note" from it opens the binned note with Restore instead of "No such note".
 - The sidebar's Meetings, when empty, says "No meetings yet" and starts one, not "No notes match your filter".
 - A person's or thing's page wears its own kind's icon in its title.

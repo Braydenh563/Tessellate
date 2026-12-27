@@ -229,3 +229,14 @@ def test_an_empty_meetings_list_offers_to_start_one():
     notes = (ROOT / "frontend/surfaces/notes.html").read_text(encoding="utf-8")
     box = notes[notes.index('id="no-match-message"') :]
     assert 'data-empty-action="meeting"' in box[: box.index("</div>")]
+
+
+def test_the_meetings_list_keeps_a_way_to_start_one() -> None:
+    """With meetings already listed the empty state is gone; the add row carries the start (L-general-12202)."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1] / "frontend"
+    assert 'id="capture-bar-meeting"' in (root / "surfaces/notes.html").read_text(encoding="utf-8")
+    view = (root / "js/notes-list-view.js").read_text(encoding="utf-8")
+    assert 'closest?.(".capture-bar-meeting")) return openNewMeeting()' in view
+    assert '"capture-bar-meeting")?.classList.toggle("hidden", noteSearch !== "tag:meeting")' in view

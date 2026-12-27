@@ -1,4 +1,6 @@
-"""L-general-10051: binning a note left its reminders open with nothing said. The toast reads this count."""
+"""Source text: the toast and the link need the running app, which a browser sweep drove.
+
+L-general-10051: binning a note left its reminders open with nothing said. The toast reads this count."""
 
 from pathlib import Path
 

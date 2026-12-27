@@ -1395,3 +1395,8 @@ li.clock-alarm-row > label.clock-switch.check-row:is(:hover, :has(:focus-visible
 .review-source {
   align-self: flex-start;
 }
+
+/* The answer takes focus so Space cannot grade; it is not a control, so it wears no ring. */
+.review-answer:focus-visible {
+  outline: none;
+}
