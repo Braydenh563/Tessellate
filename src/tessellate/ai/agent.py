@@ -288,6 +288,8 @@ def _tidied_arguments(name: str, arguments: dict, messages: list[dict]) -> dict:
     }
     if name == "search_notes" and not str(out.get("query") or "").strip():
         out["query"] = question_noise.topic_of(_last_request(messages)) or out.get("query", "")
+    if name == "read_records" and toolwords.named_move(request := _last_request(messages)) == "read_records":
+        out["question"] = request  # the app reads the ask itself; a small model asked "What is the best trip you have taken?"
     if name == "ask_user" and toolwords.named_move(_last_request(messages)) == "ask_user":
         out["options"] = tools.with_a_way_out(out.get("options"))
     return out

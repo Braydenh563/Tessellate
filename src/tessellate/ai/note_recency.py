@@ -35,7 +35,9 @@ _DEFAULT_MANY = 5
 #: "the dozen notes I wrote most recently": the order said last, which read as the window "recently" (L-general-720).
 _ORDER_LAST = lazy_compile(
     r"\b(?P<n>\d{1,3}|" + "|".join(sorted(_COUNTS, key=len, reverse=True)) + r")\s+(?P<kind>[a-z]+)\s+"
-    r"(?P<did>i(?:'ve| have)?\s+[a-z]+)\s+(?:most recently|last)(?=$|[,.?!]|\s+(?:about|on|as|and|with)\b)", re.IGNORECASE)
+    r"(?P<did>(?:(?:did|have) )?i(?:'ve| have)?\s+[a-z]+)\s+(?:most recently|last)(?=$|[,.?!]|\s+(?:about|on|as|and|with)\b)", re.IGNORECASE)
+#: "My freshest dozen notes": of notes, never of bread.
+_FRESHEST = lazy_compile(r"\bfreshest\b(?=(?:\s+[\w-]+){0,2}\s+(?:notes?|entries|entry)\b)", re.IGNORECASE)
 _WORD = lazy_compile(r"[a-z0-9']+")
 #: "i've", "you're", "don't": the person speaking, not a word of the subject
 #: (INBOX 1590: "recent notes I've made" searched for "i've"). A possessive
@@ -51,8 +53,21 @@ def _tokens(text: str, limit: int = 60) -> list[str]:
 
 
 def order_first(text: str) -> str:
-    """The request with an order said last moved before its noun: "the dozen most recent notes I wrote"."""
-    return _ORDER_LAST.sub(r"\g<n> most recent \g<kind> \g<did>", text or "")
+    """The request with an order said last moved before its noun: "the dozen most recent notes I wrote"; the freshest
+    notes are the newest, said here once for every reader's own list of order words."""
+    return _ORDER_LAST.sub(r"\g<n> most recent \g<kind> \g<did>", _FRESHEST.sub("newest", text or ""))
+
+
+#: "My last dozen notes, and tell me what they share": more is asked of them than to be listed.
+_AND_THEN = lazy_compile(
+    r"(?P<list>\b(?:notes|entries)\b[^?]*?)(?:[,;:.]|\band\b|\bthen\b)\s*(?:(?:and|then|please|can you)\s+)*"
+    r"(?:tell me|say|explain|describe|work out|pick|suggest|compare|find|sum(?:marise|marize| up)|what|which|how|why|who|whether|where)\b", re.IGNORECASE)
+
+
+def _listed_part(text: str) -> str:
+    """The request up to its second job, whose words are no subject: "the last 12 notes I wrote, then pick one"."""
+    then = _AND_THEN.search(text)
+    return text[: then.end("list")] if then else text
 
 
 class Recent:
@@ -109,7 +124,7 @@ def recency(text: str, *, bare: bool = False) -> Recent | None:
     no subject and no count, which the newest-notes reader already answers.
     `bare` reads the topic of a find ("latest", "last three"), whose noun the
     command parser already dropped."""
-    words = _tokens(order_first(text))
+    words = _tokens(_listed_part(order_first(text)))
     found = _after_newest(words)
     if found is None:
         return None
@@ -128,6 +143,11 @@ def counted_listing(text: str) -> bool:
     """"My last 12 notes", "the dozen notes I wrote most recently": rows to list, never one thing's name to open."""
     recent = recency(text)
     return recent is not None and recent.said_count and recent.count > 1
+
+
+def more_than_a_list(text: str) -> bool:
+    """A counted listing with a second job for a model: the rows alone would be half the answer."""
+    return counted_listing(text) and _AND_THEN.search(text or "") is not None
 
 
 #: "What's the latest on uni", "the newest about my flat", "most recent update

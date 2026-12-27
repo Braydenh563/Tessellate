@@ -56,6 +56,30 @@ def test_a_refused_schema_keeps_the_prose_answer(app_state, openai_client, captu
     assert events[-1]["final"]["tool_calls"] == [] and events[-1]["final"]["streamed"] is True
 
 
+def _long(words=400):
+    """A reply that never ends by itself: the frames a server goes on sending."""
+    return FakeResponse(lines=sse(*({"choices": [{"delta": {"content": f"word{i} "}}]} for i in range(words))))
+
+
+def test_a_forced_round_is_left_as_soon_as_it_is_plainly_prose(app_state, openai_client, capture_post, monkeypatch):
+    """It was read to the reply cap: 2,048 tokens, 140 s on a small model, all thrown away."""
+    read, frames = [], openai_client._sse_payloads
+    monkeypatch.setattr(openai_client, "_sse_payloads", lambda response: (read.append(p) or p for p in frames(response)))
+    capture_post.queue.extend([_long(), _schema_answer(json.dumps({"name": "read_url", "arguments": {"url": "https://example.com"}}))])
+    events = _run(openai_client)
+    assert len(read) < 40
+    assert [c["name"] for c in events[-1]["final"]["tool_calls"]] == ["read_url"]
+    assert not [e for e in events if "content_delta" in e]
+
+
+def test_prose_that_was_left_early_is_never_shown_cut_short(app_state, openai_client, capture_post):
+    capture_post.queue.extend([_long(), FakeResponse(status=400, text="unsupported"), PROSE])
+    events = _run(openai_client)
+    assert "".join(e.get("content_delta", "") for e in events) == "Lisbon has about 550,000 people."
+    assert len([e for e in events if "final" in e]) == 1
+    assert "tool_choice" not in capture_post.sent[2]["json"]
+
+
 def test_an_unforced_round_is_never_asked_twice(app_state, openai_client, capture_post):
     capture_post.queue.append(PROSE)
     events = _run(openai_client, tool_choice=None)

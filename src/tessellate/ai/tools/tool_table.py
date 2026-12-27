@@ -348,7 +348,7 @@ TOOLS: dict[str, ToolSpec] = {
         ),
         ToolSpec(
             "list_notes",
-            "Walk notes, newest first, by category, tag, age or untagged "
+            "Walk the notes of a category, tag or age, or untagged "
             "('tag my untagged notes'); while has_more, call again with next_offset.",
             {
                 "type": "object",

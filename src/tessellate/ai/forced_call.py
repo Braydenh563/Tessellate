@@ -17,8 +17,31 @@ import logging
 
 from tessellate.ai.provider import extract_text_tool_calls, normalise_tool_calls, offered_tool_names
 
+#: Characters of prose after which a forced round is stopped and asked again under the schema. It was read to the reply
+#: cap first and thrown away: 2,048 tokens and 140 seconds on a small model, before a second ask that takes three.
+PROSE_ENOUGH = 160
 #: The line the schema ask adds; the tools' own words follow it.
 CALL_LINE = "Reply with the one tool call this request needs, as JSON. Tools: "
+
+
+class HeldBack:
+    """The prose of a round that was asked for a call: kept from the page, and read no further than it takes to know it."""
+
+    def __init__(self, forced: bool) -> None:
+        self.forced, self.text = forced, ""
+        #: Whether the round was stopped before its end, so `text` is no answer to show.
+        self.cut = False
+
+    def taken(self, visible: str) -> str:
+        """What of `visible` may go to the page now."""
+        if not self.forced:
+            return visible
+        self.text += visible
+        return ""
+
+    def is_enough(self, called: dict) -> bool:
+        self.cut = self.forced and not called and len(self.text) > PROSE_ENOUGH
+        return self.cut
 
 
 def call_schema(tools: list[dict]) -> dict:

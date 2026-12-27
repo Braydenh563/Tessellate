@@ -262,6 +262,7 @@ GAPS_TOPICS.append({
     "body": (
         "A chat answer that lists notes or figures draws them under its words, with a model or without.\n"
         "## The layouts\n- Show me the last 12 notes I wrote draws them as cards, and each card opens its note.\n"
+        "- With a model, ask more of them: look at my last dozen notes and tell me what they share, or then pick the one to finish first.\n"
         "- What are my longest notes draws a table with figures, with Copy and CSV in the table's bar.\n"
         "- What did I write between 1 and 10 December draws a timeline of those notes by day.\n"
         "- Naming one note, as in Show me the Project sync note, draws its facts.\n"

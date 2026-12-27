@@ -42,6 +42,7 @@ import re
 from dataclasses import dataclass, field
 from functools import lru_cache
 
+from tessellate.ai import note_recency
 from tessellate.core.lazyre import lazy_compile
 
 #: A cue that is a whole phrase ("mind map", "path between") is worth more than
@@ -341,7 +342,7 @@ def _browser_move(text: str) -> str | None:
 
 def named_move(question: str) -> str | None:
     """The one tool a request calls for in so many words, or None: `ask_user` ("ask me which"), `make_plan` (several
-    jobs listed) or `calculate` (a sum, conversion or date count the app can work out). A 7B was offered all three and
+    jobs listed), `read_records` (the newest notes, and something said of them) or `calculate` (a sum, conversion or date count the app can work out). A 7B was offered all three and
     reached for none (L-chat-1904), so the small-model turn offers the named one and requires it on its first round."""
     text = (question or "").strip()
     if not text:
@@ -354,6 +355,8 @@ def named_move(question: str) -> str | None:
         return "make_plan"
     if browser := _browser_move(text):
         return browser
+    if note_recency.more_than_a_list(text):
+        return "read_records"  # the rows are the app's, the rest of the ask is the model's (L-chat-634)
     from tessellate.ai import utilities
     from tessellate.core import deps
     from tessellate.core.config import user_now

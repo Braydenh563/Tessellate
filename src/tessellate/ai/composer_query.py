@@ -476,8 +476,8 @@ def _left_to_others(question: str, q: Query, src: Source, *, ask: bool, model_up
         return bool(_SAYS.search(question) or _ON_ONE.search(question))
     if src.name != "notes":
         return False
-    if _another_shape(question, q):
-        return True
+    if _another_shape(question, q) or (model_up and note_recency.more_than_a_list(question)):
+        return True  # with a model up, "my last dozen notes, and what they share" is its own: it is handed the rows (`toolwords.named_move`)
     if note_recency.names_one_note(question, q.agg == "sum" or re.search(r"\btotal\b", question, re.I) is not None):
         return True
     return ask and _left_on_ask(question, q, src, model_up=model_up)

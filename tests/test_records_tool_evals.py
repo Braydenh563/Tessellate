@@ -1,4 +1,4 @@
-"""L-chat-634 against a real model: asked for its newest notes in words no rule reads as a records query, the
+"""L-chat-634 against a real model: asked something more of its newest notes than to be listed, the
 model calls `read_records` and the page draws the same cards as the no-model answer, in the same order.
 
 Same seam as `test_harness_evals.py` (TESSELLATE_EVALS_URL and TESSELLATE_EVALS_MODEL; skipped without them).
@@ -16,8 +16,9 @@ from tests.test_harness_evals import EVALS_MODEL, EVALS_URL, _calls, _turn, need
 
 pytestmark = [pytest.mark.evals, needs_a_model]
 
-#: The first two sentences here are read by the app itself since 2026-12-26 (`note_recency`), so no model was asked.
-ASKS = ["Which twelve notes did I add last, newest at the top?", "Put my freshest dozen notes side by side for me."]
+#: A plain list, in any order of words, is the app's own answer (`note_recency`, tests/test_newest_notes_asked_1227.py), so no
+#: model is asked for one; a list with a second job is the model's (`more_than_a_list`).
+ASKS = ["Look at my last dozen notes and tell me what they share.", "Take the last 12 notes I wrote, then pick the one I should finish first."]
 RUNS = 2
 
 
@@ -56,7 +57,7 @@ def test_the_model_reaches_for_the_records_and_draws_the_app_rows(records_notebo
     with deps.get_db().session() as session:
         app_rows = [r["_note"] for r in record_events(session, "the last 12 notes I wrote", now=base.NOW)[0]["result"]["rows"]]
         for ask in ASKS:
-            assert not record_events(session, ask, now=base.NOW), f"a rule reads {ask!r}: no model is asked"
+            assert not record_events(session, ask, now=base.NOW, model_up=True), f"a rule reads {ask!r}: no model is asked"
     used = 0
     for ask in ASKS:
         for _ in range(RUNS):
