@@ -27,8 +27,8 @@ _WHO_IS = re.compile(rf"{ASK_LEAD}who(?:['’]s| is| are| was| were)\s+(?P<rest>
 _WHO_DOES = re.compile(rf"{ASK_LEAD}who\s+(?P<verb>(?!is\b|was\b|does\b|has\b)[a-z]{{3,}}s)\s+(?P<rest>(?!to\b|me\b).+?)[?.!\s]*$", re.I)
 #: "When is the Orion deadline", "what's the deadline for Orion": a "Deadline:" line in the note about Orion says.
 _WHEN = re.compile(rf"{ASK_LEAD}(?:when|what)(?:['’]s| is| was)\s+(?P<rest>(?:(?:the|my|our)\s+)?(?:\S.*?\s)?(?:deadline|due date)(?:\s+(?:for|of|on)\s+.+?)?)[?.!\s]*$", re.I)
-#: "What's the Orchard budget": a "Budget:" line, or "Budget is 4,500 pounds".
-_WHAT_SUM = re.compile(rf"{ASK_LEAD}what(?:['’]s| is| was)\s+(?P<rest>(?:(?:the|my|our)\s+)?(?:\S.*?\s)?budget(?:\s+(?:for|of|on)\s+.+?)?)[?.!\s]*$", re.I)
+#: "What's the Orchard budget": a "Budget:" line, or "Budget is 4,500 pounds". "What's in my budget" asks for its lines.
+_WHAT_SUM = re.compile(rf"{ASK_LEAD}what(?:['’]s| is| was)\s+(?P<rest>(?!in\b|on\b)(?:(?:the|my|our)\s+)?(?:\S.*?\s)?budget(?:\s+(?:for|of|on)\s+.+?)?)[?.!\s]*$", re.I)
 _HOW_MANY = re.compile(rf"{ASK_LEAD}how many\s+(?:(?:people|guests)\s+)?(?:does|do|did|can|will)\s+(?P<rest>.+?)\s+(?P<verb>[a-z]{{3,}})[?.!\s]*$", re.I)
 #: The labels a group's people sit under, for "who is on the panel" and "who is working on Harbor".
 _GROUP = frozenset("team panel crew staff people member members attendee attendees present committee cast".split())
@@ -67,7 +67,10 @@ def read(question: str, words: ask_claim.Words) -> Asked | None:
     for shape, pattern in (("on", _WHO_ON), ("who", _WHO_IS), ("does", _WHO_DOES), ("many", _HOW_MANY), ("when", _WHEN), ("sum", _WHAT_SUM)):
         if m := pattern.match(said):
             held = tuple(words(m["rest"]))
-            return Asked(shape, m.groupdict().get("verb", "").lower(), held) if held else None
+            #: "What is my budget" names no trip or project, so one note's "Budget is $4,500" is not the answer to it.
+            if not held or shape == "sum" and len(held) < 2:
+                return None
+            return Asked(shape, m.groupdict().get("verb", "").lower(), held)
     return None
 
 

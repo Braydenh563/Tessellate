@@ -250,9 +250,7 @@ _A_LEADER = re.compile(r"\b(?:which|what) (?:tag|category|space)\b.*\b(?:biggest
 
 def _by_words(session: Session, text: str, lean: str) -> Choice:
     """The choice from the question alone; `lean` is the box's own source, taken where the words fit either."""
-    if general_ask.asks_help_with_work(text) and not _held(session, [word for word in _thing_words(text) if word != "help"])[0]:
-        return Choice(NEITHER)  # "can you help me with my homework" opened the app's help on its Help
-    if (settled := _by_its_shape(text, lean)) is not None:
+    if (settled := _help_with_work(session, text) or _by_its_shape(text, lean)) is not None:
         return settled
     words = _thing_words(text)
     held, together = _held(session, words)
@@ -260,8 +258,7 @@ def _by_words(session: Session, text: str, lean: str) -> Choice:
     to_make = lean == NOTES and general_ask.is_made(text) and _a_line_for_chat(text)
     if not held and not to_make and _has_a_line(text):
         return Choice(APP)
-    topics = [] if to_make else help_chat.topics_for(text)
-    fits = bool(topics) and _help_has(text, words, topics[0])
+    fits = not to_make and _help_fits(text, words)
     #: "What is this toggle" is of what is on the screen or was just said.
     if not fits and not together and general_ask.is_general(text) and not _points_back(text):
         return Choice(NEITHER)
@@ -270,11 +267,23 @@ def _by_words(session: Session, text: str, lean: str) -> Choice:
     return _by_the_notes(text, lean, held, together, fits)
 
 
+def _help_with_work(session: Session, text: str) -> Choice | None:
+    """"Can you help me with my homework" opened the app's help on its Help; a note that names the work comes first."""
+    if not general_ask.asks_help_with_work(text) or _held(session, [word for word in _thing_words(text) if word != "help"])[0]:
+        return None
+    return Choice(NEITHER)
+
+
 def _by_the_notes(text: str, lean: str, held: int, together: bool, fits: bool) -> Choice:
     """The choice for a question the help does not settle."""
     if held or personal.about_own_record(text):
         return Choice(NOTES, sure=together or not fits)
     return Choice(APP if lean == APP else NOTES, sure=lean == APP or not fits)
+
+
+def _help_fits(text: str, words: list[str]) -> bool:
+    topics = help_chat.topics_for(text)
+    return bool(topics) and _help_has(text, words, topics[0])
 
 
 def _help_has(text: str, words: list[str], topic: dict) -> bool:

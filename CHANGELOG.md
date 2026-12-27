@@ -12,6 +12,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat and Ask with no model: "best way to learn guitar", "how many calories in a banana" and "can you help me with my homework" are told what would answer them; they were not understood, marked as from your notes, or given the app's own help.
 - Chat and Ask with no model: the lines on what needs a model or web search link to the setting that turns it on.
 - Chat: "what's the Orchard budget" is answered from "Budget is 4,500 pounds" and leads with the sum; it quoted an agenda that only names the budget. A deadline leads with its day alone, not the whole line twice.
+- Chat: Try again on an answer read from one line of a note says it in another order; every press said the same words.
 - Ask with no model: "what do I know about courses & study" (a category or tag of eight notes or more) is its story in a few paragraphs again, not the short piece a person's name gets.
 - Chat: a price or a day a later note changed ("what is my rent") lists the two notes it quotes as its evidence; it listed none.
 - Chat: "write code to reverse a list" no longer offers a note called "Reverse a list" with "Code" on it, and "cv" is not respelled "csv".
