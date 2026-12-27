@@ -26,7 +26,7 @@ def test_one_helper_with_one_pause_lives_in_prefs():
 def test_every_search_box_waits_on_the_shared_pause():
     assert 'addEventListener("input", debounced(' in js("library-selectbars.js")  # documents
     assert 'addEventListener("input", debounced(runLibrarySearch))' in js("library-cards.js")
-    assert 'addEventListener("input", debounced(async () => {\n      paintSearched();' in js("timeline-scrubber.js")
+    assert 'addEventListener("input", debounced(() => timelineSearch()))' in js("timeline-scrubber.js")
     assert "}, SEARCH_PAUSE_MS);" in js("graph-search.js")  # its timer stays, the pause is the shared one
     quick = js("quickadd.js")  # reminders and the timeline's chips
     assert "debounced(() => qaStart(state))" in quick and "QA_WAIT_MS" not in quick
