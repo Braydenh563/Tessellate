@@ -800,6 +800,54 @@
     if (message) { const [undo, redo] = [put({ ...before, restore: true }), put({ ...after, restore: true })]; return offerUndo(label, message, undo, redo); }
     return pushUndo(label, put({ ...before, restore: true }), put({ ...after, restore: true }));
   }
+  //: One heading and keyed list per non-empty group; Done counts the server's total, not the page on screen.
+  loadReminders.draw = function drawReminderGroups(groupsBox, groups, doneTotal) {
+    for (const label of ["Overdue", "Today", "Tomorrow", "Next 7 days", "Later", "Done", "Done recently"]) {
+      const items = groups[label] || [];
+      if (!items.length) continue;
+      const heading = document.createElement("h3");
+      heading.className = `reminder-group-head${label === "Overdue" ? " group-overdue" : ""}`;
+      const text = document.createElement("span");
+      text.textContent = label;
+      const count = document.createElement("span");
+      count.className = "group-count";
+      //: Done counts the server's total, not the page on screen.
+      count.textContent = label === "Done" ? doneTotal : items.length;
+      heading.append(text, ...(label === "Done recently" ? [] : [count])); // five of them is not a count of anything
+      if (label === "Overdue") {
+        const triage = smallButton("ph:funnel Sort out", "Keep, bin or reschedule each", () =>
+          loadReminders.act("triage", items)
+        );
+        heading.appendChild(triage);
+      }
+      groupsBox.appendChild(heading);
+      const ul = document.createElement("ul");
+      ul.className = "entry-list";
+      ul.dataset.group = label;
+      //: Keyed by id (L462): an unchanged row is the node already drawn, so only a changed row is rebuilt.
+      //: The signature carries what the row shows that the reminder does not: its group, its "in 5 minutes", the edit form.
+      for (const reminder of items) {
+        //: The row being edited is never rebuilt under the words being typed (every minute, or as it came due).
+        const sig = editingReminderId === reminder.id ? "edit" : `${label}|${relativeWhen(reminder.due_at)}|${JSON.stringify(reminder)}`;
+        ul.appendChild(reminderRows.row(reminder.id, sig, () => reminderItem(reminder, label)));
+      }
+      groupsBox.appendChild(ul);
+      if (label === "Done") remindersDone.watch(ul);
+    }
+  };
+  //: Nothing in this filter, but reminders do exist elsewhere.
+  loadReminders.none = (groupsBox, q, everything) => {
+    if (!everything && !q) return;
+    const none = document.createElement("p");
+    none.className = "muted";
+    none.textContent = q ? `No reminders match “${q}”.` : reminderFilter === "done" ? "Nothing completed yet." : "All clear: nothing open.";
+    groupsBox.appendChild(none);
+  };
+  //: A row ticked or binned from elsewhere is gone from the list when the page opens, before its own read is back.
+  loadReminders.dropGone = (open) => {
+    const held = new Set(open.map((r) => String(r.id)));
+    for (const row of document.querySelectorAll("#reminder-groups li[data-id]")) if (!held.has(row.dataset.id)) row.remove();
+  };
   window.reminderPutUndoably = reminderPutUndoably;
   setTimeout(() => ensureModule("reminderMonth"), 0);
 })();

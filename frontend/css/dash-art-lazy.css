@@ -503,6 +503,10 @@
   .art-line-said {
     order: -1;
   }
+  /* Beside the day it puts back, so the slider keeps its length. */
+  .art-back {
+    order: -1;
+  }
   /* The words beside the controls, one row for the two. */
   .art-foot {
     flex-wrap: nowrap;

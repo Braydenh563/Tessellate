@@ -21,7 +21,7 @@ from tessellate.core.session_events import on_session
 from tessellate.entry.schemas import (
     EntryOut,
 )
-from tessellate.core import deps, jobruns
+from tessellate.core import deps, jobruns, text_memo
 from tessellate.core.database import Entry
 from tessellate.core.deps import get_session
 from tessellate.core.jsontext import json_list
@@ -127,6 +127,12 @@ def _already_linked(session: Session, entries: list) -> set[frozenset[int]]:
     return already_linked
 
 
+@text_memo.lru(4096)
+def _tags_of(stored: str | None) -> frozenset[str]:
+    """The tags of a note's stored list, in small letters: most notes share a list with many others."""
+    return frozenset(t.lower() for t in manager.tags_from_json(stored))
+
+
 def _recognised_pairs(session: Session, entries: list, candidates: dict, already_linked: set) -> list:
     """`relations.recognise` over the notebook's meaning, links, entities, tags and time."""
     # **Structure as well as wording** (GRAPH_PLAN KG2): shared entities,
@@ -146,7 +152,7 @@ def _recognised_pairs(session: Session, entries: list, candidates: dict, already
     edges += [(e.parent_id, e.id) for e in entries if e.parent_id is not None]
     mentions = entities_repo.mention_names(session)
     notes = {
-        i: _LazyNoteFacts(e.content, frozenset(t.lower() for t in manager.entry_tags(e)), e.created_at)
+        i: _LazyNoteFacts(e.content, _tags_of(e.tags), e.created_at)
         for i, e in candidates.items()
     }
     return relations.recognise(
@@ -196,7 +202,7 @@ def _link_suggestions(session: Session) -> list[dict]:
     already-correct shape: fetch every stored vector once, compare all
     pairs in memory: which turns O(n) queries plus O(n) re-embeddings into
     one query and zero re-embedding calls."""
-    entries = manager.list_entries(session)
+    entries = manager.list_rows(session, Entry.id, Entry.content, Entry.tags, Entry.created_at, Entry.parent_id, Entry.is_private, Entry.is_board)
     candidates = {e.id: e for e in entries if not e.is_private and not e.is_board}
     already_linked = _already_linked(session, entries)
     found = _recognised_pairs(session, entries, candidates, already_linked)

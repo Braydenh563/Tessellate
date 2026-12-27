@@ -38,7 +38,7 @@ from tessellate.entry import reminder_events
 from tessellate.repo import properties as properties_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import goals as goals_repo
-from tessellate.api import timeline_days, timeline_photos, timeline_repeats
+from tessellate.api import timeline_days, timeline_photos, timeline_repeats, timeline_when
 from tessellate.repo import reminders as reminder_repo
 from tessellate.repo import timeline as timeline_repo
 from tessellate.repo import uploads as uploads_repo
@@ -867,6 +867,14 @@ def _density(session: Session, ranged: Select, stands, later: timeline_days.Late
     where fetching every row would not, which is the whole reason the view is paged.
     """
     return timeline_repo.day_counts(session, ranged, stands, later.counted if later else None)
+
+
+@router.get("/when")
+def range_in_words(
+    q: str = Query(default="", max_length=400), tz: int = Query(default=0, ge=-840, le=840), locale: str = Query(default="", max_length=35)
+) -> dict:
+    """The range a Timeline search says in words, and what is left of it to look for (`timeline_when.said`)."""
+    return timeline_when.said(q, tz, locale)
 
 
 @router.get("/holidays/regions")

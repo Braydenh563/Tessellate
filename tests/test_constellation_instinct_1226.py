@@ -175,7 +175,8 @@ const cat = (name, x) => ({ name, x, y: 200, ry: 40, hue: 200, count: 3, room: 2
 out.labels = drawn((ctx) => dashArtStill.sky.artLabels(ctx, [cat("Dim", 200), cat("None", 500), cat("All", 800)], { view: plain2, strength: 1, lit: (n) => lights[n], ...ink }));
 """
     )
-    assert out["names"].pop("full") == 1 and list(out["names"]) == ["quiet"] and out["names"]["quiet"] >= 0.74
+    full = out["names"].pop("full")
+    assert full == 1 and list(out["names"]) == ["quiet"] and out["names"]["quiet"] >= 0.74
     strengths = {name[:3]: alpha for name, alpha in out["labels"].items()}
     assert strengths["All"] == 1 and strengths["Dim"] >= 0.9 and "Non" not in strengths, "measured 4.5:1 and more at these"
 

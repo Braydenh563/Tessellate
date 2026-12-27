@@ -359,7 +359,7 @@
   //: then the added ones, a row that adds another, and under the list each added one's Remove.
   const SAMPLE = '[@a]\n\n[@a]: Lee, Kim; Ito, Ren (2020). "Short naps". In Sleep, 12(3), 44-59.';
   const ADD = "+add";
-  async function choose() {
+  async function chooseStyle() {
     const text = docText();
     const now = Engine.styleOf(text).id;
     const from = Engine.plan(text)?.marks.length ? text : SAMPLE;
@@ -435,7 +435,7 @@
   }
 
   window.docCite = {
-    KEY, added: addedOptions, atCursor, choose, edit, forPage, form, fullAddresses, lastStyle, live,
+    KEY, added: addedOptions, atCursor, choose: chooseStyle, edit, forPage, form, fullAddresses, lastStyle, live,
     planOf, propsRow, redraw, setStyle, widgets, wording, write
   };
 })();

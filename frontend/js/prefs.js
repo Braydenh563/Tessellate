@@ -191,7 +191,13 @@ clockOptions.day = (when, options) => {
   if (!when) return "";
   //: Only beside a date: a weekday alone read "2026 Wednesday" in early January.
   const far = (options.day || options.month) && when.getFullYear() !== new Date().getFullYear();
-  return when.toLocaleString(undefined, { ...options, ...(far ? { year: "numeric" } : {}), ...(options.hour ? clockOptions() : {}) });
+  const said = { ...options, ...(far ? { year: "numeric" } : {}), ...(options.hour ? clockOptions() : {}) };
+  //: The formatter is kept: `toLocaleString` makes one a call, fifty times the cost of using it (37 ms of the 77
+  //: that drew 212 reminders went on it). By the day's own distance from UTC as well, so a laptop taken abroad still reads right.
+  const kept = (clockOptions.day.kept ??= new Map());
+  const key = `${when.getTimezoneOffset()}${JSON.stringify(said)}`;
+  if (!kept.has(key)) kept.set(key, new Intl.DateTimeFormat(undefined, said));
+  return Number.isNaN(when.getTime()) ? String(when) : kept.get(key).format(when);
 };
 
 //: `clockOptions.day` for a list that writes hundreds of dates: the two

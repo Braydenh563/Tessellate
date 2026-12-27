@@ -356,6 +356,7 @@
         stoppedAtStep: t.stoppedAtStep,
         cleanSig: t.cleanSig,
         pausedForManual: t.pausedForManual,
+        waiting: t.waiting,
         ranOutOfRounds: t.ranOutOfRounds,
         hasTools: toolEvents.length,
         cutWords: Boolean(answerRaw), // a plain stopped answer offers Continue (E60)
@@ -597,7 +598,7 @@
       CLIP_LIMITS.afterAnswer(() => {
         loadRecentQuestions();
         loadMostUsed();
-        Kit.offerFollowups(bubble, question, answerRaw, followupsInHand(t));
+        if (!t.waiting) Kit.offerFollowups(bubble, question, answerRaw, followupsInHand(t)); // its question is what waits for you
         Kit.offerReminder(bubble, question);
       });
     },
