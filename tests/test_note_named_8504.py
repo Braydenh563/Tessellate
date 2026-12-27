@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -17,7 +17,7 @@ import pytest
 from tessellate.ai import cite_marks, composer, composer_digest
 from tessellate.core import deps
 from tessellate.core.database import Entry
-from tests._clock import SUITE_NOW
+from tests._clock import SUITE_NOW, pin_clock
 
 SRC = Path(__file__).resolve().parents[1] / "src" / "tessellate"
 #: "your note of {day}", "a note from 3 May": a note called by nothing but when it was written.
@@ -48,11 +48,12 @@ def answer_text(response) -> str:
 
 
 @pytest.fixture()
-def ask(client):
+def ask(client, monkeypatch):
+    pin_clock(monkeypatch, SUITE_NOW)
     ids = [client.post("/entries", json={"content": text}).json()["id"] for _ago, text in NOTES]
     with deps.get_db().session() as session:
         for made, (ago, _text) in zip(ids, NOTES, strict=True):
-            session.get(Entry, made).created_at = datetime.now(timezone.utc) - timedelta(days=ago)
+            session.get(Entry, made).created_at = SUITE_NOW - timedelta(days=ago)
         session.commit()
     client.post(f"/entries/{ids[2]}/links", json={"target_id": ids[3], "reason": "both are about IT at home"})
     client.post(f"/entries/{ids[0]}/links", json={"target_id": ids[7], "reason": ""})
