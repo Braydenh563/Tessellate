@@ -163,6 +163,9 @@
    the largest text in the header at 16px). */
 .finder-row {
   box-shadow: none;
+  /* A command row is one line: 36.9px under a finger without the floor. */
+  min-height: var(--target-min);
+  justify-content: center;
 }
 .finder-row-title {
   font-weight: 500;

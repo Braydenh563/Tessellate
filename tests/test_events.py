@@ -25,6 +25,15 @@ import pytest
 from tests._clock import SUITE_NOW, pin_clock
 
 
+def _payload_bytes(session):
+    """How much of the database audit_log's payloads are: the number compaction exists to move."""
+    from sqlalchemy import func, select
+
+    from tessellate.core.database import AuditLog
+
+    return int(session.scalar(select(func.coalesce(func.sum(func.length(AuditLog.payload)), 0))) or 0)
+
+
 @pytest.fixture(autouse=True)
 def _suite_clock(monkeypatch):
     """Data here is built from SUITE_NOW, and the app reads the same pinned clock."""
@@ -217,10 +226,10 @@ def test_compaction_leaves_replay_on_the_current_state(session):
         session.commit()
     _age_all_events(session, 200)
 
-    before_bytes = events.payload_bytes(session)
+    before_bytes = _payload_bytes(session)
     before_rows = session.query(AuditLog).count()
     summary = events.compact(session, keep_last=5)
-    after_bytes = events.payload_bytes(session)
+    after_bytes = _payload_bytes(session)
 
     assert summary["events"] > 0, "nothing was compacted"
     assert after_bytes < before_bytes, "compaction did not make the log smaller"
@@ -260,12 +269,12 @@ def test_compaction_leaves_a_young_log_alone(session):
         manager.update_entry(session, entry, content=f"edit {i}", tags=[])
         session.commit()
 
-    before = events.payload_bytes(session)
+    before = _payload_bytes(session)
     # Its own statement, not the assertion's expression: `python -O` strips
     # asserts, and a write that only runs inside one stops running at all.
     summary = events.compact(session, keep_last=2)
     assert summary == {"entities": 0, "events": 0}
-    assert events.payload_bytes(session) == before
+    assert _payload_bytes(session) == before
 
 
 def test_compaction_is_safe_to_run_twice(session):
@@ -281,12 +290,12 @@ def test_compaction_is_safe_to_run_twice(session):
     _age_all_events(session, 200)
 
     first = events.compact(session, keep_last=5)
-    settled = events.payload_bytes(session)
+    settled = _payload_bytes(session)
     second = events.compact(session, keep_last=5)
 
     assert first["events"] > 0
     assert second == {"entities": 0, "events": 0}
-    assert events.payload_bytes(session) == settled
+    assert _payload_bytes(session) == settled
     assert events.replay(session, "entry", entry.id)["content"] == "version 29"
 
 

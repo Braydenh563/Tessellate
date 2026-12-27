@@ -342,19 +342,42 @@ function paintSearchWhy() {
   }
 }
 
+function emptyTitle(place, failed, was) {
+  if (place === "Meetings") return "No meetings yet";
+  if (place) return `Nothing in ${place} yet`;
+  return failed ? "The search did not finish" : was;
+}
+
+//: An empty meetings list says how to fill it (L-general-12202).
+function emptyMeetings(box) {
+  box.querySelector(".muted").textContent = "Start one for an agenda and action items, or tag a note meeting.";
+}
+
+//: Which of the empty list's buttons stand: a meetings list offers one, a named place a note, a filter the way out.
+function emptyButtons(box, meetings, place) {
+  for (const button of box.querySelectorAll("button")) {
+    const { emptyAction } = button.dataset;
+    const show = meetings ? emptyAction === "meeting" || emptyAction === "clear-filter" : emptyAction !== "meeting" && (emptyAction === "capture") === Boolean(place);
+    button.classList.toggle("hidden", !show);
+  }
+}
+
 function noMatchHint(box) {
   const line = box.querySelector(".muted");
   //: A category or Favourites with nothing in it is not a filter that missed (L-general-4657).
-  const place = !noteSearch.trim() && (activeCategory || (favouritesOnly && "Favourites"));
+  //: The sidebar's Meetings is a tag filter, and an empty one is not a filter that missed (L-general-12202).
+  const meetings = noteSearch === "tag:meeting" && !activeCategory;
+  const place = meetings ? "Meetings" : !noteSearch.trim() && (activeCategory || (favouritesOnly && "Favourites"));
   const title = box.querySelector(".empty-title");
   title.dataset.was ??= title.textContent;
+  line.dataset.was ??= line.textContent;
   const parsed = noteSearch ? parseNoteQuery(noteSearch) : null;
   //: A search the server did not answer is not a search that found nothing.
   const failed = parsed && [noteEngine.body, parsed.engine.length ? noteEngine : null].some((slot) => slot?.failed && slot.q);
-  title.textContent = place ? `Nothing in ${place} yet` : failed ? "The search did not finish" : title.dataset.was;
-  for (const button of box.querySelectorAll("button")) button.classList.toggle("hidden", (button.dataset.emptyAction === "capture") !== Boolean(place));
+  title.textContent = emptyTitle(place, failed, title.dataset.was);
+  emptyButtons(box, meetings, place);
+  if (meetings) return emptyMeetings(box);
   const bad = parsed?.flags.find((flag) => !NOTE_FLAGS.includes(flag));
-  line.dataset.was ??= line.textContent;
   //: Private notes are not searched by their words, so a words filter that finds nothing says how many were left out (L-general-473).
   const hidden = parsed && (parsed.words.length || parsed.phrases.length) ? allEntries.filter((e) => e.is_private).length : 0;
   const odd = parsed?.words.find((w) => /^[a-z][a-z-]{1,24}:[a-z0-9"]/.test(w) && !/^(https?|mailto|ftp|file|www|tel|sms|re|fwd):/.test(w));

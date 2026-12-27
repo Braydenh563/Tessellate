@@ -79,4 +79,5 @@ def test_the_browser_says_the_same_name():
 console.log(JSON.stringify([toastName({json.dumps(SIZED + " Harbour walk")}), toastName({json.dumps(SIZED)}),
   toastName("my_file_name"), wikiLinks.unpictured("![[Trip map]]")]));"""
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True).stdout
-    assert json.loads(out) == ["“Harbour walk”", "“harbour.png”", "“my_file_name”", "![[Trip map]]"]
+    #: A note or board put into the text is said by its name, never by its marks.
+    assert json.loads(out) == ["“Harbour walk”", "“harbour.png”", "“my_file_name”", "Trip map"]

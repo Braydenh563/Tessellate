@@ -96,7 +96,7 @@ const LAZY_MODULES = {
   //: Settings, Tasks (chat-tasks.js's header).
   sharedIntake: ["/js/shared-intake.js"],
   //: Settings, Search and index's embedding models (INBOX 700, embed-choices.js).
-  embedChoices: ["/js/ai-tools-late.js", "/js/embed-choices.js"],
+  embedChoices: ["/js/ai-tools-late.js", "/js/task-steps.js", "/js/embed-choices.js"],
   //: The panel the "m" chord opens: chord-guide.js says why it is preloaded.
   chordGuide: ["/js/chord-guide.js"],
   //: The companion's menu and a face's enlarged view (companion-menu.js's header).
@@ -645,7 +645,7 @@ installStandIns({
   syncFolder: ["openFolderSync"],
   privateSpaces: ["privateSpaces"],
   companionRemark: ["nameMarkBuddyRemark", "nameMarkBuddyFiled"],
-  remindersLate: ["reminderMadeUndo"],
+  remindersLate: ["reminderMadeUndo", "updateDueReadout"],
   chatPrivate: ["chatPrivateStart", "chatPrivateToggle", "chatPrivateLeave"],
   settingsPanes: ["renderTasks", "renderTaskHistory", "renderHealthBlock", "renderSamplingRows", "renderPersonas", "savePersonaList"],
   noteActions: ["openImprove", "closeImprove", "runImprove", "applyImprove", "reevaluateEntry", "attachFileTo", "attachFromLibrary"],

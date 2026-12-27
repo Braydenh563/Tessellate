@@ -53,6 +53,7 @@ from tessellate.core.extras_translate_data import (
 from tessellate.core import bundled, bundled_extras, diskspace, egress, extra_downloads, jobs, ocr, ocr_packs, parse_guard
 from tessellate.core.extras_bundles import BUNDLES, BUNDLES_BY_ID
 from tessellate.core.extras_pip import _pip_reason
+from tessellate.core.paths import bundle_root
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.core.extras_table import (  # noqa: F401  (re-exported: callers and tests read them here)
     EXTRAS,
@@ -965,13 +966,6 @@ def _run_uninstall(extra: Extra) -> None:
 _REQUIREMENT_EXTRAS_RE = re.compile(r"\[[^\]]*\]")
 
 
-def _bundle_root() -> Path:
-    """The repo root from source, the packaged app's bundle root when frozen (see `_requirements_path`)."""
-    if getattr(sys, "frozen", False):
-        return Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
-    return Path(__file__).resolve().parents[3]
-
-
 def _requirements_path() -> Path:
     """`requirements.txt`, from a checkout or from the packaged app's bundle.
 
@@ -981,7 +975,7 @@ def _requirements_path() -> Path:
     pull a numpy or a tokenizers the rest of the app was never built against.
     Both specs bundle the file at the root, beside alembic.ini.
     """
-    return _bundle_root() / "requirements.txt"
+    return bundle_root() / "requirements.txt"
 
 
 #: Each pip extra's version bounds (L-world-class-320, SECURITY.md T23):
@@ -1015,7 +1009,7 @@ EXTRA_BOUNDS = (
 def _lock_path(extra: Extra) -> Path:
     """The hashed lock `scripts/lock_extras.py` wrote for this extra (L-world-class-691), beside
     requirements.txt in a checkout and in the packaged bundle."""
-    return _bundle_root() / "requirements" / "extras" / f"{extra.id}.txt"
+    return bundle_root() / "requirements" / "extras" / f"{extra.id}.txt"
 
 
 def _constraints_copy(req_path: Path) -> Path | None:

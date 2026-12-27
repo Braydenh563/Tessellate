@@ -9525,10 +9525,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 .dock .dock-identity h2:where(:not(.dock-chip)) {
   flex: 0 0 auto;
   min-width: max-content;
-}
-/* A counted title (`nounCount.dock`) holds the width of its longest count, so a search does not push its own box along. */
-.dock .dock-identity h2:where([style*="--dock-count-w"]) {
-  min-width: var(--dock-count-w);
+  /* A counted title (`nounCount.dock`) also holds the width of its longest count, set on the element. */
   font-variant-numeric: tabular-nums;
 }
 
@@ -11894,6 +11891,14 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   font-variant-numeric: tabular-nums;
   min-width: 24px;
 }
+/* A finger's "+N" is a box of the floor itself (09-editor.css), so the "+ Tag" or "Add tags" after it takes no
+   pull-in: any left it lying 2px over that box (gaps.js, 390). */
+@media (max-width: 819.98px), (pointer: coarse) {
+  .entry-meta.note-meta > .note-meta-more:not([hidden]) ~ .chip.untagged {
+    margin-inline-start: 0;
+  }
+}
+
 /* The note's links and files, the row under the facts: the same quiet
    voice, a hairline outline rather than a filled pill, so a link still
    reads as a thing you can open without competing with the note. */
@@ -15015,6 +15020,20 @@ input[type="file"]:active::file-selector-button {
 :where(.library-filters):is(.library-filters, #tab-notes .layout > .tab-main) {
   padding-inline: var(--ring-room);
   margin-inline: calc(-1 * var(--ring-room));
+  /* A chip that Tab brings in from the side stops short of the edge by its ring. */
+  scroll-padding-inline: var(--ring-room);
+}
+
+/* The clock drawn in a widget: Start stands on its list's right and foot. */
+.clock-inline .clock-list {
+  margin: calc(-1 * var(--ring-room));
+  padding: var(--ring-room);
+}
+
+/* The chat list's first row, a folder or a day's heading. */
+#conversation-list {
+  margin-top: calc(-1 * var(--ring-room));
+  padding-top: var(--ring-room);
 }
 
 @media (max-width: 599.98px) {

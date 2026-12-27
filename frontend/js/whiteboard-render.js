@@ -564,10 +564,13 @@ async function initWhiteboard() {
     wbPlaceNote(entryId, at);
   });
 
-
-  
-  await fetchWhiteboardState();
-  wbScheduleRender();
+  //: The first look at the canvas, unless a board made or opened meanwhile is being read already.
+  const firstLook = async () => {
+    if (fetchWhiteboardState.begun) return;
+    await fetchWhiteboardState();
+    wbScheduleRender();
+  };
+  await firstLook();
 }
 
 //: Create a board: or a map, which is the same thing with a `type` on it

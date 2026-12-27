@@ -566,7 +566,7 @@
     if (wordStart) scored.splice(0, scored.length, ...scored.filter((s) => s.score !== 3));
     scored.sort((a, b) => b.picked - a.picked || a.tier - b.tier || b.score - a.score || b.near - a.near || b.used - a.used || a.index - b.index);
     const groups = [...new Set(scored.map((s) => s.row.group))];
-    return groups.flatMap((g) => scored.filter((s) => s.row.group === g).map(({ row, ...s }) => ({ ...row, why: paletteWhy(s, lowered), score: s.score, picked: s.picked, place: s.score === 5, held: paletteStarts(paletteNamed(row), words) })));
+    return groups.flatMap((g) => scored.filter((s) => s.row.group === g).map(({ row, ...s }) => ({ ...row, why: paletteWhy(s, lowered), score: s.score, picked: s.picked, place: s.score === 5, named: lowered.includes(" ") && paletteName(row).startsWith(lowered), held: paletteStarts(paletteNamed(row), words) })));
   }
 
   //: **Learned ranking** (row 5): the row a person ran for these exact words

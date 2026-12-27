@@ -84,10 +84,12 @@ const load = (from, to, n) => { timelineRows = all.filter((d) => d >= from && d 
   timelineById = new Map(timelineRows.map((r) => [r.key, r])); };
 const rect = { getBoundingClientRect: () => ({ top: 0 }) };
 const rows = () => timelineRows.map((r) => ({ ...rect, dataset: { key: r.key }, closest: () => ({ ...rect, querySelector: () => null }) }));
-const parts = { "timeline-feed": { querySelectorAll: rows }, "timeline-scroll": { ...rect, scrollTop: 0 }, "timeline-days": { value: "365" },
+const parts = { "timeline-feed": { querySelectorAll: rows }, "timeline-days": { value: "365" },
   "timeline-start-date": {}, "timeline-end-date": {}, "timeline-custom-range": { classList: { remove() {} } } };
 const $ = (id) => parts[id];
-const timelineRenders = { n: 1 }, timelineRecall = { before: "" };
+const timelineRenders = { n: 1 }, timelineRecall = { before: "" }, timelineMonth = { endFor: (key) => `strip for ${key}` };
+let landed = null, timelineStripEnd = null;
+const timelineLandOn = (row) => (landed = row.dataset.key);
 let at = null, said = "", read = 0;
 const timelineFocusFirstIn = (row) => (at = row.dataset.key), toast = (words) => (said = words);
 const timelineReadAll = async (more) => { while (more() && timelineRows.length < 4) { read += 1; load("2026-01-01", "2026-12-31", timelineRows.length + 1); } };
@@ -105,10 +107,10 @@ def test_a_day_pressed_in_the_strip_is_shown_in_the_list():
         + """
 (async () => {
   const out = [];
-  const go = async (key) => { at = null; said = ""; read = 0; await timelineCalOpenDay(key); out.push([at, said, read, $("timeline-days").value]); };
+  const go = async (key) => { at = landed = null; said = ""; read = 0; await timelineCalOpenDay(key); out.push([at === landed && at, said, read, $("timeline-days").value]); };
   load("2026-01-01", "2026-12-31", 2);
   await go("2026-12-23"); await go("2026-12-22"); await go("2026-11-02"); await go("2025-05-01");
-  out.push([$("timeline-start-date").value, timelineRecall.before, timelineRenders.placed === timelineRenders.n]);
+  out.push([$("timeline-start-date").value, timelineRecall.before, timelineRenders.placed === timelineRenders.n, timelineStripEnd]);
   console.log(JSON.stringify(out));
 })();
 """
@@ -118,15 +120,26 @@ def test_a_day_pressed_in_the_strip_is_shown_in_the_list():
     assert got[1][0] == "2026-12-21" and got[1][1].startswith("Nothing on 2026-12-22.")
     assert got[2][0] == "2026-11-02" and got[2][2] >= 1
     assert got[3][0] == "2025-04-30" and got[3][3] == "custom"
-    assert got[4] == ["2025-01-01", "365", True], "the late scroll to today must not undo it"
+    assert got[4] == ["2025-01-01", "365", True, "strip for 2025-05-01"], "the late scroll to today, and the new range's strip, must not undo it"
 
 
 def test_a_strip_day_moves_the_list_and_its_page_is_a_button_of_its_own():
     strip = _fn(TIMELINE, "renderTimelineDayStrip")
-    assert 'timelineCalendarCall("timelineCalendarOn", key, { feed: true })' in strip and "openDayPage" not in strip
+    show = _fn(TIMELINE, "timelineShowDay")
+    assert "timelineShowDay(key)" in strip and "openDayPage" not in strip
+    assert "timelineDayPicked(key)" in show and 'timelineCalendarCall("timelineCalendarOn", key, { feed: true })' in show
     picked = _fn(TIMELINE, "timelineDayPicked")
     assert "openDayPage(of)" in picked and '"aria-pressed"' in picked
     assert "timelineRenders.placed !== render" in _fn(TIMELINE, "timelineUnmoved")
+
+
+def test_a_day_picked_in_the_month_moves_the_list_too():
+    """L-timeline-13250: the popover's day changed the strip and its title, and the list stayed on today."""
+    jump = _fn(TIMELINE, "timelineJumpToDay")
+    assert "renderTimelineDayStrip()" in jump and "timelineShowDay(key)" in jump
+    assert "timelineMonth.focus" not in jump, "the list takes the focus, as a press in the strip does"
+    land = _fn(frontend_text("timeline-scrubber.js"), "timelineLandOn")
+    assert "head?.offsetHeight" in land, "the month's heading sticks to the top and covered the row that was found"
 
 
 def test_open_in_editor_opens_the_form_where_it_can_take_the_caret():
@@ -189,7 +202,7 @@ def test_the_kinds_button_says_how_many_and_a_phones_funnel_shows_it():
     got = _node(
         """
 const thingIcon = { glyph: (kind) => kind };
-const parts = { "timeline-kinds-label": {}, "timeline-kinds-btn": { classList: { toggle: (name, on) => (parts.on = on) } } };
+const parts = { "timeline-kinds-label": { dataset: {} }, "timeline-kinds-btn": { classList: { toggle: (name, on) => (parts.on = on) } } };
 const $ = (id) => parts[id];
 """
         + kinds

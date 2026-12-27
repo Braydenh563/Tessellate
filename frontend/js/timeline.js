@@ -238,29 +238,18 @@ function timelineDailyNote(bucketKey, rows) {
 function timelineBucketLabel(key, scale) {
   const day = new Date(`${key}T00:00:00`);
   if (Number.isNaN(day.getTime())) return key;
-  const thisYear = day.getFullYear() === new Date().getFullYear();
   if (scale === "year") return String(day.getFullYear());
   if (scale === "month") {
-    return day.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+    return clockOptions.day(day, { month: "long", year: "numeric" });
   }
-  if (scale === "week") {
-    return `Week of ${day.toLocaleDateString(undefined, {
-      day: "numeric",
-      month: "short",
-      ...(thisYear ? {} : { year: "numeric" }),
-    })}`;
-  }
+  //: The year only when it is another one, and its formatter kept: a feed drawn again made one a heading.
+  if (scale === "week") return `Week of ${clockOptions.day(day, { day: "numeric", month: "short" })}`;
   const today = timelineBucketKey(new Date(), "day");
   const yesterday = new Date();
   yesterday.setDate(yesterday.getDate() - 1);
   if (key === today) return "Today";
   if (key === timelineBucketKey(yesterday, "day")) return "Yesterday";
-  return day.toLocaleDateString(undefined, {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    ...(thisYear ? {} : { year: "numeric" }),
-  });
+  return clockOptions.day(day, { weekday: "short", day: "numeric", month: "short" });
 }
 
 //: **The four kinds a row can be** (TIMELINE_PLAN Phase 4, decision 9), the
@@ -422,6 +411,8 @@ function syncTimelineKindsLabel(chosen = timelineKindChoice()) {
   //: How many, not which: four names took the search box from 450 to 186px. The names are the hover's and the menu's.
   label.textContent = all || usual ? "Kinds" : `${chosen.length} of ${TIMELINE_KINDS.length} kinds`;
   const button = $("timeline-kinds-btn");
+  //: Room for the longest it can say, so the button and the views beside it never move (L-timeline-13101).
+  label.dataset.widest = `${TIMELINE_KINDS.length} of ${TIMELINE_KINDS.length} kinds`;
   if (button) {
     //: A phone shows the funnel alone, so the filter in use is its colour too.
     button.classList.toggle("is-on", !(all || usual));
@@ -570,6 +561,18 @@ let timelineOpenKey = null;
 //: a cursor into nothing.
 //: Whether a day is inside the range said in the search box (any day is, when none was).
 timelineSpanAsked.holds = (key, said = timelineRenders.asked) => !said?.when || (key >= (said.since || "") && key <= (said.until || "9"));
+//: The days the shown range holds, or null for one that runs up to today.
+function timelineRangeDays() {
+  const said = timelineRenders.asked;
+  if (said?.when) return [said.since || "", said.until || "9"];
+  const [first, last] = [$("timeline-start-date").value, $("timeline-end-date").value];
+  return $("timeline-days").value === "custom" && first && last ? [first, last] : null;
+}
+//: Whether today is in it: a past year has no heading, strip or month for today (L-timeline-13100).
+function timelineRangeHoldsToday(days = timelineRangeDays()) {
+  const today = timelineBucketKey(new Date(), "day");
+  return !days || (today >= days[0] && today <= days[1]);
+}
 timelineSpanAsked.utc = (key, time) => new Date(`${key}T${time}`).toISOString().slice(0, 19);
 //: Two local days as the instants of their edges: the rows are stored in UTC. An end left open is asked to the far edge.
 function timelineSpanAsked(first, last) {
@@ -677,6 +680,26 @@ async function timelineReadAll(more = () => timelineRenders.asked?.words) {
   }
 }
 
+//: A range that ends before today opens the strip and the calendar on the newest day it holds, not on this month.
+function timelineOpenOnNewest() {
+  const days = timelineRangeDays();
+  const cal = window.timelineCal;
+  if (timelineRangeHoldsToday(days)) {
+    if (!timelineRenders.moved) return;
+    //: Back in a range with today in it: the strip and the calendar come back with it.
+    timelineRenders.moved = false;
+    timelineStripEnd = null;
+    if (cal) Object.assign(cal, { focus: timelineBucketKey(new Date(), "day"), stepped: false });
+    return;
+  }
+  if (!timelineRows.length) return;
+  timelineRenders.moved = true;
+  const newest = timelineBucketKey(timelineRows[0].when, "day");
+  const inside = (key) => key && key >= days[0] && key <= days[1];
+  if (!inside(timelineStripEnd)) timelineStripEnd = newest;
+  if (cal && (timelineRenders.asked || !inside(cal.focus))) Object.assign(cal, { focus: newest, stepped: false, said: timelineRenders.asked });
+}
+
 //: Whether the list still stands where its own render put it: nothing newer, no day pressed, searched for or opened since.
 function timelineUnmoved(render) {
   return render === timelineRenders.n && timelineRenders.placed !== render && !timelineRenders.asked && timelineOpenKey === null;
@@ -737,6 +760,7 @@ async function renderTimeline() {
   }
   fillTimelineBandOptions();
   renderTimelineKinds();
+  if (!quiet) timelineOpenOnNewest();
   paintTimeline();
   place?.();
   timelineReadAll();
@@ -1275,7 +1299,7 @@ function paintTimelineFeed(rows, picked = null, week = null) {
   //: an empty "this week" was not drawn, so the feed began at last week.
   //: The calendar's list begins at the picked day instead, drawn though it is empty, then the days that hold something.
   const todayKey = picked || timelineBucketKey(new Date(), "day");
-  const showsToday = !timelineFilter && !$("timeline-search").value.trim();
+  const showsToday = !timelineFilter && !$("timeline-search").value.trim() && timelineRangeHoldsToday();
   let newer = null;
   const ahead = picked || showsToday ? timelineAheadBuckets(buckets, todayKey, scale) : buckets;
   const inside = week ? week.map((key) => buckets.find((b) => b.key === key) || { key, rows: [] })
@@ -1523,6 +1547,12 @@ function timelineDayPicked(key) {
   button.onclick = () => openDayPage(of);
 }
 
+//: A day chosen, in the strip or in the month: marked, and the list goes to it.
+function timelineShowDay(key) {
+  timelineDayPicked(key);
+  timelineCalendarCall("timelineCalendarOn", key, { feed: true });
+}
+
 async function renderTimelineDayStrip({ fresh = false } = {}) {
   const host = $("timeline-daystrip-days");
   if (!host) return;
@@ -1590,17 +1620,13 @@ async function renderTimelineDayStrip({ fresh = false } = {}) {
     dot.className = "timeline-day-dot";
     dot.setAttribute("aria-hidden", "true");
     button.append(name, num, dot);
-    button.addEventListener("click", () => {
-      timelineDayPicked(key);
-      timelineCalendarCall("timelineCalendarOn", key, { feed: true });
-    });
+    button.addEventListener("click", () => timelineShowDay(key));
     host.appendChild(button);
   }
   //: Known for the days in view only: past them the page is opened, which starts one that is not there.
   timelineMonth.pages = (key) => (hasPage && inView(key) ? hasPage(key) : null);
   timelineDayPicked(timelineMonth.picked);
-  //: A day picked in the month popover lands here with the focus on it, so a
-  //: keyboard user who chose a day is on that day and Enter shows it.
+  //: The arrow keys walked past an end: the focus stays on the day they reached.
   if (timelineMonth.focus || held) {
     host.querySelector(`[data-key="${stop}"]`)?.focus({ preventScroll: true });
     timelineMonth.focus = null;
@@ -1634,8 +1660,7 @@ function timelineDayKeys(event) {
 //: past the seven is two presses away, not a week of arrows. It is the popover
 //: tier (`wireHelpPopover`: lifted to the body, placed under its button with a
 //: caret, closed by Escape, a press elsewhere or a second press), and what is
-//: in it is its own. A day here moves the strip to that day and focuses it, and
-//: the strip's button shows it. Days after the last one with something on it are
+//: in it is its own. A day here moves the strip and the list to that day. Days after the last one with something on it are
 //: not offered. The grid is a group of buttons with one Tab stop (roving), and
 //: the arrow keys walk it: left and right a day, up and down a week, Home and
 //: End the week's ends, Page Up and Page Down a month.
@@ -1658,14 +1683,18 @@ function timelineMonthShift(month, delta) {
   return timelineBucketKey(day, "day");
 }
 
-function timelineJumpToDay(key) {
-  //: The picked day sits a few days in from the strip's right edge, so the
-  //: days around it show, unless that would pass the last one.
+//: The strip's last day, for a strip that shows `key`. The day sits a few days in from the right edge, so the days
+//: around it show, unless that would pass the last one.
+timelineMonth.endFor = (key) => {
   const [last, ahead] = [timelineMonth.last(), timelineDayShift(key, 3)];
-  timelineStripEnd = ahead > last ? last : ahead;
-  timelineMonth.focus = key;
+  return ahead > last ? last : ahead;
+};
+
+function timelineJumpToDay(key) {
+  timelineStripEnd = timelineMonth.endFor(key);
   closeHelpPopovers();
   renderTimelineDayStrip();
+  timelineShowDay(key); //: it moved the strip alone, and the list stayed where it was (L-timeline-13250)
 }
 
 //: Built synchronously (the popover opens on it, so it is placed at its real
@@ -1746,8 +1775,8 @@ function timelineMonthKeys(event) {
   }
   if (!target) return;
   event.preventDefault();
-  const today = timelineBucketKey(new Date(), "day");
-  if (target > today) target = today;
+  //: As far as the mouse reaches: the last day something is named, or today.
+  if (target > timelineMonth.last()) target = timelineMonth.last();
   if (target.slice(0, 7) === key.slice(0, 7)) {
     for (const day of pop.querySelectorAll(".timeline-monthday")) day.tabIndex = day.dataset.key === target ? 0 : -1;
     pop.querySelector(`[data-key="${target}"]`)?.focus();

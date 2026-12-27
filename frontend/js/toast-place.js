@@ -70,8 +70,9 @@
 
   //: **A toast that had to fade keeps its time**: it cannot be read or pressed, so its life starts when it is drawn again.
   function hold(box) {
-    const faded = box.classList?.contains("is-yielding");
+    const yielding = box.classList?.contains("is-yielding");
     for (const note of box.children) {
+      const faded = yielding || Boolean(note.classList?.contains("is-waiting"));
       if (!note.toastTimer || faded === Boolean(note.toastFaded)) continue;
       note.toastFaded = faded;
       clearTimeout(note.toastTimer);
@@ -152,11 +153,22 @@
     box.style.bottom = "auto";
   }
 
+  //: **A phone's search page is all results**, with no room beside or above them: "3 reminders are due" stood on the first
+  //: two for as long as the search was open (L-ui-modernisation-12050). A notice there waits, unseen and with its time
+  //: held, until the search closes; so does one while a search field is typed in, on any page. An error or an Undo is about what was just pressed, so it still comes at once.
+  function wait(box) {
+    const page = document.getElementById("finder-overlay");
+    const searching = (page && !page.classList.contains("hidden")) || document.activeElement?.type === "search";
+    const on = innerWidth < 600 && Boolean(searching);
+    for (const note of box.children) note.classList?.toggle("is-waiting", on && !note.toastUndo && !note.classList.contains("error"));
+  }
+
   function place() {
     const box = document.getElementById("toast-box");
     //: A mouse resting on a toast is about to press it: it is not moved from under the pointer.
     if (!box || (box.matches?.(":hover") && matchMedia("(hover: hover)").matches)) return;
     release(box);
+    wait(box);
     if (box.childElementCount && overSheet(box)) {
       window.toastYield?.();
       return hold(box);
@@ -236,5 +248,5 @@
     if (note) dismissToast(note);
   }, true);
   addEventListener("resize", () => document.getElementById("toast-box")?.childElementCount && soon());
-  window.toastPlace = Object.assign(soon, { top, go });
+  window.toastPlace = Object.assign(soon, { top, go, wait });
 })();

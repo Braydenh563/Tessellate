@@ -640,7 +640,7 @@ async function checkDueReminders() {
   //: reminder-notify.js, lazy, so a hidden tab's notification goes through
   //: the service worker with Done and Snooze on it.
   lazyScript("/js/reminder-notify.js").then((ok) => ok && announceReminders(fresh));
-  loadReminders().catch(() => {});
+  if (!loadReminders.unseen()) loadReminders().catch(() => {}); // it moves to Overdue; nothing was written, so nothing else to read
 }
 
 //: The status bar's Other devices panel (INBOX 896) from the shortcut, the
