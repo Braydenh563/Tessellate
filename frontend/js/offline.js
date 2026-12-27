@@ -16,15 +16,23 @@
   //: machine says the network is back. A hidden page does not ask. The cap is 8 s, so a start is seen soon after.
   let wait = 1500;
   let asking = false;
+  let timer = null;
+  //: One timer at a time: an `online` event moves the next ask up, it never starts a second chain.
+  const schedule = (ms) => {
+    clearTimeout(timer);
+    timer = setTimeout(check, ms);
+  };
   const check = async () => {
     if (asking) return;
     asking = true;
     try {
-      if (document.visibilityState !== "hidden" && (await fetch("/health", { cache: "no-store" })).ok) return load();
+      //: A server that accepts and never answers must not end the asking.
+      const ask = { cache: "no-store", signal: AbortSignal.timeout(5000) };
+      if (document.visibilityState !== "hidden" && (await fetch("/health", ask)).ok) return load();
     } catch { /* still down */ } finally { asking = false; }
     wait = Math.min(wait * 1.5, 8000);
-    setTimeout(check, wait);
+    schedule(wait);
   };
-  setTimeout(check, wait);
-  window.addEventListener("online", () => { wait = 1500; check(); });
+  schedule(wait);
+  window.addEventListener("online", () => { wait = 1500; schedule(0); });
 })();

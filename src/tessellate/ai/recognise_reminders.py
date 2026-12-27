@@ -294,17 +294,32 @@ _DAY_BEFORE = lazy_compile(r"\b(?:on\s+)?(?:sat|sun|wed)\s+\Z", re.I)
 _DAY_AFTER = lazy_compile(r"\s+(?:on\s+)?(?:sat|sun|wed)\b(?=\s*(?:[.,!?]|\Z))", re.I)
 
 
-def _short_days_beside(text: str, spans: list) -> list[tuple[int, int]]:
-    """The spans of a short weekday touching a clock, to cut with it."""
+#: After one of these the short word is the thing itself ("some sun", "we sat", "to wed", "Mr Sun", "the SAT").
+_NOT_A_DAY_AFTER = frozenset("a an the some any to of we i you they he she it mr mrs ms dr miss my our their his her".split())
+#: A verb left alone has lost its object: "Call Sun", "Meet Wed".
+_NEEDS_AN_OBJECT = frozenset("call meet visit see email text ring phone message ask tell pay get buy book".split())
+
+
+def _short_days_beside(text: str, spans: list, due) -> list[tuple[int, int]]:  # noqa: ANN001
+    """The spans of a short weekday touching a clock, to cut with it: only when the reading used it as the day
+    (`due` falls on it) and the words left still say what to do. In doubt the word stays."""
     cuts = []
-    for clock in (s for s in spans if s.kind == "time"):
+    for clock in (s for s in spans if s.kind == "time" and due is not None):
         found = _DAY_BEFORE.search(text[: clock.start]) or _DAY_AFTER.match(text, clock.end)
-        if found:
+        if found and _is_the_day(text, found, clock.start, due):
             cuts.append(found.span())
     return cuts
 
 
-def _reminder_words(text: str, spans: list) -> tuple[str, str]:
+def _is_the_day(text: str, found: re.Match, clock_start: int, due) -> bool:  # noqa: ANN001
+    word = found.group().split()[-1]
+    if not due.strftime("%A").lower().startswith(word.lower()):
+        return False
+    ahead = [w for w in text[: min(found.start(), clock_start)].lower().split() if w not in ("on", word.lower())]
+    return not ahead or not (ahead[-1] in _NOT_A_DAY_AFTER or (len(ahead) == 1 and ahead[0] in _NEEDS_AN_OBJECT))
+
+
+def _reminder_words(text: str, spans: list, due=None) -> tuple[str, str]:  # noqa: ANN001
     """The reminder's own words (the time cut out) and its priority."""
     #: A holiday span is the bare name, so the "on" before it goes too, or "Call mum on please" is left.
     #: A clock takes its own "at" or "by" too, or "golf at 1am at the park" is kept as "golf at at the park".
@@ -312,7 +327,7 @@ def _reminder_words(text: str, spans: list) -> tuple[str, str]:
     #: "what I did before at 5pm": the clock's own "at" went, so the "before" ahead of it is the reminder's.
     cuts = [(start if _CLOCK_LEAD.match(text[start:end]) else _deadline_start(text, start), end) for start, end in cuts]
     #: "sat", "sun" and "wed" are words too, so the reader of spans leaves them; beside a clock they are the day.
-    cuts += _short_days_beside(text, spans)
+    cuts += _short_days_beside(text, spans, due)
     priority = "normal"
     said = _PRIORITY.search(text)
     if said:
@@ -389,9 +404,8 @@ def _start_lead(text: str, start: int) -> int:
     return found.start() if found else start
 
 
-_DAY_NAMES = frozenset(
-    "monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december".split()
-)
+#: "due end of month" and "due next week" stay small; anything else kept ("Friday", "Christmas") has its capital.
+_SMALL_DUE = frozenset("end next this the last start beginning middle mid".split())
 _CLOCK_TAIL = lazy_compile(r"(?<!\s)\s+(?:(?:at\s+)?\d{1,2}(?::\d{2})?\s*(?:am|pm)|at\s+\d{1,2}(?::\d{2})?|\d{1,2}:\d{2})\Z", re.I)
 
 
@@ -404,8 +418,7 @@ def _keep_due_day(rest: str, cut_words: list[str]) -> str:
     day = _CLOCK_TAIL.sub("", cut_words[0].strip()).strip()
     if not day or re.fullmatch(r"(?:at\s+)?\d{1,2}(?::\d{2})?\s*(?:am|pm)?", day, re.I) or day.lower().startswith("in "):
         return rest
-    #: A weekday or month is a name; "end of month" and "next week" are not.
-    named = day.split()[0].lower() in _DAY_NAMES
+    named = day[0].isalpha() and day.split()[0].lower() not in _SMALL_DUE
     return f"{rest} {day[0].upper() + day[1:]}" if named else f"{rest} {day}"
 
 
@@ -531,7 +544,7 @@ def _parsed_text(
     ask = (_not_understood(said, text, read, repeat, now) or _what_to_ask(text, spans, repeat, at, now)) if tense == "future" else ""
     if at is None and not ask:
         return None
-    rest, priority = _reminder_words(text, spans)
+    rest, priority = _reminder_words(text, spans, at)
     parsed = {
         "text": (rest[0].upper() + rest[1:])[:500],
         "due_at": None if ask else at,
