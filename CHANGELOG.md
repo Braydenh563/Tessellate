@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- After an import is undone and restored from the Bin, categories keep their colours and the report offers Undo again, not an empty "Bring back".
+- Import: a failed import says it failed, the report's Undo button is no longer a large square, and "Untick any you do not want" is gone when nothing can be unticked.
 - Two windows importing the same files at once make one copy, not two.
 - The Bin has Restore all, and on a phone the Restore button keeps its word. The documents-package notice says it is about PDF, Word and slide files.
 - Import preview: a note already here cannot be ticked (the same file never becomes two notes), so the button counts what will happen.

@@ -42,3 +42,16 @@ const rows = [{key: "a", already: true}];
 console.log(JSON.stringify(importWords("Obsidian", rows, 0).count([false])));
 """)
     assert got == "Everything here is already in your notes."
+
+
+def test_the_preview_does_not_ask_to_untick_when_nothing_can_be_ticked():
+    got = _run("""
+const seen = (row) => importWords("Obsidian", [row], 0).sub;
+console.log(JSON.stringify([seen({ already: true }), seen({ already: false })]));
+""")
+    assert ["Untick" in line for line in got] == [False, True]
+
+
+def test_the_report_button_is_made_with_its_words_so_it_is_never_squared():
+    """`smallButton("")` adds `icon-only`, which stayed once the words arrived: a 141px square."""
+    assert 'smallButton(words(), "", async' in frontend_text("app-import.js")

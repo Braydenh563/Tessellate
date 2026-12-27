@@ -22,7 +22,8 @@
   //: The words of an import, and what each says of the rows ticked. A backup looked inside brings its own (`asks`).
   const importWords = (label, rows, more, moreHere = 0) => ({
     title: "Import preview",
-    sub: `${notesAndBoards(rows.filter((row) => !row.board).length + more, rows.filter((row) => row.board).length)} from ${label}. Untick any you do not want.`,
+    sub: `${notesAndBoards(rows.filter((row) => !row.board).length + more, rows.filter((row) => row.board).length)} from ${label}.`
+      + (rows.length && rows.every((row) => row.already && !row.missing && !row.edited) ? "" : " Untick any you do not want."),
     verb: "Import", what: "note", stop: "Import nothing", off: false,
     //: Importing one already here would make nothing (the same files are one note, never a twin), so it cannot be ticked.
     locked: (row) => Boolean(row.already && !row.missing && !row.edited),
@@ -347,6 +348,7 @@
   }
 
   async function importFromApp(spec) {
+    $("import-app-status").classList.remove("error"); //: a file chosen before this loaded skipped the button's own
     const input = $(spec.input);
     const status = $("import-app-status");
     const picked = [...input.files];
@@ -405,7 +407,7 @@
       const response = await api.upload(`/import/app?source=${spec.source}&batch=${batch}${choices.query}`, form);
       await importedWithUndo(await response.json().catch(() => ({})), status, (body) => importedLine({ ...body, already: (body.already || 0) + here }, spec.label, nothing, unused));
     } catch (error) {
-      status.textContent = error.message || `Couldn't import from ${spec.label}.`;
+      status.textContent = `Couldn't import from ${spec.label}. ${error.message || ""}`.trim();
       status.classList.add("error");
     }
   }
@@ -479,7 +481,9 @@
     said.setAttribute("role", "status");
     const kept = undoKept(report.id, said);
     let undone = !!report.undone;
-    const button = smallButton("", "", async () => {
+    //: Made with its words: `smallButton` squares a button that has none, and it stayed square once worded.
+    const words = () => (undone ? "ph:arrow-clockwise Bring this import back" : "ph:arrow-counter-clockwise Undo this import");
+    const button = smallButton(words(), "", async () => {
       button.disabled = true;
       try {
         await (undone ? kept.again() : kept.back());
@@ -491,7 +495,7 @@
       say();
     });
     const say = () => {
-      setLabel(button, undone ? "ph:arrow-clockwise Bring this import back" : "ph:arrow-counter-clockwise Undo this import");
+      setLabel(button, words());
       button.title = undone ? "Restore what this import made" : "Bin the notes and files it brought in";
     };
     say();
