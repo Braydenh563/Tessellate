@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from sqlalchemy.orm import Session
 
-from tessellate.core import question_seal
+from tessellate.core import question_seal, run_about
 from tessellate.core.passes import PASS_KINDS
 from tessellate.entry import manager, manager_text, private_space
 from tessellate.repo import run_targets
@@ -57,12 +57,16 @@ def _file(session: Session, upload) -> dict:  # noqa: ANN001
 _READERS = {"note": _note, "board": _note, "document": _document, "chat": _chat, "file": _file}
 
 
+def _things(row: dict) -> list[tuple]:
+    return [tuple(pair) for pair in row.get("about") or [] if pair[0] != run_about.REPORT]
+
+
 def _named(session: Session, rows: list[dict]) -> dict[tuple, dict]:
     """Every target the rows hold, read once per kind; one that is gone, or is
     in another space, is left out."""
     wanted: dict[str, set] = {}
     for row in rows:
-        for kind, target in row.get("about") or []:
+        for kind, target in _things(row):
             wanted.setdefault(kind, set()).add(target)
     found = {}
     for kind, ids in wanted.items():
@@ -88,7 +92,7 @@ def dressed(session: Session, db, rows: list[dict]) -> list[dict]:  # noqa: ANN0
     """`rows` as the panel may show them to this caller now."""
     names = _named(session, rows)
     for row in question_seal.hide_runs(db, rows):
-        pairs = [tuple(pair) for pair in row.get("about") or []]
+        pairs, row["report"] = _things(row), run_about.report(row.get("about") or [])
         about = [names[pair] for pair in pairs if pair in names]
         if len(about) < len(pairs) or any(item["sealed"] for item in about):
             row.update({part: "" for part in ("result", "detail") if part in row})

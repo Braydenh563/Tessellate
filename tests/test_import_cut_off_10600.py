@@ -70,7 +70,7 @@ def test_the_next_start_brings_the_rest_and_counts_the_whole(client, monkeypatch
     assert len(here) == 4, "none twice, and the unticked one stays out"
     report = client.get(f"/import/reports/{after[0]['report']}").json()
     assert report["resumed"] is True and report["counts"]["written"] == 4 and report["counts"]["merged"] == 0
-    assert len(report["here"]) == 4, "Undo covers both halves"
+    assert report["undo"]["notes"] == 4, "Undo covers both halves"
     assert not (_root() / batch).exists()
     assert import_resume.look(_root(), 86400) == 0
 
@@ -81,7 +81,7 @@ def test_a_note_already_here_before_the_import_is_not_counted_as_its_own(client,
     _, after = _restart(client)
     report = client.get(f"/import/reports/{after[0]['report']}").json()
     assert report["counts"]["written"] == 2 and report["counts"]["merged"] == 1
-    assert done["ids"][0] not in report["here"]
+    assert report["undo"]["notes"] == 2 and done["ids"][0] not in client.post(f"/import/reports/{report['id']}/undo").json()["notes"]
 
 
 def test_a_tessellate_folder_keeps_the_links_between_its_two_halves(client, monkeypatch):
@@ -119,14 +119,6 @@ def test_a_preview_nobody_confirmed_is_cleared_at_a_start_a_day_on(client):
     assert import_resume.look(_root(), 86400) == 0 and (_root() / batch).exists()
     import_resume.look(_root(), -1)
     assert not (_root() / batch).exists()
-
-
-def test_a_report_says_which_of_its_notes_are_still_here(client):
-    body = client.post("/import/app?source=obsidian", files=_files(["a", "b", "c"])).json()
-    client.delete(f"/entries/{body['ids'][0]}")
-    report = client.get(f"/import/reports/{body['report']}").json()
-    assert report["here"] == body["ids"][1:] and "ids" not in report
-    assert report["binned"] == body["ids"][:1], "the way back once the Undo's own notice has gone"
 
 
 def test_many_notes_go_to_the_bin_and_back_in_one_change(client):

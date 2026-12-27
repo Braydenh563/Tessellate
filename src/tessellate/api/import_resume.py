@@ -8,8 +8,8 @@ The parts of an import are already staged on disk (`routes_import.BATCH_DIR`),
 so `started` writes down beside them how the person asked for it, and
 `finish_left` runs the same import again after the first unlock. The writer
 leaves out what is already here by its key, so the second run makes only the
-rest; `since` (the newest note before the import began) lets its report count
-the whole import, not the second half.
+rest, and the journal of what the first run made (`entry/made_rows.py`, in the
+same folder) lets the report count, and its Undo take back, the whole import.
 """
 
 from __future__ import annotations
@@ -23,11 +23,15 @@ from pathlib import Path
 
 from fastapi import HTTPException, Response
 
+from sqlalchemy import select
+
 from tessellate.core import deps
 
 logger = logging.getLogger("tessellate")
 
 MARK = "started.json"
+#: What the import has made so far (`entry/made_rows.py`).
+JOURNAL = "made.jsonl"
 #: An import that takes the app down with it is not tried at every start.
 MAX_TRIES = 2
 
@@ -38,13 +42,7 @@ _lock = threading.Lock()
 
 def started(folder: Path, session, asked: dict) -> dict:  # noqa: ANN001
     """Before the first note is written: how to run this batch again."""
-    from sqlalchemy import func, select
-
-    from tessellate.core.database import Entry
-
-    #: Every space's newest: an id is one count across them.
-    newest = session.connection().scalar(select(func.max(Entry.__table__.c.id))) or 0
-    mark = {**asked, "space": session.info.get("workspace_id"), "since": newest, "tries": 0}
+    mark = {**asked, "space": session.info.get("workspace_id"), "tries": 0}
     (folder / MARK).write_text(json.dumps(mark), encoding="utf-8")
     return mark
 
@@ -132,20 +130,22 @@ def written(folder: Path, asked: dict) -> None:
     (folder / MARK).write_text(json.dumps({**asked, "written": True}), encoding="utf-8")
 
 
-def with_earlier(session, written: dict, made: list, ids: list[int]) -> list:  # noqa: ANN001
-    """What the cut-off run wrote (`ids`) counts, and is searched and filed, with the rest: it had come to neither."""
-    from sqlalchemy import select
+def with_earlier(session, written: dict, made: list, rows) -> list:  # noqa: ANN001
+    """What the cut-off run wrote (`rows.earlier`) counts, and is searched and filed, with the rest: it had come to neither."""
+    from tessellate.core.database import Entry, MediaUpload
 
-    from tessellate.core.database import Entry, Reminder
-
-    fresh = {entry.id for entry in made}
-    ids = sorted(set(ids) - fresh)
-    written["imported"] += len(ids)
-    written["already"] -= min(len(ids), written["already"])
-    written["ids"] = ids + written["ids"]
-    earlier: list = []
-    for at in range(0, len(ids), 500):
-        some = ids[at : at + 500]
-        earlier += session.scalars(select(Entry).where(Entry.id.in_(some)))
-        written["reminders"] = [*session.scalars(select(Reminder.id).where(Reminder.entry_id.in_(some))), *(written.get("reminders") or [])]
-    return earlier + made
+    earlier = rows.earlier
+    notes = [found for at in range(0, len(earlier["notes"]), 500)
+             for found in session.scalars(select(Entry).where(Entry.id.in_(earlier["notes"][at : at + 500])))]
+    updated, boards = rows.updated(), [note.id for note in notes if note.is_board]
+    #: The second run met each of them as already here; a vault's boards are not counted among its notes.
+    came = len(notes) - (len(boards) if "library" in written else 0)
+    written["imported"] += came
+    written["already"] = max(0, written["already"] - came - (len(updated) - written.get("updated", 0)))
+    if "updated" in written:
+        written["updated"] = len(updated)
+    if "library" in written:
+        filed = select(MediaUpload.id).where(MediaUpload.id.in_(earlier["media"]), MediaUpload.board_only.is_(False))
+        written["library"] += len(session.scalars(filed).all())
+    written |= {"boards": boards + written["boards"], "ids": rows.ids["notes"], "media": rows.ids["media"], "reminders": rows.ids["reminders"]}
+    return notes + made

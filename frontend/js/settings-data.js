@@ -511,72 +511,86 @@
     const empty = count(/: empty$/);
     const binned = count(/: in .+ bin$/);
     const failed = (result.skipped || []).length - empty - binned;
-    const parts = [`Imported ${notesAndBoards(made, result.boards?.length || 0)}`, result.library && `filed ${nounCount(result.library, "file")} in the Library`, result.already && `skipped ${result.already} already here`];
+    const parts = [`Imported ${notesAndBoards(made, result.boards?.length || 0)}`, result.documents && nounCount(result.documents, "document"), result.library && `filed ${nounCount(result.library, "file")} in the Library`, result.already && `skipped ${result.already} already here`];
     parts.push(empty && `${empty} empty ${empty === 1 ? "file" : "files"} left out`, binned && `${binned} from the bin left out`, failed && `${failed} failed`);
     return `${parts.filter(Boolean).join(", ")}.`;
   }
 
-  //: `now`: the report's two buttons (app-import.js): "bin" bins at once and offers them back, "back" the other way.
-  function undoImport(result, status, now = "") {
+  //: The notebook is often still filing what just came in and answers 503, busy: the request is asked again.
+  async function patient(send, turn = 1) {
+    try {
+      return await send();
+    } catch (error) {
+      if (error?.status !== 503 || turn > 5) throw error;
+      await new Promise((go) => setTimeout(go, 500 * turn));
+      return patient(send, turn + 1);
+    }
+  }
+
+  function importsRedrawn() {
+    loadEntries().catch(() => {});
+    if ($("tasks")?.checkVisibility()) document.dispatchEvent(new CustomEvent("tasks:show"));
+  }
+
+  //: An app's import keeps a report of what it made, so the server takes it back and brings it again: the same step then
+  //: works after a reload. Without `moved` it is offered now; the report's button passes one, gets the press to run, and
+  //: hears of every step, Ctrl+Z's too.
+  function undoKept(result, status, moved) {
+    const at = `/import/reports/${encodeURIComponent(result.report)}`;
+    //: With no status line of its own (a file dropped on the page), the notice says it.
+    const say = (words) => {
+      if (status) status.textContent = words;
+      else if (words) toast(words);
+    };
+    const counted = (done, words) => words.map(([kind, one]) => [done[kind]?.length ?? done[kind], one]).filter(([n]) => n).map(([n, one]) => nounCount(n, one));
+    const also = [["documents", "document"], ["media", "file"], ["recordings", "recording"], ["bookmarks", "link"], ["chats", "chat"], ["reminders", "reminder"]];
+    const back = async () => {
+      const done = await patient(() => apiJson(`${at}/undo`, { method: "POST", silent: true }));
+      importsRedrawn();
+      moved?.(true);
+      const gone = counted(done, [["notes", "imported item"], ...also]);
+      const words = done.updated.length ? ` ${nounCount(done.updated.length, "note")} ${done.updated.length === 1 ? "has its" : "have their"} old words again.` : "";
+      const kept = done.kept ? ` ${nounCount(done.kept, "item")} changed since ${done.kept === 1 ? "stays" : "stay"}.` : "";
+      say(`Undone.${gone.length ? ` Taken out: ${gone.join(", ")}.` : ""}${words}${kept}`);
+    };
+    const again = async () => {
+      const done = await patient(() => apiJson(`${at}/redo`, { method: "POST", silent: true }));
+      importsRedrawn();
+      moved?.(false);
+      const here = counted(done, [["notes", "item"], ...also]);
+      const words = done.updated ? ` ${nounCount(done.updated, "note")} updated again.` : "";
+      say(`${here.length ? `Brought back ${here.join(", ")}.` : ""}${words}`.trim());
+    };
+    if (!moved) {
+      const [notes, boards] = [result.ids?.length || 0, result.boards?.length || 0];
+      const what = notes ? `Imported ${notesAndBoards(notes - boards, boards)}` : result.updated ? `Updated ${nounCount(result.updated, "note")}` : "Import";
+      return offerUndo(what, importSummary(result), back, again);
+    }
+    return async (undone) => {
+      await (undone ? again() : back());
+      if (undone) pushUndo("Brought an import back", back, again);
+      else pushUndo("Undid an import", again, back);
+    };
+  }
+
+  function undoImport(result, status) {
     const ids = result.ids || [];
-    //: Files no note shows, filed in the Library by the same press: they go and come back with the notes.
-    let filed = result.media || [];
-    if (!ids.length && !filed.length) {
+    if (!ids.length && !result.undoable) {
       toast(importSummary(result));
       return;
     }
+    if (result.undoable) return undoKept(result, status);
     const n = ids.length;
-    //: The notes in one request, however many, so a page closed now does not leave half of them. The notebook is often
-    //: still filing what just came in and answers 503, busy: the request is asked again.
-    const patient = async (send, turn = 1) => {
-      try {
-        return (await send()).moved.length;
-      } catch (error) {
-        if (error?.status !== 503 || turn > 5) throw error;
-        await new Promise((go) => setTimeout(go, 500 * turn));
-        return patient(send, turn + 1);
-      }
+    //: The notes in one request, however many, so a page closed now does not leave half of them.
+    const move = async (back) => {
+      const { moved } = await patient(() => apiJson("/entries/bin-many", { method: "POST", body: JSON.stringify({ ids: ids.map(Number), back }) }));
+      importsRedrawn();
+      const left = moved.length < n ? ` ${n - moved.length} could not be moved.` : "";
+      if (status) status.textContent = (back ? `Brought back ${nounCount(moved.length, "item")}.` : `Undone. Taken out: ${nounCount(moved.length, "imported item")}.`) + left;
     };
-    const asked = (back) => ({ method: "POST", body: JSON.stringify({ ids: ids.map(Number), back }) });
-    const drawn = () => {
-      loadEntries().catch(() => {});
-      if ($("tasks")?.checkVisibility()) document.dispatchEvent(new CustomEvent("tasks:show"));
-    };
-    //: The reminders a task list's dates made go and come back with their notes, or they would ring for tasks no longer here.
-    const reminders = result.reminders || [];
     //: Rule 1.8: the import is one entry on the undo stack (the bar, Ctrl+Z, the history menu) and the toast's Undo is that
     //: entry. Undo bins exactly the notes it made; redo takes them back out of the bin.
-    const eachFile = async (list, send) => {
-      const out = [];
-      for (const one of list) await send(one).then((made) => out.push(made), () => {});
-      return out;
-    };
-    const left = (went) => (went < n ? ` ${n - went} could not be moved.` : "");
-    let tokens = [];
-    const binThem = async () => {
-      const binned = ids.length ? await patient(() => apiJson("/entries/bin-many", asked(false))) : 0;
-      await eachFile(reminders, (id) => apiJson(`/reminders/${id}`, { method: "DELETE", silent: true }));
-      tokens = await eachFile(filed, async (id) => (await apiJson(`/media/${id}`, { method: "DELETE", silent: true })).undo_token);
-      const files = tokens.length ? ` ${nounCount(tokens.length, "file")} left the Library.` : "";
-      if (status) status.textContent = `Undone: ${binned.toLocaleString()} imported ${binned === 1 ? "item" : "items"} moved to the bin.${files}${left(binned)}`;
-      drawn();
-      return binned;
-    };
-    const restoreThem = async () => {
-      filed = await eachFile(tokens, async (token) => (await apiJson("/media/restore", { method: "POST", body: JSON.stringify({ token }), silent: true })).id);
-      const back = ids.length ? await patient(() => apiJson("/entries/bin-many", asked(true))) : 0;
-      await eachFile(reminders, (id) => apiJson(`/reminders/${id}/restore`, { method: "POST", silent: true }));
-      drawn();
-      if (status) status.textContent = `Brought back ${nounCount(back, "item")}.${left(back)}`;
-      return back;
-    };
-    if (now === "back") {
-      return restoreThem().then((back) => offerUndo(`Put ${nounCount(n, "item")} back`, `${nounCount(back, "item")} back from the bin.`, binThem, restoreThem));
-    }
-    if (now) {
-      return binThem().then((binned) => offerUndo(`Undo an import of ${nounCount(n, "item")}`, `Moved ${nounCount(binned, "item")} to the bin.`, restoreThem, binThem));
-    }
-    return offerUndo(`Imported ${notesAndBoards(n - (result.boards?.length || 0), result.boards?.length || 0)}`, importSummary(result), binThem, restoreThem);
+    return offerUndo(`Imported ${notesAndBoards(n, 0)}`, importSummary(result), () => move(false), () => move(true));
   }
 
   //: What to send, `{files, exclude}`, or null when the preview was closed. A loose file's row is read here, from its
@@ -1475,5 +1489,5 @@
     list.replaceChildren(...entries.map(settingsHistoryRow));
   }
 
-  Object.assign(window, { renderPrivacyRange, renderPrivacyReceipt, renderStorageBreakdown, renderBackups, renderBackupRetention, backupNow, importDirectory, undoImport, importMarkdown, importDocument, renderSettingsClear, settingsClearDone, settingsPrefsSeen, settingsHistoryBigKept, renderSettingsHistory });
+  Object.assign(window, { renderPrivacyRange, renderPrivacyReceipt, renderStorageBreakdown, renderBackups, renderBackupRetention, backupNow, importDirectory, undoImport, undoKept, importMarkdown, importDocument, renderSettingsClear, settingsClearDone, settingsPrefsSeen, settingsHistoryBigKept, renderSettingsHistory });
 })();

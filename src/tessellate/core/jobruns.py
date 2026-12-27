@@ -612,6 +612,7 @@ class Run:
                 run for run in reversed(_finished)
                 if run["kind"] == entry["kind"] and run["title"] == entry["title"]
                 and run["outcome"] == entry["outcome"] == "completed"
+                and not run_about.report(run["about"] + entry["about"])  # each report is its own row's
                 and entry["ended"] - run["ended"] <= MERGE_WITHIN_S
             ), None)
             if last is not None:

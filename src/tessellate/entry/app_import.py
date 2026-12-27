@@ -49,7 +49,7 @@ import re
 import shutil
 import zipfile
 from datetime import datetime, time
-from typing import BinaryIO, Callable
+from typing import Iterable, BinaryIO, Callable
 from urllib.parse import unquote
 from tessellate.core import deps, zipread
 from tessellate.entry.import_types import Imported, ReadResult, _attach, _text, _title_from_body, _with_title  # noqa: F401  (named here too)
@@ -294,14 +294,16 @@ def read_obsidian(files: list[tuple[str, bytes]], parse_frontmatter) -> ReadResu
             result.skipped.append(f"{name}: not a text file")
             continue
         meta, body = parse_frontmatter(text)
-        if not body.strip():
+        stem = posixpath.splitext(posixpath.basename(name))[0]
+        #: A named page with no words is still a page other notes link to; only an unnamed one says nothing.
+        if not body.strip() and vault_import.unnamed(stem):
             result.skipped.append(f"{name}: empty")
             continue
         tags = meta.get("tags") or []
         result.notes.append(
             Imported(
                 key=name,
-                title=(stem := posixpath.splitext(posixpath.basename(name))[0]),
+                title=stem,
                 body=vault_import.titled(stem, export_folder.strip_attachments(body)),
                 tags=list(tags) if isinstance(tags, list) else [str(tags)],
                 category=meta.get("category") or None,
@@ -309,6 +311,7 @@ def read_obsidian(files: list[tuple[str, bytes]], parse_frontmatter) -> ReadResu
                 created=meta.get("created"),
                 path=name,
                 record={"is_private": True} if meta.get("private") else None,
+                left_out_of_folders=not folders.get(name) and any(folders.values()),
             )
         )
     result.extra = _vault_rest(files, result.notes, boards) | {"called": called}
@@ -496,6 +499,36 @@ def read_apple(files: list[tuple[str, bytes]]) -> ReadResult:
     return result
 
 
+def own_source(source: str, files: "Iterable[tuple[str, bytes | BinaryIO]]") -> str:
+    """The reader for what was picked: the folder this notebook exports is a vault to another app and still itself
+    under From Obsidian (L-general-10203). Asked before the files are read, because which of them wait on disk, and
+    how large they may be, follow the answer. Reads the manifest only, and leaves it where it found it."""
+    return "memorymap" if source == "obsidian" and _ours(files) else source
+
+
+def _ours(files: "Iterable[tuple[str, bytes | BinaryIO]]") -> bool:
+    """Whether what was picked, loose or zipped, holds this notebook's own manifest."""
+    from tessellate.entry import export_folder
+
+    for name, data in files:
+        lower = name.lower()
+        if posixpath.basename(lower) != export_folder.MANIFEST and not lower.endswith(".zip"):
+            continue
+        held = data if isinstance(data, bytes) else data.read()
+        if not isinstance(data, bytes):
+            data.seek(0)
+        if lower.endswith(".zip"):
+            try:
+                with zipfile.ZipFile(io.BytesIO(held)) as archive:
+                    if any(export_folder.ours([(m, archive.read(m))]) for m in archive.namelist() if posixpath.basename(m) == export_folder.MANIFEST):
+                        return True
+            except (zipfile.BadZipFile, OSError, RuntimeError):
+                continue
+        elif export_folder.ours([(name, held)]):
+            return True
+    return False
+
+
 def read(source: str, files: list[tuple[str, "bytes | BinaryIO"]], parse_frontmatter=None) -> ReadResult:  # noqa: ANN001
     if source not in SOURCES:
         raise ValueError(source)
@@ -679,6 +712,23 @@ def _scrub_if_sealed(session, made: list) -> None:  # noqa: ANN001
         manager_private.scrub_private_leftovers(session)
 
 
+def _filed(session, entry, note: Imported, kept: str) -> None:  # noqa: ANN001
+    """How the new note's category was come by, or that it still waits for one."""
+    from tessellate.entry import manager
+
+    if note.category:
+        entry.user_filed = True  # the note itself said where it belongs (front matter, a sidecar)
+    elif kept:
+        #: L-general-803: filed where it was kept, and said so; not the person's
+        #: choice here, so a move by hand is a correction like any other.
+        entry.filing_state = manager.WORDS_FILED
+    elif not note.left_out_of_folders and not _sealed_space(session):
+        #: L-general-612: no category from the app, so the filer settles it in the
+        #: background (`routes_import` queues it). A private space's note is never
+        #: sent to the filer (as `capture._filing_for`).
+        entry.filing_state = "pending"
+
+
 def _make(session, note: Imported, key: str, names: dict | None = None):  # noqa: ANN001, ANN202
     from tessellate.entry import manager, manager_private
 
@@ -693,17 +743,7 @@ def _make(session, note: Imported, key: str, names: dict | None = None):  # noqa
         dates=False,
     )
     entry.source_path = key
-    if note.category:
-        entry.user_filed = True  # the note itself said where it belongs (front matter, a sidecar)
-    elif kept:
-        #: L-general-803: filed where it was kept, and said so; not the person's
-        #: choice here, so a move by hand is a correction like any other.
-        entry.filing_state = manager.WORDS_FILED
-    elif not _sealed_space(session):
-        #: L-general-612: no category from the app, so the filer settles it in the
-        #: background (`routes_import` queues it). A private space's note is never
-        #: sent to the filer (as `capture._filing_for`).
-        entry.filing_state = "pending"
+    _filed(session, entry, note, kept)
     created = note.created or written_on(note.title, note.body)
     if created is not None:
         entry.created_at = created
@@ -732,10 +772,10 @@ def preview(session, source: str, notes: list[Imported], limit: int = PREVIEW_LI
     if source == "memorymap":
         from tessellate.entry import export_folder
 
-        mine, edited = export_folder.here(session, shown)
+        mine, edited = export_folder.here(session, notes)
         existing = {source_key(source, key): at for key, at in mine.items()}
     else:
-        existing, edited = _already_here(session, [source_key(source, n.key) for n in shown]), set()
+        existing, edited = _already_here(session, [source_key(source, n.key) for n in notes]), set()
     lost = import_files.missing(session, {existing[key]: note for note in shown if (key := source_key(source, note.key)) in existing})
     rows = []
     for note in shown:
@@ -755,7 +795,9 @@ def preview(session, source: str, notes: list[Imported], limit: int = PREVIEW_LI
             "files": len(note.files),
             "missing": len(lost.get(here, ())),
         })
-    return {"notes": rows, "more": max(0, len(notes) - len(shown))}
+    #: Past the rows, the ones already here: the run skips them, so the sheet must not count them as coming.
+    more_here = sum(source_key(source, note.key) in existing for note in notes[limit:])
+    return {"notes": rows, "more": max(0, len(notes) - len(shown)), "more_here": more_here}
 
 
 def write(session, source: str, notes: list[Imported], progress=None, uploads_dir=None, kept_as: str = "") -> dict:  # noqa: ANN001

@@ -8,9 +8,14 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - **An import the app closed in the middle of finishes itself.** The next start says which import was cut off, brings in the rest and keeps one report for the whole of it. Before, 3,000 files stopped at 600 notes with no word of it.
-- Import report: Undo this import moves its notes to the bin at any time, not only until the page is reloaded. Undoing an import, or moving many selected notes to the bin, is one change: 3,000 notes take about 6 seconds rather than some nine minutes, and a page closed meanwhile no longer leaves half of them behind.
-- **The last import's report stays beside Last run** after a reload, with its Undo and the way back from that; the Bin counts every note in it (it stopped at 200).
+- **An import can be taken back at any time, from its report, and brought back again**, after a reload too: its notes, boards, documents, files, links, chats and reminders, the categories it made, and the old words of the pages it updated, in both halves of an import the app closed in the middle of. What you have changed since stays as it is, and the report says how many before you press.
+- Undoing an import, or moving many selected notes to the bin, is one change: 3,000 notes take seconds rather than some nine minutes, and a page closed meanwhile no longer leaves half of them behind.
+- **The bell's row for a finished job opens what it was about:** an import's report, or the note, board, document, chat or recording it worked on. It says "Finished" too, and the activity history keeps the way to an import's report after a restart.
+- A file missing from an exported folder is named by its place in it. A button whose words come later is no longer drawn as a tall square on a phone.
+- The last import's report stays beside Last run after a reload; the Bin counts every note in it (it stopped at 200).
 - **A full disk no longer stops you.** Tessellate keeps 24 MB aside in its folder: on a disk with nothing left your notes still save, the bin can be emptied and the app still opens, with a notice that says so and leads to the backups. Before, all of these were refused.
+- A board card whose note starts with a picture shows its words under it; a canvas keeps group and line colours.
+- A folder this notebook exported is recognised by From Obsidian, and a page changed outside the app updates its note (its old words stay in History, and Undo puts them back).
 - Settings: while it loads, the window is never taller than the screen, and the account facts keep their room as they are read again.
 - Chat: "what did I write about revision?" (or flashcards, or entities) finds the notes on that subject; it listed the app's own records of that name.
 - Notices: placing one no longer throws, so on a phone a notice keeps a dialog's Close clear and a faded notice keeps its time.
@@ -101,6 +106,7 @@ below). Versioning is `0.x` while the app stabilises.
 - A submenu on a narrow screen stays in the window: the board's Save to the library ran 40px off a 390px phone.
 - The Guide's list of graph layouts names Map of meaning, which the picker offers.
 - Two menus that held one row are buttons: the No model connected notice has its own Hide these notices button beside Connect a model, and a link, recording or contact found in the Library has a Copy title button on its card.
+- **The exported folder calls its files by their own names, each once.** Pictures in `media/` were named by a 32-character code, and one picture three notes hold was written four times. A note's files are in `attachments/`; names are numbered only when two differ. Folders exported before still import.
 - **New: your notebook goes out whole, as a vault other apps open.** In the notebook folder and the Markdown export, a note's file has the note's title and sits in its category's folders ("Projects/Kitchen/Site visit.md", where it was "ProjectsKitchen/6-Site-visit.md"); `[[links]]` in the copy open the file they name; and the folder has each board as a `.canvas` with its cards, words, pictures, frames and arrows. Import reads both this and older exports back, and the same folder brought back through From Obsidian keeps each file once.
 - **New: write in the exported folder with any app and bring it back.** From a Tessellate folder reads the words, properties and new files of a page you changed there. Before, the change was passed over without a word.
 - **Fixed: the import preview keeps its choices and its buttons in the card.** The second switch ran 272px out of it and Import was half cut off; the list scrolls between them now. One-line previews read an embedded note and ==marked words== as words.

@@ -36,6 +36,8 @@
     board: [(id) => apiJson("/whiteboard/boards", { silent: true }).then((all) => all.find((b) => b.id === id)), (id) => openThing("board", id), "board"],
     reminder: [null, (id) => { editingReminderId = id; return flashReminder(id); }, "reminder"],
     capture: [null, () => startNewNote(), ""],
+    //: An import's, which says what came in and takes it back.
+    report: [null, (id) => ensureModule("appImport").then((ok) => ok && openImportReport(id)), "report"],
     //: A transcription that ended while nobody was looking (V1).
     recording: [(id) => apiJson(`/recordings/${id}`, { silent: true }), (id) => openThing("recording", id), "recording"],
   };

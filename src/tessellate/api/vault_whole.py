@@ -13,9 +13,10 @@ import posixpath
 from typing import BinaryIO, Callable
 
 from fastapi import HTTPException, UploadFile
+from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
-from tessellate.api import routes_files
+from tessellate.api import media_kinds, routes_files
 from tessellate.core import events, zipread
 from tessellate.core.database import Entry, MediaUpload, WhiteboardNode, WhiteboardObject, WhiteboardSketch
 from tessellate.core.picture_kinds import DRAWN
@@ -25,7 +26,8 @@ from tessellate.repo import uploads as uploads_repo
 
 #: Why a loose file is not in the notebook when the person left the switch off.
 LEFT = "no note points at it, so it stayed in the folder"
-_LINE_COLOUR = "#888888"
+#: How many loose files the preview names.
+NAMED = 8
 
 
 def preview(session: Session, source: str, extra: dict) -> dict:
@@ -34,7 +36,12 @@ def preview(session: Session, source: str, extra: dict) -> dict:
     here = app_import._already_here(session, [app_import.source_key(source, board["key"]) for board in boards])  # noqa: SLF001
     rows = [{"key": board["key"], "title": board["title"], "snippet": "", "path": board["key"], "tags": [], "folder": "", "board": True,
              "items": len(board["shapes"]), "already": app_import.source_key(source, board["key"]) in here, "files": 0, "missing": 0} for board in boards]
-    return {"rows": rows, "loose": len(extra.get("loose") or []), "boards": len(boards)}
+    called = extra.get("called") or {}
+    loose = [posixpath.basename(called.get(name, name)) for name, _ in extra.get("loose") or []]
+    #: What the Library's upload refuses whatever is in it: named before the press, not only in the report after it.
+    refused = [name for name in loose if posixpath.splitext(name)[1].lower() in media_kinds.UNSHOWN_PICTURES]
+    return {"rows": rows, "loose": len(loose) - len(refused), "loose_names": [name for name in loose if name not in refused][:NAMED],
+            "refused": refused[:NAMED], "boards": len(boards)}
 
 
 def leave_out(extra: dict, left_out: set[str]) -> None:
@@ -42,15 +49,17 @@ def leave_out(extra: dict, left_out: set[str]) -> None:
     extra["boards"] = [board for board in extra.get("boards") or [] if board["key"] not in left_out]
 
 
-def write(session: Session, source: str, extra: dict, skipped: list[str], written: dict, *, loose: bool, folders: bool) -> None:
+def write(session: Session, source: str, extra: dict, skipped: list[str], written: dict, *, loose: bool, folders: bool,
+          cut: list[int] | tuple = ()) -> None:
     """The rows, told in `written`: `library` (files filed), `media` (their ids, which Undo takes out), `boards` (ids of the
-    boards made). Nothing for another app's export, or once the import was stopped."""
+    boards made). Nothing for another app's export, or once the import was stopped.
+    `cut`: the last note of a run the app was closed on: a board among them is drawn again, as it may be half drawn."""
     if source != "obsidian" or written.get("stopped"):
         return
     kept = _write_loose(session, extra, skipped, folders) if loose else []
     if not loose:
         skipped += [f"{name}: {LEFT}" for name, _ in extra.get("loose") or []]
-    boards = _write_boards(session, source, extra, skipped)
+    boards = _write_boards(session, source, extra, skipped, set(cut))
     written |= {"library": len(kept), "media": kept, "boards": boards, "ids": written["ids"] + boards}
 
 
@@ -116,7 +125,7 @@ def _write_loose(session: Session, extra: dict, skipped: list[str], folders: boo
 # --- canvases ------------------------------------------------------------------------
 
 
-def _write_boards(session: Session, source: str, extra: dict, skipped: list[str]) -> list[int]:
+def _write_boards(session: Session, source: str, extra: dict, skipped: list[str], cut: set[int]) -> list[int]:
     boards = extra.get("boards") or []
     files: dict[str, object] = extra.get("files") or {}
     keys = {board["key"]: app_import.source_key(source, board["key"]) for board in boards}
@@ -126,9 +135,13 @@ def _write_boards(session: Session, source: str, extra: dict, skipped: list[str]
     names = vault_import.index([*pages, *files])
     made: list[int] = []
     for board in boards:
-        if keys[board["key"]] in here:
+        found = here.get(keys[board["key"]])
+        if found is not None and found not in cut:
             continue
-        entry = Entry(content=f"# {board['title'][:100]}", is_board=True, source_path=keys[board["key"]])
+        if found is not None:
+            for model in (WhiteboardNode, WhiteboardObject, WhiteboardSketch):
+                session.execute(delete(model).where(model.board_id == found))
+        entry = session.get(Entry, found) if found is not None else Entry(content=f"# {board['title'][:100]}", is_board=True, source_path=keys[board["key"]])
         session.add(entry)
         session.flush()
 
@@ -142,7 +155,8 @@ def _write_boards(session: Session, source: str, extra: dict, skipped: list[str]
             _connect(session, entry.id, line, rows)
         events.record(session, "created", "board", entry.id, board["title"][:80], payload={"after": {"title": board["title"], "type": "board"}})
         session.commit()
-        made.append(entry.id)
+        if found is None:
+            made.append(entry.id)
     return made
 
 
@@ -164,7 +178,9 @@ def _hang(session: Session, board_id: int, board: dict, file_shape: Callable[[di
             data = {"content": shape["words"]}
         else:
             kind, data = "text", {"content": shape["words"], "md": True}
-        if shape["colour"] and kind == "text":
+        if shape["colour"] and kind == "frame":
+            data["border_color"] = shape["colour"]
+        elif shape["colour"] and kind == "text":
             data |= {"bg": shape["colour"], "bg_alpha": 0.15, "border_color": shape["colour"]}
         row = WhiteboardObject(board_id=board_id, kind=kind, data=json.dumps(data), z=z, **place)
         session.add(row)
@@ -204,7 +220,7 @@ def _connect(session: Session, board_id: int, line: dict, rows: dict) -> None:
     if line["from"] not in rows or line["to"] not in rows:
         return
     (from_kind, start), (to_kind, end) = rows[line["from"]], rows[line["to"]]
-    data = {"type": "link-straight", "color": line["colour"] or _LINE_COLOUR, "width": 2, "sourceId": start.id, "sourceKind": from_kind,
+    data = {"type": "link-straight", "color": line["colour"] or vault_import.LINE_COLOUR, "width": 2, "sourceId": start.id, "sourceKind": from_kind,
             "targetId": end.id, "targetKind": to_kind, **_anchors(line, start, end)}
     data |= {cap: "arrow" for cap, on in (("startCap", line["from_arrow"]), ("endCap", line["to_arrow"])) if on}
     if line["label"]:

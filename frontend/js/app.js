@@ -919,7 +919,8 @@ function smallButton(label, title, onClick, ghost = true) {
   // `smallButton("x", ...)` kept `button.small`'s text padding. CSS cannot see
   // text, so this decides it: setLabel emits `.ph-text` only when a label
   // followed the icon, and a bare character label leaves one character behind.
-  if (!button.querySelector(".ph-text") && button.textContent.trim().length <= 1) {
+  // An empty label is words still to come, never a glyph (it drew "Undo this import" 177px tall).
+  if (label && !button.querySelector(".ph-text") && button.textContent.trim().length <= 1) {
     button.classList.add("icon-only");
   }
   button.title = title;

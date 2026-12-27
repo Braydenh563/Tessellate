@@ -104,12 +104,12 @@ function insightLine(insight, text, onDone, extraClass = "", send = insightSend)
 //: transparency agent's half): "Finished: Warming up the filing model, took
 //: 4 s" or the failure, in the same row and place, under the history's key so
 //: the finished list does not add a second row. Returns whether it settled.
-function settleNotification(id, { key, kind, title, detail = "" }) {
+function settleNotification(id, { key, kind, title, detail = "", action = null }) {
   const items = storedNotifications();
   if (items.some((n) => n.id === key)) return true;
   const row = items.find((n) => n.id === id);
   if (!row) return false;
-  Object.assign(row, { id: key, kind, title, detail, at: Date.now() });
+  Object.assign(row, { id: key, kind, title, detail, action, at: Date.now() });
   delete row.runId;
   if (!prefs.set(NOTIFICATIONS_KEY, JSON.stringify(items))) return false;
   renderNotificationBadge();
