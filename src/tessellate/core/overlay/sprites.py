@@ -116,6 +116,8 @@ LEANED_KEEP = 12
 SOFT_KEEP = 4
 #: Horizontal strips a pose is warped in.
 POSE_STRIPS = 24
+#: How far, in px of the picture, a corner of a flowing piece may sit from its true place before a row is kept for it.
+BEND_SLACK = 0.1
 #: The shipped frames are at twice the CSS pixel size.
 SOURCE_SCALE = 2.0
 
@@ -288,6 +290,26 @@ class _FlowGrid(NamedTuple):
         return any(self.field[0][b]) or any(self.field[0][b + 1])
 
 
+def _bends(rows: list[int], moves: list[list[float]]) -> list[int]:
+    """Which rows a flow warp needs: the first, the last, and each where a straight line between the kept ones would put any
+    corner more than `BEND_SLACK` px off. Each piece is a Pillow call that gives the interpreter up and queues to get it
+    back, so a strip the eye cannot tell from its neighbour is a wait for nothing (L-general-12902)."""
+    kept, start, end = [0], 0, 1
+    while end < len(rows) - 1:
+        reach = end + 1
+        span = rows[reach] - rows[start]
+        if all(
+            abs(a + (b - a) * (rows[i] - rows[start]) / span - at) <= BEND_SLACK
+            for i in range(start + 1, reach)
+            for a, b, at in zip(moves[start], moves[reach], moves[i])
+        ):
+            end = reach
+        else:
+            kept.append(end)
+            start, end = end, end + 1
+    return [*kept, len(rows) - 1]
+
+
 def _flow_grid(
     size: tuple[int, int], drawn: tuple[int, int, int, int], pose: tuple[float, float, float, float], flow: tuple[int, ...], scale: float
 ) -> _FlowGrid:
@@ -305,10 +327,13 @@ def _flow_grid(
     room = (max(0.0, left - 1.0), max(0.0, w - right - 1.0), max(0.0, h - feet - 1.0))
     field = flow_offsets(flow, edges, rows[upper:], (left, top, right, feet), scale, room)
     shifts = [lean * (feet - y) * 0.9 - drag * scale * (y / h) ** 2 for y in rows]  # at the rows' edges, so a lean is a slope with no steps
+    kept = _bends(rows[upper:], [[shift + dx for dx, _dy in line] + [dy for _dx, dy in line] for shift, line in zip(shifts[upper:], field)])
+    field = [field[i] for i in kept]
+    rows, shifts = ([*of[:upper], *(of[upper + i] for i in kept)] for of in (rows, shifts))
     return _FlowGrid(left, top, right, feet, (left + right) / 2, edges, rows, upper, field, shifts, (sx, sy))
 
 
-def _flow_cells(bands: int, upper: int, lit: Callable[[int, int, int], bool]) -> tuple[list[tuple[int, int, int]], list[tuple[int, int, int]]]:
+def _flow_cells(bands: int, count: int, upper: int, lit: Callable[[int, int, int], bool]) -> tuple[list[tuple[int, int, int]], list[tuple[int, int, int]]]:
     """What a flow warp draws, as (column, first row, row after the last): per column the rows above the waist as one piece,
     trimmed to those `lit`, and below it every strip that is."""
     whole, strips = [], []
@@ -320,7 +345,7 @@ def _flow_cells(bands: int, upper: int, lit: Callable[[int, int, int], bool]) ->
             last -= 1
         if first < last:
             whole.append((b, first, last))
-        strips += [(b, i, i + 1) for i in range(upper, POSE_STRIPS) if lit(b, i, i + 1)]
+        strips += [(b, i, i + 1) for i in range(upper, count) if lit(b, i, i + 1)]
     return whole, strips
 
 
@@ -597,7 +622,7 @@ class SpriteSet:
             q = grid.source(b, i0, i1)
             return bool(occupied(min(q[0::2]), min(q[1::2]), max(q[0::2]), max(q[1::2])))
 
-        whole, strips = _flow_cells(len(grid.edges) - 1, grid.upper, lit)
+        whole, strips = _flow_cells(len(grid.edges) - 1, len(grid.rows) - 1, grid.upper, lit)
         still = [grid.cell(*at) for at in whole if not grid.moves(at[0])]
         mesh = [(grid.cell(*at), grid.source(*at)) for at in [at for at in whole if grid.moves(at[0])] + strips]
         boxes = still + [box for box, _q in mesh]
