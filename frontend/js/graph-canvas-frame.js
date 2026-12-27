@@ -776,7 +776,7 @@
     if (node._labelWidth > room) {
       const most = Math.min(3, Math.floor((node.cell?.h || 0) / (size * 1.2)));
       lines = gcWrapName(node._labelText, room, most, size);
-      const told = lines && gcTellApart(s, node, lines);
+      const told = lines && gcTellApart(s, node, lines, room, size);
       if (told) lines = gcWrapName(told, room, most, size) || lines;
       if (!lines) return false;
       node._labelText = lines.join("\n");
@@ -787,7 +787,7 @@
 
   //: **Names cut alike drop what they share** ("Design notes 1..." eighty times): the part that differs is what is
   //: left, or null where the cut already tells this note from its box's others.
-  function gcTellApart(s, node, lines) {
+  function gcTellApart(s, node, lines, room, size) {
     const last = lines.at(-1);
     if (!last.endsWith("…")) return null;
     if (s.namesFor !== s.nodes) {
@@ -805,7 +805,11 @@
     let same = 0;
     while (same < node.preview.length && alike.every((name) => name[same] === node.preview[same])) same += 1;
     const from = node.preview.lastIndexOf(" ", same) + 1;
-    return from > 0 && from < node.preview.length ? `…${node.preview.slice(from)}` : null;
+    if (from <= 0 || from >= node.preview.length) return null;
+    const told = `…${node.preview.slice(from)}`;
+    //: The first word stays where the line has room for both: "Design …41" says more than "…41".
+    const whole = `${node.preview.split(" ")[0]} ${told}`;
+    return node.preview.indexOf(" ") + 1 < from && GC.gcLabelWidth(whole, size) <= room ? whole : told;
   }
 
   //: `text` on up to `most` lines of `room`, broken at its spaces, the last one cut; null when that leaves a scrap.
