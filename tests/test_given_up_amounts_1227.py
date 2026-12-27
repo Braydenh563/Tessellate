@@ -3,6 +3,8 @@ added to what is paid, and "how much do I pay for the gym" gave the first price 
 
 from __future__ import annotations
 
+import subprocess
+import sys
 from datetime import timedelta
 
 import pytest
@@ -173,3 +175,11 @@ def test_what_is_paid_in_all_names_the_thing_not_the_amount():
     said = _said("how much do I pay a month", "£30 a month for the gym. Joined Bannatyne, £12 a month. Water used to be £20 a month, now £25.")
     assert "gym £30 a month" in said and "bannatyne £12 a month" in said and "£67 a month in all" in said, said
     assert "£ month" not in said and "joined" not in said, said
+
+
+def test_a_long_run_of_it_is_after_a_price_is_read_quickly():
+    """"it is" could be taken as one step or as two, so each repeat doubled the ways to read the line (CodeQL, #427)."""
+    done = subprocess.run(
+        [sys.executable, "-c", "from tessellate.ai.standing_amounts import _NOW; assert not _NOW.match('now ' + 'it is ' * 40 + 'x'); assert _NOW.match(', now it is £36')['n'] == '36'; assert _NOW.match(\" but it's now only £36\")['n'] == '36'"],
+        timeout=20, capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr

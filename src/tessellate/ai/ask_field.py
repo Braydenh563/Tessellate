@@ -36,7 +36,7 @@ _HOW_MANY = re.compile(rf"{ASK_LEAD}how many\s+(?:(?:people|guests)\s+)?(?:does|
 _GROUP = frozenset("team panel crew staff people member members attendee attendees present committee cast".split())
 _LABEL = re.compile(r"(?:^|(?<=[.!?]\s))[-*\s]*(?:\*\*)?(?P<label>[A-Z][\w &/'’-]{0,40}?)(?:\*\*)?:(?:\*\*)?\s+(?P<value>\S.*?)(?=(?<!\bDr)(?<!\bMr)(?<!\bMs)(?<!\bMrs)(?<!\bProf)(?<!\bSt)[.!?](?:\s|$)|$)", re.M)
 #: The same said as a sentence ("Budget is 4,500 pounds"), read only for a day or a sum, which the value has to hold.
-_IS = re.compile(r"(?:^|(?<=[.!?]\s))[-*\s]*(?P<label>(?:(?:The|Our|My)\s)?[A-Z\w][\w &/'’-]{0,40}?)\s(?:is|was)\s(?P<value>\S.*?)(?=[.!?](?:\s|$)|$)", re.M)
+_IS = re.compile(r"(?:^|(?<=[.!?]\s))[-*\s]*(?P<label>(?:(?:The|Our|My)\s)?\w[\w &/'’-]{0,40}?)\s(?:is|was)\s(?P<value>\S.*?)(?=[.!?](?:\s|$)|$)", re.M)
 _KINDS = {"when": ("date", "datetime"), "sum": ("money", "number")}
 #: "Harbor: ask for the deadline to move" is a note on Harbor, and gives no deadline.
 _SAYS = {"when": re.compile(r"\b(?:deadline|due)\b", re.I), "sum": re.compile(r"\bbudget\b", re.I)}

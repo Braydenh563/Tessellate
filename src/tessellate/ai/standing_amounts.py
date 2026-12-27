@@ -59,7 +59,7 @@ _TOOK_UP = lazy_compile(
 _PART_OF = lazy_compile(rf"^[-*#\s]*(?P<whole>[\w &'’/-]*[^\Ws])\s*:\s*(?:i\s+|we\s+)?{_GONE}\s+(?!(?:it|this|that|them)\b)\w", re.I)
 #: What a price became after what it was: "used to be £30 a month, now it is £36" gives the period once.
 _NOW = lazy_compile(
-    r"\s*[,;:(–-]*\s*(?:(?:but|and)\s+)?(?:it(?:['’]s| is)\s+)?now\s+(?:(?:it(?:['’]s| is)?|is|at|costs?|only)\s+)*(?P<sign>[$£€¥]?)(?P<n>\d{1,6}(?:\.\d{2})?)"
+    r"\s*[,;:(–-]*\s*(?:(?:but|and)\s+)?(?:it(?:['’]s| is)\s+)?now\s+(?:(?:it(?:['’]s)?|is|at|costs?|only)\s+)*(?P<sign>[$£€¥]?)(?P<n>\d{1,6}(?:\.\d{2})?)"
     r"(?=\s*(?:$|[,;.()\n]))(?!\.\d)", re.I)
 #: "£30 a month for the gym": the thing after its amount, where nothing names one before.
 _FOR = lazy_compile(r"\s+(?:for|on)\s+(?:(?:the|my|our)\s+)?(?P<name>[\w][\w &'’/-]*?)(?=\s*(?:$|[,;.()\n:]|\b(?:and|but|from|since|until|now)\b))", re.I)
