@@ -142,7 +142,7 @@
  "graph-clearance-worker.js::clearanceForce#0": 45,
  "graph-layout.js::frameTree#0": 27,
  "graph-minimap.js::graphMinimapPaint#0": 29,
- "graph-render.js::<arrow>#17": 46,
+ "graph-render.js::<arrow>#17": 45,
  "graph-render.js::fitGraphToView#0": 29,
  "graph-render.js::graphFill#0": 27,
  "graph-tessellate.js::gcPaintTessNodes#0": 44,

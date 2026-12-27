@@ -227,7 +227,7 @@
     });
     const spots = rings.flatMap(({ out, own }) => Array.from({ length: own }, (_, i) => ({ out, at: ((i + 0.5) / own) * TAU }))).sort((a, b) => a.at - b.at || a.out - b.out);
     const names = W > 560 ? 120 : 0;
-    const r = Math.min(26, Math.min(W / 2 - names, H / 2 - 28) / (rings.at(-1).out + 1));
+    const r = Math.min(40, Math.min(W / 2 - names, H / 2 - 28) / (rings.at(-1).out + 1));
     const far = (rings.at(-1).out + 1) * r;
     const [cx, cy] = [W / 2, H / 2];
     let from = 0;
@@ -532,7 +532,7 @@
     arc: () => "Every link, a bridge between two notes.",
     treemap: () => "More room for a note more is joined to.",
     tessellation: () => "Every note a piece of its subject.",
-    subway: () => "Each subject a line, its oldest note first. A white stop is joined to another line.",
+    subway: () => "Each subject a line, its oldest note first. An open stop is joined to another line.",
     matrix: () => "Every note a row and a column, a square where two are joined.",
     map: () => (graphLate.projection?.source === "words" ? "Notes that share words sit together. The search model, in Settings, places them by meaning." : "Notes that mean alike sit together."),
   };

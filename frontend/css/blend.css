@@ -796,7 +796,7 @@
 }
 :root[data-mode="dark"] :is(.blend-subject, .blend-said) {
   --tile-new: oklch(from var(--subject) 0.56 calc(min(c, 0.13) * 0.76) h);
-  --tile-old: oklch(from var(--subject) 0.325 calc(min(c, 0.13) * 0.34) h);
+  --tile-old: oklch(from var(--subject) 0.375 calc(min(c, 0.13) * 0.42) h);
 }
 :root[data-design="blend"] .blend-floor {
   position: relative;
