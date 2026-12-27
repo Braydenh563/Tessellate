@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Editing a contact or a bookmark saves only what you changed: a page's own title, a phone number or a tag added meanwhile by Chat or another window stays, and words changed in both places are asked about. Undo puts back only your change, and an open contact's page follows it.
+- A goal's step and its reminder are one thing: the step shows when it rings, its menu sets one, and ticking, renaming, removing or restoring the step does the same to the reminder. A deleted goal's reminders no longer keep ringing.
 - Privacy: words looked up on the web no longer reach the log or the support bundle inside an address.
 - Chat with no model: "files" or "images" typed alone says again what else the Library holds, with counts.
 - Speed: the reminder list no longer reads every name and promise mark on each load, only after one changes.

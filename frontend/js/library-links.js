@@ -131,11 +131,10 @@
       favicon: bookmark.favicon,
       fallback: kind.icon,
       change: async (patch) => {
-        const before = { icon: bookmark.icon || "", color: bookmark.color || "" };
-        const body = { ...before, ...patch };
-        Object.assign(bookmark, body);
-        await apiJson(`/bookmarks/${bookmark.id}`, { method: "PUT", body: JSON.stringify(body) });
-        pushBookmarksPutUndo("Changed a bookmark's icon or colour", [{ id: bookmark.id, before, after: body }]);
+        const before = Object.fromEntries(Object.keys(patch).map((key) => [key, bookmark[key] || ""]));
+        Object.assign(bookmark, patch);
+        await apiJson(`/bookmarks/${bookmark.id}`, { method: "PUT", body: JSON.stringify(patch) });
+        pushBookmarksPutUndo("Changed a bookmark's icon or colour", [{ id: bookmark.id, before, after: patch }]);
         renderBookmarks();
       },
     });

@@ -12,14 +12,11 @@ from datetime import date, datetime
 
 from sqlalchemy import delete as sa_delete
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from tessellate.core.database import Goal, GoalItem, utcnow
 from tessellate.entry.manager import log_action
-from tessellate.repo import Conflict, Invalid, NotFound, content, goal_links, goal_notes, goal_repeat, goal_reminders  # noqa: F401  # goal_reminders: its Reminder.done listener
-
-# Imported for its side effect (the Reminder.done listener), so it is named here as kept.
-__all__ = ["goal_reminders"]
+from tessellate.repo import Conflict, Invalid, NotFound, content, goal_links, goal_notes, goal_reminders, goal_repeat
 
 KINDS = ("goal", "list")
 MISSING = "That goal or list could not be found."
@@ -112,6 +109,10 @@ def progress(items: list[GoalItem]) -> dict:
 
 
 def shape(goal: Goal, items: list[GoalItem]) -> dict:
+    steps = [{"id": i.id, "text": i.text, "done": i.done_at is not None} for i in items]
+    session = object_session(goal)
+    if session is not None:
+        goal_reminders.due(session, steps, {i.id: i.reminder_id for i in items if i.reminder_id})
     return {
         "id": goal.id,
         "title": goal.title,
@@ -125,7 +126,7 @@ def shape(goal: Goal, items: list[GoalItem]) -> dict:
         "period_start": goal.period_start,
         "periods": len(goal_repeat.history_of(goal)),
         "created_at": goal.created_at.isoformat(),
-        "items": [{"id": i.id, "text": i.text, "done": i.done_at is not None} for i in items],
+        "items": steps,
         "progress": progress(items),
     }
 
@@ -268,10 +269,11 @@ def delete(session: Session, goal_id: int) -> dict:
     goal.deleted_at = utcnow()
     log_action(session, "deleted", "goal", goal.id)
     session.flush()
-    return before
+    return {**before, "reminders": goal_reminders.goal_binned(session, goal)}
 
 
 def restore(session: Session, goal: Goal) -> None:
+    goal_reminders.goal_restored(session, goal, goal.deleted_at)
     goal.deleted_at = None
     log_action(session, "restored", "goal", goal.id)
     session.flush()
@@ -314,9 +316,11 @@ def update_item(session: Session, goal_id: int, item_id: int, text: str | None =
     goal_repeat.roll(session, goal_id)
     item = get_item(session, goal_id, item_id)
     if text is not None:
-        item.text = _text(text)
+        old, item.text = item.text, _text(text)
+        goal_reminders.renamed(session, item, old)
     if done is not None:
         item.done_at = (item.done_at or utcnow()) if done else None
+        goal_reminders.follow(session, item, done)
     session.flush()
     return item
 
@@ -324,7 +328,7 @@ def update_item(session: Session, goal_id: int, item_id: int, text: str | None =
 def delete_item(session: Session, goal_id: int, item_id: int) -> dict:
     item = get_item(session, goal_id, item_id)
     links = [row for row in goal_links.links_of(session, goal_id) if row["item_id"] == item_id]
-    gone = {"id": item.id, "text": item.text, "done": item.done_at is not None, "links": links}
+    gone = {"id": item.id, "text": item.text, "done": item.done_at is not None, "links": links, "reminder_id": goal_reminders.taken_off(session, item)}
     goal_links.drop_item(session, goal_id, item_id)
     session.delete(item)
     session.flush()

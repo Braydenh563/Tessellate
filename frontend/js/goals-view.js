@@ -176,7 +176,9 @@
     //: Out of the bin whole, in its place: its steps, its history and its notes (L-general-3330).
     const back = () => apiJson(`/bin/goal/${goal.id}/restore`, { method: "POST" }).then(loadGoals).then(() => focusCard(goal.id));
     const redo = () => send(`/${goal.id}`, "DELETE").then(loadGoals);
-    offerUndo(`Deleted a ${gone.kind}`, `Moved ${toastName(gone.title, `the ${gone.kind}`)} to the bin.`, back, redo, { also: GO_TO_BIN });
+    const along = gone.reminders ? ` and its ${gone.reminders === 1 ? "reminder" : `${gone.reminders} reminders`}` : "";
+    const said = `Moved ${toastName(gone.title, `the ${gone.kind}`)}${along} to the bin.`;
+    offerUndo(`Deleted a ${gone.kind}`, said, back, redo, { also: GO_TO_BIN });
     await loadGoals();
   }
 
@@ -185,8 +187,10 @@
     const path = `/${goal.id}/items`;
     await change(async () => {
       const gone = await send(`${path}/${item.id}`, "DELETE");
-      const back = () => send(path, "POST", { text: gone.text, done: gone.done, id: gone.id, links: gone.links }).then(loadGoals).then(() => listRefocus($("goals-list").querySelector(`[data-goal="${goal.id}"] [data-item="${gone.id}"] input`)));
-      offerUndo(`Removed a ${goal.kind === "goal" ? "step" : "line"}`, `Removed “${gone.text}”.`, back, () => send(`${path}/${gone.id}`, "DELETE").then(loadGoals));
+      const step = { text: gone.text, done: gone.done, id: gone.id, links: gone.links, reminder_id: gone.reminder_id };
+      const shown = () => $("goals-list").querySelector(`[data-goal="${goal.id}"] [data-item="${gone.id}"] input`);
+      const back = () => send(path, "POST", step).then(loadGoals).then(() => listRefocus(shown()));
+      offerUndo(`Removed a ${goal.kind === "goal" ? "step" : "line"}`, `Removed “${gone.text}”${gone.reminder_id ? " and its reminder" : ""}.`, back, () => send(`${path}/${gone.id}`, "DELETE").then(loadGoals));
     }, "remove that");
   }
 
@@ -246,13 +250,44 @@
     return chip;
   }
 
-  //: At nine that day, as Remind me on a task offers it.
-  async function remindStep(goal, item) {
+  //: A step's reminder is a task's due time: the same chip, moved and cleared the same way (tasks-acts.js).
+  const due = taskActs.due({ change, loadTasks: loadGoals, part: (tag, className, text = "") => evidenceSpan(className, text, tag) });
+
+  //: `at` is given by a day the words name, at nine that day as Remind me on a task offers it; without it, it is asked.
+  const askWhen = (item, shown, options) =>
+    promptDialog(`When to remind you of “${clipText(item.text, 40)}”?`, shown, { confirmLabel: "Set", type: "datetime-local", ...options });
+
+  async function remindStep(goal, item, at = null) {
+    const offered = item.day ? `${item.day}T${presetDate.time()}` : "";
+    const when = at || new Date((await askWhen(item, offered, { required: true })) || NaN);
+    if (Number.isNaN(when.getTime())) return;
     await change(async () => {
-      const { id } = await send(`/${goal.id}/items/${item.id}/remind`, "POST", { due_at: new Date(`${item.day}T${presetDate.time()}`).toISOString() });
+      const { id } = await send(`/${goal.id}/items/${item.id}/remind`, "POST", { due_at: when.toISOString() });
       const action = await pushBinPairUndo("Set a reminder", `/reminders/${id}`, `/reminders/${id}/restore`, true, loadGoals);
-      offerUndo.shown(action, "The reminder is set.");
+      offerUndo.shown(action, `The reminder is set for ${reminderDueText(when)}.`);
     }, "set that reminder");
+  }
+
+  //: The chip opens its time; emptied, the reminder is taken off.
+  async function changeDue(item) {
+    const said = await askWhen(item, toLocalInputValue(parseServerTime(item.due_at)), { leave: null, note: "Clear it to take the reminder off." });
+    if (said === null) return;
+    const when = new Date(said || NaN);
+    if (Number.isNaN(when.getTime())) await due.clearDue(item);
+    else await due.moveDue(item, when);
+  }
+
+  function stepDue(goal, item) {
+    if (item.day) return [dayOffer(item.day, "Remind me", () => remindStep(goal, item, new Date(`${item.day}T${presetDate.time()}`)))];
+    if (!item.due_at) return [];
+    const chip = due.dueChip(item);
+    const button = evidenceSpan(`${chip.className} goal-step-due`, "", "button");
+    button.type = "button";
+    button.title = "Change or clear this reminder";
+    button.setAttribute("aria-label", `Reminder of “${item.text}”: ${chip.textContent}`);
+    button.append(...chip.childNodes);
+    button.addEventListener("click", () => changeDue(item));
+    return [button];
   }
 
   async function takeTarget(goal) {
@@ -279,10 +314,17 @@
     const drop = smallButton("ph:x", `Remove “${item.text}”`, () => removeItem(goal, item));
     drop.classList.add("quiet");
     const actions = evidenceSpan("task-actions");
-    const tie = smallButton("ph:link", `Link “${item.text}” to something`, () => linkThing(goal, item));
-    tie.classList.add("quiet");
-    actions.append(tie, drop);
-    line.append(check, text, ...(item.day ? [dayOffer(item.day, "Remind me", () => remindStep(goal, item))] : []), actions);
+    const rings = goal.kind === "goal" && !goal.done_at && !item.done && !item.due_at;
+    const menu = kebabMenu(
+      [
+        ...(rings ? [{ label: "ph:alarm Remind me", title: "Pick a day and a time", run: () => remindStep(goal, item) }] : []),
+        { label: "ph:link Link to…", title: "A note, a document or anything you keep", run: () => linkThing(goal, item) },
+        { label: "ph:pencil-simple Edit words", title: "Or press the words", run: () => renameItem(goal, item, text) },
+      ],
+      `Menu for “${item.text}”`
+    );
+    actions.append(menu, drop);
+    line.append(check, text, ...stepDue(goal, item), actions);
     li.append(line, ...linkedRow(goal, item));
     return li;
   }
