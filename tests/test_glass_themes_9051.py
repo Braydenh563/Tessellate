@@ -29,5 +29,7 @@ def test_each_glass_theme_wears_its_kind_before_the_first_paint(name):
 def test_opal_has_a_rim_of_two_hues_by_position():
     css = (ROOT / "frontend/css/glass-material-lazy.css").read_text(encoding="utf-8")
     rule = css[css.index('[data-palette="plum"][data-glass-kind="light"]') :]
-    rule = rule[: rule.index("}")]
-    assert "inset 1px 1px 0" in rule and "inset -1px -1px 0" in rule and "animation" not in rule
+    rule = rule[: rule.index("\n\n")]
+    #: On the border itself since 2026-12-27: an inset rim drew a second line inside it (test_glass_edge_1227.py).
+    assert "border-color: var(--glass-border) var(--glass-border-far) var(--glass-border-far) var(--glass-border);" in rule
+    assert "inset" not in rule and "animation" not in rule

@@ -5441,7 +5441,7 @@ rect.board-minimap-card,
   border: 1px solid var(--glass-border);
   backdrop-filter: var(--glass-filter-float);
   -webkit-backdrop-filter: var(--glass-filter-float);
-  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+  box-shadow: var(--glass-shadow);
 }
 .wb-topbar-left {
   flex: 1 1 auto;
@@ -5672,7 +5672,7 @@ rect.board-minimap-card,
   border: 1px solid var(--glass-border);
   backdrop-filter: var(--glass-filter-float);
   -webkit-backdrop-filter: var(--glass-filter-float);
-  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+  box-shadow: var(--glass-shadow);
   /* Wraps rather than runs off the canvas: a multi-selection shows the
      twelve arrange actions, which is wider than a phone. The rail's own
      answer (scroll sideways) does not work for a bar that floats over the
@@ -6954,7 +6954,7 @@ input[type="file"] {
   border-radius: var(--radius-pill);
   background: var(--modal-bg);
   border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+  box-shadow: var(--glass-shadow);
   white-space: nowrap;
 }
 .wb-map-strip-menu .wb-menu-row {

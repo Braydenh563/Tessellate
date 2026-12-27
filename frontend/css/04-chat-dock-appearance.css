@@ -471,10 +471,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
      shadow reaches into the gap" this rule can honestly answer: `--shadow-
      sm`, not a one-off, is DESIGN.md's own smaller tier ("resting cards")
      for exactly a pane that -- uniquely among this app's cards -- never
-     floats over a neighbour below it. `--glass-rim` stays: the inset
-     specular lip is about the top edge reading as glass, not about how far
-     the drop shadow reaches. */
-  box-shadow: var(--shadow-sm), var(--glass-rim);
+     floats over a neighbour below it. */
+  box-shadow: var(--shadow-sm);
 }
 
 #chat-messages {
@@ -6026,7 +6024,7 @@ button.manage-cat-count:is(:focus-visible, :has(:focus-visible)) {
   /* Follows the Glass opacity slider from its 55% ceiling to a floor of 30% of that (L-ui-modernisation-464). */
   background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.3) * 55%), transparent);
   border-color: var(--glass-border);
-  box-shadow: var(--glass-rim);
+  box-shadow: none;
   backdrop-filter: var(--glass-filter);
   -webkit-backdrop-filter: var(--glass-filter);
 }

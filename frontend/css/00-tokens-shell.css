@@ -263,8 +263,7 @@ select optgroup {
   --inner: color-mix(in srgb, rgba(255, 255, 255, 0.45) calc(var(--glass-opacity) * 100%), transparent);
   --input-bg: color-mix(in srgb, rgba(255, 255, 255, 0.55) calc(var(--glass-opacity) * 100%), transparent);
   --glass-border: rgba(255, 255, 255, 0.65);
-  /* The lit top rim of a glass pane, see `.glass` in
-     03-dashboard-widgets.css. Brighter on light, where the surface sits
+  /* The lit top edge of a glass control (glass-controls-lazy.css); a pane has none. Brighter on light, where the surface sits
      under more ambient light; a whisper on dark, where a strong white line
      would read as a border rather than as a highlight. */
   --glass-highlight: rgba(255, 255, 255, 0.75);
@@ -292,10 +291,10 @@ select optgroup {
                       saturation so what shows through stays colourful.
                       `brightness` was here too and is gone on dark: it lifted
                       every surface towards grey.
-     --glass-rim      the edge, as inset shadows: lit along the top, a fainter
-                      light down the left, shade along the bottom. Real glass
-                      is recognised by its edges catching light from one
-                      direction, so the three sides are deliberately unequal.
+     --glass-border   the edge: one line, the same all the way round. There was
+                      an inset rim inside it as well (lit top, shaded foot),
+                      and the two read as a glow and a doubled border (the
+                      owner, 2026-12-27; tests/test_glass_edge_1227.py).
      --glass-shadow   two layers: a tight contact shadow that seats the pane on
                       the page, and a wide soft ambient one that lifts it. One
                       big blur alone floats; one tight edge alone looks cut out.
@@ -308,12 +307,6 @@ select optgroup {
                       and its height is fixed so a tall panel is not washed. */
   --glass-filter: blur(var(--glass-blur)) saturate(150%) brightness(1.02);
   --glass-filter-float: blur(var(--glass-blur)) saturate(160%) brightness(1.05);
-  /* The bottom rim is much weaker than the highlight on purpose: a rim light comes
-     from somewhere, and two edges of equal strength read as a border instead. */
-  --glass-rim:
-    inset 0 1px 0 var(--glass-highlight),
-    inset 1px 0 0 light-dark(rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.05)),
-    inset 0 -1px 0 light-dark(color-mix(in srgb, var(--ink) 7%, transparent), rgba(0, 0, 0, 0.28));
   --glass-shadow:
     0 1px 2px rgba(31, 36, 48, calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))),
     0 12px 32px rgba(31, 36, 48, var(--shadow-intensity));
@@ -2959,7 +2952,7 @@ header#top-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-p
      `backdrop-filter: url(#filter)` does parse and compute here, so the
      fuller effect remains available as an opt-in later, it is deliberately
      not on by default. */
-  box-shadow: var(--glass-shadow), var(--glass-rim);
+  box-shadow: var(--glass-shadow);
   /* **Two card sizes, as tokens, and nothing else.** UI_MODERNISATION_PLAN
      Phase 1: a panel that fills the content column and a widget in a
      sidebar were both 16/20px, which is dense for an 1100px panel and right
@@ -3071,12 +3064,6 @@ header#top-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-p
      of the recipe. */
   background-image: var(--glass-catch);
   background-repeat: no-repeat;
-  /* A 1px inner top-edge highlight, the other half of the same "this
-     catches light, it doesn't just sit there tinted" read, independent of
-     `--card`'s alpha. The shadowed bottom rim rides along, or this rule
-     would drop the one `.glass` sets (see 03-dashboard-widgets.css) for
-     every card that has the sheen on. */
-  box-shadow: var(--glass-shadow), var(--glass-rim);
 }
 /* A white sheen on a dark surface reads as light catching glass. On a light
    surface it is white on near-white: it adds nothing to the glass read and

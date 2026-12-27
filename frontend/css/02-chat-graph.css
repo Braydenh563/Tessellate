@@ -4430,7 +4430,7 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
 :root:not([data-glass="off"]) .graph-overlay .graph-trace,
 :root:not([data-glass="off"]) .graph-overlay .graph-topic {
   border-color: var(--glass-border);
-  box-shadow: var(--glass-shadow), var(--glass-rim);
+  box-shadow: var(--glass-shadow);
   backdrop-filter: var(--glass-filter);
   -webkit-backdrop-filter: var(--glass-filter);
 }

@@ -2737,7 +2737,7 @@
   border: 1px solid var(--glass-border);
   backdrop-filter: var(--glass-filter-float);
   -webkit-backdrop-filter: var(--glass-filter-float);
-  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+  box-shadow: var(--glass-shadow);
 }
 /* Reported directly, with a screenshot: the colour swatch and the
    stroke-width slider read as touching, and the slider ran up against the
