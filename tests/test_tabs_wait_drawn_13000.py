@@ -156,6 +156,8 @@ def test_what_looks_for_a_control_on_screen_does_not_take_a_waiting_page_for_one
     assert "document.querySelectorAll(sel)].filter((el) => el.checkVisibility())" in reveal
     assert "if (el && el.checkVisibility()) return resolve(el);" in reveal
     assert "if (el?.checkVisibility()) return el;" in guide
+    assert '!$("tasks").checkVisibility()) return;' in frontend_text("tasks-view.js"), "n on the Dashboard made a task"
+    assert '$("promises").checkVisibility()) load();' in frontend_text("promises-view.js")
 
 
 #: Sheets that come with the page's idle start or a door of their own, not with a tab's first press (L-general-13200).
@@ -177,7 +179,7 @@ KEYFRAMES_LATER = {
 def test_a_page_s_lazy_sheet_brings_no_keyframes():
     """`@keyframes` arriving late restyles the whole document: 198 ms at 4x in the first press on the Library, 1,175 elements."""
     held = {p.name for p in CSS.glob("*-lazy.css") if re.search(r"@keyframes\s", p.read_text(encoding="utf-8"))}
-    assert held <= KEYFRAMES_LATER, f"move the keyframes to 07-whiteboard-misc.css: {sorted(held - KEYFRAMES_LATER)}"
+    assert held <= KEYFRAMES_LATER, f"move the keyframes to 07-whiteboard-misc.css or characters-lazy.css: {sorted(held - KEYFRAMES_LATER)}"
 
 
 def test_the_companion_following_the_pointer_restyles_its_eyes_not_its_whole_figure():

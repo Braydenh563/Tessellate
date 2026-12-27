@@ -69,6 +69,26 @@
    its `.nm-eyes` and `.nm-body`, the three that read them. Not inherited (L-general-13000): written on the svg alone and
    inherited, each frame of a pointer crossing the dashboard restyled all 262 parts of its Atlas, 30ms at 4x CPU, and a
    press on a tab paid it before its own work. */
+/* The Library sheet's keyframes: here they come at idle with a sheet that restyles the page once anyway (07-whiteboard-misc.css says why). */
+@keyframes doc-margin-in { from { opacity: 0; } }
+@keyframes wb-laser-pulse {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+@keyframes wb-laser-fade {
+  to {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+@keyframes doc-read-progress { to { transform: scaleX(1); } }
+@keyframes doc-bar-fade { from { mask-size: calc(100% - 28px) 100%, 28px 100%; } to { mask-size: 100% 100%, 28px 100%; } }
 @property --nm-lx { syntax: "<number>"; inherits: false; initial-value: 0; }
 
 @property --nm-ly { syntax: "<number>"; inherits: false; initial-value: 0; }
