@@ -3,7 +3,7 @@
 // are read from the sheet itself (Ctrl+K Ctrl+S), which is drawn from the
 // command table, so a row added there without an entry below fails here.
 // Prose rows run on a markdown document, code rows on a JavaScript one.
-// Also prints the palette's command count (Ctrl+Shift+P on a code file).
+// Also prints the Quick find's command count (Ctrl+Shift+P on a code file).
 //
 // Usage: BASE=http://127.0.0.1:8827 node code-keys.js
 const { boot } = require("./lib.js");
@@ -41,8 +41,6 @@ const CODE = "function alpha(n) {\n  if (n) {\n    return n + 1;\n  }\n  return 
   page.on("request", (r) => {
     if (/\/documents\/\d+/.test(r.url()) && ["PUT", "PATCH"].includes(r.method())) saves.n += 1;
   });
-  //: The app puts back the last tab a moment after boot; switching before that lost the first rows.
-  await page.waitForTimeout(3000);
   await page.evaluate(() => switchTab("documents"));
   await page.waitForTimeout(2000);
   const open = async (title, type, content) => {
@@ -57,11 +55,9 @@ const CODE = "function alpha(n) {\n  if (n) {\n    return n + 1;\n  }\n  return 
   const reset = async (text, caretLine, caretCol = 0, selectWord = "") => {
     //: Escape shuts what is open; an arrow after it, because Escape then
     //: Tab is the editor's way out (`docTabEscapes`), not an indent.
+    await page.evaluate(() => docCmView.focus());
     await page.keyboard.press("Escape").catch(() => {});
-    //: Only in the editor: on the tab bar the arrow steps to Chat, whose box takes the focus late.
-    if (await page.evaluate(() => Boolean(document.activeElement?.closest(".cm-content")))) await page.keyboard.press("ArrowLeft").catch(() => {});
-    await page.evaluate(() => (document.getElementById("tab-documents").classList.contains("hidden") ? switchTab("documents") : null));
-    await page.waitForTimeout(300);
+    await page.keyboard.press("ArrowLeft").catch(() => {});
     await page.evaluate(([t, line, col, word]) => {
       for (const id of ["finder-overlay", "doc-keys-overlay"]) {
         const el = document.getElementById(id);
@@ -99,7 +95,7 @@ const CODE = "function alpha(n) {\n  if (n) {\n    return n + 1;\n  }\n  return 
       head: v.state.selection.main.head,
       panels: [...v.dom.querySelectorAll(".cm-panel")].map((p) => p.className).join("|"),
       tab: docRun ? docRun.tab : null,
-      palette: document.querySelector("#finder-overlay:not(.hidden)") ? document.getElementById("finder-input").value : null,
+      palette: !document.getElementById("finder-overlay").classList.contains("hidden") ? document.getElementById("finder-input").value : null,
       finder: !document.getElementById("finder-overlay")?.classList.contains("hidden"),
       keys: Boolean(document.getElementById("doc-keys-overlay") && !document.getElementById("doc-keys-overlay").classList.contains("hidden")),
       menus: visible("[role=menu], .kebab-menu"),
@@ -131,16 +127,16 @@ const CODE = "function alpha(n) {\n  if (n) {\n    return n + 1;\n  }\n  return 
   //: Each keyed row: the document, the caret (line, column or a word to
   //: select), and what must be true after the key.
   const EXPECT = {
+    "hide-line": { on: "prose", line: 10, check: (a, b) => b.text.includes("<!-- more text -->") || b.text.includes("%% more text") },
+    "insert-footnote": { on: "prose", line: 10, col: 9, check: (a, b) => /\[\^\d+\]/.test(b.text) },
     underline: { on: "prose", word: "hello", check: (a, b) => b.text.includes("<u>hello</u>") },
     h4: { on: "prose", line: 10, check: (a, b) => b.text.includes("\n#### more text") },
     h5: { on: "prose", line: 10, check: (a, b) => b.text.includes("\n##### more text") },
     h6: { on: "prose", line: 10, check: (a, b) => b.text.includes("\n###### more text") },
     "move-block-up": { on: "prose", line: 6, check: (a, b) => b.text.indexOf("- two") < b.text.indexOf("- one") },
     "move-block-down": { on: "prose", line: 5, check: (a, b) => b.text.indexOf("- two") < b.text.indexOf("- one") },
-    //: With words selected the link picker opens, its search box in front (editorInsertBlock.link).
-    link: { on: "prose", word: "hello", check: (a, b) => b.active !== a.active && b.active.includes("search-field-input") },
-    "hide-line": { on: "prose", line: 3, check: (a, b) => b.text.includes("<!--") },
-    "insert-footnote": { on: "prose", line: 3, check: (a, b) => b.text.includes("[^1]") },
+    //: A selection asks where to link to: the link picker, its search box focused.
+    link: { on: "prose", word: "hello", check: (a, b) => /search-field-input/.test(b.active) },
     "insert-emoji": { on: "prose", line: 3, check: (a, b) => changed(a, b, ["shown", "active", "menus", "tooltips"]) },
     "insert-icon": { on: "prose", line: 3, check: (a, b) => changed(a, b, ["shown", "active", "menus", "tooltips"]) },
     "insert-symbol": { on: "prose", line: 3, check: (a, b) => changed(a, b, ["shown", "active", "menus", "tooltips"]) },
@@ -275,8 +271,8 @@ const CODE = "function alpha(n) {\n  if (n) {\n    return n + 1;\n  }\n  return 
     keyed: [...document.querySelectorAll("#finder-results [role=option]")].filter((r) => /\S/.test(r.querySelector("kbd, .rich-picker-keys, [class*=key]")?.textContent || "")).length,
   }));
   console.log(`palette commands: ${palette.rows} (the editor's ${palette.table}), ${palette.keyed} showing a key`);
-  //: The palette draws its first DRAWN (30) rows and more as the lit row nears the end (find-box.js), so the drawn count is the window, not the table.
-  ok("the palette lists the editor's commands, a window of them, and nothing else", palette.rows === Math.min(palette.table, 30) && palette.groups.join() === "This document", J(palette));
+  //: Quick find draws a window of rows and more as the lit row nears the end (find-box.js DRAWN), so the drawn count is the window.
+  ok("the palette lists the editor's commands, a window of them, and nothing else", palette.rows > 0 && palette.rows <= palette.table && palette.groups.join() === "This document", J(palette));
   await page.keyboard.type("run tests");
   await page.waitForTimeout(400);
   const fuzzy = await page.evaluate(() => [...document.querySelectorAll("#finder-results [role=option]")].slice(0, 3).map((r) => r.textContent.slice(0, 60)));

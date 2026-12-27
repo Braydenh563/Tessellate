@@ -30,6 +30,18 @@
 const {boot}=require('./lib.js');
 
 const WIDTH=Number(process.env.WIDTH||1440);
+//: The catalogue's targets, read from the source: the table is inside reveal-targets.js's closure.
+const TARGETS=(()=>{
+  const src=require('fs').readFileSync(require('path').join(__dirname,'../../frontend/js/reveal-targets.js'),'utf8');
+  const from=src.indexOf('const REVEAL_TARGETS = {'), to=src.indexOf('\n  };',from);
+  //: The rows name the app's own openers; each missing name is stood in for, since only the data is read.
+  const sandbox={}; let table;
+  for(;;){
+    try{ table=require('vm').runInNewContext(`${src.slice(from,to)}\n  }; REVEAL_TARGETS;`,{...sandbox}); break; }
+    catch(e){ const name=(/^(\w+) is not defined/.exec(e.message)||[])[1]; if(!name) throw e; sandbox[name]=()=>{}; }
+  }
+  return Object.fromEntries(Object.entries(table).map(([k,{el,sel,text,flash}])=>[k,{el,sel,text,flash}]));
+})();
 const phone=WIDTH<600;
 
 (async()=>{
@@ -75,7 +87,7 @@ const phone=WIDTH<600;
   for(const row of rows){
     if(only && !row.name.includes(only)) continue;
     if(row.act){ results.push({...row,verdict:'act'}); continue; }
-    const verdict=await page.evaluate(async(row)=>{
+    const verdict=await page.evaluate(async({row,TARGETS})=>{
       const sleep=(ms)=>new Promise((r)=>setTimeout(r,ms));
       // Everything open is closed: a static overlay is hidden, one built at
       // runtime (no id) removed, a <dialog> closed, a sheet dismissed, a
@@ -105,13 +117,15 @@ const phone=WIDTH<600;
       await sleep(120);
       const find=()=>{
         if(row.tab) return null;
-        let target=REVEAL_TARGETS[row.reveal];
+        let target=TARGETS[row.reveal];
         if(!target && row.reveal.startsWith('settings:')){
           const s=row.reveal.slice(9); target={el:`settings-${s}`,flash:false};
         }
         if(!target) return {missing:true};
         const sel=(target.sel||'').replace('{arg}',row.arg||'');
-        const el=target.el?document.getElementById(target.el):revealQuery(sel,target.text);
+        //: As `revealQuery`: the first drawn match, narrowed by the words when the row names them.
+        const drawn=()=>[...document.querySelectorAll(sel)].filter((e)=>e.getClientRects().length&&(!target.text||e.textContent.toLowerCase().includes(target.text.toLowerCase())));
+        const el=target.el?document.getElementById(target.el):drawn()[0]||null;
         return {el, target};
       };
       let landed;
@@ -137,7 +151,7 @@ const phone=WIDTH<600;
       }
       if(landed===false && ringed) return {verdict:'fallback',why:`rang #${document.querySelector('.feature-reveal').id||document.querySelector('.feature-reveal').className}`};
       return {verdict:'fail',why: landed==='timeout'?'timed out':(f.el?'not visible':'not in the page')};
-    },row);
+    },{row,TARGETS});
     results.push({...row,...verdict});
     if(only) console.log(JSON.stringify({...row,...verdict}));
   }

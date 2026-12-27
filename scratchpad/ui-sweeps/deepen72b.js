@@ -183,15 +183,15 @@ const visible = (sel) => `(() => { const e = document.querySelector(${JSON.strin
     await page.keyboard.press("Control+k"); await page.waitForTimeout(500);
     r.ctrlKOpens = await page.evaluate(visible("#finder-input"));
     await page.keyboard.press("Escape"); await page.waitForTimeout(300);
-    r.openMs = await timed(page, `openPalette()`, `document.querySelectorAll('#finder-results [role=option]').length > 0`);
+    r.openMs = await timed(page, `openPalette()`, `document.querySelectorAll('#finder-results > li').length > 0`);
     await page.waitForTimeout(400);
-    r.restRows = await page.evaluate(() => document.querySelectorAll("#finder-results [role=option]").length);
+    r.restRows = await page.evaluate(() => document.querySelectorAll("#finder-results > li").length);
     r.commands = await page.evaluate(() => paletteCommands().length);
-    r.m = await page.evaluate(() => __m("#finder-overlay .finder-card"));
+    r.m = await page.evaluate(() => __m(".finder-card"));
     r.queries = {};
     for (const q of ["ocr", "read text from image", "reminder", "calendar", "timeline", "undo", "agent", "stop the model", "statistics", "guide", "backup", "calculator", "timer", "convert", "word count", "find anything", "activity", "health"]) {
       await page.fill("#finder-input", q); await page.waitForTimeout(250);
-      r.queries[q] = await page.evaluate(() => { const li = [...document.querySelectorAll("#finder-results [role=option]")]; return [li.length, li.slice(0, 4).map((e) => e.textContent.replace(/\s+/g, " ").trim().slice(0, 40)).join(" | ")]; });
+      r.queries[q] = await page.evaluate(() => { const li = [...document.querySelectorAll("#finder-results > li")]; return [li.length, li.slice(0, 4).map((e) => e.textContent.replace(/\s+/g, " ").trim().slice(0, 40)).join(" | ")]; });
     }
     await page.keyboard.press("Escape");
     return r;

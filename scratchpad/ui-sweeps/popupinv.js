@@ -185,8 +185,8 @@ const MEASURE = ([cardSel, scrimSel, headSel, closeSel]) => {
     // --- lock-overlay dialogs (palettes) ---
     'command-palette-overlay': {
       kind: 'palette', card: '#command-palette-overlay .command-palette-card', scrim: '#command-palette-overlay', head: '.command-palette-head',
-      open: (p) => p.evaluate(() => document.getElementById('command-palette-overlay').classList.remove('hidden')),
-      close: (p) => p.evaluate(() => document.getElementById('command-palette-overlay').classList.add('hidden')),
+      open: (p) => p.evaluate(() => toggleAgentPalette()),
+      close: (p) => p.evaluate(() => toggleAgentPalette()),
     },
     'finder-overlay': {
       kind: 'palette', card: '#finder-overlay .finder-card', scrim: '#finder-overlay', head: '.finder-head',

@@ -116,7 +116,7 @@ async function firstUse() {
         await page.evaluate(() => document.activeElement?.blur?.());
         await page.keyboard.press('Control+k');
       },
-      result: () => { const o = document.getElementById('finder-overlay'); return { ok: Boolean(o && !o.classList.contains('hidden') && document.querySelectorAll('#finder-results [role="option"]').length > 0) }; },
+      result: () => { const o = document.getElementById('finder-overlay'); return { ok: Boolean(o && !o.classList.contains('hidden') && document.querySelectorAll('#finder-results > *').length > 0) }; },
     },
     guide: {
       bundle: 'helpChat',
@@ -271,7 +271,7 @@ const LIBRARY = ['showDetailDialog', 'calloutMenuItems', 'pickNotesDialog', 'add
   await page.fill('#finder-input', '');
   await page.type('#finder-input', 'manage cat', { delay: 20 });
   await page.waitForTimeout(800);
-  const pal = await page.evaluate(() => [...document.querySelectorAll('#finder-results [role="option"]')].map((e) => e.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 8));
+  const pal = await page.evaluate(() => [...document.querySelectorAll('#finder-results > *')].map((e) => e.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 8));
   console.log('palette rows', JSON.stringify(pal));
   checks['palette: the notes rows draw (Manage categories)'] = pal.some((t) => /Manage categories/i.test(t));
   await page.keyboard.press('Escape');
@@ -281,7 +281,7 @@ const LIBRARY = ['showDetailDialog', 'calloutMenuItems', 'pickNotesDialog', 'add
   await page.evaluate(() => ensureModule('lightbox'));
   const lb = await page.evaluate(() => {
     const out = document.createElement('div');
-    window.openLightbox.parts.highlightCodeInto(out, 'const x = 1; // note\nfunction f() { return "s"; }', 'a.js');
+    openLightbox.parts.highlightCodeInto(out, 'const x = 1; // note\nfunction f() { return "s"; }', 'a.js');
     return { spans: out.querySelectorAll('span').length, keyword: out.querySelectorAll('.tok-keyword').length, text: out.textContent.length };
   });
   console.log('highlighter', JSON.stringify(lb));

@@ -1,8 +1,7 @@
-// INBOX 430: the companion shows and hides from anywhere: Ctrl+Shift+Y, the
-// command palette and Find anything. Starts with Atlas on, presses the
-// chord (gone), again (back as Atlas), then runs the palette's and Find's
-// action rows, whose labels say which they will do ("Hide companion" while
-// it is out, "Show companion" while it is not). Then the chord typed in the
+// INBOX 430: the companion shows and hides from anywhere: Ctrl+Shift+Y and
+// Quick find. Starts with Atlas on, presses the chord (gone), again (back as
+// Atlas), then runs Quick find's row, whose label says which it will do
+// ("Hide companion" while it is out). Then the chord typed in the
 // note box (it still answers, and types nothing), the toast after a rebind
 // naming the new chord, and a locked notebook (the chord does nothing).
 // Exits 1 if any step leaves the companion in the wrong state.
@@ -25,32 +24,20 @@ const { boot } = require('./lib.js');
   await page.waitForTimeout(1200);
   steps.push(['chord shows', await shown(), true]);
   steps.push(['same one back', await page.evaluate(() => localStorage.getItem('avatar-buddy')), 'atlas']);
-  // The palette's action.
-  await page.keyboard.press('Control+K');
-  await page.waitForTimeout(400);
-  await page.keyboard.type('companion');
-  await page.waitForTimeout(400);
-  const paletteRow = await page.evaluate(() => [...document.querySelectorAll('#finder-results [role="option"] .finder-row-title')].map((el) => el.textContent.trim()).find((t) => /^(Hide|Show) companion/.test(t)) || '');
-  steps.push(['palette says hide', /Hide companion/.test(paletteRow), true]);
-  await page.keyboard.press('Backspace');
-  await page.evaluate(() => { const i = document.querySelector('#finder-input'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); });
-  await page.keyboard.type('hide companion');
-  await page.waitForTimeout(400);
-  await page.keyboard.press('Enter');
-  await page.waitForTimeout(700);
-  steps.push(['palette hides', await shown(), false]);
-  // Find anything's.
-  await page.keyboard.press('Control+P');
-  await page.waitForTimeout(400);
-  await page.keyboard.type('show companion');
-  await page.waitForTimeout(1200);
-  const row = await page.evaluate(() => [...document.querySelectorAll('#finder-results [role="option"], #finder-results li, #finder-results button')].find((el) => /companion/i.test(el.textContent))?.textContent.trim().slice(0, 60) || '');
-  steps.push(['find lists it', !!row, true]);
-  await page.click('#finder-results [role="option"]:has-text("Show companion")').catch(() => {});
-  await page.waitForTimeout(1200);
-  steps.push(['find shows', await shown(), true]);
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(300);
+  // Quick find's command row, by each of its two chords (one box).
+  const rowText = () => page.evaluate(() => [...document.querySelectorAll('#finder-results [role="option"]')].map((el) => el.textContent.replace(/\s+/g, ' ').trim()).find((t) => /(Hide|Show) companion/.test(t)) || '');
+  for (const [chord, word, after] of [['Control+K', 'Hide', false], ['Control+P', 'Show', true]]) {
+    await page.keyboard.press(chord);
+    await page.waitForSelector('#finder-input');
+    await page.fill('#finder-input', `${word.toLowerCase()} companion`);
+    await page.waitForTimeout(800);
+    steps.push([`${chord} says ${word.toLowerCase()}`, (await rowText()).includes(`${word} companion`), true]);
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(1200);
+    steps.push([`${chord} row ${word.toLowerCase()}s`, await shown(), after]);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+  }
   // While typing in a text box: a chord still answers (the dispatcher's
   // chorded branch runs in text fields), and types nothing. A box of its
   // own, so the step does not depend on which composer is open or enabled.
@@ -62,7 +49,7 @@ const { boot } = require('./lib.js');
   steps.push(['chord while typing hides', await shown(), false]);
   steps.push(['text box untouched', await page.evaluate(() => document.getElementById('probe-box').value), 'abc']);
   await page.evaluate(() => document.getElementById('probe-box').remove());
-  // Rebound (Alt+Shift+9 is no other shortcut's): the chord that answers and the toast both follow.
+  // Rebound: the chord that answers and the toast both follow.
   await page.evaluate(() => { shortcuts.toggleCompanion.keys = 'Alt+Shift+9'; });
   await page.keyboard.press('Control+Shift+Y');
   await page.waitForTimeout(500);
@@ -75,7 +62,7 @@ const { boot } = require('./lib.js');
     window.__said = [];
     for (const name of ['toast', 'toastAction']) {
       const was = window[name];
-      window[name] = Object.assign((m, ...rest) => { window.__said.push(m); return was(m, ...rest); }, was); // keeps toast.oneStop
+      window[name] = Object.assign((m, ...rest) => { window.__said.push(m); return was(m, ...rest); }, was);
     }
   });
   await page.keyboard.press('Alt+Shift+9');
@@ -86,9 +73,8 @@ const { boot } = require('./lib.js');
   steps.push(['toast names the new chord', /Alt\+Shift\+9/.test(said) && !/Ctrl\+Shift\+Y/.test(said), true]);
   await page.evaluate(() => { shortcuts.toggleCompanion.keys = 'Ctrl+Shift+Y'; });
   // Locked: no chord answers.
-  await page.evaluate(() => lockNow()).catch(() => {}); // the lock may reload the page mid-call
-  await page.waitForLoadState('domcontentloaded');
-  await page.waitForTimeout(2500);
+  await page.evaluate(() => lockNow());
+  await page.waitForTimeout(800);
   await page.keyboard.press('Control+Shift+Y');
   await page.waitForTimeout(800);
   steps.push(['locked, the chord does nothing', await shown(), false]);

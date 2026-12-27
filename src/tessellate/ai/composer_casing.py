@@ -25,3 +25,11 @@ def own_casing(label: str, texts) -> str:  # noqa: ANN001
     pattern = re.compile(rf"(?<!\w){re.escape(label)}(?!\w)", re.I)
     hits = [hit.group(0) for text in texts for hit in pattern.finditer(str(text or "")) if not hit.group(0).islower()]
     return next((h for h in hits if sum(c.isupper() for c in h) > 1), hits[0] if hits else label)
+
+
+def is_name(label: str, texts) -> bool:  # noqa: ANN001
+    """Whether the notes write `label` as a name: with a capital wherever they say it. "Priya" is one; "pottery", which
+    opens one note and sits inside another, is a topic."""
+    said = re.compile(rf"(?<!\w){re.escape(label)}(?!\w)", re.I) if label else None
+    hits = [hit.group(0) for text in texts for hit in said.finditer(str(text or ""))] if said else []
+    return bool(hits) and all(hit[0].isupper() for hit in hits)

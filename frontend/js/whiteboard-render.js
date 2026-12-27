@@ -470,6 +470,7 @@ async function initWhiteboard() {
     window.currentTool = tool; wbInkWarm(tool); //: the ink bundle, for the tools that draw with it
     //: A link tool's anchor dots belong to that tool (INBOX 573).
     if (!String(tool).startsWith("link-") && !wbLinkDragActive) wbClearAnchorHints();
+    wbLinkForget(); //: a first end tapped for one tool is not waiting under the next
     // The zoom behaviour stays attached for every tool. It used to be
     // detached for all but Pan so a drag could not fight drawing, but
     // `wbZoomFilter` (top of file) now makes that decision per event, and
@@ -564,10 +565,13 @@ async function initWhiteboard() {
     wbPlaceNote(entryId, at);
   });
 
-
-  
-  await fetchWhiteboardState();
-  wbScheduleRender();
+  //: The first look at the canvas, unless a board made or opened meanwhile is being read already.
+  const firstLook = async () => {
+    if (fetchWhiteboardState.begun) return;
+    await fetchWhiteboardState();
+    wbScheduleRender();
+  };
+  await firstLook();
 }
 
 //: Create a board: or a map, which is the same thing with a `type` on it

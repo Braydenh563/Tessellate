@@ -26,7 +26,7 @@ def _method(name: str) -> str:
 @pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
 def test_the_heading_says_how_much_of_the_whole_is_showing():
     script = f"""
-      const title = {{ textContent: "", classList: {{ add() {{}} }}, style: {{ setProperty: (_, w) => widths.push(w) }}, append: (el) => (title.textContent += el.textContent) }}; const widths = []; const said = [];
+      const title = {{ textContent: "", style: {{ setProperty: (_, w) => widths.push(w) }}, append: (el) => (title.textContent += el.textContent) }}; const widths = []; const said = [];
       const group = {{}}; const bar = {{ querySelectorAll: (q) => (q.includes("search") ? [] : [group]) }}; title.closest = () => bar;
       const document = {{ querySelector: () => title, createElement: () => ({{}}) }};
       const announce = (text) => said.push(text);

@@ -631,6 +631,8 @@
     inlineAction = open ? null : { id: entry.id, kind };
     notePageClose?.();
     renderEntries();
+    //: The form opens under its row, which may be the last one on screen (L-general-12203).
+    setTimeout(() => $("entry-list").querySelector(".inline-action")?.scrollIntoView({ block: "nearest" }));
   }
 
   //: **Translate a note from where it is read** (INBOX 405). Writing room

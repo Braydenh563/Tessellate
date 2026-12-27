@@ -83,9 +83,9 @@ const SURFACES = [
   // line), the editor's palette (Ctrl+Shift+P) and the keys sheet, at 390.
   { tab: 'library', label: 'Run panel console', sel: '.cm-run-panel', extra: '[role="separator"]', wait: 7000, byName: true,
     openFn: "(async () => { switchTab('documents'); await new Promise((r) => setTimeout(r, 1200)); const d = await apiJson('/documents', { method: 'POST', body: JSON.stringify({ title: 'touch-console.js', content: 'console.log(1)', file_type: 'js' }) }); await loadDocuments(d.id); await new Promise((r) => setTimeout(r, 800)); await docRunCode(); docRunShowTab('console'); })()" },
-  { tab: 'library', label: 'Editor palette', sel: '#finder-overlay .finder-card', wait: 6000, byName: true, closeFn: 'closeFinder()',
+  { tab: 'library', label: 'Editor palette', sel: '.finder-card', wait: 6000, byName: true, closeFn: 'closeFinder()',
     openFn: "(async () => { switchTab('documents'); await new Promise((r) => setTimeout(r, 1200)); const d = await apiJson('/documents', { method: 'POST', body: JSON.stringify({ title: 'touch-palette.js', content: 'let a = 1;', file_type: 'js' }) }); await loadDocuments(d.id); for (let i = 0; i < 40 && typeof docIdeOpenPalette !== 'function'; i++) await new Promise((r) => setTimeout(r, 250)); await docIdeOpenPalette(); })()" },
-  { tab: 'library', label: 'Editor keys sheet', sel: '#doc-keys-overlay .modal-card', wait: 6000, byName: true, close: '#doc-keys-overlay button[aria-label="Close"]',
+  { tab: 'library', label: 'Editor keys sheet', sel: '#doc-keys-overlay .modal-card', wait: 6000, byName: true, closeFn: 'docIdeCloseKeys()',
     openFn: "(async () => { switchTab('documents'); await new Promise((r) => setTimeout(r, 1200)); const d = await apiJson('/documents', { method: 'POST', body: JSON.stringify({ title: 'touch-keys.js', content: 'let a = 1;', file_type: 'js' }) }); await loadDocuments(d.id); for (let i = 0; i < 40 && typeof docIdeOpenKeys !== 'function'; i++) await new Promise((r) => setTimeout(r, 250)); docIdeOpenKeys(); })()" },
   // The Debug tab (Brief 70): the same panel paused on a breakpoint inside a
   // call, with a watch, so the five actions, the stack and breakpoint rows,

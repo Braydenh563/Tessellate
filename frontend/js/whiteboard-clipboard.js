@@ -554,7 +554,8 @@
       return false;
     }
     const action = pushUndo(`Deleted “${title}”`, () => wbBinBoard(id, false), () => wbBinBoard(id, true));
-    toastAction(`Moved “${title}” to the bin.`, "Undo", async () => {
+    await lazyScript("/js/status-late.js");
+    toastAction(`Moved “${title}” to the bin.${await remindersStay([id])}`, "Undo", async () => {
       await wbBinBoard(id, false);
       settleUndoFromToast(action);
     }, { also: GO_TO_BIN });

@@ -322,12 +322,6 @@
     flex-basis: calc(16rem - var(--control-h-dense) - var(--space-2));
   }
 }
-@media (min-width: 820px) {
-  #appearance-panel .settings-section.pane-head-over > :is(.dock.settings-pane-title ~ .pane-tabs-bar, .dock.settings-pane-title + :not(.pane-tabs-bar)) {
-    --pane-head-w: inherit;
-    padding-inline-end: var(--pane-head-w);
-  }
-}
 #appearance-panel details.fold-echo[open] > summary:not(:focus-visible) {
   position: absolute;
   inline-size: 1px;
@@ -375,11 +369,6 @@
   background: var(--ghost-btn-bg);
 }
 :root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel)
-  :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head)
-  .dock-actions > button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .tour-row, .split-button-main):not(:hover, :focus-visible) {
-  background: none;
-}
-:root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel)
   :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head) .notice > :not(button) + button.ghost {
   margin-inline-start: auto;
 }
@@ -407,6 +396,15 @@
 #appearance-panel .settings-section input[type="password"].stacked-field {
   display: block;
   width: min(100%, 22rem);
+}
+#appearance-panel .settings-section > .pane-tabs-bar + p.muted {
+  margin-block: calc(-1 * var(--space-2)) var(--space-4);
+}
+@media (min-width: 820px) {
+  #appearance-panel .modal-content > .settings-section:not(.page-staying) {
+    margin-top: 0;
+    padding-top: 0;
+  }
 }
 #appearance-panel .settings-section > .pane-tabs-bar {
   margin-bottom: var(--space-6);

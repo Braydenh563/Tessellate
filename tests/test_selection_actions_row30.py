@@ -70,8 +70,16 @@ def test_the_markdown_export_takes_a_selection(client):
     response = client.get("/export/markdown", params={"ids": str(a["id"])})
     assert response.status_code == 200
     names = zipfile.ZipFile(io.BytesIO(response.content)).namelist()
-    #: Named by its title in its category's folder, as the exported folder names its files.
-    assert names == ["Uncategorised/Alpha.md"]
+    assert names == ["Uncategorised/Alpha.md"]  # the title is the file's name, as Obsidian reads it
+
+
+def test_two_selected_notes_of_one_title_are_two_files(client):
+    ids = [_note(client, f"# Alpha\n\n{body}")["id"] for body in ("first body", "second body")]
+    response = client.get("/export/markdown", params={"ids": ",".join(map(str, ids))})
+    archive = zipfile.ZipFile(io.BytesIO(response.content))
+    assert len({name.casefold() for name in archive.namelist()}) == len(archive.namelist()) == 2, archive.namelist()
+    both = " ".join(archive.read(name).decode() for name in archive.namelist())
+    assert "first body" in both and "second body" in both
 
 
 def test_the_selection_bar_offers_both():

@@ -165,7 +165,15 @@ def unsaid(session: Session, question: str, text: str, cited: list[int], words: 
     #: An answer that opens by saying the notes do not have it needs no correcting.
     if thing and not text.startswith("None of your notes") and _any_held(doing, held) and not _any_held(terms, held):
         return [w for w in re.findall(r"[\w'’-]+", question) if set(words(w)) & thing]
-    return _missed_words(text, terms, held, words)
+    return _missed_of_whose(question, text, terms, held, words)
+
+
+def _missed_of_whose(question: str, text: str, terms: list[str], held: set[str], words: ask_claim.Words) -> list[str]:
+    """`_missed_words`, where whose it is says nothing of the thing: Jo's swimming lessons are no answer about "Jo's passport"."""
+    whose = {s for name in re.findall(r"\b([A-Z][\w-]{0,30})['’]s\b", question) for s in words(name)}
+    missing = _missed_words(text, [t for t in terms if t not in whose] or terms, held, words)
+    owned = next((m.group() for w in missing if (m := re.search(rf"\b[A-Z][\w-]{{0,30}}['’]s {re.escape(w)}\b", question))), "")
+    return [owned] if owned else missing
 
 
 def _any_held(terms, held: set[str]) -> bool:  # noqa: ANN001

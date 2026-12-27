@@ -9,7 +9,7 @@ import threading
 
 import pytest
 
-from tessellate.core import afterunlock
+from tessellate.core import afterunlock, jobs
 
 SHIPPED_QUIET = afterunlock.QUIET_SECONDS
 
@@ -180,3 +180,13 @@ def test_a_test_starts_with_no_request_behind_it(request) -> None:
     afterunlock.pulse["at"] = time.monotonic()
     request.getfixturevalue("app_state")
     assert not afterunlock.stirring()
+
+
+def test_launch_work_does_not_wait_for_the_restore_that_waits_for_it(monkeypatch):
+    """A restore is a request being answered, and the housekeeping rested 12 s a step for it while it waited 20 s for
+    the housekeeping: a backup put back soon after a start was refused."""
+    monkeypatch.setitem(afterunlock.pulse, "waiting", 1)
+    assert afterunlock.stirring()
+    with jobs.pool().held(deadline=0.1):
+        assert not afterunlock.stirring()
+    assert afterunlock.stirring()

@@ -227,7 +227,7 @@ def validated_import_directory(path_value: str) -> Path:
     return p
 
 
-def link_imported(session: Session, entries: list) -> None:
+def link_imported(session: Session, entries: list, source: str = "") -> None:
     """Join up the `[[wiki links]]` an import brought in, both ways.
 
     After every file is a note, so a link to a file later in the same batch
@@ -235,6 +235,8 @@ def link_imported(session: Session, entries: list) -> None:
     `resolve_links_to` links notes already here that named one of the new
     ones. Before this, an imported vault had no links at all until each note
     was saved again (tests/test_import_markdown_links.py)."""
+    if source == "memorymap":  # a notebook folder brings its own links; a vault's are its [[names]]
+        return
     for entry in entries:
         manager_wiki.sync_wiki_links(session, entry)
         manager_wiki.resolve_links_to(session, entry)

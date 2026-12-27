@@ -72,7 +72,7 @@ def test_the_ladder_has_four_steps():
     stopped = reading.repair(None, error="timeout", composed="Your boiler note says 1.2 bar.")
     assert stopped.step == "error" and stopped.keep == "Your boiler note says 1.2 bar."
     for line in (step.line, stopped.line, reading.NO_MATCH):
-        #: `> [!toggle]` is the fold's markup (b79b29b2), never drawn as words.
+        #: `[!toggle]` folds the long list; it is markup, never shown.
         assert "!" not in line.replace("[!toggle]", "") and chr(0x2014) not in line
 
 

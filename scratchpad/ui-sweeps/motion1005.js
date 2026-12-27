@@ -33,11 +33,13 @@ const ROUNDS = Number(process.env.ROUNDS || 20);
 const CHOSEN = ':scope > .active, :scope > [aria-selected="true"], :scope > [role="group"] > .active, :scope > [aria-current="location"]';
 
 async function setSwitch(page, on) {
-  //: The switch is in Settings, whose page is built when first opened.
-  if (!(await page.$('#ui-motion-toggle'))) {
+  //: The switch is drawn with Settings, which is built on its first open.
+  if (!(await page.evaluate(() => Boolean(document.getElementById('ui-motion-toggle'))))) {
     await page.evaluate(() => openSettingsModal('appearance'));
-    await page.waitForSelector('#ui-motion-toggle', { state: 'attached', timeout: 8000 });
-    await page.keyboard.press('Escape');
+    await page.waitForSelector('#ui-motion-toggle', { state: 'attached' });
+    await page.waitForTimeout(500);
+    await page.evaluate(() => closeSettingsModal());
+    await page.waitForTimeout(300);
   }
   await page.evaluate((on) => {
     const box = document.getElementById('ui-motion-toggle');

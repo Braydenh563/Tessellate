@@ -407,7 +407,6 @@ summary .fold-now {
 @media (max-width: 599.98px) {
   #settings-modal .settings-section > .dock > .settings-reset-section {
     order: 3;
-    margin-inline-start: auto;
   }
 }
 
@@ -472,15 +471,17 @@ summary .fold-now {
     flex-wrap: nowrap;
     justify-content: flex-end;
     align-items: flex-start;
+    /* One gap between the '?', the actions, the reset and the row's own arrow: it is what `watchPaneHead` counts (the dock's own). */
+    column-gap: var(--space-3);
     background: none;
     backdrop-filter: none;
     box-shadow: none;
     z-index: calc(var(--layer-stuck) + 1);
     & > [class], & > [data-help-for] { flex: none; }
-    & > .dock-identity { margin-inline-start: auto; }
+    & > .dock-identity { margin-inline-start: auto; block-size: var(--settings-control-h); }
     & > .dock-actions { margin-inline-start: 0; }
   }
-  #settings-modal .settings-section.pane-head-over > :is(.dock.settings-pane-title ~ .pane-tabs-bar, .dock.settings-pane-title + :not(.pane-tabs-bar)) {
+  #settings-modal .settings-section.pane-head-over > .dock.settings-pane-title + * {
     --pane-head-w: inherit;
     padding-inline-end: var(--pane-head-w);
   }
@@ -519,8 +520,7 @@ summary .fold-now {
 }
 
 /* A dock left holding only its actions gives the row up: the dock shrinks
-   to nothing, the actions sit at the pane's top right and the intro line
-   leaves room for them (Memory at 390px: the dock was 62px tall for one 44px
+   to nothing and the actions sit at the pane's top right (Memory at 390px: the dock was 62px tall for one 44px
    button; measured 2026-11-10). A title with its '?' is not hidden at all
    (`echoSettingsPaneTitle`), so the '?' never lands here. */
 @media (max-width: 819.98px) {
@@ -551,16 +551,11 @@ summary .fold-now {
     inset-block-start: var(--ring-room);
     inset-inline-end: 0;
   }
-  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions) + p:not(:has(+ .pane-tabs-bar)) {
-    padding-inline-end: var(--target-min);
-  }
   /* A pane with a jump row keeps the actions on their own line above it. The row is one opaque sticky strip, so
-     anything laid over its end was painted out and could not be pressed ("Expand all" and "Pop out", touch sweep).
-     The same with a line of words between them, which "Expand all" was drawn across (What it knows about you). */
-  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions):has(+ .pane-tabs-bar, + p + .pane-tabs-bar) {
+     anything laid over its end was painted out and could not be pressed ("Expand all" and "Pop out", touch sweep). */
+  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions):has(+ .pane-tabs-bar) {
     height: auto;
   }
-  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(+ p + .pane-tabs-bar) > .dock-actions,
   #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(+ .pane-tabs-bar) > .dock-actions {
     position: static;
     margin-inline-start: auto;
@@ -568,8 +563,16 @@ summary .fold-now {
   }
 }
 
-/* Eleven jump tabs need the row: on the same line, Appearance's buttons keep their glyphs and give up their
-   words (each stays the button's name, and its title says it). A phone too: with "Reset 4 changes" they made two rows. */
+/* The jump tabs need the row: on the same line the pane's buttons keep their glyphs and give up their words (each stays the
+   button's name, and its title says it), the same on every page. Appearance on a phone too: with "Reset 4 changes" they made two rows. */
+@media (min-width: 820px) {
+  #settings-modal .settings-section.pane-head-over > .dock.settings-pane-title:has(+ .pane-tabs-bar) .settings-fold-all {
+    min-width: var(--target-min);
+    padding-inline: 0;
+    font-size: 0;
+    & > .ph { font-size: var(--text-lg); margin: 0; }
+  }
+}
 @media (min-width: 820px), (max-width: 599.98px) {
   #settings-appearance.pane-head-over > .dock #settings-peek,
   #settings-appearance.pane-head-over > .dock :where([data-pop-out]):is([data-pop-out], #settings-peek),
@@ -776,10 +779,10 @@ summary .fold-now {
     :focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg);
 }
-/* The page name's own actions (Expand all, New template) stand in its bar, which frames them as a dock does. */
+/* The page name's own actions (Expand all, New template) and its reset stand in its bar, which frames them as a dock does. */
 :root:not([data-contrast="on"]) :is(#settings-modal, #appearance-panel)
   :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head)
-  .dock-actions > button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .tour-row, .split-button-main):not(:hover, :focus-visible) {
+  :is(.dock-actions > *, .settings-reset-section):is(button.ghost):not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .tour-row, .split-button-main):not(:hover, :focus-visible) {
   background: none;
 }
 
@@ -1174,7 +1177,7 @@ summary .fold-now {
   inset: 0;
   border-radius: inherit;
   background: var(--glass-face), color-mix(in srgb, var(--pane-fill) calc(30% + 62% * var(--glass-opacity)), transparent);
-  box-shadow: var(--glass-rim);
+  border: 1px solid var(--glass-border);
   filter: none;
 }
 .glass-demo-line {
@@ -1214,6 +1217,40 @@ summary .fold-now {
   margin-inline: calc(-1 * var(--space-3) - 1px);
   padding-inline: calc(var(--space-3) + 1px);
 }
+
+/* A count stands as far from its tab's word as the word from its glyph. */
+#settings-modal .pane-tabs .pop-count { margin-inline-start: 0; }
+/* What the page is for comes after its row, so the row stands in one place on every page and its buttons are on its line. */
+#settings-modal .settings-section > .pane-tabs-bar + p.muted {
+  margin-block: calc(-1 * var(--space-2)) var(--space-4);
+}
+
+/* **The search field stays while the list under it moves** (the owner, 2026-12-27: it was "cut off at the top of the left
+   list"): the list scrolls to show the open page, and took the field with it. The ground reaches the list's own edges, and up
+   to its top, so no row shows round the field. `scroll-padding` is what brings a row in clear of it (`nearestScrollParent.reveal`). */
+@media (min-width: 820px) {
+  #settings-nav {
+    scroll-padding-top: calc(var(--settings-control-h) + var(--space-3));
+    padding-top: 0;
+  }
+  #settings-nav > .settings-search-field {
+    position: sticky;
+    top: 0;
+    z-index: var(--layer-stuck);
+    flex: none;
+    /* Its middle is the section row's, at rest and scrolled; its ring goes inside, as there is no room above. */
+    outline-offset: -2px;
+    /* The inset over the window's own ground, and that ground round it to the list's edges. */
+    background: linear-gradient(var(--field-inset) 0 0), var(--bar-ground);
+    box-shadow: 0 0 0 var(--ring-room) var(--bar-ground), 0 var(--space-2) 0 var(--ring-room) var(--bar-ground);
+  }
+  #settings-nav > .settings-search-field:focus-within { background: linear-gradient(var(--input-bg) 0 0), var(--bar-ground); }
+  /* The field's ground reaches this far below it, and took the top off the count's words. */
+  #settings-nav > .settings-search-field + .settings-search-count { margin-top: calc(var(--space-2) + var(--ring-room)); }
+  /* A page starts where its head sticks, so the first scroll does not shift the row up by the room it had above. */
+  #settings-modal .modal-content > .settings-section:not(.page-staying) { margin-top: 0; padding-top: 0; }
+}
+#settings-nav { --bar-ground: var(--modal-bg-opaque); }
 
 /* **The pane's jump row sticks under its dock** (the owner, 2026-12-13: "should
    quick nav bars be sticky scroll?"). `ensurePaneTabs` writes the dock's height
@@ -1256,6 +1293,10 @@ summary .fold-now {
   background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.94) * 100%), transparent);
   backdrop-filter: var(--glass-filter-float);
 }
+/* The bars' own mix on glass, so the field is no darker than the row beside it. */
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-nav {
+  --bar-ground: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.94) * 100%), transparent);
+}
 /* And it lifts the dimmed page behind it, as pale glass does: the window came out a flat grey with its heading and tabs
    as two white bands across it (218 of 255 against 246). The same layer, so it costs nothing more. */
 :where(:root:not([data-mode="dark"]):not([data-glass="off"]):not([data-contrast="on"])) #settings-modal:not(.peeking) > .modal-card::before {
@@ -1273,14 +1314,18 @@ summary .fold-now {
 }
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal > .modal-card {
   isolation: isolate;
+  overflow-clip-margin: 1px; /* the layer below reaches under the border */
   background: transparent;
   backdrop-filter: none;
 }
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal:not(.peeking) > .modal-card::before {
   content: "";
   position: absolute;
-  inset: 0;
+  /* The layer is the pane's whole box, edge and all, so the border has the fill under it as every card's does. Inside the
+     border it left the edge duller than the next card's and a crescent in each corner (tests/test_glass_edge_1227.py). */
+  inset: -1px;
   z-index: -1;
+  border: inherit;
   border-radius: inherit;
 }
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .dock,
@@ -1338,7 +1383,7 @@ summary .fold-now {
 :root:not([data-glass="off"]):not([data-contrast="on"]) .glass-sample > .card.glass-sample-card {
   background: var(--card);
   background-image: var(--glass-face);
-  box-shadow: var(--glass-shadow), var(--glass-rim);
+  box-shadow: var(--glass-shadow);
 }
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) .glass-sample > .card.glass-sample-card {
   backdrop-filter: var(--glass-filter);

@@ -188,7 +188,7 @@ async function stop(page) {
       await page.waitForSelector('#finder-input');
       await page.fill('#finder-input', name);
       await page.waitForTimeout(400);
-      const first = await page.evaluate(() => (document.querySelector('#finder-results [role="option"][aria-selected="true"] .finder-row-title, #finder-results [role="option"]') || {}).textContent || '');
+      const first = await page.evaluate(() => (document.querySelector('#finder-results [aria-selected="true"], #finder-results .active, #finder-results li') || {}).textContent || '');
       await page.keyboard.press('Enter');
       await page.waitForTimeout(1500);
       out[name] = { palette: await page.evaluate(check), firstRow: first.trim().slice(0, 40) };

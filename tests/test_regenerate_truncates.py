@@ -75,7 +75,7 @@ regenerateFrom(target).then(() => process.stdout.write(JSON.stringify({{
 
 def test_regenerate_of_turn_one_of_three_cuts_the_saved_turns_after_it():
     got = _run(3, 0, False)
-    #: The turn and its question go too: the server finds the turn by its words when the saved chat has moved on.
+    #: The turn pressed and its question travel too, so the server finds it where it now stands (general 10101).
     assert got["calls"] == [["/conversations/7/truncate", {"from_turn": 1, "turn": 0, "question": "q1"}]]
     assert got["turns"] == ["q1"]
     assert got["dom"] == ["q1"]

@@ -59,7 +59,21 @@ const CHIP = { note: 'Note', document: 'Document', board: 'Board', map: 'Mind ma
     if (row && (row.right > WIDTH + 0.5 || row.overflow > 1)) out.problems.push(`${kind} row overflows: ${JSON.stringify(row)}`);
   }
 
+  // The command palette (L-general-177): each kind's word typed there, the rows it draws and their glyph groups.
   await page.keyboard.press('Escape');
+  out.palette = {};
+  for (const [kind, word] of Object.entries(KINDS)) {
+    await page.keyboard.press('Control+k');
+    await page.waitForSelector('#finder-input', { state: 'visible', timeout: 8000 });
+    await page.fill('#finder-input', '');
+    await page.type('#finder-input', word, { delay: 15 });
+    const seen = await page.waitForFunction((w) => [...document.querySelectorAll('#finder-results > *, #finder-results > *, #finder-overlay [role="option"]')]
+      .some((r) => r.textContent.toLowerCase().includes(w) && r.textContent.length < 400), word, { timeout: 4000 }).then(() => 'ok').catch(() => 'MISSING');
+    out.palette[kind] = seen;
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(150);
+  }
+  out.paletteFound = Object.values(out.palette).filter((v) => v === 'ok').length + ' of ' + Object.keys(KINDS).length;
   // The Library box (L-general-178): the same words through /library?q= in the page's own session.
   out.library = await page.evaluate(async (kinds) => {
     const got = {};
@@ -131,7 +145,7 @@ const CHIP = { note: 'Note', document: 'Document', board: 'Board', map: 'Mind ma
   // A saved search is a row in the Notes sidebar, and the row opens the box with it.
   await page.keyboard.press('Control+p');
   await page.waitForSelector('#finder-input', { state: 'visible' });
-  await page.fill('#finder-input', 'tag:ink quill');
+  await page.fill('#finder-input', 'quillnote');
   await page.click('#finder-save');
   await page.waitForSelector('.prompt-card input', { timeout: 5000 });
   await page.fill('.prompt-card input', `Ink ${WIDTH}`);

@@ -322,7 +322,7 @@ const clickKey = timed('click', 'nClick', clickKey0);
         await page.waitForSelector('#finder-input', { state: 'visible', timeout: 2000 }).catch(() => {});
         await page.fill('#finder-input', label.split(/[:.]\s/)[0]);
         await page.waitForTimeout(500);
-        const rowsText = await page.evaluate(() => [...document.querySelectorAll('#finder-results [role="option"]')].slice(0, 5).map((li) => li.textContent.replace(/\s+/g, ' ').trim().toLowerCase()));
+        const rowsText = await page.evaluate(() => [...document.querySelectorAll('#finder-results li[data-index]')].slice(0, 5).map((li) => li.textContent.replace(/\s+/g, ' ').trim().toLowerCase()));
         const at = rowsText.findIndex((t) => want.length && want.filter((x) => t.includes(x)).length >= Math.ceil(want.length * 0.7));
         ranks.push(at);
         console.log(`PROBE ${at < 0 ? 'none' : 'rank ' + (at + 1)}  ${r.name}   typed "${label.split(/[:.]\s/)[0]}" -> ${rowsText.slice(0, 2).join(' | ').slice(0, 110)}`);

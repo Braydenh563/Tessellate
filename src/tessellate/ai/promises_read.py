@@ -66,7 +66,8 @@ _ONE = rf"(?:{_NAME}['’]s (?:{_KIN})\b|(?:[Tt]he|[Mm]y|[Oo]ur) (?:{_ROLES})|[M
 #: One person, or several said together: "Nell, Rowan and Sam", "mum & dad". `names_in` takes them apart.
 _WHO = rf"{_ONE}(?:(?:,\s*(?:and\s+|&\s*)?|\s+(?:and|&)\s+){_ONE}){{0,30}}"
 _ANYBODY = re.compile(_WHO)
-_BETWEEN = re.compile(r",\s*(?:and\s+|&\s*)?|\s+(?:and|&)\s+")
+#: Read on words one space apart (`names_in`).
+_BETWEEN = re.compile(r", ?(?:and |& ?)?| (?:and|&) ")
 _PRONOUN = r"(?:he|she|they|He|She|They)"
 _THEM = r"(?:him|her|them)"
 _SUBJECT = rf"(?P<who>{_WHO}|{_PRONOUN})"
@@ -231,7 +232,7 @@ _NOT = re.compile(r"\b(?:not|never|no|yet to|nothing)\b|n['’]t\b", re.IGNORECA
 _UNDONE = re.compile(r"\b(?:to|will|must|need|needs|should|would|can|could)\b|['’]ll\b", re.IGNORECASE)
 #: What is news about a place, not somebody's word: "Portugal will show you what a sardine can be".
 _AND = re.compile(r",| and | with | plus ")
-_YOU = re.compile(r"\s*you\b", re.IGNORECASE)
+_YOU = re.compile(r"^\s*you\b", re.IGNORECASE)
 _TO_SOMEONE = frozenset(
     "send give bring get come reply call ring phone text email message write pay let show help lend make cook ask tell remind invite buy read book order speak talk follow post order".split()
 )
@@ -242,7 +243,7 @@ _HOLDS = _rx(rf"^(?:I(?:'ve|’ve)? )?{_HAVE} (?P<who>{_WHO})['’]s? (?P<rest>[
 _GOES_BACK = _rx(rf"^(?:I )?{_MUST} (?:return (?:it|them|that)|(?:give|take|bring|get) (?:it|them|that) back)\b")
 #: Somebody's, and nothing that can be handed back.
 _NO_THING = re.compile(r"\b(?:number|e?mail|address|word|permission|attention|support|trust|vote|cold|blessing|ok|okay|approval|birthday|party|wedding|meeting|name)\b")
-_WHERE = re.compile(r" (?:in|on|at|from|under|behind|here|still)\b.*$")
+_WHERE = re.compile(r" (?:in|on|at|from|under|behind|here|still)\b.*", re.S)
 #: After "I'd", what makes it "I had" or a wish.
 _NOT_A_DEED = frozenset(
     "already never always just only be been have had love like rather better prefer hate not lost gone seen left forgotten broken gotten got taken made met "
@@ -257,7 +258,8 @@ _SPLIT = re.compile(r"(?<=[.!?;])" + NOT_ABBREVIATED + r"\s+(?=[\"'“‘(]?[A-Z
 _AT_NAME = re.compile(r"(?<![^\s(“\"'])@(?=[^\W\d_])")
 _EMPHASIS = re.compile(r"\*\*|__|`|\[\[|\]\]|(?<!\w)[*_](?=\w)|(?<=\w)[*_](?!\w)")
 #: Where the thing promised stops: a reason or a second thought is not part of it.
-_CLAUSE = re.compile(r"\s*(?:[;:()]|,? (?:because|since|so that|so we|so I|but|although|though|unless|(?:even )?if|when|once|which|and (?:then|also|I|he|she|they|we))\b|,(?= )).*$", re.IGNORECASE)
+#: Where a sentence goes on to something else; `_first_clause` cuts it there.
+_CLAUSE = re.compile(r"(?:[;:()]|,? (?:because|since|so that|so we|so I|but|although|though|unless|(?:even )?if|when|once|which|and (?:then|also|I|he|she|they|we))\b|,(?= )).*", re.IGNORECASE | re.DOTALL)
 _HANGING = re.compile(r"(?:^|[\s,])(?:by|before|on|at|until|till|for|in|from|about|the|this|next|and|to|of|with)$", re.IGNORECASE)
 _TIMEY = re.compile(r"\b(?:by|before|on|at|until|till|for|in|this|next)\s*$", re.IGNORECASE)
 
@@ -273,7 +275,7 @@ _AS_A_DAY = re.compile(r"\b(?:on|by|before|until|till|next|this|last)\s+$", re.I
 
 
 def _names_a_kind(before: str, phrase: str, after: str) -> bool:
-    noun = re.match(r"\s+([^\W\d_]+)", after)
+    noun = re.match(r"^\s+([^\W\d_]+)", after)
     return bool(noun) and noun.group(1).casefold() not in _STILL_A_DAY and _DAY_KIND.fullmatch(phrase.strip()) is not None and not _AS_A_DAY.search(before)
 
 
@@ -375,7 +377,7 @@ def _stem(word: str) -> str:
 
 def names_in(who: str) -> list[str]:
     """The people said together in `who`: "Nell, Rowan and Sam"."""
-    return [one for one in _BETWEEN.split(who) if one]
+    return [one for one in _BETWEEN.split(re.sub(r"\s+", " ", who)) if one]
 
 
 def is_person(name: str, known: frozenset[str], *, opens: bool) -> bool:
@@ -602,7 +604,7 @@ class _Reader:
                 continue
             said = names_in(hit.group("who"))[0]
             if re.fullmatch(_THEM, said):
-                if said != "her" or re.match(r"\s*(?:$|[.,]|(?:the|a|an|some)\b)", rest[hit.end():]):
+                if said != "her" or re.match(r"^\s*(?:$|[.,]|(?:the|a|an|some)\b)", rest[hit.end():]):
                     return True
             elif said[0].isupper() and not re.match(r"The |My |Our ", said) and is_person(said, self.known, opens=False):
                 return True
@@ -752,11 +754,16 @@ def _denied(sentence: str, m: re.Match, how: str, verb: str) -> bool:
     return _NOT.search(sentence[: m.start("rest")] if m.groupdict().get("rest") else sentence) is not None
 
 
+def _first_clause(words: str) -> str:
+    found = _CLAUSE.search(words)
+    return words[: found.start()].rstrip() if found else words
+
+
 def _bare(rest: str, verb: str = "") -> str:
     #: "ask if the room is free": the question is the thing.
     if verb in ("ask", "check", "find out", "let") and (asked := _QUESTION.match(rest)):
-        return rest[: asked.end()] + _CLAUSE.sub("", rest[asked.end():])
-    return _CLAUSE.sub("", rest)
+        return rest[: asked.end()] + _first_clause(rest[asked.end():])
+    return _first_clause(rest)
 
 
 #: What a promise with no verb of its own is read as. "owe" keeps the words as they are: "Owe Mum a call".
@@ -799,7 +806,7 @@ def _thing(how: str, verb: str, rest: str, who: str) -> str:
         say = _SAYS[how] if rest else {"reply": "reply", "silence": "reply", "waiting": "reply"}.get(how, "")
     if how == "give back":
         #: "the drill for the shelves" goes back as the drill.
-        rest = _WHERE.sub("", re.sub(r" (?:for|to|so) .*$", "", rest))
+        rest = _WHERE.sub("", re.split(r" (?:for|to|so) ", rest, maxsplit=1)[0])
         if _NO_THING.search(rest):
             return ""
         rest = f"the {rest}" if rest and not re.match(r"(?i)(?:the|a|an|some|my|our|his|her|their|\d)\b", rest) else rest
