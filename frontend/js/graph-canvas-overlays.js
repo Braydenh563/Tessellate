@@ -366,7 +366,7 @@
     //: units, then the world transform comes straight back.
     const fontPx = 12;
     ctx.textBaseline = "middle";
-    ctx.font = `500 ${fontPx}px ${GC.s.gcTokens.font}`;
+    ctx.font = `500 ${fontPx}px ${GC.s.gcTokens.names}`;
     const world = ctx.getTransform();
     const r = world.a / k;
     const say = (text, x, y, stroke, angle = 0) => {
@@ -430,7 +430,7 @@
   let gcLabelMeasureCtx = null;
 
   function gcLabelWidth(text, size) {
-    const font = `500 ${GC_LABEL_REF_PX}px ${GC.s.gcTokens.font}`;
+    const font = `500 ${GC_LABEL_REF_PX}px ${GC.s.gcTokens.names}`;
     if (font !== gcLabelWidthFont || GC.s.gcTokens !== gcLabelWidthTokens || !gcLabelMeasureCtx) {
       gcLabelWidths.clear();
       gcLabelWidthTokens = GC.s.gcTokens;

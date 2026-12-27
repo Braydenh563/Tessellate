@@ -7849,45 +7849,45 @@
 }
 /* On a tablet there is no room for the box and a page's words both, so the box has a line and they have the next. */
 @media (min-width: 600px) and (max-width: 1099.98px) {
-  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"]) {
+  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"], [data-tab="graph"]) {
     --bar: 7.75rem;
   }
-  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"]) > .blend-line.blend-line {
+  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"], [data-tab="graph"]) > .blend-line.blend-line {
     flex-wrap: wrap;
     align-content: center;
     padding-inline: 2rem;
   }
-  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"]) > .blend-line > .blend-one {
+  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"], [data-tab="graph"]) > .blend-line > .blend-one {
     order: -1;
     flex: 1 0 100%;
   }
-  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"]) > .blend-line > .blend-tools {
+  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"], [data-tab="graph"]) > .blend-line > .blend-tools {
     margin-left: auto;
   }
-  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"]) > .blend-line > .blend-here,
-  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"]) > .blend-line > .blend-here > div,
-  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"]) > .blend-line > .blend-here > div > .dock-find:not(#glide):is(:focus-within, :has(> .dock-search input:not(:placeholder-shown)), :has(details[open])) {
+  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"], [data-tab="graph"]) > .blend-line > .blend-here,
+  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"], [data-tab="graph"]) > .blend-line > .blend-here > div,
+  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"], [data-tab="graph"]) > .blend-line > .blend-here > div > .dock-find:not(#glide):is(:focus-within, :has(> .dock-search input:not(:placeholder-shown)), :has(details[open])) {
     flex: 1 1 0;
     min-width: 0;
   }
-  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"]) > .blend-line > .blend-here > div > .dock-find:is(:focus-within, :has(> .dock-search input:not(:placeholder-shown)), :has(details[open])) > .dock-search:not(#glide) {
+  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"], [data-tab="graph"]) > .blend-line > .blend-here > div > .dock-find:is(:focus-within, :has(> .dock-search input:not(:placeholder-shown)), :has(details[open])) > .dock-search:not(#glide) {
     flex: 1 1 0;
     width: 0;
   }
   /* The order gives its words up to the search beside it, and keeps its sign. */
-  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"]) > .blend-line > .blend-here > div:has(> .dock-find :is(input:focus, input[type="search"]:not(:placeholder-shown))) > .select-shell:not(#glide) {
+  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"], [data-tab="graph"]) > .blend-line > .blend-here > div:has(> .dock-find :is(input:focus, input[type="search"]:not(:placeholder-shown))) > .select-shell:not(#glide) {
     flex: none;
     width: var(--target-min);
     min-width: 0;
     overflow: hidden;
   }
-  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"]) > .blend-line > .blend-here > div:has(> .dock-find :is(input:focus, input[type="search"]:not(:placeholder-shown))) .select-opener:not(#glide)::before {
+  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"], [data-tab="graph"]) > .blend-line > .blend-here > div:has(> .dock-find :is(input:focus, input[type="search"]:not(:placeholder-shown))) .select-opener:not(#glide)::before {
     content: "\e098";
     flex: none;
     width: var(--target-min);
     font: 400 1.125rem / 1 Phosphor, "Phosphor Full";
   }
-  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"]) > .blend-line > .blend-here > div > h2:not(#glide) {
+  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"], [data-tab="graph"]) > .blend-line > .blend-here > div > h2:not(#glide) {
     display: none;
   }
 }
@@ -10102,6 +10102,15 @@
 :root[data-design="blend"] .blend-ground.is-close .blend-ground-dots {
   display: none;
 }
+/* Where a name fills its piece nothing is drawn across it: those joined to the note in hand are ringed, and the side lists them. */
+:root[data-design="blend"] .blend-ground.is-filled > svg > :is(.blend-joins, .blend-ground-dots) {
+  display: none;
+}
+:root[data-design="blend"] .blend-ground.is-filled .blend-subject > .blend-tile.is-near {
+  fill: var(--tile-new);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
 /* Ground that runs on past the page fades out; it does not stop at an edge nobody drew. */
 :root[data-design="blend"] .blend-ground::before,
 :root[data-design="blend"] .blend-ground::after {
@@ -10210,6 +10219,67 @@
   font-weight: 600;
   line-height: 1.3;
 }
+/* Other arrangements of the tiles: what is written beside them moves and grows with them. */
+:root[data-design="blend"] .blend-ground.is-small .blend-subject > .blend-tile {
+  fill: var(--subject);
+}
+:root[data-design="blend"] .blend-way-name {
+  fill: var(--ink);
+  font-family: var(--own-words);
+  pointer-events: none;
+  transition: opacity var(--ui-base) var(--ease-out);
+}
+:root[data-design="blend"] .blend-way-name.is-on {
+  font-weight: 600;
+}
+:root[data-design="blend"] .blend-ground:not(.is-small) .blend-way-name.is-on {
+  fill: var(--ground);
+}
+:root[data-design="blend"] .blend-ground.is-finding .blend-way-name:not(.is-lit, .is-on) {
+  opacity: 0.35;
+}
+:root[data-design="blend"] .blend-way-mark {
+  fill: var(--muted);
+}
+:root[data-design="blend"] .blend-way-lines {
+  fill: none;
+  stroke: var(--line);
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+/* The tiles walk with nothing written on the way: the words come back where they stop. */
+:root[data-design="blend"] .blend-way-line {
+  fill: none;
+  stroke: var(--subject, var(--muted));
+  stroke-linecap: round;
+}
+:root[data-design="blend"] .blend-way-cells {
+  fill: var(--subject, var(--muted));
+}
+:root[data-design="blend"] .blend-way-field {
+  fill: color-mix(in srgb, var(--subject, var(--muted)) 12%, var(--ground));
+}
+:root[data-design="blend"] .blend-ground.is-small .blend-subject > .blend-tile.is-change {
+  fill: var(--ground);
+  stroke: var(--subject, var(--muted));
+  stroke-width: 2.5;
+}
+/* A name written over the ground it names. */
+:root[data-design="blend"] .is-written .blend-patch-name {
+  paint-order: stroke;
+  stroke: var(--ground);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+:root[data-design="blend"] .blend-way-words,
+:root[data-design="blend"] .blend-way-lines,
+:root[data-design="blend"] .blend-ground .blend-borders {
+  transition: opacity var(--ui-base) var(--ease-out);
+}
+:root[data-design="blend"] .is-walking :is(.blend-way-words, .blend-way-lines, .blend-borders, .blend-joins, .blend-ground-subjects, .blend-ground-dots) {
+  opacity: 0;
+  transition: none;
+}
 /* The app's own controls over the map. */
 :root[data-design="blend"] #graph-card .graph-overlay:not(#glide) {
   inset: var(--bar) 0 auto var(--page-gutter);
@@ -10292,12 +10362,16 @@
 :root[data-design="blend"] #graph-zoom > button[aria-disabled="true"]:not(#glide):not(#glide) {
   color: var(--muted);
 }
-:root[data-design="blend"] .blend-ways .select-shell:has(> #graph-layout),
-:root[data-design="blend"] .blend-line .select-shell:has(> #graph-layout) {
-  margin-left: 1rem;
+/* The view you are on, when it is not one of the four words beside it; else simply More. */
+:root[data-design="blend"] .select-shell[data-on="false"] > .select-opener:not(#glide):not(#glide):not(#glide) {
+  color: var(--muted);
 }
-:root[data-design="blend"] .select-shell.is-off {
-  display: none;
+:root[data-design="blend"] .select-shell[data-on="false"] .select-value {
+  font-size: 0;
+}
+:root[data-design="blend"] .select-shell[data-on="false"] .select-value::after {
+  content: "More";
+  font-size: var(--text-base);
 }
 /* The side: what the ground is made of, or the note in hand. */
 :root[data-design="blend"] .blend-graph-side {
@@ -10315,6 +10389,62 @@
 :root[data-design="blend"] .blend-graph-side > h2 {
   font-weight: 400;
   color: var(--muted);
+}
+/* A scene says what it shows where every view does; the way back is the words above it. */
+:root[data-design="blend"] #graph-card .graph-scene-key {
+  display: block;
+  position: static;
+  width: auto;
+  max-width: none;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  margin-bottom: 1rem;
+}
+/* What it found, and the tour: words to press, like every row here. */
+:root[data-design="blend"] #graph-card .graph-scene-key-acts {
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin: 0;
+}
+:root[data-design="blend"] #graph-card .graph-scene-key-acts > button:not(#glide):not(#glide) {
+  justify-content: start;
+  gap: 0.25rem;
+  min-width: 0;
+  max-width: 100%;
+  min-height: var(--target-min);
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 500;
+  text-align: start;
+}
+:root[data-design="blend"] #graph-card .graph-scene-key-acts > button > i,
+:root[data-design="blend"] #graph-card .graph-scene-key-acts > .graph-scene-key-home {
+  display: none;
+}
+:root[data-design="blend"] #graph-card .graph-scene-key-found {
+  font-weight: 400;
+  white-space: normal;
+}
+:root[data-design="blend"] #graph-card .graph-scene-key.hidden,
+:root[data-design="blend"] #graph-card .graph-overlay > .graph-scene-key,
+:root[data-design="blend"] #graph-card .graph-scene-key > :is(strong, button) {
+  display: none;
+}
+:root[data-design="blend"] #graph-card .graph-scene-key > .graph-scene-key-more {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+}
+:root[data-design="blend"] #graph-card .graph-scene-key p {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.5;
 }
 :root[data-design="blend"] .blend-graph-side > h3 {
   margin-top: 2rem;
@@ -10358,6 +10488,14 @@
   font-variant-numeric: tabular-nums;
 }
 :root[data-design="blend"] .blend-graph-foot {
+  display: none;
+}
+/* Without a side column a scene's words stand under it. */
+:root[data-design="blend"] .blend-graph-foot.has-key {
+  display: block;
+  padding: 0.5rem var(--page-gutter) 1rem;
+}
+:root[data-design="blend"] .blend-graph-foot.has-key > p {
   display: none;
 }
 /* The note in hand is a page's side, not a window over it: one column, read from its name down. */
@@ -10494,6 +10632,36 @@
 }
 :root[data-design="blend"] #graph-popup-actions button[data-action] > i {
   display: none;
+}
+/* Opened by a press, it takes the keys without wearing a ring: the first thing in it does that. */
+:root[data-design="blend"] #graph-popup#graph-popup:focus {
+  outline: none;
+}
+/* What only mentions this note reads as the list above it does. */
+:root[data-design="blend"] #graph-popup .graph-popup-mentions > .connection-heading:not(#glide) {
+  margin: 1rem 0 0.25rem;
+  padding: 0;
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+:root[data-design="blend"] #graph-popup .graph-popup-mentions > .entry-links:not(#glide) {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+}
+:root[data-design="blend"] #graph-popup .graph-popup-mentions .entry-links > *:not(#glide):not(#glide) {
+  justify-content: start;
+  gap: 0.625rem;
+  min-height: var(--target-min);
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font-family: var(--own-words);
+  font-size: 1rem;
 }
 :root[data-design="blend"] #graph-popup > .blend-joined {
   order: 4;
@@ -10762,6 +10930,15 @@
     gap: 0.75rem;
     min-height: 3.5rem;
     padding: 0 var(--page-gutter);
+  }
+  :root[data-design="blend"] .blend-ground::after {
+    content: none;
+  }
+  :root[data-design="blend"] #tab-graph > .blend-ways > .is-wide {
+    display: none;
+  }
+  :root[data-design="blend"] .blend-graph-foot.has-key {
+    padding-block: 0.5rem;
   }
   :root[data-design="blend"] .blend-graph-foot > p {
     margin: 0;

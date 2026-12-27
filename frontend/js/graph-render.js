@@ -418,12 +418,11 @@
       // every keystroke, being read as "open the currently keyboard-selected
       // node" instead of being typed. Any real text field wins outright.
       const typingTarget =
-        ["INPUT", "TEXTAREA", "SELECT"].includes(event.target?.tagName) ||
+        event.target?.closest?.("input, textarea, select, .blend-ground") || //: the blend's own ground answers the same keys
         event.target?.isContentEditable;
       if (typingTarget) return;
       //: A button inside a popup (Private, Add to map) keeps its own Space and Enter (INBOX 1736: the map ate them to open a note).
       if (event.target?.closest?.(".graph-popup")) return;
-      if (event.target?.closest?.(".blend-ground")) return; // the blend's own ground answers the same keys
       if (!graphNodesRef?.length) return;
       const current = graphNodeById(graphKeyboardId) || graphNodesRef[0];
 

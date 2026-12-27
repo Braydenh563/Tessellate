@@ -521,7 +521,7 @@
       paint.size(w, h, dpr);
       const calls = paint.draw(eye, {
         notes: run, dpr, dim, far: this.look3d.far, fog: this.page(), wide: s.nodes.length > 300 ? 1 : 1.4,
-        rim: parts(GC.s.gcTokens.card), halo: this.night ? 0.5 : 0.28,
+        rim: parts(GC.s.gcTokens.card), halo: GC.look ? -1 : this.night ? 0.5 : 0.28,
       });
       ctx.drawImage(paint.canvas, 0, 0, w, h);
       return calls;
@@ -661,15 +661,15 @@
       ctx.fill();
       ctx.globalAlpha = alpha;
       ctx.fillStyle = ink;
-      ctx.font = `${i === undefined ? 500 : 600} ${NAME.size}px ${GC.s.gcTokens.font}`;
+      ctx.font = `${i === undefined ? 500 : 600} ${NAME.size}px ${i === undefined ? GC.s.gcTokens.font : GC.s.gcTokens.names}`;
       ctx.fillText(text, x + NAME.pad + (tint ? NAME.dot : 0), y + h / 2 + 0.5);
       if (!tint) return;
       //: A category's name wears its colour: a dot before it and an edge round it, so it is not taken for a note's.
       ctx.fillStyle = ctx.strokeStyle = d3.rgb(...tint.map((v) => v * 255)).toString();
       ctx.lineWidth = 1;
-      ctx.stroke();
+      if (!GC.look) ctx.stroke();
       ctx.beginPath();
-      ctx.arc(x + NAME.pad + 4, y + h / 2, 3.5, 0, S.TAU);
+      GC.gcDot(ctx, x + NAME.pad + 4, y + h / 2, GC.look ? 4.5 : 3.5);
       ctx.fill();
     }
     //: What an orbit holds, said once on its near side: "12 to 30 links", "Back to 3 Dec 2026".

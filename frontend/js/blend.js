@@ -974,6 +974,7 @@ blend.floor.hands = (svg, on) => {
     const { tiles, r } = on;
     const box = svg.getBoundingClientRect();
     const [x, y] = from(e.clientX - box.x, e.clientY - box.y);
+    if (on.hit) return on.hit(x, y);
     const t = tiles.reduce((a, b) => ((b.x - x) ** 2 + (b.y - y) ** 2 < (a.x - x) ** 2 + (a.y - y) ** 2 ? b : a), tiles[0]);
     return t && Math.hypot(t.x - x, t.y - y) < Math.max(r, 16) ? t : null;
   };
@@ -1983,7 +1984,7 @@ blend.arrive = () => {
   if (name === "chat") blend.chat();
   //: Its own file comes with the Timeline's (blend-time.js).
   if (name === "timeline") ensureModule("timeline").then(() => lazyScript("/js/blend-time.js")).then(() => blend.timeline?.arrive());
-  if (name === "graph") ensureModule("graph").then(() => lazyScript("/js/blend-graph.js")).then(() => blend.graph?.arrive());
+  if (name === "graph") ensureModule("graph").then(() => lazyScript("/js/blend-ways.js")).then(() => lazyScript("/js/blend-graph.js")).then(() => blend.graph?.arrive());
   if (name === "documents") blend.docHead();
 };
 //: **A person, not a form.** The page opens on who they are to you, in the words you gave them; then what has passed

@@ -180,7 +180,8 @@ blend.land.draw = (svg, land, now = Date.now()) => {
     for (const t of p.own) {
       const days = (now - t.note.at) / 86400000;
       const age = days < 3 ? "new" : days < 15 ? "mid" : "old";
-      t.shape = blend.svg("polygon", { points: blend.land.hex(t.x, t.y, r - 1.2), class: `blend-tile is-${age}` }, group);
+      t.shape = blend.svg("polygon", { points: t.points?.join(" ") || blend.land.hex(t.x, t.y, r - 1.2), class: `blend-tile is-${age}` }, group);
+      if (!land.at) continue;
       blend.land.ways(t.k).forEach(([dq, dk], i) => {
         const other = i < 3 && land.at(t.x + (dq + (dk ? (t.k & 1 ? -0.5 : 0.5) : 0)) * r * 1.7321, t.y + dk * r * 1.5);
         if (!other || other.patch === p) return;
