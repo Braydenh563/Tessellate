@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from tessellate.core.passwords import NEW_PASSWORD_MIN_CHARS, password_matches
 from tessellate.core import (
+    afterunlock,
     lanlive,
     lanserve,
     lantrust,
@@ -358,9 +359,10 @@ async def lan_watch(request: Request, since: int = -1, config: ConfigManager = D
     _base._require_this_computer(request)
     deadline = _base.time.monotonic() + _base.WATCH_SECONDS
     #: Woken by the change itself; the slices only let a closed tab end the wait.
-    while _base.time.monotonic() < deadline and not await request.is_disconnected():
-        if await lantrust.wait_version_change(since, min(WATCH_SLICE_SECONDS, deadline - _base.time.monotonic())):
-            break
+    with afterunlock.only_waiting():
+        while _base.time.monotonic() < deadline and not await request.is_disconnected():
+            if await lantrust.wait_version_change(since, min(WATCH_SLICE_SECONDS, deadline - _base.time.monotonic())):
+                break
     trust = lantrust.status()
     serving = not netbind.is_loopback_bind() and trust["reason"] != "off"
     return {

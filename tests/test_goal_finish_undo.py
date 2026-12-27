@@ -79,3 +79,12 @@ def test_a_prompt_dialog_leaves_enter_and_escape_in_the_date_panel_alone():
     body = text[start:text.index("\nfunction ", start + 10)]
     assert 'closest?.(".timeline-monthpop")' in body
     assert "if (inPanel ||" in body and body.index("if (inPanel ||") < body.index("accept();")
+
+
+def test_an_empty_open_list_says_what_was_finished(client):
+    """Finishing the only goal answered "No goals or lists yet" (a first-time tester, 2026-12-27)."""
+    goal = client.post("/goals", json={"title": "Fire the kiln", "kind": "goal"}).json()
+    first = client.get("/goals").json()
+    client.patch(f"/goals/{goal['id']}", json={"done": True})
+    after = client.get("/goals").json()
+    assert (first["finished"], after["finished"], after["goals"]) == (0, 1, [])

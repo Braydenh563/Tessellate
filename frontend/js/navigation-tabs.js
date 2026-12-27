@@ -193,6 +193,8 @@ async function switchTab(name) {
   if (!(await confirmLeavingUnsavedWork(name))) return;
   //: Boards are a page of the Library, with no tab of their own: "Open the whiteboard" still says the old name.
   if (name === "whiteboard") return switchTab("library").then(() => document.querySelector('#library-subtabs [data-target="library-view-whiteboard"]')?.click());
+  //: What lies over the tab goes, or the page asked for opens behind it (L-general-12000).
+  document.dispatchEvent(new Event("tab-leave"));
   surfaceBuild(name);
   SURFACES.idleArm();
   infoOff(); refreshAiGreeting.closeLook(name); //: the hero's look panel previews the dashboard
@@ -499,10 +501,9 @@ function activeNotesSection() {
   return NOTES_SECTIONS.includes(saved) ? saved : "browse";
 }
 
-//: **The pressed tab button's stop** (L-general-541; `revealTab`): its write while it held focus settled the
-//: press's style inside the click (2 to 7ms of every press at 4x). Two frames on, at the companion's clean point: by then a pointer press has handed the focus to the page
-//: (`focusTabPage`, queued first), and a write on a button without focus settles nothing. Read when it runs,
-//: so a second press in between keeps the stop that press gave.
+//: **The pressed tab button's stop** (L-general-541; `revealTab`): a write while it held focus settled the
+//: press's style inside the click (2 to 7ms at 4x). Two frames on the page has the focus (`focusTabPage`, queued first).
+//: Read when it runs, so a second press in between keeps its own stop.
 revealTab.tabStop = (button) => {
   afterFrames(() => {
     const write = () => { button.tabIndex = button.classList.contains("active") ? 0 : -1; };
@@ -535,7 +536,7 @@ function showLazyNotesSection(name) {
     const strip = tab.parentNode, from = tab.offsetLeft - strip.scrollLeft;
     //: An arrow at the end stands over the strip: what is under it is not in sight. On touch it has no width.
     const under = strip.nextElementSibling?.nextElementSibling?.offsetWidth || 0;
-    if (from < 0 || from + tab.offsetWidth > strip.clientWidth - under) tab.parentNode.scrollLeft = tab.offsetLeft - Math.max(40, under + 8);
+    if (from < 0 || from + tab.offsetWidth > strip.clientWidth - under) strip.scrollLeft = tab.offsetLeft - Math.max(40, under + 8);
   });
   return drawn;
 }

@@ -44,7 +44,8 @@ def test_every_word_on_a_promise_has_an_undo_that_puts_it_back():
 def test_the_sub_tab_a_link_opens_scrolls_into_the_strip():
     js = frontend_text("navigation-tabs.js")
     lazy = js[js.index("function showLazyNotesSection") : js.index("function showNotesSection")]
-    assert "tab.parentNode.scrollLeft = tab.offsetLeft - Math.max(40, under + 8)" in lazy
+    #: Forty pixels short of it, or clear of the arrow that stands over the strip's end.
+    assert "strip.scrollLeft = tab.offsetLeft - Math.max(40, under + 8)" in lazy
     assert "const drawing = showLazyNotesSection(name);" in js
 
 

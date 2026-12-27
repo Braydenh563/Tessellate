@@ -411,6 +411,69 @@
     return true;
   }
 
+  /** The desk's words over the note they carry on. Written to since the desk took it, that note is asked about first
+      (the editor's own question); null when nothing was saved. */
+  async function writeBack(id, body) {
+    const now = await apiJson(`/entries/${id}`);
+    let base = draftNoteHash ?? now.content_hash;
+    let before = now.content;
+    for (;;) {
+      try {
+        const saved = await apiJson(`/entries/${id}`, { method: "PUT", body: JSON.stringify({ ...body, base_hash: base }) });
+        pushEntryPutUndo(id, "Carried a note on from the writing desk", { content: before }, { content: body.content });
+        return saved;
+      } catch (error) {
+        if (!isEditConflict(error)) throw error;
+        const current = error.detail.current;
+        const answer = await editConflictPrompt({ noun: "note", mine: body.content, theirs: current.content || "" });
+        if (answer === "theirs") takeNoteText(current);
+        else if (answer !== "mine") setDraftStatus("Not saved. Your words are still here.");
+        if (answer !== "mine") return null;
+        base = current.content_hash;
+        before = current.content;
+      }
+    }
+  }
+
+  //: The note's own words take the draft's place; Undo on the desk brings back what was there.
+  function takeNoteText(now) {
+    pushDraftUndo("took the note as it is now");
+    $("draft-text").value = now.content || "";
+    draftNoteHash = now.content_hash;
+    rememberDraftVersion($("draft-text").value);
+    updateDraftCount();
+    saveDraftLocally();
+    setDraftStatus("The note as it is now is in the draft. Undo brings yours back.");
+  }
+
+  /** Undo of a new note made from the desk: the note is binned and its words are back on the desk, unless something
+      else was started there since. Redo brings the note back and takes the words off again. */
+  function offerSaveUndo(id, held, said) {
+    const empty = () => !($("draft-thoughts").value + $("draft-text").value).trim();
+    const undo = async () => {
+      await api(`/entries/${id}`, { method: "DELETE" });
+      //: Still being written on from the note that goes: the words stay, and are a new note's again.
+      if (draftNoteId === id) setDesk({ ...saveDraftLocally(1), noteId: null, noteLabel: "", noteHash: null });
+      if (empty()) {
+        setDesk(held);
+        saveDraftLocally();
+        setDraftStatus("The words are back on the desk. The note is in the bin.");
+      }
+      await refreshEntries([id]);
+    };
+    const redo = async () => {
+      await api(`/entries/${id}/restore`, { method: "POST" });
+      if ($("draft-text").value === held.draft && $("draft-thoughts").value === held.thoughts) {
+        setDesk();
+        saveDraftLocally();
+        setDraftStatus("Saved as a note.");
+      }
+      await refreshEntries([id]);
+    };
+    if (said) offerUndo("Saved the draft as a note", said, undo, redo);
+    else pushUndo("Saved the draft as a note", undo, redo);
+  }
+
   async function saveDraftAsNote(asDraft = false) {
     const content = $("draft-text").value.trim();
     const status = $("draft-status");
@@ -419,82 +482,86 @@
       status.textContent = "There's no draft to save yet.";
       return;
     }
-    if (!(await openForDesk())) return setDraftStatus(DESK_LOCKED, true);
+    if (saveDraftAsNote.busy) return; // a second press while the first is away would file it twice
+    saveDraftAsNote.busy = true;
+    if (!(await openForDesk())) {
+      saveDraftAsNote.busy = false;
+      return setDraftStatus(DESK_LOCKED, true);
+    }
     status.classList.remove("error");
     setLabel(status, "ph:spin Saving…");
     const tags = $("draft-tags")
       .value.split(",")
       .map((t) => t.trim())
       .filter(Boolean);
-    //: Where the words came from: the server decides from this whether what is saved is private.
-    const from = { from_desk: true, from_note_id: draftFromNote, from_ids: draftSources.map((s) => Number(s.id)) };
     try {
-      let entry;
-      let writeTo = draftNoteId;
-      let madeApart = false;
-      if (writeTo !== null) {
-        // Carried on from a note, so it goes back to that note. A second copy
-        // of a note you asked to continue is not a save, it is a fork, and the
-        // two would drift from the moment it was made. The same undo entry the
-        // rest of the app records for an edited note, so this is as reversible
-        // as any other change to it.
-        const before = (await fullEntry(writeTo).catch(() => null))?.content ?? "";
-        // The tags field only ever *adds* here: sending an empty list would
-        // strip the tags the note already carries, and an empty box on this
-        // desk means "I did not type any", never "take that note's tags off".
-        try {
-          entry = await apiJson(`/entries/${writeTo}`, {
-            method: "PUT",
-            body: JSON.stringify(tags.length ? { content, tags, ...from } : { content, ...from }),
-          });
-          pushEntryPutUndo(
-            writeTo,
-            "Carried a note on from the writing desk",
-            { content: before },
-            { content }
-          );
-        } catch (error) {
-          //: Private words and a readable note: that note is left as it is, and they are filed apart.
-          if (error.status !== 409 || (await refusedShut(error))) throw error;
-          writeTo = null;
-          madeApart = true;
-        }
-      }
-      if (writeTo === null) {
-        // **A note by default, a draft when the caret says so** (owner,
-        // 2026-10-17: "the translated note I filed got filed as a draft"). The
-        // press says "Save as note" and now does it: filed in the background
-        // like any capture. "Save as draft" keeps the old behaviour, findable
-        // in the Drafts filter (sidebar, Library) like the text-selection
-        // popup's draft.
-        entry = await apiJson("/entries", {
-          method: "POST",
-          body: JSON.stringify({ content, tags, is_draft: asDraft === true, defer_filing: true, ...from }),
-        });
-      }
-      const wroteBack = writeTo !== null;
+      //: Where the words came from: the server decides from this whether what is saved is private.
+      const from = { from_desk: true, from_note_id: draftFromNote, from_ids: draftSources.map((s) => Number(s.id)) };
+      const back = draftNoteId === null ? {} : await fileBack(content, tags, from);
+      if (back.entry === null) return;
+      const { madeApart } = back;
+      const wroteBack = !!back.entry;
+      // **A note by default, a draft when the caret says so** (owner,
+      // 2026-10-17: "the translated note I filed got filed as a draft"). The
+      // press says "Save as note" and now does it: filed in the background
+      // like any capture. "Save as draft" keeps the old behaviour, findable
+      // in the Drafts filter (sidebar, Library) like the text-selection
+      // popup's draft.
+      const entry = back.entry || (await apiJson("/entries", {
+        method: "POST",
+        body: JSON.stringify({ content, tags, is_draft: asDraft === true, defer_filing: true, ...from }),
+      }));
       foldedThoughts = "";
       $("draft-thinking").classList.add("hidden");
       markDraftComposed(false);
       // The desk is clear, so its earlier versions and the notes this one was
       // written from go too: a row of "v1 v2 v3" over an empty box offers a way
       // back to drafts of a note that has already been filed.
-      setDesk();
+      const held = saveDraftLocally(1);
+      //: Words typed while the save was away stay, carrying on the note just made (or written back to).
+      const more = !["", content].includes($("draft-text").value.trim());
+      const label = clipText(entry.title || notePreviewText(entry.content) || "a note", 40);
+      setDesk(more ? { ...held, noteId: entry.id, noteLabel: label, noteHash: entry.content_hash } : {});
       saveDraftLocally();
       const kept = asDraft === true && !wroteBack;
       const where = wroteBack ? "Saved back to the note." : kept ? "Saved as a draft." : "Saved as a note.";
       status.textContent = entry.private_unchecked ? "Saved. Private notes are locked, so this was not checked against them." : where;
       if (madeApart) toast("These words are private, so they were saved as a new private note. The note you carried on is unchanged.");
-      else toast(wroteBack ? "The note has been updated." : kept ? "Saved as a draft, find it under Drafts." : "Saved as a note, Atlas is filing it.");
+      else if (wroteBack) toast("The note has been updated.");
+      const said = kept ? "Saved as a draft, find it under Drafts." : "Saved as a note, Atlas is filing it.";
+      if (!wroteBack) offerSaveUndo(entry.id, held, madeApart ? "" : said);
       await refreshEntries([entry.id]);
-      flashEntry(entry.id); // show them where it landed
+      if (!more) flashEntry(entry.id); // show them where it landed
     } catch (error) {
       if (!slot.locked && (await refusedShut(error))) {
         slot.locked = true;
-        return saveDraftAsNote(asDraft);
+        saveDraftAsNote.busy = false;
+        return await saveDraftAsNote(asDraft);
       }
       status.classList.add("error");
       status.textContent = error.message;
+    } finally {
+      saveDraftAsNote.busy = false;
+    }
+  }
+
+  //: The desk's words into the note they carry on (`entry`, null when the person was asked about a change made meanwhile
+  //: and kept to the desk), or `madeApart` when they must be a note of their own.
+  // Carried on from a note, so it goes back to that note. A second copy
+  // of a note you asked to continue is not a save, it is a fork, and the
+  // two would drift from the moment it was made. The same undo entry the
+  // rest of the app records for an edited note, so this is as reversible
+  // as any other change to it.
+  // The tags field only ever *adds* here: sending an empty list would
+  // strip the tags the note already carries, and an empty box on this
+  // desk means "I did not type any", never "take that note's tags off".
+  async function fileBack(content, tags, from) {
+    try {
+      return { entry: await writeBack(draftNoteId, tags.length ? { content, tags, ...from } : { content, ...from }) };
+    } catch (error) {
+      //: Private words and a readable note: that note is left as it is, and they are filed apart.
+      if (error.status !== 409 || (await refusedShut(error))) throw error;
+      return { madeApart: true };
     }
   }
 

@@ -634,7 +634,7 @@
     const code = view.state.sliceDoc(from, to);
     if (!code.trim()) return toast(prose ? "Select some text first, then save it as a section." : "Select some code first, then save it as a snippet.", "info");
     const suggested = code.trim().split("\n")[0].slice(0, 60);
-    const answer = await promptDialog(`Name the ${noun} (#words become tags)`, suggested, { confirmLabel: `Save ${noun}` });
+    const answer = await promptDialog(`Name the ${noun} (#words become tags)`, suggested, { confirmLabel: `Save ${noun}`, leave: null });
     if (answer === null || answer === undefined) return;
     const { name, tags } = docKitSplitName(answer);
     if (!name) return toast(`A ${noun} needs a name.`, "info");
@@ -680,7 +680,7 @@
 
   async function docSnippetRename(entry) {
     const shown = [entry.name, ...entry.tags.map((t) => `#${t}`)].join(" ");
-    const answer = await promptDialog(`Rename the ${docKitNoun()} (#words become tags)`, shown, { confirmLabel: "Rename", required: true });
+    const answer = await promptDialog(`Rename the ${docKitNoun()} (#words become tags)`, shown, { confirmLabel: "Rename", required: true, leave: null });
     if (answer === null || answer === undefined || answer.trim() === shown) return;
     const { name, tags } = docKitSplitName(answer);
     if (!name) return toast(`A ${docKitNoun()} needs a name.`, "info");

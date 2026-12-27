@@ -573,7 +573,7 @@
     //: (the `---` block in its text, which the body below leaves out).
     //: A meeting's When line says its date and people, and its chip says the type.
     const glance = meetingGlance(entry);
-    const props = Object.entries(entry.properties || {}).filter(([key]) => !(glance && /^(type|date|attendees)$/.test(key)));
+    const props = Object.entries(entry.properties || {}).filter(([key]) => !(glance && /^(type|date|attendees|finished)$/.test(key)));
     if (props.length) {
       const table = Object.assign(document.createElement("dl"), { className: "note-props" });
       //: Each value finds its notes (`prop:key=value` in the filter box).

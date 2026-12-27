@@ -31,7 +31,7 @@ def test_no_control_has_a_backdrop_filter():
 
 
 def test_a_dim_does_not_blur_behind_a_window_that_does():
-    scrims = [s for _n, s in _blurred() if re.search(r"(\.modal|#palette|#sketch|#improve)-overlay(?![\w-])[^ ]*$|::backdrop", s)]
+    scrims = [s for _n, s in _blurred() if re.search(r"(\.modal|\.finder|\.command-palette|#sketch|#improve)-overlay(?![\w-])[^ ]*$|::backdrop", s)]
     assert not scrims, scrims
 
 

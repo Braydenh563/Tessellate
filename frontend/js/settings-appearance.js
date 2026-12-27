@@ -159,13 +159,20 @@
   }
 
   //: The token declarations of the `:root[data-…]` rules: `{ "palette|mode": {…} }` and `fonts`.
-  function harvest(sheets) {
+  //: A few milliseconds at a time: the app's every rule is read, 150 ms in one go at 4x CPU, and it fell on the press that
+  //: opened Appearance.
+  async function harvest(sheets) {
     const found = { "|": {}, "|dark": {} };
     const fonts = {};
-    const walk = (rules) => {
+    let until = performance.now() + 6;
+    const walk = async (rules) => {
       for (const rule of rules) {
+        if (performance.now() > until) {
+          await mountWidgetBody.yield();
+          until = performance.now() + 6;
+        }
         if (!rule.selectorText) {
-          if (rule.cssRules && !rule.media) walk(rule.cssRules);
+          if (rule.cssRules && !rule.media) await walk(rule.cssRules);
           continue;
         }
         for (const part of rule.selectorText.split(",")) {
@@ -183,7 +190,7 @@
         }
       }
     };
-    for (const sheet of sheets) walk(sheet.cssRules);
+    for (const sheet of sheets) await walk(sheet.cssRules);
     return { found, fonts };
   }
 
@@ -200,7 +207,7 @@
     const [css] = await Promise.all([LOOK.text, lazyScript("/css/fonts-lazy.css"), own ? ensureModule("ownPalette") : null]);
     const extra = new CSSStyleSheet();
     extra.replaceSync(`${css}\n${own && LOOK.own ? LOOK.own.css(own) : ""}`);
-    const { found, fonts } = harvest([...document.styleSheets, extra]);
+    const { found, fonts } = await harvest([...document.styleSheets, extra]);
     const out = [];
     const block = (tokens) => Object.entries(tokens).map(([k, v]) => `${k}:${v}`).join(";");
     for (const id of [...PALETTES.map((p) => p.id), "own"]) {

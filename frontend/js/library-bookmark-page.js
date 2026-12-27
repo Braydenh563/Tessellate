@@ -153,8 +153,11 @@
   //: **One form, every field in sight.** It was two prompts, title then address, and "I still can't edit the link URLs"
   //: was reported five times: what interrupts between two prompts loses the second. It stood in the row until the row
   //: had a page beside it; it is that page's now.
+  const FORM_NAMES = { title: "The title", url: "The address", group_name: "The folder", tags: "Tags", note: "The note" };
+
   function formOf(bookmark, done) {
     const form = el("form", "bookmark-edit-form");
+    const base = structuredClone(Object.fromEntries(Object.keys(FORM_NAMES).map((key) => [key, bookmark[key]])));
     const field = (label, value, placeholder, tag = "input") => {
       const input = document.createElement(tag);
       if (tag === "input") input.type = "text";
@@ -193,20 +196,28 @@
         return;
       }
       save.disabled = true;
-      const before = { title: bookmark.title || "", url: bookmark.url, group_name: bookmark.group_name || "", tags: bookmark.tags || [], note: bookmark.note || "" };
-      const after = { title: title.value.trim(), url: address, group_name: folder.value.trim(), tags: tags.value.split(","), note: note.value.trim() };
+      const said = tags.value.split(",").map((tag) => tag.trim()).filter(Boolean);
+      const mine = { title: title.value.trim(), url: address, group_name: folder.value.trim(), tags: said, note: note.value.trim() };
+      let saved;
       try {
-        const saved = await apiJson(`/bookmarks/${bookmark.id}`, { method: "PUT", body: JSON.stringify({ ...after, fetch: true }) });
-        Object.assign(bookmark, saved);
+        //: Only what this form changed is sent (edit-merge.js): the page's own title may have arrived while it stood open.
+        saved = await editMerge.save(`/bookmarks/${bookmark.id}`, "PUT", base, mine, FORM_NAMES, { fetch: true });
+        if (!saved) {
+          save.disabled = false;
+          return;
+        }
+        const { made, before, after } = saved;
+        Object.assign(bookmark, made);
+        const turn = (from, to) => () => editMerge.turn(`/bookmarks/${bookmark.id}`, "PUT", from, to).then(renderBookmarks);
+        if (Object.keys(after).length) pushUndo("Edited a bookmark", turn(after, before), turn(before, after));
       } catch (error) {
         save.disabled = false;
         toast(error.message || voiceLine("failed", "save that bookmark"), true);
         return;
       }
-      pushBookmarksPutUndo("Edited a bookmark", [{ id: bookmark.id, before, after }]);
       done(true);
       renderBookmarks();
-      if (address !== before.url) LinkShelf.afterSave();
+      if (saved.after.url) LinkShelf.afterSave();
     });
     setTimeout(() => title.focus(), 0);
     return form;

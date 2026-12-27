@@ -24,5 +24,5 @@ def test_a_refused_desk_says_what_opens_it_and_save_asks_for_the_password():
 
 
 def test_a_shut_vault_is_not_read_as_words_that_need_a_note_of_their_own():
-    save = _body("async function saveDraftAsNote(")
+    save = _body("async function fileBack(")
     assert "error.status !== 409 || (await refusedShut(error))" in save

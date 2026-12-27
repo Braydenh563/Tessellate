@@ -1208,6 +1208,8 @@ def check_companion_card() -> str:
         need(not solid, f"the card is not see-through at {solid} of {w}x{h}: {[up.getpixel(p) for p in solid]}")
         said = re.search(r"the overlay could not start \((.+?)\), using the card window instead", json.dumps(signed_in(port)("/logs?limit=500")))
         need(said, "the Logs screen does not say why the card is used")
+        drew = re.search(r"the card drew [\d.]+ s after its window was made \([\d.]+ s of page\)", json.dumps(signed_in(port)("/logs?limit=500")))
+        say(drew[0] if drew else "the card's page never reported a first frame")
     end_app(port)
     return f"the real app's card {w}x{h}: its four corners show the desktop, tool window without a taskbar button; this check forces the card, so the log says {said[1]!r}"
 
@@ -1302,7 +1304,11 @@ def web_view_port(cdp: int):  # noqa: ANN201
 
 
 def sign_in(page, secret: str = PASSWORD) -> None:  # noqa: ANN001
-    page.wait_for_selector("#lock-password", state="visible", timeout=60_000)
+    try:
+        page.wait_for_selector("#lock-password", state="visible", timeout=60_000)
+    except Exception as error:  # what the page was showing instead, or the run says only that 60 s passed
+        lock = "[...document.querySelectorAll('#lock-overlay, #lock-password')].map((e) => [e.id, e.className, e.dataset.mode, e.getClientRects().length])"
+        raise AssertionError(f"no lock screen: {page.url[:80]}; {page.evaluate(f'[document.readyState, document.visibilityState, {lock}]')}") from error
     page.evaluate("() => { for (const key of ['onboardingDone', 'tourDone']) localStorage.setItem(key, '1'); localStorage.setItem('nm-buddy-hint', 'done'); }")
     # The page can have asked before `signed_in` set the password, and then still says "choose one": asked again.
     if page.get_attribute("#lock-overlay", "data-mode") != "unlock":

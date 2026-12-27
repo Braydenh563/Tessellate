@@ -52,7 +52,9 @@ class Server:
             probe.bind(("127.0.0.1", 0))
             self.port = probe.getsockname()[1]
         self.folder, self.token = folder, ""
-        self.log = Path(tempfile.mkstemp(prefix="bad-days-", suffix=".log")[1])
+        handle, log = tempfile.mkstemp(prefix="bad-days-", suffix=".log")
+        os.close(handle)  # left open, it holds the file on Windows and `drop_log` cannot delete it
+        self.log = Path(log)
         plain = ["-m", "uvicorn", "tessellate.api.app:create_app", "--factory", "--port", str(self.port)]
         self.out = self.log.open("w")
         self.process = subprocess.Popen(

@@ -741,6 +741,14 @@
 .sp-message.sp-error {
   color: var(--error);
 }
+/* What it says is read whole: the caption beside it gives the room, and the narrow head breaks it over two lines. */
+.sp-foot > .sp-message:not(:empty) {
+  flex: 0 0 auto;
+  max-width: 24rem;
+}
+.sp-head > .sp-message {
+  white-space: normal;
+}
 .sp-readout {
   flex: none;
   color: var(--muted);

@@ -80,7 +80,7 @@
     const spec = await promptDialog(
       `${wrong ? `“${wrong}” is not a page of it. ` : ""}Which pages? This document has ${total}. Type one page (3), a range (1-5) or a list (1,4,7-9).`,
       typed || ocrUi.lastRange || `1-${total}`,
-      { confirmLabel: "Read" }
+      { confirmLabel: "Read", leave: null }
     );
     if (spec === null || spec === undefined) return;
     const clean = String(spec).trim();

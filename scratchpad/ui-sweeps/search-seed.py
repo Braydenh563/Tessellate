@@ -30,7 +30,7 @@ with deps.get_db().session() as session:
     if session.query(Entry).filter(Entry.content.like("%quillnote%")).first():
         print("already seeded")
         raise SystemExit(0)
-    note = Entry(content="Quill note\n\nquillnote about fountain pens")
+    note = Entry(content="Quill note\n\nquillnote about fountain pens", tags=json.dumps(["ink"]))
     session.add(note)
     session.add(Entry(content="# Quill board\nquillboard", is_board=True))
     session.add(Entry(content="# Quill map\nquillmap", is_board=True, board_settings=json.dumps({"type": "map"})))

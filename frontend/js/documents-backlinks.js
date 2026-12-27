@@ -92,13 +92,9 @@
     if (!title) return;
     button.disabled = true;
     try {
-      let content = null;
-      if (row.kind === "note") {
-        //: Whole text: the offsets are into it and it is written back (`fullEntry`, INBOX 1525).
-        content = (await fullEntry(row.id)).content;
-      } else {
-        content = (await apiJson(`/documents/${row.id}`)).content;
-      }
+      //: Whole text, read now: the offsets are into it and it is written back over that reading only.
+      const read = row.kind === "note" ? await apiJson(`/entries/${row.id}`) : await apiJson(`/documents/${row.id}`);
+      const { content, content_hash: base_hash } = read;
       const [from, to] = [row.start, row.end].map((place) => textPlace(content || "", place));
       const slice = (content || "").slice(from, to);
       //: The offsets were taken when the panel was drawn. A source edited in
@@ -112,24 +108,21 @@
       }
       const next = content.slice(0, from) + `[[${title}]]` + content.slice(to);
       const mentionUndo = () =>
-        pushRequestUndo(
+        pushEntriesPutUndo(
           `Linked a mention in ${row.title}`,
-          row.kind === "note" ? `/entries/${row.id}` : `/documents/${row.id}`,
-          "PUT",
-          { content },
-          { content: next },
-          () => (row.kind === "note" ? refreshEntries([row.id]) : loadDocuments(currentDoc?.id))
+          [{ id: row.id, document: row.kind !== "note", before: { content }, after: { content: next } }],
+          () => row.kind !== "note" && loadDocuments(currentDoc?.id)
         );
       if (row.kind === "note") {
         await apiJson(`/entries/${row.id}`, {
           method: "PUT",
-          body: JSON.stringify({ content: next }),
+          body: JSON.stringify({ content: next, base_hash }),
         });
         refreshEntries([row.id]);
       } else {
         const saved = await apiJson(`/documents/${row.id}`, {
           method: "PUT",
-          body: JSON.stringify({ content: next }),
+          body: JSON.stringify({ content: next, base_hash }),
         });
         //: The answer is the row (DC7): patched in place, read only when it is not in the list.
         if (docs.some((d) => d.id === saved.id)) {

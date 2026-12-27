@@ -8955,6 +8955,11 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    beside it. Seven icons at 45.7px is the better trade at that width, and 320 is
    the width the shell is held to rather than the width it is used at. */
 @media (max-width: 359.98px) {
+  /* No room for a seventh square in the header: Find stays a row of its menu. */
+  #top-bar #status-find {
+    display: none;
+  }
+
   /* INBOX 1859: the Dashboard caption reads "Home" below 480: 62.6px of
      "Dashboard" in a 64px column at 320, 33.9px of "Home". CSS, so the text
      other code reads stays "Dashboard". */

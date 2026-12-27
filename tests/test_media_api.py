@@ -808,3 +808,11 @@ def test_media_limit_is_validated(client):
     assert client.get("/media", params={"offset": -1}).status_code == 422
     over = routes_files.MEDIA_PAGE_SIZE_MAX + 1
     assert client.get("/media", params={"limit": over}).status_code == 422
+
+
+@pytest.mark.parametrize("name,sent", [("mystery.bin", b"\x00\x01\x02"), ("plan.png", b"\x89PNG\r\n\x1a\n")])
+def test_a_saved_upload_keeps_its_own_name(ai_client, name, sent):
+    """The stored name is a hex id; the person's file came in with a name of its own."""
+    made = ai_client.post("/media/upload", data={"direct": "true"}, files={"file": (name, sent, "application/octet-stream")}).json()
+    served = ai_client.get(made["url"])
+    assert f'filename="{name}"' in served.headers["content-disposition"]

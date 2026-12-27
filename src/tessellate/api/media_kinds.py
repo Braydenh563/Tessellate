@@ -6,6 +6,8 @@ import re
 
 from fastapi import HTTPException
 
+from tessellate.api.downloads import attachment_headers
+
 #: Pictures no browser draws: refused with their own words rather than kept as a file nobody can see.
 UNSHOWN_PICTURES = frozenset({".heic", ".heif", ".tif", ".tiff", ".jfif", ".apng"})
 #: A kept file's ending, as it goes on the disk and the address; anything odder is stored as ".bin".
@@ -26,5 +28,5 @@ def stored_suffix(suffix: str, direct: bool, shown: frozenset[str]) -> tuple[str
 
 def download(name: str) -> dict:
     """A plain file is only ever a download: never typed by its name, never run in the page."""
-    headers = {"Content-Disposition": f'attachment; filename="{name}"', "Content-Security-Policy": "sandbox; default-src 'none'"}
+    headers = {**attachment_headers(name), "Content-Security-Policy": "sandbox; default-src 'none'"}
     return {"media_type": "application/octet-stream", "headers": headers}

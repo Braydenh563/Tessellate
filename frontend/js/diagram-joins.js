@@ -69,7 +69,7 @@
       {
         label: "ph:text-t Label",
         run: async () => {
-          const text = await promptDialog(`Label for the connector to ${to}`, edge.label, { confirmLabel: "Save" });
+          const text = await promptDialog(`Label for the connector to ${to}`, edge.label, { confirmLabel: "Save", leave: null });
           if (text === null) return;
           edge.label = text.trim();
           h.commit(S, edge.label ? `Labelled the connector ${edge.label}.` : "Cleared the connector label.");

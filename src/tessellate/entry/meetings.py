@@ -269,6 +269,14 @@ def _body_offset(content: str) -> tuple[int, list[str]]:
     return str(content)[:end].count("\n"), lines
 
 
+def talked_about(content: str) -> range:
+    """The line numbers of a meeting's agenda: points to talk about, not what anyone said they would do or a day
+    waiting for a reminder. The next meeting's agenda carries the last one's open jobs, and each was read a second
+    time, as a promise and as "no reminder yet" (L-general-12003)."""
+    span = _sections(content).get(AGENDA) if is_meeting(content) else None
+    return range(*span) if span else range(0)
+
+
 def heading_words(after: str) -> str:
     """A heading's words, from what follows its hashes and first blank: less the blanks and the closing hashes (up to
     sixty), never down to nothing."""
@@ -447,6 +455,12 @@ def meeting_date(content: str) -> str:
     found, _ = note_properties.split(content or "")
     values = found.get("date") or []
     return values[0] if values else ""
+
+
+def meeting_day(content: str) -> str:
+    """The date, where it reads as one: "next Tuesday" is words, not a day to show."""
+    said = meeting_date(content)
+    return said if starts(said) else ""
 
 
 #: The property Finish writes: when the meeting was over, on the writer's own clock.

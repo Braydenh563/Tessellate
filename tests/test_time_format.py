@@ -44,6 +44,12 @@ def test_the_helpers_pick_the_hour_cycle():
     assert auto[2] == 0, "auto leaves the region's own clock"
 
 
+def test_a_day_with_an_hour_takes_the_setting():
+    """`clockOptions.day` is a third way to write a clock: with an hour in its options it follows the setting."""
+    body = function("prefs.js", "clockOptions.day")
+    assert "...(options.hour ? clockOptions() : {})" in body, body
+
+
 def test_every_time_formatter_takes_the_setting():
     """Source text: a lint over every frontend file, so a clock added tomorrow is held to the setting too."""
     bare = []
@@ -60,6 +66,8 @@ def test_every_time_formatter_takes_the_setting():
             #: `clockOptions.day` puts the setting in itself wherever an hour is asked for (prefs.js).
             if "clockOptions()" in span or "clockOptions.formatter(" in span or "clockOptions.day(" in code:
                 continue
+            if re.search(r"clockOptions\.day\([^;]*\bhour:", code):
+                continue  # it adds the setting itself when an hour is asked for (the test above)
             if "Intl.DateTimeFormat(" in code and not re.search(r"hour|timeStyle", span):
                 continue  # a date-only formatter or the time zone name
             if ".resolvedOptions().hour12" in code:

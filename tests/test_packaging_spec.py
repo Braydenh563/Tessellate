@@ -127,7 +127,7 @@ def test_every_file_the_page_loads_is_committed_and_bundled():
     for spec in (SPEC_PATH, LINUX_SPEC_PATH):
         assert '(str(FRONTEND_DIR), "frontend")' in spec.read_text(encoding="utf-8"), spec
     tracked = _tracked_frontend_files()
-    #: A reference may name a folder (MathLive's `fontsDirectory`); it counts
+    #: A reference may name a folder (MathLive's `fontsDirectory`, or a prefix with its slash); it counts
     #: only when committed files sit under it.
     folders = {t.rsplit("/", 1)[0] for t in tracked if "/" in t}
     folders |= {f.rsplit("/", 1)[0] for f in folders if "/" in f}

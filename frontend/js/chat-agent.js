@@ -465,6 +465,7 @@ function saveDraftLocally(peek) {
     versions: draftVersions,
     noteId: draftNoteId,
     noteLabel: draftNoteLabel,
+    noteHash: draftNoteHash,
     fromNote: draftFromNote,
   };
   if (peek > 0) return detail;
@@ -549,6 +550,8 @@ function renderDraftVersions() {
 //: difference between carrying a note on and rewriting it somewhere else.
 let draftNoteId = null;
 let draftNoteLabel = "";
+//: That note's text as the desk took it (`content_hash`): a save over a note written to since asks first.
+let draftNoteHash = null;
 //: The private note the desk's words were taken from (Translate): what is made from them says so.
 let draftFromNote = null;
 
@@ -564,11 +567,15 @@ function renderDraftTarget() {
     ? ""
     : "Write back to the open note";
   if (draftNoteId !== null) save.setAttribute("aria-description", `Write this back to “${draftNoteLabel}” rather than filing a second copy`);
+  else save.removeAttribute("aria-description");
 }
 
 //: **The one place the desk's draft is replaced**: its words, earlier versions, sources, target and whose words
 //: they are go together (tests/test_desk_one_writer.py).
-function setDesk({ thoughts = "", draft = "", tags = "", kind, tone, length, sources = [], versions = [], noteId = null, noteLabel = "", fromNote = null } = {}) {
+function setDesk({
+  thoughts = "", draft = "", tags = "", kind, tone, length, sources = [], versions = [],
+  noteId = null, noteLabel = "", noteHash = null, fromNote = null,
+} = {}) {
   // A stored value that is no longer an option would leave the select showing its first option while sending the
   // old one, so each is only taken when the select actually holds it.
   for (const [id, value] of [["draft-kind", kind], ["draft-tone", tone], ["draft-length", length]]) {
@@ -582,6 +589,7 @@ function setDesk({ thoughts = "", draft = "", tags = "", kind, tone, length, sou
   draftVersions = versions;
   draftNoteId = noteId;
   draftNoteLabel = noteLabel;
+  draftNoteHash = noteHash;
   draftFromNote = fromNote || null;
   renderDraftSources();
   renderDraftVersions();
@@ -624,7 +632,7 @@ const draftUndoStack = [];
 //: are one history. The entry's redo puts back what the pass had written,
 //: read when the undo runs, because the pass is still arriving when the
 //: point is taken.
-function pushDraftUndo() {
+function pushDraftUndo(label = "the last AI pass") {
   const MAX_DRAFT_UNDO = 20;
   const point = {
     thoughts: $("draft-thoughts").value,
@@ -633,7 +641,7 @@ function pushDraftUndo() {
   };
   let after = null;
   point.action = pushUndo(
-    "Writing desk: the last AI pass",
+    `Writing desk: ${label}`,
     () => {
       after = { thoughts: $("draft-thoughts").value, draft: $("draft-text").value, from: draftFromNote };
       const at = draftUndoStack.indexOf(point);

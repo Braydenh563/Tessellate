@@ -124,7 +124,7 @@ function waitForFake() {
         new PerformanceObserver((list) => { for (const e of list.getEntries()) a.long.push(Math.round(e.duration)); }).observe({ entryTypes: ['longtask'] });
       } catch (e) {}
       const real = window.renderMarkdown;
-      window.renderMarkdown = function (...args) { a.renders += 1; return real.apply(this, args); };
+      window.renderMarkdown = new Proxy(real, { apply(target, self, args) { a.renders += 1; return Reflect.apply(target, self, args); } }); // keeps .tasks
       let last = performance.now();
       const tick = (now) => {
         a.frames.push(now - last);

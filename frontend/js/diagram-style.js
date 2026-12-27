@@ -108,7 +108,7 @@
   async function cls(S, h, key) {
     const n = h.ops.node(S.m, h.ops.split(key)[1]);
     const names = (S.m.classes || []).map((c) => c.name);
-    const text = await promptDialog(`Class for ${n.text}${names.length ? ` (now: ${names.join(", ")})` : ""}`, n.cls || "", { confirmLabel: "Save" });
+    const text = await promptDialog(`Class for ${n.text}${names.length ? ` (now: ${names.join(", ")})` : ""}`, n.cls || "", { confirmLabel: "Save", leave: null });
     if (text === null) return;
     const name = text.trim();
     if (name && !/^[\w-]+$/.test(name)) return h.say(S, "A class name is letters, digits, - and _.");
@@ -122,7 +122,7 @@
   //: link path (`docOpenLink`, `docOpenWikiTarget`), never by the picture, which is an image.
   async function link(S, h, key) {
     const n = h.ops.node(S.m, h.ops.split(key)[1]);
-    const text = await promptDialog(`Link for ${n.text}: an https address or [[a note]]`, n.href || "", { confirmLabel: "Save" });
+    const text = await promptDialog(`Link for ${n.text}: an https address or [[a note]]`, n.href || "", { confirmLabel: "Save", leave: null });
     if (text === null) return;
     const url = text.trim();
     if (url && !window.diagramModel.safeTarget(url)) return h.say(S, "Only https addresses and [[note]] links are kept.");
