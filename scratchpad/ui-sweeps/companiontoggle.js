@@ -62,12 +62,12 @@ const { boot } = require('./lib.js');
   steps.push(['chord while typing hides', await shown(), false]);
   steps.push(['text box untouched', await page.evaluate(() => document.getElementById('probe-box').value), 'abc']);
   await page.evaluate(() => document.getElementById('probe-box').remove());
-  // Rebound: the chord that answers and the toast both follow.
-  await page.evaluate(() => { shortcuts.toggleCompanion.keys = 'Alt+Shift+C'; });
+  // Rebound (Alt+Shift+9 is no other shortcut's): the chord that answers and the toast both follow.
+  await page.evaluate(() => { shortcuts.toggleCompanion.keys = 'Alt+Shift+9'; });
   await page.keyboard.press('Control+Shift+Y');
   await page.waitForTimeout(500);
   steps.push(['old chord does nothing once rebound', await shown(), false]);
-  await page.keyboard.press('Alt+Shift+C');
+  await page.keyboard.press('Alt+Shift+9');
   await page.waitForTimeout(1200);
   steps.push(['new chord shows', await shown(), true]);
   //: The hide says it through `toastAction` (a Show it button beside the line), so both are listened to.
@@ -78,16 +78,17 @@ const { boot } = require('./lib.js');
       window[name] = Object.assign((m, ...rest) => { window.__said.push(m); return was(m, ...rest); }, was); // keeps toast.oneStop
     }
   });
-  await page.keyboard.press('Alt+Shift+C');
+  await page.keyboard.press('Alt+Shift+9');
   await page.waitForTimeout(500);
   steps.push(['new chord hides', await shown(), false]);
   const said = await page.evaluate(() => window.__said.join(' | '));
   console.log('said:', said);
-  steps.push(['toast names the new chord', /Alt\+Shift\+C/.test(said) && !/Ctrl\+Shift\+Y/.test(said), true]);
+  steps.push(['toast names the new chord', /Alt\+Shift\+9/.test(said) && !/Ctrl\+Shift\+Y/.test(said), true]);
   await page.evaluate(() => { shortcuts.toggleCompanion.keys = 'Ctrl+Shift+Y'; });
   // Locked: no chord answers.
-  await page.evaluate(() => lockNow());
-  await page.waitForTimeout(800);
+  await page.evaluate(() => lockNow()).catch(() => {}); // the lock may reload the page mid-call
+  await page.waitForLoadState('domcontentloaded');
+  await page.waitForTimeout(2500);
   await page.keyboard.press('Control+Shift+Y');
   await page.waitForTimeout(800);
   steps.push(['locked, the chord does nothing', await shown(), false]);

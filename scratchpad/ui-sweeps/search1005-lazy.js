@@ -281,7 +281,7 @@ const LIBRARY = ['showDetailDialog', 'calloutMenuItems', 'pickNotesDialog', 'add
   await page.evaluate(() => ensureModule('lightbox'));
   const lb = await page.evaluate(() => {
     const out = document.createElement('div');
-    highlightCodeInto(out, 'const x = 1; // note\nfunction f() { return "s"; }', 'a.js');
+    window.openLightbox.parts.highlightCodeInto(out, 'const x = 1; // note\nfunction f() { return "s"; }', 'a.js');
     return { spans: out.querySelectorAll('span').length, keyword: out.querySelectorAll('.tok-keyword').length, text: out.textContent.length };
   });
   console.log('highlighter', JSON.stringify(lb));

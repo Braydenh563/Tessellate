@@ -41,6 +41,8 @@ const CODE = "function alpha(n) {\n  if (n) {\n    return n + 1;\n  }\n  return 
   page.on("request", (r) => {
     if (/\/documents\/\d+/.test(r.url()) && ["PUT", "PATCH"].includes(r.method())) saves.n += 1;
   });
+  //: The app puts back the last tab a moment after boot; switching before that lost the first rows.
+  await page.waitForTimeout(3000);
   await page.evaluate(() => switchTab("documents"));
   await page.waitForTimeout(2000);
   const open = async (title, type, content) => {
@@ -56,8 +58,8 @@ const CODE = "function alpha(n) {\n  if (n) {\n    return n + 1;\n  }\n  return 
     //: Escape shuts what is open; an arrow after it, because Escape then
     //: Tab is the editor's way out (`docTabEscapes`), not an indent.
     await page.keyboard.press("Escape").catch(() => {});
-    await page.keyboard.press("ArrowLeft").catch(() => {});
-    //: The ArrowLeft above can step to the tab before; come back first.
+    //: Only in the editor: on the tab bar the arrow steps to Chat, whose box takes the focus late.
+    if (await page.evaluate(() => Boolean(document.activeElement?.closest(".cm-content")))) await page.keyboard.press("ArrowLeft").catch(() => {});
     await page.evaluate(() => (document.getElementById("tab-documents").classList.contains("hidden") ? switchTab("documents") : null));
     await page.waitForTimeout(300);
     await page.evaluate(([t, line, col, word]) => {
@@ -135,7 +137,10 @@ const CODE = "function alpha(n) {\n  if (n) {\n    return n + 1;\n  }\n  return 
     h6: { on: "prose", line: 10, check: (a, b) => b.text.includes("\n###### more text") },
     "move-block-up": { on: "prose", line: 6, check: (a, b) => b.text.indexOf("- two") < b.text.indexOf("- one") },
     "move-block-down": { on: "prose", line: 5, check: (a, b) => b.text.indexOf("- two") < b.text.indexOf("- one") },
-    link: { on: "prose", word: "hello", check: (a, b) => /\[hello\]\(/.test(b.text) },
+    //: With words selected the link picker opens, its search box in front (editorInsertBlock.link).
+    link: { on: "prose", word: "hello", check: (a, b) => b.active !== a.active && b.active.includes("search-field-input") },
+    "hide-line": { on: "prose", line: 3, check: (a, b) => b.text.includes("<!--") },
+    "insert-footnote": { on: "prose", line: 3, check: (a, b) => b.text.includes("[^1]") },
     "insert-emoji": { on: "prose", line: 3, check: (a, b) => changed(a, b, ["shown", "active", "menus", "tooltips"]) },
     "insert-icon": { on: "prose", line: 3, check: (a, b) => changed(a, b, ["shown", "active", "menus", "tooltips"]) },
     "insert-symbol": { on: "prose", line: 3, check: (a, b) => changed(a, b, ["shown", "active", "menus", "tooltips"]) },
