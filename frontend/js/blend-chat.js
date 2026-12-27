@@ -139,7 +139,7 @@
     if (due.length) row("What is due this week?");
     for (const [subject, own] of [...groups].filter(([key]) => key).sort((a, b) => b[1].length - a[1].length).slice(0, 4)) {
       //: The newest with something still to tick is worth asking after; else the subject itself.
-      const open = own.slice(-6).reverse().find((n) => /\[ \]/.test(n.text || ""));
+      const open = own.slice(-6).reverse().find((n) => n.open);
       row(open ? `What is left on ${open.name}?` : `What do I know about ${subject}?`, categoryDotColour(subject));
     }
     empty.querySelector(".empty-title").textContent = "What do you need?";

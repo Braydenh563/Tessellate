@@ -101,5 +101,5 @@ def test_gallery_defaults_to_rows_on_a_phone_102() -> None:
     assert 'libraryView("boards") === "list"' in frontend_text("boards-gallery.js")
     src = frontend_text("library-doc-types.js")
     #: The new design opens as cards at every width; the ordinary look carries no `data-design`.
-    assert '!saved && !document.documentElement.dataset.design && window.matchMedia("(max-width: 600px)").matches' in src
-    assert 'return narrow || saved === "list" ? "list" : "grid";' in src
+    assert 'saved || (!document.documentElement.dataset.design && window.matchMedia("(max-width: 600px)").matches && "list")' in src
+    assert 'return rows === "list" ? "list" : "grid";' in src

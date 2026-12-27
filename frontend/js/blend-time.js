@@ -13,7 +13,7 @@
   // --- a row's own words -------------------------------------------------------------------------------------------------
   //: When, the way it is said: the clock today, the day's name this week, its date after that.
   const day = (row, now = new Date()) => {
-    if (row.until) return `To ${new Date(`${row.until}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" })}`;
+    if (row.until) return `To ${clockOptions.day(new Date(`${row.until}T00:00:00`), { day: "numeric", month: "short" })}`;
     const days = blend.dayGap(now, row.when);
     if (days === 0) return row.allDay || row.placedBy === "mentioned" ? "Today" : clock(row.when);
     if (Math.abs(days) === 1) return days > 0 ? "Tomorrow" : "Yesterday";

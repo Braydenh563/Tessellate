@@ -2139,7 +2139,7 @@
 :root[data-design="blend"] .blend-field-head {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: var(--layer-stuck);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2811,7 +2811,7 @@
 :root[data-design="blend"] .blend-page-bar {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: var(--layer-stuck);
   background: var(--ground);
   display: flex;
   align-items: center;
@@ -2918,7 +2918,7 @@
   content: "";
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: var(--layer-stuck);
   display: block;
   height: calc(var(--bar) + 1rem);
   background: linear-gradient(var(--ground) var(--bar), transparent);
@@ -6176,7 +6176,7 @@
   :root[data-design="blend"] #top-bar .blend-foot {
     position: sticky;
     bottom: 0;
-    z-index: 1;
+    z-index: var(--layer-stuck);
     background: var(--rail-ground);
   }
 }
@@ -8367,7 +8367,7 @@
     justify-content: space-between;
     padding-block: 0.5rem;
     background: var(--ground);
-    z-index: 2;
+    z-index: var(--layer-stuck);
   }
   :root[data-design="blend"] .blend-menu-head > button {
     display: grid;
@@ -14958,7 +14958,7 @@
 :root[data-design="blend"] .blend-doc-named:not(#glide):not(#glide) {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: var(--layer-stuck);
   display: block;
   width: 100%;
   min-height: var(--control-h-row);

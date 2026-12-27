@@ -6,13 +6,15 @@ const blend = {
   two: window.matchMedia("(min-width: 820px)"), // room for a list and a page side by side
   data: null,
   //: One read of the notes and the reminders for the sentence, the picture and the timeline; a write empties it.
+  //: One that failed is not kept, so the next asks again; till then the notes and reminders already in hand stand in.
   read() {
+    const missed = (inHand) => () => ((blend.data = null), inHand() || []);
     blend.data ||= Promise.all([
-      apiJson("/entries?limit=500", { silent: true }).catch(() => []),
-      openReminders().catch(() => []),
+      apiJson("/entries?limit=500", { silent: true }).catch(missed(() => allEntries)),
+      openReminders().catch(missed(() => appState.get("reminders"))),
     ]).then(([entries, reminders]) => {
       const notes = entries.filter((e) => !e.is_draft && !e.is_private && !e.is_board && e.created_at)
-        .map((e) => ({ id: e.id, name: blend.name(e), subject: e.category || "Uncategorised", at: parseServerTime(e.created_at), pinned: e.pinned, to: (e.links || []).map((l) => l.entry_id), text: e.content }))
+        .map((e) => ({ id: e.id, name: blend.name(e), subject: e.category || "Uncategorised", at: parseServerTime(e.created_at), pinned: e.pinned, to: (e.links || []).map((l) => l.entry_id), text: e.content, open: e.tasks_open }))
         .sort((a, b) => a.at - b.at);
       const byId = new Map(notes.map((n) => [n.id, n]));
       const due = reminders.filter((r) => !r.done && r.due_at)
@@ -61,7 +63,7 @@ const blend = {
     if (days === -1) return "yesterday";
     if (days === 1) return `tomorrow at ${blend.clock(at)}`;
     if (Math.abs(days) < 7) return `on ${at.toLocaleDateString(undefined, { weekday: "long" })}`;
-    return `on ${at.toLocaleDateString(undefined, { day: "numeric", month: "long" })}`;
+    return `on ${clockOptions.day(at, { day: "numeric", month: "long" })}`;
   },
   open(item) {
     const id = item.note === undefined ? item.id : item.note;
@@ -449,7 +451,7 @@ blend.shell = () => {
   blend.one();
   const find = blend.button("magnifying-glass", "Write, find or ask", () => blend.one.open(""), "blend-find");
   find.id = "blend-find";
-  find.title = `Write, find or ask (${chordLabel(shortcuts.palette.keys)})`;
+  find.title = shortcutTitle("Write, find or ask", "palette");
   find.setAttribute("aria-haspopup", "dialog");
   const main = blend.el("div", "blend-main");
   const one = blend.el("div", "blend-one", find, main);
@@ -741,9 +743,10 @@ blend.keys = () => {
     const open = document.querySelector(".modal:not(.hidden), dialog[open]");
     const room = open || document;
     const rest = room.querySelectorAll(open ? "button, input, select, textarea" : ".blend-main button, .blend-foot button, .blend-parts button, .tab-page:not(.hidden) :is(.dock, .blend-page-bar, .blend-today, .chat-dock, .library-filters) :is(button, input, select, textarea, summary)");
+    const spare = Array.from("QWZXJKVYBPUHMIOASE");
     for (const node of rest) {
       const name = `${node.getAttribute("aria-label") || node.innerText || node.placeholder || ""}`.toUpperCase().replace(/[^A-Z]/g, "");
-      put(node, [...name, ..."QWZXJKVYBPUHMIOASE"].find((l) => !shown.has(l) && !theirs.has(l)));
+      put(node, [...name, ...spare].find((l) => !shown.has(l) && !theirs.has(l)));
     }
     document.body.append(...[...shown.values()].map((s) => s.badge));
   };
@@ -947,7 +950,7 @@ blend.one.again = () => ((blend.data = null), blend.dashboard(), loadEntries().t
 blend.one.keep = async (text) => {
   //: With the app out of reach it is kept on this device, as a quick note is.
   const { saved: made } = await createNoteSafely({ content: text });
-  if (!made) return toast("Saved on this device. It goes into your notebook as soon as the app answers.");
+  if (!made) return toast(voiceLine("done", "Saved on this device. It goes into your notebook as soon as the app answers"));
   blend.floor.fresh = made.id;
   blend.offerNoteUndo(made.id, text);
   blend.one.again();
@@ -1399,7 +1402,7 @@ blend.level = (article, beside, title) => {
 };
 //: The first lines of a note as they were written, its title line and its marks taken out.
 blend.excerpt = (note, most = 96, near = null) => {
-  const lines = String(note?.text || "").split("\n").map((l) => l.replace(/^\s*([#>\-*]+|\d+[.)])\s+(\[[ xX]\]\s*)?/, "").replace(/\[\[|\]\]|[*_`]/g, "").trim()).filter(Boolean);
+  const lines = String(note?.text || "").split("\n").map((l) => noteNamePlain(l).replace(/^(?:[-*+]|\d+[.)])\s+/, "")).filter(Boolean);
   if (lines[0] === note?.name) lines.shift();
   //: The sentence that shares most with the note being read, where one does; else how it begins.
   const said = near && lines.flatMap((l) => l.split(/(?<=[.!?])\s+/));
@@ -1518,7 +1521,7 @@ blend.room = async (name) => {
   const about = blend.button("chat-circle", "Ask", () => (switchTab("chat"), sendChatMessage(`What do I know about ${name}?`)), "blend-edit");
   about.append(blend.el("span", "blend-roomy", `about ${name}`));
   about.setAttribute("aria-label", `Ask about ${name}`);
-  bar.append(blend.el("span", "blend-made", own.length ? `${nounCount(own.length, "note")} since ${own[0].at.toLocaleDateString(undefined, { day: "numeric", month: "long" })}` : "Nothing here yet"), about);
+  bar.append(blend.el("span", "blend-made", own.length ? `${nounCount(own.length, "note")} since ${clockOptions.day(own[0].at, { day: "numeric", month: "long" })}` : "Nothing here yet"), about);
   const said = blend.el("p", "blend-room-says");
   const next = due.find((r) => mine.has(r.note));
   if (own.length) said.append("Last written: ", blend.link(own.at(-1)), ` ${blend.when(own.at(-1).at)}. `, ...(next ? ["Next is ", blend.link(next), `, ${blend.when(next.at)}.`] : []));
@@ -1778,7 +1781,7 @@ blend.rows = () => {
   const writing = document.querySelector("#entry-list > li.is-editing");
   document.body.classList.toggle("blend-writing", Boolean(writing) && !blend.two.matches);
   if (writing) return void (blend.rows.of = writing.dataset.id);
-  const back = blend.rows.of && !blend.two.matches && document.querySelector(`#entry-list > li[data-id="${blend.rows.of}"]`);
+  const back = blend.rows.of && !blend.two.matches && noteRowFor(blend.rows.of);
   blend.rows.of = null;
   if (back && document.body.dataset.tab === "notes") back.click();
 };
@@ -1825,8 +1828,9 @@ blend.body = async (changes) => {
   if (under && card) card.classList.add("has-subject"), card.style.setProperty("--subject", categoryDotColour(under));
   const beside = blend.el("li", "blend-beside");
   list.append(beside);
-  const [entry, data] = await Promise.all([fullEntry(id), blend.read()]).catch(() => []);
-  if (!entry) return;
+  const got = await Promise.all([fullEntry(id), blend.read()]).catch(() => null);
+  if (!got?.[0]) return;
+  const [entry, data] = got;
   //: Its subject and its day stand by the way back; its name is the page's first line and scrolls with it.
   const title = sheet.querySelector(".sheet-head > .sheet-title");
   title?.replaceWith(blend.el("p", "blend-page-bar", blend.where(entry), blend.day(entry)));

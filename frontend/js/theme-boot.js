@@ -297,9 +297,18 @@ const LOOK = {
   if ((asked || localStorage.getItem("design")) !== "blend") return;
   document.documentElement.dataset.design = "blend";
   //: Listed on this script's own tag, where the server gives each file its own stamp.
+  //: The opening's tiles, put in as each sheet lands: the first picture waits for those, so they are in it. What the
+  //: page has not read by then comes when it is read.
+  const tiles = () => {
+    const art = document.getElementById("open-tiles-art");
+    if (art && !document.getElementById("open-tiles")) document.body.prepend(art.content.cloneNode(true));
+    for (const at of document.querySelectorAll("#boot-splash:not(:has(> .open-tiles)), #lock-card:not(:has(> .open-tiles))"))
+      at.insertAdjacentHTML("afterbegin", '<svg class="open-tiles" aria-hidden="true"><use href="#open-tiles"></use></svg>');
+  };
+  document.addEventListener("readystatechange", tiles, { once: true });
   for (const src of document.currentScript.dataset.blend.split(" ")) {
     const sheet = /css/.test(src);
     //: The scripts run in this order, and neither they nor the fonts hold the page up.
-    document.head.append(Object.assign(document.createElement(sheet ? "link" : "script"), sheet ? { rel: "stylesheet", blocking: "render", href: src } : { src, async: false }));
+    document.head.append(Object.assign(document.createElement(sheet ? "link" : "script"), sheet ? { rel: "stylesheet", blocking: "render", href: src, onload: tiles } : { src, async: false }));
   }
 })();

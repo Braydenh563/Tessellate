@@ -69,7 +69,7 @@
   //: This tab's own storage outlives the lock and the load after it, so whatever holds words goes
   //: (L-general-3830: the tray's note titles, the notes filter, the last question asked). Named here
   //: is what may stay, a setting or a mark with no words in it: a new key goes until it is listed.
-  const TAB_KEEPS = [
+  const TAB_KEEPS = ["design-new", 
     "locked-by-hand", "mm-session-started", "screensaver-now", "aiOfflineDismissed", "embeddingToastShown",
     "shelvesOfferDismissed", "update-ask-hidden", "doc-focus", "doc-focus-tools", "doc-focus-sidebar", "sealed-typed",
     "chat-open", // the open chat's number, never a private one's

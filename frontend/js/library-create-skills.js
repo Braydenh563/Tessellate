@@ -463,26 +463,9 @@ onSurface("library", updateLibraryCreateButton);
 
 // --- the AI Skills page ---------------------------------------------------------
 //
-// Asked for: "can you redesign the AI Skills tab in the library??", and an
-// audit of what was here first found five separate faults, four of which the
-// redesign removes rather than restyles:
-//
-// 1. **The grid was never used.** A `div.skills-grid` was created, appended,
-//    and then every card was appended to `container` instead: so the grid
-//    layout applied to an empty box and the cards stacked full-width below
-//    it. The "No skills found" message went *into* that empty box, which is
-//    why an empty library looked like nothing at all.
-// 2. **A dead control.** "Schedule" toasted "Scheduler functionality coming
-//    soon!". A button that does nothing is worse than a missing feature: it
-//    teaches people the app is unreliable. Gone; it is on the roadmap.
-// 3. **`innerHTML` templates**, against this file's own rule, including a
-//    `.switch`/`.slider` toggle that exists nowhere else in this app, so the
-//    one toggle on this page looked unlike every other toggle in it.
-// 4. **Nothing said what a skill would do.** A name and a description, with
-//    no indication of how many steps it runs, which tools it may use, or
-//    whether it has ever been run, which is exactly what you want to know
-//    before letting something edit your notebook.
-// 5. `window.switchTab` was monkey-patched to notice the Library opening.
+// Every control here does something (a "Schedule" that only said "coming soon" is on the roadmap instead), nothing
+// is an `innerHTML` template, and each card says what its skill would do: how many steps, which tools, whether it has
+// ever run. That is what you want to know before letting something edit your notebook.
 //
 // The shape now: one settings card for the background workers, then a search
 // box, then a real grid of cards that each say what the skill is, what it

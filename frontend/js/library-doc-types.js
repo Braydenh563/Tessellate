@@ -13,7 +13,7 @@ nounCount.dock = function (dock, n, one, many = `${one}s`, of = n) {
   //: With nothing in the view, search, sort and filter have nothing to act on: they keep their place, dimmed. A control already holding
   //: a value stays live, so it can be taken off; All stays live, since its Show binned finds what is not counted.
   const bar = title.closest(".dock, [data-of]");
-  title.classList?.toggle("is-some", n < of);
+  if (document.documentElement.dataset.design) blend.counted(title, n, of, nounCount(of, one, many));
   const asked = [...bar.querySelectorAll('.dock-find :is(input[type="search"], select)')].some((el) => !["", "all"].includes(el.value));
   const idle = !of && dock !== "library" && !asked;
   for (const group of bar.querySelectorAll(".dock-find, .dock-arrange")) group.inert = idle;
@@ -22,13 +22,10 @@ nounCount.dock = function (dock, n, one, many = `${one}s`, of = n) {
   //: The title keeps room for the longest it can say, and a narrowed one shows its two numbers alone; the noun is for a reader.
   const [now, whole] = [n, of].map((count) => count.toLocaleString());
   title.style.minWidth = `${2 * whole.length + 3}ch`;
-  //: On the blended line there is room for how many, and the column beside it holds the whole.
-  if (bar.dataset) title.title = n < of ? `${now} of ${nounCount(of, one, many)}` : title.textContent;
   if (n >= of) return;
   title.textContent = `${now} of ${whole}`;
   title.append(Object.assign(document.createElement("span"), { className: "visually-hidden", textContent: nounCount(of, one, many).slice(whole.length) }));
   announce(title.textContent, { settle: 600, once: true });
-  if (bar.dataset?.of) title.textContent = `${n} found`;
 };
 
 //: [{ext, label, line_comment, block_comment, indent, previewable}], server
@@ -403,8 +400,8 @@ const LIBRARY_VIEW_KEY = "libraryView";
 //: The blend starts everything as cards (blend-library.js).
 function libraryView() {
   const saved = prefs.get(LIBRARY_VIEW_KEY, null);
-  const narrow = !saved && !document.documentElement.dataset.design && window.matchMedia("(max-width: 600px)").matches;
-  return narrow || saved === "list" ? "list" : "grid";
+  const rows = saved || (!document.documentElement.dataset.design && window.matchMedia("(max-width: 600px)").matches && "list");
+  return rows === "list" ? "list" : "grid";
 }
 
 function libraryKeyOf(item) {

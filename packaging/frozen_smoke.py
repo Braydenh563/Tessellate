@@ -120,7 +120,9 @@ def screensaver_urls(entries_js: str, list_js: str) -> list[str]:
 
 
 def page_urls(html: str) -> list[str]:
-    return list(dict.fromkeys(_PAGE_REF.findall(html)))
+    #: The new design's files stand in one attribute, which theme-boot.js reads when that design is chosen.
+    chosen = [ref.split("?")[0] for refs in re.findall(r'data-blend="([^"]*)"', html) for ref in refs.split()]
+    return list(dict.fromkeys(_PAGE_REF.findall(html) + chosen))
 
 
 def asset_urls() -> list[str]:
