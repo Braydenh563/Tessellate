@@ -219,3 +219,13 @@ process.stdout.write(JSON.stringify([
     assert out[1] == {"from": 4, "to": 8, "text": "* "}
     assert out[2] == {"from": 5, "to": 11, "text": "2. "}
     assert out[3:] == [None, None, None]
+
+
+def test_an_empty_meetings_list_offers_to_start_one():
+    """Source text: the box is painted by the app's own scope. L-general-12202: the sidebar's Meetings was
+    "No notes match your filter" on a new notebook, with no way to make one."""
+    assert '"No meetings yet"' in script_file_text("notes-lazy.js")
+    assert "meeting: () => openNewMeeting()" in script_file_text("navigation.js")
+    notes = (ROOT / "frontend/surfaces/notes.html").read_text(encoding="utf-8")
+    box = notes[notes.index('id="no-match-message"') :]
+    assert 'data-empty-action="meeting"' in box[: box.index("</div>")]

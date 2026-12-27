@@ -15,7 +15,6 @@ plural, opens that place; a note or an act that only mentions it follows.
 
 from __future__ import annotations
 
-import json
 import shutil
 import subprocess
 from pathlib import Path
