@@ -231,3 +231,13 @@ def test_a_set_of_finished_rows_is_looked_for_not_told(asked):
 @pytest.mark.parametrize("told", ["finished the reminders", "bought stamps", "I finished the accounts"])
 def test_a_deed_is_still_told(told):
     assert told_done.deeds(told), told
+
+
+@pytest.mark.parametrize("said", ["complete all overdue reminders", "complete the tax form", "I finished everything on my list", "done everything on the garden list"])
+def test_an_order_and_a_whole_list_are_not_one_job_told_as_done(said):
+    assert told_done.deeds(said) == []
+
+
+@pytest.mark.parametrize("said", ["the tax form is complete", "I completed the tax form", "completed the tax form"])
+def test_a_thing_completed_still_is(said):
+    assert len(told_done.deeds(said)) == 1
