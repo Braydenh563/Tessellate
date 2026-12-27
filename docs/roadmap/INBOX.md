@@ -206,6 +206,7 @@ with its owner named in the entry.
    13:51Z: "text pushes x close button down. issue across app but redesign may fix?" (a picture of the graph's card, its X halfway down a five-line title) (hub 25: the card fixed; the rest of the app is a LEDGER row, both looks)
    16:18Z: "after the design session is finished, merge everything and drive it green" (hub 25: the design at d4a3759fe4 and hub B's #427 at 5f5684841b are merged; every red check is fixed at its cause until #399 is green)
    16:19Z: "the design session is nearly finished so wait for it then once it is done, push everything and merge everything into pr 399. When my usage resets Ill begin a new pr, should I merge pr 399 after it goes green into main?" (hub 25: the push waits for the design session's last word; answered yes, once every check is green on the merged head; what is left goes into the new pull request)
+   17:05Z: "are you going to merge the othe rpr into 399?" (hub 25: yes, #427 is merged locally at 5f5684841b and lands with the push)
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
