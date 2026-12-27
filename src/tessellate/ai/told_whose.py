@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import open_jobs, promises_deeds, promises_read
+from tessellate.ai import open_jobs, promises_deeds
 
 #: "Beth's", "the kids'", "Tom's": the word before what is theirs. "Today's" and "this week's" name a day.
 _OWNED = re.compile(r"\b(?P<who>[\w-]+?)(?:['’]s|(?<=s)['’])(?= +(?!(?:off|on|been|got|not|cancell?ed|called)\b)[\w-])", re.I)

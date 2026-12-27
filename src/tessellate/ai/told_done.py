@@ -201,6 +201,11 @@ def split_question(text: str) -> tuple[str, str]:
 _INSTEAD = re.compile(r"[\s,]+(?:instead of|rather than|except(?: for)?|apart from|but not) [^.!;\n]*", re.I)
 
 
+def _is_told(s: str) -> bool:
+    """A sentence that tells: not one that asks, looks for a set, runs on or takes it back."""
+    return bool(s and not _ASKS.match(s) and not _DID_THEY.match(s) and not activity.GENERIC_DOING.match(s) and not _asks_for_a_set(s) and len(s.split()) <= _RUNS_ON and not _NOT_DONE.search(_GOES_ON.sub("", s)))
+
+
 def _told(text: str) -> list[str]:
     """The sentences that say something of the past, without what opens them. "Mark buy milk done" asks for the tick."""
     from tessellate.ai import task_acts
@@ -209,7 +214,7 @@ def _told(text: str) -> list[str]:
         return []
     kept = (_LEAD.sub("", piece.strip()) for s in re.split(SENTENCE_END + r"\s+|(?<=[;\n])\s*", _INSTEAD.sub("", plain_typing.spelled(text or ""))) for piece in _pieces(s))
     #: "Stuff done today" asks what was done, as `activity` reads it.
-    return [s for s in kept if s and not _ASKS.match(s) and not _DID_THEY.match(s) and not activity.GENERIC_DOING.match(s) and not _asks_for_a_set(s) and len(s.split()) <= _RUNS_ON and not _NOT_DONE.search(_GOES_ON.sub("", s))]
+    return [s for s in kept if _is_told(s)]
 
 
 def deeds(text: str) -> list[Deed]:
