@@ -69,6 +69,9 @@
     //: (row) => void: the fade and end arrows of a row that scrolls sideways. Null leaves the plain scroller.
     scrollRow: null,
     singleKeys: () => true,
+    //: { keep(text | null), take() => Promise<text | null> }: where the unsaved page waits, so a reload does not lose
+    //: it. Null keeps it in the window alone; a null `take` never opens on one.
+    hold: null,
     //: Called once the pad has agreed to close (nothing unsaved, or confirmed).
     close: null,
   };
@@ -371,6 +374,7 @@
   //: A whole note fits under the sketch: the field takes the lines it is given, up to the height in sketch-pad.css, then
   //: scrolls. A page that fills the window is fitted again to the room left.
   function growCaption() {
+    keepSoon();
     const { caption } = S.el;
     if (!caption) return;
     const was = caption.offsetHeight;
@@ -1521,9 +1525,55 @@
   //: control that does not apply is `aria-disabled` and its press says why).
   function setDirty(on) {
     S.dirty = on;
+    if (on) keepSoon();
+    else dropKept();
     if (!S.el.save) return;
     S.el.save.setAttribute("aria-disabled", String(!on));
     S.el.save.title = on ? S.host.saveTitle : "Draw something first";
+  }
+
+  // --- The page while it is not saved ------------------------------------------------------------------------------
+
+  //: Kept at a pause in the drawing and when the window is left, as the page's own text (sketch-file.js `pack`) with the
+  //: caption beside it: whole, since it never leaves this device. A picture is turned into text once.
+  const KEEP_AFTER = 700;
+  const asUrl = new WeakMap();
+  const urlOf = (canvas) => asUrl.get(canvas) || asUrl.set(canvas, canvas.toDataURL("image/png")).get(canvas);
+
+  function keepSoon() {
+    if (!S.host?.hold || !S.dirty) return;
+    clearTimeout(S.keeping);
+    S.keeping = setTimeout(keepNow, KEEP_AFTER);
+  }
+
+  function keepNow() {
+    clearTimeout(S.keeping);
+    S.keeping = 0;
+    if (!S.open || !S.dirty) return;
+    S.kept = true;
+    S.host.hold.keep(JSON.stringify({ page: ink.pack(S.doc, urlOf), caption: S.el.caption?.value || "" }));
+  }
+
+  function dropKept() {
+    clearTimeout(S.keeping);
+    S.keeping = 0;
+    if (S.kept) S.host.hold.keep(null);
+    S.kept = false;
+  }
+
+  //: The page a reload or a crash took away, put back as one step, so Undo gives the clean page. Marks made while it was
+  //: being read stay on top of it.
+  async function takeKept() {
+    const text = await S.host.hold.take();
+    const { page: packed, caption = "" } = text ? JSON.parse(text) : {};
+    const doc = packed && (await ink.unpack(packed, load));
+    if (!doc || !S.open) return;
+    S.kept = true;
+    change({ ...doc, ops: [...doc.ops, ...S.doc.ops] });
+    if (S.el.caption && !S.el.caption.value) S.el.caption.value = caption;
+    growCaption();
+    fit();
+    say("Your unsaved sketch is back. Undo gives a clean page.");
   }
 
   // --- Output ------------------------------------------------------------------------------------------------------
@@ -1638,6 +1688,7 @@
     if (S.el.caption) S.el.caption.value = options.caption || "";
     growCaption();
     if (options.image) openPicture(options.image);
+    else if (!options.caption && S.host.hold?.take) takeKept();
     S.el.viewport.focus({ preventScroll: true });
     fitChrome();
   }
@@ -1716,6 +1767,7 @@
   };
 
   document.addEventListener("keydown", onKey, true);
+  document.addEventListener("visibilitychange", () => document.hidden && S.keeping && keepNow());
   document.addEventListener("pointerdown", (e) => S.open && pop.outside(e), true);
   //: Copy, cut and paste belong to the pad while its page has the focus, never to a field in it.
   for (const [type, run] of [["copy", (e) => select.copy(e, false)], ["cut", (e) => select.copy(e, true)], ["paste", (e) => select.paste(e)]]) {

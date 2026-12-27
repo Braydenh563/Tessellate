@@ -136,7 +136,11 @@ const boxes = {}, posted = [];
 const $ = (id) => (boxes[id] ||= { value: "", textContent: "", classList: { add() {}, remove() {} } });
 const setLabel = () => {}, openForDesk = async () => true, refusedShut = async () => false, slot = {}, DESK_LOCKED = "";
 let draftNoteId = null, draftFromNote = null, draftSources = [], foldedThoughts = "";
-const apiJson = async (path, opts) => { posted.push(JSON.parse(opts.body).content); await new Promise((r) => setTimeout(r, 20)); return { id: 7, content: "x", content_hash: "h" }; };
+const apiJson = async (path, opts) => {
+  posted.push(JSON.parse(opts.body).content);
+  await new Promise((r) => setTimeout(r, 20));
+  return { id: 7, content: "x", content_hash: "h" };
+};
 const markDraftComposed = () => {}, clipText = (t) => t, notePreviewText = (t) => t, toast = () => {}, offerSaveUndo = () => {};
 const refreshEntries = async () => {}, flashEntry = () => {}, saveDraftLocally = () => ({ draft: $("draft-text").value });
 const setDesk = ({ draft = "", noteId = null } = {}) => { $("draft-text").value = draft; draftNoteId = noteId; };
@@ -149,5 +153,6 @@ def test_two_presses_file_one_note():
 
 
 def test_words_typed_while_the_save_is_away_stay_and_carry_that_note_on():
-    got = _save('$("draft-text").value = "a"; const p = saveDraftAsNote(); await 0; setTimeout(() => ($("draft-text").value = "a b"), 5); await p; return [posted, $("draft-text").value, draftNoteId];')
+    got = _save("""$("draft-text").value = "a"; const p = saveDraftAsNote();
+setTimeout(() => ($("draft-text").value = "a b"), 5); await p; return [posted, $("draft-text").value, draftNoteId];""")
     assert got == [["a"], "a b", 7]
