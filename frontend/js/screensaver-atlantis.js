@@ -118,11 +118,12 @@ float b = (at.x - edges.y) * edges.z + n;
     //: The round mosaics are kept clear: nothing stands or grows on one. `x` is a place on the plane `far`.
     const clear = (x, far, room) => { const own = (x - 800) / far + 800 - run.seal0 - EVERY / 2; return Math.abs(own - Math.round(own / EVERY)
       * EVERY) > room; };
+    const open = P.city.avenue.clear(run);
     //: One great building after another, each in the middle of its own lot, with a gap that shows what is behind.
     const row = T.row("great", { far: ROW, step: 1120, reach: 720, make: (roll, x, at, i) => { const name = of(at.kind, i);
-      return [put(roll, name, x + 560 + roll.near(110), GREAT[name] * roll.of(0.94, 1.05), ROW)]; } });
+      return [put(roll, name, x + 560 + roll.near(110), GREAT[name] * roll.of(0.94, 1.05), ROW)].filter((one) => open(one.x, ROW, one.w * 0.42 + 60)); } });
     const mid = T.row("mid", { far: MID, step: 520, reach: 420, make: (roll, x, at, i) => { const name = of(at.kind, i * 2 + 1); return roll() < 0.9
-      && !["ship", "head", "sphere"].includes(name) && [put(roll, name, x + 260 + roll.near(90), GREAT[name] * 0.56 * roll.of(0.86, 1.12), MID)]; } });
+      && !["ship", "head", "sphere"].includes(name) && [put(roll, name, x + 260 + roll.near(90), GREAT[name] * 0.56 * roll.of(0.86, 1.12), MID)].filter((one) => open(one.x, MID, one.w * 0.42 + 90)); } });
     const street = T.row("court", { far: STREET, step: 940, reach: 460, make: (roll, x, at) => roll() < 0.86
       && [put(roll, roll.pick(QUARTERS[at.kind].court), x + 300 + roll() * 340, 1, STREET)].filter((one) => clear(one.x, STREET,
         260 + ALL[one.name].size[0] * 0.4)).map((one) => put(roll, one.name, one.x, COURT[one.name] * roll.of(0.94, 1.06), STREET)) });
@@ -201,7 +202,7 @@ void main(){ float a = texture(mist, vec2(fract(along.x + uv.x * along.y), uv.y)
         { roll: r, colour: run.stone, moss: 0.6 }); P.fade(c, w, h, 12); }],
       ["tuft", 460, 150, (c, r, w, h) => { P.blades(c, w, (x) => h - 16 + 90 * (1 - P.inner(x, w, 0, 90)), {
         colour: r.pick([[96, 132, 84], [132, 124, 72], [128, 92, 96]]), roll: r, tall: 112, many: 0.9, lean: 0.24, wide: 3.6 }); P.fade(c, w, h, 24); }],
-      glass("weed"), glass("column"), glass("arch"), ...P.city.living(),
+      ...me.avenue.paint(), glass("weed"), glass("column"), glass("arch"), ...P.city.living(),
     ];
   }
   //: One ring of the great sphere, face on: bronze, with its marks; it is narrowed as it turns.
@@ -458,11 +459,15 @@ void main(){ float a = texture(mist, vec2(fract(along.x + uv.x * along.y), uv.y)
         events.above(stage, pic, t);
         street(stage, pic, size);
         hills(stage, pic, way.hills, footAt(FAR) - 372, 420, "town", OPTS.far, FAR);
+        me.avenue.hall(stage, pic);
         veil(stage, pic, FAR, footAt(FAR) - 40, 420, 0.4);
         shafts(stage, pic, t, false);
+        me.avenue.pairs(stage, pic, 0, 3);
         way.mid.each(midly);
         veil(stage, pic, MID, footAt(MID) - 60, 520, 0.28);
+        me.avenue.pairs(stage, pic, 3, 5);
         life.lantern(stage, pic, t, life.lanterns[0]);
+        me.avenue.pairs(stage, pic, 5, 6);
         life.shoaling(stage, t, false);
         shafts(stage, pic, t, true);
         way.row.each(greatly);
@@ -473,6 +478,7 @@ void main(){ float a = texture(mist, vec2(fract(along.x + uv.x * along.y), uv.y)
         life.flying(stage, pic);
         way.street.each(courtly);
         life.lantern(stage, pic, t, life.lanterns[1]);
+        me.avenue.pairs(stage, pic, 6, 7);
         events.shade(stage);
         lying(stage, pic);
         P.sea.school(kit, look, stage, life.passing[1], t);
@@ -513,6 +519,7 @@ void main(){ float a = texture(mist, vec2(fract(along.x + uv.x * along.y), uv.y)
     me.tower = () => { best = null; way.row.each(nearer); return best && s(best); };
     me.roof = () => { me.tower(); return best || { x: kit.cam.x * ROW + kit.size[0] / 2, foot: footAt(ROW), h: 600, w: 700 }; };
     me.wasAt = (x) => { const [a, b, z] = S.was; return z ? ease(0, -130, (x - a) * z) * ease(-130, 0, (x - b) * z) : 0; };
+    me.avenue = P.city.avenue.avenue(kit, me, footAt);
     me.life = P.city.life(kit, me);
     me.events = P.city.events(kit, me);
     return Object.assign(ways(kit, me), { life: me.life, events: me.events, paint: () => pictures(kit, me) }, moving(kit, me));

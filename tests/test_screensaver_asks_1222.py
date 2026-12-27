@@ -67,6 +67,13 @@ CHANGES = [
     ("make the screensaver window frost", {"scene": "frost"}),
     ("set the screensaver to ice ferns", {"scene": "frost"}),
     ("set the screensaver to underwater", {"scene": "deep"}),
+    ("set the screensaver to the lantern river", {"scene": "lanterns"}),
+    ("use floating lanterns as the screensaver", {"scene": "lanterns"}),
+    ("set the screensaver to the crystal cave", {"scene": "cave"}),
+    ("use glow worms as the screensaver", {"scene": "cave"}),
+    ("set the screensaver to floating islands", {"scene": "isles"}),
+    ("set the screensaver to hot air balloons", {"scene": "balloons"}),
+    ("set the screensaver to the old library", {"scene": "library"}),
 ]
 NOTES = ["what did i write about the screensaver", "find my screensaver note", "start a note about the screensaver", "remind me to turn the screensaver off tomorrow",
          "wait ten minutes", "add a task to choose a screensaver"]

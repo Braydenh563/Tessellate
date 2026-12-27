@@ -672,11 +672,14 @@ GAPS_META["ocr-correct"] = {"title": "Correct and keep what was read", "path": "
 
 
 def _scenes_said(**named: str) -> str:
-    """The scenes of these groups, a line each, from the page's one list of them."""
-    return "".join(
-        f"- {said}: {', '.join(scene['name'] for scene in screensaver_asks.SCENES.values() if scene['group'] == group)}.\n"
-        for group, said in named.items()
-    )
+    """The scenes of these groups, from the page's one list of them, a dozen to a line."""
+    lines = []
+    for group, said in named.items():
+        names = [scene["name"] for scene in screensaver_asks.SCENES.values() if scene["group"] == group]
+        lines.extend(
+            f"- {'And' if start else said}: {', '.join(names[start : start + 12])}.\n" for start in range(0, len(names), 12)
+        )
+    return "".join(lines)
 
 
 GAPS_TOPICS.append(
@@ -691,17 +694,17 @@ GAPS_TOPICS.append(
             "## Start and stop\n"
             "- Press {keys:screensaver}, or Start screensaver in the command palette or Find anything.\n"
             "- Right-click Lock in the top bar, use the App menu on a phone, or the lock screen's own button.\n"
-            "- In Chat, say start the lake screensaver, turn the screensaver off, make the screensaver wait ten minutes, change the screensaver every 10 minutes, or reset the screensaver.\n"
-            "- Any key, press, touch or move of the mouse ends it, and does nothing else.\n"
+            "- In Chat, say start the lake screensaver, make the screensaver wait ten minutes, or reset the screensaver.\n"
+            "- Any key, press or move of the mouse ends it, and does nothing else.\n"
             "## Choose the scene\n"
             "- Settings, Appearance, Screensaver has a card for each scene, with a live preview.\n"
             f"{_scenes_said(full='Full scenes', light='Light scenes, for a bright room')}"
             "- The companion you chose lives in the full scenes and has its own day there.\n"
-            "- Each start is another place: a wood, a sea floor, what a train passes, a quarter of Atlantis.\n"
+            "- Each start is another place: a wood, a sea floor, what a train passes, a quarter of Atlantis, a cave of another colour.\n"
             "- In Above the Earth it is day and night where it is now, and the moon has its real shape.\n"
             "## Make it yours\n- Each scene has its own choices: its hour, who is in it, its colours and how much moves.\n"
             "- Show or hide the time and the app's logo.\n- Shuffle shows the scenes you tick, another every 5 minutes until it dims. Change scene sets how often.\n"
-            "- Battery savers are a group of their own. With reduced motion every scene is still, and once it dims nothing moves.\n"
+            "- With reduced motion every scene is still, and once it dims nothing moves.\n"
             "## When it starts\n"
             "- Set how long it waits (1 to 60 minutes) and when it dims. Reset to default can be undone.\n"
             "- It may also start while the app is open and idle, and lock the app as it starts.\n"

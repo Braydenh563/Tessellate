@@ -1752,7 +1752,7 @@ function stopBgArt() {
 }
 
 // Which generative background to paint, persisted like the other appearance prefs (more variety of art).
-const BG_ART_STYLES = ["aurora", "constellation", "waves", "bubbles", "mesh", "microbes", "mycelium", "dusk", "ripples", "fireflies", "rain", "wander", "drift", "contours", "sand", "marble", "home", "lake", "night", "sky", "deep", "tiles", "meadow", "paper", "wash", "relief", "pond", "turning", "moon", "faces", "leaf", "windows", "year"];
+const BG_ART_STYLES = ["aurora", "constellation", "waves", "bubbles", "mesh", "microbes", "mycelium", "dusk", "ripples", "fireflies", "rain", "wander", "drift", "contours", "sand", "marble", "home", "lake", "night", "sky", "deep", "atlantis", "tiles", "meadow", "lanterns", "cave", "isles", "balloons", "library", "paper", "wash", "relief", "pond", "turning", "moon", "faces", "leaf", "windows", "year"];
 //: The scenes with no edge in them: glass over one has nothing to blur (css/glass-material-lazy.css).
 const BG_ART_SOFT = ["aurora", "drift", "dusk", "fireflies", "mesh", "waves"];
 // One source of truth for the chosen style: it once read a "bgArtStyle" key nothing writes (the picker saves "bg-style").

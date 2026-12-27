@@ -265,7 +265,7 @@
   };
   screensaverPlaces.marble = (kit) => {
     const { roll } = kit;
-    const dark = document.documentElement.dataset.mode === "dark";
+    const dark = screensaverPaint.darkly(kit);
     const look = TRAY[dark ? "dark" : "light"];
     const S = { from: 0, ink: Math.floor(roll() * look.inks.length), turn: 0 };
     const lay = () => art(kit, "marble", { hue: kit.rec.colours === "theme" ? hueOf(kit.tint([60, 80, 130])) + S.ink * 7 : look.inks[S.ink], dark, density: 1, fine: 0.8, turn: S.turn });

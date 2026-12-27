@@ -7,7 +7,6 @@
 // 1. **Changed from its default, said so.** A row whose control holds anything
 //    but its default carries `.setting-modified` (a bar at its edge) and a
 //    reset button; a pane with changed rows gets "Reset N" in its title bar.
-//    "Reset N" asks which of the page's sections go back, above one change.
 //    A reset sets the control and fires its own event, so the save is the one
 //    the control already makes: there is no second way to write a setting.
 // 2. **Where it is kept, said so.** A look setting the notebook does not keep
@@ -295,8 +294,7 @@
     }
     if (row.look) {
       //: A look setting with nothing stored is the theme's or the default.
-      //: A dial that a switch turns on (`by`): the switch stored on where the look starts it off.
-      if (row.by && prefs.get(row.by, null) === "on" && (themeValue(row.by) ?? APPEARANCE_DEFAULTS[row.by]) !== "on") return true;
+      if (row.by) return appearancePref(row.by) === "on";
       const stored = prefs.get(row.key, null);
       if (stored == null) return false;
       return row.ui !== undefined || !sameSettingValue(String(stored), String(lookBase(row)));
@@ -494,7 +492,7 @@
     const bar = pane.querySelector(":scope > .settings-pane-title, :scope > .dock");
     let button = pane.querySelector(".settings-reset-section");
     if (!bar) return;
-    if (!button && (changed.length || pane.id === "settings-appearance")) {
+    if (!button && changed.length) {
       button = document.createElement("button");
       button.type = "button";
       button.className = "ghost small settings-reset-section";
@@ -599,8 +597,6 @@
       const repaint = () => scheduleSettingRowsPaint(currentSettingsSection, [30, 500]);
       modal?.addEventListener("change", repaint);
       modal?.addEventListener("input", repaint);
-      document.addEventListener("appearance-changed", repaint);
-      document.addEventListener("screensaver-changed", repaint);
       modal?.addEventListener("click", (event) => {
         if (event.target.closest?.(".seg button")) repaint();
       });

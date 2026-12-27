@@ -88,6 +88,9 @@ body > .screensaver > .screensaver-view { transition-duration: calc(var(--ui-slo
 /* As a background (bg-art-scenes.js) it comes up, and grows fainter or stronger, by the strength read for the words. */
 .bg-art-layer { transition: opacity var(--ui-slow) var(--ease-out); }
 
+/* A light page through a picture is a mist over it, so there the picture covers more (`covers`, bg-art-scenes.js). */
+:root:not([data-mode="dark"]) .bg-art-layer { opacity: calc(1 - (1 - var(--bg-art-opacity, 0.9)) * (1 - var(--bg-art-opacity, 0.9))); }
+
 .screensaver-front { pointer-events: none; }
 
 .screensaver-light { position: absolute; width: 0; height: 0; }
@@ -432,11 +435,7 @@ div.screensaver-fades { position: absolute; inset: 0; }
 
 .screensaver-pick-card span { padding: 0 var(--space-1) var(--space-1); }
 
-[data-motion="reduced"] .screensaver-view,
-[data-motion="reduced"] .screensaver-fades,
-[data-motion="reduced"] .screensaver-saver,
-[data-motion="reduced"] .screensaver-shade,
-[data-motion="reduced"] .screensaver::after,
-[data-motion="reduced"] .screensaver-frame::after,
+[data-motion="reduced"] :is(.screensaver-view, .screensaver-fades, .screensaver-saver, .screensaver-shade),
+[data-motion="reduced"] :is(.screensaver, .screensaver-frame)::after,
 [data-motion="reduced"] .screensaver-hint,
 [data-motion="reduced"] .screensaver-exit { transition: none; }

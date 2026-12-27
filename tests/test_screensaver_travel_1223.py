@@ -28,13 +28,17 @@ ROOT = Path(__file__).resolve().parents[1]
 _LIST = (ROOT / "frontend" / "js" / "screensaver-list.js").read_text(encoding="utf-8")
 SCENES = {scene["id"]: scene for scene in json.loads(_LIST[_LIST.index("= [") + 2 : _LIST.rindex("]") + 1])}
 #: Drawn in browsers side by side, the slow ones apart.
-GROUPS = ("deep,sky,pond", "night,wash,relief", "home,pen,galaxy", "lake,tiles,train", "dusk,meadow,orbit", "rain,paper,marble", "atlantis")
+GROUPS = ("deep,sky,pond", "night,wash,relief", "home,pen,galaxy", "lake,tiles,train", "dusk,meadow,orbit", "rain,paper,marble", "atlantis", "lanterns,cave,library", "isles,balloons")
 #: The battery savers of screensaver-quiet.js, twelve minutes of each (tests/_screensaver_savers_live.js).
 SAVERS = "turning,moon,faces,leaf,windows,year,frost"
 DRAWN = tuple(name for group in GROUPS for name in group.split(","))
 #: What the light saver scenes and one's own pictures are is not drawn on the two stages.
-ENDLESS = ("deep", "night", "lake", "dusk", "meadow", "paper", "tiles", "atlantis")
+ENDLESS = ("deep", "night", "lake", "dusk", "meadow", "paper", "tiles", "atlantis", "lanterns", "cave", "isles", "balloons")
 BOUNDED = ("home", "rain", "train")
+#: Let go, and hanging from nothing: a paper lantern on the air or the water, a page that got out of its book.
+LOOSE = {"papers", "page"}
+#: Hangs from nothing either: it stands on the floor and rocks, so it is its foot that stays.
+ROCKS = {"rocker"}
 #: So far off that no walk moves them: only what is in the sky, and only behind all that stands on the ground.
 SKY = {"moon", "milky", "star", "glow", "disc", "cloud", "meteor", "tail", "streak"}
 
@@ -110,7 +114,10 @@ def test_what_is_nearer_goes_by_quicker(seen, name):
         slow = sorted({(call["name"], call["share"]) for call in calls if call["where"] == "front" and call["kind"] == "layer" and call["share"] < 0.99})
         assert not slow, f"{name}: in front of the ground, yet slower than it: {slow}"
         fast = max(fast, *(layer[1] for layer in layers))
-    assert fast > 0.98, f"{name}: nothing stands where the companion walks ({fast})"
+    if "who" in SCENES[name]["own"]:
+        assert fast > 0.98, f"{name}: nothing stands where the companion walks ({fast})"
+    else:  # nobody walks there; it still has to have a depth to look into
+        assert fast > 0.45, f"{name}: all of it is far away ({fast})"
 
 
 @pytest.mark.parametrize("name", ENDLESS + BOUNDED)
@@ -138,8 +145,10 @@ def test_each_start_is_another_place(seen, name):
 def test_what_hangs_turns_about_its_hook(seen, name):
     """The owner: the clock's "stick attached to the ball moving funkily at the top". Its top stays; it does not bend.
     A paper cloud's thread is slid along from above the picture, where its top is not seen."""
-    loose = [one for one in seen[name]["hangs"] if one["turn"] and (one["off"] > 0.6 and not one["above"] or one["bends"] > 0.01)]
+    loose = [one for one in seen[name]["hangs"] if one["name"] not in LOOSE | ROCKS and one["turn"] and (one["off"] > 0.6 and not one["above"] or one["bends"] > 0.01)]
     assert not loose, f"{name}: {loose}"
+    slid = [one for one in seen[name]["hangs"] if one["name"] in ROCKS and one["foot"] > 0.6]
+    assert not slid, f"{name}: rocks off the place it stands: {slid}"
 
 
 def test_the_clocks_pendulum_swings_a_little_and_is_one_piece(seen):

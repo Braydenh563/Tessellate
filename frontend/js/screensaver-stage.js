@@ -43,10 +43,18 @@ void main(){ vec4 c = texture(t, uv); float g = texture(noise, at * 0.0039 + vec
 
   //: The whole frame through a curve of 33 stops (`toned`). A light laid over what is behind (no cover of its own) is given
   //: some, so that it cannot add up past the curve's end either.
+  //: **On a light page (white stays white: the curve ends at 1) the light of a colour goes through it, not each channel**
+  //: (the owner, 2026-12-26: "I dont like the look of the backgrounds ... on the light theme"). Channel by channel, all that
+  //: was dark was lifted to one grey, and every place lay in a fog. The colour is kept, and deepened as its light is lifted,
+  //: as far as there is room. A colour is never darker than the grey of its own light, so the words keep what the curve
+  //: gave them. On a dark page that turns round (a pure blue or red is brighter than its grey): there each channel is held.
   const TONE_FS = `${HEAD}in vec2 uv; in vec2 at; out vec4 o; uniform sampler2D t; uniform float curve[33];
 float to(float v){ v = clamp(v, 0.0, 1.0) * 32.0; int i = int(min(v, 31.0)); return mix(curve[i], curve[i + 1], v - float(i)); }
 void main(){ vec4 c = texture(t, uv); float a = max(c.a, max(c.r, max(c.g, c.b))); if (a < 0.002) { o = vec4(0.0); return; }
-  vec3 v = c.rgb / a; o = vec4(vec3(to(v.r), to(v.g), to(v.b)) * a, a); }`;
+  vec3 v = c.rgb / a; if (curve[32] > 0.999) { float y = dot(v, vec3(0.2126, 0.7152, 0.0722)); float up = to(y); vec3 d = v - y;
+    float room = min((1.0 - up) / max(0.001, max(d.r, max(d.g, d.b))), up / max(0.001, -min(d.r, min(d.g, d.b)))); float rich = clamp(up / max(y, 0.01), 1.0, 1.7);
+    rich /= 1.0 + 1.1 * rich * max(max(abs(d.r), abs(d.g)), abs(d.b)); o = vec4((up + d * min(room, rich)) * a, a); return; }
+  o = vec4(vec3(to(v.r), to(v.g), to(v.b)) * a, a); }`;
 
   //: The sky, drawn small and drawn up: nothing in it is sharp but the sun, the moon and the stars, which are sprites.
   const SKY_FS = `${HEAD}in vec2 uv; in vec2 at; out vec4 o; uniform sampler2D noise; uniform vec3 top, mid, low, glow, cloudL, cloudD; uniform vec4 sun; uniform vec4 cloud; uniform vec4 aurora; uniform vec4 river; uniform float time; uniform vec2 view; uniform float line;

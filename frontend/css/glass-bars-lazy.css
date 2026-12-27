@@ -14,6 +14,11 @@
     background-color: color-mix(in srgb, white 6%, var(--card));
   }
 
+  /* The head of the dashboard is a pane like the cards under it: with the picture sharp behind its words it was not. */
+  &[data-bg-art="on"] .dash-head {
+    backdrop-filter: var(--glass-filter);
+  }
+
   /* The last is a folded sidebar opened by hover or focus: it floats over the page, so it is a pane too. */
   #tab-notes .notes-subtabs[data-scrolled="1"],
   .note-composer > .note-toolbar,

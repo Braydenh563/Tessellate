@@ -717,7 +717,6 @@
       );
     } catch {
       toast(voiceLine("failed", "reset those settings"), true, { action: ["Reload them", loadSamplingSettings] });
-      await loadSamplingSettings();
     }
     await loadSamplingSettings();
   }

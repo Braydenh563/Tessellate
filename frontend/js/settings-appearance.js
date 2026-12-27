@@ -722,6 +722,7 @@
     ["Style", ["bg-style"]],
     ["Shuffle backgrounds", ["bg-turn", "bg-mix", "bg-skip"]],
     ["Movement", ["bg-motion"]],
+    ["Lean with the mouse", ["bg-lean"]],
     ["Intensity", ["bg-intensity"]],
     ["Time of day", ["bg-hour"]],
     ["Weather", ["bg-sky"]],

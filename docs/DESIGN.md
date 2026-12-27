@@ -284,6 +284,8 @@ Glass belongs to the Classic looks and is off by default. A surface reads the sa
   lower edge), chosen (accent through the glass), disabled and the ring are each told apart.
 - A card that holds a sticky bar keeps its own glass on `::before`, since a blur inside a blurred box smears
   nothing. A dock at the top of a card is that card's head, never a box in it.
+- **Over a background in the light theme glass is bright:** white with the picture's colour in it, a lit edge all round,
+  fields and buttons (`--field-inset`, `--btn-fill`) lighter than the pane, never a grey patch, accent words a step deeper.
 
 ## Focus and hover
 

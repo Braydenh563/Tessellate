@@ -8,16 +8,16 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 1 | 0 | 0 | 7 | 1 |
-| chat | 0 | 28 | 4 | 1 | 21 | 32 |
+| graph | 0 | 4 | 0 | 0 | 7 | 4 |
+| chat | 0 | 32 | 4 | 1 | 21 | 36 |
 | whiteboard | 0 | 3 | 0 | 0 | 3 | 3 |
-| documents | 0 | 8 | 0 | 0 | 2 | 8 |
-| mindmap | 0 | 2 | 0 | 2 | 7 | 2 |
-| ui-modernisation | 0 | 16 | 3 | 1 | 23 | 19 |
+| documents | 0 | 10 | 0 | 0 | 2 | 10 |
+| mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
+| ui-modernisation | 0 | 18 | 3 | 0 | 23 | 21 |
 | timeline | 0 | 1 | 0 | 0 | 4 | 1 |
 | world-class | 0 | 7 | 3 | 0 | 19 | 10 |
-| general | 0 | 48 | 7 | 0 | 21 | 55 |
-| all | 0 | 114 | 17 | 4 | 107 | 131 |
+| general | 0 | 49 | 7 | 0 | 21 | 56 |
+| all | 0 | 126 | 17 | 1 | 107 | 143 |
 
 ## Dispatch
 
@@ -488,5 +488,6 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-documents-8504** `documents` open, L: A citation style of one's own: add a CSL style file, and APA 6 ready beside APA 7, each style named with its edition. From owner, 2026-12-26. Evidence: INBOX 1999: cite-engine.js holds five styles written by hand (APA by the 7th edition rules, Harvard, MLA, Chicago, numbers); none can be added. CSL is the open format thousands of styles come in; APA 6 is one
 - [ ] **L-documents-8505** `documents` open, L: Word's References tab and Styles, whole: one place for contents, footnotes, sources, captions, lists of figures and tables, cross-references and an index, and a styles gallery, all kept in a Word export. From owner, 2026-12-26. Evidence: INBOX 1999: contents list, footnotes, Cite a source in five styles and the reference list exist; a search of documents-*.js and the Guide finds no list of figures, no source manager, no cross-reference to a figure or heading, no gallery of paragraph styles
 - [ ] **L-ui-modernisation-9650** `ui-modernisation` open, S: Back to top covers a card's words at 1280, and the first theme toast covers a card on a phone. From roam-1226-blind-tester. Evidence: 44x44 at 924,687 at 1280x800; toast 370x109 at 390
+- [ ] **L-ui-modernisation-9009** `ui-modernisation` open, S: Measure the dashboard head's blur over a moving background on a real graphics card, and drop it where it costs a frame. From owner 2026-12-26, w-backgrounds. Evidence: glass-bars-lazy.css .dash-head backdrop-filter; only software GL was available
 - [ ] **L-graph-8502** `graph` open, S: Every layout's Fit keeps clear of the zoom buttons, measured in every layout and at every width. From owner, 2026-12-26. Evidence: INBOX 1999, picture: the zoom buttons cover the last treemap box
 - [ ] **L-graph-8503** `graph` open, M: Matrix is easy to read: every row named, the row and column under the pointer lit, cells that say what they are. From owner, 2026-12-26. Evidence: INBOX 1999, picture: every second row has no name, no line leads from a name to its cell, links are hollow squares, dots mark the diagonal

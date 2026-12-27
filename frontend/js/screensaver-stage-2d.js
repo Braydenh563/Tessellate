@@ -4,6 +4,7 @@
 (() => {
   const { css, mix, clamp, glow, cloth } = screensaverPaint;
   const LIGHT_S = 20;
+  const LIT_MOST = 5; // one picture is seen at a few depths, and each is a canvas of its own
   const byte = (c) => c.map((v) => v * 255);
 
   class FlatStage {
@@ -78,8 +79,16 @@
       ctx.restore();
     }
     //: The layer in this hour's light, on a canvas of its own no wider than it is seen.
+    //: One for each haze it is seen through: a balloon near by had the haze of the farthest one of its kind.
     litLayer(picture, fog, own, dim) {
-      const have = picture.lit;
+      picture.lit ||= new Map();
+      const key = [...fog, own, dim].map((v) => Math.round(v * 12)).join();
+      if (!picture.lit.has(key) && picture.lit.size >= LIT_MOST) {
+        const [old, spare] = [...picture.lit].reduce((a, b) => (b[1].at < a[1].at ? b : a));
+        picture.lit.delete(old);
+        picture.lit.set(key, { canvas: spare.canvas, at: Infinity });
+      }
+      const have = picture.lit.get(key);
       if (have && this.time - have.at < LIGHT_S && this.time >= have.at) return have.canvas;
       const { canvas } = have || cloth(picture.width, picture.height);
       const ctx = canvas.getContext("2d");
@@ -105,7 +114,7 @@
         ctx.globalCompositeOperation = "destination-in";
         ctx.drawImage(picture.source, 0, 0);
       }
-      picture.lit = { canvas, at: this.time };
+      picture.lit.set(key, { canvas, at: this.time });
       return canvas;
     }
     layer(picture, box, { fog = [0, 0, 1], own = 0, alpha = 1, dim = 1, sway = null, flip = 0 } = {}) {
