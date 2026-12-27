@@ -49,6 +49,11 @@ _MD_TABLE_PIPE = re.compile(r"\|")
 _MD_LOOSE_MARKER = re.compile(r"\*\*|(?<!\w)__|__(?!\w)|~~|(?<!\w)\*(?=\w)|(?<=\w)\*(?!\w)")
 
 
+#: Obsidian's block marks: ` ^drain` ends the block it names, and `[[Site visit#^drain]]` points at it (`stripBlockIds`,
+#: shell-reminders.js). An address, never words; a bare number is left ("x ^2"). An embed keeps the note's name alone.
+_MD_BLOCK_ID = re.compile(r"(?:^|(?<=[ \t]))\^(?=\d*[A-Za-z])[A-Za-z0-9-]{2,32}[ \t]*$", re.MULTILINE)
+_MD_BLOCK_REF = re.compile(r"!?(\[\[[^\]\n|#]{1,300})#\^[A-Za-z0-9-]{1,32}(?=[|\]])")
+
 #: What only looks like markdown: code, a fence's (``` or ~~~, closed or not) or a span's, and a star between
 #: spaces ("2 * 3 * 4"). Its markers are held as lone surrogates while the rest is read, so `__init__` and
 #: `# a[0]` are quoted as written. No stored text can hold one (it is not UTF-8), so no real character is taken.
@@ -58,7 +63,7 @@ _MD_CODE = re.compile(
     r"(?P<close>[ \t]*(?P=mark)[^\n]*)?|`[^`\n]+`|(?<=[^\s*] )\*{1,2}(?= [^\s*])",
     re.MULTILINE,
 )
-_HELD = "*_~|#[]()-+>."
+_HELD = "*_~|#[]()-+>.^"
 _HOLD = {ord(mark): 0xDC00 + ord(mark) for mark in _HELD}
 _LET_GO = {held: mark for mark, held in _HOLD.items()}
 
@@ -74,6 +79,7 @@ def plain_line(text: str) -> str:
     """`text` with its markdown read rather than shown, on one line."""
     text = _MD_CODE.sub(_hold, text)
     text = _MD_FENCE.sub("", _MD_TABLE_RULE.sub("", text))
+    text = _MD_BLOCK_REF.sub(r"\1", _MD_BLOCK_ID.sub("", text))
     # Each line's own heading, quote or list marker goes as its kind is read,
     # and the blocks stay apart (`join_blocks`, INBOX 464): "oat milk · eggs",
     # not "oat milk eggs".

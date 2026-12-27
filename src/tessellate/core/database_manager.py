@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import importlib
 import logging
+import mimetypes
 import os
 import sqlite3
 import sys
@@ -346,6 +347,7 @@ class DatabaseManager(IndexesMixin):
         if not stamped:
             self._stamp_schema()
         self._backfill_inherited_workspaces()
+        self._name_file_types()
         self._drop_orphan_links()
         self._ensure_fts5()
         self._ensure_indexes()
@@ -597,6 +599,15 @@ class DatabaseManager(IndexesMixin):
                     f'   AND EXISTS (SELECT 1 FROM "{parent}" p WHERE p.id = "{table}".{fk}'
                     f"              AND p.workspace_id <> 'default')"
                 )
+
+    def _name_file_types(self) -> None:
+        """Files imported before 2026-12-27 were kept with no type, so an imported picture was never treated as one: not
+        drawn in its note, not read, not captioned. The name says it; the stored one, as a private file's own is sealed."""
+        with self.engine.begin() as connection:
+            rows = connection.exec_driver_sql("SELECT id, stored_name FROM attachments WHERE mime = 'application/octet-stream'").all()
+            typed = [(mime, row_id) for row_id, name in rows if (mime := mimetypes.guess_type(name)[0]) and mime != "application/octet-stream"]
+            if typed:
+                connection.exec_driver_sql("UPDATE attachments SET mime = ? WHERE id = ?", typed)
 
     def _drop_orphan_links(self) -> None:
         """Remove link rows whose source or target note no longer exists.

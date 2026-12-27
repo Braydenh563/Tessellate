@@ -23,8 +23,8 @@ def test_a_clamped_card_collapses_its_blank_lines_and_an_open_one_does_not():
     draw = draw[: draw.index("noteRowGlance(content, li, entry); };") + len("noteRowGlance(content, li, entry); };")]
     stands = """let clamped = true; const drawn = [];
       const body = "a\\n\\n \\t\\n\\nb\\nc", entry = { id: 1 }, li = {}, content = { classList: { contains: () => clamped } };
-      const renderNoteInline = {}, renderNoteText = (box, text) => drawn.push(text),
-        searchHighlightTerms = () => [], footnoteMarks = (t) => t, noteRowGlance = () => {};"""
+      const noteCardText = (box, text) => drawn.push(text),
+        searchHighlightTerms = () => [], noteRowGlance = () => {};"""
     assert run(f"{fold}\n{draw}", stands, "fillContent(); clamped = false; fillContent(); return drawn;") == ["a\nb\nc", "a\n\n \t\n\nb\nc"]
 
 

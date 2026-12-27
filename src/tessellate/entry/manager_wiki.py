@@ -75,10 +75,13 @@ def vault_matches(session: Session, wanted: str, deleted: bool = False) -> list[
         )
         .order_by(*SCREEN_ORDER)
     ).all()
-    return [
-        entry for entry in found
-        if (entry.source_path or "").rsplit("/", 1)[-1].lower().removesuffix(".md").removesuffix(".markdown") == wanted
-    ]
+    return [entry for entry in found if _file_named(entry.source_path or "", wanted)]
+
+
+def _file_named(path: str, wanted: str) -> bool:
+    """By the file's name, or by its folder too: `[[Reading/Lighting]]`, as Obsidian writes when two files share one."""
+    stem = re.sub(r"^[a-z]+:|\.(?:md|markdown)$", "", path.lower())
+    return stem.rsplit("/", 1)[-1] == wanted or ("/" in wanted and f"/{stem}".endswith(f"/{wanted}"))
 
 
 #: `[[board:12|Plan]]` or `[[map:12|Plan]]`, what the board picker writes (`BOARD_REF_PATTERN`, notes-list.js): one
@@ -102,7 +105,7 @@ def find_by_wiki_name(session: Session, name: str, deleted: bool = False) -> Ent
     exact opening beats a partial one, a board answers its exact name only, and
     among equals the first in `SCREEN_ORDER` wins.
     """
-    wanted = wiki_target(name).lower()
+    wanted = wiki_target(name).lower().removesuffix(".canvas")  # Obsidian names a canvas, a board here, by its file
     if not wanted:
         return None
     if board := _BOARD_REF.fullmatch(wanted):

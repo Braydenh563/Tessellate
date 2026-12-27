@@ -321,6 +321,30 @@ function swapNoteRows(...ids) {
   return true;
 }
 
+//: The file on this note that `[[name]]` or `![[name]]` names, drawn in place or as a link, or null. A folder or a page
+//: around the name (`files/plan.pdf#page=2`) is not the name.
+function noteFileElement(name, shown) {
+  const wanted = String(wikiLinkTarget(name)).split("#")[0].split("/").pop().trim().toLowerCase();
+  const file = wanted && renderNoteInline.files?.find((f) => f.filename.toLowerCase() === wanted);
+  if (!file) return null;
+  if (!shown) {
+    const link = document.createElement("button");
+    link.type = "button";
+    link.className = "wiki-link wiki-file";
+    link.textContent = wikiLinkLabel(name);
+    link.title = `Open “${file.filename}”`;
+    link.addEventListener("click", (event) => {
+      event.stopPropagation();
+      attachmentAction("open", { name: file.filename, url: `/files/${file.id}`, size: file.size }, link);
+    });
+    return link;
+  }
+  if (!file.is_image) return fileCard(file.filename, `/files/${file.id}`, file.size);
+  const img = Object.assign(document.createElement("img"), { className: "entry-inline-image", alt: file.filename });
+  attachmentObjectUrl(file).then((src) => (img.src = src), () => img.replaceWith(file.filename));
+  return img;
+}
+
 // The inline half: [[wiki links]], emphasis, and search-term highlighting.
 // Appends to `parent`; does not clear it.
 function renderNoteInline(element, text, terms) {
@@ -328,20 +352,17 @@ function renderNoteInline(element, text, terms) {
   for (const match of text.matchAll(wikiLinks.pattern)) {
     const name = match[1].trim();
     //: `![[cell.png]]` names a file on this note: drawn in place, not offered as a note to create (L-general-4630).
-    const wanted = text[match.index - 1] === "!" && name.split("|")[0].trim().toLowerCase();
-    const file = wanted && renderNoteInline.files?.find((f) => f.filename.toLowerCase() === wanted);
-    const upTo = match.index - (file ? 1 : 0);
+    //: `[[quotes.csv]]` names one too, and opens it. Any other `![[name]]` is a note or a board, drawn in place.
+    const shown = text[match.index - 1] === "!";
+    const drawn = noteFileElement(name, shown) || (shown && mdEmbedElement(name, 0));
+    const upTo = match.index - (shown ? 1 : 0);
     if (upTo > cursor) {
       const span = document.createElement("span");
       renderInlineMarkdown(span, text.slice(cursor, upTo), terms);
       element.appendChild(span);
     }
-    if (file) {
-      if (!file.is_image) element.appendChild(fileCard(file.filename, `/files/${file.id}`, file.size));
-      else {
-        const img = element.appendChild(Object.assign(document.createElement("img"), { className: "entry-inline-image", alt: file.filename }));
-        attachmentObjectUrl(file).then((src) => (img.src = src), () => img.replaceWith(file.filename));
-      }
+    if (drawn) {
+      element.appendChild(drawn);
       cursor = match.index + match[0].length;
       continue;
     }
@@ -369,7 +390,7 @@ function renderNoteInline(element, text, terms) {
     link.dataset.wiki = name;
     const label = wikiLinkLabel(name);
     link.textContent = label;
-    link.title = mapTarget?.kind === "person" ? `Open ${label}` : `Go to the note starting “${label}”`;
+    link.title = mapTarget?.kind === "person" ? `Open ${label}` : `Go to the note starting “${wikiLinkShown(wikiLinkTarget(name))}”`;
     const follow = (event) => {
       event.stopPropagation();
       const target = resolveWikiTarget(name);

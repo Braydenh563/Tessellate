@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- **New: an Obsidian vault comes in whole.** A note is called what its file is called, a canvas becomes a board with its notes, words, pictures and arrows in place, a spreadsheet a note links to is on that note, and files no note shows go to the Library (a switch in the preview leaves them). Whatever cannot come in is named with why, and Undo takes all of it out again.
+- Notes: a daily note no longer lists its own day as a date it points at.
+- Notes: a picture brought by an import is a picture. It was kept with no type, so it showed as a file card and was never read; the ones already here are put right at the next start.
+- Notes: `![[plan.png]]` on a line of its own shows the picture, `[[quotes.csv]]` opens the file, `![[Note#Heading]]` and `![[Note#^block]]` show that part only, and `^block` marks are not shown as words. A note card on a board starts with the heading, not the property block.
 - Capture: a reminder made from the chip before the note is saved belongs to that note, and the chip answers the first press. A repeat just ticked is no longer offered again for the day done.
 - **New: change the day in a note and its reminder moves with it.** The message names the new time and offers Keep the old time. The note editor no longer offers a reminder the note already has.
 - Reminders: the calendar rings the days your notes name and lists them in the day's panel, and a reminder for one day of a note no longer hides its other days. On a phone each row's facts sit under its title, clear of the button.

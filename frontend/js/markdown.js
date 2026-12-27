@@ -668,6 +668,8 @@ function mdEmbedElement(name, depth) {
   const ref = boardEmbedRef(name);
   const named = ref ? null : resolveWikiTarget(name);
   if (ref) return boardEmbedElement(ref);
+  const file = noteFileElement(name, true); // `![[plan.png]]` on a line of its own
+  if (file) return file;
   if (named && named.kind === "board") {
     return boardEmbedElement({
       id: named.entry.id,
@@ -684,19 +686,35 @@ function mdEmbedElement(name, depth) {
   const marker = document.createElement("i");
   marker.className = "ph ph-paperclip";
   marker.setAttribute("aria-hidden", "true");
-  head.append(marker, document.createTextNode(` Embedded: ${name}`));
+  //: The note it came from is one press away; anything else is only named.
+  if (named?.kind === "note") renderNoteInline(head.appendChild(marker).parentElement, ` [[${name}]]`, []);
+  else head.append(marker, document.createTextNode(` Embedded: ${name}`));
   box.appendChild(head);
 
   const body = document.createElement("div");
   body.className = "note-embed-body";
   const target = named;
+  depth = Math.max(depth, mdEmbedElement.depth || 0); // an embed inside a sentence is drawn by `wikiLinks.layer`, which knows no depth
   if (depth >= MD_MAX_DEPTH) {
     // A embeds B embeds A. The cap is what stops that hanging the tab, and
     // saying so beats rendering nothing and looking like a bug.
     body.textContent = "…(embedded too deep to show)";
   } else if (target && target.kind === "note") {
-    renderMarkdown(body, target.entry.content || "", depth + 1);
-    wikiLinks.layer?.(body);
+    const draw = (content) => {
+      const part = noteSection(content, target.heading);
+      const outer = mdEmbedElement.depth;
+      mdEmbedElement.depth = depth + 1;
+      try {
+        renderMarkdown(body, part ?? "", depth + 1);
+        wikiLinks.layer?.(body);
+      } finally {
+        mdEmbedElement.depth = outer;
+      }
+      if (part === null) body.textContent = "That part is not in the note any more.";
+    };
+    //: A clipped row holds the first 300 characters: the block may be past them.
+    if (!target.entry.content_truncated) draw(target.entry.content || "");
+    else fullEntry(target.entry.id).then((whole) => draw(whole.content || ""), () => draw(target.entry.content || ""));
   } else if (target && target.kind === "document") {
     // Documents have no content in the list payload (routes_documents._summary),
     // so this is a way in rather than an inline copy. See renderMarkdown's own

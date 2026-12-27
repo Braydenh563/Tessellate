@@ -858,7 +858,7 @@ function wikiLinkShown(name) {
   const text = String(name ?? "");
   if (boardEmbedRef(text)) return text;
   const bar = text.indexOf("|");
-  if (bar === -1) return text;
+  if (bar === -1) return text.replace(/(.)#\^[A-Za-z0-9-]+$/, "$1"); // a block's address is not words
   return text.slice(bar + 1).trim() || text.slice(0, bar).trim();
 }
 
@@ -889,13 +889,54 @@ function stripFrontmatter(text) {
   return source;
 }
 
+//: A ` ^drain` at the end of a line is an address (`[[Site visit#^drain]]` points at it), never words. A bare number is left
+//: ("x ^2"), and so is a fence, where it is code. The server's twin is `plain_line._MD_BLOCK_ID`.
+function stripBlockIds(text) {
+  const source = String(text ?? "");
+  if (!source.includes("^")) return source;
+  let fenced = false;
+  return source.split("\n").map((line) => {
+    if (/^\s*(?:```|~~~)/.test(line)) fenced = !fenced;
+    return fenced ? line : line.replace(/(^|[ \t])\^(?=[A-Za-z0-9-]{2,32}[ \t]*$)(?=\d*[A-Za-z])[A-Za-z0-9-]+[ \t]*$/, "");
+  }).join("\n");
+}
+
+//: The part of a note a link's `#` names: `^id` its one block (a list item is a block), a heading its section, "" all of it.
+//: Null when the note has no such part.
+function noteSection(text, part = "") {
+  const words = stripFrontmatter(text);
+  if (!part) return stripBlockIds(words);
+  const lines = words.split("\n");
+  const level = (line) => /^(#{1,6})\s/.exec(line)?.[1].length || 0;
+  if (part.startsWith("^")) {
+    const at = lines.findIndex((line) => line.trimEnd().endsWith(` ${part}`) || line.trim() === part);
+    if (at < 0) return null;
+    //: An id on a line of its own names what stands above it (a list, a table).
+    let end = at;
+    if (lines[at].trim() === part) {
+      while (end > 0 && !lines[end - 1].trim()) end -= 1;
+      end -= 1;
+    }
+    let from = end;
+    const own = lines[at].trim() !== part && /^\s*(?:[-*+]|\d+[.)])\s/.test(lines[at]);
+    while (!own && from > 0 && lines[from - 1].trim() && !level(lines[from - 1])) from -= 1;
+    return stripBlockIds(lines.slice(Math.max(0, from), end + 1).join("\n"));
+  }
+  const wanted = part.split("#").pop().trim().toLowerCase();
+  const at = lines.findIndex((line) => level(line) && line.replace(/^#+\s+/, "").trim().toLowerCase() === wanted);
+  if (at < 0) return null;
+  const next = lines.findIndex((line, i) => i > at && level(line) && level(line) <= level(lines[at]));
+  return stripBlockIds(lines.slice(at, next < 0 ? undefined : next).join("\n").trim());
+}
+
 //: What a one-line preview cannot draw (audit 1031 N38): a fence's own line,
 //: a block formula, a table's divider row and its pipes, a task's box. One pass for both
 //: preview helpers (`notePreviewText` here, `stripMarkdownPreview` in
 //: navigation.js), so a table reads "a · b" in the timeline, the rail, the
 //: dashboard and chat alike, and never as "| a | b | |---|---|".
 function previewBlocks(text) {
-  return String(text || "")
+  return stripBlockIds(text || "")
+    .replace(/!?(\[\[[^\]\n|#]+)#\^[A-Za-z0-9-]+(?=[|\]])/g, "$1")
     .replace(/^(```|~~~)[^\n]*\n([\s\S]*?)(?:\n\1[^\n]*|(?![\s\S]))/gm, "$2")
     .replace(/\$\$[\s\S]*?\$\$/g, "formula")
     .replace(/^([ \t]*(?:[-*+]|\d+[.)])[ \t]+)\[[ xX]\][ \t]+/gm, "$1")

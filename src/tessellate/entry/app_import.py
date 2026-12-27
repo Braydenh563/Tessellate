@@ -39,7 +39,7 @@ from __future__ import annotations
 
 import importlib
 from tessellate.core import clock
-from tessellate.entry import folder_files, import_files, provenance
+from tessellate.entry import folder_files, import_files, properties, provenance, vault_import
 from tessellate.entry.import_folders import folders_of, kept_folder
 import hashlib
 import io
@@ -278,11 +278,10 @@ def read_obsidian(files: list[tuple[str, bytes]], parse_frontmatter) -> ReadResu
     passed in so a vault reads exactly as the existing Import markdown reads
     it, front matter properties kept in the text included."""
     result = ReadResult()
+    files = [(name, data) for name, data in files if "/." not in f"/{name}"]  # .obsidian/, .trash/
     folders = folders_of([name for name, _ in files])
+    boards = vault_import.canvases(files, result.skipped)
     for name, data in files:
-        parts = name.split("/")
-        if any(p.startswith(".") for p in parts):  # .obsidian/, .trash/
-            continue
         if not name.lower().endswith(NOTE_SUFFIXES):
             continue
         text = _text(data)
@@ -297,8 +296,8 @@ def read_obsidian(files: list[tuple[str, bytes]], parse_frontmatter) -> ReadResu
         result.notes.append(
             Imported(
                 key=name,
-                title=posixpath.splitext(parts[-1])[0],
-                body=body.strip(),
+                title=(stem := posixpath.splitext(posixpath.basename(name))[0]),
+                body=vault_import.titled(stem, body),
                 tags=list(tags) if isinstance(tags, list) else [str(tags)],
                 category=meta.get("category") or None,
                 hint=folders.get(name),
@@ -307,8 +306,27 @@ def read_obsidian(files: list[tuple[str, bytes]], parse_frontmatter) -> ReadResu
                 record={"is_private": True} if meta.get("private") else None,
             )
         )
-    _attach_referenced(result.notes, files)
+    result.extra = _vault_rest(files, result.notes, boards)
     return result
+
+
+def _vault_rest(files: list[tuple[str, bytes]], notes: list[Imported], boards: list[dict]) -> dict:
+    """What `api/vault_whole.py` writes once the notes are in; the files a note names are attached here."""
+    used = _attach_referenced(notes, files)
+    return {"boards": boards, "loose": _loose(files, used, boards), "files": {name: data for name, data in files if _is_file(name)},
+            "pages": [note.key for note in notes]}
+
+
+def _is_file(name: str) -> bool:
+    """A file of the vault that is neither a page nor a canvas."""
+    return not name.lower().endswith((*NOTE_SUFFIXES, vault_import.CANVAS))
+
+
+def _loose(files: list[tuple[str, bytes]], used: set[str], boards: list[dict]) -> list[tuple[str, bytes]]:
+    """The files no page and no canvas shows: the Library's, or said in the report (`api/vault_whole.py`)."""
+    names = vault_import.index([name for name, _ in files])
+    shown = {vault_import.find(shape["words"], names) for board in boards for shape in board["shapes"] if shape["kind"] == "file"}
+    return [(name, data) for name, data in files if _is_file(name) and name not in used and name not in shown]
 
 
 # --- attachments (L-general-716) ------------------------------------------------
@@ -327,24 +345,27 @@ def _targets(text: str) -> list[str]:
     return out
 
 
-def _attach_referenced(notes: list[Imported], files: list[tuple[str, bytes]]) -> None:
-    """Every non-text file a note's text points at, found in the same upload.
+def _attach_referenced(notes: list[Imported], files: list[tuple[str, bytes]]) -> set[str]:
+    """Every non-text file a note's text points at, found in the same upload. The names of those found.
 
     Looked up relative to the note, then from the root, then (an Obsidian embed
     names only the file) by its file name."""
     by_path = dict(files)
-    by_base: dict[str, bytes] = {}
-    for name, data in files:
-        if not name.lower().endswith(NOTE_SUFFIXES + _HTML_SUFFIXES + (".csv", ".enex", ".zip")):
-            by_base.setdefault(posixpath.basename(name).lower(), data)
+    by_base: dict[str, str] = {}
+    used: set[str] = set()
+    for name in by_path:
+        if not name.lower().endswith(NOTE_SUFFIXES + _HTML_SUFFIXES + (".enex", ".zip")):
+            by_base.setdefault(posixpath.basename(name).lower(), name)
     for note in notes:
         text = _text(by_path.get(note.path) or b"")
         folder = posixpath.dirname(note.path)
         for target in _targets(text or ""):
-            found = by_path.get(posixpath.normpath(posixpath.join(folder, target))) or by_path.get(target)
-            found = found or by_base.get(posixpath.basename(target).lower())
-            if found is not None:
-                _attach(note, posixpath.basename(target), found)
+            beside = posixpath.normpath(posixpath.join(folder, target))
+            found = next((path for path in (beside, target) if path in by_path), None) or by_base.get(posixpath.basename(target).lower())
+            if found is not None and found != note.path and not found.lower().endswith(vault_import.CANVAS):
+                used.add(found)
+                _attach(note, posixpath.basename(target), by_path[found])
+    return used
 
 
 # --- Evernote -----------------------------------------------------------------
@@ -482,7 +503,7 @@ def read(source: str, files: list[tuple[str, "bytes | BinaryIO"]], parse_frontma
 
 
 #: Read whole by the readers of a vault or a folder of notes; every other file there is one a note keeps.
-_READ_WHOLE = NOTE_SUFFIXES + _HTML_SUFFIXES + (".csv", ".zip")
+_READ_WHOLE = NOTE_SUFFIXES + _HTML_SUFFIXES + (".csv", ".zip", vault_import.CANVAS)
 #: The exports whose files wait on disk: the rest are one file read whole.
 WAIT_ON_DISK = ("memorymap", "notion", "obsidian", "apple", "keep")
 
@@ -707,8 +728,9 @@ def preview(session, source: str, notes: list[Imported], limit: int = PREVIEW_LI
     rows = []
     for note in shown:
         here = existing.get(source_key(source, note.key))
-        first, _, rest = note.body.partition("\n")
-        words = rest if first.strip().lstrip("#").strip().casefold() == note.title.casefold() else note.body
+        body = properties.strip(note.body).strip()
+        first, _, rest = body.partition("\n")
+        words = rest if first.strip().lstrip("#").strip().casefold() == note.title.casefold() else body
         rows.append({
             "key": note.key,
             "title": note.title or "Untitled",

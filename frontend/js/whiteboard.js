@@ -951,7 +951,7 @@ renderWhiteboard.parts.wbBuildCard = function wbBuildCard(d, entriesById) {
     card.append("img").attr("class", "wb-card-thumb").attr("src", thumbSrc).attr("alt", "").attr("loading", "lazy");
   }
   const contentEl = card.append("div").attr("class", "wb-card-content").node();
-  const text = entry.content || entry.preview || "";
+  const text = stripFrontmatter(entry.content) || entry.preview || "";
   if (!text) {
     // The thumbnail or the files ARE the content here: "Empty note" beside them would read as a bug.
     if (!renderWbLibrary.cardFiles(this, entry) && !thumbSrc) contentEl.textContent = "Empty note";
@@ -963,7 +963,7 @@ renderWhiteboard.parts.wbBuildCard = function wbBuildCard(d, entriesById) {
   if (entry.content_truncated) fullEntry(entry.id).then((whole) => {
     if (!contentEl.isConnected || contentEl.querySelector("textarea")) return;
     contentEl.replaceChildren();
-    draw(whole.content);
+    draw(stripFrontmatter(whole.content));
     wbScheduleCardClampSync();
   }, () => {});
   //: **Whether a note needs a "Show more" is a question about the box, not
