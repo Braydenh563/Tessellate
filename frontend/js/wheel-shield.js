@@ -31,7 +31,7 @@
     if (event.ctrlKey || event.buttons) return;
     shield.wheeled = performance.now(); //: heard, not turned: on a busy page the two are a frame or more apart
     if (shield.host) rest();
-  }, quiet);
+  }, { capture: true, passive: true });
 
   document.addEventListener("scroll", (event) => {
     if (!shield.host) {

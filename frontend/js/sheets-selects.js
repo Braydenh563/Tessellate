@@ -863,6 +863,14 @@ kebabMenu.fill = (wrap, items, ariaLabel, anchor = null) => {
   return wrap;
 };
 
+//: The same ⋯ for a long list's rows: its menu is built by its first press, and `rowMenu` holds the rows for a
+//: right-click and F2 before that. 212 reminders built 2,900 menu rows to draw a list nobody had opened one in.
+kebabMenu.late = (items, ariaLabel) => {
+  const wrap = Object.assign(kebabMenu(null, ariaLabel), { rowMenu: { items, ariaLabel } });
+  wrap.firstElementChild.addEventListener("click", () => kebabMenu.fill(wrap, items, ariaLabel).press(), { once: true });
+  return wrap;
+};
+
 //: **A formatting-toolbar menu has to stay inside its panel**, and until this
 //: ran it did not.
 //:
@@ -1154,8 +1162,7 @@ function relativeTime(iso) {
   const weeks = Math.round(days / 7);
   if (days < 30) return `${nounCount(weeks, "week")} ago`;
   //: A date from another year says which (L-general-4634).
-  const year = then.getFullYear() === new Date().getFullYear() ? undefined : "numeric";
-  return then.toLocaleDateString(undefined, { day: "numeric", month: "short", year });
+  return clockOptions.day(then, { day: "numeric", month: "short" }); // its formatter is kept: 233 were made for one Library
 }
 
 //: How many chats the switcher shows. Searching and sorting all of them is

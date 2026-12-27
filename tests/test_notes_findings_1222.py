@@ -154,7 +154,8 @@ let engine = ["has:zebra"];
 const parseNoteQuery = () => ({{ flags: [], words: [], phrases: [], engine }});
 {_function("notes-lazy.js", "noMatchHint")}
 const line = {{ dataset: {{}}, textContent: "No notes match your filter." }};
-const box = {{ querySelector: () => line, querySelectorAll: () => [] }};
+const title = {{ dataset: {{}}, textContent: "" }}, emptyTitle = () => "", emptyButtons = () => {{}};
+const box = {{ querySelector: (what) => (what === ".empty-title" ? title : line), querySelectorAll: () => [] }};
 noMatchHint(box);
 const first = line.textContent;
 engine = [];

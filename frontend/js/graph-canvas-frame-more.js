@@ -4,7 +4,12 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { gcDot, gcDotR, GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE, GC_LABEL_ITEMS_MAX, GC_LABEL_LANDMARKS, GC_LABEL_LANDMARK_HUBS, GC_LABEL_LANDMARK_SHARE, GC_LABEL_SPARE_FACTOR, GC_LOD_PX, GC_MIN_DOT_PX, gcBornAlpha, gcBoxLineCount, gcCat, gcDegreeOrder, gcDrawLeaving, gcDrawnOrder, gcFadeToward, gcGlideFinish, gcHoverMark, gcKeyboardId, gcLineGrid, gcLitAlpha, gcNodeSprite, gcOverlayBoxes, gcPlaceLabels, gcPlacePill, gcRequestDraw, gcSmooth, gcTab, gcTickSnaps } = GC;
+  const {
+    gcDot, gcDotR, GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE, GC_LABEL_ITEMS_MAX, GC_LABEL_LIST_MAX,
+    GC_LABEL_LANDMARKS, GC_LABEL_LANDMARK_HUBS, GC_LABEL_LANDMARK_SHARE, GC_LABEL_SPARE_FACTOR, GC_LOD_PX, GC_MIN_DOT_PX, gcBornAlpha,
+    gcBoxLineCount, gcCat, gcDegreeOrder, gcDrawLeaving, gcDrawnOrder, gcFadeToward, gcGlideFinish, gcHoverMark, gcKeyboardId, gcLineGrid,
+    gcLitAlpha, gcNodeSprite, gcOverlayBoxes, gcPlaceLabels, gcPlacePill, gcRequestDraw, gcSmooth, gcTab, gcTickSnaps,
+  } = GC;
 
   //: **How many names the overview asks for: a share of the notes, and no more than the map has room for**
   //: (28,000 px a name). The owner has said it three times: 0.3.31 ("the labels on the graph are a bit much"),
@@ -330,6 +335,18 @@
     return { seen, links, landmarkIds };
   }
 
+  //: A list (Tree, Treemap) asks for each category's names in turn: in one order the categories at the end of it
+  //: got none of the frame's items, bare dots under three headings (413 notes, 2026-12-27).
+  function gcTakeTurns(keyed) {
+    const seen = new Map();
+    for (const key of keyed) {
+      const of = key.node.category || "";
+      key.turn = seen.get(of) || 0;
+      seen.set(of, key.turn + 1);
+    }
+    return keyed.sort((a, b) => a.rank - b.rank || a.turn - b.turn);
+  }
+
   //: The queue in the order it claims room (`seatable`), and who in it is asked for or a landmark.
   function gcLabelQueue(f, labelled, drawn, book, beside) {
     const { s } = f;
@@ -371,11 +388,13 @@
     const forceHits = hits <= GC_LABEL_FORCE_MAX;
     //: The landmarks in view claim their space first (L-general-170), then the best-connected.
     keyed.sort((a, b) => a.rank - b.rank || a.mark - b.mark || b.links - a.links);
+    const list = GC.GC_LISTS.has(s.layoutKind);
+    if (list) gcTakeTurns(keyed);
     keyed.forEach((key, i) => (labelled[i] = key.node));
     book.labelsWanted = labelled.length;
     book.labelsPriority = 0;
     //: Only the ranked head becomes items (L-graph-97), and no dot off the canvas is named (audit c3).
-    const seatable = labelled.slice(0, GC_LABEL_ITEMS_MAX).filter((node) => beside || seen(node));
+    const seatable = labelled.slice(0, list ? GC_LABEL_LIST_MAX : GC_LABEL_ITEMS_MAX).filter((node) => beside || seen(node));
     return { items: [], made: 0, at: new Map(), seatable, labelRank, forceHits, landmarkIds };
   }
 
