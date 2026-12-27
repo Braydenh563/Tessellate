@@ -68,7 +68,7 @@ Write into `system.md` as you go: Ask's, Chat's, Settings' and Document's rules,
 
 ## Parity
 
-`homes.json` and `homes.txt` hold every feature with its home (205 rows). `moved.json` says, for each control the ordinary look shows and this one does not, the presses that find it (`phone` where a phone differs), or why it only stands there at times. `tests/test_blend_homes.py` holds both to `blend.css` and `featureCatalog`: hide a control without a row and it fails. `scratchpad/ui-sweeps/blend-parity.js [width]` opens both looks, compares page by page and walks every path (4 to 10 minutes; `ONLY=part` for some). Run it at 1366 and 390 after every merge.
+`homes.json` and `homes.txt` hold every feature with its home (205 rows). `moved.json` says, for each control the ordinary look shows and this one does not, the presses that find it (`phone` where a phone differs), or why it only stands there at times. `tests/test_blend_homes.py` holds both to `blend.css` and `featureCatalog`: hide a control without a row and it fails. `scratchpad/ui-sweeps/blend-parity.js [width]` opens both looks, compares page by page and walks every path (4 to 10 minutes; `ONLY=part` for some). Run it at 1366, 820 and 390 after every merge. Before the merge of the hub it found nothing lost (1366: 121 paths, 820: 79; the few wrong ones were put right and walked again alone).
 
 ## Run it, picture it
 
