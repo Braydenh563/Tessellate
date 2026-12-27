@@ -52,7 +52,7 @@ from tessellate.core import clock, sealed_files
 from tessellate.core.jsontext import json_dict
 from tessellate.entry import folder_files, folder_refs, folder_rest, import_files, manager, manager_wiki, vault_export, vault_import
 from tessellate.entry.import_spaces import space_for
-from tessellate.entry.rows import _decoded, _json, _keep_updated, _parsed, _restore, _row
+from tessellate.entry.rows import _decoded, _json, _keep_updated, _parsed, _restore, _row, back_from_bin, day_of, live_first
 
 FORMAT = "memorymap-folder"
 VERSION = 1
@@ -769,32 +769,47 @@ def _fingerprint(created: object, content: str) -> tuple:
     return stamp, hashlib.sha1((content or "").encode()).hexdigest()  # noqa: S324
 
 
-def _existing_notes(session, notes: list) -> dict:  # noqa: ANN001
+def _existing_notes(session, notes: list) -> tuple[dict, set[int]]:  # noqa: ANN001
     """Fingerprints of the notes already here, for the import's "already
-    here": the same day and the same text is the same note."""
+    here": the same day and the same text is the same note. And which of them
+    are in the bin: of two alike, the one that is not is the one here."""
     from sqlalchemy import select
 
     from tessellate.core.database import Entry
 
     days = sorted({n.created for n in notes if n.created is not None})
     found: dict = {}
+    binned: set[int] = set()
     for at in range(0, len(days), 500):
-        for entry in session.scalars(select(Entry).where(Entry.created_at.in_(days[at:at + 500]))):
-            found[_fingerprint(entry.created_at, entry.content)] = entry.id
-            found.setdefault(_fingerprint(entry.created_at, _readable(entry)[0]), entry.id)
+        for entry in session.scalars(select(Entry).where(Entry.created_at.in_(days[at:at + 500])).order_by(Entry.is_deleted, Entry.id.desc())):
+            if entry.is_deleted:
+                binned.add(entry.id)
+            for said in (entry.content, _readable(entry)[0]):
+                found.setdefault(_fingerprint(entry.created_at, said), entry.id)
     #: A page another app wrote into the folder has no day of its own: the same words are the same note.
     bare = sorted({n.body for n in notes if n.created is None})
     for at in range(0, len(bare), 500):
         for entry in session.scalars(select(Entry).where(Entry.content.in_(bare[at:at + 500]), Entry.is_deleted.is_(False))):
             found.setdefault(_fingerprint(None, entry.content), entry.id)
-    return found
+    return found, binned
+
+
+def _binned_there(record: dict | None) -> bool:
+    """Whether the folder holds this one as thrown away: only then does it stay in the bin here."""
+    return bool(record and (record.get("is_deleted") or record.get("deleted_at")))
 
 
 def here(session, notes: list) -> tuple[dict[str, int], dict[str, int]]:  # noqa: ANN001
     """For the preview: the notes already here by their keys, and those whose copy was edited since (key to note id)."""
-    found = _existing_notes(session, notes)
-    edited = {n.key: found[mark] for n in notes if "was" in (n.record or {}) and (mark := _fingerprint(n.created, n.record["was"])) in found}
-    return {n.key: found[mark] for n in notes if (mark := _fingerprint(n.created, n.body)) in found}, edited
+    found, binned = _existing_notes(session, notes)
+
+    def at(note, words: str) -> int | None:  # noqa: ANN001
+        """One in the bin that the folder holds live comes out of it, so it is one still to come."""
+        note_id = found.get(_fingerprint(note.created, words))
+        return None if note_id in binned and not _binned_there(note.record) else note_id
+
+    edited = {n.key: note_id for n in notes if "was" in (n.record or {}) and (note_id := at(n, n.record["was"])) is not None}
+    return {n.key: note_id for n in notes if (note_id := at(n, n.body)) is not None}, edited
 
 
 #: Columns `_make_entry` sets itself, or the second pass does.
@@ -965,6 +980,32 @@ def _second_pass(session, made: list, idmap: dict, said: list[str]) -> None:  # 
         _keep_updated(entry, record)
 
 
+def _held_again(session, held: list, idmap: dict, fresh: set[int]) -> None:  # noqa: ANN001
+    """A note already here, or back from the bin, has its links but those to a note that had to be made again: those
+    went for good with the one that was purged."""
+    for entry, record in held:
+        lost = [link for link in record.get("links") or [] if idmap.get(link.get("target_entry_id")) in fresh]
+        if lost:
+            _hang_links(session, entry, {"links": lost}, idmap, [])
+
+
+def _reminders_back(session, row, record: dict) -> None:  # noqa: ANN001
+    """The reminders of a note or a document that came back from the bin and that went there with it."""
+    from sqlalchemy import select
+
+    from tessellate.core.database import Document, Reminder
+    from tessellate.entry.bin import including_binned
+
+    wanted = {(r.get("text") or "", day_of(_parsed("due_at", r.get("due_at")))): r for r in record.get("reminders") or []}
+    if not wanted:
+        return
+    column = Reminder.document_id if isinstance(row, Document) else Reminder.entry_id
+    with including_binned(session):
+        here = live_first(session.scalars(select(Reminder).where(column == row.id)), lambda r: (r.text, day_of(r.due_at)))
+    for key in wanted.keys() & here.keys():
+        back_from_bin(session, "reminder", here[key], wanted[key])
+
+
 def _existing_documents(session) -> dict:  # noqa: ANN001
     from sqlalchemy import select
 
@@ -973,19 +1014,26 @@ def _existing_documents(session) -> dict:  # noqa: ANN001
 
     #: The bin too: the export carries binned documents, so a re-import merges them.
     with including_binned(session):
-        return {(_fingerprint(d.created_at, d.content), d.title): d.id for d in session.scalars(select(Document))}
+        return live_first(session.scalars(select(Document)), lambda d: (_fingerprint(d.created_at, d.content), d.title))
 
 
 def _write_documents_in(session, records: list[dict], idmap: dict, said: list[str], docmap: dict) -> tuple[int, int]:  # noqa: ANN001
     from tessellate.core.database import Document, DocumentLink, Reminder
 
-    existing = _existing_documents(session)
+    existing, made = _existing_documents(session), []
+    binned = {row.id for row in existing.values() if row.deleted_at is not None}  # a page's own sub-pages come back with it
     written = merged = 0
     for record in records:
         key = (_fingerprint(_parsed("created_at", record.get("created_at")), record.get("content") or ""), record.get("title"))
         if key in existing:
-            docmap[record.get("id")] = existing[key]
-            merged += 1
+            here = existing[key]
+            docmap[record.get("id")] = here.id
+            if here.id in binned and not _binned_there(record):
+                back_from_bin(session, "document", here, record)
+                _reminders_back(session, here, record)
+                written += 1
+            else:
+                merged += 1
             continue
         document = Document()
         _restore(document, record, _ROW_LEFT_OUT)
@@ -1002,6 +1050,10 @@ def _write_documents_in(session, records: list[dict], idmap: dict, said: list[st
             row = Reminder(document_id=document.id, text=reminder.get("text") or "", due_at=_parsed("due_at", reminder.get("due_at")))
             _restore(row, reminder, _ROW_LEFT_OUT | {"entry_id", "document_id"})
             session.add(row)
+        made.append((document, record))
+    for document, record in made:  # once every page has its new id: left as it was, one hung under whatever had the old number here
+        document.parent_id = docmap.get(record.get("parent_id"))
+        _keep_updated(document, record)
     return written, merged
 
 
@@ -1104,11 +1156,15 @@ def write(session, result, uploads_dir: Path, progress: Progress | None = None, 
     `unpointed`: these notes came from a run that was cut off before its links and boards were
     pointed at them, so the second pass takes them too (`api/import_resume.py`).
     `update`: a page edited in the folder writes its words into the note it came from (its history keeps the old ones)."""
+    from tessellate.core.database import Entry
+
     progress = progress or Progress()
     _categories_in(session, result.extra.get("categories") or [])
-    existing = _existing_notes(session, result.notes)
+    existing, binned = _existing_notes(session, result.notes)
     idmap: dict = dict(known or {})
     made: list = []
+    held: list = []
+    back: list = []
     said: list[str] = []
     merged = 0
     stopped = False
@@ -1125,7 +1181,16 @@ def write(session, result, uploads_dir: Path, progress: Progress | None = None, 
         found = existing.get(_fingerprint(note.created, note.body))
         if found is not None:
             idmap[old] = found
-            merged += _met(session, found, note, edited, updated)
+            entry = session.get(Entry, found)
+            held.append((entry, note.record))
+            if found in binned and not _binned_there(note.record):
+                manager.restore_entry(session, entry)
+                _reminders_back(session, entry, note.record)
+                back.append(entry)
+                binned.discard(found)
+                _met(session, found, note, edited, updated)
+            else:
+                merged += _met(session, found, note, edited, updated)
         else:
             entry = _make_entry(session, note.record, said, spaces)
             idmap[old] = entry.id
@@ -1136,10 +1201,12 @@ def write(session, result, uploads_dir: Path, progress: Progress | None = None, 
         _tell(progress, done, len(result.notes))
     earlier = _cut_off(session, result.notes, idmap, unpointed)
     _second_pass(session, earlier + made, idmap, said)
+    _held_again(session, [pair for pair in held if pair[0].id not in unpointed], idmap, {entry.id for entry, _ in made})
     documents = (0, 0) if stopped else _write_extra(landing, result.extra, idmap)
     folder_refs.point(landing, earlier + made, result.notes, idmap, same=known is not None)
     session.commit()
-    return {"imported": len(made), "already": merged, "ids": [e.id for e, _ in made], "entries": [e for e, _ in made],
+    came = back + [entry for entry, _ in made]
+    return {"imported": len(came), "already": merged, "ids": [entry.id for entry in came], "entries": came,
             "idmap": idmap, "said": said, "stopped": stopped, "updated": len(updated), "documents": documents[0], "documents_already": documents[1],
             "attachments": landing.files, "mended": list(mended),
             "people": [], "places": []}

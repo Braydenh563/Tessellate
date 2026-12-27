@@ -199,6 +199,7 @@ PIECE_CAP = 32_000
 #: 2026-12-27, a full disk is said and an import cut off is picked up (status.js): 250,705, 255 over. The words of both and of a failed backup check
 #: moved to the lazy status-late.js, fetched only when there is something to say. The cap did not move.
 #: 2026-12-27, a finished import and its Undo are one bell row (status.js): 250,570, 120 over. `noteFormMayClose` moved from notes-list.js to the lazy note-edit-panels.js, which draws the form it asks about. The cap did not move.
+#: 2026-12-27, the import report's Undo joined the many-notes acts: 250,556, 106 over. `bodyWithoutTitleLine` and `categoryNameProblem` moved from notes-list.js to the lazy notes-list-late.js, which its callers load. The cap did not move.
 TOTAL_CAP = 250_450
 
 

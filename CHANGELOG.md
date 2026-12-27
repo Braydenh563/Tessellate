@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Undoing an import, and bringing it back, never removes or writes over anything you did to it since: a favourite, a reminder, a link, a tag, a new category or new words all count, and the report says how many it kept.
+- Importing a folder again after its Undo brings its notes, documents, bookmarks, recordings and reminders back from the Bin. Before, it said "already here" and left them there.
+- Restore all in the Bin, and its Undo, is all or nothing. A failure part way no longer leaves half of it restored with no way back.
+- Making many notes private, or opening them again, is all or nothing too: if the app locks part way, no note changes.
 - After an import is undone and restored from the Bin, categories keep their colours and the report offers Undo again, not an empty "Bring back".
 - Import: a failed import says it failed, the report's Undo button is no longer a large square, and "Untick any you do not want" is gone when nothing can be unticked.
 - Two windows importing the same files at once make one copy, not two.

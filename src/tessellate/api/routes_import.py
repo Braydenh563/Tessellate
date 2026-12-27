@@ -379,6 +379,8 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
         asked = mark[1] if mark else {"label": label, "folders": folders, "loose": loose, "update": update}
         with MadeRows(session, mark[0] / import_resume.JOURNAL if mark else None) as rows:
             written, made = _write_all(session, source, read, _progress(run, job), asked, mark, rows)
+        #: Before the long search step: the notes are there to be opened and worked on from here.
+        for_undo = import_undo.made(rows, session)
         for start in range(0, len(made), EMBED_BATCH_NOTES):
             if job.stopped:  # Stop is honoured between batches; the notes are already kept
                 break
@@ -388,7 +390,7 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
             run.cancel(run.result)
         report = import_report.build(source=source, label=label, files=count, read=read, written=written,
                                      seconds=time.perf_counter() - t0, stopped=bool(written.get("stopped")), resumed=bool(asked.get("tries")))
-        report["made"] = import_undo.made(rows, session)
+        report["made"] = for_undo
         saved = import_report.save(deps.get_config().data_dir, report)
         run.about = [[run_about.REPORT, saved]]
     manager.log_action(session, "imported", "data", detail=f"{source} x{written['imported']}")

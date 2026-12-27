@@ -100,14 +100,6 @@ function restoreNoteControl(held) {
   });
 }
 
-//: Said before the server would cut it (L-general-10303): every box that names a category asks here.
-function categoryNameProblem(name) {
-  const max = prefs.limits.category_name_max;
-  //: Counted as the server keeps it (`clean_category_name`): code points, with spacing collapsed.
-  const length = [...name.replace(/\s+/g, " ").trim()].length;
-  return length > max ? `A category name is ${max} characters at most; this one is ${length}.` : "";
-}
-
 // Category <select> shared by capture (guided mode) and the edit form.
 function fillCategoryOptions(select, selected) {
   if (!select) return;
@@ -1284,22 +1276,6 @@ function appendInline(parent, text) {
     strikeTag: "del",
     applyLatex: false,
   });
-}
-
-// Mirrors manager.extract_title's own rule (the first non-blank line, and
-// only that line) so the body shown under a title never repeats it, called
-// only when the backend has already said this note has a title, so this
-// never has to decide on its own whether a line "looks like" a heading.
-function bodyWithoutTitleLine(content) {
-  const lines = stripFrontmatter(content).split("\n");
-  let i = 0;
-  while (i < lines.length && lines[i].trim() === "") i++;
-  if (i >= lines.length) return content;
-  lines.splice(i, 1);
-  //: Every blank line after the title, not one: a second left the clamped
-  //: preview with nothing but its "..." (INBOX 458).
-  while (lines[i] !== undefined && lines[i].trim() === "") lines.splice(i, 1);
-  return lines.join("\n");
 }
 
 // The note a [[wiki link]] names, or null.

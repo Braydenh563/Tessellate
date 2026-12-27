@@ -577,7 +577,8 @@
       const gone = [inBin.length && `${inBin.join(", ")} moved to the Bin.`, out.length && `${out.join(", ")} taken out.`].filter(Boolean);
       const words = done.updated.length ? ` ${nounCount(done.updated.length, "note")} ${done.updated.length === 1 ? "has its" : "have their"} old words again.` : "";
       const kept = done.kept ? ` ${nounCount(done.kept, "item")} changed since ${done.kept === 1 ? "stays" : "stay"}.` : "";
-      say(`Undone.${gone.map((line) => ` ${line}`).join("")}${words}${kept}`);
+      const beside = done.beside ? ` ${nounCount(done.beside, "thing")} still in use ${done.beside === 1 ? "stays" : "stay"} too.` : "";
+      say(`Undone.${gone.map((line) => ` ${line}`).join("")}${words}${kept}${beside}`);
     };
     const again = async () => {
       const done = await patient(() => apiJson(`${at}/redo`, { method: "POST", silent: true }));
@@ -585,7 +586,8 @@
       moved?.(false);
       const here = counted(done, [["notes", "item"], ...also]);
       const words = done.updated ? ` ${nounCount(done.updated, "note")} updated again.` : "";
-      say(`${here.length ? `Brought back ${here.join(", ")}.` : ""}${words}`.trim());
+      const kept = done.kept ? ` ${nounCount(done.kept, "note")} you wrote in since ${done.kept === 1 ? "keeps its" : "keep their"} words.` : "";
+      say(`${here.length ? `Brought back ${here.join(", ")}.` : ""}${words}${kept}`.trim());
     };
     if (!moved) {
       const [notes, boards] = [result.ids?.length || 0, result.boards?.length || 0];

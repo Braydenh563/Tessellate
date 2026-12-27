@@ -35,6 +35,7 @@ const appState = {{ get: () => editingId }}; const setEditingNote = (id) => {{ e
 let focusTagsAfterRender = null, focusBodyAfterRender = null;
 const requestAnimationFrame = (fn) => fn();
 const scrollEditingEntryIntoView = () => order.push('scroll');
+const ensureModule = async () => true; // the form's panels come with a module of their own
 const renderEntries = () => order.push('render');
 const swapNoteRows = () => false; // the row swap is a fast path; these cases are the full redraw
 let shown = {{ closest: () => null }};

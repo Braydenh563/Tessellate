@@ -35,7 +35,7 @@ from tessellate.core.database import Bookmark, DocumentBookmark, EntryBookmark, 
 from tessellate.entry import manager_text, vault_export
 from tessellate.entry.bin import including_binned
 from tessellate.entry.import_spaces import place_in
-from tessellate.entry.rows import _json, _keep_updated, _parsed, _restore, _row, day_of
+from tessellate.entry.rows import _json, _keep_updated, _parsed, _restore, _row, back_from_bin, day_of, live_first
 
 MEDIA = "media/"
 ATTACHMENTS = "attachments/"
@@ -351,6 +351,8 @@ class Landing:
             if record["filename"] in taken:
                 if not path.is_file():
                     self._put_back(model, path, record)
+                if model is Recording and (row := self._here(model, record)) is not None:  # a picture's bin holds no row
+                    back_from_bin(self.session, "recording", row, record)
                 continue
             row = model(filename=record["filename"])
             sealed = self._sealed(row, record)
@@ -365,8 +367,12 @@ class Landing:
             taken.add(record["filename"])
             yield row, record
 
+    def _here(self, model, record: dict):  # noqa: ANN001, ANN202
+        with including_binned(self.session):
+            return self.session.scalar(select(model).where(model.filename == record["filename"]))
+
     def _put_back(self, model, path: Path, record: dict) -> None:  # noqa: ANN001
-        row = self.session.scalar(select(model).where(model.filename == record["filename"]))
+        row = self._here(model, record)
         if row is None:
             return  # another space's, or the locked vault's: not ours to touch
         _land(path, record["data"], bool(getattr(row, "in_private_note", False)) or sealed_files.wanted(self.session, row.workspace_id))
@@ -431,7 +437,7 @@ def write_bookmarks(landing: Landing, records: list[dict], idmap: dict, docmap: 
 
     session = landing.session
     with including_binned(session):  # the export carries the bin, so a re-import finds it here
-        here = {(b.url, day_of(b.created_at)): b for b in session.scalars(select(Bookmark))}
+        here = live_first(session.scalars(select(Bookmark)), lambda b: (b.url, day_of(b.created_at)))
     for record in records:
         row = here.get((record["url"], day_of(_parsed("created_at", record.get("created_at")))))
         if row is None:
@@ -445,6 +451,8 @@ def write_bookmarks(landing: Landing, records: list[dict], idmap: dict, docmap: 
                 continue
             session.add(row)
             session.flush()
+        else:
+            back_from_bin(session, "bookmark", row, record)
         landing.new["link"][record.get("id")] = row.id
         for model, column, ids, now in ((EntryBookmark, "entry_id", record.get("notes"), idmap),
                                         (DocumentBookmark, "document_id", record.get("documents"), docmap)):

@@ -149,7 +149,7 @@ def test_a_category_the_filing_made_for_its_notes_goes_too_but_not_one_with_more
     assert wait_for(lambda: not (session.expire_all() or session.query(Entry).filter_by(filing_state="pending").count()), 10)
     for entry_id, name in zip(done["ids"], ("Filed one", "Filed two"), strict=True):
         entry = session.get(Entry, entry_id)
-        manager.set_category(session, entry, name)
+        manager.record_filing(session, entry, name)
         entry.filing_state = manager.AUTO_FILED
     session.commit()
     client.post("/entries", json={"content": "mine", "category": "Filed two"})
