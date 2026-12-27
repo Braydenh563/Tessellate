@@ -17,6 +17,8 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy import text
 
+from tessellate.core import cjk
+
 ZONE = ZoneInfo("Australia/Sydney")
 NOW = datetime(2026, 10, 14, 15, 0, tzinfo=ZONE)
 TODAY = NOW.date()
@@ -151,7 +153,8 @@ class Doc(NamedTuple):
 
     @property
     def words(self) -> int:
-        return len(self.text.split())
+        """As the Library and the editor's dock count a document (`cjk.prose_word_count`), so an answer's sum is theirs."""
+        return cjk.prose_word_count(self.text)
 
 
 DOCUMENTS = [

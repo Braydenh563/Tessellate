@@ -107,10 +107,11 @@ def test_f13_h_and_the_week_before_is_the_question_over_the_week_earlier(noteboo
 # --- F13 i -------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("question", ["summarise my japan notes", "summarise my harbor notes"])
-def test_f13_i_both_summaries_have_the_same_shape(notebook, question):
+@pytest.mark.parametrize(("question", "tag"), [("summarise my japan notes", "japan"), ("summarise my harbor notes", "harbor")])
+def test_f13_i_both_summaries_have_the_same_shape(notebook, question, tag):
     said = notebook(question)[0]
-    assert said.startswith("Here are your 4 matching notes, one short paragraph each:\n"), said
+    #: L-chat-7404: a set asked for by name is headed by that name, not by "matching notes".
+    assert said.startswith(f"You have four notes tagged {tag}:\n"), said
     assert said.count("\n- [**") == 4, said
 
 

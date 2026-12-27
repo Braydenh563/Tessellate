@@ -18,7 +18,7 @@ def ask(client, session, monkeypatch):
     ("what did I write yesterday", "three notes yesterday"),
     ("what is due this week", "Four dated items"),
     ("what tasks are still open", "Six items still open"),
-    ("which of my to-dos are open", "Six unticked checklist items are still open"),
+    ("which of my to-dos are open", "six unticked checklist items"),
     ("what did I write about running last week", "one note"),
     ("how many notes did I write this month", "17 notes"),
     ("what notes contradict each other", "no change of mind"),

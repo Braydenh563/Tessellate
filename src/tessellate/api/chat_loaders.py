@@ -10,7 +10,7 @@ import logging
 from sqlalchemy.orm import Session
 
 from tessellate.ai.tools._common import _visible
-from tessellate.core import deps, text_memo
+from tessellate.core import cjk, deps, text_memo
 from tessellate.core.config import loaded_users_clock
 from tessellate.core.database import Category, Entry, writes
 from tessellate.core.read_scope import scope
@@ -64,6 +64,17 @@ def _open_more(session: Session):  # noqa: ANN202
     from tessellate.ai import open_work  # noqa: PLC0415
 
     return lambda: open_work.beyond_notes(session, _goals(session))
+
+
+def _open_said(session: Session):  # noqa: ANN202
+    from tessellate.ai import open_needs, promises, promises_ask, study  # noqa: PLC0415
+
+    def said(listed: list[dict]) -> tuple[list[str], list[str]]:
+        owed, needed = open_needs.beside(session, listed, lambda note: study.note_title(note.content or ""))
+        book = promises.ledger(session)
+        return [promises_ask.row(book, p) for p in owed], [f"- {n['text']} ([{n['where']}](#/notes/{n['id']}))" for n in needed]
+
+    return said
 
 
 def _documents_made(session: Session):  # noqa: ANN202
@@ -136,7 +147,7 @@ def _documents(session: Session) -> list[dict]:
     from tessellate.repo import documents as documents_repo
 
     return [{"id": d.id, "title": d.title, "file_type": d.file_type, "created_at": _wall(d.created_at), "updated_at": _wall(getattr(d, "updated_at", None)),
-             "words": len((d.content or "").split())} for d in documents_repo.live(session, limit=200)]
+             "words": cjk.prose_word_count(d.content)} for d in documents_repo.live(session, limit=200)]
 
 
 def _boards(session: Session) -> list[dict]:

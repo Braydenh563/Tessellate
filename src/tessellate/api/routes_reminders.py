@@ -10,7 +10,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
 
-from tessellate.api import bounds, library_offers, paging, typed_line
+from tessellate.api import bounds, library_offers, moved_out, paging, typed_line
 from tessellate.entry import reminder_events
 from tessellate.api.reminder_calendar import google_once, ics_response, ics_time, link_zone, repeat_rule
 from tessellate.entry.reminder_detail_schemas import DetailIn
@@ -26,7 +26,7 @@ from tessellate.ai import reminder_detail
 from tessellate.ai.recognise_repeats import rule_words
 from tessellate.core import activity, clock, deps, ics_import, ics_zones, netbind, reminder_feed, reminder_token, ring_times, textdecode
 from tessellate.core.config import on_users_clock
-from tessellate.core.database import PRIVATE_SPACES, Entry, utcnow
+from tessellate.core.database import paper_private, PRIVATE_SPACES, Entry, utcnow
 from tessellate.core.deps import get_session
 from tessellate.entry import private_space, reminders
 from tessellate.entry.reminders import Priority, Recurring, ReminderUpdate
@@ -129,10 +129,11 @@ def _notice(session: Session, reminder) -> dict | None:  # noqa: ANN001
     return {"text": PRIVATE_REMINDER, "target_title": None} if reminder.workspace_id in private else None
 
 
-def _to_out(session: Session, reminder) -> dict:
+def _to_out(session: Session, reminder, moved: dict[int, dict] | None = None) -> dict:
     entry_preview = None
-    #: About a private note: the lock screen's list (INBOX 1553) leaves such a reminder out.
-    private = False
+    #: About a private note or document: the lock screen's list (INBOX 1553), the pickers and "Ask Atlas" leave
+    #: such a reminder out (L-chat-7406).
+    private = paper_private(session, reminder.document_id)
     target_kind, target_title = _target(session, reminder)
     if reminder.entry_id is not None:
         entry = reminder_repo.its_note(session, reminder)
@@ -174,6 +175,8 @@ def _to_out(session: Session, reminder) -> dict:
         "google_once": google_once(reminder),
         "alert_words": rec.alert_words(reminder.alert_minutes) if reminder.alert_minutes else None,
         **reminder_events.fields(reminder),
+        #: A later note moved or called off the day it was set for; null for most.
+        "moved": (moved_out.for_reminders(session, [reminder]) if moved is None else moved).get(reminder.id),
     }
 
 
@@ -518,7 +521,8 @@ def list_reminders(
     )
     response.headers["X-Total-Count"] = str(total)
     paging.finish(response, offset, limit, total)
-    return [_to_out(session, r) for r in rows]
+    moved = moved_out.for_reminders(session, rows)
+    return [_to_out(session, r, moved) for r in rows]
 
 
 @router.post("", status_code=201)

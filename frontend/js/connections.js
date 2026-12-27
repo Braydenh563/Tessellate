@@ -27,7 +27,7 @@ async function openConnections(kind, id, subject) {
   let data;
   try {
     data = await apiJson(`/${kind}/${id}/connections`);
-    if (kind === "entries") data = withBacklinks(data, await apiJson(`/entries/${id}/backlinks`, { silent: true }).catch(() => null), id);
+    if (kind === "entries") data = { ...withBacklinks(data, await apiJson(`/entries/${id}/backlinks`, { silent: true }).catch(() => null), id), subject: id };
   } catch (error) {
     status.classList.add("error");
     status.textContent = error.message;
@@ -140,7 +140,8 @@ async function linkNoteMention(subjectId, row, button) {
 //: or day, the reason it is listed) in one quiet button with a tint on hover,
 //: never a bordered button per row. The sheet, the Notes rail and the rail's
 //: forgotten notes all draw it here. `sub` is plain text, or
-//: `{ fact, category }`: "Linked · Work", the category wearing its mark.
+//: `{ fact, category, why }`: "Linked · Work", the category wearing its mark;
+//: `why`, whole and right under the title, is what makes the link worth opening (`entry/link_worth.py`).
 function connectionRowEl(icon, name, title, sub, onOpen) {
   const item = document.createElement("button");
   item.type = "button";
@@ -155,7 +156,9 @@ function connectionRowEl(icon, name, title, sub, onOpen) {
   label.className = "connection-row-title";
   label.textContent = name;
   text.appendChild(label);
-  const { fact, category } = typeof sub === "string" ? { fact: sub } : sub || {};
+  const { fact, category: named, why } = typeof sub === "string" ? { fact: sub } : sub || {};
+  const category = named === "Uncategorised" ? "" : named; //: no category is nothing to say on every row
+  if (why) text.appendChild(Object.assign(document.createElement("span"), { className: "connection-row-why", textContent: why }));
   if (fact || category) {
     const line = document.createElement("span");
     line.className = "connection-row-cue";
@@ -177,6 +180,8 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
           ["ph:arrow-up-right This note links to", data.outgoing, noteRow, "out"],
           ["ph:arrow-down-left Notes that link here", data.incoming, (l) => withContext(noteRow(l), data.backlinkContext?.get(l.id)), "in"],
           ["ph:link-break Mentioned, not linked", data.mentions, mentionRow, "unlinked"],
+          //: Says who: "Also about Priya", "Also about Priya and Sam".
+          [`ph:user Also about ${[...new Set((data.same_person || []).map((r) => r.name))].join(" and ")}`, data.same_person, noteRow, ["same person", "same person"]],
           ["ph:file-text In these documents", data.documents, docRow, ["document", "documents"]],
           ["ph:squares-four On these boards and maps", data.boards, boardRow, ["board", "boards"]],
           ["ph:image Files it uses", data.files, fileRow, ["file", "files"]],
@@ -208,7 +213,6 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
     // is what lets this say so rather than showing a label that reads like
     // a real (empty-looking) note title.
     const label = link.is_private ? "ph:lock Private note" : `ph:note ${link.preview}`;
-    const why = link.reason ? `\nWhy: ${link.reason}` : "";
     const cue = cues.get(link.id);
     //: KG3: the link's kind, named from this end (an incoming row reads the
     //: inverse: "Has part").
@@ -216,8 +220,9 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
     //: The subline: the link's kind, then what tells this note apart (the
     //: category, or the day and time when two titles collide).
     const facts = [kindName, link.space_name ? `In ${link.space_name}` : "", cue].filter(Boolean).join(" · ");
-    const sub = { fact: facts, category: cue ? "" : link.category };
-    return row(label, `Open this note${cue ? ` (${cue})` : ""}${kindName ? `\nKind: ${kindName}` : ""}${why}`, () => flashEntry(link.id), sub);
+    const sub = { fact: facts, category: cue ? "" : link.category, why: link.why };
+    const tip = `Open this note${cue ? ` (${cue})` : ""}${kindName ? `\nKind: ${kindName}` : ""}`;
+    return row(label, tip, () => flashEntry(link.id, { from: data.subject }), sub);
   }
   function withContext(item, context) {
     if (!context) return item;
@@ -228,7 +233,7 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
   function mentionRow(m) {
     const isDoc = m.kind === "document";
     const item = row(`${isDoc ? "ph:file-text" : "ph:note"} ${m.title}`, isDoc ? `Open “${m.title}”` : "Open this note", () =>
-      isDoc ? openDocumentFromNote(m.id) : flashEntry(m.id), isDoc ? "Document" : "Note"
+      isDoc ? openDocumentFromNote(m.id) : flashEntry(m.id, { from: data.subject }), isDoc ? "Document" : "Note"
     );
     const foot = document.createElement("div");
     foot.className = "doc-backlink-foot";
@@ -371,11 +376,11 @@ async function drawNotesRail(entry, key) {
     count.hidden = true;
     return;
   }
-  const shown = buildConnectionGroups(body, "entries", answer.links);
+  const shown = buildConnectionGroups(body, "entries", { ...answer.links, subject: entry.id });
   //: One chip, the panel head's one fact: how many things this note is
   //: joined to.
   //: Unlinked mentions are offers, not links, so they are not counted.
-  const linked = shown - (answer.links.mentions || []).length - (answer.links.numbers || []).length;
+  const linked = shown - ["mentions", "numbers", "same_person"].reduce((sum, key) => sum + (answer.links[key] || []).length, 0);
   count.textContent = linked === 1 ? "1 link" : `${linked} links`;
   //: "0 links" over a list of offers read as a contradiction; the
   //: empty line below says it once there is nothing at all (dog3-1026 row 14).

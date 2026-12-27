@@ -313,7 +313,7 @@ function whenRowStill(id, then, last = null, still = 0, left = 45) {
   });
 }
 
-async function flashEntry(id, { terms = [] } = {}) {
+async function flashEntry(id, { terms = [], from = 0 } = {}) {
   lastOpenedEntryId = id;
   //: Cleared with the filter below, so the finder hands its words over: that note's card marks them.
   noteEngine.opened = { id, terms };
@@ -326,8 +326,13 @@ async function flashEntry(id, { terms = [] } = {}) {
   //: A note has an address (`#/notes/12`, router.js): a closer look at the
   //: list, so it refines the Notes entry rather than adding a step, and its
   //: opening words are what the window title says.
-  const opened = allEntries.find((e) => e.id === id);
-  recordTabVisit("notes", `note:${id}`, opened ? noteLabel(opened, 60) : "", { refine: true });
+  //: A link followed from one note to another (`from`) is a step, so Back returns to the first.
+  let opened;
+  const path = from && from !== id ? [from, id] : [id];
+  for (const at of path) {
+    opened = allEntries.find((e) => e.id === at);
+    recordTabVisit("notes", `note:${at}`, opened ? noteLabel(opened, 60) : "", { refine: at === path[0] });
+  }
   activeCategory = null;
   // A draft target needs the Drafts filter ON now that drafts are excluded
   // from every other view (user-reported): otherwise jumping to one from
@@ -415,6 +420,7 @@ function openNoteAtPassage(id, from) {
 
 async function flashReminder(id, keepFilter = false) {
   switchTab("reminders");
+  loadReminders.view?.("list");
   // The change that brought us here (setting or completing a reminder) may
   // not match whatever filter was last active, "open" is the default, and
   // completing one is exactly the case where it would just have vanished.

@@ -22,8 +22,8 @@ import urllib.request
 from pathlib import Path
 
 import pytest
-
 from tests._browsers import browser_run
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SKETCH = {"data": json.dumps({"d": "M0 0L10 10", "color": "#000", "width": 3})}

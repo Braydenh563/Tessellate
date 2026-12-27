@@ -33,9 +33,9 @@ def _list_of(session: Session, name: str) -> Entry | None:
 
 
 def remark(content: str) -> str | None:
-    """"All 3 items on the **Garden jobs** list are ticked." when every box of this note's text is ticked, else None."""
+    """"All 3 items on the **Garden jobs** list are ticked." when every box of this note's text is ticked, else None. One box is no list to finish."""
     marks = BOX.findall(content or "")
-    if not marks or " " in marks:
+    if len(marks) < 2 or " " in marks:
         return None
     return f"All {len(marks)} items on {_named(content)} are ticked."
 
@@ -52,4 +52,6 @@ def finished(session: Session, typed: str) -> str | None:
     if note is None:
         return None
     marks = BOX.findall(note.content or "")
-    return remark(note.content) or f"Not yet: {marks.count(' ')} of the {len(marks)} items on {_named(note.content)} are still open."
+    if " " not in marks:
+        return remark(note.content) or f"The one item on {_named(note.content)} is ticked."
+    return f"Not yet: {marks.count(' ')} of the {len(marks)} items on {_named(note.content)} are still open."

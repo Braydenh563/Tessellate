@@ -40,7 +40,7 @@ def _lower(value: object) -> list[str]:
     return [str(v).lower() for v in (value if isinstance(value, (list, tuple)) else [value]) if v not in (None, "")]
 
 
-def _day(value: object) -> date | None:
+def day_of(value: object) -> date | None:
     return value.date() if isinstance(value, datetime) else value if isinstance(value, date) else None
 
 
@@ -105,7 +105,7 @@ def _dated(held: object, c: Cond) -> bool:
     if c.op == "month":
         months = {(first.month - 1 + n) % 12 + 1 for n in range((last.year - first.year) * 12 + last.month - first.month + 1)}
         return bool(held) and int(str(held)[-5:-3]) in months
-    return any((day := _day(one)) is not None and first <= day <= last for one in (held if isinstance(held, list) else [held]))
+    return any((day := day_of(one)) is not None and first <= day <= last for one in (held if isinstance(held, list) else [held]))
 
 
 def _gone(held: object, now: datetime) -> bool | None:
@@ -124,17 +124,17 @@ def _late(row: dict, held: object, c: Cond, now: datetime) -> bool:
 
 
 def _against_due(row: dict, held: object, c: Cond, now: datetime) -> bool:
-    done, due = _day(held), _day(row.get(str(c.value)))
+    done, due = day_of(held), day_of(row.get(str(c.value)))
     return done is not None and due is not None and (done > due) == (c.op == "after")
 
 
 def _idle(row: dict, held: object, c: Cond, now: datetime) -> bool:
-    day = _day(held)
+    day = day_of(held)
     return day is None or day < c.value[0]  # type: ignore[index]
 
 
 def _on_day(row: dict, held: object, c: Cond, now: datetime) -> bool:
-    day = _day(held)
+    day = day_of(held)
     return day is not None and day.weekday() in c.value  # type: ignore[operator]
 
 
@@ -196,7 +196,7 @@ _WEEKDAYS = "Monday Tuesday Wednesday Thursday Friday Saturday Sunday".split()
 
 
 def _grain(value: object, grain: str) -> tuple[object, str] | None:
-    day = _day(value)
+    day = day_of(value)
     if day is None:
         return None
     if grain == "weekday":
@@ -246,7 +246,7 @@ def _figure(rows: list[dict], plan: Plan) -> float:
     if plan.agg == "days":
         from tessellate.ai.query_kinds import KINDS
 
-        return float(len({_day(r.get(KINDS[plan.kind].when)) for r in rows} - {None}))
+        return float(len({day_of(r.get(KINDS[plan.kind].when)) for r in rows} - {None}))
     if plan.agg not in ("sum", "average", "median") or not plan.measure:
         return float(len(rows))
     sized = [size_of(r.get(plan.measure)) or 0.0 for r in rows]

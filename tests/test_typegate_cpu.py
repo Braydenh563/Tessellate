@@ -21,8 +21,8 @@ import subprocess
 from pathlib import Path
 
 import pytest
-
 from tests._browsers import browser_run
+
 
 ROOT = Path(__file__).resolve().parent.parent
 SWEEP = ROOT / "scratchpad" / "ui-sweeps" / "typegate.js"

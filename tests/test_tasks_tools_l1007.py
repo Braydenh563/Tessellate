@@ -108,3 +108,22 @@ def test_edit_tasks_refuses_a_bad_priority_and_an_empty_rename(app_state, sessio
     assert "error" in run(session, "edit_tasks", action="priority", note_id=trip.id, task="pack", priority="urgent")
     assert "error" in run(session, "edit_tasks", action="priority", note_id=trip.id, task="pack")
     assert "error" in run(session, "edit_tasks", action="rename", note_id=trip.id, task="pack", text="  ")
+
+
+def test_a_tick_by_atlas_takes_the_jobs_promise_and_reminder_and_undo_opens_all(app_state, session, client):
+    """The same tick as the app's own (`one_tick.mark`): only a reminder in the very same words followed before (L-chat-7963)."""
+    from tessellate.ai import commands, promises
+    from tessellate.core.database import Reminder
+
+    trip = note(session, "I promised Lena I'd return the ladder.\n\n- [ ] return the ladder to Lena")
+    client.post("/reminders", json={"text": "return ladder to Lena", "due_at": "2099-01-04T09:00:00", "entry_id": trip.id})
+
+    def state():
+        session.expire_all()
+        return [p.closed for p in promises.ledger(session).promises], [r.done for r in session.query(Reminder)], "- [x]" in text_of(session, trip)
+
+    ticked = run(session, "edit_tasks", action="tick", note_id=trip.id, task="return the ladder to Lena")
+    assert state() == ([True], [True], True)
+    undo = ticked["undo"]
+    assert commands.run(session, [{"name": undo["tool"], "arguments": undo["arguments"]}])["ok"]
+    assert state() == ([False], [False], False)

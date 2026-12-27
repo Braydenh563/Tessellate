@@ -7,9 +7,11 @@ from tessellate.entry.board_tree import _place_map_nodes, _record_map_creation
 import re
 from sqlalchemy.orm import Session
 from tessellate.core import task_line
+from tessellate.core.board_model import DEFAULT_MAP_LAYOUT
 from tessellate.core.database import Entry
 from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.entry.properties import strip as strip_properties
+from tessellate.entry.tagnames import without_tags
 from tessellate.repo import whiteboard as whiteboard_repo
 
 
@@ -113,7 +115,8 @@ def note_outline(content: str) -> tuple[str, list[dict]]:
     if not title:
         title = _topic_text(paragraphs[0]) if paragraphs else ""
         roots = [r for r in roots if r["text"] != title]
-    return title, roots
+    #: A title says what the map is about; the note keeps its tags (L-mindmap-8450).
+    return without_tags(title), roots
 
 
 def map_from_note_entry(db: Session, entry: Entry, name: str = "") -> tuple[Entry, int]:
@@ -127,7 +130,7 @@ def map_from_note_entry(db: Session, entry: Entry, name: str = "") -> tuple[Entr
         raise ValueError(f"Note #{entry.id} has no headings, list or paragraphs to make a map from.")
     name = _clip(name.strip() or title or f"Note {entry.id}", 100)
     board = Entry(content=f"# {name}", is_board=True)
-    _store_board_settings(board, "map", "tree-right")
+    _store_board_settings(board, "map", DEFAULT_MAP_LAYOUT)
     whiteboard_repo.add_row(db, board)
     created = _place_map_nodes(db, board.id, [{"text": title or name, "note": entry.id, "children": branches}])
     _record_map_creation(db, board.id, name, f"map from note #{entry.id}, {len(created)} nodes", {"note_id": entry.id}, created)

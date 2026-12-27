@@ -72,14 +72,57 @@ def word_to_find(label: str) -> str:
     return max((w for w in _WORD.findall(label) if w.isascii()), key=len, default="")
 
 
-def gather(content: str, rows: Iterable[tuple[int, str, datetime]]) -> Again | None:
+def gather(content: str, rows: Iterable[tuple[int, str, datetime]], least: int = LEAST) -> Again | None:
     """The notes among `rows` (id, the start of its text, written) called what `content` is called, oldest first."""
     label = name_of(display_title(content))
     if not label:
         return None
     key = key_of(label)
     found = [(i, title, when) for i, text, when in rows if key_of(name_of(title := display_title(text))) == key]
-    return Again(label, sorted(found, key=lambda r: (r[2], r[0]))) if len(found) >= LEAST else None
+    return Again(label, sorted(found, key=lambda r: (r[2], r[0]))) if len(found) >= least else None
+
+
+#: A clause holds one reading when it holds one number: "water 350g", "350g water", "bake: 45 min".
+_CLAUSE = re.compile(r"[;\n]|[,.](?!\d)")
+_VALUE = re.compile(rf"(?<![\w.,])\d+(?:[.,:]\d+)*(?:\s?(?:{_UNITS}|°[CF]?)(?![\w]))?", re.IGNORECASE)
+_EDGE = re.compile(r"^(?:and|with|then|plus|of|at|for|in|to|the|a)\b|\b(?:of|at|for|to|is|was)$", re.IGNORECASE)
+#: The changes said in one line; more would be the whole note again.
+CHANGES_MOST = 4
+
+
+def _readings(content: str) -> dict[str, tuple[str, str]]:
+    """{label folded: (label, value)} of the body's clauses with exactly one number and a short name beside it."""
+    found: dict[str, tuple[str, str]] = {}
+    body = content.split("\n", 1)[1] if "\n" in content else ""
+    for clause in _CLAUSE.split(body):
+        values = list(_VALUE.finditer(clause))
+        if len(values) != 1:
+            continue
+        label = f"{clause[: values[0].start()]} {clause[values[0].end():]}".strip(" \t-*:=()#>[]")
+        label = _EDGE.sub("", label.strip()).strip(" :=")
+        if 0 < len(label.split()) <= 3 and _WORD.search(label):
+            found.setdefault(label.casefold(), (label, values[0][0]))
+    return found
+
+
+def since(old: str, new: str) -> list[str]:
+    """What the readings say changed from `old` to `new`: "water 350g to 375g", then what `new` adds. No model."""
+    before, after = _readings(old), _readings(new)
+    changed = [f"{label} {before[key][1]} to {value}" for key, (label, value) in after.items() if key in before and before[key][1] != value]
+    #: Only a shared reading says the two are comparable.
+    if not before.keys() & after.keys():
+        return []
+    added = [f"new: {label} {value}" for key, (label, value) in after.items() if key not in before]
+    return (changed + added)[:CHANGES_MOST] if changed or added else []
+
+
+def previous(rows: list[tuple[int, str, datetime]], at: int) -> int | None:
+    """The row before `rows[at]` in the series: the next number down where every title carries one, else the one written before."""
+    numbers = [re.findall(r"\d+", _DATE.sub("", title).split(":")[0]) for _, title, _ in rows]
+    if all(len(n) == 1 for n in numbers):
+        lower = [(int(n[0]), i) for i, n in enumerate(numbers) if int(n[0]) < int(numbers[at][0])]
+        return max(lower)[1] if lower else None
+    return at - 1 if at else None
 
 
 def rhythm(days: list[date]) -> str:

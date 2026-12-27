@@ -862,11 +862,12 @@ def warm_in_background() -> None:
 
 
 def _warm() -> None:
+    from tessellate.core import afterunlock
+
     try:
-        _index()
-        _recognised()
-        _common()
-        variants.pairs()
+        for build in (_index, _recognised, _common, variants.pairs):
+            with afterunlock.turn():
+                build()
     except Exception:  # noqa: BLE001  # a warm-up that fails leaves the first use to build them
         import logging  # only on this failure path: the cold import is budgeted
 

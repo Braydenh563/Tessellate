@@ -32,6 +32,14 @@
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
+.note-again-since {
+  display: block;
+  width: 100%;
+  height: auto;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .note-again-line {
   position: relative;
   height: var(--control-h-hit);

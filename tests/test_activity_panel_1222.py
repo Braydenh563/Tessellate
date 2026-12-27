@@ -25,8 +25,8 @@ import urllib.request
 from pathlib import Path
 
 import pytest
-
 from tests._browsers import browser_run
+
 
 ROOT = Path(__file__).resolve().parents[1]
 #: Width, height and the root font share (150% is the browser's own text size).

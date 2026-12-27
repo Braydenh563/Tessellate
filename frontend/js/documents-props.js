@@ -362,7 +362,7 @@
   //: cover and icon). Two ordinary properties, so the file stays plain text any
   //: other editor reads: `icon` is an emoji or `ph:name` (a Phosphor icon, from
   //: the one picker), `cover` is the name of one of the category palette's
-  //: colours (`red` ... `pink`, notes-list.js). Anything else in either key is
+  //: colours (`red` ... `pink`, notes-list.js) or a quoted `#rrggbb`. Anything else in either key is
   //: left alone and not drawn, rather than guessed at.
   function docCoverLook(fm) {
     const text = (key) => {
@@ -374,7 +374,7 @@
     const named = /^ph:[a-z0-9-]{1,40}$/.test(icon);
     return {
       icon: named ? { kind: "icon", value: icon.slice(3) } : icon && icon.length <= 16 && !/\s/.test(icon) ? { kind: "emoji", value: icon } : null,
-      cover: /^[a-z][a-z-]{1,15}$/.test(cover) ? cover : null,
+      cover: /^([a-z][a-z-]{1,15}|#[0-9a-f]{6})$/.test(cover) ? cover : null,
     };
   }
 
@@ -683,7 +683,7 @@
   //: is one Undo step in the document.
   function docPropsLookRow(host, fm) {
     const look = docCoverLook(fm);
-    const colour = look.cover && Object.hasOwn(CATEGORY_PALETTE, look.cover) ? CATEGORY_PALETTE[look.cover] : null;
+    const colour = look.cover?.startsWith("#") ? look.cover : (Object.hasOwn(CATEGORY_PALETTE, look.cover || "") ? CATEGORY_PALETTE[look.cover] : null);
     const row = document.createElement("div");
     row.className = "doc-look";
     const write = (key, value) => {
@@ -743,6 +743,7 @@
         label: "Cover colour",
         value: look.cover,
         none: "No cover",
+        custom: true,
         onChange: () => {},
         onChoose: (key) => write("cover", key),
       }));
@@ -784,7 +785,7 @@
     docPropsLookRow(host, fm);
     for (const entry of fm.entries) {
       //: The look row owns these two keys: a second, plain text field for each would be two ways to say one thing.
-      if (entry.key === "icon" || entry.key === "cover" || entry.key === "columns" || entry.key.startsWith("heading-") || entry.key === "keep-with-next") continue;
+      if (entry.key === "icon" || entry.key === "cover" || entry.key === "columns" || entry.key === docCite.KEY || entry.key.startsWith("heading-") || entry.key === "keep-with-next") continue;
       const row = document.createElement("div");
       row.className = "doc-prop-row";
       const key = document.createElement("span");
@@ -809,8 +810,10 @@
       row.append(key, value, remove);
       host.appendChild(row);
     }
-    docColumnsField.propsRow(host, fm, { now: docPropsNow, dispatch: docPropsDispatch, icon: docPropsIconButton, entry: docFrontmatterEntry, set: docFrontmatterSetEdits, remove: docFrontmatterRemoveEdits, redraw: () => renderDocProperties(true) });
-    docColumnsField.headingsRow(host, fm, { now: docPropsNow, dispatch: docPropsDispatch, icon: docPropsIconButton, set: docFrontmatterSetEdits, remove: docFrontmatterRemoveEdits, redraw: () => renderDocProperties(true) });
+    const props = { now: docPropsNow, dispatch: docPropsDispatch, icon: docPropsIconButton, entry: docFrontmatterEntry, set: docFrontmatterSetEdits, remove: docFrontmatterRemoveEdits, redraw: () => renderDocProperties(true) };
+    docColumnsField.propsRow(host, fm, props);
+    docColumnsField.headingsRow(host, fm, props);
+    docCite.propsRow(host, fm, props);
     docPropsTypeRows(host, fm);
     docPropsAddRow(host);
   }
@@ -836,7 +839,15 @@
     const field = host && host.querySelector(".doc-prop-add");
     if (field) field.focus();
   }
-
+  //: One property written from elsewhere (the Citation style row), "" taking it out; `also` are edits of the same text.
+  docInsertProperties.apply = (edits) => docPropsDispatch(edits);
+  docInsertProperties.write = (key, value, also = []) => {
+    const text = docText();
+    const fm = docFrontmatterParse(text);
+    const own = fm ? (value ? docFrontmatterSetEdits(fm, key, value) : docFrontmatterRemoveEdits(fm, key)) : value ? docFrontmatterCreateEdits(text, key, value) : [];
+    if (own.length + also.length) docPropsDispatch([...own, ...also]);
+    renderDocProperties(true);
+  };
 
   //: The file's whole surface: what documents.js and the other files call.
   Object.assign(window, { docFrontmatterParse, docFrontmatterStrip, renderDocProperties, docInsertProperties });
