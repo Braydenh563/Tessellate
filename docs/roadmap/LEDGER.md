@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 17 | 2 | 0 | 21 | 19 |
 | timeline | 0 | 4 | 0 | 0 | 3 | 4 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 50 | 10 | 0 | 17 | 60 |
-| all | 0 | 93 | 19 | 1 | 97 | 112 |
+| general | 0 | 49 | 10 | 0 | 17 | 59 |
+| all | 0 | 92 | 19 | 1 | 97 | 111 |
 
 ## Dispatch
 
@@ -103,7 +103,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-519** `ui-modernisation` open, S: Windows laptop: narrow the window below 600 px, tap each bottom bar tab, then scroll a long sidebar: its top rows fade with the scroll. From BACKLOG audit 2026-12-19, BL-device-and-owner-52, area mobile, impact 2. Evidence: emulated 2026-12-26, not checked on a device: Chromium touch 390: bar taps work. Runner: check_webview_touch with the window narrowed below 600 px asserts a finger tap on each bottom bar tab opens it (the row fade exists only from 820 px up, frontend/css/glass-bars-lazy.css:208, so that half of the row is stale).
 - [ ] **L-ui-modernisation-10940** `ui-modernisation` open, S: Small crowding the CI data does not reach: task log, dashboard greeting, timeline row, sidebar drafts row. From w-sweeps2 2026-12-27. Evidence: gaps.js, seeded data only: 1.3px r pre.task-log-lines 390; 3.2px v #dash-greeting/.dash-sub-bit 1440 error; 1px v timeline title/snippet; 2.7px v drafts row 1440
 - [ ] **L-ui-modernisation-10650** `ui-modernisation` open, M: Library search box jumps right while typing. From w-roam-sonnet12-1227 fresh tester. Evidence: #library-search x 210 to 264 at 1440 when the heading becomes '115 of 2,965 items'
-- [ ] **L-ui-modernisation-11700** `ui-modernisation` open, S: Status bar tools zone draws 4 doorways (guide, find, clock, more) and the ratchet allows 3: fold one into the More menu. From w-reds2 2026-12-27. Evidence: tests/test_control_counts_646.py, also red on claude/hub-1219-ledger
+- [ ] **L-ui-modernisation-11701** `ui-modernisation` open, M: gaps sweep on a phone: button.board-embed-open's focus ring is cut by the clamped note body; span.unlink 'Remove image from note' sits 26px outside the tab; two meta chips touch. From w-reds3 2026-12-27. Evidence: UI sweeps (stable list) run 52058841983 at 318499607, gaps.js SHARD=3/8 and 7/8: 29 and 30 findings at 390, not re-run at this head
 
 ## timeline
 - [ ] **L-timeline-10850** `timeline` open, S: Timeline calendar: '+6 more' on a day switches to the Feed instead of opening that day, and Month to Week keeps the day number, so January opens on an empty week. From blind test of L-timeline-10050. Evidence: tests in the running app, 1280x800
@@ -152,7 +152,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-10741** `general` open, S: gaps.js flags the .code-actions pill's intended 2px seg as touching, and only when the server's data holds a code block, so shards go red by what earlier sweeps left; seed the views it walks and decide the seg once. From w-ci4 2026-12-27.
 - [ ] **L-general-10742** `general` open, M: Sweeps red at c6352ecb on a 4-core box and after: toursteps (390 settings walks 2 of 3 cards), deepflows (palette not open in 4 s; 'Show new looks' does not stay put back), mapperf (zoom frame 104 ms of 50). From w-ci4 2026-12-27.
 - [ ] **L-general-10743** `general` open, S: Packages ticked in Setup install about 3 min late when the app is in use: each start-up maintenance step before them waits the 12 s hold ceiling (run 52064320739 log); start the install before the housekeeping steps. From w-ci4 2026-12-27.
-- [ ] **L-general-11700** `general` open, M: Central-head reds: test_typed_limits (documents-cite-styles.js types 1 MB), test_task_lines_agree_3731 (timeline_days.py _BOX, timeline.js:131), test_about_facts_l36, test_contacts_ui_4684, test_text_size_press_10504, test_wheel_touch_passive, test_picture_free_names_1222, test_lazy_boards_split. From w-reds2 2026-12-27, from hub B. Evidence: not started: usage stop; merge claude/hub-b-1226 b8f96141bb first
 
 ## Owner calls
 
