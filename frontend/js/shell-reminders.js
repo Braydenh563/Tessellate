@@ -466,7 +466,7 @@ function edgeFadeWire(bar) {
   //: And the status bar's zones, which an item showing resizes.
   const seen = { read: () => edgeFadeRead(bar), write: (got) => syncEdgeFade(bar, got) };
   //: And a row's own tabs (`.scroll-rail`): a count or a tab arriving later grows what the row holds and not its box.
-  for (const box of [bar, ...bar.querySelectorAll("[data-status-zone], .scroll-rail > button")]) observeSize(box, seen);
+  for (const box of [bar, ...bar.querySelectorAll("[data-status-zone]"), ...bar.querySelectorAll(".scroll-rail > button")]) observeSize(box, seen);
   bar.addEventListener("scroll", () => syncEdgeFade(bar));
   //: And the tab the keyboard reaches (L419): `focus()` leaves a half-shown
   //: tab where it is, its ring cut by the strip's edge. Both events, as

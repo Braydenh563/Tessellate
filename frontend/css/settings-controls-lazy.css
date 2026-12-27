@@ -1253,10 +1253,6 @@ summary .fold-now {
   #settings-modal .modal-content > .settings-section:not(.page-staying) { margin-top: 0; padding-top: 0; }
 }
 #settings-nav { --bar-ground: var(--modal-bg-opaque); }
-/* The bars' own mix on glass, so the field is no darker than the row beside it. */
-:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-nav {
-  --bar-ground: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.94) * 100%), transparent);
-}
 
 /* **The pane's jump row sticks under its dock** (the owner, 2026-12-13: "should
    quick nav bars be sticky scroll?"). `ensurePaneTabs` writes the dock's height
@@ -1298,6 +1294,10 @@ summary .fold-now {
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #appearance-panel .settings-section > .pane-tabs-bar {
   background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.94) * 100%), transparent);
   backdrop-filter: var(--glass-filter-float);
+}
+/* The bars' own mix on glass, so the field is no darker than the row beside it. */
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-nav {
+  --bar-ground: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.94) * 100%), transparent);
 }
 /* And it lifts the dimmed page behind it, as pale glass does: the window came out a flat grey with its heading and tabs
    as two white bands across it (218 of 255 against 246). The same layer, so it costs nothing more. */
