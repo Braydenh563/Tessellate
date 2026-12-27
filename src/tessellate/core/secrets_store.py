@@ -57,7 +57,7 @@ def read(data_dir: Path, name: str) -> str:
             log.warning("the OS protected store could not be read for %s", name)
     try:
         return _file(data_dir, name).read_text(encoding="utf-8").strip()
-    except OSError:
+    except (OSError, UnicodeDecodeError):
         return ""
 
 

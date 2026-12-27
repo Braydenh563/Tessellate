@@ -14,6 +14,7 @@ import subprocess
 import pytest
 
 from tests._app_js import JS_DIR
+from tests._js_run import function, run
 
 _NODE = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -77,9 +78,38 @@ process.stdout.write(JSON.stringify({ said, log }));
     assert out == {"said": "asked", "log": ["at load x"]}
 
 
+@_NODE
 def test_every_script_that_lands_is_followed_by_the_hold():
-    app = (JS_DIR / "app.js").read_text(encoding="utf-8")
-    #: The hold comes before the load is told done, whatever else a landed script is asked first.
-    landed = app[app.index("el.onload = () => {"):app.index("el.onerror = ")]
-    assert "return" not in landed and 0 < landed.index("ensureModule.hold?.();") < landed.index("resolve(true);")
-    assert "ensureModule.ready.add(name), ensureModule.hold?.()" in app
+    #: The real `lazyScript` and `ensureModule`, with the script elements landed by hand: the hold runs before the
+    #: load is told done, also for a file that threw as it ran, and again once a bundle's last file is in.
+    stands = """
+    const log = [], added = [], heard = {};
+    const window = { addEventListener: (type, fn) => (heard[type] = fn), removeEventListener: () => {} };
+    const put = (el) => added.push(el);
+    const document = { createElement: () => ({}), body: { appendChild: put }, head: { appendChild: put } };
+    const lazyFileLoads = new Map(), lazyModuleLoads = new Map(), lazyAssetStamp = () => "";
+    const toast = () => log.push("said"), location = {};
+    const LAZY_MODULES = { pair: ["/a.js", "/b.js"] };
+    """
+    source = "\n".join(
+        [function("app.js", "lazyScript"), function("app.js", "ensureModule")]
+        + [function("lazy-entries.js", name) for name in ("lazyBundleRuns", "lazyFiles")]
+    )
+    seen = run(source, stands, """
+    ensureModule.ready = new Set();
+    lazyFiles.warm = new Map();
+    ensureModule.hold = () => log.push("hold");
+    const land = async (el) => { el.onload(); await new Promise((done) => setTimeout(done, 0)); return log.splice(0); };
+    lazyScript("/one.js").then(() => log.push("resolved"));
+    const whole = await land(added.at(-1));
+    lazyScript("/threw.js").then(() => log.push("resolved"));
+    heard.error({ filename: added.at(-1).src });
+    const threw = await land(added.at(-1));
+    added.length = 0;
+    ensureModule("pair").then(() => log.push("ready " + ensureModule.ready.has("pair")));
+    const first = await land(added[0]), last = await land(added[1]);
+    return { whole, threw, first, last };
+    """)
+    assert seen == {
+        "whole": ["hold", "resolved"], "threw": ["said", "hold", "resolved"], "first": ["hold"], "last": ["hold", "hold", "ready true"],
+    }

@@ -154,11 +154,11 @@ def take(data_dir: Path, kind: str, token: str) -> tuple[dict[str, Any], dict[st
     caller moves the files back, then calls `finish`.
     """
     folder = _folder(data_dir, token)
-    record = folder / "stash.json"
-    if not record.is_file():
-        raise HTTPException(status_code=404, detail="That can no longer be put back.")
-    data = json.loads(record.read_text(encoding="utf-8"))
-    if data.get("kind") != kind:
+    try:
+        data = json.loads((folder / "stash.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):  # gone, or damaged on the disk
+        data = None
+    if not isinstance(data, dict) or data.get("kind") != kind or "payload" not in data:
         raise HTTPException(status_code=404, detail="That can no longer be put back.")
     files = {name: folder / f"file-{i}" for i, name in enumerate(data.get("files", []))}
     return data["payload"], files

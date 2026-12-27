@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Respon
 
 from tessellate.api import bounds, library_offers, moved_out, paging, typed_line
 from tessellate.entry import reminder_events
-from tessellate.api.reminder_calendar import ics_response, ics_time, repeat_rule, repeat_zone
+from tessellate.api.reminder_calendar import google_once, ics_response, ics_time, link_zone, repeat_rule
 from tessellate.entry.reminder_detail_schemas import DetailIn
 from tessellate.entry.schemas import not_blank
 from tessellate.api.this_computer import this_computer_only
@@ -131,7 +131,7 @@ def _notice(session: Session, reminder) -> dict | None:  # noqa: ANN001
     return {"text": PRIVATE_REMINDER, "target_title": None} if reminder.workspace_id in private else None
 
 
-def _to_out(session: Session, reminder, moved: dict[int, dict] | None = None) -> dict:
+def _to_out(session: Session, reminder, moved: dict[int, dict] | None = None, stepped: set[int] | None = None) -> dict:
     entry_preview = None
     #: About a private note or document: the lock screen's list (INBOX 1553), the pickers and "Ask Atlas" leave
     #: such a reminder out (L-chat-7406).
@@ -156,7 +156,7 @@ def _to_out(session: Session, reminder, moved: dict[int, dict] | None = None) ->
         "done": reminder.done,
         "entry_id": reminder.entry_id,
         "entry_preview": entry_preview,
-        "private": private or bool(private_step_reminders(session, [reminder.id])),
+        "private": private or reminder.id in (private_step_reminders(session, [reminder.id]) if stepped is None else stepped),
         #: Laid over the row where it is announced (a notification, the toast,
         #: the centre): a private space's reminder without its words or what
         #: it is about (INBOX 1727); null for any other.
@@ -174,6 +174,7 @@ def _to_out(session: Session, reminder, moved: dict[int, dict] | None = None) ->
         #: How the repeat and the alert read back, from the reader that read them.
         "repeat_words": _repeat_words(reminder.recurring, reminder.repeat_zone),
         "repeat_zone": reminder.repeat_zone,
+        "google_once": google_once(reminder),
         "alert_words": rec.alert_words(reminder.alert_minutes) if reminder.alert_minutes else None,
         **reminder_events.fields(reminder),
         #: A later note moved or called off the day it was set for; null for most.
@@ -269,10 +270,10 @@ def reminders_due(session: Session = Depends(get_session)) -> dict:
 
 
 @router.get("/noted")
-def dates_noted(limit: int = Query(default=5, ge=1, le=200), session: Session = Depends(get_session)) -> dict:
+def dates_noted(limit: int = Query(default=5, ge=1, le=200), repeats: bool = True, session: Session = Depends(get_session)) -> dict:
     """The days your notes name that are still to come and have no reminder, soonest first, each with the reminder it
-    would make (`ai/dates_ahead.py`). It offers and never creates. A static path, before `/{reminder_id}`."""
-    found = dates_ahead.noted(session, set(library_offers.kept_back()))
+    would make (`ai/dates_ahead.py`); `repeats=false` leaves out what comes round again, which would always be this week's. It offers and never creates. A static path, before `/{reminder_id}`."""
+    found = dates_ahead.noted(session, set(library_offers.kept_back()), repeats)
     return {"dates": found[:limit], "total": len(found)}
 
 
@@ -393,13 +394,11 @@ def calendar_links(reminder_id: int, session: Session = Depends(get_session)) ->
         "text": reminder.text,
         "dates": f"{ics_time(reminder.due_at)}/{ics_time(end)}",
     }
-    zone = ics_zones.series_zone(reminder.repeat_zone, repeat_zone())
+    zone = link_zone(reminder)
     #: A link's times are moments unless the person's zone is named, and then its rule's last day is one too.
-    #: A kept zone Google has no name for (a fixed offset, a file's own) cannot carry the repeat's days.
-    unnamed = reminder.repeat_zone and getattr(zone, "key", None) is None
-    if not unnamed and (rule := repeat_rule(reminder, zone or timezone.utc)):
+    if not google_once(reminder) and (rule := repeat_rule(reminder, zone or timezone.utc)):
         google["recur"] = f"RRULE:{rule}"
-        if zone and zone is not timezone.utc:  # the person's clock and its zone, so the rule's days are theirs
+        if zone and zone is not timezone.utc:  # that clock and its zone, so the rule's days are its own
             first, last = (clock.aware_utc(at).astimezone(zone) for at in (reminder.due_at, end))
             google |= {"dates": f"{first:%Y%m%dT%H%M%S}/{last:%Y%m%dT%H%M%S}", "ctz": zone.key}
     outlook = {
@@ -528,7 +527,8 @@ def list_reminders(
     response.headers["X-Total-Count"] = str(total)
     paging.finish(response, offset, limit, total)
     moved = moved_out.for_reminders(session, rows)
-    return [_to_out(session, r, moved) for r in rows]
+    stepped = private_step_reminders(session, [r.id for r in rows])  # read once for the page, not once a row
+    return [_to_out(session, r, moved, stepped) for r in rows]
 
 
 @router.post("", status_code=201)

@@ -71,16 +71,10 @@ function startClockTicker() {
   if (clockTimer === null) clockTimer = startMinuteTicker(tickClocks);
 }
 
-function stopClockTicker() {
-  if (clockTimer !== null) {
-    clockTimer();
-    clockTimer = null;
-  }
-}
-
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
-    stopClockTicker();
+    clockTimer?.();
+    clockTimer = null;
   } else {
     tickClocks();
     startClockTicker();
@@ -1261,7 +1255,7 @@ function reminderItem(reminder, label) {
     //: private note's words are never in it. What a provider's page has no place for is said here, before the press;
     //: the calendar file above carries all of it.
     {
-      label: `ph:google-logo Add to Google Calendar${/;(?:HOLIDAYS|NOTON)=/.test(reminder.recurring) ? " (days left out stay in)" : ""}`,
+      label: `ph:google-logo Add to Google Calendar${reminder.google_once ? " (once, no repeat)" : /;(?:HOLIDAYS|NOTON)=/.test(reminder.recurring) ? " (days left out stay in)" : ""}`,
       run: late(() => snoozeReminderTo.calendarPage(reminder.id, "google")),
       group: "go",
     },
@@ -1363,11 +1357,21 @@ function relativeWhen(iso) {
   const diff = when.getTime() - Date.now();
   const mins = Math.abs(diff) / 60000;
   if (mins < 0.75) return diff >= 0 ? "now" : "just now";
-  const [amount, unit] = mins < 60 ? [mins, "minute"] : mins < 1440 ? [mins / 60, "hour"]
-    : mins < 10080 ? [mins / 1440, "day"] : mins < 86400 ? [mins / 10080, "week"] : mins < 496800 ? [mins / 43200, "month"] : [mins / 525960, "year"];
-  const value = Math.round(amount);
-  const label = `${value} ${unit}${value === 1 ? "" : "s"}`;
-  return diff >= 0 ? `in ${label}` : `${label} ago`;
+  if (mins < 60) return relativeSpan(diff / 60000, "minute");
+  if (mins < 1440) return relativeSpan(diff / 3600000, "hour");
+  return relativeDays(Math.round((new Date(when).setHours(0, 0, 0, 0) - new Date(Date.now()).setHours(0, 0, 0, 0)) / 86400000));
+}
+
+//: From a day away it is the calendar's days that are counted, never the hours: 10 on Monday was "in 1 day" on Saturday night.
+function relativeDays(days) {
+  const far = Math.abs(days);
+  if (far < 7) return relativeSpan(days, "day", "auto");
+  return far < 60 ? relativeSpan(days / 7, "week") : far < 345 ? relativeSpan(days / 30, "month") : relativeSpan(days / 365.25, "year");
+}
+
+//: "auto" is "tomorrow" and "yesterday" where "always" is "in 1 day".
+function relativeSpan(amount, unit, numeric = "always") {
+  return new Intl.RelativeTimeFormat("en", { numeric }).format(Math.round(amount), unit);
 }
 
 // Convert an ISO timestamp to the value a <input type=datetime-local> wants.

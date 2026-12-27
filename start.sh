@@ -1220,6 +1220,7 @@ mm_bail_if_cancelled
 # whatever changed in requirements.txt. It also points .venv at this folder
 # after a move or a rename, which needs no build and no internet.
 MM_READY=0
+rm -f .venv/.mm_requirements.txt
 MM_NEEDS="$("$VENV_PY" scripts/ready.py ${MM_DESKTOP:+--window} 2>/dev/null)" || MM_READY=$?
 if [ $((MM_READY & 4)) -ne 0 ]; then
   # It was all there for this same list, so a package was removed or broken
@@ -1260,11 +1261,15 @@ if [ $((MM_READY & 3)) -ne 0 ]; then
   # one built for this. `tee "$PIP_LOG"` (no -a) on the first command of each
   # attempt already truncates the log fresh, so a retry's own is_network_error
   # check never sees the previous attempt's output.
+  # The app's own lines, as ready.py left them (the test tools are not a start's to install). `--no-compile`:
+  # Python compiles what it imports, a third of the files, so a first install is about half the time.
+  MM_REQUIREMENTS=requirements.txt
+  [ -f .venv/.mm_requirements.txt ] && MM_REQUIREMENTS=.venv/.mm_requirements.txt
   PIP_ATTEMPT=1
   PIP_MAX_ATTEMPTS=3
   PIP_DELAY=5
   while true; do
-    if run_with_timeout 180 "$VENV_PY" -m pip install -r requirements.txt --disable-pip-version-check --timeout 5 --retries 0 2>&1 | tee "$PIP_LOG"; then
+    if run_with_timeout 180 "$VENV_PY" -m pip install -r "$MM_REQUIREMENTS" --no-compile --disable-pip-version-check --timeout 5 --retries 0 2>&1 | tee "$PIP_LOG"; then
       # A repair is proved by loading the whole app. That cost 1.3 s of every
       # start; any other start that cannot load says so in its own window and
       # is repaired by the next one (__main__.py `_app_broken`).

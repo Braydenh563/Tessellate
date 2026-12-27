@@ -92,6 +92,7 @@
   min-height: var(--target-min);
   padding: calc((var(--target-min) - 1.4em) / 2) 0;
   border: 0;
+  border-radius: var(--radius-sm);
   background: none;
   box-shadow: none;
   color: var(--ink);
@@ -110,7 +111,7 @@
   -webkit-line-clamp: 3;
 }
 
-.open-what:hover {
+.open-what:is(:hover, :focus-visible) {
   background: none;
   text-decoration: underline;
   text-underline-offset: 0.2em;
