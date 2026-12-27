@@ -197,3 +197,10 @@ def test_the_companion_following_the_pointer_restyles_its_eyes_not_its_whole_fig
     assert (
         "el.style.getPropertyValue(name) === look[i] || el.style.setProperty(name, look[i])" in js
     )
+
+
+def test_a_waiting_page_takes_no_key_and_loads_nothing():
+    """Notes waiting on its Tasks view had boxes, so `n` on the Dashboard was "new task" (hub review)."""
+    js = CSS.parent / "js"
+    assert '!$("tasks").checkVisibility()' in (js / "tasks-view.js").read_text(encoding="utf-8")
+    assert '$("promises").checkVisibility()' in (js / "promises-view.js").read_text(encoding="utf-8")
