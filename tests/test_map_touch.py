@@ -141,3 +141,26 @@ const refreshBoardList = async () => {}, wbBoardPutStep = () => {}, offerWikiRen
 """
     run = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
     assert run.stdout.strip() == '["Holiday plans"]', run.stderr + run.stdout
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_phone_opens_a_two_sided_map_with_every_main_branch_across() -> None:
+    """At 0.75 a map that grows both ways (made on a desk) had its main branches cut off at
+    both edges of a phone. The scale shows centre and mains across, never below 0.6."""
+    source = (JS / "whiteboard-groups.js").read_text(encoding="utf-8")
+    helper = re.search(r"  function wbMapPhoneOpenScale\(root, free, scales\) \{.*?\n  \}\n", source, re.S)
+    assert helper, "wbMapPhoneOpenScale is gone"
+    script = r"""
+let boxes = {};
+const wbMapIndex = () => ({ nodes: [{ id: 2, parent_id: 1 }, { id: 3, parent_id: 1 }, { id: 4, parent_id: 2 }] });
+const wbItemBBox = (_, o) => boxes[o.id];
+""" + helper.group(0) + r"""
+const at = (width) => {
+  const span = (a, b) => ({ minX: a, maxX: b });
+  boxes = { 1: span(0, 200), 2: span(200, width / 2 + 100), 3: span(100 - width / 2, 0), 4: span(0, 5000) };
+  return +wbMapPhoneOpenScale({ id: 1 }, { left: 0, right: 372 }, { open: 0.75 }).toFixed(2);
+};
+console.log(JSON.stringify([at(400), at(560), at(2000)]));
+"""
+    run = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert run.stdout.strip() == "[0.75,0.65,0.6]", run.stderr
