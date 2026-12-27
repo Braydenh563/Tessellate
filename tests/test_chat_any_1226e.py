@@ -38,7 +38,7 @@ def kept(session):
     ("whats the weather today", "The weather is not something this app knows by itself", "general knowledge"),
     ("is it safe to eat chicken thats been out on the counter overnight", "Throw it out", "Sourdough"),
     ("radiator is hot at the bottom and cold at the top", "trapped air", "Raj"),
-    ("how do i set a reminder that repeats every week", "a repeat (daily, weekly or monthly)", "I found no reminders"),
+    ("how do i set a reminder that repeats every week", "a repeat (once, daily, weekly or monthly)", "I found no reminders"),
 ])
 def test_chat_answers_it(client, kept, ask, held, never):
     said = _chat(client, ask)
@@ -68,9 +68,9 @@ def test_a_longer_question_on_something_else_is_not_the_cards(ask, never):
 
 
 def test_a_run_says_its_period_once_and_a_payment_in_it_is_none():
-    assert [(n, per) for _, _, n, per in _standing("Rent £950, food £280 and transport £90 a month.")] == [("950", "month"), ("280", "month"), ("90", "month")]
-    assert [n for _, _, n, _ in _standing("I paid £40, and rent is £950 a month.")] == ["950"]
-    assert [n for _, _, n, _ in _standing("Rent is $300 a week and I earn $420 a week.")] == ["300"]
+    assert [(rate.value, rate.per) for _, rate in _standing("Rent £950, food £280 and transport £90 a month.")] == [(950, "month"), (280, "month"), (90, "month")]
+    assert [rate.value for _, rate in _standing("I paid £40, and rent is £950 a month.")] == [950]
+    assert [rate.value for _, rate in _standing("Rent is $300 a week and I earn $420 a week.")] == [300]
 
 
 @pytest.mark.parametrize("ask,own", [("how do i set a reminder that repeats every week", True), ("how do i see reminders due this week", True), ("how do i delete that", False), ("how do i do this", False)])

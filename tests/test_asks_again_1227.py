@@ -121,3 +121,25 @@ def test_a_question_about_somebody_the_notes_name_says_so(client):
         said = "".join(json.loads(line).get("delta", "") for line in response.iter_lines() if '"answer"' in line)
     assert "Maya" in said
     assert composer_general.somebody("do I know a Sam") == "Sam" and composer_general.somebody("does it rain") == ""
+
+
+def test_a_note_known_by_its_day_is_no_name_to_open_by():
+    """"Open the your note of 2 December note" was the chip under an answer about the rent."""
+    from tessellate.ai import composer_talk
+
+    by_day = "**$1,950**: “Rent goes up”, from [your note of 2 December](#/notes/21)."
+    assert composer_talk.previous("what is my rent", by_day, datetime.date(2026, 12, 27)).note == ""
+    assert composer_talk.previous("what is my rent", "$1,950, in [Flat](#/notes/21).", datetime.date(2026, 12, 27)).note == "Flat"
+
+
+def test_a_model_is_given_the_background_the_ask_was_told_with(client, session, monkeypatch):
+    """"My script throws IndexError, what does that mean" reached the model as "what does that mean"."""
+    from tessellate.api import chat_service, chat_turn
+    from tessellate.api.chat_request import ChatRequest
+
+    asked = "my python script throws IndexError: list index out of range, what does that mean"
+    for by_model, whole in ((True, True), (False, False)):
+        monkeypatch.setattr(chat_turn, "model_may_run", lambda by_model=by_model: by_model)
+        body = ChatRequest(question=asked)
+        chat_service._begun(body, session)
+        assert (body.question == asked) is whole, body.question

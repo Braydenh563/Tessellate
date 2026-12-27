@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- With a model running, a question told with its background ("my script throws IndexError, what does that mean") reaches it whole; without one the ask alone is still what is read (L-chat-8402).
+- "What do I still have to do" lists the open items, "who is doing the dishes" is read as the note says it, and no button reads "Open the your note of 2 December note" (L-chat-8402).
+- "What keyboard shortcut opens the command palette" is answered with the shortcut again (L-chat-8402).
 - "What's on" a day or a week counts a stretch your notes give ("on leave 4-15 January", "offsite 21-22 January"), a class with a first day and a number of weeks, and the new day of a thing that moved, never the old one (L-chat-8402).
 - A fact is said in the unit you ask for, straight away or afterwards: "how tall is Everest in feet", then "what's that in metres"; and a split bill says who pays the odd pennies (L-chat-8402).
 - "Who's doing the payments bug", "what date is Mum's party" and "how much do I pay for council tax" are read as whose, when and how much (L-chat-8402).

@@ -111,12 +111,14 @@ def _prepare(
 
 
 def _begun(body: ChatRequest, session: Session):  # noqa: ANN202
-    """The typed line put right, the ask cut from the background it was told with, and "did I write down X anywhere" read as the X it asks for, before anything reads the turn."""
+    """The typed line put right, the ask cut from the background it was told with, and "did I write down X anywhere" read as the X it asks for, before anything reads the turn.
+    A model is given the background too: "my script throws IndexError, what does that mean" is nothing without the script."""
     reading = typed_line.begin(body, session)
-    for read in (composer_general.asked_of, composer_ask.plainly_kept):
+    by_model = chat_turn.model_may_run()
+    for read in (composer_ask.plainly_kept,) if by_model and not body.composer_only else (composer_general.asked_of, composer_ask.plainly_kept):
         if not body.skill and (kept := read(body.question)) != body.question:
             body.question, body.raw_question = kept, body.raw_question or body.question
-    chat_service_any.carry_on(body, user_now(deps.get_config()).date(), chat_turn.model_may_run())
+    chat_service_any.carry_on(body, user_now(deps.get_config()).date(), by_model)
     return reading
 
 
