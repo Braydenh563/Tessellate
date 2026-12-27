@@ -8936,10 +8936,15 @@ Every other embed in this editor draws an *object* through the renderer
   /* The far-zoom `+` is drawn at 20 / 44, so 44 on screen is 96.8 of its units, 52.8 more than its own 44. */
   #whiteboard-container[data-wb-zoom-far] .wb-map-actions > button:not(#wb-map-actions-row).wb-map-add::after,
   .wb-embed[data-wb-zoom-far] .wb-map-actions > button:not(#wb-map-actions-row).wb-map-add::after {
-    left: 0;
+    left: calc(var(--target-min) * -1.2);
     right: 0;
     top: calc(var(--target-min) * -0.6);
     bottom: calc(var(--target-min) * -0.6);
+  }
+  #whiteboard-container[data-wb-zoom-far] .wb-map-node-mirrored > .wb-map-actions > button:not(#wb-map-actions-row).wb-map-add::after,
+  .wb-embed[data-wb-zoom-far] .wb-map-node-mirrored > .wb-map-actions > button:not(#wb-map-actions-row).wb-map-add::after {
+    left: 0;
+    right: calc(var(--target-min) * -1.2);
   }
   #whiteboard-container[data-wb-zoom-far] .wb-map-node[data-flow=down] .wb-map-actions > button:not(#wb-map-actions-row).wb-map-add::after,
   .wb-embed[data-wb-zoom-far] .wb-map-node[data-flow=down] .wb-map-actions > button:not(#wb-map-actions-row).wb-map-add::after {
@@ -15700,13 +15705,16 @@ textarea.field-lines,
     min-width: var(--target-min);
     min-height: var(--target-min);
   }
+  /* Hung under the corner and scaled from its top, so a finger's 44px never lies on the words (measured at
+     the fitted zoom: it covered 63% of them). Its mark sits against the corner it drags. */
   .wb-map-resize-grip {
     width: var(--target-min);
     height: var(--target-min);
-    inset: auto calc(var(--target-min) / -2) calc(var(--target-min) / -2) auto;
+    inset: auto calc(var(--target-min) / -2) calc(var(--target-min) * -1) auto;
+    transform-origin: 50% 0;
   }
   .wb-map-resize-grip::before {
-    inset: calc((var(--target-min) - 10px) / 2);
+    inset: 0 calc((var(--target-min) - 10px) / 2) calc(var(--target-min) - 10px);
   }
 }
 

@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Mind map on a phone: the resize grip of a selected topic hangs under its corner, not over its words, and when zoomed out the + takes a full 44 px touch.
 - Connector tools (C) also link by tapping or clicking one topic or card, then the other; the first end is outlined until you do.
 - Mind maps on a phone or tablet: a finger can link two topics and drag a topic onto another again (it failed with "non-finite" and did nothing), and turning an object by finger works.
 - Compact mind maps: a topic's + and link buttons step back to one + before they reach the next topic, and a mirrored topic's touch area grows away from its words.

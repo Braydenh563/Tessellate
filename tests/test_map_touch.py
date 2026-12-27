@@ -64,3 +64,13 @@ console.log(JSON.stringify(out));
 """
     run = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
     assert run.stdout.strip() == "[null,true,null,null,null,null]", run.stderr
+
+
+def test_a_fingers_resize_grip_hangs_clear_of_the_words() -> None:
+    """Centred on the corner, its 44px covered 63% of a topic's words at the fitted zoom: the
+    box hangs below the corner (a full target of it) and scales from its top."""
+    css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    block = re.search(r"  \.wb-map-resize-grip \{\n    width: var\(--target-min\);.*?\n  \}\n", css, re.S)
+    assert block
+    assert "calc(var(--target-min) * -1) auto" in block.group(0)
+    assert "transform-origin: 50% 0;" in block.group(0)
