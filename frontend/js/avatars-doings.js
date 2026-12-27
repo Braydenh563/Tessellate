@@ -445,6 +445,23 @@
     layer("bare", act, stroke(d, line, 9.2) + stroke(d, coat, 6), unitsOf(limb), limb.querySelector(".nmd"), limb);
   }
 
+  //: What an act shows before the whole figure: raised paws or the arm that lifts a thing, what lies over its eyes, and its own front shapes.
+  function inFront(buddy, act, mark, right) {
+    const spec = DOINGS[act];
+    const front = spec.front || "";
+    if (!spec.paws && !spec.eyes && !spec.lift) return front;
+    const eyes = mark.querySelector(".nm-eyes");
+    const [x, y, w, h] = eyes ? unitsOf(eyes) : [16, 20, 32, 12];
+    const over = (spec.eyes ? spec.eyes(Math.round(x + w / 2), Math.round(y + h / 2)) : "") + front;
+    //: A kind whose one "arm" is its tail has no paws to raise.
+    if (!(spec.paws || spec.lift) || mark.querySelector(".nmc-tailarm")) return over;
+    const at = [+(x + w * 0.28).toFixed(1), +(x + w * 0.72).toFixed(1), +(y + h / 2).toFixed(1)];
+    const tint = tintFor(buddy.dataset.seed || "");
+    if (spec.paws) return pawArms(spec.paws, tint, at) + over;
+    right?.classList.add(`nmd-lifts-${act}`);
+    return liftArm(spec.lift, tint, at) + over;
+  }
+
   //: Puts one act's props on the figure that is out, once; a face that is swapped in gets them again.
   function build(buddy, act) {
     const spec = DOINGS[act];
@@ -462,20 +479,7 @@
     if ((spec.armR || spec.empty) && mark.dataset.nmHeld && arms[1]) emptyHand(buddy, act, mark, arms[1]);
     held("l", act, spec, arms[0], grip, full[0]);
     held("r", act, spec, arms[1], grip, full[1]);
-    let front = spec.front || "";
-    if (spec.paws || spec.eyes || spec.lift) {
-      const eyes = mark.querySelector(".nm-eyes");
-      const [x, y, w, h] = eyes ? unitsOf(eyes) : [16, 20, 32, 12];
-      if (spec.eyes) front = spec.eyes(Math.round(x + w / 2), Math.round(y + h / 2)) + front;
-      const eyesAt = () => [+(x + w * 0.28).toFixed(1), +(x + w * 0.72).toFixed(1), +(y + h / 2).toFixed(1)];
-      //: A kind whose one "arm" is its tail has no paws to raise.
-      const paws = !mark.querySelector(".nmc-tailarm");
-      if (spec.lift && paws) {
-        front = liftArm(spec.lift, tintFor(buddy.dataset.seed || ""), eyesAt()) + front;
-        arms[1]?.classList.add(`nmd-lifts-${act}`);
-      }
-      if (spec.paws && paws) front = pawArms(spec.paws, tintFor(buddy.dataset.seed || ""), eyesAt()) + front;
-    }
+    const front = inFront(buddy, act, mark, arms[1]);
     if (front) layer("front", act, front, [0, 0, 64, 92], null, mark);
   }
 

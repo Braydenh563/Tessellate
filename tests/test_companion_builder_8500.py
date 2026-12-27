@@ -22,7 +22,8 @@ def run(script: str, tmp_path: Path):
     words = (ROOT / "frontend" / "js" / "companion-words.js").read_text(encoding="utf-8")
     file = tmp_path / "builder.js"
     file.write_text(f"{words}\n{script}", encoding="utf-8")
-    done = subprocess.run([node, str(ROOT / "tests" / "_figure_harness.js"), str(ROOT / "frontend"), "-", str(file)], capture_output=True, text=True, check=False)
+    done = subprocess.run([node, str(ROOT / "tests" / "_figure_harness.js"), str(ROOT / "frontend"), "-", str(file)],
+                          capture_output=True, text=True, check=False, timeout=120)
     assert done.returncode == 0, done.stderr[-1500:]
     return json.loads(done.stdout)
 

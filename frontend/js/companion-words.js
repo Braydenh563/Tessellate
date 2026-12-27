@@ -146,6 +146,13 @@
   //: Ways of talking that hold a part's word and mean none: "I would love a cat", "a hat would be cool".
   const TALK = /\b(i|we|id|would|you|really|also) (really )?(love|like)\b|\bwould (be|look) (so |really |very )?\w+/g;
 
+  //: A colour with nothing named is for the whole of it.
+  function wholeColour(word, say) {
+    const whole = word && colourFor("coat", word);
+    if (whole) say(whole);
+    return whole;
+  }
+
   //: `{ style, said, size }`: the parts the words ask for ("none" for one taken off), and what was understood, in the order it was said.
   function nameMarkFromWords(text) {
     const { size, sized, words } = sizeOut(plainOf(text).replace(TALK, " ").split(" ").filter(Boolean));
@@ -210,9 +217,9 @@
       }
       at += 1;
     }
-    if (colour && !not && last) paint(...last);
-    const whole = colour && !not && !last ? colourFor("coat", colour) : "";
-    if (whole) say(whole);
+    const left = not ? "" : colour;
+    if (left && last) paint(...last);
+    const whole = last ? "" : wholeColour(left, say);
     //: A kind said beside a costume wears it ("a fox knight"), and a person's words choose a person only when nothing else did.
     if (style.kind === "person" && K.NM_COSTUMES[style.costume]) delete style.kind;
     return { style, said, ...(size && { size }), ...(whole && { whole }) };
