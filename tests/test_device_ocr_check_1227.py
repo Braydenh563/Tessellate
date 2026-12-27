@@ -1,4 +1,6 @@
-"""The installed app's picture check (packaging/device_check.py) asks whether Tesseract is here, not whether
+"""Source text: the check runs only against an installed app on Windows.
+
+The installed app's picture check (packaging/device_check.py) asks whether Tesseract is here, not whether
 anything can read: `/ocr-readers` answers `tesseract: true` for any ready reader, RapidOCR included, so the check
 failed every Windows run with "Tesseract is here" (L-general-4668)."""
 

@@ -2600,7 +2600,6 @@ def check_overlay() -> str:
 def check_overlay_interval() -> str:
     """Walking for over a minute, the timer's frame gaps read 16.7 ms in the log's own line (L-general-7840)."""
     import logging
-    import re
 
     log = OUT / "overlay-interval.log"
     logging.basicConfig(filename=str(log), level=logging.INFO, force=True)
