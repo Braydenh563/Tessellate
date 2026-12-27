@@ -46,6 +46,8 @@ class MarkScrubber:
         self._open = ""
         self.said = ""
         self.cites: list[tuple[str, str]] = []
+        #: Where in `said` each mark of `cites` stood.
+        self.at: list[int] = []
         self._held = ""
 
     def feed(self, delta: str) -> str:
@@ -74,6 +76,7 @@ class MarkScrubber:
             self.said += text[last : m.start()]
             if mark in self.marks:
                 self.cites.append((self.said[-TAIL_CHARS:].strip(), mark))
+                self.at.append(len(self.said))
             last = m.end()
         rest = text[last:]
         partial = _PARTIAL.search(rest)
@@ -166,6 +169,22 @@ def noted_in(notes: list[dict]) -> frozenset[int]:
     return frozenset(range(1, len(notes) + 1)) | {n["id"] for n in notes if isinstance(n.get("id"), int)}
 
 
+#: What may stand before a mark that opens its line: nothing, or the list's own bullet or number.
+_LINE_OPENS = lazy_compile(r"(?:^|\n)[ \t]*(?:[-*+]|\d{1,3}[.)])?[ \t]*$")
+
+
+def _cited_words(scrubber: MarkScrubber, i: int) -> str:
+    """Words of the sentence the `i`th mark cites. A mark follows its sentence, but a model also copies the notes' own
+    way, `1. [S1] The review takes a week.`: on a line opened by a mark, each cites what comes after it."""
+    said, at = scrubber.said, scrubber.at[i]
+    line = said.rfind("\n", 0, at) + 1
+    if any(line <= p <= at and _LINE_OPENS.search(said, 0, p) for p in scrubber.at[: i + 1]):
+        if after := said[at:].split("\n", 1)[0].strip():
+            return re.split(SENTENCE_END + r"\s+", after)[0][:24].strip()
+    #: The words since the last sentence end, so a short cited sentence is not looked for with the end of the one before it.
+    return re.split(SENTENCE_END + r"\s+", scrubber.cites[i][0])[-1][-24:].strip()
+
+
 def rows(answer: str, scrubber: MarkScrubber | None) -> list[dict]:
     """One grounding row per answer sentence that cited a mark: the sentence
     and the note of the brief sentence it named."""
@@ -173,10 +192,8 @@ def rows(answer: str, scrubber: MarkScrubber | None) -> list[dict]:
         return []
     sentences = split_sentences(answer)
     out: list[dict] = []
-    for tail, mark in scrubber.cites:
-        #: The words since the last sentence end, so a short cited sentence is
-        #: not looked for with the end of the one before it.
-        key = re.split(SENTENCE_END + r"\s+", tail)[-1][-24:].strip()
+    for i, (_tail, mark) in enumerate(scrubber.cites):
+        key = _cited_words(scrubber, i)
         sentence = next((s for s in sentences if key and key in s), None)
         if sentence is None:
             continue
@@ -190,7 +207,8 @@ def pack(notes: list[dict], views: dict, by_note: dict, whole: float) -> tuple[l
     """`composer.brief`'s notes as the model reads them, each chosen sentence
     after its `[Sn]` id (CHAT_PLAN handoff step 3), with the ids, how many
     notes were shortened, and the characters before and after. A note the cut
-    would barely shorten (`whole` of its length) goes whole."""
+    would barely shorten (`whole` of its length) goes whole, its chosen sentences after their ids where they stand:
+    without one the model had no id for the very note that answers."""
     out: list[dict] = []
     shortened = before = after = 0
     marks: dict[str, dict] = {}
@@ -200,8 +218,9 @@ def pack(notes: list[dict], views: dict, by_note: dict, whole: float) -> tuple[l
         view = views.get(i)
         text = _brief_text(view, content, by_note) if view else None
         if text is None or len(text) >= whole * len(content.strip()):
-            out.append(note)
-            after += len(content)
+            text = _marked_in_place(view, content, by_note, marks) if view else content
+            out.append({**note, "content": text, "marked": True} if text != content else note)
+            after += len(text)
             continue
         had = len(marks)
         text = _brief_text(view, content, by_note, marks)
@@ -228,9 +247,22 @@ def _unmarked(out: list[dict], notes: list[dict], views: dict, by_note: dict) ->
     for i, note in enumerate(out):
         if note.get("marked"):
             note = {k: v for k, v in note.items() if k != "marked"}
-            note["content"] = _brief_text(views[i], str(notes[i].get("content") or ""), by_note)
+            content = str(notes[i].get("content") or "")
+            note["content"] = _brief_text(views[i], content, by_note) if note.get("briefed") else content
         plain.append(note)
     return plain
+
+
+def _marked_in_place(view: NoteView, content: str, by_note: dict[int, list[Sentence]], marks: dict) -> str:
+    """The whole note, each sentence the composer chose after its `[Sn]` id, which is added to `marks`."""
+    parts: list[str] = []
+    last = 0
+    for s in sorted(by_note.get(view.id, ()), key=lambda s: s.start):
+        mark = f"S{len(marks) + 1}"
+        marks[mark] = {"note_id": view.id, "start": s.start, "end": s.end}
+        parts += (content[last : s.start], f"[{mark}] ")
+        last = s.start
+    return "".join((*parts, content[last:]))
 
 
 def _brief_text(view: NoteView, content: str, by_note: dict[int, list[Sentence]], marks: dict | None = None) -> str:

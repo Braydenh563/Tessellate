@@ -4,7 +4,9 @@ Same seam as `test_skills_evals.py` (TESSELLATE_EVALS_URL and
 TESSELLATE_EVALS_MODEL); without them this is skipped. Measured 2026-11-14 on
 qwen2.5 1.5B over the showcase eval's twelve marked prompts: 10 of 12 answers
 cite an id that grounds an answer sentence (0 of 12 when the ask sat above the
-notes rather than after the question).
+notes rather than after the question). Since 2026-12-27 a note sent whole is
+marked too, so 20 prompts have marks: 14 of 20 on the same model (8 of the 12
+just before, and 5 and 6 in two earlier runs).
 """
 
 from __future__ import annotations
@@ -38,11 +40,12 @@ def _answer(messages: list[dict]) -> str:
 
 def test_the_model_cites_the_brief_by_id():
     rows = [r for r in ev.context_rows() if r["brief"] and r["brief"]["marks"]]
-    assert len(rows) == 12
+    assert len(rows) == 20
     grounded = 0
     for row in rows:
         scrubber = cite_marks.MarkScrubber(row["brief"]["marks"])
         text = scrubber.feed(_answer(librarian.build_messages(row["question"], row["brief"]["notes"]))) + scrubber.flush()
         assert "[S" not in text
         grounded += bool(cite_marks.rows(text, scrubber))
-    assert grounded >= 8, grounded
+    #: The share asked for when 12 were marked, 8 of 12: it is 14 of these 20.
+    assert grounded * 12 >= 8 * len(rows), grounded

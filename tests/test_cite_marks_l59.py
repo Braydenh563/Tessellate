@@ -98,6 +98,37 @@ def test_the_brief_marks_sentences_from_two_notes_and_the_prompt_asks_for_them()
     assert content.count(librarian.CITE_HEADER) == 1
 
 
+def test_a_note_that_goes_whole_has_its_chosen_sentences_marked_where_they_stand():
+    """The note that answers is often short, so it goes whole: with no id the model could not cite it."""
+    short = {"id": 43, "content": "# Boiler booking\n\nThe boiler service is booked with Sam."}
+    packed = composer.brief("when is the boiler service?", [short, BOILER])
+    whole = packed["notes"][0]
+    assert not whole.get("briefed") and whole["marked"] is True
+    ids = [m for m, at in packed["marks"].items() if at["note_id"] == 43]
+    assert ids and all(f"[{m}] {short['content'][packed['marks'][m]['start'] :]}" in whole["content"] for m in ids)
+    alone = composer.brief("when is the boiler service?", [short])
+    assert alone is None or alone["notes"][0]["content"] == short["content"]
+
+
+def test_a_mark_that_opens_a_line_cites_what_comes_after_it():
+    """A small model copies the notes' own way of writing them: `1. [S1] ...`."""
+    marks = {"S1": {"note_id": 41}, "S2": {"note_id": 42}, "S3": {"note_id": 43}}
+    scrubber = cite_marks.MarkScrubber(marks)
+    answer = "The risks are:\n\n1. [S1] The review takes a week.\n2. [S2] Sync conflicts surface. [S3] Pricing is not signed off."
+    text = scrubber.feed(answer) + scrubber.flush()
+    assert text == "The risks are:\n\n1. The review takes a week.\n2. Sync conflicts surface. Pricing is not signed off."
+    got = {r["note_id"]: r["sentence"] for r in cite_marks.rows(text, scrubber)}
+    assert set(got) == {41, 42, 43}
+    assert "review" in got[41] and "Sync" in got[42] and "Pricing" in got[43]
+
+
+def test_a_mark_at_the_end_of_a_line_that_opened_with_one_has_only_the_words_before_it():
+    scrubber = cite_marks.MarkScrubber({"S1": {"note_id": 41}, "S2": {"note_id": 42}})
+    text = scrubber.feed("- [S1] The boiler is serviced in May [S2]\n- Bleed the radiators") + scrubber.flush()
+    assert {r["note_id"] for r in cite_marks.rows(text, scrubber)} == {41, 42}
+    assert all("boiler" in r["sentence"] for r in cite_marks.rows(text, scrubber))
+
+
 def test_one_note_needs_no_ids():
     packed = composer.brief("When is the boiler service due?", [BOILER])
     assert packed["marks"] == {}
