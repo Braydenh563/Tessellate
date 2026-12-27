@@ -12574,12 +12574,12 @@
   font: inherit;
   font-size: var(--text-base);
 }
-:root[data-design="blend"] #doc-statusbar > :not(#doc-counts):not([hidden]):not(.hidden)::before,
+:root[data-design="blend"] #doc-statusbar > .doc-statusbar-item:not(#doc-counts, [hidden], .hidden)::before,
+:root[data-design="blend"] #doc-statusbar > .doc-type-slot:not([hidden])::before,
 :root[data-design="blend"] #doc-statusbar #doc-saved:not(:empty)::before {
   content: ", ";
   white-space: pre;
 }
-:root[data-design="blend"] #doc-statusbar > .doc-dock-status::before,
 :root[data-design="blend"] #doc-statusbar .doc-count-chars:not(#glide),
 :root[data-design="blend"] #doc-statusbar .doc-count-more:not(#glide),
 :root[data-design="blend"] #doc-statusbar .doc-statusbar-spacer:not(#glide),
@@ -12736,13 +12736,8 @@
 :root[data-design="blend"] #tab-documents #doc-panes > #doc-preview:not(.hidden):not(#glide) {
   position: relative;
   box-sizing: border-box;
-  padding: 0 0 25vh;
+  padding: 0 max(4rem, calc(100% - var(--doc-measure) - 4rem)) 25vh 4rem;
   overflow-y: auto;
-}
-:root[data-design="blend"] #tab-documents #doc-panes > #doc-preview > :not(.blend-doc-head):not(#glide) {
-  max-width: var(--doc-measure);
-  margin-left: 4rem;
-  margin-right: 4rem;
 }
 :root[data-design="blend"] #tab-documents.doc-serif:not(.doc-is-code) #doc-editor .cm-content,
 :root[data-design="blend"] #tab-documents.doc-serif:not(.doc-is-code) #doc-preview:not(#glide) {

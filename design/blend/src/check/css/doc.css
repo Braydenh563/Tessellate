@@ -139,12 +139,12 @@
   font: inherit;
   font-size: var(--text-base);
 }
-~~#doc-statusbar > :not(#doc-counts):not([hidden]):not(.hidden)::before,
+~~#doc-statusbar > .doc-statusbar-item:not(#doc-counts, [hidden], .hidden)::before,
+~~#doc-statusbar > .doc-type-slot:not([hidden])::before,
 ~~#doc-statusbar #doc-saved:not(:empty)::before {
   content: ", ";
   white-space: pre;
 }
-~~#doc-statusbar > .doc-dock-status::before,
 ~~#doc-statusbar .doc-count-chars:not(#glide),
 ~~#doc-statusbar .doc-count-more:not(#glide),
 ~~#doc-statusbar .doc-statusbar-spacer:not(#glide),
@@ -301,13 +301,8 @@
 ¶ #doc-panes > #doc-preview:not(.hidden):not(#glide) {
   position: relative;
   box-sizing: border-box;
-  padding: 0 0 25vh;
+  padding: 0 max(4rem, calc(100% - var(--doc-measure) - 4rem)) 25vh 4rem;
   overflow-y: auto;
-}
-¶ #doc-panes > #doc-preview > :not(.blend-doc-head):not(#glide) {
-  max-width: var(--doc-measure);
-  margin-left: 4rem;
-  margin-right: 4rem;
 }
 ¶.doc-serif:not(.doc-is-code) #doc-editor .cm-content,
 ¶.doc-serif:not(.doc-is-code) #doc-preview:not(#glide) {
