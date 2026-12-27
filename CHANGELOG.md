@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Import preview: a note already here cannot be ticked (the same file never becomes two notes), so the button counts what will happen.
 - Links written as [[names]] in an imported vault now count in the Graph, not only on the note.
 - A category keeps its colour when others are added, renamed or removed; before, a new one could recolour the rest.
 - A note restored from the Bin after an import was undone comes back in its folder's category, not Uncategorised.
