@@ -79,12 +79,14 @@ def test_unticking_in_done_lately_stays_there_too_and_a_deleted_row_goes():
     assert third["open"] == []
 
 
-def _placed(row_top: int, toasts: int = 1, width: int = 390) -> dict:
-    """toast-place.js run once over a phone's sheet: head at 68 to 125, the ticked row at `row_top`, toasts 110px tall."""
+def _placed(row_top: int, toasts: int = 1, width: int = 390, sheet_top: int = 60, controls: tuple = ()) -> dict:
+    """toast-place.js run once over a phone's sheet: head at 68 to 125, the ticked row at `row_top`, its other
+    controls at `controls` (top, bottom), toasts 110px tall. A box nothing here placed comes back where it was, 100."""
     script = f"""
     const el = (top, bottom, more = {{}}) => ({{ getClientRects: () => [1], getBoundingClientRect: () => ({{ left: 10, right: {width} - 10, top, bottom, width: {width} - 20, height: bottom - top }}), ...more }});
     const head = el(68, 125), row = el({row_top}, {row_top} + 70);
-    const sheet = {{ querySelector: (q) => (q === ".sheet-head" ? head : q === ".is-just" ? row : null) }};
+    const sheet = el({sheet_top}, 836, {{ querySelector: (q) => (q === ".sheet-head" ? head : q === ".is-just" ? row : null),
+      querySelectorAll: () => {json.dumps([list(c) for c in controls])}.map(([a, b]) => el(a, b)) }});
     const cards = Array.from({{ length: {toasts} }}, (_, i) => el(0, 110, {{ toastUndo: i === 0, toastBorn: i + 1, classList: {{ contains: () => false }} }}));
     const style = {{ removeProperty(k) {{ delete this[k]; }} }};
     const box = el(100, 100 + {toasts} * 118 - 8, {{ children: cards, childElementCount: {toasts}, firstElementChild: cards[0], lastElementChild: cards.at(-1), dataset: {{}}, style,
@@ -92,11 +94,11 @@ def _placed(row_top: int, toasts: int = 1, width: int = 390) -> dict:
     globalThis.window = globalThis; globalThis.innerWidth = {width}; globalThis.innerHeight = 844;
     globalThis.matchMedia = () => ({{ matches: true }}); globalThis.addEventListener = () => {{}};
     globalThis.afterFrames = (fn) => fn(); globalThis.setTimeout = (fn) => fn();
-    globalThis.document = {{ activeElement: null, addEventListener() {{}}, getElementById: () => box,
+    globalThis.document = {{ activeElement: null, addEventListener() {{}}, getElementById: (id) => (id === "toast-box" ? box : null),
       querySelectorAll: (q) => (q.startsWith("[data-sheet]") ? [sheet] : []), querySelector: () => null }};
     {frontend_text("toast-place.js")}
     toastPlace();
-    const y = style.top === "auto" ? 844 - parseFloat(style.bottom) - box.getBoundingClientRect().height : parseFloat(style.top);
+    const y = !box.dataset.placed ? 100 : style.top === "auto" ? 844 - parseFloat(style.bottom) - box.getBoundingClientRect().height : parseFloat(style.top);
     console.log(JSON.stringify({{ top: y, bottom: y + box.getBoundingClientRect().height }}));
     """
     return _node(script)
@@ -111,6 +113,17 @@ def test_a_phone_sheets_undo_covers_neither_the_head_nor_the_row_just_ticked(row
     assert at["bottom"] <= row_top or at["top"] >= row_top + 70
     if row_top + 70 < 844 - 8 - (toasts * 118 - 8):
         assert at["bottom"] == 844 - 8  # at the foot unless the row is there
+
+
+def test_a_phone_sheets_undo_goes_above_a_sheet_with_room_over_it():
+    """At the foot it lay on the menu's Move to bin and Quit; `toastYield` holds it at the top (12050)."""
+    assert _placed(500, sheet_top=334)["top"] == 100
+
+
+def test_a_phone_sheets_undo_takes_the_blank_part_of_a_tall_sheet():
+    """Rows at the foot of the window, nothing between 500 and 700: it goes there, not on them (12050)."""
+    at = _placed(200, controls=((200, 500), (700, 836)))
+    assert at["top"] >= 500 and at["bottom"] <= 700
 
 
 def _over_a_dialog(width: int) -> dict:

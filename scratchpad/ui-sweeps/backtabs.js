@@ -46,6 +46,27 @@ const TABS = ["dashboard", "notes", "chat", "graph", "library", "timeline", "rem
     await page.click("#tab-btn-dashboard", { timeout: 4000 }).catch(() => {});
     await page.waitForTimeout(500);
   }
+  //: After a reload the first Back did nothing, the second opened the wrong page under the right address
+  //: (L-whiteboard-10650): Back walks the pages visited before it, by the browser's way and by the button's, and Forward returns.
+  for (const way of ["button", "browser"]) {
+    for (const t of ["graph", "library", "reminders"]) {
+      await page.click(`#tab-btn-${t}`, { timeout: 4000 }).catch(() => ok(`click ${t}`, false, "blocked"));
+      await page.waitForTimeout(600);
+    }
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(1500);
+    if (await page.isVisible("#lock-submit")) await fillLock(page);
+    await page.waitForFunction(() => typeof routerBackHook === "function" && tabHistory.stack[0]?.tab === "library", null, { timeout: 20000 })
+      .catch(() => ok(`${way}: the reload keeps what is under it`, false));
+    const step = async (id, back) => {
+      if (way === "button") await page.click(id, { timeout: 4000 }).catch(() => ok("click " + id, false, "blocked"));
+      else await (back ? page.goBack({ waitUntil: "commit" }) : page.goForward({ waitUntil: "commit" })).catch(() => {});
+      await page.waitForTimeout(1200);
+      return page.evaluate(() => [document.body.dataset.tab, location.hash.split("/")[1]].join(" "));
+    };
+    const walk = [await step("#status-back", true), await step("#status-back", true), await step("#status-forward"), await step("#status-forward")];
+    ok(`${way}: Back and Forward after a reload`, walk.join(", ") === "library library, graph graph, library library, reminders reminders", walk.join(", "));
+  }
   //: The likelier path to "Back opened Settings": Settings opened and closed
   //: over a tab, then Back. Back must step off the tab, never reopen Settings.
   for (const way of ["button", "browser"]) {

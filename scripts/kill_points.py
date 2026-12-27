@@ -360,7 +360,7 @@ def look(folder: Path) -> dict:
         more["placed"] = _kept(db, "SELECT e.content, e.tags, e.workspace_id FROM entries e WHERE NOT e.is_private AND e.content != 'written after'")
     stray = sorted(p.name for p in (folder / "uploads").glob("*") if p.is_file() and p.name not in known)
     left = sorted(p.name for p in folder.iterdir() if "tmp" in p.name or "partial" in p.name or p.name.startswith(".restore"))
-    backups = sorted(p.name for p in (folder / "backups").glob("*") if p.stat().st_size == 0) if (folder / "backups").is_dir() else []
+    backups = sorted(p.name for p in (folder / "backups").glob("*") if p.is_file() and p.stat().st_size == 0) if (folder / "backups").is_dir() else []
     return {"check": "; ".join(damage) or "ok", "notes": [list(n) for n in notes], "docs": docs, "files": files, "more": more, "stray": stray, "left": left, "empty_backups": backups}
 
 

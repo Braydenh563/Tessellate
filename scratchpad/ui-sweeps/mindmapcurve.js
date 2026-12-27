@@ -22,7 +22,7 @@
 //
 //   BASE=http://127.0.0.1:8793 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers \
 //   timeout 110 node scratchpad/ui-sweeps/mindmapcurve.js
-const { boot, OUT } = require("./lib.js");
+const { boot, OUT, openBoardsTab } = require("./lib.js");
 
 const VIEWPORT = (() => {
   const raw = process.env.VIEWPORT;
@@ -119,12 +119,7 @@ const READ = `(childId) => {
 
 (async () => {
   const { page, browser } = await boot({ viewport: VIEWPORT });
-  //: At a phone's width Library is behind More, and its sheet then sits over every click.
-  if (VIEWPORT.width < 700) await page.evaluate(() => switchTab("library"));
-  else await page.click('[data-tab="library"]');
-  await page.waitForTimeout(800);
-  await page.click('#library-subtabs [data-target="library-view-whiteboard"]');
-  await page.waitForTimeout(1500);
+  await openBoardsTab(page, ['initWhiteboard']);
 
   const built = await page.evaluate(async () => {
     const view = document.getElementById("library-view-whiteboard");

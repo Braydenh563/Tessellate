@@ -1390,3 +1390,13 @@ li.clock-alarm-row > label.clock-switch.check-row:is(:hover, :has(:focus-visible
   stroke: none;
 }
 
+
+/* The note a review card came from sits under its question, on the same left edge (not centred by the stretch). */
+.review-source {
+  align-self: flex-start;
+}
+
+/* The answer takes focus so Space cannot grade; it is not a control, so it wears no ring. */
+.review-answer:focus-visible {
+  outline: none;
+}

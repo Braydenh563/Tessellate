@@ -137,8 +137,8 @@ def test_the_match_runs_in_chunks_and_twice_adds_nothing(client, session):
     entity_id = _ok(_call(client, _contact(client), "Gen"))["entity_id"]
     session.query(EntityMention).delete()
     session.commit()
-    assert name_matching.match_notes(entity_id, chunk=2) == 7 and _notes_of(session, entity_id) == notes
-    assert name_matching.match_notes(entity_id, chunk=2) == 0
+    assert name_matching.match_all([entity_id], chunk=2) == 7 and _notes_of(session, entity_id) == notes
+    assert name_matching.match_all([entity_id], chunk=2) == 0
 
 
 @pytest.mark.parametrize("name", ["", "  ", "G", "12"])
