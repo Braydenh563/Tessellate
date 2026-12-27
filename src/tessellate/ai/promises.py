@@ -348,7 +348,12 @@ def _done(promise: Promise, line: Line) -> bool:
 
 def _taken_back(promise: Promise, line: Line) -> bool:
     """"Dan picked up the drill" is his doing, and what you owed him."""
-    return bool(line.who) and promise.side == MINE and line.what in _TOOK and promise.what.startswith("Give back")
+    if not line.who or promise.side != MINE:
+        return False
+    #: "Get my drill back" is done by whoever brings it back, a thing only dropped or posted is not back.
+    if promise.what.startswith("Get ") and promise.what.endswith(" back"):
+        return bool(re.search(r"\bback\b", line.quote))
+    return line.what in _TOOK and promise.what.startswith("Give back")
 
 
 def _kept(promise: Promise, line: Line, persons: list[str], people: _People) -> bool:

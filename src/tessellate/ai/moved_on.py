@@ -30,10 +30,15 @@ from tessellate.core.sentence_end import LINE_MARK, SENTENCE_GAP
 from tessellate.repo import promises as rows
 
 DATE, AMOUNT, PICK, STATE, OFF = "date", "amount", "pick", "state", "off"
+#: A day taken back: it only undoes the earlier changes of that day, and is never given out as a change itself.
+BACK = "back"
 
 _MOVED = re.compile(
     r"\b(?:now|mov(?:e|es|ed|ing)|push(?:ed|es)?|put (?:back|off|forward)|br(?:ought|ing) forward|shift(?:s|ed)?|slip(?:s|ped)?|reschedul\w+"
     r"|postpon\w+|delay(?:s|ed)?|chang(?:e|es|ed|ing)|instead|swapped|new date)\b|\bnot (?:on |by )?(?:the )?\d", re.I)
+#: "Back on 6 January after all": an earlier day stands again. A hedge or a question takes nothing back.
+_TAKEN_BACK = re.compile(r"\bback (?:on|to)\b|(?<!^)\bafter all\b|\bon again\b|\bas (?:originally|before)\b|\b(?:original|old) (?:date|day|time)\b", re.I)
+_HEDGED = re.compile(r"\?\s*$|\b(?:might|maybe|perhaps|could|hopefully|if|whether)\b", re.I)
 _REPRICED = re.compile(
     r"\b(?:now|(?:goes|go|went|gone|going) (?:up|down)|ris(?:es|en|ing)|rose|increas\w+|(?:up|down) to|drop(?:s|ped)?|reduced|cut to|chang(?:e|es|ed)|instead)\b", re.I)
 _OFF = re.compile(r"\b(?:cancel(?:led|ed|s)|call(?:ed)? off|not happening|no longer happening|(?:is|are|'s) off(?= *(?:$|[,.;!]|now\b))|fell through)", re.I)
@@ -64,7 +69,7 @@ _ASIDE = {"its"} | frozenset(study.content_stems(
     "got going goes went gone rise rises rose risen increase increased increases drop drops dropped reduced cut set say says said tell told ask asked "
     "rang ring call called calling email emailed confirm confirmed think agreed decided due today tomorrow tonight week weeks month months year years day days "
     "date time morning afternoon evening cancelled canceled cancel off happening longer happen start starts started end ends finally actually sorry also still "
-    "just until till later earlier first last next see let lets rough roughly about around extra plus total want wants wanted please"
+    "again original originally just until till later earlier first last next see let lets rough roughly about around extra plus total want wants wanted please"
 ))
 #: Alone they name no one thing: a second meeting is not the first one moved.
 _COMMON = frozenset(study.content_stems(
@@ -118,6 +123,8 @@ class Fact:
     away: frozenset = frozenset()
     #: Which of the days its sentence gives the one thing: "flying out 8 January, back 11 January" is 0, then 1.
     turn: int = 0
+    #: It says an earlier day stands again.
+    restores: bool = False
 
     @property
     def at(self) -> datetime:
@@ -248,6 +255,8 @@ class _Book:
                     for was in read(other):
                         if was.kind != OFF and _later(now, was) and _replaces(was, now, self):
                             self._pairs.setdefault(number, {}).setdefault(other.id, []).append((n, Change(now.kind, was, now)))
+                        elif now.restores and _later(now, was) and _takes_back(was, now, self):
+                            self._pairs.setdefault(number, {}).setdefault(other.id, []).append((n, Change(BACK, was, now)))
 
     @property
     def notes(self) -> list[Note]:
@@ -268,14 +277,21 @@ class _Book:
     def changes(self) -> list[Change]:
         """Every fact a later note (or a later line of its own) changed, each once, with the newest that did."""
         found: dict[tuple, Change] = {}
+        #: The newest taking back of each day.
+        stands: dict[tuple, Fact] = {}
         for number in self._in_order(self._pairs):
             pairs = self._pairs[number]
             for _, change in sorted((pair for was in self._in_order(pairs) for pair in pairs[was]), key=lambda pair: pair[0]):
                 was = change.was
                 key = (was.note.id, was.place, was.kind, was.phrase)
+                if change.kind == BACK:
+                    if key not in stands or _later(change.now, stands[key]):
+                        stands[key] = change.now
+                    continue
                 if key not in found or _later(change.now, found[key].now):
                     found[key] = change
-        return sorted(found.values(), key=lambda c: (c.now.at, c.now.note.id, c.was.at))
+        kept = (c for key, c in found.items() if key not in stands or _later(c.now, stands[key]))
+        return sorted(kept, key=lambda c: (c.now.at, c.now.note.id, c.was.at))
 
     def _in_order(self, notes: Iterable[int]) -> list[int]:
         return sorted(notes, key=lambda number: self.rows[number].place)
@@ -353,7 +369,8 @@ def _date(note: Note, place: int, sentence: str, clause: str, before: str, here:
     at, ranged = _landed(phrase, first, clause, here)
     about, words = _named(clause, before, *(p for p, _, _ in here))
     moved = bool(_MOVED.search(clause) or (words != clause and _MOVED.search(words)))
-    return Fact(note, DATE, about, words, sentence, place, at, phrase, moved, frozenset([*away, first] if ranged else away))
+    restores = bool(_TAKEN_BACK.search(sentence)) and not _HEDGED.search(sentence)
+    return Fact(note, DATE, about, words, sentence, place, at, phrase, moved or restores, frozenset([*away, first] if ranged else away), restores=restores)
 
 
 def _dates(note: Note, place: int, sentence: str) -> list[Fact]:
@@ -421,7 +438,7 @@ def read(note: Note) -> tuple[Fact, ...]:
 
 
 #: Any of these words, or the note changes nothing and is not read for it.
-_ANY_CHANGE = re.compile("|".join(p.pattern for p in (_MOVED, _REPRICED, _OFF, _RESTATED)) + r"|\b(?:not|rather than|over|switch\w*|dropped)\b", re.I)
+_ANY_CHANGE = re.compile("|".join(p.pattern for p in (_MOVED, _REPRICED, _OFF, _RESTATED, _TAKEN_BACK)) + r"|\b(?:not|rather than|over|switch\w*|dropped)\b", re.I)
 
 
 @text_memo.lru(8192)
@@ -500,12 +517,20 @@ def _called_off(was: Fact, now: Fact, book: _Book) -> bool:
     return was.value.date() >= now.at.date() and now.value in (None, was.value) and _one_thing(was, now, book)
 
 
+def _takes_back(was: Fact, now: Fact, book: _Book) -> bool:
+    """"Vet visit is back on 6 January": the day `was` gave, said again of the same thing and the same person's."""
+    same = was.kind == now.kind == DATE and was.turn == now.turn and was.value.date() == now.value.date()
+    return same and supersede._owners(was.clause) == supersede._owners(now.clause) and _one_thing(was, now, book)
+
+
 _REPLACES = {DATE: _moved_day, AMOUNT: _repriced, PICK: _repicked, STATE: _restated}
 
 
 def _replaces(was: Fact, now: Fact, book: _Book) -> bool:
     if now.kind == OFF:
         return was.kind == DATE and _called_off(was, now, book)
+    if now.restores and (supersede._owners(was.clause) != supersede._owners(now.clause) or (was.kind == DATE and was.value.date() == now.value.date())):
+        return False
     return was.kind == now.kind and was.value != now.value and _REPLACES[now.kind](was, now, book)
 
 

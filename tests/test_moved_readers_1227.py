@@ -1,0 +1,113 @@
+"""The newest word wins, for every reader: a day taken back, a thing returned, a plan called off."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from tessellate.ai import moved_on, promises
+from tessellate.core.database import Entry
+from tests._clock import SUITE_NOW, pin_clock
+from tests.test_moved_on import _notes
+
+
+@pytest.fixture(autouse=True)
+def _clock(monkeypatch):
+    pin_clock(monkeypatch, SUITE_NOW)
+
+
+def ask(client, question: str) -> str:
+    body = {"question": question, "answer_from": "notes", "notes_only": True, "use_tools": False}
+    with client.stream("POST", "/chat/stream", json=body) as response:
+        events = [json.loads(line) for line in response.iter_lines() if line.strip()]
+    return "".join(e.get("delta", "") for e in events if e.get("type") == "answer")
+
+
+VET = "Vet visit on 6 January at 10:00"
+MOVED = "The vet visit moved to 13 January"
+
+
+def _days(*said: str) -> list[tuple[int, int, int]]:
+    held = _notes(*((10 - n, content) for n, content in enumerate(said)))
+    return [(c.was.note.id, c.now.note.id, c.now.value.day) for c in moved_on.changes(held)]
+
+
+@pytest.mark.parametrize(
+    "back",
+    [
+        "Vet visit is back on 6 January after all",
+        "The vet visit is back to 6 January after all.",
+        "Vet visit on 6 January after all",
+        "Vet visit moved back to 6 January",
+        "The vet visit is back on the original date, 6 January",
+        "Vet visit is on again for 6 January",
+    ],
+)
+def test_a_day_taken_back_is_the_day(back):
+    #: The first note stands as written; the second is the one now wrong.
+    assert _days(VET, MOVED, back) == [(2, 3, 6)]
+
+
+def test_a_call_off_taken_back_is_no_call_off():
+    assert _days(VET, "The vet visit is cancelled", "Vet visit is back on 6 January after all") == []
+
+
+@pytest.mark.parametrize(
+    "other",
+    [
+        "Is the vet visit back on 6 January after all?",
+        "The vet visit might be back on 6 January after all",
+        "Sam's vet visit is back on 6 January after all",
+        "Back to work on 6 January after all",
+    ],
+)
+def test_what_takes_nothing_back(other):
+    assert (1, 2, 13) in _days(VET, MOVED, other)
+
+
+@pytest.mark.parametrize("question", ["When is the vet visit?", "Is there a day set for the vet visit?"])
+def test_chat_answers_the_day_taken_back(client, question):
+    for note in (VET, MOVED, "Vet visit is back on 6 January after all"):
+        assert client.post("/entries", json={"content": note}).status_code == 201
+    said = ask(client, question)
+    assert "6 January" in said and "**Wednesday 13 January" not in said and not said.startswith("13")
+
+
+@pytest.mark.parametrize(
+    "returned",
+    [
+        "Duncan dropped the drill back this morning",
+        "Duncan dropped my drill back.",
+        "Duncan brought the drill back today",
+        "Duncan gave the drill back yesterday",
+    ],
+)
+def test_a_lent_thing_dropped_back_is_not_owed(session, returned):
+    for days, content in ((5, "Lent Duncan my drill"), (0, returned)):
+        session.add(Entry(content=content, created_at=SUITE_NOW))
+        session.commit()
+    assert [p.what for p in promises.Ledger(session).of("open")] == []
+
+
+@pytest.mark.parametrize(
+    "other",
+    [
+        "Duncan dropped the ladder back this morning",
+        "Priya dropped the drill back this morning",
+        "Duncan will drop the drill back tomorrow",
+    ],
+)
+def test_it_is_still_owed(session, other):
+    for content in ("Lent Duncan my drill", other):
+        session.add(Entry(content=content, created_at=SUITE_NOW))
+        session.commit()
+    assert any("drill" in p.what for p in promises.Ledger(session).of("open"))
+
+
+@pytest.mark.parametrize("returned", ["Duncan dropped the drill back this morning", "Duncan brought my drill back"])
+def test_a_thing_to_be_got_back_is_got(session, returned):
+    for content in ("I need to get my drill back from Duncan", returned):
+        session.add(Entry(content=content, created_at=SUITE_NOW))
+        session.commit()
+    assert [p.what for p in promises.Ledger(session).of("open")] == []
