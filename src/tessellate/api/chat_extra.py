@@ -187,7 +187,8 @@ def _read_off_the_tables(session: Session, question: str, earlier: list[str], no
         return None
     result = query_answer.result(said, book)
     asks = [{**_cites_event([]), "next": said.next}] if said.next and not for_model else []
-    return [{"type": "answer", "delta": said.text, "records": True, "result": result, "tabled": True}, *_drawn_rows(session, said, result, for_model), *asks]
+    text = "\n\n".join(filter(None, (said.text, composer_kinds.beside_a_bare_kind(session, question, now.date()))))
+    return [{"type": "answer", "delta": text, "records": True, "result": result, "tabled": True}, *_drawn_rows(session, said, result, for_model), *asks]
 
 
 #: The questions the counts by day answer better than a table does.

@@ -43,13 +43,15 @@ const ctx = {
   renderNotesRail: () => {}, whenRowStill: (id, then) => then(id <= 50 ? card : null),
   window: { innerHeight: 800 }, announce: (text) => log.push(["announce", text]),
   toast: (text) => log.push(["toast", text]), nameMarkBuddyNoteOpened: (id) => log.push(["buddy", id]),
+  //: A missing card asks whether the note is binned before it says there is none.
+  apiJson: () => Promise.reject(new Error("404")),
   setTimeout: () => 0, clearTimeout: () => {}, Math, Number, Set, Boolean,
 };
 vm.createContext(ctx);
 vm.runInContext(source, ctx);
 vm.runInContext("flashEntry.inPlace = () => false", ctx); //: the whole draw (test_note_opened_in_place_10501 has the other)
 vm.runInContext(`flashEntry(${target}).then(() => __done())`, Object.assign(ctx, {
-  __done: () => process.stdout.write(JSON.stringify({ log, jumpId: ctx.noteEngine.jumpId, last: ctx.lastOpenedEntryId, filters: [ctx.activeCategory, ctx.draftsOnly, ctx.favouritesOnly, ctx.noteSearch] })),
+  __done: () => setImmediate(() => process.stdout.write(JSON.stringify({ log, jumpId: ctx.noteEngine.jumpId, last: ctx.lastOpenedEntryId, filters: [ctx.activeCategory, ctx.draftsOnly, ctx.favouritesOnly, ctx.noteSearch] }))),
 }));
 """
 
