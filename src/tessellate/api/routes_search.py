@@ -165,6 +165,8 @@ def search(
         #: (L-ui-modernisation-330). Counted by ranking to the deepest page, and only on page 1
         #: when there is a next page; null when the later pages are being read.
         "total": _page_total(page, more, len(hits), len(extras), lambda: _deep_total(reach)),
+        #: The total is a floor when the ranking filled its candidate pool (L-search-10650).
+        "capped": page == 1 and more and getattr(reach, "capped", False),
         #: Said beside the results: a filter nothing answers, and a `title:`
         #: nothing is called (audit 1029 N4, N16).
         "notices": notices,

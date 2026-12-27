@@ -756,7 +756,20 @@
       timelineFocusFirstIn(timelineScrollToToday());
     });
     $("timeline-add").addEventListener("click", () => timelineCalendarCall("timelineCalAdd"));
+    //: A search reads the whole range, not the pages scrolled to so far (L-general-10654).
     $("timeline-search").addEventListener("input", debounced(paintTimeline));
+    $("timeline-search").addEventListener("input", debounced(async () => {
+      const box = $("timeline-search");
+      const asked = box.value;
+      while (asked.trim() && box.value === asked && timelineNextCursor) {
+        const held = timelineRows.length;
+        if (timelineRenders.pagingFor === timelineRenders.n) await new Promise((done) => setTimeout(done, 100));
+        else {
+          await timelineLoadMore(TIMELINE_PAGE);
+          if (timelineRows.length === held) break;
+        }
+      }
+    }));
     $("timeline-clear-search")?.addEventListener("click", () => {
       $("timeline-search").value = "";
       paintTimeline();
