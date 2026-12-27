@@ -27,7 +27,7 @@ const steps = {
 };
 http.createServer(async (q, s) => {
   let b = ''; for await (const c of q) b += c;
-  const { size, words } = JSON.parse(b), said = [];
+  const { size, words } = JSON.parse(b || "{}"), said = [];
   try {
     const p = await at(size); p.errs.length = 0;
     for (const w of words) { const i = w.indexOf(':'), k = i < 0 ? w : w.slice(0, i); const v = await steps[k](p, i < 0 ? '' : w.slice(i + 1), size); if (v !== undefined && v !== null && k === 'js') said.push(typeof v === 'string' ? v : JSON.stringify(v)); }

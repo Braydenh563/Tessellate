@@ -584,7 +584,10 @@ async function renderDashSubmessage() {
       const bit = document.createElement("span");
       bit.className = "dash-sub-bit";
       bit.dataset.bit = kind;
-      bit.textContent = (i && kind !== "patterns" ? " · " : "") + (i < bits.length - 1 ? text.replace(/(?<!\.)\.$/, "") : text); //: no ". · Pattern" (owner 2026-12-13)
+      const dot = document.createElement("span"); // its own span, so a line that shows one fact shows no dot before it
+      dot.className = "dash-sub-dot";
+      dot.textContent = i && kind !== "patterns" ? " · " : "";
+      bit.append(dot, i < bits.length - 1 ? text.replace(/(?<!\.)\.$/, "") : text); //: no ". · Pattern" (owner 2026-12-13)
       if (whole) bit.title = whole;
       //: B84: its words open its notes, the words after them ask if it is right (dash-day.js).
       if (kind === "patterns") dashPatternBit(bit, pattern);

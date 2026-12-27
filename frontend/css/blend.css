@@ -764,6 +764,9 @@
   :root[data-design="blend"] #tab-dashboard {
     padding-left: clamp(2rem, 4.7vw, 4rem);
   }
+  :root[data-design="blend"] #dash-submessage {
+    scroll-margin-top: var(--bar);
+  }
 }
 :root[data-design="blend"] #tab-dashboard > .dash-head {
   display: flex;
@@ -1153,10 +1156,81 @@
   flex: none;
   padding: 0;
 }
+/* The sky has its own words under it, so the line about tiles goes and the two words stand at the end of the sky's. */
+:root[data-design="blend"][data-floor="sky"] .blend-floor-says > p {
+  visibility: hidden;
+}
+:root[data-design="blend"][data-floor="sky"] .blend-floor .art-controls > button:not(#glide) {
+  background: var(--btn-fill);
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--ink);
+}
+@media (min-width: 600px) {
+  :root[data-design="blend"][data-floor="sky"] .blend-floor > .dash-body {
+    bottom: 0;
+  }
+  :root[data-design="blend"][data-floor="sky"] .blend-floor .art-foot {
+    min-height: calc(var(--control-h-row) + 1.25rem);
+    padding-right: 7.5rem;
+  }
+}
 :root[data-design="blend"][data-floor="sky"] .blend-floor > svg {
   visibility: hidden;
 }
 
+/* Under 1100 the page's name has the bar to itself: the day stands under it, and a greeting too long to follow it takes the next line. */
+@media (min-width: 1100px) {
+  /* The day's line stays while the page moves under it, so the box beside it never lies on a sentence. */
+  :root[data-design="blend"] #tab-dashboard > .dash-head.dash-head {
+    position: sticky;
+    top: 0;
+    z-index: var(--layer-dock);
+    background: var(--ground);
+    border-radius: 0;
+  }
+}
+@media (max-width: 1099.98px) {
+  :root[data-design="blend"] #dash-hero#dash-hero {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  :root[data-design="blend"] #dash-greeting#dash-greeting#dash-greeting {
+    font: 400 var(--text-sm) / 1.4 var(--ui-font);
+  }
+  :root[data-design="blend"] #tab-dashboard > .dash-head.dash-head {
+    padding-bottom: 0.75rem;
+  }
+}
+/* With no day to show, the greeting starts where the day would. */
+:root[data-design="blend"] #tab-dashboard[data-density="compact"] #dash-hero,
+:root[data-design="blend"] #dash-hero[data-date="none"] {
+  gap: 0;
+}
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  :root[data-design="blend"] #tab-dashboard#tab-dashboard {
+    padding-left: 1.75rem;
+  }
+  :root[data-design="blend"] #tab-dashboard > .dash-head.dash-head {
+    align-items: flex-end;
+    height: auto;
+    padding-top: var(--bar);
+  }
+}
+@media (min-width: 820px) and (max-width: 1099.98px) {
+  /* Half each: the tiles are the picture of the page, and a sentence reads as well a size smaller. */
+  :root[data-design="blend"] .blend-today.blend-today {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 2rem;
+    min-height: calc(100dvh - var(--bar) - 2rem);
+  }
+  :root[data-design="blend"] .blend-say.blend-say {
+    padding-top: 0.5rem;
+  }
+  :root[data-design="blend"] #blend-open#blend-open {
+    font-size: 1.75rem;
+  }
+}
 /* What is below the first view. The streak and what the app noticed are one line at its head, then the parts you chose. */
 :root[data-design="blend"] #dash-submessage {
   display: flex;
@@ -1175,11 +1249,15 @@
 :root[data-design="blend"] #dash-submessage a {
   color: inherit;
 }
+:root[data-design="blend"] .dash-sub-dot {
+  display: none;
+}
 :root[data-design="blend"] #dash-grid:not(.is-editing) {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
   align-items: start;
-  gap: 2.5rem 3.5rem;
+  /* No gap between rows: the app stacks the parts itself on one pixel rows, as far apart as its columns are. */
+  gap: 0 3rem;
   padding-bottom: 4rem;
 }
 :root[data-design="blend"] #dash-grid:not(.is-editing) > .dash-widget {
@@ -1190,11 +1268,55 @@
   padding: 0;
   border: 0;
 }
+/* Arranging is a job of its own: the parts alone, each on its own ground so you can see what you are moving, and Done in reach. */
+:root[data-design="blend"] #tab-dashboard:has(#dash-grid.is-editing) > :is(.blend-today, #dash-submessage) {
+  display: none;
+}
+:root[data-design="blend"] #tab-dashboard:has(#dash-grid.is-editing) > #dash-quicklinks {
+  display: block;
+}
+:root[data-design="blend"] #dash-editbar#dash-editbar {
+  top: var(--bar);
+  z-index: var(--layer-dock);
+  padding-block: 0.5rem;
+  background: var(--ground);
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #dash-editbar#dash-editbar {
+    position: sticky;
+    top: 0;
+  }
+}
+:root[data-design="blend"] #dash-quicklinks .quick-link:not(#glide) {
+  background: var(--ground);
+  color: var(--ink);
+}
+:root[data-design="blend"] #dash-editbar > button.small:not(#glide) {
+  background: var(--btn-fill);
+  border-color: transparent;
+  border-radius: 10px;
+  box-shadow: none;
+  color: var(--ink);
+  font-weight: 600;
+}
+:root[data-design="blend"] #dash-editbar > #dash-edit.small:not(#glide) {
+  background: var(--ink);
+  color: var(--ground);
+}
+:root[data-design="blend"] #dash-grid.is-editing > .dash-widget:not(#glide) {
+  padding: 1rem;
+  background: var(--rail-ground);
+  border-radius: var(--radius);
+}
 :root[data-design="blend"] #dash-grid .dash-widget h2 {
   font-size: var(--text-h2);
 }
 :root[data-design="blend"] #dash-grid .dash-widget h2 .ph {
   display: none;
+}
+/* The box of a reminder stands under the first letter of its heading. */
+:root[data-design="blend"] #dash-grid .dash-list li > .dash-check:not(#glide) {
+  margin-left: 3px;
 }
 
 /* --- Notes: the wall of subjects, the page, and what you already know (blend-wall.js) --------------------------------- */
@@ -7184,7 +7306,7 @@
     margin: 0 auto 0 -0.5rem;
     font-size: clamp(1.25rem, 7vw, 1.75rem);
     letter-spacing: -0.02em;
-    min-height: calc(var(--control-h-touch) + 3px);
+    min-height: calc(var(--control-h-touch) + 4px);
   }
   :root[data-design="blend"] #top-bar#top-bar > .blend-part > .ph {
     font-size: 1rem;

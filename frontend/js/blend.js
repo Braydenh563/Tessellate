@@ -941,6 +941,10 @@ blend.floor = (host, { notes, due }, hero) => {
   const each = per === 1 ? "a tile each" : `${per} to a tile`;
   const rest = () => (words.textContent = notes.length ? `${nounCount(notes.length, "note")}, ${each}. Strong colour is new${dots.length ? ", a dot is due" : ""}.` : "Each note becomes a tile here.");
   let picked = null;
+  //: Said aloud while the arrows walk the tiles, and never for a pointer passing over them.
+  words.ariaLive = "off";
+  svg.addEventListener("focus", () => (words.ariaLive = "polite"));
+  svg.addEventListener("blur", () => (words.ariaLive = "off"));
   //: Pointing at a subject's name lights its whole patch and says what a press does.
   const patch = (name) => {
     const own = name ? tiles.filter((t) => t.patch.name === name) : [];
@@ -1058,6 +1062,9 @@ blend.dashboard = async () => {
     const down = blend.button("arrow-down", "", () => $("dash-submessage").scrollIntoView({ behavior: document.documentElement.dataset.motion === "reduced" ? "auto" : "smooth", block: "start" }), "blend-down");
     page.querySelector(".dash-head").after(blend.el("section", "blend-today", blend.el("div", "blend-say", open, blend.el("div", "blend-acts")), floor, down), $("dash-submessage"));
     blend.watch($("dash-grid"), { childList: true }, () => blend.floor.sky());
+    //: What stands in the floor takes no column below it: the constellation's own place in the grid is empty until you arrange.
+    const letGo = sizeDashWidgets.letGo;
+    sizeDashWidgets.letGo = (grid, cards) => letGo(grid, dashEditMode ? cards : cards.filter((card) => card.dataset.widget !== "art"));
     observeSize(floor, { write: () => blend.dashboard.data && blend.floor(floor, blend.dashboard.data, blend.dashboard.on) });
   }
   const data = await blend.read();
