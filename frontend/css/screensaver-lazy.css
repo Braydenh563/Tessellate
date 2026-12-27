@@ -88,6 +88,9 @@ body > .screensaver > .screensaver-view { transition-duration: calc(var(--ui-slo
 /* As a background (bg-art-scenes.js) it comes up, and grows fainter or stronger, by the strength read for the words. */
 .bg-art-layer { transition: opacity var(--ui-slow) var(--ease-out); }
 
+/* A light page through a picture is a mist over it, so there the picture covers more (`covers`, bg-art-scenes.js). */
+:root:not([data-mode="dark"]) .bg-art-layer { opacity: calc(1 - (1 - var(--bg-art-opacity, 0.9)) * (1 - var(--bg-art-opacity, 0.9))); }
+
 .screensaver-front { pointer-events: none; }
 
 .screensaver-light { position: absolute; width: 0; height: 0; }
@@ -125,10 +128,14 @@ body > .screensaver > .screensaver-view { transition-duration: calc(var(--ui-slo
 .screensaver-time::before {
   position: absolute;
   z-index: -1;
-  inset: -12cqh -8cqw -90% -70%;
-  mask-image: radial-gradient(100% 100% at 100% 0, black 58%, color-mix(in srgb, black 72%, transparent) 70%, color-mix(in srgb, black 25%, transparent) 86%, transparent);
+  /* Whole as far as the first letter of the date, which is the farthest from the corner: less there was 3.2 to 1. */
+  inset: -12cqh -8cqw -145% -120%;
+  mask-image: radial-gradient(100% 100% at 100% 0, black 72%, color-mix(in srgb, black 72%, transparent) 80%, color-mix(in srgb, black 25%, transparent) 91%, transparent);
   opacity: 0;
 }
+
+/* It is read again as the ground goes by; from one shade to the next it fades. */
+.screensaver-shade { transition: opacity var(--ui-slow) var(--ease-out); }
 
 /* Read from across a room on a big screen and at arm's length on a phone, and in Settings' small picture of it. */
 .screensaver-time .screensaver-hours { font-size: max(var(--text-h2), 3cqw + 3.6cqh); line-height: 1; }
@@ -428,10 +435,7 @@ div.screensaver-fades { position: absolute; inset: 0; }
 
 .screensaver-pick-card span { padding: 0 var(--space-1) var(--space-1); }
 
-[data-motion="reduced"] .screensaver-view,
-[data-motion="reduced"] .screensaver-fades,
-[data-motion="reduced"] .screensaver-saver,
-[data-motion="reduced"] .screensaver::after,
-[data-motion="reduced"] .screensaver-frame::after,
+[data-motion="reduced"] :is(.screensaver-view, .screensaver-fades, .screensaver-saver, .screensaver-shade),
+[data-motion="reduced"] :is(.screensaver, .screensaver-frame)::after,
 [data-motion="reduced"] .screensaver-hint,
 [data-motion="reduced"] .screensaver-exit { transition: none; }

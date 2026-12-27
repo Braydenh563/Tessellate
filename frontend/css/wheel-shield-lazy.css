@@ -1,0 +1,14 @@
+/* The shield over a long list while the wheel turns it (wheel-shield.js): the list's own last box, one window tall, stuck
+   to the bottom of what shows and taking no room. After the rows, not before them: ahead of the page's bar, whose margin
+   is negative, it moved the whole page 14px. There while the wheel turns, on a list tall enough. A device with no hover has nothing to shield. */
+@media screen and (hover: hover) {
+  [data-wheel-shield]::after {
+    content: "";
+    display: block;
+    position: sticky;
+    bottom: 0;
+    z-index: var(--layer-raised);
+    height: 100vh;
+    margin-top: -100vh;
+  }
+}

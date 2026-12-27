@@ -11,13 +11,13 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import event
 from sqlalchemy.orm import Session
 
 from tessellate.ai import adapt_feeds, backend_hint, learning, librarian, links, model_errors, ollama_client, relations
 from tessellate.ai import tensions as tensions_module
 from tessellate.api.entry_out import to_out
 from tessellate.api.routes_entries import _existing_entry
+from tessellate.core.session_events import on_session
 from tessellate.entry.schemas import (
     EntryOut,
 )
@@ -85,12 +85,12 @@ _LINK_CACHE_SECONDS = 300.0
 _link_cache: dict = {"key": None, "at": 0.0, "value": None}
 
 
-@event.listens_for(Session, "after_flush")
+@on_session("after_flush")
 def _count_flush(_session: Session, _context) -> None:  # noqa: ANN001
     _writes[0] += 1
 
 
-@event.listens_for(Session, "do_orm_execute")
+@on_session("do_orm_execute")
 def _count_statement(state) -> None:  # noqa: ANN001
     if not state.is_select:
         _writes[0] += 1

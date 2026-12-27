@@ -234,8 +234,17 @@
     const fonts = Object.entries({ serif: "Serif", mono: "Mono", wide: "Wide", hand: "Hand" }).map(([key, words]) =>
       choice(words, `${words} for the selected words`, { font: key }, key));
     fonts.push(choice("Default", "The box's own font for the selected words", { font: null }));
-    const colours = (label, field, none) =>
-      keepFocus(swatchPicker({ label, value: undefined, palette: WB_RUN_SWATCHES, none, onChoose: (key) => apply({ [field]: key }) }));
+    //: An own colour is written as its six digits (`mdRunParse`). More colours takes the focus from the box: the
+    //: edit is held (`wbHoldEdit`), and leaving without a pick (`hex` is empty) puts the typing and selection back.
+    const back = (hex) => {
+      if (hex) return;
+      surface.el.focus({ preventScroll: true });
+      surface.setSelectionRange(state.from, state.to);
+    };
+    const colours = (label, field, none) => keepFocus(swatchPicker({
+      label, value: undefined, palette: WB_RUN_SWATCHES, none, custom: true, judge: { kind: "words", mode: "both" },
+      onChange: back, onChoose: (key) => apply({ [field]: key && key.replace("#", "") }),
+    }));
     const whole = keepFocus(document.createElement("button"));
     whole.type = "button";
     whole.className = "ghost small";

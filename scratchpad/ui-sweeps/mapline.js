@@ -106,20 +106,16 @@ function check(label, ok, detail) {
       selectWbItem("object", id);
       await new Promise((r) => setTimeout(r, 450));
     };
-    const setWidth = async (id, value) => {
+    const setLine = async (id, row, value) => {
       await pick(id);
-      const select = document.getElementById("wb-map-edge-width");
+      document.querySelector("#wb-map-line-menu [data-line-for=line]").click();
+      const select = document.getElementById(row);
       select.value = value;
       select.dispatchEvent(new Event("change", { bubbles: true }));
       await new Promise((r) => setTimeout(r, 1000));
       return edge(id);
     };
-    const press = async (id, button) => {
-      await pick(id);
-      document.getElementById(button).click();
-      await new Promise((r) => setTimeout(r, 1000));
-      return edge(id);
-    };
+    const setWidth = (id, value) => setLine(id, "wb-map-edge-width", value);
 
     const before = edge(heavy.id);
     const thick = await setWidth(heavy.id, "thick");
@@ -128,8 +124,8 @@ function check(label, ok, detail) {
 
     // The arrowhead on a ribbon is part of the path, since a marker on a
     // closed outline would be placed back at the parent.
-    const headed = await press(heavy.id, "wb-map-edge-arrow");
-    const arrowPressed = document.getElementById("wb-map-edge-arrow").getAttribute("aria-pressed");
+    const headed = await setLine(heavy.id, "wb-map-edge-arrow", "on");
+    const arrowPressed = document.querySelector("#wb-map-line-menu [aria-label=Arrowhead][aria-pressed]").getAttribute("aria-pressed");
 
     // The three stroked shapes keep their stroke, and their own thickness.
     await pick(line.id);
@@ -138,25 +134,26 @@ function check(label, ok, detail) {
     await new Promise((r) => setTimeout(r, 900));
     const straight = edge(line.id);
     const straightThick = await setWidth(line.id, "thick");
-    const headless = await press(line.id, "wb-map-edge-arrow");
-    const dashed = await press(line.id, "wb-map-edge-dashed");
+    const headless = await setLine(line.id, "wb-map-edge-arrow", "off");
+    const dashed = await setLine(line.id, "wb-map-edge-line", "dashed");
 
     const tree = await apiJson(`/whiteboard/boards/${board.id}/tree`);
     const stored = ((tree.roots[0].children || [])[0]?.children || []).map((c) => [
-      c.style?.edge_width || "", c.style?.edge_arrow || "", c.style?.edge_dashed ? "dashed" : "",
+      c.style?.edge_width || "", c.style?.edge_arrow || "", c.style?.edge_line === "dashed" ? "dashed" : "",
     ].join("/"));
 
-    // A trunk has no line above it, so the group is put away rather than left
-    // writing a field nothing draws.
+    // A trunk has no line above it: its menu is for its branch and the map, and
+    // "This line" is put away rather than left writing a field nothing draws.
     await pick(root.id);
     // The *shell*, not the bare select: `enhanceSelect` draws its own opener
     // beside a 1px real select, so measuring the select would report a group
     // as put away while its visible half was still on screen.
     const lineGroup = () => [...document.querySelectorAll("#wb-map-strip [data-wb-map-line]")]
       .map((el) => Math.round((el.closest(".select-shell") || el).getBoundingClientRect().width));
-    const onTrunk = lineGroup();
+    const own = () => document.querySelector("#wb-map-line-menu [data-line-for=line]").hidden;
+    const onTrunk = [lineGroup()[0], own()];
     await pick(heavy.id);
-    const onChild = lineGroup();
+    const onChild = [lineGroup()[0], own()];
     const strip = document.getElementById("wb-map-strip").getBoundingClientRect();
     const host = document.getElementById("library-view-whiteboard").getBoundingClientRect();
 
@@ -169,7 +166,7 @@ function check(label, ok, detail) {
   });
 
   check("a default branch is still the tapered ribbon",
-    out.before.cls.includes("wb-map-edge-ribbon") && out.before.marker === "none" && out.before.atParent > 5,
+    out.before.cls.includes("wb-map-edge-ribbon") && out.before.marker === "none" && out.before.atParent > out.before.atChild * 2,
     `${out.before.atParent} to ${out.before.atChild} units, fill ${out.before.fill}`);
   check("thick scales the ribbon itself, not a stroke",
     out.thick.atParent > out.before.atParent * 1.5,
@@ -198,8 +195,8 @@ function check(label, ok, detail) {
   check("the server keeps all three (the dropped-field trap)",
     out.stored.join(" ").includes("thick/on") && out.stored.join(" ").includes("thin"),
     JSON.stringify(out.stored));
-  check("a trunk is shown no line controls",
-    out.onTrunk.every((w) => w === 0) && out.onChild.every((w) => w > 0),
+  check("a trunk is offered its branch and the map, never a line of its own",
+    out.onTrunk[0] > 0 && out.onTrunk[1] && out.onChild[0] > 0 && !out.onChild[1],
     `trunk ${JSON.stringify(out.onTrunk)}, child ${JSON.stringify(out.onChild)}`);
   check("the strip still sits inside the canvas",
     out.strip.past <= 0 && out.strip.w <= out.strip.hostW,

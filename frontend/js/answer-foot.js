@@ -51,7 +51,7 @@
   const footGroup = (spec) => (spec.key === "sources" ? "sources" : "evidence");
   function footGroupLabel(key, items, none) {
     //: What was read and backs none of the answer is not its sources.
-    if (key !== "sources") return "ph:list-checks Evidence";
+    if (key !== "sources") return "ph:list-checks How it was made";
     return answerFootChipLabel(items[0].spec, items[0].parts).replace("Sources:", none ? "It read:" : "Sources:");
   }
   //: A phone's one line has no room for the words: a count in place of them, never "E…" (audit b1).

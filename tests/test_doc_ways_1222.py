@@ -75,10 +75,8 @@ def test_a_link_to_a_heading_reaches_the_note(session):
     assert manager_wiki.find_by_wiki_name(session, "Osmosis#Water|water part").id == note.id
     assert manager_wiki.find_by_wiki_name(session, "C# notes").id == sharp.id
     assert manager_wiki.find_by_wiki_name(session, "Nothing#Water") is None
-    assert "wikiLinks.showHeading(target)" in _js("notes-list-late.js")
-    #: With its one caller, which loads after `wikiLinks` (boot), never in a file that loads before it.
-    assert "wikiLinks.showHeading = " in _js("notes-list-late.js")
-    assert "wikiLinks.showHeading = " not in _js("notes-list.js")
+    late = _js("notes-list-late.js")
+    assert "wikiShowHeading(target)" in late and "function wikiShowHeading({ kind, entry, heading }) {" in late
 
 
 def test_a_dropped_file_is_labelled_by_its_name():

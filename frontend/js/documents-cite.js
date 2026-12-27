@@ -229,6 +229,20 @@
   }
 
   //: The form for a source (documents-cite-form.js), fetched the first time one is opened.
+  //: **The bar's Cite button.** From Read it goes back to editing; a box nobody has put the cursor in cites at the
+  //: end of the writing, not before its first word.
+  function atCursor() {
+    if (docView === "rendered") setDocView("live");
+    const box = docSurfaceById("doc-content");
+    if (box && !box.selectionStart && !box.selectionEnd) {
+      const lines = box.value.split("\n");
+      const stop = lines.findIndex((line) => /^\[@[^\]\s]+\]:/.test(line) || Engine.HEADING.test(line));
+      const at = lines.slice(0, stop < 0 ? lines.length : stop).join("\n").trimEnd().length;
+      box.setSelectionRange(at, at);
+    }
+    applyMarkdown("cite");
+  }
+
   async function form(then) {
     if (!(await lazyScript("/js/documents-cite-form.js"))) return toast("The form could not be loaded.", true, { action: ["Try again", () => form(then)] });
     return then(docCite.source);
@@ -269,5 +283,5 @@
     if (picked && picked !== now) setStyle(picked);
   }
 
-  window.docCite = { KEY, choose, edit, forPage, form, fullAddresses, live, planOf, propsRow, setStyle, widgets, write };
+  window.docCite = { KEY, atCursor, choose, edit, forPage, form, fullAddresses, live, planOf, propsRow, setStyle, widgets, write };
 })();

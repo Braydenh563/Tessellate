@@ -1,7 +1,7 @@
 // capture-ask-more.js: the capture box's document chips, tag suggestions and reset, the Ask box's stop, retry, copy and new chat, the
 // answer foot, the highlight of a note, reminder or category, and the Ask history badge (out of capture-ask.js; L-general-153).
 // Bundle `captureAskMore` (lazy-entries.js): each is an `installStandIns` stand-in, so the first gesture that reaches one brings
-// this file. capture-ask.js keeps every `let` and `const` (other files read them), the surface blocks and the functions whose
+// this file. capture-ask.js keeps every `let` and `const` another file reads, the surface blocks and the functions whose
 // value a caller reads at once (`withTitle`, `announce`, `liveMarkdownRenderer`, `noteTemplateText`, `noteSurfaceIfAny`, `captureNeedsWords`).
 
 async function loadCaptureDocuments() {
@@ -188,6 +188,15 @@ function resetCaptureForm(contentBox, titleBox, left = {}) {
   contentBox.setSelectionRange(left.content.length, left.content.length);
   contentBox.dispatchEvent(new Event("input", { bubbles: true })); // counted, and kept as the draft
 }
+
+// **Tag suggestions while composing, not just after saving.** Reported
+// directly: "the ai and application doesnt suggest tags either before
+// creating a new note or after". `/entries/suggest-tags` needs only the
+// draft's text and title (INBOX 781: the same engine as the note card's and
+// Tag and file with Atlas), so it runs on the Capture box, debounced.
+let captureTagSuggestTimer = null;
+let captureTagSuggestSeq = 0; // invalidated on every keystroke, a slow reply
+// to an earlier, shorter draft must never overwrite what a newer one asked for.
 
 function clearCaptureTagSuggestions() {
   captureTagSuggestSeq++;

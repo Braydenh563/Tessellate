@@ -195,7 +195,8 @@ async function settings(out) {
   await page.waitForSelector("#screensaver-preview .screensaver[data-kind='clock']");
   out.kept = await kept();
   out.seen = await seen();
-  await page.click("#screensaver-reset");
+  await page.click("#screensaver-reset"); // which asks what to keep since 2026-12-26: everything is ticked
+  await page.click(".confirm-overlay .confirm-actions button.danger");
   await page.waitForSelector("#screensaver-preview .screensaver[data-kind='home']");
   out.reset = [await kept(), await seen()];
   await page.getByRole("button", { name: "Undo" }).last().click();
@@ -223,7 +224,7 @@ async function quiet(out) {
       const l = document.querySelector('body > .screensaver');
       // A clock draws itself once as the minute turns: the half second watched is not that one.
       const left = 60000 - (Date.now() % 60000);
-      if (left < 900) await new Promise((go) => setTimeout(go, left + 300));
+      if (left < 2500) await new Promise((go) => setTimeout(go, left + 1500));
       const from = screensaverScene.now.pace.frames;
       await new Promise((go) => setTimeout(go, 500));
       const running = document.getAnimations().filter((a) => a.playState === 'running' && l.contains(a.effect?.target))
@@ -306,7 +307,8 @@ async function seen(out) {
     await page.fill('#screensaver-wait', typed); await page.locator('#screensaver-wait').blur(); await wait(page, 200);
     out.waits.push([typed, await page.inputValue('#screensaver-wait'), await page.evaluate(() => [...document.querySelectorAll('.toast, #toast')].some((t) => t.textContent.includes('1 to 60 minutes')))]);
   }
-  await page.focus('#screensaver-reset'); await page.keyboard.press('Enter'); await wait(page, 500);
+  await page.focus('#screensaver-reset'); await page.keyboard.press('Enter'); // which asks what to keep since 2026-12-26
+  await page.focus('.confirm-overlay button.danger'); await page.keyboard.press('Enter'); await wait(page, 500);
   out.focus = await page.evaluate(() => document.activeElement?.id);
   await browser.close();
 }
@@ -451,6 +453,24 @@ async function rest(out) {
   await page.evaluate(() => window.lose?.restoreContext());
   await page.waitForFunction((n) => screensaverScene.now.pace.frames > n, (await frames()) + 3, { timeout: 15000 }).catch(() => {});
   out.found = await colours();
+  //: Both contexts gone and back one after the other: not a frame, asked for or not, until the second one's pictures are there.
+  out.both = await page.evaluate(async () => {
+    const kit = screensaverScene.now;
+    if (!kit.front.gl) return null;
+    const wait = (ms) => new Promise((go) => setTimeout(go, ms));
+    const [back, front] = [kit.back, kit.front].map((stage) => stage.gl.getExtension('WEBGL_lose_context'));
+    back.loseContext(); front.loseContext();
+    await wait(400);
+    const [from, seen] = [kit.pace.frames, []];
+    back.restoreContext(); await wait(700);
+    seen.push(kit.pace.frames - from);
+    let early = 0;
+    const real = kit.place.frame;
+    kit.place.frame = (...given) => { if (kit.remaking) early += 1; return real(...given); };
+    front.restoreContext();
+    for (let i = 0; i < 100 && kit.pace.frames - from < 4; i += 1) { if (kit.remaking) kit.once(); await wait(60); }
+    return [...seen, early, kit.pace.frames - from >= 4];
+  });
   await page.keyboard.press('k'); await wait(page, 400);
   out.canvases = await page.evaluate(() => document.querySelectorAll('.screensaver canvas').length);
   //: What five starts leave behind, once the scene's own pictures are made: nodes and listeners after a collection.
