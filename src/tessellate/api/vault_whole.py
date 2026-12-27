@@ -15,11 +15,11 @@ from typing import BinaryIO, Callable
 from fastapi import HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
-from tessellate.api import media_kinds, routes_files
+from tessellate.api import media_kinds, routes_files, vault_bin
 from tessellate.core import events, zipread
 from tessellate.core.database import Entry, MediaUpload, WhiteboardNode, WhiteboardObject, WhiteboardSketch
 from tessellate.core.picture_kinds import DRAWN
-from tessellate.entry import app_import, manager, vault_import
+from tessellate.entry import app_import, import_bin, manager, vault_import
 from tessellate.entry.import_folders import folders_of, kept_folder
 from tessellate.repo import imports, uploads as uploads_repo, whiteboard as board_repo
 
@@ -57,10 +57,11 @@ def write(session: Session, source: str, extra: dict, skipped: list[str], writte
     `cut`: the last note of a run the app was closed on: a board among them is drawn again, as it may be half drawn."""
     if source != "obsidian" or written.get("stopped"):
         return
-    kept = _write_loose(session, extra, skipped, folders) if loose else []
+    binned = vault_bin.BinnedFiles(session)
+    kept = _write_loose(session, extra, skipped, folders, binned) if loose else []
     if not loose:
         skipped += [f"{name}: {LEFT}" for name, _ in extra.get("loose") or []]
-    boards = _write_boards(session, source, extra, skipped, set(cut))
+    boards = _write_boards(session, source, extra, skipped, set(cut), binned)
     written |= {"library": len(kept), "media": kept, "boards": boards, "ids": written["ids"] + boards}
 
 
@@ -103,22 +104,23 @@ def _upload(session: Session, name: str, data: object, *, board: bool) -> dict:
     return routes_files.upload_media(file, direct=not board, board=board, pasted=False, trust_svg=False, private=False, session=session)
 
 
-def _write_loose(session: Session, extra: dict, skipped: list[str], folders: bool) -> list[int]:
+def _write_loose(session: Session, extra: dict, skipped: list[str], folders: bool, binned: vault_bin.BinnedFiles) -> list[int]:
     files, called = extra.get("loose") or [], extra.get("called") or {}
     kept: list[int] = []
     under = folders_of([name for name, _ in files])
     for name, data in files:
         if _held(session, posixpath.basename(called.get(name, name)), len(data)) is not None:  # type: ignore[arg-type]
             continue
+        file_id = binned.same(posixpath.basename(called.get(name, name)), data)
         try:
-            made = _upload(session, called.get(name, name), data, board=False)
+            file_id = file_id or _upload(session, called.get(name, name), data, board=False)["id"]
         except HTTPException as exc:
             skipped.append(f"{name}: {exc.detail}")
             continue
-        kept.append(made["id"])
+        kept.append(file_id)
         folder = kept_folder(under.get(name), of_file=True) if folders and name not in called else ""
         if folder:
-            imports.refile_upload(session, made["id"], manager.get_or_create_category(session, folder).id)
+            imports.refile_upload(session, file_id, manager.get_or_create_category(session, folder).id)
             session.commit()
     return kept
 
@@ -126,7 +128,8 @@ def _write_loose(session: Session, extra: dict, skipped: list[str], folders: boo
 # --- canvases ------------------------------------------------------------------------
 
 
-def _write_boards(session: Session, source: str, extra: dict, skipped: list[str], cut: set[int]) -> list[int]:
+def _write_boards(session: Session, source: str, extra: dict, skipped: list[str], cut: set[int],
+                  binned: vault_bin.BinnedFiles) -> list[int]:
     boards = extra.get("boards") or []
     files: dict[str, object] = extra.get("files") or {}
     keys = {board["key"]: app_import.source_key(source, board["key"]) for board in boards}
@@ -134,21 +137,28 @@ def _write_boards(session: Session, source: str, extra: dict, skipped: list[str]
     pages = extra.get("pages") or []
     ids = app_import._already_here(session, [app_import.source_key(source, page) for page in pages])  # noqa: SLF001
     names = vault_import.index([*pages, *files])
+    waiting = import_bin.Waiting(session, boards=True)
     made: list[int] = []
+
+    def file_shape(shape: dict) -> tuple[str, object]:
+        found = vault_import.find(shape["words"], names)
+        note = ids.get(app_import.source_key(source, found)) if found else None
+        return ("note", note) if note is not None else ("file", found if found in files else None)
+
     for board in boards:
         found = here.get(keys[board["key"]])
         if found is not None and found not in cut:
+            continue
+        shown = [note for shape in board["shapes"] if shape["kind"] == "file" for what, note in (file_shape(shape),) if what == "note"]
+        back = vault_bin.board_back(session, waiting.rows(keys[board["key"]]), board, shown, binned)  # type: ignore[arg-type]
+        if back is not None:
+            session.commit()
+            made.append(back.id)
             continue
         if found is not None:
             entry = imports.cleared_board(session, found)
         else:
             entry = board_repo.add_row(session, Entry(content=f"# {board['title'][:100]}", is_board=True, source_path=keys[board["key"]]))
-
-        def file_shape(shape: dict) -> tuple[str, object]:
-            found = vault_import.find(shape["words"], names)
-            note = ids.get(app_import.source_key(source, found)) if found else None
-            return ("note", note) if note is not None else ("file", found if found in files else None)
-
         rows = _hang(session, entry.id, board, file_shape, extra, skipped)
         for line in board["lines"]:
             _connect(session, entry.id, line, rows)

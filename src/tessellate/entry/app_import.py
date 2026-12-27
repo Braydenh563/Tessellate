@@ -829,7 +829,7 @@ def write(session, source: str, notes: list[Imported], progress=None, uploads_di
     `progress` (`export_folder.Progress`) is told every hundred notes and
     asked before each one whether to stop; every hundred notes are
     committed (and the rest at the end or on a stop), so a stop keeps what was written."""
-    from tessellate.entry import export_folder, private_tags
+    from tessellate.entry import export_folder, import_bin, manager, private_tags
 
     progress = progress or export_folder.Progress()
     #: A dropped file is kept as "dropped:<name>", so its chip names the file, not the reader (L-general-4662).
@@ -845,6 +845,7 @@ def write(session, source: str, notes: list[Imported], progress=None, uploads_di
     mended = import_files.put_back(session, existing, zip(keys, notes), uploads_dir, said)
     attached = sum(mended.values())
     reminders: list[int] = []
+    waiting, back = import_bin.Waiting(session), []
     with private_tags.forgetting_once(session):  # one look for shared tags, however many are private
         for done, (note, key) in enumerate(zip(notes, keys), 1):
             if progress.stopped is not None and progress.stopped():
@@ -857,8 +858,12 @@ def write(session, source: str, notes: list[Imported], progress=None, uploads_di
                 continue
             seen.add(key)
             names = people_and_places(note.body)
-            entry = _make(session, note, key, names)
-            files, due = import_files.beside(session, entry, note, uploads_dir)
+            binned = waiting.note(key, note.body, private=bool((note.record or {}).get("is_private")))
+            if binned is not None:
+                manager.restore_entry(session, binned, alone=False)
+                back.append(binned)
+            entry = binned or _make(session, note, key, names)
+            files, due = import_files.beside(session, entry, note, uploads_dir, back=binned is not None)
             attached += files
             reminders += due
             said += note.said
@@ -868,6 +873,8 @@ def write(session, source: str, notes: list[Imported], progress=None, uploads_di
             made.append(entry)
             if done % progress.every == 0:
                 session.commit()  # in batches, not one fsync per note
+    session.flush()
+    import_bin.read_again(session, back)
     session.commit()
     _scrub_if_sealed(session, made)
     return {"imported": len(ids), "already": already, "ids": ids, "entries": made, "stopped": stopped,

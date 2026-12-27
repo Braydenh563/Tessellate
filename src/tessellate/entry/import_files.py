@@ -58,6 +58,11 @@ def missing(session, notes: dict) -> dict[int, list[dict]]:  # noqa: ANN001
     return out
 
 
+def _only(note, lost: list[dict]):  # noqa: ANN001, ANN202
+    """The note with these of its files and no others."""
+    return replace(note, record={**(note.record or {}), "attachments": lost}, files={r["file"]: note.files[r["file"]] for r in lost})
+
+
 def put_back(session, existing: dict, keyed: Iterable, uploads_dir: Path | None, said: list[str]) -> dict[int, int]:  # noqa: ANN001
     """Those files, on their notes: how many, by the note's id. `existing` is the id under each key of
     `keyed`'s `(key, note)`. A locked private note is named in `said` instead."""
@@ -70,19 +75,24 @@ def put_back(session, existing: dict, keyed: Iterable, uploads_dir: Path | None,
         if sealed_files.wanted_for_note(session, entry) and vault.key() is None:
             said.append("A private note is missing files from this export. Unlock private notes, then import again.")
             continue
-        only = replace(note, record={**note.record, "attachments": lost}, files={r["file"]: note.files[r["file"]] for r in lost})
-        done[entry_id] = write_files(session, entry, only, uploads_dir)
+        done[entry_id] = write_files(session, entry, _only(note, lost), uploads_dir)
         session.commit()
     return done
 
 
-def beside(session, entry, note, uploads_dir) -> tuple[int, list[int]]:  # noqa: ANN001
-    """What comes with a note: its files and its reminders. `(files kept, reminder ids)`."""
+def beside(session, entry, note, uploads_dir, *, back: bool = False) -> tuple[int, list[int]]:  # noqa: ANN001
+    """What comes with a note: its files and its reminders. `(files kept, reminder ids)`. `back`: it came out of the bin,
+    with those it had."""
+    from tessellate.entry import import_bin
     from tessellate.repo import reminders as reminder_repo
 
-    files = note.files if uploads_dir is not None else []
-    if files or note.due:
+    files, due, here = note.files if uploads_dir is not None else {}, note.due, []
+    if files or due:
         session.flush()  # the id the attachment rows and the reminders point at
-    if files:
+    if back:
+        here, due = import_bin.reminders(session, entry, due)
+        lost = missing(session, {entry.id: note}).get(entry.id, []) if files else []
+        note = _only(note, lost)
+    if files and note.files:
         write_files(session, entry, note, uploads_dir)
-    return len(files), [reminder_repo.create(session, entry_id=entry.id, **due).id for due in note.due]
+    return len(files), here + [reminder_repo.create(session, entry_id=entry.id, **one).id for one in due]

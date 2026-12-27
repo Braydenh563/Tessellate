@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.api import routes_bin, routes_entries_history, routes_files
 from tessellate.api.routes_bin import asked
-from tessellate.core import deps, media_gc, undo_bin
+from tessellate.core import deps, file_bin, media_gc, undo_bin
 from tessellate.core.database import Category, Conversation, Entry
 from tessellate.entry import import_report, manager, manager_categories, manager_text, touched
 from tessellate.entry.filing_check import WORDS_FILED
@@ -97,9 +97,17 @@ def is_undone(session: Session, report: dict | None) -> bool:
     if not done or done.get("doing"):
         return False
     folder = deps.get_config().data_dir
-    held = any(undo_bin.holds(folder, token) for token in [*done["chats"], *(token for token, _ in done["media"])])
-    return bool(done["updated"]) or held or any(
+    held = any(undo_bin.holds(folder, token) for token in [*done["chats"], *(kept[0] for kept in done["media"])])
+    return bool(done["updated"]) or held or _binned_again(session, done["media"]) or any(
         len(imports.live(session, kind, done[kind])) < len(imports.by_id(session, kind, done[kind])) for kind in ("notes", *imports.BINNED))
+
+
+def _binned_again(session: Session, media: list) -> dict[str, str]:
+    """Files that came back by another way and are in the Bin once more, under a token of that time: `{old: new}`.
+    `[token, category, stored name]`, the name since 2026-12-27."""
+    folder = deps.get_config().data_dir
+    gone = {kept[2]: kept[0] for kept in media if len(kept) > 2 and not undo_bin.holds(folder, kept[0])}
+    return {gone[held.stored]: held.token for held in file_bin.binned(session, folder) if held.stored in gone} if gone else {}
 
 
 def _stands(session: Session, report: dict) -> dict | None:
@@ -217,10 +225,10 @@ def _take_media(session: Session, report: dict, done: dict, stay: set[int]) -> N
         if any((place["kind"], place["id"]) not in went for place in used.get(row.filename, ())):
             done["beside"] += 1
             continue
-        under = row.category_id
+        under, stored = row.category_id, row.filename
         gone = asked(routes_files.delete_media, row.id, strip_references=False, session=session)
         if gone:
-            done["media"].append([gone["undo_token"], under])
+            done["media"].append([gone["undo_token"], under, stored])
             _keep(report)
 
 
@@ -269,9 +277,9 @@ def _redo(session: Session, report: dict, done: dict) -> dict:
     data_dir, wanted = deps.get_config().data_dir, report["made"]
     again = _categories_back(session, done["categories"])
     wanted["categories"] = [again.get(old, old) for old in wanted["categories"]]
-    media = []
-    for token, under in done["media"]:
-        found = asked(routes_files.restore_media, routes_files.RestoreBody(token=token), session=session)
+    media, moved = [], _binned_again(session, done["media"])
+    for token, under, *_ in done["media"]:
+        found = asked(routes_files.restore_media, routes_files.RestoreBody(token=moved.get(token, token)), session=session)
         if found is None:
             continue
         media.append(found.id)
@@ -323,9 +331,10 @@ def _chat_back(session: Session, data_dir: Path, token: str) -> int | None:
         row, _ = undo_bin.take(data_dir, _CHAT, token)
     except HTTPException:
         return None
-    if conversations.exists(session, row["id"]):
+    chat = undo_bin.row_from(Conversation, row)
+    if conversations.exists(session, row["id"]) or conversations.twin(session, chat):
         return None
-    imports.put_row(session, undo_bin.row_from(Conversation, row))
+    imports.put_row(session, chat)
     manager.log_action(session, "restored", "conversation", row["id"])
     session.commit()
     undo_bin.finish(data_dir, token)

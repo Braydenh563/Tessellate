@@ -29,7 +29,7 @@ from tessellate.core.database import impersonate_workspace, utcnow
 from tessellate.core.deps import get_session
 from tessellate.repo import memberships, promises
 from tessellate.repo import notes as notes_repo
-from tessellate.entry import importer, manager
+from tessellate.entry import import_bin, importer, manager
 from tessellate.entry import frontmatter_keys, manager_text
 from tessellate.repo import relation_types
 from tessellate.api import picture_kinds
@@ -42,6 +42,7 @@ from tessellate.entry.dir_import import (
     already_in,
     as_kept,
     link_imported,
+    note_from_bin,
     note_from_vault_file,
     parse_frontmatter,
     run_directory_import,
@@ -396,7 +397,7 @@ def _import_markdown_files(
     #: **Choosing the same files again adds nothing** (the folder importer's
     #: rule, SEC-10, and the README's promise): a file whose name or path and
     #: whose text are already a note is passed over; an edited one comes in.
-    known = already_imported(session)
+    known, waiting = already_imported(session), import_bin.Waiting(session)
     already = 0
     stopped = False
     total, kept_in = importer.how_many(files, left_out), importer.folders(files) if folders else {}
@@ -423,7 +424,7 @@ def _import_markdown_files(
         if frontmatter_keys.locked_out(meta):
             skipped.append(f"{name}: {frontmatter_keys.LOCKED_PRIVATE}")
             continue
-        entry = note_from_vault_file(session, meta, body, relative, kept_in.get(name, ""))
+        entry = note_from_bin(session, waiting, meta, body, relative) or note_from_vault_file(session, meta, body, relative, kept_in.get(name, ""))
         imported += 1
         binned += bool(entry.is_deleted)
         ids.append(entry.id)

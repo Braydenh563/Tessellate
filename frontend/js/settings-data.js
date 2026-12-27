@@ -587,7 +587,8 @@
       const here = counted(done, [["notes", "item"], ...also]);
       const words = done.updated ? ` ${nounCount(done.updated, "note")} updated again.` : "";
       const kept = done.kept ? ` ${nounCount(done.kept, "note")} you wrote in since ${done.kept === 1 ? "keeps its" : "keep their"} words.` : "";
-      say(`${here.length ? `Brought back ${here.join(", ")}.` : ""}${words}${kept}`.trim());
+      //: Imported again meanwhile, or restored by hand: nothing was left to bring.
+      say(`${here.length ? `Brought back ${here.join(", ")}.` : ""}${words}${kept}`.trim() || "Everything from that import is already here.");
     };
     if (!moved) {
       const [notes, boards] = [result.ids?.length || 0, result.boards?.length || 0];
