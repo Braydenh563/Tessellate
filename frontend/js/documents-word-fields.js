@@ -17,6 +17,7 @@
   const OPEN = "\uE008";
   const CLOSE = "\uE009";
   const EVENT = /\uE008(\d+)\uE009/;
+  const plain = (words) => words.replace(new RegExp(EVENT, "g"), "");
   const CAPTION = /^(Figure|Table): (.*?)(?:[ \t]+\^([A-Za-z0-9][A-Za-z0-9-]{0,31}))?[ \t]*$/;
   const NAMED = /^(.*\S)[ \t]+\^([A-Za-z0-9][A-Za-z0-9-]{0,31})[ \t]*$/;
   //: What stands before a line's own words: heads, quotes, list markers and a box, as the page's own reader takes them.
@@ -276,5 +277,5 @@
   }
   // WORD-FIELDS-END
 
-  window.docWordFields = { EVENT, WORD_STYLES, BIB, PROPERTIES, notesAtEnd, parts, prepare, runs };
+  window.docWordFields = { EVENT, plain, WORD_STYLES, BIB, PROPERTIES, notesAtEnd, parts, prepare, runs };
 })();

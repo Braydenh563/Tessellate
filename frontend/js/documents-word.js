@@ -178,13 +178,32 @@
   }
 
   //: The dialog's style as Word's default styles: report rules the headings, academic sets a serif, open leading and justified lines.
+  //: Under them all, the look a new Word document has (Calibri 11, space after a paragraph, a heading apart from what is above
+  //: it): with none said the page was Times with no space anywhere. The way back reads these as nothing chosen.
   function docWordStyle(D, style) {
+    const head = (before, after, size, color, italics) => ({ run: { font: "Calibri Light", size, color, italics }, paragraph: { keepNext: true, spacing: { before, after } } });
+    const base = {
+      document: { run: { font: "Calibri", size: 22 }, paragraph: { spacing: { after: 160, line: 259 } } },
+      title: { run: { font: "Calibri Light", size: 56 }, paragraph: { spacing: { after: 160 } } },
+      heading1: head(320, 80, 32, "2E74B5"), heading2: head(240, 80, 26, "2E74B5"), heading3: head(200, 80, 24, "1F4D78"),
+      heading4: head(160, 40, 22, "2E74B5", true), heading5: head(160, 40, 22, "2E74B5"), heading6: head(160, 40, 22, "1F4D78"),
+      listParagraph: { paragraph: { contextualSpacing: true } },
+    };
+    const over = docWordStyle.chosen(D, style);
+    for (const [name, look] of Object.entries(over)) {
+      const under = base[name];
+      const spacing = { ...under.paragraph.spacing, ...look.paragraph?.spacing };
+      base[name] = { run: { ...under.run, ...look.run }, paragraph: { ...under.paragraph, ...look.paragraph, spacing } };
+    }
+    return base;
+  }
+  docWordStyle.chosen = (D, style) => {
     const rule = { border: { bottom: { style: D.BorderStyle.SINGLE, size: 6, color: "888888", space: 2 } }, keepNext: true };
     if (style === "report") return { heading1: { paragraph: rule }, heading2: { paragraph: rule }, heading3: { paragraph: { keepNext: true } } };
     if (style !== "academic") return {};
     const serif = { run: { font: "Georgia" }, paragraph: { keepNext: true } };
     return { document: { run: { font: "Georgia" }, paragraph: { alignment: D.AlignmentType.JUSTIFIED, spacing: { line: 408 } } }, heading1: serif, heading2: serif, heading3: serif };
-  }
+  };
 
   async function docWordBlob(D, title, text, setup = null) {
     if (!(await lazyScript("/js/documents-word-fields.js"))) throw new Error("The Word writer could not be loaded.");
@@ -206,7 +225,7 @@
     //: A styled list of sources hangs as it does on screen (L-documents-9602); a numbered one is footnotes.
     const { planned } = fields;
     if (planned && planned.style !== "numbers") {
-      let entry = [...holder.querySelectorAll("h1, h2, h3, h4, h5, h6")].findLast((h) => CiteEngine.HEADING.test(`# ${h.textContent.trim()}`));
+      let entry = [...holder.querySelectorAll("h1, h2, h3, h4, h5, h6")].findLast((h) => CiteEngine.HEADING.test(`# ${docWordFields.plain(h.textContent).trim()}`));
       for (let left = planned.entries.length; left-- && (entry = entry?.nextElementSibling); ) entry.dataset.hanging = 1;
     }
     const pictures = new Map();
@@ -246,7 +265,9 @@
         default: docColumnsField.headings.word(text, docWordStyle(D, setup?.style)),
         characterStyles: [{ id: "CodeChar", name: "Code Char", basedOn: "DefaultParagraphFont", run: { font: "Consolas" } }],
         paragraphStyles: [
-          { id: "TableofFigures", name: "table of figures", basedOn: "Normal" },
+          { id: "TableofFigures", name: "table of figures", basedOn: "Normal", paragraph: { spacing: { after: 100 } } },
+          { id: "TOCHeading", name: "TOC Heading", basedOn: "Heading1", next: "Normal", paragraph: { outlineLevel: 9 } },
+          ...[1, 2, 3].map((n) => ({ id: `TOC${n}`, name: `toc ${n}`, basedOn: "Normal", next: "Normal", paragraph: { spacing: { after: 100 }, indent: { left: 220 * (n - 1) } } })),
           //: Quote, Caption and the code style, with the document's own looks (documents-styles.js).
           ...docStyles.word.styles(text, { id: DOC_WORD_CODE_STYLE, name: DOC_WORD_CODE_STYLE, basedOn: "Normal", run: { font: "Consolas" }, paragraph: { spacing: { before: 0, after: 0 } } }),
           ...[...ctx.langs].map((lang) => ({ id: `${DOC_WORD_CODE_STYLE}-${lang}`, name: `${DOC_WORD_CODE_STYLE} ${lang}`, basedOn: DOC_WORD_CODE_STYLE })),
@@ -470,9 +491,14 @@
   //: `[TOC]` as Word's own contents field over the headings written below it
   //: (three levels, as the page's list shows). Word refreshes the page numbers
   //: when the file opens (`features.updateFields`, set by `docWordBlob`).
-  //: Until then, and in a program that never does, it shows the headings.
+  //: Until then, and in a program that never does, it shows the headings, each a link: no dots leading to a number not known.
   function docWordToc(D, cachedEntries = []) {
-    return new D.TableOfContents("Contents", { hyperlink: true, headingStyleRange: "1-3", cachedEntries });
+    const Contents = class extends D.TableOfContents {
+      buildCachedContentRun(entry) {
+        return new D.TextRun(entry.title);
+      }
+    };
+    return new Contents("Contents", { hyperlink: true, headingStyleRange: "1-3", cachedEntries });
   }
 
   //: A callout as a one-cell table: the cell takes the kind's tint and the
@@ -605,6 +631,8 @@
         });
       } else if (el.classList.contains("md-toc")) {
         ctx.toc = true;
+        //: Headed as on the page, unless the writer has headed it.
+        if (!/^(?:table of )?contents$/i.test(docWordFields.plain(el.previousElementSibling?.textContent || "").trim())) out.push(new D.Paragraph({ style: "TOCHeading", text: "Contents" }));
         out.push(docWordToc(D, ctx.fields.contents));
       } else if (el.classList.contains("callout")) {
         const title = el.querySelector(".callout-title");
@@ -616,7 +644,7 @@
         out.push({ docWordColumns: [...el.children].map((col) => docWordFlat(docWordBlocks(D, col, depth, ctx, instance))) });
       } else if (tag === "table") {
         const rows = [...el.querySelectorAll("tr")].map((tr) => new D.TableRow({
-          children: [...tr.children].map((cell) => new D.TableCell({ children: [new D.Paragraph({ children: docWordRuns(D, cell, cell.tagName === "TH" ? { bold: true } : {}, ctx) })] })),
+          children: [...tr.children].map((cell) => new D.TableCell({ children: [new D.Paragraph({ spacing: { after: 0, line: 240 }, children: docWordRuns(D, cell, cell.tagName === "TH" ? { bold: true } : {}, ctx) })] })),
         }));
         if (rows.length) out.push(new D.Table({ rows }));
       } else if (el.querySelector("p, h1, h2, h3, h4, ul, ol, table, pre")) {

@@ -134,6 +134,10 @@ def test_notes_stand_at_the_foot_unless_the_properties_say_end() -> None:
 def test_a_new_name_is_readable_and_free() -> None:
     got = _js("[R.freeId('fig', 'Roof tiles, the old ones!', []), R.freeId('fig', 'Roof tiles', ['fig-roof-tiles']), R.freeId('tab', '', ['tab'])]")
     assert got == ["fig-roof-tiles-the-old-ones", "fig-roof-tiles-2", "tab-2"]
+    #: A long caption's name is still one the readers take (32 characters), with room for a number: past it, it was drawn as words.
+    long = _js("['tab', 'fig'].map((p) => [R.freeId(p, 'Sleep habits and their effects', []), R.freeId(p, 'x'.repeat(60), []), R.freeId(p, 'x'.repeat(60), [`${p}-${'x'.repeat(25)}`])])")
+    assert long[0][0] == "tab-sleep-habits-and-their", long
+    assert all(re.fullmatch(r"[a-z0-9][a-z0-9-]{0,31}", name) for names in long for name in names), long
 
 
 @node

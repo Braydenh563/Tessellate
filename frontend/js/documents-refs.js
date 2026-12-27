@@ -216,7 +216,10 @@
   //: A name a person can read in the text: the words, plain, with a number only when it is taken.
   function freeId(prefix, said, taken) {
     const slug = String(said).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-    const stem = slug ? `${prefix}-${slug.slice(0, 32).replace(/-+$/, "")}` : prefix;
+    //: Whole, a name is 32 characters at most (`ID`), and "-12" may still go after it: a longer one stood in the text as words.
+    const room = 29 - prefix.length - 1;
+    const short = slug.length > room ? slug.slice(0, room + 1).replace(/-[^-]*$/, "").slice(0, room) : slug;
+    const stem = short ? `${prefix}-${short}` : prefix;
     const used = new Set(taken);
     let name = stem;
     for (let n = 2; used.has(name) || name === "tab" || name === "fig"; n += 1) name = `${stem}-${n}`;
