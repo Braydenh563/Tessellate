@@ -427,7 +427,9 @@
       sources.set(key, { key, facts, people, letter: "", sort: [plain(named), year(facts), plain(facts.title)] });
     }
     const inList = listed.map((key) => sources.get(key));
-    if (id !== "numbers" && STYLES.some((one) => one.id === id)) inList.sort((a, b) => before(a.sort[0], b.sort[0]) || before(a.sort[1], b.sort[1]) || before(a.sort[2], b.sort[2]) || before(a.key, b.key));
+    if (id !== "numbers" && STYLES.some((one) => one.id === id))
+      inList.sort((a, b) => before(a.sort[0], b.sort[0]) || before(a.sort[1], b.sort[1]) ||
+      before(a.sort[2], b.sort[2]) || before(a.key, b.key));
     const groups = together(body, marks);
     const uncited = [...defs.keys()].filter((key) => cited.length && !cited.includes(key));
     //: Words in brackets stand a space from the word before, however close the mark was typed.
@@ -475,7 +477,8 @@
   //: out. `also` adds to a source.
   function asNotes(text, planned, also = () => "") {
     return spliced(text, [
-      ...planned.marks.flatMap((group) => group.marks.map((mark) => [mark.from, mark.to, `[^${mark.key}]${mark.locator ? `\uE006${place(mark.locator, "apa")}\uE007` : ""}`])),
+      ...planned.marks.flatMap((group) => group.marks.map((mark) => [
+        mark.from, mark.to, `[^${mark.key}]${mark.locator ? `\uE006${place(mark.locator, "apa")}\uE007` : ""}`])),
       ...planned.lines.map((line) => {
         const facts = parse(line.text);
         return [line.from, line.to, `[^${line.key}]: ${facts ? entry(facts, "numbers") + also(facts) : line.text}`];
@@ -554,7 +557,8 @@
     if (!heading) {
       const own = found && STYLES.some((one) => one.heading && one.heading === lines[found.head].replace(/^#+\s+/, ""));
       const row = own ? lines.findIndex((line, at) => at > found.head && line.trim()) : -1;
-      return row > 0 && lines.slice(row).every((line) => !line.trim() || DEFINITION.test(line)) ? [{ from: start(found.head), to: start(row), insert: "" }] : [];
+      return row > 0 && lines.slice(row).every((line) => !line.trim() || DEFINITION.test(line))
+        ? [{ from: start(found.head), to: start(row), insert: "" }] : [];
     }
     if (found) {
       const [, marks, words] = /^(#+\s+)(.*)$/.exec(lines[found.head]);
@@ -577,7 +581,8 @@
     const order = planned.style === "numbers" ? [...numbers(text, planned).keys()] : planned.entries.map((one) => one.key);
     const rank = (line) => (order.includes(line.key) ? order.indexOf(line.key) : order.length);
     const sorted = [...planned.lines].sort((a, b) => rank(a) - rank(b));
-    return planned.lines.flatMap((line, index) => (sorted[index] === line ? [] : [{ from: line.from, to: line.to, insert: text.slice(sorted[index].from, sorted[index].to) }]));
+    return planned.lines.flatMap((line, index) =>
+      (sorted[index] === line ? [] : [{ from: line.from, to: line.to, insert: text.slice(sorted[index].from, sorted[index].to) }]));
   }
 
   //: Where a mark stands: a raised number follows the word and its full stop, words in brackets stand a space off and
@@ -595,14 +600,16 @@
         return [{ from: from - 1, to: from, insert: stop }, ...(stop ? [{ from: to, to: to + 1, insert: "" }] : [])];
       }
       if (/[\s([{"'“‘\u2014–-]/.test(before)) return [];
-      const ends = /[.,;:?!]/.test(before) && /\S/.test(text[from - 2] || " ") && /^(?:\s*$|\s+[^\p{Ll}\s])/u.test(text.slice(to, to + 3)) || (/[,;:]/.test(before) && /\s/.test(next));
+      const ends = /[.,;:?!]/.test(before) && /\S/.test(text[from - 2] || " ") && /^(?:\s*$|\s+[^\p{Ll}\s])/u.test(text.slice(to, to + 3))
+        || (/[,;:]/.test(before) && /\s/.test(next));
       return ends ? [{ from: from - 1, to: from, insert: " " }, { from: to, to, insert: before }] : [{ from, to: from, insert: " " }];
     });
   }
 
   //: Everything a document needs to read in a style: its list's heading, its marks where that style puts them, and its
   //: sources in that style's order.
-  const styleEdits = (text, wanted) => [...headingEdits(text, wanted), ...placeEdits(text, wanted), ...orderEdits(text, wanted)].sort((a, b) => a.from - b.from || a.to - b.to);
+  const styleEdits = (text, wanted) => [...headingEdits(text, wanted), ...placeEdits(text, wanted), ...orderEdits(text, wanted)]
+    .sort((a, b) => a.from - b.from || a.to - b.to);
 
   //: The document with its citations written out, for a file no other program needs a key for (`for_export` in the twin). A Word
   //: file keeps them as fields too: `dress` is what it puts round a mark's words (`mark`), a note's and the list's.

@@ -43,7 +43,9 @@
     const planned = Engine.plan(raw, style);
     if (!planned || planned.pending) return { text: raw, finish() {} };
     if (planned.style === "numbers") {
-      return { text: Engine.asNotes(raw, planned, kept ? keptBy : undefined), finish: (container) => planned.missing && unavailable(container, planned.missing) };
+      return {
+        text: Engine.asNotes(raw, planned, kept ? keptBy : undefined),
+        finish: (container) => planned.missing && unavailable(container, planned.missing) };
     }
     //: A footnote style's marks are footnotes; its notes are defined at the end.
     if (planned.notes) {
@@ -187,7 +189,8 @@
   function numberMarks(text, plan) {
     const numbers = Engine.numbers(text, plan);
     for (const group of plan.marks) {
-      group.said = mdFootnoteRun(group.marks.map((mark) => ({ key: mark.key, n: Number(numbers.get(mark.key)), place: mark.locator && Engine.place(mark.locator, "apa") })))
+      group.said = mdFootnoteRun(
+        group.marks.map((mark) => ({ key: mark.key, n: Number(numbers.get(mark.key)), place: mark.locator && Engine.place(mark.locator, "apa") })))
         .map((one) => ({ key: one.key, sep: one.sep, text: one.shown ? String(one.n) : "", page: mdFootnotePlace(one.place) }));
     }
     for (const line of plan.lines) line.number = numbers.get(line.key) || "";

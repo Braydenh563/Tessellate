@@ -4,7 +4,7 @@ Additive only. JSON text, empty on every existing row until its page is
 fetched again (L-documents-9600).
 
 Revision ID: b8e3d1f6a4c7
-Revises: d4f7b2a9c6e1
+Revises: a9e4c7b1d5f3
 Create Date: 2026-12-27
 
 """
@@ -22,7 +22,7 @@ import sqlalchemy as sa
 # changing any behaviour.
 __all__ = ["revision", "down_revision", "branch_labels", "depends_on"]
 revision: str = "b8e3d1f6a4c7"
-down_revision: Union[str, Sequence[str], None] = "d4f7b2a9c6e1"
+down_revision: Union[str, Sequence[str], None] = "a9e4c7b1d5f3"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

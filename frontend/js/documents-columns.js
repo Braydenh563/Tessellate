@@ -585,7 +585,7 @@
     const bases = docHeadingsApply.BASES;
     for (const head of preview.querySelectorAll(".md-h1, .md-h2, .md-h3, .md-h4, .md-h5, .md-h6")) {
       if (style.font) head.style.fontFamily = DOC_HEADING_FONTS[style.font];
-      if (style.color) for (const said of [style.color, docStyles.onPage(style.color)]) head.style.setProperty("color", said);
+      if (style.color) for (const said of [style.color, docStyles.pageColour(style.color)]) head.style.setProperty("color", said);
       if (style.size) head.style.fontSize = +(bases[head.className.match(/md-h(\d)/)[1]] * DOC_HEADING_SCALES[style.size]).toFixed(3) + "em";
     }
   };

@@ -359,7 +359,8 @@
   }
 
   function lineOf(note, number, kind) {
-    const runs = nodes(note).filter((kid) => kid.tag === "w:p").flatMap((para, i) => [...(i ? [runOf(" ")] : []), ...nodes(para).filter((kid) => kid.tag !== "w:pPr" && !child(kid, `w:${kind}Ref`))]);
+    const runs = nodes(note).filter((kid) => kid.tag === "w:p").flatMap((para, i) => [
+      ...(i ? [runOf(" ")] : []), ...nodes(para).filter((kid) => kid.tag !== "w:pPr" && !child(kid, `w:${kind}Ref`))]);
     const first = runs.find((one) => words(one));
     const text = first && all(first, "w:t")[0];
     if (text) text.kids = [text.kids.join("").replace(/^\s+/, "")];
@@ -376,7 +377,8 @@
     const year = said(source, `Year${suffix}`).match(/\d{4}/)?.[0];
     if (!year) return "";
     const month = said(source, `Month${suffix}`);
-    const number = Number(month) || Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(2000, i, 1)).toLocaleString("en-GB", { month: "short", timeZone: "UTC" }).slice(0, 3).toLowerCase()).indexOf(month.slice(0, 3).toLowerCase()) + 1;
+    const short = (n) => new Date(Date.UTC(2000, n, 1)).toLocaleString("en-GB", { month: "short", timeZone: "UTC" }).slice(0, 3).toLowerCase();
+    const number = Number(month) || Array.from({ length: 12 }, (_, n) => short(n)).indexOf(month.slice(0, 3).toLowerCase()) + 1;
     if (!(number > 0 && number < 13)) return year;
     const day = Number(said(source, `Day${suffix}`));
     return [year, String(number).padStart(2, "0"), ...(day > 0 && day < 32 ? [String(day).padStart(2, "0")] : [])].join("-");
@@ -386,7 +388,8 @@
     const box = inside(source, "Author");
     const own = inside(box, "Author") || nodes(box || { kids: [] })[0];
     if (!own) return [];
-    const people = nodes(inside(own, "NameList") || { kids: [] }).map((who) => [said(who, "Last"), [said(who, "First"), said(who, "Middle")].filter(Boolean).join(" ")].filter(Boolean).join(", "));
+    const people = nodes(inside(own, "NameList") || { kids: [] }).map((who) =>
+      [said(who, "Last"), [said(who, "First"), said(who, "Middle")].filter(Boolean).join(" ")].filter(Boolean).join(", "));
     return people.length ? people : [said(own, "Corporate")].filter(Boolean);
   }
 
@@ -477,7 +480,9 @@
       const said = node.tag === "w:hyperlink" && attr(node, "w:anchor") && linked(attr(node, "w:anchor"), words(node));
       if (said) parent.kids[parent.kids.indexOf(node)] = runOf(said);
     });
-    if (seen.contents) each(root, (node, parent) => void (/^(?:TOC|TOA|Contents) ?Heading$/i.test(node.tag === "w:p" ? styleOf(node) : "") && (parent.kids = parent.kids.filter((kid) => kid !== node))));
+    if (seen.contents) each(root, (node, parent) =>
+      void (/^(?:TOC|TOA|Contents) ?Heading$/i.test(node.tag === "w:p" ? styleOf(node) : "") &&
+      (parent.kids = parent.kids.filter((kid) => kid !== node))));
     seen.captions.forEach(captioned);
     for (const [para, id] of new Map([...seen.wanted].map((name) => [marks.marks.get(name).para, marks.idOf(name)]))) para.kids.push(runOf(` ^${id}`));
     const lines = [];

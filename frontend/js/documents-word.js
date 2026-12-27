@@ -181,7 +181,8 @@
   //: Under them all, the look a new Word document has (Calibri 11, space after a paragraph, a heading apart from what is above
   //: it): with none said the page was Times with no space anywhere. The way back reads these as nothing chosen.
   function docWordStyle(D, style) {
-    const head = (before, after, size, color, italics) => ({ run: { font: "Calibri Light", size, color, italics }, paragraph: { keepNext: true, spacing: { before, after } } });
+    const head = (before, after, size, color, italics) => ({
+      run: { font: "Calibri Light", size, color, italics }, paragraph: { keepNext: true, spacing: { before, after } } });
     const base = {
       document: { run: { font: "Calibri", size: 22 }, paragraph: { spacing: { after: 160, line: 259, lineRule: "auto" } } },
       title: { run: { font: "Calibri Light", size: 56 }, paragraph: { spacing: { after: 160, line: 240, lineRule: "auto" } } },
@@ -249,7 +250,8 @@
     //: The file says its own name on the page, as the Markdown export does, unless its text opens with a title or with the
     //: very words the name was taken from (a note with no title of its own).
     const opens = (words) => words.replace(/…$/, "").replace(/\s+/g, " ").trim().toLowerCase();
-    if (title && !/^untitled\b/i.test(title) && !holder.firstElementChild?.matches("h1, .md-h1") && !opens(holder.textContent).startsWith(opens(title))) children.unshift(new D.Paragraph({ heading: D.HeadingLevel.TITLE, children: [new D.TextRun(title)] }));
+    if (title && !/^untitled\b/i.test(title) && !holder.firstElementChild?.matches("h1, .md-h1") && !opens(holder.textContent).startsWith(opens(title)))
+      children.unshift(new D.Paragraph({ heading: D.HeadingLevel.TITLE, children: [new D.TextRun(title)] }));
     const levels = (kinds) => Array.from({ length: 9 }, (_, level) => ({
       level,
       format: { a: D.LevelFormat.LOWER_LETTER, i: D.LevelFormat.LOWER_ROMAN }[kinds[level]?.kind] || D.LevelFormat.DECIMAL,
@@ -268,9 +270,11 @@
         paragraphStyles: [
           { id: "TableofFigures", name: "table of figures", basedOn: "Normal", paragraph: { spacing: { after: 100 } } },
           { id: "TOCHeading", name: "TOC Heading", basedOn: "Heading1", next: "Normal", paragraph: { outlineLevel: 9 } },
-          ...[1, 2, 3].map((n) => ({ id: `TOC${n}`, name: `toc ${n}`, basedOn: "Normal", next: "Normal", paragraph: { spacing: { after: 100 }, indent: { left: 220 * (n - 1) } } })),
+          ...[1, 2, 3].map((n) => ({
+            id: `TOC${n}`, name: `toc ${n}`, basedOn: "Normal", next: "Normal", paragraph: { spacing: { after: 100 }, indent: { left: 220 * (n - 1) } } })),
           //: Quote, Caption and the code style, with the document's own looks (documents-styles.js).
-          ...docStyles.word.styles(text, { id: DOC_WORD_CODE_STYLE, name: DOC_WORD_CODE_STYLE, basedOn: "Normal", run: { font: "Consolas" }, paragraph: { spacing: { before: 0, after: 0 } } }),
+          ...docStyles.word.styles(text, {
+            id: DOC_WORD_CODE_STYLE, name: DOC_WORD_CODE_STYLE, basedOn: "Normal", run: { font: "Consolas" }, paragraph: { spacing: { before: 0, after: 0 } } }),
           ...[...ctx.langs].map((lang) => ({ id: `${DOC_WORD_CODE_STYLE}-${lang}`, name: `${DOC_WORD_CODE_STYLE} ${lang}`, basedOn: DOC_WORD_CODE_STYLE })),
         ],
       },

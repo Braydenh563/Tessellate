@@ -120,9 +120,9 @@
   const addressed = (text) => text.replace(/(?<![<(])https?:\/\/[^\s<>]+[^\s<>.,;:)\]]/g, "<$&>");
 
   //: One added style, ready to write. Throws when the processor cannot run it.
-  function writerOf(CSL, csl, locales, heading) {
+  function writerOf(library, csl, locales, heading) {
     let items = new Map();
-    const engine = new CSL.Engine({ retrieveLocale: (lang) => locales[lang] || locales["en-US"], retrieveItem: (id) => items.get(id) }, csl);
+    const engine = new library.Engine({ retrieveLocale: (lang) => locales[lang] || locales["en-US"], retrieveItem: (id) => items.get(id) }, csl);
     engine.setOutputFormat("html");
     const note = engine.opt.xclass === "note";
     //: The last few answers by what was asked: a document, and each list of chosen sources in it, are asked in turn.
@@ -261,7 +261,7 @@
         if (!one) return null;
         const [{ csl }, words] = await Promise.all([read(`/citation-styles/${encodeURIComponent(slug)}`), processor()]);
         try {
-          writers.set(slug, writerOf(CSL, csl, words, headingOf(one)));
+          writers.set(slug, writerOf(window.CSL, csl, words, headingOf(one)));
         } catch (error) {
           console.warn("A citation style could not be run.", error);
           writers.set(slug, null);

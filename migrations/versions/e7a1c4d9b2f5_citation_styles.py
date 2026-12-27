@@ -3,7 +3,7 @@
 A new table only; `create_all` makes it on a launch, so this upgrades a database that never ran one.
 
 Revision ID: e7a1c4d9b2f5
-Revises: d4f7b2a9c6e1
+Revises: b8e3d1f6a4c7
 Create Date: 2026-12-26
 
 """
@@ -17,7 +17,7 @@ import sqlalchemy as sa
 # baseline migration's comment says why __all__ names them).
 __all__ = ["revision", "down_revision", "branch_labels", "depends_on"]
 revision: str = "e7a1c4d9b2f5"
-down_revision: Union[str, Sequence[str], None] = "d4f7b2a9c6e1"
+down_revision: Union[str, Sequence[str], None] = "b8e3d1f6a4c7"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

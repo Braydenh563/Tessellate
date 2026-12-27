@@ -16763,7 +16763,9 @@ button.wb-present-handle.card.glass:is(:hover, :focus-visible) {
   break-inside: avoid;
   break-after: avoid;
 }
-#doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) > :is(.doc-preview-title, .doc-props-read, .md-table-block, table, pre, .code-block, .doc-cols, .md-toc, .doc-ref-list, .md-footnotes, .doc-cite-list, .md-page-break) {
+#doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) > :is(
+  .doc-preview-title, .doc-props-read, .md-table-block, table, pre, .code-block, .doc-cols,
+  .md-toc, .doc-ref-list, .md-footnotes, .doc-cite-list, .md-page-break) {
   column-span: all;
 }
 

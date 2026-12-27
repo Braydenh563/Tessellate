@@ -330,7 +330,8 @@
       if (head) preview.prepend(head);
     }
     //: After the title, which is the document's name rather than part of its text, and before the first thing its author wrote.
-    if (fm && !(fm.entries.length && fm.entries.every(docPropsReadNode.unsaid))) preview.insertBefore(docPropsReadNode(fm), preview.children[title ? 1 : 0] || null);
+    if (fm && !(fm.entries.length && fm.entries.every(docPropsReadNode.unsaid)))
+      preview.insertBefore(docPropsReadNode(fm), preview.children[title ? 1 : 0] || null);
     if (!body.trim() && currentDoc && docView === "rendered" && preview.id) docEmbedFill.readEmpty(preview);
     layerDocWikiLinks(preview);
     imageLayoutRoot(preview);

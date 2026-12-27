@@ -380,5 +380,8 @@
     return lines.join("\n");
   }
 
-  window.RefsEngine = { dropSource, grouped, mergeKeys, reword, sameAs, sourcesIn, ANY, AT_END, CAPTION, ID, LIST, MARK, MISSING, REF, blockAt, contents, figureLine, freeId, indexOf, masked, notesAtEnd, refTo, scan, words, written };
+  window.RefsEngine = {
+    dropSource, grouped, mergeKeys, reword, sameAs, sourcesIn, ANY, AT_END,
+    CAPTION, ID, LIST, MARK, MISSING, REF, blockAt, contents, figureLine, freeId, indexOf,
+    masked, notesAtEnd, refTo, scan, words, written };
 })();

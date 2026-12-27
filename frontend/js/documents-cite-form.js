@@ -277,7 +277,10 @@
       const url = it.url.input.value.trim();
       const site = doiAt(url) ? "doi.org" : sourceHost(url);
       const hidden = currentDoc?.is_private || spacesCache.find((space) => space.id === activeSpaceId())?.is_private;
-      if (hidden && !(await confirmDialog(`Look this up at ${site}?\n\nThis is in private words. ${site} will be contacted, so it learns that someone here opened this address.`, { confirmLabel: "Look it up", danger: false }))) return;
+      if (hidden &&
+        !(await confirmDialog(`Look this up at ${site}?\n\nThis is in private words. ${site} will be contacted, ` +
+          "so it learns that someone here opened this address.",
+        { confirmLabel: "Look it up", danger: false }))) return;
       setBusy(button, true);
       try {
         const props = await apiJson(`/links/source?url=${encodeURIComponent(url)}`);
@@ -423,7 +426,8 @@
     const entries = new Map((Engine.plan(text, Engine.styleOf(text).id)?.entries || []).map((one) => [one.key, one.text]));
     const fresh = (term) => {
       const entries = pasted(term);
-      if (entries.length) return entries.slice(0, 20).map((facts) => ({ icon: "ph:quotes", label: facts.title, about: "A new source, from what you pasted", value: { kind: "typed", text: Engine.write(facts) } }));
+      if (entries.length)
+        return entries.slice(0, 20).map((facts) => ({ icon: "ph:quotes", label: facts.title, about: "A new source, from what you pasted", value: { kind: "typed", text: Engine.write(facts) } }));
       if (!term) return [{ icon: "ph:plus", label: "A new source", about: "Type its title, or paste a DOI, BibTeX or RIS", value: { kind: "typed", text: "" } }];
       return [{ icon: /^https?:\/\//i.test(term) || doiAt(term) ? "ph:globe" : "ph:plus", label: term, about: "A new source", value: { kind: "typed", text: term } }];
     };

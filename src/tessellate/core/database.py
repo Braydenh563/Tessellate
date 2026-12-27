@@ -1455,7 +1455,7 @@ class Bookmark(Base, WorkspaceMixin, PermanentIds):
     picture: Mapped[str] = mapped_column(SealedText(), default="", deferred_group="picture")
     #: What the page says of itself (`webclip.FACTS`: author, day, site, journal and place in it) as JSON, "" until a
     #: fetch finds any: citing the link fills itself in from them (L-documents-9600).
-    facts: Mapped[str] = mapped_column(SealedText(), default="")
+    facts: Mapped[str] = mapped_column(SealedText(), default="", server_default="")
     has_icon: Mapped[bool] = column_property(func.length(func.coalesce(favicon, "")) > 0)
     has_picture: Mapped[bool] = column_property(func.length(func.coalesce(picture, "")) > 0)
     has_text: Mapped[bool] = column_property(func.length(func.coalesce(page_text, "")) > 0)

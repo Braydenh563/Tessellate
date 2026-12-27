@@ -114,37 +114,6 @@ function restoreNoteControl(held) {
   });
 }
 
-//: Every "edit this note" goes through here, so a form with changes is
-//: never swapped for another note's without asking.
-async function openNoteEditor(id, { focusTags = false } = {}) {
-  const prevEditing = appState.get("note");
-  const formWasOpen = prevEditing !== null;
-  if (prevEditing !== id) {
-    if (formWasOpen && !(await noteFormMayClose({ opening: true }))) return false;
-    noteFormDirty = false;
-    noteFormDraft = null;
-    //: The copy kept on this device goes with a form the person closed over (note-edit-panels.js); a kept copy
-    //: nobody has opened yet stays, and its note's form restores it (L-general-461).
-    if (formWasOpen && typeof forgetNoteEditLocally === "function") forgetNoteEditLocally();
-  }
-  setEditingNote(id);
-  //: On a phone the note page (`openNotePage`, phone-shell.js) covers the list the form is drawn into: it closes first.
-  notePageClose?.();
-  //: The caret goes into the form (WCAG 2.4.3); it was left on <body>.
-  if (focusTags) focusTagsAfterRender = id;
-  else focusBodyAfterRender = id;
-  //: The swap (notes-list-late.js) comes with the cards it swaps.
-  if (!globalThis.entryItem || !swapNoteRows(prevEditing, id)) await renderEntries();
-  //: Filtered out, on another tab or not in this list yet: brought here as a link to it is, or the form is where nobody sees it.
-  //: Asked by class, not by `offsetParent`: that laid the redrawn list out at once (83 of a 285ms step at 4x, L-general-3212).
-  if (noteRowFor(id)?.closest(".hidden, details:not([open])") !== null) {
-    await refreshEntries([id]);
-    await flashEntry(id);
-  }
-  requestAnimationFrame(() => scrollEditingEntryIntoView(id));
-  return true;
-}
-
 // Category <select> shared by capture (guided mode) and the edit form.
 function fillCategoryOptions(select, selected) {
   if (!select) return;

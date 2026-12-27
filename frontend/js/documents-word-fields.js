@@ -113,7 +113,8 @@
   }
 
   //: A line's words with no marks in them.
-  const bare = (line) => line.replace(/%%[^%\n]*%%/g, "").replace(/\uE008\d+\uE009/g, "").replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_`=~]{1,3}/g, "").trim();
+  const bare = (line) =>
+    line.replace(/%%[^%\n]*%%/g, "").replace(/\uE008\d+\uE009/g, "").replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_`=~]{1,3}/g, "").trim();
 
   function dressed(line, mask, at, tools) {
     const { put, field, over, planned, found, source } = tools;
@@ -256,7 +257,9 @@
     //: A source typed some other way is one title to Word, and comes back as it was typed.
     if (!facts) return `${head("Misc")}${tagged("Title", line)}${tail}`;
     const [type, where] = placed(facts);
-    return `${head(type)}${authored(facts.authors)}${tagged("Title", facts.title)}${dated(facts.date)}${where}${tagged("URL", facts.url)}${dated(facts.read, "Accessed")}${tagged("Comments", facts.kept && `Kept as ${facts.kept}`)}${tail}`;
+    const kept = tagged("Comments", facts.kept && `Kept as ${facts.kept}`);
+    const read = `${tagged("URL", facts.url)}${dated(facts.read, "Accessed")}${kept}`;
+    return `${head(type)}${authored(facts.authors)}${tagged("Title", facts.title)}${dated(facts.date)}${where}${read}${tail}`;
   }
 
   //: The files a .docx keeps its sources in, and the document told where they are.

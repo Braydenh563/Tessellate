@@ -776,7 +776,8 @@
       //: and only the part before the first pipe names the thing.
       const name = spec;
       //: `[[#^id]]` with no words of its own reads what it points at (`docRefs.live`).
-      if (name.startsWith("#^") && !name.includes("|") && doc.sliceString(from - 1, from) !== "!" && docRefs.planOf(doc)?.found.ids.get(name.slice(2))?.reads !== null) return;
+      if (name.startsWith("#^") && !name.includes("|") && doc.sliceString(from - 1, from) !== "!" &&
+        docRefs.planOf(doc)?.found.ids.get(name.slice(2))?.reads !== null) return;
       //: `![[name]]` is the embed form, and the `!` is one character to the
       //: left of what this pattern matched.
       const embed = from > 0 && doc.sliceString(from - 1, from) === "!";

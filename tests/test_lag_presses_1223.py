@@ -74,7 +74,7 @@ process.stdout.write(JSON.stringify([during, placed, second, box.children.map((t
 
 
 def test_opening_a_note_to_edit_does_not_ask_the_layout_where_it_is() -> None:
-    notes = _read("notes-list.js")
+    notes = _read("notes-lazy.js")
     opening = notes[notes.index("async function openNoteEditor(") :]
     assert "offsetParent" not in re.sub(r"//:.*", "", opening[: opening.index("\n}\n")])
 

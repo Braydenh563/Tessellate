@@ -79,15 +79,15 @@
 
   //: A document's colour is chosen for white paper: on a dark page the same hue, light enough to read (Word's dark brown was
   //: 2.4 to 1 there). Written after the plain colour, which a browser without `light-dark` keeps; paper and Word have it as is.
-  const onPage = (hex) => `light-dark(${hex}, oklch(from ${hex} max(l, 0.76) min(c, 0.14) h))`;
-  const inColour = (hex) => `color: ${hex}; color: ${onPage(hex)};`;
+  const pageColour = (hex) => `light-dark(${hex}, oklch(from ${hex} max(l, 0.76) min(c, 0.14) h))`;
+  const inColour = (hex) => `color: ${hex}; color: ${pageColour(hex)};`;
 
   //: CSS declarations for a look, as `[property, value]`; `fonts` are the app's serif, sans and mono stacks.
   function declarations(spec, fonts) {
     const out = [];
     if (spec.font) out.push(["font-family", fonts[spec.font]]);
     if (spec.size) out.push(["font-size", `${spec.size}pt`]);
-    if (spec.color) out.push(["color", spec.color], ["color", onPage(spec.color)]);
+    if (spec.color) out.push(["color", spec.color], ["color", pageColour(spec.color)]);
     if (spec.weight) out.push(["font-weight", spec.weight === "bold" ? "700" : "400"]);
     if (spec.italic) out.push(["font-style", "italic"]);
     if (spec.align) out.push(["text-align", spec.align]);
@@ -129,7 +129,8 @@
   //: The line(s) at the selection made this style: `{from, to, insert, caret}`, or `{note}` saying why not.
   const isFence = (line) => /^ {0,3}(```|~~~)/.test(line);
   //: A line without its heading or quote marks, or without a caption's label and mark.
-  const plainLine = (line) => line.replace(/^ {0,3}(?:#{1,6}[ \t]+|>[ \t]?)+/, "").replace(/^(?:Figure|Table):[ \t]+(.*?)[ \t]*\^(?:fig|tab)-[\w-]+[ \t]*$/, "$1");
+  const plainLine = (line) =>
+    line.replace(/^ {0,3}(?:#{1,6}[ \t]+|>[ \t]?)+/, "").replace(/^(?:Figure|Table):[ \t]+(.*?)[ \t]*\^(?:fig|tab)-[\w-]+[ \t]*$/, "$1");
   const replaced = (from, to, insert) => ({ from, to, insert, caret: from + insert.length });
 
   //: The title is the first line of the text, as `# words`: made there, or the line at the caret moved there.
@@ -578,7 +579,8 @@
   const named = async (message, initial) => {
     const name = (await promptDialog(message, initial, { required: true })).trim().slice(0, 40);
     if (!name) return "";
-    const taken = [...BUILT_IN.map((set) => set.name), ...savedSets().map((set) => set.name)].some((other) => other.toLowerCase() === name.toLowerCase() && other !== initial);
+    const taken = [...BUILT_IN.map((set) => set.name), ...savedSets().map((set) => set.name)]
+      .some((other) => other.toLowerCase() === name.toLowerCase() && other !== initial);
     if (taken) toast(`There is already a set called ${name}.`, "info");
     return taken ? "" : name;
   };
@@ -702,5 +704,5 @@
     list.querySelector(".doc-styles-pick").focus();
   }
 
-  window.docStyles = { STYLES, apply, css, word, plugin, open: openGallery, fromWord, lineEdit, changed, onPage, inColour };
+  window.docStyles = { STYLES, apply, css, word, plugin, open: openGallery, fromWord, lineEdit, changed, pageColour, inColour };
 })();

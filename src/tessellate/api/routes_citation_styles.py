@@ -16,8 +16,9 @@ from sqlalchemy.orm import Session
 
 from tessellate.api.routes_documents import _existing, bundle_file, markdown_file, text_file
 from tessellate.core import citation_styles, citations, docrefs
-from tessellate.core.database import CitationStyle, Document
+from tessellate.core.database import CitationStyle
 from tessellate.core.deps import get_session
+from tessellate.repo import citation_styles as styles
 
 router = APIRouter(tags=["citation-styles"])
 
@@ -50,48 +51,34 @@ def _out(row: CitationStyle) -> dict:
 
 
 def _row_or_404(db: Session, slug: str) -> CitationStyle:
-    row = db.query(CitationStyle).filter(CitationStyle.slug == slug).one_or_none()
+    row = styles.by_slug(db, slug)
     if row is None:
         raise HTTPException(status_code=404, detail="That citation style is not in this notebook.")
     return row
 
 
-def _used_by(db: Session, slug: str) -> int:
-    """Documents in every space that ask for the style: a style is the notebook's, not a space's."""
-    space = db.info.pop("workspace_id", None)
-    try:
-        return sum(1 for (content,) in db.query(Document.content) if citations.style_of(content or "") == slug)
-    finally:
-        if space is not None:
-            db.info["workspace_id"] = space
-
-
 @router.get("/citation-styles")
 def list_styles(db: Session = Depends(get_session)) -> list[dict]:
-    return [_out(row) for row in db.query(CitationStyle).order_by(CitationStyle.title, CitationStyle.id)]
+    return [_out(row) for row in styles.every(db)]
 
 
 @router.get("/citation-styles/{slug}")
 def one_style(slug: str, db: Session = Depends(get_session)) -> dict:
     row = _row_or_404(db, slug)
-    return {**_out(row), "csl": row.csl, "used_by": _used_by(db, slug)}
+    return {**_out(row), "csl": row.csl, "used_by": styles.used_by(db, slug)}
 
 
 @router.post("/citation-styles")
 def add_style(body: StyleFile, db: Session = Depends(get_session)) -> dict:
     title, note = citation_styles.read(body.csl)
-    there = db.query(CitationStyle).filter(CitationStyle.csl == body.csl).first()
-    if there is not None:
-        return {"slug": there.slug, "title": there.title, "note": note, "already": True}
-    row = CitationStyle(slug=citation_styles.slug(title, {taken for (taken,) in db.query(CitationStyle.slug)}), title=title, csl=body.csl)
-    db.add(row)
+    row, already = styles.add(db, title, body.csl)
     db.commit()
-    return {"slug": row.slug, "title": row.title, "note": note, "already": False}
+    return {"slug": row.slug, "title": row.title, "note": note, "already": already}
 
 
 @router.delete("/citation-styles/{slug}", status_code=204)
 def remove_style(slug: str, db: Session = Depends(get_session)) -> Response:
-    db.delete(_row_or_404(db, slug))
+    styles.remove(db, _row_or_404(db, slug))
     db.commit()
     return Response(status_code=204)
 
