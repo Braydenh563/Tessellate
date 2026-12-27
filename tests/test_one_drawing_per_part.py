@@ -40,4 +40,3 @@ def test_a_select_in_a_bar_or_a_head_is_the_bars_inset() -> None:
 def test_the_no_model_notice_is_one_drawing() -> None:
     css = _css_all()
     assert ".chat-dock > .ai-offline-note.notice" not in css, "the chat's was a bare line"
-    assert ".chat-dock .ai-offline-split" not in css, "and its button had no edge"

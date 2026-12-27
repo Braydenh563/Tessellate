@@ -153,7 +153,10 @@
     //: A mouse resting on a toast is about to press it: it is not moved from under the pointer.
     if (!box || (box.matches?.(":hover") && matchMedia("(hover: hover)").matches)) return;
     release(box);
-    if (box.childElementCount && overSheet(box)) return settle(box);
+    if (box.childElementCount && overSheet(box)) {
+      window.toastYield?.();
+      return hold(box);
+    }
     //: A phone's sheet and the tour have their own rules (`toastYield`, `.is-above`); a native dialog has its own box (`toastHost`).
     const modal = dialog();
     const elsewhere = innerWidth < 600 ? modal || document.querySelector("dialog:modal, [data-sheet][role=dialog]") : !modal && document.querySelector("dialog:modal");
@@ -166,10 +169,6 @@
       const at = inSettings(modal, card, band, top(card, keepClear(modal).filter(Boolean), band));
       if (at !== null) anchor(box, at - (card[1] - box.getBoundingClientRect().top));
     }
-    settle(box, elsewhere, modal);
-  }
-
-  function settle(box, elsewhere, modal) {
     window.toastYield?.();
     if (elsewhere) underHead(box, modal);
     hold(box);

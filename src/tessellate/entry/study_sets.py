@@ -123,7 +123,7 @@ def detail(record: dict) -> str:
         n = int(record.get("cards") or 0)
         noun = "card" if record["kind"] == "deck" else "question"
         said = f"{n} {noun}{'' if n == 1 else 's'}" + ("" if record["kind"] == "deck" else ", not taken yet")
-    day = study_review.due_day(record, None)
+    day = repo.due_day(record, None)
     if not day:
         return said
     return f"{said}, due for review" if day <= clock.today() else f"{said}, review on {day.day} {day:%b}"
