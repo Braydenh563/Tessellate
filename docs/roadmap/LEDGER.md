@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 19 | 4 | 1 | 21 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 3 | 3 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 43 | 8 | 0 | 15 | 51 |
-| all | 0 | 105 | 19 | 4 | 95 | 124 |
+| general | 0 | 42 | 8 | 0 | 15 | 50 |
+| all | 0 | 104 | 19 | 4 | 95 | 123 |
 
 ## Dispatch
 
@@ -186,7 +186,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-10052** `general` open, S: Reminders' Done tab says nothing of a repeat ticked and rolled on. From blind test 2026-12-27. Evidence: tick a weekly reminder, open Done: 'Nothing completed yet.'
 - [ ] **L-general-10053** `general` open, S: The note editor offers no reminder chip for a line that repeats ('bins go out every Tuesday'). From blind test 2026-12-27. Evidence: ai/offers.py _reminders reads date and datetime spans only
 - [ ] **L-general-8517** `general` open, M: Housekeeping sits in the running bar for minutes after every unlock. From hub 19, 2026-12-27. Evidence: since the start-up jobs give way to requests (2b35d497, L-general-5706) each of housekeeping's 17 steps waits for calm, up to 12 s, and the running bar says '1 running: Housekeeping' all that time: on a 390 by 780 phone it takes 52px and Chat then hides every starter. Red on it, already on 87de4322: test_activity_runs_860 (4), test_extras_live_c focus, probably test_screensaver_1222; and test_chat_chips_fit_l446. Fix: the app's own start-up work is not in the running bar or the runs list the person reads (it stays in Settings, Background jobs), and fitChatEmpty (settings-panes.js) lets the newest-note line go before the first starter
-- [ ] **L-general-10300** `general` open, M: A note embed is called a diagram in Library and list previews (S). From w-notefix2, fault 5. Evidence: src/tessellate/entry/manager_text.py:376 readable_embeds: preview of '![[Shopping list]]' (a note) reads 'Diagram: Shopping list'
 - [ ] **L-general-10200** `general` open, M: Notes tab press is over 100 ms warm at 2,000 notes. From w-proven, 2026-12-27. Evidence: scratchpad/ui-sweeps/lagbudget.js on 2,000 notes, 1440x900, headless, one run: Notes warm input 104 ms (budget 100), Graph 128 (L-graph-8550)
 - [ ] **L-general-7840** `general` open, S: Windows check: desktop companion frame interval. From L-general-692 item 12. Evidence: On Windows let the desktop companion walk over a minute, open Settings, Logs: expect 'overlay: frame interval' p50 near 16.7 ms, p95 at most about 19.7 Runner: check_overlay_interval on Windows keeps the companion walking for over a minute and asserts the "overlay: frame interval" log line reads p50 within 1 ms of 16.7 ms and p95 at most 19.7 ms.
 - [ ] **L-general-7842** `general` open, S: Windows check: desktop companion shows from the tray (B63). From L-general-692 item 17. Evidence: Tick tray 'Show desktop companion', wait 10 s: expect the figure; if missing or a square card, send the 'overlay:' lines from Settings, Logs 2026-12-27 (w-win7, 79fc50c6): check installed-tray-companion written (real tray menu), never run; device-checks run 52036533743 was queued. Read its line; fix what fails. Run 52036533743: FAIL installed-tray-companion "timed out after 20 s: the tray's menu" (packaging/device_check.py menu_of). Next: likely EnumWindows does not list #32768 menus; use FindWindowW("#32768", None) (unverified). Nothing after that line has run.
