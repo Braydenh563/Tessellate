@@ -757,8 +757,8 @@
     });
     $("timeline-add").addEventListener("click", () => timelineCalendarCall("timelineCalAdd"));
     //: A search reads the whole range, not the pages scrolled to so far (L-general-10654).
-    $("timeline-search").addEventListener("input", debounced(paintTimeline));
     $("timeline-search").addEventListener("input", debounced(async () => {
+      paintTimeline();
       const box = $("timeline-search");
       const asked = box.value;
       //: New words, newest match first: the old words' offset lands in an unrelated month.

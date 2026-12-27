@@ -1,4 +1,7 @@
-"""'Show all' asks for the later pages; a new Timeline search starts at the top."""
+"""Source text: the wiring runs only in a browser; measured there.
+
+'Show all' asks for the later pages; a new Timeline search starts at the top.
+"""
 
 from pathlib import Path
 

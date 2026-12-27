@@ -1,4 +1,7 @@
-"""The inline completion stays after the typed word when a neighbour moves the box."""
+"""Source text: layout moves need a browser; measured there.
+
+The inline completion stays after the typed word when a neighbour moves the box.
+"""
 
 from tests._app_js import app_js_text
 
