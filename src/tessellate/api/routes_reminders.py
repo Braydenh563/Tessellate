@@ -360,6 +360,12 @@ def followed_calendar(token: str, session: Session = Depends(deps.get_plain_sess
     return response
 
 
+@router.get("/ticked")
+def ticked_repeats(session: Session = Depends(get_session)) -> list[dict]:
+    """The repeats ticked lately, open again for their next time: the Done list's word on them."""
+    return [{**_to_out(session, r), "ticked_at": at.replace(tzinfo=timezone.utc).isoformat()} for r, at in reminder_repo.ticked(session)]
+
+
 @router.get("/{reminder_id}")
 def one_reminder(reminder_id: int, session: Session = Depends(get_session)) -> dict:
     """One reminder or event whole: the calendar's card reads the one that was pressed, done ones included."""

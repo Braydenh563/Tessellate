@@ -322,6 +322,26 @@
     if (reminder.entry_id) loadReminders.act("outcome", reminder);
   };
 
+  //: A repeat that was ticked is open again for its next time, so the Done rows never hold it (L-general-10052).
+  loadReminders.rolledList = async function (box, token) {
+    const rows = await apiJson("/reminders/ticked", { silent: true }).catch(() => []);
+    if (token !== remindersDone.token || !rows.length) return;
+    box.querySelector(":scope > .reminders-none")?.remove(); // "Nothing completed yet." is not so
+    const heading = Object.assign(document.createElement("h3"), { className: "reminder-group-head", textContent: "Repeats ticked" });
+    const list = Object.assign(document.createElement("ul"), { className: "entry-list reminders-ticked" });
+    for (const one of rows) {
+      const row = document.createElement("li");
+      row.append(
+        Object.assign(document.createElement("span"), { textContent: one.text }),
+        Object.assign(document.createElement("span"), { className: "muted", textContent: `Ticked ${relativeWhen(one.ticked_at)}, next ${reminderDueText(one.due_at)}` }),
+      );
+      list.appendChild(row);
+    }
+    box.querySelectorAll(":scope > .reminders-ticked, :scope > .reminders-ticked-head").forEach((el) => el.remove());
+    heading.classList.add("reminders-ticked-head");
+    box.append(heading, list);
+  };
+
   //: A reminder to the bin, and its Undo restores rather than recreating (row 30).
   loadReminders.binOne = async function (reminder) {
     try {

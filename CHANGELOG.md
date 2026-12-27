@@ -7,7 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- **Fixed: "the next few days" stopped at the third day, and said sentences had no source.** It names what waits just past them, and a day heading is not counted as a sentence.
 - **Fixed: a binned note left its reminders ringing.** They go to the bin with it, the notice says how many, and restoring the note brings them back. Merging notes moves them to the one kept.
+- **Fixed: ticking a repeating reminder showed nothing as done.** The list now names it under Repeats ticked, with its next time; Undo takes it off.
 - Reminders: the chat's Make this a reminder and the note editor offer what repeats ("bins go out every Tuesday", "standup every weekday at 9am") and jobs with a last day ("plant garlic by the end of the month"). "By month end", "at year end" and "by EOM" are days now. The chat chip and its receipt say when it repeats.
 - Capture: a reminder made from the chip before the note is saved belongs to that note, and the chip answers the first press. A repeat just ticked is no longer offered again for the day done.
 - **New: change the day in a note and its reminder moves with it.** The message names the new time and offers Keep the old time. The note editor no longer offers a reminder the note already has.

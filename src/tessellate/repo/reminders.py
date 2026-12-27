@@ -422,6 +422,7 @@ def complete(session: Session, reminder: Reminder, tz_offset_minutes: int) -> No
     in the person's days (`tz_offset_minutes`, minutes east of UTC), or in
     its own zone's (`repeat_zone`)."""
     if reminder.recurring and reminder.recurring != "none":
+        was = reminder.due_at.replace(tzinfo=None).isoformat()
         zone = ics_zones.series_zone(reminder.repeat_zone, their_zone(tz_offset_minutes))
         due = reminder.due_at.replace(tzinfo=timezone.utc).astimezone(zone).replace(tzinfo=None)
         now = utcnow().replace(tzinfo=timezone.utc).astimezone(zone).replace(tzinfo=None)
@@ -439,10 +440,33 @@ def complete(session: Session, reminder: Reminder, tz_offset_minutes: int) -> No
         reminder.repeat_day = anchor if anchor > 28 else None
         move(reminder, event_times.stored(due, zone), zone)
         reminder.done = False
-        log_action(session, "edited", "reminder", reminder.id, "rolled on")
+        log_action(session, "edited", "reminder", reminder.id, "rolled on", payload={"ticked_from": was})
     else:
         reminder.done = True
         log_action(session, "edited", "reminder", reminder.id, "done")
+
+
+def ticked(session: Session, limit: int = 5) -> list[tuple[Reminder, datetime]]:
+    """Open repeats a tick rolled on, last ticked first, each with when (L-general-10052: they are never `done`,
+    so Done said nothing of them). A tick whose time the reminder is back at was undone, and is left out."""
+    log = session.execute(
+        select(AuditLog.entity_id, AuditLog.created_at, AuditLog.payload)
+        .where(AuditLog.entity_type == "reminder", AuditLog.action == "edited", AuditLog.payload.is_not(None))
+        .order_by(AuditLog.id.desc())
+        .limit(200)
+    ).all()
+    ids = {row.entity_id for row in log if (row.payload or {}).get("ticked_from")}
+    if not ids:
+        return []
+    still = {r.id: r for r in session.scalars(select(Reminder).where(Reminder.id.in_(ids), Reminder.done.is_(False)))}
+    out: dict[int, tuple[Reminder, datetime]] = {}
+    for row in log:
+        reminder, was = still.get(row.entity_id), (row.payload or {}).get("ticked_from")
+        if reminder is None or not was or row.entity_id in out:
+            continue
+        if reminder.due_at.replace(tzinfo=None) > datetime.fromisoformat(was):
+            out[row.entity_id] = (reminder, row.created_at)
+    return list(out.values())[:limit]
 
 
 def snooze(session: Session, reminder: Reminder, by: timedelta) -> None:

@@ -2783,6 +2783,13 @@ button.answer-figure-open {
   letter-spacing: 0;
 }
 
+.entry-list.reminders-ticked li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+
 .reminder-group-head > button {
   margin-left: auto;
   text-transform: none;

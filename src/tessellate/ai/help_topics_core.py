@@ -193,7 +193,7 @@ HELP_TOPICS: list[dict] = [
             "- Remind me is on a note's, document's, board's and file's ⋯ menu, and in the / menu.\n"
             "- A row opens what it is about; right-click or hold it for its ⋯ menu.\n"
             "- The chat also answers \"when is my dentist reminder?\" and does \"push the dentist reminder back a day\".\n"
-            "## Look after them\n- Double-click a row to edit. Ctrl or Shift+click picks several: Done, Move or Delete.\n- Snooze: ten minutes, an hour, or tomorrow at 9am.\n- A reminder can repeat daily, weekly or monthly, under More options.\n- Set a priority, or an alert \"1 day before\".\n"
+            "## Look after them\n- Double-click a row to edit. Ctrl or Shift+click picks several: Done, Move or Delete.\n- Snooze: ten minutes, an hour, or tomorrow at 9am.\n- A reminder can repeat daily, weekly or monthly, under More options.\n- Tick a repeating one and it moves to its next time; Repeats ticked, under the list, names it.\n- Set a priority, or an alert \"1 day before\".\n"
             "- Or type \"every weekday\", \"last working day\", \"for 4 weeks\", \"until March\" (excluded), "
             "\"not in August\", \"except 25 December\", \"except bank holidays\".\n"
             "## Notifications\n- Notifications fire on the minute while a tab is open, with Done and Snooze on them.\n"
