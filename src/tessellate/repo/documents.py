@@ -627,10 +627,12 @@ def _picture_bytes(data_dir: Path, content: str) -> list[object]:
     return held
 
 
-def already_here(session: Session, data_dir: Path, title: str, content: str, shut: Callable[[Session, str], bool]) -> Document | None:
+def already_here(session: Session, data_dir: Path, title: str, content: str, shut: Callable[[Session, str], bool],
+                 named: str = "") -> Document | None:
     """The oldest document of this space with these words: an import answers with it, no second copy (L-general-8512).
 
-    Private documents, and those of a space `shut` says is private, are left out: their titles and words stay behind the lock."""
+    Private documents, and those of a space `shut` says is private, are left out: their titles and words stay behind the lock.
+    `named` is the type of a file that is its name as much as its words (`a.py`, `LICENSE`): only one of that name and type is it."""
     text = content.strip()
     if not text:
         return None
@@ -639,6 +641,8 @@ def already_here(session: Session, data_dir: Path, title: str, content: str, shu
         Document.deleted_at.is_(None), Document.is_private.is_(False),
         Document.title == title if pictured else func.trim(Document.content, " \t\r\n") == text,
     ).order_by(Document.id)
+    if named:
+        query = query.where(Document.title == title, Document.file_type == named)
     for other in session.scalars(query):
         if shut(session, other.workspace_id):
             continue

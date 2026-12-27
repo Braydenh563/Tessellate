@@ -844,29 +844,27 @@ def import_document(
 
     title = document_files.import_title(name, suffix, viewed)
     said = _said_of_import(viewed, suffix)
+    # The extracted text is markdown-ish prose whatever it came from, so
+    # it opens in the editor that suits it. A code file keeps its own type
+    # so the gutter and comment toggle work on it.
+    #
+    #: And a *converted* file is markdown now whatever its name was: a
+    #: saved web page comes out of `docview` as markdown (Phase 7), and
+    #: stored as "html" it would open in the editor as HTML source with
+    #: every markdown feature off, which is the file's old shape being
+    #: described rather than its new one.
+    file_type = "md" if viewed.kind == "markdown" and viewed.source == "converted" else document_files.import_type(suffix)
     #: Stored uncommitted: a file already here rolls them back, bytes and all.
     viewed = document_files.with_pictures(session, viewed, words, pictures)
-    if here := document_repo.already_here(session, deps.get_config().data_dir, title, viewed.text, private_space.is_private_space):
+    if here := document_repo.already_here(session, deps.get_config().data_dir, title, viewed.text, private_space.is_private_space,
+                                              document_files.named_type(name, title, file_type)):
         session.rollback()
         return {**_kept(session, here), **said}
     document = document_repo.create(
         session,
         title=title,
         content=viewed.text,
-        # The extracted text is markdown-ish prose whatever it came from, so
-        # it opens in the editor that suits it. A code file keeps its own type
-        # so the gutter and comment toggle work on it.
-        #
-        #: And a *converted* file is markdown now whatever its name was: a
-        #: saved web page comes out of `docview` as markdown (Phase 7), and
-        #: stored as "html" it would open in the editor as HTML source with
-        #: every markdown feature off, which is the file's old shape being
-        #: described rather than its new one.
-        file_type=(
-            "md"
-            if viewed.kind == "markdown" and viewed.source == "converted"
-            else document_files.import_type(suffix)
-        ),
+        file_type=file_type,
     )
     log_action(session, "imported", "document", document.id, private_space.audit_title(session, document))
     session.commit()
