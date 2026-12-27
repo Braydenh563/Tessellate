@@ -240,7 +240,7 @@ function deskFramesStart(names) {
   if (deskFrames.job && !deskFrames.job.done) return "busy";
   const want = Array.isArray(names) && names.length ? DESK_FRAME_SPECS.filter((f) => names.includes(f.name)) : DESK_FRAME_SPECS.slice();
   const { host, clone } = deskFramesBuild();
-  deskFrames.job = { host, clone, queue: want, done: false, results: [], error: "", busy: false };
+  deskFrames.job = { host, clone, queue: want, done: false, results: [], error: "", drawing: 0, filling: false };
   return String(want.length);
 }
 
@@ -252,24 +252,48 @@ function deskFramesEnd(job) {
 //: Frames one poll takes at most: about 50 KB of PNG each, so an answer stays well under a few hundred KB.
 const DESK_FRAMES_PER_POLL = 8;
 
-//: Pose and draw the queued frames one after another; each answer waits in `job.results` for a poll.
+//: Frames being drawn at once at most. A picture's load waits on the window, and in a minimised one that wait is
+//: long (Windows runner, 2026-12-27: 48 frames in 30 to 35 s, one after another): here the waits overlap.
+const DESK_FRAMES_IN_FLIGHT = 8;
+
+//: Another task for one more frame, so a click is answered between two: a message, which a hidden window does not
+//: hold back the way it holds a timer.
+function deskFramesLater(run) {
+  const { port1, port2 } = new MessageChannel();
+  port1.onmessage = () => { port1.close(); run(); };
+  port2.postMessage(null);
+}
+
+function deskFramesFill(job) {
+  if (job.filling || job.done || !job.queue.length || job.drawing >= DESK_FRAMES_IN_FLIGHT) return;
+  job.filling = true;
+  deskFramesLater(() => {
+    job.filling = false;
+    if (!job.done && job.queue.length) deskFramesDraw(job);
+  });
+}
+
+//: Pose and draw the next queued frame; its answer waits in `job.results` for a poll. Posing and baking are one
+//: task, so the next frame's pose never reaches this one's picture.
 function deskFramesDraw(job) {
   const frame = job.queue.shift();
-  job.busy = true;
+  job.drawing += 1;
   const fail = (e) => {
+    job.drawing -= 1;
+    if (job.error) return;
     deskFramesEnd(job);
-    job.busy = false;
     job.error = JSON.stringify({ error: `${frame.name}: ${e && e.message ? e.message : e}` });
   };
   try {
     deskFramesPose(job.clone, frame);
     const ms = [];
     deskFramesShot(job.clone, ms).then((png) => {
-      job.busy = false;
+      job.drawing -= 1;
       const size = { width: DESK_FRAME_BOX.width * DESK_FRAME_SCALE, height: DESK_FRAME_BOX.height * DESK_FRAME_SCALE };
       job.results.push(JSON.stringify({ name: frame.name, png, ...size, ms }));
-      if (!job.done && job.queue.length) deskFramesDraw(job);
+      deskFramesFill(job);
     }, fail);
+    deskFramesFill(job);
   } catch (e) {
     fail(e);
   }
@@ -286,7 +310,7 @@ function deskFramesNext() {
   if (!job) return JSON.stringify({ error: "not started" });
   if (job.results.length) return "[" + job.results.splice(0, DESK_FRAMES_PER_POLL).join(",") + "]";
   if (job.error) return job.error;
-  if (job.busy) return "wait";
+  if (job.drawing || job.filling) return "wait";
   if (job.done) return JSON.stringify({ done: true });
   if (!job.queue.length) {
     deskFramesEnd(job);

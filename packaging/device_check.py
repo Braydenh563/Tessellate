@@ -901,6 +901,11 @@ def check_scale_175() -> str:
     return set_scale(175, 2560, 1600)
 
 
+def check_scale_200() -> str:
+    """Asked at 4K: a smaller virtual display stops at 175% (L-general-3530)."""
+    return set_scale(200, 3840, 2160)
+
+
 def system_dpi() -> int:
     return SCALE_DPI
 

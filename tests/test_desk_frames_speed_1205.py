@@ -36,17 +36,25 @@ def _node(script: str) -> dict:
 SOURCE = (JS_DIR / "desk-frames.js").read_text(encoding="utf-8")
 
 
+def _page(frames: int) -> str:
+    """The queue's own functions with a picture that loads when the script says, and the next task run at once."""
+    limits = [re.search(rf"^const {name} = .*$", SOURCE, re.M).group(0) for name in ("DESK_FRAMES_PER_POLL", "DESK_FRAMES_IN_FLIGHT")]
+    return (
+        "const DESK_FRAME_BOX = {width: 1, height: 1}; const DESK_FRAME_SCALE = 2; const deskFrames = {job: null};\n"
+        + "\n".join(limits) + "\n"
+        "function deskFramesPose() {} function deskFramesEnd(job) { job.done = true; } const deskFramesLater = (run) => run();\n"
+        "let pending = []; function deskFramesShot() { return {then(ok) { pending.push(() => ok('png')); }}; }\n"
+        + "\n".join(_fn(SOURCE, name) for name in ("deskFramesFill", "deskFramesDraw", "deskFramesNext")) + "\n"
+        f"deskFrames.job = {{queue: Array.from({{length: {frames}}}, (_, i) => ({{name: 'f' + i}})), done: false, results: [],"
+        " error: '', drawing: 0, filling: false};\n"
+    )
+
+
 def test_the_page_draws_on_and_a_poll_takes_every_frame_ready() -> None:
     """The page draws without waiting for a poll and a poll takes up to eight ready frames: 12 frames in 4 polls (a
     wait, 8, 4, the done), where a frame begun only by a poll took two polls (a wait, then the frame)."""
-    draw = _fn(SOURCE, "deskFramesDraw") if "function deskFramesDraw(" in SOURCE else ""
     script = (
-        "const DESK_FRAME_BOX = {width: 1, height: 1}; const DESK_FRAME_SCALE = 2; const deskFrames = {job: null};\n"
-        + re.search(r"^const DESK_FRAMES_PER_POLL = .*$", SOURCE, re.M).group(0) + "\n"
-        "function deskFramesPose() {} function deskFramesEnd(job) { job.done = true; }\n"
-        "let pending = []; function deskFramesShot() { return {then(ok) { pending.push(() => ok('png')); }}; }\n"
-        + draw + "\n" + _fn(SOURCE, "deskFramesNext") + "\n"
-        "deskFrames.job = {queue: Array.from({length: 12}, (_, i) => ({name: 'f' + i})), done: false, results: [], error: '', busy: false};\n"
+        _page(12) +
         "let polls = 0, frames = 0;\n"
         "for (;;) {\n"
         "  const answer = deskFramesNext(); polls += 1;\n"
@@ -57,6 +65,13 @@ def test_the_page_draws_on_and_a_poll_takes_every_frame_ready() -> None:
         "process.stdout.write(JSON.stringify({polls, frames}));"
     )
     assert _node(script) == {"polls": 4, "frames": 12}  # measured before the fix: 25 polls
+
+
+def test_a_frame_does_not_wait_for_the_one_before_to_load() -> None:
+    """A picture's load is what waits in a minimised window (Windows runner: 48 frames in 30 to 35 s, one after
+    another): eight are under way before any has loaded."""
+    script = _page(12) + "deskFramesNext();\nprocess.stdout.write(JSON.stringify({under_way: pending.length, left: deskFrames.job.queue.length}));"
+    assert _node(script) == {"under_way": 8, "left": 4}
 
 
 def test_a_baked_copy_leaves_out_what_it_would_compute_anyway() -> None:
