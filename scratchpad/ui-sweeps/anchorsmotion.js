@@ -204,7 +204,7 @@ const OPEN = {
     await page.evaluate(() => switchTab('dashboard'));
     await page.waitForTimeout(200);
     await page.evaluate(() => openPalette());
-    return { surfaceSel: '#palette-overlay:not(.hidden) .palette-card, #palette-overlay:not(.hidden) > *' };
+    return { surfaceSel: '#finder-overlay:not(.hidden) .finder-card' };
   },
   async selection(page) {
     await page.evaluate(() => switchTab('notes'));
@@ -302,7 +302,7 @@ async function closeAll(page) {
     if (typeof closeHelpPopovers === 'function') closeHelpPopovers();
     getSelection()?.removeAllRanges();
     document.getElementById('graph-popup')?.classList.add('hidden');
-    if (typeof closePalette === 'function' && !document.getElementById('palette-overlay')?.classList.contains('hidden')) closePalette();
+    if (typeof closeFinder === 'function') closeFinder();
   }).catch(() => null);
   //: The pointer parked in the corner: the selection drag leaves it over the list, and the companion
   //: (which looks and walks toward a pointer) was then found 360px from where the next step put it.

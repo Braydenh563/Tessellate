@@ -97,7 +97,7 @@ const phone=WIDTH<600;
       }
       document.getElementById('settings-modal')?.classList.add('hidden');
       document.getElementById('global-find-bar')?.classList.add('hidden');
-      document.getElementById('palette-overlay')?.classList.add('hidden');
+      document.getElementById('finder-overlay')?.classList.add('hidden');
       for(const d of document.querySelectorAll('details[open]')) d.open=false;
       try{ closeActionMenus(); }catch{}
       try{ if(typeof graphSheetClose==='function') graphSheetClose(); }catch{}

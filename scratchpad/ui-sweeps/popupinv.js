@@ -190,13 +190,8 @@ const MEASURE = ([cardSel, scrimSel, headSel, closeSel]) => {
     },
     'finder-overlay': {
       kind: 'palette', card: '#finder-overlay .finder-card', scrim: '#finder-overlay', head: '.finder-head',
-      open: (p) => p.evaluate(() => document.getElementById('finder-overlay').classList.remove('hidden')),
-      close: (p) => p.evaluate(() => document.getElementById('finder-overlay').classList.add('hidden')),
-    },
-    'palette-overlay': {
-      kind: 'palette', card: '#palette-overlay > .card, #palette-overlay > div', scrim: '#palette-overlay',
-      open: (p) => p.evaluate(() => document.getElementById('palette-overlay').classList.remove('hidden')),
-      close: (p) => p.evaluate(() => document.getElementById('palette-overlay').classList.add('hidden')),
+      open: (p) => p.evaluate(() => openFinder()),
+      close: (p) => p.evaluate(() => closeFinder()),
     },
     'improve-overlay': {
       kind: 'palette', card: '#improve-overlay > .card, #improve-overlay > div', scrim: '#improve-overlay',

@@ -257,7 +257,7 @@ async function sweepTabs(page, inset) {
 
 async function closeAll(page) {
   for (let i = 0; i < 4; i++) {
-    const open = await page.evaluate(() => [...document.querySelectorAll('.modal-overlay, .sheet-overlay, .confirm-overlay, #palette-overlay, [role="dialog"]')]
+    const open = await page.evaluate(() => [...document.querySelectorAll('.modal-overlay, .sheet-overlay, .confirm-overlay, #finder-overlay, [role="dialog"]')]
       .filter((el) => window.__iphone.visible(el) && !el.closest('#lock-overlay')).length);
     if (!open) return;
     await page.keyboard.press('Escape');
@@ -328,7 +328,7 @@ async function sweepSheets(page, cdp, inset) {
     await page.waitForTimeout(1300);
     const r = await page.evaluate(({ inset }) => {
       const I = window.__iphone;
-      const overlays = [...document.querySelectorAll('.modal-overlay, .sheet-overlay, .confirm-overlay, .palette-overlay, #palette-overlay, [role="dialog"]')]
+      const overlays = [...document.querySelectorAll('.modal-overlay, .sheet-overlay, .confirm-overlay, #finder-overlay, [role="dialog"]')]
         .filter((el) => I.visible(el) && !el.closest('#lock-overlay'));
       const overlay = overlays[overlays.length - 1];
       if (!overlay) return { none: true };

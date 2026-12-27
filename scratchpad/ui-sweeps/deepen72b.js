@@ -181,17 +181,17 @@ const visible = (sel) => `(() => { const e = document.querySelector(${JSON.strin
     const r = {};
     await page.evaluate(() => { document.querySelectorAll(".modal:not(.hidden), .lock-overlay:not(.hidden)").forEach(() => {}); }); await page.keyboard.press("Escape"); await dash();
     await page.keyboard.press("Control+k"); await page.waitForTimeout(500);
-    r.ctrlKOpens = await page.evaluate(visible("#palette-input"));
+    r.ctrlKOpens = await page.evaluate(visible("#finder-input"));
     await page.keyboard.press("Escape"); await page.waitForTimeout(300);
-    r.openMs = await timed(page, `openPalette()`, `document.querySelectorAll('#palette-list > li').length > 0`);
+    r.openMs = await timed(page, `openPalette()`, `document.querySelectorAll('#finder-results [role=option]').length > 0`);
     await page.waitForTimeout(400);
-    r.restRows = await page.evaluate(() => document.querySelectorAll("#palette-list > li").length);
+    r.restRows = await page.evaluate(() => document.querySelectorAll("#finder-results [role=option]").length);
     r.commands = await page.evaluate(() => paletteCommands().length);
-    r.m = await page.evaluate(() => __m("#palette-card"));
+    r.m = await page.evaluate(() => __m("#finder-overlay .finder-card"));
     r.queries = {};
     for (const q of ["ocr", "read text from image", "reminder", "calendar", "timeline", "undo", "agent", "stop the model", "statistics", "guide", "backup", "calculator", "timer", "convert", "word count", "find anything", "activity", "health"]) {
-      await page.fill("#palette-input", q); await page.waitForTimeout(250);
-      r.queries[q] = await page.evaluate(() => { const li = [...document.querySelectorAll("#palette-list > li")]; return [li.length, li.slice(0, 4).map((e) => e.textContent.replace(/\s+/g, " ").trim().slice(0, 40)).join(" | ")]; });
+      await page.fill("#finder-input", q); await page.waitForTimeout(250);
+      r.queries[q] = await page.evaluate(() => { const li = [...document.querySelectorAll("#finder-results [role=option]")]; return [li.length, li.slice(0, 4).map((e) => e.textContent.replace(/\s+/g, " ").trim().slice(0, 40)).join(" | ")]; });
     }
     await page.keyboard.press("Escape");
     return r;

@@ -102,7 +102,7 @@ async function look0(page) {
     const nav = new RegExp(NAVISH.s, NAVISH.f), danger = new RegExp(DANGER.s, DANGER.f);
     const vis = (e) => { const b = e.getBoundingClientRect(); const s = getComputedStyle(e); return b.width > 2 && b.height > 2 && s.visibility !== 'hidden' && s.display !== 'none' && s.opacity !== '0'; };
     const txt = (e) => (e.getAttribute('aria-label') || e.title || e.textContent || '').trim().replace(/\s+/g, ' ').replace(/[“"][^”"]*[”"]/g, '').replace(/\d+/g, '#').slice(0, 48);
-    const overlays = [...document.querySelectorAll('[role="dialog"], .modal-overlay, .confirm-overlay, .sheet, #palette-overlay, .panel-overlay, .drawer, [role="menu"]')]
+    const overlays = [...document.querySelectorAll('[role="dialog"], .modal-overlay, .confirm-overlay, .sheet, #finder-overlay, .panel-overlay, .drawer, [role="menu"]')]
       .filter((o) => vis(o) && !o.classList.contains('hidden') && o.getBoundingClientRect().width > 120);
     const top = overlays[overlays.length - 1] || null;
     const page = [...document.querySelectorAll('.tab-page')].find((p) => !p.classList.contains('hidden') && vis(p));
@@ -144,7 +144,7 @@ async function clickKey0(page, key) {
   const ok = await page.evaluate(({ kind, label }) => {
     const vis = (e) => { const b = e.getBoundingClientRect(); const s = getComputedStyle(e); return b.width > 2 && b.height > 2 && s.visibility !== 'hidden' && s.display !== 'none'; };
     const txt = (e) => (e.getAttribute('aria-label') || e.title || e.textContent || '').trim().replace(/\s+/g, ' ').replace(/[“"][^”"]*[”"]/g, '').replace(/\d+/g, '#').slice(0, 48);
-    const overlays = [...document.querySelectorAll('[role="dialog"], .modal-overlay, .confirm-overlay, .sheet, #palette-overlay, .panel-overlay, .drawer, [role="menu"]')].filter((o) => vis(o) && !o.classList.contains('hidden') && o.getBoundingClientRect().width > 120);
+    const overlays = [...document.querySelectorAll('[role="dialog"], .modal-overlay, .confirm-overlay, .sheet, #finder-overlay, .panel-overlay, .drawer, [role="menu"]')].filter((o) => vis(o) && !o.classList.contains('hidden') && o.getBoundingClientRect().width > 120);
     const scope = overlays[overlays.length - 1] || document.body;
     let pool = [];
     if (kind === 'list') {
@@ -319,10 +319,10 @@ const clickKey = timed('click', 'nClick', clickKey0);
         const want = stems(label.split(/[:.]\s/)[0]);
         await home(page);
         await page.keyboard.press('Control+k');
-        await page.waitForSelector('#palette-input', { state: 'visible', timeout: 2000 }).catch(() => {});
-        await page.fill('#palette-input', label.split(/[:.]\s/)[0]);
+        await page.waitForSelector('#finder-input', { state: 'visible', timeout: 2000 }).catch(() => {});
+        await page.fill('#finder-input', label.split(/[:.]\s/)[0]);
         await page.waitForTimeout(500);
-        const rowsText = await page.evaluate(() => [...document.querySelectorAll('#palette-list li[data-index]')].slice(0, 5).map((li) => li.textContent.replace(/\s+/g, ' ').trim().toLowerCase()));
+        const rowsText = await page.evaluate(() => [...document.querySelectorAll('#finder-results [role="option"]')].slice(0, 5).map((li) => li.textContent.replace(/\s+/g, ' ').trim().toLowerCase()));
         const at = rowsText.findIndex((t) => want.length && want.filter((x) => t.includes(x)).length >= Math.ceil(want.length * 0.7));
         ranks.push(at);
         console.log(`PROBE ${at < 0 ? 'none' : 'rank ' + (at + 1)}  ${r.name}   typed "${label.split(/[:.]\s/)[0]}" -> ${rowsText.slice(0, 2).join(' | ').slice(0, 110)}`);
