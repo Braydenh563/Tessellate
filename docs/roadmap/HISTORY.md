@@ -215,6 +215,7 @@ Built 1ea8d741 (backend), 91ec8247 (UI). Brief. Decisions (do not re-decide): (1
 Reminders key their rows by id (`windowRows.keyed`); 0 of 120 rows re-created per refresh (was 120); a row added after first paint fades in and a removed one fades out (opacity, --ui-fast, off under reduced motion). Other lists remain on the L462 row.
 
 ## Moved from the LEDGER
+- [x] **L-general-10806** `general` open, S: A reminder chip tapped offline says Retrying, then the chip is gone and nothing was made. From w-remind blind test 2026-12-27. Built: w-remind3, quickadd.js puts the chip back; not driven in a browser
 - [x] **L-general-10805** `general` open, S: A note's offers stop at two reminders: four repeating lines offer two, and taking one reveals no third. From w-remind blind test 2026-12-27. Built: w-remind3, test_a_taken_offer_gives_its_place_to_the_next; the row not driven in a browser
 - [x] **L-general-10809** `general` open, S: Undo on a binning toast after the note was deleted for good: says 'That note could not be found.' but leaves an uncaught rejection (note-cards-late.js restoreIt). From w-remind drive 2026-12-27. Built: w-remind3, try/catch in note-cards-late.js; not driven in a browser
 - [x] **L-general-10807** `general` open, S: 404 on /reminders/{id}/brief/contacts in the console. From w-remind blind test 2026-12-27. Built: w-remind3, test_a_gone_reminder_has_no_contacts_and_no_404

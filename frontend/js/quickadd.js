@@ -931,7 +931,10 @@
         toastAction(`Reminder set: ${relativeWhen(reminder.due_at)}, on the timeline and the calendar.`, "Show on calendar", () => noteOfferCalendar(reminder.due_at));
         pushBinPairUndo("Reminder set", `/reminders/${reminder.id}`, `/reminders/${reminder.id}/restore`, true, loadReminders);
       } catch (error) {
+        //: Put back to press again (L-general-10806): offline it was taken off the row with nothing made.
         state.done.delete(noteOfferKey(offer));
+        state.row.insertBefore(el, state.why);
+        state.row.classList.remove("hidden");
         toast(`The reminder was not set: ${error.message}`, true);
       }
     }
