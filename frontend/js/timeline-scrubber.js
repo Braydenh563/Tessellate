@@ -589,11 +589,11 @@
     }
   }
 
-  //: The server's reading of a text's days: null when it names none, or nothing came back.
+  //: The server's reading of a text's days: null when it names none, undefined when the app could not be reached.
   async function timelineWhenSaid(text) {
     const asks = new URLSearchParams({ q: text.slice(0, 400), tz: -new Date().getTimezoneOffset(), locale: navigator.language || "" });
-    const read = await apiJson(`/timeline/when?${asks}`, { silent: true }).catch(() => null);
-    return read?.when ? read : null;
+    const read = await apiJson(`/timeline/when?${asks}`, { silent: true }).catch(() => undefined);
+    return read === undefined ? read : read?.when ? read : null;
   }
 
   //: **What the search box says** (L-timeline-11150): a range in words ("March 2026", "queued last week") is the range,
@@ -606,6 +606,9 @@
     if (was?.text === text && !literal) return;
     const said = text && !literal ? await timelineWhenSaid(text) : null;
     if (box.value.trim() !== text) return; //: typed on since: that text's own answer is coming
+    if (said === undefined) return timelineSearchAway();
+    surfaceRecovered($("timeline-empty"));
+    timelineBodyEmpty(false);
     timelineRenders.asked = text ? { text, words: text, when: "", ...said } : null;
     syncTimelineWhenChip();
     if (said || was?.when) {
@@ -620,6 +623,26 @@
     //: stood at, so on a notebook with days ahead the newest matches were above the edge.
     if (timelineViewMode() !== "calendar") text ? ($("timeline-scroll").scrollTop = 0) : timelineScrollToToday();
     timelineReadAll();
+  }
+
+  //: A search that cannot reach the app says so: the rows on screen are not its answer, and "No notes match" would be a lie.
+  function timelineSearchAway() {
+    timelineRenders.asked = null;
+    syncTimelineWhenChip();
+    for (const id of ["timeline-feed", "timeline-calendar", "timeline-table-body"]) $(id).replaceChildren();
+    if (window.timelineCal) timelineCal.url = "";
+    $("timeline-no-match").classList.add("hidden");
+    $("timeline-count").textContent = "";
+    surfaceFailed($("timeline-empty"), "your search", timelineSearch);
+    $("timeline-empty").querySelector(".empty-title + p").textContent = "The app could not be reached, so this search has not run.";
+    timelineBodyEmpty(true);
+  }
+
+  //: A range that ends before today has no today in it: Today puts back the range it came from (L-timeline-13100).
+  function timelineLeavePast() {
+    $("timeline-days").value = timelineRecall.before || "365";
+    $("timeline-days").dispatchEvent(new Event("change", { bubbles: true }));
+    if (timelineViewMode() === "calendar") timelineCalendarCall("timelineCalendarToday");
   }
 
   //: The range said in words, above the list, and the way out of it.
@@ -821,6 +844,7 @@
     //: The Options menu's switches are wired by the lazy ticks file (C36).
     $("timeline-options-menu").addEventListener("toggle", () => lazyScript("/js/timeline-ticks.js"), { once: true });
     $("timeline-jump-today")?.addEventListener("click", () => {
+      if (!timelineRangeHoldsToday() && !timelineRenders.asked) return timelineLeavePast();
       if (timelineViewMode() === "calendar") return void timelineCalendarCall("timelineCalendarToday");
       if (timelineRecall.leave?.()) return; //: On this day leaves today out: its days come back first, and land on today
       //: Home for the strip too, when it was walked back to an earlier week.
