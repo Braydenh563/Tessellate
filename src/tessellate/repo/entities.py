@@ -78,6 +78,12 @@ def mention_pairs(session: Session, note_ids: list[int]) -> list[tuple[int, int]
     ]
 
 
+def held_by(session: Session, ids: list[int]) -> dict[int, int]:
+    """`{entity: how many notes name it}`."""
+    query = select(EntityMention.entity_id, func.count(func.distinct(EntityMention.entry_id))).where(EntityMention.entity_id.in_(ids))
+    return {a: b for a, b in session.execute(query.group_by(EntityMention.entity_id))} if ids else {}
+
+
 def by_ids(session: Session, ids: list[int]) -> dict[int, Entity]:
     return {e.id: e for e in session.scalars(select(Entity).where(Entity.id.in_(ids)))} if ids else {}
 

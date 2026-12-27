@@ -509,7 +509,10 @@
       captureCardStatus("Write something first, then save.", true);
       return;
     }
-    if (captureNeedsWords.overLimit(text, (message) => captureCardStatus(message, true))) return;
+    if (captureNeedsWords.overLimit(text, (message) => captureCardStatus(message, true))) {
+      if (await lazyScript("/js/note-over-limit.js")) captureNeedsWords.offerDocument(text, captureCardField("status"), () => (resetCaptureCard(), closeCaptureCard(true)));
+      return;
+    }
     captureCard.saving = true;
     const button = captureCardField("save");
     button.disabled = true;

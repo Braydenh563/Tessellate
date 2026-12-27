@@ -306,7 +306,9 @@ def last(text: str, views: list, today: date) -> Done | None:
     found = _LAST.match(" ".join(text.lower().replace("?", " ").split()))
     if not found or _ABOUT.match(found.group("v")):
         return None
-    done = doings(views, _forms(found.group("v"))[2], _object(found.group("r")), today)
+    #: Two on one day are told by the note written last, and `doings` keeps the first it reads of a day.
+    newest = sorted(views, key=lambda v: v.note.get("source_id") or v.id, reverse=True)
+    done = doings(newest, _forms(found.group("v"))[2], _object(found.group("r")), today)
     return max(done, key=lambda d: d.day) if done else None
 
 

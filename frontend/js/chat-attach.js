@@ -205,15 +205,6 @@ let attachedFiles = [];
 //: already a large fraction of a small local model's context.
 const MAX_CHAT_FILES = 4;
 
-function attachLibraryFile(id, name) {
-  if (attachedFiles.some((f) => f.id === id)) return true;
-  if (attachedFiles.length >= MAX_CHAT_FILES) return false;
-  attachedFiles.push({ id, name: name || "File" });
-  renderFileAttachments();
-  announce(`Attached “${name || "file"}”. ${nounCount(attachedFiles.length, "file")} attached.`);
-  return true;
-}
-
 function renderFileAttachments() {
   const box = $("chat-file-attachments");
   if (!box) return;
@@ -386,6 +377,14 @@ function flattenNoteMarkdown(md) {
 //: than matching pairs.
 function plainText(md) {
   return stripMarkdownPreview(flattenNoteMarkdown(md)).replace(/\s+/g, " ").trim();
+}
+
+//: Where the server's place in a text falls in this page's string. Python counts an emoji as one character and
+//: JavaScript as two, so a place taken as it came ended a highlight inside the emoji and both halves were drawn as
+//: "�" (the owner, 2026-12-26). A place past the end is given back past it: the text has changed since.
+function textPlace(text, place) {
+  const held = [...text].slice(0, place);
+  return held.join("").length + place - held.length;
 }
 
 //: A toggle that is on says so to a screen reader as well as to the eye: the

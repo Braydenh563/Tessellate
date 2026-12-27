@@ -358,6 +358,18 @@ class PackedText(TypeDecorator):
         return value
 
 
+def paper_private(session, document_id: int | None) -> bool:  # noqa: ANN001
+    """Whether document `document_id` is private (L-chat-7406): off the table itself, since a session that reads for
+    the AI is shown no private document and so could not say."""
+    from sqlalchemy import select
+
+    if document_id is None:
+        return False
+    held = Base.metadata.tables["documents"].c
+    with session.no_autoflush:
+        return bool(session.scalar(select(held.is_private).where(held.id == document_id)))
+
+
 def note_private(session, entry_id: int | None, seen: dict | None = None) -> bool:  # noqa: ANN001
     """Whether note `entry_id` is private (L-general-643: its files are sealed
     with it): this flush's own copy, else the table, which no space or bin

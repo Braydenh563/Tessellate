@@ -922,8 +922,7 @@ async function agentUploadOne(file) {
   const init = { method: "POST", headers: authHeaders(), body: form };
   if (isImageFile(file)) return { mediaId: (await apiJson("/media/upload", init)).id };
   try {
-    const made = await apiJson("/documents/import", init);
-    if (toast.importCut(made)) toast(toast.importCut(made), "info");
+    const made = await toast.importFile("/documents/import", init);
     return { documentId: made.id };
   } catch (error) {
     // A PDF whose words cannot be read is kept in the Library, as in Chat.

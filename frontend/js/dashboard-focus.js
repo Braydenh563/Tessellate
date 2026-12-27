@@ -733,7 +733,22 @@
     items.push({
       label: "ph:arrow-counter-clockwise Reset quick access",
       title: "Reset the Quick access tiles", description: `Back to ${QUICK_START.map((l) => l.label).join(", ")}, the first highlighted`,
-      run: async () => { await saveQuickAccess([]); await saveQuickTints({}); renderQuickLinks(); },
+      run: async () => {
+        const items = [];
+        const tiles = prefsCache?.dashboard_quick_access;
+        if (tiles?.length) items.push({ key: "tiles", label: "Tiles", detail: `Back to ${QUICK_START.map((l) => l.label).join(", ")}` });
+        if (Object.keys(quickTints()).length) items.push({ key: "tints", label: "Highlights", detail: "The first tile is highlighted again" });
+        const picked = await askReset("Reset Quick access", items, { same: "Quick access is already on its defaults." });
+        if (!picked) return;
+        const was = { tiles, tints: quickTints() };
+        const put = async (ids, tints) => {
+          if (picked.includes("tiles")) await saveQuickAccess(ids);
+          if (picked.includes("tints")) await saveQuickTints(tints);
+          renderQuickLinks();
+        };
+        await put([], {});
+        toast("Quick access is reset.", false, { action: ["Undo", () => put(was.tiles || [], was.tints)] });
+      },
     });
     return items;
   }

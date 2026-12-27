@@ -489,6 +489,11 @@ def _has_evidence(req: _StreamRequest, prepared: dict, t: _Turn, grounding: list
     return prepared["intent"] not in (intent.SMALLTALK, intent.ABOUT_APP, intent.GENERAL) and not chat_extra.only_chat(req.question)
 
 
+def _by_the_app(t) -> bool:  # noqa: ANN001
+    """Whether the app wrote the words itself, which a reopened answer has to remember."""
+    return bool(t.written_by_app or t.composing or not t.ollama_running)
+
+
 def _settle_turn(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:
     yield from chain(_unsaid_greeting(req, prepared, t), chat_layout.settle(req, prepared, t))  # the layout is read from the words the greeting left
     yield from _trim_answer(req, t, prepared)
@@ -498,7 +503,8 @@ def _settle_turn(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]
         yield _event(grounding_event)
     yield from map(_event, model_chips(req.session, t, grounding))
     if req.body.notes_only and t.answer_text and not req.body.peek and not private_turn.active() and not chat_service_parts.inside():
-        _save_ask_turn(req.session, _in_full(req), t.answer_text, {**prepared, "search_mode": onebox.kept_mode(req, prepared)}, grounding, composed=t.written_by_app)
+        #: With no model running the app wrote every word, grounding or not: a reopened answer must not say a model did.
+        _save_ask_turn(req.session, _in_full(req), t.answer_text, {**prepared, "search_mode": onebox.kept_mode(req, prepared)}, grounding, composed=_by_the_app(t))
     #: A model that wrote a counted answer's words still gets its panel and its layout
     #: (INBOX 1300 C06, L-chat-633; decision 75: the panel assists, the model leads).
     late = _late_panel(prepared, req.question, t.answer_text, t.sent_kinds)  # else the cited notes' tables and pictures as cards

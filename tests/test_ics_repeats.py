@@ -193,18 +193,20 @@ def test_weekdays_are_kept_as_the_readers_days(rule, kept):
     assert (event.recurring, event.once) == (kept, False)
 
 
-@pytest.mark.parametrize(
-    ("start", "rule"),
-    [
-        ("20270111T220000", "FREQ=MONTHLY;BYDAY=2MO"),
-        ("20270129T220000", "FREQ=MONTHLY;BYMONTHDAY=29"),
-        ("20270131T220000", "FREQ=MONTHLY"),
-        ("20270104T220000", "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,SU"),
-    ],
-)
-def test_a_day_that_cannot_be_shifted_is_one_time_at_the_next(start, rule):
+@pytest.mark.parametrize(("start", "rule"), [("20270111T220000", "FREQ=MONTHLY;BYDAY=2MO"),
+                                             ("20270104T220000", "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,SU")])
+def test_a_day_that_cannot_be_shifted_is_counted_on_the_events_own_clock(start, rule):
+    """The person's days cannot say it, so it is not moved: the repeat keeps New York's (L-general-8504)."""
     [event] = _read(f"DTSTART;TZID=America/New_York:{start}", f"RRULE:{rule}", tz=60).events
-    assert (event.recurring, event.once) == ("none", True)
+    assert (event.once, event.repeat_zone) == (False, "America/New_York")
+    assert event.due_at > datetime(2030, 10, 8)
+
+
+@pytest.mark.parametrize(("start", "rule"), [("20270129T220000", "FREQ=MONTHLY;BYMONTHDAY=29"), ("20270131T220000", "FREQ=MONTHLY")])
+def test_a_month_day_shorter_months_skip_is_one_time_at_the_next(start, rule):
+    """No clock holds it: the calendar skips the months without that day, and a reminder takes their last."""
+    [event] = _read(f"DTSTART;TZID=America/New_York:{start}", f"RRULE:{rule}", tz=60).events
+    assert (event.recurring, event.once, event.repeat_zone) == ("none", True, None)
     assert event.due_at > datetime(2030, 10, 8)
 
 

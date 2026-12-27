@@ -14,6 +14,7 @@ from datetime import datetime
 import pytest
 
 from tessellate.ai import act_steps, acts, commands
+from tessellate.core.database import Entry
 from tessellate.entry import manager
 
 NOW = datetime(2026, 10, 10, 12, 0)
@@ -91,8 +92,11 @@ def test_an_item_on_a_named_note_is_found(session, item, tail, verb):
     _seed(session)
     planned = acts.preview(session, acts.parse(f"{verb} {item} {tail}", NOW))
     assert planned.get("card"), planned
-    step = planned["card"]["steps"][0]
-    assert "Lisbon" in str(planned["line"]) and f"[x] {item}" in step["arguments"]["content"]
+    assert "Lisbon" in str(planned["line"])
+    acts.run(session, planned["card"]["steps"])
+    session.expire_all()
+    ticked = [e.content for e in session.query(Entry) if f"[x] {item}" in e.content]
+    assert len(ticked) == 1 and "Lisbon" in ticked[0], ticked
 
 
 def test_the_same_item_on_two_notes_is_told_apart(session):

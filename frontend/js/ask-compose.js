@@ -600,9 +600,10 @@
   //: answer from the next turn on; Confirm pins them, said as the person's
   //: own word with the day. Each is a learned row, so the undo is its Delete.
   function citationVerdictRow(source, content) {
+    const text = String(content || "");
     const parts = (source.parts || []).length
       ? source.parts
-      : [{ note_id: source.noteId, source: String(content || "").slice(source.start, source.end), start: source.start, end: source.end }];
+      : [{ note_id: source.noteId, source: text.slice(textPlace(text, source.start), textPlace(text, source.end)), start: source.start, end: source.end }];
     const usable = parts.filter((part) => Number.isInteger(part.note_id) && Number.isInteger(part.start) && part.end > part.start && part.source);
     if (!usable.length || usable.length !== parts.length) return null;
     const send = async (_line, verdict) => {
@@ -1504,7 +1505,7 @@
   function announceAskFoot() {
     const shown = (selector) => [...document.querySelectorAll(selector)].filter((el) => !el.closest(".hidden")).length;
     const parts = [
-      ["related note", shown("#ask-answer-related .answer-related-chip")],
+      ["related note", shown("#ask-answer-related .answer-related") && $("ask-answer-related").querySelector(".answer-related").items.length],
       ["source", shown("#ask-answer-sources .chat-source-card")],
       ["suggested question", shown("#ask-followups .chip-interactive")],
     ].filter(([, count]) => count);

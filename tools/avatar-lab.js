@@ -2,6 +2,19 @@
 //: The app's globals the renderers reach for, answered here.
 //: The CSS box: a constructed stylesheet, which the app's CSP allows where
 //: an inline <style> is refused.
+
+//: Rebuild the live avatars with the sliders' values.
+function atlasRetune(next) {
+  if (typeof window !== "undefined") window.ATLAS_TUNE = { ...(window.ATLAS_TUNE || {}), ...(next || {}), colours: { ...(window.ATLAS_TUNE?.colours || {}), ...(next?.colours || {}) } };
+  const tune = atlasBuild();
+  //: A gradient's colours resolve on the shared defs, not on the drawing.
+  for (const host of document.querySelectorAll("svg.atl-defs")) {
+    for (const key of ATLAS_TUNE_COLOURS) host.style.setProperty(`--atl-${key}`, tune.colours[key] || "");
+  }
+  atlasRepaint();
+  return tune;
+}
+
 const USER_SHEET = new CSSStyleSheet();
 document.adoptedStyleSheets = [...document.adoptedStyleSheets, USER_SHEET];
 let userCssText = "";

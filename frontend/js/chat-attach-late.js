@@ -35,7 +35,7 @@ function setNoteLabel(el, label, md, length = 40, terms = null) {
   // reads as "some note starting with 5", not "note five"; `flex-shrink: 0`
   // on `.note-label-prefix` is what the CSS side of that is. `holder` keeps
   // the `.ph-text` class and stays the ellipsis target every existing
-  // per-chip rule (`.answer-related-chip > .ph-text` and its siblings) is
+  // per-chip rule (`.chat-source-row .ph-text` and its siblings) is
   // already keyed on, so the prefix element is additive, not a rename.
   if (prefix) {
     const prefixEl = document.createElement("span");

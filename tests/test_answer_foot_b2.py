@@ -47,7 +47,7 @@ def test_every_part_an_answer_draws_under_it_is_a_chip_in_the_row() -> None:
         "sources": ".chat-sources",
         "notes": ".from-notes-fold",
         "patterns": ".insight-line",
-        "related": ".answer-related",
+        #: "Elsewhere in your notebook" is no part of how the answer was made: in the open, no chip (L-chat-8506).
         #: By its holders, so `renderAskWhy` stays its one builder (B30).
         "why": ".why-trail > details, #ask-why > details",
     }
@@ -157,7 +157,7 @@ def test_a_pattern_answered_is_not_still_to_check() -> None:
     chip still said "1 pattern to check". A line still to check carries its
     verdict pair."""
     parts = KIT[KIT.index("const ANSWER_FOOT_PARTS = [") :]
-    patterns = parts[parts.index('key: "patterns"') : parts.index('key: "related"')]
+    patterns = parts[parts.index('key: "patterns"') : parts.index('key: "why"')]
     assert 'line.querySelector(".insight-verdicts")' in patterns and "to check" in patterns
 
 

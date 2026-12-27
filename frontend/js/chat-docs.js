@@ -61,13 +61,7 @@ async function commitStagedDocuments() {
     const form = new FormData();
     form.append("file", staged.file);
     try {
-      // Same header handling as commitStagedImages: a FormData body needs the
-      // browser to set its own multipart boundary.
-      const document_ = await apiJson("/documents/import", {
-        method: "POST",
-        headers: authHeaders(),
-        body: form,
-      });
+      const document_ = await toast.importFile("/documents/import", { method: "POST", headers: authHeaders(), body: form });
       Object.assign(staged, { id: document_.id, name: document_.title, file: null });
       made.push(document_);
     } catch (error) {
@@ -83,8 +77,6 @@ async function commitStagedDocuments() {
   renderDocumentAttachments();
   if (!made.length) return;
   offerCreatedDocsUndo(made);
-  const cut = made.map(toast.importCut).filter(Boolean);
-  if (cut.length) toast(cut.join(" "), "info");
   const first = made[0];
   const label =
     made.length === 1

@@ -14,7 +14,10 @@ def test_a_sidebar_row_with_nothing_in_it_says_no_zero():
 
 
 def test_capture_title_is_under_the_page_title():
-    assert ".note-composer > #entry-title {\n  font-size: var(--text-body);" in ROOT_CSS
+    #: One rule holds the box, its size among its other lines, and no second one says another size.
+    rules = ROOT_CSS.split(".note-composer > #entry-title {")[1:]
+    assert len(rules) == 1
+    assert "\n  font-size: var(--text-body);" in rules[0].split("}", 1)[0]
 
 
 def test_capture_tools_share_one_row_while_formatting_is_closed():

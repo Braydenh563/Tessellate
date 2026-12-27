@@ -6,6 +6,7 @@
   // from drifting apart; two copies of this logic is how one of them goes stale.
   const SHORTCUT_LIST_IDS = ["shortcut-list", "shortcut-list-settings"];
 
+  //: Here rather than in start-up code (L-ui-modernisation-8501): only a change made in this sheet saves.
   function saveShortcutOverrides() {
     // Only store what differs from the defaults, so improving a default later
     // reaches everyone who never changed it.
@@ -95,7 +96,7 @@
     ["Go and find", ["palette", "findAnything", "search", "find", "navigateBack", "navigateForward", "settings", "whiteboard", "help"]],
     ["Capture and write", ["newNote", "quickNote", "todaysNote", "newDocument", "pasteNote", "quickSketch", "recordMeeting", "save", "editorMenu", "takeOffer"]],
     ["Ask", ["newChat", "askAgent", "askAtlas", "inlineAi", "attachNote", "agentMode", "stopAI"]],
-    ["Edit, and the app", ["undo", "redo", "selectionActions", "toast", "renameRow", "toggleTheme", "toggleCompanion", "screensaver", "viewBackground", "lanPanel", "forceReload"]],
+    ["Edit, and the app", ["undo", "redo", "selectionActions", "toast", "marginNote", "renameRow", "toggleTheme", "toggleCompanion", "screensaver", "viewBackground", "lanPanel", "forceReload"]],
   ];
 
   function shortcutsInSets() {

@@ -454,9 +454,26 @@ def _planned(view, today: date) -> bool:  # noqa: ANN001
 
 
 def spent_only(items: list[Item], today: date) -> list[Item]:
-    """`items` without the amounts of notes that are plans."""
+    """`items` without the amounts of notes that are plans. A line of a day gone by is no plan, whatever is ahead in the
+    rest of its note ("Boiler serviced on 3 November, cost £85. Next one due in a year")."""
     plans: dict[int, bool] = {}
-    return [i for i in items if not plans.setdefault(id(i.view), _planned(i.view, today))]
+    return [i for i in items if not plans.setdefault(id(i.view), _planned(i.view, today)) or _gone_by(i, today)]
+
+
+def _gone_by(item: Item, today: date) -> bool:
+    def holds(tense: str) -> bool:
+        return any(composer_lists._sentence_at(item.view, at) is item.sentence for _, at in composer_lists._dated(item.view, today, tense))  # noqa: SLF001
+
+    return holds("past") and not holds("future")
+
+
+#: A price of something only looked at is nobody's spending: "Viewed the Mill Lane flat. £980 a month".
+_LOOKED_AT = lazy_compile(r"\b(?:view(?:ed|ing)s?|look(?:ed|ing) at|went to see|(?:flat|house|job|car)[ -]?hunt(?:ing)?|consider(?:ed|ing)|shortlist(?:ed)?|for rent|to let)\b", re.I)
+
+
+def _only_looked_at(view) -> bool:  # noqa: ANN001
+    text = str(view.note.get("content") or "")
+    return bool(_LOOKED_AT.search(text)) and not _PAID.search(text)
 
 
 def _only_priced(out, items: list[Item]) -> bool:  # noqa: ANN001
@@ -507,6 +524,8 @@ def _rates(views: list, subject: list[str]) -> list[tuple[str, Item]]:
     words to say it and its Item (for the citation)."""
     found: list[tuple[str, Item]] = []
     for view in views:
+        if _only_looked_at(view):
+            continue
         for sentence in view.sentences:
             hit = next((r for r in _rates_in(sentence.text) if not _NOT_SPENT.search(_clause_at(sentence.text, r) + r.said)), None)
             if not hit or not _about(view, sentence, subject):

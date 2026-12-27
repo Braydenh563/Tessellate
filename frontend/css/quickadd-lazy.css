@@ -14,7 +14,7 @@
 }
 
 /* The palette's chips follow its head row, which already leaves the gap. */
-.palette-head + .qa-chips {
+.finder-head + .qa-chips {
   margin-top: 0;
   margin-bottom: var(--space-3);
 }

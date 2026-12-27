@@ -54,6 +54,14 @@ def asks_more(text: str) -> bool:
     return bool(_AND_MORE.search(" ".join((text or "").split())))
 
 
+_POINTS_BACK = re.compile(r"^(?:pin|unpin|star|unstar|favou?rite|unfavou?rite|delete|remove|archive|unarchive|open)\s+(?:it|that|this|them)$", re.I)
+
+
+def points_back(second: str) -> bool:
+    """A second act on whatever the first one named ("pin it")."""
+    return bool(_POINTS_BACK.match(second))
+
+
 def split(text: str) -> tuple[str, str] | None:
     """(first act, second act) as two sentences, or None for a sentence with one act."""
     said = " ".join(str(text or "").strip().rstrip(".!?").split())

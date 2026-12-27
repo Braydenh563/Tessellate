@@ -67,7 +67,7 @@ from pathlib import Path
 from tessellate.core import clock, names
 from tessellate.ai import composer_compose as compose
 from tessellate.ai import needle_control
-from tessellate.ai.provider import Provider, ProviderError, normalise_tool_calls
+from tessellate.ai.provider import Provider, ProviderError, normalise_tool_calls, voice_now
 
 #: Written into the environment before the engine loads (see the docstring).
 TELEMETRY_OFF = {"NEEDLE_TELEMETRY": "0", "DO_NOT_TRACK": "1", "CACTUS_TELEMETRY": "0"}
@@ -336,18 +336,6 @@ def _calls_before(messages: list[dict], results: int) -> list[tuple[str, dict]]:
                 args = {}
         out.append((str(fn.get("name") or ""), args if isinstance(args, dict) else {}))
     return out
-
-
-def voice_now() -> str:
-    """The voice the person picked for the composer (Settings, Chat); the
-    default voice when no preference can be read."""
-    try:
-        from tessellate.core import deps
-
-        return str(deps.get_config().get_preference("composer_voice", "natural"))
-    except Exception:  # noqa: BLE001  # no config in a bare test or a fresh process
-        logging.getLogger(__name__).debug("voice_now: no config in a bare test or a fresh process", exc_info=True)
-        return "natural"
 
 
 def _said_by_one(name: str, words: str, args: dict | None = None) -> str:

@@ -157,7 +157,10 @@ def test_a_highlight_colour_is_picked_not_typed():
     source = app_js_text()
     items = source.split("function selectionMenuItems() {")[1].split("\n}\n")[0]
     assert "Colour: green, blue" not in items and "promptDialog(" not in items
-    assert 'openMenuAtPoint(["green", "blue", "pink", "purple", "orange"]' in items
+    #: Swatches of the colours as they paint since L-ui-modernisation-8501; the words written are the same.
+    assert "ColourPicker.open(" in items and "only: (c) => wrapFieldSelection(field, `==${c}|`" in items
+    for colour in ("green", "blue", "pink", "purple", "orange"):
+        assert f"{colour}: " in items
 
 
 def test_a_question_box_does_not_offer_the_writing_popup():

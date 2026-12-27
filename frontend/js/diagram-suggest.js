@@ -403,19 +403,7 @@
       li.append(button);
       list.append(li);
     }
-    list.addEventListener("keydown", (event) => {
-      const buttons = [...list.querySelectorAll(".doc-template-choice")];
-      const at = buttons.findIndex((b) => b.getAttribute("aria-checked") === "true");
-      const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
-      const next = step ? buttons[(at + step + buttons.length) % buttons.length] : event.key === "Home" ? buttons[0] : event.key === "End" ? buttons.at(-1) : null;
-      if (next) {
-        event.preventDefault();
-        choose(rows.find((t) => t.id === next.dataset.template), true);
-      } else if (event.key === "Enter") {
-        event.preventDefault();
-        use();
-      }
-    });
+    list.addEventListener("keydown", (event) => choiceListKeys(event, (row) => choose(rows.find((t) => t.id === row.dataset.template), true), use));
     const body = h.el("div", "doc-template-body");
     //: Fourteen rows are typed to (DESIGN.md row 714); Escape clears the field before it closes the dialog.
     const column = h.el("div", "dgm-template-column");
@@ -571,19 +559,7 @@
         li.append(button);
         list.append(li);
       }
-      list.addEventListener("keydown", (event) => {
-        const buttons = [...list.querySelectorAll(".doc-template-choice")];
-        const at = buttons.findIndex((b) => b.getAttribute("aria-checked") === "true");
-        const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
-        const next = step ? buttons[(at + step + buttons.length) % buttons.length] : event.key === "Home" ? buttons[0] : event.key === "End" ? buttons.at(-1) : null;
-        if (next) {
-          event.preventDefault();
-          mark(rows.find((r) => r.id === next.dataset.id), true);
-        } else if (event.key === "Enter") {
-          event.preventDefault();
-          use();
-        }
-      });
+      list.addEventListener("keydown", (event) => choiceListKeys(event, (row) => mark(rows.find((r) => r.id === row.dataset.id), true), use));
       const foot = el("div", "row right space-dialog-actions");
       const go = smallButton(verb, "Use the chosen diagram", use, false);
       go.classList.add("accent");
