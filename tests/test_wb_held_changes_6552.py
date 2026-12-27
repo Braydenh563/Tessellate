@@ -272,3 +272,21 @@ const two = page({ away: true, shut: true }); await rest(); await rest();
 two.fire("server-back"); await rest();
 say(two.toasts.map((t) => t.text))""")
     assert got == ["1 board change kept on this tab waits for your private spaces to be unlocked."]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+def test_a_redraw_before_the_board_has_a_surface_does_nothing():
+    """Changes held through a sign-in come back on whatever page is open, and asked for a redraw: it threw
+    (`wbPlaceSketchBands`, `querySelectorAll` of null)."""
+    source = (JS_DIR / "whiteboard-items.js").read_text(encoding="utf-8")
+    start = source.index("  function wbScheduleRender() {")
+    body = source[start : source.index("\n  }\n", start) + 4]
+    script = (
+        "let wbRenderQueued = false, wbRenderFrame = 0, asked = 0;\n"
+        "const renderWhiteboard = { parts: { phases: {} } }, requestAnimationFrame = () => ++asked;\n"
+        "let surface = null;\nconst wbInstances = { layer: () => surface };\n"
+        f"{body}\nwbScheduleRender();\nconst before = asked;\nsurface = {{}};\nwbScheduleRender();\n"
+        "console.log(JSON.stringify([before, asked]));"
+    )
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True)
+    assert json.loads(out.stdout) == [0, 1]

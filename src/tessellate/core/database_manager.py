@@ -9,9 +9,12 @@ from __future__ import annotations
 
 import importlib
 import logging
+import mimetypes
 import os
+import re
 import sqlite3
 import zlib
+from contextlib import closing
 from functools import partial
 from pathlib import Path
 from sqlalchemy import create_engine, event
@@ -24,6 +27,11 @@ from tessellate.core.database_base import opened
 
 _logger = logging.getLogger("tessellate.database")
 
+
+#: A migration script's header, as `script.py.mako` writes it (`_script_heads`).
+_REVISION_LINE = re.compile(r"""^revision\b[^=\n]*=\s*['"](\w+)['"]""", re.M)
+_DOWN_LINE = re.compile(r"""^down_revision\b[^=\n]*=\s*(\([^)]*\)|['"]\w+['"]|None)""", re.M)
+_QUOTED_ID = re.compile(r"""['"](\w+)['"]""")
 
 #: Rows set aside from `alembic_version` because this build did not know them.
 _SET_ASIDE = "alembic_version_set_aside"
@@ -141,6 +149,35 @@ def _has_someone_in_it(connection) -> bool:  # noqa: ANN001
     )
 
 
+def _script_heads(versions: Path) -> set[str]:
+    """The migration scripts' heads, read from their two header lines. Empty when a script
+    cannot be read that way, so the caller asks Alembic."""
+    revisions: set[str] = set()
+    parents: set[str] = set()
+    for path in versions.glob("*.py"):
+        text = path.read_text(encoding="utf-8")
+        own, down = _REVISION_LINE.search(text), _DOWN_LINE.search(text)
+        if not own or not down:
+            return set()
+        revisions.add(own[1])
+        parents.update(_QUOTED_ID.findall(down[1]))
+    return revisions - parents
+
+
+def _at_head(db_path: Path) -> bool:
+    """Whether the notebook is stamped exactly at this build's heads with no row set aside:
+    the ordinary launch, which has nothing for Alembic to do. Importing it and loading
+    every script to learn that was 0.2 s before the port opened (L-general-6366)."""
+    try:
+        with closing(sqlite3.connect(db_path)) as db:
+            if db.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (_SET_ASIDE,)).fetchone():
+                return False
+            current = {row[0] for row in db.execute("SELECT version_num FROM alembic_version")}
+        return bool(current) and current == _script_heads(newer_notebook.migrations_root() / "migrations" / "versions")
+    except (sqlite3.Error, OSError, UnicodeDecodeError):
+        return False
+
+
 def _ensure_alembic_baseline(db_path: Path) -> None:
     """Make Alembic aware of this exact database, without ever running DDL
     against one that doesn't need it.
@@ -182,6 +219,8 @@ def _ensure_alembic_baseline(db_path: Path) -> None:
     not in here, so `tests/test_alembic_baseline.py` can call this function
     directly and actually exercise it.
     """
+    if _at_head(db_path):
+        return
     try:
         from alembic import command
         from alembic.config import Config
@@ -333,6 +372,7 @@ class DatabaseManager(IndexesMixin):
             self._add_missing_columns()
         database_ids.make_ids_permanent(self.engine, Base.metadata)
         self._backfill_inherited_workspaces()
+        self._name_file_types()
         self._drop_orphan_links()
         self._ensure_fts5(refill=not stamped)
         if not stamped:  # last: a start cut off before the word index was mended does it again
@@ -500,6 +540,15 @@ class DatabaseManager(IndexesMixin):
                     f'   AND EXISTS (SELECT 1 FROM "{parent}" p WHERE p.id = "{table}".{fk}'
                     f"              AND p.workspace_id <> 'default')"
                 )
+
+    def _name_file_types(self) -> None:
+        """Files imported before 2026-12-27 were kept with no type, so an imported picture was never treated as one: not
+        drawn in its note, not read, not captioned. The name says it; the stored one, as a private file's own is sealed."""
+        with self.engine.begin() as connection:
+            rows = connection.exec_driver_sql("SELECT id, stored_name FROM attachments WHERE mime = 'application/octet-stream'").all()
+            typed = [(mime, row_id) for row_id, name in rows if (mime := mimetypes.guess_type(name)[0]) and mime != "application/octet-stream"]
+            if typed:
+                connection.exec_driver_sql("UPDATE attachments SET mime = ? WHERE id = ?", typed)
 
     def _drop_orphan_links(self) -> None:
         """Remove link rows whose source or target note no longer exists.

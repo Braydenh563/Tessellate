@@ -27,7 +27,7 @@ from tests._app_js import frontend_text
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 #: The bell's panel is notifications.js (lazy) since Brief 101a; its store stays in status.js (the server-down banner is status-banners.js, L624).
-STATUS = "\n".join(unwrapped((JS / name).read_text(encoding="utf-8")) for name in ("status.js", "status-banners.js", "status-embedding.js", "notifications.js"))
+STATUS = "\n".join(unwrapped((JS / name).read_text(encoding="utf-8")) for name in ("status.js", "status-late.js", "status-banners.js", "status-embedding.js", "notifications.js"))
 APP = app_js_text()
 CSS = css_text()
 
@@ -218,7 +218,7 @@ def test_an_undo_merges_only_with_the_same_undo():
     action = _stack_fn("toastAction")
     assert "if (toastMerge(box, key, onAction)) return;" in action
     # The progress toast never merges: its key is null.
-    assert "toastMark(note, null," in _stack_fn("toastProgress")
+    assert "toastMark(note, null," in _body(STATUS, "function toastProgress(")
 
 
 def test_a_double_fired_gesture_is_one_notice_but_a_later_repeat_counts():

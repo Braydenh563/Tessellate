@@ -77,7 +77,8 @@ let serverUnreachable = false;
 let serverDownNote = null; // the persistent toast's own node, or null
 let serverDownRetryTimer = null;
 const SERVER_DOWN_RETRY_MIN_MS = 3000;
-const SERVER_DOWN_RETRY_MAX_MS = 30000;
+//: The server is on this computer and `/health` costs nothing: a longer wait only keeps the banner up after it is back.
+const SERVER_DOWN_RETRY_MAX_MS = 5000;
 let serverDownRetryDelay = SERVER_DOWN_RETRY_MIN_MS;
 
 //: Answers the banner's words, which `api()` also gives a write it refuses while this is up (L-world-class-99).
@@ -128,6 +129,8 @@ function noteServerUp() {
   }
   flushNoteOutbox(); // notes kept on this device while it was gone
   window.wbInstances?.outbox.flush(); // board writes kept on this tab (L-whiteboard-109)
+  //: The pill read "Can't reach Tessellate" until its own next poll, half a minute or more.
+  refreshModelStatus();
   //: A surface that failed while the server was gone reads again on screen now, as "Try again" would (L-ui-modernisation-420).
   const formError = $("reminder-form-error");
   if (formError?.textContent.includes("Retrying")) formError.classList.add("hidden");
@@ -174,6 +177,9 @@ function retryServerNow() {
   }
   pollServerHealth();
 }
+
+//: Coming back to the window, or the network returning, is asked about at once rather than at the next turn.
+for (const name of ["online", "focus"]) window.addEventListener(name, () => serverUnreachable && retryServerNow());
 
 //: **A banner can be closed for the session** (INBOX 732: "a way to
 //: temporarily hide these no ai popups, they can appear again when the user

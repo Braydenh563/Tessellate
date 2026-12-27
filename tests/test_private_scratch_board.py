@@ -4,7 +4,7 @@ private space is shut."""
 
 from __future__ import annotations
 
-from tests.test_private_spaces import _db_text, _in, _space, _unlock, signed_in  # noqa: F401  (the fixture)
+from tests.test_private_spaces import _db_text, _in, _space, _unlock, signed_in  # noqa: F401, F811  (the fixture)
 
 WORDS = "OSPREYWORDS"
 
@@ -17,7 +17,7 @@ def _sketch(words: str) -> dict:
     return {"data": '{"type":"text","content":"%s"}' % words, "x": 0, "y": 0}
 
 
-def test_a_scratch_board_item_of_a_private_space_is_ciphertext_in_the_row_and_the_log(signed_in) -> None:
+def test_a_scratch_board_item_of_a_private_space_is_ciphertext_in_the_row_and_the_log(signed_in) -> None:  # noqa: F811
     client = signed_in
     space = _space(client)
     assert _unlock(client).status_code == 200
@@ -39,7 +39,7 @@ def test_a_scratch_board_item_of_a_private_space_is_ciphertext_in_the_row_and_th
     assert WORDS not in _db_text()
 
 
-def test_a_space_made_private_seals_what_was_already_on_its_scratch_board(signed_in) -> None:
+def test_a_space_made_private_seals_what_was_already_on_its_scratch_board(signed_in) -> None:  # noqa: F811
     client = signed_in
     space = _space(client, private=False)
     box = client.post("/whiteboard/objects", json=_box(WORDS), headers=_in(client, space))
@@ -54,7 +54,7 @@ def test_a_space_made_private_seals_what_was_already_on_its_scratch_board(signed
     assert [o["data"]["content"] for o in state["objects"]] == [WORDS]
 
 
-def test_a_resent_change_is_never_told_not_found_while_a_private_space_is_shut(signed_in) -> None:
+def test_a_resent_change_is_never_told_not_found_while_a_private_space_is_shut(signed_in) -> None:  # noqa: F811
     client = signed_in
     space = _space(client)
     assert _unlock(client).status_code == 200

@@ -512,7 +512,7 @@
     //: "Topics and categories": neither writes the other on its own). One
     //: move with one Undo, the batch bar's own (`moveNotesToCategory`).
     const file = smallButton("ph:folder-simple-plus File as a category", "File these notes under one category, named for the topic", async () => {
-      const wanted = (await promptDialog(`File these ${nounCount(topic.size, "note")} under the category`, home || topic.name.replace(/^#/, ""), { confirmLabel: "File" })).trim();
+      const wanted = (await promptDialog(`File these ${nounCount(topic.size, "note")} under the category`, home || topic.name.replace(/^#/, ""), { confirmLabel: "File", check: categoryNameProblem })).trim();
       if (wanted) await moveNotesToCategory(topic.ids, wanted);
     });
     actions.append(ask, file);
@@ -706,8 +706,9 @@
   //: keyboard (graph.js). Tab only: a pane has no selection dock.
   const gcCat = (() => {
     function at(x, y, s = gcTab) {
+      if (s.tree?.bandAt) return s.tree.bandAt(s, x, y);
       const rects = s.size === "full" && s.tree && s.tree.treemap;
-      if (!rects) return null;
+      if (!rects) return GC.gcGroupAt(s, x, y);
       return rects.find((r) => x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y0 + (r.head || 18) + 1) || null;
     }
 

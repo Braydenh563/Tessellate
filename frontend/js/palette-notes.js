@@ -97,6 +97,12 @@
       run: paletteLater(() => openManageCategories()),
     });
     if (!query) return rows;
+    return rows.concat(notesPaletteNamed(query));
+  }
+
+  //: What the typed words may name: every category, and the tags a "#" starts.
+  function notesPaletteNamed(query) {
+    const rows = [];
     const counts = new Map();
     for (const e of allEntries) if (!e.is_draft) counts.set(e.category, (counts.get(e.category) || 0) + 1);
     for (const [name, n] of [...counts].sort((a, b) => a[0].localeCompare(b[0]))) {

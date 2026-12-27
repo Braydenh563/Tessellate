@@ -72,7 +72,8 @@ def test_an_answer_that_quotes_a_private_note_is_found_again_under_its_seal(clie
     client.headers["X-Auth-Token"] = client.post("/auth/setup", json={"password": "testpassword123"}).json()["token"]
     words = "the osprey nest is behind the old mill by the river"
     note = client.post("/entries", json={"content": words}).json()["id"]
-    assert client.post(f"/entries/{note}/privacy", json={"private": True}).status_code == 200
+    hidden = client.post(f"/entries/{note}/privacy", json={"private": True})
+    assert hidden.status_code == 200
     chat = client.post("/conversations", json=_turn("Where?", "You wrote: " + words, "a")).json()["id"]
     client.post(f"/conversations/{chat}/turns", json=_turn("Where?", "You wrote: " + words + ". Done.", "a", waited_ms=5))
     messages = client.get(f"/conversations/{chat}").json()["messages"]

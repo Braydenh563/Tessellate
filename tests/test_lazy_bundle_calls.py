@@ -496,6 +496,7 @@ REACHED_AFTER_LOAD = {
 #: bundle defines. `file:name` keys, each with the line that proves the call is
 #: reached only after the file that defines the name is in.
 LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
+    "settings-controls-appearance.js:nameMarkBuddyCustom": "the random name button awaits ensureModule(\"characters\") on the line before, for a companion's name only",
     "settings-controls-appearance.js:nameMarkBuddyActions": "fillBuddyBehaviour is called only as an afterCharacters callback",
     "mention.js:editorSplice": "putMention and swapMention, run by a row of the \"@\" menu, which editor.js opens and holds",
     "editor.js:docNotesRows": "inside `if (inDocument)` in editorBlockRows, true only for the document editor, which is the library bundle that carries documents-notes.js (L-documents-251)",
@@ -509,7 +510,6 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "settings-health.js:loadSamplingSettings": "a call made only once the Settings window is open or being searched, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-pane-tools.js) first (L-world-class-914)",
     "settings-health.js:paintIntegrity": "a call made only once the Settings window is open or being searched, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-pane-tools.js) first (L-world-class-914)",
     "settings-data.js:renderAppearance": "a call made only once the Appearance pane is showing or being repainted, which only happens with the Settings window open, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-appearance.js) first (L-world-class-914)",
-    "settings-rows.js:renderAppearance": "a call made only once the Appearance pane is showing or being repainted, which only happens with the Settings window open, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-appearance.js) first (L-world-class-914)",
     "settings-controls-about.js:nameMarkBuddyMotion": "inside the afterCharacters callback (refreshAboutPane, the About motion line, moved from settings.js with the pane refresh, L675), so avatars.js is in",
     "documents-synced.js:docText": "fetched only by a synced block's pencil in documents-embeds.js/documents-cm.js (`ensureModule(\"docSynced\")`), so documents.js is in; the `window.docBlockFind` guard names a global that moved to documents-block-ids.js with the rest of documents.js (L335)",
     "documents-synced.js:docSurface": "fetched only by a synced block's pencil in documents-embeds.js/documents-cm.js (`ensureModule(\"docSynced\")`), so documents.js is in; the `window.docBlockFind` guard names a global that moved to documents-block-ids.js with the rest of documents.js (L335)",

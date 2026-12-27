@@ -638,8 +638,7 @@
     const shown = list?.find((row) => row.id === item.id);
     if (now && shown) Object.assign(shown, now);
     if (kind === "object" && words && (gone || (now && wordsOf(now) !== words))) {
-      beside(job, mine, list, gone);
-      return true;
+      return beside(job, mine, list, gone), true;
     }
     job.refused = changed ? "that item was changed since" : err.message;
     askAbout(job);
@@ -653,8 +652,9 @@
   function askAbout(job) {
     const words = wordsOf(job.item);
     const text = `${voiceLine("failed", "save a change made while offline", job.refused)} It is kept on this tab.`;
-    const offer = () => toast("Discard the change kept on this tab?", false, { exempt: true, action: ["Discard it", () => discard(job)] });
-    toast(text, false, { exempt: true, action: words ? ["Copy its words", () => (copyToClipboard(words), offer())] : ["Discard it", () => discard(job)] });
+    const bin = ["Discard it", () => discard(job)];
+    const offer = () => toast("Discard the change kept on this tab?", false, { exempt: true, action: bin });
+    toast(text, false, { exempt: true, action: words ? ["Copy its words", () => (copyToClipboard(words), offer())] : bin });
   }
   //: Each in turn. One the server cannot take now (its private space shut, a fault on that row) waits and the rest
   //: go, with what names a create still waiting; no answer at all, or the password asked for, stops the lot.

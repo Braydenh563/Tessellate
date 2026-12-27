@@ -558,6 +558,9 @@ def load() -> None:
 
     wiring.register()
     afterunlock.arm = lambda held=True: afterunlock.disarm()
+    #: Nor the launch's warm-ups: they write nothing, and a fork taken while one's thread held the start-up lock
+    #: (`afterunlock.turn`) waited for it for ever.
+    afterunlock.defer = lambda name, run, *, gentle=False: None
     #: A start-up thread of this process may hold the turn as it forks, and no thread of the fork would ever let go.
     os.register_at_fork(after_in_child=lambda: setattr(afterunlock, "_turn", threading.RLock()))
     #: On a throwaway folder: with none given the app would open the repository's own `data/`.

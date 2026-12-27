@@ -343,3 +343,38 @@ def test_an_ordinary_launch_adds_no_table(tmp_path):
     db_path = _stamped(tmp_path, "plain.db")
     _ensure_alembic_baseline(db_path)
     assert _set_aside(db_path) is None
+
+
+def test_the_heads_read_from_the_script_headers_are_alembics_own():
+    """The ordinary launch compares the stamp with `_script_heads` instead of
+    loading Alembic (L-general-6366): a script header written another way, or a
+    second head, must read the same as Alembic reads it."""
+    from tessellate.core import database_manager, newer_notebook
+
+    versions = newer_notebook.migrations_root() / "migrations" / "versions"
+    assert database_manager._script_heads(versions) == set(_script().get_heads())
+
+
+def test_a_start_at_head_does_not_run_alembic(tmp_path, monkeypatch):
+    from alembic import command
+
+    from tessellate.core import database_manager
+
+    db_path = _stamped(tmp_path, "athead.db")
+    assert database_manager._at_head(db_path)
+
+    def ran(*_args, **_kwargs):
+        raise AssertionError("alembic ran")
+
+    monkeypatch.setattr(command, "upgrade", ran)
+    monkeypatch.setattr(command, "stamp", ran)
+    update_state = dict(database_manager.update_state, failed=False)
+    monkeypatch.setattr(database_manager, "update_state", update_state)
+    _ensure_alembic_baseline(db_path)
+    assert not update_state["failed"]
+
+    #: A row behind head, or one set aside, is Alembic's to settle.
+    _set_rows(db_path, [_script().get_base()])
+    assert not database_manager._at_head(db_path)
+    _set_rows(db_path, [_script().get_current_head()], aside=["f0f0f0f0f0f0"])
+    assert not database_manager._at_head(db_path)
