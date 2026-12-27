@@ -1153,6 +1153,30 @@ main()
 """
 
 
+def blank_card(hwnd: int, port: int) -> str:
+    """Why the card may show nothing: drawn late or never, under another window or not, and what the app said of it."""
+    u = user32()
+    began, late = time.monotonic(), None
+    while late is None and time.monotonic() - began < 30:
+        up = grab(rect_of(hwnd))
+        u.ShowWindow(hwnd, 0)
+        time.sleep(0.5)
+        bare = grab(rect_of(hwnd))
+        u.ShowWindow(hwnd, 8)
+        time.sleep(2)
+        if drawn_box(up, bare):
+            late = f"drawn {time.monotonic() - began:.0f} s later"
+    ex, middle = u.GetWindowLongW(hwnd, -20) & 0xFFFFFFFF, rect_of(hwnd)
+    point = ctypes.wintypes.POINT((middle[0] + middle[2]) // 2, (middle[1] + middle[3]) // 2)
+    over = ctypes.create_unicode_buffer(80)
+    u.GetWindowTextW(u.GetAncestor(u.WindowFromPoint(point), 2), over, 80)
+    logged = [line for line in json.dumps(signed_in(port)("/logs?limit=500")).split("}, {") if "desk companion" in line]
+    return (
+        f"the card draws nothing ({late or 'nor in the next 30 s'}; topmost {bool(ex & 8)}; "
+        f"window over its middle {over.value!r}; {logged[-3:]})"
+    )
+
+
 def check_companion_card() -> str:
     """The fallback card in the real app: see-through, no taskbar button, and the log says why it is used (L-general-2760)."""
     port = 8778
@@ -1177,7 +1201,8 @@ def check_companion_card() -> str:
         time.sleep(0.5)
         bare = grab(box)
         u.ShowWindow(card[0], 8)  # shown again, without the focus
-        need(drawn_box(up, bare), "the card draws nothing")
+        if not drawn_box(up, bare):
+            need(False, blank_card(card[0], port))
         w, h = up.size
         spots = [(2, 2), (w - 3, 2), (2, h - 3), (w - 3, h - 3)]
         solid = [p for p in spots if max(abs(a - b) for a, b in zip(up.getpixel(p), bare.getpixel(p), strict=True)) > 12]
