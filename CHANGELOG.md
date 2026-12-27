@@ -52,6 +52,12 @@ below). Versioning is `0.x` while the app stabilises.
 - "When is my physio and what do I pay", "who is my plumber and what does he charge": the second half keeps what the first is about.
 - "Which comes first, the dentist or the physio" and "is my MOT due before Mum's birthday" are worked out from the dates by the app, with a model on too.
 - Something to write (an email, a letter, a toast) reads the note it is about first, and says it is the model's writing with your notes to hand.
+- Privacy: words looked up on the web no longer reach the log or the support bundle inside an address.
+- Chat with no model: "files" or "images" typed alone says again what else the Library holds, with counts.
+- Speed: the reminder list no longer reads every name and promise mark on each load, only after one changes.
+- Tests: the Windows kill and companion-card checks read the notebook under test and find Python in a picked run; a `map-zoom` device check times the mind map there.
+- Setup: the packages you picked begin installing at start-up even while you are using the app.
+- Tests: the Windows reliability checks now fill and lock a real small disk, remove their own log, run without fork, and keep their output when stopped.
 - Code cleanup, nothing on screen changed: unused reads and style rules removed, one board filter and one bundle-root lookup where there were several.
 - The graph's Trace no longer calls a five-step route the shortest beside a three-step one: the first route is the strongest, and says why.
 - The Dashboard no longer raises an error when it is resized while it is still loading.
@@ -72,6 +78,13 @@ below). Versioning is `0.x` while the app stabilises.
 - Packages ticked in Setup start installing first at start-up, not minutes later when the app is in use.
 - CI: the UI sweeps that time nothing run three at once, and test setup no longer waits a second for the previous test (L-general-7501).
 - **Windows Setup installs Tool calling without Ollama with no network.** The ticked box used to need a download at first start; its files now come inside Setup, checked against the same pins.
+- Adding a note's cards to review offers Review on the same notice, and the note's name under a card sits on the question's left edge.
+- The Meetings list, with meetings in it, has a Start a meeting button beside Add a note.
+- Binning a note with a reminder says the reminder stays set, and "Open its note" from it opens the binned note with Restore instead of "No such note".
+- The sidebar's Meetings, when empty, says "No meetings yet" and starts one, not "No notes match your filter".
+- A person's or thing's page wears its own kind's icon in its title.
+- Review cards from the keyboard (Space shows the answer, 1 to 4 grade it), the count goes down as you go, and each card's note name opens the note.
+- Find anything: two words or more from the start of a command's name run that command on Enter; "review due" opened a note that mentioned a review, above Review due cards.
 - Undoing an import leaves a note alone when you have edited it since, and says how many stayed; it used to put the old words back over yours.
 - A zip picked under From Obsidian is told apart from its index, not by reading the whole vault into memory; a file missing from an exported folder is named by the place it should be in.
 - Fixed: closing or restarting the app can no longer leave it running in the background; after 10 seconds it ends and notes in Logs where it was stuck.

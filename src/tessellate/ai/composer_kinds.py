@@ -426,6 +426,12 @@ def _library_besides(session: Session, kind: str) -> str:
     return f" Your library also holds {realise.listed(parts)}." if parts else ""
 
 
+def beside_a_bare_kind(session: Session, typed: str, today: date) -> str:
+    """The same line for a kind typed bare that another reader listed ("files", from the tables); "" for any other question."""
+    asked = _asked_kind(" ".join(str(typed or "").lower().replace("?", " ").replace(".", " ").split()), today)
+    return _library_besides(session, asked[0]).strip() if asked and asked[3] else ""
+
+
 def inventory(session: Session, typed: str, today: date) -> str | None:
     """"What files have I uploaded", "how many images do I have", "how many boards did I make this month",
     "what boards do I have and how many": the things of a kind, counted and named."""
