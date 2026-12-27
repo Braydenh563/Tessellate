@@ -43,11 +43,15 @@ def _stems(text: str) -> set[str]:
 
 
 def _not_in_notes(session: Session, words: list[str]) -> list[str]:
-    """The content words no note holds: the app's words. None of them means the question is about the notes."""
+    """The content words no note holds in any spelling: the app's words. None of them means the question is about the notes."""
+    from sqlalchemy import or_
+
+    from tessellate.ai import variants
     from tessellate.core.database import LIKE_ESCAPE, Entry, like_escape
 
     return [word for word in words if session.scalar(
-        select(Entry.id).where(Entry.is_deleted == False, Entry.content.ilike(f"%{like_escape(word)}%", escape=LIKE_ESCAPE)).limit(1)  # noqa: E712
+        select(Entry.id).where(Entry.is_deleted == False, or_(*(  # noqa: E712
+            Entry.content.ilike(f"%{like_escape(form)}%", escape=LIKE_ESCAPE) for form in variants.forms(word)))).limit(1)
     ) is None]
 
 
