@@ -113,7 +113,7 @@ def test_a_thing_is_back_only_when_it_came_to_me(session, said, done):
 
 def test_a_part_with_another_day_leaves_with_what_moved():
     line = "Train to York on 31 December, back 4 January"
-    assert moved_line.still(line, [(line, frozenset(study.content_stems("train York")))]) is None
+    assert moved_line.still(line, [(line, frozenset(study.content_stems("train York")), "")]) is None
 
 
 def test_the_words_that_call_off_are_not_the_thing():

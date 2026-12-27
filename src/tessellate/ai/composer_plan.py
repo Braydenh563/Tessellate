@@ -325,6 +325,24 @@ def _plain(sentence: str) -> str:
     return study.clean(re.sub(r"^\s*(?:[-*+]|\d{1,2}[.)])\s+(?:\[[ xX]\]\s*)?", "", sentence)).strip()
 
 
+def _sentence_days(sentence: str, anchor: datetime) -> list[date]:
+    """`_sentence_day`, and each day joined straight on to it: "on 29 December and 5 January" is two."""
+    first = _sentence_day(sentence, anchor)
+    if first is None:
+        return []
+    out, end = [first], None
+    for span in recognise.recognise(sentence, now=anchor, tense="future"):
+        if span.rank or span.kind not in ("date", "datetime"):
+            continue
+        if end is not None and _AND_DAY.fullmatch(sentence[end : span.start]):
+            out.append(span.value.date() if isinstance(span.value, datetime) else span.value)
+        end = span.end
+    return out
+
+
+_AND_DAY = lazy_compile(r"\s*(?:,\s*)?(?:and|&)\s+(?:on )?", re.I)
+
+
 def _sentence_day(sentence: str, anchor: datetime) -> date | None:
     """The day a sentence names, read against the day its note was written:
     its first date, whichever window is asked about."""
@@ -417,12 +435,12 @@ def _note_days(note: dict, now: datetime) -> tuple[tuple[date, str], ...]:
         if recognise_questions.told_as_past(sentence) and not re.search(r"\d{4}", sentence):
             #: "Slept badly on Tuesday." happened; its day is never ahead (Z26).
             continue
-        day = _sentence_day(sentence, anchor)
+        days = _sentence_days(sentence, anchor)
         text = _plain(sentence.lstrip("# ") if sentence.strip().startswith("#") else sentence)
         #: "He is coming Wednesday" in the note titled "Plumber" is "Plumber is coming Wednesday" (R9-6).
         text = due_lines.with_subject(text, title)
-        if day is not None and 3 <= len(text) <= 160:
-            found.append((day, _sentence_case(text)))
+        if 3 <= len(text) <= 160:
+            found += [(day, _sentence_case(text)) for day in days]
     return _DAYS_CACHE.put(key, tuple(found))
 
 
@@ -439,11 +457,13 @@ def _note_events_of(note: dict, now: datetime, start: date, end: date) -> list[E
 
 def _still_on(event: Event, gone, meeting: bool) -> Event | None:
     """The event less what moved off its day; a meeting note is one thing, gone when it is what moved."""
-    if not gone:
+    if gone is None:
         return event
     if meeting:
         return None if gone.takes(f"{event.title} {event.text}") else event
     left = gone.still(event.text)
+    if left is not None and gone.doubt:
+        return replace(event, text=f"{left} (a note says: “{gone.doubt.rstrip('.')}”)")
     return None if left is None else event if left == event.text else replace(event, text=_sentence_case(left))
 
 
