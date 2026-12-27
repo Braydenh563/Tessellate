@@ -3,7 +3,7 @@ by its file, the top of the vault stays unfiled, and a preview reads a link to a
 
 from __future__ import annotations
 
-from tessellate.core.database import Entry
+from tessellate.core.database import Category, Entry, MediaUpload
 from tessellate.entry import manager_text
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"a beach" * 40
@@ -62,3 +62,30 @@ def test_a_link_to_a_part_reads_as_note_then_part():
     assert manager_text.wiki_shown("C# notes") == "C# notes"
     assert manager_text.wiki_shown("Issue #12") == "Issue #12"
     assert manager_text.wiki_shown("A#B|shown") == "shown"
+
+
+def test_undo_takes_back_all_the_import_made_and_nothing_else_and_redo_brings_it(client, session):
+    mine = client.post("/entries", json={"content": "Mine, from before.", "category": "Kept"}).json()
+    vault = VAULT | {"v/Trips/loose.csv": b"a,b\n1,2\n"}
+    report = _send(client, vault).json()["report"]
+    session.expire_all()
+    before = {c.name for c in session.query(Category)}
+    assert "Trips" in before and session.query(MediaUpload).count() == 1
+    assert client.get("/import/latest").json()["id"] == report
+
+    done = client.post(f"/import/reports/{report}/undo").json()
+    session.expire_all()
+    assert len(done["notes"]) == 4 and session.query(MediaUpload).count() == 0
+    assert {c.name for c in session.query(Category)} == before - {"Trips"}
+    assert [e.id for e in session.query(Entry).filter(Entry.is_deleted.is_(False))] == [mine["id"]]
+    assert client.post(f"/import/reports/{report}/undo").json()["already"] is True
+
+    assert client.post(f"/import/reports/{report}/redo").json() == {"notes": 4, "media": 1}
+    session.expire_all()
+    beach = _notes(session)["Trips/Beach day.md"]
+    assert not beach.is_deleted and session.get(Category, beach.category_id).name == "Trips"
+    assert client.post(f"/import/reports/{report}/undo").json()["notes"], "and it can be undone again"
+
+
+def test_a_report_that_is_not_there_cannot_be_undone(client):
+    assert client.post("/import/reports/20260101-000000000000-obsidian/undo").status_code == 404

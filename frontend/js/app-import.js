@@ -449,6 +449,46 @@
     return line;
   }
 
+  //: The one press that takes an import back, or brings it again, from its report: there after a reload too.
+  async function importReportUndo(report) {
+    const row = document.createElement("div");
+    row.className = "row align-center";
+    if (!(await ensureModule("settingsData"))) return row;
+    const said = document.createElement("span");
+    said.className = "muted small";
+    said.setAttribute("role", "status");
+    const kept = undoKept(report.id, "", said);
+    let undone = !!report.undone;
+    const button = smallButton("", "", async () => {
+      button.disabled = true;
+      try {
+        await (undone ? kept.again() : kept.back());
+        undone = !undone;
+      } catch (error) {
+        said.textContent = error.message;
+      }
+      button.disabled = false;
+      say();
+    });
+    const say = () => {
+      setLabel(button, undone ? "ph:arrow-clockwise Bring this import back" : "ph:arrow-counter-clockwise Undo this import");
+      button.title = undone ? "Restore what this import made" : "Move what this import made to the bin and take its files out of the Library";
+    };
+    say();
+    row.append(button, said);
+    return row;
+  }
+
+  //: The last import, said where imports are made: its report, and the Undo in it, survive a reload.
+  async function sayLastImport() {
+    const status = $("import-app-status");
+    const last = await apiJson("/import/latest", { silent: true }).catch(() => null);
+    if (!last?.id || !status || status.textContent.trim()) return;
+    status.textContent = `Last import: ${last.label}, ${whenText(last.finished_at)}. `;
+    status.append(importReportButton(last.id));
+  }
+  sayLastImport();
+
   async function openImportReport(id) {
     //: The sheet opens at once and says it is loading (L-ui-modernisation-2052: nothing showed for the whole wait of a slow read).
     let body = null;
@@ -480,6 +520,7 @@
     sub.textContent = `From ${report.label}, ${when}${report.stopped ? ", stopped part way" : ""}.`;
     body.replaceWith(sub);
     card.appendChild(importReportCounts(report));
+    if (report.made && Object.values(report.made).some((list) => list.length)) card.appendChild(await importReportUndo(report));
     importReportSection(card, "Skipped", report.skipped, "Nothing was left out.");
     if (report.notes.length) importReportSection(card, "Worth knowing", report.notes, "");
   }

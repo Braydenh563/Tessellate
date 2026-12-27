@@ -31,7 +31,7 @@ from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.formparsers import MultiPartException
 
-from tessellate.api import library_clip, vault_whole
+from tessellate.api import import_undo, library_clip, vault_whole
 from tessellate.core import activity, deps, jobruns, limits
 from tessellate.core.deps import get_session
 from tessellate.entry import app_import, dir_import, export_folder, filing_background, import_report, importer, manager, provenance
@@ -312,6 +312,7 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
     ) as job:
         job.update(0, len(read.notes), f"0 of {len(read.notes)} notes")
         progress = _progress(run, job)
+        categories_before = import_undo.category_ids(session)
         if source == "memorymap":
             written = export_folder.write(session, read, deps.get_config().uploads_dir, progress)
         else:
@@ -330,6 +331,7 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
             run.cancel(f"stopped: {run.result}")
         report = import_report.build(source=source, label=label, files=count, read=read, written=written,
                                      seconds=time.perf_counter() - t0, stopped=bool(written.get("stopped")))
+        report["made"] = import_undo.made(written, categories_before, session)
         job.report = import_report.save(deps.get_config().data_dir, report)
         job.result = run.result
         job.label = f"Import from {label}"  # the finished line's name
@@ -352,6 +354,23 @@ def import_report_page(report_id: str) -> dict:
     if found is None:
         raise HTTPException(status_code=404, detail="That import report is no longer kept.")
     return found
+
+
+@router.get("/import/latest")
+def latest_import() -> dict:
+    """The newest report that can still be undone or brought back, for Settings after a reload."""
+    found = import_report.load(deps.get_config().data_dir, import_report.latest(deps.get_config().data_dir))
+    return found if found and "made" in found and any(found["made"].values()) else {}
+
+
+@router.post("/import/reports/{report_id}/undo")
+def undo_import(report_id: str, session: Session = Depends(get_session)) -> dict:
+    return import_undo.undo(session, report_id)
+
+
+@router.post("/import/reports/{report_id}/redo")
+def redo_import(report_id: str, session: Session = Depends(get_session)) -> dict:
+    return import_undo.redo(session, report_id)
 
 
 @router.get("/export/folder")

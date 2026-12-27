@@ -516,11 +516,36 @@
     return `${parts.filter(Boolean).join(", ")}.`;
   }
 
+  //: An app's import keeps a report of what it made, so the server takes it back and brings it again: the same step then
+  //: works after a reload (the report sheet, and Settings' line for the last import).
+  function undoKept(report, label, status) {
+    const send = (step) => apiJson(`/import/reports/${encodeURIComponent(report)}/${step}`, { method: "POST" });
+    const drawn = () => {
+      loadEntries().catch(() => {});
+      if ($("tasks")?.checkVisibility()) document.dispatchEvent(new CustomEvent("tasks:show"));
+    };
+    const back = async () => {
+      const done = await send("undo");
+      drawn();
+      const files = done.media.length ? ` ${nounCount(done.media.length, "file")} left the Library.` : "";
+      if (status) status.textContent = `Undone: ${done.notes.length} imported ${done.notes.length === 1 ? "item" : "items"} moved to the bin.${files}`;
+    };
+    const again = async () => {
+      const done = await send("redo");
+      drawn();
+      if (status) status.textContent = `Brought back ${nounCount(done.notes, "item")}.`;
+    };
+    return { back, again, label };
+  }
+
   function undoImport(result, status) {
+    if (result.report) {
+      const kept = undoKept(result.report, "", status);
+      offerUndo(`Imported ${notesAndBoards((result.ids || []).length - (result.boards?.length || 0), result.boards?.length || 0)}`, importSummary(result), kept.back, kept.again);
+      return;
+    }
     const ids = result.ids || [];
-    //: Files no note shows, filed in the Library by the same press: they go and come back with the notes.
-    let filed = result.media || [];
-    if (!ids.length && !filed.length) {
+    if (!ids.length) {
       toast(importSummary(result));
       return;
     }
@@ -542,32 +567,22 @@
         waiting = busy;
       }
       //: The reminders a task list's dates made go and come back with its notes, or they would ring for tasks no longer here.
-      await Promise.allSettled((result.reminders || []).map((id) => send(id, "reminders")));
       loadEntries().catch(() => {});
       if ($("tasks")?.checkVisibility()) document.dispatchEvent(new CustomEvent("tasks:show"));
       return done;
     };
     //: Rule 1.8: the import is one entry on the undo stack (the bar, Ctrl+Z, the history menu) and the toast's Undo is that
     //: entry. Undo bins exactly the notes it made; redo takes them back out of the bin.
-    const eachFile = async (list, send) => {
-      const out = [];
-      for (const one of list) await send(one).then((made) => out.push(made), () => {});
-      return out;
-    };
     const left = (went) => (went < n ? ` ${n - went} could not be moved.` : "");
-    let tokens = [];
     const binThem = async () => {
       const binned = await each((id, kind) => apiJson(`/${kind}/${id}`, { method: "DELETE", silent: true }));
-      tokens = await eachFile(filed, async (id) => (await apiJson(`/media/${id}`, { method: "DELETE", silent: true })).undo_token);
-      const files = tokens.length ? ` ${nounCount(tokens.length, "file")} left the Library.` : "";
-      if (status) status.textContent = `Undone: ${binned} imported ${binned === 1 ? "item" : "items"} moved to the bin.${files}${left(binned)}`;
+      if (status) status.textContent = `Undone: ${binned} imported ${binned === 1 ? "item" : "items"} moved to the bin.${left(binned)}`;
     };
     const restoreThem = async () => {
-      filed = await eachFile(tokens, async (token) => (await apiJson("/media/restore", { method: "POST", body: JSON.stringify({ token }), silent: true })).id);
       const back = await each((id, kind) => apiJson(`/${kind}/${id}/restore`, { method: "POST", silent: true }));
       if (status) status.textContent = `Brought back ${nounCount(back, "item")}.${left(back)}`;
     };
-    offerUndo(`Imported ${notesAndBoards(n - (result.boards?.length || 0), result.boards?.length || 0)}`, importSummary(result), binThem, restoreThem);
+    offerUndo(`Imported ${notesAndBoards(n, 0)}`, importSummary(result), binThem, restoreThem);
   }
 
   //: What to send, `{files, exclude}`, or null when the preview was closed. A loose file's row is read here, from its
@@ -1427,5 +1442,5 @@
     list.replaceChildren(...entries.map(settingsHistoryRow));
   }
 
-  Object.assign(window, { renderPrivacyRange, renderPrivacyReceipt, renderStorageBreakdown, renderBackups, renderBackupRetention, backupNow, importDirectory, undoImport, importMarkdown, importDocument, renderSettingsClear, settingsClearDone, settingsPrefsSeen, settingsHistoryBigKept, renderSettingsHistory });
+  Object.assign(window, { renderPrivacyRange, renderPrivacyReceipt, renderStorageBreakdown, renderBackups, renderBackupRetention, backupNow, importDirectory, undoImport, undoKept, importMarkdown, importDocument, renderSettingsClear, settingsClearDone, settingsPrefsSeen, settingsHistoryBigKept, renderSettingsHistory });
 })();
