@@ -265,6 +265,28 @@
     return wrap;
   }
   const DOC_GRIP_DRAG_PX = 4;
+  //: **Only the space the words above leave** (L-documents-10901): the column handles stand over the
+  //: header, and over the sentence straight above it when nothing parts the two.
+  function docTableRoom(view, first) {
+    let above = first.row === 0 ? view.contentDOM.querySelector(".cm-line.cm-md-table-head") : null;
+    const headTop = above?.getBoundingClientRect().top;
+    do above = above?.previousElementSibling;
+    while (above?.classList.contains("cm-line") && !above.textContent.trim());
+    let words = above;
+    if (above?.classList.contains("cm-line")) {
+      words = document.createRange();
+      words.selectNodeContents(above);
+    }
+    return words ? Math.floor(headTop - words.getBoundingClientRect().bottom) : 16;
+  }
+
+  //: Under 8px of room the column handle is a strip along the inside of the header's top instead.
+  function docTableColBand(geo, band) {
+    const inside = geo.room < 8;
+    const high = inside ? 6 : Math.min(band, geo.room);
+    return { inside, high, top: inside ? geo.box.top : geo.box.top - high };
+  }
+
   function docTableGripsPlugin(CM) {
     if (docViewState.tableGrips) return docViewState.tableGrips;
     const { ViewPlugin } = CM.view;
@@ -337,6 +359,7 @@
           const right = Math.max(...rows.map((r) => r.x + r.w));
           const last = rows[rows.length - 1];
           return {
+            room: docTableRoom(view, rows[0]),
             from: table.from,
             delim: table.delim,
             columns: table.columns,
@@ -348,7 +371,7 @@
         }
 
         write(geo) {
-          const signature = geo ? JSON.stringify([geo.from, geo.rows, geo.cols, geo.limit]) : "";
+          const signature = geo ? JSON.stringify([geo.from, geo.rows, geo.cols, geo.limit, geo.room]) : "";
           if (this.press && this.press.drag) return;
           if (signature === this.sig) return;
           this.sig = signature;
@@ -369,16 +392,15 @@
             this.layer.appendChild(el);
             return el;
           };
-          //: The hit areas are as high and as wide as the band the table's own
-          //: spacing leaves (16px above the header, what the content's left
-          //: padding allows beside the rows); the visible bar is drawn inside
-          //: them by the stylesheet.
+          //: Hit areas take the band the table's spacing leaves (16px above the header, the left
+          //: padding beside the rows); the stylesheet draws the visible bar inside them.
           const band = 16;
+          const { inside, high, top } = docTableColBand(geo, band);
           const side = Math.max(8, Math.min(band, geo.box.left));
           const lastCol = geo.cols[geo.cols.length - 1];
           geo.cols.forEach((c) => {
             const shorten = c === lastCol ? band + 2 : 0;
-            put("doc-table-grip doc-table-grip-col", "col", c.col, { x: c.x, y: geo.box.top - band, w: Math.max(8, c.w - shorten), h: band },
+            put(`doc-table-grip doc-table-grip-col${inside ? " is-inside" : ""}`, "col", c.col, { x: c.x, y: top, w: Math.max(8, c.w - shorten), h: high },
               `Column ${c.col + 1}: click to select, drag to move, right-click for more`);
           });
           geo.rows.forEach((r) => {
@@ -386,7 +408,7 @@
               `${r.row === 0 ? "Header row" : `Row ${r.row - geo.delim}`}: click to select, drag to move, right-click for more`);
           });
           const addCol = put("doc-table-add doc-table-add-col", "add-col", 0,
-            { x: lastCol.x + lastCol.w - band, y: geo.box.top - band, w: band, h: band }, "Add a column at the end");
+            { x: lastCol.x + lastCol.w - band, y: geo.box.top - (inside ? 0 : high), w: band, h: inside ? band : high }, "Add a column at the end");
           const addRow = put("doc-table-add doc-table-add-row", "add-row", 0,
             { x: geo.box.left, y: geo.box.bottom, w: band, h: band }, "Add a row at the end");
           this.layer.appendChild(this.line);

@@ -14,6 +14,12 @@ below). Versioning is `0.x` while the app stabilises.
 - Speed: going back to the Library or to Notes draws only what is on the screen first (press to picture at 4x CPU, 3,000 notes: Library 104 ms from 128 to 144, Notes 112 from 128) (L-general-1107).
 - Screensavers: Lanterns, Cave, Isles, Balloons and Library have their pictures in the picker at every hour of the day.
 - Speed: a screensaver or an animated background comes up without holding the app, same pictures: the longest hold at 4x CPU is 119 ms on Notebook constellation (544 before), 146 on Night hill (288), 120 on Dusk hills (289) (L-general-6801).
+- A Word file with tracked changes keeps its pictures when imported.
+- Documents, Live view: Up from the first line, Ctrl+A and Backspace stop at the words; properties no longer open as raw front matter.
+- A table's column handles no longer stand over the sentence straight above it.
+- A notice that stays up (Can't reach Tessellate) keeps off the toolbar of the page in front, so a phone can still export.
+- A bracket of several sources, `[@a; @b]` (Pandoc), is read as one citation, on the page and in the file.
+- The word suggestion list closes when the caret leaves it (a click, arrows, Home, moving between table cells).
 - Word files with tracked changes keep their code blocks, with the language and the indents, when they are brought in.
 - Fixed: pressing "Add a note" for the next note while the last one was still saving opened a card that the finishing save then closed.
 - Timeline search: the list starts at its first match (it kept its old place, so the newest matches could sit above the edge), and an emptied box goes back to today.

@@ -423,7 +423,7 @@ function docCmExtensions(CM) {
     //: under a misspelling is not a rendering of the markdown, it is the
     //: checker saying something, and switching to Source to see the raw text
     //: is not a reason to stop being told.
-    docCmParts.live.of(docView === "live" ? docLiveExtensions(CM) : []),
+    docCmParts.live.of(docView === "live" ? [docLiveExtensions.properties(CM), docLiveExtensions(CM)] : []),
     CM.state.Prec.high(docFindingsPlugin(CM)),
     //: Whole-line copy and cut with an empty selection (INBOX 652).
     CM.state.Prec.high(docLineClipboardExtension(CM)),
