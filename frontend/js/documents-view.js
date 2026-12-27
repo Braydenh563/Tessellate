@@ -117,7 +117,7 @@ docViewState.tableFilter = {
   async ask(context) {
     const column = (context.table.rows[0].cells[context.cell.col] || "").trim() || `column ${this.letters(context.cell.col)}`;
     const was = this.of(context.table);
-    const needle = await promptDialog(`Show rows where ${column} contains`, was ? was.needle : "", { confirmLabel: "Filter" });
+    const needle = await promptDialog(`Show rows where ${column} contains`, was ? was.needle : "", { confirmLabel: "Filter", leave: null });
     if (needle !== null && needle !== undefined) {
       this.set(context.surface.view, context.table, { col: context.cell.col, needle: needle.trim() });
     }

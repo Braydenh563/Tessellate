@@ -48,7 +48,7 @@
     const { value, selectionEnd: pos } = docSurface();
     const answer = await promptDialog("Caption", "", {
       confirmLabel: "Insert",
-      segment: { value: captionKind(value, pos), options: ["Figure", "Table"].map((one) => ({ value: one, label: one })) },
+      segment: { value: captionKind(value, pos), options: ["Figure", "Table"].map((one) => ({ value: one, label: one })) }, leave: null,
     });
     if (!answer || answer.text === null) return;
     const taken = [...Refs.scan(value).ids.keys()];

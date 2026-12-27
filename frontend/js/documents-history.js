@@ -650,7 +650,7 @@
   }
 
   async function docNameVersion(entry) {
-    const next = await promptDialog(entry.name ? "Rename this version" : "Name this version", entry.name || "");
+    const next = await promptDialog(entry.name ? "Rename this version" : "Name this version", entry.name || "", { leave: null });
     if (next === null || next === undefined) return;
     await docSetVersionName(entry, next);
   }

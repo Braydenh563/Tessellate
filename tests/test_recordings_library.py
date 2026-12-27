@@ -64,7 +64,7 @@ def test_a_recording_is_a_card_with_a_playhead_and_the_time():
 
 
 def test_marks_at_the_playhead_with_a_comment_link_into_the_transcript():
-    add = JS.split("async function addRecordingMark(li) {")[1].split("\n}\n")[0]
+    add = JS.split("async function addRecordingMark(li, kept = null) {")[1].split("\n}\n")[0]
     assert "audio.currentTime * 1000" in add and "promptDialog(" in add and "pushUndo(" in add
     #: One mark at a time (two windows): never the list the page holds.
     assert "const mark = { at, note: note.trim() };" in add and "saveRecordingMark(li, { mark })" in add

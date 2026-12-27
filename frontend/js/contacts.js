@@ -164,7 +164,7 @@
     mark.setAttribute("aria-hidden", "true");
     const who = cell("contacts-row-who", cell("contacts-row-name", c.name));
     const also = c.also_called?.length ? `Also called ${c.also_called.join(", ")}` : "";
-    const about = [also, c.description || (c.locked ? "Unlock to read it" : "")].filter(Boolean).join(" · ");
+    const about = [also, c.description?.trim().replace(/\s*\n\s*/g, " · ") || (c.locked ? "Unlock to read it" : "")].filter(Boolean).join(" · ");
     //: Every row is a name over one line, in the order it is missed: when you last spoke, who they are, how to reach them.
     const says = [contactSortSays(c), c.interactions ? `Last contact ${contactWhen(c.last_at)}` : "", c.company, about, c.first_detail?.value].filter(Boolean).join(" · ");
     if (says) who.append(cell("muted contacts-row-sub", says));

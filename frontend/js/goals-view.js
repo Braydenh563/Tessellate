@@ -15,6 +15,7 @@
     "": ["ph-target", "No goals or lists yet", "A goal has steps you tick off and a progress bar; a list is for shopping, packing or anything you cross off."],
     goal: ["ph-target", "No goals yet", "Add one, then break it into steps."],
     list: ["ph-list-checks", "No lists yet", "Add one, then add its lines."],
+    finished: ["ph-flag-checkered", "Nothing open", "What you finished is kept: choose it in the list of what to show."],
     done: ["ph-flag-checkered", "Nothing finished yet", "A goal you finish is kept here."],
   };
 
@@ -107,7 +108,7 @@
           if (title && title.trim() && title !== goal.title) await change(() => send(`/${goal.id}`, "PATCH", { title }), "rename that");
         } },
         ...(goal.kind === "goal" ? [{ label: "ph:calendar-blank Target day", title: "Pick a day or type one, like next Friday", run: async () => {
-          const target = await promptDialog("Target day", goal.target_date, { type: "date" });
+          const target = await promptDialog("Target day", goal.target_date, { type: "date", leave: null });
           if (target !== null && target !== undefined) await change(() => send(`/${goal.id}`, "PATCH", { target_date: target.trim() }), "set that day");
         } }] : []),
         ...(goal.kind === "goal" ? [settingMenu(goal, "term", "ph:flag Term", "Short, medium, long or someday", TERMS, "No term")] : []),
@@ -488,7 +489,7 @@
     list.replaceChildren(...reply.goals.map(goalCard));
     if (spot) refocus(list, spot);
     revealNewItem(list);
-    if (!reply.goals.length) list.appendChild(emptyState(finished ? "done" : goalsView.kind));
+    if (!reply.goals.length) list.appendChild(emptyState(finished ? "done" : goalsView.kind || (reply.finished ? "finished" : "")));
     const counts = reply.counts || {};
     for (const option of $("goals-show").options) {
       const count = option.value === "goal" || option.value === "list" ? counts[option.value] : option.value === "" ? (counts.goal || 0) + (counts.list || 0) : 0;

@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Cancel and Escape change nothing in about twenty dialogs where they used to clear what was there: a recording mark's comment, a goal's target day, a version's name, a note type's fields, a link's properties, a picture's description, and tags and labels on boards and diagrams. A mark typed while the app is out of reach is asked for again with its words, and Goals no longer says there are none when they are all finished.
 - Editing a contact or a bookmark saves only what you changed: a page's own title, a phone number or a tag added meanwhile by Chat or another window stays, and words changed in both places are asked about. Undo puts back only your change, and an open contact's page follows it.
 - Saving from the writing room no longer writes over a note that was edited meanwhile: it asks, and shows both. Save as note has an Undo that puts the words back on the desk, words typed while it saves stay, and a double press files one note.
 - Files: "files nothing uses" no longer counts a picture shown in another space, in a document in the bin, in a long older version, or in a contact's, link's or reminder's words, and it waits while a private chat is locked. Before, each of these was deleted. A note moved to another space takes its pictures with it.

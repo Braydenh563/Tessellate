@@ -253,7 +253,7 @@
       }
       const from = await pickSpeaker(segments, "Rename which speaker?");
       if (!from) return;
-      const typed = await promptDialog(`New name for ${from}`, from, { confirmLabel: "Rename", leave: null, note: "Leave it blank to take the name off." });
+      const typed = await promptDialog(`New name for ${from}`, from, { confirmLabel: "Save", leave: null, note: "Leave it blank to take the name off." });
       const to = typed?.trim();
       if (to === undefined || to === from) return;
       const kept = await apiJson(`/recordings/${rec.id}/speakers`, { method: "PUT", body: JSON.stringify({ from_name: from, to_name: to }) });
@@ -299,7 +299,7 @@
   }
 
   async function renameRecording(rec) {
-    const title = await promptDialog("Name this recording", rec.title || "", { confirmLabel: "Rename", required: true });
+    const title = await promptDialog("Name this recording", rec.title || "", { confirmLabel: "Rename", required: true, leave: null });
     if (title === null || title === undefined || title.trim() === (rec.title || "")) return;
     const before = rec.title || "";
     const put = (value) => apiJson(`/recordings/${rec.id}`, { method: "PATCH", body: JSON.stringify({ title: value }) }).then(renderRecordings);

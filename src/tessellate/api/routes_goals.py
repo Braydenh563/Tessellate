@@ -98,7 +98,7 @@ def list_goals(
     limit: int = Query(default=goals.MAX_GOALS, ge=1, le=goals.MAX_GOALS),
     session: Session = Depends(get_session),
 ) -> dict:
-    """`{goals, counts}`: each with its items and `progress` (`total`, `done`, `percent`), newest `limit` first."""
+    """`{goals, counts, finished}`: each with its items and `progress` (`total`, `done`, `percent`), newest `limit` first."""
     body = goals.page(session, kind, state, limit, term)
     session.commit()  # a repeating list that rolled over is saved
     for goal in body["goals"]:

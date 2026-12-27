@@ -871,7 +871,7 @@
     } }) }] : []), sub("Kind", SEQ_BLOCKS.map((b) => [b, b]), n.kw, (kw) => ((n.kw = kw), say(`Block is now a ${kw}.`))));
     else if (n.type === "d") items.push(sub("Word", [["else", "else"], ["and", "and"], ["option", "option"]], n.kw, (kw) => ((n.kw = kw), say(`Divider is now ${kw}.`))));
     else if (n.type === "a") items.push({ label: "ph:selection Box…", group: "edit", run: async () => {
-      const text = await promptDialog(`Box around ${n.label} (the words on its edge; blank takes it out)`, n.box || "", { confirmLabel: "Save" });
+      const text = await promptDialog(`Box around ${n.label} (the words on its edge; blank takes it out)`, n.box || "", { confirmLabel: "Save", leave: null });
       if (text == null) return;
       if (text.trim()) n.box = text.trim();
       else delete n.box;

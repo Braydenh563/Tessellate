@@ -967,7 +967,7 @@
   }
 
   async function wbLibTags(entry) {
-    const tags = await promptDialog("Tags, separated by commas", (entry.tags || []).join(", "), { confirmLabel: "Save" });
+    const tags = await promptDialog("Tags, separated by commas", (entry.tags || []).join(", "), { confirmLabel: "Save", leave: null });
     if (tags === null || tags === undefined) return;
     const nextTags = String(tags).split(",").map((t) => t.trim()).filter(Boolean);
     const put = (list) => async () => {

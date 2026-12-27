@@ -154,9 +154,10 @@ def targeted(session: Session) -> list[tuple[Goal, dict, date]]:
 
 
 def page(session: Session, kind: str | None = None, state: str = "open", limit: int = MAX_GOALS, term: str | None = None) -> dict:
-    """`{goals, counts}`: every goal or list of a `kind` (both when None) and `term` ("none" for no term), `open`,
+    """`{goals, counts, finished}`: every goal or list of a `kind` (both when None) and `term` ("none" for no term), `open`,
     `done` (achieved) or `all`, newest first, each with its items and progress. `counts` is per kind over the open
-    ones. A repeating list whose period has ended rolls over first (L-chat-303), so the caller commits."""
+    ones, `finished` how many
+    are achieved. A repeating list whose period has ended rolls over first (L-chat-303), so the caller commits."""
     goal_repeat.roll(session)
     query = select(Goal).order_by(Goal.id.desc()).limit(min(limit, MAX_GOALS))
     if kind:
@@ -175,9 +176,14 @@ def page(session: Session, kind: str | None = None, state: str = "open", limit: 
     counts = dict.fromkeys(KINDS, 0)
     for k, n in session.execute(select(Goal.kind, func.count(Goal.id)).where(Goal.done_at.is_(None)).group_by(Goal.kind)):
         counts[k] = n
+    finished = session.scalar(select(func.count(Goal.id)).where(Goal.done_at.is_not(None))) or 0
     noted = goal_notes.by_goal(session, list(by_goal))
     linked = goal_links.by_goal(session, list(by_goal), noted)
-    return {"goals": [{**shape(row, by_goal[row.id]), "notes": noted.get(row.id, []), "linked": linked.get(row.id, [])} for row in rows], "counts": counts}
+    shown = [
+        {**shape(row, by_goal[row.id]), "notes": noted.get(row.id, []), "linked": linked.get(row.id, [])}
+        for row in rows
+    ]
+    return {"goals": shown, "counts": counts, "finished": finished}
 
 
 #: `create`'s space when the caller names none: the one the request is in.

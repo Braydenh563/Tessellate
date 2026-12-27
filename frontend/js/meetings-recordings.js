@@ -568,33 +568,38 @@
   }
 
   //: M or the pin: a mark at the playhead, with a comment if one is typed.
-  async function addRecordingMark(li) {
+  //: A mark the server did not take is asked about again with its words and the reason (`kept`), never lost.
+  async function addRecordingMark(li, kept = null) {
     const { rec, audio } = li.recording;
-    const at = Math.round(audio.currentTime * 1000);
-    const note = await promptDialog(`Comment on the mark at ${meetingClockText(at)} (optional)`, "", { confirmLabel: "Add the mark" });
-    if (note === null || note === undefined) return;
-    //: A second mark at one moment gives it the new comment; Undo puts the first one back.
+    const at = kept?.at ?? Math.round(audio.currentTime * 1000);
+    //: One mark at a moment: pressed again there, its own comment is shown to change.
     const there = (rec.marks || []).find((m) => m.at === at);
-    const back = there ? { mark: { ...there } } : { unmark: at };
+    if (there) return editRecordingMark(li, there);
+    const note = await promptDialog(`Comment on the mark at ${meetingClockText(at)} (optional)`, kept?.note || "", {
+      confirmLabel: "Add the mark",
+      leave: null,
+      note: kept?.why,
+    });
+    if (note === null || note === undefined) return;
     const mark = { at, note: note.trim() };
     try {
       await saveRecordingMark(li, { mark });
       kit.recordingOpen(li);
     } catch (error) {
-      return toast(error.message || voiceLine("failed", "add that mark"), true);
+      return addRecordingMark(li, { ...mark, why: error.message || voiceLine("failed", "add that mark") });
     }
-    pushUndo("Added a mark", () => saveRecordingMark(li, back), () => saveRecordingMark(li, { mark }));
+    pushUndo("Added a mark", () => saveRecordingMark(li, { unmark: at }), () => saveRecordingMark(li, { mark }));
   }
 
-  async function editRecordingMark(li, { at, note: old }) {
-    const typed = await promptDialog(`Comment on the mark at ${meetingClockText(at)}`, old, { confirmLabel: "Save" });
+  async function editRecordingMark(li, { at, note: old }, kept = null) {
+    const typed = await promptDialog(`Comment on the mark at ${meetingClockText(at)}`, kept?.note ?? old, { confirmLabel: "Save", leave: null, note: kept?.why });
     const note = typed?.trim();
     if (note === undefined || note === old) return;
     const put = (words) => saveRecordingMark(li, { mark: { at, note: words } });
     try {
       await put(note);
     } catch (error) {
-      return toast(error.message || voiceLine("failed", "change that mark"), true);
+      return editRecordingMark(li, { at, note: old }, { note, why: error.message || voiceLine("failed", "change that mark") });
     }
     pushUndo("Changed a mark", () => put(old), () => put(note));
   }
