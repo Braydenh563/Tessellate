@@ -100,3 +100,12 @@ def test_a_preview_row_counts_the_headings_of_the_whole_text_outside_code_fences
     assert row["heading_count"] == 3
     whole = next(r for r in client.get("/entries").json() if r["id"] == made["id"])
     assert whole["heading_count"] is None
+
+
+def test_a_note_a_card_can_hold_is_not_cut(client):
+    """`whole_upto` (L-general-6362): a card that had room for the rest read it at once and changed height."""
+    short = client.post("/entries", json={"content": "word " * 100}).json()["id"]
+    long = client.post("/entries", json={"content": "word " * 400}).json()["id"]
+    rows = {r["id"]: r for r in client.get("/entries?preview=300&whole_upto=1200").json()}
+    assert rows[short]["content_truncated"] is False and len(rows[short]["content"]) > 300
+    assert rows[long]["content_truncated"] is True and len(rows[long]["content"]) <= 300

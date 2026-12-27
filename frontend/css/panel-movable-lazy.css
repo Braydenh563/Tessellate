@@ -260,9 +260,9 @@ dialog[data-panel-moved]::backdrop {
   transition: none;
 }
 
-/* Minimise (INBOX 1475): the hidden panel keeps its state; the pills sit in a
-   row above the composer at the content's bottom left (`panelMinPlace` writes
-   the left and bottom with the CSSOM). A dark raised pill, a hairline border,
+/* Minimise (INBOX 1475): the hidden panel keeps its state; the pills sit in
+   the status bar, and float over the page only when there is no bar
+   (`panelMinPlace` writes the left and bottom with the CSSOM). A raised pill, a hairline border,
    the panel's glyph, its name and a small x. */
 [data-panel-min] {
   visibility: hidden;
@@ -296,7 +296,7 @@ dialog[data-panel-moved]::backdrop {
   padding: 0 var(--space-2) 0 var(--space-5);
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
-  background: var(--card);
+  background: var(--modal-bg);
   color: var(--ink);
   box-shadow: var(--shadow-md);
   pointer-events: auto;
@@ -314,6 +314,34 @@ dialog[data-panel-moved]::backdrop {
   color: inherit;
   font: inherit;
   cursor: pointer;
+}
+#status-bar #panel-min-tray {
+  position: static;
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  min-width: 0;
+  padding: 0;
+}
+#status-bar #panel-min-tray:empty {
+  display: none;
+}
+#status-bar .minimised-pill {
+  min-width: 0;
+  min-height: 0;
+  height: var(--status-h);
+  padding: 0 0 0 var(--space-4);
+  background: transparent;
+  box-shadow: none;
+}
+#status-bar .minimised-pill button {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+#status-bar .minimised-pill .minimised-pill-x {
+  flex: none;
+  width: var(--status-h);
 }
 .minimised-pill-open span {
   max-width: 14rem;

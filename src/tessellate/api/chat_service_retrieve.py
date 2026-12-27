@@ -12,7 +12,7 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from tessellate.ai import attached_ask, composer, composer_ask, composer_digest_sentences, glossary, list_pool, note_rank, note_recency
-from tessellate.ai import composer_intent, composer_links
+from tessellate.ai import composer_intent, composer_links, done_jobs
 from tessellate.ai import (
     intent,
     notebook_stats,
@@ -26,8 +26,28 @@ from tessellate.search import search_manager
 from tessellate.repo import memberships
 from tessellate.api.chat_attach import _MEDIA_REF, _files_on, _note_dates, _time_words
 from tessellate.api.chat_request import ChatRequest
-from tessellate.api.chat_pool import _Found, _NoteCtx, _composer_reads, _document_row, _glossary, _holds_read_text, _in_window, _keep_window, _note_content, _records_beside, _slips_put_right, _whole_pool, _widened, _with_each_side, _with_holders, _with_neighbours, _with_records
-from tessellate.api import chat_pinned, chat_turn
+from tessellate.api.chat_pool import (
+    _as_unit,
+    _Found,
+    _NoteCtx,
+    _composer_reads,
+    _document_row,
+    _glossary,
+    _units,
+    _holds_read_text,
+    _in_window,
+    _keep_window,
+    _note_content,
+    _records_beside,
+    _slips_put_right,
+    _whole_pool,
+    _widened,
+    _with_each_side,
+    _with_holders,
+    _with_neighbours,
+    _with_records,
+)
+from tessellate.api import chat_pinned, chat_table_gate, chat_turn
 from tessellate.api.chat_turn import _meaning_loading, _social_line
 
 
@@ -134,7 +154,10 @@ def _counted(session: Session, question: str):
     said = stats_say.for_chat(question, session, user_now(config), week_first_day(config), by_name=bool(composer_lists.counted_things(question)))
     #: The ask box says a figure from the notebook's tables where it can, so the model is handed that sentence too.
     tabled = query_answer.answer(question, session, user_now(config).replace(tzinfo=None)) if said else None
-    return replace(said, text=tabled.plain) if isinstance(tabled, query_answer.Said) and tabled.plan.agg in query_answer.FIGURES and tabled.value else said
+    if not isinstance(tabled, query_answer.Said) or tabled.plan.agg not in query_answer.FIGURES or not tabled.value:
+        return said
+    #: A count its own reader says better ("2 boards and 1 mind map") is that reader's here as well.
+    return said if chat_table_gate.left_to_the_composer(tabled, question) else replace(said, text=tabled.plain)
 
 
 def _activity(session: Session, question: str):
@@ -161,6 +184,8 @@ def _computed_answer(session: Session, question: str, detected: str, as_of, atta
     #: is never read as a question about what was done.
     if detected == intent.SMALLTALK and _social_line(question):
         return detected, None
+    #: Counted by the notes' unit code where only that is written (L-chat-3670); the question itself is unchanged.
+    question = _as_unit(session, question)
     stats = (_runs(session, question) or _counted(session, question) or _activity(session, question)) if as_of is None and not attached else None
     if stats is not None:
         return intent.NOTES, stats
@@ -192,7 +217,9 @@ def _search_notes(session: Session, question: str, found: _Found, attached: list
     #: A long message is searched for on its asking sentences, as the composer reads it (decision 75).
     question = composer_intent.without_event_window(_slips_put_right(composer.focus(question)))
     hit = search_manager.retrieve_detailed(
-        session, glossary.expand(question, _glossary(session)), deps.get_embeddings(), limit=search_manager.widened_limit(widen),
+        #: A subject word reaches the notes that name it by unit code only ("accounting", ACC2100; L-chat-741).
+        session, glossary.expand_units(glossary.expand(question, _glossary(session)), _units()),
+        deps.get_embeddings(), limit=search_manager.widened_limit(widen),
         locale=locale, unscoped=widen > 0,
     )
     #: "The latest notes about running", "my last 2 notes": the notes the
@@ -276,13 +303,16 @@ def _local_day(when, zone) -> str:  # noqa: ANN001
 
 def _context_note(ctx: _NoteCtx, entry) -> dict:  # noqa: ANN001
     found, as_of = ctx.found, ctx.as_of
-    content = _note_content(ctx, entry)
+    #: A job in it that is done says so, to the composer and the model alike (L-general-8403).
+    finished = ctx.marked.quotes(entry.id, entry.content or "") if ctx.marked and as_of is None else []
+    content = done_jobs.said(_note_content(ctx, entry), finished)
     return {
         # id lets agent-mode tool calls target these notes; the plain librarian
         # prompt simply ignores it.
         "id": entry.id,
         "content": content,
         "draft": bool(entry.is_draft),
+        "finished": finished,
         #: How many pictures the note holds: the prompt says so, because the
         #: answer shows them beside this note's citation (INBOX 502).
         "pictures": len(set(_MEDIA_REF.findall(entry.content or ""))),
@@ -356,6 +386,7 @@ def _context_notes(session: Session, found: _Found, attached: list, attached_doc
         manager.bulk_category_names(session, found.entries),
         memberships.also_in_bulk(session, found.entries),
         pinned_ids=pinned_ids,
+        marked=done_jobs.Marked(session),
     )
     notes = [_context_note(ctx, entry) for entry in found.entries]
     #: Listed newest first for "my last note": said on the first, which a small
@@ -384,7 +415,7 @@ def _retrieve_ranked(session: Session, question: str, found: "_Found", attached:
     #: names, then the one that defines it, then the rest as retrieved.
     if as_of is None and found.mode != "recent":
         found.entries = note_rank.lead(found.entries, question)
-    stray = composed and composer_links.strays(question, found.entries, found.connected_ids)
+    stray = composed and composer_links.strays(question, found.entries, found.connected_ids, lambda e: manager.category_name_for(session, e))
     found.entries = [e for e in found.entries if e.id not in stray] if stray else found.entries
     #: A chat opened inside an open private space reads its sealed notes too (INBOX 1727).
     if intent.needs_retrieval(found.detected) and found.stats is None:

@@ -601,9 +601,10 @@
   //: own word with the day. Each is a learned row, so the undo is its Delete.
   function citationVerdictRow(source, content) {
     if (source.cited === false) return null; //: a note shown beside the writing (capture-close.js): no answer's line to judge
+    const text = String(content || "");
     const parts = (source.parts || []).length
       ? source.parts
-      : [{ note_id: source.noteId, source: String(content || "").slice(source.start, source.end), start: source.start, end: source.end }];
+      : [{ note_id: source.noteId, source: text.slice(textPlace(text, source.start), textPlace(text, source.end)), start: source.start, end: source.end }];
     const usable = parts.filter((part) => Number.isInteger(part.note_id) && Number.isInteger(part.start) && part.end > part.start && part.source);
     if (!usable.length || usable.length !== parts.length) return null;
     const send = async (_line, verdict) => {
@@ -625,7 +626,7 @@
       return { kind };
     };
     return insightLine({}, "Is this line right?", (row, verdict) => {
-      row.textContent = verdict === "confirmed" ? "Pinned as true." : "Marked wrong.";
+      row.textContent = verdict === "confirm" ? "Pinned as true." : "Marked wrong.";
     }, "muted citation-peek-verdicts", send);
   }
 
@@ -767,9 +768,7 @@
       holder.appendChild(
         //: Said in the answer already (the owner, 2026-10-11: say it once):
         //: the row only asks whether it is right.
-        insightLine(insight, insight.in_answer ? (insight.rule === "drift" ? "Is that open plan right?" : "Is that pattern right?") : `Pattern: ${insight.short}.`, (row, verdict, result) => {
-          row.textContent = verdict === "confirmed" ? `Confirmed: ${result.line}` : verdict === "done" ? "Marked done" : "Not right: it will not be shown again.";
-        }, "muted")
+        insightLine(insight, insight.in_answer ? (insight.rule === "drift" ? "Is that open plan right?" : "Is that pattern right?") : `Pattern: ${insight.short}.`, (row, verdict, result) => insightDone.answered(row, insight, verdict, result), "muted")
       );
     }
     if (open.length) $("ask-answer-foot")?.classList.remove("hidden");
@@ -974,6 +973,7 @@
     document.querySelector(".chat-half:last-child")?.classList.remove("hidden");
     $("chat-results").classList.remove("hidden");
     $("ask-idle")?.classList.add("hidden");
+    renderAnswerGrounding.clear($("chat-results"));
     $("ai-answer-grounding").replaceChildren();
     $("ai-answer-grounding").classList.add("hidden");
   }

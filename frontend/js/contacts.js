@@ -255,7 +255,7 @@
         },
       },
       { label: "ph:stack Move to space…", title: "Move this contact to another space", run: () => moveThingsToSpace("contact", [page.id], () => (contactClose?.(), renderContacts())) },
-      { label: "ph:trash Delete", title: "To the bin with its log; notes stay", danger: true, run: () => deleteContact(page) },
+      { label: "ph:trash Move to bin", title: "To the bin with its log; notes stay", danger: true, run: () => deleteContact(page) },
     ].filter(Boolean);
   }
 

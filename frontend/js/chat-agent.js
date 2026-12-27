@@ -301,28 +301,6 @@ function dropChatBubble(node) {
   node.cards?.remove();
   node.remove();
 }
-//: **The one Thinking fold** (INBOX 457), on every surface that shows
-//: reasoning; `tests/test_ui_recipes.py` holds it to this builder.
-function thinkingFold(open = true) {
-  const el = document.createElement("details");
-  el.className = "agent-step thinking-fold";
-  el.open = open;
-  const summary = document.createElement("summary");
-  summary.className = "fold-summary";
-  setLabel(summary, "ph:sparkle Thinking");
-  const body = document.createElement("div");
-  body.className = "thinking";
-  el.append(summary, body);
-  return el;
-}
-
-//: Reasoning as Markdown, data fences out, newest line in view (INBOX 489).
-function thinkingPaint(fold, raw) {
-  const body = fold.querySelector(".thinking");
-  if (!body.paint) body.paint = liveMarkdownRenderer(body, () => keepAtBottom(body));
-  body.paint(String(raw || "").replace(/<<<(?:end )?data[^<>]{0,40}>>>/g, ""));
-}
-
 //: **Each reply wears the face of the persona that answered it** (the
 //: owner, 2026-09-27: "should we update the assistant chat bubble app logos
 //: to the persona avatars used for those specific chat messages??"; decided

@@ -98,12 +98,12 @@ TABLE: list[tuple[str, str, Due | str]] = [
     ("T", "call Sam at 3 or 4 tomorrow", "3 or 4"),
     ("T", "call Sam at 3-4 tomorrow", "3-4"),
     ("T", "call Sam tomorrow at 3 or 4", "3 or 4"),
-    # 8: a week further on.
+    # 8: a week further on. A day of another year says its year (L-general-8501).
     ("T", "call Sam the monday after next", Due("2027-01-04 09:00", "Call Sam", day_only=True)),
     ("S", "call Sam the monday after next at 3pm", Due("2027-01-04 15:00", "Call Sam")),
     ("J", "call Sam the monday after next", Due("2027-02-08 09:00", "Call Sam", day_only=True)),
-    ("T", "call Sam friday after next", "1 January or Friday 8 January"),
-    ("T", "call Sam the weekend after next", "2 January or Saturday 9 January"),
+    ("T", "call Sam friday after next", "1 January 2027 or Friday 8 January 2027"),
+    ("T", "call Sam the weekend after next", "2 January 2027 or Saturday 9 January 2027"),
     # 9: a repeat with an end, or with days off.
     ("T", "take bins out weekly until march", Due("2026-12-23 09:00", "Take bins out", "FREQ=WEEKLY;UNTIL=20270228")),
     ("T", "take bins out every friday for 4 weeks", Due("2026-12-25 09:00", "Take bins out", "FREQ=WEEKLY;UNTIL=20270121")),
