@@ -51,6 +51,8 @@ ORDINALS = {word: n for n, word in enumerate(
 #: A place in a list, "the last" counted from its end.
 PLACES_IN_LIST = {**ORDINALS, "last": -1}
 #: "2026-03-02" within a text.
+#: A day of a month as typed: "3", "3rd".
+DAY_NUMBER = r"\d{1,2}(?:st|nd|rd|th)?"
 ISO_DATE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
 
 

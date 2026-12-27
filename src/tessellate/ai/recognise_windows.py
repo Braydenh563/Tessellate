@@ -19,7 +19,7 @@ from tessellate.ai.recognise_around import AROUND_RX, unit_around
 from tessellate.ai.recognise_years import nearest_year
 from tessellate.ai.recognise_holidays import CALENDAR_TOPICS, HOLIDAY_NAMES, HOLIDAYS, POINTED_HOLIDAY, country_of
 from tessellate.ai.recognise_holidays import holiday_day, holiday_said, region_subdiv, saved_holiday_region
-from tessellate.core.calendar_words import ISO_DATE, MONTH_ALT_LOWER, WEEKDAY_ALT_LOWER, WEEKDAY_NUMBERS
+from tessellate.core.calendar_words import DAY_NUMBER, ISO_DATE, MONTH_ALT_LOWER, WEEKDAY_ALT_LOWER, WEEKDAY_NUMBERS
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -231,11 +231,10 @@ _BETWEEN = rf"(?:(?:between|from) {_END_DAY}{_JOIN}{_END_DAY}|between \d{{1,2}}(
 #: 24 to 30 September", "between the 3rd and the 9th of May", "September 24 to
 #: 30". Single spaces only and the parts disjoint, so nothing backtracks over
 #: a run of spaces (CodeQL).
-_DAY_NO = r"\d{1,2}(?:st|nd|rd|th)?"
 _DAY_TO = r"(?: (?:to|through|until|till|and) (?:the )?|-|–)"
 _DAY_RUNS = (
-    rf"(?:(?:between|from) )?(?:the )?{_DAY_NO}{_DAY_TO}{_DAY_NO} (?:of )?{_MONTH_RE}{_YEAR_NAMED}",
-    rf"(?:(?:between|from) )?{_MONTH_RE} (?:the )?{_DAY_NO}{_DAY_TO}{_DAY_NO}{_YEAR_COMMA}",
+    rf"(?:(?:between|from) )?(?:the )?{DAY_NUMBER}{_DAY_TO}{DAY_NUMBER} (?:of )?{_MONTH_RE}{_YEAR_NAMED}",
+    rf"(?:(?:between|from) )?{_MONTH_RE} (?:the )?{DAY_NUMBER}{_DAY_TO}{DAY_NUMBER}{_YEAR_COMMA}",
 )
 _SINCE_PART = r"(?:the weekend|this morning|last night|the \d{1,2}(?:st|nd|rd|th))"
 _AMOUNT_RE = rf"(\d{{1,3}}|a couple of|a few|a|an|{NUMBER_WORD_PATTERN})"
@@ -666,8 +665,8 @@ def _end_of_range(side: str, a: date, tense: str | None, other: tuple | None = N
     return got
 
 
-_DAY_RUN_DAY_FIRST = lazy_compile(rf"(?:between )?(?:the )?({_DAY_NO}){_DAY_TO}({_DAY_NO}) (?:of )?{_MONTH_RE}(?: (\d{{4}}))?")
-_DAY_RUN_MONTH_FIRST = lazy_compile(rf"(?:between )?{_MONTH_RE} (?:the )?({_DAY_NO}){_DAY_TO}({_DAY_NO})(?:,? (\d{{4}}))?")
+_DAY_RUN_DAY_FIRST = lazy_compile(rf"(?:between )?(?:the )?({DAY_NUMBER}){_DAY_TO}({DAY_NUMBER}) (?:of )?{_MONTH_RE}(?: (\d{{4}}))?")
+_DAY_RUN_MONTH_FIRST = lazy_compile(rf"(?:between )?{_MONTH_RE} (?:the )?({DAY_NUMBER}){_DAY_TO}({DAY_NUMBER})(?:,? (\d{{4}}))?")
 
 
 def _span_day_run(text: str, a: date, tense: str | None) -> Any:

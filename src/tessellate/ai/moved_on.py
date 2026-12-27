@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import cite_marks, moved_line, realise, stance, study, supersede
 from tessellate.ai.recognise_units import rated_sums
 from tessellate.core import config, text_memo
-from tessellate.core.calendar_words import MONTH_ALT, MONTHS
+from tessellate.core.calendar_words import DAY_NUMBER, MONTH_ALT, MONTHS
 from tessellate.core.database import note_commit, notes_written_since
 from tessellate.core.sentence_end import LINE_MARK, SENTENCE_GAP
 from tessellate.repo import promises as rows
@@ -49,10 +49,9 @@ _TAKEN_BACK = re.compile(
 _REPRICED = re.compile(
     r"\b(?:now|(?:goes|go|went|gone|going) (?:up|down|from)|will (?:be|cost)|going to (?:be|cost)|(?:due|set|about) to (?:be|go|cost|rise|increase|drop|fall|change)|becom(?:es|ing|e)|became|raised|ris(?:es|en|ing|e)|rose|increas\w+|(?:up|down) to|drop(?:s|ped)?|reduced|cut to|chang(?:e|es|ed)|instead)\b", re.I)
 #: The month a figure is said for: "in May", "from next April", "starting on 1st March", "on January 1st", "next month".
-_NTH = r"\d{1,2}(?:st|nd|rd|th)?"
 STARTS = re.compile(
     rf"\b(?:(?:in|(?P<onward>from|starting|as of|with effect from)|(?P<on>on))\s+(?:(?:on|from|in|next|the)\s+)*"
-    rf"(?:(?:(?P<day>{_NTH})|start of|beginning of|end of)\s+(?:of\s+)?)?(?P<month>{MONTH_ALT})(?:\s+(?P<after>{_NTH}))?"
+    rf"(?:(?:(?P<day>{DAY_NUMBER})|start of|beginning of|end of)\s+(?:of\s+)?)?(?P<month>{MONTH_ALT})(?:\s+(?P<after>{DAY_NUMBER}))?"
     rf"|(?:(?P<from_next>from|starting)\s+)?next (?P<span>month|year))\b", re.I)
 _OFF = re.compile(r"\b(?:cancel(?:led|ed|s)|call(?:ed)? off|not happening|no longer happening|(?:is|are|'s) off(?= *(?:$|[,.;!]|now\b|after all\b))|fell through)", re.I)
 _RESTATED = re.compile(r"\b(?:now|no longer|chang(?:e|es|ed)|new)\b", re.I)
@@ -506,7 +505,7 @@ _COMING = re.compile(_SURE.pattern + r"|\b(?:(?:is|are) to|goes|putting|getting|
 _HAPPENED = re.compile(r"\b(?:went|gone|rose|risen|increased|raised|dropped|fell|became|changed|moved|was|has|have|had|now|charged)\b", re.I)
 _PARTS = re.compile(r"[;.!?]\s+|,\s+|\s+[-\u2013\u2014]\s+|[()]|\s+(?:and|but|because|so)\s+", re.I)
 #: A part that says only when: "From January", "starting on 1st March".
-_ONLY_WHEN = re.compile(rf"(?:(?:starting|from|on|and|next|the|{_NTH})\s*)*", re.I)
+_ONLY_WHEN = re.compile(rf"(?:(?:starting|from|on|and|next|the|{DAY_NUMBER})\s*)*", re.I)
 #: A change told as done is still ahead only when its start is near: "raised from January", written in December.
 _ANNOUNCED = 183
 #: No day is said of when it starts.
@@ -543,19 +542,29 @@ def _start_said(said: re.Match, written: date) -> date:
 def coming(fact: Fact, today: date) -> date | None:
     """The day a new figure starts when its own words say it is still to come (`SOMEDAY` when they name none):
     until then the old figure is the answer. None when it holds already."""
-    words = _own_words(fact)
-    written = fact.at.date()
-    told = _HAPPENED.search(words) and not _COMING.search(words)
+    words, written = _own_words(fact), fact.at.date()
+    start = _first_start(words, written)
+    if start is not None:
+        return None if start <= today or _is_past(words, start, written) else start
+    return SOMEDAY if _SURE.search(words) and (today - written).days <= _ANNOUNCED else None
+
+
+def _first_start(words: str, written: date) -> date | None:
+    """The day of the first words that name a start."""
+    ahead = bool(_COMING.search(words))
+    told = bool(_HAPPENED.search(words)) and not ahead
     for said in STARTS.finditer(words):
         onward = said["onward"] or said["from_next"]
         #: A month alone is a start only of what is coming; "from", a day or "next month" say one by themselves.
-        if not (_COMING.search(words) or ((onward or said["span"] or (said["on"] and (said["day"] or said["after"]))) and (not told or onward))):
-            continue
-        start = _start_said(said, written)
-        if start <= today or (told and (start - written).days > _ANNOUNCED):
-            return None
-        return start
-    return SOMEDAY if _SURE.search(words) and (today - written).days <= _ANNOUNCED else None
+        dated = said["on"] and (said["day"] or said["after"])
+        if ahead or onward or (not told and (said["span"] or dated)):
+            return _start_said(said, written)
+    return None
+
+
+def _is_past(words: str, start: date, written: date) -> bool:
+    """"Went up in March", written in February of the next year: told as done, and too far off to be an announcement."""
+    return bool(_HAPPENED.search(words)) and not _COMING.search(words) and (start - written).days > _ANNOUNCED
 
 
 @text_memo.lru(8192)

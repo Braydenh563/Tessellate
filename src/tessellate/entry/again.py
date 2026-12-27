@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from statistics import median, quantiles
 
-from tessellate.ai.recognise_windows import _DAY_NO
+from tessellate.core.calendar_words import DAY_NUMBER
 from tessellate.entry.manager_text import UNTITLED, display_title
 
 LEAST = 3
@@ -27,7 +27,7 @@ _DAY = r"(?:mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:rs|rsday)?|fri(?:day
 _YEAR = r"(?:,?\s+(?:19|20)\d\d)?"
 #: A date, however it is written, with a weekday before it. A month or a weekday alone is a word ("May", "Sunday run").
 _DATE = re.compile(
-    rf"\b(?:{_DAY},?\s+)?(?:\d{{4}}-\d\d(?:-\d\d)?|\d{{1,2}}[/.]\d{{1,2}}[/.]\d{{2,4}}|{_DAY_NO}\s+{_MONTH}\b{_YEAR}|{_MONTH}\s+(?:{_DAY_NO}|(?:19|20)\d\d)\b{_YEAR})(?!\w)",
+    rf"\b(?:{_DAY},?\s+)?(?:\d{{4}}-\d\d(?:-\d\d)?|\d{{1,2}}[/.]\d{{1,2}}[/.]\d{{2,4}}|{DAY_NUMBER}\s+{_MONTH}\b{_YEAR}|{_MONTH}\s+(?:{DAY_NUMBER}|(?:19|20)\d\d)\b{_YEAR})(?!\w)",
     re.IGNORECASE,
 )
 _LAST_DAY = re.compile(rf"(?<=\w)[\s,]+{_DAY}$", re.IGNORECASE)

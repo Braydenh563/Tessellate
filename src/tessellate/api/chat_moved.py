@@ -17,7 +17,7 @@ from tessellate.ai import cite_marks, grounding, moved_on, realise, study
 from tessellate.ai.tools._common import _visible
 from tessellate.api import library_offers, moved_out
 from tessellate.core import config
-from tessellate.core.calendar_words import day_said
+from tessellate.core.calendar_words import MONTH_ALT, day_said
 from tessellate.core.database import Entry
 from tessellate.repo import reminders as reminder_repo
 
@@ -96,7 +96,7 @@ _MIND = re.compile(r"(?:i(?:'ve| have)? )?changed my mind\b", re.I)
 
 
 #: "What is my new rent", "what will it be in January": the coming figure is the one asked for, so it leads.
-_ASKS_AHEAD = re.compile(r"\b(?:new|next|will|going to|in (?:january|february|march|april|may|june|july|august|september|october|november|december))\b", re.I)
+_ASKS_AHEAD = re.compile(rf"\b(?:new|next|will|going to|in (?:{MONTH_ALT}))\b", re.I)
 
 
 def _ahead(change: moved_on.Change, today: date, coming_first: bool = False) -> str:
