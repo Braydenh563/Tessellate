@@ -196,6 +196,8 @@ async function settings(out) {
   out.kept = await kept();
   out.seen = await seen();
   await page.click("#screensaver-reset");
+  //: The reset asks what to keep (`askReset`): everything stays ticked and goes.
+  await page.locator(".confirm-overlay").getByRole("button", { name: "Reset", exact: true }).click();
   await page.waitForSelector("#screensaver-preview .screensaver[data-kind='home']");
   out.reset = [await kept(), await seen()];
   await page.getByRole("button", { name: "Undo" }).last().click();
@@ -307,6 +309,7 @@ async function seen(out) {
     out.waits.push([typed, await page.inputValue('#screensaver-wait'), await page.evaluate(() => [...document.querySelectorAll('.toast, #toast')].some((t) => t.textContent.includes('1 to 60 minutes')))]);
   }
   await page.focus('#screensaver-reset'); await page.keyboard.press('Enter'); await wait(page, 500);
+  await page.locator('.confirm-overlay').getByRole('button', { name: 'Reset', exact: true }).click(); await wait(page, 500);
   out.focus = await page.evaluate(() => document.activeElement?.id);
   await browser.close();
 }
