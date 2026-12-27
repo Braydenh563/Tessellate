@@ -121,11 +121,12 @@
       for (const key of ["doc-edit-drafts", "doc-positions"]) {
         try {
           const all = prefs.json(key, {});
-          if (all && typeof all === "object" && String(id) in all) {
-            if (all[String(id)]?.sealed) holdDraft(`document:${id}`, ""); // its words are with the server
-            delete all[String(id)];
-            prefs.setJSON(key, all);
+          const gone = Object.keys(all && typeof all === "object" ? all : {}).filter((place) => place.split("~")[0] === String(id));
+          for (const place of gone) {
+            if (all[place]?.sealed) holdDraft(`document:${place}`, ""); // its words are with the server
+            delete all[place];
           }
+          if (gone.length) prefs.setJSON(key, all);
         } catch {
           /* storage blocked: nothing kept to forget */
         }

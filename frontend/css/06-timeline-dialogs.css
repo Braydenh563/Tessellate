@@ -736,6 +736,10 @@
   margin-right: var(--space-3);
   vertical-align: middle;
 }
+/* The head's word stands over the titles, past the marks' own column. */
+.timeline-sort[data-sort="title"] {
+  padding-inline-start: calc(var(--space-3) + var(--timeline-mark) + var(--space-3));
+}
 /* Which line of the note names this day, after its title. */
 .timeline-col-title > .timeline-row-snippet {
   margin-left: var(--space-3);
@@ -3485,6 +3489,14 @@ aside[data-resizable="1"] {
 }
 .timeline-daystrip-label .ph {
   color: var(--muted);
+}
+/* Quiet like the month beside it: filled and ringed, "Any year" read as the one control pressed in a row at rest. */
+.timeline-daystrip-head .select-shell > .select-opener:not(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: none;
+  box-shadow: none;
+}
+.timeline-daystrip-head .select-shell > .select-opener:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: var(--ghost-btn-bg);
 }
 /* The year menu (INBOX 842): a quiet select beside the month, in the head's
    own run, so the years take no row of their own. A strip is a bar, so it is the bar's select (07-whiteboard-misc.css). */

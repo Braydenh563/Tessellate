@@ -213,12 +213,13 @@
         return;
       }
       const turnIndex = turnNow();
+      const question = chatConv.turns[turnIndex]?.question;
       if (chatConv.id) {
         const chatId = chatConv.id;
         try {
           await apiJson(`/conversations/${chatConv.id}/turns/${turnIndex}/answer`, {
             method: "PUT",
-            body: JSON.stringify({ content: next }),
+            body: JSON.stringify({ content: next, question }),
           });
         } catch (error) {
           toast(error.message, true);
@@ -228,8 +229,8 @@
           "Edited an answer",
           `/conversations/${chatId}/turns/${turnIndex}/answer`,
           "PUT",
-          { content: current },
-          { content: next },
+          { content: current, question },
+          { content: next, question },
           () => (chatConv?.id === chatId ? openConversation(chatId) : null)
         );
       }

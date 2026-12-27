@@ -4226,8 +4226,6 @@ math .math-cancel {
 
 .cm-md-caption {
   display: block;
-  color: var(--muted);
-  font-size: var(--text-sm);
   margin-top: var(--space-1);
 }
 
