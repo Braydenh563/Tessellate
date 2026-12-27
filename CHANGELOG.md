@@ -11,6 +11,8 @@ below). Versioning is `0.x` while the app stabilises.
 - **Fixed: a note made private in v0.3.2 or before** left its words readable in the notebook file's change log. They are sealed the next time you unlock.
 - **Fixed: an answer cut off when the app or the connection went away** was lost, and the chat kept the question alone. The words are kept on this device and go into the chat when the app answers, and the line says that instead of "network error".
 - **Fixed: a card, drawing or text box put on a board while the app was away** was lost if the app had been restarted, or if you reloaded the page. It now waits through the password, sealed, and a full disk no longer throws it away.
+- **Fixed: an older Tessellate opened a much newer notebook with every note empty.** Where the newer version keeps the words under a name the older one does not know, it now says so and changes nothing. A backup from such a version is refused the same way, before it takes the notebook's place.
+- **Fixed: a question asked while the app was away** was gone once the app came back and you signed in. It is in the chat box now, ready to send.
 - **Fixed: a note saved while the disk is full or the notebook is busy** went nowhere until Save was pressed again. It now waits on this device, says what it waits for, and goes in by itself, as it already did with the app away.
 - **Fixed: two copies of the app on one notebook folder** could both save the same note at the same moment, and one save covered the other. The later one is now told, as between two windows.
 - An empty backup's message says what can leave one like it, and to choose another.
@@ -73,9 +75,6 @@ below). Versioning is `0.x` while the app stabilises.
 - A note that is only a list of groceries ("Milk, eggs, bread") is offered Shopping, not Cooking
 - On a phone an open note shows what it is joined to under its text; pressing one opens it, and Back returns. A note with no title says its first words once.
 - The note editor says "Needs a category" as its card does, with the same offers first in its menu; a joined note's name is cut at a word.
-- **Fixed: a notebook from an old release opens whole.** One from v0.1.0 answered an error for every list of notes; one from v0.3.2 to v0.7.0 had each note in the word index twice; a first start that ended while the search index was filling left old notes out of search for good. Notebooks already left so are mended by the next start.
-- **Fixed: a note made private in v0.3.2 or before** left its words readable in the notebook file's change log. They are sealed the next time you unlock.
-- A small file of the app's own that a crash or a disk left torn (its opening settings, an undo record, a saved key) no longer stops a setting from being saved or answers a bare error.
 - Chat: "summarise everything tagged running" (or a category) covers every one of those notes, under the tag's own name, the note that defines the subject first.
 - Chat: "when are the swimming lessons?" keeps the hour ("Wednesdays at 5pm"); it said only the day. "What is X linked to" names every link when there are more than three.
 - Chat: "which board has the most cards", "list my files" and "my tags, most used first" are answered from the notebook's own rows; "got anything interesting for me?" is a question again, not a job said done.

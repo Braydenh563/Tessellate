@@ -1,10 +1,11 @@
 // Bad days with the page open, on a real server: the half of scripts/bad_days.py that needs a browser.
 //
-//   node scripts/bad_days_browser.js [server_gone|answer_cut|board|two_windows|asleep|disk_full|held_database] ...
+//   node scripts/bad_days_browser.js [server_gone|answer_cut|asked_while_gone|board|two_windows|asleep|disk_full|held_database] ...
 //
 //   server_gone  the server is killed while words are typed into Capture, a note's edit form and a document,
 //                stays away for GONE seconds (default 60), and is started again on the same folder;
 //   answer_cut   the model, the connection and then the app itself go away in the middle of an answer;
+//   asked_while_gone  a question is sent when the app is already gone, and the app comes back;
 //   board        two windows write on one board, and the app goes away and comes back while one of them goes on;
 //   two_windows  two windows and a phone change one note and one document at the same moment;
 //   asleep       the computer sleeps for nine hours with a half-typed note open, and wakes on the next day;
@@ -256,6 +257,28 @@ const DAYS = {
     } finally {
       model.kill();
     }
+  },
+
+  async asked_while_gone({ server, page, say, lost }) {
+    await api(page, "/entries", "POST", { content: "The boiler was serviced in May." });
+    const asked = "When was the boiler last serviced?";
+    await page.evaluate(() => { switchTab("chat"); newChatConversation(); });
+    await wait(800);
+    await server.kill();
+    await page.locator("#chat-input").fill(asked);
+    await page.keyboard.press("Enter");
+    await wait(6000);
+    say([await page.evaluate(() => document.querySelector("#chat-messages").innerText.replace(/\s+/g, " ").slice(-300)), ...await heard(page)]);
+    await server.start();
+    if (await page.locator("#lock-password").waitFor({ timeout: 20000 }).then(() => true, () => false)) await fillLock(page);
+    await wait(2500);
+    // Asked again by itself, in the box, or on the screen with Try again: anywhere the person finds it without typing it.
+    const found = await until(() => page.evaluate((words) => {
+      switchTab("chat");
+      return document.querySelector("#chat-input").value.includes(words) ? "in the box" : document.querySelector("#chat-messages").innerText.includes(words) && "in the chat";
+    }, asked), 15000);
+    if (found) say([`the question is ${found}`]);
+    else lost("the question asked while the app was away is nowhere");
   },
 
   async board({ server, page, say, lost }) {

@@ -72,6 +72,14 @@
   addEventListener("pagehide", keepLiveAnswers);
   document.addEventListener("visibilitychange", () => document.hidden && keepLiveAnswers());
 
+  //: A question the app never got is on this page alone, and every restart of the app ends in the lock, which loads
+  //: the page afresh: it goes back in the box, whose words the lock seals and gives back (vault-unlock.js).
+  document.addEventListener("typed-words-keep", () => {
+    const input = $("chat-input");
+    const asked = [...document.querySelectorAll("#chat-messages [data-unsaved]")].map((bubble) => bubble.asked).filter(Boolean);
+    if (input && asked.length) input.value = [input.value, ...asked.filter((one) => !input.value.includes(one))].filter((part) => part.trim()).join("\n");
+  });
+
   //: Stop before the model's first word keeps the answer from the notes already on screen, as the composed answer
   //: it is: it was dropped for "Stopped before an answer." (audit 2026-12-22 a1 harness).
   function keepDraft(t) {
@@ -417,6 +425,7 @@
       if (!t.checkpointed && !t.handoff) await Kit.chatSendTurn.stage.checkpointTurn(t);
       if (t.checkpointed) return Kit.chatSendTurn.stage.persist(t);
       t.bubble.dataset.unsaved = "1";
+      t.bubble.asked = t.question;
     },
     //: The page this turn went out to read, for a spoken ask about that page
     //: (`webFollowUp`, web-clip.js).
