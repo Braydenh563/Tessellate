@@ -154,6 +154,12 @@ words, with where it came from.
   never lie over each other, a line or a tile of another subject.
 - The whole notebook is in view on arrival. Fit brings it back.
 - What a view shows is said in the side, once, in a sentence; not in a card over the picture.
+- **Where a name fills its piece** (treemap, tessellation) no line crosses it: those joined to the note in hand wear an ink
+  ring, and the side lists them. On a phone these two are as tall as their names need and scroll.
+- **What the app draws on a canvas** (Web, the six scenes, trails, traces) takes the same parts through one hook,
+  `GraphCanvasKit.look`: a flat hexagon for a note, a flat ground in the subject's tint, names in the serif, ink for what
+  is in hand. No glow, no gradient, no outline round a subject.
+- **Words about a picture have one place a width:** the side from 1100, a strip under the picture below that.
 
 ## 12a. How it is made
 
