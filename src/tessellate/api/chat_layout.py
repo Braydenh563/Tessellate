@@ -243,6 +243,14 @@ def layout_for(session: Session, prepared: dict, answer_text: str, *, named: boo
     return _record(session, prepared) if mode == "attached" and named else None
 
 
+def _listed_alone(tools_run: list) -> list[int]:
+    """The notes a model's turn listed, when listing them was all it did: `list_notes` draws the cards `read_records` draws
+    (L-chat-7741). A list read on the way to another tool, or a later page of the walk, draws none."""
+    if not all(tool == "list_notes" for tool, _, _ in tools_run) or not tools_run or tools_run[0][1].get("offset"):
+        return []
+    return [i for _, _, seen in tools_run for i in seen]
+
+
 def layout_events(session: Session, prepared: dict, answer_text: str, *, named: bool = True) -> list[dict]:
     """The stream's `panel` events for the block, sent as the turn settles."""
     found = _result(prepared)
@@ -289,6 +297,8 @@ def settle(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:
     words come down to their lead line (L-chat-641), before grounding reads them, as the greeting trim does."""
     drawn = prepared["layout_events"] = layout_events(req.session, prepared, t.answer_text, named=req.body.open_note_id not in req.body.note_ids)  # an open note is asked about, not named
     drawn = drawn or sent(prepared)
+    if not drawn and (ids := _listed_alone(t.tools_run)):
+        drawn = prepared["layout_events"] = _blocks({}, _cards_of(req.session, ids))
     if short := lead(drawn[0]["layout"] if drawn else None, t.answer_text):
         t.answer_text, t.exact_grounding = short, []  # the rows' marks were offsets into the list
         yield _event({"type": "answer_final", "text": short})

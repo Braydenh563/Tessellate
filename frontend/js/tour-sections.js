@@ -461,6 +461,9 @@
           tab: "timeline",
           title: "Back to today",
           text: "Today scrolls the timeline back to now.",
+          // An empty timeline has no Today button, and the step was dropped mid-section ("3 of 4", then gone).
+          or: "#timeline-options-menu",
+          orText: "Once the timeline has entries, a Today button joins this bar and scrolls back to now.",
         },
       ],
     },

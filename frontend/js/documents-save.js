@@ -23,7 +23,7 @@
       if (docSaveQueue.newRetry) return keepDocEditLocally();
       const retryMs = 8000;
       docSaveQueue.making = ensureDocumentExists().then(() => {
-        forgetDocEditLocally("new");
+        forgetDocEditLocally("new", docText());
         markDocDirty();
       }, (error) => {
         $("doc-saved").textContent = "Not saved";
@@ -137,7 +137,7 @@
         keepDocEditLocally();
         return docSetStatusText($("doc-saved"), "Unsaved…");
       }
-      forgetDocEditLocally(saved.id);
+      forgetDocEditLocally(saved.id, saved.content);
       docSaveFailedSaid = false;
       //: A failure's sentence ("Kept on this device until Tessellate answers.") goes when a save succeeds (L-documents-272).
       if ($("doc-status").classList.contains("error")) {

@@ -25,11 +25,6 @@
     return Boolean(prefsCache && prefsCache.battery_efficient_mode);
   }
 
-  //: The status bar's power-saver chip follows the preference (`Power.start`, once the preferences are in).
-  function batteryIndicatorSync() {
-    $("power-saver-indicator")?.classList.toggle("hidden", !batteryModeOn());
-  }
-
   //: **Low power** (L-general-997, Settings, Tasks, Low power; `core/power.py`): four switches per power source,
   //: all on by default. The page reads the battery (`getBattery`; a computer that cannot say counts as plugged in),
   //: tells the server (its jobs and warm-ups cannot read it) and re-applies on a plug or unplug. Here, beside
@@ -50,7 +45,8 @@
     const report = () => send?.(JSON.stringify({ on_battery: onBattery })).catch(backgroundWriteFailed);
     const start = (fn) => {
       send = fn;
-      batteryIndicatorSync();
+      //: The status bar's power-saver chip follows the preference.
+      $("power-saver-indicator")?.classList.toggle("hidden", !batteryModeOn());
       report();
     };
     navigator.getBattery?.().then((battery) => {

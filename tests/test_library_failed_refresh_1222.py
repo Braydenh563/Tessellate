@@ -13,7 +13,8 @@ import subprocess
 
 import pytest
 
-from tests._app_js import JS_DIR, frontend_text
+from tests._app_js import frontend_text
+from tests._js_run import function, run
 
 HARNESS = """
 let libraryImagesGen = 0, libraryImagesCache = [], libraryImagesLoaded = false, libraryImagesSignature = "";
@@ -66,12 +67,40 @@ def test_a_failed_look_keeps_the_rows_and_a_failed_first_one_says_so():
     assert out["quiet"] == [], "nothing is missing, so nothing is said"
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_a_refused_bulk_tag_keeps_the_sheet():
-    """The sheet needs a page to be built, so the lines that decide are read."""
-    source = (JS_DIR / "library-bulk.js").read_text(encoding="utf-8")
-    write = source.split("const write = async (body, label) => {")[1].split("\n    };\n")[0]
-    assert "return false;" in write.split("catch (err) {")[1].split("}")[0]
-    assert write.rstrip().endswith("return true;")
-    assert "apply: (added, removed, message) => write({ add: added, remove: removed }, message)," in source
-    sheet = (JS_DIR / "tag-manager.js").read_text(encoding="utf-8")
-    assert "if (!saved) return;\n          close();\n          after?.();" in sheet
+    """The Library's Tags sheet, built by the shipped code with the server refusing once: the sheet and the words typed
+    in it stay, and it closes on the Apply that saves."""
+    source = "\n".join([function("library-bulk.js", "libraryMeta"), function("library-bulk.js", "libraryMetaTags"),
+                        function("tag-manager.js", "tagChangeSheet")])
+    seen = run(source, """
+    const made = [], said = [], count = { closed: 0, after: 0, posts: 0 };
+    const node = (tag) => {
+      const n = { tag, on: {}, value: "", classList: { add() {} }, append() {}, appendChild() {}, focus() {},
+        addEventListener: (type, fn) => { n.on[type] = fn; } };
+      made.push(n);
+      return n;
+    };
+    const document = { createElement: node }, setTimeout = () => 0;
+    const openSheet = (opts) => opts.build(node("card"), () => { count.closed += 1; });
+    const ensureModule = async () => {}, openTagSuggest = () => {}, smallButton = () => node("button"), setBusy = () => {};
+    const nounCount = (n, noun) => `${n} ${noun}`, tagNamesWords = (tags) => tags.join(", ");
+    const toast = (text) => said.push(text), toastAction = () => {}, pushUndo = () => ({}), settleUndoFromToast = () => {};
+    const apiJson = async (url, init) => {
+      if (!init) return { items: [] };
+      if ((count.posts += 1) === 1) throw new Error("No room left.");
+      return { changed: 1, before: [] };
+    };
+    """, """
+    await libraryMeta("tags", "document", [3], () => { count.after += 1; });
+    made.find((n) => n.tag === "input").value = "garden";
+    const form = made.find((n) => n.tag === "form");
+    await form.on.submit({ preventDefault() {} });
+    const refused = { ...count };
+    await form.on.submit({ preventDefault() {} });
+    return [refused, count, said];
+    """)
+    refused, saved, said = seen
+    assert refused == {"closed": 0, "after": 0, "posts": 1}
+    assert saved == {"closed": 1, "after": 1, "posts": 2}
+    assert said == ["No room left."]

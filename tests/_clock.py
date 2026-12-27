@@ -190,8 +190,10 @@ def pin_clock(monkeypatch, now: datetime | Callable[[], datetime]) -> None:  # n
     # and calls it reads the pinned clock like the app does.
     fakes = {"user_now": user, "utcnow": utc}
     for name, attr in HOLDERS:
-        if (module := sys.modules.get(name)) is not None:
-            monkeypatch.setattr(module, attr, fakes[attr])
+        module = sys.modules.get(name)
+        if module is None or (not hasattr(module, attr) and getattr(module.__spec__, "_initializing", False)):
+            continue  # half imported on another thread: its own import line, still to run, takes the pinned one
+        monkeypatch.setattr(module, attr, fakes[attr])
 
 
 def unpin_late_imports() -> None:

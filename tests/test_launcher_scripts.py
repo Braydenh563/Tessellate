@@ -479,6 +479,14 @@ class TestSelfRepairStructure:
     right words is not a script that does the right thing.
     """
 
+    def test_both_scripts_give_pip_the_app_s_own_lines_and_compile_nothing_up_front(self):
+        """Source text: start.bat cannot run here; start.sh is run by the repair test below (L-general-8502)."""
+        for name, listed in (("start.bat", ".venv\\.mm_requirements.txt"), ("start.sh", ".venv/.mm_requirements.txt")):
+            text = (ROOT / name).read_text(encoding="utf-8")
+            [install] = [line for line in text.splitlines() if "-m pip install -r " in line and not line.lstrip().startswith(("REM", "#"))]
+            assert "--no-compile" in install and "MM_REQUIREMENTS" in install, install
+            assert listed in text
+
     def test_both_scripts_repair_once_and_stop(self):
         for text in (_read(START_SH), _read(START_BAT)):
             assert "MM_AUTO_REPAIRED" in text
@@ -637,6 +645,7 @@ def main() -> None:
                     else:
                         shutil.copy2(entry, dest)
         print("Requirement already satisfied: fake-pip stub for launcher tests")
+        print("fake-pip was asked:", " ".join(sys.argv[1:]))
     sys.exit(0)
 
 
@@ -759,6 +768,9 @@ if __name__ == "__main__":
         assert up, "the app never came back up after the automatic repair:\n" + out
         # Repaired once, not in a loop, and said so in one line.
         assert out.count("looks broken - reinstalling") == 1, out
+        #: L-general-8502: pip gets the app's own lines and compiles nothing up front.
+        [asked] = [line for line in out.splitlines() if "fake-pip was asked: install" in line]
+        assert "-r .venv/.mm_requirements.txt" in asked and "--no-compile" in asked, asked
         # The flag this run was started with is still in force after it.
         assert "No browser will be opened (--no-browser)" in out, out
 
