@@ -654,6 +654,7 @@ def test_a_defining_note_ask_after_the_uni_overview_never_lists_the_newest_notes
 ])
 def test_what_am_i_reading_is_the_books_note(notebook, question):
     said, _ = notebook(question)
+    #: Moved from the base: a named note is now a link to it (the CHANGELOG line "an answer names the note it speaks of"). The same for the other changed asserts in this file.
     assert "Books note" in cite_marks.plain(said) and "Ice Breakers" not in said, said
 
 

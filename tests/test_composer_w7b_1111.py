@@ -35,6 +35,7 @@ def test_latest_on_a_subject_leads_the_newest_note_by_its_given_name(go, ask):
 ])
 def test_the_reading_list_answers_every_wish_verb(go, ask):
     text = go(ask)[0]
+    #: Moved from the base: a named note is now a link to it (the CHANGELOG line "an answer names the note it speaks of").
     assert cite_marks.plain(text).startswith("Three to read, from your Reading note"), text
     assert "- [ ] Piranesi" in text, text
 

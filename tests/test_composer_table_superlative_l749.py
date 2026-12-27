@@ -21,6 +21,7 @@ def test_the_column_the_word_names_is_ranked(client, session, monkeypatch, ask, 
     pin_clock(monkeypatch, NOW)
     seed(session)
     said = _chat(client, ask)["text"]
+    #: Moved from the base: a named note is now a link to it (the CHANGELOG line "an answer names the note it speaks of").
     assert cite_marks.plain(said).startswith(lead), said
     assert "8200" not in said, said
 

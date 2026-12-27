@@ -1169,6 +1169,12 @@
     return allEntries.find((entry) => entry.id === id) || null;
   }
 
+  //: Said as words of its own: a note "Milk" is not said by "Milkman".
+  function saysWhole(text, line) {
+    const literal = line.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`(?<![\\p{L}\\p{N}])${literal}(?![\\p{L}\\p{N}])`, "u").test(text);
+  }
+
   function replyNotePreviews(answers) {
     const ids = [];
     const docs = [];
@@ -1192,7 +1198,7 @@
     if (!count || count > REPLY_NOTE_CARDS || last.querySelector(":scope > .reply-notes")) return;
     //: A one-line note the answer has just said in full: its card would be the same sentence again (L-chat-8507).
     const only = count === 1 && ids.length ? String(replyNoteEntry(ids[0])?.content || "").trim().replace(/\.$/, "") : "";
-    if (only && !only.includes("\n") && last.textContent.includes(only)) return;
+    if (only && !only.includes("\n") && saysWhole(last.textContent, only)) return;
     const { panel } = replyPanelShell("reply-notes", Kit.replyCardsHead(ids.length, docs.length), docs.length && !ids.length ? "ph:file-text" : "ph:note");
     for (const id of ids) panel.appendChild(replyNoteCard(id, names.get(id)));
     for (const id of docs) panel.appendChild(Kit.replyDocCard(id, names.get(`d${id}`)));

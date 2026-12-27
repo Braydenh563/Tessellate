@@ -107,6 +107,9 @@
     return `Every sentence came from ${sources === 1 ? `this ${noun}` : `these ${sources} ${noun}s`}.`;
   }
 
+  //: The notes the sentences came from, not every row listed: an answer of one note said "these 13 notes".
+  const cameFrom = (sentences) => new Map(sentences.flatMap((sentence) => sentence.rows).map((g) => [`${g.kind || ""}:${g.note_id}`, g]));
+
   // --- a sentence the server cited nothing for ---
 
   const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
@@ -498,8 +501,9 @@
   //: Counted on the page: every sentence that claims something is pressable or a link, and has a source or has none.
   function sayFoot(state) {
     const drawnSentences = state.sentences.filter((sentence) => sentence.els.length);
-    const sources = state.rows.size;
-    const nouns = !state.links.length && [...state.rows.values()].every((row) => !Kit.isItemRow(row.g)) ? "note" : "source";
+    const cited = cameFrom(drawnSentences);
+    const sources = cited.size || (state.links.length ? 1 : 0);
+    const nouns = !state.links.length && [...cited.values()].every((g) => !Kit.isItemRow(g)) ? "note" : "source";
     //: Until the notes are read, a count would be of a half-looked-up answer.
     state.foot.textContent = state.pool ? sourcesFootLine({ total: drawnSentences.length + state.links.length, missing: drawnSentences.filter((s) => !s.rows.length).length, sources, noun: nouns, linked: state.links.length > 0 }) : "";
   }
@@ -790,7 +794,7 @@
   };
   //: The notes the list shows, so the sources fold below does not show them twice.
   drawAnswerSources.cited = (rows) => new Set(evidenceChecksKnown === false ? [] : [...(rows || []).map((g) => Kit.citeKey(g.kind, g.note_id)), ...(foundFor.get(rows) || [])]);
-  drawAnswerSources.pure = { boardOutline, citedLine, claimsSomething, sourceSentences, supportedLine, sourcesFootLine, quoteFor };
+  drawAnswerSources.pure = { boardOutline, citedLine, claimsSomething, sourceSentences, supportedLine, sourcesFootLine, cameFrom, quoteFor };
 
   lazyScript("/css/answer-sources-lazy.css");
   Kit.answerSources = drawAnswerSources;

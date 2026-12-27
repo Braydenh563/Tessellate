@@ -20,6 +20,7 @@ def test_a_line_label_stays_with_its_line(client, session, monkeypatch):
     routers.seed(session)
     said = _chat(client, "try physics")["text"]
     #: Read aloud: "From your Physics revision note, Newton's second law: force equals mass times acceleration."
+    #: Moved from the base: a named note is now a link to it (the CHANGELOG line "an answer names the note it speaks of").
     assert cite_marks.plain(said).startswith("From your Physics revision note, Newton's second law: force equals mass times acceleration."), said
     assert "Newton's second law:** Momentum" not in said and "Momentum is conserved in a closed system." in said, said
 

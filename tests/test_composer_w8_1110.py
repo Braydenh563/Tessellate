@@ -43,6 +43,7 @@ def test_a_fact_with_its_own_date_is_not_dated_by_the_day_it_was_written(r5, que
 
 
 def test_how_long_ago_did_i_write_a_note_is_its_own_shape(r5):
+    #: Moved from the base: a named note is now a link to it (the CHANGELOG line "an answer names the note it speaks of"). The same for the other changed asserts in this file.
     assert cite_marks.plain(r5("how long ago did I write the Sara note")["text"]) == "You wrote the Sara note four weeks ago, on Thursday 8 October."
 
 

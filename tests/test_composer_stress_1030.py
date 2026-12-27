@@ -132,6 +132,7 @@ def test_a_bare_checkbox_is_a_task_and_a_later_note_that_did_it_is_the_record():
     assert said.startswith("Not yet"), said
     done = [*open_only, _note(2, "# Membership sorted\n\nRenewed my library membership today.", later)]
     said = composer_digest.answer("did I renew my library membership", done, today=later.date())["text"]
+    #: Moved from the base: a named note is now a link to it (the CHANGELOG line "an answer names the note it speaks of").
     assert said.startswith("Yes, your [Membership sorted](#/notes/2) note of 29 October says so: Renewed my library membership today"), said
 
 

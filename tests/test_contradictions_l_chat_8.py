@@ -59,6 +59,7 @@ def test_the_contradiction_answer_names_the_old_and_the_new_value(session):
     said = _say(session, "do my notes contradict each other")
     assert "4 Birch Road" in said and "12 Oak Street" in said, said
     assert "Monday and Wednesday" in said and "Tuesday and Thursday" in said, said
+    #: Moved from the base: a named note is now a link to it (the CHANGELOG line "an answer names the note it speaks of"). The older note is quoted by its own words.
     assert "- Your address: your note [“My address is now 4 Birch…”](#/notes/2) of 1 June says 4 Birch Road; before that, [“My address is 12 Oak Street”](#/notes/1), on 1 March 2025." in said, said
     assert "no change of mind" not in said, said
 

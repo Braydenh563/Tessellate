@@ -35,6 +35,7 @@ def test_a_weekday_alone_is_still_a_day():
 
 def test_the_deadline_is_the_day_the_note_names_not_today(ask):
     text = ask("what is my Orchard deadline")
+    #: Moved from the base: a named note is now a link to it (the CHANGELOG line "an answer names the note it speaks of"). The same for the other changed asserts in this file.
     assert "9 November" not in text, text
     #: Said once: the note's own line stood after the day it had just given.
     assert text.count("16 November") == 1, text

@@ -15,4 +15,5 @@ def test_the_deadline_line_answers(client, session, question):
     session.commit()
     answer = _chat(client, question)["text"]
     #: The day, said once: "30 June 2027: “Deadline: 30 June 2027”" said the day twice.
+    #: Moved from the base: the date now names its note before anything else; it is still first and said once.
     assert answer.startswith("30 June 2027, from your ") and answer.count("30 June") == 1, answer

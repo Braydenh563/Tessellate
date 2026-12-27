@@ -105,6 +105,7 @@ def test_the_answer_for_a_recipe_phrase_is_one_search(client, session, monkeypat
     manager.create_entry(session, "# Seasoning\n\nSeason the stew with thyme and rosemary, then simmer.", category_name="Recipes")
     session.commit()
     text, _ = seed_c.asker(client, monkeypatch)("thyme and rosemary")
+    #: Moved from the base: a named note is now a link to it (the CHANGELOG line "an answer names the note it speaks of").
     assert "from your Seasoning note" in cite_marks.plain(text) and "[**Seasoning**]" not in text, text
 
 

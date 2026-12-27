@@ -62,6 +62,7 @@ def test_from_your_notes_composes_even_with_a_model_running(ai_client, fake_olla
     #: Decision 70: the fact first, then its note by name, not the note's
     #: name over a quote; its day only when the question is about time
     #: (INBOX 1441: never "your note of <date>").
+    #: Moved from the base: a named note is now a link to it (the CHANGELOG line "an answer names the note it speaks of"). The same for the other changed asserts in this file.
     assert out["text"].startswith(f"Ship the mobile app to the public on {NEXT_14}, from your [Harbor launch plan](#/notes/1) note.")
     assert fake_ollama.librarian_reply not in out["text"]
     #: No model was asked for this answer.

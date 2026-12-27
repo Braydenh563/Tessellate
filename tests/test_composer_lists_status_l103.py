@@ -37,6 +37,7 @@ def _post(client, question):
 def test_the_status_of_the_todo_list_is_its_boxes(client, session, question):
     seed.seed(session)
     said = _post(client, question)
+    #: Moved from the base: a named note is now a link to it (the CHANGELOG line "an answer names the note it speaks of").
     assert "Todo note has one of four checklist items done" in cite_marks.plain(said) and "[x] Book flights" in said, said
 
 

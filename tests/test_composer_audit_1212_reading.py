@@ -50,6 +50,7 @@ def test_a_note_named_by_its_first_line_is_read_not_summarised(client, session, 
 def test_a_section_asked_for_is_said_whole(client, session, monkeypatch):
     said = _ask(client, session, monkeypatch, "what was decided in the project sync")
     #: Read aloud: "Two decisions in your Project sync note: Launch moves to 15 January. Export moves to January."
+    #: Moved from the base: a named note is now a link to it (the CHANGELOG line "an answer names the note it speaks of").
     assert cite_marks.plain(said).startswith("Two decisions in your Project sync note:"), said
     assert "- Launch moves to 15 January" in said and "- Export moves to January" in said, said
     assert "Lena" not in said, said

@@ -94,6 +94,7 @@ def test_chat_with_no_model_runs_the_read_and_sends_the_chart(ai_client, fake_ol
     assert next(e for e in events if e["type"] == "meta")["raw_results"] == []
     answer = "".join(e.get("delta", "") for e in events if e["type"] == "answer")
     #: Every tag named while they are few (INBOX 1357, class I), most used first.
+    #: Moved from the base: a named note is now a link to it (the CHANGELOG line "an answer names the note it speaks of").
     assert answer.startswith("You have three tags: [#health](#/notes?tag=health) (2), "), answer
     charts = [e["chart"] for e in events if e["type"] == "chart"]
     assert charts and charts[0]["by"] == "tag" and charts[0]["total"] == 4

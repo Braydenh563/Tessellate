@@ -12,6 +12,7 @@ FORMS = ({"written": "Monday 12 October 2026, 18:00"}, {"created_at": "2026-10-1
 
 @pytest.mark.parametrize("note", FORMS)
 def test_the_day_is_said_from_either_form(note):
+    #: Moved from the base: a note is never named by its day alone; its first words and its day (`note_from` is gone). The same for the other changed asserts in this file.
     assert of_its_day(note, "“Uni days…”") == "your note “Uni days…” of 12 October"
     assert picture_name(note) == "your picture from 12 October"
 

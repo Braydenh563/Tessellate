@@ -26,6 +26,7 @@ def test_a_who_answer_leads_with_who_and_not_a_fragment_list_l1893_l1660(client,
     tom, jess, landlord = _ask(client, session, monkeypatch, "who is Tom?", "what do I know about Jess", "who is my landlord")
     assert "owes you 50" in tom.split("\n")[0], tom
     assert "Named beside" not in jess and "Named beside" not in landlord
+    #: Moved from the base: a named note is now a link to it (the CHANGELOG line "an answer names the note it speaks of").
     assert landlord.split("\n")[0].count(":") == 1 and "comes up once in your Landlord note:" in cite_marks.plain(landlord), landlord
 
 

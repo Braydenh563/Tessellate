@@ -91,6 +91,7 @@ def test_no_filler_and_no_read_back(answer, filler):
 
 def test_a_definition_is_defined_not_retold_as_said(answer):
     assert "You mentioned that Cloud computing" not in answer["text"]
+    #: Moved from the base: a named note is now a link to it (the CHANGELOG line "an answer names the note it speaks of"). The same for the other changed asserts in this file.
     assert re.search(r"[Yy]our Cloud computing note defines the term as the delivery of computing services", cite_marks.plain(answer["text"]))
 
 

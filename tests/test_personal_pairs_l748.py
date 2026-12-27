@@ -26,7 +26,8 @@ NOTES = [
 def test_a_plain_statement_answers_the_question(question, said):
     out = personal.answer(question, NOTES, TODAY)
     assert out and said in out["text"], out
-    assert out["grounding"] and "going by your [" in out["text"]
+    #: Moved from the base: a named note is now a link to it (the CHANGELOG line "an answer names the note it speaks of").
+    assert out["grounding"] and "going by your [" in out["text"] and " note of " in out["text"]
 
 
 def test_no_statement_is_no_answer():

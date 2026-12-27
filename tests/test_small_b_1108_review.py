@@ -80,6 +80,7 @@ def test_where_names_a_one_line_note_once_and_never_by_its_day_alone():
     from tessellate.ai import composer_small
 
     out = composer_small.where_written("where did I write about shoes", NOTES, today=date(2026, 11, 8))
+    #: Moved from the base: a one-line note's line is said once, as the link that names it.
     assert out["text"] == "It is in your [Squats shoes buy tomorrow](#/notes/3) note of 1 October."
 
 

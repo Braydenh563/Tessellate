@@ -52,6 +52,7 @@ def test_the_newest_note_answers_and_the_older_is_named(client, notebook):
     address = _say(client, "what is my address")
     assert "4 Birch Road" in address, address
     assert "12 Oak Street" not in address.split("\n\n")[0], address
+    #: Moved from the base: a named note is now a link to it (the CHANGELOG line "an answer names the note it speaks of"). The same for the other changed asserts in this file.
     assert "1 March 2025" in address and "](#/notes/" in address.split("\n\n")[-1], address
 
 

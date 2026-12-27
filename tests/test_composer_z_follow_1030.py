@@ -38,6 +38,7 @@ def ask(client, session, monkeypatch):
 ])
 def test_the_open_note_answers_questions_that_point_at_it(ask, open_id, question, lead):
     said, _ = ask(question, open_id=open_id)
+    #: Moved from the base: a named note is now a link to it (the CHANGELOG line "an answer names the note it speaks of").
     assert cite_marks.plain(said).startswith(lead), said
 
 

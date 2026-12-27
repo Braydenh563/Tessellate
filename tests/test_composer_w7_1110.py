@@ -199,5 +199,6 @@ def test_a_synonym_still_answers_when_no_note_writes_the_word(ask9):
 
 def test_what_do_i_need_to_read_is_named_by_its_note(ask9):
     text = ask9("what do I need to read")
+    #: Moved from the base: a named note is now a link to it (the CHANGELOG line "an answer names the note it speaks of").
     assert cite_marks.plain(text).startswith("Three to read, from your Reading note:"), text
     assert "- [ ] Piranesi" in text and "and Piranesi" not in text and "Three three" not in text, text

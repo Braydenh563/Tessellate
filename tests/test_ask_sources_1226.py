@@ -208,3 +208,9 @@ def test_the_cards_under_an_answer_are_not_its_sentences():
     """A checklist card's head and boxes were read as nine sentences, and one "has no source in your notes"."""
     skips = SOURCE.read_text().split("const SENTENCE_SKIPS = ")[1].split(";")[0]
     assert ".reply-panel" in skips
+
+
+def test_the_foot_counts_the_notes_the_sentences_came_from_not_the_rows_listed():
+    """Thirteen notes stood under an answer that cited one, and the foot said "these 13 notes" (L-chat-11951)."""
+    one = '{ rows: [{ kind: "note", note_id: 4 }] }'
+    assert run(f"P.cameFrom([{one}, {one}, {{ rows: [] }}]).size") == 1

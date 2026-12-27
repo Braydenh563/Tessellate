@@ -51,6 +51,7 @@ def test_an_appointment_ask_with_the_wrong_day_says_no_and_names_the_day(btask, 
 ])
 def test_an_appointment_ask_on_its_weekday_says_yes_with_the_long_day(btask, question):
     said = btask(question)
+    #: Moved from the base: a named note is now a link to it (the CHANGELOG line "an answer names the note it speaks of").
     assert cite_marks.plain(said).startswith("Yes, Thursday 12 November, 9:30, from your Dentist note"), said
 
 

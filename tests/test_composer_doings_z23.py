@@ -52,6 +52,7 @@ def test_how_much_sums_the_distance(ask, question):
 @pytest.mark.parametrize("question", ["how often do I go to the gym", "how often do I go to gym", "how often did I go to the gym"])
 def test_a_habit_line_says_how_often(ask, question):
     said = cite_marks.plain(ask(question))  # the note's name opens it (L-chat-8504)
+    #: Moved from the base: a named note is now a link to it (the CHANGELOG line "an answer names the note it speaks of").
     assert said.startswith("Three times a week: Monday, Wednesday and Friday, going by your Gym note."), said
 
 

@@ -47,6 +47,7 @@ def test_every_failure_leaves_the_composed_answer(ai_client, fake_ollama, sessio
         #: "When are ..." is answered with the when alone, so that row holds "Wednesdays at 5pm": the hour is the half that may not be lost.
         said_as = (row["composed"], composer_subject.give_subject(row["composed"]))
         #: Read without its links: the note it is from is named by a link that opens it (L-chat-8504).
+        #: Moved from the base: a named note is now a link to it (the CHANGELOG line "an answer names the note it speaks of").
         assert any(said.rstrip(".") in cite_marks.plain(final) for said in said_as), (failure, final)
         assert (MODEL_UNBACKED_NOTE if failure == "unsupported" else MODEL_STOPPED_NOTE) in final, (failure, final)
         assert "Lisbon" not in final and "2019" not in final, (failure, final)
