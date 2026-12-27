@@ -7,6 +7,8 @@ the point this block used to sit. Data only: no behaviour
 from __future__ import annotations
 
 from tessellate.ai import screensaver_asks
+from tessellate.core.citations import NAMES as CITE_STYLES
+from tessellate.core.listing import listed
 
 from tessellate.ai.help_topics_more_gaps_late import GAPS_LATE_META, GAPS_LATE_TOPICS
 
@@ -380,31 +382,46 @@ GAPS_META["document-ai-ask"] = {"title": "Ask a question about a document", "pat
 #: L-documents-251: footnotes, citations, References, the signature block and the print setup's page options.
 GAPS_TOPICS.append({
     "id": "document-notes",
-    "keywords": ("footnote", "footnotes", "cite a source", "renumber footnotes", "references list", "bibliography", "citation by key", "signature block", "citation style", "apa", "harvard", "mla", "chicago", "cite a page", "reference list"),
+    "keywords": ("footnote", "footnotes", "renumber footnotes", "signature block", "signature line"),
     "body": (
-        "In a document, Insert (the / menu) has Footnote, Renumber footnotes, Citation, Citation by key, References and Signature block, and the command palette has the same.\n"
+        "In a document, Insert (the / menu) has Footnote, Renumber footnotes and Signature block, and the command palette has the same.\n"
         "## Footnotes\n- Footnote (Ctrl+Alt+E) puts a numbered mark after the selection and its empty text at the end.\n"
         "- It renumbers numbered footnotes in reading order. Named ones such as [^note] and anything in code are left alone.\n"
         "- Renumber footnotes does that on demand.\n"
-        "## Citations\n- Press Cite in the bar over the page, or type /cite. Pick a source used here, anything kept here, or a new one.\n"
-        "- Its form takes the title, authors, date, place and page, and shows how the source will read.\n"
-        "- In Edit, press a citation or its source to change it. A clipped page fills in its author, day and site.\n"
-        "- Citation by key lists keys already used and takes a new one.\n"
-        "- It puts [@key] at the cursor, and an empty [@key]: line at the end if the key has no source.\n"
-        "- Write [@key, p. 12] to name a page, and [-@key] when the sentence already names the author.\n"
-        "- References adds or refreshes a numbered ## References list at the end, in the order keys are first cited.\n"
-        "- A cited key with no source reads key (no source yet).\n"
-        "## Citation styles\n- Insert, Citation style (also the citations row in Properties) has Numbered notes, APA, Harvard, MLA or Chicago.\n"
-        "- The style writes each citation in the sentence and the list at the end, in Read, print, Word and Markdown files.\n"
-        "- Choosing another style rewrites them all; what you typed stays as it is.\n"
-        "- A source is one line: [@lee-2020]: Lee, Kim; Ito, Ren (2020). \"Short naps\". In Sleep, 12(3), 44-59. <https://address>.\n"
-        "- Any other wording is kept and listed as typed.\n"
+        "- Footnotes side by side read 1, 2, and three or more in a row read 1\u20133.\n"
+        "- A source has its own form and styles: see Citing sources.\n"
         "## Signature and printing\n- Signature block adds a line to sign on, a name line and today's date; a picture of a signature is the ordinary Image row.\n"
         "- What stands in the margins of a print (the title, the page number, a different first page) is under printing a document."
     ),
     "badge": {"label": "Documents", "tab": "documents"},
 })
-GAPS_META["document-notes"] = {"title": "Footnotes, references and signatures", "path": "A document, Insert"}
+#: L-documents-9600, 9601: citing outgrew the footnotes' topic.
+GAPS_TOPICS.append({
+    "id": "document-citing",
+    "keywords": ("cite a source", "citation", "references list", "reference list", "bibliography", "citation by key", "citation style", "apa", "harvard", "apa 6", "apa 7", "mla", "chicago", "cite a page", "add a citation style", "csl", "bibtex", "ris", "doi", "zotero"),
+    "body": (
+        "Press Cite in the bar over the page, or type /cite. Pick a source used here, anything kept here, or a new one.\n"
+        "## The source\n- Its form takes the title, authors, date, place and page, and shows how the source will read.\n"
+        "- A clipped page or a saved link fills in what its page says of itself.\n"
+        "- Paste a BibTeX or RIS entry in the search or the form, and the form is filled in.\n"
+        "- With an address or a DOI, Look it up asks the web for the title, authors and day. It needs Settings, Web search.\n"
+        "- In Edit, press a citation or its source to change it.\n"
+        f"## Citation styles\n- References, Citation style (also in the form and in Properties) has {listed(list(CITE_STYLES.values()), 'or')}.\n"
+        "- A document's first source starts in the style you chose last, APA 7 until then. The form shows it and can change it.\n"
+        "- Its Add a style takes a .csl file (zotero.org/styles has them); Remove takes one out.\n"
+        "- Another style rewrites every citation and puts the sources in its order: by name, or as first cited for numbers.\n"
+        "- Sources cited side by side, with or without a space, share one mark: 1, 2 or (Ito, 2019; Lee, 2020). A page stands inside it.\n"
+        "- Print, Word and Markdown files are written in the same style. Word's References tab can edit them, and a .docx added in the Library brings them back.\n"
+        "- Word knows no MLA after the seventh and no APA after the sixth, so it changes to those if it updates such a file.\n"
+        "## As text\n- Write [@key, p. 12] to name a page, and [-@key] when the sentence already names the author.\n"
+        "- A source is one line: [@lee-2020]: Lee, Kim; Ito, Ren (2020). \"Short naps\". In Sleep, 12(3), 44-59. <https://address>.\n"
+        "- Any other wording is kept and listed as typed. A cited key with no source reads key (no source yet).\n"
+        "- Citation by key puts [@key] at the cursor; Bibliography adds or refreshes the list at the end."
+    ),
+    "badge": {"label": "Documents", "tab": "documents"},
+})
+GAPS_META["document-citing"] = {"title": "Citing sources", "path": "A document, Cite"}
+GAPS_META["document-notes"] = {"title": "Footnotes and signatures", "path": "A document, Insert"}
 #: L-documents-254: columns on a selection or the whole document, and the page break command.
 GAPS_TOPICS.append({
     "id": "document-columns",
@@ -421,7 +438,7 @@ GAPS_TOPICS.append({
         "## Headings and breaks\n- The headings row sets one font, size and colour for every heading, kept as heading-font, heading-size and heading-color.\n"
         "- The keep with next row says where a page or column may break. Headings stay with the next block by default.\n"
         "- Or headings and colon lines do, or neither (keep-with-next: lead-ins or off).\n"
-        "- Both rows apply to Read with columns, print, the HTML export and Word.\n"
+        "- Both rows apply to Read with columns, print, the HTML export and Word; Edit draws the headings row too.\n"
         "- Page break writes \\newpage on its own line. Live view draws a Page break rule when the cursor is away.\n"
         "- Read view shows a thin dashed rule, and print or PDF starts a new page with no rule.\n"
         "- Page break has no key of its own: Ctrl+Enter already leaves a table and runs a cell in a code file."
@@ -838,5 +855,34 @@ GAPS_TOPICS.append(
     }
 )
 GAPS_META["document-print"] = {"title": "Printing a document, or saving it as a PDF", "path": "A document, ⋯, Print or export"}
+GAPS_TOPICS.append(
+    {
+        "id": "document-styles",
+        "keywords": (
+            "styles",
+            "document styles",
+            "style gallery",
+            "heading style",
+            "title style",
+            "quote style",
+            "caption style",
+            "code style",
+            "save a style set",
+            "word styles",
+        ),
+        "body": (
+            "Styles sets how the title, headings, body text, quotes, captions and code of one document look, as in Word.\n"
+            "## Open it\n- Type / and pick Styles, use a document's ⋯ menu, or {keys:palette} and Styles.\n"
+            "## Use a style\n- Each style is drawn in its own look. Press one to make the line at the caret, or the selected lines, that style.\n"
+            "- Change sets the font, size, colour, weight, italic, alignment and line spacing (Single to Double, as in Word) with a live sample. Reset takes the style back.\n"
+            "## Sets\n- Plain, Report and Academic are built in. Save as a set keeps this document's styles by name, to use in any document.\n"
+            "- A set, a rename and a delete can all be undone.\n"
+            "## Where it shows\n- Edit, Read, print and PDF, HTML export, and Word, which writes them as its own styles; a .docx added in the Library brings them back.\n"
+            "- They are kept in the document's properties, so they travel with its Markdown file."
+        ),
+        "badge": {"label": "Documents", "tab": "documents"},
+    }
+)
+GAPS_META["document-styles"] = {"title": "Styles in a document", "path": "A document, ⋯, Styles"}
 GAPS_TOPICS.extend(GAPS_LATE_TOPICS)
 GAPS_META.update(GAPS_LATE_META)

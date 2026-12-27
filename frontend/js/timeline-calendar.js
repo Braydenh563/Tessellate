@@ -163,16 +163,6 @@
       else if (!day.page && timelineIsDailyNote(row)) day.page = row;
       else day.dots.push(row);
     }
-    //: A note that names more than one day sits on the first and shows an "also
-    //: on" chip on each other (decision 23): a ghost of the row, not a second row.
-    for (const row of rows) {
-      for (const key of row.alsoOn || []) {
-        const day = dayOf(key);
-        const ghost = { ...row, key: `${row.key}@${key}`, also: true, when: timelineCalDate(key), allDay: true };
-        day.rows.push(ghost);
-        day.dots.push(ghost);
-      }
-    }
     //: A written range ("3 to 7 March") sits on its first day and continues on
     //: each day through its last (decision 13): the same ghost, said as a span.
     for (const row of rows) {
@@ -182,6 +172,17 @@
         const ghost = { ...row, key: `${row.key}@${key}`, also: true, span: true, from: row.when, when: timelineCalDate(key), allDay: true };
         day.rows.push(ghost);
         (row.event ? day.items : day.dots).push(ghost);
+      }
+    }
+    //: A note that names more than one day sits on the first and shows an "also
+    //: on" chip on each other (decision 23): a ghost of the row, not a second row.
+    for (const row of rows) {
+      for (const key of row.alsoOn || []) {
+        const day = dayOf(key);
+        if (day.rows.some((one) => one.kind === row.kind && one.id === row.id)) continue; //: the range reached it already
+        const ghost = { ...row, key: `${row.key}@${key}`, also: true, when: timelineCalDate(key), allDay: true, names: row.alsoNames?.[key] || "" };
+        day.rows.push(ghost);
+        day.dots.push(ghost);
       }
     }
     //: An evening that ends after midnight is a block on both its days.
@@ -374,12 +375,11 @@
     const title = document.createElement("h3");
     title.className = "timeline-cal-title";
     title.setAttribute("role", "status");
-    //: A week across two months names both ("Nov to Dec 2026").
     const [from, to] = [timelineCalDate(first), timelineCalDate(timelineCalRange(span, first)[1])];
     title.textContent = span === "year" ? first.slice(0, 4)
       : span === "day" ? TIMELINE_CAL_LONG.format(from)
       : span === "week" && to.getMonth() !== from.getMonth()
-        ? `${from.toLocaleDateString(undefined, { month: "short" })} to ${TIMELINE_CAL_MONTH.format(to)}`
+        ? timelineMonthsText(from, to)
         : TIMELINE_CAL_MONTH.format(from);
     const name = smallButton(`${title.textContent} ph:caret-down`, "Go to another day, month or year", () => lazyScript("/js/timeline-cal-blocks.js").then((ok) => ok && timelineBlocks.jump(name)));
     name.classList.add("timeline-cal-titlebtn");
@@ -661,7 +661,7 @@
     const extra = row.repeat ? ", a later repeat" : row.reminded ? ", with a reminder" : "";
     const hint = row.span
       ? `Continues, ${TIMELINE_ROW_FULL_DATE.span(row.from, row.until)}: ${row.title}`
-      : row.also ? `Also on this day: ${row.title}` : `${row.title}${time ? `, ${time}` : ""}${extra}`;
+      : row.also ? [`Also on this day: ${row.title}`, timelineRow.names(row)].filter(Boolean).join(". ") : `${row.title}${time ? `, ${time}` : ""}${extra}`;
     const item = smallButton(`${timelineCalGlyph(row)} ${row.title}`, hint, () => timelineCalOpenRow(row, item));
     if (start) item.querySelector(".ph-text")?.prepend(Object.assign(document.createElement("span"), { className: "timeline-cal-start", textContent: `${start} ` }));
     item.classList.toggle("is-also", Boolean(row.also));

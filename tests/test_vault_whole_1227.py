@@ -107,7 +107,8 @@ def test_every_file_is_accounted_for(client, session):
 
 def test_the_preview_says_what_is_loose_and_what_is_a_board(client, session):
     seen = _send(client, dry_run=1).json()
-    assert seen["loose"] == 2 and seen["boards"] == 1
+    #: The count is of what will be filed (L-general-10205); what the Library refuses is named apart, not counted in.
+    assert seen["loose"] == 1 and seen["refused"] == ["raw.heic"] and seen["boards"] == 1
     assert session.query(Entry).count() == 0 and session.query(MediaUpload).count() == 0
 
 

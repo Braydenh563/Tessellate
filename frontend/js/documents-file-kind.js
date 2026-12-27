@@ -266,7 +266,7 @@
   //: read `#` lines. Print stays: a code file prints its own listing (documents-print.js). A slide deck is made from headings,
   //: so plain text and CSV have none; the image bundle is markdown's alone, the server answers 400 to any other type (L-documents-2128).
   function docSyncExportRows(type) {
-    for (const id of ["doc-export-zip", "doc-map-headings"]) $(id)?.classList.toggle("hidden", docIsCodeFile());
+    for (const id of ["doc-export-word", "doc-map-headings", "doc-styles-row"]) $(id)?.classList.toggle("hidden", docIsCodeFile());
     $("doc-export-slides")?.classList.toggle("hidden", docIsCodeFile() || ["txt", "csv"].includes(type.ext));
     $("doc-export-zip")?.classList.toggle("hidden", type.ext !== "md");
     $("doc-export-txt")?.classList.toggle("hidden", type.ext !== "md");
@@ -699,7 +699,7 @@
   //: ninth row, behind the layout switches. The rows keep their markup order;
   //: the group is moved, so ids and handlers are untouched.
   const docDownloadGroup = foldDocMenuGroup("ph:download-simple Download or print", [
-    "doc-export-md", "doc-export-txt", "doc-export-svg", "doc-export-picture", "doc-copy-picture", "doc-export-slides", "doc-export-zip", "doc-export-pdf",
+    "doc-export-md", "doc-export-word", "doc-export-txt", "doc-export-svg", "doc-export-picture", "doc-copy-picture", "doc-export-slides", "doc-export-zip", "doc-export-pdf",
   ]);
   docDownloadGroup?.parentElement?.prepend(docDownloadGroup);
   //: The goal's one door: the status bar shows a goal only while one is set (library-lazy.css).
@@ -715,8 +715,13 @@
     docGoalRow, "doc-dim-others", "doc-typewriter", "doc-margin-reader", "doc-autocorrect-row", "doc-autocorrect-here-row", "doc-complete-row",
     "doc-vim-row", "doc-paste-special",
   ])];
+  const docStylesRow = Object.assign(document.createElement("button"), { type: "button", className: "menu-item doc-dock-menu-item", title: "How headings and body text look" });
+  docStylesRow.id = "doc-styles-row";
+  setLabel(docStylesRow, "ph:paint-brush Styles");
+  docStylesRow.addEventListener("click", () => docStyles.open());
+  document.getElementById("doc-delete").before(docStylesRow);
   //: What is made from, or done across, the words themselves. The model row is last: it is Atlas's, for all of these.
-  const docTextGroup = foldDocMenuGroup("ph:text-t Text tools", ["doc-extract", "doc-map-headings", "doc-read-aloud", "doc-replace-everywhere", "doc-ai-model"]);
+  const docTextGroup = foldDocMenuGroup("ph:text-t Text tools", [docStylesRow, "doc-extract", "doc-map-headings", "doc-read-aloud", "doc-replace-everywhere", "doc-ai-model"]);
   //: **The open page's own copy of the document's one list** (`documents-actions.js`, L-general-4608); Download, the app
   //: link, the tags and the bin keep the rows the dock already has. By the words of the row: the list said "Copy app
   //: link" and this looked for "Copy link", so the menu had it twice.

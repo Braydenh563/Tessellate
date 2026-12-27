@@ -203,6 +203,8 @@
   //: Word. The values are read from the entries, anything else is ignored, so a typo changes nothing.
   const DOC_HEADING_FONTS = { serif: 'Georgia, "Times New Roman", serif', sans: 'system-ui, "Segoe UI", sans-serif', mono: 'ui-monospace, Consolas, monospace' };
   const DOC_HEADING_SCALES = { small: 0.85, large: 1.2 };
+  //: The same three in Word's words.
+  const DOC_WORD_FONTS = { serif: "Georgia", sans: "Segoe UI", mono: "Consolas" };
   //: `keep-with-next` (L-documents-2035): `headings` (the default: a heading stays with the block after it), `lead-ins` (a paragraph
   //: that ends in a colon does too) or `off`. Read with columns, print, the HTML export and Word honour it; the plain screen has no
   //: page to break, so it shows nothing there.
@@ -574,26 +576,43 @@
     const keep = docKeepOf(fm && fm.entries);
     if (keep === "off") for (const head of preview.querySelectorAll(".md-h1, .md-h2, .md-h3, .md-h4, .md-h5, .md-h6")) head.style.breakAfter = "auto";
     if (keep === "lead-ins") for (const p of preview.querySelectorAll(":scope > p")) if (/:\s*$/.test(p.textContent)) p.style.breakAfter = "avoid";
-    const style = docHeadingStyleOf(fm && fm.entries);
+    docHeadingsApply.all(preview, docHeadingStyleOf(fm && fm.entries));
+    //: The eight named styles win over these (documents-styles.js), so they go on after.
+    docStyles.apply(preview, fm);
+  }
+  docHeadingsApply.all = (preview, style) => {
     if (!style.font && !style.size && !style.color) return;
-    const bases = { 1: 1.8, 2: 1.5, 3: 1.25, 4: 1.1, 5: 1, 6: 1 };
+    const bases = docHeadingsApply.BASES;
     for (const head of preview.querySelectorAll(".md-h1, .md-h2, .md-h3, .md-h4, .md-h5, .md-h6")) {
       if (style.font) head.style.fontFamily = DOC_HEADING_FONTS[style.font];
-      if (style.color) head.style.color = style.color;
+      if (style.color) for (const said of [style.color, docStyles.pageColour(style.color)]) head.style.setProperty("color", said);
       if (style.size) head.style.fontSize = +(bases[head.className.match(/md-h(\d)/)[1]] * DOC_HEADING_SCALES[style.size]).toFixed(3) + "em";
     }
-  }
+  };
+  docHeadingsApply.BASES = { 1: 1.8, 2: 1.5, 3: 1.25, 4: 1.1, 5: 1, 6: 1 };
+  //: The live editor's rules, `scope` naming the one editor; the colour reaches the spans the highlighter draws in a line.
+  docHeadingsApply.live = (text, scope) => {
+    const style = docHeadingStyleOf(docFrontmatterParse(text)?.entries);
+    const heads = `${scope} .cm-line[class*="cm-md-h"]`;
+    const rules = [];
+    if (style.font) rules.push(`${heads} { font-family: ${DOC_HEADING_FONTS[style.font]}; }`);
+    if (style.color) rules.push(`${heads}, ${heads} span { ${docStyles.inColour(style.color)} }`);
+    for (const [level, em] of style.size ? Object.entries(docHeadingsApply.BASES) : []) {
+      rules.push(`${scope} .cm-line.cm-md-h${level} { font-size: ${+(em * DOC_HEADING_SCALES[style.size]).toFixed(3)}em; }`);
+    }
+    return rules.join("\n");
+  };
   //: The saved HTML's rules: that page's own h1 to h6 sizes times the scale.
   docHeadingsApply.css = (text) => {
     const style = docHeadingStyleOf(docFrontmatterParse(text)?.entries);
     const rules = [];
     const heads = "main :is(h1, h2, h3, h4, h5, h6)";
     if (style.font) rules.push(heads + " { font-family: " + DOC_HEADING_FONTS[style.font] + "; }");
-    if (style.color) rules.push(heads + " { color: " + style.color + "; }");
+    if (style.color) rules.push(heads + " { " + docStyles.inColour(style.color) + " }");
     if (style.size) {
       [2, 1.5, 1.17, 1, 0.83, 0.67].forEach((rem, i) => rules.push("main h" + (i + 1) + " { font-size: " + +(rem * DOC_HEADING_SCALES[style.size]).toFixed(3) + "rem; }"));
     }
-    return rules.length ? rules.join("\n") + "\n" : "";
+    return (rules.length ? rules.join("\n") + "\n" : "") + docStyles.css(text);
   };
   //: Word's heading styles 1 to 3 laid over `base` (the print style's own): run sizes are half points (16, 13 and 12 pt).
   docHeadingsApply.keepLeadIns = (text) => docKeepOf(docFrontmatterParse(text)?.entries) === "lead-ins";
@@ -605,13 +624,13 @@
     }
     [32, 26, 24].forEach((half, i) => {
       const run = {};
-      if (style.font) run.font = { serif: "Georgia", sans: "Segoe UI", mono: "Consolas" }[style.font];
+      if (style.font) run.font = DOC_WORD_FONTS[style.font];
       if (style.color) run.color = style.color.length === 4 ? [...style.color.slice(1)].map((c) => c + c).join("") : style.color.slice(1);
       if (style.size) run.size = Math.round(half * DOC_HEADING_SCALES[style.size]);
       const id = "heading" + (i + 1);
       if (Object.keys(run).length) out[id] = { ...out[id], run: { ...(out[id] && out[id].run), ...run } };
     });
-    return out;
+    return docStyles.word(text, out);
   };
 
   // -----------------------------------------------------------------------------
@@ -663,5 +682,8 @@
 
   //: The file's whole surface: what documents.js and documents-cm.js call.
   Object.assign(window, { docColumnsBlocks, docColumnsField, docColumnsArrowKeymap });
-  Object.assign(docColumnsField, { run: docColumnsRun, selectRow: docPropsSelectRow, apply: docColumnsApply, propsRow: docColumnsPropsRow, headingsRow: docHeadingsPropsRow, headings: docHeadingsApply, pageBreak: docPageBreakPlugin });
+  Object.assign(docColumnsField, {
+    run: docColumnsRun, selectRow: docPropsSelectRow, apply: docColumnsApply, propsRow: docColumnsPropsRow, headingsRow: docHeadingsPropsRow,
+    headings: docHeadingsApply, liveHeadings: docHeadingsApply.live, pageBreak: docPageBreakPlugin, fonts: DOC_HEADING_FONTS, wordFonts: DOC_WORD_FONTS,
+  });
 })();

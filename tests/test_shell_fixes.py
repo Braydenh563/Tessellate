@@ -90,7 +90,8 @@ console.log(JSON.stringify(out));
         "100+ items · 4 months",
         "1+ items · 1 year",
         # The months of a part say nothing of the range's, and growing they moved the search (L-general-4809).
-        "100 of 1200 items",
+        # And the range's own count, not how much of it is read: "100 of 1200" read as a filter left on (blind test, 2026-12-27).
+        "1200 items",
         "2 of 100 items (1200 in the range)",
         "3 items · 2 days",
     ]

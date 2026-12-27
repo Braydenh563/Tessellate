@@ -279,8 +279,8 @@
     });
     return {
       //: `items` are `{icon, label, about, value}`; `query` marks the letters;
-      //: `empty` is `pickerEmpty`'s state for when there are none.
-      fill(items, query, empty) {
+      //: `empty` is `pickerEmpty`'s state for when there are none; `now` the value lit first, else the top row.
+      fill(items, query, empty, now) {
         if (!items.length) {
           rows = [];
           values = [];
@@ -299,7 +299,7 @@
         });
         values = items.map((item) => item.value);
         list.scrollTop = 0;
-        light(0);
+        light(Math.max(0, now === undefined ? 0 : values.indexOf(now)));
       },
       loading(text) {
         rows = [];
@@ -317,9 +317,18 @@
   //: The note picker's empty line, the same in every list of notes to choose from (the library picker's sources are library-pick.js's).
   const NOTE_PICK_HINT = "Notes you write show up here.";
 
+  //: "In Weekly review", or "In Weekly review and 2 more": where a file or a
+  //: picture is used, which places it better than a generated filename does.
+  function notePickerUsedIn(row) {
+    const used = Array.isArray(row.used_by) ? row.used_by : [];
+    const first = used[0]?.label;
+    if (!first) return "";
+    return used.length > 1 ? `In ${first} and ${used.length - 1} more` : `In ${first}`;
+  }
+
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, {
     notePickerEmpty, notePickerRow, noteFieldPickButton, pickerDialog, pickerListState, pickerEmpty, pickerListbox, pickerNoteAbout,
-    NOTE_PICK_HINT,
+    NOTE_PICK_HINT, notePickerUsedIn,
   });
 })();

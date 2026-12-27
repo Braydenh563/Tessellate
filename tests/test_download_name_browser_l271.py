@@ -22,4 +22,4 @@ def test_the_browser_reads_the_utf8_name_not_the_ascii_fallback():
     #: Every download goes through the one that reads it, a document's exports included.
     assert "saveFile(dispositionName(response.headers" in src
     ops = (Path(__file__).resolve().parent.parent / "frontend" / "js" / "documents-export-ops.js").read_text(encoding="utf-8")
-    assert "await saveFromApi(`/documents/${currentDoc.id}/${path}`, fallbackName)" in ops
+    assert "await saveFromApi(`/documents/${currentDoc.id}/${path}`, fallbackName, request)" in ops
