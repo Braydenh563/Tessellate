@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 
 from tessellate.ai import act_steps, composer_smalltalk, promises_read, repair_turn, study
+from tessellate.core import task_line
 from tessellate.core.calendar_words import MONTH_ALT, WEEKDAYS
 
 INTENTS = frozenset({"told"})
@@ -307,11 +308,9 @@ def _new_name(said: _Said, sentence: str) -> tuple[str, str, str] | None:
     return old["value"], new, sentence[: old.start("value")] + new + sentence[old.end("value"):]
 
 
-_TICK_LINE = re.compile(r"[ \t]*[-*+] \[[ xX]\]")
-
-
 def _is_about(said, here, content: str, start: int) -> bool:  # noqa: ANN001
-    return said.subject <= here and not _TICK_LINE.match(content, content.rfind("\n", 0, start) + 1)
+    line = content[content.rfind("\n", 0, start) + 1:].partition("\n")[0]
+    return said.subject <= here and not task_line.read(line)
 
 
 def _against(said: _Said, note, now: datetime) -> tuple[int, Change] | None:  # noqa: ANN001
@@ -435,6 +434,8 @@ def plan(session, parsed: dict, c: dict) -> dict:  # noqa: ANN001
 
     text, how = parsed["content"], parsed.get("how") or "update"
     found = _picked(changes(session, text, user_now(deps.get_config()).replace(tzinfo=None)), parsed.get("only") or "")
+    #: Only the notes the answer linked: a yes changes no other.
+    found = [f for f in found if not f.note_id or f"](#/notes/{f.note_id})" in parsed["offered"]]
     if not found:
         return {"line": "Which one? Say it with a word from it, like “just the first”."}
     if how == "one":

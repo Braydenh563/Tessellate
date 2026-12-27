@@ -125,7 +125,7 @@ def plan(session: Session, parsed: dict, c: dict) -> dict:
     """The card for a yes to `offer`: the job skipped this once, or off the list."""
     from tessellate.ai import task_acts
 
-    found = _by_name(task_acts.open_items(session, lambda note: c["note_title"](note.content or "")), parsed["names"])
+    found = told_done.offered(session, parsed["offered"], lambda note: c["note_title"](note.content or ""))
     if parsed.get("only"):
         found = told_done.picked(found, parsed["only"])
         if not found:
@@ -139,13 +139,6 @@ def plan(session: Session, parsed: dict, c: dict) -> dict:
     steps = [{"name": "complete_reminder", "arguments": {"reminder_id": i["id"], "done": True, "skip": True}} for i in skipped]
     label = label[:1].upper() + label[1:]
     return {"line": f"{label}.", "card": c["card"](label, [*steps, *task_acts.removed_steps(gone)])}
-
-
-def _by_name(items: list[dict], names: list[str]) -> list[dict]:
-    """The first reminder or tick box that goes by each name, which an answer may have cut short."""
-    rows = [i for i in items if i["kind"] in ("reminder", "checklist")]
-    found = (next((i for i in rows if i["text"].casefold().rstrip(".").startswith(n.casefold().rstrip(".…"))), None) for n in names)
-    return [i for i in found if i]
 
 
 def _names(found: list[dict]) -> str:

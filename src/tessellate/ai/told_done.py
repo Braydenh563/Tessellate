@@ -127,6 +127,13 @@ def _without_ends(said: str) -> str:
     return clause
 
 
+#: "The plumber came": somebody or something that was waited for.
+_CAME = re.compile(r"^(?:the|my|our) (?P<rest>[\w'’-]+(?: [\w'’-]+)?)(?: has)? (?:came|arrived|turned up|showed up)(?: round| over)?$", re.I)
+ARRIVE = "arrive"
+#: The job that waits for it: "the plumber is coming to fix the sink".
+_DUE = re.compile(r"^(?:the |my |our )?(?P<who>[\w'’-]+(?: [\w'’-]+)?)(?: is|['’]s| will be)? (?:coming|due|arriving|comes|arrives|visiting)\b", re.I)
+
+
 def _deed(clause: str) -> Deed | None:
     """What one clause says was done. "Bought stamps" and "the stamps are bought" are one deed."""
     said = clause.strip(" .!")
@@ -134,6 +141,8 @@ def _deed(clause: str) -> Deed | None:
     if found := _FOR_ME.match(clause):
         clause = f"i {found['did']}"
     ended = clause != said and bool(re.search(r"\bdone$", said, re.I))
+    if found := _CAME.match(clause):
+        return made(ARRIVE, found["rest"], said)
     if found := _READY.match(clause) or _WITH.match(clause):
         return made(READY if found.re is _READY else "do", found["rest"], said)
     if deed := _by_verb(_GOT.match(clause), said):
@@ -224,6 +233,8 @@ def deeds(text: str) -> list[Deed]:
 
 def settled(deed: Deed, job: dict) -> bool:
     """Whether the deed is the job: the same kind of doing, to the same thing, whole (`ai/told_whose.py`)."""
+    if deed.verb == ARRIVE and (due := _DUE.match(job["text"])) and promises_read.words_of(due["who"]) == deed.words:
+        return True
     said = told_whose.whole_of(deed.said, deed.thing)
     return not told_whose.someone_elses(said, job) and told_whose.same_thing(deed.thing, job) and _alike(deed, job)
 
@@ -240,6 +251,8 @@ def _alike(deed: Deed, job: dict) -> bool:
         return False
     #: Less said than the job names ("I called mum", of the party) is it by the same kind of deed; "I bought a car" is not
     #: "book the car service".
+    if told_near.only_whom(deed.words, job):
+        return False
     if deed.words < thing and "do" not in (deed.verb, *verbs) and promises_deeds.kind(deed.verb) not in map(promises_deeds.kind, verbs):
         return False
     #: Sending a parcel is not fetching one.
@@ -267,13 +280,34 @@ def listed_already(deed: Deed, job: dict) -> bool:
     return _alike(deed, job) and not (told_whose.someone_elses(deed.thing, job) or told_whose.narrower(deed.thing, job))
 
 
-def left_out(session: Session, text: str, title) -> dict | None:  # noqa: ANN001
-    """The one open job said in fewer words than it has ("milk" of "buy oat milk"): named, and never taken as done."""
+def left_out(session: Session, text: str, title) -> list[dict]:  # noqa: ANN001
+    """The open jobs to buy a thing said in fewer words than they have ("milk" of "buy oat milk")."""
     from tessellate.ai import task_acts
 
     found = [j for d in deeds(text) for j in task_acts.open_items(session, title)
              if _alike(d, j) and told_whose.wider(d.thing, j) and not (told_whose.someone_elses(d.thing, j) or told_whose.narrower(d.thing, j))]
-    return found[0] if found else None
+    return [j for i, j in enumerate(found) if j not in found[:i]]
+
+
+def offered(session: Session, answer: str, title, done: bool = False) -> list[dict]:  # noqa: ANN001
+    """The jobs `answer` names, in its order. An offer is about these and a yes reaches no other: the person's words are
+    not read a second time for which jobs they meant."""
+    from tessellate.ai import task_acts
+
+    #: The app links a reminder's name before it sends the answer (`api/chat_named_links.py`).
+    answer = _REMINDER_LINK.sub(r"\1", answer)
+    plans = []
+    for name in _QUOTED.findall(answer):
+        #: A name cut short ends inside a word.
+        whole = name.rsplit(" ", 1)[0] if name.endswith("…") else name
+        if about := promises_read.words_of(whole):
+            plans += open_jobs.of_plans(session, about, title, done)
+    pool = open_jobs.joined([*task_acts.open_items(session, title, done), *plans]) + open_jobs.of_promises(session, done, side=promises.THEIRS)
+    found: dict[int, dict] = {}
+    for job in pool:
+        if (at := answer.find(named(job))) >= 0:
+            found.setdefault(at, job)
+    return [found[at] for at in sorted(found)]
 
 
 def same_doing(verb: str, job: dict) -> bool:
@@ -364,9 +398,11 @@ def ends_a_job(text: str) -> bool:
     if re.match(r"did\b", _LEAD.sub("", text.strip()), re.I):
         return False
     whole = re.match(r"^\S+ (?:the|my|our|a|an|that)\b", _LEAD.sub("", text.strip()), re.I) or not _BARE_ONLY.match(_LEAD.sub("", text.strip()))
-    return len(said) == 1 and len(text.split()) <= 12 and bool(whole) and promises_deeds.kind(said[0].verb) in _JOBS
+    return len(said) == 1 and len(text.split()) <= 12 and bool(whole) and (said[0].verb == ARRIVE or promises_deeds.kind(said[0].verb) in _JOBS)
 
 
+#: An arrival ends no job by itself, so nothing is said of the list.
+ARRIVED = "Thanks for telling me. Save it as a note?"
 NONE_OPEN = "Thanks for telling me. No open job in your notes is about that. Save it as a note?"
 
 
@@ -410,6 +446,8 @@ def place(n: int) -> str:
     return ("first", "second", "third", "fourth")[n - 1]
 
 
+_REMINDER_LINK = re.compile(r"\[([^\[\]]*)\]\(#/reminders/\d+\)")
+_QUOTED = re.compile(r"“([^“”]+)”")
 _ALL = re.compile(r"\b(?:both|all|them all|every ?one|each|everything)\b", re.I)
 _BUT = re.compile(r"\b(?:not|except|without|apart from|(?:all|both|everything|every ?one) but)\b", re.I)
 
@@ -446,11 +484,10 @@ def _places(jobs: list[dict], low: str) -> set[int]:
 
 
 def plan(session: Session, parsed: dict, c: dict) -> dict:
-    """The card for a yes to `offer`: every job, or the ones `only` picks, marked done; with `note`, the words kept too."""
+    """The card for a yes to `offer`: every job it named, or the ones `only` picks, marked done; with `note`, the words kept too."""
     from tessellate.ai import task_acts
 
-    jobs, _ = matches(session, parsed["content"], lambda note: c["note_title"](note.content or ""))
-    jobs = jobs[:MOST]
+    jobs = offered(session, parsed["offered"], lambda note: c["note_title"](note.content or ""))
     if not jobs:
         return {"line": "That is done already."}
     if parsed.get("only"):

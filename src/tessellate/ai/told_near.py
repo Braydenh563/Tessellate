@@ -64,9 +64,16 @@ def jobs(deed, items: list[dict]) -> list[dict]:  # noqa: ANN001
     return open_jobs.joined([i for score, i in scored if score == best])
 
 
+def only_whom(words, job: dict) -> bool:  # noqa: ANN001
+    """"I messaged Priya" names who a promise is to and nothing of the budget they were promised."""
+    who = promises_read.words_of(job.get("who") or "")
+    verb = open_jobs.verb_and_words(job["text"])[0]
+    return bool(words) and words <= who and bool(promises_read.words_of(job["text"]) - who - promises_read.words_of(verb))
+
+
 def _other(deed, job: dict, has: int) -> bool:  # noqa: ANN001
     """Somebody else's thing, or one shared word that is another thing."""
-    return told_whose.someone_elses(deed.thing, job) or has == 1 and (told_whose.narrower(deed.thing, job) or told_whose.wider(deed.thing, job))
+    return only_whom(deed.words, job) or told_whose.someone_elses(deed.thing, job) or has == 1 and (told_whose.narrower(deed.thing, job) or told_whose.wider(deed.thing, job))
 
 
 def _score(deed, job: dict) -> int:  # noqa: ANN001

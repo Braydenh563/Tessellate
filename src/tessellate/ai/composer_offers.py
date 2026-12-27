@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 
 from tessellate.ai import composer_long, composer_shift, consent_store, follow_items, realise, recognise, yes_no
@@ -59,6 +59,14 @@ def read(question: str, history: list[dict] | None, now: datetime | None = None,
     offer = standing(history, as_note)
     if offer is None:
         return None
+    taken = _taken(offer, question)
+    if taken and taken.act and taken.act["intent"] != "new_note":
+        #: What the answer named goes with the act, so it reaches that and nothing else (`told_done.offered`).
+        return replace(taken, act={**taken.act, "offered": str(history[-1].get("answer") or "")})
+    return taken
+
+
+def _taken(offer: Offer, question: str) -> Taken | None:
     verdict, rest = yes_no.reply(question)
     if rest:
         return _with_more(offer, verdict, _plain(rest))
@@ -312,7 +320,7 @@ def _undone(sentence: str, answer: str, before: str) -> Offer | None:  # noqa: A
         return None
     names = _TITLE.findall(answer)
     #: `asks` is the act in the words the app reads as one, for the readers that go by the sentence.
-    act = {"intent": "told_undone", "names": names, "asks": f"untick “{names[0]}”" if names else "untick it"}
+    act = {"intent": "told_undone", "asks": f"untick “{names[0]}”" if names else "untick it"}
     if found[0].lower().startswith("open"):
         return Offer(act=act, echo=_OPEN_AGAIN)
     return Offer(act={**act, "only": "?"}, amend=lambda rest: Taken(act={**act, "only": rest}), part=_WHICH)
@@ -328,7 +336,7 @@ def _called_off(sentence: str, answer: str, before: str) -> Offer | None:  # noq
     if not (found := _CALLED_OFF.match(sentence)):
         return None
     names = _TITLE.findall(answer)
-    act = {"intent": "told_off", "names": names, "how": "off" if found["how"] else "skip", "asks": f"cancel the {names[0] if names else 'first'} reminder"}
+    act = {"intent": "told_off", "how": "off" if found["how"] else "skip", "asks": f"cancel the {names[0] if names else 'first'} reminder"}
     if sentence.lower().startswith("which"):
         return Offer(act={**act, "only": "?"}, amend=lambda rest: Taken(act={**act, "only": rest}), part=_WHICH)
     return Offer(act=act, choices=((_FOR_GOOD, {**act, "how": "off"}), (_SKIP_IT, {**act, "how": "skip"})))

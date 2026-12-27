@@ -11,6 +11,8 @@ from tessellate.ai import open_jobs, promises_deeds
 
 #: "Beth's", "the kids'", "Tom's": the word before what is theirs. "Today's" and "this week's" name a day.
 _OWNED = re.compile(r"\b(?P<who>[\w-]+?)(?:['’]s|(?<=s)['’])(?= +(?!(?:off|on|been|got|not|cancell?ed|called)\b)[\w-])", re.I)
+#: "Dad's prescription": whose, and the word for what.
+_OWNERS_THING = re.compile(r"\b([\w-]+)['’]s +([a-z]+)", re.I)
 _NO_OWNER = frozenset("it that this there here what who let he she one today tonight tomorrow yesterday week month year morning afternoon evening weekend "
                       "monday tuesday wednesday thursday friday saturday sunday".split())
 #: "His", "their" and "her dentist" are somebody else whatever the list says.
@@ -82,6 +84,8 @@ def someone_elses(said: str, job: dict) -> bool:
     #: "Gave Lena her pics": the person is named, and the job has them or nobody else's thing is meant.
     if (found := _PRONOUN.search(said)) and not words(said[: found.start()]) & all_of(job):
         return True
+    if any(re.search(rf"\bmy {thing}", said, re.I) and _one(owner) not in words(said) for owner, thing in _OWNERS_THING.findall(job["text"])):
+        return True  # "my prescription" is not "Dad's prescription"
     owners = {_one(o) for o in _OWNED.findall(said)} - _NO_OWNER
     return bool((owners | {_one(o) for o in _FOR.findall(said)}) - all_of(job))
 
@@ -96,9 +100,11 @@ def narrower(name: str, job: dict, *, occasion: bool = False) -> bool:
 
 
 def wider(name: str, job: dict) -> bool:
-    """Whether the job's thing has a word `name` leaves out: "milk" of "buy oat milk". A job that says more after its
-    name ("call mum about the party") is not for that wider."""
-    if job.get("full") or not core(name):
+    """Whether the job is to buy, and its thing has a word `name` leaves out: "milk" of "buy oat milk" is another thing to
+    buy, where "the door" of "paint the front door" is the one door. A job that says more after its name ("call mum about
+    the party") is not for that wider."""
+    verb, _ = open_jobs.verb_and_words(job["text"])
+    if job.get("full") or not core(name) or verb and promises_deeds.kind(verb) != "buy":
         return False
     #: "Mentioned the pressure" is the whole of what "Boiler service: mention the pressure" goes on to ask.
     rest = words(" ".join(_PARTS.split(job["text"])[1:]))

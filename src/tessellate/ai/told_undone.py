@@ -238,7 +238,7 @@ def plan(session: Session, parsed: dict, c: dict) -> dict:
     """The card for a yes to `offer`: the jobs it named, or the ones `only` picks, open again."""
     from tessellate.ai import task_acts
 
-    jobs = marked_done(session, parsed["names"], lambda note: c["note_title"](note.content or ""))
+    jobs = told_done.offered(session, parsed["offered"], lambda note: c["note_title"](note.content or ""), done=True)
     if parsed.get("only"):
         jobs = told_done.picked(jobs, parsed["only"])
         if not jobs:

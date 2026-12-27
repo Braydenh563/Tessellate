@@ -20,7 +20,8 @@ def unlisted_events(req) -> list[dict] | None:  # noqa: ANN001
         return None
     if activity.read(said, now.date()):
         return None  # "stuff done today" asks for the day's list, whatever word it ends on
-    return _offered(told_done.NONE_OPEN, [told_done.SAVE])
+    came = all(d.verb == told_done.ARRIVE for d in told_done.deeds(said))
+    return _offered(told_done.ARRIVED if came else told_done.NONE_OPEN, [told_done.SAVE])
 
 
 def events(req, voice: str, seed: str) -> list[dict] | None:  # noqa: ANN001
@@ -53,7 +54,10 @@ def done_events(req) -> list[dict] | None:  # noqa: ANN001
     if denial:
         return _denied_events(req, denial)
     if told_done.ends_a_job(said) and (near := told_done.left_out(req.session, said, _title)):
-        return _offered(f"{told_done.named(near)} is still open, but that is more than you said, so nothing is ticked.", [f"Tick off {near['text'].strip().rstrip('.')}"])
+        if len(near) > 1:
+            return _offered(*told_done.offer(near, False, said))
+        chip = f"Tick off {near[0]['text'].strip().rstrip('.')}"
+        return _offered(f"{told_done.named(near[0])} is still open, but that is more than you said, so nothing is ticked.", [chip])
     if told_done.ends_a_job(said) and (jobs := told_done.matches(req.session, said, _title, done=True)[0]):
         return _offered(told_done.already(jobs), [])
     return None

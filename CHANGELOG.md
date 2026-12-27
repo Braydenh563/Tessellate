@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Fixed: a yes to an offer about jobs reaches only the jobs the answer named; it no longer reads your message again, so a job two lines share is not ticked with the other.
+- Chat: "I paid the bill" with two bills asks which one; "I painted the door" and "I paid the water" offer the one job; "I picked up my prescription" leaves Dad's alone; "the plumber came" is heard.
 - Chat: a job is ticked or called off only by words about that job. Another person's thing ("Beth's dentist appointment is off") and a narrower one ("I bought almond milk") leave your list alone, and "did the plumber cancel" is read as a question.
 
 - Chat, with a very small model: it no longer reads out its own instructions or the app's clock as the answer; the app's own answer stands in when nothing else was said. "What year did ww2 end" and "recommend a film for tonight" are answered as general questions, not looked for in your notes.
