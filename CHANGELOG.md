@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A zipped or folder vault picked under Import files keeps its boards and pictures (it is read as From Obsidian does), and Obsidian has a From a zip button.
 - Binning a note from anywhere (card, Library, a selection, boards) says its reminders stay set, and Delete for good and Empty the bin say they will no longer be linked.
 - Remind me on a note low on the screen scrolls its form into view.
 - The Tasks list's first loading placeholder is the height of a task row.

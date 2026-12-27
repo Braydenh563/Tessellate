@@ -467,7 +467,7 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "Import from another app (Settings, Import & export, Import notes) brings notes in from Notion, Obsidian, Evernote and more.\n"
-            "## Sources\n- From Notion (its Markdown & CSV zip), From Evernote (.enex).\n- From Obsidian: the whole vault. Canvases become boards, other files go to the Library.\n"
+            "## Sources\n- From Notion (its Markdown & CSV zip), From Evernote (.enex).\n- From Obsidian: the vault folder, or From a zip. Canvases become boards, other files go to the Library. Import files does the same with a zipped vault.\n"
             "- From Apple Notes (an exporter's folder of HTML, Markdown or text files).\n- From Google Keep (the zip from takeout.google.com with only Keep ticked): labels become tags and lists become tasks; pinned, archived and coloured notes stay so.\n"
             "- From Readwise (its CSV) and From Kindle (My Clippings.txt), one note per highlight.\n"
             "- From a task list: see Bring in a task list.\n"

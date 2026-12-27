@@ -5033,12 +5033,15 @@
               <div class="setting-row is-act">
                 <div class="setting-label">
                   <span>Obsidian</span>
-                  <small class="muted">The vault folder, with the pictures and files its notes point at.</small>
+                  <small class="muted">The vault folder or a zip of it, with the pictures and files its notes point at.</small>
                 </div>
                 <div class="row setting-control">
                   <input id="import-obsidian-file" type="file" webkitdirectory directory multiple class="hidden"
                   aria-label="Choose an Obsidian vault folder" title="Choose an Obsidian vault folder">
                   <button id="import-obsidian" class="ghost small" type="button"><i class="ph ph-folder-simple-plus ph-lead" aria-hidden="true"></i> From Obsidian</button>
+                  <input id="import-obsidian-zip-file" type="file" accept=".zip" class="hidden"
+                  aria-label="Choose a zipped Obsidian vault" title="Choose a zipped Obsidian vault">
+                  <button id="import-obsidian-zip" class="ghost small" type="button"><i class="ph ph-file-zip ph-lead" aria-hidden="true"></i> From a zip</button>
                 </div>
               </div>
               <div class="setting-row is-act">

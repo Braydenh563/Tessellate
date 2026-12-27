@@ -275,6 +275,7 @@
   const APP_IMPORTS = [
     { source: "notion", button: "import-notion", input: "import-notion-file", label: "Notion" },
     { source: "obsidian", button: "import-obsidian", input: "import-obsidian-file", label: "Obsidian", folder: true, whole: true },
+    { source: "obsidian", button: "import-obsidian-zip", input: "import-obsidian-zip-file", label: "Obsidian", folder: false },
     { source: "evernote", button: "import-evernote", input: "import-evernote-file", label: "Evernote" },
     { source: "apple", button: "import-apple", input: "import-apple-file", label: "Apple Notes", folder: true },
     { source: "keep", button: "import-keep", input: "import-keep-file", label: "Google Keep" },
@@ -347,11 +348,11 @@
     refreshJobRuns();
   }
 
-  async function importFromApp(spec) {
+  async function importFromApp(spec, handed = null) {
     $("import-app-status").classList.remove("error"); //: a file chosen before this loaded skipped the button's own
     const input = $(spec.input);
     const status = $("import-app-status");
-    const picked = [...input.files];
+    const picked = handed || [...input.files];
     const nothing = `${spec.none || `No ${spec.label} notes`} in what you chose.`;
     input.value = "";
     const { files, unused } = spec.folder ? await pickedFolder(picked, spec.whole) : { files: picked, unused: 0 };
@@ -548,5 +549,10 @@
     importReportSection(card, "Skipped", report.skipped, "Nothing was left out.");
     if (report.notes.length) importReportSection(card, "Worth knowing", report.notes, "");
   }
-  Object.assign(window, { importPreview, openImportReport, pickedMarkdown, watchImport });
+  //: What Import files or Import a whole folder found to be a vault: From Obsidian's own run on the same pick. A zip
+  //: takes its zip's way (the folder's would drop it unread).
+  const importVault = (files) => importFromApp(APP_IMPORTS.find((spec) => spec.source === "obsidian" && spec.folder === Boolean(files[0]?.webkitRelativePath)), files);
+  //: A picked folder holding more than notes (outside its dot folders).
+  const vaultFolder = (files) => files.some((file) => /\//.test(file.webkitRelativePath) && !/(^|\/)\.|\.(md|markdown|txt)$/i.test(file.webkitRelativePath));
+  Object.assign(window, { importPreview, openImportReport, importVault, vaultFolder, pickedMarkdown, watchImport });
 })();
