@@ -122,6 +122,7 @@
   //: `own` rows already have a "/" row and a palette row of their own that run this same action.
   const COMMANDS = [
     { group: "Citations", id: "cite", label: "Cite a source", icon: "ph:quotes", run: md("cite"), own: true },
+    { group: "Citations", id: "sources", label: "Sources", icon: "ph:list-magnifying-glass", run: () => docSources.open(), about: "Every source in your documents" },
     { group: "Citations", id: "citestyle", label: "Citation style", icon: "ph:student", run: md("citestyle"), own: true },
     { group: "Citations", id: "bibliography", label: "Bibliography", icon: "ph:books", run: md("references"), own: true },
     { group: "Citations", id: "bibselection", label: "Bibliography of the selection", icon: "ph:list-checks", run: selectionBibliography, about: "Only the sources cited in the selected text" },
@@ -185,5 +186,5 @@
   fill();
   document.addEventListener("toggle", (event) => event.target.id === "doc-toolbar-refs" && fill(), true);
 
-  Object.assign(window, { docRefs: Object.assign(window.docRefs || {}, { commands: COMMANDS, fill, paletteRows, run, slashRows }) });
+  Object.assign(window, { docRefs: Object.assign(window.docRefs || {}, { commands: COMMANDS, fill, paletteRows, run, slashRows, write }) });
 })();

@@ -155,7 +155,7 @@ def test_one_list_makes_the_menu_the_slash_rows_and_the_palette_rows() -> None:
     labels = re.findall(r'\{ group: "(\w+)", id: "(\w+)", label: "([^"]+)"', menu)
     assert [label for _, _, label in labels][0] == "Cite a source"
     assert [ident for _, ident, _ in labels] == [
-        "cite", "citestyle", "bibliography", "bibselection", "toc", "figures", "tables", "footnote", "notesplace", "caption", "crossref", "mark", "index",
+        "cite", "sources", "citestyle", "bibliography", "bibselection", "toc", "figures", "tables", "footnote", "notesplace", "caption", "crossref", "mark", "index",
     ]
     assert "docRefs.slashRows()" in (ROOT / "frontend" / "js" / "editor.js").read_text(encoding="utf-8")
     assert "...docRefs.paletteRows()" in (ROOT / "frontend" / "js" / "documents-commands.js").read_text(encoding="utf-8")

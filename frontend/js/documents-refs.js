@@ -270,5 +270,102 @@
     return { value: out, caret };
   }
 
-  window.RefsEngine = { ANY, AT_END, CAPTION, ID, LIST, MARK, MISSING, REF, blockAt, contents, figureLine, freeId, indexOf, masked, notesAtEnd, refTo, scan, words, written };
+  const DEFINITION = /^\[@([^\]\s]{1,40})\]:[ \t]*(.*)$/;
+  const CITED = /\[-?@([^\]\s]{1,40}?)(?:, +[^\]\n]{1,60})?\](?!\()/g;
+  const CHOSEN = /^( {0,3}\[bibliography:)([^\]\n]*)(\][ \t]*)$/i;
+  const keysIn = (list) => list.split(",").map((key) => key.trim()).filter(Boolean);
+
+  //: `{key, said, uses, line}` for each line that defines a source (core/cited_sources.py reads the same).
+  function sourcesIn(text) {
+    const lines = String(text).split("\n");
+    const seen = masked(lines);
+    const uses = new Map();
+    const count = (key) => uses.set(key, (uses.get(key) || 0) + 1);
+    const found = [];
+    seen.forEach((line, index) => {
+      const defines = DEFINITION.exec(line);
+      if (defines) return found.push({ key: defines[1], said: DEFINITION.exec(lines[index])[2].trim(), line: index });
+      const chosen = CHOSEN.exec(line);
+      if (chosen) return keysIn(chosen[2]).forEach(count);
+      for (const hit of line.matchAll(CITED)) count(hit[1]);
+    });
+    return found.map((one) => ({ ...one, uses: uses.get(one.key) || 0 }));
+  }
+
+  const folded2 = (text) => String(text).normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+  //: What makes two lines one source: a shared DOI, address, or title and year. `parse` is CiteEngine's.
+  function sameAs(said, parse) {
+    const facts = parse(said);
+    const doi = /\b10\.\d{4,9}\/[^\s<>"]+/.exec(said)?.[0].replace(/[.,;)]+$/, "").toLowerCase();
+    const url = /\bhttps?:\/\/(?:www\.)?([^\s<>"]+)/i.exec(said)?.[1].replace(/[/.,;)#]+$/, "").toLowerCase();
+    const out = [];
+    if (doi) out.push(`doi:${doi}`);
+    else if (url) out.push(`url:${url}`);
+    if (facts?.title && facts.date) out.push(`work:${folded2(facts.title)}|${facts.date.slice(0, 4)}`);
+    return out.length ? out : [`said:${folded2(said)}`];
+  }
+
+  //: The rows of one source together, in the order each was first met.
+  function grouped(rows, parse) {
+    const groups = [];
+    const known = new Map();
+    for (const row of rows) {
+      const ids = sameAs(row.said, parse);
+      const hits = [...new Set(ids.map((id) => known.get(id)).filter(Boolean))];
+      const group = hits[0] || { rows: [], ids: [] };
+      if (!hits.length) groups.push(group);
+      for (const other of hits.slice(1)) {
+        group.rows.push(...other.rows);
+        group.ids.push(...other.ids);
+        other.ids.forEach((id) => known.set(id, group));
+        groups.splice(groups.indexOf(other), 1);
+      }
+      group.rows.push(row);
+      group.ids.push(...ids);
+      ids.forEach((id) => known.set(id, group));
+    }
+    return groups.map((group) => group.rows);
+  }
+
+  //: A text without the lines at `drop`, and without the blank lines that leaves at its end.
+  function without(lines, drop) {
+    const kept = lines.filter((_, index) => !drop.has(index));
+    const ended = lines[lines.length - 1] === "";
+    while (kept.length && !kept[kept.length - 1].trim()) kept.pop();
+    return kept.join("\n") + (ended && kept.length ? "\n" : "");
+  }
+
+  const dropSource = (text, key) => without(String(text).split("\n"), new Set(sourcesIn(text).filter((one) => one.key === key).map((one) => one.line)));
+
+  //: Every citation of `drop` made one of `keep`, in the text and in a chosen list; `drop`'s line goes.
+  function mergeKeys(text, drop, keep) {
+    const lines = String(text).split("\n");
+    const gone = new Set(sourcesIn(text).filter((one) => one.key === drop).map((one) => one.line));
+    const next = masked(lines).map((seen, index) => {
+      const chosen = CHOSEN.exec(seen);
+      if (chosen) return `${chosen[1]} ${[...new Set(keysIn(chosen[2]).map((key) => (key === drop ? keep : key)))].join(", ")}${chosen[3]}`;
+      let line = lines[index];
+      //: Right to left, so the places found in the masked line stay true.
+      for (const hit of [...seen.matchAll(CITED)].reverse()) {
+        if (hit[1] !== drop || gone.has(index)) continue;
+        const at = hit.index + hit[0].indexOf("@") + 1;
+        line = line.slice(0, at) + keep + line.slice(at + drop.length);
+      }
+      return line;
+    });
+    return without(next, gone);
+  }
+
+  //: Each line that says the source `old` said (by any of `sameAs`) says `said`, under its own key.
+  function reword(text, old, said, parse) {
+    const wanted = new Set(sameAs(old, parse));
+    const lines = String(text).split("\n");
+    for (const one of sourcesIn(text)) {
+      if (sameAs(one.said, parse).some((id) => wanted.has(id))) lines[one.line] = `[@${one.key}]: ${said}`;
+    }
+    return lines.join("\n");
+  }
+
+  window.RefsEngine = { dropSource, grouped, mergeKeys, reword, sameAs, sourcesIn, ANY, AT_END, CAPTION, ID, LIST, MARK, MISSING, REF, blockAt, contents, figureLine, freeId, indexOf, masked, notesAtEnd, refTo, scan, words, written };
 })();

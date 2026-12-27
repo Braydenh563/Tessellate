@@ -193,7 +193,9 @@ GAPS_LATE_TOPICS.append(
             "- Your own Notes or Endnotes heading, with nothing under it, takes them instead.\n"
             "## Lists and index\n- [List of figures], [List of tables] and [Index] on a line of their own draw there.\n"
             "- [Bibliography: key1, key2] lists those sources only, in the document's citation style.\n"
-            "- %%index: owls%% marks a place for the index, and %%index: birds, owls%% a sub-entry. Marks never show."
+            "- %%index: owls%% marks a place for the index, and %%index: birds, owls%% a sub-entry. Marks never show.\n"
+            "## Sources\n- References, Sources lists the sources of this document or of every one, and where each is cited.\n"
+            "- Edit, Cite here, Remove one never cited, or Merge the same source under two keys."
         ),
         "badge": {"label": "Documents", "tab": "documents"},
     }

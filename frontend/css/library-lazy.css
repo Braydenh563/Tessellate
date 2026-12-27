@@ -18393,3 +18393,13 @@ button.library-image-text:is(:hover, :focus-visible) {
     display: none;
   }
 }
+
+/* The sources manager: hairline rows, the list scrolling inside the card (documents-sources.js). */
+.card.space-dialog.doc-sources-card { inline-size: min(40rem, 100%); }
+.doc-sources-list { list-style: none; margin: 0; padding: 0; max-block-size: min(28rem, 50vh); overflow-y: auto; }
+.doc-source-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-block-end: 1px solid var(--divider); }
+.doc-source-row:last-child { border-block-end: 0; }
+.doc-source-words { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.doc-source-words p { margin: 0; }
+.doc-source-about { font-size: var(--text-sm); }
+.doc-source-words .chip { margin-block-start: var(--space-1); margin-inline-end: var(--space-1); }
