@@ -165,6 +165,7 @@ function captureBar(bar) {
       if (type === "focusin" && event.target.closest?.("button")) return;
       if (type === "focusin" && typeof captureCard !== "undefined" && captureCard.returning) return; // the card's own hand-back
       if (type === "click" && event.target.closest?.(".capture-bar-picture")) return captureBarPick(bar);
+      if (type === "click" && event.target.closest?.("[data-empty-action]")) return;
       ensureModule("captureCard").then((loaded) => {
         if (loaded) openCaptureCard(event.target, event.type);
         else if (event.type !== "input") lazyLoadFailed("The capture bar");
@@ -385,6 +386,8 @@ function renderEntries(appendOnly = false) {
   if (underHand()) return renderEntries.afterHeld(appendOnly, underHand);
   const list = $("entry-list");
   rememberNoteFilter(noteSearch);
+  //: In the Meetings list the add row also starts one; the empty state's button left once there was a meeting.
+  $("capture-bar-meeting").classList.toggle("hidden", noteSearch !== "tag:meeting");
   // Drafts stay out of All/category views entirely, user-reported: they
   // should only show up in the Drafts filter until saved as a real note.
   const visible = libraryVisibleRows();
