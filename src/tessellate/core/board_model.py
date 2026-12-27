@@ -117,6 +117,13 @@ DEFAULT_MAP_LAYOUT = "tree-both"
 #: the one list both drawings read. A font is the face every topic and line
 #: label on the map is set in; no topic has a face of its own, so it never
 #: resolves onto a topic (`MAP_LEVEL_THEME_FIELDS`).
+class _NamesOrHex(frozenset):
+    """Palette names, and any `#rrggbb` (lower case): a scheme made from that colour (`branch_scheme.py`)."""
+
+    def __contains__(self, value: object) -> bool:
+        return super().__contains__(value) or (isinstance(value, str) and bool(re.fullmatch(r"#[0-9a-f]{6}", value)))
+
+
 MAP_THEME_FIELDS: dict[str, frozenset | type] = {
     "font_size": int,
     "align": frozenset({"left", "center", "right"}),
@@ -125,10 +132,11 @@ MAP_THEME_FIELDS: dict[str, frozenset | type] = {
     "shape": frozenset({"pill", "rect", "ellipse", "none", "circle", "hexagon", "diamond", "cloud", "chevron", "underline"}),
     "spine": frozenset({"dashed", "none", "solid"}),
     "edge_style": frozenset({"curve", "elbow", "straight"}),
+    "edge_line": frozenset({"tapered", "even", "dotted", "dashed", "double", "hand"}),
     "edge_dashed": bool,
     "edge_width": frozenset({"thin", "thick"}),
     "edge_arrow": frozenset({"on", "off"}),
-    "palette": frozenset({"calm", "classic", "deep", "soft", "vivid", "bold", "paired", "bright", "earth"}),
+    "palette": _NamesOrHex({"calm", "classic", "deep", "soft", "vivid", "bold", "paired", "bright", "earth"}),
     "font": frozenset({"serif", "mono", "wide"}),
     #: **How far apart the topics sit** (the owner, 2026-10-10: "the spacing
     #: is really close to the other things and bunched up", and "I want more
@@ -855,7 +863,19 @@ class WhiteboardObjectData(BaseModel):
     #: is what an unset value means, so a map made before these existed draws
     #: exactly as it did.
     edge_style: str | None = Field(default=None, pattern="^(curve|elbow|straight)$")
+    #: **The line's style** (L-mindmap-8501), and what an older map's
+    #: `edge_dashed` is read as when this says nothing.
+    edge_line: str | None = Field(default=None, pattern="^(tapered|even|dotted|dashed|double|hand)$")
     edge_dashed: bool | None = None
+    #: **The style of every line in this topic's branch**, its own included:
+    #: the words of the four fields a line has, in any order ("elbow dotted").
+    #: One string, so it is one Undo step and rides whole in every export.
+    branch_line: str | None = Field(
+        default=None,
+        max_length=60,
+        pattern="^(curve|elbow|straight|tapered|even|dotted|dashed|double|hand|thin|normal|thick|on|off)"
+        "( (curve|elbow|straight|tapered|even|dotted|dashed|double|hand|thin|normal|thick|on|off)){0,3}$",
+    )
     #: **How heavy that line is, and whether it ends in a head**
     #: (MINDMAP_PLAN.md item 177: "connection line styles: per-branch
     #: thickness, dash and arrowhead, managed from the map strip rather than

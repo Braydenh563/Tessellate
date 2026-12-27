@@ -1,7 +1,7 @@
 // capture-ask-more.js: the capture box's document chips, tag suggestions and reset, the Ask box's stop, retry, copy and new chat, the
 // answer foot, the highlight of a note, reminder or category, and the Ask history badge (out of capture-ask.js; L-general-153).
 // Bundle `captureAskMore` (lazy-entries.js): each is an `installStandIns` stand-in, so the first gesture that reaches one brings
-// this file. capture-ask.js keeps every `let` and `const` (other files read them), the surface blocks and the functions whose
+// this file. capture-ask.js keeps every `let` and `const` another file reads, the surface blocks and the functions whose
 // value a caller reads at once (`withTitle`, `announce`, `liveMarkdownRenderer`, `noteTemplateText`, `noteSurfaceIfAny`, `captureNeedsWords`).
 
 async function loadCaptureDocuments() {
@@ -189,6 +189,15 @@ function resetCaptureForm(contentBox, titleBox, left = {}) {
   contentBox.dispatchEvent(new Event("input", { bubbles: true })); // counted, and kept as the draft
 }
 
+// **Tag suggestions while composing, not just after saving.** Reported
+// directly: "the ai and application doesnt suggest tags either before
+// creating a new note or after". `/entries/suggest-tags` needs only the
+// draft's text and title (INBOX 781: the same engine as the note card's and
+// Tag and file with Atlas), so it runs on the Capture box, debounced.
+let captureTagSuggestTimer = null;
+let captureTagSuggestSeq = 0; // invalidated on every keystroke, a slow reply
+// to an earlier, shorter draft must never overwrite what a newer one asked for.
+
 function clearCaptureTagSuggestions() {
   captureTagSuggestSeq++;
   clearTimeout(captureTagSuggestTimer);
@@ -313,8 +322,11 @@ function whenRowStill(id, then, last = null, still = 0, left = 45) {
   });
 }
 
-async function flashEntry(id, { terms = [], from = 0 } = {}) {
+async function flashEntry(id, { terms = [], from = 0, search = "" } = {}) {
   lastOpenedEntryId = id;
+  //: A link followed while searching, and the Back that returns (`search`,
+  //: navigation.js), keep the search when the note is one of its results.
+  const searched = noteSearch;
   //: Cleared with the filter below, so the finder hands its words over: that note's card marks them.
   noteEngine.opened = { id, terms };
   switchTab("notes");
@@ -344,9 +356,15 @@ async function flashEntry(id, { terms = [], from = 0 } = {}) {
   favouritesOnly = false;
   // Clear any active filter too: a note that doesn't match the current search
   // is filtered out of the list, so there'd be nothing to scroll to.
-  noteSearch = "";
+  if (search) noteSearch = search;
+  const target = allEntries.find((e) => e.id === id);
+  if (!((from || search) && target && (noteSemanticLoaded() || matchesSearch(target)))) noteSearch = "";
   const searchBox = $("note-search");
-  if (searchBox) searchBox.value = "";
+  if (searchBox) searchBox.value = noteSearch;
+  //: Both ends of the link keep their words: Back to the note left behind, and Forward again, find them.
+  const [left, here] = [tabHistory.stack[tabHistory.index - 1], tabHistory.stack[tabHistory.index]];
+  if (from && searched && left?.section === `note:${from}`) left.search = searched;
+  if (from && noteSearch && here?.section === `note:${id}`) here.search = noteSearch;
   // The reset above fixes the view, so `resolveNotePage` can name the target's page.
   const targetPage = resolveNotePage(id);
   if (targetPage) notesCurrentPage = targetPage;

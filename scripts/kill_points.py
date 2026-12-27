@@ -557,6 +557,9 @@ def load() -> None:
 
     wiring.register()
     afterunlock.arm = lambda held=True: afterunlock.disarm()
+    #: Nor the launch's warm-ups: they write nothing, and a fork taken while one's thread held the start-up lock
+    #: (`afterunlock.turn`) waited for it for ever.
+    afterunlock.defer = lambda name, run, *, gentle=False: None
     #: On a throwaway folder: with none given the app would open the repository's own `data/`.
     #: The setting too, for a late thread that asks once the state is reset.
     with tempfile.TemporaryDirectory(prefix="kill-load-") as nowhere:

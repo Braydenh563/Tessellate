@@ -30,7 +30,8 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import common_words
-from tessellate.core.database import Entity
+from tessellate.core.database import Entity, writes
+from tessellate.core.read_scope import once
 
 #: What people are called for short that a note also says of a thing. "Gene" and the surnames in `common_words.NAME_TOO` are not among them.
 _PET_WORDS = frozenset(
@@ -306,7 +307,11 @@ class Book:
 
 
 def book(session: Session) -> Book:
-    """Read fresh each time: a handful of rows, and a name just added counts at once."""
+    """Read once a turn (a question asks sixteen times), and again as soon as a name is added or changed."""
+    return once(session, "people_book", writes(Entity), lambda: _book(session))
+
+
+def _book(session: Session) -> Book:
     rows = [e for e in with_other_names(session) if e.kind in (None, "person") and e.name]
     if not rows:
         return Book([])

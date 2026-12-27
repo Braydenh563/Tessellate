@@ -240,7 +240,8 @@
       ],
       `Autocorrected “${entry.typed}”`,
       rect.left,
-      rect.bottom + 4
+      rect.bottom + 4,
+      entry.box.el.querySelector?.(".cm-content") || entry.box.el
     );
     //: Under the word; but a menu that flipped up from the window's edge lands on
     //: the very word it is about, so a frame later (once the recipe has placed and

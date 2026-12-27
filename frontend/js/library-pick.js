@@ -103,7 +103,7 @@
 
   //: What each tab holds, fetched once per dialog and per source, not per keystroke. A failed read is not remembered as an
   //: empty source: the next visit to the tab asks again.
-  //: `exclude`: a Set of ids to leave out of the shown rows (Move under leaves out the page and its sub-pages).
+  //: `exclude`: ids to leave out, a Set, or `{ has(id, kind) }` where one kind only is meant (a note and a document share numbers).
   function pickReader(available, { exclude }) {
     const cache = {};
     //: Notes are never cached: `allEntries` is kept current by every save.
@@ -111,7 +111,7 @@
     //: usually the very thing this picker was opened from).
     const notes = () =>
       (typeof allEntries !== "undefined" ? allEntries : []).filter(
-        (entry) => !entry.is_draft && !entry.is_deleted && !entry.is_board && !entry.is_private && !exclude?.has(entry.id)
+        (entry) => !entry.is_draft && !entry.is_deleted && !entry.is_board && !entry.is_private && !exclude?.has(entry.id, "note")
       );
     const fetchRows = async (kind) => {
       if (kind === "note") return notes();
@@ -126,7 +126,7 @@
       if (!rows) return [];
       const list = Array.isArray(rows) ? rows : rows.documents || [];
       const kept = source.keep ? list.filter(source.keep) : list;
-      cache[kind] = exclude ? kept.filter((row) => !exclude.has(row.id)) : kept;
+      cache[kind] = exclude ? kept.filter((row) => !exclude.has(row.id, kind)) : kept;
       return cache[kind];
     };
     const has = (kind) => kind === "note" || !!cache[kind];

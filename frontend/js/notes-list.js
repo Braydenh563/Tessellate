@@ -1372,6 +1372,11 @@ function wikiForms(entry, needleLength) {
 //: The same trick for the imported-vault path: a file stem is derived from
 //: `source_path` with a split, a pop and a regex, which was also being redone
 //: per link per note.
+//: `[[Reading/Lighting]]`: Obsidian writes the folder when two files share a name.
+function wikiPathEnds(entry, needle) {
+  return `/${entry.source_path.replace(/^[a-z]+:/, "").replace(/\.(md|markdown)$/i, "").toLowerCase()}`.endsWith(`/${needle}`);
+}
+
 function wikiStem(entry) {
   const path = entry.source_path || "";
   if (entry._wikiStemSrc !== path) {
@@ -1436,7 +1441,7 @@ function resolveWikiTarget(name) {
   //: rule as `find_by_wiki_name` in entry/manager.py, which is what makes the
   //: link the backend stores and the link this pane draws point at one note.
   const vaultNote = entries.find(
-    (e) => !e.is_private && e.source_path && wikiStem(e) === needle
+    (e) => !e.is_private && e.source_path && (wikiStem(e) === needle || (needle.includes("/") && wikiPathEnds(e, needle)))
   );
   if (vaultNote) return { kind: "note", entry: vaultNote };
   //: **A board is a link target, and it is not a note.** MINDMAP_PLAN.md §5
@@ -1459,7 +1464,7 @@ function resolveWikiTarget(name) {
   //: this used to resolve against a list that will not have the board in it.
   //: `mapBoardIndexCache` is `/whiteboard/boards`, which is the list of
   //: boards by definition, and it is already loaded for the map chips.
-  const board = mapBoardTitled(needle);
+  const board = mapBoardTitled(needle.replace(/\.canvas$/, "")); // Obsidian names a canvas by its file
   if (board) return { kind: "board", entry: board };
   //: **Two ways a note's opening words can be written, and both resolve.** The
   //: `[[` picker inserts the note's first line *verbatim*, `# ` and all, so
@@ -1722,6 +1727,9 @@ onViewportResize({ write: () => (notesScroller.kept = null) });
 
 //: Built on a first draw; unbuilt rows go in runs of `run` (L-world-class-873).
 const NOTE_WINDOW = { first: 12, run: 50 };
+//: **Read before the list is emptied** (`resetNoteList`): on a phone `innerWidth` lays the page out, and a layout
+//: of an emptied list clamps the scroll to 0, so Save changes threw the reader to the top (a tester, 390px).
+noteWindow.screenful = () => (noteWindow.first = windowRows.firstScreenful(notesViewMode, innerWidth, innerHeight, NOTE_WINDOW.first));
 //: **Note `id`'s row in the Notes list**, built or a shell, its run opened if
 //: it was folded into one (L-world-class-873). Every lookup of a Notes row by
 //: id comes here: a query alone misses a row inside a run.
@@ -1769,6 +1777,7 @@ function renderWindowed(list, items, buildItem, { keep, afterChunk, settled, gro
     },
     stays: (li) => li.contains(document.activeElement) || Number(li.dataset.id) === appState.get("note")
       || li.matches(':has(textarea, details[open], [contenteditable="true"], .action-menu:not(.hidden))'),
+    lead: true,
     //: Every row the window builds or folds back is placed again in the Cards gallery (notes-list-view-late.js).
     onFill: (li) => {
       entryCardControls(li, li.tabIndex === 0);
@@ -1783,8 +1792,7 @@ function renderWindowed(list, items, buildItem, { keep, afterChunk, settled, gro
   noteWindow.fill = win.fill;
   //: The first screenful is always built, so a row new at the top is not an empty shell that grows under the pointer; a
   //: redraw also builds the rows built before it and the note jumped to or edited.
-  const first = windowRows.firstScreenful(notesViewMode, innerWidth, innerHeight, NOTE_WINDOW.first);
-  win.add(list, items, (item, i) => i < first || keep.has(item[0].id));
+  win.add(list, items, (item, i) => i < noteWindow.first || keep.has(item[0].id));
   noteWindow.masonry?.changed();
   afterChunk?.();
 }

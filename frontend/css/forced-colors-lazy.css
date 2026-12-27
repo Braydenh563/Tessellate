@@ -28,7 +28,7 @@
     border: 1px solid ButtonText;
   }
   /* Colour is the content in these: kept, and ringed so the edge reads. */
-  .theme-swatch,
+  .look-mini,
   .theme-preview,
   .accent-swatch {
     forced-color-adjust: none;

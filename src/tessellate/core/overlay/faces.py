@@ -85,6 +85,10 @@ EXPRESSIONS: dict[str, Look] = {
     "shy": Look(brow=3.0, lift=0.5, lid=0.3, smile=1.5, blush=1.0),
     "love": Look(lift=1.5, smile=4.0, blush=1.0, heart=1.0),
     "laughing": Look(lift=2.0, smile=3.0, open=6.5, arc=1.0, blush=0.3),
+    # the moments the app has (L-general-8500): amazed, thanked and thrown-and-pleased
+    "awe": Look(lift=5.0, open=3.0, smile=1.0, blush=0.4),
+    "relieved": Look(brow=2.0, lift=1.5, arc=1.0, smile=3.0, blush=0.7),
+    "giggle": Look(lift=2.5, askew=2.0, smile=5.0, open=3.0, blush=0.6),
     # a blink on its own: lids only, no brow and no mouth (the engine eases it in and out, `engine._blink_level`)
     "blink": Look(lid=SHUT[3], brows=0.0),
 }
@@ -134,6 +138,8 @@ class Micro:
         self.kind = ""
         self.start = 0.0
         self.length = 0.0
+        #: The figure's own way of looking (`life.Life.face`): two in five of its small looks are this one, whatever the day's mood.
+        self.own: tuple[str, float] | None = None
 
     def tick(self, now: float, mood: str, able: bool) -> None:
         if self.kind and now >= self.start + self.length:
@@ -141,7 +147,7 @@ class Micro:
         if not self.kind and now >= self.next_at:
             self.next_at = now + self.rng.uniform(*MICRO_EVERY)
             if able and mood in MICRO:
-                self.kind, self.length = self.rng.choice(MICRO[mood])
+                self.kind, self.length = self.own if self.own and self.rng.random() < 0.4 else self.rng.choice(MICRO[mood])
                 self.start = now
 
     def view(self, now: float) -> tuple[str, int] | None:

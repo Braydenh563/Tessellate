@@ -139,7 +139,12 @@
       if (rest) {
         const was = rest.shed;
         rest.shed = true;
-        run.ends.push(() => (rest.shed = was));
+        run.ends.push(() => {
+          rest.shed = was;
+          //: What ends a scene is an input that no other part of the page hears: said here, or each start's figure was kept
+          //: in memory by its tail's waker (963 nodes) until the next one.
+          rest.stir?.();
+        });
       }
     }
     return lent?.buddy;

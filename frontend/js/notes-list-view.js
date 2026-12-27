@@ -163,6 +163,7 @@ function captureBar(bar) {
       //: **The mouse press focuses a button before its click** (the owner, 2026-12-22: Attach "just expands" the
       //: editor): a card opened on that focus covered the button, so the click was lost. A button acts on its click only.
       if (type === "focusin" && event.target.closest?.("button")) return;
+      if (type === "focusin" && typeof captureCard !== "undefined" && captureCard.returning) return; // the card's own hand-back
       if (type === "click" && event.target.closest?.(".capture-bar-picture")) return captureBarPick(bar);
       ensureModule("captureCard").then((loaded) => {
         if (loaded) openCaptureCard(event.target, event.type);
@@ -262,11 +263,15 @@ function resetNoteList(list) {
   //: whose id was not there is marked (`entryItem` reads `rowEnterIds`). The
   //: first render, and a render after the list was empty, mark nothing.
   rowEnterIds = new Set(listedNoteIds().map(String));
-  //: The rows built now are where the reader is: the redraw builds them again.
-  const keep = new Set([...list.querySelectorAll(":scope > li[data-id]:not(.row-shell)")].map((li) => Number(li.dataset.id)));
+  //: The rows built now are where the reader is: the redraw builds them again. Not for other words in the search box with the
+  //: page at its top: that is another list, drawn a screenful first and the rest two a frame, as a first draw is.
+  const other = resetNoteList.words !== noteSearch && !scrollEdgeLastState.get(notesScroller(list));
+  resetNoteList.words = noteSearch;
+  const keep = new Set(other ? [] : [...list.querySelectorAll(":scope > li[data-id]:not(.row-shell)")].map((li) => Number(li.dataset.id)));
   for (const id of [noteEngine.jumpId, appState.get("note")]) if (id != null) keep.add(id);
   clearTimeout(rowEnterTimer);
   rowEnterTimer = setTimeout(() => { rowEnterIds = null; }, 1000);
+  noteWindow.screenful();
   list.replaceChildren();
   return keep;
 }
@@ -764,9 +769,7 @@ function showSkeletons(container, count = 3, tag = "div", work = null) {
   if (seen?.[3] === activeSpaceId()) return; //: empty last time: its empty state comes with the answer
   const boxes = seen?.[1]?.length ? seen[1] : window.skeletonGuess?.(container, count);
   for (let i = 0; i < (boxes?.length || count); i++) {
-    const el = document.createElement(tag);
-    el.className = "skeleton";
-    el.setAttribute("aria-hidden", "true");
+    const el = skeletonBox(tag);
     if (boxes) {
       const [left, top, width, height] = boxes[i];
       Object.assign(el.style, { position: "absolute", left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`, margin: "0" });

@@ -14,8 +14,14 @@ void main(){ vec3 c = vec3(0.0);
   for (int i = 0; i < 3; i++) { float s = float(i) * 1.7 + turn; float x = uv.x * 1.5 * wide + s;
     float fold = texture(noise, vec2(x * 0.1 + time * 0.0021, s * 0.37 + time * 0.0012)).r;
     float foot = 0.4 + (fold - 0.5) * 0.8 + float(i) * 0.06; float up = foot - uv.y;
-    float ray = smoothstep(0.32, 0.72, texture(noise, vec2(x * 0.8 + fold * 1.4 + time * 0.004, s + time * 0.003)).g);
+    //: Most of it is dark, and costs nothing more.
     float there = smoothstep(0.4, 0.68, texture(noise, vec2(x * 0.06 - time * 0.0019, s * 0.7 + 0.3)).r);
+    if (there < 0.01 || up < -0.01 || uv.y > 0.72) continue;
+    //: Rays lean, and have no hard side: a broad light with a soft edge and fine streaks in it, spaced evenly whatever the fold.
+    float along = x * 0.8 + up * sin(s * 2.7 + time * 0.006) * 0.3 + time * 0.004, broad = 0.0;
+    for (int j = -1; j < 2; j++) broad += texture(noise, vec2(along + float(j) * 0.045, s + time * 0.003)).g / 3.0;
+    float fine = texture(noise, vec2(along * 2.3, s + 0.4 + time * 0.005)).g;
+    float ray = smoothstep(0.3, 0.72, broad) * (0.5 + 0.6 * smoothstep(0.25, 0.75, fine));
     float b = smoothstep(-0.01, 0.075, up) * exp(-max(up, 0.0) * mix(8.5, 3.4, ray)) * (0.3 + ray) * there;
     c += b * mix(vec3(0.16, 0.72, 0.42), vec3(0.46, 0.2, 0.44), smoothstep(0.08, 0.42, up)); }
   c *= power * smoothstep(0.72, 0.5, uv.y); o = vec4(c, 0.0); }`;
@@ -71,22 +77,26 @@ void main(){ vec3 c = vec3(0.0);
     P.feather(ctx, w, h);
   };
   //: The nearer ridge, wooded as `trees` says.
-  const ridge = (trees) => (ctx, roll, w, h) => {
+  const ridge = (trees) => function* (ctx, roll, w, h) {
     const line = P.wave(roll, 0.0017, 4);
     const top = (x) => h - 62 - P.inner(x, w) * (30 + 60 * line(x));
     const many = { pines: 1, mixed: 0.55, bare: 0.13 }[trees];
+    let planted = 0;
     for (let x = 100; x < w - 100; x += roll.of(9, 24)) if (roll() < many) {
       if (trees === "mixed" && roll() < 0.6) P.broadleaf(ctx, x, top(x) + 8, roll.of(60, 120), { roll, colour: [58, 76, 62], many: 0.7 });
       else P.pine(ctx, x, top(x) + 10, roll.of(58, 156), { roll, colour: [46, 66, 64] });
+      if (++planted % 8 === 0) yield P.raster(ctx);
     }
     P.land(ctx, w, h, top, { colour: [54, 70, 60], roll, strokes: 1.2 });
     if (trees === "bare") for (let i = 0; i < 9; i += 1) { const x = roll.of(180, w - 180); P.stone(ctx, x, top(x) + 12, roll.of(40, 110), roll.of(24, 60), { roll, colour: [96, 100, 106], moss: 0.3 }); }
     P.feather(ctx, w, h);
   };
-  const hill = (rise, grass, flowers, thick) => (ctx, roll, w, h) => {
+  const hill = (rise, grass, flowers, thick) => function* (ctx, roll, w, h) {
     const top = (x) => HILL - 760 + rise(x);
     P.land(ctx, w, h, top, { colour: tone(grass, 1.07), foot: [58, 60, 48], roll, strokes: 2.4 });
+    yield P.raster(ctx);
     P.blades(ctx, w, (x) => top(x) + 3, { colour: grass, roll, tall: 17, many: 1.8 });
+    yield P.raster(ctx);
     P.blades(ctx, w, (x) => top(x) + roll.of(26, 120), { colour: tone(grass, 0.92), roll, tall: 25, many: 2.4, heads: thick, head: P.bloom(flowers, 3) });
     P.feather(ctx, w, h);
   };

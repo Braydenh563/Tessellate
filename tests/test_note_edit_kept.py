@@ -74,6 +74,7 @@ async function apiJson() {
 }
 function withTitle(content, title) { return title ? `# ${title}\\n\\n${content}` : content; }
 function clipText(t) { return t; }
+function noteNamePlain(t) { return t; }
 function notePreviewText(t) { return t; }
 """
         + f"const NOTE_CONTENT = {json.dumps(note_content)};\n"

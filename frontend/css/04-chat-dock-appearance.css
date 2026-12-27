@@ -73,6 +73,10 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   #tab-notes #ask > .dock {
     margin-right: calc(-1px - var(--scroll-top-clearance) - var(--space-3));
   }
+  /* AI Skills' arrow stands left of its history column, over the cards: the same gutter (L-ui-modernisation-9650). */
+  #library-view-skills #skills-dashboard-list {
+    padding-inline-end: var(--scroll-top-clearance);
+  }
 }
 
 /* --- the connections rail (WORLD_CLASS_PLAN D2; `renderNotesRail`) ----------
@@ -930,8 +934,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   border: 1px solid var(--glass-border);
   background: var(--modal-bg);
   box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-filter-clear);
-  -webkit-backdrop-filter: var(--glass-filter-clear);
+  backdrop-filter: var(--glass-filter-float);
+  -webkit-backdrop-filter: var(--glass-filter-float);
 }
 
 .chat-skills-panel.hidden {
@@ -1052,7 +1056,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   border: 1px solid var(--glass-border);
   background: var(--modal-bg);
   box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-filter-clear);
+  backdrop-filter: var(--glass-filter-float);
 }
 
 .chat-dock-more-panel.hidden {
@@ -1472,8 +1476,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   border: 1px solid var(--glass-border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-md);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
+  backdrop-filter: var(--glass-filter-float);
+  -webkit-backdrop-filter: var(--glass-filter-float);
 }
 
 /* The kebab opener only, scoped through `.menu-wrap` on purpose.
@@ -1514,7 +1518,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   border: 1px solid var(--glass-border);
   border-radius: var(--radius);
   box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-filter-clear);
+  backdrop-filter: var(--glass-filter-float);
 }
 
 /* A long note makes this tall; it scrolls itself rather than overflowing the
@@ -2296,13 +2300,11 @@ span > .chip {
      has one corner family for controls. */
   border-radius: var(--radius-md);
   border: 1px solid var(--glass-border);
-  background: var(--card);
+  background: var(--modal-bg);
   color: var(--ink);
   font-size: var(--text-h3);
   line-height: 1;
   box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
   cursor: pointer;
   /* Kept out of the layout and off the a11y tree until it's actually offered. */
   opacity: 0;
@@ -2321,8 +2323,9 @@ span > .chip {
   display: contents;
 }
 
-/* A status bar panel opens over this corner: half a button stuck out from under it. */
-#status-bar:has([aria-expanded="true"]) ~ .scroll-home > .scroll-top {
+/* A status bar panel opens over this corner: half a button stuck out from under it. A class (status-bar.js), not a
+   `:has() ~`: one such rule anywhere makes a change inside any row that has a `:has()` restyle every row after it. */
+#status-bar.has-panel ~ .scroll-home > .scroll-top {
   visibility: hidden;
 }
 
@@ -2565,7 +2568,7 @@ i.category-mark:not([data-emoji=""])::before {
   border: 1px solid var(--glass-border);
   background: var(--modal-bg);
   box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-filter-clear);
+  backdrop-filter: var(--glass-filter-float);
 }
 
 .note-picker-panel.hidden {
@@ -2647,8 +2650,8 @@ i.category-mark:not([data-emoji=""])::before {
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  min-height: var(--target-min);
-  padding: var(--space-2) var(--space-3);
+  min-height: var(--row-h-2);
+  padding: calc(var(--space-1) / 2) var(--space-3);
 }
 
 .note-picker-cell {
@@ -4503,12 +4506,6 @@ i.category-mark:not([data-emoji=""])::before {
   width: min(34rem, calc(100vw - var(--space-8) * 2));
 }
 
-/* One row height for every picker row (INBOX 572): 56px holds the 2rem tile
-   and the two lines with air above and below, so two rows never read as one. */
-.entry-pick-card {
-  --pick-row-h: 3.5rem;
-}
-
 /* **The sources are a tab strip under the head** (INBOX 715, superseding the
    segmented well of INBOX 572/670: "i dont like pills like that in popups").
    `.tabs-line.popup-kinds` spans the dialog; a tab shares the strip, and the
@@ -4587,7 +4584,7 @@ i.category-mark:not([data-emoji=""])::before {
 /* The one-thing row: one height, the tile centred in it, the fill and the
    corner on the whole row. */
 .entry-pick-list > .entry-pick-row {
-  height: var(--pick-row-h);
+  height: var(--row-h-2);
   min-height: 0;
   padding: 0 var(--space-3);
   gap: var(--space-4);
@@ -4643,7 +4640,7 @@ i.category-mark:not([data-emoji=""])::before {
    notes picker's row is the same one height. */
 .entry-pick-list > li > label.note-picker-row {
   display: flex;
-  height: var(--pick-row-h);
+  height: var(--row-h-2);
   min-height: 0;
   margin-top: 0;
   font-size: inherit;
@@ -5474,8 +5471,8 @@ button.ghost.tour-row:is(:focus-visible, :has(:focus-visible)) {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: var(--target-min);
-  padding: var(--space-1) var(--space-2);
+  min-height: max(var(--row-h), var(--target-min));
+  padding: 0 var(--space-2);
   border-radius: var(--radius-md);
   cursor: default;
 }
@@ -5799,6 +5796,7 @@ button.manage-cat-count:is(:focus-visible, :has(:focus-visible)) {
 }
 
 .manage-suggest-row {
+  min-height: max(var(--row-h), var(--target-min));
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -6145,4 +6143,18 @@ button.manage-cat-count:is(:focus-visible, :has(:focus-visible)) {
 }
 .ask-again-tail > .chip {
   min-width: 0;
+}
+
+/* A theme's preview notice on a phone is one row, the words then Apply and Cancel: stacked it stood 110px tall
+   over the themes being tried (L-ui-modernisation-9650). */
+@media (max-width: 599.98px) {
+  .toast.theme-preview-notice {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .toast.theme-preview-notice > .toast-actions {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+  }
 }

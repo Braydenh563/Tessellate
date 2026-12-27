@@ -437,6 +437,17 @@
     wbElsewhere.channel?.postMessage({ tab: wbElsewhere.tab, boardId });
   });
 
+  //: **A board left open is read afresh when it is looked at again.** The channel below reaches only this browser's
+  //: own tabs: after words typed on a phone or in the app's own window, moving a card here saved its old words back.
+  function wbLookedAtAgain() {
+    const view = $("wb-canvas-view");
+    //: Not mid-drag, and not under a box being typed in: the read redraws the board.
+    if (document.hidden || !view?.getClientRects().length || wbGesture?.move || view.contains(document.activeElement?.closest?.("textarea, input, [contenteditable]"))) return;
+    wbChangeFromElsewhereSoon(window.currentBoardId ?? null, "Another window");
+  }
+  window.addEventListener("focus", wbLookedAtAgain);
+  document.addEventListener("visibilitychange", wbLookedAtAgain);
+
   //: This tab's writes to a board, told to the other tabs. The wrapper sits
   //: under History's guard (`wbHistGuard` keeps whatever `apiJson` it finds),
   //: and says nothing for a write that failed.

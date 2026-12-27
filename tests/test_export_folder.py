@@ -8,6 +8,7 @@ import hashlib
 import io
 import json
 import zipfile
+from urllib.parse import quote
 
 import pytest
 
@@ -83,7 +84,7 @@ def test_the_markdown_links_its_attachments_relatively(notebook):
     folder = row["md"].rsplit("/", 1)[0]
     for member in row["attachments"]:
         relative = member[len(folder) + 1:]
-        assert f"]({relative})" in text, relative
+        assert f"]({quote(relative)})" in text, relative  # a title has spaces, an address does not
     assert len(set(row["attachments"])) == 2, "two attachments with one name keep two files"
 
 

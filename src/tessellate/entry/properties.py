@@ -80,6 +80,13 @@ def write(text: str, props: dict[str, object]) -> str:
 _TITLE_LINE = re.compile(r"title\s*:", re.IGNORECASE)
 
 
+def drop_title(text: str) -> str:
+    """The text without its block's `title:`, and without the block when that was all it held."""
+    end = block_end(text)
+    lines = [line for line in text[:end].splitlines(keepends=True) if not _TITLE_LINE.match(line)]
+    return ("".join(lines) if any(line.strip() for line in lines[1:-1]) else "") + text[end:]
+
+
 def lift_title(text: str) -> str:
     """A `title:` in the block becomes the note's heading (audit 1031 N12).
 
@@ -94,13 +101,12 @@ def lift_title(text: str) -> str:
     title = " ".join(((found.get("title") or [""])[0]).split())
     if not title:
         return text
-    block, body = text[:end], text[end:]
-    first = first_line.of(body)
+    first = first_line.of(text[end:])
     if first.startswith("#") or first == title:
         return text
-    lines = [line for line in block.splitlines(keepends=True) if not _TITLE_LINE.match(line)]
-    head = "".join(lines) if any(line.strip() for line in lines[1:-1]) else ""
-    rest = body.lstrip("\n")
+    kept = drop_title(text)
+    end = block_end(kept)
+    head, rest = kept[:end], kept[end:].lstrip("\n")
     return f"{head}# {title}\n\n{rest}" if rest.strip() else f"{head}# {title}\n"
 
 

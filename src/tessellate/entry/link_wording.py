@@ -40,6 +40,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime
 
+from tessellate.core import text_memo
 from tessellate.core.database import UNCATEGORISED
 from tessellate.core.sentence_end import SENTENCE_END
 
@@ -87,7 +88,9 @@ _PLAIN = frozenset(
     """month week year time half easy long short work trip sign plan list idea
     start first last next little much many every back keep maybe think feel
     thing once twice three four five early late open close high low small
-    large big best better right left""".split()
+    large big best better right left come came comes coming go goes going went gone
+    get gets got getting make makes made making take takes took taken taking put give
+    gave given say says said see saw seen look looks looked way""".split()
 )
 
 #: Capitalised, but a date word rather than a name: every note has a Monday.
@@ -117,19 +120,33 @@ class PairNote:
     entities: frozenset[str] = frozenset()
 
 
+def _folded(word: str) -> str:
+    """The word less its plural: what two notes are compared by, never what is shown ("Atlas" folds to "atla")."""
+    if len(word) > 4 and word.endswith("ies"):
+        return word[:-3] + "y"
+    return word[:-1] if len(word) > 3 and word.endswith("s") and not word.endswith("ss") else word
+
+
 def tokens(text: str) -> list[str]:
     """Lower-case words, stop words out, a light plural fold."""
-    out = []
-    for word in _WORD.findall((text or "").lower()):
-        word = word.replace("'", "")
-        if len(word) < 4 or word in LINKING_WORDS or word.isdigit():
-            continue
-        if len(word) > 4 and word.endswith("ies"):
-            word = word[:-3] + "y"
-        elif len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
-            word = word[:-1]
-        out.append(word)
-    return out
+    words = (word.replace("'", "") for word in _WORD.findall((text or "").lower()))
+    return [_folded(word) for word in words if len(word) >= 4 and word not in LINKING_WORDS and not word.isdigit()]
+
+
+def as_written(token: str, text: str) -> str:
+    """A word of `tokens(text)` as the text first writes it, in lower case unless it is always a capital; `token` when
+    the text has it only in another form ("replay" where it says "replayed")."""
+    text = text or ""
+    #: Found in the lower case `tokens` reads: `_WORD` knows no capitals. A letter whose lower case is longer moves the rest.
+    lowered = text.lower()
+    source = text if len(lowered) == len(text) else lowered
+    shown = [source[m.start() : m.end()] for m in _WORD.finditer(lowered) if _folded(m.group().replace("'", "")) == token]
+    return next((w for w in shown if w[0].islower()), shown[0] if shown else token)
+
+
+def says_little(word: str) -> bool:
+    """A word that joins nothing: a day, a month, or one of the plain words any two notes share."""
+    return word in _PLAIN or word in _CALENDAR
 
 
 def _at_start(text: str, i: int) -> bool:
@@ -161,6 +178,14 @@ def _names(text: str) -> tuple[dict[str, str], set[str]]:
         if not _at_start(plain, start):
             mid.add(key)
     return found, mid
+
+
+def names_in(text: str) -> tuple[set[str], set[str]]:
+    """The words of the names a text says, and every word it writes with a capital: a sentence's own first word may be
+    a name ("Marek quoted") or not ("Quoted")."""
+    found, mid = _names(text)
+    names = {word for name in found for word in tokens(name if name in mid else name.partition(" ")[2])}
+    return names, {word for name in found for word in tokens(name)}
 
 
 @dataclass
@@ -296,7 +321,7 @@ def _shared_words(a: PairNote, b: PairNote, counts: Counts, taken: set[str]) -> 
     if not shared:
         return None
     order = sorted(shared, key=lambda w: (counts.word_df.get(w, 2), w))[:2]
-    return "both mention " + _and([f"“{w}”" for w in order])
+    return "both mention " + _and([f"“{as_written(w, a.text)}”" for w in order])
 
 
 def _close_in_time(a: PairNote, b: PairNote) -> str | None:
@@ -402,10 +427,11 @@ def specific_reason(a: PairNote, b: PairNote, counts: Counts) -> str | None:
 _PLAIN_WORD = re.compile(r"[^\W_]+")
 
 
-def fit_words(content: str) -> set[str]:
+@text_memo.by_text(8192)
+def fit_words(content: str) -> frozenset[str]:
     """A note's words as `tidy.tag_fit` reads them: the linking words, and every
     word as written, for a tag made of short ones ("flu-jab", "vet")."""
-    return set(tokens(content)) | set(_PLAIN_WORD.findall((content or "").lower()))
+    return frozenset(tokens(content)) | set(_PLAIN_WORD.findall((content or "").lower()))
 
 
 def tag_words(spoken: str) -> list[str]:

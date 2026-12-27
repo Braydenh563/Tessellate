@@ -51,6 +51,7 @@ from tessellate.ai import provider_http as requests
 from tessellate.ai import cloud_models, forced_call, ollama_client, sampling
 from tessellate.ai.fallback import fallback_urls, send_with_fallback
 from tessellate.ai.provider import (
+    SaidError,
     Provider,
     ProviderError,
     ToolsUnsupportedError,
@@ -83,6 +84,15 @@ def _fill_null_content(payload: dict) -> bool:
             message["content"] = ""
             changed = True
     return changed
+
+
+#: The line for a tool call the server itself could not parse: the server is up, the model wrote broken JSON.
+GARBLED_CALL_LINE = "The model wrote a tool call that could not be read. Try again; a larger model does this less often."
+
+
+def _garbled_call(body: str) -> bool:
+    """llama-server's refusal of the model's own broken tool-call JSON, as a 500 or an error frame."""
+    return "failed to parse tool call" in (body or "").lower()
 
 
 def _looks_like_tools_rejection(status: int, body: str) -> bool:
@@ -915,6 +925,11 @@ class OpenAICompatClient(Provider):
             if response.status_code >= 400 and _looks_like_tools_rejection(response.status_code, response.text):
                 response.close()
                 raise ToolsUnsupportedError(f"'{model}' can't use tools")
+            if response.status_code >= 500 and _garbled_call(response.text):
+                response.close()
+                if attempt == 0:
+                    continue
+                raise SaidError(GARBLED_CALL_LINE)
             try:
                 response.raise_for_status()
             except requests.HTTPError as exc:
@@ -927,7 +942,9 @@ class OpenAICompatClient(Provider):
 
     @staticmethod
     def _stream_delta(payload: dict) -> dict:
-        """The first choice's delta of one streamed frame; empty when it has none."""
+        """The first choice's delta of one streamed frame; empty when it has none. An error frame for a broken call raises."""
+        if "error" in payload and _garbled_call(str(payload["error"])):
+            raise SaidError(GARBLED_CALL_LINE)
         choices = payload.get("choices") or []
         return ((choices[0] or {}).get("delta") if choices else None) or {}
 
@@ -1058,6 +1075,8 @@ class OpenAICompatClient(Provider):
             )
             if _looks_like_tools_rejection(response.status_code, response.text):
                 raise ToolsUnsupportedError(f"'{model}' can't use tools")
+            if response.status_code >= 500 and _garbled_call(response.text):
+                raise SaidError(GARBLED_CALL_LINE)
             response.raise_for_status()
             payload = response.json()
             message = (payload["choices"][0] or {}).get("message") or {}
