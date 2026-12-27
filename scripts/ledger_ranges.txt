@@ -90,10 +90,10 @@ claude/w-speedseven-1227 11000
 claude/w-design-blend2-1227 11050
 claude/w-reds-1226 11100
 claude/w-reliable2-1226 11150
-claude/w-harness4-1226 10900
 claude/w-composer6-1226 11200
 claude/w-moved-1226 11250
 claude/w-readers2-1226 11300
 claude/w-win13-1226 11350
-claude/w-lifetimes2-1226 11400
 claude/w-reliable3-1226 11450
+claude/w-harness4-1226 11400
+claude/w-lifetimes2-1226 11500
