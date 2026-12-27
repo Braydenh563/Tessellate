@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 1 | 0 | 0 | 7 | 1 |
 | chat | 0 | 18 | 4 | 1 | 21 | 22 |
-| whiteboard | 0 | 4 | 0 | 0 | 2 | 4 |
+| whiteboard | 0 | 2 | 0 | 0 | 2 | 2 |
 | documents | 0 | 4 | 0 | 0 | 2 | 4 |
 | mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
 | ui-modernisation | 0 | 14 | 2 | 0 | 21 | 16 |
 | timeline | 0 | 3 | 0 | 0 | 3 | 3 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 52 | 9 | 0 | 16 | 61 |
-| all | 0 | 100 | 18 | 1 | 96 | 118 |
+| general | 0 | 44 | 9 | 0 | 16 | 53 |
+| all | 0 | 90 | 18 | 1 | 96 | 108 |
 
 ## Dispatch
 
@@ -79,8 +79,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-8507** `chat` open, S: A one-line note's answer says the same sentence six times. From hub 19, 2026-12-27. Evidence: notebook of six one-line notes, 'What does Sam like?' with no model: the same six words show as the answer, inside 'from your ... note', on the card, as source 1, as its quote and in the Next chip
 
 ## whiteboard
-- [ ] **L-whiteboard-10200** `whiteboard` open, S: A canvas group's and line's colours are lost on the way in or out. From blind-tester-roam8-1227. Evidence: src/tessellate/entry/vault_export.py canvas(): group colour 5 and an edge colour 4 were gone from the exported canvas
-- [ ] **L-whiteboard-10201** `whiteboard` open, S: A note card on a board whose note starts with a picture shows no title. From blind-tester-roam8-1227. Evidence: frontend/js/whiteboard.js draw card: at 300x300 a note with a picture shows the picture and no title
 - [ ] **L-whiteboard-10100** `whiteboard` open, M: Board changes waiting for the server are lost if the window is closed or crashes. From w-roam-sonnet11-1227. Evidence: whiteboard-instances.js jobs array, never stored
 - [ ] **L-whiteboard-159** `whiteboard` open, L: Windows laptop: open a board with a sticky note and pinch to about 300%: the text is sharp a second after you stop. From BACKLOG audit 2026-12-19, BL-whiteboard-parke-3, area whiteboard, impact 2. Evidence: emulated 2026-12-26, not checked on a device: pinch, touch drag, clipboard, rail flyout and model wording passed 2026-12-23. Runner: a Windows check in the app's window that opens a board with a sticky note, pinches to about 300% with injected touch and asserts a crop taken one second later matches the same view drawn afresh, within a pixel-difference bound.
 
@@ -166,18 +164,10 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-10052** `general` open, S: Reminders' Done tab says nothing of a repeat ticked and rolled on. From blind test 2026-12-27. Evidence: tick a weekly reminder, open Done: 'Nothing completed yet.'
 - [ ] **L-general-10053** `general` open, S: The note editor offers no reminder chip for a line that repeats ('bins go out every Tuesday'). From blind test 2026-12-27. Evidence: ai/offers.py _reminders reads date and datetime spans only
 - [ ] **L-general-10300** `general` open, M: A note embed is called a diagram in Library and list previews (S). From w-notefix2, fault 5. Evidence: src/tessellate/entry/manager_text.py:376 readable_embeds: preview of '![[Shopping list]]' (a note) reads 'Diagram: Shopping list'
-- [ ] **L-general-10249** `general` open, M: A page of the exported folder edited in another app comes in beside its note; offer to replace the note's words, with its history and the import's Undo. From blind-tester-roam8-1227. Evidence: src/tessellate/entry/export_folder.py here(): one edited page of 6 came in as a second note; the preview says so now
-- [ ] **L-general-10201** `general` open, M: An import cannot be undone after the page is reloaded. From blind-tester-roam8-1227. Evidence: tester: after a reload the status bar says 'Nothing to undo' and the notice 'Undo expired', minutes after an import
-- [ ] **L-general-10202** `general` open, M: The exported folder names the files of its media folder by the name they are stored by, not their own. From blind-tester-roam8-1227. Evidence: src/tessellate/entry/export_folder.py: media/<32 hex>.png in the exported folder and its canvases; a picture used in 3 notes is written 4 times
-- [ ] **L-general-10203** `general` open, S: From Obsidian does not recognise the notes of a folder this notebook exported. From blind-tester-roam8-1227. Evidence: src/tessellate/entry/app_import.py preview(): source_key only; the same folder through From Obsidian says nothing is already here
-- [ ] **L-general-10204** `general` open, S: A repeat import where every note is already here is told as if the vault were empty. From blind-tester-roam8-1227. Evidence: frontend/js/app-import.js importedLine: 'No Obsidian notes in what you chose.' after a second import of the same vault with its 6 notes unticked
-- [ ] **L-general-10205** `general` open, S: The import preview does not name the loose files nor the ones that will be refused. From blind-tester-roam8-1227. Evidence: frontend/js/app-import.js choice(): 'Add the 3 files no note shows' names none; a .heic among them is refused only afterwards
-- [ ] **L-general-10206** `general` open, S: Undo of an import leaves the categories it made. From blind-tester-roam8-1227. Evidence: tester: 4 imported categories stay, empty, after Undo of the import that made them
-- [ ] **L-general-10207** `general` open, S: First run's way in to import opens the export tab. From blind-tester-roam8-1227. Evidence: tester: first run, 'Bring a notebook or backup in' opens Settings on Export your data
-- [ ] **L-general-10208** `general` open, S: A preview calls an embedded note a diagram. From roam8-1227. Evidence: src/tessellate/entry/manager_text.py readable_embeds: ![[Site visit]] reads 'Diagram: Site visit' in a Library preview
 - [ ] **L-general-10299** `general` open, M: Notes tab press is over 100 ms warm at 2,000 notes. From w-proven, 2026-12-27. Evidence: scratchpad/ui-sweeps/lagbudget.js on 2,000 notes, 1440x900, headless, one run: Notes warm input 104 ms (budget 100), Graph 128 (L-graph-8550)
 - [ ] **L-general-7840** `general` open, S: Windows check: desktop companion frame interval. From L-general-692 item 12. Evidence: On Windows let the desktop companion walk over a minute, open Settings, Logs: expect 'overlay: frame interval' p50 near 16.7 ms, p95 at most about 19.7 Runner: check_overlay_interval on Windows keeps the companion walking for over a minute and asserts the "overlay: frame interval" log line reads p50 within 1 ms of 16.7 ms and p95 at most 19.7 ms.
 - [ ] **L-general-7842** `general` open, S: Windows check: desktop companion shows from the tray (B63). From L-general-692 item 17. Evidence: Tick tray 'Show desktop companion', wait 10 s: expect the figure; if missing or a square card, send the 'overlay:' lines from Settings, Logs 2026-12-27 (w-win7, 79fc50c6): check installed-tray-companion written (real tray menu), never run; device-checks run 52036533743 was queued. Read its line; fix what fails. Run 52036533743: FAIL installed-tray-companion "timed out after 20 s: the tray's menu" (packaging/device_check.py menu_of). Next: likely EnumWindows does not list #32768 menus; use FindWindowW("#32768", None) (unverified). Nothing after that line has run.
+- [ ] **L-general-10550** `general` open, S: Obsidian import and folder export, after the leftovers: fresh blind tester at 1440 and 390, dark and light; re-drive the update preview at 2,000 notes; own-folder preview does not mark boards already here. From w-import-1227 report.
 - [ ] **L-general-10301** `general` open, S: Phone: Back after tapping a note link leaves the note you came from off screen. From w-notefix2 blind test 2026-12-27. Evidence: 390px: tap shows a peek and pushes a history step; Back lands with the source at top -2305 (hub base -1504); script shape: target at the bottom of a long list
 - [ ] **L-general-10302** `general` open, S: A suggestion chip ignores the first press after Open beside is closed with Esc. From w-notefix2 blind test 2026-12-27. Evidence: blind tester, 1440px: no request; the Connections column stays hidden until that press, which moves the card under the pointer (3 times; not rechecked)
 - [ ] **L-general-10303** `general` open, S: A long category name is cut to 40 characters without saying so. From w-notefix2 blind test 2026-12-27. Evidence: blind tester: 121 typed, 'Moved 1 note to “A very long category name that keeps goi”'

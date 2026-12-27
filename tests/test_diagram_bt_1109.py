@@ -128,14 +128,14 @@ def test_a_document_that_embeds_a_diagram_previews_a_readable_label_not_the_embe
     from tessellate.api.routes_library import _clip
     from tessellate.entry.manager_text import readable_embeds
 
-    assert readable_embeds("a ![[Trip map]] b") == "a Diagram: Trip map b"
+    assert readable_embeds("a ![[Trip map]] b") == "a Trip map b"
     # A title that already says Diagram is not said twice; an image embed and a plain link are left to their own readers.
     assert readable_embeds("![[Diagram 2026-11-09 19:11]]") == "Diagram 2026-11-09 19:11"
     assert readable_embeds("![[pic.png]] [[Trip map]]") == "![[pic.png]] [[Trip map]]"
-    assert _clip("Intro line\n\n![[Trip map]]\n\nafter") == "Intro line · Diagram: Trip map · after"
+    assert _clip("Intro line\n\n![[Trip map]]\n\nafter") == "Intro line · Trip map · after"
     assert _clip("![[Diagram 2026-11-09 19:11]]") == "Diagram 2026-11-09 19:11"
     assert (
-        _preview("Intro line\n\n![[Trip map]]\n\nafter") == "Intro line · Diagram: Trip map · after"
+        _preview("Intro line\n\n![[Trip map]]\n\nafter") == "Intro line · Trip map · after"
     )
 
 
