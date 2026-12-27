@@ -260,6 +260,12 @@ _CHORES = frozenset(
     "renew defrost descale iron mow hoover vacuum dust sweep scrub declutter recycle unpack empty polish sew glue sand trim prune weed groom download reset"
     " bleed service assemble refill restock declare claim insure donate research edit revise practise practice memorise marinate thaw rsvp congratulate"
     " unsubscribe switch scan laminate frame store lock".split())
+
+
+def is_chore(verb: str) -> bool:
+    return verb in _CHORES
+
+
 _A_NAME = re.compile(r"^(?:the|a|an|my|our|your|his|her|their|some|any|this|that|\d+)\b|^\S+['’]s?\b", re.I)
 
 
