@@ -92,6 +92,7 @@ HELP_TOPICS: list[dict] = [
             "## Ask a question\n- The notes it used sit beside the answer, each saying why it is there.\n"
             "- Enter asks and Escape clears the question.\n"
             "- The clock button answers from your notes as they were on a day you pick.\n"
+            "- Before the first answer, Try asking offers questions your notes can answer and Ask again your own; its ... menu forgets one or all.\n"
             "- An empty chat greets you with what is due today or your newest note.\n"
             "## Who answers\n- The AI switch picks who answers. Off, or with no model running, the answer is quoted from your notes.\n"
             "- That answer is marked Composer, from your notes; press the badge to read how.\n"

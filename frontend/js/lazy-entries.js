@@ -207,7 +207,9 @@ Object.assign(LAZY_MODULES, {
   libraryAdd: ["/js/library-add-files.js"],
   resetAsk: ["/css/reset-ask.css", "/js/reset-ask.js"],
   //: Every listener inside the Settings window, awaited on first open: settings-controls.js and its siblings (L-world-class-914), listed here because app.js is at its gzip cap.
-  settingsControls: ["/css/settings-controls-lazy.css", "/css/row-edit.css", "/js/row-edit.js", "/js/status-late.js", "/js/settings-panes-late.js", "/js/ai-tools-late.js", "/js/settings-late.js", "/js/chat-agent-late.js", "/js/settings-prefs.js", "/js/settings-controls.js", "/js/settings-controls-data.js", "/js/settings-templates.js", "/js/settings-drafts.js", "/js/settings-controls-lan.js", "/js/settings-looks.js", "/js/look-reach.js", "/js/glass-material.js", "/js/settings-appearance.js", "/js/settings-controls-maintenance.js", "/js/settings-controls-panes.js", "/js/settings-log.js", "/js/settings-pane-tools.js", "/js/settings-sections.js", "/js/settings-controls-appearance.js", "/js/settings-controls-learned.js", "/js/settings-controls-adapt.js", "/js/settings-controls-about.js"],
+  //: The tab rows' sheet and arrows too: the sheet came 70ms after the page, so the first one opened on a phone was judged before its tabs had
+  //: their room, and its row was cut with no fade and no arrow.
+  settingsControls: ["/css/settings-controls-lazy.css", "/css/popup-anatomy-lazy.css", "/css/row-edit.css", "/js/scroll-row.js", "/js/row-edit.js", "/js/status-late.js", "/js/settings-panes-late.js", "/js/ai-tools-late.js", "/js/settings-late.js", "/js/chat-agent-late.js", "/js/settings-prefs.js", "/js/settings-controls.js", "/js/settings-controls-data.js", "/js/settings-templates.js", "/js/settings-drafts.js", "/js/settings-controls-lan.js", "/js/settings-looks.js", "/js/look-reach.js", "/js/glass-material.js", "/js/settings-appearance.js", "/js/settings-controls-maintenance.js", "/js/settings-controls-panes.js", "/js/settings-log.js", "/js/settings-pane-tools.js", "/js/settings-sections.js", "/js/settings-controls-appearance.js", "/js/settings-controls-learned.js", "/js/settings-controls-adapt.js", "/js/settings-controls-about.js"],
   //: The six flat palettes' rules, fetched as text and adopted (ai-tools.js `fetchLookCss`), and your own palette's maker.
   paletteSheet: ["/css/palettes-lazy.css"],
   //: The page material, when one is chosen.
@@ -232,8 +234,9 @@ Object.assign(LAZY_MODULES, {
   statusTasks: ["/js/status-late.js", "/js/status-tasks.js"],
   //: The Settings pane's model-status draw (status-settings.js, out of status.js; L-world-class-631). Nobody reads a return value.
   statusSettings: ["/js/status-bar-late.js", "/js/ai-tools-late.js", "/js/status-settings.js"],
-  //: The Notes view's Ask again chips and most-used list (status-quick.js, out of status.js; L698).
+  //: The Notes view's most-used list (status-quick.js, out of status.js; L698), and what the Ask page offers before an answer.
   statusQuick: ["/js/status-quick.js"],
+  askStarters: ["/css/ask-starters-lazy.css", "/js/ask-starters.js"],
   //: The AI status dot's reading and paint (status-ai-pill.js, out of status.js; L-world-class-810).
   statusAiPill: ["/js/status-ai-pill.js"],
   //: The once-per-problem notice for a broken search engine (status-embedding.js, out of status.js; L698).
@@ -610,7 +613,7 @@ installStandIns({
   //: saveEntry and saveEntryAsDraft are bound as click handlers, watchFiling is fire and forget: nobody reads a return value.
   captureSave: ["saveEntry", "saveEntryAsDraft", "watchFiling"],
   //: Callers ignore the value or await it; the ones read at once (`withTitle`, `announce`, `liveMarkdownRenderer`) stay in capture-ask.js.
-  captureAskMore: ["loadCaptureDocuments", "createDocumentNamed", "renderCaptureDocuments", "renderCaptureDocumentAdder", "noteTemplateForUse", "openDocumentFromNote", "focusCaptureBox", "resetCaptureForm", "clearCaptureTagSuggestions", "renderCaptureTagSuggestions", "scheduleCaptureTagSuggestions", "scrollEditingEntryIntoView", "flashEntry", "openNoteAtPassage", "flashReminder", "flashCategory", "evidenceSwitchReset", "clearAskAnswerFoot", "stopAnswer", "newChat", "retryAnswer", "copyAnswer", "loadSuggestions", "loadAskHistoryBadge"],
+  captureAskMore: ["loadCaptureDocuments", "createDocumentNamed", "renderCaptureDocuments", "renderCaptureDocumentAdder", "noteTemplateForUse", "openDocumentFromNote", "focusCaptureBox", "resetCaptureForm", "clearCaptureTagSuggestions", "renderCaptureTagSuggestions", "scheduleCaptureTagSuggestions", "scrollEditingEntryIntoView", "flashEntry", "openNoteAtPassage", "flashReminder", "flashCategory", "evidenceSwitchReset", "clearAskAnswerFoot", "stopAnswer", "newChat", "retryAnswer", "copyAnswer", "loadAskHistoryBadge"],
   palette: ["toggleAgentPalette", "openCommandBar", "agentStageFiles", "cmdPaletteAsk"],
   timeline: ["openTimelineTab", "renderTimeline", "paintTimeline", "syncTimelineViewSeg", "syncTimelineSelectUi", "timelineCalendarCall", "timelineJumpToDay", "openDayPage", "startTodaysNote", "startDayNote"],
   //: Every caller ignores the value or awaits it; the synchronous readers are in skills-boot.js.
@@ -622,7 +625,8 @@ installStandIns({
   //: The web panel's doors: nobody reads a return value (the two synchronous readers stay in chat.js).
   statusTasks: ["noticeTaskTransitions"],
   statusSettings: ["renderSettings"],
-  statusQuick: ["loadRecentQuestions", "loadMostUsed"],
+  statusQuick: ["loadMostUsed"],
+  askStarters: ["loadRecentQuestions", "loadSuggestions"],
   skeletonMemory: ["skeletonRemember"],
   statusEmbedding: ["nudgeEmbeddingProblem"],
   statusAiPill: ["renderAiPill"],

@@ -83,8 +83,9 @@
 }
 
 /* ---- One material, four kinds -------------------------------------------------------------------------------------
-   Every pane reads the same tokens (`--card`, `--glass-border`, `--glass-rim`, `--glass-filter`), so a kind is a set
-   of values for them and nothing else. `data-glass-kind` is the kind the person's dials are nearest to
+   Every pane reads the same tokens (`--card`, `--glass-border`, `--glass-face`, `--glass-filter`), so a kind is a set
+   of values for them and nothing else. A pane's edge is its border: one line, the same all the way round. A kind never
+   draws a second line inside it, which read as a glow and a doubled border (the owner, 2026-12-27). `data-glass-kind` is the kind the person's dials are nearest to
    (glass-material.js); the dials still scale each kind. A higher tier is brighter, more opaque and casts further:
    pane, bar (`--bar-ground`, glass-bars-lazy.css), float (`--glass-filter-float`, menus and the palette).
    `--pane-fill` is mixed on the root from the palette's own card and handed down on <body>, since a custom property
@@ -92,14 +93,11 @@
 :root:not([data-glass="off"]):not([data-contrast="on"]) {
   --pane-fill: color-mix(in srgb, color-mix(in srgb, var(--accent) 24%, white) calc(44% * var(--glass-opacity)), var(--card));
 
-  /* Thick (the default): a milky slab, the look's own tint in it, light pooled broad along the top and shade under
-     the lower edge. */
-  /* The pooled light is a gradient on the pane's face. As a blurred inner shadow it was painted again over the whole
+  /* Thick (the default): a milky slab, the look's own tint in it, light falling from the top. */
+  /* It is a long fall, not a band: at full strength for 6px and gone by 17, it was a bright line under the edge. */
+  /* The light is a gradient on the pane's face. As a blurred inner shadow it was painted again over the whole
      height of every panel, two thirds of what a scroll on Notes painted (1,029 ms of 2 s at 4x, 430 without). */
-  --glass-face: linear-gradient(light-dark(rgba(255, 255, 255, 0.48), rgba(216, 224, 255, 0.1)), light-dark(rgba(255, 255, 255, 0.2), rgba(216, 224, 255, 0.042)) 6px, light-dark(rgba(255, 255, 255, 0.05), rgba(216, 224, 255, 0.01)) 12px, transparent 17px);
-  --glass-rim:
-    inset 0 1px 0 var(--glass-highlight),
-    inset 0 -2px 0 light-dark(color-mix(in srgb, var(--ink) 16%, transparent), rgba(0, 0, 0, 0.5));
+  --glass-face: linear-gradient(light-dark(rgba(255, 255, 255, 0.34), rgba(216, 224, 255, 0.07)), transparent 6rem);
 }
 :root:not([data-glass="off"]):not([data-contrast="on"]) body {
   /* **The plate rises as the Opacity dial falls** (L-ui-modernisation-6559): a little of the page's own colour under
@@ -124,14 +122,13 @@
   --glass-highlight: rgba(255, 255, 255, 0.2);
 }
 
-/* Frosted: sandblasted. The widest blur, a still grain (one tile, rasterised once), a matt rim and no sheen. */
+/* Frosted: sandblasted. The widest blur, a still grain (one tile, rasterised once), and no sheen. */
 :root[data-glass-kind="frosted"]:not([data-glass="off"]):not([data-contrast="on"]),
 .glass-demo[data-glass-kind="frosted"] {
   --pane-fill: color-mix(in srgb, rgb(255, 255, 255) calc(30% * var(--glass-opacity)), var(--card));
   --glass-filter: blur(calc(var(--glass-blur) * 1.6)) saturate(112%);
   --glass-filter-float: blur(calc(var(--glass-blur) * 1.6)) saturate(120%) brightness(1.04);
   --glass-border: color-mix(in srgb, var(--ink) 11%, transparent);
-  --glass-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.34);
   --glass-face: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='3 0 0 0 -1 3 0 0 0 -1 3 0 0 0 -1 0 0 0 0 .07'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 :root[data-glass-kind="frosted"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]),
@@ -139,7 +136,6 @@
   --pane-fill: color-mix(in srgb, rgb(150, 160, 184) calc(15% * var(--glass-opacity)), var(--card));
   --glass-filter: blur(calc(var(--glass-blur) * 1.6)) saturate(105%);
   --glass-border: rgba(255, 255, 255, 0.07);
-  --glass-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 
 /* Light: a thin sheet. Little tint, one crisp bright hairline, and the colour behind it a touch richer. */
@@ -149,7 +145,6 @@
   --glass-filter: blur(var(--glass-blur)) saturate(190%) brightness(1.04);
   --glass-filter-float: blur(var(--glass-blur)) saturate(200%) brightness(1.07);
   --glass-border: rgba(255, 255, 255, 0.95);
-  --glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.9);
   --glass-face: none;
   --glass-shadow: 0 1px 2px rgba(31, 36, 48, calc(0.08 * var(--shadow-low) + 0.4 * var(--shadow-t))), 0 6px 18px rgba(31, 36, 48, calc(0.07 * var(--shadow-low) + 0.4 * var(--shadow-t)));
 }
@@ -158,36 +153,28 @@
   /* A pale sheet: without it Light and Clear were one dark pane on Notes. */
   --pane-fill: color-mix(in srgb, rgba(196, 208, 255, 0.24) 30%, color-mix(in srgb, var(--card) 70%, transparent));
   --glass-filter: blur(var(--glass-blur)) saturate(185%);
-  --glass-border: rgba(255, 255, 255, 0.34);
-  --glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.16);
+  --glass-border: rgba(255, 255, 255, 0.26);
   --glass-shadow: 0 1px 2px rgba(0, 0, 0, calc(0.4 * var(--shadow-low) + 0.4 * var(--shadow-t))), 0 6px 18px rgba(0, 0, 0, calc(0.3 * var(--shadow-low) + 0.5 * var(--shadow-t)));
 }
 
-/* Clear: no frost at all. A lens rim, lit from the upper left and shaded to the lower right; the words stand on a
-   thin plate and the halo the clear dial already gives them (`data-glass-clear`, 00-tokens-shell.css). */
+/* Clear: no frost at all. One bright line round it; the words stand on a thin plate and the halo the clear dial already gives them (`data-glass-clear`, 00-tokens-shell.css). */
 :root[data-glass-kind="clear"]:not([data-glass="off"]):not([data-contrast="on"]),
 .glass-demo[data-glass-kind="clear"] {
   --pane-fill: color-mix(in srgb, var(--modal-bg-opaque) 16%, var(--card));
   --glass-filter: none;
   --glass-filter-float: blur(6px) saturate(150%);
   --glass-border: rgba(255, 255, 255, 0.55);
-  --glass-rim:
-    inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.95),
-    inset -2px -2px 0 color-mix(in srgb, var(--ink) 34%, transparent);
-  --glass-face: linear-gradient(rgba(255, 255, 255, 0.36), transparent 6px), linear-gradient(to right, rgba(255, 255, 255, 0.36), transparent 6px);
+  --glass-face: none;
 }
 :root[data-glass-kind="clear"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]),
 :root[data-mode="dark"] .glass-demo[data-glass-kind="clear"] {
   --pane-fill: color-mix(in srgb, var(--modal-bg-opaque) 22%, var(--card));
   --glass-filter: none;
   --glass-border: rgba(255, 255, 255, 0.2);
-  --glass-rim:
-    inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.5),
-    inset -1.5px -1.5px 0 rgba(0, 0, 0, 0.75);
-  --glass-face: linear-gradient(rgba(255, 255, 255, 0.12), transparent 6px), linear-gradient(to right, rgba(255, 255, 255, 0.12), transparent 6px);
+  --glass-face: none;
 }
 
-/* The panes a kind is seen on: its face over their fill, and the rim on the two bars that have none of their own. The
+/* The panes a kind is seen on: its face over their fill. The
    panes that keep their glass on `::before` are a rule of their own: a pseudo-element cannot sit inside `:is()`. */
 :root:not([data-glass="off"]):not([data-contrast="on"])
   :where(.card:not(.card .card)):is(.card:not(.card .card), .glass, header#top-bar, #status-bar),
@@ -205,30 +192,32 @@
   background-image: var(--glass-face);
 }
 :root:not([data-glass="off"]):not([data-contrast="on"]) header#top-bar {
-  box-shadow: var(--glass-rim);
+  box-shadow: none;
 }
 :root:not([data-glass="off"]):not([data-contrast="on"]) #status-bar {
-  box-shadow: var(--glass-rim);
+  box-shadow: none;
 }
 
 /* The dashboard's greeting and its tiles are panes too: they kept one painted edge of their own in every kind, so the page
    opened on a card that was none of the four. The greeting keeps its corner glow; a tile has the edge and no shadow. */
 :root:not([data-flat]):not([data-glass="off"]):not([data-contrast="on"]) .dash-head {
   background-image: var(--glass-face), radial-gradient(120% 160% at 0% 0%, var(--accent-soft) 0%, transparent 60%);
-  box-shadow: var(--glass-shadow), var(--glass-rim);
+  box-shadow: var(--glass-shadow);
 }
 :root:not([data-flat]):not([data-glass="off"]):not([data-contrast="on"]) .quick-link {
   background-image: var(--glass-face);
-  box-shadow: var(--glass-rim);
+  box-shadow: none;
 }
 
 /* Opal (the light kind in plum): pearl, one hue along the top and left edge and another along the other two, so a pane's
    colour depends on where you look, never on time. */
 :root[data-palette="plum"][data-glass-kind="light"]:not([data-glass="off"]):not([data-contrast="on"]) {
-  --glass-rim:
-    inset 1px 1px 0 light-dark(#5cc8ee, #4f9dc0),
-    inset -1px -1px 0 light-dark(#ee8fc9, #b4689a),
-    inset 0 1px 0 var(--glass-highlight);
+  --glass-border: light-dark(#5cc8ee, #4f9dc0);
+  --glass-border-far: light-dark(#ee8fc9, #b4689a);
+}
+:root[data-palette="plum"][data-glass-kind="light"]:not([data-glass="off"]):not([data-contrast="on"])
+  :is(.card:not(.card .card), .glass, .dash-head, .quick-link) {
+  border-color: var(--glass-border) var(--glass-border-far) var(--glass-border-far) var(--glass-border);
 }
 
 /* Settings' four cards wear each kind themselves, whatever the app is wearing: the kind blocks above name them too, and
@@ -238,10 +227,7 @@
 }
 .glass-demo[data-glass-kind="thick"] {
   --pane-fill: color-mix(in srgb, color-mix(in srgb, var(--accent) 24%, white) calc(44% * var(--glass-opacity)), var(--card));
-  --glass-face: linear-gradient(light-dark(rgba(255, 255, 255, 0.48), rgba(216, 224, 255, 0.1)), light-dark(rgba(255, 255, 255, 0.2), rgba(216, 224, 255, 0.042)) 6px, light-dark(rgba(255, 255, 255, 0.05), rgba(216, 224, 255, 0.01)) 12px, transparent 17px);
-  --glass-rim:
-    inset 0 1px 0 var(--glass-highlight),
-    inset 0 -2px 0 light-dark(color-mix(in srgb, var(--ink) 16%, transparent), rgba(0, 0, 0, 0.5));
+  --glass-face: linear-gradient(light-dark(rgba(255, 255, 255, 0.34), rgba(216, 224, 255, 0.07)), transparent 6rem);
 }
 :root[data-mode="dark"] .glass-demo[data-glass-kind="thick"] {
   --pane-fill: color-mix(in srgb, color-mix(in srgb, var(--accent) 45%, #b4bede) calc(20% * var(--glass-opacity)), var(--card));

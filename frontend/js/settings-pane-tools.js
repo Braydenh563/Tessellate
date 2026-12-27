@@ -531,6 +531,7 @@
     nav.before(bar);
     bar.append(nav);
     nav.classList.add("edge-fade", "scroll-row");
+    nav.classList.add("scroll-rail");
     edgeFadeWire(nav);
     //: A wheel over the row moves the row, and the page again once the row is at its end.
     nav.addEventListener("wheel", (event) => {
@@ -540,10 +541,19 @@
       event.preventDefault();
       nav.scrollBy({ left: event.deltaY * (event.deltaMode ? 16 : 1) });
     }, { passive: false });
+    const middle = (tab) => tab.offsetLeft - nav.offsetLeft - nav.clientLeft - (nav.clientWidth - tab.offsetWidth) / 2;
+    //: The chosen tab is whole whenever the row changes size: a narrower window, a reset arriving beside it, the page shown again.
+    observeSize(nav, {
+      read: () => {
+        const tab = nav.querySelector("button.active");
+        const at = tab ? tab.offsetLeft - nav.offsetLeft - nav.clientLeft - nav.scrollLeft : 0;
+        return tab && (at < 0 || at + tab.offsetWidth > nav.clientWidth) ? middle(tab) : null;
+      },
+      write: (left) => { if (left !== null) nav.scrollTo({ left, behavior: "auto" }); },
+    });
     return (tab) => {
       if (!tab || nav.scrollWidth <= nav.clientWidth + 1) return;
-      const left = tab.offsetLeft - nav.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
-      nav.scrollTo({ left, behavior: reducedMotionWanted() ? "auto" : "smooth" });
+      nav.scrollTo({ left: middle(tab), behavior: reducedMotionWanted() ? "auto" : "smooth" });
     };
   }
 

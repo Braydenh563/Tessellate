@@ -425,7 +425,7 @@ function edgeFadeRead(bar) {
   const overflow = getComputedStyle(bar).overflowX;
   const hidden = overflow === "auto" || overflow === "scroll" ? bar.scrollWidth - bar.clientWidth : 0;
   const shed = bar.id === "status-bar" && (bar.scrollWidth > bar.clientWidth || !!bar.querySelector("#status-clock[hidden], #status-lan[hidden], #status-tray[hidden]"));
-  const at = bar.matches(".scroll-row") && [bar.offsetTop + bar.clientHeight / 2, bar.offsetLeft, bar.offsetWidth];
+  const at = bar.matches(".scroll-row") && [bar.offsetTop + bar.clientHeight / 2, bar.offsetLeft, bar.offsetWidth, bar.scrollWidth];
   return { overflow, hidden, left: bar.scrollLeft, shed, at };
 }
 function syncEdgeFade(bar, seen = bar && edgeFadeRead(bar)) {
@@ -445,7 +445,7 @@ function syncEdgeFade(bar, seen = bar && edgeFadeRead(bar)) {
   bar.classList.toggle("fade-end", hidden - seen.left > 1);
   //: scroll-row.js, the arrows, is fetched by the first row that overflows.
   if (bar.matches(".scroll-row")) {
-    if (window.scrollRowArrows) scrollRowArrows(bar, hidden > 1, seen.at);
+    if (window.scrollRowArrows) window.scrollRowArrows(bar, hidden > 1, seen.at);
     else if (hidden > 1) lazyScript("/js/scroll-row.js").then(() => syncEdgeFade(bar));
   }
 }
@@ -465,7 +465,8 @@ function edgeFadeWire(bar) {
   //: style and 14 of layout on a Dashboard press at 4x, INBOX 1534).
   //: And the status bar's zones, which an item showing resizes.
   const seen = { read: () => edgeFadeRead(bar), write: (got) => syncEdgeFade(bar, got) };
-  for (const box of [bar, ...bar.querySelectorAll("[data-status-zone]")]) observeSize(box, seen);
+  //: And a row's own tabs (`.scroll-rail`): a count or a tab arriving later grows what the row holds and not its box.
+  for (const box of [bar, ...bar.querySelectorAll("[data-status-zone]"), ...bar.querySelectorAll(".scroll-rail > button")]) observeSize(box, seen);
   bar.addEventListener("scroll", () => syncEdgeFade(bar));
   //: And the tab the keyboard reaches (L419): `focus()` leaves a half-shown
   //: tab where it is, its ring cut by the strip's edge. Both events, as

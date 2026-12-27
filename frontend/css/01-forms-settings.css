@@ -2842,8 +2842,8 @@ button:not(.ghost) > .spinner {
   font-weight: 400;
 }
 
-:is(#chat-suggest, #suggested-questions, #recent-questions, .ask-again-tail) > .chip-interactive:hover,
-:is(#chat-suggest, #suggested-questions, #recent-questions, .ask-again-tail) > .chip-interactive:is(:focus-visible, :has(:focus-visible)) {
+#chat-suggest > .chip-interactive:hover,
+#chat-suggest > .chip-interactive:is(:focus-visible, :has(:focus-visible)) {
   background: var(--chip-bg);
 }
 #entry-list li:hover .chip.link,
@@ -3990,7 +3990,7 @@ html.modal-open body {
     radial-gradient(120% 160% at 0% 0%, var(--accent-soft) 0%, transparent 60%),
     var(--card);
   /* No backdrop-filter: a content panel over the page art (INBOX 49). */
-  box-shadow: inset 0 1px 0 color-mix(in srgb, white 6%, transparent), var(--glass-shadow);
+  box-shadow: var(--glass-shadow);
   /* Never a `min-height`: on a flex item of `.tab-page` it replaces the
      min-content floor and the text hangs past the padding. */
   flex: 0 0 auto;
