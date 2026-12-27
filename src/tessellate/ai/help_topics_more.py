@@ -711,12 +711,12 @@ MORE_TOPICS: list[dict] = [
             "hide get started", "mark all as done", "show get started", "hide first steps", "show first steps", "three steps to a working notebook", "fold the first steps",
         ),
         "body": (
-            "A new notebook opens on its Dashboard, with the welcome in the First steps card and nothing over the page.\n"
+            "A new notebook's Dashboard shows First steps, a card with the welcome in it; nothing lies over the page.\n"
             "## The welcome\n- The card holds Where are my notes kept?, Bring a notebook or backup in and, until there is one, Make a recovery key.\n"
             "- Take the tour is in the card's head. The tour never starts by itself.\n"
             "- Settings, Help, Replay the welcome shows it as a card of its own.\n"
             "- Settings holds regional choices such as week start and date order.\n"
-            "## The three steps\n- A new notebook's Dashboard shows First steps, a card titled Three steps to a working notebook.\n"
+            "## The three steps\n- The card is titled Three steps to a working notebook.\n"
             "- The steps are Add your name, "
             "Write a note and Ask your notes. A bar shows how many are done.\n"
             "- The name is typed in its row and saved by Enter or by leaving the field.\n"
