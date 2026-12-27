@@ -150,6 +150,15 @@ def category_label(name: str | None) -> str:
     return clean_category_name(name) or UNCATEGORISED
 
 
+def take_place(session: Session, category: Category, place: int | None) -> None:
+    """A category made again takes the colour place it had, unless another in its space holds it."""
+    if place is None or category.colour_place is not None:
+        return
+    same = select(Category.id).where(Category.workspace_id == category.workspace_id, Category.colour_place == place)
+    if session.scalar(same.limit(1)) is None:
+        category.colour_place = place
+
+
 def get_or_create_category(
     session: Session, name: str, workspace_id: str | None = None
 ) -> Category:
@@ -1148,6 +1157,15 @@ def restore_entry(session: Session, entry: Entry) -> None:
     was = entry.deleted_at.isoformat() if entry.deleted_at else None
     entry.is_deleted = False
     entry.deleted_at = None
+    if entry.binned_category:
+        #: Only if nobody has filed it since: a person's own move wins over the remembered name.
+        held = session.get(Category, entry.category_id)
+        if held is None or held.name == UNCATEGORISED:
+            space = entry.workspace_id if held is None else held.workspace_id
+            back = get_or_create_category(session, entry.binned_category, workspace_id=space)
+            take_place(session, back, entry.binned_place)
+            entry.category_id = back.id
+        entry.binned_category = entry.binned_place = None
     log_action(
         session,
         "restored",

@@ -25,7 +25,7 @@
     "vad-model": "Telling a voice from noise in captions needs the speech detection model.",
     desktop: "The desktop window needs the desktop package.",
     semantic: "Search by meaning needs the meaning package.",
-    documents: "Importing documents needs the documents package.",
+    documents: "Importing a PDF, Word or slide file needs the documents package.",
     ocr: "Reading pictures with Tesseract needs its package and its program.",
     rapidocr: "Reading text in pictures needs RapidOCR.",
     "ocr-lang-cyrillic": "Reading Cyrillic in pictures needs its language download.",

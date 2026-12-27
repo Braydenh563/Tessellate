@@ -17,13 +17,26 @@ below). Versioning is `0.x` while the app stabilises.
 - Glass panels have one even edge. A bright line and a dark one were drawn inside the border, with a band of light under
   them, and a crescent showed in the corners of the Notes, Library, Timeline and Settings panes.
 - Settings: the row of sections at the top of each page is one even line at the same height on every page. Its arrows have room of their own instead of covering the next name, the section you are in is always whole, and the search box stays put while the list under it scrolls.
+- A zipped or folder vault picked under Import files keeps its boards and pictures (it is read as From Obsidian does), and Obsidian has a From a zip button.
+- Binning a note from anywhere (card, Library, a selection, boards) says its reminders stay set, and Delete for good and Empty the bin say they will no longer be linked.
+- Remind me on a note low on the screen scrolls its form into view.
+- The Tasks list's first loading placeholder is the height of a task row.
+- Code cleanup, nothing on screen changed: unused reads and style rules removed, one board filter and one bundle-root lookup where there were several.
+- After an import is undone and restored from the Bin, categories keep their colours and the report offers Undo again, not an empty "Bring back".
+- Import: a failed import says it failed, the report's Undo button is no longer a large square, and "Untick any you do not want" is gone when nothing can be unticked.
+- Two windows importing the same files at once make one copy, not two.
+- The Bin has Restore all, and on a phone the Restore button keeps its word. The documents-package notice says it is about PDF, Word and slide files.
+- Import preview: a note already here cannot be ticked (the same file never becomes two notes), so the button counts what will happen.
+- Links written as [[names]] in an imported vault now count in the Graph, not only on the note.
+- A category keeps its colour when others are added, renamed or removed; before, a new one could recolour the rest.
+- A note restored from the Bin after an import was undone comes back in its folder's category, not Uncategorised.
+
 - Privacy: words looked up on the web no longer reach the log or the support bundle inside an address.
 - Chat with no model: "files" or "images" typed alone says again what else the Library holds, with counts.
 - Speed: the reminder list no longer reads every name and promise mark on each load, only after one changes.
 - Tests: the Windows kill and companion-card checks read the notebook under test and find Python in a picked run; a `map-zoom` device check times the mind map there.
 - Setup: the packages you picked begin installing at start-up even while you are using the app.
 - Tests: the Windows reliability checks now fill and lock a real small disk, remove their own log, run without fork, and keep their output when stopped.
-- Code cleanup, nothing on screen changed: unused reads and style rules removed, one board filter and one bundle-root lookup where there were several.
 - A notice that comes while you are looking at the background alone waits, and has its whole time once you are back; it was gone before you could read it.
 - The chat's "Composer" badge no longer opens its card, and takes the keyboard with it, because an answer scrolled it under a mouse at rest; a mouse that moves over it still opens it, and what you are typing keeps the keyboard.
 - Chat: "tick the first one" ticks the first promise of the list just shown, instead of asking which one.
@@ -67,14 +80,14 @@ below). Versioning is `0.x` while the app stabilises.
 - Settings and Notes: hiding the "Check for updates automatically?" line keeps it hidden after the app locks; it came back at every unlock.
 - A sheet's buttons at its foot stand over a companion sitting on it, so they can be pressed.
 - The chat's help card says again what your notes answer without a model.
-- Phone: "Add tags" no longer lies over the "more suggestions" chip on a note.
-- Packages ticked in Setup start installing first at start-up, not minutes later when the app is in use.
-- CI: the UI sweeps that time nothing run three at once, and test setup no longer waits a second for the previous test (L-general-7501).
-- **Windows Setup installs Tool calling without Ollama with no network.** The ticked box used to need a download at first start; its files now come inside Setup, checked against the same pins.
 - On a phone, a document's Edit and Read buttons stay side by side instead of Read hanging over the page.
 - A skill that asks you something waits for your answer before its next step; reply in the message box, or carry on without one. "Interview me about an idea" used to run all its steps with nobody answering.
 - Loading placeholders on Reminders and Settings stand where the rows come: a notice shown once and a late heading no longer push them down.
 - On a phone the companion tucks behind the bottom tabs instead of hanging over the greeting.
+- Phone: "Add tags" no longer lies over the "more suggestions" chip on a note.
+- Packages ticked in Setup start installing first at start-up, not minutes later when the app is in use.
+- CI: the UI sweeps that time nothing run three at once, and test setup no longer waits a second for the previous test (L-general-7501).
+- **Windows Setup installs Tool calling without Ollama with no network.** The ticked box used to need a download at first start; its files now come inside Setup, checked against the same pins.
 - Adding a note's cards to review offers Review on the same notice, and the note's name under a card sits on the question's left edge.
 - The Meetings list, with meetings in it, has a Start a meeting button beside Add a note.
 - Binning a note with a reminder says the reminder stays set, and "Open its note" from it opens the binned note with Restore instead of "No such note".
