@@ -8,7 +8,7 @@ from datetime import timedelta
 
 import pytest
 
-from tessellate.ai import composer_line_figures, realise, run_records
+from tessellate.ai import composer_dialogue, composer_line_figures, realise, run_records
 from tessellate.core import clock
 from tessellate.core.database import Entry
 
@@ -180,3 +180,14 @@ def test_the_nights_away_and_an_exam_the_note_calls_a_final(notebook):
     said = notebook(NOTES)("tell me about the trip to Lisbon", "how long am I away", "when's my stat1070 exam")
     assert said[1].startswith("7 nights, from 9 January"), said
     assert "22 January" in said[2], said
+
+
+def test_a_choice_among_several_is_not_held_to_the_last_note_named(notebook):
+    films = [(9, "# Arrival\n\nFilm by Denis Villeneuve. Slow, strong on the mood."), (6, "# Heat\n\nWatched with Sam. Better than Arrival on the ending, weaker on the mood.")]
+    said = notebook(films)("what do I know about Arrival", "which is better")
+    assert "Heat" in said[1], said
+
+
+@pytest.mark.parametrize(("asked", "leans"), [("which is better on the how", False), ("which was the cheapest", False), ("which is it better with", True), ("what time", True)])
+def test_a_choice_leans_on_no_one_note(asked, leans):
+    assert composer_dialogue.refers_back(asked) is leans

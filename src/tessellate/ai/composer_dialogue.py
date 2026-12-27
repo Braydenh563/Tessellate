@@ -169,6 +169,10 @@ _TOTAL_ASK = lazy_compile(
 _NOT_REFERRING = lazy_compile(r"\b(?:what|how|when) (?:is|was) (?:it|that) like\b|\bwhat is (?:it|that)\b$|\bhow is it\b", re.I)
 
 
+#: "Which is better on the how", "which was the cheapest": a choice among several, never one note's own word.
+_CHOICE = lazy_compile(r"^which\b.*\b(?:better|worse|best|worst|more|most|less|least|(?!(?:ever|over|other|under|after|never|number|summer|winter|rest|test|guest)\b)\w{2,}(?:er|est))\b", re.I)
+
+
 def refers_back(question: str) -> bool:
     """Whether `question` is about whatever the last answer was about: it says
     "it" ("when is it", "how much does it cost", "what did we decide about
@@ -181,6 +185,8 @@ def refers_back(question: str) -> bool:
     if re.search(r"\b[A-Z][a-z]|\d|\b(?:compare|versus|vs|than|between)\b", q[1:]):
         return False
     pronoun = bool(_SLOT_PRONOUN.search(q))
+    if not pronoun and _CHOICE.search(q):
+        return False
     return pronoun or not [t for t in subject_terms(q) if not _SLOT_PRONOUN.fullmatch(t)]
 
 
