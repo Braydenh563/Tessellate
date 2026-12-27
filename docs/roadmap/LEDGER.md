@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 16 | 2 | 0 | 21 | 18 |
 | timeline | 0 | 4 | 0 | 0 | 3 | 4 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 48 | 10 | 0 | 17 | 58 |
-| all | 0 | 93 | 19 | 1 | 97 | 112 |
+| general | 0 | 47 | 10 | 0 | 17 | 57 |
+| all | 0 | 92 | 19 | 1 | 97 | 111 |
 
 ## Dispatch
 
@@ -315,7 +315,6 @@ A minute or less each; the installer checks are L-general-4525. Report by row id
 - [ ] **L-general-12003** `general` open, M: Meeting jobs shown as yours ("You") are missing from Promises, and carried-over jobs read "Came up again" with the same quote twice before the next meeting. From blind test of the meeting page, roam sonnet13 2026-12-27 (not reproduced by the roam). Evidence: Promises: 6 of 9 jobs listed
 - [ ] **L-general-12004** `general` open, S: A saved next meeting and its source show as two identical undated rows in search and Recently added. From blind test of the meeting page, roam sonnet13 2026-12-27 (not reproduced by the roam). Evidence: search and Recently added
 - [ ] **L-general-12005** `general` open, S: Meeting job owners read "Tom" for @Tom Okafor but "Tom Okafor" when written plainly; a finished meeting's card shows the raw "finished 2026-12-27 05:24" line. From blind test of the meeting page, roam sonnet13 2026-12-27 (not reproduced by the roam). Evidence: owner labels and card text
-- [ ] **L-general-11350** `general` open, S: Settings, Show new looks: once a second press sent no save and it stayed on (writes: []); not seen in 3 reruns. From w-sweeps deepflows SHARD=1. Evidence: frontend/surfaces/settings.html looks-new-toggle, 1 of 4 runs
 - [ ] **L-general-10650** `general` open, M: Search ignores a kind word in 'reminders about X' and 'documents about X'; only kind: or type: narrows. From w-roam-sonnet12-1227. Evidence: src/tessellate/search/query.py understand; 'reminders about boiler' is not narrowed to reminders
 - [ ] **L-general-10651** `general` open, M: A bare trailing month name applies no date filter. From w-roam-sonnet12-1227. Evidence: src/tessellate/search/query.py understand; 'lisbon september' 93 results, 'lisbon in september' 7
 - [ ] **L-general-10652** `general` open, M: Entity room Dates lists the oldest vague phrases first. From w-roam-sonnet12-1227. Evidence: entity room Dates list; 'before monday' listed first
