@@ -1021,12 +1021,13 @@ function atlasTailWake(box) {
 //: So `go` waits for the companion to show: at once for a figure outside it, else
 //: the rig's next wake (a class change on the companion, the away class coming
 //: off: `atlasRigWake`) looks again, and while it fades looks every three frames.
+//: One lent to a scene is not asked: the asking styled its 960 parts once more.
 //: The boot sheet keeps every animation name off the box until `go` adds
 //: `atl-lit` (07-whiteboard-misc.css).
 function atlasWhenShown(box, go) {
   if (box.classList.contains("atl-lit")) return;
   const buddy = box.closest("#nm-buddy");
-  if (!buddy || +getComputedStyle(buddy).opacity) {
+  if (!buddy || nmb.visit?.staged || +getComputedStyle(buddy).opacity) {
     box.atlasShow = null;
     go();
     return;

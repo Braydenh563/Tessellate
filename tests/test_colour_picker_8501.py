@@ -38,7 +38,7 @@ def run_picker(body: str):
         [
             #: A canvas that knows no names: enough for every form written out in digits.
             "const window = {}; const document = { documentElement: { dataset: {} },"
-            " createElement: () => ({ getContext: () => ({ get fillStyle() { return '#000001'; }, set fillStyle(v) {} }) }) };",
+            + " createElement: () => ({ getContext: () => ({ get fillStyle() { return '#000001'; }, set fillStyle(v) {} }) }) };",
             "const prefs = { json: (k, d) => d, set() {}, remove() {} };",
             _slice(prefs, "function hexRgb(", "\n\n//: key ->"),
             _slice(settings, "function hexToHsl(", "// A user-chosen accent overrides"),

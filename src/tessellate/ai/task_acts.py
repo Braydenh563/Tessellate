@@ -892,11 +892,16 @@ def counted_from(parsed: dict, history: list[dict] | None) -> dict:
     return {**parsed, "about": shown} if shown else parsed
 
 
+#: "**Mum**: drive her, from 5 November" is the job "drive her": cut at its colon it was "Mum", so "tick the first one"
+#: asked about every job that names her.
+_OWED = lazy_compile(r"^\*\*[^*\n]{1,60}\*\*: (?=.*\]\(#/notes/\d+\))|, (?:likely by|by|from|was due) [^\n(\[]{1,60}(?= \(\[)")
+
+
 def items_in(answer: str) -> list[str]:
     """Every list item the answer showed, in order, parsed once."""
     items = []
     for line in _LIST_LINE.finditer(answer or ""):
-        text = re.sub(r"\[([^\]]{1,300})\]\([^)]{0,1000}\)", r"\1", line.group("item"))
+        text = re.sub(r"\[([^\]]{1,300})\]\([^)]{0,1000}\)", r"\1", _OWED.sub("", line.group("item")))
         text = re.sub(r"[*_`]+|\s*\[[^\]]{0,300}\]\s*$", "", text)
         text = re.split(r"\s+\(|:\s", text, maxsplit=1)[0].strip(" .;")
         if text:

@@ -7,14 +7,16 @@ there, tell me what the plumber note says" looked for a note of that whole name,
 
 from __future__ import annotations
 
+import importlib
 from datetime import datetime
 
 import pytest
 
-import tessellate.ai.acts  # noqa: F401  # sets the reader's runners
 from tessellate.ai import commands, two_acts
 from tessellate.core import deps
 from tessellate.entry import manager
+
+importlib.import_module("tessellate.ai.acts")  # sets the reader's runners
 
 NOW = datetime(2026, 12, 26, 12)
 

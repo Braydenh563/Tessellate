@@ -25,7 +25,7 @@ def test_the_notification_lists_two_actions_are_words() -> None:
 
 def test_a_rows_toggle_draws_what_a_press_does() -> None:
     js = _read(JS / "notifications.js")
-    assert 'unread ? "ph:check" : "ph:envelope-simple"' in js
+    assert 'unread ? "ph:envelope-open" : "ph:envelope-simple"' in js
 
 
 def test_the_find_bar_spans_a_phone() -> None:

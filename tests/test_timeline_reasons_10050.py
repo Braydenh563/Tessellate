@@ -55,6 +55,7 @@ def test_a_day_inside_a_written_range_holds_the_note_once():
     got = _run(
         """
 const timelineBucketKey = (d) => d.toISOString().slice(0, 10), timelineCalDate = (k) => new Date(k + "T00:00:00Z");
+const timelineSpanAsked = { holds: () => true };  // no range said in the search box
 const timelineIsDailyNote = () => false, timelineCalTail = () => null;
 const timelineCalSpanKeys = () => ["2027-03-04", "2027-03-05"];
 """

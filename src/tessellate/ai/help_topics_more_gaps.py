@@ -324,6 +324,8 @@ GAPS_TOPICS.append({
         "- A new set is due the next day.\n"
         "- Four in five or better, or every card got, waits longer: 1, 3, 7, 14, 30, then 60 days.\n"
         "- A weaker quiz comes back tomorrow.\n"
+        "## Cards from notes\n- A note's ⋯ menu, Add to review, turns its questions and definitions into cards.\n"
+        "- Find anything, Review due cards: Space shows the answer, 1 to 4 grade it, and the note's name opens the note.\n"
         "## Your sets\n- The Library card says when a set is next due.\n"
         "- Make a note private and its quizzes and decks are sealed with it, and open again with it."
     ),

@@ -208,10 +208,12 @@
     kit.stages = [...new Set([kit.back, kit.front])];
     if (run.behind) for (const stage of kit.stages) stage.toning?.();
     kit.tint = tintFor(rec);
+    //: Before the first measuring: a canvas was made at one size and thrown away for another in the same task.
+    kit.pace = pacer(kit, run.small ? 1 : 1.5);
     kit.measure = () => {
       const [w, h] = [view.clientWidth || 1, view.clientHeight || 1];
       kit.unit = h / 1000;
-      for (const stage of kit.stages) stage.size(w, h, (kit.pace?.share || 1) * (kit.pace?.full || 1));
+      for (const stage of kit.stages) stage.size(w, h, kit.pace.share * kit.pace.full);
       kit.size = kit.back.view;
     };
     kit.measure();
@@ -249,6 +251,10 @@
       await turn();
       [until, handed] = [performance.now() + slice, 0];
     };
+    for (const stage of kit.stages) {
+      await stage.grained?.(() => spent().then(() => run.on));
+      if (!run.on) return false;
+    }
     for (let i = 0; i < jobs.length; i += 1) {
       const [name, width, height, draw, { front = false, share = 1 } = {}] = jobs[i];
       const at = cloth(width, height, fine * share);
@@ -374,9 +380,7 @@
     kit.wide = Math.max(place.wide || 0, kit.size[0]);
     place.camera ??= camera;
     if (place.world !== false) kit.world = screensaverPaint.world(rec, kit.seed, place.world || {});
-    kit.pace = pacer(kit, run.small ? 1 : 1.5);
     if (kit.world && screensaverScene.hold) kit.world.hold(...screensaverScene.hold);
-    kit.measure();
     kit.world?.step(0, 0, kit.size, place.line);
     if (!(await painted(kit))) return;
     if (rec.who !== "none" && place.spots) kit.guest = screensaverPaint.guest(kit);

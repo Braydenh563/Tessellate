@@ -359,7 +359,7 @@
   //: then the added ones, a row that adds another, and under the list each added one's Remove.
   const SAMPLE = '[@a]\n\n[@a]: Lee, Kim; Ito, Ren (2020). "Short naps". In Sleep, 12(3), 44-59.';
   const ADD = "+add";
-  async function choose() {
+  async function chooseStyle() {
     const text = docText();
     const now = Engine.styleOf(text).id;
     const from = Engine.plan(text)?.marks.length ? text : SAMPLE;
@@ -409,20 +409,20 @@
       paint();
       shell.open(resolve, { foot });
     });
-    if (picked === ADD) return pickFile(own);
+    if (picked === ADD) return pickFile(own, now);
     if (!picked || picked === now) return;
     //: Its heading is the style's, known once it is loaded.
     if (!Engine.STYLES.some((style) => style.id === picked)) await own.want(picked);
     setStyle(picked);
   }
 
-  function pickFile(own) {
+  function pickFile(own, before) {
     const input = document.createElement("input");
     input.type = "file";
     input.accept = ".csl,application/xml,text/xml";
     input.className = "hidden doc-cite-file";
     //: Undo of the adding takes the style out of this document's properties too: left there it names nothing.
-    const [id, before] = [currentDoc?.id, Engine.styleOf(docText()).id];
+    const id = currentDoc?.id;
     const swap = (from, to) => currentDoc?.id === id && Engine.styleOf(docText()).id === from && setStyle(to);
     input.addEventListener("change", async () => {
       input.remove();
@@ -435,7 +435,7 @@
   }
 
   window.docCite = {
-    KEY, added: addedOptions, atCursor, choose, edit, forPage, form, fullAddresses, lastStyle, live,
+    KEY, added: addedOptions, atCursor, choose: chooseStyle, edit, forPage, form, fullAddresses, lastStyle, live,
     planOf, propsRow, redraw, setStyle, widgets, wording, write
   };
 })();

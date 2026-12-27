@@ -1791,6 +1791,7 @@ document.addEventListener("click", async (event) => {
     untagged: () => showNotesFilter("is:untagged"),
     "suggest-links": () => openSuggestionsInbox("links"),
     capture: () => startNewNote(),
+    meeting: () => openNewMeeting(),
     samples: async () => (await lazyScript("/js/first-run.js")) && renderFirstSteps.addSamples(button),
     goals: () => showNotesSection("goals", { focus: true }),
     reminder: () => openReminderCompose(), // the form is a sheet on a phone; it knows which
