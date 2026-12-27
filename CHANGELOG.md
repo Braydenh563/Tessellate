@@ -22,8 +22,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Windows: the desktop companion's own frames are drawn about three times faster (the same pictures): a minimised window handed 48 over in 10.9 s on a Windows runner, down from 27 s.
 - Windows: going into and out of full screen is one move each way; leaving it no longer jumps through a smaller window before maximising.
 - Fixed: a press on a day of the Timeline's strip opens it again, and a picture whose uses could not all be checked opens its menu again.
-- CI: the UI sweeps that time nothing run three at once, and test setup no longer waits a second for the previous test (L-general-7501).
-- **Windows Setup installs Tool calling without Ollama with no network.** The ticked box used to need a download at first start; its files now come inside Setup, checked against the same pins.
 - Notices place themselves clear of the page's bars again: every one had been failing to, silently.
 - Chat: "what did I write about revision?" (or flashcards, or entities) finds the notes on that subject; it listed the app's own records of that name.
 - Notices: placing one no longer throws, so on a phone a notice keeps a dialog's Close clear and a faded notice keeps its time.
@@ -154,9 +152,6 @@ below). Versioning is `0.x` while the app stabilises.
 - A note that is only a list of groceries ("Milk, eggs, bread") is offered Shopping, not Cooking
 - On a phone an open note shows what it is joined to under its text; pressing one opens it, and Back returns. A note with no title says its first words once.
 - The note editor says "Needs a category" as its card does, with the same offers first in its menu; a joined note's name is cut at a word.
-- Notices place themselves clear of the page's bars again: every one had been failing to, silently.
-- Chat: "what did I write about revision?" (or flashcards, or entities) finds the notes on that subject; it listed the app's own records of that name.
-- Notices: placing one no longer throws, so on a phone a notice keeps a dialog's Close clear and a faded notice keeps its time.
 - Settings: a link to one setting goes to it as soon as its section is drawn; it waited for the list of models, so the page could move under your press.
 - Boards on a phone: the first row's name no longer touches the filter chips above it.
 - Tests: CI's sweeps that time something run on a server the shared ones never wrote to, the server logs go up with a run, and a Settings head clipped on purpose is no longer reported as overflowing (this had turned CI red).
