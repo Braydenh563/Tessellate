@@ -43,7 +43,9 @@ def test_below_600_the_column_is_not_a_box() -> None:
 
 
 def test_a_folded_list_hides_the_column_and_an_unparsed_pane_hides_it_too() -> None:
-    assert ".dgm-body.dgm-fold-left > :is(.dgm-listcol, .dgm-split-handle)" in CSS
+    fold = CSS[CSS.index(".dgm-body.dgm-fold-left > .dgm-listcol,") :]
+    fold = fold[: fold.index("}")]
+    assert ".dgm-body.dgm-fold-left > .dgm-split-handle" in fold and "display: none" in fold
     assert ".dgm-listcol:has(> .dgm-pane.hidden)" in CSS
 
 
