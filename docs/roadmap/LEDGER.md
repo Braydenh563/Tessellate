@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 17 | 4 | 0 | 23 | 21 |
 | timeline | 0 | 1 | 0 | 0 | 4 | 1 |
 | world-class | 0 | 7 | 3 | 0 | 19 | 10 |
-| general | 0 | 49 | 6 | 0 | 21 | 55 |
-| all | 0 | 121 | 17 | 1 | 107 | 138 |
+| general | 0 | 50 | 6 | 0 | 21 | 56 |
+| all | 0 | 122 | 17 | 1 | 107 | 139 |
 
 ## Dispatch
 
@@ -172,6 +172,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-9101** `general` open, S: Duplicating a repeating reminder keeps its skipped days; two series under one calendar id both keep theirs. From agent 2026-12-26, calendar import. Evidence: Duplicate on a repeating reminder leaves out reminders.skip_dates; a second series under one UID gets no exceptions (core/ics_series.py)
 - [ ] **L-general-8513** `general` open, S: A note's Connections says 'Nothing is joined' though another note is about the same person. From Opus free roam 2026-12-26. Evidence: Seen in the running app by the roam agent; not reproduced again
 - [ ] **L-general-8514** `general` open, S: Filing proposes a new category 'Relationships' for a shopping list. From Opus free roam 2026-12-26. Evidence: Seen in the running app by the roam agent; not reproduced again
+- [ ] **L-general-10500** `general` open, M: Notes scrolls at 40 to 55 ms a frame at 4x CPU, glass or not. From hub A brief, w-speedsix-1227, 2026-12-27. Evidence: 4x CPU, 3,000 notes, 1440x900, headless: 50 ms a frame against 34 is not reproduced as a cost of glass on the page's own thread. Default glass 42 to 46 ms a frame, off 42 to 44; clear dark glass with sheen and background art 51 to 57 against 44, and the main thread does the same work: the extra is the graphics process drawing in software (2,550 ms against 670 over 200 frames), which a graphics card does. Sheen, shadow, chip clips and blur were each switched off alone, one at a time: all inside the noise. Fixed on the way: the arrow's search for form buttons and the look for open menus walked the whole page on every frame (script of 80 notches 1,710 to 1,410 ms). What a notch costs now, both looks: script 17, paint 11 to 18, layers 10, style 11, layout 9 ms. Left: each icon's nudge is a transform of its own (204 in view; without them the layer pass read 7.9 from 11.1 in one run, not repeated); a trace from the owner's PC with glass on
 
 ## Owner calls
 

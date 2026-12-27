@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Speed: scrolling a long notes list runs about a sixth less script (4x CPU, 3,000 notes, 80 notches: 1.41 s from 1.71): the back to top arrow and the open menus no longer have the whole page searched on every frame.
 - Speed: opening a note from the Library, a link or a search leaves the notes list standing and draws the one that opens (4x CPU, 3,000 notes: longest hold 152 ms from 227, the note reached in 0.62 s from 0.89); on a slow computer the note opened could lose its mark and the focus, and no longer does (L-general-3602).
 - Speed: going back to the Library or to Notes draws only what is on the screen first (press to picture at 4x CPU, 3,000 notes: Library 104 ms from 128 to 144, Notes 112 from 128) (L-general-1107).
 - Screensavers: Lanterns, Cave, Isles, Balloons and Library have their pictures in the picker at every hour of the day.

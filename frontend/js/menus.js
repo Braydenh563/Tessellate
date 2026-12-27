@@ -65,10 +65,15 @@
     }, 1);
   }
 
+  //: No menu was open at the last look: one opened since is under 200 ms old, which a scroll leaves alone (below). A list
+  //: that builds rows as it scrolls empties the live collection, and each frame walked the whole page for it again.
+  let noMenuOpenAt = -Infinity;
+
   function closeActionMenusAfterScroll(target) {
+    if (performance.now() - noMenuOpenAt < 200) return;
     const openMenus = [];
     for (const menu of ACTION_MENUS) if (!menu.classList.contains("hidden")) openMenus.push(menu);
-    if (openMenus.length === 0) return;
+    if (openMenus.length === 0) return void (noMenuOpenAt = performance.now());
     //: **A sheet is not anchored to the page.** A phone's kebab menu opens as a
     //: bottom sheet (`openKebabSheet`, `menu._inSheet`), fixed over the page, so
     //: a page scroll leaves it where it was and has nothing to close. The list
