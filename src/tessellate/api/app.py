@@ -980,7 +980,7 @@ def _warm_words() -> None:
         return
     spelling.warm_in_background()
     with afterunlock.turn():
-        warm_reads.words()
+        warm_reads.warm_code()
     with afterunlock.turn():
         taxonomy.topic_hits("golf and a dentist")
     with afterunlock.turn():
