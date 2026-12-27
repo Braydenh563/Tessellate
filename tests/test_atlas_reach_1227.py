@@ -4,6 +4,7 @@ Atlas's hand arrives where the act needs it (L-general-8500): the cup and the bi
 the crown, over the eyes, both arms round himself. The rig's own functions run in node, from its shipped tables."""
 import json
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -118,3 +119,16 @@ def test_what_the_hand_holds_is_kept_level_by_the_rig():
     frame = MOTION.split("arm.reach.spin = ", 1)[1].split(";", 1)[0]
     assert frame == "arm.reach.on ? ang - sh - bend - wrist : 0"
     assert "atlasArmHand(geo, bend, wrist, arm.geo, spin)" in MOTION
+
+
+def test_the_line_round_an_arm_over_the_face_comes_with_the_hand():
+    """The arm is the face's own blue: a facepalm was shut eyes and no hand; a line drawn on the way up was a loose stub."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    script = "const atlasRigFrame = {};\n" + _cut(MOTION, "  atlasRigFrame.lineOf = ", ";\n") + (
+        "const at = (on, k) => atlasRigFrame.lineOf({ on, k });"
+        "console.log(JSON.stringify([at(true, 0), at(true, 0.5), at(true, 1), at(false, 0.8), at(false, 0), atlasRigFrame.lineOf(undefined)]));"
+    )
+    got = json.loads(subprocess.run([node, "-"], input=script, capture_output=True, text=True, check=True).stdout)
+    assert got == ["0.00", "0.00", "0.70", "0.35", "", ""]

@@ -616,6 +616,9 @@
     const act = atlasRigFrame.reaching(buddy);
     return (act && atlasRigFrame.reaches[act][2]) || rig.arms.some((a) => a.reach?.k && atlasRigFrame.reaches[a.reach.act][2]) ? "r" : "";
   };
+  //: The line round an arm in front of the face comes with the hand's arrival: on the way up the arm is
+  //: foreshortened, and a full line made a loose stub of it. Not reaching (hiding its eyes), the sheet's own strength.
+  atlasRigFrame.lineOf = (reach) => (reach?.on || reach?.k ? (Math.max(0, (reach.k - 0.6) / 0.4) * 0.7).toFixed(2) : "");
   //: The arm's outline and what its hand holds, written only when the bend, the wrist or the mood's shape moved.
   atlasRigFrame.outline = (arm, geo, bend, wrist, moving, live) => {
     const [was, turned, spun = 0] = arm.drawn;
@@ -623,6 +626,8 @@
     if (geo === arm.on && Math.abs(spin - spun) < 0.3
       && !(Math.abs(bend - was) > 0.1 || Math.abs(wrist - turned) > 0.1 || (!moving && (bend !== was || wrist !== turned)))) return;
     const d = atlasArmPath(geo, bend, wrist);
+    const line = atlasRigFrame.lineOf(arm.reach);
+    for (const p of arm.lined || []) p.style.strokeOpacity = line;
     for (const p of arm.paths) {
       //: A change of shape is eased on the outline itself (browsers without an animatable `d` just show the new one).
       if (geo !== arm.on && live && !geo.mid && !arm.on?.mid) p.animate?.([{ d: `path("${p.getAttribute("d")}")` }, { d: `path("${d}")` }], { duration: 320, easing: NMB_CURVE.out });
@@ -654,11 +659,16 @@
       arm.paths = arm.paths.filter((q) => q.isConnected);
       for (const g of arm.groups) g.style.visibility = "";
       arm.cloneHands = [];
+      arm.lined = [];
       arm.shown = "";
       arm.drawn = [1e9, 1e9];
       if (!rig.hideCopies || !on.includes(arm.side)) continue;
       for (const g of [...arm.groups]) {
         const c = g.cloneNode(true);
+        for (const q of c.querySelectorAll(":scope > .atl-skin")) {
+          q.setAttribute("pathLength", "100");
+          arm.lined.push(q);
+        }
         //: The arm under it steps aside: its held thing runs its own loop, begun earlier, and showed as a second spoon.
         g.style.visibility = "hidden";
         host.appendChild(c);
