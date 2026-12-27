@@ -143,6 +143,20 @@ def test_a_page_edited_outside_updates_its_note_keeps_the_old_words_and_undoes(c
     assert "peas" in session.get(Entry, note["id"]).content
 
 
+def test_undo_leaves_a_note_edited_since_the_import_alone_and_says_which(client, session):
+    note = client.post("/entries", json={"content": "# Garden\n\nPlant the beans.", "category": "Home"}).json()
+    folder = _exported(client)
+    page = next(name for name in folder if name.endswith("/Garden.md"))
+    folder[page] = folder[page].replace(b"the beans", b"the peas")
+    report = _send(client, folder, source="memorymap").json()["report"]
+    got = client.put(f"/entries/{note['id']}", json={"content": "# Garden\n\nPlant the peas, twelve rows."})
+    assert got.status_code == 200, got.text
+    done = client.post(f"/import/reports/{report}/undo").json()
+    session.expire_all()
+    assert "twelve rows" in session.get(Entry, note["id"]).content
+    assert done["kept"] == [note["id"]] and done["updated"] == []
+
+
 def test_with_the_switch_off_an_edited_page_comes_in_beside(client, session):
     client.post("/entries", json={"content": "# Garden\n\nPlant the beans.", "category": "Home"})
     folder = _exported(client)

@@ -7,6 +7,8 @@ made that hold nothing else; redo puts each of those back.
 
 from __future__ import annotations
 
+import hashlib
+
 from fastapi import HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -22,7 +24,7 @@ _AT_ONCE = 500
 
 def made(written: dict, categories_before: set[int], session: Session) -> dict:
     """What this import made, for its report: asked once it is all written."""
-    return {"notes": written.get("ids") or [], "media": written.get("media") or [], "reminders": written.get("reminders") or [], "updated": written.get("rewritten") or [],
+    return {"notes": written.get("ids") or [], "media": written.get("media") or [], "reminders": written.get("reminders") or [], "updated": _marked(session, written.get("rewritten") or []),
             "categories": sorted(category_ids(session) - categories_before)}
 
 
@@ -64,22 +66,36 @@ def undo(session: Session, report_id: str) -> dict:
             rung.append(reminder_id)
         except HTTPException:
             continue
-    done = {"notes": [e.id for e in binned], "media": tokens, "reminders": rung, "updated": _put_back(session, wanted.get("updated") or []), "categories": _drop_categories(session, wanted["categories"])}
+    updated, kept = _put_back(session, wanted.get("updated") or [])
+    done = {"notes": [e.id for e in binned], "media": tokens, "reminders": rung, "updated": updated, "kept": kept, "categories": _drop_categories(session, wanted["categories"])}
     report["undone"] = done
     import_report.keep(deps.get_config().data_dir, report)
     return done
 
 
-def _put_back(session: Session, rewritten: list) -> list:
-    """Each note an edited page wrote over, given its old words again; answers the versions that hold the new ones."""
-    out = []
-    for entry_id, revision_id in rewritten:
+def _marked(session: Session, rewritten: list) -> list:
+    """Each note written over, the version that holds its words before, and a mark of its words now, so a later edit shows."""
+    return [[entry_id, revision_id, _mark(session.get(Entry, entry_id))] for entry_id, revision_id in rewritten]
+
+
+def _mark(entry: Entry | None) -> str:
+    return hashlib.sha256(f"{entry.tags}\0{entry.content}".encode()).hexdigest() if entry is not None else ""
+
+
+def _put_back(session: Session, rewritten: list) -> tuple[list, list[int]]:
+    """Each note an edited page wrote over, given its old words again: the versions that hold the new ones, and the notes
+    left alone because they were edited since. By their words: edits in one sitting do not each save a version."""
+    out, kept = [], []
+    for entry_id, revision_id, mark in rewritten:
+        if _mark(session.get(Entry, entry_id)) != mark:
+            kept.append(entry_id)
+            continue
         try:
             routes_entries_history.restore_revision(entry_id, revision_id, session=session)
         except HTTPException:
             continue
         out.append([entry_id, session.scalar(select(func.max(EntryRevision.id)).where(EntryRevision.entry_id == entry_id))])
-    return out
+    return _marked(session, out), kept
 
 
 def _drop_categories(session: Session, ids: list[int]) -> list[dict]:
@@ -127,7 +143,8 @@ def redo(session: Session, report_id: str) -> dict:
             routes_reminders.restore_reminder(reminder_id, session=session)
         except HTTPException:
             continue
-    report["made"] |= {"updated": _put_back(session, done.get("updated") or []), "media": media, "categories": sorted(again.values()) or report["made"]["categories"]}
+    updated, _ = _put_back(session, done.get("updated") or [])
+    report["made"] |= {"updated": updated, "media": media, "categories": sorted(again.values()) or report["made"]["categories"]}
     del report["undone"]
     import_report.keep(deps.get_config().data_dir, report)
     return {"notes": len(notes), "media": len(media), "updated": len(report["made"]["updated"])}

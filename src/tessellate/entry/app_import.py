@@ -514,19 +514,23 @@ def _ours(files: "Iterable[tuple[str, bytes | BinaryIO]]") -> bool:
         lower = name.lower()
         if posixpath.basename(lower) != export_folder.MANIFEST and not lower.endswith(".zip"):
             continue
-        held = data if isinstance(data, bytes) else data.read()
-        if not isinstance(data, bytes):
-            data.seek(0)
-        if lower.endswith(".zip"):
-            try:
-                with zipfile.ZipFile(io.BytesIO(held)) as archive:
-                    if any(export_folder.ours([(m, archive.read(m))]) for m in archive.namelist() if posixpath.basename(m) == export_folder.MANIFEST):
-                        return True
-            except (zipfile.BadZipFile, OSError, RuntimeError):
-                continue
-        elif export_folder.ours([(name, held)]):
-            return True
+        spool = io.BytesIO(data) if isinstance(data, bytes) else data
+        try:
+            if export_folder.ours(_manifests(spool) if lower.endswith(".zip") else [(name, spool.read())]):
+                return True
+        except (zipfile.BadZipFile, OSError, RuntimeError):
+            continue
+        finally:
+            spool.seek(0)
     return False
+
+
+def _manifests(spool: BinaryIO) -> list[tuple[str, bytes]]:
+    """The manifests in a zip, read from its index: a vault of pictures is not read into memory to be told apart."""
+    from tessellate.entry import export_folder
+
+    with zipfile.ZipFile(spool) as archive:
+        return [(m, archive.read(m)) for m in archive.namelist() if posixpath.basename(m) == export_folder.MANIFEST]
 
 
 def read(source: str, files: list[tuple[str, "bytes | BinaryIO"]], parse_frontmatter=None) -> ReadResult:  # noqa: ANN001

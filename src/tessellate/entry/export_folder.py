@@ -704,7 +704,7 @@ def _imported(base: str, record: dict, parts: _Parts, skipped: list[str], groups
         if data is None:
             data = parts.files.get(attachment.get("file"))
         if data is None:
-            skipped.append(f"{base}/{attachment.get('file')}: attachment missing from the folder")
+            skipped.append(f"{attachment.get('at') or base + '/' + str(attachment.get('file'))}: attachment missing from the folder")
         elif len(data) > MAX_ATTACHMENT_BYTES:
             skipped.append(f"{base}/{attachment.get('file')}: larger than 50 MB")
         else:

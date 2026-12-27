@@ -530,7 +530,8 @@
       const files = done.media.length ? ` ${nounCount(done.media.length, "file")} left the Library.` : "";
       const binned = done.notes.length ? ` ${done.notes.length} imported ${done.notes.length === 1 ? "item" : "items"} moved to the bin.` : "";
       const words = done.updated?.length ? ` ${nounCount(done.updated.length, "note")} ${done.updated.length === 1 ? "has its" : "have their"} old words again.` : "";
-      if (status) status.textContent = `Undone:${binned}${words}${files}`;
+      const mine = done.kept?.length ? ` ${nounCount(done.kept.length, "note")} you edited since ${done.kept.length === 1 ? "stays" : "stay"} as ${done.kept.length === 1 ? "it is" : "they are"}.` : "";
+      if (status) status.textContent = `Undone:${binned}${words}${files}${mine}`;
     };
     const again = async () => {
       const done = await send("redo");
