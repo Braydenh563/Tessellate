@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 4 | 0 | 0 | 7 | 4 |
-| chat | 0 | 35 | 4 | 1 | 21 | 39 |
+| chat | 0 | 36 | 4 | 1 | 21 | 40 |
 | whiteboard | 0 | 3 | 0 | 0 | 3 | 3 |
 | documents | 0 | 10 | 0 | 0 | 2 | 10 |
 | mindmap | 0 | 2 | 0 | 2 | 7 | 2 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 1 | 0 | 0 | 4 | 1 |
 | world-class | 0 | 7 | 3 | 0 | 19 | 10 |
 | general | 0 | 53 | 8 | 0 | 21 | 61 |
-| all | 0 | 133 | 19 | 4 | 107 | 152 |
+| all | 0 | 134 | 19 | 4 | 107 | 153 |
 
 ## Dispatch
 
@@ -75,6 +75,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-9200** `chat` open, S: Chat: a day named with a meeting question, and meetings counted by their own date. From w-roam-opus3-1226, 2026-12-26. Evidence: in the running app with no model, 'when is my next meeting tomorrow' and 'how many meetings did I have this month' (counts notes by the day written, not meetings by their date)
 - [ ] **L-chat-8504** `chat` open, S: An answer that speaks of a note names it and opens it, never only its date. From owner, 2026-12-26. Evidence: INBOX 1999: 'You linked your note from 17 July to ...' leaves the reader to search the cards for which note that is
 - [ ] **L-chat-8506** `chat` open, M: Elsewhere in your notebook is redrawn: the note first, its reason under it in full, only links worth a look. From owner, 2026-12-26. Evidence: INBOX 1999, picture: a reason line over each button, a reason cut at the edge, weak reasons (Both notes reference a student), four full-width bars
+- [ ] **L-chat-10100** `chat` open, M: Chat: a skill that asks you something waits for the answer before its next step. From w-realskills-1227 2026-12-27. Evidence: src/tessellate/ai/skill_runner.py: a handover (ask) marks the step done and _after_done goes to the next; a question asked in plain words does not pause either. Qwen2.5-3B, Interview me about an idea (podcast, career): all five steps ran and a note was saved with nobody answering. Recommendation, taken unless the owner says otherwise: a question step pauses the run (the paused/stopped_at machinery), and the typed answer goes into the resumed step's history; failing test with a fake model first.
 
 ## whiteboard
 
