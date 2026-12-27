@@ -443,11 +443,20 @@ def outside_reminder_clauses(session: Session) -> list:
     return [Reminder.workspace_id.notin_(private)] if private else []
 
 
+def _real_ids(session: Session) -> str:
+    """The newest ids that can be read, for the owner's own AI only; never a private note's."""
+    ids = session.scalars(
+        select(Entry.id).where(Entry.is_deleted.is_(False), Entry.is_private.is_(False)).order_by(Entry.id.desc()).limit(8)
+    ).all()
+    return f". The newest notes are ids {', '.join(map(str, ids))}; use one a list or search returned." if ids else ""
+
+
 def _require_note(session: Session, args: dict, field: str = "note_id") -> Entry:
     entry = manager.get_entry(session, int(args[field]))
     #: Outside a token's scope reads as missing, so the client learns nothing.
     if entry is None or entry.is_deleted or not mcp_scope.in_scope(entry.id):
-        raise ToolError(f"No note with id {args.get(field)}")
+        #: A small model guesses ids and asks the same one again until the tool is taken away (L-chat-925).
+        raise ToolError(f"No note with id {args.get(field)}" + ("" if outside_agent() else _real_ids(session)))
     if entry.is_private and outside_agent():
         # An outside agent (MCP) is not the owner's own AI: a private note
         # reads as missing, so its existence is not told (L-general-458).

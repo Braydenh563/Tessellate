@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- When the AI asks for a note number that does not exist, it is told the real ones, so it stops guessing.
 - A model that writes a broken tool call is said as that, not as a model that could not be reached; a skill step names the real reason.
 - Create a study plan sets its first reminder: that step can no longer be ticked without one.
 - Settings, Web search: Start and Stop for SearXNG wait for the first answer about it, so the button never says "Start" on a computer that has yet to install it.

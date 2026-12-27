@@ -21,6 +21,54 @@
      "rate": 1.0,
      "failed_step": null,
      "reason": ""
+    },
+    "Daily review": {
+     "pass": 2,
+     "partial": 0,
+     "fail": 1,
+     "rate": 0.67,
+     "failed_step": 1,
+     "reason": "ran out of rounds before finishing. Resume continues from here, or you can split this step into two smaller ones"
+    },
+    "Draft an email": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Everything about a person": {
+     "pass": 2,
+     "partial": 1,
+     "fail": 0,
+     "rate": 0.67,
+     "failed_step": 3,
+     "reason": "ran out of rounds before finishing. Resume continues from here, or you can split this step into two smaller ones"
+    },
+    "Explain a concept": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Find loose ends": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Find notes worth combining": {
+     "pass": 1,
+     "partial": 2,
+     "fail": 0,
+     "rate": 0.33,
+     "failed_step": null,
+     "reason": ""
     }
    }
   }

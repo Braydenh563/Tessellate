@@ -76,3 +76,19 @@ def test_the_study_plan_may_not_skip_its_first_reminder():
     plan = next(s for s in skills.BUILTIN_SKILLS if s["name"] == "Create a study plan")
     step = next(s for s in plan["steps"] if "set_reminder" in s["tools"])
     assert step["expects"] == "tool_called"
+
+
+def test_a_guessed_note_id_is_answered_with_real_ones(app_state, fake_embeddings):
+    from tessellate.ai.tools import _common
+    from tessellate.core import deps
+    from tessellate.entry import manager
+
+    with deps.get_db().session() as session:
+        kept = manager.create_entry(session, "Offsite venue options", "Work", []).id
+        hidden = manager.create_entry(session, "secret", "Work", [])
+        hidden.is_private = True
+        session.commit()
+        with pytest.raises(_common.ToolError) as caught:
+            _common._require_note(session, {"note_id": 99})
+    said = str(caught.value)
+    assert said.startswith("No note with id 99") and f"ids {kept};" in said
