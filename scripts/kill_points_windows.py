@@ -9,6 +9,7 @@ Exit code 1 when a kill lost something. Runs on Linux too, with SIGKILL.
 
 from __future__ import annotations
 
+import functools
 import json
 import os
 import shutil
@@ -44,25 +45,24 @@ _kill = os.kill
 
 def child(spec: dict) -> None:
     """One job in this process; its answer as the file `spec["out"]`."""
-    if spec["job"] == "seed":
+    job, folder, answer = spec["job"], Path(spec["folder"]), {}
+    #: The warm-up's throwaway folder may still be written to as it is removed.
+    tempfile.TemporaryDirectory = functools.partial(tempfile.TemporaryDirectory, ignore_cleanup_errors=True)
+    if job != "look":
         kill_points.load()
-        kill_points.seed(Path(spec["folder"]))
-        answer = {}
+    kill_points._child = lambda work: (0, work())
+    if job == "seed":
+        kill_points.seed(folder)
+    elif job == "prepare":
+        kill_points.prepare(spec["name"], folder, Path(spec["box"]))
+    elif job == "look":
+        answer = kill_points.look(folder)
+    elif job == "reopen":
+        answer = kill_points.reopen(folder)[1]
     else:
-        kill_points.load()
-        kill_points._child = lambda work: (0, work())
-        folder = Path(spec["folder"])
-        if spec["job"] == "prepare":
-            kill_points.prepare(spec["name"], folder, Path(spec["box"]))
-            answer = {}
-        elif spec["job"] == "look":
-            answer = kill_points.look(folder)
-        elif spec["job"] == "reopen":
-            answer = kill_points.reopen(folder)[1]
-        else:
-            signal.SIGKILL = getattr(signal, "SIGKILL", 9)
-            os.kill = _end_myself
-            answer = kill_points.run_step(spec["name"], folder, Path(spec["box"]), spec["at"], "kill")[1]
+        signal.SIGKILL = getattr(signal, "SIGKILL", 9)
+        os.kill = _end_myself
+        answer = kill_points.run_step(spec["name"], folder, Path(spec["box"]), spec["at"], "kill")[1]
     Path(spec["out"]).write_text(json.dumps(answer), encoding="utf-8")
     sys.stdout.flush()
     os._exit(0)  # the app's late threads are not waited for
