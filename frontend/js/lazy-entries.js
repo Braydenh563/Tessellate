@@ -459,7 +459,7 @@ Object.assign(LAZY_MODULES, {
   linkCards: ["/css/link-cards-lazy.css", "/js/link-cards.js"],
   //: Ticking a checkbox where a text is read (read-tasks.js): the document's Read has it in its bundle, a note's reading view asks for it.
   readTasks: ["/css/read-tasks-lazy.css", "/js/read-tasks.js"],
-  //: A `![[board]]` card's fill (board-embed.js): `boardEmbedElement` (markdown.js) waits for it.
+  //: A `![[board]]` card's fill (board-embed.js): `boardEmbedElement` (notes-list-late.js) waits for it.
   boardEmbed: ["/js/board-embed.js"],
   //: A row's expand chevron and the bell's untagged and review nudges (notes-lazy.js).
   notesLazy: ["/js/notes-list-late.js", "/js/chat-agent-late.js", "/js/notes-lazy.js"],

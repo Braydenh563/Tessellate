@@ -150,7 +150,7 @@ def test_it_reads_as_a_vault_with_each_file_once(client, session):
         session.commit()
         client.post(f"/entries/{note.id}/files", files={"file": ("plan.png", data, "image/png")}).raise_for_status()
     files = _folder(client)
-    assert "![[Two/plan.png]] and [[Two/plan.png|the plan]]" in files["notes/Projects/Kitchen/Two.md"].decode(), "each its own plan"
+    assert "![[plan (2).png]] and [[plan (2).png|the plan]]" in files["notes/Projects/Kitchen/Two.md"].decode(), "each its own plan"
     read = app_import.read("obsidian", [(f"Export/{name}", data) for name, data in files.items()], parse_frontmatter)
     two = next(note for note in read.notes if note.title == "Two")
     assert "memorymap" not in two.body and list(two.files.values()) == [b"\x89PNG 2"]
@@ -199,8 +199,9 @@ def test_the_two_ways_back_through_the_app_say_the_same(client, session):
     files = [("files", (f"Export/{name}", data, "application/octet-stream")) for name, data in _folder(client).items()]
     session.query(MediaUpload).delete()  # as in another notebook
     session.commit()
+    #: L-general-10203: From Obsidian knows this notebook's own folder, so its notes are not made again.
     vault_way = client.post("/import/app?source=obsidian", files=files).json()
-    assert (vault_way["imported"], len(vault_way["boards"]), vault_way["library"]) == (1, 1, 1), "the picture no board shows"
+    assert (vault_way["source"], vault_way["imported"], vault_way["already"]) == ("memorymap", 0, 2)
     names = {row.original_name for row in session.query(MediaUpload)}
     assert names == {"plan.png", "sink.png"}, "a file of the folder's `media` is called what it was, not what it is stored by"
     for entry in session.query(Entry):

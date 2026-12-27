@@ -80,7 +80,6 @@ test("every list's placeholders stand where its rows come", async ({ page }) => 
   const faults = [];
   let compared = 0;
   for (const view of all) {
-    if (OPEN[view.name]) continue;
     const go = async (hold) => {
       release();
       await page.evaluate(() => { for (const key of ["activeTab", "notesSection"]) localStorage.removeItem(key); });

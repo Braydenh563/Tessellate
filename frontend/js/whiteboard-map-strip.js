@@ -1423,8 +1423,11 @@
   //: Alt+Shift+L (tester, 2026-12-26: no quick way to a line style from the keyboard): the topic bar's own menu,
   //: opened with the focus on the style in use, so arrows and Enter pick and Escape leaves.
   wbSyncMapStrip.openLines = () => {
+    //: The ring stands where the bar does; and a menu hangs off a bar that is drawn, or it lands in the window's corner.
+    wbCloseMapRadial();
+    wbUpdateSelectionBar();
     const door = wbMapLineDoor();
-    if (!door) return;
+    if (!door || document.getElementById("wb-map-strip").classList.contains("hidden")) return;
     if (door.getAttribute("aria-expanded") !== "true") door.click();
     document.querySelector("#wb-map-line-menu .wb-map-picks button[aria-pressed='true']")?.focus();
   };

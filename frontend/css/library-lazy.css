@@ -4556,6 +4556,13 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
 /* **It scales with the card, whole** (INBOX 825 item 3): the card's width,
    its own ratio, never cropped; at most 60% of a card that has a height, so
    the note's words keep the rest. */
+/* A note that starts with a picture still shows its words under it (L-whiteboard-10201). */
+.wb-card.node-card .wb-card-content .entry-inline-image {
+  max-height: 8rem;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
 .wb-card-thumb {
   width: 100%;
   height: auto;
@@ -8911,6 +8918,12 @@ Every other embed in this editor draws an *object* through the renderer
   .wb-map-actions > button:not(#wb-map-actions-row).wb-map-ref::after {
     top: 0;
     bottom: calc(max(0px, var(--target-min) * var(--wb-inv-zoom) / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min)) * -1);
+  }
+  /* A mirrored topic's pair stands on its far side, so "away" is rightwards (L-mindmap-10800). */
+  #whiteboard-container .wb-map-node-mirrored:not([data-flow=down]) > .wb-map-actions > button:not(#wb-map-actions-row)::after,
+  .wb-embed .wb-map-node-mirrored:not([data-flow=down]) > .wb-map-actions > button:not(#wb-map-actions-row)::after {
+    right: calc(max(0px, var(--target-min) * var(--wb-inv-zoom) / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min)) * -1);
+    left: 0;
   }
   /* Under the topic of a downward tree the pair hangs in a column: sideways for both, down for the lower one. */
   #whiteboard-container .wb-map-node[data-flow=down] .wb-map-actions > button:not(#wb-map-actions-row)::after,
@@ -15085,6 +15098,9 @@ textarea.field-lines,
 :is(#whiteboard-container, .wb-embed)[data-wb-zoom-far] .wb-map-node-mirrored[data-look=calm]:not([data-flow=down]) > .wb-map-actions {
   right: auto;
   left: calc(100% - 6px * var(--wb-inv-zoom));
+}
+:is(#whiteboard-container, .wb-embed)[data-wb-map-tight] .wb-map-node:not(.wb-map-leaf)[data-look=calm]:not([data-flow=down]) > .wb-map-actions {
+  display: none;
 }
 :is(#whiteboard-container, .wb-embed)[data-wb-zoom-far] .wb-map-node.wb-map-leaf[data-look=calm]:not([data-flow=down]) > .wb-map-actions {
   right: auto;

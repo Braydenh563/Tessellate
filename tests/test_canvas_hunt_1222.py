@@ -200,19 +200,21 @@ def test_a_rename_asks_for_room_only_when_the_topics_height_changed() -> None:
     body = source[start : source.index("\n};\n", start) + 4]
     got = _node(f"""
     let pressed = false, asked = 0, release = null;
-    const wbBuildMapNode = {{}}, text = {{ closest: () => text }}, wbMapNodeSizeCache = new Map([[2, 44]]), out = [];
-    const wbMapInlineText = (el, words) => {{ el.offsetHeight = words.length > 20 ? 73 : 44; }}, wbSaveObject = () => {{}}, wbTextLinks = () => {{}};
+    const box = {{ offsetWidth: 120, offsetHeight: 44 }}, text = {{ closest: () => box }};
+    const wbBuildMapNode = {{}}, wbMapNodeSizeCache = new Map([[2, 44]]), out = [];
+    const wbMapInlineText = (el, words) => {{ box.offsetHeight = words.length > 20 ? 73 : 44; }}, wbSaveObject = () => {{}}, wbTextLinks = () => {{}};
     const wbStacks = {{ undo: [] }}, wbMapCache = {{ defer: (fn) => fn() }}, wbMapTidy = {{ makeRoom: () => {{ asked += 1; }} }};
-    const document = {{ querySelector: () => (pressed ? {{}} : null) }}, window = {{ addEventListener: (_name, fn) => {{ release = fn; }} }};
+    const document = {{ querySelector: () => (pressed ? {{}} : null) }}, setTimeout = (fn) => {{ release = fn; }};
     {body}
     const live = {{ id: 2, data: {{ content: "Short" }} }};
     wbBuildMapNode.rename(text, live, "Other"); out.push(asked);
     wbBuildMapNode.rename(text, live, "A name long enough to wrap"); out.push(asked, wbMapNodeSizeCache.size);
     pressed = true; wbBuildMapNode.rename(text, live, "Short"); out.push(asked);
-    release(); out.push(asked, live.data.content);
+    release(); out.push(asked);
+    pressed = false; release(); out.push(asked, live.data.content);
     console.log(JSON.stringify(out));
     """)
-    assert got == [0, 1, 0, 1, 2, "Short"]
+    assert got == [0, 1, 0, 1, 1, 2, "Short"]
 
 
 def test_a_turned_item_resizes_along_its_own_sides_and_keeps_the_far_side_still() -> None:

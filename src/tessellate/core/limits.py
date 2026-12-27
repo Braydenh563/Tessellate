@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import re
 
+from tessellate.entry.cleantext import CATEGORY_NAME_MAX
+
 #: A new password's fewest characters (SEC-17; `routes_auth`).
 PASSWORD_MIN = 8
 #: The most one upload keeps (`routes_files.MAX_FILE_BYTES`).
@@ -59,6 +61,7 @@ def values() -> dict[str, int | str]:
         "password_min": PASSWORD_MIN,
         "question_max_words": f"{QUESTION_MAX:,}",
         "question_max": QUESTION_MAX,
+        "category_name_max": CATEGORY_NAME_MAX,
         "import_files": IMPORT_FILES,
         "engine_memory_mb": ENGINE_MEMORY_MB,
         "app_memory_mb": APP_MEMORY_MB,

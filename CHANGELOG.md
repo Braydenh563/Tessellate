@@ -7,6 +7,28 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Undoing an import leaves a note alone when you have edited it since, and says how many stayed; it used to put the old words back over yours.
+- A zip picked under From Obsidian is told apart from its index, not by reading the whole vault into memory; a file missing from an exported folder is named by the place it should be in.
+- Speed: the app answers about a third sooner after a start (1.7 to 1.2 s here): the agent's tools and the slow launch look-ups load behind the lock screen, and a notebook already up to date no longer loads the migration tool.
+- Code cleanup, nothing on screen changed: the tag and category manager sheets share one head, search and keyboard code; the two editable picture readings, the three log and check streams and the two desktop companion windows are each one piece of code.
+- Live captions: Translate names the installed language pair; it said Spanish whichever one was installed.
+- A submenu on a narrow screen stays in the window: the board's Save to the library ran 40px off a 390px phone.
+- The Guide's list of graph layouts names Map of meaning, which the picker offers.
+- Two menus that held one row are buttons: the No model connected notice has its own Hide these notices button beside Connect a model, and a link, recording or contact found in the Library has a Copy title button on its card.
+- Housekeeping and other start-up work no longer sits in the running bar after an unlock (Settings, Background jobs has it; a failure is still listed), and on a short phone Chat drops the newest-note line before the first starter (L-general-8517).
+- Guided tour: the companion step in Settings shows on a phone (it was dropped, because its setting is far down the page).
+- Connections and the map: "Mentioned, not linked" no longer lists a note or document that is already connected, linked or attached.
+- Chat and Ask: an answer about a board, or quoting a line with bold or a link in it, no longer says "Edited since this answer" on a note nobody touched.
+- Dashboard: asking for the week's unused feature no longer sends some 250 names on every visit. It asks whether one is due, and sends the names only when it is, in the request body.
+- Sidebar: Most used says "12 views" where it said "×12", and the graph's tooltip uses the same word.
+- Notifications: the bell counts each due reminder once. The "9 reminders are due" popup was filed beside their rows and counted again.
+- Reminders: a reminder for a debt or a promise that a later note says is done ("Paid Priyanka the $45 today") says so on its row, with Tick it.
+- A dropped connection while part of the app loads no longer leaves that screen dead until a reload: the next open loads what is missing.
+- Changing a look in the first second after Settings opens no longer raises an error, and its Undo is offered.
+- A note shown inside another is named by its title in the Library and list previews; every embed was called a diagram.
+- A category name over 40 characters is refused with its length said, where it was cut without a word.
+- The Connections column comes back when a panel beside the page closes; it stayed away until the next press, which then moved what was being pressed.
+- Phone: a tapped note link goes to its note at once. The jump waited for the next press, so Back landed with the note you came from off screen.
 - Fixed: scrolling up inside a table or a code block of a chat answer keeps the chat following the new words, wherever in it the pointer is.
 - Speed: a new text size in Settings shows about a quarter sooner over the Library and a sixth over Notes (4x CPU, every fold open, 1920x1080: 970 ms to 690, 1,010 to 840). The page was styled twice in the press, and the cards off screen under the window with it.
 - Speed: scrolling a long notes list runs about a sixth less script (4x CPU, 3,000 notes, 80 notches: 1.41 s from 1.71): the back to top arrow and the open menus no longer have the whole page searched on every frame.
@@ -24,6 +46,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Fixed: pressing "Add a note" for the next note while the last one was still saving opened a card that the finishing save then closed.
 - Timeline search: the list starts at its first match (it kept its old place, so the newest matches could sit above the edge), and an emptied box goes back to today.
 - A look other than Quiet, Paper or Mono no longer restyles the whole page a moment after start (95 ms on a slow computer).
+- Compact mind maps: a topic's + and link buttons step back to one + before they reach the next topic, and a mirrored topic's touch area grows away from its words.
+- Settings, Appearance, Colour: Change colours lets the palette follow the time of day (four parts) or the season, from the first paint; choosing a palette by hand keeps that one.
+- Mind maps: after naming a topic its bar comes back, and Alt+Shift+L opens the Branch line menu beside it instead of in the window's top left corner.
 - Asking which key opens the command palette answers with the one key.
 - Starting without a password no longer waits for the tidy-up's warm-up: ready in about 0.55 s on an empty notebook, from 0.98.
 - Settings and Appearance on a phone: a row's reset button no longer sits over the line of help under it.
@@ -71,6 +96,13 @@ below). Versioning is `0.x` while the app stabilises.
 - Fixed: the properties panel no longer opens by itself after the first citation, and going back to numbered notes leaves no empty block or heading behind.
 - Fixed: a plain text download numbers its notes, so each mark finds its line.
 - Code blocks: Wrap lines, Run and Copy stand a step apart, so a thumb meets one of them.
+- A board card whose note starts with a picture shows its words under it; a canvas keeps group and line colours.
+- A folder this notebook exported is recognised by From Obsidian, and a page changed outside the app updates its note (its old words stay in History, and Undo puts them back).
+- Find anything: a count that stopped at the search's depth says so ("200+ results"), and equal matches list the newest written first.
+- Fixed: opening an attached file from Find anything or the Library shows it; it did nothing and kept asking.
+- Back after opening a board from somewhere else returns there, not to the list of boards.
+- Timeline search looks through everything in the range, not only the rows already loaded.
+- Search boxes: the grey completion stays after what you typed when the box moves, and matched words are marked in the app's colour.
 - Settings: while it loads, the window is never taller than the screen, and the account facts keep their room as they are read again.
 - On a phone the tour of Settings shows all its cards again; the companion's was passed over.
 - Chat: "complete all overdue reminders" asks to tick them; it was read as a thing you said you had done.
@@ -166,6 +198,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Tests: CI's sweeps that time something run on a server the shared ones never wrote to, the server logs go up with a run, and a Settings head clipped on purpose is no longer reported as overflowing (this had turned CI red).
 - Tests: a long test worker no longer keeps every database it opened (908 MB to 660 MB over 1,600 tests), which ran unsharded runs out of memory; two browser-test runs at once now both pass.
 - Windows: going into and out of full screen is one move each way; leaving it no longer jumps through a smaller window before maximising.
+- Windows: the desktop companion's own frames are drawn about three times faster (the same pictures), so a minimised window is no longer slow to hand them over.
+- Notices: a phone or dialog notice no longer fails to place itself (every one threw an error after a merge).
 - Find anything on touch: the "All" kind chip is a finger wide.
 - Tour: on an empty timeline the last Timeline card points at Options and is not dropped mid-section.
 - The first answer after unlocking a big notebook no longer waits for every note to be read (at 5,000 notes 4.7 s, now 1.4 s), and the abbreviations it knows from your notes stay in their own space and are forgotten when the app locks.
@@ -181,11 +215,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Flashcards, entities, note groups and earlier versions can be counted and listed like notes ("flashcards due today", "how many people are in my notes").
 - A chat turn that runs out of time says the model did not answer in time, not that it is off; no message names Ollama when you use another server.
 - A model that lists your newest notes now shows them as the same note cards the app draws itself, not as prose alone.
-- Code cleanup, nothing on screen changed: the tag and category manager sheets share one head, search and keyboard code; the two editable picture readings, the three log and check streams and the two desktop companion windows are each one piece of code.
-- Live captions: Translate names the installed language pair; it said Spanish whichever one was installed.
-- A submenu on a narrow screen stays in the window: the board's Save to the library ran 40px off a 390px phone.
-- The Guide's list of graph layouts names Map of meaning, which the picker offers.
-- Two menus that held one row are buttons: the No model connected notice has its own Hide these notices button beside Connect a model, and a link, recording or contact found in the Library has a Copy title button on its card.
+- **The exported folder calls its files by their own names, each once.** Pictures in `media/` were named by a 32-character code, and one picture three notes hold was written four times. A note's files are in `attachments/`; names are numbered only when two differ. Folders exported before still import.
 - **New: your notebook goes out whole, as a vault other apps open.** In the notebook folder and the Markdown export, a note's file has the note's title and sits in its category's folders ("Projects/Kitchen/Site visit.md", where it was "ProjectsKitchen/6-Site-visit.md"); `[[links]]` in the copy open the file they name; and the folder has each board as a `.canvas` with its cards, words, pictures, frames and arrows. Import reads both this and older exports back, and the same folder brought back through From Obsidian keeps each file once.
 - **New: write in the exported folder with any app and bring it back.** From a Tessellate folder reads the words, properties and new files of a page you changed there. Before, the change was passed over without a word.
 - **Fixed: the import preview keeps its choices and its buttons in the card.** The second switch ran 272px out of it and Import was half cut off; the list scrolls between them now. One-line previews read an embedded note and ==marked words== as words.

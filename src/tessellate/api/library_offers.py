@@ -18,7 +18,7 @@ MOST_KEPT = 2000
 
 
 class NotNow(BaseModel):
-    key: str = Field(max_length=60, pattern=r"^(?:link:[0-9a-f]{20}|person:\d{1,18}|date:\d{1,18}:\d{4}-\d\d-\d\d|moved:\d{1,18}:\d{1,18}|repeat:[0-9a-f]{20})$")
+    key: str = Field(max_length=60, pattern=r"^(?:link:[0-9a-f]{20}|person:\d{1,18}|date:\d{1,18}:\d{4}-\d\d-\d\d|moved:\d{1,18}:\d{1,18}|repeat:[0-9a-f]{20}|done:\d{1,18}-[0-9a-f]{16})$")
     undo: bool = False
 
 

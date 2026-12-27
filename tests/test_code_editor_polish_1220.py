@@ -11,7 +11,10 @@ import shutil
 import subprocess
 from pathlib import Path
 
+import pytest
+
 from tessellate.core import runtable
+from tests._js_run import function, run
 
 ROOT = Path(__file__).resolve().parents[1]
 CSS = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
@@ -31,12 +34,15 @@ def test_history_counts_lines_for_a_code_file():
     assert "entry.line_delta" in js and "entry.lines" in js
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_ctrl_shift_o_opens_the_symbol_list_in_the_code_editor_only():
     """L-documents-299: the editor answers it and the app's new chat chord stands aside."""
     code = (ROOT / "frontend" / "js" / "documents-code.js").read_text(encoding="utf-8")
     assert '{ key: "Mod-Shift-o", run: () => docOpenSymbols() }' in code
-    wiring = (ROOT / "frontend" / "js" / "settings-wiring.js").read_text(encoding="utf-8")
-    assert 'if (id === "newChat" && e.defaultPrevented) return true;' in wiring
+    seen = run(function("settings-wiring.js", "typingBurst.skips"), "const typingBurst = {}, boardHistoryActive = () => false;", """
+    return [true, false].map((defaultPrevented) => typingBurst.skips("newChat", { defaultPrevented }));
+    """)
+    assert seen == [True, False]
     help_text = (ROOT / "src" / "tessellate" / "ai" / "help_topics_core_mid.py").read_text(encoding="utf-8")
     assert "Ctrl+Alt+O or Ctrl+Shift+O goes" in help_text
 
