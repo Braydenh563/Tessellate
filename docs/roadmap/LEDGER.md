@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 16 | 2 | 0 | 21 | 18 |
 | timeline | 0 | 4 | 0 | 0 | 3 | 4 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 46 | 8 | 0 | 17 | 54 |
-| all | 0 | 96 | 17 | 1 | 97 | 113 |
+| general | 0 | 45 | 8 | 0 | 17 | 53 |
+| all | 0 | 95 | 17 | 1 | 97 | 112 |
 
 ## Dispatch
 
@@ -163,7 +163,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-10851** `general` open, S: A screensaver start's leftover nodes are over the limit when the computer is busy. From w-graphtime, L-general-10151. Evidence: test_a_start_leaves_nothing_behind: 103 nodes a start in one whole run at load average 14 (limit 40), 16 when PART=rest ran alone; the figure may not have dozed off in its 2 s
 - [ ] **L-general-10950** `general` open, M: Notes scrolls at 40 to 55 ms a frame at 4x CPU, glass or not. From hub A brief, w-speedsix-1227, 2026-12-27. Evidence: 4x CPU, 3,000 notes, 1440x900, headless: 50 ms a frame against 34 is not reproduced as a cost of glass on the page's own thread. Default glass 42 to 46 ms a frame, off 42 to 44; clear dark glass with sheen and background art 51 to 57 against 44, and the main thread does the same work: the extra is the graphics process drawing in software (2,550 ms against 670 over 200 frames), which a graphics card does. Sheen, shadow, chip clips and blur were each switched off alone, one at a time: all inside the noise. Fixed on the way: the arrow's search for form buttons and the look for open menus walked the whole page on every frame (script of 80 notches 1,710 to 1,410 ms). What a notch costs now, both looks: script 17, paint 11 to 18, layers 10, style 11, layout 9 ms. Left: each icon's nudge is a transform of its own (204 in view; without them the layer pass read 7.9 from 11.1 in one run, not repeated); a trace from the owner's PC with glass on
 - [ ] **L-general-10550** `general` open, S: Obsidian import and folder export, after the leftovers: fresh blind tester at 1440 and 390, dark and light; re-drive the update preview at 2,000 notes; own-folder preview does not mark boards already here. From w-import-1227 report.
-- [ ] **L-general-10740** `general` open, S: UI flows (ui-sweeps.yml) runs on every push of an open PR: its paths filter reads the whole PR diff, so about 100 runner minutes queue per landing push; run it only when the push itself touches a flow's files, keeping every flow before merge. From w-ci4 2026-12-27.
 - [ ] **L-general-10741** `general` open, S: gaps.js flags the .code-actions pill's intended 2px seg as touching, and only when the server's data holds a code block, so shards go red by what earlier sweeps left; seed the views it walks and decide the seg once. From w-ci4 2026-12-27.
 - [ ] **L-general-10742** `general` open, M: Sweeps red at c6352ecb on a 4-core box and after: toursteps (390 settings walks 2 of 3 cards), deepflows (palette not open in 4 s; 'Show new looks' does not stay put back), mapperf (zoom frame 104 ms of 50). From w-ci4 2026-12-27.
 - [ ] **L-general-10743** `general` open, S: Packages ticked in Setup install about 3 min late when the app is in use: each start-up maintenance step before them waits the 12 s hold ceiling (run 52064320739 log); start the install before the housekeeping steps. From w-ci4 2026-12-27.

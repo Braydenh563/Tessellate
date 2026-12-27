@@ -265,6 +265,9 @@ here is new" is a fact rather than a guess.
   `--full` adds the whole suite. `BASE=... --sweeps` adds errors, docks,
   contrast and touch against a running app. Run it before every push and
   paste its five lines into the report.
+- UI flows runs on a pull request only for a push that touches the workflow or
+  `deepflows*.js`. Before merging such a pull request, run all of it on the head:
+  `gh api -X POST repos/{owner}/{repo}/actions/workflows/ui-sweeps.yml/dispatches -f ref=<branch>`.
 - `node --check frontend/js/<file>.js` after any JS edit; there is no
   bundler. Scripts live in `frontend/js/`; only `frontend/sw.js` stays at
   the root, because a service worker controls only pages under its path.
