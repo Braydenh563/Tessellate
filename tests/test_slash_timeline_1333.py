@@ -142,7 +142,6 @@ def test_notes_per_week_is_the_chart_with_a_model_up(client, clock, spread, fake
 #: A filtered or summarised ask is the agent's, not the whole-notebook chart (review of PR 216).
 @pytest.mark.parametrize("question", [
     "show me my notes by tag recipes",
-    "Show notes by category Work from last month",
     "give me a summary of my notes by category",
     "show me the meeting notes by tag urgent and summarise them",
     "Show me my notes per week about the garden project",
@@ -153,6 +152,13 @@ def test_a_filtered_chart_ask_reaches_the_agent(client, clock, spread, fake_olla
     out = _ask(client, question, use_tools=True)
     assert not out["text"].startswith("Here are your notes"), out["text"]
     assert fake_ollama.chat_calls or fake_ollama.tool_rounds
+
+
+def test_a_category_and_a_month_are_answered_from_the_rows_with_a_model_up(client, clock, spread, fake_ollama, session):
+    """Two fields of a note and no reading: said at once from the tables since L-chat-3660, never the whole-notebook chart."""
+    manager.create_entry(session, "# Soup\n\nA recipe.", category_name="Work", tags=["recipes"])
+    session.commit()
+    assert _ask(client, "Show notes by category Work from last month", use_tools=True)["text"] == "You have no notes in Work made last month."
 
 
 def test_a_chart_ask_about_selected_notes_is_not_the_whole_notebook(client, clock, spread, fake_ollama, session):

@@ -1,0 +1,32 @@
+/* moved-lines-lazy.css: what a later note changed (moved-lines.js, DESIGN_RECIPES.md "What a later note changed"). A quiet
+   line under the words it is about, not a box in a card: the quote carries it, and its one act ends the row or wraps under. */
+.moved-lines,
+.reminder-main > .moved-line {
+  margin-block-start: var(--space-2);
+}
+.moved-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.moved-line > .ph {
+  flex: none;
+}
+.moved-line-words {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: calc(100% - 1.5rem);
+  overflow-wrap: anywhere;
+}
+.moved-line-words > .link-button {
+  display: inline;
+  color: var(--ink);
+}
+.moved-line-end {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}

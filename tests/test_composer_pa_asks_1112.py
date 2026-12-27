@@ -82,14 +82,14 @@ def _price_table(session):
 def test_g11_how_much_more_cheese_than_milk_is_the_difference_of_the_two_figures(client, session):
     _price_table(session)
     said = _ask(client, "how much more cheese than milk")
-    assert said.startswith("2.8 more: Cheese is 4 and Milk is 1.2"), said
+    assert said.startswith("£2.80 more: Cheese is £4 and Milk is £1.20"), said  # money as the note writes it
     assert "Shopping prices" in said, said
 
 
 def test_g11_the_other_way_round_says_no(client, session):
     _price_table(session)
     said = _ask(client, "how much more is milk than bread")
-    assert said.startswith("No, 1.3 less"), said
+    assert said.startswith("No, £1.30 less"), said
 
 
 def test_g11_a_total_over_a_run_of_sentences_adds_the_figures(notebook):

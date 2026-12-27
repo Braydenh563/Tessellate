@@ -80,6 +80,13 @@
   //: the field with it, so a half-typed line was lost. A save that fails puts its words back here (`field.keepDraft`).
   const drafts = new Map();
 
+  //: The box stops at its limit without a word, so a long paste says what it lost.
+  function sayPasteCut(event) {
+    const field = event.currentTarget;
+    const held = field.value.length - (field.selectionEnd - field.selectionStart);
+    if (held + event.clipboardData.getData("text").length > field.maxLength) toast(`One line holds ${field.maxLength} characters: the rest was left out.`, "info");
+  }
+
   //: The add line. `onSubmit(field)` takes the words (and clears the field); `decorate(form, field)` runs once on the first use, for what the caller adds beside the field (chips, a preview).
   function listAddLine({ label, ariaLabel, onSubmit, onLines, decorate, key = "", always = false }) {
     const root = el("div", "list-add");
@@ -104,11 +111,7 @@
       field.keepDraft(field.value);
       form.classList.toggle("has-words", !!field.value.trim());
     });
-    //: The box stops at its limit without a word, so a long paste says what it lost.
-    field.addEventListener("paste", (event) => {
-      const held = field.value.length - (field.selectionEnd - field.selectionStart);
-      if (held + event.clipboardData.getData("text").length > field.maxLength) toast(`One line holds ${field.maxLength} characters: the rest was left out.`, "info");
-    });
+    field.addEventListener("paste", sayPasteCut);
     let decorated = false;
     const use = () => {
       form.classList.add("is-active");
