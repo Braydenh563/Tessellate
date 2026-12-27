@@ -465,7 +465,7 @@ DOCUMENTS_PAGE_SIZE_MAX = 1000
 @router.get("")
 def list_documents(
     response: Response,
-    q: bounds.SearchWords = Query(default=""),
+    q: str = Query(default=""),
     limit: int = Query(default=DOCUMENTS_PAGE_SIZE, ge=1, le=DOCUMENTS_PAGE_SIZE_MAX),
     offset: int = Query(default=0, ge=0),
     cursor: str | None = paging.cursor_param(),

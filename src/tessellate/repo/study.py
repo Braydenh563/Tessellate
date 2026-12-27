@@ -30,10 +30,14 @@ def record_of(properties: str | None) -> dict | None:
 
 def marked_rows(session: Session, *, live_only: bool = True):
     """Documents whose properties mention a study record; the caller keeps the ones that really are."""
+    from tessellate.entry.bin import including_binned  # noqa: PLC0415  # as `documents.get_any`: the bin reads this layer
+
     query = select(Document).where(Document.properties.like("%study%"))
     if live_only:
-        query = query.where(Document.deleted_at.is_(None))
-    return session.scalars(query)
+        return session.scalars(query.where(Document.deleted_at.is_(None))).all()
+    #: The session leaves the binned out of every read that does not ask for them.
+    with including_binned(session):
+        return session.scalars(query).all()
 
 
 def all_open(session: Session, note_ids: list[int]) -> bool:
@@ -130,11 +134,11 @@ def open_sources(session: Session) -> Callable[[Document], bool]:
 
 
 def held_ids(session: Session, among: set[int]) -> set[int]:
-    """Which of these documents are saved sets that may not be shown. Nothing is held while no note is private."""
+    """Which of these documents, the binned too, are saved sets that may not be shown. Nothing is held while no note is private."""
     if not among or not _private_ids(session):
         return set()
     shown = open_sources(session)
-    return {d.id for d in marked_rows(session) if d.id in among and record_of(d.properties) and not shown(d)}
+    return {d.id for d in marked_rows(session, live_only=False) if d.id in among and record_of(d.properties) and not shown(d)}
 
 
 def add(session: Session, title: str) -> Document:

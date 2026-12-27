@@ -258,6 +258,11 @@ def _in_another_space(session: Session) -> list:
     return rows
 
 
+#: How many of a search's words a row of the record must say: each is a clause of its own and a read of the sealed
+#: questions, and SQLite takes only so many. A sentence that says these is the one looked for.
+ACTIVITY_WORDS = 20
+
+
 def activity(session: Session, words: list[str], limit: int) -> list:
     """The audit log's rows, columns only, narrowed to the session's space.
 
@@ -293,7 +298,7 @@ def activity(session: Session, words: list[str], limit: int) -> list:
         query = query.where(or_(AuditLog.entity_type != "entry", Entry.id.is_not(None)))
         if elsewhere := _in_another_space(session):
             query = query.where(~or_(*elsewhere))
-    for word in words:
+    for word in words[:ACTIVITY_WORDS]:
         # A note's own events carry no sentence (its words are the note), so
         # a row about a note matches on the note's text as well.
         pattern = f"%{like_escape(word)}%"

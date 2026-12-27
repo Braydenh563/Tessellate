@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Search: a long passage pasted into the Library's box is answered (1,100 words gave an error), and a long gap between two words no longer holds a page up (15 seconds for 9,000 spaces; every search box cuts what it is sent now, which none did).
+- Search: "-boiler" alone finds nothing on every page and says why; the Library and the Timeline showed everything, boiler notes too. "has:banana" says on every page that no filter answers it, as Find did.
+- A quiz or deck made from a note that is now private, archived or in the bin, shows no words of it in the Library and answers no search for them.
 - Search: Find, the Library and the Timeline read the same words the same way and find the same things; each had its own reading, and one search gave 163, 158 and 161. "Reminders about the boiler" is the reminders alone, "lisbon september" is September, two words are found wherever both are said, and letters inside a title still find it when no word does.
 - Find counts every match of a common word ("30 of 4,324", it stopped at 200) and its kind chips count them too; one read 0 beside twelve documents.
 - The Library's Documents tab reads a search as the rest of the app does; it looked for the words as one piece of text, so "boiler lit" missed "how the boiler is lit".

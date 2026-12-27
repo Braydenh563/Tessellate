@@ -30,6 +30,6 @@
   thingKind.beside = (words, body, more = 0) => {
     if (!words || !body) return [];
     if (body.retry) return [says("The search did not finish"), smallButton("ph:arrow-clockwise Try again", "Search again", body.retry)];
-    return [body.corrected ? says(`Showing results for “${body.corrected}”`) : null, inFind(words, body.elsewhere, more)].filter(Boolean);
+    return [...(body.notices || []).map(says), body.corrected ? says(`Showing results for “${body.corrected}”`) : null, inFind(words, body.elsewhere, more)].filter(Boolean);
   };
 })();

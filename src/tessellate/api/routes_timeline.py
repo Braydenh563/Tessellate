@@ -38,7 +38,7 @@ from tessellate.entry import reminder_events
 from tessellate.repo import properties as properties_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import goals as goals_repo
-from tessellate.api import bounds, timeline_days, timeline_photos, timeline_repeats
+from tessellate.api import timeline_days, timeline_photos, timeline_repeats
 from tessellate.api.found_words import FoundWords
 from tessellate.repo import reminders as reminder_repo
 from tessellate.repo import timeline as timeline_repo
@@ -512,7 +512,7 @@ def timeline(
     #: rest), so the grid can show it there too (TIMELINE_PLAN decision 23).
     also: bool = False,
     #: The search box: only what holds the words, as Find finds them (`found_words`).
-    q: bounds.SearchWords = Query(""),
+    q: str = Query(""),
     session: Session = Depends(get_session),
 ) -> dict:
     """The notebook on a time axis, in bands.
@@ -614,6 +614,7 @@ def timeline(
         #: How many things of every kind and day hold the words, for "all in Find"; null when none were asked for.
         "everywhere": words.everywhere,
         "corrected": words.corrected,
+        "notices": words.notices,
         "elsewhere": words.elsewhere(Entry, Document, Reminder, Goal, *((Attachment, MediaUpload) if "photo" in kinds else ())),
         #: The calendar's own rows, with the first page (`timeline_repeats`).
         "coming": coming,

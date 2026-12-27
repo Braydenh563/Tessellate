@@ -533,6 +533,15 @@ def vector_view(session: Session, backend_id: str) -> tuple[list[int], np.ndarra
     return ids, rows, live
 
 
+def _meaning_is_a_call_away() -> bool:
+    """Whether a query's vector comes over HTTP from Ollama. The built-in model takes 4 ms; a stalled server takes until
+    its timeout, ten minutes."""
+    try:
+        return importlib.import_module("tessellate.core.deps").get_embeddings().backend_id().startswith("ollama:")
+    except Exception:  # noqa: BLE001  # a bare-session script with no app state
+        return False
+
+
 def _backend_id() -> str | None:
     """The embedding backend's id, or None when there is no embedding at all.
 
@@ -1637,7 +1646,9 @@ WHOLE = 1_000_000_000
 
 def matches(session: Session, q: str, *, hybrid: bool = True) -> Matches:
     """Everything a search for `q` finds, unranked and unwritten: what the Library and the Timeline narrow their own
-    rows by and Find counts by, so the same words find the same things in all three (L-general-10653)."""
+    rows by and Find counts by, so the same words find the same things in all three (L-general-10653). By meaning too
+    (12 to 23 ms at 5,000 notes), unless that would hold a page's search on Ollama."""
+    hybrid = hybrid and not _meaning_is_a_call_away()
     words, properties = filed_rows.take_properties(session, q.strip(), query_understanding.RESERVED)
     asked = query_understanding.typed(words)
     whole = functools.partial(_ranked_as, session, words, None, WHOLE, hybrid, None, WHOLE, properties=properties, rank=_unranked)
@@ -1650,7 +1661,9 @@ def matches(session: Session, q: str, *, hybrid: bool = True) -> Matches:
     found = _read_as_typed(words, read)
     keys = frozenset((one.row["kind"], one.row["source"], int(one.row["ref_id"])) for one in found[0])
     typed = _plan_terms(words, asked)[1]
-    return Matches(keys, tuple(found[1]), bool(keys) or _asks_for_something(typed, asked), asked, bool(keys) and len(typed) == len(found[1]) and typed != list(found[1]))
+    #: "-boiler" alone names nothing to find, here as in Find: it is not an empty box, which lists everything.
+    narrows = bool(keys) or _asks_for_something(typed, asked) or asked.only_leaves_out
+    return Matches(keys, tuple(found[1]), narrows, asked, bool(keys) and len(typed) == len(found[1]) and typed != list(found[1]))
 
 
 def _unranked(session: Session, rows: list, *how) -> list[Scored]:  # noqa: ANN002

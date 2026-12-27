@@ -126,11 +126,12 @@
     let cursor = null;
     let more = false;
     let coming = [];
+    let beside = null;
     for (let page = 0; page < pages; page += 1) {
       const body = await apiJson(cursor ? `${url}&cursor=${encodeURIComponent(cursor)}` : url);
       rows.push(...(body.rows || []).map(timelineRow));
       //: What the words found past these days, said in the head as the feed says it.
-      if (!page) timelineCal.beside = (past) => thingKind.beside(timelineQuery.words(), body, body.everywhere - body.total + past);
+      if (!page) beside = (past) => thingKind.beside(timelineQuery.words(), body, body.everywhere - body.total + past);
       coming = [...coming, ...(body.coming || [])];
       cursor = body.next_cursor;
       more = Boolean(cursor);
@@ -141,7 +142,7 @@
     //: A repeat's later days, and an event still on from before the window (L-general-4711): no row of the feed is either.
     const here = new Set(rows.map((row) => row.key));
     rows.push(...coming.map(timelineRow).filter((row) => !here.has(row.key)));
-    return { rows, more, readTo };
+    return { rows, more, readTo, beside };
   }
 
   //: What each day holds (decision 15), by the local day the row sits on.
@@ -255,6 +256,7 @@
       timelineBodyEmpty(false);
       timelineCal.url = url;
       timelineCal.rows = read.rows;
+      timelineCal.beside = read.beside;
       timelineCal.more = read.more;
       timelineCal.readTo = read.readTo;
     } else if (span === "day" || span === "agenda") window.timelineFit?.renew();

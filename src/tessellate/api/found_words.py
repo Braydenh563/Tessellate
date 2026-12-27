@@ -59,10 +59,11 @@ class FoundWords:
 
     def __init__(self, session: Session, q: str) -> None:
         self.session = session
-        self.q = q.strip()
-        self.matches = engine.matches(session, q) if q.strip() else None
+        #: A pasted passage is read by its ask and its distinctive words, as Find reads it.
+        self.q = search_manager.clip_query(session, q.strip())
+        self.matches = engine.matches(session, self.q) if self.q else None
         self.narrows = bool(self.matches and self.matches.asked)
-        self.terms = list(self.matches.terms) if self.narrows else []
+        self.terms = list(dict.fromkeys(self.matches.terms)) if self.narrows else []
         self._ids: dict[type, tuple[frozenset[int], str]] = {}
         self._any_word = matched.Finder(self.terms)
         self._finders = [matched.Finder([term]) for term in self.terms]
@@ -77,6 +78,11 @@ class FoundWords:
         """The words these were found for when a slip was put right ("boilr" is "boiler"), as Find says it; else ""."""
         read = corrected_query(self.session, self.q) if self.narrows and self.matches.respelled else ""
         return "" if read.lower() == self.q.lower() else read
+
+    @property
+    def notices(self) -> list[str]:
+        """What the words asked for that nothing answers, as Find says it."""
+        return list(self.matches.understood.notices) if self.matches else []
 
     def elsewhere(self, *models: type) -> dict[str, int]:
         """What holds the words and is not kept in these tables, by kind: what a page has no place for, so that it can

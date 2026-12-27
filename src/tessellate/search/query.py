@@ -134,6 +134,13 @@ class Understood:
         return self.since is not None or self.until is not None
 
     @property
+    def only_leaves_out(self) -> bool:
+        """Whether there are words to leave out and nothing to look for: "-boiler", "-tag:work"."""
+        out = bool(self.excluded or any(self.without.values()) or self.without_categories)
+        wanted = self.subject or self.phrases or any(self.filters.values()) or self.categories or self.groups
+        return out and not (wanted or self.has_range or self.tag_count is not None)
+
+    @property
     def has_operators(self) -> bool:
         return (
             any(self.filters.values())
@@ -530,11 +537,21 @@ def _parse_operators(
     return remainder, filters, phrases, excluded, since, until
 
 
+_GAP = lazy_compile(r"\s{3,}")
+
+
+def _closed_up(text: str) -> str:
+    """`text` without its long gaps: a space, or a blank line where the gap held one. Three dozen patterns below and in
+    `ai/recognise.py` start with an optional word and `\\s*`, and each looked again from every space of a gap: 9,000 of
+    them took 15 seconds."""
+    return _GAP.sub(lambda gap: "\n\n" if "\n" in gap[0] else " ", text).strip()
+
+
 def undated(question: str, asked: Understood) -> str:
     """The query with its dates taken out, or "" when it named none or nothing else: what an empty dated search offers."""
     if asked.since is None and asked.until is None:
         return ""
-    text = _DATED.sub(" ", question or "")
+    text = _DATED.sub(" ", _closed_up(question or ""))
     if asked.when_phrase:
         text = re.sub(r"(?<!\w)" + re.escape(asked.when_phrase) + r"(?!\w)", " ", text, flags=re.IGNORECASE)
     text = " ".join(text.split())
@@ -632,7 +649,7 @@ def typed(question: str, now: datetime | date | None = None, locale: str | None 
     """What a search box's words ask for: `understand`, and two readings only a box makes, where nobody writes a
     sentence. A kind at the front narrows to it ("reminders about the boiler", L-general-10650), and a bare month beside
     other words is that month ("lisbon september" is "lisbon in september", L-general-10651)."""
-    text, kind, said = question or "", "", ""
+    text, kind, said = _closed_up(question or ""), "", ""
     if lead := kind_lead(text):
         led = _KIND_LED.match(text)
         kind, said = next(name for name in _KIND_CALLED if led[name]), led["said"].lower()
@@ -646,6 +663,8 @@ def typed(question: str, now: datetime | date | None = None, locale: str | None 
         #: A meeting is a note tagged so, as the Library's Meetings chip reads it.
         narrowed = {"kind": ["note"], "tag": [*asked.filters["tag"], "meeting"]} if kind == "meeting" else {"kind": [kind]}
         asked = replace(asked, kind_said=said, filters={**asked.filters, **narrowed})
+    if asked.only_leaves_out:
+        asked = replace(asked, notices=[*asked.notices, "Add a word to look for: a minus sign only leaves things out."])
     return asked
 
 
@@ -662,7 +681,7 @@ def understand(question: str, now: datetime | date | None = None, locale: str | 
     numeric date: "3/4" is 3 April, or 4 March where the month is written first.
     `dates=False` leaves a day or month in the text as the word it is.
     """
-    text = (question or "").strip()
+    text = _closed_up(question or "")
     if not text:
         return Understood(subject="")
     today = _day_of(now)

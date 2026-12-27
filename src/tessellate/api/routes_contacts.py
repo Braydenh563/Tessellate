@@ -114,7 +114,7 @@ class InteractionUpdate(BaseModel):
 @router.get("")
 def list_contacts(
     response: Response,
-    q: bounds.SearchWords = Query(default=""),
+    q: bounds.SearchWords = "",
     sort: Literal["az", "za", "recent", "connected", "mentioned"] = "az",
     limit: int = Query(default=CONTACTS_PAGE_SIZE, ge=1, le=CONTACTS_PAGE_SIZE),
     offset: int = Query(default=0, ge=0),

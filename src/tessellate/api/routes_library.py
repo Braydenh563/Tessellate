@@ -45,7 +45,7 @@ from tessellate.entry import highlights as note_highlights
 from tessellate.entry import meetings
 from tessellate.entry.manager import note_is_sealed, shown_tags
 from tessellate.entry.manager_text import display_title
-from tessellate.api import bounds, library_found
+from tessellate.api import library_found
 from tessellate.entry import private_answers, study_sets
 from tessellate.entry.holds import of_document
 from tessellate.repo import uploads as uploads_repo
@@ -101,11 +101,14 @@ def _code_detail(doc) -> str:
     return f"{lines:,} line{'' if lines == 1 else 's'} · {filetypes.get(doc.file_type).label}"
 
 
+_HELD = "Made from a note that is now private"
+
+
 def _text_shown(doc, studied: dict | None, code: bool, count: int, held: bool, sketches: set, words: FoundWords) -> dict:  # noqa: ANN001
     """A document card's preview, second line and retake words. A quiz's card shows its questions, never the
     answers; a set whose note is now private shows none of it (L-chat-3668)."""
     if held:
-        return {"preview": "", "detail": "Made from a note that is now private", "retake": None}
+        return {"preview": "", "detail": _HELD, "retake": None}
     if studied:
         #: The retake words take the quiz or deck again in Chat.
         return {"preview": _clip(study_sets.questions(doc.content)), "detail": study_sets.detail(studied), "retake": studied.get("retake", "")}
@@ -840,7 +843,15 @@ def _totals(session: Session, words: FoundWords | None = None) -> dict[str, int]
 def _unindexed(session: Session, words: FoundWords) -> list[dict]:
     """The kinds no search holds, read by their own words, the whole text of each: tags, and what is out of the way."""
     kept = []
-    for item in _tags(session, words) + _archive(session) + _shelved(session) + _drafts(session):
+    aside = _archive(session) + _shelved(session)
+    held = study_repo.held_ids(session, {item["id"] for item in aside if item["subtype"] == "document"})
+    for item in aside:
+        if item["subtype"] == "document" and item["id"] in held:
+            #: A set made from a note now private keeps its name, as in `_documents`, and no search can probe it.
+            item.update(preview="", detail=_HELD, _text="")
+    if words.narrows:
+        aside = [item for item in aside if item["detail"] is not _HELD]
+    for item in _tags(session, words) + aside + _drafts(session):
         text = item.pop("_text", "")
         if words.said_in(item["title"], item["preview"], text):
             kept.append(item)
@@ -864,7 +875,7 @@ def _per_kind(items: list[dict]) -> dict[str, int]:
 @router.get("/library")
 def library(
     session: Session = Depends(get_session),
-    q: bounds.SearchWords = Query(""),
+    q: str = Query(""),
 ) -> dict:
     """Everything you made, newest first within each kind.
 
@@ -913,6 +924,7 @@ def library(
         "found": _found_per_kind(session, words, items),
         "everywhere": words.everywhere,
         "corrected": words.corrected,
+        "notices": words.notices,
         "elsewhere": words.elsewhere(Entry, Document, Conversation, Attachment, MediaUpload, Recording, Bookmark),
     }
 
