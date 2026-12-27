@@ -235,7 +235,9 @@ def plain(question: str) -> str:
     for pattern, said in _SAME:
         text = re.sub(pattern, said, text)
     text = re.sub(r"[?!;]+", " ", text)
-    text = " ".join(re.sub(r"(?<![.,])[.,]+(?=\s|$)", " ,", text).strip(" ,.").split())
+    #: The stops and commas that end a word become one comma that stands alone.
+    words = (w.rstrip(".,") + " ," if w.endswith((".", ",")) else w for w in text.split())
+    text = " ".join(" ".join(words).strip(" ,.").split())
     return _days_written(text) if "day" in text else text
 
 
@@ -384,7 +386,7 @@ class _Reading:
         """The values of `key` a run of words names ("running and health") and how they are joined, or none."""
         known = self.book.values(self.kind.key, key)
         joined = "or" if re.search(r"\bor\b|/", said) else "and"
-        parts = [p.strip(" #'\"") for p in re.split(r"\s*(?:,|/|\band\b|\bor\b|\bplus\b)\s*", said) if p.strip(" #'\"")]
+        parts = [p for bit in re.split(r",|/|\band\b|\bor\b|\bplus\b", said) if (p := bit.strip().strip(" #'\""))]
         return ([known[p] for p in parts] if parts and all(p in known for p in parts) else []), joined
 
     def _value_run(self, start: str, key: str) -> re.Match[str] | None:
@@ -402,7 +404,7 @@ class _Reading:
         found = self._value_run(start, "tags") or self._value_run(r"(?P<not>)(?=#)", "tags")
         if found:
             self._valued_as("tags", found["what"], bool(found["not"].strip()), "tagged")
-            if other := re.search(r"\| +(?:or|and) (?!with|in\b|from|about|that|not\b|the\b|on\b|at\b|made|written)([\w'-]+)\W*$", self.words.text):
+            if other := re.search(r"\| +(?:or|and) (?!with|in\b|from|about|that|not\b|the\b|on\b|at\b|made|written)([\w'-]+)(?:[^\w'-]\W*)?$", self.words.text):
                 self.unknown = ("tags", other[1])
         elif missed := re.search(r"\b(?:tagged(?: with| as)?|(?:with|has|have|having|under) the (?:tag|label)|#)\s*#?(?!with\b|as\b|in\b|yet\b|only\b|and\b|or\b|but\b|once\b|twice\b|with\w*\b|from\b|this\b|last\b)(?P<what>[\w'-]+)", self.words.text):
             if missed["what"] not in self.kind.called and not re.search(r"\bnot (?:been )?$", self.words.text[: missed.start()]):
@@ -687,8 +689,8 @@ class _Reading:
         if self.kind.key == "contact" and (place := self.words.take(r"(?:who |that )?work(?:s|ing)? (?:at|for|with|in|on) (?P<what>[\w'-]+(?: [\w'-]+)?)\W*$")):
             self.add("", "says", place["what"], f"at {place['what'].capitalize()}")
         if found := _SAYS.search(self.words.text):
-            what = re.split(r"\s*\||\s+(?:with|in|from|that|which|and which|did i|do i|have i|i have|i wrote|made|written|by month|by category|per)\b", found["what"])[0].strip(" ,'\"")
-            what = re.sub(r"^(?:the|my|a|an)\s+|\s+(?:did|do|does|have|has|had|was|were|is|are)$", "", what)
+            what = re.split(r"\||\s(?:with|in|from|that|which|and which|did i|do i|have i|i have|i wrote|made|written|by month|by category|per)\b", found["what"])[0].strip(" ,'\"")
+            what = re.sub(r"^(?:the|my|a|an)\s+|\s(?:did|do|does|have|has|had|was|were|is|are)$", "", what)
             if what in ("most", "more", "least", "the most", "more often"):
                 self.words.text += " subject"  # "what do I write about most" asks for the subject: no word is said to look for
             elif not all(w in _FILLER for w in what.split()):

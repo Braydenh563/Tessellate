@@ -853,7 +853,8 @@ async function batchDelete() {
     await refreshEntries(ids);
   };
   const action = pushUndo(`Moved ${nounCount(ids.length, "note")} to the bin`, restoreAll, binAll);
-  toastAction(`Moved ${ids.length} to the bin.`, "Undo", async () => {
+  await lazyScript("/js/status-late.js");
+  toastAction(`Moved ${ids.length} to the bin.${await remindersStay(ids)}`, "Undo", async () => {
     settleUndoFromToast(action);
     await restoreAll();
     toast("Notes restored.");

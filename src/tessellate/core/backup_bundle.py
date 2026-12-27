@@ -185,6 +185,8 @@ _RESTORED = frozenset(
         "sampling_overrides",
         "tags_offered_again",
         "tensions_dismissed",
+        #: Whether this notebook's links were joined (`entry/relink.py`): about the notes, so it comes with them.
+        "links_joined_version",
         "theme",
         "tidy_auto",
         "tidy_dismissed",

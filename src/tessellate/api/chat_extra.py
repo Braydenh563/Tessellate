@@ -179,7 +179,7 @@ def _by_the_rows(session: Session, question: str, history: list[dict] | None, no
         if (trend := query_trends.said(question, session, now)) is not None:
             return _said_events(trend.text, trend.next)
         #: A day, a price or a choice a later note changed, before a reader that would find the first one written or its reminder.
-        if not note_open and (stands := chat_moved.events(session, question, now)) is not None:
+        if not note_open and (stands := chat_moved.events(session, question, now, composer_digest_sentences._second_person)) is not None:
             return stands
         if not for_model and not _of_the_days(question) and (share := _share_events(session, question, now)) is not None:
             return share
@@ -187,6 +187,7 @@ def _by_the_rows(session: Session, question: str, history: list[dict] | None, no
     except Exception:  # noqa: BLE001  # the older readers answer
         log.exception("chat: the notebook's tables could not be read")
         return None
+
 
 
 def _read_off_the_tables(session: Session, question: str, earlier: list[str], now: datetime, *, for_model: bool, model_up: bool, note_open: bool, ask: bool) -> list[dict] | None:
@@ -332,7 +333,8 @@ def starter_leads(session: Session, now: datetime) -> list[str]:
         week = now.date() + timedelta(days=7)
         if any(not r["done"] and r["due_at"] is not None and now.date() <= r["due_at"].date() <= week for r in _reminders(session)):
             leads.append("What's due this week?")
-        leads += [str(s["query"]) for s in composer_voice.suggested_searches(_notes(session), today=now.date(), limit=2)]
+        #: "What else" follows an answer; a starter has none before it (L-general-12852).
+        leads += [str(s["query"]).replace("What else do", "What do", 1) for s in composer_voice.suggested_searches(_notes(session), today=now.date(), limit=2)]
     except Exception:  # noqa: BLE001  # the category chips stand in
         log.exception("chat: the starter leads failed")
     return leads

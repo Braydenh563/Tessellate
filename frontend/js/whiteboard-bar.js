@@ -488,6 +488,8 @@
     add(node && wbInstances.query(`.wb-map-edge-handle[data-child="${node.id}"]`), 6);
     const own = node && wbInstances.query(`.wb-object[data-id="${node.id}"]`);
     add(own, 0);
+    //: The topic's own buttons (+, link, fold) stand beside it, past its box: under the strip, none could be pressed.
+    for (const button of own?.querySelectorAll(".wb-map-actions, .wb-map-collapse") || []) add(button, 0);
     const kept = blocks.length;
     for (const el of wbInstances.container().querySelectorAll(".wb-object.wb-map-node:not(.wb-culled)")) if (el !== own) add(el, 0);
     const maxX = hostRect.width - w - 8;
@@ -496,7 +498,8 @@
     for (const set of [blocks, blocks.slice(0, kept)]) {
       const blocker = (x, top) => set.some((b) => x < b.x1 && x + w > b.x0 && top < b.y1 && top + h > b.y0);
       if (!blocker(left, y)) return [left, y];
-      const candidates = [[left, under]];
+      //: Above or below whatever stands there, then slid past it.
+      const candidates = [[left, under], ...set.flatMap((k) => [[left, k.y0 - h - 1], [left, k.y1 + 1]])];
       for (const top of [y, under]) {
         for (const b of set.filter((k) => top < k.y1 && top + h > k.y0)) candidates.push([b.x0 - w, top], [b.x1, top]);
       }

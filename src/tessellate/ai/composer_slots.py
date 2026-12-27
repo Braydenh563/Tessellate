@@ -1037,6 +1037,7 @@ def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa
             fit = _weekday_fits(ask, view, s)
             if value and fit >= 0:
                 held.append((score, bound, fit, -view.rank, view, s, value))
+    held = _of_the_thing(held, ask)
     if held and slot.plain:
         return False
     if held:
@@ -1085,6 +1086,12 @@ def _the_owned_thing(ask: Ask):  # noqa: ANN202
     """"Jo's passport": the nearest is about the passport, not only about Jo (L-general-4666)."""
     owned = [w for w in ask.subject if not w.endswith(("'s", "\u2019s"))]
     return _subject_stems(owned) if len(owned) < len(ask.subject) else None
+
+
+def _of_the_thing(held: list, ask: Ask) -> list:
+    """Jo's Tuesday lessons are no date for Jo's passport."""
+    asked = _the_owned_thing(ask)
+    return [h for h in held if _score(h[4], h[5], asked)] if asked else held
 
 
 def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> bool:  # noqa: ANN001

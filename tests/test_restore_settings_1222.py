@@ -102,6 +102,18 @@ def _setting_keys() -> set[str]:
     return keys
 
 
+def test_an_older_backup_has_its_links_joined_at_the_next_start(client):
+    """The mark is about the notes in the zip, not this computer: without it, or with nonsense, the join runs again."""
+    from tessellate.entry import relink
+
+    config = deps.get_config()
+    good = client.get("/export/backup").content
+    for carried, after in (({}, 0), ({relink.DONE_KEY: relink.VERSION}, relink.VERSION), ({relink.DONE_KEY: "yes"}, 0)):
+        config.set_preference(relink.DONE_KEY, relink.VERSION)
+        _restore(client, _with_settings(good, carried))
+        assert config.get_preference(relink.DONE_KEY) == after, carried
+
+
 def test_every_setting_is_sorted_into_restored_or_kept():
     """A new setting outside the Settings form has to be put on one list or the other."""
     keys = _setting_keys()

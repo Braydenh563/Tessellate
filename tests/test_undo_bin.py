@@ -66,11 +66,12 @@ def test_deleting_a_turn_hides_its_chip_and_undo_shows_it_again(ai_client, sessi
 
 
 def test_clear_keeps_the_pinned_and_undo_brings_back_the_rest(ai_client, session):
-    _asked(ai_client, session, "one")
-    _asked(ai_client, session, "two")
+    #: Questions with a subject: the row keeps no bare "one" since 2026-12-27 (test_ask_starters_1227.py).
+    _asked(ai_client, session, "the boat")
+    _asked(ai_client, session, "the shed")
     kept = _turn(session, "kept", pinned=True)
-    _turn(session, "one")
-    _turn(session, "two")
+    _turn(session, "the boat")
+    _turn(session, "the shed")
     cleared = ai_client.delete("/ask-history").json()
     assert cleared["deleted"] == 2
     assert [t["id"] for t in ai_client.get("/ask-history").json()["turns"]] == [kept]
@@ -79,7 +80,7 @@ def test_clear_keeps_the_pinned_and_undo_brings_back_the_rest(ai_client, session
     back = ai_client.post("/ask-history/restore", json={"token": cleared["undo_token"]}).json()
     assert back == {"restored": 2}
     assert ai_client.get("/ask-history").json()["total"] == 3
-    assert _ask_again(ai_client) == ["two", "one"]
+    assert _ask_again(ai_client) == ["the shed", "the boat"]
 
 
 def test_forgetting_a_chip_is_undone_and_redone(ai_client, session):

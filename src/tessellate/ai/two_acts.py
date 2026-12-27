@@ -9,10 +9,10 @@ import re
 
 _VERB = r"(?:pin|unpin|star|unstar|favou?rite|unfavou?rite|delete|remove|archive|unarchive|rename|tag|open|move|remind me|add|make|create|write|find|search|show)"
 _ACT_AND_ACT = re.compile(rf"^(?P<a>{_VERB}\b.+?)[,;]?\s+(?:and\s+(?:then\s+)?|then\s+)(?P<b>{_VERB}\b.+)$", re.I)
-_SAME_VERB = re.compile(r"^(?P<verb>pin|unpin|delete|remove|archive|unarchive|open)\s+(?P<a>(?:the|my)\s+.+?\bnotes?)\s+and\s+(?P<b>(?:the|my)\s+.+)$", re.I)
+_SAME_VERB = re.compile(r"^(?P<verb>pin|unpin|delete|remove|archive|unarchive|open)\s+(?P<a>(?:the|my)\s.+?\bnotes?)\s+and\s+(?P<b>(?:the|my)\s.+)$", re.I)
 
 #: "Delete my garden notes and water plants reminder": one verb for notes and then a named thing of another kind.
-_AND_A_THING = re.compile(r"^(?P<verb>delete|remove|bin)\s+(?P<a>(?:the|my)\s+.+?\bnotes?)\s+and\s+(?P<b>(?!(?:the|my|all|any)\b)\S.*\s(?:reminder|task))$", re.I)
+_AND_A_THING = re.compile(r"^(?P<verb>delete|remove|bin)\s+(?P<a>(?:the|my)\s.+?\bnotes?)\s+and\s+(?P<b>(?!(?:the|my|all|any)\b)\S.*\s(?:reminder|task))$", re.I)
 #: "Delete my notes and reminders about soup": the words after may belong to both kinds, so neither is guessed.
 _TWO_KINDS = re.compile(r"^(?:delete|remove|bin|clear|archive)\s+(?:all\s+)?(?:(?:the|my)\s+)?(?:notes|reminders|tasks)\s+and\s+(?:(?:the|my)\s+)?(?:notes|reminders|tasks)\b.*\S$", re.I)
 

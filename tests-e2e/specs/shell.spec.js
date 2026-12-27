@@ -8,9 +8,9 @@ const { openFoldOf, openApp, openTab, api, captureNote, reloadApp, watchErrors }
 
 async function palette(page, words) {
   await page.keyboard.press("Control+k");
-  await expect(page.locator("#palette-input")).toBeFocused();
+  await expect(page.locator("#finder-input")).toBeFocused();
   await page.keyboard.type(words);
-  await expect(page.locator("#palette-list > *").first()).toBeVisible();
+  await expect(page.locator("#finder-results .finder-row").first()).toBeVisible();
 }
 
 test("Ctrl+K, Take the guided tour walks to its second step and closes", async ({ page }) => {
@@ -27,20 +27,12 @@ test("Ctrl+K, Take the guided tour walks to its second step and closes", async (
   await expect(page.locator("#tour-next")).toBeHidden();
 });
 
-test("Ctrl+K offers the matching note, and its last row hands the words to Find anything", async ({ page }) => {
+test("Ctrl+K finds the matching note by a word in it", async ({ page }) => {
   // On a fresh load: the palette's search once needed Settings opened first (audit 2026-12-22).
   const errors = watchErrors(page);
   await openApp(page);
   await captureNote(page, "A note about zephyrquartz and sourdough.");
   await palette(page, "zephyrquartz");
-  // Audit 1018 item 10: the top notes that match come under the commands; the
-  // handoff to Find anything stays the last row.
-  const rows = page.locator("#palette-list .rich-picker-row");
-  await expect(rows).toHaveCount(2);
-  await expect(rows.first()).toContainText("zephyrquartz");
-  await expect(rows.last()).toContainText("Search everything for");
-  await rows.last().click();
-  await expect(page.locator("#finder-input")).toHaveValue("zephyrquartz");
   await expect(page.locator("#finder-results .finder-row").first()).toContainText("zephyrquartz");
   expect(errors).toEqual([]);
 });
@@ -122,7 +114,7 @@ test("Ctrl+K types ahead while the palette's own script is still loading", async
   await page.keyboard.type("Open the bin");
   await page.keyboard.press("Enter");
   await expect(page.locator("#tab-library")).toBeVisible();
-  await expect(page.locator("#palette-overlay")).toBeHidden();
+  await expect(page.locator("#finder-overlay")).toBeHidden();
 });
 
 test("the Guide answers from the app's own help with no model", async ({ page }) => {

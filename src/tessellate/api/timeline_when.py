@@ -6,6 +6,7 @@ Read by the search's one reader (`search/query.understand`), so the box here, Fi
 
 from __future__ import annotations
 
+import re
 from datetime import timedelta
 
 from tessellate.core.database import utcnow
@@ -14,6 +15,9 @@ from tessellate.search import query as search_query
 
 def said(q: str, tz: int, locale: str) -> dict:
     """`{"when", "since", "until", "words"}`: the phrase, its first and last day (null: open), what is left to look for."""
+    year = q.strip()
+    if re.fullmatch(r"(19|20)\d\d", year):  # a year typed alone is that year (L-timeline-13100)
+        return {"when": year, "since": f"{year}-01-01", "until": f"{year}-12-31", "words": ""}
     today = (utcnow() + timedelta(minutes=tz)).date()
     asked = search_query.understand(q, today, locale or None, ahead=True)
     if not asked.has_range:

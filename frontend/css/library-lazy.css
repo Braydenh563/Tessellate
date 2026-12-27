@@ -5469,7 +5469,11 @@ textarea.has-gutter {
 @media (max-width: 599.98px) {
   .wb-map-strip {
     flex-wrap: nowrap;
-    max-width: calc(100% - var(--space-3));
+    /* No gap and less margin, or its 44px controls ran past the pill: 2px at 390, 18px at 360. */
+    gap: 0;
+    max-width: calc(100% - var(--space-2));
+    justify-content: safe center;
+    overflow-x: auto;
   }
   .wb-map-strip > #wb-map-reset {
     display: none;
@@ -5492,6 +5496,11 @@ textarea.has-gutter {
    after it, so the cue is what the hovered topic shows. */
 #whiteboard-container[data-current-tool] .wb-map-link-cue-branch.wb-object {
   outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+#whiteboard-container[data-current-tool] .wb-link-from.wb-link-from {
+  outline: 2px dashed var(--accent);
   outline-offset: 3px;
 }
 
@@ -8940,10 +8949,15 @@ Every other embed in this editor draws an *object* through the renderer
   /* The far-zoom `+` is drawn at 20 / 44, so 44 on screen is 96.8 of its units, 52.8 more than its own 44. */
   #whiteboard-container[data-wb-zoom-far] .wb-map-actions > button:not(#wb-map-actions-row).wb-map-add::after,
   .wb-embed[data-wb-zoom-far] .wb-map-actions > button:not(#wb-map-actions-row).wb-map-add::after {
-    left: 0;
+    left: calc(var(--target-min) * -1.2);
     right: 0;
     top: calc(var(--target-min) * -0.6);
     bottom: calc(var(--target-min) * -0.6);
+  }
+  #whiteboard-container[data-wb-zoom-far] .wb-map-node-mirrored > .wb-map-actions > button:not(#wb-map-actions-row).wb-map-add::after,
+  .wb-embed[data-wb-zoom-far] .wb-map-node-mirrored > .wb-map-actions > button:not(#wb-map-actions-row).wb-map-add::after {
+    left: 0;
+    right: calc(var(--target-min) * -1.2);
   }
   #whiteboard-container[data-wb-zoom-far] .wb-map-node[data-flow=down] .wb-map-actions > button:not(#wb-map-actions-row).wb-map-add::after,
   .wb-embed[data-wb-zoom-far] .wb-map-node[data-flow=down] .wb-map-actions > button:not(#wb-map-actions-row).wb-map-add::after {
@@ -15711,13 +15725,16 @@ textarea.field-lines,
     min-width: var(--target-min);
     min-height: var(--target-min);
   }
+  /* Hung under the corner and scaled from its top, so a finger's 44px never lies on the words (measured at
+     the fitted zoom: it covered 63% of them). Its mark sits against the corner it drags. */
   .wb-map-resize-grip {
     width: var(--target-min);
     height: var(--target-min);
-    inset: auto calc(var(--target-min) / -2) calc(var(--target-min) / -2) auto;
+    inset: auto calc(var(--target-min) / -2) calc(var(--target-min) * -1) auto;
+    transform-origin: 50% 0;
   }
   .wb-map-resize-grip::before {
-    inset: calc((var(--target-min) - 10px) / 2);
+    inset: 0 calc((var(--target-min) - 10px) / 2) calc(var(--target-min) - 10px);
   }
 }
 
@@ -17751,14 +17768,23 @@ button.library-image-text:is(:hover, :focus-visible) {
     flex-wrap: nowrap;
     padding-inline: var(--space-3);
   }
-  .library-view-section .selectbar .ph-lead + .ph-text {
+  /* In the bin the strip's words take their own line, and the bar may take two: Restore's word needs the width. */
+  #library-bin-note {
+    flex-basis: 100%;
+  }
+  #library-binbar,
+  .library-view-section .selectbar.is-bin {
+    flex-wrap: wrap;
+  }
+  /* Restore keeps its word: it is what a person came to the bin for. */
+  .library-view-section .selectbar button:not(#library-bulk-restore) > .ph-lead + .ph-text {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
     overflow: hidden;
     clip-path: inset(50%);
   }
-  .library-view-section .selectbar button:has(> .ph-lead + .ph-text) {
+  .library-view-section .selectbar button:not(#library-bulk-restore):has(> .ph-lead + .ph-text) {
     inline-size: var(--target-min);
     padding-inline: 0;
     justify-content: center;

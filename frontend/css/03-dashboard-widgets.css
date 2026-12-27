@@ -438,20 +438,9 @@
    `--card` is the right token regardless: all twelve palettes define it, and
    `[data-glass="off"]` already swaps it for a solid colour, so glass-off keeps
    working here for free. */
-/* **Liquid glass, refined.** Asked for directly. Three things separate a
-   convincing glass surface from a blurred rectangle, and this had only the
-   first: the blur, a *lit top edge* (light catches the rim of a real pane),
-   and a slight brightness lift so the surface reads as material rather than
-   as a hole. `saturate` alone flattened everything behind it.
-
-   Deliberately not more transparent: CLAUDE.md's nav-history story is a
-   4%-see-through popup over dense text being reported as "ghost text", and
-   `--modal-bg` stays exactly where it is for that reason. This changes how
-   the surface *catches light*, not how much shows through it.
-
-   The highlight is an inset shadow rather than a pseudo-element so it costs
-   no DOM and cannot be clipped by a child; `data-glass="off"` already
-   strips the filter below and now the highlight with it. */
+/* What makes a pane read as glass is the blur, a slight brightness lift, and one even line of border. A lit top edge and
+   a shaded foot were drawn inside that border as well; the owner saw a glow and a second border (2026-12-27).
+   Not more transparent than this: a 4%-see-through popup over dense text was reported as "ghost text". */
 .glass,
 .card.glass {
   background: var(--card);
@@ -494,14 +483,7 @@
    free -- and on this app it was the majority of the layers on four of seven
    tabs. Removing it is a rendering saving that changes nothing on screen.
 
-   So: no glass inside glass, and the radius comes down to the top of the
-   recommended band. What is added back is the part that actually reads as
-   glass and costs nothing to draw -- the lit rim. Real glass is recognised by
-   its edges catching light, not by how blurred the thing behind it is, which
-   is why Apple's own Liquid Glass is built out of a specular rim over the
-   refraction rather than out of more blur. Both rims here are inset shadows
-   on a box that already paints one: no extra element, no extra filter pass,
-   no extra layer. */
+   So: no glass inside glass, and the radius comes down to the top of the recommended band. */
 /* Measured on the live app, the nested layers are almost all *controls* --
    an input, a textarea, a ghost button -- sitting inside a card or the top
    bar that already blurs. Listing the containers by name rather than trying
@@ -537,13 +519,9 @@ header#top-bar select,
   -webkit-backdrop-filter: none;
 }
 
-/* The lit top edge and the shadowed bottom one, together, are what make a
-   panel read as a pane with thickness rather than a translucent rectangle.
-   The bottom rim is deliberately much weaker than the top: a rim light has a
-   direction, and two equal edges read as a border. */
 .glass,
 .card.glass {
-  box-shadow: var(--glass-shadow), var(--glass-rim);
+  box-shadow: var(--glass-shadow);
 }
 
 /* Some people ask their operating system for less of this, and a browser that
@@ -2316,24 +2294,27 @@ button.chat-trail-link {
     font-weight: 600;
   }
 
-  /* Folded to its button once an answer is on screen (L-general-3102). */
-  #chat-main:has(.msg.assistant) #chat-offline .ai-offline-text {
-    display: none;
-  }
+  /* A short window's empty chat folds it to its button, so the starters stay in reach. With an answer on
+     screen it goes altogether (09-editor.css, L-general-3102). */
+  @media (max-height: 639.98px) {
+    #chat-main:has(.chat-empty) #chat-offline .ai-offline-text {
+      display: none;
+    }
 
-  /* The children named: a universal child after `:has` restyles the whole pane (test_tab_entry_cost). */
-  #chat-main:has(.msg.assistant) #chat-offline > .ai-offline-connect {
-    grid-area: 1 / 2;
-    align-self: center;
+    /* The children named: a universal child after `:has` restyles the whole pane (test_tab_entry_cost). */
+    #chat-main:has(.chat-empty) #chat-offline > .ai-offline-connect {
+      grid-area: 1 / 2;
+      align-self: center;
+    }
+
+    #chat-main:has(.chat-empty) #chat-offline > .notice-end {
+      grid-area: 1 / 3;
+    }
   }
 
   .ai-offline-note > .notice-end {
     grid-area: 2 / 3 / 3 / 4;
     align-self: center;
-  }
-
-  #chat-main:has(.msg.assistant) #chat-offline > .notice-end {
-    grid-area: 1 / 3;
   }
 
   /* With the keyboard up the composer is what matters: the line steps aside
