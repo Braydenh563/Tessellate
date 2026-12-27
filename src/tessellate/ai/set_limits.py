@@ -91,7 +91,11 @@ _HOW_LONG = lazy_compile(r"\b(?:just|only)\s+(?=(?:for|until|till|to|by|an?|one|
 
 def in_sentence(text: str, names: Iterable[str]) -> str:
     """The first limit of a whole sentence, less the manners and what is a name in it."""
-    return first(_HOW_LONG.sub(" ", _LEAD.sub("", without_manners(text))), names)
+    return first(_NOT_DONE.sub(" ", _HOW_LONG.sub(" ", _LEAD.sub("", without_manners(text)))), names)
+
+
+#: "Mark the dentist task as not done" is the act itself, and limits nothing.
+_NOT_DONE = lazy_compile(r"\b(?:as )?not (?:done|complete|completed|finished|ticked(?: off)?)\b", re.IGNORECASE)
 
 
 def asks(unread: str, how: str = "Say which notes to leave out by title, tag, category or date, or leave that part off.") -> str:
@@ -103,7 +107,7 @@ def asks(unread: str, how: str = "Say which notes to leave out by title, tag, ca
 #: A number of notes said for an act ("one of my work notes", "2 recipe notes"): that many, or it asks which. An end
 #: of a list ("the 2 newest") says which, and is the reader's own.
 _COUNTED = lazy_compile(
-    r"(?P<lead>\b(?:delete|remove|bin|trash|erase|chuck|bin|move|put|file|pin|unpin|archive|unarchive|restore|tag|untag|label|complete|finish|cancel|off|from|to|on|rid of)\s+(?:(?:just|only|all)\s+)?(?:(?:the|my|these|those)\s+)?)"
+    r"(?P<lead>\b(?:delete|remove|bin|trash|erase|chuck|move|put|file|pin|unpin|archive|unarchive|restore|tag|untag|label|complete|finish|cancel|off|from|to|on|rid of)\s+(?:(?:just|only|all)\s+)?(?:(?:the|my|these|those)\s+)?)"
     r"(?P<said>(?:any\s+)?(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,3}(?![\s-]*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)))(?![\s:]*(?:newest|oldest|latest|longest|shortest|last|first|most|day|week|month|year|hour|minute))"
     r"|a couple|both|a few|some|half|most|either|another|an?)\b(?P<of>\s+of)?\s+"
     r"(?=(?:(?:my|the|our|these|those)\s+)?(?:(?!(?:to|from|on|off|in|of|and|tags?|labels?|categor\w+)\b)[\w'-]+\s+){0,3}?(?P<noun>notes?|entry|entries|ones|reminders?|tasks?)\b)",
@@ -120,7 +124,8 @@ def counted(text: str) -> tuple[str, str, int] | None:
     said = found["said"].lower().removeprefix("any ")
     number = int(said) if said.isdigit() else _NUMBERS.get(said, 0)
     #: "A work note" is left as said: the older readers find one note by it, and the card is checked against it after.
-    plural = bool(found["of"]) or found["noun"].lower().endswith("s")
+    #: And only where words still say which: "delete 3 notes" less its number would be an act on the notes.
+    plural = bool(found["of"]) or found["noun"].lower().endswith("s") and not text[found.end():].lower().startswith(found["noun"].lower())
     rest = f"{text[: found.start('said')]}{text[found.end():]}" if plural else text
     return rest, found["said"], number
 

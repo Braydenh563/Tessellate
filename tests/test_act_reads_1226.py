@@ -42,7 +42,8 @@ def _read(text: str) -> dict | None:
 )
 def test_the_act_is_read_out_of_the_sentence(said, plain):
     assert _read(plain) is not None
-    assert _read(said) == _read(plain)
+    #: The number said is kept beside the reading (`set_limits.counted`), for the card to be checked against.
+    assert {k: v for k, v in _read(said).items() if k != "counted"} == _read(plain)
 
 
 @pytest.mark.parametrize(

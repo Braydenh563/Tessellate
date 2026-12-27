@@ -45,7 +45,7 @@ _RULES: tuple[tuple[str, str], ...] = (
     (r"(?:apply|add)\s+the\s+tag\s+(?P<t>[\w-]+)\s+to\s+(?P<x>.+)", "tag {x} with {t}"),
     (r"add\s+(?P<t>[\w-]+)\s+to\s+(?P<x>.+?)['’]s\s+tags", "tag {x} with {t}"),
     # complete
-    (r"(?:close|dismiss|clear)\s+(?P<x>.+?\breminder)", "complete {x}"),
+    (r"(?:close|dismiss|clear)\s+(?P<x>(?!(?:(?:the|my|a|that|this)\s+)?reminder\b).+?\breminder)", "complete {x}"),
     # navigate
     (rf"(?:jump|navigate|head|skip|flip)\s+(?:over\s+)?(?:back\s+)?to\s+(?P<x>{_PLACES})", "go to {x}"),
     (rf"bring up\s+(?P<x>{_PLACES})", "open {x}"),

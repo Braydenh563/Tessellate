@@ -370,6 +370,7 @@ def read_cancel(text: str) -> dict | None:
     milk from my tasks"), as {"intent": "cancel", "about", "kind"?}. A task
     must be said as one (a kind word or the list), or "delete the dentist
     note" and "cancel my subscription" would be read as tasks."""
+    cleared = text.lower().lstrip().startswith("clear ")
     text = _cancel_form(text)
     found = _CANCEL.match(text)
     if not found:
@@ -380,6 +381,8 @@ def read_cancel(text: str) -> dict | None:
     about, said = _split_kind(rest)
     if not (said or listed) or (text.lower().startswith("take ") and not listed):
         return None
+    if cleared and about.lower() in _KIND_WORDS:
+        return None  # "clear the reminder" names no reminder (and may mean a notification)
     return _task_found("cancel", about, said)
 
 
