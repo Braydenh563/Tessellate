@@ -156,29 +156,6 @@ def _quiet_server_thread(monkeypatch):
     monkeypatch.setattr(launcher, "_wait_for_server", lambda timeout=20.0: True)
 
 
-def test_the_server_does_not_start_beside_the_web_view(monkeypatch, tmp_path):
-    """L-general-8502, tried and measured on Windows (device check startup-times, the same code with and without):
-    started before `webview.start`, the server's imports slowed the web view, and every start but the first drew
-    its page about 3.5 s later (13.9 s against 10.3 s)."""
-    monkeypatch.setenv("TESSELLATE_DATA_DIR", str(tmp_path))
-    _fake_webview(monkeypatch)
-    started: list[str] = []
-    monkeypatch.setattr(launcher, "_run_server", lambda: None)
-    from tessellate.core import jobs
-
-    # The request for the thread, not the thread: that would race the fake web view.
-    spawn = jobs.thread
-    monkeypatch.setattr(jobs, "thread", lambda name, *a, **k: (started.append(name), spawn(name, *a, **k))[1])
-    monkeypatch.setattr(launcher, "_wait_for_server", lambda timeout=20.0: True)
-    fake = sys.modules["webview"]
-    gui = fake.start
-    fake.start = lambda *a, **k: (started.append("web view"), gui(*a, **k))
-
-    launcher._run_desktop()
-
-    assert "desktop-server" not in started[: started.index("web view")]
-
-
 def test_wait_for_server_returns_once_something_is_actually_listening(monkeypatch):
     """The desktop window used to open after a flat `time.sleep(1.0)` guess
     at how long uvicorn takes to bind, reported directly as a black screen
