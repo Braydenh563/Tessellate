@@ -52,7 +52,7 @@ def test_the_create_request_sends_the_switch_and_the_switcher_draws_a_lock():
 def test_the_lazy_file_is_registered_and_exports_one_name():
     lazy = (JS / "lazy-entries.js").read_text(encoding="utf-8")
     #: hello-unlock.js rides in the same bundle (INBOX 1727's Windows Hello), after it.
-    assert 'privateSpaces: ["/js/private-spaces.js", "/js/hello-unlock.js"]' in lazy
+    assert 'privateSpaces: ["/css/private-spaces-lazy.css", "/js/private-spaces.js", "/js/hello-unlock.js"]' in lazy
     assert 'privateSpaces: ["privateSpaces"]' in lazy
     assert "Object.assign(window, { privateSpaces });" in LAZY
 
@@ -146,4 +146,4 @@ eval(fs.readFileSync("frontend/js/batch-space.js", "utf8"));
 """
     done = subprocess.run(["node", "-e", code], capture_output=True, text=True, timeout=60, cwd=ROOT)
     assert done.returncode == 0, done.stderr
-    assert done.stdout.strip() == "asked|Moved 1 to Vault.|asked|Unlock first."
+    assert done.stdout.strip() == "asked|Moved 1 to Vault. Hidden whenever it is locked.|asked|Unlock first."

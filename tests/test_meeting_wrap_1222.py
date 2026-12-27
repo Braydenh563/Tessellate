@@ -1,4 +1,4 @@
-"""Source text: only the last test reads source, for the sheet's order and its doors, which no server answers for.
+"""Source text: only the last two tests read source, for the page's doors, which no server answers for.
 
 A meeting's wrap-up (TIMELINE_PLAN decision 35): its decisions, its tasks and
 the next date go in with one press, `POST /entries/{id}/meeting/wrap`."""
@@ -117,19 +117,6 @@ Date = class extends Real { constructor(...a) { super(...(a.length ? a : [NOW]))
 
 
 @needs_node
-def test_a_field_with_words_has_an_empty_one_under_it() -> None:
-    got = _wrap(
-        'const l = meetingWrapLines("decision", "What was decided", [], () => {}); const seen = [l.box.children.length];'
-        ' l.box.children[0].value = "Ship"; l.box.on.input(); seen.push(l.box.children.length);'
-        ' const key = (at, key) => l.box.on.keydown({ key, target: l.box.children[at], preventDefault() {} });'
-        ' key(0, "Enter"); seen.push(l.box.children.indexOf(El.at)); key(1, "Backspace"); seen.push(l.box.children.length, l.read());'
-        " return seen;"
-    )
-    #: Backspace in the last empty one steps back to the words and leaves one place to type.
-    assert got == [1, 2, 1, 2, ["Ship"]]
-
-
-@needs_node
 def test_the_next_date_keeps_the_time_and_is_never_gone() -> None:
     assert _wrap('return [meetingWrapAhead("2026-07-30 14:00", 1), meetingWrapAhead("2026-05-01 09:30", 2)]') == [
         "2026-08-06T14:00",
@@ -143,10 +130,10 @@ def test_the_notice_counts_what_was_made() -> None:
     assert _wrap(f'return meetingWrapSaid({made}, "")') == "Saved 2 decisions, 1 action item, 1 reminder."
 
 
-def test_the_sheet_holds_the_three_parts_and_its_doors_lead_to_it() -> None:
-    sheet = (JS / "meetings.js").read_text(encoding="utf-8")
-    assert "body.append(decisionsHead, decisionsList, wrap.decisions, actionsHead, actionsList, wrap.actions, wrap.remind" in sheet
-    assert "hasWork: () => kit.meetingWrapHasWork(entryId)" in sheet, "a press on the scrim keeps what was typed"
+def test_the_page_offers_the_wrap_up_and_its_doors_lead_to_it() -> None:
+    """The typed lines became the page's own fields (L-general-8509); Finish offers the reminders and the next date."""
+    page = (JS / "meetings-page.js").read_text(encoding="utf-8")
+    assert "kit.meetingFinishPanel(s.id, s.data, said, ui.status" in page
     assert 'reveal: "meeting-wrap"' in (JS / "app-features.js").read_text(encoding="utf-8")
     assert '"meeting-wrap": { open: () => ensureModule("meetings").then(() => openLastMeeting())' in (JS / "reveal-targets.js").read_text(encoding="utf-8")
 

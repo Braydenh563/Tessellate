@@ -25,7 +25,7 @@ from tessellate.ai.composer_frame import note_words, short_name, stopped_title
 from tessellate.core import cjk, clock, filetypes, task_line
 from tessellate.core.database import (
     Attachment, Bookmark, Category, Conversation, Entity, EntityMention, Entry, EntryLink, EntryProperty, EntryRevision, Goal, GoalItem,
-    NoteGroup, NoteGroupMember, Reminder, Space, UNCATEGORISED,
+    NoteGroup, NoteGroupMember, Reminder, Space, UNCATEGORISED, private_step_reminders,
 )
 from tessellate.core.database_models_review import ReviewCard
 
@@ -360,8 +360,10 @@ def _reminders(book: Book) -> list[dict]:
     titles = book.once("titles", lambda: {row["id"]: row["_title"] for row in book.rows("note")})
     docs = dict(book.session.execute(select(Reminder.id, Reminder.document_id).where(Reminder.document_id.is_not(None))).all())
     out = []
-    for row in book.select(Reminder, Reminder.deleted_at.is_(None), order=Reminder.due_at):
-        if row["entry_id"] in _hidden(book) or docs.get(row["id"]) in private_docs:
+    rows = book.select(Reminder, Reminder.deleted_at.is_(None), order=Reminder.due_at)
+    stepped = private_step_reminders(book.session, [row["id"] for row in rows])  # a private goal's steps
+    for row in rows:
+        if row["id"] in stepped or row["entry_id"] in _hidden(book) or docs.get(row["id"]) in private_docs:
             continue
         row.update(_title=row["text"] or "Untitled reminder", _open=f"#/reminders/{row['id']}", note=titles.get(row["entry_id"], ""), space=_spaces(book).get(row["workspace_id"], ""))
         row["recurring"] = "" if (row["recurring"] or "none") == "none" else row["recurring"]

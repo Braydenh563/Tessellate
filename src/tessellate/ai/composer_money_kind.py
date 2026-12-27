@@ -88,7 +88,7 @@ def _spent(views: list, stems: set[str], today: date) -> list[_Line]:
         if composer_money._planned(view, today):  # noqa: SLF001
             continue
         for sentence in view.sentences:
-            if not (titled or _names(stems, sentence.text)) or composer_money._RATE.search(sentence.text) or composer_money._PLANNED.search(sentence.text):  # noqa: SLF001
+            if not (titled or _names(stems, sentence.text)) or composer_money._rates_in(sentence.text) or composer_money._PLANNED.search(sentence.text):  # noqa: SLF001
                 continue
             out.extend(_Line(_label(sentence.text, m), m.group("sign"), float(m.group("n").replace(",", "")), view, sentence) for m in _AMOUNT.finditer(sentence.text))
     return out

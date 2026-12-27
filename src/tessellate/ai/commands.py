@@ -38,7 +38,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import address, anchor_acts, app_acts, board_acts, chat_acts, contact_acts, doc_acts, fact_acts, goal_acts, library_acts, object_acts, open_acts, parity_acts, rename_acts, set_acts, surface_acts, task_acts, task_times, template_acts, told_done, told_facts, topic_acts, when
 from tessellate.ai import act_registry, act_steps, act_synonyms, background_asks, commands_targets, consent_store, every_bare, place_acts, recognise, screensaver_asks
-from tessellate.ai import intent as intents, capture_said, composer_calendar, query_answer, reminder_detail
+from tessellate.ai import intent as intents, capture_said, composer_calendar, query_answer, reminder_detail, two_acts
 from tessellate.ai.composer_frame import note_title
 from tessellate.ai.act_registry import CONFIRM_INTENTS
 from tessellate.ai.commands_when import _ahead, _clock, _how_soon, _when_words, reminder_when  # noqa: F401
@@ -442,6 +442,14 @@ def _every_act(command: str, now: datetime, locale: str | None) -> dict | None:
 _ASKS_ABOUT_DELETING = re.compile(r"^(?:can i|could i|may i|should i|would you|how (?:do|can|would|should) i|is it ok(?:ay)? to|do i need to)\b", re.I)
 
 
+def _not_the_whole(intent: str, text: str, command: str) -> bool:
+    """Whether the act read is not what was asked: "can I delete the lentil soup note?" asks, and the Guide answers it
+    (L-chat-533); "open the rent note and tell me how much it is" is half a look-up, and the notes or the model answer it all."""
+    if intent == "delete":
+        return bool(_ASKS_ABOUT_DELETING.match(_without_chatter(text).strip().lower()))
+    return intent in ("find", "open", "open_object") and two_acts.asks_more(command)
+
+
 def read(text: str, now: datetime, locale: str | None = None) -> dict | None:
     """The command `text` is, as {"intent", ...arguments}, or None. `locale`
     orders a numeric date in a reminder ("3/4"); none reads day first."""
@@ -450,7 +458,7 @@ def read(text: str, now: datetime, locale: str | None = None) -> dict | None:
     command, question, polite, urgent = _fold_urgent(_without_chatter(text))
     if not command or composer_calendar.bulk(command) or intents.asks_of_a_kind(command):
         return None
-    command = composer_calendar.restate(command)
+    command = two_acts.as_one(composer_calendar.restate(command))
     #: "move the lentil soup note to the bin" says delete in other words.
     binned = _TO_THE_BIN.match(" ".join(command.split()))
     if binned:
@@ -460,9 +468,7 @@ def read(text: str, now: datetime, locale: str | None = None) -> dict | None:
     lead = casual_lead(command)
     if found is None and lead:
         found = _read_folded(command[len(lead):].lstrip(" ,"), question, True, urgent, now, locale)
-    if found and found["intent"] == "delete" and _ASKS_ABOUT_DELETING.match(_without_chatter(text).strip().lower()):
-        return None  # "can I delete the lentil soup note?" asks; the Guide answers it (L-chat-533)
-    return found
+    return None if found and _not_the_whole(found["intent"], text, command) else found
 
 
 #: "call Anna": a bare imperative to a person, a task not a search. A name as typed (capitalised), a kin
@@ -1347,7 +1353,7 @@ def _search_subject(session: Session, tools, about: str) -> dict:  # noqa: ANN00
 def _plan_read(session: Session, parsed: dict) -> dict:
     """Find or open: run the agent's own search and hand back its tool event."""
     from tessellate.ai import cards, tool_say, tools
-    from tessellate.ai import agent_policy
+    from tessellate.ai import agent_events, agent_policy
 
     if parsed["intent"] == "similar":
         return _plan_similar(session, parsed)
@@ -1382,6 +1388,7 @@ def _plan_read(session: Session, parsed: dict) -> dict:
         "label": result.get("label") or name,
         "ok": True,
         "touched": agent_policy._touched_items(result),
+        "read": agent_events.rows_read(name, result),
         "cards": cards.result_cards(name, result),
     }
     return {"line": line, "tool": event, "missed": result.get("search_mode") == "recent"}

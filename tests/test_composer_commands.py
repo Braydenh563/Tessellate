@@ -159,7 +159,8 @@ def test_every_write_intent_is_in_the_capability_line():
     line = commands.CAPABILITY_LINE
     for words in ("set a reminder", "tag notes", "move notes", "make a new note", "find or open a note", "start a meeting"):
         assert words in line
-    assert chr(0x2014) not in line and "!" not in line
+    #: The fold's marker is markup, not an exclamation in the copy.
+    assert chr(0x2014) not in line and "!" not in line.replace("[!toggle]", "")
 
 
 # Task requests reach their act with no model, in people's words and the

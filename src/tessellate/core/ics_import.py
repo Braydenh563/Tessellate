@@ -314,6 +314,9 @@ def _apply(event: IcsReminder, name: str, params: dict[str, str], value: str, lo
         event.own_id = _own_id(event.uid)
 
 
+#: The series of one UID an exception is tried against; a calendar that splits one has two or three.
+MOST_SERIES_A_UID = 8
+
 #: The parts of a calendar file that become a reminder, and what each is called.
 _WHAT = {"VEVENT": "event", "VTODO": "to-do"}
 
@@ -363,16 +366,13 @@ def _read_line(event: IcsReminder, number: int, line: tuple, local, in_alarm: bo
 
 def _close(found: list[IcsReminder], reading: IcsReading, local, now: datetime) -> None:  # noqa: ANN001
     """Each event checked and placed in time. A series leaves out the times other events of its UID stand for."""
-    stood_for: dict[str, list[IcsReminder]] = {}
-    for event in found:
-        if event.instead_of and event.uid:
-            stood_for.setdefault(event.uid, []).append(event)
+    own = _exceptions(found)
     work = ics_series.Work()
     for event in found:
         problem = event.problem or _missing(event)
         if not problem:
             try:
-                problem = _placed(event, _taken(stood_for, event), local, now, work)
+                problem = _placed(event, own.pop(id(event), []), local, now, work)
             except ics_series.Unreadable as exc:
                 problem = f"line {event.line}: {exc.why()}"
             except (ValueError, OverflowError, TypeError, KeyError):
@@ -385,12 +385,35 @@ def _close(found: list[IcsReminder], reading: IcsReading, local, now: datetime) 
             reading.events.append(event)
 
 
-def _taken(stood_for: dict[str, list], event: IcsReminder) -> list:
-    """The other events that stand for times of this series, handed to the first series of their UID: a UID names one
-    series, and reading them again for each copy of it was a file's size squared."""
-    if event.instead_of or not (event.rule or event.added):
-        return []
-    return stood_for.pop(event.uid, [])
+def _exceptions(found: list[IcsReminder]) -> dict[int, list]:
+    """Each series' own exceptions, by the series' `id()`: the events of its UID that stand for one time of it. Where
+    two series share a UID, a time goes to the one that has it, and one neither has goes to the first."""
+    series: dict[str, list] = {}
+    for event in found:
+        if event.uid and not event.instead_of and (event.rule or event.added):
+            series.setdefault(event.uid, []).append(event)
+    work, tests, own = ics_series.Work(), {}, {}
+    for event in found:
+        heads = series.get(event.uid) if event.instead_of else None
+        if heads:
+            holder = _holder(heads, event.instead_of, work, tests) if len(heads) > 1 else heads[0]
+            own.setdefault(id(holder), []).append(event)
+    return own
+
+
+def _holder(heads: list, anchor: tuple, work, tests: dict) -> IcsReminder:  # noqa: ANN001
+    """The series of one UID that has a time at this exception's; `tests` keeps each rule's walk for the next one."""
+    for head in heads[:MOST_SERIES_A_UID]:
+        if head.due_at is None:
+            continue
+        moment = _moment(anchor, head.anchor)
+        if moment == head.due_at:
+            return head
+        if id(head) not in tests:
+            tests[id(head)] = ics_series.holding(head.rule, *head.anchor[:2], work)
+        if tests[id(head)](moment):
+            return head
+    return heads[0]
 
 
 def _missing(event: IcsReminder) -> str:

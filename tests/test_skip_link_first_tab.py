@@ -32,5 +32,5 @@ def test_a_focused_body_does_not_fade_the_toasts():
     clicks through (E2E notes.spec.js:61, documents.spec.js:115)."""
     js = app_js_text()
     handler = js[js.index("function toastYield(target = document.activeElement) {"):][:400]
-    assert "target === document.body" in handler
+    assert "const bare = (el) => !el || el === document.body;" in handler and "if (bare(target))" in handler
     assert 'document.addEventListener("focusin", (e) => toastYield(e.target));' in js

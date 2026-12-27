@@ -16,6 +16,8 @@ import logging
 import re
 from collections.abc import Callable
 
+from tessellate.ai import presets
+
 _log = logging.getLogger(__name__)
 
 _BARE = re.compile(r"^\s*(\d+)\s*\.?\s*$")
@@ -77,6 +79,6 @@ def settle(req: object, result: dict, pool: list, recompose: Callable[[list], di
     if len(readings) < 2 or ollama is None or not ollama.is_running():
         return result
     model = manager.served_chat_model(ollama)
-    chosen = pick(str(getattr(req, "question", "")), readings, lambda msgs: str(ollama.chat(model, msgs).get("content") or ""), getattr(req, "history", None))
+    chosen = pick(str(getattr(req, "question", "")), readings, lambda msgs: str(ollama.chat(model, msgs, mode=presets.BACKGROUND_MODE).get("content") or ""), getattr(req, "history", None))
     only = [n for n in pool if str(n.get("source_id", n.get("id"))) == str(chosen)] if chosen is not None else []
     return recompose(only) if only else result

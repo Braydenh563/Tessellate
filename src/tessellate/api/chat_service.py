@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import time
+from types import SimpleNamespace
 from collections.abc import Iterator
 from dataclasses import replace as with_changes
 from datetime import date
@@ -19,17 +20,16 @@ from itertools import chain
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import agent_policy, verdicts, vocative, composer_ack, composer_intent, composer_digest  # noqa: F401  (tests patch composer_digest through this module)
-from tessellate.ai import card_amend, cite_marks, answer_brevity, composer_story, consent, memory, recognise, timetravel, why
+from tessellate.ai import agent_policy, verdicts, vocative, composer_ack, composer_dialogue, composer_intent
+from tessellate.ai import composer_digest  # noqa: F401  (tests patch composer_digest through this module)
+from tessellate.ai import card_amend, cite_marks, answer_brevity, composer_story, consent, memory, own_facts, recognise, timetravel, why
 from tessellate.ai import (
     acts,
     intent,
     librarian,
     question_noise,
     question_uncategorised,
-    source_check,
     starter_acts,
-    validate,
 )
 from tessellate.ai.grounding import ground_answer_sentences, support as grounding_support
 from tessellate.api import chat_people, chat_attach, chat_degrade, chat_items, chat_extra, chat_general, chat_held, chat_layout, chat_pool, chat_service_parts, chat_turn_kind
@@ -43,9 +43,9 @@ from tessellate.api.chat_request import ChatRequest, ChatResponse, _StreamReques
 from tessellate.api.chat_pool import _Found, _chat_payload, _frame_matches, _window_documents, _with_sources, mark_open_category
 from tessellate.api.chat_recent import AGENT_SURFACE, ASK_SURFACE, _feature_for
 from tessellate.api.chat_agent import HEARTBEAT_SECONDS, with_dry_run, stop_when_gone, _agent_events, consent_events, _first_agent_event
-from tessellate.api.chat_said import MODEL_STOPPED_NOTE, _app_answers, _composed_lines, _in_notes, _late_panel, _newest_titles, _run_title, _save_ask_turn
+from tessellate.api.chat_said import MODEL_STOPPED_NOTE, MODEL_UNBACKED_NOTE, _app_answers, _asks_capability, _composed_lines, _in_notes, _late_panel, _newest_titles, _run_title, _save_ask_turn
 from tessellate.api import chat_service_scope, chat_service_composed, chat_turn, composer_choice, onebox, typed_line
-from tessellate.api.chat_turn import _chat_reply, _checks_grounding, _composes_offline, one_turn_models, one_turn_provider, _detect_intent, _facts_turn, _is_composing, _log_question, model_chips, unbacked, _note_with_hint, _notes_first, _relay_events, _trim_answer, _uncut, _verdicts, _why, _will_answer
+from tessellate.api.chat_turn import _chat_reply, _checks_grounding, _composes_offline, one_turn_models, one_turn_provider, _detect_intent, _facts_turn, _is_composing, _log_question, model_chips, unbacked, _notes_first, _relay_events, _trim_answer, _uncut, _verdicts, _why, _will_answer
 from collections.abc import AsyncIterator
 from tessellate.api.chat_service_retrieve import _resolve_plan, _worked_out, _from_records, _activity, _computed_answer, _recall_window, _search_notes, _retrieve_for, _rewind_as_of, _placed, _context_note, _context_notes, _retrieve_ranked  # noqa: F401
 from tessellate.api.chat_service_assist import _answer_voice, _chat_voice, _composer_voice, _meaning_off, _composer_embed, _assist, WEB_PAGES_DEADLINE, _web_pages, _web_answer, _web_events, _notes_answer_due, _reminder_window_args, _tool_read_events  # noqa: F401
@@ -71,7 +71,7 @@ def _prepare(
     skip_search: bool = False,
     composed: bool = False, widen: int = 0,  # widen: Ask again reads more notes (E62, decision 75)
     said: tuple[str, ...] = (),  # this chat's earlier questions: its own saved chat is no match (L-chat-664)
-    for_model: bool = False, may_teach: bool = False, theirs: bool = False,  # a model writes the answer; it may be general knowledge (`chat_general`)
+    for_model: bool = False, may_teach: str = "", more: bool = False, theirs: bool = False,  # a model writes the answer; it may be general knowledge (`chat_general`)
 ) -> dict:
     """The shared first half of both chat endpoints: retrieve entries,
     bump their usage counters, log the question, gather AI settings.
@@ -88,15 +88,15 @@ def _prepare(
     attached_boards = _attached_boards(session, board_ids or [])
     detected = _detect_intent(question, force_notes_intent, attached, attached_docs, attached_files, attached_boards)
     detected = _notes_first(session, question, detected)
-    detected, stats = _computed_answer(session, question, detected, as_of, attached)
-    found = _Found(detected=detected, stats=stats, said=said, for_model=for_model, theirs=theirs, unsearched=skip_search)
+    detected, stats = chat_general.no_count(question, may_teach, *_computed_answer(session, question, detected, as_of, attached))
+    found = _Found(detected=detected, asked=question, stats=stats, said=said, for_model=for_model, theirs=theirs, unsearched=skip_search)
     #: `skip_search`: the app's own reader has already answered this turn (a
     #: plan, a countdown, a quiz), so the search and the hydration of every
     #: hit (0.1 to 1 s on 300 notes) are not paid for an answer that ignores them.
     if not skip_search:
         _retrieve_ranked(session, question, found, attached, attached_notes_only, as_of, locale, composed, [*attached_docs, *attached_files, *attached_boards], widen)
     held = bool(attached or attached_docs or attached_files or attached_boards)
-    chat_general.floored(session, question, found, held, as_of, widen)
+    chat_general.floored(session, question, found, held, as_of, widen, more)
     notes = _context_notes(session, found, attached, attached_docs, attached_files, attached_boards, as_of)
     #: Only the notes: a document or a file row has another table's id.
     _frame_matches(session, question, notes[: len(found.entries)], found.match_info, found.mode)
@@ -111,6 +111,7 @@ def _prepare(
 
 
 def blocking_turn(body: ChatRequest, session: Session) -> ChatResponse:
+    body = chat_general.sent_on(body)
     _check_refs(session, body)
     chat_turn.keep_composer_choice(body)
     reading = typed_line.begin(body, session)
@@ -174,6 +175,8 @@ def _held_turn(body: ChatRequest, session: Session) -> ChatResponse:
     ai_response, ai_thinking = _chat_reply(
         body, prepared, model_manager, ollama, mode, images, image_context, shared, conversational
     )
+    asked = SimpleNamespace(session=session, question=body.question, history=shared["history"], images_raw=images_raw, image_context=image_context)
+    ai_response = chat_turn.checked_whole(asked, prepared, ai_response, by_model=answered)
     # Direct Q&A only: conversational replies aren't grounded in retrieved
     # notes at all (there may be none), and grounding one would attach a
     # note to a sentence that has nothing to do with it.
@@ -311,6 +314,7 @@ def _stream_prepare(req: _StreamRequest) -> dict:
         said=chat_items.said_by(req.body),
         for_model=by_model, theirs=chat_general.carried(req.question, searched, req.history),
         may_teach=chat_general.may_teach(req.body, req.skill, req.use_tools),
+        more=bool(req.history) and composer_dialogue.asks_more(req.question),
     )
     prepared.update(follow_on=follow, kept_frame=kept, early_events=early, charted=charted is not None, quiz_turn=_quiz_turn(early, charted))  # charted: chart_ask's reason
     return chat_pool.name_records(prepared, req.session, early)  # an app answer's notes are its records (the owner, 2026-12-13)
@@ -335,7 +339,10 @@ def _offered_open(req: _StreamRequest) -> bool:
 def _plan_turn(req: _StreamRequest, prepared: dict) -> _Turn:
     t = _Turn()
     t.ollama_running = req.ollama.is_running()
-    if prepared["intent"] == intent.ACT and t.ollama_running and req.use_tools and not req.body.notes_only and not _offered_open(req) and agent_policy.size_tier(req.model_manager.chat_model()).name not in ("tiny", "small"):
+    if (
+        prepared["intent"] == intent.ACT and t.ollama_running and req.use_tools and not req.body.notes_only
+        and not _offered_open(req) and not agent_policy.size_tier(req.model_manager.chat_model()).narrow_toolbox
+    ):
         #: With a model in Agent mode, an act is the agent's: its tools are the
         #: same, and it can ask and plan (decision 38 is for no model).
         prepared["intent"] = intent.NOTES
@@ -393,13 +400,16 @@ def _choose_events(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
         # carries the remedy; the caller forwards it before the plain stream.
         return events, first
     t.agentic = True
-    return chat_degrade.agent_or_notes(chain([first], agent_events), lambda: _plain_events(req, prepared, False)), None
+    return chat_degrade.agent_or_notes(chain([first], agent_events), lambda: _plain_events(req, prepared, False), prepared.get("fallback_text")), None
 
 
-def _wrote_it(req: _StreamRequest, t: _Turn) -> bool:
-    """Whether the answer is a model's words, and not the engine's or the app's own (L-general-3110)."""
-    ours = req.drew or MODEL_STOPPED_NOTE in t.answer_text or t.exact_grounding is not None
-    return bool(not ours and t.answer_text and (t.ollama_running or t.tools_only))
+def _a_model_wrote(req: _StreamRequest, t: _Turn) -> bool:
+    """Whether the answer is a model's own words, which are the ones to check."""
+    if req.drew:
+        return False  # the app's own words, about itself or saying it has no forecast, checked against no note (L-general-3110)
+    #: No model and no tool fallback ran: the words are the engine's, dates read from rows (L-chat-299).
+    ran = t.ollama_running or t.tools_only
+    return bool(t.answer_text and ran and not any(note in t.answer_text for note in (MODEL_STOPPED_NOTE, MODEL_UNBACKED_NOTE)) and t.exact_grounding is None)
 
 
 def _check_model_prose(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:
@@ -409,24 +419,22 @@ def _check_model_prose(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterato
     said under it. The agent path checks its own (`agent.py`, H2). A model that
     stopped leaves the composed answer under MODEL_STOPPED_NOTE: the engine's
     words, not the model's."""
-    #: No model and no tool fallback ran: the words are the engine's, dates read from rows (L-chat-299).
-    if not _wrote_it(req, t):
+    if not _a_model_wrote(req, t) or not _checks_grounding(prepared, t.agentic, t.composing, t.conversational):
         return
-    if not _checks_grounding(prepared, t.agentic, t.composing, t.conversational):
+    verdict = chat_general.own_verdict(req, prepared, t.answer_text)
+    if verdict.word == own_facts.MADE_UP:
+        t.answer_text = own_facts.instead(verdict)
+        yield _event({"type": "answer_final", "text": t.answer_text})
         return
-    t.model_checks = validate.check_model_answer(
-        t.answer_text,
-        [
-            req.question,
-            str(req.image_context or ""),
-            #: The date the prompt told the model, so "today is 10 October" is backed.
-            user_now(deps.get_config()).strftime("%A %d %B %Y %H:%M"),
-            *(_note_with_hint(n) for n in [*prepared["notes"], *(prepared.get("model_notes") or [])]),
-        ],
-        question=req.question or "",
-    )
-    if t.model_checks["unbacked"]:
-        heads = source_check.heads_up(t.model_checks["unbacked"])
+    t.model_checks = chat_turn.words_checked(req, prepared, t.answer_text)
+    #: A question anyone could answer is answered past the notes too, which one line says; the warning stays for a claim
+    #: about the notes themselves.
+    mark = chat_general.own_mark(req, prepared, t)
+    if mark and not chat_general.claims_a_note(t.answer_text, t.model_checks["unbacked"]):
+        t.model_checks = None
+        t.answer_text += f"\n\n{mark}"
+        yield _event({"type": "answer", "delta": f"\n\n{mark}"})
+    elif heads := own_facts.notice(verdict, t.model_checks["unbacked"]):
         t.answer_text += heads
         yield _event({"type": "answer", "delta": heads})
 
@@ -476,9 +484,19 @@ def _by_the_app(t) -> bool:  # noqa: ANN001
     return bool(t.written_by_app or t.composing or not t.ollama_running)
 
 
+def _has_evidence(req: _StreamRequest, prepared: dict, t: _Turn, grounding: list) -> bool:
+    """Whether the turn ends with its Evidence line: never under "hii" or "yeah" (owner 2026-12-13, 12-24), nor with nothing to show (1997)."""
+    if not t.answer_text:
+        return False
+    #: A model handed the app's own line on one thing Atlas can do says so there (decision 75).
+    if not t.conversational or grounding or (t.will_answer and _asks_capability(req, prepared)):
+        return True
+    return prepared["intent"] not in (intent.SMALLTALK, intent.ABOUT_APP, intent.GENERAL) and not chat_extra.only_chat(req.question)
+
+
 def _settle_turn(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:
     yield from chain(_unsaid_greeting(req, prepared, t), chat_layout.settle(req, prepared, t))  # the layout is read from the words the greeting left
-    yield from _trim_answer(t, prepared)
+    yield from _trim_answer(req, t, prepared)
     yield from _check_model_prose(req, prepared, t)
     grounding, grounding_event = _ground_final(req, prepared, t)
     if grounding_event is not None:
@@ -494,7 +512,7 @@ def _settle_turn(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]
     if tail := why.web_failed_tail(t.web_failed, t.answer_text):
         t.answer_text += tail
         yield _event({"type": "answer", "delta": tail})
-    if t.answer_text and not (t.conversational and not grounding and (prepared["intent"] in (intent.SMALLTALK, intent.GENERAL) or chat_extra.only_chat(req.question))):  # no Evidence chip under "hii" or "yeah" (owner 2026-12-13, 12-24), nor with nothing to show (1997)
+    if _has_evidence(req, prepared, t, grounding):
         t.marks["done"] = time.perf_counter() - t.started
         yield _event({"type": "why", "lines": _why(req, prepared, grounding, t.composing, t.will_answer, t.tools_only, t.ollama_running, t.shape, t.marks, t.answer_text, t.web_failed)})
     yield _event({"type": "done"})
@@ -632,6 +650,7 @@ def stream_lines(body: ChatRequest, session: Session) -> AsyncIterator[str]:
     """The streamed turn's NDJSON lines for `POST /chat/stream`: refs checked,
     scope and open note applied, then the turn run on a worker thread and
     stopped when the browser goes."""
+    body = chat_general.sent_on(body)
     _check_refs(session, body)
     chat_turn.keep_composer_choice(body)
     if body.peek:
