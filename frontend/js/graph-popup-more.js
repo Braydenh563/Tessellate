@@ -451,7 +451,6 @@ function graphPopupActionList(entry) {
       run: async () => {
         if (!(await closeGraphPopup())) return;
         setTraceEnd(tracingFrom ? "to" : "from", entry.id);
-        if (!tracingFrom) toast("Now pick the other note, use Trace to here.");
       },
     },
     {
@@ -603,7 +602,7 @@ function renderGraphPopupActions(entry) {
   //: (`kebabMenu`) holds the rest as labelled rows in their read, shape and
   //: keep groups; on a phone the words are Open and Link, the rest the ⋯,
   //: the shape INBOX 883 gave it.
-  const shown = compact ? ["open", "link"] : ["open", "focus", "pin", "link"];
+  const shown = renderGraphPopupActions.shown ?? (compact ? ["open", "link"] : ["open", "focus", "pin", "link"]);
   const row = document.createElement("div");
   row.className = "graph-popup-tool-group graph-popup-tool-shown";
   for (const key of shown) {

@@ -1,0 +1,9 @@
+const {open}=require('./h.js');const O=process.env.SHOTS;(async()=>{const w=+process.argv[2]||1366,h=+process.argv[3]||768;const {b,p}=await open({vp:{width:w,height:h},phone:w<600});
+await p.evaluate(()=>{switchTab('notes');showNotesSection('ask')});await p.waitForTimeout(1200);
+console.log(await p.evaluate(()=>{const h=document.getElementById('ask-history-toggle'),c=getComputedStyle(h);return h.className+' '+c.display+' '+h.closest('details')?.className+' '+h.parentElement.innerHTML.replace(/\s+/g,' ').slice(0,1800)}));
+await p.evaluate(()=>document.querySelector('.blend-ask-who').click());await p.waitForTimeout(500);await p.screenshot({path:`${O}/w-who.png`});
+const L=()=>p.evaluate(()=>[...document.querySelectorAll('[popover]:popover-open button')].map(x=>x.textContent.trim()));console.log(await L());
+await p.evaluate(()=>[...document.querySelectorAll('[popover]:popover-open button')].find(x=>/Short|Brief|Detailed|Long/i.test(x.textContent))?.click());await p.waitForTimeout(400);console.log(await p.textContent('.blend-ask-who'));
+await p.evaluate(()=>document.querySelector('.blend-ask-who').click());await p.waitForTimeout(300);await p.evaluate(()=>[...document.querySelectorAll('[popover]:popover-open button')].find(x=>/past day/i.test(x.textContent))?.click());await p.waitForTimeout(500);await p.screenshot({path:`${O}/w-day.png`});
+await p.evaluate(()=>document.querySelector('.blend-ask-who').click());await p.waitForTimeout(300);await p.evaluate(()=>[...document.querySelectorAll('[popover]:popover-open button')].find(x=>/close a match/i.test(x.textContent))?.click());await p.waitForTimeout(700);await p.screenshot({path:`${O}/w-tune.png`});await p.keyboard.press('Escape');await p.waitForTimeout(400);
+await p.evaluate(()=>document.querySelector('.blend-ask-all').click());await p.waitForTimeout(900);await p.screenshot({path:`${O}/w-hist.png`});await b.close()})()

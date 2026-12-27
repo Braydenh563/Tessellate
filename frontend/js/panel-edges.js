@@ -126,6 +126,7 @@
   const panelPlaceFlip = (menu, panel) => {
     if (panelZoneFor(panel, "left")) menu.querySelector(".ph-square-half")?.classList.add("panel-place-flip");
   };
+  panelAdopt.placeRows = panelPlaceRows;
   panelAdopt.placeMenu = (panel) => {
     const wrap = kebabMenu(null, "Panel position");
     wrap.classList.add("panel-place");

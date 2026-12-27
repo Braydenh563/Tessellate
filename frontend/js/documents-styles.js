@@ -651,7 +651,8 @@
         close();
         applyLine(style.id);
       });
-      const change = smallButton("Change", `Change ${style.name}`, () => {
+      //: The new design's list is the styles, with one pencil a row: eight pairs of worded buttons stood over them.
+      const change = smallButton(document.documentElement.dataset.design ? "ph:pencil-simple" : "Change", `Change ${style.name}`, () => {
         editing = editing === style.id ? "" : style.id;
         paint(style.id, ".doc-styles-change");
       });

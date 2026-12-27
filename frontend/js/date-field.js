@@ -134,6 +134,15 @@
     return row;
   }
 
+  //: The one reader of typed dates and times: `{date, time}`, or a 422 with the words to say.
+  function dateFieldRead(text, past = false, options = {}, day = null) {
+    return apiJson("/reminders/when", {
+      method: "POST",
+      body: JSON.stringify({ text, tz_offset_minutes: -new Date().getTimezoneOffset(), past, day }),
+      ...options,
+    });
+  }
+
   //: The typed field on top: Enter has `ai/when` read the words and `take` set what it found. `shown` gives the day the
   //: field holds, which a clock typed alone keeps.
   function dateFieldTyped(placeholder, take, past, shown) {
@@ -148,10 +157,7 @@
       if (event.key !== "Enter" || !typed.value.trim()) return;
       event.preventDefault();
       try {
-        take(await apiJson("/reminders/when", {
-          method: "POST",
-          body: JSON.stringify({ text: typed.value.trim(), tz_offset_minutes: -new Date().getTimezoneOffset(), past, day: shown() || null }),
-        }));
+        take(await dateFieldRead(typed.value.trim(), past, {}, shown() || null));
       } catch (error) {
         status.textContent = error.message || "I couldn't read a date or time from that.";
       }
@@ -260,5 +266,5 @@
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { dateFieldWire });
   //: The month beside the Reminders list is the same grid with the same keys, and no shared name of its own.
-  Object.assign(dateFieldWire, { month: dateFieldMonth, keydown: dateFieldKeydown, key: dateFieldKey });
+  Object.assign(dateFieldWire, { month: dateFieldMonth, keydown: dateFieldKeydown, key: dateFieldKey, read: dateFieldRead });
 })();

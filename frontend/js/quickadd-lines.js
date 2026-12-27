@@ -68,5 +68,5 @@ const quickLines = (() => {
     }
   }
 
-  return { add, offer };
+  return { add, offer, keep: keepUndated };
 })();

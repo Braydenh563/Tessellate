@@ -21,6 +21,9 @@ from tests._css_paths import CSS_DIR
 #: (2026-11-21: 513 before, 274 of them a list `:is()`/`:where()`; 159 split; 2026-12-22: 15 more; 2026-12-23: 56 more).
 UNIVERSAL_CAP = 368
 LIST_CAP = 105
+#: blend.css (the new design) is fetched only with its switch on, so it is counted by itself: every list in it is split
+#: (89 of them, 2026-12-27), and what is left is `> *` and `> :not()`, which have no bucketed twin.
+BLEND_CAP = 29
 
 
 def _all() -> dict[str, list[str]]:
@@ -47,5 +50,8 @@ def test_no_new_list_is_or_where_at_the_right():
 
 
 def test_the_universal_bucket_does_not_grow():
-    total = sum(len(v) for v in _all().values())
+    counts = {name: len(v) for name, v in _all().items()}
+    blend = counts.pop("blend.css", 0)
+    total = sum(counts.values())
+    assert blend <= BLEND_CAP, f"{blend} universal-bucket selectors in blend.css (cap {BLEND_CAP})"
     assert total <= UNIVERSAL_CAP, f"{total} universal-bucket selectors (cap {UNIVERSAL_CAP})"

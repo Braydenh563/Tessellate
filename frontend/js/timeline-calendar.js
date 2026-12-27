@@ -435,6 +435,12 @@
     //: A phone's month and a day are read past their end (`until`): what lies there is not in the count beside this.
     const past = timelineCal.rows.filter((row) => row.when >= timelineCalDate(timelineDayShift(timelineBucketKey(to, "day"), 1))).length;
     head.prepend(back, on, title, ...(feed ? [feed] : []), ...(timelineCal.beside?.(past) || []));
+    //: One day on its own has its page at the head, there or not yet written: the pressed day no longer starts one by itself.
+    if (span === "day" && document.documentElement.dataset.design === "blend") {
+      const page = smallButton("ph:calendar-dot Day page", "Open this day's page, or start it", () => openDayPage(first));
+      page.dataset.calAct = "page";
+      title.after(page);
+    }
     if (seg && seg.parentNode !== head) head.appendChild(seg);
     if (timelineCal.only) {
       const only = smallButton("ph:x Show: reminders", "Show every kind again", () => {

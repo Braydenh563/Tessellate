@@ -9183,9 +9183,10 @@ Every other embed in this editor draws an *object* through the renderer
   user-select: none;
 }
 
-.wb-label-math {
+/* A shape's label drawn as HTML, a formula or rich words (whiteboard-label-rich.js): small and tight to fit the shape. */
+.wb-label-math,
+.wb-label-rich {
   display: flex;
-  align-items: center;
   width: 100%;
   height: 100%;
   overflow: hidden;
@@ -9193,16 +9194,13 @@ Every other embed in this editor draws an *object* through the renderer
   line-height: 1.2;
 }
 
-/* Rich words in a shape's label (whiteboard-label-rich.js): the text box's markdown, small and tight to fit a shape. */
+.wb-label-math {
+  align-items: center;
+}
+
 .wb-label-rich {
-  display: flex;
   flex-direction: column;
   justify-content: center;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  font-family: var(--ui-font);
-  line-height: 1.2;
 }
 
 .wb-label-rich[data-valign="top"] { justify-content: flex-start; }

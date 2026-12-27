@@ -756,5 +756,6 @@
     if (typeof mountDocToolbarControlsFor === "function") mountDocToolbarControlsFor(clone);
     return clone;
   }
+  renderEditForm.close = closeNoteForm;
   Object.assign(window, { renderEditForm });
 })();

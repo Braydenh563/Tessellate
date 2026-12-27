@@ -25,6 +25,15 @@ def _note(i: int, content: str) -> dict:
     return {"id": i, "content": content, "created_at": "2026-12-21T09:00:00", "tags": [], "category": ""}
 
 
+def test_a_note_named_for_its_place_makes_no_starter():
+    """L-general-12852: "What is the latest on Inbox?" asks nothing; the next titled note is asked about."""
+    from tessellate.ai import composer_voice
+
+    notes = [_note(1, "# Inbox\n\nthings to sort"), {**_note(2, "# Japan trip\n\n3 to 17 April"), "created_at": "2026-12-20T09:00:00"}]
+    asked = " ".join(c["query"] for c in composer_voice.suggested_searches(notes, today=date(2026, 12, 22)))
+    assert "Inbox" not in asked and "Japan trip" in asked
+
+
 @pytest.mark.parametrize("blank", ["# ", "#", "## \n", "#\n\n"])
 def test_a_note_with_an_empty_title_makes_no_starter(blank):
     from tessellate.ai import composer_voice

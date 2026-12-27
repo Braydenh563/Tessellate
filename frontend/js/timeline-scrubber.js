@@ -123,7 +123,8 @@
     //: Phase 11 item 8): the feed's two-column ribbon is a desktop's shape,
     //: and the table is one row per event at any width. A choice made on
     //: either surface still wins.
-    return window.matchMedia("(max-width: 599.98px)").matches ? "table" : "feed";
+    //: The blend's feed is one line a day at any width, so it opens as that.
+    return document.documentElement.dataset.design !== "blend" && window.matchMedia("(max-width: 599.98px)").matches ? "table" : "feed";
   }
 
   // The columns, in the order decision 6 sets them out, with how each one sorts.

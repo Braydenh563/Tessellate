@@ -342,7 +342,7 @@
   //: Everything shown first, then the least that makes the row fit, so the
   //: answer depends on the width alone and not on what was folded before.
   function fitDock(dock) {
-    if (!dock.offsetParent) return; // not on screen: nothing to measure; the observer fires when it shows
+    if (dock.dataset?.bar || !dock.offsetParent) return; // held by blend.js, or not on screen: nothing to measure; the observer fires when it shows
     const width = dock.clientWidth;
     //: Nothing folded and the row fits: no write, so the read after it settles
     //: nothing (36ms of style on a Notes press at 4x, INBOX 1534). This runs in
@@ -363,6 +363,8 @@
     record.level = level;
     record.at = width;
   }
+
+  fitDock.parts = [foldDockArrange, foldDockActions, dockFits]; // for blend.js `unfold`
 
   function initDockFolding() {
     //: The dock and its title, search and action zones: a count that arrives

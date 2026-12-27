@@ -309,6 +309,7 @@ TOPIC_LEADS: dict[str, str] = {
     "count-words": "Count the words, characters and reading time of any text you select.",
     "insert-template": "Drop one of your templates where the cursor is, in any editor.",
     # Look and feel
+    "new-design": "Turn the new design on, or put the old one back.",
     "technical-names": "Choose plain words or the technical ones, with the list of both.",
     "technical-names-more": "Both names of things in notes, documents and boards.",
     "technical-names-packages": "The program or model inside each package.",

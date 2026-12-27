@@ -453,7 +453,8 @@
     loadReminders.view("list");
     // The sentence box (its times need no model, UX-01), or the Reminder field while More options is open.
     const field = () => ($("reminder-more").open ? $("reminder-text") : $("reminder-magic"));
-    if (!window.matchMedia(REMINDER_SHEET).matches) {
+    // The new look has no form on the page at any width.
+    if (!document.documentElement.dataset.design && !window.matchMedia(REMINDER_SHEET).matches) {
       field()?.focus();
       return;
     }
@@ -615,6 +616,7 @@
 
   //: Here, loaded with the Reminders tab (lazy-entries.js), for the boot gzip budget. A window narrowed mid-sentence hid the form with the caret in it: the sheet takes it over, and widening gives it back to the page.
   matchMedia(REMINDER_SHEET).addEventListener("change", ({ matches }) => {
+    if (document.documentElement.dataset.design) return;
     if (matches ? !$("reminder-compose")?.contains(document.activeElement) : !reminderComposeSheetClose) return;
     if (!matches) reminderComposeSheetClose();
     openReminderCompose();

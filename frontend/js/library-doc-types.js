@@ -8,11 +8,12 @@
 //: `of` is the whole when a search or a filter has narrowed it: "3 of 20 documents". With none it is the plain name:
 //: the empty state under it says there are none (DESIGN.md, Page anatomy 5).
 nounCount.dock = function (dock, n, one, many = `${one}s`, of = n) {
-  const title = document.querySelector(`.dock[data-dock-name="${dock}"] .dock-identity h2`);
+  const title = document.querySelector(`:is(.dock[data-dock-name="${dock}"] .dock-identity, div > [data-of="${dock}"]) > h2`);
   if (!title) return;
   //: With nothing in the view, search, sort and filter have nothing to act on: they keep their place, dimmed. A control already holding
   //: a value stays live, so it can be taken off; All stays live, since its Show binned finds what is not counted.
-  const bar = title.closest(".dock");
+  const bar = title.closest(".dock, [data-of]");
+  title.classList?.toggle("is-some", n < of);
   const asked = [...bar.querySelectorAll('.dock-find :is(input[type="search"], select)')].some((el) => !["", "all"].includes(el.value));
   const idle = !of && dock !== "library" && !asked;
   for (const group of bar.querySelectorAll(".dock-find, .dock-arrange")) group.inert = idle;
@@ -21,10 +22,13 @@ nounCount.dock = function (dock, n, one, many = `${one}s`, of = n) {
   //: The title keeps room for the longest it can say, and a narrowed one shows its two numbers alone; the noun is for a reader.
   const [now, whole] = [n, of].map((count) => count.toLocaleString());
   title.style.minWidth = `${2 * whole.length + 3}ch`;
+  //: On the blended line there is room for how many, and the column beside it holds the whole.
+  if (bar.dataset) title.title = n < of ? `${now} of ${nounCount(of, one, many)}` : title.textContent;
   if (n >= of) return;
   title.textContent = `${now} of ${whole}`;
   title.append(Object.assign(document.createElement("span"), { className: "visually-hidden", textContent: nounCount(of, one, many).slice(whole.length) }));
   announce(title.textContent, { settle: 600, once: true });
+  if (bar.dataset?.of) title.textContent = `${n} found`;
 };
 
 //: [{ext, label, line_comment, block_comment, indent, previewable}], server
@@ -396,10 +400,11 @@ const LIBRARY_VIEW_KEY = "libraryView";
 
 //: A phone with no saved choice takes rows on every tab (a card is one to a screen's width there, L-whiteboard-102).
 //: Every Rows/Cards switch is a `button[data-library-view]`; they share the one stored choice.
+//: The blend starts everything as cards (blend-library.js).
 function libraryView() {
   const saved = prefs.get(LIBRARY_VIEW_KEY, null);
-  if (saved == null && window.matchMedia("(max-width: 600px)").matches) return "list";
-  return saved === "list" ? "list" : "grid";
+  const narrow = !saved && !document.documentElement.dataset.design && window.matchMedia("(max-width: 600px)").matches;
+  return narrow || saved === "list" ? "list" : "grid";
 }
 
 function libraryKeyOf(item) {

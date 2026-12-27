@@ -97,6 +97,10 @@ globalThis.lazyScript?.("/js/offline-keep.js");
     pageArrives.ahead.of = null;
     document.querySelector(".page-ahead:not(.hidden)")?.classList.remove("page-parked", "page-ahead");
   };
+  const loadCharactersIdle = () => {
+    const load = () => ensureModule("characters").then((ok) => ok || charactersLost());
+    window.requestIdleCallback ? requestIdleCallback(load, { timeout: 3000 }) : setTimeout(load, 400);
+  };
   //: Once the first page is up and still: the faces and the companion (lazy-entries.js), the notes' rail, then each other
   //: tab's page laid out for its first press.
   pageArrives.idle = () => (loadCharactersIdle(), notesListIdle()).then(renderNotesRail.warm).then(() => lazyScript("/js/page-park.js")).then(() => pageArrives.park.all());

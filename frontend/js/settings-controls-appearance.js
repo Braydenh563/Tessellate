@@ -40,6 +40,12 @@
     appName.refresh();
   });
 
+  //: After the frame: a pane's Reset sets several rows in one go, and they are all kept before the page goes.
+  wire("design-toggle").addEventListener("change", (e) => {
+    prefs.set("design", e.target.checked ? "blend" : "now");
+    afterFrames(() => prefs.design(e.target.checked ? "blend" : "now"), 1);
+  });
+
   //: **The press is answered, then the page is restyled** (L-general-8555): every size is in rem, so these
   //: restyle all of it (about a second at 4x CPU, 2,000 notes), and the choice just made waited behind that.
   //: A task after the frame, not the next frame's callback: a restyle forced inside one cost 1.7 times as much.

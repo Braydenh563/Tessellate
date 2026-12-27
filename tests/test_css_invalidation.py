@@ -168,6 +168,9 @@ ROOT_CUSTOM_PROPERTIES = {
     # docked to a side, written when it docks, undocks, closes or the window
     # resizes (debounced 120ms), never per frame.
     "--dock-push-left", "--dock-push-right",
+    # 2026-12-26, the blend design (blend.js): its docks and rail line read it from several corners; written on a
+    # resize or a change of place, never per frame.
+    "--line-end",
 }
 
 

@@ -5,7 +5,7 @@
 (() => {
   const GC = window.GraphCanvasKit;
   const {
-    gcDotR, GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE, GC_LABEL_ITEMS_MAX, GC_LABEL_LIST_MAX,
+    gcDot, gcDotR, GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE, GC_LABEL_ITEMS_MAX, GC_LABEL_LIST_MAX,
     GC_LABEL_LANDMARKS, GC_LABEL_LANDMARK_HUBS, GC_LABEL_LANDMARK_SHARE, GC_LABEL_SPARE_FACTOR, GC_LOD_PX, GC_MIN_DOT_PX, gcBornAlpha,
     gcBoxLineCount, gcCat, gcDegreeOrder, gcDrawLeaving, gcDrawnOrder, gcFadeToward, gcGlideFinish, gcHoverMark, gcKeyboardId, gcLineGrid,
     gcLitAlpha, gcNodeSprite, gcOverlayBoxes, gcPlaceLabels, gcPlacePill, gcRequestDraw, gcSmooth, gcTab, gcTickSnaps,
@@ -127,8 +127,7 @@
             batch = { colour: halo.colour, alpha: Math.round(alpha * 8) / 8, path: new Path2D() };
             lodPaths.set(key, batch);
           }
-          batch.path.moveTo(node.x + rWorld, node.y);
-          batch.path.arc(node.x, node.y, rWorld, 0, Math.PI * 2);
+          gcDot(batch.path, node.x, node.y, rWorld);
           lodNodes += 1;
           continue;
         }
@@ -199,7 +198,7 @@
       ctx.globalAlpha = litAlpha(node._lit) * item.ringFade;
       const tile = gcTess.outline(s, node); //: A Tessellation note's ring is its tile's edge (L-graph-131): no dot to ring.
       ctx.beginPath();
-      ctx.arc(node.x, node.y, gcDotR(node, s), 0, Math.PI * 2);
+      gcDot(ctx, node.x, node.y, gcDotR(node, s));
       if (node === s.dropTarget) {
         ctx.strokeStyle = GC.s.gcTokens.ok;
         ctx.lineWidth = 4 / k;
@@ -210,7 +209,7 @@
         //: The focus ring, offset (`gcHoverMark.draw`'s comment): a fresh path
         //: at the gap rather than on the node's edge.
         ctx.beginPath();
-        ctx.arc(node.x, node.y, gcDotR(node, s) + (gcHoverMark.ringGap + gcHoverMark.ringW / 2) / k, 0, Math.PI * 2);
+        gcDot(ctx, node.x, node.y, gcDotR(node, s) + (gcHoverMark.ringGap + gcHoverMark.ringW / 2) / k);
         ctx.strokeStyle = GC.s.gcTokens.accent;
         ctx.lineWidth = gcHoverMark.ringW / k;
       } else if (item.matched) {
@@ -521,7 +520,7 @@
       // Divided by the zoom so a label is a constant size on screen: the whole
       // context is scaled by k, and a fixed font size would make labels grow
       // with the map until three of them filled the card.
-      ctx.font = `500 ${size}px ${GC.s.gcTokens.font}`;
+      ctx.font = `500 ${size}px ${GC.s.gcTokens.names}`;
       // A tree's rows are 34px apart, so a label under the node lands on the next row's; beside it is the only
       // place it fits. The web reads better with the label under the dot. (Radial and arc labels are centred
       // under the node rather than rotated onto the spoke: GRAPH_PLAN.md's "Built" section.)

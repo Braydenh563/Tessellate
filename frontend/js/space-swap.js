@@ -136,7 +136,7 @@
       gcTab.visitKey = gcTab.cutPrefixes = gcTab.wholeFit = null;
       window.GraphCanvasKit.gcLabelWidth?.forget();
       if (typeof graphSearch !== "undefined") Object.assign(graphSearch, { nodes: null, size: 0, ids: null, list: [], at: -1, current: null, hiddenKey: null });
-      if (typeof graphLate !== "undefined") graphLate.fullNodes = null;
+      if (typeof graphLate !== "undefined") graphLate.fullNodes = graphLate.fullEdges = null;
     },
     library() {
       if (typeof libraryItems === "undefined") return;

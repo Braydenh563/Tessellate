@@ -1031,7 +1031,7 @@ loadReminders.unseen = () => document.getElementById("tab-reminders")?.classList
 //: Split out of `loadReminders` by job (complexity ratchet, 25), kept on it so the split adds no shared name.
 //: Each reminder's group: done, past due, or by how many calendar days off it is (TIMELINE_PLAN decision 29;
 //: one "Upcoming" held everything after today). Counted day by day, so a clock change moves nothing.
-loadReminders.group = function groupReminders(reminders) {
+loadReminders.group = function (reminders) {
   const now = new Date();
   const ends = [1, 2, 8].map((days) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + days));
   const later = ["Today", "Tomorrow", "Next 7 days", "Later"];
@@ -1047,10 +1047,10 @@ loadReminders.group = function groupReminders(reminders) {
 
 //: Which row holds focus, by id, its place in the list and whether it is the tick box.
 function reminderFocusHeld(box) {
+  const el = document.activeElement;
   const rows = [...box.querySelectorAll("li[data-id], li[data-conv-id]")];
-  const row = document.activeElement?.closest?.("li[data-id], li[data-conv-id]");
-  if (!row || !box.contains(row)) return null;
-  return { el: document.activeElement, id: row.dataset.id ?? row.dataset.convId, index: rows.indexOf(row), tick: document.activeElement.matches('input[type="checkbox"]') };
+  const row = el?.closest?.("li[data-id], li[data-conv-id]");
+  return rows.includes(row) ? { el, id: row.dataset.id ?? row.dataset.convId, index: rows.indexOf(row), tick: el.matches('input[type="checkbox"]') } : null;
 }
 
 //: Puts focus back on the same row's control, or the row now in its place when that one has left the list

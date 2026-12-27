@@ -185,6 +185,7 @@
   function rememberBoxes(page) {
     const spec = specOf(page);
     if (ONE_CANVAS.includes(page.id) || !page.isConnected || page.closest(".hidden") || page.querySelector(":scope > .tab-placeholder")) return;
+    if (pageArrives.shape) return pageArrives.shape.keep(page); //: the new design's own (blend-wait.js)
     //: Half drawn is not its shape: the Dashboard with its grid still unseen kept the hero's boxes alone, and came back as them.
     if (page.querySelector(".dash-filling") || [...page.querySelectorAll(".skeleton")].some((el) => el.checkVisibility())) return;
     const live = spec?.live;
@@ -202,6 +203,7 @@
   //: The boxes, under the live part when there is one (at the height it will have with the lines still coming inside it);
   //: false when this width has none yet.
   function drawBoxes(ph, page, spec) {
+    if (pageArrives.shape) return pageArrives.shape.draw(ph, page);
     let [heights = [], boxes = []] = prefs.json("pageBoxes", {})[boxesOf(page)]?.[boxesAt()] || [];
     //: A Settings section is in the page before what fills it: its first outline is its own boxes, not a guess of rows.
     //: So is a list's own placeholders, in the view it is about to be drawn in, where a guess was always rows.

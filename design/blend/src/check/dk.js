@@ -1,0 +1,1 @@
+const {open}=require('./h.js');(async()=>{const {b,p}=await open({});const want=process.argv[2];const m=()=>p.evaluate(()=>document.documentElement.dataset.mode);if(await m()!==want){await p.evaluate(()=>toggleTheme());await p.waitForTimeout(1500);}if(await m()!==want){await p.evaluate(()=>toggleTheme());await p.waitForTimeout(1500);}console.log(await m());await b.close()})();

@@ -86,6 +86,7 @@ async function renderDashboard({ refresh = false } = {}) {
   //: whole (`dashSettled` below; `.dash-filling`, 07-whiteboard-misc.css).
   grid.classList.add("dash-filling");
   $("dash-editbar").classList.toggle("hidden", !dashEditMode); // only while editing
+  $("dash-grid").classList.toggle("is-editing", dashEditMode);
   const drawing = [];
 
   // A brand-new notebook filled this grid with a dozen cards each politely

@@ -933,7 +933,7 @@
       const resync = (reported) => {
         if (!holder.isConnected) return;
         const next = Math.round(reported?.width ?? holder.clientWidth);
-        const tall = view ? Math.round(reported?.height ?? holder.clientHeight) : height;
+        const tall = view || holder.dataset.fills ? Math.round(reported?.height ?? holder.clientHeight) : height; //: the card keeps its made height unless its holder says it fills its place
         // A transient 0 mid-reflow must not shrink the canvas to nothing.
         if (!next || !tall || (next === width && tall === height)) return;
         [width, height] = [next, tall];

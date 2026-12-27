@@ -3274,6 +3274,9 @@ header#top-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-p
   object-fit: contain;
   object-position: top;
 }
+.open-tiles {
+  display: none;
+}
 .boot-splash-name {
   color: var(--ink);
   font-size: var(--text-h1);
