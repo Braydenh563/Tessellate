@@ -14,10 +14,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
 | ui-modernisation | 0 | 14 | 0 | 0 | 21 | 14 |
-| timeline | 0 | 2 | 0 | 0 | 3 | 2 |
+| timeline | 0 | 3 | 0 | 0 | 3 | 3 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
 | general | 0 | 44 | 9 | 0 | 17 | 53 |
-| all | 0 | 84 | 16 | 1 | 97 | 100 |
+| all | 0 | 85 | 16 | 1 | 97 | 101 |
 
 ## Dispatch
 
@@ -105,6 +105,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 ## timeline
 - [ ] **L-timeline-28** `timeline` open, S: Windows laptop: with the app in the background, let a reminder one minute ahead come due: the notification shows Done and Snooze, and Snooze works (macOS: no owner device). From BACKLOG audit 2026-12-19, BL-timeline-parked--5, area timeline, impact 2. Evidence: emulated 2026-12-26, not checked on a device: Notification stubbed only. Runner: check_reminder_toast also presses "Snooze 10 minutes" on a banner with the window minimised and asserts the reminder is not done and due 10 minutes on (HISTORY L-world-class-1011 records run 52004265627 doing it once; the check as written presses only Done).
 - [ ] **L-timeline-10650** `timeline` open, M: Timeline search matches titles and snippets, not full text, so it disagrees with Find and Notes. From w-roam-sonnet12-1227. Evidence: frontend/js/timeline.js timelineVisibleRows; 113 hits for boiler from title, snippet, category, tags only
+- [ ] **L-timeline-13250** `timeline` open, M: Timeline: a day picked in the month popover does not move the feed. From blind tester 2026-12-27, not reproduced. Evidence: month-title popover: March 12 2026 or April 10 2025 changes the title and strip, the feed stays; also in the 2025 range; 1366 and 390. Screens g1-g2, h3
 
 ## world-class
 - [ ] **L-world-class-953** `world-class` blocked-hardware, S: Calculator widget pointerout lag not reproduced as script or style; check the hover repaint of the dashboard layer on Windows. From L-general-435. Evidence: owner log: 1800 ms pointerout on div.calc-head, 504 ms on button.calc-key; here style 0.5 to 1 ms, hover repaints the dashboard tab layer 69 to 278 ms Paint at load 26 to 58. From owner lag log 12-12 (agents). Lane E, 2026-12-12 (4x CPU, Calculator first on the dashboard, head then 8 keys hovered, invalidation trace): each key hover restyles 1 to 7 elements (worst 33 ms at 4x); the rest is frame work over 49 paints of the root layers (1440x900 and 1440x1660, 14 to 21 ms each), 78 commits (314 ms) and 40 ms of raster, about 115 ms a hover at 4x; 372 of the 422 animation restyles are the always-running .emblem-float and .emblem-shadow-breathe, 50 are the key's own transition. Nothing here comes near 1800 ms; it needs the owner's Windows GPU and raster to attribute. Checked 2026-12-21 (w-hw-world): Needs the Windows repaint timing on real hardware; Chromium here has no Windows compositor. No Windows host or Windows browser in this Linux sandbox (Chromium, Firefox, WebKit only), so it cannot be run here. Needs: the owner's Windows PC: hover the calculator widget's head and keys, then send the lag log (Settings, Logs, Copy diagnostics).
