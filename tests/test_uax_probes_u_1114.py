@@ -174,7 +174,8 @@ def test_u13_the_nth_item_and_the_count_left_read_the_list_before(ask):
 
 def test_u13_open_items_are_counted_across_notes(ask):
     said = ask("what is open")
-    assert "Eight unticked checklist items" in said and "Todo" in said and "Lisbon packing list" in said, said
+    #: Counted after the plans the notes name ("need to cut eating out") since L-chat-7963, so no longer the first words.
+    assert "eight unticked checklist items" in said.lower() and "Todo" in said and "Lisbon packing list" in said, said
 
 
 # --- U15: why and how ---------------------------------------------------------------------------

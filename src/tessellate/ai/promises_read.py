@@ -222,6 +222,9 @@ _TO_SOMEONE = frozenset(
 )
 _IT = re.compile(r"(?:it|that|this|them|those|these)", re.IGNORECASE)
 _PLACED = re.compile(r"\b(?:at|in|near|via|into|around|through|outside)\s+$", re.IGNORECASE)
+#: "Book the tram to Sintra", "buy tickets to Porto": where a journey goes, and nobody it is owed to.
+_BOUND_FOR = re.compile(
+    r"\b(?:book|buy|get|catch|take|find|reserve|check|compare|sort)\b[^,.;]*?\b(?:tram|trains?|bus(?:es)?|coach(?:es)?|flights?|plane|ferry|ferries|boat|taxi|cab|metro|tube|tickets?|route|way)(?: tickets?)? to\s+$", re.I)
 #: Somebody's thing that is still here, and a second sentence that says it goes back.
 _HOLDS = _rx(rf"^(?:I(?:'ve|’ve)? )?{_HAVE} (?P<who>{_WHO})['’]s? (?P<rest>[^,.;]+)")
 _GOES_BACK = _rx(rf"^(?:I )?{_MUST} (?:return (?:it|them|that)|(?:give|take|bring|get) (?:it|them|that) back)\b")
@@ -613,6 +616,8 @@ class _Reader:
         hit = _recipient(rest)
         if hit and verb in _FOR_ONESELF and rest[hit.end():].startswith(("'s ", "’s ")):
             return None  # "I'll read Tolkien's letters" is nobody's business but mine
+        if hit and _BOUND_FOR.search(f"{verb} {rest[: hit.start('who')]}"):
+            return None
         return self._who(hit.group("who"), opens=False) if hit else None
 
     def _chased(self, sentence: str, at: int) -> Line | None:
