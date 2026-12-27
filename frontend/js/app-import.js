@@ -505,8 +505,9 @@
     const said = document.createElement("span");
     said.className = "muted small";
     said.setAttribute("role", "status");
-    const { kept } = report.undo;
-    if (kept) said.textContent = `${nounCount(kept, "item")} you changed since ${kept === 1 ? "stays as it is" : "stay as they are"}.`;
+    const { kept, names = [] } = report.undo;
+    const which = names.map((name) => `“${name}”`).concat(names.length && kept > names.length ? `${kept - names.length} more` : []);
+    if (kept) said.textContent = `${nounCount(kept, "item")} you changed since ${kept === 1 ? "stays as it is" : "stay as they are"}${which.length ? `: ${new Intl.ListFormat("en-GB").format(which)}` : ""}.`;
     let { undone } = report.undo;
     const step = undoKept({ report: report.id }, said, (now) => {
       undone = now;

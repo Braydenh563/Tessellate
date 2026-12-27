@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Speed: Archive and Add to Favourites on many ticked notes are one change each, and so is their Undo. 200 notes were 200 requests and five seconds, and a page closed part way left some of them.
+- An import's report names what you changed since and its Undo leaves alone, not only how many. The bell's weekly line about notes with no tags gives no count, which was wrong by the next day.
 - **A vault's tasks keep their due days.** "Order timber 📅 2027-01-04" from Obsidian came in as words alone: now it is due in Tasks with a reminder, with its repeat and its priority. The dates of the Tasks, Dataview, Kanban and Reminder plugins are read, the line keeps them as written, and the task's name no longer reads them out.
 - **What's new, in About, shows every release's heading:** where a page of it ran to the end of a month, the next month's first release lost its number and date.
 - **Find room says what takes the space:** every kind in the notebook's folder, biggest first, each a link to where it is cleared, with the largest other files by name. It is weighed again each time you look. A full disk is called full in Settings too, and "Back up now" waits there for room.

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 from datetime import date
+from typing import Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
 from pydantic import BaseModel, Field, field_validator
@@ -776,6 +777,19 @@ def bin_many(body: ManyIn, session: Session = Depends(get_session)) -> dict:
     if moved and not body.back:
         companion_events.record("note_binned")  # one act, however many notes; no words, so none is private
     return {"moved": moved}
+
+
+class MarkManyIn(BaseModel):
+    ids: list[int] = Field(max_length=20000)
+    mark: Literal["archived", "favourite"]
+    on: bool = True
+
+
+@router.post("/mark-many")
+def mark_many(body: MarkManyIn, session: Session = Depends(get_session)) -> dict:
+    """Many notes archived or made Favourites, or no longer, in one change: 200 were 200 requests and five seconds with
+    nothing said, and a page closed part way left some of them. `changed` leaves out those gone or already so."""
+    return {"changed": manager.mark_many(session, body.ids, body.mark, body.on)}
 
 
 @router.post("/{entry_id}/restore", response_model=EntryOut)

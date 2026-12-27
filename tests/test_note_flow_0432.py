@@ -541,3 +541,10 @@ def test_a_held_note_card_says_it_needs_a_category() -> None:
     assert '.textContent = "Needs a category"' in body
     assert "chip(" not in body, "the category chip says it; no second chip beside it"
     assert "heldCategoryMark(entry, categoryChip);" in src
+
+
+def test_the_selection_bar_sends_the_one_request():
+    from tests._app_js import app_js_text
+
+    js = app_js_text()
+    assert js.count('batchMark("archived", ') == 2 and js.count('batchMark("favourite", ') == 2

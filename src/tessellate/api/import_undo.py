@@ -29,7 +29,7 @@ from tessellate.api.routes_bin import asked
 from tessellate.core import clock, deps, media_gc, undo_bin
 from tessellate.core.database import Bookmark, Category, Conversation, Document, Entry, EntryRevision, Filed, MediaUpload, Recording, Reminder
 from tessellate.core.database import WhiteboardNode, WhiteboardObject, WhiteboardSketch
-from tessellate.entry import import_report, manager, manager_categories
+from tessellate.entry import import_report, manager, manager_categories, manager_text
 from tessellate.entry.bin import including_binned
 from tessellate.entry.filing_check import WORDS_FILED
 from tessellate.entry.made_rows import MadeRows
@@ -124,6 +124,16 @@ def _live(session: Session, model: type, ids: list[int]) -> list:
     return [row for row in _by_id(session, model, ids) if not (row.is_deleted if model is Entry else getattr(row, "deleted_at", None))]
 
 
+#: What stays is named, up to this many; past them it is counted.
+NAMED = 5
+
+
+def _names(rows: list) -> list[str]:
+    """What each is called, a private one left out: its words are not said outside its own list."""
+    open_ones = [row for row in rows if not getattr(row, "is_private", False)][:NAMED]
+    return [manager_text.display_title(row.content) if isinstance(row, Entry) else row.title or "Untitled" for row in open_ones]
+
+
 def stands(session: Session, report: dict) -> dict | None:
     """For the report's Undo, asked before the press: whether it is `undone`, how many notes and other things would go
     (or come back), and how many stay because they were changed since. None when there is nothing to take back."""
@@ -140,9 +150,11 @@ def _stands(session: Session, report: dict) -> dict | None:
     kept, wanted = _kept(session, report), report["made"]
     notes = [entry.id for entry in _live(session, Entry, wanted["notes"])]
     other = sum(len(_live(session, model, wanted[kind])) for kind, model in _OTHERS.items())
-    left = sum(len(_live(session, model, sorted(kept[kind]))) for kind, model in (("notes", Entry), ("updated", Entry), ("documents", Document), ("chats", Conversation)))
+    stay = [row for kind, model in (("notes", Entry), ("updated", Entry), ("documents", Document), ("chats", Conversation))
+            for row in _live(session, model, sorted(kept[kind]))]
+    left = len(stay)
     going = len(notes) + other + len(wanted["updated"]) - left
-    return {"undone": False, "notes": len(set(notes) - kept["notes"]), "kept": left} if going or left else None
+    return {"undone": False, "notes": len(set(notes) - kept["notes"]), "kept": left, "names": _names(stay)} if going or left else None
 
 
 # --- undo -----------------------------------------------------------------------------

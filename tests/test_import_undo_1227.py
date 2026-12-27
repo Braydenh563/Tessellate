@@ -56,7 +56,7 @@ def test_a_note_written_in_since_stays_and_is_said_before_the_press(client, sess
     mine = done["ids"][0]
     client.put(f"/entries/{mine}", json={"content": "# One\n\nfirst, and what I added"})
     seen = client.get(f"/import/reports/{done['report']}").json()
-    assert seen["undo"] == {"undone": False, "notes": 2, "kept": 1}
+    assert seen["undo"] == {"undone": False, "notes": 2, "kept": 1, "names": ["One"]}
     gone = _undo(client, done["report"])
     assert gone["kept"] == 1 and mine not in gone["notes"] and _live(session) == [mine]
     assert session.get(Category, session.get(Entry, mine).category_id).name == "Trips", "nor is its category taken from under it"
@@ -184,7 +184,7 @@ def test_undo_takes_back_both_halves_of_an_import_cut_off(client, session, monke
     _killed_at(client, monkeypatch, module, name, when, "obsidian", _parts(vault))
     _, after = _restart(client)
     report = client.get(f"/import/reports/{after[0]['report']}").json()
-    assert report["counts"]["written"] == 2 and report["beside"] == {"attached": 0, "library": 2, "boards": 1}
+    assert report["counts"]["written"] == 2 and report["beside"] == {"attached": 0, "library": 2, "boards": 1, "reminders": 0}
     if name == "_connect":
         assert (session.query(WhiteboardObject).count(), session.query(WhiteboardSketch).count()) == (2, 1), "drawn whole, once"
     _undone_whole(client, session, after)

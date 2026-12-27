@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 15 | 2 | 0 | 21 | 17 |
 | timeline | 0 | 4 | 0 | 0 | 3 | 4 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 51 | 8 | 0 | 17 | 59 |
-| all | 0 | 94 | 17 | 1 | 97 | 111 |
+| general | 0 | 53 | 8 | 0 | 17 | 61 |
+| all | 0 | 96 | 17 | 1 | 97 | 113 |
 
 ## Dispatch
 
@@ -158,6 +158,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-10600** `general` open, L: Your own changes cannot be taken back after a reload or restart: an Earlier changes sheet from the event log. From free roam Opus 9, 2026-12-27. Evidence: status.js undoStack is in memory: after a reload, a lock or a quit the Undo button is dead, while AuditLog holds before and after of every edit. Draft of the server half, not wired or tested: git show abe92e4b:src/tessellate/core/events_mine.py (acts grouped, put back only when the note is still as the change left it). Doors: the undo history menu's last row, Ctrl+Z on an empty stack, the palette
 - [ ] **L-general-10602** `general` open, M: The way back after sleep mid-edit and after Stop in the other bulk acts is not yet tried. From free roam Opus 9, 2026-12-27. Evidence: not probed: a computer that sleeps or locks in the middle of an edit, and Stop pressed part way in the other bulk acts (filing, tidy, merge, export)
 - [ ] **L-general-10550** `general` open, S: Obsidian import and folder export, after the leftovers: fresh blind tester at 1440 and 390, dark and light; re-drive the update preview at 2,000 notes; own-folder preview does not mark boards already here. From w-import-1227 report.
+- [ ] **L-general-12102** `general` open, S: Publish and Set a property on many ticked notes are still a request a note, and can stop half done. From free roam Opus 10, 2026-12-27. Evidence: batch-more.js batchPublish and tag-manager.js's property set go through batchEach; Archive over 200 notes was 200 requests and 5.1 s before it took /entries/mark-many (0.4 s, one commit)
+- [ ] **L-general-12103** `general` open, S: Undoing an import leaves the empty spaces it made. From free roam Opus 10, 2026-12-27. Evidence: a notebook folder holding one note in the space Trips, brought into a notebook without it, makes Trips; after the report's Undo the note is gone and Trips is still listed, empty (made_rows.py records no Space)
 
 ## Owner calls
 

@@ -1188,7 +1188,7 @@ def move_many(session: Session, ids: list[int], back: bool) -> list[int]:
 
 
 @events.writes("entry", "archived")
-def archive_entry(session: Session, entry: Entry) -> None:
+def archive_entry(session: Session, entry: Entry, commit: bool = True) -> None:
     """Out of the way, but never deleted, no auto-clear, no purge."""
     entry.archived_at = utcnow()
     log_action(
@@ -1201,11 +1201,12 @@ def archive_entry(session: Session, entry: Entry) -> None:
             "after": {"archived_at": entry.archived_at.isoformat()},
         },
     )
-    session.commit()
+    if commit:
+        session.commit()
 
 
 @events.writes("entry", "unarchived")
-def unarchive_entry(session: Session, entry: Entry) -> None:
+def unarchive_entry(session: Session, entry: Entry, commit: bool = True) -> None:
     was = entry.archived_at.isoformat() if entry.archived_at else None
     entry.archived_at = None
     log_action(
@@ -1215,7 +1216,35 @@ def unarchive_entry(session: Session, entry: Entry) -> None:
         entry.id,
         payload={"before": {"archived_at": was}, "after": {"archived_at": None}},
     )
+    if commit:
+        session.commit()
+
+
+def favourite_entry(session: Session, entry: Entry, on: bool, commit: bool = True) -> None:
+    """A Favourite, or one no longer (`pinned` is the column's old name)."""
+    entry.pinned = on
+    log_action(session, "edited", "entry", entry.id, "pinned" if on else "unpinned")
+    if commit:
+        session.commit()
+
+
+def mark_many(session: Session, ids: list[int], mark: str, on: bool) -> list[int]:
+    """Many notes archived or made Favourites (`mark`), or no longer (`on` false), in one commit: all of them or none.
+    Answers the ones changed: a note gone, in the bin or already so is passed over."""
+    already = Entry.archived_at.is_not(None) if mark == "archived" else Entry.pinned.is_(True)
+    changed: list[int] = []
+    for at in range(0, len(ids), 500):
+        some = select(Entry).where(Entry.id.in_(ids[at : at + 500]), Entry.is_deleted.is_(False), ~already if on else already)
+        for entry in session.scalars(some.order_by(Entry.id)).all():
+            if mark == "favourite":
+                favourite_entry(session, entry, on, commit=False)
+            elif on:
+                archive_entry(session, entry, commit=False)
+            else:
+                unarchive_entry(session, entry, commit=False)
+            changed.append(entry.id)
     session.commit()
+    return changed
 
 
 def category_name_for(session: Session, entry: Entry) -> str:
