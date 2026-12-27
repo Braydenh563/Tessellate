@@ -12,7 +12,8 @@ from collections.abc import Iterable
 
 from tessellate.core.lazyre import lazy_compile
 
-_WORDS = (r"only|just|but|except(?:ing|ed)?|exclud(?:e|es|ing)|apart from|aside from|other than|rather than|instead of|besides|bar|barring|minus|save|saving|unless|without|never|not|nor|cannot|\w+n't"
+#: "Nothing but a title" is what is in a note, and leaves none out.
+_WORDS = (r"only|just|but(?! an? title\b)|except(?:ing|ed)?|exclud(?:e|es|ing)|apart from|aside from|other than|rather than|instead of|besides|bar|barring|minus|save|saving|unless|without|never|not|nor|cannot|\w+n't"
           r"|if|when|whenever|where|whichever|provided|providing|assuming|as long as|so long as|keep(?:ing)?|leave|leaving|spare|sparing|skip(?:ping)?|ignor(?:e|ing)|omit(?:ting)?|at most|no more than|however|though|although")
 LIMIT = lazy_compile(rf"(?<![\w#-])(?:{_WORDS})(?![\w-])", re.IGNORECASE)
 #: Said to be polite, and no limit on what is done.

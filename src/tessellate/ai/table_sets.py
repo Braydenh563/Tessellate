@@ -319,8 +319,8 @@ def _unread(parsed: dict, named: str, book: query_kinds.Book) -> str:
 
 
 #: "Without a tag", "that are not pinned": conditions the query reader takes, and counts (`_lost_a_not`).
-#: "With nothing but a title", "that have only a picture": what is in a note, which the reader takes as well.
-_NO_LIMIT = lazy_compile(r"\b(?:without|not|never|\w+n't|nor|nothing but|(?:with|have|has|having|are|is) (?:only|just))\b", re.IGNORECASE)
+#: "That have only a picture": what is in a note, which the reader takes as well.
+_NO_LIMIT = lazy_compile(r"\b(?:without|not|never|\w+n't|nor|if (?:they|it)(?:'re|'s| are| is) not|(?:with|have|has|having|are|is) (?:only|just))\b", re.IGNORECASE)
 
 
 def plan(session: Session, parsed: dict, helpers: dict, now: datetime) -> dict | None:
