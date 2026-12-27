@@ -54,7 +54,7 @@ def test_a_list_in_any_wording(ask, question, lead, count):
 def test_skip_then_the_next_few(ask):
     said = ask[0]("skip the first 2 and show me the next 3 notes")
     newest = _items(ask[0]("show me the last 12 notes I wrote"))
-    assert said.startswith("Notes 3 to 5 of 37, newest first:"), said
+    assert said.split("\n")[0] == "Notes 3 to 5 of 37, newest first:", said
     #: The same three notes: the list of the newest says each one's length and category too (L-chat-3660).
     assert [i.split(")")[0] for i in _items(said)] == [i.split(")")[0] for i in newest[2:5]]
 
@@ -111,7 +111,7 @@ def test_grouped_counts(ask, question, lead):
 
 def test_by_meaning(ask):
     said = ask[0]("notes about cloud computing oldest first")
-    assert said.startswith("You have 3 notes about cloud computing, oldest first:"), said
+    assert said.split("\n")[0] == "You have 3 notes about cloud computing, oldest first:", said
 
 
 def test_a_join_names_the_linked_notes(ask):
@@ -124,7 +124,7 @@ def test_a_join_names_the_linked_notes(ask):
     session.add(EntryLink(source_entry_id=ids["third"], target_entry_id=before, reason="follows"))
     session.commit()
     said = say("notes tagged reporting with their links")
-    assert said.startswith("You have 3 notes tagged reporting, newest first:"), said
+    assert said.split("\n")[0] == "You have 3 notes tagged reporting, newest first:", said
     first, second, third = _items(said)
     assert "links: “Changed my mind" in first and "links: “Back to MongoDB" in second, said
     assert "links" not in third, said

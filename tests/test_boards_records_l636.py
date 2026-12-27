@@ -31,7 +31,7 @@ def say(session):
 @pytest.mark.parametrize("question", ["my boards", "show me my boards", "list my boards"])
 def test_my_boards_lists_every_board_newest_first(say, question):
     said = say(question)
-    assert said.startswith("You have 3 boards, newest first:")
+    assert said.split("\n")[0] == "You have 3 boards, newest first:"
     assert said.index("Trip ideas") < said.index("Roadmap") < said.index("Old sketch")
     assert "mind map, 7 items" in said and "whiteboard, 0 items" in said, said
 
