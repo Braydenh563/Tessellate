@@ -17,11 +17,12 @@ import json
 import os
 import re
 import shutil
-import subprocess
 from pathlib import Path
 
 import pytest
+
 from tests._app_js import app_js_text, frontend_text
+from tests._browsers import browser_run
 
 ROOT = Path(__file__).resolve().parents[1]
 GOALS = frontend_text("goals-view.js")
@@ -132,7 +133,7 @@ def test_no_choice_leaves_its_card_at_1440_and_390(tmp_path):
     (tmp_path / "page.html").write_text(_page_html(), encoding="utf-8")
     (tmp_path / "src.js").write_text(_source(), encoding="utf-8")
     env = {**os.environ, "PLAYWRIGHT_BROWSERS_PATH": os.environ.get("PLAYWRIGHT_BROWSERS_PATH", "/opt/pw-browsers")}
-    done = subprocess.run(
+    done = browser_run(
         ["node", str(tmp_path / "run.js"), PW, str(tmp_path / "page.html"), str(tmp_path / "src.js")],
         capture_output=True, text=True, timeout=90, env=env, check=False,
     )

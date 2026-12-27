@@ -34,4 +34,4 @@ def test_overlay_left_onto_its_own_tab_skips_switch_tab():
 
 def test_overlay_tabs_names_the_manual_and_statistics():
     text = all_js_text()
-    assert re.search(r"const OVERLAY_TABS = \{ Manual: 1, Statistics: 1 \}", text)
+    assert re.search(r"const OVERLAY_TABS = \{ Manual: 1, Statistics: 1, Meeting: 1 \}", text)

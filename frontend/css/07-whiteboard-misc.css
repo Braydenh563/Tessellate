@@ -5935,17 +5935,6 @@ rect.board-minimap-card,
   }
 }
 
-.wb-help-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-.wb-help-lead {
-  margin: var(--space-1) 0 var(--space-3);
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
 /* **The board's help and shortcut sheet** (INBOX 566; UX-03). The dialog
    recipe; what is new is the row. The old card set each row `nowrap` with
    the label and its keys pushed apart by flex, so a long label ran under its
@@ -7828,8 +7817,9 @@ summary > .ph-lead,
      Cancel and the meeting recorder's and the widget picker's buttons stood
      at 36px, under a 44px floor that every `button.small` already took;
      `touch.js` walks the tabs' docks, never a dialog, so none of these had
-     been measured. A menu's rows take theirs in 07-whiteboard-misc.css. */
-  :is(.modal-card, .space-dialog, #sketch-overlay, #dash-widgets-dialog, .graph-popup) button:not(.icon-only):not(.icon-button) {
+     been measured. A menu's rows take theirs in 07-whiteboard-misc.css.
+     A link inside a sentence (`.in-words`) stands on its line of text: 44px each set the lines 44px apart. */
+  :is(.modal-card, .space-dialog, #sketch-overlay, #dash-widgets-dialog, .graph-popup) button:not(.icon-only, .icon-button, .in-words) {
     min-height: var(--target-min);
   }
   /* Their square icon buttons too (the widget picker's move and remove stood
@@ -9127,7 +9117,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
     padding-inline: var(--space-6);
   }
   /* The page's own button sits under an open drawer, not over it. */
-  body:has(.sidebar-sheet-open) .dock-fab,
+  body.sidebar-drawer-open .dock-fab,
   .dock-fab.bar-in-sight {
     visibility: hidden;
   }
@@ -10069,11 +10059,14 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   max-height: calc(100vh - 15vh - var(--status-bar-h) - var(--space-3));
 }
 .finder-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   padding: var(--space-4) var(--card-pad-x);
   border-bottom: 1px solid var(--glass-border);
 }
 
-/* The two palettes keep their own bands (an input under the head, a list
+/* The popup agent and the Find box keep their own bands (an input under the head, a list
    under that), but their head starts where every dialog's does: the card's own
    top inset. It was `--space-3` and `--space-4`, so the X sat 9px and 11px
    from the top edge against 17px in every other dialog. */
@@ -10082,8 +10075,7 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   padding-top: var(--card-pad-y);
 }
 
-/* And the same room under it as the popup agent's head (INBOX 498, 475):
-   the search field sat 7px under the head's hairline. */
+/* And the same room under it as the popup agent's head (INBOX 498, 475). */
 .finder-head {
   padding-bottom: var(--space-3);
   margin-bottom: var(--space-3);
@@ -10091,7 +10083,8 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
 /* The Finder's field is the `.search-field` recipe (UX-10); this is only its
    place in the dialog. The browser's clear glyph is off: Escape clears it. */
 .finder-bar {
-  margin: var(--space-4) var(--card-pad-x);
+  flex: 1;
+  min-width: 0;
 }
 .finder-input::-webkit-search-cancel-button {
   display: none;
@@ -10146,6 +10139,14 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   gap: var(--space-2);
   flex: none;
 }
+/* The foot: how to drive the box, under the list. */
+.finder-foot {
+  flex: none;
+  max-width: none;
+  margin: 0;
+  padding: var(--space-3) var(--card-pad-x);
+  border-top: 1px solid var(--divider);
+}
 .finder-summary {
   margin: 0;
   padding: 0 var(--card-pad-x) var(--space-2);
@@ -10165,7 +10166,7 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   padding: var(--ring-room) var(--card-pad-x) var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-1);
 }
 /* One row shape whether or not it can be opened: a hit that has nowhere to go
    still says the thing exists, and the difference between the two is that one
@@ -10177,7 +10178,7 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   align-items: flex-start;
   gap: var(--space-1);
   width: 100%;
-  padding: var(--space-3);
+  padding: var(--space-2) var(--space-3);
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   background: none;
@@ -10188,10 +10189,12 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
 button.finder-row {
   cursor: pointer;
 }
-/* The row recipe's own hover, `--surface-2` over `--divider`: the ground
-   arrives with the pointer rather than an edge being drawn around every row
-   (DESIGN.md, "A row in a list"). */
-button.finder-row:hover,
+/* One lit row (DESIGN.md, "A row in a list"): the pointer moves `.is-active` (find-box.js), so hover paints
+   nothing of its own; with both, a resting pointer showed a second chosen row. */
+button.finder-row:is(:hover, :focus-visible):not(.is-active) {
+  border-color: transparent;
+  background: none;
+}
 .finder-row.is-active,
 button.finder-row:is(:focus-visible, :has(:focus-visible)) {
   background: var(--surface-2);
@@ -11551,8 +11554,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 .dialog-head .dialog-head-btn.ghost[aria-expanded="true"],
 .dialog-head-actions > .dialog-head-btn.ghost:hover,
 .dialog-head-actions > .dialog-head-btn.ghost[aria-expanded="true"],
-.popover-head > .popover-close.ghost:hover,
-.palette-head > .dialog-head-btn.ghost:hover {
+.popover-head > .popover-close.ghost:hover {
   color: var(--ink);
   background: var(--chip-bg);
 }
@@ -12097,8 +12099,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
    `.dialog-head-actions`; both are covered. */
 .dialog-head .dialog-head-btn.ghost,
 .dialog-head-actions > .dialog-head-btn.ghost,
-.popover-head > .popover-close.ghost,
-.palette-head > .dialog-head-btn.ghost {
+.popover-head > .popover-close.ghost {
   width: var(--dialog-head-btn-size);
   height: var(--dialog-head-btn-size);
   min-height: 0;
@@ -14385,8 +14386,7 @@ input[type="file"]:active::file-selector-button {
    motion of its own (Settings' peek) keeps it. The lock screen is not in
    it: it is the boot's curtain, which fades out (below) rather than in. */
 :where(.modal-overlay):not(.hidden),
-:where(.lock-overlay:not(#lock-overlay)):not(.hidden),
-:where(#palette-overlay):not(.hidden) {
+:where(.lock-overlay:not(#lock-overlay)):not(.hidden) {
   transition: opacity var(--ui-base) var(--ease-out);
   & > :where(.card), & > :where(.modal-card), & > :where(.sheet-card) {
     transition: translate var(--ui-slow) var(--ease-out), scale var(--ui-slow) var(--ease-out);
@@ -14406,7 +14406,7 @@ input[type="file"]:active::file-selector-button {
   }
 }
 
-:where(.modal-overlay, .lock-overlay:not(#lock-overlay), #palette-overlay).hidden {
+:where(.modal-overlay, .lock-overlay:not(#lock-overlay)).hidden {
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--ui-fast) var(--ease-in), display var(--ui-fast) linear allow-discrete;
@@ -16094,9 +16094,29 @@ header#top-bar[data-scrolled="1"],
     max-width: calc(100% - 7rem);
     min-width: 0;
   }
+  /* The time fits beside "+1" and Add tags: by 3px it had a line of its own. */
+  #entry-list .entry-meta.note-meta {
+    column-gap: var(--space-4);
+  }
+  /* The rows' own gap already keeps two presses 44px apart; its margins put 20px more over and under the offer. */
+  #entry-list:not(.is-rows) .note-meta > .chip.suggested-tag {
+    margin-block: 0;
+  }
   #entry-list .note-meta > .chip.filing-offer {
     flex: 1 1 7rem;
     min-width: 0;
+    max-width: max-content;
+  }
+  /* One line, a long name ending in an ellipsis: "New: Vehicle Maintenance" stood on two lines, out of its chip. */
+  #entry-list .note-meta > .chip.filing-offer > .suggested-tag-take {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #entry-list .note-meta > .chip.filing-offer > .suggested-tag-take > .ph,
+  #entry-list .note-meta > .chip.filing-offer > .suggested-tag-take > .category-mark {
+    margin-inline-end: var(--space-1);
   }
 }
 /* Capture: the shut format strip ends the tools row. */

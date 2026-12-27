@@ -49,8 +49,8 @@ function paletteAbouts() {
 function featureCatalog() {
   const groups = [
     { group: "Audio", items: [
-      { name: "New meeting", desc: "A meeting note: when, who, agenda, notes, decisions and action items.", reveal: "meeting-new" },
-      { name: "Wrap up a meeting", desc: "Its decisions, action items and next date on one sheet, saved in one press.", reveal: "meeting-wrap" },
+      { name: "New meeting", desc: "A meeting on one page: a timed agenda, notes, decisions and who does what.", reveal: "meeting-new" },
+      { name: "Wrap up a meeting", desc: "Open the last meeting's page: decisions, who does what and the next date.", reveal: "meeting-wrap" },
       { name: "Record a meeting", desc: "Record a meeting or lecture, saved as you go; written out when the Voice notes package is installed.", reveal: "meeting" },
       { name: "Voice note", desc: "A voice memo, kept in Library, Recordings.", reveal: "voice-note" },
       { name: "Dictation", desc: "Speak a note into Capture; the Voice notes package types it.", reveal: "notes-dictation" },
@@ -798,4 +798,20 @@ function paletteRowParts(match, abouts) {
     //: A row whose only way in is the palette says nothing: "press Ctrl+K to do it without the palette" (L-timeline-3167).
     keys: paletteKeys(match) === keysOr("palette", "the command palette") ? "" : paletteKeys(match),
   };
+}
+
+//: **A tile's highlight** (INBOX 589, the owner: "only the new note link
+//: widget is a different colour. should the one in the first position be
+//: highlighted by default with the option to highlight the others other
+//: colours too??"). The key a tile is painted with: a choice the person made
+//: (`dashboard_quick_tints`, tile id to "accent", "none" or a
+//: `CATEGORY_PALETTE` key; set from the tile's menu while arranging) wins;
+//: without one, the first tile is the accent and the rest are plain. By
+//: position, not by name: whatever is put first is where the eye starts, so
+//: New note moved to third is no longer the row's suggestion. "" is plain.
+function quickTintKey(id, index, tints) {
+  const chosen = tints && typeof tints === "object" ? tints[id] : undefined;
+  if (chosen === "none") return "";
+  if (chosen === "accent" || Object.hasOwn(CATEGORY_PALETTE, chosen ?? "") || hexRgb.six(chosen)) return chosen;
+  return index === 0 ? "accent" : "";
 }

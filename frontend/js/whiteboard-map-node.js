@@ -225,19 +225,23 @@ function wbBuildMapNode(el, d) {
   }
 }
 
-//: A new name written and saved. One that makes the topic taller or shorter has
-//: it measured again and the map make room for it: after the press that ended
-//: the edit, never during it, or the topic being pressed would slide out from
-//: under the pointer.
+//: A new name written and saved. One that changes the topic's size has it
+//: measured again and the map make room for it: after the press that ended the
+//: edit, never during it, or the topic being pressed would slide out from under
+//: the pointer. **Width as well as height** (tester, 2026-12-26): a topic left
+//: of the centre hangs by its right edge, so a shorter or longer name of the
+//: same height left it standing apart from its siblings, saved that way.
 wbBuildMapNode.rename = function (text, live, edited) {
+  const box = text.closest(".wb-object");
+  const size = () => `${box.offsetWidth} ${box.offsetHeight}`;
   wbMapInlineText(text, live.data.content);
   wbTextLinks(text);
-  const tall = text.offsetHeight;
+  const before = size();
   live.data = { ...live.data, content: edited };
   wbSaveObject(live);
   wbMapInlineText(text, edited);
   wbTextLinks(text);
-  if (text.offsetHeight === tall) return;
+  if (size() === before) return;
   wbMapNodeSizeCache?.delete(live.id);
   const step = wbStacks.undo[wbStacks.undo.length - 1];
   const run = () => wbMapCache.defer(() => wbMapTidy.makeRoom(live, step), 1);

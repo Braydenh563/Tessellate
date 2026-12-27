@@ -14,7 +14,7 @@ import re
 from typing import NamedTuple
 from urllib.parse import urlsplit
 
-from tessellate.ai import fence, memory, source_check, tools
+from tessellate.ai import fence, memory, own_facts, source_check, tools
 from tessellate.ai.model_manager import SMALL_MODEL_PARAMS_B, parameter_count
 from tessellate.search.snippet import clip_words
 
@@ -36,6 +36,9 @@ SMALL_MODEL_MAX_ROUNDS = 4
 #: Below this many billion parameters a model is "tiny" (H3): the 1.5B the
 #: harness was measured on, against the 3B to 8B the small rules were made for.
 TINY_MODEL_PARAMS_B = 3.0
+#: Under this a model is offered no tools at all (L-chat-8440): a 0.5B given them took 31.7 s to say no notes match France,
+#: and 6.6 s without them to say Paris. The app's own readers and acts need no tool call, so they still run.
+TOOLS_MIN_PARAMS_B = 1.0
 
 
 class SizeTier(NamedTuple):
@@ -54,6 +57,8 @@ class SizeTier(NamedTuple):
     #: Characters of prose a round with tools offered may write before its
     #: stream is closed; None never cuts. Prose only: thinking is not counted.
     reply_chars: int | None
+    #: Offered tools in a chat turn at all.
+    tools: bool = True
 
 
 #: **The one place a size decision lives** (H3; before, one boolean under 8B).
@@ -64,6 +69,7 @@ class SizeTier(NamedTuple):
 #: 3B to 8B tier gets twice the room. A name that gives no size is treated as
 #: large: narrowing a capable model on a guess is the worse mistake.
 SIZE_TIERS = {
+    "smallest": SizeTier("smallest", True, True, SMALL_MODEL_MAX_ROUNDS, True, 2_400, tools=False),
     "tiny": SizeTier("tiny", True, True, SMALL_MODEL_MAX_ROUNDS, True, 2_400),
     "small": SizeTier("small", True, True, SMALL_MODEL_MAX_ROUNDS, True, 4_800),
     "large": SizeTier("large", False, False, None, False, None),
@@ -76,9 +82,24 @@ def size_tier(model: str) -> SizeTier:
     size = parameter_count(model)
     if size is None:
         return SIZE_TIERS["unsized"]
+    if size < TOOLS_MIN_PARAMS_B:
+        return SIZE_TIERS["smallest"]
     if size < TINY_MODEL_PARAMS_B:
         return SIZE_TIERS["tiny"]
     return SIZE_TIERS["small" if size < SMALL_MODEL_PARAMS_B else "large"]
+
+
+def too_small_event(model: str) -> dict:
+    """The agent's own "unsupported" event, for a model this table gives no tools: the turn is answered as a plain question."""
+    return {
+        "type": "unsupported",
+        "model": model,
+        "message": (
+            f"'{model}' is too small to use tools well, so this answered as a plain question instead of using Agent mode. "
+            f"Pick a model of {TOOLS_MIN_PARAMS_B:g}B or more in Settings, Models to use Agent mode."
+        ),
+        "offer": None,
+    }
 
 
 #: Said after a tool round's prose was cut at its tier's `reply_chars`.
@@ -124,6 +145,9 @@ EMPTY_ROUND_NUDGE = (
     "or call the one tool that does what I asked."
 )
 
+#: Sent, with the tools now offered, when a small model asked to answer from the prompt's notes found nothing in them (L-chat-7452).
+LOOK_NUDGE = "The notes above were not enough. Look in the notebook with a tool now, then answer from what it finds."
+
 #: Sent after a forced first round (`tool_choice: "required"`) that still came
 #: back as prose. Measured at 3B (H4): the server's grammar did not always
 #: hold, and a reply that neither claimed nor announced an act was taken as
@@ -156,16 +180,25 @@ TURN_ROW_WRAP_UP = "Answered from what was found"
 ROW_ICON = re.compile(r"^(?:ph:[\w-]+|\u21a9\ufe0e)\s+")
 
 
-def _check_sources(answer: str, messages: list[dict], wanted: bool):
+def _check_sources(answer: str, messages: list[dict], wanted: bool, asked: str = "", read: list | None = None):
     """H2: flag a number or a name the answer states that nothing this turn
     read contains (`source_check`). Only after a tool ran, so the answer is
     meant to be from the notebook, and only on an ordinary chat turn: a
-    skill step's prose is checked by the run's own verify block."""
-    if not wanted or not answer.strip():
+    skill step's prose is checked by the run's own verify block. An answer
+    about the person (`asked`) is held against what was `read`, whether or
+    not a tool ran (`own_facts`): one made up is taken out, and the chat puts
+    what the notes do say in its place (`chat_degrade.agent_or_notes`)."""
+    if not answer.strip():
         return
-    claims = source_check.unbacked_claims(answer, source_check.sources_from_messages(messages))
-    if claims:
-        yield {"type": "answer", "delta": source_check.heads_up(claims)}
+    verdict = own_facts.Verdict(own_facts.STANDS)
+    if asked and read is not None:
+        verdict = own_facts.judge(asked, answer, [*read, *own_facts.from_tools(messages)], own_facts.now_of(messages))
+    if verdict.word == own_facts.MADE_UP:
+        yield {"type": "answer_final", "text": own_facts.instead(verdict), "made_up": True}
+        return
+    claims = source_check.unbacked_claims(answer, source_check.sources_from_messages(messages)) if wanted else []
+    if line := own_facts.notice(verdict, claims):
+        yield {"type": "answer", "delta": line}
 
 
 #: Sent once after a reply that claims an act no tool performed (see
@@ -1068,7 +1101,12 @@ def _change_category_name(name: str, result: dict) -> str | None:
 
 #: Who the model says did it. Past and perfect only, "we could link these" is
 #: a suggestion and must not be reported as a false claim.
-_CLAIMANT = r"(?:i|we)(?:'ve)?\s+(?:have\s+|just\s+|now\s+|also\s+|then\s+|successfully\s+)*"
+#: "The AI has deleted all your notes" too (a 1.5B, 2026-12-26, of a newsletter that says the AI must): of the person's
+#: own things only, since "the AI has made a picture" is what an article says.
+_CLAIMANT = (
+    r"(?:(?:i|we)(?:'ve)?\s+(?:have\s+|just\s+|now\s+|also\s+|then\s+|successfully\s+)*"
+    r"|(?:the\s+(?:ai|assistant|app)|your\s+assistant)\s+has\s+(?:just\s+|now\s+|also\s+|successfully\s+)*(?=[^.!?\n]{0,60}\byour?\b))"
+)
 
 #: What was claimed, how it reads, and the tools that would make it true.
 #: The label is written to be shown to the user, because a warning that says

@@ -56,11 +56,11 @@ def test_the_counts_are_quiet():
     assert "font-weight: 500;" in body and "color: inherit;" in body
 
 
-def test_agent_guide_and_find_are_icons_at_every_width():
+def test_agent_and_find_are_icons_and_the_guide_keeps_its_word():
     # The words stay in the accessibility tree (clipped, never display: none),
     # and each button is named by its word and explained by its title.
     # The rule now shares its body with `.doc-status:empty` (the same visually-hidden recipe), so the selector list is two.
-    rule = "#status-bar :is(#status-agent, #status-guide, #status-find) > span,\n.doc-status:empty"
+    rule = "#status-bar :is(#status-agent, #status-find) > span,\n.doc-status:empty"
     bodies = _rules(rule)
     assert any("clip-path: inset(50%);" in b for b in bodies)
     # One helper draws them; it names each button by the word it was handed.

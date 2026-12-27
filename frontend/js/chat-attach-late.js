@@ -35,7 +35,7 @@ function setNoteLabel(el, label, md, length = 40, terms = null) {
   // reads as "some note starting with 5", not "note five"; `flex-shrink: 0`
   // on `.note-label-prefix` is what the CSS side of that is. `holder` keeps
   // the `.ph-text` class and stays the ellipsis target every existing
-  // per-chip rule (`.answer-related-chip > .ph-text` and its siblings) is
+  // per-chip rule (`.chat-source-row .ph-text` and its siblings) is
   // already keyed on, so the prefix element is additive, not a rename.
   if (prefix) {
     const prefixEl = document.createElement("span");
@@ -99,4 +99,16 @@ function attachSelectionContext(context) {
   //: workspace) gets `switched` back and adds the mode to it.
   if (switched && !context.quiet) toast("Agent mode is on, so Atlas can act on what you attached.");
   return switched;
+}
+
+//: A chat's or folder's name, asked for.
+async function promptTitle(message, initial) {
+  const asked = promptDialog(message, initial);
+  //: A blank title cannot be saved (the field is required, so Save says
+  //: so in place), which makes "" mean one thing: Esc or Cancel, and that
+  //: changes nothing, so nothing is said (AI19; it toasted "Title kept.").
+  const field = document.querySelector(".prompt-card input");
+  field.maxLength = 120;
+  field.required = true;
+  return (await asked)?.trim() || null;
 }

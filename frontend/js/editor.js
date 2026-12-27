@@ -142,6 +142,22 @@ function editorWebLink(t) {
   editorSplice(t, s, e, `[${label}]${open}${scheme}${close}`, { from: label.length + 2 + open.length, to: label.length + 10 + open.length });
 }
 
+//: The keys of a list of choice tiles (role radio), for the note and document templates and both diagram pickers:
+//: arrows, Home and End choose, Enter takes the chosen one. A tile the list's search has hidden is stepped over.
+function choiceListKeys(event, choose, use) {
+  const rows = [...event.currentTarget.querySelectorAll(".doc-template-choice")].filter((row) => row.checkVisibility());
+  if (!rows.length) return;
+  const at = rows.findIndex((row) => row.getAttribute("aria-checked") === "true");
+  const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+  const stepped = () => rows[at < 0 && step < 0 ? rows.length - 1 : (at + step + rows.length) % rows.length];
+  const next = step ? stepped() : event.key === "Home" ? rows[0] : event.key === "End" ? rows.at(-1) : null;
+  if (!next && event.key !== "Enter") return;
+  //: Enter on a focused tile would fire its click, which only chooses: on these lists Enter takes it, as on a form.
+  event.preventDefault();
+  if (next) choose(next);
+  else use();
+}
+
 // Replace [start, end) with `text`, then place the caret. `select` picks which
 // slice of the inserted text ends up selected, so a placeholder can be typed
 // straight over: the behaviour wrapDocSelection() already establishes for the
@@ -1286,14 +1302,12 @@ function editorMenuNote() {
 //: renders is the row's `sample`, through `renderMarkdown`, the renderer the
 //: page itself uses, so the preview is the block and not a picture of it.
 //: Inert and hidden from assistive tech: the row already says what it is.
-const EDITOR_PREVIEW_MIN = 704;
-
 function editorRenderPreview(item) {
   const menu = $("editor-menu");
   const pane = $("editor-menu-preview");
   if (!menu || !pane) return;
   const says = editorMenuState.trigger === "/" || (editorMenuState.trigger === "[[" && Boolean(item?.entry));
-  const show = Boolean(item) && says && window.innerWidth >= EDITOR_PREVIEW_MIN;
+  const show = Boolean(item) && says && window.innerWidth >= 704; // narrower has no room beside the list
   menu.classList.toggle("editor-menu-wide", show);
   pane.classList.toggle("hidden", !show);
   //: A hidden pane keeps nothing: "No command matches" sat beside the last row's sample (audit 1212).

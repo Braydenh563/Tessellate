@@ -47,7 +47,6 @@ loadConversationList.menuItems = function conversationMenuItems(conversation) {
   );
   items.push(
     makeMenuItem("ph:pencil-simple Rename", "Rename this chat", async () => {
-      if (!(await lazyScript("/js/sheets-selects-late.js"))) return;
       const next = await promptTitle("Rename this chat", conversation.title);
       if (!next) return;
       await apiJson(`/conversations/${conversation.id}`, {
@@ -270,6 +269,11 @@ loadConversationList.row = function (conversation) {
   return li;
 };
 
+//: "Elsewhere in your notebook" under an answer opened again (L-chat-8506); reply-kit.js loads only for one that had it.
+function drawSavedRelated(holder, items) {
+  if (items?.length) ensureModule("replyKit").then(() => renderRelatedElsewhere(holder, items)).catch(() => {});
+}
+
 //: One saved assistant turn drawn back into the pane: its run, badge, sources, chips and actions (`openConversation`).
 function replaySavedAssistantMessage(message, lastQuestionText) {
   const handles = addAssistantBubble(message.persona || null);
@@ -289,6 +293,7 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
     if (message.content) handles.timeline.answer(message.content);
   }
   replaySavedAssistantMessage.ended(message, handles.bubble);
+  replaySavedAssistantMessage.shut(message, handles.bubble);
   handles.timeline.finalise();
   //: …and the step group, so a replayed turn does not reopen with
   //: "Working: 3 steps" over a conversation that finished yesterday.
@@ -358,6 +363,7 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
       message.picture_alts || null
     );
   }
+  drawSavedRelated(handles.groundingHolder, message.related);
   placeAnswerFigures(handles.bubble?.querySelectorAll(".bubble-answer"), message, lastQuestionText);
   renderToolConfirm.saved(handles, message);
   //: The chart the answer drew, again (L-chat-380); the live path's own recipe.
@@ -393,9 +399,45 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
     onEdit: () => editChatAnswer(handles),
   });
   if (lastQuestionText !== null) {
-    chatConv.turns.push({ question: lastQuestionText, answer: message.content, objects: message.objects, frame: message.frame, held: message.held, used: AnswerKit.sourceUsed(message) });
+    chatConv.turns.push(replaySavedAssistantMessage.turn(message, lastQuestionText));
   }
 }
+
+//: What the next question tells the AI of a turn. An answer that quotes something private is read here and never told to it
+//: again (`private_answers.shown`).
+replaySavedAssistantMessage.turn = (message, question) => ({ question, answer: message.stand_in || message.content, objects: message.objects, frame: message.frame, held: message.held, used: AnswerKit.sourceUsed(message) });
+
+//: An answer hidden while private things are locked opens them from where it is (L-general-8440).
+replaySavedAssistantMessage.shut = function (message, bubble) {
+  if (message.stand_in) bubble.dataset.private = "1";
+  if (message.shut) bubble.append(smallButton("ph:lock-open Unlock", "Show this answer again", () => privateSpaces("unlock")));
+};
+
+//: As private things lock or open, the answers on screen that quote one are drawn again in place: hidden at once, or whole.
+//: The rest of the chat stays as it is, a file staged on the next message too.
+replaySavedAssistantMessage.again = async function (event) {
+  const { id } = chatConv;
+  const box = $("chat-messages");
+  if (event.type === "private-spaces-closed") for (const bubble of box.querySelectorAll("[data-private]")) bubble.classList.add("hidden");
+  const full = id && (await apiJson(`/conversations/${id}`, { silent: true }).catch(() => null));
+  if (!full || chatConv.id !== id) return;
+  const rows = box.querySelectorAll(":scope > .msg.user, :scope > .msg.assistant");
+  const turns = chatConv.turns;
+  full.messages.forEach((message, at) => {
+    if (!(message.shut || message.stand_in) || !rows[at]) return;
+    chatConv.turns = [];
+    replaySavedAssistantMessage(message, full.messages[at - 1]?.content ?? null);
+    rows[at].replaceWith(box.lastElementChild);
+    const turn = full.messages.slice(0, at).filter((m) => m.role !== "user").length;
+    if (chatConv.turns.length && turns[turn]) turns[turn] = chatConv.turns[0];
+    chatConv.turns = turns;
+  });
+  lazyScript("/js/chat-time.js").then(() => stampChatTimes(full.messages));
+  $("chat-title").textContent = full.title;
+  loadConversationList();
+};
+for (const moved of ["private-notes-open", "private-spaces-open", "private-spaces-closed"]) document.addEventListener(moved, replaySavedAssistantMessage.again);
+
 //: A turn that ended before its first word says so (L-chat-535), with only its thinking saved too: the fold alone read as an answer still to come.
 //: One a reload or an error ended there has nothing saved at all; it was an empty card.
 replaySavedAssistantMessage.ended = function (message, bubble) {
@@ -596,7 +638,17 @@ onSurface("chat", () => {
   });
   const held = globalThis.keepWords?.read?.(key); // back before Chat was opened
   if (held && !box.value) put(held);
+  //: **The chat that was open comes back after a reload**, from wherever the reload was pressed; a new chat forgets it.
+  const open = "chat-open";
+  try {
+    const id = Number(sessionStorage.getItem(open));
+    if (id && !chatConv.id && !chatConv.turns.length && !/^#\/chat\/\d/.test(location.hash)) openConversation(id);
+  } catch {}
   addEventListener("pagehide", () => {
+    try {
+      if (chatConv.id && !chatConv.private) sessionStorage.setItem(open, chatConv.id);
+      else sessionStorage.removeItem(open);
+    } catch {}
     if (shut) return seal();
     try {
       if (words() && !chatConv.private) sessionStorage.setItem(key, words());

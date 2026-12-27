@@ -14,7 +14,7 @@ from __future__ import annotations
 import re
 from datetime import date, datetime, time, timedelta
 
-from tessellate.ai import realise, recognise
+from tessellate.ai import realise, recognise, recognise_questions
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.core.calendar_words import MONTHS_LOWER
 
@@ -133,7 +133,7 @@ def _leap(which: str, today: date) -> Reply:
 def _left(unit: str, today: date) -> Reply:
     end = date(today.year, 12, 31)
     days = (end - today).days
-    said = f"{days} {'day' if days == 1 else 'days'}" if unit == "days" else f"{round(days / 7, 1):g} weeks ({days} {'day' if days == 1 else 'days'})"
+    said = recognise_questions.gap_words(today, end, unit) if unit == "weeks" else f"{days} {'day' if days == 1 else 'days'}"
     return computed(f"There {'is' if said.startswith('1 day') else 'are'} {said} left in {today.year}, after today.",
                     f"the days from tomorrow to {long_day(end)}")
 

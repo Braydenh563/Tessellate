@@ -600,6 +600,7 @@
   //: answer from the next turn on; Confirm pins them, said as the person's
   //: own word with the day. Each is a learned row, so the undo is its Delete.
   function citationVerdictRow(source, content) {
+    if (source.cited === false) return null; //: a note shown beside the writing (capture-close.js): no answer's line to judge
     const text = String(content || "");
     const parts = (source.parts || []).length
       ? source.parts
@@ -1505,7 +1506,7 @@
   function announceAskFoot() {
     const shown = (selector) => [...document.querySelectorAll(selector)].filter((el) => !el.closest(".hidden")).length;
     const parts = [
-      ["related note", shown("#ask-answer-related .answer-related-chip")],
+      ["related note", shown("#ask-answer-related .answer-related") && $("ask-answer-related").querySelector(".answer-related").items.length],
       ["source", shown("#ask-answer-sources .chat-source-card")],
       ["suggested question", shown("#ask-followups .chip-interactive")],
     ].filter(([, count]) => count);

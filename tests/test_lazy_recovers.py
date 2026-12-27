@@ -38,6 +38,7 @@ const switchTab = (name) => opened.push(name);
 const location = {};
 eval(BACK);
 (async () => {
+  heard.error({ target: { tagName: 'LINK', rel: 'preload', ownerDocument: document, getAttribute: () => '/vendor/hint.js' } }); // a hint is not lost
   heard.load({ target: els[0] });
   heard.load({ target: els[2] });
   heard.error({ target: els[1] });

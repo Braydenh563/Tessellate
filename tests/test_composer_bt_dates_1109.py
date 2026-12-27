@@ -34,7 +34,7 @@ def test_a_weekday_alone_is_still_a_day():
 
 def test_the_deadline_is_the_day_the_note_names_not_today(ask):
     text = ask("what is my Orchard deadline")
-    assert "ahead in your notes: 16 November" in text and "9 November" not in text, text
+    assert "16 November 2026" in text and "9 November" not in text, text
 
 
 def test_the_dentist_note_answers_tomorrow(ask):

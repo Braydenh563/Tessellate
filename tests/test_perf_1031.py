@@ -29,23 +29,22 @@ def test_the_rail_spy_ignores_scrollers_that_do_not_hold_the_list():
 def test_the_palette_draws_a_window_and_listens_once():
     # 117 rows with two listeners each on every key and arrow: +1,086 nodes and +458
     # listeners per open, 12 long tasks for ten arrows at 4x.
-    js = _js_scope.unwrapped(frontend_text("app-palette.js"))
-    draw = _between(js, "function paletteDrawRows(upTo) {", "function renderPalette(query, matches = paletteMatches(query)) {")
+    js = _js_scope.unwrapped(frontend_text("find-box.js"))
+    draw = _between(js, "function draw(upTo) {", "function light(index) {")
     assert "addEventListener" not in draw
-    render = _between(js, "function renderPalette(query, matches = paletteMatches(query)) {", "$(\"palette-list\").addEventListener(\"click\"")
+    render = _between(js, "function render() {", "function scrollTo(row) {")
     assert "addEventListener" not in render
-    assert "paletteDrawRows(Math.max(PALETTE_WINDOW" in render
-    assert 'closest?.("li[data-index]")' in js
-    assert "const PALETTE_WINDOW = 24;" in js
+    assert "draw(Math.max(DRAWN" in render
+    assert 'closest?.(".finder-row")' in js
+    assert "const DRAWN = 30;" in js
 
 
 def test_a_palette_key_is_not_a_match():
     # keydown matched the whole catalogue before the input event matched it again.
-    js = _js_scope.unwrapped(frontend_text("app-palette.js"))
-    keys = _between(js, "function paletteKeydown(event) {", "// Reported live")
-    assert "paletteMatches(" not in keys
-    arrow = _between(js, "function paletteArrow(step) {", "function paletteKeydown")
-    assert "renderPalette(" not in arrow and "replaceChildren" not in arrow
+    keys = _between(frontend_text("search.js"), 'if (event.key === "ArrowDown")', 'document.getElementById("finder-sort")')
+    assert "paletteMatches(" not in keys and "paletteFind(" not in keys
+    move = _between(_js_scope.unwrapped(frontend_text("find-box.js")), "function move(step) {", "function run(row) {")
+    assert "render(" not in move and "replaceChildren" not in move
 
 
 def test_the_settings_rows_are_scanned_once_per_palette_open():
@@ -54,7 +53,7 @@ def test_the_settings_rows_are_scanned_once_per_palette_open():
     body = _between(find, "function settingRows() {", "function settingRowsScan() {")
     assert "settingRows.stamp !== palette.dataset.opened" in body
     assert "palette.classList.contains(\"hidden\")" in body
-    assert 'dataset.opened = String(performance.now())' in _js_scope.unwrapped(frontend_text("app-palette.js"))
+    assert 'dataset.opened = String(performance.now())' in frontend_text("search.js")
 
 
 def test_a_selection_is_saved_by_one_request_per_gesture():

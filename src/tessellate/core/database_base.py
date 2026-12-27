@@ -358,6 +358,18 @@ class PackedText(TypeDecorator):
         return value
 
 
+def paper_private(session, document_id: int | None) -> bool:  # noqa: ANN001
+    """Whether document `document_id` is private (L-chat-7406): off the table itself, since a session that reads for
+    the AI is shown no private document and so could not say."""
+    from sqlalchemy import select
+
+    if document_id is None:
+        return False
+    held = Base.metadata.tables["documents"].c
+    with session.no_autoflush:
+        return bool(session.scalar(select(held.is_private).where(held.id == document_id)))
+
+
 def note_private(session, entry_id: int | None, seen: dict | None = None) -> bool:  # noqa: ANN001
     """Whether note `entry_id` is private (L-general-643: its files are sealed
     with it): this flush's own copy, else the table, which no space or bin
@@ -379,6 +391,22 @@ def note_private(session, entry_id: int | None, seen: dict | None = None) -> boo
     if seen is not None:
         seen[entry_id] = private
     return private
+
+
+def private_step_reminders(session, ids) -> set[int]:  # noqa: ANN001
+    """Which of these reminders are a step of a goal private in its own right. Such a reminder holds the step's
+    words, so it is private as the step is, as a note's reminder is with its note (`note_private`). Off the
+    tables themselves: no space, bin or privacy filter may hide the goal that answers."""
+    from sqlalchemy import select
+
+    goals, steps = Base.metadata.tables["goals"], Base.metadata.tables["goal_items"]
+    wanted = [i for i in ids if i is not None]
+    found: set[int] = set()
+    for start in range(0, len(wanted), 500):
+        asked = select(steps.c.reminder_id).join(goals, goals.c.id == steps.c.goal_id)
+        asked = asked.where(goals.c.is_private.is_(True), steps.c.reminder_id.in_(wanted[start : start + 500]))
+        found.update(session.connection().execute(asked).scalars())
+    return found
 
 
 def logged_thread(node) -> list | str | None:  # noqa: ANN001  (a WhiteboardNode)

@@ -62,6 +62,7 @@ claude/w-loosends-1226 9550
 claude/w-speedfour-1226 9700
 claude/w-roamthree-1226 9750
 worktree-agent-a8f5fbd081310b08f 9500
+claude/w-chat3-1226 7963
 claude/w-landa-1226 9800
 claude/w-roamfour-1226 9850
 claude/w-smallrows-1226 9900
@@ -71,3 +72,7 @@ claude/w-roam-opus5-1226 9600
 claude/w-references-1226 10100
 claude/w-roam-opus6-1226 9650
 claude/w-citethree-1227 10400
+claude/w-lagowner-1226 10200
+claude/w-roam-opus6-1226 9650
+claude/w-roam-sonnet11-1227 10100
+claude/w-realskills-1227 10150

@@ -23,7 +23,7 @@ from __future__ import annotations
 import re
 from datetime import datetime
 
-from sqlalchemy import select
+from sqlalchemy import String, func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.request_words import IT
@@ -65,7 +65,7 @@ def _live(session: Session, kind: str, ref_id: int) -> tuple[str, int]:
     name = _name(row, kind)
     if not name or name in _LOCKED:
         return "", 0
-    column = {"reminder": Reminder.text, "goal": Goal.title, "document": Document.title}[kind]
+    column = {"reminder": Reminder.text, "goal": func.opened(Goal.title, type_=String), "document": Document.title}[kind]
     live = [_name(r, kind) for r in session.scalars(select(model).where(column == name)).all() if getattr(r, "deleted_at", None) is None]
     return name, max(live.count(name), 1)
 

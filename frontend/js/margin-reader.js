@@ -489,10 +489,10 @@
 
   //: A pane opened, a window made narrower: the same notes, put where there is room now.
   //: The document gutters' own observer reports it (the wake sources are capped).
-  function marginWatch(host) {
-    if (!host) return;
-    host.dataset.marginRoom = "";
-    watchDocGutter(host);
+  function marginWatch(area) {
+    if (!area) return;
+    area.dataset.marginRoom = "";
+    watchDocGutter(area);
   }
   window.marginFit = () => {
     marginFoot();
@@ -522,6 +522,11 @@
     $("doc-editor")?.addEventListener(type, marginSchedule);
   }
   marginKeys(marginDocHost);
+  //: One brought back in Settings (L-ui-modernisation-9500): the place's list is read again, and its paragraph.
+  document.addEventListener("margin-hidden-changed", () => {
+    marginState.place = marginState.asked = marginState.judged = "";
+    marginSchedule();
+  });
   //: Another document, or none: its notes go with it.
   document.addEventListener("doc-shown", () => {
     if (marginNote()) return;

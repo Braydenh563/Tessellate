@@ -271,15 +271,6 @@ const noteClampFit = new ResizeObserver((seen) => {
   for (const [target, whole] of fits) whole === null ? target.unclip() : whole ? target.fillWhole() : noteClampFit.unobserve(target);
 });
 
-//: Measure a card again after its text or its fold changed: a ResizeObserver only speaks on a change of size.
-function noteClampRefit(content) {
-  noteClampFit.unobserve(content);
-  noteClampFit.observe(content);
-}
-
-
-
-
 //: The page size each of those lists is asked for, matching the server's own
 //: default (routes_documents.DOCUMENTS_PAGE_SIZE and routes_files
 //: .MEDIA_PAGE_SIZE): one request for any realistic notebook, more only when

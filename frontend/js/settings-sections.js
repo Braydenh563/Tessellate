@@ -106,8 +106,12 @@
     sectionAhead.kept = null;
     sectionAhead.works = [];
     const ofPrefs = SECTIONS_OF_PREFS.includes(name);
-    if (early?.name !== name || performance.now() - early.at > 4000) return fillSettingsSection(name, ofPrefs && renderPrefs());
-    return ofPrefs ? Promise.all([early.work, renderPrefs(loadPreferences.kept).catch(() => {})]) : early.work;
+    const ready = early?.name === name && performance.now() - early.at <= 4000;
+    let filled;
+    if (!ready) filled = fillSettingsSection(name, ofPrefs && renderPrefs());
+    else filled = ofPrefs ? Promise.all([early.work, renderPrefs(loadPreferences.kept).catch(() => {})]) : early.work;
+    openSettingsModal.drawn = ready ? filled : Promise.all(sectionAhead.works); // a link's landing waits for it
+    return filled;
   }
   document.getElementById("settings-nav")?.addEventListener("pointerover", (event) => {
     const name = event.target.closest?.("[data-section]")?.dataset.section;

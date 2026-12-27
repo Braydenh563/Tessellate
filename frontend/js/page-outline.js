@@ -102,7 +102,7 @@
     "account-facts": [{ h: 39, n: 5 }, { h: 39, n: 5 }],
     "persona-list": [{ h: 101 }, { h: 109 }],
     "skill-list": [{ h: 65, n: 6 }, { h: 118 }],
-    "timeline-table-loading": [{ h: 36, gap: 1 }, { h: 36, gap: 1 }],
+    "timeline-table-loading": [{ head: 33, h: 42, y: 33 }, { head: 46, h: 44, y: 46 }],
     "timeline-calendar-loading": [{ h: 0, n: 1 }, { h: 0, n: 1 }],
     "timeline-cal-loading": [{ h: 0, n: 1 }, { h: 0, n: 1 }],
     "timeline-feed": [{ h: 99, x: 6, y: 6, gap: 1 }, { h: 99, x: 6, y: 6, gap: 1 }],
@@ -118,13 +118,14 @@
   };
   window.skeletonGuess = (list, count) => {
     const shape = ROW_SHAPES[list.id]?.[innerWidth < 600 ? 1 : 0];
+    if (!shape) return null; //: before any reading: each of the dashboard's cards laid the page out to learn it has no shape (72 ms at 4x)
     //: An empty list is not displayed (`:empty`), so a stand-in child gives it its width for the reading.
     const stand = !list.firstChild && list.appendChild(document.createElement("li"));
     //: A list as wide as what is in it (the chat's suggestions, centred) has no width of its own yet: `w`.
-    const wide = shape?.w ? Math.min(shape.w, list.parentElement.clientWidth) : list.clientWidth;
+    const wide = shape.w ? Math.min(shape.w, list.parentElement.clientWidth) : list.clientWidth;
     if (stand) stand.remove();
     //: A list view of the Library's cards is another shape, and a list not laid out has no width to share.
-    if (!shape || !wide || (innerWidth >= 600 && /^library-(grid|docs-list|boards-grid)$/.test(list.id) && window.libraryView?.() === "list")) return null;
+    if (!wide || (innerWidth >= 600 && /^library-(grid|docs-list|boards-grid)$/.test(list.id) && window.libraryView?.() === "list")) return null;
     const { min, gap = 0, row = gap, x = 0, y = 0, head = 0, n = 0 } = shape;
     const across = min ? Math.max(1, Math.floor((wide + gap) / (min + gap))) : 1;
     const width = Math.round((wide - 2 * x - gap * (across - 1)) / across);

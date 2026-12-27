@@ -559,13 +559,14 @@
         return there * (state.reader.reads(star) ? 1 : state.finder.lit(star));
       },
       named: artBegun(state),
-      growing: () => state.days.at !== null,
       //: What can be pointed at and walked: the notes there were on that day, with the name looked for, and none while the sky is filling.
       within: (stars) => (state.days.playing ? [] : stars.filter((star) => state.days.born(star) > 0.5 && (!star.note || state.finder.hit(star) || state.reader.reads(star)))),
       shine(stars) {
         state.days.shine(stars);
         state.reader.settle(stars);
       },
+      //: On a past day, or while the sky fills.
+      growing: () => state.days.at !== null,
       tick: () => state.days.tick(),
       //: Each category's dust, over the ground: as much as it had of older notes on that day.
       under(ctx, clusters, dark) {
@@ -575,6 +576,12 @@
         for (const c of clusters) {
           const drawn = stars.filter((star) => star.cat === c.name && made(star) <= days.at).length;
           const older = days.at === null || !counts.known ? c.dust : counts.upTo(c.name, days.at) - drawn;
+          //: The category's count on that day, said under it (L-ui-modernisation-9201): a floor ("12+") where there are
+          //: older notes than the stars drawn and their days are not in.
+          const group = state.view.groups.find((g) => g.name === c.name);
+          const whole = !group || group.notes.length >= group.count;
+          const least = whole ? drawn : drawn ? `${drawn}+` : "";
+          c.onDay = days.at === null ? undefined : counts.known ? counts.upTo(c.name, days.at) : least;
           ctx.globalAlpha = state.view.camera.lit(c.name) * (state.finder.on ? 0.3 : 1);
           still.sky.artDust(ctx, c, dark, Math.max(0, Math.min(older, c.dust)));
         }

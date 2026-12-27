@@ -15,8 +15,9 @@ out; a floating time or a date with no time is the reader's own clock
 set uses for "tomorrow". Stored naive UTC, the way every reminder is.
 
 A repeat comes in at its next real time, walked in the zone it was written in
-(`ics_series`), with its excluded, moved and cancelled times honoured; one a
-reminder cannot hold exactly comes in once and the report names it.
+(`ics_series`), with its excluded, moved and cancelled times honoured; where the
+person's clock cannot hold it the reminder keeps that zone (`repeat_zone`); one
+no reminder can hold exactly comes in once and the report names it.
 """
 
 from __future__ import annotations
@@ -68,6 +69,9 @@ class IcsReminder:
     rule: str = ""
     repeat_day: int | None = None
     once: bool = False
+    #: The zone a kept repeat is stepped in (`Reminder.repeat_zone`), and the one this app's own export names.
+    repeat_zone: str | None = None
+    own_zone: str = ""
     #: A kept repeat's left-out days (`event_times.skipped`), and which reminder a moved time of one is (our export says).
     skips: str | None = None
     override_id: int | None = None
@@ -273,6 +277,8 @@ def _apply_ours(event: IcsReminder, name: str, value: str) -> bool:
         event.own_rule = value if recognise_reminders.STORED_RULE.fullmatch(value) else ""
     elif name == "X-TESSELLATE-RRULE":
         event.own_written = value.upper()
+    elif name == "X-TESSELLATE-ZONE":
+        event.own_zone = value
     elif name == "X-TESSELLATE-KIND":
         event.kind = value.lower()
     else:
@@ -307,6 +313,9 @@ def _apply(event: IcsReminder, name: str, params: dict[str, str], value: str, lo
         event.uid = value.strip()
         event.own_id = _own_id(event.uid)
 
+
+#: The series of one UID an exception is tried against; a calendar that splits one has two or three.
+MOST_SERIES_A_UID = 8
 
 #: The parts of a calendar file that become a reminder, and what each is called.
 _WHAT = {"VEVENT": "event", "VTODO": "to-do"}
@@ -357,16 +366,13 @@ def _read_line(event: IcsReminder, number: int, line: tuple, local, in_alarm: bo
 
 def _close(found: list[IcsReminder], reading: IcsReading, local, now: datetime) -> None:  # noqa: ANN001
     """Each event checked and placed in time. A series leaves out the times other events of its UID stand for."""
-    stood_for: dict[str, list[IcsReminder]] = {}
-    for event in found:
-        if event.instead_of and event.uid:
-            stood_for.setdefault(event.uid, []).append(event)
+    own = _exceptions(found)
     work = ics_series.Work()
     for event in found:
         problem = event.problem or _missing(event)
         if not problem:
             try:
-                problem = _placed(event, _taken(stood_for, event), local, now, work)
+                problem = _placed(event, own.pop(id(event), []), local, now, work)
             except ics_series.Unreadable as exc:
                 problem = f"line {event.line}: {exc.why()}"
             except (ValueError, OverflowError, TypeError, KeyError):
@@ -379,12 +385,35 @@ def _close(found: list[IcsReminder], reading: IcsReading, local, now: datetime) 
             reading.events.append(event)
 
 
-def _taken(stood_for: dict[str, list], event: IcsReminder) -> list:
-    """The other events that stand for times of this series, handed to the first series of their UID: a UID names one
-    series, and reading them again for each copy of it was a file's size squared."""
-    if event.instead_of or not (event.rule or event.added):
-        return []
-    return stood_for.pop(event.uid, [])
+def _exceptions(found: list[IcsReminder]) -> dict[int, list]:
+    """Each series' own exceptions, by the series' `id()`: the events of its UID that stand for one time of it. Where
+    two series share a UID, a time goes to the one that has it, and one neither has goes to the first."""
+    series: dict[str, list] = {}
+    for event in found:
+        if event.uid and not event.instead_of and (event.rule or event.added):
+            series.setdefault(event.uid, []).append(event)
+    work, tests, own = ics_series.Work(), {}, {}
+    for event in found:
+        heads = series.get(event.uid) if event.instead_of else None
+        if heads:
+            holder = _holder(heads, event.instead_of, work, tests) if len(heads) > 1 else heads[0]
+            own.setdefault(id(holder), []).append(event)
+    return own
+
+
+def _holder(heads: list, anchor: tuple, work, tests: dict) -> IcsReminder:  # noqa: ANN001
+    """The series of one UID that has a time at this exception's; `tests` keeps each rule's walk for the next one."""
+    for head in heads[:MOST_SERIES_A_UID]:
+        if head.due_at is None:
+            continue
+        moment = _moment(anchor, head.anchor)
+        if moment == head.due_at:
+            return head
+        if id(head) not in tests:
+            tests[id(head)] = ics_series.holding(head.rule, *head.anchor[:2], work)
+        if tests[id(head)](moment):
+            return head
+    return heads[0]
 
 
 def _missing(event: IcsReminder) -> str:
@@ -411,22 +440,38 @@ def _placed(event: IcsReminder, others: list[IcsReminder], local, now: datetime,
     if event.instead_of:  # one time of a series, on its own
         event.rule, event.own_id, event.once = "", event.override_id, event.from_here_on
         return ""
-    if not (event.rule or event.added) or _own_repeat(event, anchor, others, local, now):
+    if not (event.rule or event.added):
         return ""
-    start = event.due_at
-    series, cut, out = _series(event, anchor, others, local, now, work)
+    mine, kept = _home(event, local)
+    if _own_repeat(event, anchor, others, mine, now):
+        event.repeat_zone = kept
+        return ""
+    series, cut, out = _series(event, anchor, others, mine, now, work)
     if series is None or (cut and series.due_at >= cut):
         return f"line {event.line}: the repeat is already over"
+    _put(event, series, cut, series.zone or kept, local)
+    if event.recurring != "none":
+        event.skips = _skips(event, out, anchor, others, ics_zones.series_zone(event.repeat_zone, local), now)
+    return ""
+
+
+def _home(event: IcsReminder, local) -> tuple:  # noqa: ANN001
+    """The clock the file's repeat is read for and the zone it keeps: this app's own export names them, else the person's."""
+    zone = ics_zones.zone_named(event.own_zone) if event.own_zone and event.own_id else None
+    return (zone, ics_zones.zone_key(zone)) if zone else (local, None)
+
+
+def _put(event: IcsReminder, series: ics_series.Series, cut: datetime | None, zone: str | None, local) -> None:  # noqa: ANN001
+    """The series onto the event; `zone` is the one its repeat keeps, when not the person's."""
+    start = event.due_at
     if event.end_at:
-        event.end_at = event_times.moved_end(start, event.end_at, series.due_at, local)
+        event.end_at = event_times.moved_end(start, event.end_at, series.due_at, ics_zones.series_zone(zone, local))
     event.due_at, event.recurring, event.repeat_day, event.once = series.due_at, series.recurring, series.repeat_day, series.once
     if event.was_monthly:  # only the day's own rule is put back: a calendar may have changed the repeat since
         event.recurring = re.sub(r"^FREQ=MONTHLY;BYMONTHDAY=(29|30|31)$", "monthly", event.recurring)
     if cut:
         event.recurring, event.repeat_day, event.once = "none", None, True
-    if event.recurring != "none":
-        event.skips = _skips(event, out, anchor, others, local, now)
-    return ""
+    event.repeat_zone = zone if event.recurring != "none" else None
 
 
 def _own_repeat(event: IcsReminder, anchor: tuple, others: list[IcsReminder], local, now: datetime) -> bool:  # noqa: ANN001
@@ -449,7 +494,7 @@ def _own_repeat(event: IcsReminder, anchor: tuple, others: list[IcsReminder], lo
 
 
 def _skips(event: IcsReminder, out: set, anchor: tuple, others: list[IcsReminder], local, now: datetime) -> str | None:  # noqa: ANN001
-    """The person's coming days that the series leaves out, a moved one saying where it went."""
+    """The coming days the series leaves out, on the clock it is counted by (`local`), a moved one saying where it went."""
     moved = {}
     for other in others:
         if not (other.cancelled or other.from_here_on or other.problem) and other.due_at:

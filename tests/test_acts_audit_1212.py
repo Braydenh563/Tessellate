@@ -128,9 +128,23 @@ def test_a_reminder_does_not_link_a_note_that_only_owns_the_name(client, session
     assert card and "note_id" not in card["steps"][0]["arguments"], card
 
 
-def test_two_things_with_one_name_are_told_apart_with_buttons(client):
+def test_a_reminder_and_a_line_that_are_one_job_are_ticked_with_one_yes(client, session):
+    """One tick does both (`one_tick.mark`), so there is nothing to choose between (L-chat-7963)."""
+    from tessellate.ai import acts
+    from tessellate.core.database import Entry, Reminder
+
     client.post("/entries", json={"content": "# Chores\n\n- [ ] buy milk"})
     client.post("/reminders", json={"text": "Buy milk", "due_at": "2030-12-14T09:00:00"})
+    card = _card(_events(client, "mark buy milk done"))
+    acts.run(session, card["steps"])
+    session.expire_all()
+    assert "[x] buy milk" in session.query(Entry).one().content and session.query(Reminder).one().done
+
+
+def test_two_things_with_one_name_are_told_apart_with_buttons(client):
+    #: A reminder that repeats is never the end of a job, so it and the line are two things.
+    client.post("/entries", json={"content": "# Chores\n\n- [ ] buy milk"})
+    client.post("/reminders", json={"text": "Buy milk", "due_at": "2030-12-14T09:00:00", "recurring": "weekly"})
     events = _events(client, "mark buy milk done")
     offer = next((e for e in events if e["type"] == "offer"), None)
     assert "reminder" in _said(events) and offer and len(offer["offer"]["asks"]) == 2, events

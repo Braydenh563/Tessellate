@@ -31,7 +31,10 @@ def test_the_welcome_last_press_offers_the_tour_and_does_not_start_it():
 
 
 def test_closing_the_welcome_is_remembered():
-    body = _fn(frontend_text("js/onboarding.js"), "closeOnboarding")
+    text = frontend_text("js/onboarding.js")
+    #: The sheet and the first-steps card (2026-12-26) remember it by one function.
+    assert "rememberWelcomed();" in _fn(text, "closeOnboarding")
+    body = _fn(text, "rememberWelcomed")
     assert 'prefs.set("onboardingDone", "1")' in body and 'prefs.set("tourDone", "1")' in body
 
 

@@ -112,7 +112,11 @@
   }
 
   //: What the map under a point is called when no note, line or plate answers: a layout's own words, or the category rectangle's.
-  const gcTitleAt = (x, y, s) => (s.tree && s.tree.titleAt ? s.tree.titleAt(x, y) : gcTess.titleAt(x, y, s));
+  function gcTitleAt(x, y, s) {
+    const cloud = GC.gcGroupAt(s, x, y);
+    if (cloud) return `${cloud.name}: ${nounCount(cloud.count, "note")}`;
+    return s.tree && s.tree.titleAt ? s.tree.titleAt(x, y) : gcTess.titleAt(x, y, s);
+  }
 
   function gcEdgeAtWorld(x, y, s = gcTab) {
     if (s.tree?.solid) return s.tree.solid.edgeAt(x, y);
@@ -131,6 +135,7 @@
         for (const edge of cells.get(cx * 100003 + cy) || []) {
           if (seen.has(edge)) continue;
           seen.add(edge);
+          if (GC.gcInRibbon(s, edge)) continue;
           const distance = gcEdgeDistance(edge, x, y, tolerance, curved, s);
           if (distance < bestDistance) {
             bestDistance = distance;

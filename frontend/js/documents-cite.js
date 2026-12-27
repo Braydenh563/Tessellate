@@ -248,16 +248,16 @@
     const plan = planOf(c.doc);
     if (!plan || plan.pending) return;
     const seen = (from) => from >= visible.from && from < visible.to;
-    const draw = (from, to, said, set, pad = "") => {
+    const mark = (from, to, said, set, pad = "") => {
       if (!c.widgetRevealed(from, to)) c.ranges.push(d.Decoration.replace({ widget: new d.DocCiteWidget(said, set, pad) }).range(from, to));
     };
     const set = (group) => (plan.style === "numbers" ? "numbers" : group.whole ? "whole" : "words");
-    for (const group of plan.marks) if (group.said.length && seen(group.from)) draw(group.from, group.to, group.said, set(group), group.pad);
+    for (const group of plan.marks) if (group.said.length && seen(group.from)) mark(group.from, group.to, group.said, set(group), group.pad);
     for (const line of plan.lines) {
       if (!seen(line.from)) continue;
       const text = lineText(plan, line);
       const key = line.from + 2;
-      if (text) draw(line.from, line.to, [{ key: line.key, sep: line.number ? `${line.number}. ` : "", text }], "entry");
+      if (text) mark(line.from, line.to, [{ key: line.key, sep: line.number ? `${line.number}. ` : "", text }], "entry");
       else c.ranges.push(d.Decoration.mark({ class: "cm-md-footnote" }).range(key, key + line.key.length));
       if (text || c.rangeRevealed(line.from, line.to)) continue;
       c.hide(line.from, key);

@@ -67,12 +67,26 @@ function pushRequestUndo(label, path, method, before, after, refresh) {
 //: **Several notes written at once** (a bulk tag, a bulk move, a bulk flag):
 //: one step on the stack that puts each note's own fields back. `changes` is
 //: `[{ id, before, after }]` with the PUT bodies; `after(key)` is told which way it went.
-//: A body with a `base_hash` over a note edited since is refused and said so, and the step leaves the stack
-//: (`refused`, status.js). Redone last first: a task moved to another note is put there before it leaves this one.
+//: **A text is put back only over the text the step left** (L-general-9200):
+//: read as it is now, refused when it is neither that text nor already the one
+//: going back, and sent with that reading's `base_hash` so the server refuses a
+//: change that lands between; a body carrying its own hash is sent as it is. A
+//: refused step is said so and leaves the stack (`refused`, status.js).
+//: Redone last first: a task moved to another note is put there before it leaves this one.
 function pushEntriesPutUndo(label, changes, after) {
-  const putEach = async (key) => {
+  const restoreAll = async (key) => {
+    const other = key === "before" ? "after" : "before";
     try {
-      for (const change of key === "after" ? [...changes].reverse() : changes) await api(`/entries/${change.id}`, { method: "PUT", body: JSON.stringify(change[key]) });
+      for (const change of key === "after" ? [...changes].reverse() : changes) {
+        const path = `/entries/${change.id}`;
+        let body = change[key];
+        if (body.content !== undefined && body.base_hash === undefined) {
+          const now = await apiJson(path);
+          if (now.content !== change[other].content && now.content !== body.content) throw Object.assign(new Error(), { detail: { code: "edit_conflict" } });
+          body = { ...body, base_hash: now.content_hash };
+        }
+        await apiJson(path, { method: "PUT", body: JSON.stringify(body) });
+      }
     } catch (error) {
       if (error.detail?.code !== "edit_conflict") throw error;
       const said = `Not ${key === "before" ? "undone" : "redone"}: the note was edited since.`;
@@ -80,10 +94,10 @@ function pushEntriesPutUndo(label, changes, after) {
       toast.refused.add(said);
       throw Object.assign(new Error(said), { refused: true });
     }
-    await refreshEntries(changes.map((change) => change.id)).catch(() => {});
+    if (changes.length) await refreshEntries([...changes.map((change) => change.id)]).catch(() => {});
     await after?.(key);
   };
-  return pushUndo(label, () => putEach("before"), () => putEach("after"));
+  return pushUndo(label, () => restoreAll("before"), () => restoreAll("after"));
 }
 
 //: **A bin and its restore** (INBOX 898): `restored` says which way the act

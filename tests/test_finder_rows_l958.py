@@ -24,8 +24,8 @@ def _cut(name: str, start: str, end: str) -> str:
 
 
 def test_the_space_is_left_off_when_every_row_says_the_same_one():
-    js = (ROOT / "frontend/js/search.js").read_text(encoding="utf-8")
-    assert "oneSpace = finderState.oneSpace(rows)" in js and 'oneSpace ? "" : hit.where' in js
+    js = (ROOT / "frontend/js/find-box.js").read_text(encoding="utf-8")
+    assert "oneSpace: finderState.oneSpace(rows" in js and 'oneSpace ? "" : hit.where' in js
     note, other, action = {"where": "In Default space"}, {"where": "In Work"}, {"kind": "action"}
     lists = [[note, note], [note, action, note], [note, other], [note], [note, {"where": ""}]]
     cut = _cut("search.js", "finderState.oneSpace = ", "\n};\n")
@@ -58,13 +58,11 @@ def test_a_snippet_that_opens_with_the_row_title_drops_it():
 def test_the_actions_are_read_again_once_a_guess_is_refused():
     """The first search for "insurance" kept "Your SearXNG instance": the word was read as a slip of "instance" until
     the server said it is a word, and only the command palette and Settings then looked again."""
-    handler = _cut("search.js", 'document.addEventListener("meaning-ready"', "\n    });")
+    handler = _cut("app-palette.js", 'document.addEventListener("meaning-ready"', "\n  });")
     run = (
-        "let open = true, asked = 0, finderHits = [{ kind: 'action' }], heard;"
-        "const overlay = { classList: { contains: () => !open } }, finderSearch = () => (asked += 1);"
+        "let asked = 0, heard; const paletteGen = { memo: { q: 'insurance' } }; const paletteRefresh = () => (asked += 1);"
         "const document = { addEventListener: (name, fn) => (heard = fn) };"
         f"{handler}"
-        "const got = []; heard(); got.push(asked); finderHits = [{ kind: 'note' }]; heard(); got.push(asked);"
-        "finderHits = [{ kind: 'action' }]; open = false; heard(); got.push(asked); console.log(JSON.stringify(got));"
+        "heard(); console.log(JSON.stringify([asked, paletteGen.memo.q]));"
     )
-    assert _run(run) == [1, 1, 1]
+    assert _run(run) == [1, ""], "the ranking kept for these words is dropped and the open box draws again"

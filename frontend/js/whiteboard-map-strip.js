@@ -22,7 +22,7 @@
     wbInstances.container()?.setAttribute(
       "aria-label",
       isMap
-        ? "Mind map. Tab adds a topic under the selected one, Enter adds one beside it, and the arrow keys walk the tree"
+        ? "Mind map. Tab adds a topic under the selected one, Enter adds one beside it, and an arrow goes to the topic drawn that way"
         : "Board. Tab moves through the items, the arrow keys move what is selected, and a letter picks a tool"
     );
   }
@@ -199,6 +199,14 @@
   function wbMapPickRow(select) {
     const row = document.createElement("div");
     row.className = "wb-map-picks";
+    //: Left and Right walk a row of drawings; Up and Down stay the menu's.
+    row.addEventListener("keydown", (event) => {
+      const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+      if (!by) return;
+      const picks = [...row.children].filter((button) => !button.disabled);
+      event.preventDefault();
+      picks[(picks.indexOf(document.activeElement) + by + picks.length) % picks.length]?.focus();
+    });
     //: A row of more than seven previews is a palette, six to a row like the
     //: icon slot's: nine shapes in one run never wrapped and the last two (Cloud,
     //: Plain) sat past the menu's edge, unreachable (measured at 1440: row
@@ -591,10 +599,16 @@
   function wbWireMapChoices() {
     wbWireMapIconMore();
     wbMapLines.wire();
+    const door = wbMapLineDoor();
+    if (door) door.title = `Branch line (${chordLabel(WB_COMMAND_BY_ID.get("branch-line").keys)})`;
     for (const select of document.querySelectorAll("#wb-map-strip select")) {
       if (select.id === "wb-map-text-size") wbMapSizeStepper(select);
       else wbMapPickRow(select);
     }
+  }
+
+  function wbMapLineDoor() {
+    return document.querySelector('#wb-map-strip [aria-controls="wb-map-line-menu"]');
   }
 
   function wbSyncMapStrip(node) {
@@ -1406,5 +1420,14 @@
   }
 
   //: The file's surface: what other files call (L286).
+  //: Alt+Shift+L (tester, 2026-12-26: no quick way to a line style from the keyboard): the topic bar's own menu,
+  //: opened with the focus on the style in use, so arrows and Enter pick and Escape leaves.
+  wbSyncMapStrip.openLines = () => {
+    const door = wbMapLineDoor();
+    if (!door) return;
+    if (door.getAttribute("aria-expanded") !== "true") door.click();
+    document.querySelector("#wb-map-line-menu .wb-map-picks button[aria-pressed='true']")?.focus();
+  };
+
   Object.assign(window, { wbSyncToolSurfaces, wbSyncMapToolState, wbMapSizeStepper, WB_MAP_ICON_NAME, wbMapSetTopicIcon, wbWireMapChoices, wbSyncMapStrip, wbSyncMapFill, WB_MAP_TEXT_DEFAULT, WB_MAP_TEXT_MIN, WB_MAP_TEXT_MAX, wbMapSetNodeStyle, wbMapEditLink, wbMapEditPicture, wbMapTakePicture, wbMapRemovePicture, wbPlaceMapRadial, wbMarkMapRadialSector, wbMapRadialSectorRect, wbMapRadialStep, wbMapRadialToward, wbMarkMapRadialNode, wbCloseMapRadial, wbSyncMapRadialAlt });
 })();

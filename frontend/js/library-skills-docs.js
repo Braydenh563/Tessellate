@@ -573,12 +573,8 @@ async function importLibraryDocuments(files, asFile) {
       const form = new FormData();
       form.append("file", word?.upload || file);
       const document_ = word && !word.upload
-        ? await apiJson("/documents", { method: "POST", body: JSON.stringify({ title: word.title, content: word.content, file_type: "md" }) })
-        : await apiJson("/documents/import", {
-          method: "POST",
-          headers: authHeaders(),
-          body: form,
-        });
+        ? await toast.importFile("/documents", { method: "POST", body: JSON.stringify({ title: word.title, content: word.content, file_type: "md", imported: true }) })
+        : await toast.importFile("/documents/import", { method: "POST", headers: authHeaders(), body: form });
       made.push(document_);
     } catch (error) {
       //: A server that answered and said no: an unreachable one is not a reason to file it differently.
@@ -590,14 +586,13 @@ async function importLibraryDocuments(files, asFile) {
   offerCreatedDocsUndo(made);
   //: Both lists: dropped on All, the files were added and the list in front did not change (L-general-4607).
   await Promise.all([renderLibraryDocuments(), loadLibrary()]);
-  const cut = made.map(toast.importCut).filter(Boolean);
-  if (cut.length) toast(cut.join(" "), "info");
   // The list is already on screen and redrawn, so "Show them" would be a
   // button that does nothing; only a single import has somewhere to go.
   if (made.length > 1) {
     toast(`Added ${nounCount(made.length, "file")} to your documents.`);
     return;
   }
+  if (made[0].already_here) return; //: the "already here" notice has said it, with its own button
   toastAction(`Added “${made[0].title}” to your documents.`, "Open it", () => {
     switchTab("documents");
     openDocument(made[0].id);
@@ -618,7 +613,7 @@ function seedLibraryDocsAll() {
 //: hidden behind the Library tab.
 async function libraryNewDocument(fileType = null) {
   const named = listFilter.words($("library-docs-search"));
-  await ensureModule("library");
+  if (!(await ensureModule("library"))) return lazyLoadFailed();
   switchTab("documents");
   //: Through `window`: the editors are in by now, and a bare name would ask the
   //: list bundle for a stand-in it does not need (test_library_list_bundle.py).

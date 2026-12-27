@@ -25,6 +25,7 @@
     if (!opened) return false;
     vaultOpen = true;
     toast("Private notes unlocked.");
+    document.dispatchEvent(new CustomEvent("private-notes-open")); // a hidden answer in the open chat (chat-list.js)
     await loadEntries().catch(() => {});
     return true;
   }
@@ -56,7 +57,7 @@
     "library-docs-search", "library-images-search", "bookmark-search", "web-query", "graph-search",
   ];
   //: Typed into a dialog that closes with the lock: emptied, never kept (nothing to come back to).
-  const SEARCH_ONLY_IDS = ["command-palette-input", "finder-input", "palette-input", "global-find-input", "note-picker-search"];
+  const SEARCH_ONLY_IDS = ["command-palette-input", "finder-input", "global-find-input", "note-picker-search"];
 
   const EDIT_DRAFT = "note-edit-draft";
   //: Every kept copy of typed text this browser holds: each goes into the seal and off the

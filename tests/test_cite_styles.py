@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 
 from tessellate.core import citations, docexport
+from tests._clock import least_cpu
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = json.loads((ROOT / "tests" / "fixtures" / "citations.json").read_text(encoding="utf-8"))
@@ -201,11 +202,9 @@ def test_a_junior_is_cited_by_the_family_name_and_listed_with_the_ending_last(st
 
 
 def test_a_long_run_of_brackets_is_read_in_no_time() -> None:
-    import time
-
-    start = time.perf_counter()
-    citations.for_export("[@a]: x\n" + "[@a, " * 40_000 + "(2020). \"" * 20_000)
-    assert time.perf_counter() - start < 2
+    text = "[@a]: x\n" + "[@a, " * 40_000 + "(2020). \"" * 20_000
+    cpu, _made = least_cpu(lambda: citations.for_export(text), under=2)
+    assert cpu.took < 2
 
 
 @pytest.mark.parametrize("style", ["apa", "apa6"])

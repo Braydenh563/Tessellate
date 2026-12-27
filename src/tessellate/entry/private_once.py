@@ -21,6 +21,10 @@ _log = logging.getLogger(__name__)
 MARK = ("backfilled", "private_sealed_4")
 #: The names sealed contacts left in the plain tables, the ones in the bin too.
 NAMES_MARK = ("names_sealed", "contact_names")
+#: The reminders left readable on private documents (L-chat-7406).
+PAPERS_MARK = ("papers_sealed", "document_reminders")
+#: The reminders of private goals' steps, written in plain words before they followed their goal.
+STEPS_MARK = ("steps_sealed", "step_reminders_sealed")
 _SAME_MOMENT = timedelta(seconds=1)
 
 
@@ -39,7 +43,7 @@ def run(session) -> None:  # noqa: ANN001
 
     if vault.key() is None:
         return
-    for mark, part in ((MARK, _seal_rows), (NAMES_MARK, _seal_names)):
+    for mark, part in ((MARK, _seal_rows), (NAMES_MARK, _seal_names), (PAPERS_MARK, _seal_papers), (STEPS_MARK, _seal_steps)):
         with database.impersonate_workspace(session, ""):
             if _done(session, mark):
                 continue
@@ -49,6 +53,20 @@ def run(session) -> None:  # noqa: ANN001
         importlib.import_module("tessellate.entry.manager_private").scrub_private_leftovers(session)  # commits
 
 
+def _seal_papers(session) -> None:  # noqa: ANN001
+    import importlib
+
+    from tessellate.core import database
+    from tessellate.entry.bin import including_binned
+
+    with including_binned(session):
+        on = list(session.scalars(select(database.Reminder.document_id).where(database.Reminder.document_id.is_not(None)).distinct()))
+    follow = importlib.import_module("tessellate.entry.manager_private").reminders_follow
+    for document_id in on:
+        if database.paper_private(session, document_id):
+            follow(session, document_id, True, "document_id")
+
+
 def _seal_rows(session) -> None:  # noqa: ANN001
     import importlib
 
@@ -56,7 +74,7 @@ def _seal_rows(session) -> None:  # noqa: ANN001
 
     noted = select(database.Reminder.entry_id).where(database.Reminder.entry_id.is_not(None))
     private = select(database.Entry).where(database.Entry.is_private.is_(True), database.Entry.id.in_(noted))
-    reindex = importlib.import_module("tessellate.entry.manager_private")._reindex_reminders
+    reindex = importlib.import_module("tessellate.entry.manager_private").reminders_follow
     for entry in session.scalars(private).all():
         reindex(session, entry.id, True)
     _seal_left_readable(session)
@@ -66,6 +84,16 @@ def _seal_rows(session) -> None:  # noqa: ANN001
     session.execute(update(runs).where(runs.kind.in_(("transcription", "studio", "code-run"))).values(plain))
     #: Names left by notes made private or deleted for good while only the mention went.
     importlib.import_module("tessellate.entry.names_let_go").let_go(session)
+
+
+def _seal_steps(session) -> None:  # noqa: ANN001
+    import importlib
+
+    from tessellate.core import database
+
+    reminders = select(database.Reminder.__table__.c.id)
+    ids = database.private_step_reminders(session, session.connection().execute(reminders).scalars().all())
+    importlib.import_module("tessellate.entry.private_space").seal_step_reminders(session, ids)
 
 
 def _seal_names(session) -> None:  # noqa: ANN001
