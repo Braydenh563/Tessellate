@@ -7829,7 +7829,7 @@ summary > .ph-lead,
      at 36px, under a 44px floor that every `button.small` already took;
      `touch.js` walks the tabs' docks, never a dialog, so none of these had
      been measured. A menu's rows take theirs in 07-whiteboard-misc.css. */
-  :is(.modal-card, .space-dialog, #sketch-overlay, #dash-widgets-dialog, .graph-popup) button:not(.icon-only):not(.icon-button) {
+  :is(.modal-card, .space-dialog, #sketch-overlay, #dash-widgets-dialog, .graph-popup) button:not(.icon-only, .icon-button, .note-picker-row) {
     min-height: var(--target-min);
   }
   /* Their square icon buttons too (the widget picker's move and remove stood
@@ -9279,6 +9279,9 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 
 /* The list scrolls, so its rows must not shrink to fit it: a long one (the diagram's Add sheet) drew each name
    over the hint above (INBOX 1661, 2026-11-08). */
+.sheet-list > .row {
+  min-height: max(var(--row-h), var(--target-min));
+}
 .sheet-list > * {
   flex-shrink: 0;
 }

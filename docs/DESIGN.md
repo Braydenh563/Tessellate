@@ -195,7 +195,7 @@ A density rule never names a component. A size (a control's height, a target) is
 | `--control-h-body` | 36px | a control on its own in a page's body |
 | `--control-h-touch` | 40px | the drawn height under a finger |
 | `--target-min` | 28px, 44px under a finger | the least any target may be |
-| `--row-h` | 42px | a list row |
+| `--row-h`, `--row-h-2` | 42, 56px | a list row of one line, of two |
 
 **A field and a select are one drawing, and the place decides which.** In a bar, a page's head or a side panel:
 `--field-inset`, no edge, `--control-h-dense`. In a form or a Settings row: `--input-bg`, a `--control-edge`,

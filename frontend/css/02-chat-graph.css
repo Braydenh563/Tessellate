@@ -1369,12 +1369,19 @@ body.graph-fullscreen-on .sidebar-panel {
 #palette-list .rich-picker-about:not(:has(*)) {
   display: none;
 }
+#palette-list .rich-picker-row {
+  min-height: max(var(--row-h), var(--target-min));
+  padding-block: 0;
+}
 @media (max-width: 43.99rem) {
   #palette-preview {
     display: none;
   }
   #palette-list .rich-picker-about {
     display: block;
+  }
+  #palette-list .rich-picker-row {
+    min-height: var(--row-h-2);
   }
 }
 #palette-list li.palette-empty {

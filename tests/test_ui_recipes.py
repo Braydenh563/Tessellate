@@ -1267,7 +1267,9 @@ def test_a_list_row_sits_on_the_list_row_tokens() -> None:
         for selector, body in _rules(css)
         if "var(--row-h)" in body
     }
-    assert rows == set(LIST_ROWS), (
+    #: A dialog's or sheet's rows take the height alone: their lists are ruled or ungapped (DIALOG_LIST_ROWS).
+    dialog = {_leading_name(selector) for pairs in DIALOG_LIST_ROWS.values() for selector, step in pairs if step == "--row-h"}
+    assert rows - dialog == set(LIST_ROWS), (
         f"rules using --row-h: {sorted(rows)}; rows this lint knows about: "
         f"{sorted(LIST_ROWS)}: a new list row joins LIST_ROWS (DESIGN.md, the "
         "recipe index)"
@@ -3675,7 +3677,7 @@ def test_a_picker_row_never_shrinks_and_its_sources_span_the_dialog() -> None:
     rows = _css_block(".entry-pick-card > .entry-pick-list > li")
     assert "flex: none" in rows
     rich = _css_block(".entry-pick-list > .entry-pick-row")
-    assert "height: var(--pick-row-h)" in rich
+    assert "height: var(--row-h-2)" in rich
     seg = _css_block(".entry-pick-card > .picker-kinds")
     assert "align-self: stretch" in seg and "overflow-x: auto" in seg
     tab = _css_block(".entry-pick-card > .picker-kinds > button")
@@ -3692,6 +3694,30 @@ def test_a_picker_row_never_shrinks_and_its_sources_span_the_dialog() -> None:
 #: (a question and its answers, which DESIGN.md exempts): may only fall. A
 #: dialog that is not a question takes `dialogHead` (selection.js; INBOX 548).
 CONFIRM_HEAD_DIALOGS = {"dialogs.js": 1}
+
+#: Each dialog list's row and the step of the scale it stands on (L-ui-modernisation-6974).
+DIALOG_LIST_ROWS = {
+    "04-chat-dock-appearance.css": [(".manage-cat-row", "--row-h"), (".manage-suggest-row", "--row-h"), (".note-picker-row", "--row-h-2")],
+    "07-whiteboard-misc.css": [(".sheet-list > .row", "--row-h")],
+    "01-forms-settings.css": [(".shortcut-list li", "--row-h")],
+    "02-chat-graph.css": [("#palette-list .rich-picker-row", "--row-h")],
+    "utilities-lazy.css": [(".stats-overlay .cat-row", "--row-h")],
+    "inbox-lazy.css": [(".link-suggestion", "--row-h-2")],
+}
+
+
+def test_a_dialog_list_row_stands_on_the_row_scale() -> None:
+    for name, rows in DIALOG_LIST_ROWS.items():
+        css = (ROOT / "frontend" / "css" / name).read_text(encoding="utf-8")
+        for selector, step in rows:
+            body = re.search(r"^" + re.escape(selector) + r" \{([^}]*)\}", css, re.M)
+            assert body and re.search(r"min-height: (max\()?var\(" + step + r"\)", body[1]), f"{name}: {selector} is not on {step}"
+    inbox = (ROOT / "frontend" / "css" / "inbox-lazy.css").read_text(encoding="utf-8")
+    phone = inbox[inbox.index("@media (max-width: 599.98px)") :]
+    assert "min-height: calc(var(--row-h-2) + 1rem)" in phone and '"facts facts"' in phone, "a phone suggestion: reason under names and buttons"
+    #: The dialog button floor (44px, high specificity) must not undo a picker row's 56px.
+    assert ":not(.icon-only, .icon-button, .note-picker-row)" in (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+
 
 
 def test_a_script_built_dialog_opens_with_the_dialog_head() -> None:

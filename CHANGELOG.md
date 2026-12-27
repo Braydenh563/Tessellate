@@ -8,6 +8,8 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Mind maps: a topic's + and link buttons no longer lie over the neighbouring topic when zoomed out; below half zoom, a topic with no children shows its + on its open side.
+- Lists in dialogs and sheets share one row height by line count (42, 56 or 72px; categories, tags, Tidy, suggestions, note and link types, quick switcher, shortcuts, statistics, note pickers); on a phone a suggested link is 72px instead of 143.
+- Settings, Appearance on a phone: Peek, Pop out, Expand all and Reset stay on one row (checked by a test).
 - The status bar's Undo and Redo (and Ctrl+Z) take an older "Linked" or other Undo notice down with them, so it no longer stands beside "Undone".
 - A preview opened over the page (a citation's, an earlier note's) closes on Back before anything else moves, and its "Matched on" words wrap instead of being cut off on a phone.
 - Earlier notes like this one: Back after "Open note" returns to the note you were writing, a count beside Save takes you to a list below the fold (phones, touch laptops), and words such as "came" no longer match two notes.
