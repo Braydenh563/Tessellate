@@ -52,6 +52,18 @@ def test_something_beside_the_toast_is_not_in_its_way():
     assert _top([[[348, 58, 828, 207], [TITLE], [56, 390], 8]]) == [None]
 
 
+def test_what_stands_on_a_page_waiting_unseen_is_not_in_its_way():
+    """A page waits laid out until its first press (page-park.js), so its bars have boxes: on a phone's board every notice
+    stood 160px up, over the topic, clear of Chat's composer and Notes' Save row (wbphone sweep, 2026-12-27)."""
+    rect = script_file_text("toast-place.js").split("const rect = (el) => {", 1)[1].split("};", 1)[0]
+    assert '!el.closest?.(".tab-page.hidden")' in rect
+    lift = script_file_text("status.js").split("function toastLift(", 1)[1].split("\n}\n", 1)[0]
+    assert "!foot?.checkVisibility()" in lift
+    assert '!composer.closest(".tab-page.hidden")' in script_file_text("clock-panel.js")
+    assert '".tab-page:not(.hidden) .chat-dock"' in script_file_text("panel-movable.js")
+    assert "const typed = (el) => el.checkVisibility()" in script_file_text("screensaver-control.js")
+
+
 def test_the_page_toast_box_asks_for_it():
     assert 'lazyScript?.("/js/toast-place.js")' in script_file_text("status.js")
 

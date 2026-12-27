@@ -34,3 +34,11 @@ def test_scroll_row_arrow_ring_is_drawn_inside():
     """Source text: the end arrow's ring was clipped 3.6px by its scroller at 390."""
     rule = _rule(frontend_text("css/00-tokens-shell.css"), "button.scroll-row-arrow:focus-visible")
     assert "outline-offset: -2px" in rule
+
+
+def test_a_settings_page_heads_rings_are_drawn_inside():
+    """A page starts where its head sticks, so a ring outside its buttons was cut 4px at the top (gaps.js, eight pages)."""
+    css = frontend_text("css/settings-controls-lazy.css")
+    assert ".settings-section:not(.page-staying) { margin-top: 0; padding-top: 0; }" in css, "the room above is still none"
+    head = css.index(".settings-section > .settings-pane-title button:focus-visible {")
+    assert "outline-offset: -2px" in css[head : css.index("}", head)]

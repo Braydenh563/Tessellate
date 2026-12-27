@@ -887,6 +887,7 @@ function revealTab(name) {
   for (const tab of TABS) {
     $(`tab-${tab}`).classList.toggle("hidden", tab !== name);
   }
+  pageArrives.ahead.end(); //: after `hidden` went, or what was laid out would be dropped in between
   scheduleUndoBar();
   toastLift(true);
   if (name === "notes") window.initNotesSubtabHeightToken?.();
