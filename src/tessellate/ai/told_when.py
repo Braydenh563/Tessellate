@@ -38,7 +38,7 @@ _AS_VERB = tuple((lazy_compile(rf"\b(?:{said})\b", re.I), verb, tuple(search.spl
     ("(?:broke|break|split) up", "separated", "broke break split")))
 #: Doings said by more than one word. A question of one is answered by a note of any.
 _SAME = (
-    "move relocate", "get buy adopt collect receive bring", "die death dead", "leave quit resign", "start begin join", "finish complete", "sell",
+    "move relocate", "get buy adopt collect receive bring deliver", "die death dead", "leave quit resign", "start begin join", "finish complete", "sell",
     "marry wed wedding anniversary", "engage engagement propose", "divorce separate separation", "born birth", "graduate graduation", "retire retirement",
     "go fly visit travel arrive land", "see meet visit", "call phone ring text message", "break fracture", "operate operation surgery")
 #: "How long have I had ...": how it began and how it ended.
@@ -332,7 +332,7 @@ _TICKED = (frozenset(), _family("finish do"))
 
 
 #: What follows "gave me", up to the word that puts it somewhere else: "a lesson on the guitar" is a lesson.
-_GAVE = lazy_compile(r"\b(?:gave|given) (?:me|us) (?=(?P<what>(?:(?!(?:on|about|of|in|for|to|with|from|at|by|and)\b)[\w'’-]+ ?){1,5}))", re.I)
+_GAVE = lazy_compile(r"\b(?:gave|given|left) (?:me|us) (?=(?P<what>(?:(?!(?:on|about|of|in|for|to|with|from|at|by|and)\b)[\w'’-]+ ?){1,5}))", re.I)
 
 
 def _as_got(ask: Ask, sentence: str) -> str:
@@ -654,4 +654,5 @@ def answer(asks: list[Ask], notes: list[dict], now: datetime) -> tuple[str, list
     story, beside = chosen(_since_it_ended(ask, found), ask.last)
     if ask.counted and len(story) == 1 and _STATED.search(story[0].title + " " + story[0].words):
         return "", []
-    return say(story, beside, len(found) + unread - len(story) - len(beside), today, says=max(t.level for t in story) >= HALF, first=ask.began, unit=ask.unit)
+    return say(story, beside, len(found) + unread - len(story) - len(beside), today, says=max(t.level for t in story) >= HALF, first=ask.began, unit=ask.unit,
+               doubted=_NOT_DONE.search if ask.last else None)

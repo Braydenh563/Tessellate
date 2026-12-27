@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterator
+from collections.abc import Callable
 from datetime import date
 from itertools import pairwise
 from typing import NamedTuple
@@ -135,11 +136,14 @@ def _beside(found: list[Told], lead: Told, since: bool) -> list[Told]:
     return rest if len(rest) < SHOWN else [t for t in rest if t.level > NAMED or t.turn and t.day >= lead.day]
 
 
-def say(story: list[Told], beside: list[Told], more: int, today: date, *, says: bool = True, first: bool = False, unit: str = "") -> tuple[str, list[dict]]:
-    """The notes that tell of it, those beside them and how many more there are, with the rows it cites."""
+def say(story: list[Told], beside: list[Told], more: int, today: date, *, says: bool = True, first: bool = False, unit: str = "",
+        doubted: Callable[[str], object] | None = None) -> tuple[str, list[dict]]:
+    """The notes that tell of it, those beside them and how many more there are, with the rows it cites. `doubted`:
+    for "the last time", a note that only plans it ("Might see Ola") is not the one led with."""
     cited = [{"note_id": t.note["id"], "sentence": t.words, "tells": t.level == TELLS} for t in (*story, *beside)]
     if not says:
-        lead = max(story, key=lambda t: (t.on_the_day, t.day)) if not first else story[0]
+        pool = (*story, *beside) if doubted else story
+        lead = max(pool, key=lambda t: (not (doubted and doubted(t.words)), t.on_the_day, t.day)) if not first else story[0]
         beside = [t for t in (*story, *beside) if t is not lead]
         which = "earliest that comes near" if first and beside else "nearest"
         said = f"The {which} is your [n{_named(lead, today).rstrip(',')}: {_wrote(lead, today, unit)}"
