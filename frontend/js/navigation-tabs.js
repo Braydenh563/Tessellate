@@ -347,11 +347,18 @@ switchTab.sectionOnScreen = (name) => {
   return name === "library" && window.currentBoardId && shown("wb-canvas-view") && shown("library-view-whiteboard") ? `board:${window.currentBoardId}` : null;
 };
 
-//: One skeleton piece, for a page's outline (page-outline.js) and the dashboard's own grid.
-function tabSkeletonPiece(style, bars = true) {
-  const el = document.createElement("div");
+//: Every skeleton box, with the sheen that crosses it (`.skeleton-sheen`, 02-chat-graph.css).
+function skeletonBox(tag) {
+  const el = document.createElement(tag);
   el.className = "skeleton";
   el.setAttribute("aria-hidden", "true");
+  el.appendChild(document.createElement("span")).className = "skeleton-sheen";
+  return el;
+}
+
+//: One skeleton piece, for a page's outline (page-outline.js) and the dashboard's own grid.
+function tabSkeletonPiece(style, bars = true) {
+  const el = skeletonBox("div");
   Object.assign(el.style, { margin: "0", height: "auto", minHeight: "0" }, style);
   //: The title and text bars `.skeleton` draws are right on a tile or a row
   //: and wrong on a canvas, a dock or a wrapper: there they are the "line".

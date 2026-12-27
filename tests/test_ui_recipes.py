@@ -9778,7 +9778,7 @@ def test_a_wait_is_the_loading_family_and_arrives_after_a_beat():
 
 def test_no_surface_keeps_its_own_loading_motion():
     """DESIGN.md, "Loading, one family": a wait moves with the family's own keyframes (`spinner-turn`,
-    `spinner-pulse`, `progress-sweep`, `shimmer`, `ui-fade`), never a per-surface copy. The graph's reload line and
+    `spinner-pulse`, `progress-sweep`, `skeleton-sweep`, `shimmer`, `ui-fade`), never a per-surface copy. The graph's reload line and
     the OCR engine dot had their own sweep and pulse; a picture placeholder's words arrive after the same beat."""
     css = {p.name: p.read_text(encoding="utf-8") for p in (ROOT / "frontend/css").glob("*.css")}
     every = "\n".join(css.values())

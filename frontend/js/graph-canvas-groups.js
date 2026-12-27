@@ -243,4 +243,13 @@
   }
 
   Object.assign(GC, { gcDrawGroupNames, gcGroupAt, gcGroupsOn, gcInRibbon, gcNamesItself, gcOutsideRibbons, gcSeatGroups, gcSeenWhole });
+
+  //: The switch in Settings, pressed with a map made: drawn again, then framed round the names unless the person moved it.
+  function gcLooksChanged() {
+    const s = GC.gcTab;
+    if (!s?.nodes?.length) return;
+    GC.gcRequestDraw(s);
+    if (!s.userZoomed) afterFrames(() => window.graphFitWhole(), 1);
+  }
+  document.addEventListener("looks-new", gcLooksChanged);
 })();

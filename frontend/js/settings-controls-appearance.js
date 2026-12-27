@@ -182,14 +182,11 @@
     prefs.set("glass", "on");
     renderAppearance();
   }
-  //: The graph asks for it as it draws (graph-canvas-groups.js): one already made is drawn again, then framed round
-  //: the names unless the person has moved it.
+  //: The graph asks for it as it draws, and an open one hears it here (graph-canvas-groups.js).
   wire("looks-new-toggle").addEventListener("change", (e) => {
     if (e.target.checked) prefs.set("looks-new", "on");
     else prefs.remove("looks-new");
-    if (typeof gcTab === "undefined" || !gcTab.nodes?.length) return;
-    gcRequestDraw(gcTab);
-    if (!gcTab.userZoomed) afterFrames(graphFitWhole, 1);
+    document.dispatchEvent(new Event("looks-new"));
   });
   wire("glass-controls-toggle").addEventListener("change", (e) => {
     prefs.set("glass-controls", e.target.checked ? "on" : "off");
