@@ -74,6 +74,16 @@ def test_a_frame_does_not_wait_for_the_one_before_to_load() -> None:
     assert _node(script) == {"under_way": 8, "left": 4}
 
 
+def test_overlapping_waits_are_counted_once() -> None:
+    """Eight pictures waiting at once are one wait on the clock, not eight."""
+    script = (
+        _fn(SOURCE, "deskFramesWaited")
+        + "\nconst job = {}; process.stdout.write(JSON.stringify([[0, 100], [1, 101], [2, 50], [200, 230]]"
+        + ".map(([a, c]) => deskFramesWaited(job, a, c))));"
+    )
+    assert _node(script) == [100, 1, 0, 30]
+
+
 def test_custom_animation_and_transition_names_are_not_read_for_a_still_picture() -> None:
     """Windows, 2026-12-27: 48 frames in 27 s (limit 15), most of it reading 672 names an element a frame."""
     script = (
@@ -137,6 +147,7 @@ def test_a_frame_is_valid_xml_with_one_namespace() -> None:
         "const deskFramesBake = el; const document = {createElementNS: el, createElement: el};\n"
         "class XMLSerializer { serializeToString() { return '<div xmlns=\"http://www.w3.org/1999/xhtml\"></div>'; } }\n"
         "class Image { set src(v) { svg = decodeURIComponent(v); setTimeout(() => this.onload()); } }\n"
+        + _fn(SOURCE, "deskFramesWaited") + "\n"
         + _fn(SOURCE, "deskFramesShot")
         + "\ndeskFramesShot({}).catch(() => {}).then(() => console.log(JSON.stringify({times: svg.split('http://www.w3.org/1999/xhtml').length - 1})));"
     )

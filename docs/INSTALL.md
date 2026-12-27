@@ -258,7 +258,8 @@ checker (LanguageTool, about 252 MB, which also needs Java already
 installed), the speaker label models (about 34 MB), the live captions model
 (`tiny.en`, about 32 MB) and the French, German and Spanish spelling packs
 (237 to 343 KB each). Each is pinned and checked against a sha256, and
-kept in the data folder. Live captions has builds for Windows x86_64, Linux
+kept in the data folder. The Windows Setup carries Tool calling without Ollama's
+files, so ticking its box there needs no network. Live captions has builds for Windows x86_64, Linux
 x86_64 and aarch64, and macOS on Apple silicon; elsewhere its row says "Not
 for this computer" and captions use the Voice notes engine.
 

@@ -212,8 +212,16 @@ function deskFramesPose(clone, frame) {
   for (const a of clone.getAnimations({ subtree: true })) if (a.transitionProperty) a.finish();
 }
 
+//: The part of one picture's wait that no earlier one has counted: the waits overlap (`DESK_FRAMES_IN_FLIGHT`), so
+//: their plain sum was several times the time that passed.
+function deskFramesWaited(job, asked, came) {
+  const part = Math.max(0, came - Math.max(asked, job.waitedTo || 0));
+  job.waitedTo = Math.max(came, job.waitedTo || 0);
+  return part;
+}
+
 //: The posed clone as one transparent PNG (base64) of the capture box.
-async function deskFramesShot(clone, ms = []) {
+async function deskFramesShot(clone, ms = [], job = {}) {
   const { width, height } = DESK_FRAME_BOX;
   const began = performance.now();
   const baked = deskFramesBake(clone, true, null, clone.parentNode);
@@ -240,7 +248,7 @@ async function deskFramesShot(clone, ms = []) {
   ctx.scale(DESK_FRAME_SCALE, DESK_FRAME_SCALE);
   ctx.drawImage(image, 0, 0);
   const png = canvas.toDataURL("image/png").split(",")[1];
-  ms.push(Math.round(asked - began), Math.round(came - asked), Math.round(performance.now() - came));
+  ms.push(Math.round(asked - began), Math.round(deskFramesWaited(job, asked, came)), Math.round(performance.now() - came));
   return png;
 }
 
@@ -296,7 +304,7 @@ function deskFramesDraw(job) {
   try {
     deskFramesPose(job.clone, frame);
     const ms = [];
-    deskFramesShot(job.clone, ms).then((png) => {
+    deskFramesShot(job.clone, ms, job).then((png) => {
       job.drawing -= 1;
       const size = { width: DESK_FRAME_BOX.width * DESK_FRAME_SCALE, height: DESK_FRAME_BOX.height * DESK_FRAME_SCALE };
       job.results.push(JSON.stringify({ name: frame.name, png, ...size, ms }));
