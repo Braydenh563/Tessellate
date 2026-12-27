@@ -4,7 +4,7 @@ At 200 notes `/insights/patterns`, `/insights/day` and `/read` answer in 10 to
 40 ms warm, but the first call of each took 0.8 s, 1.6 s and 0.1 to 1.5 s
 (L-general-169): `inflect` built its engine on first use (1.1 s of
 import until `realise._unchecked`), and the recogniser compiles its date and window patterns on first
-use. Neither is per note, so `words` spends them behind the lock screen
+use. Neither is per note, so `warm_code` spends them behind the lock screen
 (`api/app.py` `_warm_routes`), once per process, and `warm` fills the existing
 caches of the notes with the unlock (`_warm_reads`); nothing
 new is cached per notebook. A lock
@@ -45,7 +45,7 @@ def emptied() -> bool:
 READERS: list[Callable] = []
 
 
-def words() -> None:
+def warm_code() -> None:
     """What every answer needs and no note is read for, behind the lock screen (a second run costs 40 ms): the answer's own
     modules and patterns, the plural engine, the recogniser. The first question after a start paid for them, and it
     took 4.3 s at 2,000 notes (L-chat-8503)."""
@@ -54,8 +54,10 @@ def words() -> None:
 
     turns = afterunlock.Turns()
     for module in pkgutil.iter_modules(ai.__path__):
-        if module.name.endswith("_provider"):
-            continue  # an engine loads when it is the one chosen, and an extra may not be installed
+        #: An engine loads when it is the one chosen, and an extra may not be installed. The tool model's module is asked
+        #: for the answer's voice by every turn, installed or not (`chat_service_assist._answer_voice`).
+        if module.name.endswith("_provider") and module.name != "needle_provider":
+            continue
         importlib.import_module(f"{ai.__name__}.{module.name}")
         turns.rest()
     lazyre.compile_ahead(turns.rest)
@@ -66,7 +68,7 @@ def words() -> None:
 
 
 def warm(session_factory=None) -> None:  # noqa: ANN001
-    """`words`, then what is kept of the notes: every note's promises first, which any answer asks for, and the newest
+    """`warm_code`, then what is kept of the notes: every note's promises first, which any answer asks for, and the newest
     notes' facts in `factgraph`'s cache (built once per note revision, about 3 ms a note, so a cold
     `/insights/patterns` at 200 notes took 0.7 s). A failure leaves the first request to pay as before."""
     if _DONE["ran"] and not emptied():
@@ -74,7 +76,7 @@ def warm(session_factory=None) -> None:  # noqa: ANN001
     with afterunlock.turn():
         _DONE.update(ran=True, at=text_memo.times_forgotten())
         try:
-            words()
+            warm_code()
             if session_factory is not None:
                 from tessellate.ai import factgraph, insights, kept_numbers_store, promises
                 from tessellate.core import read_scope
