@@ -204,7 +204,7 @@ class _Reply:
         if grounding := _grounding(of("grounding")):
             yield grounding
         if used := onebox.merged([str(e.get("used")) for e in of("source")]):
-            yield onebox.event(used)
+            yield onebox.event(used, "" if any(e.get("label") == "" for e in of("source")) else None)
         if whys := [line for e in of("why") for line in e.get("lines") or []]:
             yield {"type": "why", "lines": [{"at": 0, "text": f"Read the message as {self.count} asks, answered one by one."}, *whys]}
         yield {"type": "done"}

@@ -25,7 +25,7 @@ from tessellate.repo import conversations as conversations_repo
 from tessellate.repo import uploads as uploads_repo
 from tessellate.core.deps import get_session
 from tessellate.ai import consent_store, forms, presets
-from tessellate.api.onebox import LABELS
+from tessellate.api.onebox import label_for
 from tessellate.entry.schemas import TurnFrame
 from tessellate.ai.grounding import composed_support, support as grounding_support
 from tessellate.entry.manager import log_action
@@ -472,7 +472,7 @@ def _by_field(turn: TurnBody) -> dict:
     #: What it drew on (L-general-3110), in the app's own words for it, so a reopened chat says it and follows on from it.
     source = turn.by.get("source")
     used = source.get("used") if isinstance(source, dict) else None
-    return {"by": {**by, "source": {"used": used, "label": LABELS[used]}} if used in USED else by}
+    return {"by": {**by, "source": {"used": used, "label": label_for(used, source.get("label"))}} if used in USED else by}
 
 
 def _turn_messages(turn: TurnBody) -> list[dict]:

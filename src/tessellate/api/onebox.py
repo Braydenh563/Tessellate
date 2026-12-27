@@ -18,7 +18,7 @@ import json
 from collections.abc import Callable, Iterator
 from dataclasses import replace
 
-from tessellate.ai import acts, app_howto, capability, help_chat, intent, question_source, setting_asks
+from tessellate.ai import acts, app_howto, capability, general_ask, help_chat, intent, question_source, setting_asks
 from tessellate.ai.question_source import APP, BOTH, NEITHER, NOTES
 from tessellate.api import chat_general, chat_held
 from tessellate.api.chat_meta import meta_event
@@ -44,8 +44,13 @@ def merged(used: list[str]) -> str:
     return next((one for one in (NOTES, APP, NEITHER) if one in drew), "")
 
 
-def event(used: str) -> dict:
-    return {"type": "source", "used": used, "label": LABELS[used]}
+def label_for(used: str, said: object = None) -> str:
+    """The chip's words. `said` is the label of an earlier event: "" there means the answer's own line has said it."""
+    return "" if said == "" and used == NEITHER else LABELS[used]
+
+
+def event(used: str, label: str | None = None) -> dict:
+    return {"type": "source", "used": used, "label": label_for(used, label)}
 
 
 # --- Chat, Ask and the popup agent ---------------------------------------------
@@ -193,15 +198,27 @@ class _Seen:
         self.req = req
         self.kinds: set[str] = set()
         self.cited = self.offered = False
+        self.text = ""
 
     def see(self, said: dict) -> None:
         self.kinds.add(str(said.get("type")))
         if said.get("type") == "grounding" and said.get("sentences"):
             self.cited = True
+        if said.get("type") == "answer":
+            self.text += str(said.get("delta") or "")
+        elif said.get("type") == "answer_final":
+            self.text = str(said.get("text") or "")
+
+    @property
+    def marked(self) -> bool:
+        """The answer says itself that no note is behind it, so a label that says so too is the same words twice."""
+        return not self.cited and self.text.rstrip().endswith(general_ask.NONE_USED)
 
     def used(self) -> str:
         if self.cited:
             return BOTH if APP in self.req.drew else NOTES
+        if self.marked:
+            return NEITHER
         if self.req.drew:
             return merged(sorted(self.req.drew))
         choice = self.req.choice
@@ -252,7 +269,7 @@ def _labelled(req: _StreamRequest, said: Iterator[str]) -> Iterator[str]:
             if ask := seen.other():
                 yield _line({"type": "offer", "offer": {"kind": "ask", "label": "", "asks": [ask]}})
             if used := seen.used():
-                yield _line(event(used))
+                yield _line(event(used, "" if seen.marked else None))
         yield line
 
 

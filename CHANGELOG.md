@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat, Ask and the Guide: something anyone could teach ("explain recursion", "teach me the quadratic equation", "what is an import tax") is no longer read as a question about your notes or the app's help: 25 of 40 were in Chat, 3 now. A note you have on it is still looked in first, and "explain agent mode" gets the help.
+- Chat and Ask: an answer from general knowledge says so once, in its last line, not again in a label beside the model's name.
+- Chat and Ask: the box, its help and the no-model line say you can ask about your notes, the app or anything else.
+- Dashboard: the day's digest no longer stops with an error when it is drawn again a little later.
 - Chat and Agent: a true answer said another way ("30k" for £30,000, "you have two" for two names in a note, a sum, an age, "at three in the afternoon") is no longer thrown away with "no notes matched". One that is partly in your notes stays, with a line naming what they do not say; one made up beside a note on the subject is replaced by what the note says, in Agent too.
 - Chat and Agent: while an answer about you is written, a date, figure or name none of your notes holds waits until it is checked, so pressing Stop never leaves a made-up one on the page; the answer to "when is the next one" is no longer the day of the last one, and a sign-off is taken out whole.
 - Chat: "when is the next boiler service" is no longer answered with the date of the last one: it says your notes give no next date, and shows what they do say.

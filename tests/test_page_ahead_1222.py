@@ -8,6 +8,8 @@ server answering in 300 to 1,500 ms the dashboard's reads were asked for one aft
 
 from __future__ import annotations
 
+import re
+
 import json
 import shutil
 import subprocess
@@ -113,6 +115,12 @@ def test_the_start_waits_for_the_whole_page_and_what_can_wait_comes_after_it():
     late = frontend_text("js/dashboard-activity.js").split("startAppBeforeRecover.apply", 1)[1].split("app-started", 1)[0]
     assert late.index("pageArrives.after(") < late.index("streamAgentLogs()") < late.index("/recordings/recover")
     assert "pageArrives.after(() => renderDayDigest(box, quietBox, true));" in frontend_text("js/dash-day.js")
+
+
+def test_a_digest_drawn_again_is_given_both_its_boxes():
+    """The later try passed `true` where the quiet box goes, so the day's quiet lines threw instead of being drawn."""
+    calls = re.findall(r"renderDayDigest\(([^()]*)\)", frontend_text("js/dash-day.js"))
+    assert len(calls) == 4 and all(re.match(r"\w+, quietBox\b", call) for call in calls), calls
 
 
 def test_the_dashboards_outline_is_its_own_last_shape_under_its_real_head():

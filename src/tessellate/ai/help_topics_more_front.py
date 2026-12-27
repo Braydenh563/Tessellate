@@ -224,9 +224,10 @@ FRONT_TOPICS: list[dict] = [
         "body": (
             "Atlas is the assistant inside Tessellate.\n"
             "## What it does\n- It answers from your notes with citations, files new notes and sets reminders.\n"
+            "- With a model it answers general questions too, and says when no note is behind an answer.\n"
             "- It finds, tags, moves and links notes, and opens the part of the app you name.\n"
             "- A change that cannot be taken back waits for your Confirm.\n"
-            "- With no model connected it answers from your notes by itself.\n"
+            "- With no model connected it answers from your notes and this help by itself.\n"
             "## Where to find it\n- Ask lives in Notes, Chat has its own tab, and {keys:askAgent} opens it over any tab.\n"
             "- There its paperclip, a drop or a paste adds files as chips, saved only when you send.\n"
             "- An empty Chat greets you with what is due today or your newest note.\n"

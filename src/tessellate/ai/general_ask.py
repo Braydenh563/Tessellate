@@ -30,6 +30,8 @@ A_GUESS = "None of your notes say this. It is general knowledge from the model, 
 NOT_SAID = "Your notes don't say this, so check it before you rely on it."
 #: Every line the app itself puts under a model's answer to say where it is from.
 MARKS = (NOT_FROM_NOTES, WRITTEN, PARTLY, A_GUESS)
+#: The ones that say no note is behind the answer at all.
+NONE_USED = (NOT_FROM_NOTES, WRITTEN, A_GUESS)
 #: Ends a question the person sent on to the model after their notes had no answer: the one press From your notes
 #: offers (`offered`), read back here (`sent_on`), and typed by hand just as well.
 FROM_KNOWLEDGE = "from general knowledge"

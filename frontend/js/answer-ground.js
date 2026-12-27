@@ -317,8 +317,10 @@
     await ensureModule("replyKit");
     const { replyBylineFacts, replyFrom } = window.ReplyKit;
     $("ai-answer").classList.toggle("answer-composed", !!meta?.composed && source.used !== "app");
-    if (meta?.answered_by) $("answered-by").after(replyFrom(source));
-    else setAnsweredBy(...replyBylineFacts({ composed: meta?.composed, engine: true, source }));
+    if (meta?.answered_by) {
+      //: No words when the answer's own last line says it ("general knowledge from the model, not from your notes").
+      if (source.label) $("answered-by").after(replyFrom(source));
+    } else setAnsweredBy(...replyBylineFacts({ composed: meta?.composed, engine: true, source }));
   };
 
   //: Whether every row has its number (or is a linked row, which says Linked).

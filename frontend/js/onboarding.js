@@ -110,7 +110,7 @@
     face.appendChild(atlasMark(104, "happy"));
     const say = document.createElement("p");
     say.className = "onboarding-atlas-say";
-    say.textContent = `Hi, I'm ${aiNameNow()}. Ask me about your notes.`;
+    say.textContent = `Hi, I'm ${aiNameNow()}. Ask me about your notes or this app.`;
     atlas.replaceChildren(face, say);
     $("onboarding-title").textContent = WELCOME.title;
     $("onboarding-text").textContent = WELCOME.text;
