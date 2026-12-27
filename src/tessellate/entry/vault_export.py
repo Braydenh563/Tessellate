@@ -15,7 +15,7 @@ import re
 from dataclasses import dataclass
 from typing import Callable, Iterable
 
-from tessellate.entry import manager_wiki, vault_import
+from tessellate.entry import manager, manager_wiki, vault_import
 from tessellate.entry.manager_text import WIKI_LINK
 from tessellate.search.plain_line import plain_line
 
@@ -29,7 +29,6 @@ _DROP = re.compile(r'[*?"<>#^\[\]\x00-\x1f\x7f]+')
 _DEVICE = re.compile(r"(?:con|prn|aux|nul|com\d|lpt\d)(?:\..*)?", re.IGNORECASE)
 _ADDRESS = re.compile(r"https?://\S+")
 MOST = 80
-PRIVATE = "Private note"
 #: Binned notes, never silently dropped.
 BIN_FOLDER = "_recycle-bin"
 _CODE = re.compile(r"(```.*?(?:```|\Z)|~~~.*?(?:~~~|\Z)|`[^`\n]+`)", re.DOTALL)
@@ -68,7 +67,7 @@ class Names:
 
 def note_name(names: Names, words: str, folder: str = "", *, private: bool = False) -> str:
     """A name shows with the vault locked, so a private note's says nothing of it."""
-    return names.give(PRIVATE if private else words, folder)
+    return names.give(manager.PRIVATE_LABEL if private else words, folder)
 
 
 def folder_path(category: str | None) -> str:

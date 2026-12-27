@@ -101,7 +101,7 @@
         name: "import-preview",
         onClose: () => answer(null),
         build: (card, close) => {
-          card.classList.add("import-report-card");
+          card.classList.add("import-report-card", "import-preview-card");
           const summary = document.createElement("p");
           summary.className = "import-report-counts";
           summary.setAttribute("aria-live", "polite");
