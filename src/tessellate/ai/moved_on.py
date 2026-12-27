@@ -25,7 +25,6 @@ from sqlalchemy.orm import Session
 from tessellate.ai import cite_marks, realise, study, supersede
 from tessellate.ai.recognise_units import rated_sums
 from tessellate.core import config, text_memo
-from tessellate.core.calendar_words import day_said
 from tessellate.core.database import note_commit, notes_written_since
 from tessellate.core.sentence_end import LINE_MARK, SENTENCE_GAP
 from tessellate.repo import promises as rows

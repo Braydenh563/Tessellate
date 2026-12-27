@@ -57,6 +57,29 @@ def test_people_alone_do_not_join_what_may_be_something_else(ask, notes):
     assert "does not name it" not in said, said
 
 
+@pytest.mark.parametrize("other", [
+    "Met Priya and Sam about the newsletter. Launch is 3 March.",
+    "met Priya and Sam regarding newsletter. Launch is 3 March.",
+    "Met Priya and Sam for the newsletter. Launch is 3 March.",
+    "Met Priya and Sam. The newsletter launch is 3 March.",
+    "Met Priya and Sam. Launch of the newsletter is 3 March.",
+    "Met Priya and Sam. newsletter: launch is 3 March.",
+])
+def test_a_note_that_names_another_topic_is_not_joined_whatever_its_case(ask, other):
+    said = ask("When does Harlow launch?", HARLOW, (9, "Met Priya and Sam. Launch is 26 January."), (2, other))
+    assert "26 January" in said and "3 March" not in said, said
+
+
+def test_another_headed_note_of_theirs_is_never_joined(ask):
+    said = ask("When does Harlow launch?", HARLOW, (9, "Met Priya and Sam. Launch is 26 January."), (2, "Newsletter catch-up\nPriya and Sam came. Launch is 3 March."))
+    assert "does not name it" not in said, said
+
+
+def test_where_the_joined_days_disagree_none_leads_in_bold(ask):
+    said = ask("When does Harlow launch?", HARLOW, (9, "Met Priya and Sam. Launch is 26 January."), (2, "Saw Priya and Sam. Launch is 3 March."))
+    assert "26 January" in said and "3 March" in said and "**" not in said, said
+
+
 def test_the_note_that_names_it_is_the_one_that_answers(ask):
     said = ask("When does Harlow launch?", HARLOW, MET, (3, "Harlow launch is 2 February, all agreed."))
     assert "2 February" in said and "does not name it" not in said, said
