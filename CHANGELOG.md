@@ -13,6 +13,14 @@ below). Versioning is `0.x` while the app stabilises.
 - A submenu on a narrow screen stays in the window: the board's Save to the library ran 40px off a 390px phone.
 - The Guide's list of graph layouts names Map of meaning, which the picker offers.
 - Two menus that held one row are buttons: the No model connected notice has its own Hide these notices button beside Connect a model, and a link, recording or contact found in the Library has a Copy title button on its card.
+- Housekeeping and other start-up work no longer sits in the running bar after an unlock (Settings, Background jobs has it; a failure is still listed), and on a short phone Chat drops the newest-note line before the first starter (L-general-8517).
+- Guided tour: the companion step in Settings shows on a phone (it was dropped, because its setting is far down the page).
+- Connections and the map: "Mentioned, not linked" no longer lists a note or document that is already connected, linked or attached.
+- Chat and Ask: an answer about a board, or quoting a line with bold or a link in it, no longer says "Edited since this answer" on a note nobody touched.
+- Dashboard: asking for the week's unused feature no longer sends some 250 names on every visit. It asks whether one is due, and sends the names only when it is, in the request body.
+- Sidebar: Most used says "12 views" where it said "×12", and the graph's tooltip uses the same word.
+- Notifications: the bell counts each due reminder once. The "9 reminders are due" popup was filed beside their rows and counted again.
+- Reminders: a reminder for a debt or a promise that a later note says is done ("Paid Priyanka the $45 today") says so on its row, with Tick it.
 - On a phone the tour of Settings shows all its cards again; the companion's was passed over.
 - Chat: "complete all overdue reminders" asks to tick them; it was read as a thing you said you had done.
 - Chat: "I finished everything on my list" is held against the list itself again.

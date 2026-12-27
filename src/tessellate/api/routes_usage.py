@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
 from tessellate.ai import adapt, adapt_feeds, adapt_home
@@ -61,12 +61,17 @@ def restore(body: RestoreIn) -> dict:
 
 
 @router.get("/offer")
-def offer(known: list[str] = Query(default_factory=list, max_length=2000)) -> dict:
-    """The one feature to try this week, or none (`usage.weekly_offer`). A GET
-    because it only notes which name it said (names, never user data), so the
-    page asks again without a body and nothing a person made is written."""
+def offer_due() -> dict:
+    """Whether this week's offer is still to be made. Most days it is not, and the page then sends no names at all."""
     #: An offer nobody asked for: none in a quiet hour, and the week's pick is not spent.
-    return {"name": "" if adapt_feeds.quiet() else usage.weekly_offer(deps.get_config().data_dir, known)}
+    return {"due": not adapt_feeds.quiet() and usage.offer_due(deps.get_config().data_dir)}
+
+
+@router.post("/offer")
+def offer(body: KnownIn) -> dict:
+    """The one feature to try this week, or none (`usage.weekly_offer`), from the names the page offers: a body, since
+    they are a few hundred."""
+    return {"name": "" if adapt_feeds.quiet() else usage.weekly_offer(deps.get_config().data_dir, body.known)}
 
 
 @router.delete("")
