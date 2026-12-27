@@ -579,7 +579,7 @@ def create_document(
     parent_id = _parent_or_refuse(session, None, body.parent_id)
     _within_limit(body.file_type, body.content)
     title = body.title.strip() or "Untitled"
-    if body.imported and (here := document_repo.already_here(session, deps.get_config().data_dir, title, body.content)):
+    if body.imported and (here := document_repo.already_here(session, deps.get_config().data_dir, title, body.content, private_space.is_private_space)):
         return _kept(session, here)
     document = document_repo.create(
         session,
@@ -719,7 +719,7 @@ def _import_bundle(session: Session, file: UploadFile, name: str) -> dict:
     here = None
     try:
         with document_bundle.opened(data, name, session, MAX_IMPORT_BYTES, _check_saveable) as (title, content):
-            if here := document_repo.already_here(session, deps.get_config().data_dir, title, content):
+            if here := document_repo.already_here(session, deps.get_config().data_dir, title, content, private_space.is_private_space):
                 raise _AlreadyHere  # inside the block, so the pictures just stored are taken back
             document = document_repo.create(session, title=title, content=content, file_type="md")
             log_action(session, "imported", "document", document.id, private_space.audit_title(session, document))
@@ -816,7 +816,7 @@ def import_document(
 
     title = document_files.import_title(name, suffix, viewed)
     said = _said_of_import(viewed, suffix)
-    if here := document_repo.already_here(session, deps.get_config().data_dir, title, viewed.text):
+    if here := document_repo.already_here(session, deps.get_config().data_dir, title, viewed.text, private_space.is_private_space):
         return {**_kept(session, here), **said}
     document = document_repo.create(
         session,

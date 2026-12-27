@@ -34,7 +34,7 @@ from tessellate.core.database import (
     like_escape,
     utcnow,
 )
-from tessellate.entry import private_files, private_space, private_words
+from tessellate.entry import private_files, private_words
 from tessellate.repo import Invalid, NotFound
 from tessellate.repo.references import like_part
 
@@ -622,10 +622,10 @@ def _picture_bytes(data_dir: Path, content: str) -> list[object]:
     return held
 
 
-def already_here(session: Session, data_dir: Path, title: str, content: str) -> Document | None:
+def already_here(session: Session, data_dir: Path, title: str, content: str, shut: Callable[[Session, str], bool]) -> Document | None:
     """The oldest document of this space with these words: an import answers with it, no second copy (L-general-8512).
 
-    Private documents are left out: their titles and words stay behind the lock."""
+    Private documents, and those of a space `shut` says is private, are left out: their titles and words stay behind the lock."""
     text = content.strip()
     if not text:
         return None
@@ -635,7 +635,7 @@ def already_here(session: Session, data_dir: Path, title: str, content: str) -> 
         Document.title == title if pictured else func.trim(Document.content, " \t\r\n") == text,
     ).order_by(Document.id)
     for other in session.scalars(query):
-        if private_space.is_private_space(session, other.workspace_id):
+        if shut(session, other.workspace_id):
             continue
         if not pictured or (_MEDIA_ADDRESS.sub("](", other.content.strip()) == _MEDIA_ADDRESS.sub("](", text)
                             and _picture_bytes(data_dir, other.content) == _picture_bytes(data_dir, text)):

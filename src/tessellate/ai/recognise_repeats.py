@@ -168,6 +168,17 @@ def rule_words(rule: str) -> str:
     return _unit_words(parts, every, n)
 
 
+def turn_words(recurring: str, due: date) -> str:
+    """A stored repeat first due on `due`, said with its day: "every Tuesday", "every month on the 1st"; "" for one that does not repeat."""
+    if not recurring or recurring == "none":
+        return ""
+    if recurring == "weekly":
+        return f"every {due:%A}"
+    if recurring == "monthly":
+        return f"every month on the {due.day}{'th' if 10 < due.day < 14 else {1: 'st', 2: 'nd', 3: 'rd'}.get(due.day % 10, 'th')}"
+    return "every day" if recurring == "daily" else rule_words(recurring)
+
+
 def says_repeat(words: str) -> bool:
     """Whether a recurrence span says it repeats ("every", "mondays"). "Mon wed fri" does not: most likely a habit, asked once."""
     return bool(_SAYS_REPEAT.search(words.lower()))
