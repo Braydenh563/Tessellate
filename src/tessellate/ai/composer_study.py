@@ -21,7 +21,7 @@ import re
 from dataclasses import replace
 from datetime import date
 
-from tessellate.ai import composer_cards, composer_day_said, composer_frame, composer_overview, composer_rank, factgraph, filed_name, realise, recognise, study
+from tessellate.ai import composer_cards, composer_day_said, composer_frame, composer_overview, composer_rank, composer_twenty, factgraph, filed_name, realise, recognise, study
 from tessellate.ai import composer_compose as compose
 from tessellate.ai import composer_quiz_set as quiz_set
 from tessellate.ai.composer_decks import (
@@ -61,12 +61,17 @@ from tessellate.core.sentence_end import SENTENCE_END
 __all__ = ["deck_text_titled"]  # re-exported: routes_read reads it here
 
 
+def _quiz_named(question: str):  # noqa: ANN202
+    """"20 questions" is the game, "20 questions on cells" a quiz."""
+    return None if composer_twenty.played(question) else match(quiz_set.style_of(question)[0])
+
+
 def owns(question: str, history: list[dict]) -> bool:
     """Whether a Chat turn is the quiz flow's whatever answers it (CHAT_PLAN
     decision 82, L-chat-283): a quiz or flashcard ask, or a reply to a quiz
     question still running. Ahead of a count, a list and a note search: the
     owner's "quiz me" was once answered "Counted your notes"."""
-    found = match(quiz_set.style_of(question)[0])
+    found = _quiz_named(question)
     if (found is not None and found[0] in ("quiz", "flash")) or composer_cards.owns(question, history):
         return True
     last = str((history or [{}])[-1].get("answer") or "") if history else ""

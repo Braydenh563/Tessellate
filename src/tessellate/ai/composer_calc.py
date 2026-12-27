@@ -56,7 +56,7 @@ _DAYQ = lazy_compile(
     rf"{_LEAD}what(?:'s| is| was| will be| would be)? (?:the )?(?P<kind>day|date|weekday)\b(?: of the week)?"
     #: A date or day wanted, not a question that merely starts "what date(s) ...": "what dates do I have in
     #: December" asks for the notes' dates (round 3, R3-5).
-    rf"(?: is| was| will it be| would it be| will| would| is it going to be)?(?: it| that)?\s*(?:in |on )?(?!\s*(?:do|does|did|have|has|are|am|can|could|i|we|you|there)\b)(?P<rest>.+?)\W*$", re.I)
+    rf"(?: is| was| will it be| would it be| will| would| is it going to be)?(?: it| that)?\s*(?:in |on )?(?!\s*(?:do|does|did|have|has|are|am|can|could|i|we|you|there)\b)(?P<rest>.+?)(?:\s+(?:be|fall|land)(?:\s+on)?)?\W*$", re.I)
 _BETWEEN = lazy_compile(rf"{_LEAD}(?:how many |how much )?(?P<unit>days|weeks|months|nights)?\s*(?:are there |is there |have i got |do i have )?(?:between|from)\s+(?P<a>.+?)\s+(?:and|to|until|till)\s+(?P<b>.+?)\W*$", re.I)
 _COUNTDOWN = lazy_compile(
     rf"{_LEAD}(?:how (?:many|much) (?P<u>days|weeks|months|sleeps)(?: (?:are there|is there|do i have|have i got|are left|is left|left|to go|remain|remaining))?|how long|(?P<u2>days|weeks|months|sleeps)(?: left| to go)?)"

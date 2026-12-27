@@ -436,7 +436,6 @@ _RATHER = re.compile(r"^(?:so )?(?:would|wud) (?:you|u) rather (?P<a>.{3,80}?),?
 _WHY_THAT = ("you only have to get used to it once.", "it makes the better story afterwards.", "I can see exactly what I'd be dealing with.", "the other one sounds like it gets worse the longer it goes on.")
 _ODD = ("Wombats leave cube shaped droppings, and stack them to mark their patch.", "A group of flamingos is called a flamboyance, and frankly they earned it.", "Sharks are older than trees. Somewhere, a shark is very smug about this.",
         "Honey found in old tombs was still good to eat, which is more than can be said for my sandwiches.", "I have decided that Tuesday is the colour of a slightly damp envelope.")
-_A_CLUE_GAME = ("I have hands but cannot clap, and a face that never smiles.", "I get wetter the more I dry.", "I have keys but open no doors, and space but no room.", "I have a neck but no head, and wear a cap indoors.")
 
 
 def _rather(found: re.Match) -> tuple[str, str]:
@@ -447,7 +446,7 @@ def _rather(found: re.Match) -> tuple[str, str]:
 
 
 def _game_asked(request: Request, low: str) -> str | None:
-    """A daft choice, something odd, or a guessing game: played, not asked about."""
+    """A daft choice, or something odd: played, not asked about."""
     if re.fullmatch(r"(?:can we |let'?s |shall we |i want to )?play (?:a game of )?would you rather(?: with me)?", low):
         return "Gladly. Would you rather always be ten minutes early, or always be exactly on time but never remember how you got there? You first, then ask me one."
     if found := _RATHER.match(request.raw.lower().strip(" ?.!")):
@@ -455,10 +454,6 @@ def _game_asked(request: Request, low: str) -> str | None:
         return f"I'd go with this: {picked}, because {choose(request, _WHY_THAT, 'why')} Which would you pick, and why?"
     if re.fullmatch(r"(?:say|tell me) (?:something|anything) (?:really |a bit )?(?:weird|random|strange|odd|silly)(?: please)?", low):
         return choose(request, _ODD, "odd")
-    if re.search(r"\b(?:20|twenty) questions\b", low):
-        if re.search(r"\bi(?:'ve| have|ve)? (?:already )?(?:thought of|got) (?:something|one)\b", low):
-            return "Good, keep it in your head. First question: is it alive, or was it ever alive?"
-        return f"You're on, in one round: I can't keep a secret across many messages, so here is your first clue. {choose(request, _A_CLUE_GAME, 'clue')} What am I?"
     return None
 
 

@@ -35,6 +35,7 @@ from tessellate.ai import (
     composer_teach,
     composer_told,
     composer_told_sums,
+    composer_twenty,
     composer_weighed,
     personal,
     question_noise,
@@ -646,6 +647,8 @@ def answer(question: str, today: datetime.date, seed: str = "") -> General | Non
     """The finished answer to a general request, or None when it is the notebook's or nothing here can do it."""
     if len(question) > _A_PASTE:
         return _of_a_paste(question, today, seed)
+    if game := composer_twenty.played(question):
+        return General(game, "game", asks=composer_twenty.REPLIES if composer_twenty.open_in(game) else [composer_twenty.NAME])
     if composer_figures_said.calculators(question) or _THEIR_DAYS.match(question) or personal.asks_the_weather(question):
         return None  # today's sky is no card's to tell (`chat_service_first._no_forecast`)
     if (told := _told_with_its_facts(question, today, seed)) is not None:
@@ -1056,6 +1059,8 @@ def unknown(question: str, seed: str = "") -> str:
 
 #: Read before a turn is routed: the ask cut from what it was told with.
 asked_of = composer_ask_apart.asked_of
+#: A "yes" to a question of the game, as the whole game so far.
+game_goes_on = composer_twenty.carried
 
 
 def stands_for(question: str, before: list[str], today: datetime.date) -> tuple[str, int]:

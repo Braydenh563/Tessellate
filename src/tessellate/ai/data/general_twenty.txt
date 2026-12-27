@@ -1,0 +1,191 @@
+# 20 questions (ai/composer_twenty.py). First a letter for each question, then each thing with the letters that are true of it.
+a: Is it an animal?
+p: Does it grow, or come from something that grows?
+f: Can you eat it or drink it?
+h: Would you find one in most homes?
+b: Is it bigger than a person?
+s: Could you hold it in one hand?
+e: Does it need electricity or a battery?
+m: Is it made mostly of metal?
+w: Would you find it in or on water?
+y: Can it fly?
+l: Does it have four legs?
+t: Do people keep it as a pet or on a farm?
+r: Does it have fur?
+g: Could it hurt you badly?
+v: Can you travel in it or on it?
+c: Can you wear it?
+o: Is it usually outdoors?
+k: Is it usually in a kitchen?
+n: Is it made to make sound or music, or known for the sound it makes?
+d: Is it round?
+u: Is it for reading, writing or drawing?
+x: Does it taste sweet?
+i: Does it have stripes or spots?
+q: Does it have wheels?
+j: Do you sit or lie on it?
+z: Does it live wild in Africa?
+2: Does it have a screen?
+3: Is it mostly green?
+4: Is it mostly red?
+5: Does it have horns, tusks or antlers?
+6: Is it made mostly of wood or paper?
+7: Is it made mostly of cloth or wool?
+8: Does it get hot when it is used?
+9: Is it yellow or orange?
+0: Would you see it in the sky?
+1: Is it a bird?
+
+a dog = a l t r n
+a cat = a l t r
+a horse = a b l t r v o
+a cow = a b l t r o n i
+a pig = a b l t o n
+a sheep = a l t r o n
+a goat = a l t r o 5
+a rabbit = a l t r s
+a hamster = a l t r s h
+a mouse = a l r s
+a chicken = a 1 t o n
+a duck = a 1 t y w o n
+a parrot = a 1 t y n 3
+an owl = a 1 y o n
+an eagle = a 1 y o 0
+a penguin = a 1 w o
+a lion = a b l r g o z n
+a tiger = a b l r g o i
+a leopard = a b l r g o z i
+an elephant = a b l g o z 5
+a giraffe = a b l r o z i
+a zebra = a b l r o z i n
+a hippo = a b l g o z w
+a rhino = a b l g o z 5 d
+a monkey = a r o z n
+a bear = a b l r g o
+a wolf = a l r g o n
+a fox = a l r o 9
+a deer = a b l r o 5
+a kangaroo = a b r o
+a snake = a g o z
+a crocodile = a b l g o z w 3
+a frog = a l s o w 3 n
+a tortoise = a l t s o d
+a fish = a w t s
+a shark = a b w g o
+a whale = a b w o n
+a dolphin = a b w o n t
+an octopus = a w o
+a crab = a w o s 4
+a bee = a y s o i n g
+a butterfly = a y s o i
+a spider = a s o h
+an ant = a s o
+an apple = p f h s k x d 4
+a banana = p f h s k x 9
+an orange = p f h s k x d 9
+a strawberry = p f s k x 4
+a grape = p f s k x d 3
+a lemon = p f s k 9
+a watermelon = p f k x d 3
+a pineapple = p f k x 9
+a tomato = p f h s k d 4
+a potato = p f h s k
+a carrot = p f h s k 9
+an onion = p f h s k d
+broccoli = p f s k 3
+bread = p f h k
+rice = p f h s k 8
+chocolate = p f h s k x
+coffee = p f h k 8
+tea = p f h k 8 3
+an egg = f h s k
+cheese = f h s k 9
+milk = f h k
+ice cream = f h k x
+a cake = f k x d
+a pizza = f k d 8 4
+water = f h k w
+a tree = p b o 3
+a rose = p s o 4
+a cactus = p o 3 g
+grass = p o 3
+a car = b v q m o g
+a bus = b v q m o g 4
+a bicycle = v q m o
+a motorbike = b v q m o g n
+a train = b v q m o g e
+a plane = b v q m y o 0 g
+a helicopter = b v m y o 0 g n
+a boat = b v w o
+a skateboard = v q o 6
+a rocket = b v m y o 0 g 8
+a hot air balloon = b v y o 0 d 7 8
+the Sun = b o d 9 0 8 g
+the Moon = b o d 0
+a star = b o 0
+a cloud = b o 0 w
+a rainbow = b o 0 i
+a mountain = b o g
+an umbrella = h o 7
+a kite = y o 0 7
+a ball = h s d o
+a knife = h s m g k
+a spoon = h s m k
+a frying pan = h m k 8 d
+a kettle = h e m k 8
+a toaster = h e m k 8 2
+a fridge = h e b m k
+a microwave = h e m k 8 2 n
+a washing machine = h e m k n d
+an oven = h e m k 8 b g
+a cup = h s k
+a plate = h k d
+a phone = h s e 2 n
+a laptop = h e 2 u
+a television = h e 2 n
+a camera = s e 2
+a radio = h e n
+a clock = h d n
+a watch = h s c d
+a lamp = h e 8
+a torch = h s e
+a fan = h e d
+a hairdryer = h s e 8 n
+a vacuum cleaner = h e n q
+a guitar = n 6
+a piano = n 6 b
+a drum = n d
+a violin = n 6 s
+a trumpet = n m
+a whistle = n s
+a book = h s u 6
+a newspaper = h u 6
+a pencil = h s u 6 9
+a pen = h s u
+a chair = h j 6
+a sofa = h j b 7
+a bed = h j b 7 6
+a table = h 6
+a door = h b 6
+a window = h
+a mirror = h d m
+a key = h s m
+a coin = h s m d
+scissors = h s m g u
+a hammer = h s m g 6
+a ladder = h b m o
+a candle = h s 8
+a toothbrush = h s
+a pillow = h j 7
+a blanket = h 7
+a towel = h 7 i
+a hat = h c 7
+a pair of shoes = h c
+a scarf = h c 7 i
+a pair of glasses = h c s
+a ring = c s m d
+a coat = h c 7 b
+socks = h c 7 s
+gloves = c 7 s
+a balloon = s d y
+a teddy bear = h r 7

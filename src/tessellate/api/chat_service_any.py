@@ -236,6 +236,8 @@ def events(req, now, seed: str = "", *, follow=None, web: bool = False, at_once:
         return app
     question, held = _with_its_day(req.session, req.body.question or req.question or "", now.date())
     general = composer_general.answer(question, now.date(), seed)
+    if general is not None and general.kind == "game":
+        return _said(general.text, general.asks)
     if general is None or general.kind == "near":  # a guess at what was meant: their notes are read first (`beside_the_point`)
         return None
     if _waits(general, question, at_once) or _elsewhere(req, general, follow, web) or _to_make(general, question, now):
@@ -381,13 +383,21 @@ def _of_their_notes(body, last: dict) -> bool:  # noqa: ANN001
     return bool(body.skill or body.note_ids or body.document_ids or (last.get("frame") or {}).get("note_ids"))
 
 
+def _whole_ask(body, turns: list[dict], today) -> tuple[str, int]:  # noqa: ANN001
+    if game := composer_general.game_goes_on(body.question or "", str(turns[-1].get("answer") or "")):
+        return game, 0
+    if _of_their_notes(body, turns[-1]):
+        return "", 0
+    return composer_general.stands_for(body.question or "", [str(t.get("question") or "") for t in turns], today)
+
+
 def carry_on(body, today, by_model: bool) -> None:  # noqa: ANN001
     """"And Italy", "another one", "more formal" after an answer that came from no note, put as the whole question it stands
     for (`ai/composer_follow_general.py`). After one from their notes it is the notebook's own follow-on (`composer_dialogue`)."""
     turns = [turn.model_dump() for turn in body.history or []]
-    if not turns or by_model and not body.composer_only or _of_their_notes(body, turns[-1]):
+    if not turns or by_model and not body.composer_only:
         return
-    whole, times = composer_general.stands_for(body.question or "", [str(t.get("question") or "") for t in turns], today)
+    whole, times = _whole_ask(body, turns, today)
     if whole:
         body.raw_question, body.question = body.raw_question or body.question, whole
         body.attempt += times  # the same ask once more is told another one

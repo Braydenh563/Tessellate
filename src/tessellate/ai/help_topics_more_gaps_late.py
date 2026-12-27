@@ -155,7 +155,7 @@ GAPS_LATE_TOPICS.append(
         "id": "ask-anything",
         "keywords": (
             "general questions", "general knowledge", "ask anything", "what can chat answer without a model", "teach me something",
-            "write an email without a model", "homework help", "questions not in my notes", "built-in reference", "chat without a model",
+            "write an email without a model", "homework help", "20 questions", "play a game", "questions not in my notes", "built-in reference", "chat without a model",
         ),
         "body": (
             "Chat answers more than your notes, with no model and nothing sent anywhere. Your notes always come first.\n"
@@ -163,6 +163,7 @@ GAPS_LATE_TOPICS.append(
             "- Words, capitals, dates, what a short form stands for, or \"3 facts about Mars\".\n"
             "## Work out\n- Equations with their steps, percentages, savings, bills to split and sums told as a story.\n"
             "- \"Quiz me on fractions\" or on capitals gives practice with the answers underneath.\n"
+            "- \"20 questions\" plays the game: you think of a thing, it asks, you press Yes, No or Not sure.\n"
             "## Write and fix\n- Emails, letters, speeches, poems, plans, packing lists and short code; gaps in [brackets] are yours to fill.\n"
             "- Paste text after a colon to shorten it, correct it, or make it polite, formal or plainer: \"make this shorter: ...\".\n"
             "## Get advice\n- \"My sink is blocked, what do I do\" or \"how do I ask for a raise\" gives steps. \"Tea or coffee\" weighs the two.\n"

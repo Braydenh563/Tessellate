@@ -233,15 +233,16 @@ def _day_told_already(text: str, found, gone: list[str]) -> bool:  # noqa: ANN00
     return any(found.text.lower() in g.lower() for g in gone)
 
 
-def _pin_weekdays(text: str, written: date, today: date, gone: list[str]) -> str:
+def _pin_weekdays(text: str, written: date, today: date, gone: list[str], *, when_asked: bool = False) -> str:
     """"Group project meeting moved to Friday", written Thursday 10
     September, is "moved to Friday 11 September": pinned to the note's own
     week, read back from its day when the sentence tells what happened
     ("handed in on Monday" is the Monday before), past tense once gone
-    (composer-1031, item 4). A note of today keeps its weekday as said."""
+    (composer-1031, item 4). A note of today keeps its weekday as said,
+    unless its day is what was asked."""
     #: "My uni days are Tuesday and Thursday": two weekdays are a schedule,
     #: every week's, never one week's days.
-    if written == today or len(re.findall(r"\b(?:mon|tues|wednes|thurs|fri|satur|sun)days?\b", text, re.I)) > 1 or recogniser.recurring_schedule(text):
+    if written == today and not when_asked or len(re.findall(r"\b(?:mon|tues|wednes|thurs|fri|satur|sun)days?\b", text, re.I)) > 1 or recogniser.recurring_schedule(text):
         return text
     tense = "past" if recognise_questions.told_as_past(text) else None
     for found in reversed(_spans(text, written, tense)):

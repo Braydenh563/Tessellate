@@ -712,6 +712,8 @@ def _from_source(view, fact: str, today: date) -> str:  # noqa: ANN001
         #: The citation mark says which note (INBOX 1483: "chill :D,¹ from
         #: one of your notes" read as a tail on the person's own words).
         return f"{fact}."
+    if _WHEN_ASK.get() and view.written == today:
+        fact = _pin_weekdays(fact, today, today, [], when_asked=True)
     #: Not again when the fact already says the day it was written.
     when = _when_tail(view, fact, today)
     #: A fact that already names the note is not "from" it again (audit 1031 C36).

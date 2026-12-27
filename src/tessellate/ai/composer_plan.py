@@ -747,7 +747,7 @@ def _until(ctx: Ctx, subject: str) -> Reply | None:
     named = composer_casing.own_casing(subject.strip(), [ev.shown or "", ev.title, ev.text])
     lead = event_fit.does_it(named, days, _days_away(days), _long(ev.day), ctx.asked or ctx.question) or pick(ctx.seed, "until", (
         f"{compose.sentence_case(named)} is {_days_away(days)} away, on {_long(ev.day)}." if days > 1 else f"{compose.sentence_case(named)} is {_days_away(days)}, {_long(ev.day)}.",
-        f"{_long(ev.day)} is when it falls, which is {_days_away(days)} from today." if days > 1 else f"That falls {_days_away(days)}: {_long(ev.day)}.",
+        f"It falls on {_long(ev.day)}, {_days_away(days)} from today." if days > 1 else f"That falls {_days_away(days)}: {_long(ev.day)}.",
     ))
     other = event_fit.also([e for e in found if wanted <= _stems(e.text)], ev, wanted)
     also = f"\n\nAlso dated: “{other.text}”, {_long(other.day)}." if other else ""
