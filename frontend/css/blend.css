@@ -348,56 +348,214 @@
 
 }
 /* More, and the keys. */
+/* === One kind of menu =========================================================================
+   Whatever opens it, a menu is this list: its corners sit round its rows', a picture leads in grey, the words are ink at
+   one weight, and what is chosen says so with a tick at the far edge. Nothing in it is coloured but what destroys. */
 :root[data-design="blend"] .blend-more-menu {
   position: fixed;
   width: max-content;
   min-width: 13rem;
   max-width: 20rem;
   margin: 0;
-  padding: 0.4rem;
-  background: var(--modal-bg);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  box-shadow: 0 16px 40px rgb(0 0 0 / 0.3);
   color: var(--ink);
 }
-:root[data-design="blend"] .blend-more-menu > button {
+@media (min-width: 600px) {
+  :root[data-design="blend"] .blend-more-menu:not(#glide),
+  :root[data-design="blend"] .action-menu:not(#glide),
+  :root[data-design="blend"] .doc-dock-menu-list:not(#glide),
+  :root[data-design="blend"] .select-menu:not(#glide),
+  :root[data-design="blend"] .nav-history-menu:not(#glide),
+  :root[data-design="blend"] .chat-dock-more-panel:not(#glide) {
+    padding: 0.375rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 12px 32px rgb(0 0 0 / 0.16);
+  }
+  :root[data-design="blend"] .blend-more-menu {
+    background: var(--modal-bg);
+  }
+}
+:root[data-design="blend"] .blend-more-menu > button:not(#glide),
+:root[data-design="blend"] .action-menu .menu-item:not(#glide),
+:root[data-design="blend"] .doc-dock-menu-list .doc-dock-menu-item:not(#glide),
+:root[data-design="blend"] .select-menu .select-option:not(#glide),
+:root[data-design="blend"] .chat-dock-more-panel > button.ghost:not(#glide) {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 0.7rem;
+  gap: 0.75rem;
   width: 100%;
   min-height: max(var(--control-h-rail), var(--target-min));
   margin: 0;
-  padding: 0 0.6rem;
+  padding: 0.25rem 0.625rem;
   background: none;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: 7px;
   box-shadow: none;
   color: var(--ink);
   font-size: var(--text-base);
   font-weight: 400;
+  line-height: 1.3;
   text-align: left;
 }
-:root[data-design="blend"] .blend-more-menu > button:hover {
-  background: color-mix(in srgb, var(--ink) 9%, transparent);
+:root[data-design="blend"] .blend-more-menu > button:hover:not(#glide),
+:root[data-design="blend"] .action-menu .menu-item:hover:not(#glide),
+:root[data-design="blend"] .doc-dock-menu-list .doc-dock-menu-item:hover:not(#glide),
+:root[data-design="blend"] .select-menu .select-option:hover:not(#glide),
+:root[data-design="blend"] .chat-dock-more-panel > button.ghost:hover:not(#glide),
+:root[data-design="blend"] .blend-more-menu > button:focus-visible:not(#glide),
+:root[data-design="blend"] .action-menu .menu-item:focus-visible:not(#glide),
+:root[data-design="blend"] .doc-dock-menu-list .doc-dock-menu-item:focus-visible:not(#glide),
+:root[data-design="blend"] .select-menu .select-option:focus-visible:not(#glide),
+:root[data-design="blend"] .chat-dock-more-panel > button.ghost:focus-visible:not(#glide) {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+:root[data-design="blend"] .blend-more-menu > button > i:not(#glide),
+:root[data-design="blend"] .action-menu .menu-item > i:not(#glide),
+:root[data-design="blend"] .doc-dock-menu-list .doc-dock-menu-item > i:not(#glide),
+:root[data-design="blend"] .chat-dock-more-panel > button.ghost > i:not(#glide) {
+  flex: none;
+  margin: 0;
+  font-size: 1.125rem;
+  color: var(--muted);
+}
+:root[data-design="blend"] .blend-more-menu > button[aria-checked="true"]:not(#glide),
+:root[data-design="blend"] .action-menu .menu-item[aria-pressed="true"]:not(#glide),
+:root[data-design="blend"] .action-menu .menu-item[aria-current="true"]:not(#glide),
+:root[data-design="blend"] .action-menu .menu-item[aria-checked="true"]:not(#glide),
+:root[data-design="blend"] .doc-dock-menu-list .doc-dock-menu-item[aria-pressed="true"]:not(#glide),
+:root[data-design="blend"] .doc-dock-menu-list .doc-dock-menu-item.active:not(#glide),
+:root[data-design="blend"] .doc-dock-menu-list .doc-dock-menu-item.is-on:not(#glide),
+:root[data-design="blend"] .select-menu .select-option.is-chosen:not(#glide),
+:root[data-design="blend"] .chat-dock-more-panel > button.ghost[aria-pressed="true"]:not(#glide) {
+  background: none;
+  color: var(--ink);
+  font-weight: 600;
+}
+:root[data-design="blend"] .blend-more-menu > button[aria-checked="true"]:hover:not(#glide),
+:root[data-design="blend"] .action-menu .menu-item[aria-pressed="true"]:hover:not(#glide),
+:root[data-design="blend"] .action-menu .menu-item[aria-current="true"]:hover:not(#glide),
+:root[data-design="blend"] .action-menu .menu-item[aria-checked="true"]:hover:not(#glide),
+:root[data-design="blend"] .doc-dock-menu-list .doc-dock-menu-item[aria-pressed="true"]:hover:not(#glide),
+:root[data-design="blend"] .doc-dock-menu-list .doc-dock-menu-item.active:hover:not(#glide),
+:root[data-design="blend"] .doc-dock-menu-list .doc-dock-menu-item.is-on:hover:not(#glide),
+:root[data-design="blend"] .select-menu .select-option.is-chosen:hover:not(#glide),
+:root[data-design="blend"] .chat-dock-more-panel > button.ghost[aria-pressed="true"]:hover:not(#glide) {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+:root[data-design="blend"] .blend-more-menu > button[aria-checked="true"]::after,
+:root[data-design="blend"] .action-menu .menu-item[aria-pressed="true"]::after,
+:root[data-design="blend"] .action-menu .menu-item[aria-current="true"]::after,
+:root[data-design="blend"] .action-menu .menu-item[aria-checked="true"]::after,
+:root[data-design="blend"] .doc-dock-menu-list .doc-dock-menu-item[aria-pressed="true"]::after,
+:root[data-design="blend"] .doc-dock-menu-list .doc-dock-menu-item.active::after,
+:root[data-design="blend"] .doc-dock-menu-list .doc-dock-menu-item.is-on::after,
+:root[data-design="blend"] .select-menu .select-option.is-chosen::after,
+:root[data-design="blend"] .chat-dock-more-panel > button.ghost[aria-pressed="true"]::after {
+  content: "\e182";
+  position: static;
+  flex: none;
+  width: auto;
+  height: auto;
+  margin-left: auto;
+  padding-left: 0.75rem;
+  background: none;
+  color: var(--ink);
+  font: 400 1rem/1 "Phosphor";
+}
+/* A tick asked for as a picture is the same tick, at the same edge. */
+:root[data-design="blend"] .blend-more-menu > button > i.ph-check:not(#glide) {
+  order: 2;
+  margin-left: auto;
+  padding-left: 0.75rem;
+  font-size: 1rem;
+  color: var(--ink);
+}
+:root[data-design="blend"] .blend-more-menu > button:has(> .ph-check) {
+  font-weight: 600;
 }
 :root[data-design="blend"] .blend-more-menu > button[aria-disabled="true"] {
   opacity: 0.45;
 }
-:root[data-design="blend"] .blend-more-menu i {
-  font-size: 1.15rem;
-  color: var(--muted);
+:root[data-design="blend"] .action-menu .menu-item.menu-danger:not(#glide),
+:root[data-design="blend"] .doc-dock-menu-list .doc-dock-menu-item.menu-danger:not(#glide),
+:root[data-design="blend"] .action-menu .menu-item.menu-danger > i:not(#glide),
+:root[data-design="blend"] .doc-dock-menu-list .doc-dock-menu-item.menu-danger > i:not(#glide) {
+  color: var(--error);
 }
-/* A choice not chosen keeps the place of its tick. */
-:root[data-design="blend"] .blend-more-menu .ph-none {
-  width: 1em;
-}
-:root[data-design="blend"] .blend-more-menu hr {
-  margin: 0.35rem 0.6rem;
+:root[data-design="blend"] .blend-more-menu > hr:not(#glide),
+:root[data-design="blend"] .action-menu > .menu-sep:not(#glide),
+:root[data-design="blend"] .doc-dock-menu-list > .dock-menu-sep:not(#glide) {
+  height: 0;
+  margin: 0.375rem 0.625rem;
+  background: none;
   border: 0;
   border-top: 1px solid var(--line);
 }
+:root[data-design="blend"] .action-menu > .menu-heading:not(#glide),
+:root[data-design="blend"] .doc-dock-menu-list .dock-menu-label:not(#glide) {
+  padding: 0.5rem 0.625rem 0.25rem;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+/* The button that opened it stays pressed, in ink; a count beside a row is a number, not a badge. */
+:root[data-design="blend"] :where(button, summary).icon-only[aria-expanded="true"]:not(#glide),
+:root[data-design="blend"] details[open] > .doc-dock-menu-btn.icon-only:not(#glide) {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--ink);
+}
+:root[data-design="blend"] .doc-dock-menu-list .doc-dock-menu-item > .tab-badge:not(#glide) {
+  min-width: 0;
+  margin-left: auto;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+@media (min-width: 600px) {
+  :root[data-design="blend"] .doc-dock-menu-list:not(#glide) {
+    gap: 0;
+  }
+  /* Notes' own list opens over its column and the page, never over the rail. */
+  :root[data-design="blend"] .dock-menu-list.is-wall-menu:not(#glide) {
+    margin-left: 3.75rem;
+  }
+}
+/* On a phone every menu is one sheet, and its words start where the page's do. */
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] .action-menu-card:not(#glide) {
+    padding-inline: 1.25rem;
+    border-radius: 16px 16px 0 0;
+  }
+  :root[data-design="blend"] .blend-more-menu > button:not(#glide),
+  :root[data-design="blend"] .action-menu-card .menu-item:not(#glide) {
+    min-height: calc(var(--control-h-touch) + 0.25rem);
+    padding-inline: 0;
+  }
+  :root[data-design="blend"] .blend-more-menu > hr:not(#glide),
+  :root[data-design="blend"] .action-menu-card .menu-sep:not(#glide),
+  :root[data-design="blend"] .action-menu-card .menu-heading:not(#glide) {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  :root[data-design="blend"] .action-menu-card > .sheet-head:not(#glide) {
+    margin: 0;
+    padding: 0.5rem 0;
+    border: 0;
+  }
+  :root[data-design="blend"] .action-menu-card > .sheet-head > .sheet-title:not(#glide) {
+    margin: 0;
+    font-size: var(--text-base);
+    font-weight: 600;
+  }
+  :root[data-design="blend"] .action-menu-card > .sheet-head > .sheet-close:not(#glide) {
+    margin-right: -0.75rem;
+  }
+}
+
 .blend-key {
   position: fixed;
   z-index: calc(var(--layer-lock) + 2);
@@ -2153,177 +2311,7 @@
   outline: 0;
 }
 
-/* === chat ============================================================================================================ */
-@media (min-width: 820px) {
-  :root[data-design="blend"] #tab-chat > .layout {
-    grid-template-columns: 17rem minmax(0, 1fr) !important;
-    gap: 0;
-    height: 100dvh;
-    margin: 0;
-    padding: 0;
-  }
-  :root[data-design="blend"] #tab-chat {
-    padding: 0;
-  }
-  :root[data-design="blend"] #chat-sidebar {
-    width: auto;
-    height: 100dvh;
-    padding: 0.75rem 0.5rem;
-    border-right: 1px solid var(--line);
-  }
-  :root[data-design="blend"] #chat-main {
-    height: 100dvh;
-    padding: 0;
-  }
-  :root[data-design="blend"] #chat-main > .chat-toolbar {
-    width: auto;
-    min-height: var(--bar);
-    margin: 0;
-    padding: 0 var(--line-end) 0 2rem;
-    border: 0;
-  }
-  :root[data-design="blend"] .chat-transcript,
-  :root[data-design="blend"] .chat-dock {
-    width: 100%;
-    max-width: 58rem;
-    margin-inline: 0;
-    padding-inline: 2rem;
-  }
-}
-/* By the room the chat has, not the window: a note opened beside it takes half. */
-:root[data-design="blend"] #chat-messages {
-  container: chat-page / inline-size;
-}
-@container chat-page (width >= 42rem) {
-  :root[data-design="blend"] #chat-messages > .msg.assistant:has(> .blend-sources) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 16rem;
-    column-gap: 2.5rem;
-  }
-  :root[data-design="blend"] .msg.assistant > :where(div),
-  :root[data-design="blend"] .msg.assistant > :where(section),
-  :root[data-design="blend"] .msg.assistant > :where(aside),
-  :root[data-design="blend"] .msg.assistant > :where(details),
-  :root[data-design="blend"] .msg.assistant > :where(p),
-  :root[data-design="blend"] .msg.assistant > :where(span),
-  :root[data-design="blend"] .msg.assistant > :where(button),
-  :root[data-design="blend"] .msg.assistant > :where(ul),
-  :root[data-design="blend"] .msg.assistant > :where(ol),
-  :root[data-design="blend"] .msg.assistant > :where(nav),
-  :root[data-design="blend"] .msg.assistant > :where(figure),
-  :root[data-design="blend"] .msg.assistant > :where(pre),
-  :root[data-design="blend"] .msg.assistant > :where(blockquote),
-  :root[data-design="blend"] .msg.assistant > :where(table) {
-    grid-column: 1;
-  }
-  :root[data-design="blend"] .msg.assistant > .blend-sources {
-    grid-column: 2;
-    grid-row: 1 / span 20;
-    align-self: start;
-    padding-top: 0.25rem;
-  }
-  /* Said beside the answer, so not said again under it. */
-  :root[data-design="blend"] .msg.assistant:has(> .blend-sources) .answer-foot-chip[data-foot="sources"] {
-    display: none;
-  }
-}
-@container chat-page (width < 42rem) {
-  :root[data-design="blend"] .blend-sources {
-    display: none;
-  }
-}
-/* One name for a chat: the question. The bar keeps the renaming and the menu, quietly. */
-:root[data-design="blend"] #chat-main .chat-title {
-  color: var(--muted);
-  font-size: var(--text-sm);
-  font-weight: 400;
-}
-:root[data-design="blend"] :where(#chat-turns):is(#chat-turns, .conv-count, .msg-user-mark),
-:root[data-design="blend"] :where(.conv-count):is(#chat-turns, .conv-count, .msg-user-mark),
-:root[data-design="blend"] :where(.msg-user-mark):is(#chat-turns, .conv-count, .msg-user-mark) {
-  display: none;
-}
-:root[data-design="blend"] #conversation-list > li {
-  margin: 0;
-  background: none;
-  border: 0;
-  border-radius: var(--radius);
-  box-shadow: none;
-}
-:root[data-design="blend"] #conversation-list > li:hover {
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
-}
-:root[data-design="blend"] #conversation-list > li:is(.active, .is-active, [aria-current="true"]) {
-  background: color-mix(in srgb, var(--ink) 11%, transparent);
-}
-:root[data-design="blend"] #conversation-list .conv-name {
-  color: var(--ink);
-  font-weight: 600;
-}
-/* What you asked is your words, set as the head of what follows; the answer is the app's, in the app's face. */
-:root[data-design="blend"] .msg.user {
-  position: relative;
-  width: 100%;
-  max-width: none;
-  margin: 1.5rem 0 0.75rem;
-  padding: 0;
-  background: none;
-  border: 0;
-  box-shadow: none;
-  color: var(--ink);
-  align-self: stretch;
-}
-:root[data-design="blend"] .msg.user:first-child {
-  margin-top: 0.25rem;
-}
-:root[data-design="blend"] .msg.user .msg-body {
-  max-width: 34rem;
-  padding: 0;
-  background: none;
-  color: var(--ink);
-  font: 600 1.375rem / 1.35 var(--own-words);
-}
-:root[data-design="blend"] .msg.user .msg-actions {
-  position: absolute;
-  inset: 0 0 auto auto;
-  margin: 0;
-  opacity: 0;
-}
-:root[data-design="blend"] .msg.user:is(:hover, :focus-within) .msg-actions {
-  opacity: 1;
-}
-@media (hover: none) {
-  :root[data-design="blend"] .msg.user .msg-actions {
-    position: static;
-    opacity: 1;
-  }
-}
-:root[data-design="blend"] .msg.assistant {
-  width: 100%;
-  max-width: none;
-  margin: 0 0 2rem;
-  padding: 0;
-  background: none;
-  border: 0;
-  box-shadow: none;
-}
-:root[data-design="blend"] .msg.assistant .bubble-answer,
-:root[data-design="blend"] .msg.assistant .agent-step {
-  padding: 0;
-  background: none;
-  border: 0;
-  box-shadow: none;
-}
-:root[data-design="blend"] .msg.assistant .bubble-answer {
-  color: var(--ink);
-  font-size: 1.0625rem;
-  line-height: 1.5;
-}
-:root[data-design="blend"] .msg-role-name {
-  color: var(--muted);
-  font-size: var(--text-sm);
-  font-weight: 400;
-}
+
 :root[data-design="blend"] .answer-model {
   padding: 0;
   background: none;
@@ -2332,11 +2320,7 @@
   color: var(--muted);
   font-size: var(--text-sm);
 }
-:root[data-design="blend"] .msg-actions .msg-action {
-  background: none;
-  border: 0;
-  box-shadow: none;
-}
+
 :root[data-design="blend"] .answer-citation-link {
   min-width: 1.25rem;
   padding: 0 0.2rem;
@@ -2350,36 +2334,7 @@
   background: var(--ink);
   color: var(--ground) !important;
 }
-:root[data-design="blend"] .blend-source {
-  width: 100%;
-  min-height: var(--target-min);
-  text-align: left;
-  background: none;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  white-space: normal;
-  font-weight: 400;
-}
-:root[data-design="blend"] .blend-source b > span {
-  display: inline;
-  color: inherit;
-  font-size: inherit;
-}
-:root[data-design="blend"] .blend-source q {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-}
-:root[data-design="blend"] .blend-source small {
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
-:root[data-design="blend"] .blend-source.is-cited b {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
+
 /* What the answer brings along from a note: your words, so your face, and no box in a box. */
 :root[data-design="blend"] .reply-panel,
 :root[data-design="blend"] .reply-item {
@@ -2403,129 +2358,9 @@
 :root[data-design="blend"] .reply-item-checks > li {
   font-size: 1rem;
 }
-:root[data-design="blend"] .answer-foot-bar,
-:root[data-design="blend"] .msg-meta {
+:root[data-design="blend"] .answer-foot-bar {
   border: 0;
   background: none;
-}
-/* The composer: one field with an edge, its choices as words under it, and no notice standing in it. */
-:root[data-design="blend"] .chat-dock {
-  display: flex;
-  flex-direction: column;
-  padding-block: 0.5rem 1rem;
-  background: none;
-  border: 0;
-  box-shadow: none;
-}
-:root[data-design="blend"] .chat-dock.ring-held {
-  outline: 0;
-}
-:root[data-design="blend"] .chat-composer {
-  align-items: center;
-  padding: 0.25rem 0.35rem;
-  background: var(--field, transparent);
-  border: 1px solid color-mix(in srgb, var(--ink) 50%, transparent);
-  border-radius: var(--radius);
-}
-:root[data-design="blend"] .chat-composer:focus-within {
-  outline: 2px solid var(--ink);
-  outline-offset: 1px;
-}
-:root[data-design="blend"] #chat-input {
-  background: none;
-  border: 0;
-  box-shadow: none;
-  outline: 0;
-  font-size: 1.0625rem;
-}
-:root[data-design="blend"] #chat-offline {
-  order: 3;
-  min-height: 0;
-  margin: 0.25rem 0 0;
-  padding: 0;
-  background: none;
-  border: 0;
-  box-shadow: none;
-  color: var(--muted);
-}
-:root[data-design="blend"] #chat-offline > i,
-:root[data-design="blend"] #chat-offline::before {
-  display: none;
-}
-:root[data-design="blend"] #chat-offline .ai-offline-text {
-  flex: 0 1 auto;
-}
-:root[data-design="blend"] #chat-offline :where(.split-button):is(.split-button, button),
-:root[data-design="blend"] #chat-offline :where(button):is(.split-button, button) {
-  background: none;
-  border: 0;
-  box-shadow: none;
-}
-:root[data-design="blend"] #chat-offline .ai-offline-connect {
-  padding: 0 0.25rem;
-  color: var(--ink);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-:root[data-design="blend"] .chat-dock-bar {
-  padding: 0.35rem 0 0;
-  border: 0;
-}
-:root[data-design="blend"] .chat-dock-controls {
-  flex-wrap: nowrap;
-}
-:root[data-design="blend"] .chat-dock-controls > .chat-tool-group {
-  flex-wrap: nowrap;
-}
-:root[data-design="blend"] .chat-dock-bar button:not(#chat-send) {
-  min-height: var(--target-min);
-  padding-inline: 0.55rem;
-  background: none;
-  border: 0;
-  border-radius: var(--radius);
-  box-shadow: none;
-  color: var(--ink);
-}
-:root[data-design="blend"] .chat-dock-bar button.ai-unavailable {
-  color: var(--muted);
-}
-:root[data-design="blend"] .chat-dock-bar button:not(#chat-send, .icon-only) > i {
-  display: none;
-}
-:root[data-design="blend"] #chat-mode-seg {
-  padding: 0;
-  background: none;
-  border: 0;
-}
-
-@media (min-width: 600px) {
-  :root[data-design="blend"] :where(#chat-main):is(#chat-main, #chat-sidebar, #tab-chat > .layout, #chat-main > .chat-toolbar),
-  :root[data-design="blend"] :where(#chat-sidebar):is(#chat-main, #chat-sidebar, #tab-chat > .layout, #chat-main > .chat-toolbar),
-  :root[data-design="blend"] :where(#tab-chat > .layout):is(#chat-main, #chat-sidebar, #tab-chat > .layout, #chat-main > .chat-toolbar),
-  :root[data-design="blend"] :where(#chat-main > .chat-toolbar):is(#chat-main, #chat-sidebar, #tab-chat > .layout, #chat-main > .chat-toolbar) {
-    border-top: 0;
-    border-radius: 0;
-  }
-  :root[data-design="blend"] #chat-main > .chat-toolbar {
-    padding-inline: calc(2rem + 7px);
-  }
-  :root[data-design="blend"] #chat-sidebar {
-    padding-inline: 0;
-  }
-  :root[data-design="blend"] #chat-sidebar > :where(div):not(#conversation-list, .sidebar-resize, .sidebar-collapse-toggle),
-  :root[data-design="blend"] #chat-sidebar > :where(button):not(#conversation-list, .sidebar-resize, .sidebar-collapse-toggle),
-  :root[data-design="blend"] #chat-sidebar > :where(ul):not(#conversation-list, .sidebar-resize, .sidebar-collapse-toggle),
-  :root[data-design="blend"] #chat-sidebar > :where(p):not(#conversation-list, .sidebar-resize, .sidebar-collapse-toggle),
-  :root[data-design="blend"] #chat-sidebar > :where(nav):not(#conversation-list, .sidebar-resize, .sidebar-collapse-toggle),
-  :root[data-design="blend"] #chat-sidebar > :where(section):not(#conversation-list, .sidebar-resize, .sidebar-collapse-toggle),
-  :root[data-design="blend"] #chat-sidebar > :where(span):not(#conversation-list, .sidebar-resize, .sidebar-collapse-toggle),
-  :root[data-design="blend"] #chat-sidebar > :where(input):not(#conversation-list, .sidebar-resize, .sidebar-collapse-toggle),
-  :root[data-design="blend"] #chat-sidebar > :where(a):not(#conversation-list, .sidebar-resize, .sidebar-collapse-toggle),
-  :root[data-design="blend"] #chat-sidebar > :where(details):not(#conversation-list, .sidebar-resize, .sidebar-collapse-toggle) {
-    margin-inline: 0.75rem;
-    width: auto;
-  }
 }
 
 /* One kind of switch: the chosen word is solid, wherever a few choices stand in a row. */
@@ -2546,56 +2381,6 @@
   background: color-mix(in srgb, var(--ink) 13%, transparent);
   color: var(--ink);
   font-weight: 600;
-}
-:root[data-design="blend"] #conversation-list > li {
-  border-radius: 0;
-  padding-inline: 0.9rem;
-}
-:root[data-design="blend"] #conversation-list .conv-name {
-  font-weight: 400;
-}
-:root[data-design="blend"] #conversation-list > li:is(.active, .is-active, [aria-current="true"]) .conv-name {
-  font-weight: 600;
-}
-:root[data-design="blend"] .conv-browse-all {
-  background: none;
-  border: 0;
-  color: var(--ink);
-}
-:root[data-design="blend"] .conv-browse-all > i:first-child {
-  display: none;
-}
-:root[data-design="blend"] #chat-messages .msg.user {
-  margin-bottom: 0;
-}
-:root[data-design="blend"] #chat-messages .msg.assistant {
-  margin-top: 0.75rem;
-}
-:root[data-design="blend"] #chat-messages .msg.assistant .answer-model {
-  padding: 0;
-  background: none;
-  border: 0;
-}
-:root[data-design="blend"] .reply-item-foot > .reply-item-kind {
-  display: none;
-}
-:root[data-design="blend"] :where(.reply-item-foot > .reply-item-open):is(.reply-item-foot > .reply-item-open, .answer-foot-chip, .chat-followups button, .chat-followup),
-:root[data-design="blend"] :where(.answer-foot-chip):is(.reply-item-foot > .reply-item-open, .answer-foot-chip, .chat-followups button, .chat-followup),
-:root[data-design="blend"] :where(.chat-followups button):is(.reply-item-foot > .reply-item-open, .answer-foot-chip, .chat-followups button, .chat-followup),
-:root[data-design="blend"] :where(.chat-followup):is(.reply-item-foot > .reply-item-open, .answer-foot-chip, .chat-followups button, .chat-followup) {
-  min-height: var(--target-min);
-  padding: 0;
-  background: none;
-  border: 0;
-  box-shadow: none;
-  color: var(--ink);
-  font-weight: 400;
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--ink) 45%, transparent);
-  text-underline-offset: 0.2em;
-}
-:root[data-design="blend"] :is(.reply-item-foot > .reply-item-open, .answer-foot-chip) > i {
-  display: none;
 }
 
 /* --- a place: its name and its own controls on the line, what to choose from in the column beside the rail --------- */
@@ -2631,7 +2416,6 @@
     padding: 0;
   }
 
-  
   
   /* Reminders: the form and the month are the column; the list is the page. */
 
@@ -2675,123 +2459,8 @@
 
 /* A view is a word at every width, never a picture to be learned. */
 
-/* A question is read whole: ten lines of it, whatever its size. */
-:root[data-design="blend"] .msg.user .msg-body.entry-clamped {
-  max-height: none;
-  padding-block: 0.25rem; /* the letters' own height, or two whole lines measure as cut */
-  -webkit-line-clamp: 10;
-  line-clamp: 10;
-}
-
-/* A new chat starts where the first question will stand: at the left of the column, on the composer. */
-:root[data-design="blend"] #chat-messages > .chat-empty {
-  align-items: flex-start;
-  flex: none;
-  justify-content: safe flex-end;
-  min-height: 100%;
-  margin: 0;
-  padding: 0 0 1.5rem;
-  text-align: left;
-}
-:root[data-design="blend"] .chat-empty :where(#chat-empty-emblem):is(#chat-empty-emblem, .chat-empty-line),
-:root[data-design="blend"] .chat-empty :where(.chat-empty-line):is(#chat-empty-emblem, .chat-empty-line) {
-  display: none;
-}
-:root[data-design="blend"] .chat-empty:not(.chat-empty-private) > .empty-title {
-  margin: 0 0 0.75rem;
-  font: 500 2rem / 1.2 var(--own-words);
-  letter-spacing: -0.015em;
-}
-:root[data-design="blend"] .chat-empty #chat-suggest {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0;
-  width: min(100%, 38rem);
-  margin: 0;
-}
-:root[data-design="blend"] .chat-empty #chat-suggest > .chip {
-  min-height: var(--control-h-row);
-  padding: 0.35rem 0;
-  background: none;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  box-shadow: none;
-  color: var(--ink);
-  font-size: var(--text-body);
-  font-weight: 400;
-}
-:root[data-design="blend"] .chat-empty #chat-suggest > .chip:hover {
-  background: none;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-:root[data-design="blend"] .chat-empty button:is(.place-link, .ghost) {
-  padding-inline: 0;
-  background: none;
-  border: 0;
-  color: var(--ink);
-}
-:root[data-design="blend"] .chat-empty.has-starts > :where(#chat-suggest):is(#chat-suggest, .chat-empty-fact),
-:root[data-design="blend"] .chat-empty.has-starts > :where(.chat-empty-fact):is(#chat-suggest, .chat-empty-fact) {
-  display: none;
-}
-:root[data-design="blend"] .blend-starts {
-  width: min(100%, 40rem);
-  border-bottom: 1px solid var(--line);
-}
-:root[data-design="blend"] .blend-starts > button {
-  display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr);
-  align-items: center;
-  gap: 1rem;
-  width: 100%;
-  min-height: var(--control-h-touch);
-  padding: 0;
-  background: none;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  box-shadow: none;
-  color: var(--ink);
-  font-size: var(--text-body);
-  font-weight: 400;
-  text-align: left;
-}
-:root[data-design="blend"] .blend-starts b {
-  font-size: var(--text-base);
-}
-:root[data-design="blend"] .blend-starts .has-subject b {
-  color: var(--subject-ink);
-}
-:root[data-design="blend"] .blend-starts span {
-  overflow: hidden;
-  font-family: var(--own-words);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-:root[data-design="blend"] .blend-starts > button:hover span {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-@media (max-height: 700px) {
-  :root[data-design="blend"] .blend-starts > button:nth-child(n + 6) {
-    display: none;
-  }
-}
 :root[data-design="blend"] .blend-gloss.is-more {
   display: none;
-}
-@media (max-width: 599.98px) {
-  :root[data-design="blend"] .blend-starts > button {
-    grid-template-columns: 5.5rem minmax(0, 1fr);
-    gap: 0.75rem;
-    min-height: var(--control-h-row);
-  }
-  :root[data-design="blend"] .blend-starts > button:nth-child(n + 7) {
-    display: none;
-  }
 }
 
 /* One main action a page: the form's own button is the quiet one beside New reminder. */
@@ -2916,14 +2585,6 @@
   box-shadow: none !important;
 }
 /* A field in use has one line round it, not two. */
-:root[data-design="blend"] .chat-composer:focus-within {
-  border-color: var(--ink);
-  outline: 0;
-  box-shadow: 0 0 0 1px var(--ink);
-}
-:root[data-design="blend"] #chat-offline .ai-offline-connect {
-  font-weight: 400;
-}
 
 /* === every width ===================================================================================================
    Under 600 a phone: one line that names the page, one pane, the app's own bar for a thumb.
@@ -3058,15 +2719,6 @@
     scrollbar-width: none;
   }
 
-  :root[data-design="blend"] #tab-chat > .layout,
-  :root[data-design="blend"] #chat-sidebar,
-  :root[data-design="blend"] #chat-main {
-    height: calc(100dvh - var(--bar));
-  }
-  :root[data-design="blend"] #chat-main > .chat-toolbar {
-    padding-right: 1rem;
-  }
-
 }
 
 /* A page that is not wide enough for what it already knows beside it has it below. */
@@ -3087,14 +2739,7 @@
   }
 }
 @media (min-width: 600px) and (max-width: 819.98px) {
-  :root[data-design="blend"] #chat-mode-seg,
-  :root[data-design="blend"] .chat-tool-group-mode {
-    flex: none;
-  }
-  :root[data-design="blend"] .chat-dock-controls {
-    flex: 1 1 0;
-    justify-content: flex-end;
-  }
+
   :root[data-design="blend"] :is(#tab-notes, #tab-chat) > .layout {
     margin: 0;
     padding: 0;
@@ -3103,11 +2748,6 @@
     margin: 0;
     padding: 0 1rem;
     border: 0;
-  }
-  :root[data-design="blend"] #chat-main {
-    padding: 0;
-    border: 0;
-    box-shadow: none;
   }
 
 }
@@ -3130,17 +2770,8 @@
   }
   /* The line says where you are; the page does not say it again. */
 
-  :root[data-design="blend"] #chat-offline.ai-offline-note {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  :root[data-design="blend"] #chat-offline > .split-button {
-    grid-area: 2 / 1;
-    justify-self: start;
-  }
-  :root[data-design="blend"] #chat-offline > .icon-only {
-    grid-area: 1 / 2;
-  }
   
+
   /* The mark is the way to your spaces here too. */
   :root[data-design="blend"] .space-switcher-btn > .ph:first-child {
     opacity: 0;
@@ -3597,15 +3228,7 @@
   padding-inline: 0;
   margin-right: 0.75rem;
 }
-:root[data-design="blend"] .chat-followups > .chip {
-  padding-inline: 0.25rem;
-  color: var(--accent-text, var(--accent));
-  background: none;
-  border: 0;
-}
-:root[data-design="blend"] .chat-followups > .chip:hover {
-  text-decoration: underline;
-}
+
 /* A tag the app suggests is one you have not taken yet: the same word, quieter, with a plus. */
 :root[data-design="blend"] .entry-meta > .chip.suggested-tag.suggested-tag {
   border: 0;
@@ -3653,12 +3276,7 @@
   text-decoration: none;
 }
 /* A question and its answer are one thing: closer to each other than to the next question. */
-:root[data-design="blend"] .msg.user + .msg.assistant {
-  margin-top: -1rem;
-}
-:root[data-design="blend"] .chat-composer {
-  margin-inline: 0;
-}
+
 /* A tick is ink wherever it is, phone or not. */
 :root[data-design="blend"] :is(.note-page-list, .blend-page-list) input[type="checkbox"] {
   accent-color: var(--muted);
@@ -3854,7 +3472,6 @@
     padding-top: 0.5rem;
   }
 }
-
 
 /* Writing room: two pages side by side; what to do with them is a row of words. */
 :root[data-design="blend"] #writing-room .draft-quickstarts {
@@ -4841,9 +4458,6 @@
   }
 }
 
-:root[data-design="blend"] #chat-mode-seg > button {
-  border-radius: var(--radius);
-}
 /* A sidebar that opens over the page opens from the rail, and its button stands at the head of the page beside it. */
 @media (min-width: 600px) and (max-width: 819.98px) {
   :root[data-design="blend"] #sidebar,
@@ -4899,107 +4513,9 @@
 
 /* Open is a caret that points down; chosen is ink on a fill. Neither is the accent's to say. */
 
-@media (min-width: 1100px) {
-  /* The chat's own menu stops where the line's buttons begin. */
-  :root[data-design="blend"] #tab-chat #chat-main > .chat-toolbar.dock {
-    width: 100%;
-    max-width: none;
-    margin: 0;
-    padding: 0 var(--line-end) 0 2rem;
-  }
-}
-
 /* On a very wide window the app keeps an answer's sources in a column of their own, so the answer does not repeat them. */
-:root[data-design="blend"] #tab-chat > .layout.has-aside .blend-sources {
-  display: none;
-}
-:root[data-design="blend"] #chat-aside {
-  height: calc(100dvh - var(--bar));
-  margin-top: var(--bar);
-  padding: 0.5rem 2rem 2rem 1.5rem;
-  border: 0;
-  border-left: 1px solid var(--line);
-  border-radius: 0;
-  overflow: hidden auto;
-}
-:root[data-design="blend"] #chat-aside .notes-rail-title {
-  color: var(--muted);
-  font-size: 0.875rem;
-  font-weight: 400;
-}
-:root[data-design="blend"] #chat-aside .chat-sources-body {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-:root[data-design="blend"] #chat-aside .chat-sources-grid {
-  padding: 0;
-}
-:root[data-design="blend"] #chat-aside .answer-related-chips > :where(button),
-:root[data-design="blend"] #chat-aside .answer-related-chips > :where(a),
-:root[data-design="blend"] #chat-aside .answer-related-chips > :where(span) {
-  background: none;
-  border: 0;
-  padding-inline: 0;
-  font-family: var(--own-words);
-}
-:root[data-design="blend"] #tab-chat > .layout > #chat-aside.page-aside.card {
-  border-left: 1px solid var(--line);
-}
-@media (min-width: 1100px) {
-  :root[data-design="blend"] #tab-chat > .layout.has-aside #chat-main > .chat-toolbar.dock {
-    padding-right: 2rem;
-  }
-}
-:root[data-design="blend"] #chat-aside .record-card {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.125rem 0.5rem;
-  margin: 0;
-  padding: 0.5rem 0.375rem;
-  background: none;
-  border: 0;
-}
-:root[data-design="blend"] #chat-aside .record-card > :where(div):not(.chat-source-index, .entry-title),
-:root[data-design="blend"] #chat-aside .record-card > :where(span):not(.chat-source-index, .entry-title),
-:root[data-design="blend"] #chat-aside .record-card > :where(p):not(.chat-source-index, .entry-title),
-:root[data-design="blend"] #chat-aside .record-card > :where(button):not(.chat-source-index, .entry-title),
-:root[data-design="blend"] #chat-aside .record-card > :where(img):not(.chat-source-index, .entry-title),
-:root[data-design="blend"] #chat-aside .record-card > :where(ul):not(.chat-source-index, .entry-title),
-:root[data-design="blend"] #chat-aside .record-card > :where(a):not(.chat-source-index, .entry-title),
-:root[data-design="blend"] #chat-aside .record-card > :where(details):not(.chat-source-index, .entry-title),
-:root[data-design="blend"] #chat-aside .record-card > :where(small):not(.chat-source-index, .entry-title),
-:root[data-design="blend"] #chat-aside .record-card > :where(i):not(.chat-source-index, .entry-title),
-:root[data-design="blend"] #chat-aside .record-card > :where(label):not(.chat-source-index, .entry-title) {
-  grid-column: 2;
-}
+
 /* What to ask next is offered, not urged: it reads in ink, and the accent stays with Send. */
-:root[data-design="blend"] .chat-followups > .chip.chip-interactive {
-  padding-inline: 0;
-  margin-right: 1rem;
-  color: var(--ink);
-  font-weight: 400;
-}
-:root[data-design="blend"] .chat-followups > .chip.chip-interactive > .ph-text {
-  text-decoration: underline;
-  text-decoration-color: var(--line);
-  text-underline-offset: 0.25em;
-}
-:root[data-design="blend"] .chat-followups > .chip.chip-interactive:hover > .ph-text {
-  text-decoration-color: currentcolor;
-}
-:root[data-design="blend"] .blend-source-acts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1rem;
-}
-:root[data-design="blend"] .blend-source-acts > .blend-gloss {
-  flex: 1 0 100%;
-  margin-bottom: 0;
-}
-:root[data-design="blend"] .blend-source-acts > .blend-more {
-  margin: 0;
-}
 
 @media (max-width: 599.98px) {
   /* Every row has its rule. */
@@ -5869,39 +5385,7 @@
 }
 /* The composer beside an open list, or on a phone: its tools keep their words, on a line of their own above Ask, Agent
    and Send, where the app would leave squares with nothing in them. */
-@container chat-dock (width < 47rem) {
-  :root[data-design="blend"] .chat-dock-bar > .note-picker > button,
-  :root[data-design="blend"] .chat-dock-controls > .chat-tool-group:not(.chat-tool-group-mode) > button,
-  :root[data-design="blend"] .chat-dock-controls #chat-skills-btn.ghost {
-    width: auto;
-    min-width: var(--target-min);
-    padding-inline: 0.55rem;
-    font-size: var(--text-base);
-  }
-}
-@container chat-dock (width < 38rem) {
-  :root[data-design="blend"] .chat-dock-bar {
-    flex-wrap: wrap;
-    gap: 0 0.25rem;
-  }
-  :root[data-design="blend"] .chat-dock-bar > .chat-dock-controls {
-    display: contents;
-  }
-  :root[data-design="blend"] .chat-dock-controls > .chat-dock-controls-spacer {
-    flex: 0 0 100%;
-  }
-  :root[data-design="blend"] .chat-dock-controls > .chat-tool-group-mode {
-    flex: 0 1 auto;
-    width: auto;
-  }
-  :root[data-design="blend"] .chat-dock-bar #chat-mode-seg {
-    flex: none;
-  }
-  :root[data-design="blend"] .chat-dock-bar > #chat-send,
-  :root[data-design="blend"] .chat-dock-bar > #chat-stop {
-    margin-left: auto;
-  }
-}
+
 @media (min-width: 600px) {
   /* Capture's tools at every width, in words. */
   :root[data-design="blend"] #capture .capture-tools-row > button.ghost.ghost {
@@ -6104,9 +5588,6 @@
   display: none;
 }
 
-#chat-title.is-said:not(:hover, :focus-visible) {
-  opacity: 0;
-}
 /* A phone's note: back, whose it is and when, in the bar; then its name on the page's own edge. */
 :root[data-design="blend"] .sheet-overlay[data-sheet="note"] .sheet-head > .blend-page-bar {
   flex: 1;
@@ -6320,8 +5801,7 @@
 :root[data-design="blend"] .timeline-cal-cell button {
   min-height: var(--control-h-dense);
 }
-:root[data-design="blend"] #settings-search,
-:root[data-design="blend"] #chat-sidebar-search {
+:root[data-design="blend"] #settings-search {
   min-height: var(--target-min);
 }
 @media (max-width: 599.98px) {
@@ -6407,11 +5887,6 @@
 }
 :root[data-design="blend"] .blend-all > span {
   display: none;
-}
-
-/* A list with a tick by the one you are in: the rest keep the tick's room. */
-:root[data-design="blend"] .blend-more-menu:has(.ph-check) > button:not(:has(> i)) {
-  padding-left: calc(0.6rem + 1.15rem + 0.7rem);
 }
 
 /* A list to choose from is a quiet fill wherever it stands, never a drawn box beside filled ones. */
@@ -6556,43 +6031,17 @@
 :root[data-design="blend"] #top-bar > .blend-word {
   display: none;
 }
-:root[data-design="blend"] .blend-starts > button > span {
-  overflow: visible;
-  white-space: normal;
-}
+
 @media (max-width: 599.98px) {
   :root[data-design="blend"] body:not(.blend-picking) #library-view-documents .library-card:not(.library-image) > .library-card-preview,
   :root[data-design="blend"] body:not(.blend-picking) #library-view-documents .library-card:not(.library-image) > .library-card-meta {
     margin-left: 0;
   }
-  :root[data-design="blend"] .blend-starts > button {
-    grid-template-columns: 4.5rem 1fr;
-  }
-  :root[data-design="blend"] .blend-starts > button > span {
-    font-size: 1rem;
-  }
+
 }
 
 /* On a phone the composer's tools are one line: what to add, who answers, and an arrow to send. */
-@media (max-width: 599.98px) {
-  :root[data-design="blend"] .chat-dock-controls > .chat-dock-controls-spacer {
-    display: none;
-  }
-  :root[data-design="blend"] .chat-dock-bar > #chat-send {
-    display: grid;
-    gap: 0;
-    place-content: center;
-    width: var(--target-min);
-    min-width: 0;
-    padding: 0;
-    font-size: 0;
-    line-height: 0;
-  }
-  :root[data-design="blend"] .chat-dock-bar > #chat-send::after {
-    content: "\e08e";
-    font: 1.25rem/1 "Phosphor";
-  }
-}
+
 /* While you are choosing, the page is in another state and says so once: one ink bar at the foot of the window, over
    whichever list it is for, so it is always in the same place and never takes a line from the list. */
 :root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) {
@@ -6928,22 +6377,6 @@
   }
 }
 /* A phone held sideways: the words lead at reading size, and the composer is one line that leaves room for what is above it. */
-@media (min-width: 600px) and (max-height: 540px) {
-  :root[data-design="blend"] #chat-messages .chat-empty > .empty-title,
-  :root[data-design="blend"] .chat-dock-controls > .chat-dock-controls-spacer {
-    display: none;
-  }
-  :root[data-design="blend"] #chat-messages#chat-messages {
-    min-height: 0;
-  }
-  :root[data-design="blend"] #chat-offline > .ai-offline-text {
-    position: absolute;
-    width: 1px;
-    white-space: nowrap;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-}
 
 /* A chosen part is underlined in ink wherever parts stand in a row. */
 :root[data-design="blend"] .tabs-line.tabs-line > button:is(.active, [aria-selected="true"])::after {
@@ -7009,22 +6442,8 @@
     border-radius: 0;
     border-bottom: 1px solid var(--line);
   }
-  :root[data-design="blend"] #chat-mode-seg#chat-mode-seg {
-    overflow: visible;
-  }
-  :root[data-design="blend"] #chat-offline > .ai-offline-text {
-    position: absolute;
-    width: 1px;
-    white-space: nowrap;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  :root[data-design="blend"] .blend-starts.blend-starts > button {
-    padding-block: 0.625rem;
-  }
-  :root[data-design="blend"] .blend-starts.blend-starts b {
-    white-space: nowrap;
-  }
+
+  
 
   :root[data-design="blend"] .note-page-list > .blend-beside {
     border-radius: 0;
@@ -7050,26 +6469,7 @@
     margin-left: 0;
   }
 }
-@media (max-width: 599.98px) {
-  /* Before the first question the bar over it has one thing to say: where your other chats are. */
-  :root[data-design="blend"] .phone-sidebar-opener > .blend-chats {
-    display: none;
-  }
-  :root[data-design="blend"] #chat-main:has(.chat-empty) .chat-toolbar .phone-sidebar-opener.icon-only {
-    gap: 0.5rem;
-    width: max-content;
-    max-width: none;
-    aspect-ratio: auto;
-    font-size: var(--text-base);
-    padding-inline: 0.5rem;
-  }
-  :root[data-design="blend"] #chat-main:has(.chat-empty) .phone-sidebar-opener > .blend-chats {
-    display: inline;
-  }
-  :root[data-design="blend"] #chat-main:has(.chat-empty) .chat-headline {
-    visibility: hidden;
-  }
-}
+
 /* Capture: the page starts clear of the bar, its tools stand under a line, and each way to see the note has its name. */
 @media (min-width: 1100px) {
   :root[data-design="blend"] #tab-notes section#capture:not(.hidden) {
@@ -7631,111 +7031,8 @@
 }
 /* === one box to ask in ================================================================================================ */
 /* The words and what goes with them share one edge: what you add at the left, who answers and Send at the right. */
-:root[data-design="blend"] .chat-dock {
-  gap: 0;
-}
-:root[data-design="blend"] .chat-dock > .chat-composer,
-:root[data-design="blend"] .chat-dock > .chat-composer:focus-within {
-  padding: 0.35rem 0.5rem 0;
-  border-bottom: 0;
-  border-radius: var(--radius) var(--radius) 0 0;
-  box-shadow: none;
-}
-:root[data-design="blend"] .chat-dock > .chat-dock-bar {
-  position: relative;
-  flex-wrap: nowrap;
-  gap: 0.25rem;
-  margin-top: 0;
-  padding: 0 0.35rem 0.35rem;
-  background: var(--field, transparent);
-  border: 1px solid color-mix(in srgb, var(--ink) 50%, transparent);
-  border-top: 0;
-  border-radius: 0 0 var(--radius) var(--radius);
-}
-:root[data-design="blend"] .chat-dock:has(.chat-composer:focus-within) > .chat-dock-bar {
-  border-color: var(--ink);
-}
-:root[data-design="blend"] .chat-dock-bar > .chat-dock-controls {
-  display: flex;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-/* Each stands unseen where the button that offers it stands, so what it opens opens there. */
-:root[data-design="blend"] .chat-dock-bar #attach-note:not(#glide),
-:root[data-design="blend"] .chat-dock-bar #chat-skills-btn:not(#glide),
-:root[data-design="blend"] .chat-dock-bar #chat-plan:not(#glide),
-:root[data-design="blend"] .chat-dock-bar #chat-emoji:not(#glide),
-:root[data-design="blend"] .chat-dock-bar #chat-mode-seg:not(#glide),
-:root[data-design="blend"] .chat-dock-bar #chat-voice-pill:not(#glide),
-:root[data-design="blend"] .chat-dock-bar #chat-dock-more-btn:not(#glide),
-:root[data-design="blend"] .chat-dock-bar #web-search-toggle:not([aria-pressed="true"]) {
-  position: absolute;
-  bottom: 0.35rem;
-  left: 0.35rem;
-  visibility: hidden;
-}
-:root[data-design="blend"] .chat-dock-bar #chat-mode-seg:not(#glide),
-:root[data-design="blend"] .chat-dock-bar #chat-voice-pill:not(#glide),
-:root[data-design="blend"] .chat-dock-bar #chat-dock-more-btn:not(#glide) {
-  right: 8rem;
-  left: auto;
-}
-:root[data-design="blend"] .chat-dock-bar .note-picker,
-:root[data-design="blend"] .chat-dock-bar .chat-dock-more,
-:root[data-design="blend"] .chat-dock-bar .chat-voice-slot,
-:root[data-design="blend"] .chat-dock-bar .chat-tool-group {
-  position: static;
-}
-:root[data-design="blend"] .chat-dock-bar :where(.blend-ask-add):is(.blend-ask-add, #mic-chat):not(#glide),
-:root[data-design="blend"] .chat-dock-bar :where(#mic-chat):is(.blend-ask-add, #mic-chat):not(#glide) {
-  flex: none;
-  width: var(--target-min);
-  min-width: 0;
-  padding: 0;
-}
-:root[data-design="blend"] .chat-dock-bar .blend-ask-add > span {
-  position: absolute;
-  width: 1px;
-  white-space: nowrap;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-:root[data-design="blend"] .chat-dock-bar :is(.blend-ask-add, #mic-chat):not(#glide) > i {
-  display: block;
-  font-size: 1.25rem;
-}
-:root[data-design="blend"] .chat-dock-bar .blend-ask-who:not(#glide) {
-  display: inline-flex;
-  flex: none;
-  flex-direction: row-reverse;
-  gap: 0.35rem;
-}
-:root[data-design="blend"] .chat-dock-bar .blend-ask-who:not(#glide) > i {
-  display: block;
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-:root[data-design="blend"] .chat-dock > #chat-offline {
-  margin-top: 0.4rem;
-}
-:root[data-design="blend"] .blend-cite:not(:empty) {
-  margin-right: 0.4em;
-  color: var(--accent-text);
-  font-style: normal;
-}
-@media (max-width: 599.98px) {
-  :root[data-design="blend"] #tab-chat .chat-toolbar.dock {
-    margin: 0 -0.75rem -0.75rem;
-    padding: 0;
-  }
-  :root[data-design="blend"] #chat-messages > .msg.user + .msg.assistant {
-    margin-top: -0.5rem;
-  }
-}
-/* The way to every chat stands under the list it finishes, at the list's own edge. */
-:root[data-design="blend"] #chat-sidebar > .conv-browse-all {
-  justify-content: start;
-}
+
+
 /* A count follows the name it counts, here as in every other list. */
 
 /* === one bar =========================================================================================================
@@ -7811,7 +7108,7 @@
 }
 /* On a tablet there is no room for the box and a page's words both, so the box has a line and they have the next. */
 @media (min-width: 600px) and (max-width: 1099.98px) {
-  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"], [data-tab="graph"]) {
+  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"], [data-tab="graph"], [data-tab="chat"]) {
     --bar: 7.75rem;
   }
   :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"], [data-tab="graph"]) > .blend-line.blend-line {
@@ -8021,12 +7318,7 @@
     position: static;
     visibility: visible;
   }
-  :root[data-design="blend"] #chat-main .chat-toolbar > .dock-identity:not(#glide) {
-    flex: 0 1 auto;
-  }
-  :root[data-design="blend"] #chat-main .chat-toolbar > .dock-actions:not(#glide) {
-    margin: 0;
-  }
+
   :root[data-design="blend"] #tab-documents#tab-documents .doc-actions > :where(#doc-find-toggle):is(#doc-find-toggle, #doc-focus-toggle, .graph-help-toggle),
   :root[data-design="blend"] #tab-documents#tab-documents .doc-actions > :where(#doc-focus-toggle):is(#doc-find-toggle, #doc-focus-toggle, .graph-help-toggle),
   :root[data-design="blend"] #tab-documents#tab-documents .doc-actions > :where(.graph-help-toggle):is(#doc-find-toggle, #doc-focus-toggle, .graph-help-toggle) {
@@ -8052,19 +7344,14 @@
     font-weight: 600;
     padding-inline-end: 0.25rem;
   }
-  :root[data-design="blend"] #chat-main .chat-title-line > .chat-title:not(#glide) {
-    color: var(--ink);
-    font-weight: 600;
-  }
+  
 }
 /* The name is as wide as its words, and when it was kept stands beside it. */
 @media (min-width: 600px) {
   :root[data-design="blend"] #tab-documents#tab-documents .doc-dock-identity > #doc-title:not(#glide) {
     width: auto;
   }
-  :root[data-design="blend"] #chat-main .chat-toolbar.dock:not(#glide) {
-    column-gap: 0;
-  }
+  
 }
 /* === a phone's head: where you are, then Find, this page's menu, and what it makes ======================================== */
 /* The app's own things are in the bottom bar's More; the page's are behind the one menu here. Under the head stand at most
@@ -8182,17 +7469,6 @@
   :root[data-design="blend"] #tab-notes#tab-notes .dock[data-bar="notes"] > :where(a):not(.dock-find),
   :root[data-design="blend"] #tab-notes#tab-notes .dock[data-bar="notes"] > :where(input):not(.dock-find),
   :root[data-design="blend"] #tab-notes#tab-notes .dock[data-bar="notes"] > :where(select):not(.dock-find),
-  :root[data-design="blend"] #chat-main#chat-main:has(.chat-empty) > .chat-toolbar,
-  :root[data-design="blend"] #chat-main#chat-main > .chat-toolbar > :where(div):not(.dock-identity),
-  :root[data-design="blend"] #chat-main#chat-main > .chat-toolbar > :where(span):not(.dock-identity),
-  :root[data-design="blend"] #chat-main#chat-main > .chat-toolbar > :where(button):not(.dock-identity),
-  :root[data-design="blend"] #chat-main#chat-main > .chat-toolbar > :where(details):not(.dock-identity),
-  :root[data-design="blend"] #chat-main#chat-main > .chat-toolbar > :where(nav):not(.dock-identity),
-  :root[data-design="blend"] #chat-main#chat-main > .chat-toolbar > :where(label):not(.dock-identity),
-  :root[data-design="blend"] #chat-main#chat-main > .chat-toolbar > :where(a):not(.dock-identity),
-  :root[data-design="blend"] #chat-main#chat-main > .chat-toolbar > :where(input):not(.dock-identity),
-  :root[data-design="blend"] #chat-main#chat-main > .chat-toolbar > :where(select):not(.dock-identity),
-  :root[data-design="blend"] #chat-main#chat-main .chat-title-line,
   :root[data-design="blend"] #capture-bar:not(.is-open) {
     display: none;
   }
@@ -8251,12 +7527,12 @@
     max-width: none;
     max-height: calc(100dvh - 4rem) !important;
     margin: 0;
-    padding: 0 1rem calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
+    padding: 0 1.25rem calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
     overflow: hidden auto;
     overscroll-behavior: contain;
     background: var(--ground);
     border: 0;
-    border-radius: var(--radius) var(--radius) 0 0;
+    border-radius: 16px 16px 0 0;
     box-shadow: 0 0 0 100vmax var(--scrim);
     transform: none;
     animation: blend-rise var(--ui-slow) var(--ease-out);
@@ -8267,22 +7543,18 @@
     width: 100%;
     max-width: none;
     max-height: calc(100dvh - 4rem);
-    padding: 0 1rem calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
+    padding: 0 1.25rem calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
     background: var(--ground);
     border: 0;
-    border-radius: var(--radius) var(--radius) 0 0;
+    border-radius: 16px 16px 0 0;
     box-shadow: none;
     animation: blend-rise var(--ui-slow) var(--ease-out);
   }
   :root[data-design="blend"] .blend-more-menu::backdrop {
     background: var(--scrim);
   }
-  :root[data-design="blend"] .blend-more-menu > button,
-  :root[data-design="blend"] .blend-more-menu:has(.ph-check) > button:has(> i) {
+  :root[data-design="blend"] .blend-more-menu > button {
     padding-inline: 0;
-  }
-  :root[data-design="blend"] .blend-more-menu:has(.ph-check) > button:not(:has(> i)) {
-    padding-inline: 1.8rem 0;
   }
   :root[data-design="blend"] .blend-more-menu > hr {
     margin-inline: 0;
@@ -8325,12 +7597,7 @@
   :root[data-design="blend"] .sheet-card:has(> .blend-places) {
     max-height: calc(100dvh - 4rem);
   }
-  
-  :root[data-design="blend"] #chat-main#chat-main > .chat-toolbar {
-    min-height: 0;
-    padding: 0 1rem;
-    border: 0;
-  }
+
   
   /* The head and the views under it are one block: the rule comes when something has gone under it. */
   :root[data-design="blend"] #top-bar#top-bar {
@@ -11382,5 +10649,1050 @@
   from {
     transform: translateY(24%);
     opacity: 0;
+  }
+}
+/* === Chat: a page with a name =======================================================================================
+   Your chats are the grey column, as the subjects are in Notes, and the open one is paper. The page is one column of words:
+   the first question is its name, what you ask after it stands at the right in your letters, and the notes an answer rests
+   on stand beside it, or under its lines where there is no room. The box at the foot is Ask's. */
+:root[data-design="blend"] #tab-chat#tab-chat {
+  padding: 0;
+}
+:root[data-design="blend"] #tab-chat > .layout:not(#glide) {
+  gap: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+:root[data-design="blend"] #chat-main:not(#glide) {
+  container: chat-page / inline-size;
+  position: relative;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* The list. */
+:root[data-design="blend"] #chat-sidebar > .sidebar-head:not(#glide) {
+  flex: none;
+  min-height: var(--target-min);
+  margin: 0;
+  padding: 1.75rem 0.75rem 0.25rem 1rem;
+}
+:root[data-design="blend"] #chat-sidebar > .sidebar-head > h2:not(#glide) {
+  margin: 0;
+  color: var(--ink);
+  font: 600 1.0625rem / 1.4 var(--ui-font);
+}
+:root[data-design="blend"] #chat-sidebar .sidebar-head-actions {
+  gap: 0;
+}
+:root[data-design="blend"] #chat-sidebar > #chat-new:not(#glide) {
+  display: none;
+}
+:root[data-design="blend"] #chat-sidebar > .chat-sidebar-search:not(#glide) {
+  box-sizing: border-box;
+  flex: none;
+  width: auto;
+  height: 0;
+  min-height: 0;
+  margin: 0 1rem;
+  overflow: hidden;
+  background: var(--ground);
+  border-color: transparent;
+  opacity: 0;
+}
+:root[data-design="blend"] #chat-sidebar > .chat-sidebar-search:is(:focus-within, :has(> input:not(:placeholder-shown))):not(#glide) {
+  height: auto;
+  min-height: var(--control-h-body);
+  margin-block: 0.25rem 0.5rem;
+  overflow: visible;
+  opacity: 1;
+}
+:root[data-design="blend"] #chat-sidebar > #conv-empty:not(.hidden, #glide) {
+  align-items: flex-start;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  text-align: left;
+}
+:root[data-design="blend"] #conversation-list:not(#glide) {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 14px 0;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+:root[data-design="blend"] #conversation-list > li[data-at]:not(#glide) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: var(--control-h-touch);
+  margin: 0;
+  padding: 0 1.25rem 0 1rem;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  cursor: pointer;
+}
+:root[data-design="blend"] #conversation-list > li[data-at].active-conv:not(#glide) {
+  margin-left: 0.5rem;
+  padding-left: 0.5rem;
+  background: var(--ground);
+  border-radius: 14px 0 0 14px;
+}
+:root[data-design="blend"] #conversation-list > li[data-at] > .conv-title:not(#glide) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0;
+}
+:root[data-design="blend"] #conversation-list .conv-name:not(#glide) {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font: 400 var(--text-base) / 1.5 var(--own-words);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-design="blend"] #conversation-list > .active-conv .conv-name:not(#glide) {
+  font-weight: 600;
+}
+:root[data-design="blend"] #conversation-list .conv-meta:not(#glide) {
+  flex: none;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+/* The dots stand where the time does, while you point at the row. */
+:root[data-design="blend"] #conversation-list > li > .entry-actions:not(#glide) {
+  position: absolute;
+  inset: 0 0.75rem 0 auto;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  background: none;
+  opacity: 0;
+}
+:root[data-design="blend"] #conversation-list > li:is(:hover, :focus-within) > .entry-actions:not(#glide) {
+  opacity: 1;
+}
+:root[data-design="blend"] #conversation-list > li:is(:hover, :focus-within) .conv-meta:not(#glide) {
+  visibility: hidden;
+}
+:root[data-design="blend"] #conversation-list > .conv-divider {
+  display: none;
+}
+:root[data-design="blend"] #conversation-list > .conv-group:not(#glide) {
+  margin: 0;
+  padding: 1rem 1rem 0.25rem;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+:root[data-design="blend"] #conversation-list > .conv-folder:not(#glide) {
+  position: relative;
+  min-height: var(--control-h-touch);
+  margin: 0;
+  padding: 0 1.25rem 0 1rem;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] #conversation-list .conv-folder-toggle:not(#glide) {
+  gap: 0.5rem;
+  width: 100%;
+  min-height: var(--control-h-touch);
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+:root[data-design="blend"] #chat-sidebar > #conv-browse-all:not(#glide) {
+  flex: none;
+  justify-content: flex-start;
+  width: auto;
+  min-height: var(--control-h-touch);
+  margin: 0 0 0.375rem;
+  padding: 0 1rem;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: var(--text-sm);
+}
+:root[data-design="blend"] #conv-browse-all > i:not(#glide) {
+  display: none;
+}
+@media (hover: hover) {
+  :root[data-design="blend"] #conversation-list > li[data-at]:hover:not(.active-conv, #glide) {
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+  }
+}
+/* The bar: the name, once the page's own has gone under it, what a careful reader wants to know, and the dots. */
+:root[data-design="blend"] #chat-main > .chat-toolbar:not(#glide) {
+  position: static;
+  align-items: center;
+  gap: 0.75rem;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] #chat-main .chat-headline:not(#glide) {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+:root[data-design="blend"] #chat-main .chat-title-line:not(#glide) {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+:root[data-design="blend"] #chat-main .chat-title:not(#glide) {
+  max-width: 22rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font: 600 var(--text-base) / 1.5 var(--own-words);
+}
+:root[data-design="blend"] #chat-main .chat-title.is-said:not(:focus-visible),
+:root[data-design="blend"] #chat-main.is-new .chat-title-line {
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+:root[data-design="blend"] #chat-main .chat-subline:not(#glide) {
+  flex: none;
+  gap: 1rem;
+  margin: 0;
+}
+:root[data-design="blend"] #chat-main .chat-subline > .chat-usage:not(#glide) {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+:root[data-design="blend"] #chat-main .chat-subline > #chat-turns:not(#glide),
+:root[data-design="blend"] #chat-main .chat-toolbar #chat-new-head:not(#glide) {
+  display: none;
+}
+/* The page. */
+:root[data-design="blend"] .chat-transcript:not(#glide) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+:root[data-design="blend"] #chat-messages:not(#glide) {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0 1.25rem 2rem;
+  scrollbar-width: thin;
+}
+:root[data-design="blend"] #chat-messages > .msg:not(#glide) {
+  box-sizing: border-box;
+  flex: none;
+  align-self: stretch;
+  width: 100%;
+  max-width: 38.75rem;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--ink);
+}
+:root[data-design="blend"] #chat-messages > .msg.user:not(#glide) {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  margin-block: 2rem 1.75rem;
+}
+:root[data-design="blend"] #chat-messages > .msg.user:first-child:not(#glide) {
+  margin-top: 0.5rem;
+}
+:root[data-design="blend"] #chat-messages > .msg.user > :is(.msg-role, .msg-user-mark) {
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* What you say is a slip of paper with its corner to you. */
+:root[data-design="blend"] #chat-messages > .msg.user > .msg-body:not(#glide) {
+  width: auto;
+  max-width: 82%;
+  padding: 0.75rem 1.125rem;
+  background: var(--rail-ground);
+  border: 0;
+  border-radius: 16px 16px 3px;
+  color: var(--ink);
+  font: 400 1.0625rem / 1.5 var(--own-words);
+}
+:root[data-design="blend"] #chat-messages > .msg.user > .msg-body.entry-clamped {
+  max-height: none;
+  -webkit-line-clamp: 10;
+  line-clamp: 10;
+}
+:root[data-design="blend"] #chat-messages > .msg.user > .msg-actions:not(#glide) {
+  position: absolute;
+  top: calc(100% - 0.125rem);
+  right: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  margin: 0;
+  background: none;
+  opacity: 0;
+}
+:root[data-design="blend"] #chat-messages > .msg.user:is(:hover, :focus-within) > .msg-actions:not(#glide) {
+  opacity: 1;
+}
+:root[data-design="blend"] #chat-messages .msg-action:not(#glide) {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+/* Its first question, or the name you gave it. */
+:root[data-design="blend"] #chat-messages > .msg.user.is-name > .msg-body:not(#glide),
+:root[data-design="blend"] #chat-messages > .blend-chat-name:not(#glide) {
+  max-width: 38.75rem;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  font: 600 1.75rem / 1.3 var(--own-words);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+:root[data-design="blend"] #chat-messages > .msg.user.is-name:not(#glide) {
+  justify-content: flex-start;
+}
+:root[data-design="blend"] #chat-messages > .msg.user.is-name > .msg-actions:not(#glide) {
+  right: auto;
+  left: -0.625rem;
+}
+:root[data-design="blend"] .chat-empty .help-atlas button > i {
+  display: none;
+}
+/* The answer. */
+:root[data-design="blend"] #chat-messages > .msg.assistant:not(#glide) {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
+  gap: 0 1.25rem;
+}
+:root[data-design="blend"] #chat-messages > .msg.assistant > * {
+  flex: 0 0 100%;
+  order: 1;
+  min-width: 0;
+}
+:root[data-design="blend"] #chat-messages > .msg.assistant > .msg-role:not(#glide) {
+  display: contents;
+}
+:root[data-design="blend"] #chat-messages > .msg.assistant > .msg-role > :is(.msg-avatar, .msg-role-name) {
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+:root[data-design="blend"] #chat-messages :is(.bubble-answer, .agent-step):not(#glide) {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] #chat-messages .bubble-answer:not(#glide) {
+  max-width: none;
+  color: var(--ink);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+:root[data-design="blend"] #chat-messages .bubble-answer > :is(p, ul, ol, table, blockquote) {
+  margin-block: 0 1rem;
+}
+:root[data-design="blend"] #chat-messages .bubble-answer a:not(#glide) {
+  color: inherit;
+  font-family: var(--own-words);
+  text-decoration-color: var(--muted);
+  text-underline-offset: 0.2em;
+}
+:root[data-design="blend"] #chat-messages .has-one-source :is(.answer-citation, .answer-source-number),
+:root[data-design="blend"] #chat-messages .has-one-source.msg .answer-citation {
+  display: none;
+}
+:root[data-design="blend"] #chat-messages .answer-sentence.is-used {
+  text-decoration: none;
+}
+:root[data-design="blend"] #chat-messages .answer-sentence.is-lit {
+  background: none;
+  text-decoration: underline;
+  text-decoration-color: var(--ink);
+  text-underline-offset: 0.3em;
+}
+/* What to do with it, who wrote it, and how: words, then papers. */
+:root[data-design="blend"] #chat-messages > .msg.assistant > .msg-role > .msg-actions:not(#glide) {
+  position: static;
+  display: flex;
+  flex: none;
+  order: 2;
+  align-items: center;
+  gap: 0 1.25rem;
+  margin: 0;
+  background: none;
+  opacity: 1;
+}
+:root[data-design="blend"] #chat-messages .msg-action:has(> .blend-does):not(#glide) {
+  width: auto;
+  min-width: 0;
+  min-height: var(--target-min);
+  padding: 0;
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+:root[data-design="blend"] .msg-action:has(> .blend-does) > i {
+  display: none;
+}
+:root[data-design="blend"] .msg-action:hover > .blend-does {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+:root[data-design="blend"] #chat-messages .msg-actions .is-under.is-under:not(#glide) {
+  position: absolute;
+  visibility: hidden;
+}
+:root[data-design="blend"] #chat-messages > .msg.assistant .answer-model:not(#glide),
+:root[data-design="blend"] #chat-messages .answer-foot-chip:not(#glide),
+:root[data-design="blend"] #chat-messages > .msg.assistant > div > details > summary:not(#glide) {
+  display: inline-flex;
+  flex: none;
+  order: 3;
+  align-items: center;
+  width: auto;
+  min-height: var(--target-min);
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  text-decoration: none;
+}
+:root[data-design="blend"] #chat-messages > .msg.assistant > .answer-foot-bar:not(#glide) {
+  display: contents;
+}
+:root[data-design="blend"] #chat-messages .answer-foot-chip > i:first-child {
+  display: none;
+}
+:root[data-design="blend"] #chat-messages .answer-foot-bar > .msg-meta:not(#glide) {
+  flex: none;
+  order: 3;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+:root[data-design="blend"] #chat-messages .answer-foot-bar > .msg-meta > :not(.msg-meta-when) {
+  display: none;
+}
+:root[data-design="blend"] #chat-messages > .msg.assistant > .answer-foot-bar > .answer-foot-chip.answer-foot-chip:not(#glide) {
+  order: 4;
+}
+:root[data-design="blend"] #chat-messages > .msg.assistant > div:has(> details > .records-cards) {
+  order: 5;
+}
+:root[data-design="blend"] #chat-messages > .msg.assistant > div:has(> details:not([open]) > .records-cards) {
+  flex: 0 1 auto;
+}
+:root[data-design="blend"] #chat-messages > .msg.assistant > div > details > summary::after {
+  margin-inline-start: 0.375rem;
+  font-family: Phosphor, sans-serif;
+  rotate: -90deg;
+  content: "\e136" / "";
+  transition: rotate var(--ui-base) var(--ease-out);
+}
+:root[data-design="blend"] #chat-messages > .msg.assistant > div > details[open] > summary::after {
+  rotate: 0deg;
+}
+:root[data-design="blend"] #chat-messages > .msg.assistant > div > details > summary::marker {
+  content: "";
+}
+:root[data-design="blend"] #chat-messages .records-cards:not(#glide) {
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+/* The notes beside it. */
+:root[data-design="blend"] #chat-messages > .msg.assistant > .answer-sources.is-beside:not(#glide) {
+  position: absolute;
+  right: 0;
+  left: calc(min(38.75rem, 100% - 16.5rem) + 3.5rem);
+  width: auto;
+  max-width: 20rem;
+}
+:root[data-design="blend"] #chat-messages .is-beside .answer-source-day {
+  grid-row: 2;
+  grid-column: 1;
+}
+:root[data-design="blend"] #chat-messages .is-beside .answer-source-lines {
+  grid-row: 3;
+}
+:root[data-design="blend"] #chat-messages .is-beside > .answer-sources-foot:not(#glide) {
+  margin: 0;
+}
+:root[data-design="blend"] #chat-messages .blend-froms {
+  margin-top: 0.375rem;
+}
+:root[data-design="blend"] #chat-main .chat-jump-latest:not(#glide) {
+  left: calc(1.25rem + min(38.75rem, 100% - 2.5rem) / 2);
+}
+@container chat-page (min-width: 53.75rem) {
+  :root[data-design="blend"] #chat-main .chat-jump-latest:not(#glide) {
+    left: calc(4rem + min(38.75rem, 100% - 6rem) / 2);
+  }
+  :root[data-design="blend"] #chat-messages > .msg:not(#glide) {
+    max-width: min(38.75rem, 100% - 16.5rem);
+  }
+  :root[data-design="blend"] #chat-messages > .msg.assistant:not(#glide) {
+    max-width: none;
+    padding-inline-end: max(16.5rem, 100% - 38.75rem);
+  }
+}
+/* Something it wants to do, or has done: what, then the two words that settle it. */
+:root[data-design="blend"] #chat-messages .tool-confirm:not(#glide) {
+  margin: 0.25rem 0 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--rail-ground);
+  border: 0;
+  border-radius: 14px;
+  box-shadow: none;
+}
+:root[data-design="blend"] #chat-messages .tool-confirm > p:not(#glide) {
+  margin: 0 0 0.25rem;
+}
+:root[data-design="blend"] #chat-messages .tool-confirm > p > .ph-lead {
+  display: none;
+}
+:root[data-design="blend"] #chat-messages .tool-confirm > .row:not(#glide) {
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+:root[data-design="blend"] #chat-messages .tool-confirm > .row > button:not(.ghost, #glide) {
+  background: var(--ink);
+  border: 0;
+  border-radius: 10px;
+  color: var(--ground);
+  font-weight: 600;
+}
+:root[data-design="blend"] #chat-messages .tool-confirm > .row > button.ghost:not(#glide) {
+  background: var(--btn-fill);
+  border-radius: 10px;
+  border: 0;
+  color: var(--ink);
+}
+/* What to ask next is a question of yours, so it is set as one. */
+:root[data-design="blend"] #chat-messages .chat-followups:not(.hidden, #glide),
+:root[data-design="blend"] .chat-empty:not(.has-starts) > #chat-suggest:not(.hidden, #glide) {
+  display: grid;
+  gap: 0;
+  order: 6;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  font-size: var(--text-sm);
+}
+:root[data-design="blend"] #chat-messages .chat-followups > .chip:not(#glide),
+:root[data-design="blend"] #chat-suggest > .chip:not(#glide),
+:root[data-design="blend"] .blend-starts > button:not(#glide) {
+  position: relative;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  box-sizing: border-box;
+  width: calc(100% + 1.25rem);
+  max-width: none;
+  height: auto;
+  min-height: var(--control-h-touch);
+  margin: 0 -0.625rem;
+  padding: 0.375rem 0.625rem;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  box-shadow: none;
+  color: var(--ink);
+  font: 400 1.0625rem / 1.4 var(--own-words);
+  text-align: left;
+  white-space: normal;
+}
+:root[data-design="blend"] #chat-messages .chat-followups > .chip:hover,
+:root[data-design="blend"] #chat-suggest > .chip:not(#glide):hover,
+:root[data-design="blend"] .blend-starts > button:not(#glide):hover {
+  background: var(--rail-ground);
+}
+:root[data-design="blend"] .chat-followups > .chip > i {
+  display: none;
+}
+:root[data-design="blend"] .chat-followups > .chip > .ph-text {
+  text-decoration: none;
+}
+/* A new one. */
+:root[data-design="blend"] #chat-messages > .chat-empty:not(#glide) {
+  align-items: flex-start;
+  align-self: stretch;
+  flex: none;
+  justify-content: flex-start;
+  width: 100%;
+  max-width: 38.75rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+:root[data-design="blend"] .chat-empty > :is(#chat-empty-emblem, .chat-empty-line),
+:root[data-design="blend"] .chat-empty.has-starts > :is(#chat-suggest, .chat-empty-fact) {
+  display: none;
+}
+:root[data-design="blend"] #chat-messages > .chat-empty > .empty-title:not(#glide) {
+  margin: 0.75rem 0 1.5rem;
+  color: var(--ink);
+  font: 600 1.75rem / 1.3 var(--own-words);
+  letter-spacing: -0.015em;
+}
+:root[data-design="blend"] .blend-starts {
+  width: 100%;
+}
+:root[data-design="blend"] .blend-starts > button:not(#glide) {
+  padding-left: 2.625rem;
+}
+:root[data-design="blend"] .blend-starts > button::before {
+  position: absolute;
+  top: calc(50% - 0.5625rem);
+  left: 0.625rem;
+  width: 1rem;
+  aspect-ratio: 0.9;
+  background: var(--subject, var(--muted));
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  content: "";
+}
+:root[data-design="blend"] .chat-empty :is(.help-atlas button, .place-link):not(#glide) {
+  min-height: var(--target-min);
+  text-decoration: none;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+/* The box. */
+:root[data-design="blend"] #chat-main > .chat-dock:not(#glide) {
+  position: relative;
+  box-sizing: content-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: auto;
+  max-width: 38.75rem;
+  margin: 0 1.25rem;
+  padding: 0.375rem;
+  background: var(--rail-ground);
+  border: 0;
+  border-radius: 14px;
+  box-shadow: none;
+}
+:root[data-design="blend"] #chat-main > .chat-dock::before {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 2px);
+  left: 0;
+  padding-top: 1.25rem;
+  background: linear-gradient(transparent, var(--ground));
+  content: "";
+  pointer-events: none;
+}
+:root[data-design="blend"] .chat-dock:has(#chat-input:focus) {
+  outline: 2px solid var(--ink);
+  outline-offset: 0;
+}
+:root[data-design="blend"] .chat-dock > .chat-composer:not(#glide) {
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] #chat-input:not(#glide) {
+  min-height: var(--control-h-body);
+  margin: 0;
+  padding: 0.375rem 0.625rem;
+  background: none;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  font: 400 1.0625rem / 1.5 var(--own-words);
+}
+:root[data-design="blend"] #chat-input::placeholder {
+  color: var(--muted);
+  font-family: var(--ui-font);
+}
+:root[data-design="blend"] .chat-dock > .chat-dock-bar:not(#glide) {
+  position: relative;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+:root[data-design="blend"] .chat-dock-bar > button:not(#chat-send, #chat-stop, #glide) {
+  flex: none;
+  min-height: var(--control-h-body);
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--ink);
+}
+:root[data-design="blend"] .chat-dock-bar > :is(.blend-ask-add, #mic-chat):not(#glide) {
+  width: var(--control-h-body);
+  min-width: 0;
+  padding: 0;
+  font-size: 1.25rem;
+}
+:root[data-design="blend"] .chat-dock-bar > .blend-ask-add > span {
+  position: absolute;
+  width: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+:root[data-design="blend"] .chat-dock-bar > .blend-ask-who:not(#glide) {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  gap: 0.35rem;
+  min-width: 0;
+  padding-inline: 0.5rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+:root[data-design="blend"] .chat-dock-bar > .blend-ask-who > i {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+:root[data-design="blend"] .chat-dock-bar > #mic-chat:not(#glide) {
+  margin-left: auto;
+}
+:root[data-design="blend"] .chat-dock-bar > :is(#chat-send, #chat-stop):not(#glide) {
+  flex: none;
+  width: auto;
+  height: var(--control-h-body);
+  margin: 0;
+  padding: 0 1rem;
+  background: var(--ink);
+  border: 0;
+  border-radius: 10px;
+  color: var(--ground);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+/* Each of the app's own stands unseen where the word that offers it stands, so what it opens opens there. One that is on is
+   seen: a press takes it off again. */
+:root[data-design="blend"] .chat-dock-bar > .chat-dock-controls:not(#glide) {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+  min-width: 0;
+  margin: 0;
+}
+:root[data-design="blend"] .chat-dock-bar :is(.note-picker, .chat-dock-more, .chat-voice-slot, .chat-tool-group):not(#glide) {
+  position: static;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+:root[data-design="blend"] .chat-dock-bar :is(#attach-note, #chat-skills-btn, #chat-emoji, #chat-mode-seg, #chat-voice-pill, #chat-dock-more-btn):not(#glide),
+:root[data-design="blend"] .chat-dock-bar :is(#web-search-toggle, #chat-plan):not([aria-pressed="true"], #glide) {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  visibility: hidden;
+}
+:root[data-design="blend"] .chat-dock-bar :is(#chat-mode-seg, #chat-voice-pill, #chat-dock-more-btn):not(#glide) {
+  left: 2.5rem;
+}
+:root[data-design="blend"] .chat-dock-bar :is(#web-search-toggle, #chat-plan)[aria-pressed="true"]:not(#glide) {
+  width: auto;
+  min-height: var(--target-min);
+  padding: 0 0.625rem;
+  background: var(--ground);
+  border: 0;
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: var(--text-sm);
+}
+:root[data-design="blend"] .chat-dock-controls > .chat-dock-controls-spacer {
+  display: none;
+}
+:root[data-design="blend"] .chat-dock > .chat-attachments:not(.hidden, #glide) {
+  margin: 0;
+  padding: 0.25rem 0.375rem 0.375rem;
+}
+/* A chat kept nowhere is the same page: its name, two facts, and the way out of it. */
+:root[data-design="blend"] .chat-empty-private > .chat-private-emblem:not(#glide),
+:root[data-design="blend"] .chat-private-facts > li > .ph:not(#glide) {
+  display: none;
+}
+:root[data-design="blend"] .chat-private-facts:not(#glide) {
+  display: grid;
+  gap: 1rem;
+  max-width: 28rem;
+  margin: 1.5rem 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+:root[data-design="blend"] .chat-private-facts strong {
+  font-weight: 600;
+}
+/* What a change would touch is named as a note is, and the promise beside it is said quietly. */
+:root[data-design="blend"] #chat-messages .tool-confirm ul:not(#glide) {
+  margin: 0.375rem 0 0;
+  padding: 0;
+  font-family: var(--own-words);
+  list-style: none;
+}
+/* What the app has to say about its model stands under the box of a new chat, once; after that the box's own words say it. */
+:root[data-design="blend"] #chat-main:not(.is-new) #chat-offline:not(#glide) {
+  display: none;
+}
+:root[data-design="blend"] .chat-dock > #chat-offline:not(.hidden, #glide) {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: max-content;
+  max-width: 100%;
+  gap: 0.25rem 0.75rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0.625rem;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+:root[data-design="blend"] .is-new > .chat-dock:has(> #chat-offline:not(.hidden)):not(#glide) {
+  margin-bottom: 2.75rem;
+}
+:root[data-design="blend"] #chat-offline > i,
+:root[data-design="blend"] #chat-offline::before {
+  display: none;
+}
+:root[data-design="blend"] #chat-offline.ai-offline-note > .ai-offline-text:not(#glide) {
+  flex: 0 1 auto;
+  max-width: none;
+}
+:root[data-design="blend"] #chat-offline :is(.split-button, button):not(#glide) {
+  min-height: var(--target-min);
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: var(--text-sm);
+}
+@media (min-width: 600px) {
+  :root[data-design="blend"] #chat-main:not(#glide) {
+    height: 100dvh;
+  }
+  :root[data-design="blend"] #chat-main > .chat-toolbar:not(#glide) {
+    box-sizing: border-box;
+    min-height: var(--bar);
+    margin: 0;
+    padding: 4.25rem 2rem 0 2.5rem;
+  }
+  :root[data-design="blend"] body[data-tab="chat"] > .blend-line.blend-line {
+    background: none;
+    pointer-events: none;
+  }
+  :root[data-design="blend"] body[data-tab="chat"] > .blend-line > .blend-title {
+    display: none;
+  }
+  :root[data-design="blend"] body[data-tab="chat"] > .blend-line > * {
+    pointer-events: auto;
+  }
+  :root[data-design="blend"] #chat-messages:not(#glide) {
+    padding: 0.75rem 2rem 2rem 2.5rem;
+  }
+  :root[data-design="blend"] #chat-messages > .msg.user.is-name > .msg-body:not(#glide),
+  :root[data-design="blend"] #chat-messages > .chat-empty > .empty-title:not(#glide),
+  :root[data-design="blend"] #chat-messages > .blend-chat-name:not(#glide) {
+    font-size: 2.125rem;
+  }
+  :root[data-design="blend"] #chat-main > .chat-dock:not(#glide) {
+    box-sizing: border-box;
+    margin: 0 2rem 1.75rem 2.5rem;
+  }
+}
+/* How an earlier answer was made is said when you come to it; its room is kept, so nothing moves. */
+@media (min-width: 600px) and (hover: hover) {
+  :root[data-design="blend"] #chat-messages > .msg.assistant:not(:last-child, :hover, :focus-within) :is(.answer-model, .answer-foot-chip, .msg-meta, summary) {
+    opacity: 0;
+  }
+}
+@media (min-width: 820px) {
+  :root[data-design="blend"] #tab-chat > .layout:not(#glide) {
+    grid-template-columns: 17.5rem minmax(0, 1fr) !important;
+    height: 100dvh;
+  }
+  :root[data-design="blend"] #tab-chat > .layout.has-aside:not(#glide) {
+    grid-template-columns: 17.5rem minmax(0, 1fr) 20rem !important;
+  }
+  :root[data-design="blend"] #chat-sidebar:not(#glide) {
+    display: flex;
+    flex-direction: column;
+    width: auto;
+    height: 100dvh;
+    padding: 0;
+    background: var(--rail-ground);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  :root[data-design="blend"] #chat-sidebar > :is(.sidebar-resize, .sidebar-collapse-toggle):not(#glide) {
+    display: none;
+  }
+  :root[data-design="blend"] #conversation-list > li[data-at].active-conv::before,
+  :root[data-design="blend"] #conversation-list > li[data-at].active-conv::after {
+    content: "";
+    position: absolute;
+    top: -14px;
+    right: 0;
+    left: auto;
+    width: 14px;
+    aspect-ratio: 1;
+    background: radial-gradient(circle at 0 0, transparent 13.5px, var(--ground) 14px);
+    pointer-events: none;
+  }
+  :root[data-design="blend"] #conversation-list > li[data-at].active-conv::after {
+    top: 100%;
+    background: radial-gradient(circle at 0 100%, transparent 13.5px, var(--ground) 14px);
+  }
+}
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  :root[data-design="blend"] body[data-tab="chat"] > .blend-line.blend-line {
+    align-items: flex-start;
+    padding-top: 1.25rem;
+  }
+}
+@media (min-width: 600px) and (max-width: 819.98px) {
+  :root[data-design="blend"] #chat-sidebar > .sidebar-collapse-toggle:not(#glide) {
+    top: 0.375rem;
+  }
+  :root[data-design="blend"] #chat-main .chat-dock > #chat-offline:not(.hidden, #glide) {
+    display: none;
+  }
+  :root[data-design="blend"] #chat-main.is-new > .chat-dock:not(#glide):not(#glide) {
+    margin-bottom: 1.25rem;
+  }
+}
+@media (min-width: 1100px) {
+  :root[data-design="blend"] .chat-dock > #chat-offline:not(.hidden, #glide) {
+    max-width: calc(100vw - 30.5rem);
+  }
+  :root[data-design="blend"] #chat-messages#chat-messages:not(#glide),
+  :root[data-design="blend"] #chat-main > .chat-toolbar.chat-toolbar:not(#glide) {
+    padding-left: 4rem;
+  }
+  :root[data-design="blend"] #chat-main > .chat-dock:not(#glide) {
+    margin-left: 4rem;
+  }
+  :root[data-design="blend"] #chat-main > .chat-toolbar:not(#glide) {
+    width: min(100%, 43.25rem + var(--line-end));
+    padding-block: 0;
+    padding-right: calc(var(--line-end) + 0.5rem);
+  }
+}
+/* A window as short as a phone on its side keeps its height for the words: one line at the top, and nothing under the box. */
+@media (min-width: 600px) and (max-height: 540px) {
+  :root[data-design="blend"] body[data-tab="chat"] {
+    --bar: 5.5rem;
+  }
+  :root[data-design="blend"] #chat-main > .chat-toolbar:not(#glide):not(#glide) {
+    padding-block: 0;
+    padding-right: calc(var(--line-end) + 0.5rem);
+  }
+  :root[data-design="blend"] #chat-main .chat-dock > #chat-offline:not(.hidden, #glide) {
+    display: none;
+  }
+  :root[data-design="blend"] #chat-main > .chat-dock:not(#glide):not(#glide) {
+    margin-bottom: 0.75rem;
+  }
+  :root[data-design="blend"] #chat-main .chat-dock-bar:not(#glide) {
+    width: 100%;
+    margin-left: 0;
+  }
+  :root[data-design="blend"] #chat-messages > .chat-empty > .empty-title:not(#glide),
+  :root[data-design="blend"] #chat-messages > .is-name > .msg-body:not(#glide) {
+    margin-top: 0;
+    font-size: 1.75rem;
+  }
+}
+@media (max-width: 599.98px) {
+  /* The box stands on the dock, on one grey ground with it, as Ask's does. */
+  :root[data-design="blend"] #chat-main > .chat-dock.chat-dock:not(#glide):not(#glide) {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0.75rem 1.125rem 0.625rem;
+    border-radius: 0;
+    isolation: isolate;
+  }
+  :root[data-design="blend"] #chat-main > .chat-dock::after {
+    position: absolute;
+    inset: 0.375rem 0.75rem 0.25rem;
+    z-index: -1;
+    background: var(--ground);
+    border-radius: 16px;
+    content: "";
+  }
+  :root[data-design="blend"] .chat-dock:has(#chat-input:focus) {
+    outline: 0;
+  }
+  :root[data-design="blend"] #chat-main > .chat-dock:has(#chat-input:focus)::after {
+    outline: 2px solid var(--ink);
+  }
+  :root[data-design="blend"] #chat-main > .chat-toolbar:not(#glide),
+  :root[data-design="blend"] #chat-main .chat-dock > #chat-offline:not(.hidden, #glide),
+  :root[data-design="blend"] #chat-messages > .msg.user > .msg-actions:not(#glide) {
+    position: absolute;
+    visibility: hidden;
   }
 }

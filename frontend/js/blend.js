@@ -168,6 +168,10 @@ blend.tucks = () => {
   blend.tuck(notes, $("capture-bar-input"), "plus", "Add a note here", true);
   if (blend.wide.matches) blend.tuck(notes, $("search-help"), "question", help);
   blend.tuck($("chat-actions-menu"), $("chat-help-toggle"), "question", help);
+  if (!blend.wide.matches) {
+    blend.tuck($("chat-actions-menu"), document.querySelector('.phone-sidebar-opener[aria-controls="chat-sidebar"]'), "chats", "Your chats", true);
+    blend.tuck($("chat-actions-menu"), $("chat-new-head"), "plus", "New chat", true);
+  }
   blend.tuck($("chat-sidebar-view"), $("chat-new-folder"), "folder-plus", "New folder", true);
   const chats = document.querySelector("#chat-sidebar-view .kebab-opener");
   if (chats && !chats.dataset.was) {
@@ -454,8 +458,9 @@ blend.shell = () => {
   blend.shell.named = () => {
     if (blend.wide.matches) return;
     const tab = document.body.dataset.tab;
-    const own = tab === "chat" ? $("chat-title") : null;
-    const page = document.querySelector("#tab-bar > .active .tab-label")?.textContent || "Settings";
+    //: A chat named by its first question says it there; the bar takes it over once that has gone under it.
+    const own = tab === "chat" && !$("chat-title").classList.contains("is-said") ? $("chat-title") : null;
+    const page = tab === "chat" && !$("chat-private-mark").hidden ? "Private chat" : document.querySelector("#tab-bar > .active .tab-label")?.textContent || "Settings";
     const name = own?.textContent.trim();
     title.textContent = name && !["Chat", "New chat"].includes(name) ? name : page;
   };
@@ -1722,167 +1727,10 @@ blend.reached = (changes) => {
   li.dataset.reached = "";
   setTimeout(() => (delete li.dataset.reached, li.click()), 120);
 };
-// --- Chat --------------------------------------------------------------------------------------------------------------
-//: **An answer beside what it rests on.** The app's own source cards, drawn as the notes they are: number, name, the words
-//: used. A press is the card's own press; pointing at a citation points at its source, and the other way about.
-blend.answer = (msg) => {
-  const cards = [...msg.querySelectorAll(".chat-source-card, .chat-sources .record-card")];
-  const key = cards.map((c) => c.dataset.cite || c.textContent).join("|");
-  if (msg.dataset.blendSources === key) return;
-  msg.dataset.blendSources = key;
-  msg.querySelector(":scope > .blend-sources")?.remove();
-  if (!cards.length) return;
-  const aside = blend.el("aside", "blend-sources");
-  aside.setAttribute("aria-label", "From your notes");
-  //: A source wears the number its citation wears in the answer; one the answer never cites wears none.
-  //: Counted from 1 in the order they are met: what was read and not used leaves no gap (1, 4).
-  const numbers = new Map();
-  for (const c of msg.querySelectorAll(".answer-citation")) {
-    const of = String(c.dataset.noteId);
-    if (!numbers.has(of)) numbers.set(of, String(numbers.size + 1));
-    const link = c.querySelector(".answer-citation-link") || c;
-    if (link.textContent.trim() !== numbers.get(of)) link.textContent = numbers.get(of);
-  }
-  const row = (card) => {
-    const words = card.querySelector(".chat-source-snippet")?.textContent.trim();
-    const kind = card.querySelector(".chat-source-meta, .record-meta");
-    const number = numbers.get((card.dataset.obj || card.dataset.cite || "").split(":").pop()) || "";
-    const b = blend.el("button", "blend-gloss blend-source", blend.el("b", "", blend.el("i", "blend-cite", number), blend.el("span", "", card.querySelector(".chat-source-title, .entry-title")?.textContent.trim() || "Note")));
-    b.type = "button";
-    b.dataset.number = number;
-    const subject = card.querySelector("[data-category-dot]")?.dataset.categoryDot;
-    if (subject) b.style.setProperty("--subject", categoryDotColour(subject));
-    if (words) b.append(blend.el("q", "", words));
-    const facts = kind?.matches(".record-meta") ? [...kind.children].map((k) => k.textContent.trim()).filter(Boolean).join(" · ") : kind?.textContent.trim();
-    if (facts) b.append(blend.el("small", "", facts));
-    b.addEventListener("click", () => card.click());
-    //: A reminder found as a source can be done or put off from here, as on its own card.
-    const acts = [...card.querySelectorAll("button")].filter((a) => a.innerText.trim() || a.textContent.trim());
-    if (!acts.length) return b;
-    return blend.el("div", "blend-source-acts", b, ...acts.map((act) => {
-      const a = blend.el("button", "blend-more", act.textContent.trim());
-      a.type = "button";
-      a.addEventListener("click", () => act.click());
-      return a;
-    }));
-  };
-  aside.append(...cards.slice(0, 5).map(row));
-  if (cards.length > 5) {
-    const more = blend.el("button", "blend-more", `${cards.length - 5} more`);
-    more.type = "button";
-    more.addEventListener("click", () => more.replaceWith(...cards.slice(5).map(row)));
-    aside.append(more);
-  }
-  msg.append(aside);
-  //: A chat opens on its last question, not half way down the answer: what it rests on arrives after the app has scrolled.
-  const pane = msg.parentElement;
-  const asked = msg.previousElementSibling;
-  if (pane.id !== "chat-messages" || chatStreaming || pane.dataset.stuck === "0" || msg !== pane.lastElementChild || !asked) return;
-  pane.heldQuestion = asked;
-  keepAtBottom(pane);
-};
-blend.cited = (e) => {
-  const on = e.type === "pointerover" || e.type === "focusin";
-  const cite = e.target.closest?.(".answer-citation-link");
-  const source = e.target.closest?.(".blend-source");
-  const msg = (cite || source)?.closest(".msg");
-  if (!msg) return;
-  const number = cite ? cite.textContent.trim() : source.dataset.number;
-  for (const b of msg.querySelectorAll(".blend-source")) b.classList.toggle("is-cited", on && b.dataset.number === number);
-  for (const c of msg.querySelectorAll(".answer-citation-link")) c.classList.toggle("is-cited", on && c.textContent.trim() === number);
-};
-//: **The box you ask in**: what goes into the message is added from the left, who answers it and Send are at the right.
-//: The app's own buttons do the work and stand unseen under the button that offers them, so what they open opens there.
-blend.asking = () => {
-  const bar = document.querySelector(".chat-dock-bar");
-  if (!bar) return;
-  const web = $("web-search-toggle");
-  const add = blend.button("plus", "Add to the message", () => blend.menu(add, (row) => {
-    row("ph ph-paperclip", "Attach a note or a file", $("attach-note"));
-    row("ph ph-lightning", "Run a skill", $("chat-skills-btn"));
-    row("ph ph-compass", "Plan it first", $("chat-plan"));
-    row("ph ph-smiley", "Emoji or symbol", $("chat-emoji"));
-    row("ph ph-globe", web.getAttribute("aria-pressed") === "true" ? "Stop searching the web" : "Search the web too", web);
-  }), "blend-ask-add");
-  const modes = [...document.querySelectorAll("#chat-mode-seg > button")];
-  const who = blend.button("caret-down", "", () => blend.menu(who, (row, rule) => {
-    for (const mode of modes) row(mode.classList.contains("active") ? "ph ph-check" : "", mode.dataset.chatMode === "agent" ? "Agent, can use tools" : "Ask, from your notes", mode);
-    rule();
-    row("ph ph-user-circle", document.querySelector("#chat-voice-pill .chat-voice-words")?.textContent.replace(" · ", ", ") || "Voice and length", $("chat-voice-pill"));
-    row("ph ph-gear", "More chat options", $("chat-dock-more-btn"));
-  }), "blend-ask-who");
-  for (const b of [add, who]) b.setAttribute("aria-haspopup", "menu");
-  add.title = "Add to the message";
-  who.title = "Who answers, and how";
-  const said = () => (who.querySelector("span").textContent = modes.find((m) => m.classList.contains("active"))?.textContent.trim() || "Ask");
-  blend.watch($("chat-mode-seg"), { attributes: true, subtree: true, attributeFilter: ["class"] }, said);
-  said();
-  bar.prepend(add);
-  $("chat-send").before(who, $("mic-chat"));
-  bar.append($("chat-emoji"));
-};
 //: Ask is a file of its own, read when its page is first opened; it puts its own function here.
 blend.ask = () => lazyScript("/js/blend-ask.js").then(() => blend.ask());
-//: **A new chat opens with a question for each subject**, asked of the note you last wrote there: it shows what can be
-//: asked and what the notebook holds, with nothing to read first. With no notes yet, the app's own starters stand.
-blend.starts = async (empty) => {
-  if (!empty || empty.querySelector(".blend-starts")) return;
-  const title = empty.querySelector(".empty-title");
-  const { notes, due } = await blend.read();
-  if (!notes.length || !empty.isConnected || empty.querySelector(".blend-starts")) return;
-  const groups = new Map();
-  for (const n of notes) groups.set(n.subject, [...(groups.get(n.subject) || []), n]);
-  const box = blend.el("div", "blend-starts");
-  box.setAttribute("role", "group");
-  box.setAttribute("aria-label", "Try asking");
-  //: A row is the question it sends, word for word.
-  const row = (subject, question, colour) => {
-    const b = blend.el("button", "", blend.el("b", "", subject), blend.el("span", "", question));
-    b.type = "button";
-    if (colour) b.style.setProperty("--subject", colour), b.classList.add("has-subject");
-    b.addEventListener("click", () => sendChatMessage(question));
-    box.append(b);
-  };
-  if (due.length) row("This week", "What is due this week?");
-  for (const [subject, own] of [...groups].filter(([name]) => name).sort((a, b) => b[1].length - a[1].length).slice(0, 4)) {
-    //: The newest with something still to tick is worth asking after; else the subject itself.
-    const open = own.slice(-6).reverse().find((n) => /\[ \]/.test(n.text || ""));
-    row(subject, open ? `What is left on ${open.name}?` : `What do I know about ${subject}?`, categoryDotColour(subject));
-  }
-  title.textContent = title.textContent.replace(/^(Explore your notebook|Chat) with (.+)$/, "Ask $2");
-  title.after(box);
-  empty.classList.add("has-starts");
-};
-blend.chat = () => {
-  const list = $("chat-messages");
-  if (!list || blend.chat.on) return;
-  blend.chat.on = true;
-  //: "Go to the latest" is offered for a real way down only: a quarter of a window is one turn of the wheel.
-  list.slack = innerHeight / 4;
-  blend.asking();
-  document.querySelector('.phone-sidebar-opener[aria-controls="chat-sidebar"]')?.append(blend.el("span", "blend-chats", "Your chats"));
-  let soon = 0;
-  const seen = new IntersectionObserver(([on]) => {
-    const name = $("chat-title").textContent.replace(/(…|\.\.\.)$/, "").trim();
-    $("chat-title").classList.toggle("is-said", on.isIntersecting && Boolean(name) && on.target.textContent.trim().startsWith(name));
-  }, { root: list, threshold: 0.5 });
-  const all = () => {
-    soon = 0;
-    blend.starts(list.querySelector(".chat-empty:not(.chat-empty-private)"));
-    //: A chat is named by its first question: while that is on the screen the bar does not say it again.
-    const first = list.querySelector(".msg.user .msg-body");
-    if (first !== blend.chat.first) {
-      blend.chat.first = first;
-      seen.disconnect();
-      $("chat-title").classList.remove("is-said");
-      if (first) seen.observe(first);
-    }
-    for (const msg of list.querySelectorAll(".msg.assistant")) blend.answer(msg);
-  };
-  blend.watch(list, { childList: true, subtree: true }, () => (soon ||= setTimeout(all, 150)));
-  for (const type of ["pointerover", "pointerout", "focusin", "focusout"]) list.addEventListener(type, blend.cited);
-  all();
-};
+//: So is Chat (blend-chat.js): it dresses its answers as Ask does its own.
+blend.chat = () => lazyScript("/js/blend-ask.js").then(() => lazyScript("/js/blend-chat.js")).then(() => blend.chat());
 
 blend.dark = () => document.documentElement.dataset.mode === "dark";
 
