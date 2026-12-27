@@ -3301,6 +3301,9 @@ def script_check(command: list[str], name: str) -> str:
     said = log.read_text(encoding="utf-8", errors="replace").strip()
     say(said[-4000:])
     need(done.returncode == 0, f"{name} ended {done.returncode}: {said[-600:]}")
+    #: A day whose small disk would not mount checked nothing, and ends 0 all the same.
+    left_out = [line.strip() for line in said.splitlines() if "skipped:" in line]
+    need(not left_out, f"{name} left a day out: {'; '.join(left_out)}")
     return said.splitlines()[-1] if said else f"{name} passed"
 
 

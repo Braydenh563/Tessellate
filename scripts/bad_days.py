@@ -240,6 +240,14 @@ def full_disk(day: Day) -> None:
             day.same(server, wanted, "with room again")
 
 
+def _takes_a_write(place: Path) -> bool:
+    try:
+        (place / "probe").write_bytes(b"x")
+    except OSError:
+        return False
+    return True
+
+
 def read_only(day: Day) -> None:
     with _small_disk(day, 60) as place:
         if place is None:
@@ -250,6 +258,9 @@ def read_only(day: Day) -> None:
         # The folder is read-only from before the start: a file held open for writing stops a remount.
         if not small_disk.writable(place, False):
             day.said.append("skipped: the disk would not turn read-only")
+            return
+        if _takes_a_write(place):
+            day.wrong.append("the disk said it is read-only and took a write: nothing was checked")
             return
         with day.server(place / "n") as server:
             if server.token:
