@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Notices: a phone or dialog notice no longer fails to place itself (every one threw an error after a merge).
+- Find anything on touch: the "All" kind chip is a finger wide.
 - Boards on a phone: the first row's name no longer touches the filter chips above it.
 - Tests: CI's sweeps that time something run on a server the shared ones never wrote to, the server logs go up with a run, and a Settings head clipped on purpose is no longer reported as overflowing (this had turned CI red).
 - Tests: a long test worker no longer keeps every database it opened (908 MB to 660 MB over 1,600 tests), which ran unsharded runs out of memory; two browser-test runs at once now both pass.
