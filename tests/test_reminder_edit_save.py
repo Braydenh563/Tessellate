@@ -16,6 +16,7 @@ from datetime import datetime, timedelta
 from tests._app_js import JS_DIR
 import pytest
 from tests._clock import SUITE_NOW, pin_clock
+from tests._js_run import function, run
 
 
 @pytest.fixture(autouse=True)
@@ -103,9 +104,39 @@ def test_the_action_row_sits_one_gap_under_the_fields():
 
 
 def test_saving_an_edit_shows_an_undo_toast_like_delete_and_snooze():
-    """A saved edit was undoable by Ctrl+Z only; it now offers the Undo toast too."""
-    edit = (JS_DIR / "reminder-edit.js").read_text(encoding="utf-8")
-    assert "return pushUndo(label, put({ ...before, restore: true })" in edit
-    save = edit[edit.index("const action = await reminderPutUndoably(") :][:800]
-    assert 'toastAction(`Saved ${toastName(text, "the reminder")}.`, "Undo"' in save
-    assert "settleUndoFromToast(action);" in save and "await action.undo()" in save
+    """A saved edit was undoable by Ctrl+Z only; it now offers the Undo toast too. The form is built by the shipped code,
+    its words changed, Save pressed and then Undo."""
+    names = ("buildSelect", "editField", "addAbout", "backToEdit", "repeatSelect", "alertChoice", "reminderEditForm", "reminderPutUndoably")
+    stands = """
+    const made = [], puts = [], steps = [], toasts = [], settled = [];
+    const node = (tag) => {
+      const n = { tag, dataset: {}, value: "", classList: { add() {}, toggle() {} }, setAttribute() {}, removeAttribute() {}, addEventListener() {},
+        focus() {}, querySelector: () => null, querySelectorAll: () => [], append(...kids) { kids.forEach((kid) => n.appendChild(kid)); },
+        appendChild(kid) { if (tag === "select" && (kid.selected || n.value === "")) n.value = kid.value; return kid; } };
+      made.push(n);
+      return n;
+    };
+    const document = { createElement: node, querySelectorAll: () => [] }, forms = new Map(), setTimeout = () => 0;
+    let editingReminderId = 4;
+    const smallButton = (label, title, press) => Object.assign(node("button"), { label, press });
+    const toLocalInputValue = (value) => String(value).slice(0, 16), reminderTarget = () => null;
+    const apiJson = async (url, init) => puts.push([url, JSON.parse(init.body)]), loadReminders = async () => {};
+    const pushUndo = (label, undo, redo) => (steps.push(label), { label, undo, redo }), settleUndoFromToast = (a) => settled.push(a.label);
+    const toast = () => {}, toastAction = (text, label, press) => toasts.push([text, label, press]);
+    const toastName = (text) => `"${text}"`, voiceLine = () => "";
+    """
+    seen = run("\n".join(function("reminder-edit.js", name) for name in names), stands, """
+    reminderEditForm({ id: 4, text: "Water the plants", due_at: "2026-01-02T09:00:00Z" });
+    made.find((n) => n.dataset.mention === "").value = "Water the ferns";
+    await made.find((n) => n.label === "Save").press();
+    const said = toasts.map(([text, label]) => [text, label]);
+    await toasts[0][2]();
+    return [said, puts, steps, settled];
+    """)
+    said, puts, steps, settled = seen
+    assert said == [['Saved "Water the ferns".', "Undo"]]
+    assert [url for url, _ in puts] == ["/reminders/4", "/reminders/4"]
+    assert puts[0][1]["text"] == "Water the ferns" and "restore" not in puts[0][1]
+    assert puts[1][1]["text"] == "Water the plants" and puts[1][1]["restore"] is True
+    assert steps == ["Edited a reminder"] and settled == ["Edited a reminder"]
+
