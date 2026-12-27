@@ -1,6 +1,6 @@
 """On a past day the constellation's categories keep their counts: that day's (LEDGER L-ui-modernisation-9201)."""
 
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
@@ -12,12 +12,13 @@ from tests._live_server import run_node
 def _date_the_notes(data):
     """The first three in Garden, 10, 9 and 2 days old; the others in Work, 8, 1 and 1. With the server off."""
     engine = create_engine(f"sqlite:///{data / 'tessellate.db'}")
-    today = datetime.now(UTC).replace(tzinfo=None, hour=0, minute=1)
     with Session(engine) as session:
         garden, work = Category(name="Garden"), Category(name="Work")
         session.add_all([garden, work])
         session.flush()
         notes = session.scalars(select(Entry).where(Entry.content.startswith("Sky note")).order_by(Entry.id)).all()
+        #: The server's own day: when it stamped the notes a moment ago.
+        today = notes[0].created_at.replace(hour=0, minute=1)
         for note, category, days in zip(notes, [garden] * 3 + [work] * 3, [10, 9, 2, 8, 1, 1], strict=True):
             note.category_id, note.created_at = category.id, today - timedelta(days=days)
         session.commit()

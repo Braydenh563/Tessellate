@@ -187,6 +187,7 @@ with its owner named in the entry.
    03:17Z: "I'm on break at work, what's the update since 10:10am aest when I left?" (hub 21: answered in chat, rows then and now, what is pushed and what waits)
    03:20Z: "Push harder to finish everything open and then go through the full audit, free roam, refinement, polish, optimisation, fix, redesign, expand etc process after until nothing is left to fix or improve. Keep progressing and don't get stuck you know the drill" (hub 21: the order of work as it stands; every free slot filled)
    03:22Z: "Continue the free roam agents. How is everything else coming along? What's been done? How are the designs going??" (hub 21: two fresh roams started; designs answered from design/blend/HANDOVER.md)
+   03:36Z: "Alright I'm back to work" (hub 21: decisions stay with the hubs; a short summary when the owner is next free)
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
