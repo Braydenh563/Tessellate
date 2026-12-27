@@ -10,6 +10,7 @@ below). Versioning is `0.x` while the app stabilises.
 - On a phone, a document's Edit and Read buttons stay side by side instead of Read hanging over the page.
 - A skill that asks you something waits for your answer before its next step; reply in the message box, or carry on without one. "Interview me about an idea" used to run all its steps with nobody answering.
 - Loading placeholders on Reminders and Settings stand where the rows come: a notice shown once and a late heading no longer push them down.
+- On a phone the companion tucks behind the bottom tabs instead of hanging over the greeting.
 - Undoing an import leaves a note alone when you have edited it since, and says how many stayed; it used to put the old words back over yours.
 - A zip picked under From Obsidian is told apart from its index, not by reading the whole vault into memory; a file missing from an exported folder is named by the place it should be in.
 - Speed: the app answers about a third sooner after a start (1.7 to 1.2 s here): the agent's tools and the slow launch look-ups load behind the lock screen, and a notebook already up to date no longer loads the migration tool.

@@ -3,7 +3,7 @@
 (() => {
   const K = window.AvatarKit;
   const kst = K.st;
-  const { NMB_FEET, NMB_FIT_SCALE, NMB_GRIP, NMB_GUTTER, NMB_H, NMB_SEAT, NMB_W, NMB_WORDS_PX, nameMarkBuddyCovers, nameMarkBuddyDenseWords, nameMarkBuddyHits, nameMarkBuddyLedges, nameMarkBuddyPerchShown, nameMarkBuddyPerches, nameMarkBuddyShape, nameMarkBuddyShown, nameMarkBuddyWordsUnder, nmb } = K;
+  const { NMB_FEET, NMB_FIT_SCALE, NMB_GRIP, NMB_GUTTER, NMB_H, NMB_SEAT, NMB_TUCK_SHARE, NMB_W, NMB_WORDS_PX, nameMarkBuddyCovers, nameMarkBuddyDenseWords, nameMarkBuddyHits, nameMarkBuddyLedges, nameMarkBuddyPerchShown, nameMarkBuddyPerches, nameMarkBuddyShape, nameMarkBuddyShown, nameMarkBuddyWordsUnder, nmb } = K;
   //: Dropped when the choosing call's stack unwinds, however it returns: the page can move after.
   //: A choice made in pieces (`nameMarkBuddyInPieces`) goes on from what its last piece read.
   nmb.freshCaches = () => {
@@ -153,6 +153,12 @@
     //: **Nothing clean: the fewest words** (the owner's rule, L-ui-modernisation-1360): the covered perch, the clear peeks and the
     //: corner compete on the words under them, not on the order they were found in.
     const rest = [...(soiled ? [soiled] : []), ...(smallSoiled ? [smallSoiled] : []), ...fallbacks.filter((spot) => spot.legs === "peek" && clear(spot)), ...(clear(corner) ? [corner] : [])];
+    const under = (spot, boxes) => nameMarkBuddyShape(spot.x, spot.y, spot.pose, spot.legs).reduce((sum, p) => sum + boxes.reduce((s, b) => s + Math.max(0, Math.min(p.right, b.right) - Math.max(p.left, b.left)) * Math.max(0, Math.min(p.bottom, b.bottom) - Math.max(p.top, b.top)) / Math.max(1, (b.right - b.left) * (b.bottom - b.top)), 0), 0);
+    //: On a phone, before any perch over words: a tuck over the bottom tabs that covers none, though it hides a little
+    //: of a full-width row's blank end (L-general-9801: 390px, no clean perch in 79, and it hung over the greeting).
+    const tabs = document.getElementById("phone-tab-dock")?.checkVisibility();
+    const lowTuck = tabs && (soiled || smallSoiled) && nameMarkBuddyBarTuck(tab, fallbacks, (spot) => under(spot, over));
+    if (lowTuck) return lowTuck;
     if (soiled || smallSoiled) {
       const fewest = nameMarkBuddyFewest(tab, rest);
       //: **A clean place the budget never reached beats the fewest words** (L-ui-modernisation-2029, Library at 1093x614:
@@ -164,11 +170,15 @@
     //: scrolls out from under it, New note does not), then the least share
     //: of any control hidden.
     const floating = [...document.querySelectorAll(".dock-fab, #scroll-top.visible, .chat-jump-latest:not(.hidden)")].map((el) => nameMarkBuddyShown(el)).filter(Boolean);
-    const under = (spot, boxes) => nameMarkBuddyShape(spot.x, spot.y, spot.pose, spot.legs).reduce((sum, p) => sum + boxes.reduce((s, b) => s + Math.max(0, Math.min(p.right, b.right) - Math.max(p.left, b.left)) * Math.max(0, Math.min(p.bottom, b.bottom) - Math.max(p.top, b.top)) / Math.max(1, (b.right - b.left) * (b.bottom - b.top)), 0), 0);
     const harm = (spot) => (under(spot, floating) > 0 ? 100 : 0) + under(spot, over);
     const lowest = Math.min(...fallbacks.filter((spot) => spot.legs === "peek").map(harm));
     const tucked = nameMarkBuddyFewest(tab, fallbacks.filter((spot) => spot.legs === "peek" && harm(spot) <= lowest + 0.05));
     return nameMarkBuddyFewest(tab, [tucked, ...(smallSoiled ? [smallSoiled] : []), ...(clear(corner) ? [corner] : [])].filter(Boolean)) || corner;
+  }
+
+  //: A peek over the bar with no words under it, hiding at most `NMB_TUCK_SHARE` of any control.
+  function nameMarkBuddyBarTuck(tab, fallbacks, share) {
+    return fallbacks.find((spot) => spot.legs === "peek" && share(spot) <= NMB_TUCK_SHARE && nameMarkBuddyWordsAt(tab, spot) <= NMB_WORDS_PX);
   }
 
   //: A resting cat's choice when the best free perch is the tab's own dock or card (INBOX 1674: it does not settle there):
