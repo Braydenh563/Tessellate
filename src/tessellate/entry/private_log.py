@@ -12,17 +12,21 @@ from __future__ import annotations
 
 import json
 
-from sqlalchemy import or_, select, update
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import Session
 
 from tessellate.core import crypto, event_words, vault
 from tessellate.entry import private_map
-from tessellate.core.database import Bookmark, Category, Conversation, Entry, Goal, NoteGroup, Recording, Reminder
+from tessellate.core.database import (
+    Bookmark, Category, Conversation, Entry, Goal, NoteGroup, Recording, Reminder, Space, WhiteboardNode, WhiteboardObject, WhiteboardSketch, note_private,
+)
 from tessellate.core.database_models_more import AuditLog
 
 #: What a space owns that the log names by its words: class -> the log's entity type.
 #: A contact is logged by id only, an upload not at all, a document and a board by their own sealing.
 _NAMED_ROWS = {Reminder: "reminder", Bookmark: "bookmark", Recording: "recording", Conversation: "conversation", Category: "category", NoteGroup: "group", Goal: "goal"}
+#: The log's name for each kind of board item, and its table.
+_BOARD_TABLES = {"whiteboard_node": WhiteboardNode.__table__, "whiteboard_sketch": WhiteboardSketch.__table__, "whiteboard_object": WhiteboardObject.__table__}
 #: Ids per statement: SQLite's bound-variable limit.
 _BATCH = 500
 
@@ -33,7 +37,7 @@ def hide_rows(session: Session, rows: list) -> None:
     history and Undo read them back."""
     for entity_type, ids in _board_items(rows):
         for start in range(0, len(ids), _BATCH):
-            _reword_states(session, entity_type, ids[start : start + _BATCH], _sealed_words)
+            _reword_states(session, entity_type, ids[start : start + _BATCH], sealed_words)
     for model, entity_type in _NAMED_ROWS.items():
         ids = [row.id for row in rows if isinstance(row, model)]
         label = event_words.PRIVATE_LABELS[entity_type]
@@ -54,13 +58,12 @@ def show_rows(session: Session, rows: list) -> None:
     lies, and a sealed one was ciphertext in an ordinary board. The other lines keep the label: their words are gone."""
     for entity_type, ids in _board_items(rows):
         for start in range(0, len(ids), _BATCH):
-            _reword_states(session, entity_type, ids[start : start + _BATCH], _opened_words)
+            _reword_states(session, entity_type, ids[start : start + _BATCH], opened_words)
 
 
 def _board_items(rows: list) -> list[tuple[str, list[int]]]:
     """The log's name for each kind of board item in `rows`, and their ids."""
-    names = {"WhiteboardNode": "whiteboard_node", "WhiteboardSketch": "whiteboard_sketch", "WhiteboardObject": "whiteboard_object"}
-    return [(entity_type, [row.id for row in rows if type(row).__name__ == name]) for name, entity_type in names.items()]
+    return [(entity_type, [row.id for row in rows if getattr(row, "__table__", None) is table]) for entity_type, table in _BOARD_TABLES.items()]
 
 
 def _reword_states(session: Session, entity_type: str, ids: list[int], words) -> None:  # noqa: ANN001  (one value's new form)
@@ -68,21 +71,64 @@ def _reword_states(session: Session, entity_type: str, ids: list[int], words) ->
     lines = select(AuditLog).where(AuditLog.entity_type == entity_type, AuditLog.entity_id.in_(ids), AuditLog.payload.is_not(None))
     key = vault.key()
     for line in session.scalars(lines):
-        now = _reworded(line.payload, key, words)
+        now = reworded(line.payload, key, words)
         if now != line.payload:
             line.payload = now
 
 
-def _reworded(value, key: bytes | None, words):  # noqa: ANN001, ANN202  (any JSON)
-    """`value` with `words` done to every `data` and `comments` in it."""
+def reworded(value, key: bytes | None, words, of=lambda _state: True):  # noqa: ANN001, ANN201  (any JSON)
+    """`value` with `words` done to the `data` and `comments` of every saved state in it that `of` takes. However deep:
+    a branch's delete lists its topics under `subtree`, and a Tidy its befores and afters."""
     if isinstance(value, list):
-        return [_reworded(one, key, words) for one in value]
+        return [reworded(one, key, words, of) for one in value]
     if not isinstance(value, dict):
         return value
-    return {name: words(name, one, key) if name in ("data", "comments") else _reworded(one, key, words) for name, one in value.items()}
+    if "board_id" in value and not of(value):
+        return value
+    return {name: words(name, one, key) if name in ("data", "comments") else reworded(one, key, words, of) for name, one in value.items()}
 
 
-def _sealed_words(_name: str, words, key: bytes | None):  # noqa: ANN001, ANN202
+def hide_scratch(session: Session, space_id: str) -> None:
+    """The saved states of what ever lay on this space's scratch board, sealed: also of what was deleted or moved since,
+    which has no row there for `hide_rows` to go by."""
+    _reword_scratch(session, space_id, sealed_words)
+
+
+def show_scratch(session: Session, space_id: str) -> None:
+    """The space is ordinary again, and those states with it."""
+    _reword_scratch(session, space_id, opened_words)
+
+
+def _reword_scratch(session: Session, space_id: str, words) -> None:  # noqa: ANN001  (one value's new form)
+    key = vault.key()
+    if key is None:
+        return
+    named = func.json_tree(AuditLog.payload).table_valued("key", "atom", "type")
+    says = lambda *what: select(1).select_from(named).where(*what).exists()  # noqa: E731
+    #: A state from before it named its space: one of an item that is still there is of that item's.
+    unnamed = says(named.c.key == "board_id", named.c.type == "null") & ~says(named.c.key == "workspace_id")
+    #: Of one that is gone nothing says whose it was. Sealed in doubt, and opened again once no space is private.
+    others = session.scalar(select(Space.id).where(Space.is_private.is_(True), Space.id != space_id).limit(1))
+    doubt = space_id if words is sealed_words or others is None else None
+    lines = select(AuditLog).where(
+        AuditLog.entity_type.in_((*_BOARD_TABLES, "board")), AuditLog.payload.is_not(None),
+        says(named.c.key == "workspace_id", named.c.atom == space_id) | unnamed,
+    )
+    for line in session.scalars(lines).all():
+        table = _BOARD_TABLES.get(line.entity_type)
+        now_in = table is not None and session.connection().execute(select(table.c.workspace_id).where(table.c.id == line.entity_id)).scalar()
+
+        def of(state: dict, home: str | None = now_in or doubt) -> bool:
+            if state["board_id"] is not None or state.get("workspace_id", home) != space_id:
+                return False
+            return words is sealed_words or not note_private(session, state.get("entry_id"))  # a private note's card stays sealed
+
+        now = reworded(line.payload, key, words, of)
+        if now != line.payload:
+            line.payload = now
+
+
+def sealed_words(_name: str, words, key: bytes | None):  # noqa: ANN001, ANN202
     """Sealed as `events` seals a private item's. No key, no words."""
     if not words or crypto.is_encrypted(words):
         return words
@@ -91,7 +137,7 @@ def _sealed_words(_name: str, words, key: bytes | None):  # noqa: ANN001, ANN202
     return crypto.encrypt(key, words if isinstance(words, str) else json.dumps(words))
 
 
-def _opened_words(name: str, words, key: bytes | None):  # noqa: ANN001, ANN202
+def opened_words(name: str, words, key: bytes | None):  # noqa: ANN001, ANN202
     """The reverse; what this key does not open stays as it is."""
     if key is None or not crypto.is_encrypted(words):
         return words

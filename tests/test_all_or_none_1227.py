@@ -5,8 +5,8 @@ from __future__ import annotations
 
 import pytest
 
-from tessellate.api import routes_files
-from tessellate.core import deps, undo_bin, vault
+from tessellate.api import routes_bin, routes_files
+from tessellate.core import deps, one_change, undo_bin, vault
 from tessellate.core.database import Entry, Goal, MediaUpload
 from tessellate.core.one_change import whole
 from tessellate.entry import manager, manager_private
@@ -59,7 +59,8 @@ def test_an_undo_of_it_that_fails_leaves_everything_out_of_the_bin(client, sessi
 def test_more_notes_than_one_change_holds_still_answers_what_moved(client, session, monkeypatch):
     ids = [_note(client, f"Quince {n}") for n in range(5)]
     _ok(client.post("/entries/bin-many", json={"ids": ids}))
-    monkeypatch.setattr(manager, "MOVE_AT_ONCE", 2)
+    monkeypatch.setattr(one_change, "AT_ONCE", 2)
+    monkeypatch.setattr(one_change, "WEIGHT", 1)
     real, seen = manager.restore_entry, []
 
     def third_fails(session, entry, alone=True):
@@ -131,3 +132,61 @@ def test_a_file_restored_on_its_own_still_leaves_the_bin_with_its_row(client, se
     assert undo_bin.holds(deps.get_config().data_dir, token)
     _ok(client.post("/media/restore", json={"token": token}))
     assert not undo_bin.holds(deps.get_config().data_dir, token) and session.query(MediaUpload).count() == 1
+
+
+def test_an_undo_of_restore_all_looks_for_changes_with_the_write_held(client, session, monkeypatch):
+    """An edit saved between the look and the change went into the bin with the rest, and was not counted."""
+    ids = [_note(client, f"Quince {n}") for n in range(3)]
+    _ok(client.post("/entries/bin-many", json={"ids": ids}))
+    moved = _ok(client.post("/bin/restore-all"))["moved"]
+    real, edits = one_change.whole, []
+
+    def whole_after_an_edit(own):
+        if not edits:
+            edits.append(_ok(client.put(f"/entries/{ids[1]}", json={"content": "Quince 1, with what I added"})))
+        return real(own)
+
+    monkeypatch.setattr(routes_bin, "whole", whole_after_an_edit)
+    answer = _ok(client.post("/bin/fill", json=moved))
+    session.expire_all()
+    assert (answer["kept"], answer["count"]) == (1, 2) and session.get(Entry, ids[1]).is_deleted is False
+
+
+def test_restore_all_and_its_undo_in_several_changes_move_everything(client, session, full, monkeypatch):  # noqa: F811
+    """A small lot size stands in for a large bin: a note's file comes back in a later change than the note, and that is
+    the restore's work, not a person's."""
+    monkeypatch.setattr(one_change, "AT_ONCE", 1)
+    monkeypatch.setattr(one_change, "WEIGHT", 1)
+    monkeypatch.setattr(one_change, "GAP_SECONDS", 0)
+    before = _held(client)
+    answer = _ok(client.post("/bin/restore-all"))
+    assert answer["left"] == 0 and answer["count"] == before
+    back = _ok(client.post("/bin/fill", json=answer["moved"]))
+    assert (back["kept"], back["left"]) == (0, before)
+
+
+def test_what_is_written_between_two_changes_of_a_restore_stays(client, session, monkeypatch):
+    ids = [_note(client, f"Quince {n}") for n in range(3)]
+    _ok(client.post("/entries/bin-many", json={"ids": ids}))
+    monkeypatch.setattr(one_change, "AT_ONCE", 1)
+    monkeypatch.setattr(one_change, "WEIGHT", 1)
+    edits = []
+
+    def meanwhile():
+        if not edits:
+            edits.append(_ok(client.put(f"/entries/{session.query(Entry).filter(Entry.is_deleted.is_(False)).first().id}", json={"content": "Quince, and more"})))
+
+    monkeypatch.setattr(routes_bin, "let_others_write", meanwhile)
+    moved = _ok(client.post("/bin/restore-all"))["moved"]
+    answer = _ok(client.post("/bin/fill", json=moved))
+    assert edits and (answer["kept"], answer["count"]) == (1, 2)
+
+
+def test_a_save_beside_a_large_move_is_not_kept_waiting_for_all_of_it():
+    cut = one_change.lots({"note": list(range(4000)), "reminder": list(range(1000)), "files": [], "media": ["a"]})
+    cost = [sum(len(ids) * (1 if kind == "note" else one_change.WEIGHT) for kind, ids in lot.items()) for lot in cut]
+    assert max(cost) <= one_change.AT_ONCE and len(cut) == 4
+    joined = {kind: [one for lot in cut for one in lot.get(kind, [])] for kind in ("note", "reminder", "media")}
+    assert joined == {"note": list(range(4000)), "reminder": list(range(1000)), "media": ["a"]}
+    assert one_change.lots({"note": []}) == [{}]
+    assert one_change.GAP_SECONDS > 0.1, "SQLite tries a waiting save every 0.1 s"

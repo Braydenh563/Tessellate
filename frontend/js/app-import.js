@@ -562,6 +562,8 @@
     toast.over("import-left");
     for (const row of now) {
       if (row.state === "done") toastAction(`${from(row)} is finished: ${nounCount(row.made, "note")} in all.`, "See the report", () => openImportReport(row.report));
+      else if (row.again) toastAction(`${from(row)} could not be finished. What came in is kept, and the rest is tried again when the app next starts. ${row.why}`, "Show progress", () => openActivity());
+      else if (row.report) toastAction(`${from(row)} could not be finished. What came in is kept. ${row.why}`, "See the report", () => openImportReport(row.report));
       else toastAction(`${from(row)} could not be finished. What came in is kept. ${row.why}`, "Import it again", () => openSettingsModal("data", "import-app-box"));
     }
     refreshEntries([]).catch(() => {});

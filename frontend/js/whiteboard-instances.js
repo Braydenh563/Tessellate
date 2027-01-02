@@ -469,11 +469,12 @@
     return entry;
   }
   //: A map's new topic whose create found no server (whiteboard-map-record.js): it was taken off the canvas with the
-  //: words typed into it. `key` is the one its first send carried. Its Undo step is on the stack already.
-  function keepTopic(row, key) {
+  //: words typed into it. `key` is the one its first send carried, if it `went` out: deleted now, what that may have
+  //: made goes too. Its Undo step is on the stack already.
+  function keepTopic(row, key, went = false) {
     row.id = `pending-${key}`;
     const boardId = row.board_id ?? null;
-    add({ create: true, topic: true, kind: "object", key, item: row, boardId, space: spaceOf(row, boardId) });
+    add({ create: true, topic: true, kind: "object", key, item: row, boardId, space: spaceOf(row, boardId), tried: went ? triedOf("object", row) : undefined });
     return row.id;
   }
   //: A picture whose upload found no server: its bytes kept here, named by an object URL the board can draw.
@@ -838,6 +839,7 @@
         job.out = false;
       }
     }
+    if (jobs.some((job) => job.shut)) leaveShut();
     await keepCopy();
     if (!jobs.some((job) => !job.refused && !job.stopped)) {
       if (sent.landed) toast(`Saved ${plural(sent.landed, "board change")} made while Tessellate was out of reach.`, "info");
@@ -1093,11 +1095,19 @@
     unsaid ||= live().some((job) => job.row && !sealedRight(job));
     keepCopy(); // what waits for one made private, here or in another window, goes under its lock now
   });
-  document.addEventListener("private-spaces-open", () => inTurn(async () => {}).then(flush));
-  //: Shut again: a private space's changes leave this page's memory too, for the sealed rows that hold them.
+  document.addEventListener("private-spaces-open", () => {
+    for (const job of jobs) job.shut = false;
+    inTurn(async () => {}).then(flush);
+  });
+  //: Shut again: a private space's changes leave this page's memory too, for the sealed rows that hold them. One that is
+  //: on its way then leaves when its answer is in (`sendAll`).
+  function leaveShut() {
+    for (const job of live()) if (job.shut && !job.out && resting(job)) jobs.splice(jobs.indexOf(job), 1);
+  }
   document.addEventListener("private-spaces-closed", () => {
     offersEnd("space");
-    for (const job of live()) if (!job.out && lockFor(job.space) === "space" && resting(job)) jobs.splice(jobs.indexOf(job), 1);
+    for (const job of live()) job.shut = lockFor(job.space) === "space";
+    leaveShut();
     unsaid = true;
     keepCopy();
     carriedBack();

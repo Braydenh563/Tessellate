@@ -554,15 +554,22 @@ def _dated_tasks(notes: list[Imported]) -> None:
     from tessellate.entry import task_dates
 
     now = user_now(importlib.import_module("tessellate.core.deps").get_config())
-    late = []
-    for note in notes:
-        note.due, gone = task_dates.reminders(note.body, now)
-        late += [(note, words) for words in gone]
-    if late:
-        one = len(late) == 1
-        more = f" and {len(late) - 5:,} more" if len(late) > 5 else ""
-        late[0][0].said.append(f"{len(late):,} open {'task was' if one else 'tasks were'} due on a day gone by, so "
-                               f"{'it has' if one else 'they have'} no reminder: {', '.join(words for _, words in late[:5])}{more}")
+    for private in (False, True):  # a private note's tasks are counted, never written down: the report is a plain file
+        late = []
+        for note in notes:
+            if bool((note.record or {}).get("is_private")) == private:
+                note.due, gone = task_dates.reminders(note.body, now)
+                late += [(note, words) for words in gone]
+        if late:
+            late[0][0].said.append(_gone_by([words for _, words in late], private))
+
+
+def _gone_by(words: list[str], private: bool) -> str:
+    one = len(words) == 1
+    more = f" and {len(words) - 5:,} more" if len(words) > 5 else ""
+    named = f" in {'a private note' if one else 'private notes'}" if private else f": {', '.join(words[:5])}{more}"
+    return (f"{len(words):,} open {'task was' if one else 'tasks were'} due on a day gone by, so "
+            f"{'it has' if one else 'they have'} no reminder{named}")
 
 
 #: Read whole by the readers of a vault or a folder of notes; every other file there is one a note keeps.
@@ -701,7 +708,7 @@ def name_tags(names: dict) -> list[str]:
     return [*names["people"][:NAME_TAGS_PER_KIND], *names["places"][:NAME_TAGS_PER_KIND]]
 
 
-def _sealed_space(session) -> bool:  # noqa: ANN001
+def sealed_space(session) -> bool:  # noqa: ANN001
     from tessellate.entry import private_space
 
     return private_space.is_private_space(session, session.info.get("workspace_id"))
@@ -746,7 +753,7 @@ def _filed(session, entry, note: Imported, kept: str) -> None:  # noqa: ANN001
         #: L-general-803: filed where it was kept, and said so; not the person's
         #: choice here, so a move by hand is a correction like any other.
         entry.filing_state = manager.WORDS_FILED
-    elif not note.left_out_of_folders and not _sealed_space(session):
+    elif not note.left_out_of_folders and not sealed_space(session):
         #: L-general-612: no category from the app, so the filer settles it in the
         #: background (`routes_import` queues it). A private space's note is never
         #: sent to the filer (as `capture._filing_for`).

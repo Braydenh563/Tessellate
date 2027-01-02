@@ -29,6 +29,8 @@ _ABOUT = (
 
 _lock = threading.Lock()
 _low: set[str] = set()
+#: The folders this run sets room aside in: `hold` was asked once, at the start.
+_kept_for: set[str] = set()
 
 
 def path(data_dir: str | os.PathLike[str]) -> Path:
@@ -37,12 +39,14 @@ def path(data_dir: str | os.PathLike[str]) -> Path:
 
 def forget() -> None:
     _low.clear()
+    _kept_for.clear()
 
 
 def hold(data_dir: str | os.PathLike[str]) -> bool:
     """Set the room aside, when the disk has it to spare. True when it is held."""
     target = path(data_dir)
     with _lock:
+        _kept_for.add(str(data_dir))
         if not (target.is_file() and target.stat().st_size >= SIZE):
             free = diskspace.free_bytes(data_dir)
             if free is None or free < SIZE + diskspace.LOW_SPACE_BYTES:
@@ -77,6 +81,11 @@ def low(data_dir: str | os.PathLike[str]) -> bool:
     return str(data_dir) in _low
 
 
+def owed(data_dir: str | os.PathLike[str]) -> bool:
+    """No room is set aside here now: it was used, the start had none, or somebody deleted the file."""
+    return low(data_dir) or (str(data_dir) in _kept_for and not path(data_dir).is_file())
+
+
 def left(data_dir: str | os.PathLike[str]) -> int | None:
     """Bytes left while the notebook lives on the room it kept, or None on a disk with room. Asked before each
     change: gives the room up when the disk has just filled, and sets it aside again when there is plenty."""
@@ -85,7 +94,9 @@ def left(data_dir: str | os.PathLike[str]) -> int | None:
         return None
     if free < diskspace.WRITE_HEADROOM_BYTES and give(data_dir):
         return diskspace.free_bytes(data_dir)
-    if not low(data_dir) or (free >= SIZE + diskspace.LOW_SPACE_BYTES and hold(data_dir)):
+    if free >= SIZE + diskspace.LOW_SPACE_BYTES and owed(data_dir) and hold(data_dir):
+        return None
+    if not low(data_dir):
         return None
     return free
 

@@ -434,6 +434,11 @@ async function lockRequest(mode, password, errorLine) {
   }
 }
 
+//: Close the prompt, if one is open (`lockPrompt.settle`, lock-prompt.js). `done` is what its promise resolves to.
+function settleLockPrompt(done) {
+  lockPrompt?.settle(done);
+}
+
 $("lock-submit").addEventListener("click", submitLockForm);
 //: The lock field's own show-password toggle (the browser's reveal vanished
 //: once the field lost focus). Shown text is never kept: a lock resets it.

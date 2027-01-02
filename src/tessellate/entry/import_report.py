@@ -36,8 +36,9 @@ def _item(line: str) -> dict:
     return {"name": name, "reason": reason} if sep else {"name": "", "reason": str(line)}
 
 
-def build(*, source: str, label: str, files: int, read, written: dict, seconds: float, stopped: bool, resumed: bool = False) -> dict:  # noqa: ANN001
-    skipped = [_item(line) for line in read.skipped[:MAX_ITEMS]]
+def build(*, source: str, label: str, files: int, read, written: dict, seconds: float, stopped: bool, resumed: bool = False, sealed: bool = False) -> dict:  # noqa: ANN001
+    """`sealed`: it went into a private space, whose names and words this plain file does not hold."""
+    lines = _counted_only if sealed else _items
     return {
         "source": source,
         "label": label,
@@ -55,9 +56,17 @@ def build(*, source: str, label: str, files: int, read, written: dict, seconds: 
         },
         "beside": {"attached": written.get("attachments", 0), "library": written.get("library", 0), "boards": len(written.get("boards") or []),
                    "reminders": len(written.get("reminders") or [])},
-        "skipped": skipped,
-        "notes": [_item(line) for line in (written.get("said") or [])[:MAX_ITEMS]],
+        "skipped": lines(read.skipped, "left out"),
+        "notes": lines(written.get("said") or [], "said of it"),
     }
+
+
+def _items(said: list[str], _what: str) -> list[dict]:
+    return [_item(line) for line in said[:MAX_ITEMS]]
+
+
+def _counted_only(said: list[str], what: str) -> list[dict]:
+    return [{"name": "", "reason": f"{len(said):,} {'thing' if len(said) == 1 else 'things'} {what}, not named here: the space is private"}] if said else []
 
 
 def save(data_dir: Path, report: dict) -> str:

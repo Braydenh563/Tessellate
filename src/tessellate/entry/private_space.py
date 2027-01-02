@@ -377,6 +377,7 @@ def seal_space_members(session: Session, space_id: str) -> int:
     for document in documents:
         count += int(seal_document(session, document))
     _seal_owned(session, _owned_rows(session, space_id))
+    private_log.hide_scratch(session, space_id)
     _claim_folders(session, space_id)
     return count
 
@@ -545,6 +546,7 @@ def unseal_space_members(session: Session, space_id: str) -> int:
     entries, documents = _members(session, space_id)
     count = sum(int(unseal_entry(session, entry)) for entry in entries)
     _unseal_owned(session, _not_privately_noted(session, _owned_rows(session, space_id)))
+    private_log.show_scratch(session, space_id)
     chat_folders.release(deps.get_config(), space_id)
     return count + sum(int(unseal_document(session, document)) for document in documents)
 

@@ -44,7 +44,7 @@ function page({ key = "open", box = "", others = [] } = {}) {
   const state = { key, said: [], offered: [], box: { value: box, dispatchEvent() {} }, on: {}, sent: [], full: false };
   const chips = {};
   const ctx = {
-    console, setTimeout, TypeError, crypto: globalThis.crypto, TextEncoder, TextDecoder, File, Blob, Uint8Array, atob, URL, FormData,
+    console, setTimeout, TypeError, crypto: globalThis.crypto, TextEncoder, TextDecoder, File, Blob, Uint8Array, atob, btoa, URL, FormData,
     Event: class { constructor(type) { this.type = type; } }, CustomEvent: class { constructor(type) { this.type = type; } },
     MutationObserver: class { observe() {} }, IDBKeyRange: { bound: (lo, hi) => ({ lo, hi }) }, indexedDB: idb(() => state.full),
     navigator: { locks: { request: () => new Promise(() => {}), query: async () => ({ held: others.map((name) => ({ name })) }) } },
@@ -120,6 +120,18 @@ say([before, one.said.length, one.said[0], disk.size, (await onDisk()).includes(
 """)
     assert got[0] == 0 and got[1] == 1 and "only in this window" in got[2]
     assert got[3:] == [1, False]
+
+
+def test_shutting_the_private_spaces_takes_the_keys_of_before_the_last_change_too():
+    got = _page("""
+answers.was = { needed: true, use: "space", vault: null, space: keyFor(2) };
+answers.now = { needed: true, use: "space", vault: null, space: keyFor(3), older: [{ vault: null, space: keyFor(2) }] };
+const one = page({ key: "was" }); await rest();
+const sealed = await one.keep.seal("osprey nest", "space"), two = page({ key: "now" }); await rest();
+const open = await two.keep.unseal(sealed);
+two.key = "gone"; two.on["private-spaces-closed"](); await rest();
+say([open, await two.keep.unseal(sealed)]);""")
+    assert got == ["osprey nest", None]
 
 
 def test_a_first_paste_with_the_server_gone_is_kept_sealed():

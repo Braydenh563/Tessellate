@@ -200,7 +200,7 @@ def test_the_lock_card_and_the_welcome_card_agree_on_what_goes_online():
     """Both first screens are drawn by script; run, they list the same things going online, the two opt-ins among them."""
     lock = run(function("app.js", "showLockScreen"), """
     const made = {}; const element = () => ({ classList: { add() {}, remove() {}, toggle() {} }, dataset: {}, setAttribute() {}, focus() {} });
-    const $ = (id) => (made[id] ||= element()), settleLockPrompt = () => {}, screensaverArm = () => {}, lockFieldForPin = () => {}, pinHere = false;
+    const $ = (id) => (made[id] ||= element()), lockPrompt = null, screensaverArm = () => {}, lockFieldForPin = () => {}, pinHere = false;
     const setTimeout = () => 0;
     """, "showLockScreen(true); return made['lock-message'].textContent;")
     welcome = run(function("onboarding.js", "WELCOME"), "", "return WELCOME.kept;")

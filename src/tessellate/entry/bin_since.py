@@ -35,6 +35,11 @@ def marks(session: Session, rows: Rows, files: Files) -> dict[str, dict[str, str
     return left | ({_SHOWN: shown} if shown else {})
 
 
+def changed(session: Session, rows: Rows, files: Files, before: dict[str, dict[str, str]]) -> dict[str, set[int]]:
+    """Which of these a person has done something with since `before` was written down."""
+    return {kind: ids for kind, ids in touched.since(session, _ids(rows, files), before).items() if ids}
+
+
 def split(session: Session, rows: Rows, files: Files, before: dict[str, dict[str, str]]) -> tuple[Rows, Files, int]:
     """What may go into the bin again, and how many things stay for having been changed."""
     ids = _ids(rows, files)

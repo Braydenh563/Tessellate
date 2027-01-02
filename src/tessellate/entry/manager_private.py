@@ -131,24 +131,20 @@ def _rekey_audit_payloads(session: Session, swap) -> None:  # noqa: ANN001
     from tessellate.core import crypto
     from tessellate.core.database_models_more import AuditLog
 
+    #: tags: L-general-779; a board's items, their threads and its own settings (L-whiteboard-166).
+    sealed = ("content", "tags", "reason", "data", "comments", "sealed")
+
+    def turned(value, name: str = ""):  # noqa: ANN001, ANN202  (any JSON, lists of states too: a branch's `subtree`)
+        if isinstance(value, dict):
+            return {key: turned(one, key) for key, one in value.items()}
+        if isinstance(value, list):
+            return [turned(one) for one in value]
+        return swap(value) if name in sealed and isinstance(value, str) and crypto.is_encrypted(value) else value
+
     for row in session.scalars(select(AuditLog).where(AuditLog.payload.is_not(None))):
-        payload = row.payload
-        if not isinstance(payload, dict):
-            continue
-        changed = {}
-        for side in ("before", "after"):
-            state = payload.get(side)
-            if not isinstance(state, dict):
-                continue
-            fresh = {
-                name: swap(state[name])
-                for name in ("content", "tags", "reason", "data", "sealed")  # tags: L-general-779; a board's items and its own settings (L-whiteboard-166)
-                if isinstance(state.get(name), str) and crypto.is_encrypted(state[name])
-            }
-            if fresh:
-                changed[side] = {**state, **fresh}
-        if changed:
-            row.payload = {**payload, **changed}
+        fresh = turned(row.payload)
+        if fresh != row.payload:
+            row.payload = fresh
 
 
 def _rekey_link_columns(session: Session, swap) -> None:  # noqa: ANN001

@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from tessellate.api import routes_contacts, routes_documents, routes_files, routes_goals, routes_recordings, routes_reminders
 from tessellate.core import deps, file_bin, reading_bin, recordings
 from tessellate.core.deps import get_session
-from tessellate.core.one_change import whole
+from tessellate.core.one_change import let_others_write, lots, whole
 from tessellate.entry import bin as other_bin
 from tessellate.entry import bin_since, kept_bin, manager
 from tessellate.repo import bookmarks, content
@@ -55,6 +55,10 @@ def asked(route: Callable, *args: object, **kwargs: object) -> object | None:
         return route(*args, **kwargs)
     except HTTPException:
         return None
+
+
+#: The files beside the rows, where a lot is cut in parts.
+_FILES_TOO = "files"
 
 
 class Lot(BaseModel):
@@ -98,31 +102,41 @@ def held(session: Session = Depends(get_session)) -> Lot:
 def restore_all(only: Lot | None = None, session: Session = Depends(get_session)) -> LotOut:
     """Everything in the bin this page can see, or `only` what an Undo put back in. Notes first: a file of one goes back
     only to a note that is there."""
-    moved = _all_or_none(session, only or _held(session), _restore)
-    moved.marks = bin_since.marks(session, moved.rows, moved.files)
-    return _out(session, moved)
+    def act(some: Lot, moved: Lot) -> Lot:
+        since = bin_since.changed(session, moved.rows, moved.files, moved.marks)  # written in between two lots
+        done = _restore(session, some)
+        both = _with(moved, done)
+        done.marks = bin_since.marks(session, both.rows, both.files)
+        for kind, ids in since.items():
+            done.marks[kind] |= dict.fromkeys(map(str, ids), "")  # a print no row has: changed already
+        return done
+
+    return _out(session, _all_or_none(session, only or _held(session), act))
 
 
-def _all_or_none(session: Session, lot: Lot, act: Callable[[Session, Lot], Lot]) -> Lot:
-    """One change for the whole lot. Past `MOVE_AT_ONCE` notes it is more than one, so that a save beside it is not refused:
-    the first notes by themselves, then the rest with everything else. One that fails is undone, and what the ones before
-    it moved is still answered, so it has its Undo."""
-    notes, moved = lot.rows.get("note", []), Lot()
-    cut = range(0, len(notes), manager.MOVE_AT_ONCE)
-    parts = [Lot(rows={"note": notes[at : at + manager.MOVE_AT_ONCE]}) for at in cut] or [Lot()]
-    parts[-1] = Lot(rows=lot.rows | parts[-1].rows, files=lot.files)
-    for part in parts:
+def _with(moved: Lot, done: Lot) -> Lot:
+    rows = {kind: moved.rows.get(kind, []) + done.rows.get(kind, []) for kind in moved.rows | done.rows}
+    return Lot(rows=rows, files=moved.files + done.files, marks=done.marks)
+
+
+def _all_or_none(session: Session, lot: Lot, act: Callable[[Lot, Lot], Lot]) -> Lot:
+    """One change for the whole lot. A large one goes in more than one (`one_change.lots`: the notes first, the files last),
+    so that a save beside it is not refused. One that fails is undone, and what the ones before it moved is still answered,
+    so it has its Undo. `act` is given the next part, and what has moved by then."""
+    moved = Lot()
+    for at, part in enumerate(lots({"note": lot.rows.get("note", [])} | lot.rows | {_FILES_TOO: lot.files})):
+        if at:
+            let_others_write()
+        files = part.pop(_FILES_TOO, [])
         try:
             with whole(session):
-                done = act(session, part)
+                done = act(Lot(rows=part, files=files), moved)
         except Exception:
             if not _size(moved):
                 raise
             logger.exception("moving everything in the bin stopped after %d", _size(moved))
             break
-        moved.files += done.files
-        for kind, ids in done.rows.items():
-            moved.rows.setdefault(kind, []).extend(ids)
+        moved = _with(moved, done)
     return moved
 
 
@@ -144,19 +158,27 @@ def _restore(session: Session, lot: Lot) -> Lot:
 def fill(lot: Lot, session: Session = Depends(get_session)) -> LotOut:
     """The Undo of `restore_all`: these things into the bin again. A page's own sub-pages go with it, in one moment, so
     the parents go first. What a person did something with since stays, and is counted."""
+    lot.rows["document"] = _parents_first(session, lot.rows.get("document", []))
     kept = 0
-    if lot.marks:
-        rows, files, kept = bin_since.split(session, lot.rows, lot.files, lot.marks)
-        lot = Lot(rows=rows, files=files)
-    return _out(session, _all_or_none(session, lot, _fill)).model_copy(update={"kept": kept})
+
+    def act(some: Lot, moved: Lot) -> Lot:
+        nonlocal kept
+        if not lot.marks:
+            return _fill(session, some)
+        #: Of all that is still out, so that what a changed thing is made of stays with it, and asked with the write held.
+        out = {kind: [row_id for row_id in ids if row_id not in {*moved.rows.get(kind, ())}] for kind, ids in lot.rows.items()}
+        rows, files, kept = bin_since.split(session, out, lot.files, lot.marks)
+        go = {kind: {*ids} for kind, ids in rows.items()}
+        return _fill(session, Lot(rows={kind: [row_id for row_id in ids if row_id in go.get(kind, ())] for kind, ids in some.rows.items()},
+                                  files=[one for one in some.files if one in files]))
+
+    return _out(session, _all_or_none(session, lot, act)).model_copy(update={"kept": kept})
 
 
 def _fill(session: Session, lot: Lot) -> Lot:
     moved = Lot(rows={"note": manager.move_many(session, lot.rows.get("note", []), back=False)})
     for kind, into in INTO.items():
         ids = lot.rows.get(kind, [])
-        if kind == "document":
-            ids = _parents_first(session, ids)
         moved.rows[kind] = [row_id for row_id in ids if asked(into, row_id, session=session) or content.in_bin(session, kind, row_id)]
     for kind, file_id in lot.files:
         gone = asked(_FILES[kind][0], int(file_id), session=session) if kind in _FILES else None

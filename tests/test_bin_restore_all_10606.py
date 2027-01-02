@@ -98,10 +98,10 @@ def test_a_search_reaches_the_ones_past_the_page(client, monkeypatch):
     from tessellate.api import routes_library
 
     monkeypatch.setattr(routes_library, "PER_KIND_LIMIT", 2)
-    ids = [_note(client, f"Quince {n}") for n in range(4)]
+    ids = [_note(client, f"Quince {word}") for word in ("jam", "jelly", "tart", "pie")]
     _ok(client.post("/entries/bin-many", json={"ids": ids}))
     assert len(_bin(client)) == 2
-    assert [i["title"] for i in _bin(client, "Quince 0")] == ["Quince 0"]
+    assert [i["title"] for i in _bin(client, "Quince jam")] == ["Quince jam"]
     assert _bin(client, "damson") == []
 
 

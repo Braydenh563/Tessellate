@@ -6,8 +6,9 @@ from __future__ import annotations
 import pytest
 
 from tessellate.api import import_undo, routes_bin
+from tessellate.core import one_change
 from tessellate.core.database import Bookmark, Category, Contact, Document, Entry, Goal, MediaUpload, Reminder
-from tessellate.entry import import_report, manager
+from tessellate.entry import import_report
 from tessellate.entry.bin import including_binned
 from tests.test_bin_restore_all_10606 import full  # noqa: F401  # a fixture
 from tests.test_import_touched_1227 import _notebook, _ok, _seen
@@ -85,7 +86,6 @@ def test_an_undo_that_fails_part_way_leaves_everything_and_the_next_one_forgets_
 
 def test_an_undo_written_down_and_then_not_saved_is_done_by_the_next_press(client, session, monkeypatch):
     """The report is written just before the change is saved: the app closed between the two left it saying so for nothing."""
-    from tessellate.core import one_change
 
     report = _notebook(client, session)["report"]
     here = _live(session)
@@ -109,7 +109,8 @@ def test_an_undo_written_down_and_then_not_saved_is_done_by_the_next_press(clien
 
 
 def test_an_undo_of_more_than_one_lot_takes_the_same_things(client, session, monkeypatch):
-    monkeypatch.setattr(manager, "MOVE_AT_ONCE", 1)
+    monkeypatch.setattr(one_change, "AT_ONCE", 1)
+    monkeypatch.setattr(one_change, "WEIGHT", 1)
     done = _send(client)
     _ok(client.put(f"/entries/{done['ids'][1]}", json={"tags": ["mine"]}))
     here = _live(session)

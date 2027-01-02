@@ -522,9 +522,10 @@
   async function wbMapAdoptProvisional(row, { expand = null, origin = null, order = null } = {}) {
     const tempId = row.id;
     const { outbox } = wbInstances, key = outbox.newKey();
-    let made;
+    let made, went = false; // out, so the server may have it whatever became of the answer
     try {
       outbox.check({ parent_id: row.parent_id }); // under a topic still waiting: it waits too
+      went = true;
       made = await apiJson(`/whiteboard/boards/${row.board_id}/nodes`, {
         method: "POST",
         body: JSON.stringify({
@@ -534,7 +535,7 @@
       });
     } catch (err) {
       delete row._creating;
-      if (api.later(err)) made = { id: outbox.keepTopic(row, key) };
+      if (api.later(err)) made = { id: outbox.keepTopic(row, key, went) };
       else toast(err.message || voiceLine("failed", "add that topic"), true);
     }
     if (!made) return wbMapTopicOff(row);

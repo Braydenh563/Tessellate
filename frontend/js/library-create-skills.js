@@ -66,35 +66,12 @@ async function bringBack(items) {
   redraw().catch(() => {});
   return back.length;
 }
-//: **Everything out of the bin at once** (L-general-10606): one request and one Undo, however many wait there.
-async function restoreBin() {
-  const send = (path, body) => apiJson(path, { method: "POST", ...(body && { body: JSON.stringify(body) }) });
-  const redraw = () => Promise.all([loadLibrary(), loadEntries(), loadReminders(), renderLibraryImagesGallery(), renderBookmarks(), window.renderContacts?.()]);
-  let last = await send("/bin/restore-all");
-  redraw().catch(() => {});
-  const { count, left, readings } = last;
-  const said = [
-    count ? `Restored ${nounCount(count, "item")}.` : "",
-    left ? `${nounCount(left, "item")} couldn't be restored.` : "",
-    //: One would take the place of the text its file has now.
-    readings ? `${nounCount(readings, "reading")} ${readings === 1 ? "stays" : "stay"} in the bin: restore one from its own menu.` : "",
-  ].filter(Boolean).join(" ");
-  if (!count) {
-    toast(said || "The bin is empty.", "info");
-    return;
-  }
-  const turn = (path) => async () => {
-    last = await send(path, last.moved);
-    await redraw();
-    if (last.kept) toast(`Kept ${nounCount(last.kept, "item")} you changed since.`, "info");
-  };
-  offerUndo(`Restored ${nounCount(count, "item")} from the bin`, said, turn("/bin/fill"), turn("/bin/restore-all"));
-}
 onSurface("library", () => {
   const button = $("library-bin-restore-all");
+  const redraw = () => Promise.all([loadLibrary(), loadEntries(), loadReminders(), renderLibraryImagesGallery(), renderBookmarks(), window.renderContacts?.()]);
   button.addEventListener("click", async () => {
     button.disabled = true;
-    await restoreBin().catch((error) => toast(error.message, true));
+    await restoreBin(redraw).catch((error) => toast(error.message, true));
     button.disabled = false;
   });
 });

@@ -82,22 +82,51 @@ def _say(batch: str, **what) -> None:  # noqa: ANN003
                 row.update(what)
 
 
-def finish_left(root: Path, run) -> None:  # noqa: ANN001
-    """Run each one again. `run(folder, asked, session)` is the import itself (`routes_import.run_staged`)."""
+def finish_left(root: Path, run, report_of_part) -> None:  # noqa: ANN001
+    """Run each one again. `run(folder, asked, session)` is the import itself (`routes_import.run_staged`). One that fails for a
+    reason that may pass (a full disk) keeps its files for the next start; one given up leaves the report of what it wrote."""
     for folder, asked in _marked(root):
         _say(folder.name, state="finishing")
         try:
             done = _finish(folder, asked, run)
             _say(folder.name, state="done", report=done["report"], made=done["counts"]["written"])
         except HTTPException as exc:  # worded for a person
-            said = exc.detail if isinstance(exc.detail, str) else exc.detail.get("detail", "")
-            _say(folder.name, state="failed", why=said)
+            _say(folder.name, state="failed", why=said_of(exc), **given_up(folder, asked, exc, report_of_part))
         except Exception as exc:  # noqa: BLE001  # said on the page; the next one still runs
             from tessellate.core import jobruns
 
             logger.warning("an import cut off by a quit could not be finished", exc_info=True)
-            _say(folder.name, state="failed", why=jobruns.failure_reason(exc))
+            again = asked["tries"] < MAX_TRIES
+            _say(folder.name, state="failed", why=jobruns.failure_reason(exc), **({"again": True} if again else given_up(folder, asked, exc, report_of_part)))
+            if again:
+                continue
         shutil.rmtree(folder, ignore_errors=True)
+
+
+def said_of(why: Exception) -> str:
+    """Why an import stopped, in words fit for its report: a plain file, and a database error's own text holds the note's words."""
+    if isinstance(why, HTTPException):
+        return why.detail if isinstance(why.detail, str) else why.detail.get("detail", "")
+    return why.strerror if isinstance(why, OSError) and why.strerror else "the import stopped on an error, which the log has"
+
+
+def given_up(folder: Path, asked: dict, why: Exception, report_of_part) -> dict:  # noqa: ANN001
+    """`{"report": id}` of what it had written by then."""
+    session = deps.get_db().session()
+    try:
+        report = kept_part(lambda: report_of_part(folder, asked, session, why))
+        return {"report": report} if report else {}
+    finally:
+        session.close()
+
+
+def kept_part(make) -> str | None:  # noqa: ANN001
+    """The report `make` saves; one that cannot be kept never hides why the import stopped."""
+    try:
+        return make()
+    except Exception:  # noqa: BLE001  # the words are said all the same
+        logger.warning("the report of an unfinished import could not be written", exc_info=True)
+        return None
 
 
 def _finish(folder: Path, asked: dict, run) -> dict:  # noqa: ANN001

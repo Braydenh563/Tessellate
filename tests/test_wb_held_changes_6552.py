@@ -571,6 +571,38 @@ say([shut, server.calls.map((c) => c.space), store.size])""")
     assert got == [[0, 0, 1], ["shed"], 0]
 
 
+def test_a_private_change_on_its_way_as_its_space_is_shut_leaves_memory_once_its_answer_is_in() -> None:
+    """It was passed over for being out, and its words stayed in the page until the next reload."""
+    got = _page("""
+const one = page({ away: true, space: "shed" }); await rest();
+await one.make("behind the private lock"); await rest();
+one.away = false; let answer; const real = one.ctx.apiJson;
+one.ctx.apiJson = (path, init) => (path.includes("objects") ? new Promise((_, no) => { answer = () => no(refusal(423, "shut", "private_space_locked")); }) : real(path, init));
+const pass = one.outbox.flush(); await rest();
+one.shut = true; one.fire("private-spaces-closed"); await rest(); answer(); await pass; await rest(); await rest();
+const shut = [one.outbox.size, one.kept().length];
+one.ctx.apiJson = real; one.shut = false; one.fire("private-spaces-open"); await rest(); await rest();
+say([shut, server.calls.filter((c) => c.method === "POST").map((c) => c.space), store.size])""")
+    assert got == [[0, 1], ["shed"], 0]
+
+
+@pytest.mark.parametrize("went, calls", [(True, ["DELETE"]), (False, [])])
+def test_a_topic_whose_answer_was_lost_goes_from_the_server_once_deleted(went: bool, calls: list) -> None:
+    got = _page("""
+const one = page({ away: true }); await rest();
+const key = one.outbox.newKey(); if (%s) server.rows.set(key, { id: 55 }); // made there; the answer never came
+const row = { kind: "topic", data: { content: "New topic" }, board_id: 5, x: 1, y: 1 };
+one.outbox.keepTopic(row, key, %s); await rest(); one.outbox.drop(row); await rest();
+one.away = false; await one.outbox.flush(); await rest();
+say([server.rows.size, one.outbox.size, store.size, server.calls.map((c) => c.method)])""" % (json.dumps(went), json.dumps(went)))
+    assert got == [0, 0, 0, calls]
+
+
+def test_the_map_says_whether_a_new_topics_create_went_out() -> None:
+    body = js_function("whiteboard-map-record.js", "wbMapAdoptProvisional")
+    assert body.index("outbox.check(") < body.index("went = true") < body.index("await apiJson(") < body.index("keepTopic(row, key, went)")
+
+
 def test_nothing_goes_out_while_the_notebook_is_locked() -> None:
     got = _page("""
 const one = page({ away: true }); await rest(); await one.make("osprey"); await rest();

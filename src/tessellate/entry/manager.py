@@ -32,7 +32,7 @@ from tessellate.core.database import (
     EntryRevision,
     utcnow,
 )
-from tessellate.core import events
+from tessellate.core import events, one_change
 from tessellate.entry import move_lessons, timewords
 from tessellate.entry.cleantext import clean_category_name, name_key
 from tessellate.entry.filing_check import EDITED_AWAY_CONFIDENCE, REVIEW_CONFIDENCE, WORDS_FILED, needs_check, waiting
@@ -1186,16 +1186,14 @@ def restore_entry(session: Session, entry: Entry, alone: bool = True) -> None:
     session.flush()
 
 
-#: Notes moved in one commit: about 7 s of the notebook's one writer, inside the 15 s a save beside it waits.
-MOVE_AT_ONCE = 3000
-
-
 def move_many(session: Session, ids: list[int], back: bool) -> list[int]:
-    """Many notes into the bin, or `back` out of it. Commits every `MOVE_AT_ONCE`; asked again, it does the rest.
+    """Many notes into the bin, or `back` out of it. Commits every `one_change.AT_ONCE`; asked again, it does the rest.
     Answers the ones moved: a note gone, or already where it was going, is passed over."""
     moved: list[int] = []
-    for at in range(0, len(ids), MOVE_AT_ONCE):
-        some = Entry.id.in_(ids[at : at + MOVE_AT_ONCE])
+    for lot in one_change.lots({"notes": ids}):
+        if moved:
+            one_change.let_others_write()
+        some = Entry.id.in_(lot.get("notes", []))
         entries = session.scalars(select(Entry).where(some, Entry.is_deleted.is_(back)).order_by(Entry.id)).all()
         for entry in entries:
             if back:

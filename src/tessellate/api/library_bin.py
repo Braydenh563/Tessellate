@@ -20,7 +20,7 @@ from tessellate.repo import study as study_repo
 def page(session: Session, words: FoundWords, limit: int) -> tuple[list[dict], int, int]:
     """The newest `limit` of each kind that have these words (all of them, without words), how many the bin holds, and
     how many of those have the words. No index holds the bin, so each is read by its own words, the whole text."""
-    kinds = [*_others(session, words.narrows), *_kept(session), _files(session)]
+    kinds = [*_others(session), *_kept(session), _files(session)]
     in_bin = library_repo.binned_note_count(session) + sum(len(rows) for rows, _, _ in kinds)
     if words.narrows:
         notes = [entry for entry in library_repo.binned_notes(session, None, open_text=True) if words.said_in(entry.content)]
@@ -111,15 +111,15 @@ def _document(doc) -> dict:  # noqa: ANN001
     return _row("document", doc, doc.title or "Untitled", said, "a document", len(doc.content or "")) | of_document(doc, said)
 
 
-def _others(session: Session, narrows: bool) -> list[tuple]:
+def _others(session: Session) -> list[tuple]:
     """`(rows, a row as an item, a row's words)` for documents and reminders. A set made from a note that is private now
     keeps its name and shows no more, as on the shelves, and no search can probe it."""
     documents, reminders = other_bin.binned(session)
     held = study_repo.held_ids(session, {doc.id for doc in documents})
     return [
-        ([doc for doc in documents if not narrows or doc.id not in held],
+        (documents,
          lambda d: _row("document", d, d.title or "Untitled", "", "a document", 0) | {"detail": study_sets.HELD} if d.id in held else _document(d),
-         lambda d: f"{d.title or 'Untitled'} {d.content or ''}"),
+         lambda d: "" if d.id in held else f"{d.title or 'Untitled'} {d.content or ''}"),
         (reminders,
          lambda r: _row("reminder", r, r.text or "Reminder", "", "a reminder", len(r.text or "")),
          lambda r: r.text or "Reminder"),

@@ -3,6 +3,7 @@ the two a close cut it into, in every kind of thing, from any space, and again a
 
 from __future__ import annotations
 
+import base64
 import io
 import json
 import zipfile
@@ -10,14 +11,19 @@ import zipfile
 import pytest
 
 from tessellate.api import import_undo, routes_import, vault_whole
-from tessellate.core import deps
+from tessellate.core import deps, one_change
 from tessellate.core.database import Bookmark, Category, Conversation, Document, Entry, MediaUpload, Reminder, WhiteboardObject, WhiteboardSketch
 from tessellate.entry import app_import, export_folder, import_report, manager
 from tests._wait import wait_for
 from tests.test_import_cut_off_10600 import _killed_at, _restart
+from tests.test_private_space_files import _space, _unlock, signed_in  # noqa: F401  (a fixture)
 
 VAULT = {"v/Trips/one.md": b"# One\n\nfirst", "v/Trips/two.md": b"# Two\n\nsecond", "v/Trips/loose.csv": b"a,b\n1,2\n", "v/other.csv": b"c,d\n3,4\n",
          "v/Plan.canvas": json.dumps({"nodes": [{"id": "a", "type": "text", "text": "hello", "x": 0, "y": 0, "width": 100, "height": 60}], "edges": []}).encode()}
+
+
+#: One white point.
+PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==")
 
 
 def _parts(vault: dict) -> list:
@@ -237,3 +243,89 @@ def test_an_import_with_nothing_new_offers_no_undo(client):
     assert client.get(f"/import/reports/{again['report']}").json()["undo"] is None
     assert import_report.load(deps.get_config().data_dir, again["report"])["made"]["notes"] == []
     assert routes_import.BATCH_DIR
+
+
+def test_undo_and_bring_back_in_many_changes_move_the_whole_notebook(client, session, monkeypatch):
+    """A small lot size stands in for a large import: reminders and files weigh more than notes, and go in lots too."""
+    files = _notebook(client, session)
+    done = _send(client, files, source="memorymap")
+    full = _here(session)
+    monkeypatch.setattr(one_change, "AT_ONCE", 1)
+    monkeypatch.setattr(one_change, "WEIGHT", 1)
+    monkeypatch.setattr(one_change, "GAP_SECONDS", 0)
+    gone = _undo(client, done["report"])
+    assert (gone["kept"], gone["beside"]) == (0, 0) and not any(_here(session).values()), _here(session)
+    _redo(client, done["report"])
+    assert _here(session) == full
+    assert _undo(client, done["report"])["kept"] == 0, "what Bring back did is not a person's work"
+    assert not any(_here(session).values())
+
+
+def test_bring_back_that_fails_part_way_changes_nothing_and_the_next_press_brings_all(client, session, monkeypatch):
+    """The files and the category were back, the notes were not, and the next report counted no files."""
+    done = _send(client)
+    _undo(client, done["report"])
+    with monkeypatch.context() as patch:
+        def dies(*_args, **_kwargs):
+            raise OSError("no space left")
+        patch.setattr(import_undo.manager, "move_many", dies)
+        assert client.post(f"/import/reports/{done['report']}/redo").status_code == 500
+    assert session.query(MediaUpload).count() == 0 and _live(session) == []
+    back = _redo(client, done["report"])
+    assert (back["notes"], back["media"]) == (3, 2)
+    assert sorted(_live(session)) == sorted(done["ids"])
+
+
+def test_what_is_written_between_two_changes_of_bring_back_stays_at_the_next_undo(client, session, monkeypatch):
+    done = _send(client)
+    _undo(client, done["report"])
+    monkeypatch.setattr(one_change, "AT_ONCE", 1)
+    monkeypatch.setattr(one_change, "WEIGHT", 1)
+    edits = []
+
+    def meanwhile():
+        here = _live(session)
+        if here and not edits:
+            edits.append(client.put(f"/entries/{here[0]}", json={"content": "# One\n\nmy own words"}).status_code)
+
+    monkeypatch.setattr(import_undo, "let_others_write", meanwhile)
+    _redo(client, done["report"])
+    assert edits == [200]
+    assert _undo(client, done["report"])["kept"] == 1 and len(_live(session)) == 1
+
+
+@pytest.mark.parametrize("by", ["ocr", "vision-ocr", "correction", "cleared"])
+def test_a_picture_whose_words_a_person_typed_stays(client, session, by):
+    done = _send(client, {"v/a.md": b"# A\n\nwords", "v/scan.png": PNG})
+    picture = session.query(MediaUpload).one().id
+    answer = {
+        "ocr": lambda: client.post(f"/media/{picture}/ocr", json={"text": "my typed transcript", "edited": True}),
+        "vision-ocr": lambda: client.post(f"/media/{picture}/vision-ocr", json={"text": "my typed transcript"}),
+        "correction": lambda: client.put(f"/media/{picture}/ocr-correction", json={"text": "my typed transcript"}),
+        "cleared": lambda: client.post(f"/media/{picture}/ocr", json={"text": ""}),
+    }[by]()
+    assert answer.status_code == 200, answer.text
+    assert _undo(client, done["report"])["kept"] == 1
+    session.expire_all()
+    assert session.query(MediaUpload).count() == 1
+
+
+def test_the_words_of_a_private_notes_task_are_not_written_into_the_report(client, open_vault):
+    task = "\n- [ ] Ring the clinic about it 📅 2020-01-01\n"
+    done = _send(client, {"v/p.md": b"---\nprivate: true\n---\nHealth" + task.encode(), "v/o.md": ("Garden" + task.replace("clinic", "nursery")).encode()})
+    kept = "".join(path.read_text(encoding="utf-8") for path in import_report.folder(deps.get_config().data_dir).glob("*.json"))
+    assert "clinic" not in kept and "nursery" in kept
+    said = [line["reason"] + line["name"] for line in client.get(f"/import/reports/{done['report']}").json()["notes"]]
+    assert any("1 open task was due on a day gone by, so it has no reminder in a private note" in line for line in said), said
+
+
+def test_a_report_of_an_import_into_a_private_space_names_nothing(signed_in):  # noqa: F811
+    client = signed_in
+    space = _space(client)
+    _unlock(client)
+    files = _parts({"v/o.md": "Garden\n- [ ] Ring the nursery 📅 2020-01-01\n".encode(), "v/Clinic letter.md": b"a\x00b"})
+    done = client.post("/import/app?source=obsidian", files=files, headers={"X-Workspace-ID": space})
+    assert done.status_code == 201, done.text
+    kept = "".join(path.read_text(encoding="utf-8") for path in import_report.folder(deps.get_config().data_dir).glob("*.json"))
+    assert "nursery" not in kept and "Clinic" not in kept and "the space is private" in kept
+    assert "Clinic letter" in str(done.json()["skipped"]), "the answer on the screen still says which"

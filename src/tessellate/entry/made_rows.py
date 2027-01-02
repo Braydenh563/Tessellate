@@ -81,6 +81,14 @@ class MadeRows:
             except ValueError:  # the line the power went in
                 continue
             said[kind].append(what)
+        return self._kept(said)
+
+    def saved(self) -> MadeRows:
+        """After an error and its rollback: only what had been committed by then."""
+        self.ids = self._kept(self.ids)
+        return self
+
+    def _kept(self, said: dict[str, list]) -> dict[str, list]:
         for model, kind in KINDS.items():
             column, pairs = model.__table__.c.id, model is EntryRevision
             wanted = [what[1] if pairs else what for what in said[kind]]

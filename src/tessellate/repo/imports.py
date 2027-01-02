@@ -90,6 +90,12 @@ def pointed_at(session: Session, notes: list[int]) -> set[int]:
             if source not in mine}
 
 
+def media_called(session: Session, stored: list[str]) -> list[int]:
+    """The files with these stored names."""
+    return [row_id for at in range(0, len(stored), _AT_ONCE)
+            for row_id in session.scalars(select(MediaUpload.id).where(MediaUpload.filename.in_(stored[at : at + _AT_ONCE])))]
+
+
 def own_reminder(row: object, changed: dict[str, set[int]]) -> bool:
     """Whether it is a reminder of a note or a document that is counted itself."""
     return isinstance(row, Reminder) and (row.entry_id in changed["notes"] or row.document_id in changed["documents"])

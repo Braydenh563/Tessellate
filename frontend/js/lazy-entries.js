@@ -620,7 +620,7 @@ installStandIns({
   //: Every caller ignores the value or awaits it; the synchronous readers are in skills-boot.js.
   skills: ["saveFromApi", "loadSkills", "skillEditor", "runSkill", "startSkill", "loadChatSkills", "renderChatNudge", "resetChatNudge", "saveSkillList", "downloadJson", "blobToBase64", "downloadFromApi", "downloadBlob", "saveFile", "downloadExport", "askPrivateExport", "offerFreshBackup", "updateBatchCount", "enterSelectMode", "exitSelectMode", "batchMove", "batchTag", "batchEach", "batchDelete"],
   chatNaming: ["promptTitle"],
-  libraryBulk: ["libraryMeta"],
+  libraryBulk: ["libraryMeta", "restoreBin"],
   filed: ["filedLine"],
   batchSpace: ["batchMoveToSpace", "rmSpace", "moveNotesToSpace", "moveThingsToSpace", "toggleSpaceHidden"],
   //: The web panel's doors: nobody reads a return value (the two synchronous readers stay in chat.js).

@@ -409,6 +409,11 @@ def private_step_reminders(session, ids) -> set[int]:  # noqa: ANN001
     return found
 
 
+def scratch_space(session, item) -> str:  # noqa: ANN001
+    """The space whose scratch board an item lies on."""
+    return item.workspace_id or (session.info.get("workspace_id") if session is not None else None) or "default"
+
+
 def scratch_private(session, item) -> bool:  # noqa: ANN001
     """A scratch board item of a private space: with no board note to be private with, its space says. Off the
     table itself, as `note_private` is: a shut space is not hidden from the question."""
@@ -416,7 +421,7 @@ def scratch_private(session, item) -> bool:  # noqa: ANN001
 
     if item.board_id is not None:
         return False
-    space = item.workspace_id or session.info.get("workspace_id") or "default"
+    space = scratch_space(session, item)
     table = Base.metadata.tables["spaces"].c
     return bool(session.connection().execute(select(table.is_private).where(table.id == space)).scalar())
 

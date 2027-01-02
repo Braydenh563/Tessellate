@@ -199,11 +199,15 @@
     live.landed(saved, id === null);
   }
 
+  //: Said as a resend, and how long it waited: a 404 for one is never read as gone while a private space is shut, and one
+  //: older than a "Delete everything" is refused (app_guards.py).
+  const asHeld = (row) => ({ ...heldFor(row.held_space), "X-Held-For": String(Math.max(0, Date.now() - row.queued_at)) });
+
   //: Another tab may have sent this page's answer: sent again (saved once), so this chat learns where it went.
   async function sendHeldElsewhere() {
     for (const [key, { row }] of heldTurns) {
       if (waitsForItsSpace(row.held_space) || noteOutbox().some((item) => item.client_key === key)) continue;
-      await sendHeldTurn(row, heldFor(row.held_space)).catch((error) => api.later(error) || heldTurns.delete(key));
+      await sendHeldTurn(row, asHeld(row)).catch((error) => api.later(error) || heldTurns.delete(key));
     }
   }
 
@@ -236,8 +240,7 @@
         const { queued_at: _queuedAt, edit_id: editId, blobs: hasFiles, held_reminder: heldReminder, held_space: space, sealed: _sealed, shut, ...payload } = item;
         //: Sealed, and its lock is shut; or a private space's, which only goes in from there.
         if (shut || waitsForItsSpace(space)) continue;
-        //: Said as a resend: a 404 for one is then never read as gone while a private space is shut (app_guards.py).
-        const headers = { ...heldFor(space), "X-Held-For": String(Math.max(0, Date.now() - item.queued_at)) };
+        const headers = asHeld(item);
         let files = [];
         let bytes = null;
         try {

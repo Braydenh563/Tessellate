@@ -432,7 +432,7 @@ class SpaceGuard:
             await self.app(scope, receive, send)
             return
         #: Off the loop while low: the room is written back the moment there is plenty.
-        left = await asyncio.to_thread(spare_room.left, data_dir) if spare_room.low(data_dir) else spare_room.left(data_dir)
+        left = await asyncio.to_thread(spare_room.left, data_dir) if spare_room.owed(data_dir) else spare_room.left(data_dir)
         wanted = _content_length(scope) or 0
         if wanted > self.SMALL_BODY_BYTES:
             wanted += 0 if left is None else spare_room.SIZE

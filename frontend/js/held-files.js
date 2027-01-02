@@ -554,8 +554,7 @@
     heldFilesRestore();
   });
   document.addEventListener("private-spaces-closed", () => {
-    if (ring) ring.space = null;
-    for (const one of ring?.tab || []) one.space = null;
+    for (const one of ring ? [ring, ...ring.older, ...(ring.tab || [])] : []) one.space = null;
     stale = true;
     inTurn(keys);
   });

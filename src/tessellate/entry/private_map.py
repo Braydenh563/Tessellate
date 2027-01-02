@@ -47,22 +47,23 @@ def kept_payload(session: Session, entity_type: str, payload, private: set[int] 
     """An object event's payload as the log may keep it (`private`: notes known to be sealing)."""
     if entity_type != "whiteboard_object" or not isinstance(payload, dict):
         return payload
-    out = dict(payload)
-    for side in ("before", "after"):
-        state = out.get(side)
-        if not isinstance(state, dict):
-            continue
-        ref, data = _ref(state.get("kind"), state.get("data"))
+
+    def kept(value):  # noqa: ANN001, ANN202  (any JSON: a branch's delete and a Tidy list their states)
+        if isinstance(value, list):
+            return [kept(one) for one in value]
+        if not isinstance(value, dict):
+            return value
+        ref, data = _ref(value.get("kind"), value.get("data"))
         if ref is None:
-            continue
+            return {name: kept(one) for name, one in value.items()}
         if private is None:
             with session.no_autoflush:
                 hidden = _private(session, ref)
         else:
             hidden = ref in private
-        if hidden:
-            out[side] = {**state, "data": _without_title(data)}
-    return out
+        return {**value, "data": _without_title(data)} if hidden else value
+
+    return kept(payload)
 
 
 def scrub(session: Session, entry_id: int | None = None) -> int:

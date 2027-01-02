@@ -1327,6 +1327,8 @@ class Attachment(PhotoMarks, Filed, Base, WorkspaceMixin, PermanentIds):
     #: handwriting, low contrast, a diagram whose meaning is in its layout.
     vision_ocr_text: Mapped[str | None] = mapped_column(SealedText(), default=None)
     vision_ocr_model: Mapped[str | None] = mapped_column(String(200), default=None)
+    #: When a person last wrote or cleared its text (either reading, or a page's) by hand: their work, which an Undo keeps.
+    text_set_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
 
 
 class Conversation(Base, WorkspaceMixin, PermanentIds):

@@ -50,7 +50,7 @@ from tessellate.core import (
     sealed_files,
     undo_bin,
 )
-from tessellate.core.database import Attachment, MediaUpload
+from tessellate.core.database import Attachment, MediaUpload, utcnow
 from tessellate.core.deps import get_session
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.entry import manager, manager_purge, private_files
@@ -503,8 +503,10 @@ def _store_typed_reading(session: Session, attachment: Attachment, body: Attachm
             attachment.caption_edited = False
     elif body.kind == "ocr":
         attachment.ocr_text = stripped
+        attachment.text_set_at = utcnow()
     else:
         attachment.vision_ocr_text = stripped
+        attachment.text_set_at = utcnow()
         if not stripped:
             attachment.vision_ocr_model = None
         elif body.model is not None:

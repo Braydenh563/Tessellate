@@ -15,9 +15,10 @@ import re
 from tessellate.repo import whiteboard as whiteboard_repo
 from pydantic import BaseModel, Field
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import and_
 from sqlalchemy.orm import Session
 from tessellate.core.database import WhiteboardObject
-from tessellate.core import events
+from tessellate.core import deps, events
 from tessellate.entry.manager_text import extract_title
 from tessellate.core.deps import get_session
 from tessellate.core.board_model import (
@@ -121,10 +122,8 @@ def _add_map_node(db: Session, board_id: int, body: MapNodeCreate) -> Whiteboard
         # parent on another board would build a tree spanning two boards,
         # which renders on neither.
         if parent is None or parent.board_id != board_id:
-            raise HTTPException(
-                status_code=404,
-                detail="That node is not on this board.",
-            )
+            table = WhiteboardObject.__table__.c
+            raise deps.not_found(db, "That node is not on this board.", and_(table.id == body.parent_id, table.board_id == board_id))
 
     if body.x is not None and body.y is not None:
         x, y = body.x, body.y

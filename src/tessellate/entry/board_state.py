@@ -19,7 +19,7 @@ from tessellate.core.board_model import (
 from tessellate.core.database import Entry, WhiteboardSketch
 from tessellate.entry import private_board
 from tessellate.repo import whiteboard as whiteboard_repo
-from tessellate.repo.content import BOARDS
+from tessellate.repo.content import BOARDS, NOTES
 
 
 def _board_filter(model, board_id: int | None):
@@ -78,10 +78,9 @@ def _forget_links_to(
 
 
 def _require_entry(session: Session, entry_id: int) -> Entry:
-    entry = whiteboard_repo.entry(session, entry_id)
-    if entry is None or entry.is_deleted:
-        raise HTTPException(status_code=404, detail="That note could not be found.")
-    return entry
+    """The note a card shows: 404 for none, and 409 for one in the bin, as a board's own is (`_require_board`). A
+    resend told a plain 404 while a private space is shut is asked to wait, and would for ever (`deps.not_found`)."""
+    return NOTES.writable(session, entry_id)
 
 
 def _require_board(session: Session, board_id: int | None) -> None:

@@ -163,3 +163,57 @@ def test_the_bin_says_how_many_it_holds_past_one_page(client, monkeypatch):
     client.post("/entries/bin-many", json={"ids": ids})
     body = client.get("/library").json()
     assert body["counts"]["archived"] == 5 and body["truncated"]["archived"] == 5
+
+
+def _fails_with(monkeypatch, patch, exc):
+    def fails(*_args, **_kwargs):
+        raise exc
+    patch.setattr(app_import, "_make", fails)
+
+
+def test_one_that_fails_while_it_is_finished_is_tried_at_the_next_start(client, monkeypatch):
+    """A full disk took the files and the journal with it: the notes already in had no report and no Undo."""
+    batch = _killed_at(client, monkeypatch, app_import, "_make", 2, "obsidian", _files(["a", "b", "c"]))
+    with monkeypatch.context() as patch:
+        _fails_with(monkeypatch, patch, OSError(28, "No space left on device"))
+        _, after = _restart(client)
+    assert after[0]["state"] == "failed" and after[0]["again"] is True and (_root() / batch).exists()
+    _, after = _restart(client)
+    assert after[0]["state"] == "done" and after[0]["made"] == 3
+
+
+def test_one_given_up_leaves_a_report_and_an_undo_of_what_came_in(client, monkeypatch):
+    batch = _killed_at(client, monkeypatch, app_import, "_make", 2, "obsidian", _files(["a", "b", "c"]))
+    for left in (True, False):
+        with monkeypatch.context() as patch:
+            _fails_with(monkeypatch, patch, RuntimeError("the words of a note"))
+            _, after = _restart(client)
+        assert (_root() / batch).exists() is left
+    report = client.get(f"/import/reports/{after[0]['report']}").json()
+    assert report["counts"]["written"] == 1 and report["undo"]["notes"] == 1 and "the words of a note" not in str(report)
+    assert client.post(f"/import/reports/{report['id']}/undo").status_code == 200
+    assert client.get("/entries").json() == []
+
+
+def test_one_that_fails_in_the_request_leaves_a_report_of_what_came_in(client, monkeypatch):
+    """The notes written before the error stayed, with no report and no Undo."""
+    real, calls = app_import._make, []
+
+    def fails_at_the_second(*args, **kwargs):
+        calls.append(1)
+        if len(calls) == 2:
+            args[0].commit()
+            raise RuntimeError("the words of a note")
+        return real(*args, **kwargs)
+
+    batch = client.post("/import/app/batches").json()["batch"]
+    sent = client.post(f"/import/app/batches/{batch}", files=_files(["a", "b", "c"]))
+    assert sent.status_code < 300, sent.text
+    with monkeypatch.context() as patch:
+        patch.setattr(app_import, "_make", fails_at_the_second)
+        with pytest.raises(RuntimeError, match="the words of a note"):
+            client.post(f"/import/app?source=obsidian&batch={batch}")
+    row = next(run for run in client.get("/jobs/last-runs").json()["jobs"] if run["kind"] == "import")
+    report = client.get(f"/import/reports/{row['report']}").json()
+    assert report["undo"]["notes"] == 1 and "the words of a note" not in str(report)
+    assert client.post(f"/import/reports/{report['id']}/undo").status_code == 200 and client.get("/entries").json() == []

@@ -7,6 +7,14 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Private spaces: what was deleted from a space's own board, or from a map as a whole branch, before the space was made private is sealed in the activity log too; its words could still be read in the notebook's file. They follow a new vault key as well.
+- Boards: a topic or card made while the app was away, whose parent or note is gone for good, is said to be refused; with a private space locked it waited for ever. A new topic deleted before its save was answered no longer comes back.
+- Chat: an answer that was waiting to be saved no longer comes back after "Delete everything". Locking your private spaces takes their words and keys out of the page also for a change just being sent.
+- Undo of an import, and "Restore all" in the Bin: thousands of notes go in several steps with a pause between them, so a note you save meanwhile is saved at once; 1,500 notes with reminders held every other save back for 16 seconds. "Bring back" is all or nothing when it fails part way, and says how many files came back on the next press.
+- Undo of an import leaves a picture, a PDF or a note's file whose text you typed or corrected where it is, and says so; it took them with the rest.
+- Import: the report names no task of a private note and, in a private space, no note or file at all; it is a plain file on the disk. One that fails on a full disk while it is finished after a restart keeps its files and goes on at the next start; one given up for good has a report and an Undo for what came in.
+- The room kept for saving on a full disk is set aside again as soon as there is some, also when the app was started without it.
+- Library: the count beside the Bin no longer drops while you search when it holds a quiz made from a private note.
 - Companions: "make him a little bigger" and "less big" give the size you asked for (they gave the opposite); "the fox needs a hat" dresses the fox that is there; your own figure says it has one size; turning an alarm off is no longer cheered as a reminder finished.
 - Ctrl+K in the app's first seconds takes every letter and the Enter; the first ones could be lost, so "Open the bin" opened a note. A box closed with Escape in that moment stays closed, and a day typed in it still makes a reminder.
 - Windows: the companion's fallback card is set up before it is first shown, so it no longer goes away and comes back in its first moment; Logs say what a late first picture waited on.

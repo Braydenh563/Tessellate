@@ -8,8 +8,8 @@ down the layer list in `routes_whiteboard.py`'s docstring, never back to `routes
 from __future__ import annotations
 
 from fastapi import HTTPException
-from tessellate.core.database import WhiteboardObject
-from tessellate.core import events
+from tessellate.core.database import Attachment, Bookmark, Document, WhiteboardObject
+from tessellate.core import deps, events
 from tessellate.core.board_model import DEFAULT_MAP_LAYOUT
 from tessellate.core.events import object_state as _object_state
 
@@ -98,7 +98,8 @@ def _require_reference(db: Session, kind: str, ref_id: int | None) -> None:
         return
     label = {"document": "document", "file": "file", "link": "bookmark"}[kind]
     if _referenced(db, kind, ref_id) is None:
-        raise HTTPException(status_code=404, detail=f"That {label} could not be found.")
+        table = {"document": Document, "file": Attachment, "link": Bookmark}[kind].__table__
+        raise deps.not_found(db, f"That {label} could not be found.", table.c.id == ref_id)
 
 
 def _referenced(db: Session, kind: str, ref_id: int):

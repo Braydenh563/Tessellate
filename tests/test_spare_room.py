@@ -145,3 +145,15 @@ def test_the_notice_comes_once_and_goes_with_the_last_change_it_is_true_of():
     assert said[1] == "about storage-bar"
     assert said[2] == "over low-disk"
     assert len(said) == 4 and "room" in said[3]
+
+
+def test_room_is_set_aside_once_there_is_some_though_the_start_had_none(client, monkeypatch):
+    """Only a disk known to have filled made it again: a start at 80 MB free, or a deleted file, left none until a restart."""
+    monkeypatch.setattr(diskspace, "free_bytes", lambda _path: 20 * MB)
+    folder = deps.get_config().data_dir
+    spare_room.path(folder).unlink(missing_ok=True)
+    assert not spare_room.hold(folder)
+    monkeypatch.setattr(diskspace, "free_bytes", lambda _path: 500 * MB)
+    assert spare_room.left(folder) is None and spare_room.path(folder).exists()
+    spare_room.path(folder).unlink()
+    assert spare_room.left(folder) is None and spare_room.path(folder).exists()

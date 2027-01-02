@@ -6187,13 +6187,13 @@ def test_a_set_to_start_is_rows_with_their_descriptions_not_a_wall() -> None:
 
 def test_a_bar_has_one_select_one_filter_trigger_and_one_view_order() -> None:
     """DESIGN.md, Bar controls (INBOX 813). One bar select: the dock's
-    edgeless inset, also in the Ask composer, Ask's head, the Timeline's day strip and the chat strip. One filter
+    edgeless inset, also in the Ask composer, the Timeline's day strip and the chat strip. One filter
     trigger: icon and word, the word a `.dock-word` that leaves on a phone.
     One view order: list, then grid."""
     css = sheets("07-whiteboard-misc.css")
     rule = re.search(
         r"\.dock \.select-shell > \.select-opener,\s*\.ask-composer \.select-shell > \.select-opener,\s*"
-        r"\.ask-header-actions \.select-shell > \.select-opener,\s*\.timeline-daystrip-head \.select-shell > \.select-opener,\s*"
+        r"\.timeline-daystrip-head \.select-shell > \.select-opener,\s*"
         r"\.chat-dock-controls \.select-shell > \.select-opener \{([^}]*)\}",
         css,
     )

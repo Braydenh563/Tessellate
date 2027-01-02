@@ -436,25 +436,8 @@ async function resumeWithoutPassword() {
   enterWithoutPassword(body);
 }
 
-//: Close the prompt, if one is open. `done` is what its promise resolves to.
-function settleLockPrompt(done) {
-  const prompt = lockPrompt;
-  if (!prompt) return;
-  lockPrompt = null;
-  const overlay = $("lock-overlay");
-  overlay.classList.remove("lock-prompt");
-  $("lock-cancel").classList.add("hidden");
-  $("lock-error").textContent = "";
-  $("lock-password").value = "";
-  if (overlay.dataset.mode === "prompt") {
-    overlay.classList.add("hidden");
-    overlay.dataset.mode = "unlock";
-  }
-  prompt.resolve(done);
-}
-
 function showLockScreen(setupMode) {
-  settleLockPrompt(false);
+  lockPrompt?.settle(false);
   $("lock-overlay").classList.remove("hidden");
   $("lock-title").textContent = setupMode ? "Welcome to Tessellate" : "Unlock Tessellate";
   //: **The trust moment, and it used to say nothing about trust.** This is the first screen of the app and it asks for a credential; a person deciding whether to hand one over is deciding whether to believe the product, and the sentence that would persuade them ("it runs here, nothing goes out") was three screens later, after the account already existed. It is here now, along with the two facts that cost something to learn late: the length rule, which was only ever shown after a failed attempt, and that `/auth/setup` derives an encryption key from this password on the spot.
@@ -632,17 +615,12 @@ async function initAuth() {
     }
     autoSessionOffered = false;
   }
-  if (!authToken()) {
-    hideBootSplash();
-    showLockScreen(false);
-    return;
-  }
   // Token might be stale after a server restart, startApp()'s first
   // request will bounce us to the lock screen if so. The media cookie first,
   // awaited, so the first pictures the app draws already carry it: one local
   // round trip, and without it a profile that lost its cookies drew every
   // picture broken (see `refreshMediaSession`).
-  if (!(await refreshMediaSession())) {
+  if (!authToken() || !(await refreshMediaSession())) {
     hideBootSplash();
     showLockScreen(false);
     return;

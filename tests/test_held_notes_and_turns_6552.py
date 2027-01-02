@@ -87,11 +87,14 @@ def test_an_answer_another_tab_sent_still_reaches_its_chat(tmp_path):
   const two = page(); await rest();
   await two.ctx.flushNoteOutbox();
   state.gone = false;
+  const before = ctx.apiJson, waited = [];
+  ctx.apiJson = (path, init) => (waited.push(Number(init?.headers?.["X-Held-For"]) >= 0), before(path, init));
   await ctx.flushNoteOutbox();
-  say([two.sent.length, conv.id, kept, paths()]);
+  say([two.sent.length, conv.id, kept, paths(), waited]);
 """, *OUTBOX)
-    #: Sent again under its own `turn_key`, which the server saves once.
-    assert out == [1, 9, [["a", 9]], ["POST /conversations"]]
+    #: Sent again under its own `turn_key`, which the server saves once, and as a resend: a "Delete everything" since
+    #: refuses it (it was let in, and the words came back).
+    assert out == [1, 9, [["a", 9]], ["POST /conversations"], [True]]
 
 
 @node
