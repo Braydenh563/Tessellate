@@ -129,6 +129,18 @@ below). Versioning is `0.x` while the app stabilises.
 - Delete everything also takes the unsent changes and drafts this browser was keeping, so nothing deleted comes back.
 - Board and mind map changes made while Tessellate is out of reach now outlive a closed window, a crash and a restart: they are kept encrypted on the device and arrive once, in order, on their own board and space.
 - Unsaved words of a private note or document typed while Tessellate is out of reach are kept encrypted on the device; they were lost with the window, and nothing said so.
+- Undoing an import, and bringing it back, never removes or writes over anything you did to it since: a favourite, a reminder, a link, a tag, a new category or new words all count, and the report says how many it kept.
+- What you restored from the Bin by hand and wrote in stays yours when you bring an import back: a second Undo leaves it. Your own note's "also in" category stays when the import that made the category is undone.
+- Undoing an import happens whole or not at all: one stopped half way no longer leaves files and pages in the Bin that bringing it back forgets.
+- Undo of Restore all leaves anything you changed since, with what belongs to it, and says how many.
+- Importing a folder again after its Undo brings its notes, documents, bookmarks, recordings and reminders back from the Bin. Before, it said "already here" and left them there.
+- The same for an Obsidian vault, any other app's export and plain Markdown files: the notes, boards and files themselves come back. Before, copies were made, and Restore all then gave you each of them twice.
+- A notebook folder brings back every file the Library keeps. It wrote a spreadsheet, a zip or a Word file out, then left it out on the way in, and took a kept Markdown file for a note.
+- A picture in a note linked by its folder (`![Bed](pics/bed.png)`) shows as the picture, once, and opens when clicked. A small file says its size, not "0 KB", and every "+3" says what it counts.
+- Restore all in the Bin, and its Undo, is all or nothing. A failure part way no longer leaves half of it restored with no way back.
+- Making many notes private, or opening them again, is all or nothing too: if the app locks part way, no note changes.
+- Saving a private note while private notes are locked asks for your password and then saves it, wherever you write it. Before, it said "Unlock the app first" in an app that was open. Settings' Make all private does the same.
+- Importing two source files with the same text and different names (a.py and b.py, LICENSE and COPYING) keeps both. Before, the second was called already here and never came in.
 - Find anything keeps what you type in the first moment after Ctrl+K; the first letters were lost the first time it opened.
 - Restoring a full backup from an older version now joins the links in its notes that were waiting, at the next start; they stayed off the graph.
 - The first switch to Notes shows the finished page at once: it waits drawn and laid out from an idle moment after the start, where its outline used to come first, and nothing in it moves once it is up. The other tab pages wait laid out too.
@@ -285,6 +297,25 @@ below). Versioning is `0.x` while the app stabilises.
 - Removing an optional package on Windows no longer asks for a restart because the Settings page happened to be reading it.
 - Back works after a reload: the first press did nothing and the next could show the wrong page. The Back button names where it goes, and Forward returns.
 - Speed: with more than 1,200 notes the dashboard appears about 0.6 s sooner after a start (1.8 to 1.2 s at 2,000 notes); the rest of the list is read once the page is up.
+- Speed: Archive and Add to Favourites on many ticked notes are one change each, and so is their Undo. 200 notes were 200 requests and five seconds, and a page closed part way left some of them.
+- An import's report names what you changed since and its Undo leaves alone, not only how many. The bell's weekly line about notes with no tags gives no count, which was wrong by the next day.
+- **A vault's tasks keep their due days.** "Order timber 📅 2027-01-04" from Obsidian came in as words alone: now it is due in Tasks with a reminder, with its repeat and its priority. The dates of the Tasks, Dataview, Kanban and Reminder plugins are read, the line keeps them as written, and the task's name no longer reads them out.
+- **What's new, in About, shows every release's heading:** where a page of it ran to the end of a month, the next month's first release lost its number and date.
+- **Find room says what takes the space:** every kind in the notebook's folder, biggest first, each a link to where it is cleared, with the largest other files by name. It is weighed again each time you look. A full disk is called full in Settings too, and "Back up now" waits there for room.
+- **Home no longer says you wrote what you imported.** "1,200 notes came in today" instead of "You have written 1000 notes today"; the day's summary counts the two apart and quotes yours first.
+- **Making many notes private is one act, and so is its Undo:** Make all notes private, Seal them now and the selection bar's Make private were a request a note, so a page closed part way left some private and some not. Now it is all of them or none, and Settings says it is under way. The confirms name their act (Make private, Move to bin), and making a note private is no longer red.
+- **After an import is undone, everything that speaks of it agrees:** Last run says "undone since", the bell leads to its report instead of "Undo expired", Library redraws by itself, and the words say what is in the Bin. A report lists the other imports, so an older one can be taken back too.
+- **A notification you dismiss stays dismissed.** A finished job's row came back within seconds, after Clear all too. An import has one row there, not two, and on a phone the panel uses the height it has.
+- Bringing the same vault in again no longer offers files the Library has; a folder that only holds pictures or attachments makes no category; "order timber @2031-03-04" is a reminder to order timber, without the "@".
+- **The Bin has Restore all:** everything in it comes back at once, with one Undo. A search there now looks at all of it and not the newest 200, the last deleted stands first, and a deleted private note is listed (by that name only) so it can be brought back.
+- **An import the app closed in the middle of finishes itself.** The next start says which import was cut off, brings in the rest and keeps one report for the whole of it. Before, 3,000 files stopped at 600 notes with no word of it.
+- **An import can be taken back at any time, from its report, and brought back again**, after a reload too: its notes, boards, documents, files, links, chats and reminders, the categories it made, and the old words of the pages it updated, in both halves of an import the app closed in the middle of. What you have changed since stays as it is, and the report says how many before you press.
+- Undoing an import, or moving many selected notes to the bin, is one change: 3,000 notes take seconds rather than some nine minutes, and a page closed meanwhile no longer leaves half of them behind.
+- **The bell's row for a finished job opens what it was about:** an import's report, or the note, board, document, chat or recording it worked on. It says "Finished" too, and the activity history keeps the way to an import's report after a restart.
+- Settings, Import: how it is going is said at the app you chose, and an Undo from the report or Ctrl+Z changes that line too (it went on saying Imported).
+- A file missing from an exported folder is named by its place in it. A button whose words come later is no longer drawn as a tall square on a phone.
+- The last import's report stays beside Last run after a reload; the Bin counts every note in it (it stopped at 200).
+- **A full disk no longer stops you.** Tessellate keeps 24 MB aside in its folder: on a disk with nothing left your notes still save, the bin can be emptied and the app still opens, with a notice that says so and leads to the backups. Before, all of these were refused.
 - Graph: names alike at both ends show the part that differs.
 - The notebook constellation has a Today button beside its day slider.
 - Reminders: typing clears the add error; a chip's time follows the 12/24-hour setting and a chip switched off is dashed, not struck through; Done in the bell names the reminder, marks the row read and adds no second "Done." row.

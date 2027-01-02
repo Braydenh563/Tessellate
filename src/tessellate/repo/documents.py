@@ -89,6 +89,11 @@ def create(session: Session, *, title: str, content: str, file_type: str, from_n
 MAX_DEPTH = 64
 
 
+def pages_above(session: Session) -> dict[int, int | None]:
+    """The page each page is directly under."""
+    return {row_id: parent_id for row_id, parent_id in session.execute(select(Document.id, Document.parent_id))}
+
+
 def parents(session: Session, document: Document) -> list[Document]:
     """The live documents above this one, root first: the breadcrumb (D14).
     A parent this request cannot see (binned, or another space's) ends it."""
@@ -603,10 +608,12 @@ def _picture_bytes(data_dir: Path, content: str) -> list[object]:
     return held
 
 
-def already_here(session: Session, data_dir: Path, title: str, content: str, shut: Callable[[Session, str], bool]) -> Document | None:
+def already_here(session: Session, data_dir: Path, title: str, content: str, shut: Callable[[Session, str], bool],
+                 named: str = "") -> Document | None:
     """The oldest document of this space with these words: an import answers with it, no second copy (L-general-8512).
 
-    Private documents, and those of a space `shut` says is private, are left out: their titles and words stay behind the lock."""
+    Private documents, and those of a space `shut` says is private, are left out: their titles and words stay behind the lock.
+    `named` is the type of a file that is its name as much as its words (`a.py`, `LICENSE`): only one of that name and type is it."""
     text = content.strip()
     if not text:
         return None
@@ -615,6 +622,8 @@ def already_here(session: Session, data_dir: Path, title: str, content: str, shu
         Document.deleted_at.is_(None), Document.is_private.is_(False),
         Document.title == title if pictured else func.trim(Document.content, " \t\r\n") == text,
     ).order_by(Document.id)
+    if named:
+        query = query.where(Document.title == title, Document.file_type == named)
     for other in session.scalars(query):
         if shut(session, other.workspace_id):
             continue

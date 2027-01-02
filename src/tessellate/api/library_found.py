@@ -90,7 +90,7 @@ def _picture(ref, source, title, own_text, when, size, mime, entry_id, **thumb) 
         #: Its own words (caption, then OCR text), or the line the search matched: never the note around it.
         "preview": own_text[:240],
         "updated_at": when.isoformat(),
-        "detail": "Image" + (f" · {size // 1024} KB" if size else ""),
+        "detail": "Image" + (f" · {human_size(size)}" if size else ""),
         "size": size or 0,
         "entry_id": entry_id,
         "mime": mime,

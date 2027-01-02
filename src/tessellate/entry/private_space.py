@@ -101,7 +101,7 @@ def starts_private(ask: bool | None = None) -> bool:
     if ask is None:
         ask = bool(deps.get_config().get_preference("new_notes_private", False))
     if ask and vault.key() is None:
-        raise VaultLocked("Unlock the app first: the encryption key isn't loaded.")
+        raise VaultLocked(vault.LOCKED)
     return ask
 
 

@@ -686,8 +686,8 @@
     if (pictures.length > GROUNDING_THUMBS) {
       const more = document.createElement("span");
       more.className = "muted answer-grounding-more";
-      more.textContent = `+${pictures.length - GROUNDING_THUMBS}`;
-      more.title = `${pictures.length - GROUNDING_THUMBS} more in note ${n}`;
+      more.textContent = nounCount(pictures.length - GROUNDING_THUMBS, "more picture", "more pictures");
+      more.title = `In note ${n}`;
       row.appendChild(more);
     }
     return row;

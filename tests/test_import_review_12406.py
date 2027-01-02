@@ -1,13 +1,10 @@
 """Three faults a review found in the vault import and the bin's Restore all."""
 
 import io
-import shutil
 import threading
 import zipfile
 
-import pytest
-
-from tests._js_run import function, run
+from tests._clock import SUITE_NOW, pin_clock
 
 NOTES = {"vault/One.md": "first note\n", "vault/sub/Two.md": "---\ntags: [a]\n---\nsecond note\n"}
 PICTURE = ("vault/attachments/p.png", b"\x89PNG\r\n\x1a\n" + b"0" * 32)
@@ -66,32 +63,18 @@ def test_markdown_imports_take_the_one_write_turn(client) -> None:
     assert done.is_set() and _count(client) == 2
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
-def test_restore_all_goes_on_until_the_bin_is_empty_and_is_one_undo() -> None:
-    stands = """
-    const bin = [1, 2, 3, 4, 5].map((id) => ({ id, subtype: "note", title: "n" + id }));
-    const asked = [], undo = [];
-    const binRoutes = (item) => ({ noun: "note", restore: `/r/${item.id}`, bin: `/b/${item.id}`, redraw: null });
-    const apiJson = async (path) => { asked.push(path); const id = Number(path.split("/")[2]);
-      if (id === 2) throw Object.assign(new Error("held"), { status: 409 });
-      bin.splice(bin.findIndex((i) => i.id === id), 1); return {}; };
-    const pushUndo = (what) => undo.push(what), toast = () => {}, nounCount = (n, w) => `${n} ${w}s`;
-    const loadLibrary = async () => {}, loadEntries = async () => {}, loadReminders = async () => {};
-    const renderLibraryImagesGallery = async () => {};
-    const more = async () => bin.slice(0, 2);
-    """
-    said = run(
-        function("library-create-skills.js", "bringBack"),
-        stands,
-        "const n = await bringBack(await more(), more); return { n, undo, left: bin.map((i) => i.id), asked: asked.length };",
-    )
-    assert said == {"n": 4, "undo": ["Restored 4 items from the bin"], "left": [2], "asked": 9}
+def _binned(client) -> int:
+    return len(client.get("/bin").json()["rows"].get("note", []))
 
 
-def test_restore_all_asks_for_the_rest_and_says_the_count() -> None:
-    """Source text: the Restore all press is wiring inside `onSurface`, which node cannot run on its own."""
-    from tests._js_run import JS
+def test_restore_all_goes_past_the_page_the_library_lists_and_is_one_undo(client, session, monkeypatch) -> None:
+    """The bin was listed 200 at a time and the press stopped there. It is one request now (`/bin/restore-all`)."""
+    from tessellate.core.database import Entry, utcnow
 
-    text = (JS / "library-cards.js").read_text(encoding="utf-8")
-    handler = text[text.index('$("library-bin-restore")') : text.index('$("library-bin-empty")')]
-    assert "bringBack(await binnedItems(), binnedItems)" in handler and "toast(`Restored ${nounCount(" in handler
+    pin_clock(monkeypatch, SUITE_NOW)
+    session.add_all(Entry(content=f"note {i}", is_deleted=True, deleted_at=utcnow()) for i in range(230))
+    session.commit()
+    back = client.post("/bin/restore-all").json()
+    assert (back["count"], back["left"], _binned(client)) == (230, 0, 0)
+    undone = client.post("/bin/fill", json=back["moved"]).json()
+    assert undone["count"] == 230 and _binned(client) == 230

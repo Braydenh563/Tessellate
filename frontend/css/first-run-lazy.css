@@ -222,24 +222,19 @@
 .first-steps.is-folded > .first-steps-foot {
   display: none;
 }
-/* The bell's copy of the steps (INBOX 904 B01): a list of quiet rows under
-   the row's title; a done step steps back, its tick in the ok colour. */
+/* What is left of the steps, in the bell (INBOX 904 B01): quiet buttons under the row's title, as many to a line as fit. */
 .notif-start-steps {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-1);
   margin: var(--space-1) 0 0;
   padding: 0;
   list-style: none;
 }
-.notif-start-step {
+#notif-panel .notif-start-step {
   justify-content: flex-start;
+  padding-inline: var(--space-2); /* two to a line on a phone */
   max-width: 100%;
-}
-.notif-start-step.is-done {
-  color: var(--muted);
-}
-.notif-start-step.is-done .ph-lead {
-  color: var(--ok);
 }
 
 /* **First run is two filled columns, not a third-wide card under a gap**

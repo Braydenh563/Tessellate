@@ -101,14 +101,6 @@ function restoreNoteControl(held, row = () => noteRowFor(held.id), rest = null) 
   });
 }
 
-//: Said before the server would cut it (L-general-10303): every box that names a category asks here.
-function categoryNameProblem(name) {
-  const max = prefs.limits.category_name_max;
-  //: Counted as the server keeps it (`clean_category_name`): code points, with spacing collapsed.
-  const length = [...name.replace(/\s+/g, " ").trim()].length;
-  return length > max ? `A category name is ${max} characters at most; this one is ${length}.` : "";
-}
-
 // Category <select> shared by capture (guided mode) and the edit form.
 function fillCategoryOptions(select, selected) {
   if (!select) return;
@@ -1063,6 +1055,12 @@ function appendInlineRun(element, text, terms, compact, options) {
     }
     //: `[text](<url>)`, the angle destination expandAngleAutolinks leaves alone.
     if (linkUrl && /^<[^<>]+>$/.test(linkUrl)) linkUrl = linkUrl.slice(1, -1);
+    const own = window.noteFileElement?.own(imageUrl, linkUrl, linkText);
+    if (own?.tagName) {
+      element.appendChild(own);
+      continue;
+    }
+    imageUrl = own || imageUrl;
     // Images and links are their own element kinds, not a wrap-in-a-tag like
     // the four above: built and appended directly rather than falling
     // through to the generic `tag`/`node` shape below, since neither one
@@ -1074,12 +1072,14 @@ function appendInlineRun(element, text, terms, compact, options) {
         element.appendChild(document.createTextNode(imageAlt || "Image"));
       } else if (isRemoteImage(imageUrl)) {
         appendPictureBox(element, remoteImageNote(imageUrl));
-      } else if (isRenderableUrl(imageUrl) && window.imageLayout?.isVideo(imageUrl)) {
+      } else if (!isRenderableUrl(imageUrl)) {
+        element.appendChild(document.createTextNode(match[0]));
+      } else if (window.imageLayout?.isVideo(imageUrl)) {
         appendPictureBox(element, window.imageLayout.video(imageUrl, imageAlt));
-      } else if (isRenderableUrl(imageUrl) && !window.imageLayout && /\.(?:mp4|webm)(?:[?#]|$)/i.test(imageUrl)) {
+      } else if (!window.imageLayout && /\.(?:mp4|webm)(?:[?#]|$)/i.test(imageUrl)) {
         //: Drawn before the library bundle (image-layout.js) has loaded: a bare player, never a broken <img> (L-documents-75).
         element.appendChild(Object.assign(document.createElement("video"), { controls: true, preload: "metadata", src: mediaSrc(imageUrl) }));
-      } else if (isRenderableUrl(imageUrl)) {
+      } else {
         const img = document.createElement("img");
         img.src = mediaSrc(imageUrl);
         img.alt = imageAlt || "";
@@ -1096,24 +1096,14 @@ function appendInlineRun(element, text, terms, compact, options) {
           e.stopPropagation();
           openLightbox([{ filename: imageAlt || "Image", getUrl: () => mediaSrc(imageUrl), draw: window.imageLayout?.draw(img) }], 0);
         });
-        const dismissBtn = document.createElement("span");
-        dismissBtn.className = "unlink";
-        dismissBtn.title = "Remove image from note";
-        setLabel(dismissBtn, "ph:x"); // raw "×" glyph vs Phosphor icon font mismatch mis-centers the icon
         // `match` is one `let` reused by every pass of the while loop and is
         // `null` by the time anyone clicks, so each button captures its own
         // text here ("the remove button doesn't work").
         const originalText = match[0];
-        dismissBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          wrapper.dispatchEvent(new CustomEvent("remove-inline-image", {
-            bubbles: true,
-            detail: { originalText }
-          }));
+        const dismissBtn = crossButton("Remove image from note", () => {
+          wrapper.dispatchEvent(new CustomEvent("remove-inline-image", { bubbles: true, detail: { originalText } }));
         });
-        makeUnlinkAccessible(dismissBtn);
-        wrapper.appendChild(img);
-        wrapper.appendChild(dismissBtn);
+        wrapper.append(img, dismissBtn);
         // Asked for directly: a deleted image left a broken-image glyph in
         // the note that referenced it, a closable "deleted" box instead.
         // Only dismisses the placeholder from this render; the note's own
@@ -1123,19 +1113,11 @@ function appendInlineRun(element, text, terms, compact, options) {
           if (await keptAsLockedPicture(img)) return; // sealed, not deleted (L-general-790)
           const placeholder = Object.assign(document.createElement("span"), { className: "entry-image-note" });
           placeholder.append(document.createTextNode(`${imageAlt || "Image"} deleted`));
-          const dismiss = document.createElement("span");
-          dismiss.className = "unlink";
-          dismiss.title = "Dismiss";
-          setLabel(dismiss, "ph:x"); // raw "×" glyph vs Phosphor icon font mismatch mis-centers the icon
-          dismiss.addEventListener("click", (e) => { e.stopPropagation(); placeholder.remove(); });
-          makeUnlinkAccessible(dismiss);
-          placeholder.appendChild(dismiss);
+          placeholder.appendChild(crossButton("Dismiss", () => { placeholder.remove(); }));
           wrapper.replaceWith(placeholder);
         });
         appendPictureBox(element, wrapper);
         window.imageLayout?.(img);
-      } else {
-        element.appendChild(document.createTextNode(match[0]));
       }
       continue;
     }
@@ -1202,9 +1184,7 @@ function appendInlineRun(element, text, terms, compact, options) {
         highlightInto(a, readableUrl(bareUrl), terms);
         element.appendChild(a);
       } else {
-        const span = document.createElement("span");
-        highlightInto(span, bareUrl, terms);
-        element.appendChild(span);
+        highlightInto(element.appendChild(document.createElement("span")), bareUrl, terms);
       }
       continue;
     }
@@ -1218,38 +1198,9 @@ function appendInlineRun(element, text, terms, compact, options) {
       continue;
     }
     if (match.groups?.htmlmark) { const el = document.createElement(match.groups.htmlmark); highlightInto(el, match[match.length - 1], terms); element.appendChild(el); continue; }
-    const tag = code
-      ? "code"
-      : bold
-        ? "strong"
-        : strike
-          ? strikeTag
-          : mark
-            ? "mark"
-            : ink
-              ? "span"
-              : "em";
+    const tag = [[code, "code"], [bold, "strong"], [strike, strikeTag], [mark, "mark"], [ink, "span"], [true, "em"]].find(([on]) => on)[1];
     const node = document.createElement(tag);
-    // Distinguishes a `==highlight==` from highlightInto's own <mark> below
-    // (used for search-term matches), same tag, different meaning, so they
-    // need different styling or a highlighted note reads as "this matched
-    // your search" with no search active.
-    // `++red|text++`, a foreground colour, the counterpart to the highlight's
-    // background one. The colour is part of a class name, never an inline
-    // style: this app's CSP rejects inline styles outright (a whole batch of
-    // them was found doing nothing once), and a closed allowlist means every
-    // colour that can be typed has a theme-aware rule written for it.
-    if (ink) node.className = `text-ink text-ink-${inkColour}`;
-    if (mark) {
-      // `==text==` is the plain (yellow) highlight; `==green|text==` picks one
-      // of a small named set. An allowlist baked into the pattern itself, not
-      // a free-form colour: the value lands in a class name, and every colour
-      // that can appear here therefore has a stylesheet rule written for it
-      // (05-sidebars-themes.css) that is theme-aware in both light and dark.
-      node.className = markColour
-        ? `text-highlight text-highlight-${markColour}`
-        : "text-highlight";
-    }
+    if (mark || ink) node.className = markedClass(mark, markColour, inkColour);
     // A code span is literal by definition, so it is never searched-highlighted
     // into pieces: the rest still is, or filtering would stop marking any
     // word that happened to sit inside emphasis.
@@ -1258,6 +1209,27 @@ function appendInlineRun(element, text, terms, compact, options) {
     element.appendChild(node);
   }
   if (cursor < text.length) appendProse(text.slice(cursor));
+}
+
+//: The cross on a picture, or on the words left where one was.
+function crossButton(title, act) {
+  const cross = Object.assign(document.createElement("span"), { className: "unlink", title });
+  setLabel(cross, "ph:x"); // raw "×" glyph vs Phosphor icon font mismatch mis-centers the icon
+  cross.addEventListener("click", (e) => {
+    e.stopPropagation();
+    act();
+  });
+  makeUnlinkAccessible(cross);
+  return cross;
+}
+
+//: `==text==` is the plain (yellow) highlight, `==green|text==` one of a small named set, and `++red|text++` a foreground
+//: colour. Its own class tells a highlight from highlightInto's <mark> (a search match): same tag, different meaning.
+//: A closed allowlist in the pattern, never a free colour or an inline style (the CSP refuses those): each colour that can
+//: be typed has a rule for light and dark (05-sidebars-themes.css).
+function markedClass(mark, colour, inkColour) {
+  if (!mark) return `text-ink text-ink-${inkColour}`;
+  return `text-highlight${colour ? ` text-highlight-${colour}` : ""}`;
 }
 
 //: `**[Read ten books](#/notes/goals/1)**`: a link inside a mark is still a link. Its brackets and address were
@@ -1285,22 +1257,6 @@ function appendInline(parent, text) {
     strikeTag: "del",
     applyLatex: false,
   });
-}
-
-// Mirrors manager.extract_title's own rule (the first non-blank line, and
-// only that line) so the body shown under a title never repeats it, called
-// only when the backend has already said this note has a title, so this
-// never has to decide on its own whether a line "looks like" a heading.
-function bodyWithoutTitleLine(content) {
-  const lines = stripFrontmatter(content).split("\n");
-  let i = 0;
-  while (i < lines.length && lines[i].trim() === "") i++;
-  if (i >= lines.length) return content;
-  lines.splice(i, 1);
-  //: Every blank line after the title, not one: a second left the clamped
-  //: preview with nothing but its "..." (INBOX 458).
-  while (lines[i] !== undefined && lines[i].trim() === "") lines.splice(i, 1);
-  return lines.join("\n");
 }
 
 // The note a [[wiki link]] names, or null.

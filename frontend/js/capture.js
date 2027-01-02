@@ -95,7 +95,7 @@
     try {
       //: `online` while the spaces are not known: a private one's note is never held in the clear.
       const made = await createNoteSafely({ content: sent.trim(), ...createNoteSafely.lock.ask(lock) }, { online: !spacesCache.length });
-      if (locked) setLocked(false);
+      setLocked(false);
       box.value = box.value.startsWith(sent) ? box.value.slice(sent.length).trimStart() : box.value;
       prefs.words(DRAFT, box.value, shut());
       if (made.queued) {
@@ -110,6 +110,8 @@
     } catch (error) {
       const refused = error.status === 401;
       if (refused) setLocked(true);
+      //: The app is open and only its private notes are locked: it has the password box this window has not.
+      else if (error.code === "private_locked") $("capture-open").classList.remove("hidden");
       captureStatus(refused ? LOCKED : error instanceof TypeError ? "Tessellate is not answering. Your words stay here." : error.message, true);
     } finally {
       saving = false;

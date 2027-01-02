@@ -37,22 +37,19 @@ from tessellate.core.database import (
     MediaUpload,
     Recording,
 )
-from tessellate.core import deps, file_bin, reading_bin, recordings
 from tessellate.core.deps import get_session
 from tessellate.entry import highlights as note_highlights
 from tessellate.entry import meetings
 from tessellate.entry.manager import note_is_sealed, shown_tags
 from tessellate.entry.manager_text import display_title
-from tessellate.api import library_found
+from tessellate.api import library_bin, library_found
 from tessellate.entry import private_answers, study_sets
 from tessellate.entry.holds import of_document
 from tessellate.repo import uploads as uploads_repo
 from tessellate.api.library_clip import PREVIEW_CHARS, _clip, _clip_plain, _first_inline_image_url, title_and_preview
 from tessellate.repo import bookmarks as bookmarks_repo
-from tessellate.repo import content as content_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import study as study_repo
-from tessellate.entry import kept_bin
 from tessellate.repo import library as library_repo
 from tessellate.repo import tags as tags_repo
 
@@ -100,14 +97,11 @@ def _code_detail(doc) -> str:
     return f"{lines:,} line{'' if lines == 1 else 's'} · {filetypes.get(doc.file_type).label}"
 
 
-_HELD = "Made from a note that is now private"
-
-
 def _text_shown(doc, studied: dict | None, code: bool, count: int, held: bool, sketches: set, words: FoundWords) -> dict:  # noqa: ANN001
     """A document card's preview, second line and retake words. A quiz's card shows its questions, never the
     answers; a set whose note is now private shows none of it (L-chat-3668)."""
     if held:
-        return {"preview": "", "detail": _HELD, "retake": None}
+        return {"preview": "", "detail": study_sets.HELD, "retake": None}
     if studied:
         #: The retake words take the quiz or deck again in Chat.
         return {"preview": _clip(study_sets.questions(doc.content)), "detail": study_sets.detail(studied), "retake": studied.get("retake", "")}
@@ -230,146 +224,6 @@ def _images(rows: list, words: FoundWords) -> list[dict]:
     return items
 
 
-def _archive(session: Session) -> list[dict]:
-    """The recycle bin, under its honest name.
-
-    §4 lists an "archive" and this app has no separate archive, it has a bin
-    that keeps notes until it is emptied. Inventing a second concept so the
-    word matches would give the user two places deleted notes might be; showing
-    the bin here is the same list from the surface built for finding things.
-    """
-    rows = library_repo.binned_notes(session, PER_KIND_LIMIT)
-    # Same reasoning as `_notes()` below: a bin card showed a sketch's
-    # drawing (a real Attachment) but nothing for a pasted-image note (inline
-    # markdown, no Attachment): the bin shouldn't be less consistent than
-    # the live list just because it's a smaller surface.
-    entry_ids = [entry.id for entry in rows]
-    thumb_by_entry = _first_image_by_entry(session, entry_ids)
-    items = []
-    for entry in rows:
-        content = entry.content or ""
-        title, preview_source = title_and_preview(content)
-        thumb_id = thumb_by_entry.get(entry.id)
-        items.append(
-            {
-                "kind": "archived",
-                "subtype": "note",
-                "id": entry.id,
-                "title": title,
-                "preview": _clip(preview_source),
-                "updated_at": entry.created_at.isoformat(),
-                "detail": "in the bin",
-                "_text": content,
-                "size": len(content),
-                "entry_id": entry.id,
-                "mime": None,
-                "pinned": False,
-                "thumb_attachment_id": thumb_id,
-                "thumb_url": None if thumb_id else _first_inline_image_url(content),
-            }
-        )
-    items.extend(_other_binned(session))
-    return items
-
-def _bin_row(subtype: str, row, title: str, preview: str, noun: str, size: int, mime=None) -> dict:
-    """One `_archive` item for something in the bin; the keys every kind shares."""
-    return {
-        "kind": "archived",
-        "subtype": subtype,
-        "id": row.id,
-        "title": title,
-        "preview": preview,
-        "updated_at": row.deleted_at.isoformat(),
-        "detail": f"{noun}, in the bin",
-        "size": size,
-        "entry_id": None,
-        "mime": mime,
-        "pinned": False,
-        "thumb_attachment_id": None,
-        "thumb_url": None,
-    }
-
-
-def _reading_title(reading) -> str:
-    where = f"page {reading.page + 1} of " if reading.field == "page" else ""
-    return f"Reading of {where}{reading.label or 'a file'}"
-
-
-def _other_binned(session: Session) -> list[dict]:
-    """The documents, reminders and OCR readings in the bin, as `_archive`
-    lists them (each kind has its own routes; `subtype` tells them apart)."""
-    from tessellate.entry import bin as other_bin
-
-    documents, reminders = other_bin.binned(session)
-    items: list[dict] = [
-        _bin_row("document", doc, doc.title or "Untitled", _clip(doc.content or ""),
-                 "a document", len(doc.content or "")) | of_document(doc, _clip(doc.content or "")) | {"_text": doc.content or ""}
-        for doc in documents[:PER_KIND_LIMIT]
-    ]
-    items.extend(
-        _bin_row("reminder", reminder, reminder.text or "Reminder", "",
-                 "a reminder", len(reminder.text or ""))
-        for reminder in reminders[:PER_KIND_LIMIT]
-    )
-    held = kept_bin.kinds_held(session)
-    items.extend(_binned_read(session, held))
-    items.extend(_binned_kept(session, held))
-    items.extend(_binned_file(held) for held in file_bin.binned(session, deps.get_config().data_dir)[:PER_KIND_LIMIT])
-    return items
-
-
-def _binned_read(session: Session, held: set[str]) -> list[dict]:
-    """Deleted OCR readings, restored to the page or the file they were read from (WORLD_CLASS_PLAN 28.4 row 2), and
-    recordings, their audio kept until the bin is emptied (28.5 row 6)."""
-    readings = reading_bin.binned(session)[:PER_KIND_LIMIT] if "reading" in held else []
-    heard = recordings.binned(session)[:PER_KIND_LIMIT] if "recording" in held else []
-    return [
-        *(_bin_row("reading", r, _reading_title(r), _clip(r.text or ""), "a reading", len(r.text or "")) for r in readings),
-        *(_bin_row("recording", r, r.title or "Recording", "", "a recording", r.size_bytes, r.mime) for r in heard),
-    ]
-
-
-def _binned_kept(session: Session, held: set[str]) -> list[dict]:
-    """What a person keeps (L-general-3330); one behind a locked private space or lock shows its sealed name."""
-    marks, plans, people = (kept_bin.binned(session, kind)[:PER_KIND_LIMIT] if kind in held else [] for kind in ("bookmark", "goal", "contact"))
-    return [
-        *(_bin_row("bookmark", m, m.title or m.url, m.url if m.title else "", "a bookmark", len(m.note or "")) for m in marks),
-        *(_bin_row("goal", g, g.title, "", "a list" if g.kind == "list" else "a goal", 0) for g in plans),
-        *(_bin_row("contact", c, c.name, "", "a contact", 0) for c in people),
-    ]
-
-
-def _binned_file(held: file_bin.Held) -> dict:
-    """A deleted picture or file (L-general-4623); its id is its token in the bin."""
-    noun = "a picture" if held.picture else "a file"
-    return {
-        "kind": "archived",
-        "subtype": "picture" if held.picture else "file",
-        "source": held.kind,
-        "id": held.token,
-        "title": held.title,
-        "preview": "",
-        "updated_at": held.deleted_at.isoformat(),
-        "detail": f"{noun}, in the bin",
-        "size": held.size,
-        "entry_id": None,
-        "mime": held.mime,
-        "pinned": False,
-        "thumb_attachment_id": None,
-        "thumb_url": f"/media/binned/{held.token}" if held.picture else None,
-    }
-
-
-def _first_image_by_entry(session: Session, entry_ids: list[int]) -> dict[int, int]:
-    """The first image attachment of each note, one query for the page."""
-    thumb_by_entry: dict[int, int] = {}
-    if entry_ids:
-        thumb_rows = library_repo.first_images(session, entry_ids)
-        for owner_id, attachment_id in thumb_rows:
-            thumb_by_entry.setdefault(owner_id, attachment_id)
-    return thumb_by_entry
-
-
 def _last_at(chat: Conversation, messages: list) -> str:
     """When the chat was last spoken in: the last message's own stamp, else the row's time.
     `updated_at` also moves on a pin or a rename, so the card shows this one (L512)."""
@@ -453,7 +307,7 @@ def _shelved(session: Session) -> list[dict]:
     # Same reasoning as `_notes()`/`_archive()`: this shouldn't be less
     # consistent about sketch vs. pasted-image thumbnails than either.
     entry_ids = [entry.id for entry in rows]
-    thumb_by_entry = _first_image_by_entry(session, entry_ids)
+    thumb_by_entry = library_bin.first_image_by_entry(session, entry_ids)
     items = [_shelved_note(entry, thumb_by_entry.get(entry.id)) for entry in rows]
     items.extend(_shelved_chats(session))
     items.extend(
@@ -540,7 +394,7 @@ def _notes(session: Session, words: FoundWords) -> list[dict]:
     # every image attachment on this page of notes, first-per-note kept, so
     # showing a thumbnail costs one extra query total rather than one per
     # note.
-    thumb_by_entry = _first_image_by_entry(session, entry_ids)
+    thumb_by_entry = library_bin.first_image_by_entry(session, entry_ids)
     return [_note_item(entry, category, thumb_by_entry.get(entry.id), words) for entry, category in rows]
 
 
@@ -844,14 +698,14 @@ def _totals(session: Session, words: FoundWords | None = None) -> dict[str, int]
 def _unindexed(session: Session, words: FoundWords) -> list[dict]:
     """The kinds no search holds, read by their own words, the whole text of each: tags, and what is out of the way."""
     kept = []
-    aside = _archive(session) + _shelved(session)
+    aside = _shelved(session)
     held = study_repo.held_ids(session, {item["id"] for item in aside if item["subtype"] == "document"})
     for item in aside:
         if item["subtype"] == "document" and item["id"] in held:
             #: A set made from a note now private keeps its name, as in `_documents`, and no search can probe it.
-            item.update(preview="", detail=_HELD, _text="")
+            item.update(preview="", detail=study_sets.HELD, _text="")
     if words.narrows:
-        aside = [item for item in aside if item["detail"] is not _HELD]
+        aside = [item for item in aside if item["detail"] is not study_sets.HELD]
     for item in _tags(session, words) + aside + _drafts(session):
         text = item.pop("_text", "")
         if words.said_in(item["title"], item["preview"], text):
@@ -859,11 +713,12 @@ def _unindexed(session: Session, words: FoundWords) -> list[dict]:
     return kept
 
 
-def _found_per_kind(session: Session, words: FoundWords, items: list[dict]) -> dict[str, int] | None:
+def _found_per_kind(session: Session, words: FoundWords, items: list[dict], in_bin: int) -> dict[str, int] | None:
     """How many of each kind hold the words, past the page too; None when nothing was looked for."""
     if not words.narrows:
         return None
-    return {**_per_kind(items), **{kind: n for kind, n in _totals(session, words).items() if n}}
+    totals = {**_totals(session, words), "archived": in_bin}
+    return {**_per_kind(items), **{kind: n for kind, n in totals.items() if n}}
 
 
 def _per_kind(items: list[dict]) -> dict[str, int]:
@@ -891,6 +746,7 @@ def library(
     """
     words = FoundWords(session, q)
     files = library_repo.attached_files(session, PER_KIND_LIMIT, words.among)
+    binned, in_bin, bin_found = library_bin.page(session, words, PER_KIND_LIMIT)
     items = (
         _notes(session, words)
         + _highlights(session, words)
@@ -902,6 +758,7 @@ def library(
         + library_found.recordings(session, words)
         + library_found.links(session, words)
         + library_found.contacts(session, words)
+        + binned
         + _unindexed(session, words)
         + (_activity(session, words.terms) if words.terms or not words.narrows else [])
     )
@@ -913,6 +770,7 @@ def library(
     totals = _totals(session)
     truncated = {kind: n for kind, n in totals.items() if n > PER_KIND_LIMIT}
     counts.update({kind: n for kind, n in totals.items() if n or kind in counts})
+    library_bin.told(counts, truncated, len(binned), in_bin, bin_found)
     overview = _overview(session, items)
     overview.update(notes=totals["note"], documents=totals["document"], chats=totals["chat"])
     return {
@@ -922,20 +780,9 @@ def library(
         "truncated": truncated,
         #: A search's own counts beside the notebook's, how many things of every kind Find has for the same words, and
         #: the ones this page has no place for (a reminder, a goal).
-        "found": _found_per_kind(session, words, items),
+        "found": _found_per_kind(session, words, items, bin_found),
         "everywhere": words.everywhere,
         "corrected": words.corrected,
         "notices": words.notices,
         "elsewhere": words.elsewhere(Entry, documents_repo.Document, Conversation, Attachment, MediaUpload, Recording, bookmarks_repo.Bookmark),
     }
-
-
-@router.post("/bin/{kind}/{item_id}/restore")
-def restore_from_bin(kind: str, item_id: int, session: Session = Depends(get_session)) -> dict:
-    """The Library bin's one Restore (audit 1031 row 2a): every kind the bin
-    lists comes back through `repo/content.restore`, so a new kind is an
-    adapter row, not a route here and a branch in `binRoutes`. `restored` is
-    False for a row that was already live."""
-    row, restored = content_repo.restore(session, kind, item_id)
-    session.commit()
-    return {"kind": kind, "id": row.id, "restored": restored}

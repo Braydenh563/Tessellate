@@ -172,7 +172,8 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_activity", "router", LOCKED, "/activity"),  # the Activity panel: running, ended, history, Stop
     Row("routes_activity_runs", "router", LOCKED, "/activity"),
     Row("routes_timeline", "router", LOCKED, "/timeline"),
-    Row("routes_library", "router", LOCKED, "/bin /library"),
+    Row("routes_library", "router", LOCKED, "/library"),
+    Row("routes_bin", "router", LOCKED, "/bin"),  # the way out of the bin, one thing or all of it (L-general-10606)
     Row("routes_library_meta", "router", LOCKED, "/library"),
     Row("routes_whiteboard", "router", LOCKED, "/whiteboard"),
     Row("routes_whiteboard", "media_router", MEDIA, "/media"),

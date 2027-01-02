@@ -82,6 +82,13 @@ def exists(session: Session, conversation_id: int) -> bool:
     return bool(session.execute(select(table.c.id).where(table.c.id == conversation_id)).first())
 
 
+def twin(session: Session, chat: Conversation) -> bool:
+    """Whether the same chat is here under another id: a notebook folder brought in again makes it anew, and is matched
+    the same way (`entry/folder_rest.py`)."""
+    began = session.scalars(select(Conversation).where(Conversation.created_at == chat.created_at))
+    return any((one.title, one.sealed_title) == (chat.title, chat.sealed_title) for one in began)
+
+
 def attachments_by_ids(session: Session, ids: Iterable[int]) -> list[Attachment]:
     ids = list(ids)
     return session.query(Attachment).filter(Attachment.id.in_(ids)).all() if ids else []

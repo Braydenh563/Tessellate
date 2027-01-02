@@ -29,6 +29,18 @@ def test_other_words_and_a_binned_or_private_one_are_not_it(client):
     assert _post(client, "a.md", b"Alpha words")["already_here"] is None
 
 
+def test_source_files_of_other_names_are_other_files(client):
+    """`a.py` and `b.py` may well hold the same line: the second was answered with the first and never came in."""
+    ids = {name: _post(client, name, b"x = 1\n") for name in ("a.py", "b.py", "a.js", "LICENSE", "COPYING")}
+    assert all(made["already_here"] is None for made in ids.values()), ids
+    assert len({made["id"] for made in ids.values()}) == 5
+    for name, made in ids.items():
+        assert _post(client, name, b"x = 1\n")["id"] == made["id"], name
+    #: Prose is known by its words, whatever a download was called.
+    words = _post(client, "plan.txt", b"The plan")
+    assert _post(client, "plan (1).txt", b"The plan")["already_here"]["id"] == words["id"]
+
+
 def test_a_word_file_converted_in_the_browser_is_checked_too(client):
     made = client.post("/documents", json={"title": "Plan", "content": "Body of plan", "file_type": "md"}).json()
     again = client.post("/documents", json={"title": "Plan", "content": "Body of plan", "file_type": "md", "imported": True}).json()

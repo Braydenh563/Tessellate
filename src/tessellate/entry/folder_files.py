@@ -35,7 +35,7 @@ from tessellate.core.database import Bookmark, DocumentBookmark, EntryBookmark, 
 from tessellate.entry import manager_text, vault_export
 from tessellate.entry.bin import including_binned
 from tessellate.entry.import_spaces import place_in
-from tessellate.entry.rows import _json, _keep_updated, _parsed, _restore, _row, day_of
+from tessellate.entry.rows import _json, _keep_updated, _parsed, _restore, _row, back_from_bin, day_of, live_first
 
 MEDIA = "media/"
 ATTACHMENTS = "attachments/"
@@ -135,12 +135,15 @@ class Kept(NamedTuple):
 def shelved(rows: Kept, shelf: vault_export.Shelf, digest) -> dict[str, str]:  # noqa: ANN001
     """Each picture's place on the shelf: its stored name to what the folder calls it. `digest(path)` tells twins."""
     names = {}
-    for row in rows.media:
+    #: A file's record is its name and `.json`, which can be another file's own name. The `.json` files are placed last, the
+    #: shorter first, and each record's name is taken as its file is placed: neither is written over the other.
+    for row in sorted(rows.media, key=lambda row: len(row.original_name or "") if row.filename.endswith(".json") else 0):
         stored = Path(row.filename).name
         #: A name the app did not make cannot be asked for again on the way in, so it stays the file's.
         own = vault_export.file_name(row.original_name or stored, os.path.splitext(stored)[1]) if _MINTED.fullmatch(stored) else stored
         member, _new = shelf.place(MEDIA, own, lambda path=_where(MEDIA) / stored: digest(path))
         names[row.filename] = member[len(MEDIA):]
+        shelf.reserve([f"{names[row.filename]}.json"])
     return names
 
 
@@ -263,8 +266,11 @@ def place(rel: str, data: "bytes | zipread.Member", groups: dict) -> bool:
     return False
 
 
-def _suffixes(folder: str) -> set[str]:
-    return set(picture_kinds.MEDIA) if folder == MEDIA else set(_SOUND)
+def _keeps(folder: str, name: str, record: dict) -> bool:
+    """Whether the app keeps such a file there. The Library keeps any kind it has a record of (L-general-4610); one with
+    none (a `Thumbs.db`) comes in only as a picture, a PDF or a video."""
+    ending = os.path.splitext(name)[1].lower()
+    return ending in _SOUND if folder == RECORDINGS else bool(record) or ending in picture_kinds.MEDIA
 
 
 def _lands_as(record: dict, member: str) -> str | None:
@@ -279,7 +285,7 @@ def _stored(rel: str, name: str, files: dict, skipped: list[str]) -> list[dict]:
     sidecar = files.get(f"{rel}.json")
     record = (_json(sidecar) if sidecar else None) or {}
     stored = _lands_as(record, name) or (name if STORED_NAME.fullmatch(name) else None)
-    if stored is None or os.path.splitext(name)[1].lower() not in _suffixes(f"{os.path.dirname(rel)}/"):
+    if stored is None or not _keeps(f"{os.path.dirname(rel)}/", name, record):
         skipped.append(f"{rel}: not a kind of file the Library keeps")
         return []
     also = record.get("also") if isinstance(record.get("also"), list) else []
@@ -288,13 +294,23 @@ def _stored(rel: str, name: str, files: dict, skipped: list[str]) -> list[dict]:
     return [{**row, "member": name, "data": files[rel]} for row in landing]
 
 
+def _own_record(rel: str, name: str, files: dict) -> bool:
+    """Whether a `.json` is a file the Library keeps, with a record of its own beside it, not the record of another. With
+    `x.txt` there, `x.txt.json.json` can be a file somebody named that: only a record that says it is this one's counts."""
+    beside = files.get(f"{rel}.json")
+    if beside is None or rel[: -len(".json")] not in files:
+        return beside is not None
+    record = _json(beside) or {}
+    return record.get("filename") == name or _lands_as(record, name) is not None
+
+
 def _records_in(folder: str, files: dict, skipped: list[str]) -> list[dict]:
     """One record per stored file: a sidecar cannot choose where a file lands. It lands under the member's own name,
     or under the app's kind of name its record says it had."""
     out = []
     for rel in sorted(rel for rel in files if rel.startswith(folder)):
         name = rel[len(folder):]
-        if name.endswith(".json"):
+        if name.endswith(".json") and not _own_record(rel, name, files):
             if rel[: -len(".json")] not in files:
                 skipped.append(f"{rel[:-len('.json')]}: missing from the folder")
             continue
@@ -327,6 +343,8 @@ class Landing:
     def __init__(self, session, spaces: dict, said: list[str]) -> None:  # noqa: ANN001
         self.session, self.spaces, self.said = session, spaces, said
         self.files = 0
+        #: Those of them no note has, by stored name: the report says they are in the Library.
+        self.loose: set[str] = set()
         #: Old number to new, for what a map's card can stand for beside a note (`folder_refs.point`).
         self.new: dict[str, dict] = {"document": {}, "link": {}}
 
@@ -349,8 +367,10 @@ class Landing:
         for record in records:
             path = _where(folder) / record["filename"]
             if record["filename"] in taken:
-                if not path.is_file():
-                    self._put_back(model, path, record)
+                if not path.is_file() and self._put_back(model, path, record):
+                    self._count(record)
+                if model is Recording and (row := self._here(model, record)) is not None:  # a picture's bin holds no row
+                    back_from_bin(self.session, "recording", row, record)
                 continue
             row = model(filename=record["filename"])
             sealed = self._sealed(row, record)
@@ -361,16 +381,30 @@ class Landing:
             file_drop.unless_committed(self.session, path)
             _land(path, record["data"], sealed)
             row.size_bytes = len(record["data"])
-            self.files += 1
+            self._count(record)
             taken.add(record["filename"])
             yield row, record
 
-    def _put_back(self, model, path: Path, record: dict) -> None:  # noqa: ANN001
-        row = self.session.scalar(select(model).where(model.filename == record["filename"]))
-        if row is None:
-            return  # another space's, or the locked vault's: not ours to touch
-        _land(path, record["data"], bool(getattr(row, "in_private_note", False)) or sealed_files.wanted(self.session, row.workspace_id))
+    def _here(self, model, record: dict):  # noqa: ANN001, ANN202
+        with including_binned(self.session):
+            return self.session.scalar(select(model).where(model.filename == record["filename"]))
+
+    def _count(self, record: dict) -> None:
         self.files += 1
+        if not (record.get("note") or record.get("in_private_note")):
+            self.loose.add(record["filename"])
+
+    def in_library(self, notes: list) -> int:
+        """How many of the files that came no note has or shows."""
+        shown = {name for note in notes for name in manager_text.MEDIA_NAME_RE.findall(note.body or "")} if self.loose else set()
+        return len(self.loose - shown)
+
+    def _put_back(self, model, path: Path, record: dict) -> bool:  # noqa: ANN001
+        row = self._here(model, record)
+        if row is None:
+            return False  # another space's, or the locked vault's: not ours to touch
+        _land(path, record["data"], bool(getattr(row, "in_private_note", False)) or sealed_files.wanted(self.session, row.workspace_id))
+        return True
 
 
 def _land(path: Path, data: "bytes | zipread.Member", sealed: bool) -> None:
@@ -431,7 +465,7 @@ def write_bookmarks(landing: Landing, records: list[dict], idmap: dict, docmap: 
 
     session = landing.session
     with including_binned(session):  # the export carries the bin, so a re-import finds it here
-        here = {(b.url, day_of(b.created_at)): b for b in session.scalars(select(Bookmark))}
+        here = live_first(session.scalars(select(Bookmark)), lambda b: (b.url, day_of(b.created_at)))
     for record in records:
         row = here.get((record["url"], day_of(_parsed("created_at", record.get("created_at")))))
         if row is None:
@@ -445,6 +479,8 @@ def write_bookmarks(landing: Landing, records: list[dict], idmap: dict, docmap: 
                 continue
             session.add(row)
             session.flush()
+        else:
+            back_from_bin(session, "bookmark", row, record)
         landing.new["link"][record.get("id")] = row.id
         for model, column, ids, now in ((EntryBookmark, "entry_id", record.get("notes"), idmap),
                                         (DocumentBookmark, "document_id", record.get("documents"), docmap)):

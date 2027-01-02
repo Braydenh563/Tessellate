@@ -45,6 +45,7 @@ const said = [], sent = [];
 let token = {json.dumps(key)}, lockedByHand = false, autoSessionOffered = {json.dumps(free)}, serverUnreachable = false;
 const authToken = () => token, authHeaders = () => ({{ "X-Auth-Token": token }});
 const refuseStagedUrls = () => {{}}, clearApiCache = () => {{}}, noteServerUp = () => {{}}, noteServerDown = () => {{}}, recordBrowserLog = () => {{}};
+const lowDisk = {{ heard: () => {{}} }};
 const showLockScreen = () => said.push("cover");
 const lockNow = {{ open: {json.dumps(opened)}, gone: () => said.push("gone") }};
 const fetch = async (path, options) => {{

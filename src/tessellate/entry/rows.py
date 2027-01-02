@@ -76,3 +76,21 @@ def _keep_updated(row, record: dict) -> None:  # noqa: ANN001
 def day_of(moment: datetime | None) -> datetime | None:
     """The same instant however it was read: SQLite hands back no zone."""
     return moment.replace(tzinfo=None) if moment else None
+
+
+def live_first(rows, key) -> dict:  # noqa: ANN001
+    """Each row by `key(row)`: of two alike, one in the bin only when no other is."""
+    out: dict = {}
+    for row in sorted(rows, key=lambda row: row.deleted_at is not None):
+        out.setdefault(key(row), row)
+    return out
+
+
+def back_from_bin(session, kind: str, row, record: dict) -> bool:  # noqa: ANN001
+    """A row an import has found in the bin comes out of it, unless its record was in the bin too: left there, it was
+    counted as already here, and importing a folder again after its Undo brought nothing back."""
+    if row.deleted_at is None or record.get("deleted_at") or record.get("is_deleted"):
+        return False
+    from tessellate.repo import content
+
+    return content.restore(session, kind, row.id)[1]

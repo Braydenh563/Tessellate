@@ -13,6 +13,7 @@ A new file whose row failed to save was a leftover nothing finds: the clean-up c
 from __future__ import annotations
 
 import logging
+import shutil
 from pathlib import Path
 
 from sqlalchemy.orm import Session
@@ -26,7 +27,7 @@ logger = logging.getLogger("tessellate.entries")
 
 
 def after_commit(session: Session, path: Path) -> None:
-    """Delete `path` when this session's transaction commits; a rollback keeps it."""
+    """Delete `path`, a file or a stash's folder, when this session's transaction commits; a rollback keeps it."""
     session.info.setdefault(_PENDING, []).append(Path(path))
 
 
@@ -42,9 +43,16 @@ def put_back(session: Session, kept: Path | None, path: Path) -> None:
         unless_committed(session, path)
 
 
+def _delete(path: Path) -> None:
+    if path.is_dir():
+        shutil.rmtree(path)
+    else:
+        path.unlink(missing_ok=True)
+
+
 def _take_away(path: Path) -> None:
     try:
-        path.unlink(missing_ok=True)
+        _delete(path)
     except OSError as exc:
         logger.warning("couldn't take back the file of a row that did not save (%s)", type(exc).__name__)
 
@@ -75,7 +83,7 @@ def _drop(session: Session) -> None:
     session.info.pop(_LANDED, None)
     for path in session.info.pop(_PENDING, ()):
         try:
-            path.unlink(missing_ok=True)
+            _delete(path)
         except OSError as exc:
             # The row is gone either way; a folder that has stopped taking
             # deletes would otherwise grow forever with nothing said.

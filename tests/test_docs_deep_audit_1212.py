@@ -183,7 +183,7 @@ def test_a_failed_save_and_a_stopped_voice_are_said_in_whole_sentences():
     # The banner is the one message while the server is away; the status bar says the text is kept.
     assert "if (serverUnreachable) {" in save.split("if (!docSaveFailedSaid) {")[0][-500:]
     assert '.replace(/[.…]+$/, "")' in failed and '.replace(/\\.$/, "")' not in failed
-    speak = _js("documents-prose-suggest.js").split("function docReadAloudNext() {")[1].split("\n}\n")[0]
+    speak = _js("documents-prose-fill.js").split("function docReadAloudNext() {")[1].split("\n}\n")[0]
     assert "`Reading stopped: ${event.error" not in speak
     assert '"synthesis-failed"' not in speak  # the fallback line covers it; no raw code reaches the toast
     assert "Reading stopped: the voice did not answer." in speak

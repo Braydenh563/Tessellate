@@ -508,14 +508,14 @@ def today_line(seed: int = 0, session: Session = Depends(get_session)) -> dict:
     (`composer_voice.today_line`): the wording and tail rotate with `seed`,
     the page draws a new one each visit and every few minutes. No model;
     private and binned notes are never read. `text` is empty for an empty
-    notebook, so the page falls back to its counts."""
-    from tessellate.ai import composer_voice
+    notebook, so the page falls back to its counts. Imported notes came in, they were not written."""
+    from tessellate.ai import composer_voice, realise
     from tessellate.repo import voice
 
     if not _personal(deps.get_config()):
         #: Off: the page shows its counts, as for a line with nothing to say.
         return {"text": "", "kind": "none", "sources": []}
-    rows = voice.recent(session)
+    rows = voice.recent(session, own=True) or voice.recent(session)
     #: The 120 rows are the sample the line names notes from; how many were
     #: written today and yesterday is counted in SQL, so a bulk import is not
     #: capped at the sample's size (audit 1028 S8).
@@ -528,6 +528,8 @@ def today_line(seed: int = 0, session: Session = Depends(get_session)) -> dict:
     #: when something was (CHAT_PLAN P3), so the line is not always the count.
     from tessellate.api import remarks_proactive
 
+    if came := 0 if counts.get(today) else voice.written_on(session, today, asked, own=False).get(today, 0):
+        line = {"text": f"{realise.count_noun(came, 'note').capitalize()} came in today.", "kind": "today", "sources": []}
     if line and seed % 2 == 1:
         line = remarks_proactive.on_this_day(session, today) or line
     if not line:

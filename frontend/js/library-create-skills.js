@@ -25,25 +25,19 @@ onSurface("library", () => {
 //: **Out of the bin, whatever the kinds** (one card's Restore, or the ticked ones'): how many came back, with one
 //: Undo for them all. What did not is counted and says why; a reading has no way back in, so it has no Undo. Notes
 //: come first, since a file of one goes back only to a note that is there.
-async function bringBack(items, more) {
+async function bringBack(items) {
   const send = (step) =>
     apiJson(step.bin.restore, { method: "POST", ...(step.bin.token ? { body: JSON.stringify({ token: step.bin.token }) } : {}) });
   const back = [];
-  let refused = [];
-  //: The bin is listed a page at a time: `more` reads the next, until a round brings nothing back.
-  for (let batch = items; batch.length; ) {
-    const before = back.length;
-    refused = [];
-    for (const item of [...batch].sort((a, b) => (b.subtype === "note") - (a.subtype === "note"))) {
-      const step = { item, bin: binRoutes(item) };
-      try {
-        step.made = await send(step);
-        back.push(step);
-      } catch (error) {
-        refused.push(error);
-      }
+  const refused = [];
+  for (const item of [...items].sort((a, b) => (b.subtype === "note") - (a.subtype === "note"))) {
+    const step = { item, bin: binRoutes(item) };
+    try {
+      step.made = await send(step);
+      back.push(step);
+    } catch (error) {
+      refused.push(error);
     }
-    batch = more && back.length > before ? await more() : [];
   }
   const redraw = () => Promise.all([loadLibrary(), loadEntries(), loadReminders(), ...(back.some((step) => step.bin.token) ? [renderLibraryImagesGallery()] : []), ...[...new Map(back.map(({ bin }) => [bin.noun, bin.redraw])).values()].map((draw) => draw?.())]);
   const undoable = back.filter((step) => step.bin.bin || step.bin.token);
@@ -72,6 +66,38 @@ async function bringBack(items, more) {
   redraw().catch(() => {});
   return back.length;
 }
+//: **Everything out of the bin at once** (L-general-10606): one request and one Undo, however many wait there.
+async function restoreBin() {
+  const send = (path, body) => apiJson(path, { method: "POST", ...(body && { body: JSON.stringify(body) }) });
+  const redraw = () => Promise.all([loadLibrary(), loadEntries(), loadReminders(), renderLibraryImagesGallery(), renderBookmarks(), window.renderContacts?.()]);
+  let last = await send("/bin/restore-all");
+  redraw().catch(() => {});
+  const { count, left, readings } = last;
+  const said = [
+    count ? `Restored ${nounCount(count, "item")}.` : "",
+    left ? `${nounCount(left, "item")} couldn't be restored.` : "",
+    //: One would take the place of the text its file has now.
+    readings ? `${nounCount(readings, "reading")} ${readings === 1 ? "stays" : "stay"} in the bin: restore one from its own menu.` : "",
+  ].filter(Boolean).join(" ");
+  if (!count) {
+    toast(said || "The bin is empty.", "info");
+    return;
+  }
+  const turn = (path) => async () => {
+    last = await send(path, last.moved);
+    await redraw();
+    if (last.kept) toast(`Kept ${nounCount(last.kept, "item")} you changed since.`, "info");
+  };
+  offerUndo(`Restored ${nounCount(count, "item")} from the bin`, said, turn("/bin/fill"), turn("/bin/restore-all"));
+}
+onSurface("library", () => {
+  const button = $("library-bin-restore-all");
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    await restoreBin().catch((error) => toast(error.message, true));
+    button.disabled = false;
+  });
+});
 onSurface("library", () => {
   $("library-bulk-restore").addEventListener("click", async () => {
     const chosen = librarySelectedItems().filter((i) => i.kind === "archived");

@@ -192,22 +192,26 @@
   //: **Where the disk went** (BACKLOG section 26, the owner: "can the user see a
   //: visual depiction of the storage size the application takes up"). One bar,
   //: a segment per kind as wide as its share, and the same numbers as a legend,
-  //: which is also the bar's accessible name. `GET /storage` is a cached walk on
-  //: the server, so opening About costs one request and no tree walk.
+  //: which is also the bar's accessible name. Weighed afresh: a person who has just emptied the Bin
+  //: or deleted backups comes back to see the difference, and the server's answer is a minute old.
   const STORAGE_KINDS = [
     ["database_bytes", "Notebook"],
-    ["uploads_bytes", "Attached files"],
-    ["media_bytes", "Pictures"],
-    ["backups_bytes", "Backups"],
-    ["extras_bytes", "Optional features"],
+    ["uploads_bytes", "Attached files", () => storageTo("library-files")],
+    ["media_bytes", "Pictures", () => storageTo("library-images")],
+    ["bin_bytes", "Files in the Bin", () => storageTo("library-bin")],
+    ["backups_bytes", "Backups", () => openSettingsModal("data", "backup-list")],
+    ["extras_bytes", "Optional features", () => openSettingsModal("packages")],
+    ["other_bytes", "Everything else"],
   ];
+
+  const storageTo = (place) => (closeSettingsModal(), revealFeature(place));
 
   async function renderStorageBreakdown() {
     const bar = $("storage-bar");
     const legend = $("storage-legend");
     if (!bar || !legend) return;
     lazyScript("/css/settings-data-lazy.css");
-    const storage = await apiJson("/storage", { silent: true }).catch(() => null);
+    const storage = await apiJson("/storage?fresh=true", { silent: true }).catch(() => null);
     bar.replaceChildren();
     legend.replaceChildren();
     if (!storage) {
@@ -215,9 +219,10 @@
       legend.textContent = "Couldn't read the sizes.";
       return;
     }
-    const kinds = STORAGE_KINDS.map(([key, label]) => ({ key, label, bytes: Number(storage[key]) || 0 }));
+    const kinds = STORAGE_KINDS.map(([key, label, go]) => ({ key, label, go, bytes: Number(storage[key]) || 0 }))
+      .filter((kind) => kind.bytes > 0).sort((a, b) => b.bytes - a.bytes); // the biggest first: it is what a full disk asks about
     const total = kinds.reduce((sum, kind) => sum + kind.bytes, 0);
-    for (const kind of kinds.filter((k) => k.bytes > 0)) {
+    for (const kind of kinds) {
       const segment = document.createElement("span");
       segment.className = "storage-seg";
       segment.dataset.kind = kind.key;
@@ -230,9 +235,13 @@
       swatch.className = "storage-swatch";
       swatch.dataset.kind = kind.key;
       swatch.setAttribute("aria-hidden", "true");
-      item.append(swatch, `${kind.label} ${humanBytes(kind.bytes)}`);
+      //: A kind with anything in it opens where it is cleared: "Find room" ends on something to press (L-general-10604).
+      const name = kind.go ? Object.assign(document.createElement("button"), { type: "button", className: "link-button", textContent: kind.label, onclick: kind.go }) : kind.label;
+      item.append(swatch, name, ` ${humanBytes(kind.bytes)}`);
       legend.appendChild(item);
     }
+    const named = (storage.other || []).map((one) => `${one.name} (${humanBytes(one.bytes)})`);
+    $("storage-other").textContent = named.length ? `Everything else is mostly ${new Intl.ListFormat("en-GB").format(named)}, in ${storage.data_dir}.` : "";
     const words = `${kinds.map((k) => `${k.label} ${humanBytes(k.bytes)}`).join(", ")}. Together ${humanBytes(total)}.`;
     bar.setAttribute("aria-label", `Storage by kind: ${words}`);
     const sum = document.createElement("li");
@@ -418,14 +427,17 @@
   // Retention: fetched apart from renderBackups(); its bounds live on GET /storage.
   //: **Say it before a save is the thing that says it** (INBOX 266, item 6). On a
   //: data dir filled to 100%, `data_dir_writable` stayed `true`, a reassurance the
-  //: app could not keep. The threshold is the server's (`low_space_bytes`), and the
-  //: line names the folder and what is worth deleting, not only the number.
+  //: app could not keep. The threshold is the server's (`low_space_bytes`). A full disk is called
+  //: full here too (the notice did, and this said "Only 14.9 MB left"), and the way out is what
+  //: takes the space, measured, not a guess that it is backups (L-general-10604).
   function renderStorageSpaceNotice(storage) {
     const line = $("storage-space-notice");
     if (!line) return;
     const free = storage && typeof storage.free_bytes === "number" ? storage.free_bytes : null;
     const limit = (storage && storage.low_space_bytes) || 0;
-    if (free === null || !limit || free >= limit) {
+    const full = typeof storage?.low_disk === "number";
+    $("backup-now").disabled = full;
+    if (free === null || !limit || (free >= limit && !full)) {
       line.classList.add("hidden");
       line.replaceChildren();
       return;
@@ -433,10 +445,11 @@
     line.classList.remove("hidden");
     setLabel(
       line,
-      `ph:warning Only ${humanBytes(free)} left where your notebook is kept ` +
-        `(${storage.data_dir}). Deleting old backups below, or exports in ` +
-        "Import and export, is usually the quickest space to find."
+      full
+        ? `ph:warning This disk is full. Notes still save, in the ${humanBytes(storage.low_disk)} kept for this. Backups wait for room. `
+        : `ph:warning Only ${humanBytes(free)} left on the disk your notebook is on. `
     );
+    line.appendChild(Object.assign(document.createElement("button"), { type: "button", className: "link-button", textContent: "See what takes the space", onclick: () => openSettingsModal("about", "storage-bar") }));
   }
 
   //: The notebook file's check at start (WORLD_CLASS 25e), beside the list
@@ -511,85 +524,102 @@
     const empty = count(/: empty$/);
     const binned = count(/: in .+ bin$/);
     const failed = (result.skipped || []).length - empty - binned;
-    const parts = [`Imported ${notesAndBoards(made, result.boards?.length || 0)}`, result.library && `filed ${nounCount(result.library, "file")} in the Library`, result.already && `skipped ${result.already} already here`];
+    const parts = [`Imported ${notesAndBoards(made, result.boards?.length || 0)}`, result.documents && nounCount(result.documents, "document"), result.library && `filed ${nounCount(result.library, "file")} in the Library`, result.already && `skipped ${result.already} already here`];
     parts.push(empty && `${empty} empty ${empty === 1 ? "file" : "files"} left out`, binned && `${binned} from the bin left out`, failed && `${failed} failed`);
     return `${parts.filter(Boolean).join(", ")}.`;
   }
 
+  //: The notebook is often still filing what just came in and answers 503, busy: the request is asked again.
+  async function patient(send, turn = 1) {
+    try {
+      return await send();
+    } catch (error) {
+      if (error?.status !== 503 || turn > 5) throw error;
+      await new Promise((go) => setTimeout(go, 500 * turn));
+      return patient(send, turn + 1);
+    }
+  }
+
+  function importsRedrawn() {
+    refreshJobRuns(); // "Last run", which says whether that import still stands
+    loadEntries().catch(() => {});
+    if ($("library-grid")?.checkVisibility()) window.loadLibrary?.().catch(() => {});
+    if ($("tasks")?.checkVisibility()) document.dispatchEvent(new CustomEvent("tasks:show"));
+  }
+
   //: An app's import keeps a report of what it made, so the server takes it back and brings it again: the same step then
-  //: works after a reload (the report sheet, and Settings' line for the last import).
-  function undoKept(report, status) {
-    const send = (step) => apiJson(`/import/reports/${encodeURIComponent(report)}/${step}`, { method: "POST" });
-    const drawn = () => {
-      loadEntries().catch(() => {});
-      if ($("tasks")?.checkVisibility()) document.dispatchEvent(new CustomEvent("tasks:show"));
+  //: works after a reload. Without `moved` it is offered now; the report's button passes one, gets the press to run, and
+  //: hears of every step, Ctrl+Z's too.
+  function undoKept(result, status, moved) {
+    const at = `/import/reports/${encodeURIComponent(result.report)}`;
+    //: With no status line of its own (a file dropped on the page), the notice says it.
+    //: The pane's own line for this import too, where the press was in the report or was Ctrl+Z (L-general-10605).
+    const say = (words) => {
+      const lines = new Set(document.querySelectorAll(`[data-import-line="${CSS.escape(String(result.report))}"]`));
+      if (status) lines.add(status);
+      for (const line of lines) {
+        const see = line.querySelector(".import-report-open");
+        line.textContent = words;
+        if (see) line.append(" ", see);
+      }
+      if (!lines.size && words) toast(words);
     };
+    const counted = (done, words) => words.map(([kind, one]) => [done[kind]?.length ?? done[kind], one]).filter(([n]) => n).map(([n, one]) => nounCount(n, one));
+    const BIN_HOLDS = ["documents", "media", "recordings", "bookmarks"];
+    const also = [["documents", "document"], ["media", "file"], ["recordings", "recording"], ["bookmarks", "link"], ["chats", "chat"], ["reminders", "reminder"]];
     const back = async () => {
-      const done = await send("undo");
-      drawn();
-      const files = done.media.length ? ` ${nounCount(done.media.length, "file")} left the Library.` : "";
-      const binned = done.notes.length ? ` ${done.notes.length} imported ${done.notes.length === 1 ? "item" : "items"} moved to the bin.` : "";
-      const words = done.updated?.length ? ` ${nounCount(done.updated.length, "note")} ${done.updated.length === 1 ? "has its" : "have their"} old words again.` : "";
-      const mine = done.kept?.length ? ` ${nounCount(done.kept.length, "note")} you edited since ${done.kept.length === 1 ? "stays" : "stay"} as ${done.kept.length === 1 ? "it is" : "they are"}.` : "";
-      if (status) status.textContent = `Undone:${binned}${words}${files}${mine}`;
+      const done = await patient(() => apiJson(`${at}/undo`, { method: "POST", silent: true }));
+      importsRedrawn();
+      moved?.(true);
+      //: What has a place in the Bin is said to be there; a chat and a reminder have none, and only the way back brings them.
+      const inBin = counted(done, [["notes", "imported item"], ...also.filter(([kind]) => BIN_HOLDS.includes(kind))]);
+      const out = counted(done, also.filter(([kind]) => !BIN_HOLDS.includes(kind)));
+      const gone = [inBin.length && `${inBin.join(", ")} moved to the Bin.`, out.length && `${out.join(", ")} taken out.`].filter(Boolean);
+      const words = done.updated.length ? ` ${nounCount(done.updated.length, "note")} ${done.updated.length === 1 ? "has its" : "have their"} old words again.` : "";
+      const kept = done.kept ? ` ${nounCount(done.kept, "item")} changed since ${done.kept === 1 ? "stays" : "stay"}.` : "";
+      const beside = done.beside ? ` ${nounCount(done.beside, "thing")} still in use ${done.beside === 1 ? "stays" : "stay"} too.` : "";
+      say(`Undone.${gone.map((line) => ` ${line}`).join("")}${words}${kept}${beside}`);
     };
     const again = async () => {
-      const done = await send("redo");
-      drawn();
-      if (status) status.textContent = done.notes || !done.updated ? `Brought back ${nounCount(done.notes, "item")}.` : `${nounCount(done.updated, "note")} updated again.`;
+      const done = await patient(() => apiJson(`${at}/redo`, { method: "POST", silent: true }));
+      importsRedrawn();
+      moved?.(false);
+      const here = counted(done, [["notes", "item"], ...also]);
+      const words = done.updated ? ` ${nounCount(done.updated, "note")} updated again.` : "";
+      const kept = done.kept ? ` ${nounCount(done.kept, "note")} you wrote in since ${done.kept === 1 ? "keeps its" : "keep their"} words.` : "";
+      //: Imported again meanwhile, or restored by hand: nothing was left to bring.
+      say(`${here.length ? `Brought back ${here.join(", ")}.` : ""}${words}${kept}`.trim() || "Everything from that import is already here.");
     };
-    //: Offered through the one undo contract (the toast, the bar, Ctrl+Z); the report's sheet shows the same pair.
-    const offer = (what, message) => offerUndo(what, message, back, again);
-    return { back, again, offer };
+    if (!moved) {
+      const [notes, boards] = [result.ids?.length || 0, result.boards?.length || 0];
+      const what = notes ? `Imported ${notesAndBoards(notes - boards, boards)}` : result.updated ? `Updated ${nounCount(result.updated, "note")}` : "Import";
+      return offerUndo(what, importSummary(result), back, again, { then: { label: "See the report", open: "report", id: result.report } });
+    }
+    return async (undone) => {
+      await (undone ? again() : back());
+      if (undone) pushUndo("Brought an import back", back, again);
+      else pushUndo("Undid an import", again, back);
+    };
   }
 
   function undoImport(result, status) {
-    if (result.report) {
-      const kept = undoKept(result.report, status);
-      const made = (result.ids || []).length;
-      const what = !made && result.updated ? `Updated ${nounCount(result.updated, "note")}` : `Imported ${notesAndBoards(made - (result.boards?.length || 0), result.boards?.length || 0)}`;
-      kept.offer(what, !made && result.updated ? what : importSummary(result));
-      return;
-    }
     const ids = result.ids || [];
-    if (!ids.length) {
+    if (!ids.length && !result.undoable) {
       toast(importSummary(result));
       return;
     }
+    if (result.undoable) return undoKept(result, status);
     const n = ids.length;
-    //: Eight at a time, each settled on its own, so one note already gone does not stop the rest; answers how many went.
-    //: The notebook is often still filing what just came in and answers 503, busy: those are asked again, or Undo left
-    //: two notes of six behind and said nothing.
-    const each = async (send) => {
-      let done = 0;
-      let waiting = ids;
-      for (let turn = 0; waiting.length && turn < 6; turn += 1) {
-        if (turn) await new Promise((go) => setTimeout(go, 500 * turn));
-        const busy = [];
-        for (let at = 0; at < waiting.length; at += 8) {
-          const some = waiting.slice(at, at + 8);
-          const settled = await Promise.allSettled(some.map((id) => send(id, "entries")));
-          settled.forEach((s, i) => (s.status === "fulfilled" ? (done += 1) : s.reason?.status === 503 && busy.push(some[i])));
-        }
-        waiting = busy;
-      }
-      //: The reminders a task list's dates made go and come back with its notes, or they would ring for tasks no longer here.
-      loadEntries().catch(() => {});
-      if ($("tasks")?.checkVisibility()) document.dispatchEvent(new CustomEvent("tasks:show"));
-      return done;
+    //: The notes in one request, however many, so a page closed now does not leave half of them.
+    const move = async (back) => {
+      const { moved } = await patient(() => apiJson("/entries/bin-many", { method: "POST", body: JSON.stringify({ ids: ids.map(Number), back }) }));
+      importsRedrawn();
+      const left = moved.length < n ? ` ${n - moved.length} could not be moved.` : "";
+      if (status) status.textContent = (back ? `Brought back ${nounCount(moved.length, "item")}.` : `Undone. ${nounCount(moved.length, "imported item")} moved to the Bin.`) + left;
     };
     //: Rule 1.8: the import is one entry on the undo stack (the bar, Ctrl+Z, the history menu) and the toast's Undo is that
     //: entry. Undo bins exactly the notes it made; redo takes them back out of the bin.
-    const left = (went) => (went < n ? ` ${n - went} could not be moved.` : "");
-    const binThem = async () => {
-      const binned = await each((id, kind) => apiJson(`/${kind}/${id}`, { method: "DELETE", silent: true }));
-      if (status) status.textContent = `Undone: ${binned} imported ${binned === 1 ? "item" : "items"} moved to the bin.${left(binned)}`;
-    };
-    const restoreThem = async () => {
-      const back = await each((id, kind) => apiJson(`/${kind}/${id}/restore`, { method: "POST", silent: true }));
-      if (status) status.textContent = `Brought back ${nounCount(back, "item")}.${left(back)}`;
-    };
-    offerUndo(`Imported ${notesAndBoards(n, 0)}`, importSummary(result), binThem, restoreThem);
+    return offerUndo(`Imported ${notesAndBoards(n, 0)}`, importSummary(result), () => move(false), () => move(true));
   }
 
   //: What to send, `{files, exclude}`, or null when the preview was closed. A loose file's row is read here, from its

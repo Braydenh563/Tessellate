@@ -19,6 +19,7 @@ import threading
 import time
 import zipfile
 from dataclasses import replace
+from functools import partial
 from pathlib import Path
 from typing import Any, BinaryIO, Callable, Coroutine, Iterable, Iterator
 
@@ -32,12 +33,13 @@ from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.formparsers import MultiPartException
 
-from tessellate.api import import_undo, library_clip, vault_whole
-from tessellate.core import activity, deps, jobruns, limits
+from tessellate.api import import_resume, import_undo, library_clip, vault_whole
+from tessellate.core import activity, deps, jobruns, limits, run_about
 from tessellate.core.atomic_io import atomic_write_text
 from tessellate.core.deps import get_session
 from tessellate.entry import app_import, dir_import, export_folder, filing_background, import_report, importer, manager, provenance
 from tessellate.entry.cleantext import import_path
+from tessellate.entry.made_rows import MadeRows
 
 #: Files in one request: a vault picked as a folder is many files.
 MAX_FILES = limits.IMPORT_FILES
@@ -180,7 +182,7 @@ def _boards(made: list) -> list[int]:
 
 def _summary(written: dict, label: str) -> str:
     made = written["imported"]
-    return f"imported {made} note{'' if made == 1 else 's'} from {label}" + (
+    return f"Imported {made} note{'' if made == 1 else 's'} from {label}" + (
         f", {written['already']} already here" if written["already"] else "") + (
         f", {written['attachments']} file{'' if written['attachments'] == 1 else 's'} kept" if written.get("attachments") else "")
 
@@ -233,6 +235,11 @@ def _refuse_open_private_while_locked(source: str, notes: list) -> None:
 DROPPED_LABEL = "dropped files"
 
 
+def _turn(dry_run: bool) -> contextlib.AbstractContextManager:
+    """One import writes at a time: two windows sending the same vault would each find nothing already here."""
+    return contextlib.nullcontext() if dry_run else importer.WRITING
+
+
 @router.post("/import/app", status_code=201)
 def import_app(
     response: Response,
@@ -257,29 +264,50 @@ def import_app(
     `loose=0` leaves a vault's files no note points at where they are;
     `update=0` brings an edited page of this notebook's own folder in beside its note."""
     left_out = _excluded(exclude)
-    #: One import writes at a time: two windows sending the same vault would each find nothing already here.
-    turn = contextlib.nullcontext() if dry_run else importer.WRITING
     label = DROPPED_LABEL if dropped else None
     if not batch:
         source = app_import.own_source(source, ((upload.filename or "", upload.file) for upload in files))
         received = _received(files, source)
-        with turn:
+        with _turn(dry_run):
             return _import(received, response, source, dry_run, left_out, session, count=len(received), label=label, folders=folders, loose=loose and not dropped, update=update)
     if files:
         raise HTTPException(status_code=422, detail="Send the files in the batch or in this request, not both.")
     folder = _batch(batch)
-    names = [name for name, _ in _batch_list(folder)]
-    peek = _staged_files(folder, names)
+    peek = _staged_files(folder, [name for name, _ in _batch_list(folder)])
     source = app_import.own_source(source, peek)
     peek.close()
+    asked = {"source": source, "exclude": sorted(left_out), "label": label or provenance.APP_LABELS[source], "folders": folders,
+             "loose": loose and not dropped, "update": update}
+    if dry_run:
+        return run_staged(folder, asked, session, response, dry_run=True)
+    mark = import_resume.started(folder, session, asked)
+    try:
+        return run_staged(folder, mark, session, response)
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+
+
+def run_staged(folder: Path, asked: dict, session: Session, response: Response, dry_run: bool = False) -> dict:
+    """A staged batch's import: the request's own, and the one a start finishes (`tries` is past 0 then)."""
+    names = [name for name, _ in _batch_list(folder)]
     staged = _staged_files(folder, names)
     try:
-        with turn:
-            return _import(staged, response, source, dry_run, left_out, session, count=len(names), label=label, folders=folders, loose=loose and not dropped, update=update)
+        with _turn(dry_run):
+            return _import(staged, response, asked["source"], dry_run, set(asked["exclude"]), session, count=len(names), label=asked["label"],
+                           folders=asked["folders"], loose=asked["loose"], update=asked["update"], mark=(folder, asked) if not dry_run else None)
     finally:
         staged.close()  # closes the one file still open if the read stopped part way
-        if not dry_run:
-            shutil.rmtree(folder, ignore_errors=True)
+
+
+def finish_left() -> None:
+    """After the first unlock: the imports the last run was closed in the middle of."""
+    import_resume.finish_left(Path(deps.get_config().data_dir) / BATCH_DIR, run_staged)
+
+
+@router.get("/import/left")
+def imports_left() -> list[dict]:
+    """The imports this start found cut off, and how far finishing them is."""
+    return import_resume.left()
 
 
 #: A preview row's opening words.
@@ -305,8 +333,31 @@ def _staged_files(folder: Path, names: list[str]) -> Iterator[tuple[str, BinaryI
             yield name, fh
 
 
+def _write_all(session: Session, source: str, read, progress, asked: dict, mark: tuple[Path, dict] | None,  # noqa: ANN001
+               rows: MadeRows) -> tuple[dict, list]:
+    """Everything the export holds, written: what was made in counts, and its notes. A run finishing one that was cut
+    off counts the first run's as its own."""
+    uploads, label = deps.get_config().uploads_dir, asked["label"]
+    if source == "memorymap":
+        unpointed = set() if asked.get("written") else set(rows.earlier["notes"])
+        written = export_folder.write(session, read, uploads, progress, unpointed=unpointed, update=asked["update"])
+    else:
+        written = app_import.write(session, source, read.notes, progress, uploads, "dropped" if label == DROPPED_LABEL else "",
+                                   plain=dir_import.by_markdown(session, source, read.notes))
+    made = written.pop("entries")
+    vault_whole.write(session, source, read.extra, read.skipped, written, loose=asked["loose"], folders=asked["folders"], cut=rows.earlier["notes"][-1:])
+    written["boards"] = _boards(made) + (written.get("boards") or [])
+    if mark:
+        import_resume.written(*mark)
+    if asked.get("tries"):
+        made = import_resume.with_earlier(session, written, made, rows)
+    dir_import.link_imported(session, made, source)
+    return written, made
+
+
 def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str, dry_run: bool, left_out: set[str],
-            session: Session, count: int, label: str | None = None, folders: bool = True, loose: bool = True, update: bool = False) -> dict:
+            session: Session, count: int, label: str | None = None, folders: bool = True, loose: bool = True, update: bool = False,
+            mark: tuple[Path, dict] | None = None) -> dict:
     label = label or provenance.APP_LABELS[source]
     t0 = time.perf_counter()
     try:
@@ -326,32 +377,23 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
         "import", _importing(label), ledger=False
     ) as job:
         job.update(0, len(read.notes), f"0 of {len(read.notes)} notes")
-        progress = _progress(run, job)
-        categories_before = import_undo.category_ids(session)
-        if source == "memorymap":
-            written = export_folder.write(session, read, deps.get_config().uploads_dir, progress, update=update)
-        else:
-            written = app_import.write(
-                session, source, read.notes, progress, deps.get_config().uploads_dir, "dropped" if label == DROPPED_LABEL else "",
-                plain=dir_import.by_markdown(session, source, read.notes),
-            )
-        made = written.pop("entries")
-        vault_whole.write(session, source, read.extra, read.skipped, written, loose=loose, folders=folders)
-        written["boards"] = _boards(made) + (written.get("boards") or [])
-        dir_import.link_imported(session, made, source)
+        asked = mark[1] if mark else {"label": label, "folders": folders, "loose": loose, "update": update}
+        with MadeRows(session, mark[0] / import_resume.JOURNAL if mark else None) as rows:
+            written, made = _write_all(session, source, read, _progress(run, job), asked, mark, rows)
+        #: Before the long search step: the notes are there to be opened and worked on from here.
+        for_undo = import_undo.made(rows, session)
         for start in range(0, len(made), EMBED_BATCH_NOTES):
             if job.stopped:  # Stop is honoured between batches; the notes are already kept
                 break
             deps.store_quietly_many(session, made[start : start + EMBED_BATCH_NOTES])
         run.result = _summary(written, label)
         if written.get("stopped"):
-            run.cancel(f"stopped: {run.result}")
+            run.cancel(run.result)
         report = import_report.build(source=source, label=label, files=count, read=read, written=written,
-                                     seconds=time.perf_counter() - t0, stopped=bool(written.get("stopped")))
-        report["made"] = import_undo.made(written, categories_before, session)
-        job.report = import_report.save(deps.get_config().data_dir, report)
-        job.result = run.result
-        job.label = f"Import from {label}"  # the finished line's name
+                                     seconds=time.perf_counter() - t0, stopped=bool(written.get("stopped")), resumed=bool(asked.get("tries")))
+        report["made"] = for_undo
+        saved = import_report.save(deps.get_config().data_dir, report)
+        run.about = [[run_about.REPORT, saved]]
     manager.log_action(session, "imported", "data", detail=f"{source} x{written['imported']}")
     session.commit()
     if source != "memorymap":  # a notebook folder's notes were filed where they were exported
@@ -360,25 +402,20 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
         deps.mark_index_stale(written["imported"])
     written.pop("idmap", None)
     written.pop("said", None)
-    written.pop("rewritten", None)
     return {**written, "skipped": read.skipped[:50], "source": source, "found": len(read.notes),
-            "report": job.report, "counts": report["counts"] | report["beside"]}
+            "report": saved, "counts": report["counts"] | report["beside"], "undoable": import_undo.stands(session, report) is not None}
 
 
 @router.get("/import/reports/{report_id}")
 def import_report_page(report_id: str, session: Session = Depends(get_session)) -> dict:
-    """One import's report: the counts and every skipped item with its reason."""
+    """One import's report: the counts, every skipped item with its reason, and what its `undo` would take back now."""
     found = import_report.load(deps.get_config().data_dir, report_id)
     if found is None:
         raise HTTPException(status_code=404, detail="That import report is no longer kept.")
-    return import_undo.standing(session, found)
-
-
-@router.get("/import/latest")
-def latest_import(session: Session = Depends(get_session)) -> dict:
-    """The newest report that can still be undone or brought back, for Settings after a reload."""
-    found = import_report.load(deps.get_config().data_dir, import_report.latest(deps.get_config().data_dir))
-    return import_undo.standing(session, found) if found and "made" in found and any(found["made"].values()) else {}
+    undo = import_undo.stands(session, found)
+    return {key: value for key, value in found.items() if key not in ("made", "undone")} | {
+        "undo": undo, "others": import_report.others(deps.get_config().data_dir, report_id,
+                                                    partial(import_undo.is_undone, session))}
 
 
 @router.post("/import/reports/{report_id}/undo")

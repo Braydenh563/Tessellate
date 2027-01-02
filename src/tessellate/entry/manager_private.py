@@ -10,6 +10,7 @@ from __future__ import annotations
 import importlib
 import json
 import logging
+from collections.abc import Collection, Sequence
 
 from sqlalchemy import delete, or_, select, text, update
 from sqlalchemy.orm import Session
@@ -466,18 +467,38 @@ def make_all_private(session: Session) -> list[int] | None:
     """Seal every ordinary note in this notebook (INBOX 1695 d). None if the
     vault is locked; else the ids sealed, which the client's Undo opens again.
     A binned note is left alone."""
-    from tessellate.core import vault
+    return set_private_many(session, session.scalars(select(Entry.id).where(Entry.is_private.is_(False))).all(), True)
 
-    if vault.key() is None:
+
+def set_private_many(session: Session, ids: Sequence[int], private: bool, kept: Collection[int] = ()) -> list[int] | None:
+    """`set_private` over many notes, all or none: the ids changed, None if the vault is locked, or locks part way, and
+    then nothing of this session's is kept. One gone, in the bin or already so
+    is passed over, and so is one in a space of `kept` (the private ones, when notes are opened again). The caller commits."""
+    key = vault.key()
+    if key is None:
         return None
-    rows = session.scalars(
-        select(Entry).where(Entry.is_private.is_(False), Entry.is_deleted.is_(False))
-    ).all()
-    with private_tags.forgetting_once(session):
-        sealed = [entry for entry in rows if set_private(session, entry, True)]
-    for entry in sealed:
-        reindex_properties(session, entry)
-    return [entry.id for entry in sealed]
+    rows: list[Entry] = []
+    for at in range(0, len(ids), 500):
+        some = Entry.id.in_(ids[at : at + 500])
+        rows += session.scalars(select(Entry).where(some, Entry.is_private.is_(not private), Entry.is_deleted.is_(False)).order_by(Entry.id))
+    if kept:
+        rows = [entry for entry in rows if entry.workspace_id not in kept]
+    try:
+        with private_tags.forgetting_once(session):
+            for entry in rows:
+                if not set_private(session, entry, private):
+                    break
+        for entry in rows:
+            reindex_properties(session, entry)
+        session.flush()
+    except Exception:
+        if vault.key() is key:
+            raise
+    #: Asked for the very same key: one lost and given back while a note was half done is a new one.
+    if vault.key() is not key:
+        session.rollback()
+        return None
+    return [entry.id for entry in rows]
 
 
 # --- [[wiki links]] ----------------------------------------------------------

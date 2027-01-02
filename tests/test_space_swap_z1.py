@@ -427,7 +427,7 @@ let release = null;
 const ctx = {
   console, Error, Object, Promise, TypeError, Set, JSON, setTimeout, clearTimeout, FormData: class {}, AbortController,
   toasts, JOB_STARTING_PATH: /^$/,
-  refuseStagedUrls() {}, clearApiCache() {}, authToken: () => "t", authHeaders: () => ({}), activeSpaceId: () => "alpha",
+  lowDisk: { heard() {} }, refuseStagedUrls() {}, clearApiCache() {}, authToken: () => "t", authHeaders: () => ({}), activeSpaceId: () => "alpha",
   noteServerUp() {}, noteServerDown() {}, showLockScreen() {}, recordBrowserLog() {}, plainHttpError: () => "bad",
   kickBackgroundTaskPoll() {}, setActiveSpace() {}, SPACE_ALL: "all",
   //: `api` tells the page of a write that landed (`notebook-written`).

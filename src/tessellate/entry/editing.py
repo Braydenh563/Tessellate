@@ -15,7 +15,7 @@ import logging
 from sqlalchemy import delete as sa_delete
 from sqlalchemy.orm import Session
 
-from tessellate.core import events
+from tessellate.core import events, vault
 from tessellate.core.database import EmbeddingRecord
 from tessellate.core.events import ACTOR_USER_AND_AI
 from tessellate.entry import capture, filing_background, manager, manager_text, manager_wiki, people, private_files, private_space, revision_sitting, wiki_names
@@ -30,7 +30,7 @@ def stored_form(entry, text: str, session: Session | None = None) -> str:  # noq
     does (SEC-A2): a picture only an older version used was served locked."""
     stored = manager_text.content_for_entry(entry, text or "")
     if stored is None:
-        raise private_space.NeedsKey("Unlock the app first: this version needs the encryption key.")
+        raise private_space.NeedsKey(vault.LOCKED)
     if session is not None and entry.is_private:
         private_files.embed_media(session, manager_text.readable(stored))
     return stored
@@ -171,9 +171,7 @@ def update(session: Session, entry, body) -> dict | None:  # noqa: ANN001
             revision_sitting.record(session, entry)
         manager.update_entry(session, entry, content=new_content, category_name=body.category, tags=body.tags, by_person=True)
     if body.pinned is not None and body.pinned != entry.pinned:
-        entry.pinned = body.pinned
-        manager.log_action(session, "edited", "entry", entry.id, "pinned" if body.pinned else "unpinned")
-        session.commit()
+        manager.favourite_entry(session, entry, body.pinned)
     _apply_flags(session, entry, body)
     if content_changed:
         _after_content_edit(session, entry, body.content, before)

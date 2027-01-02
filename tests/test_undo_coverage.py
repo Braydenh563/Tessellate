@@ -52,6 +52,7 @@ SEEDS = {
     "chatWriteRecord",
     #: Takes an act and its inverse and puts the step on the stack (skills.js).
     "batchEach",
+    "batchMany",
     #: Joins notes and pushes the step that brings them back (skills.js).
     "batchEach.merge",
 }

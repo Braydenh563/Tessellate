@@ -16,7 +16,7 @@
     const response = await call(path, method, body, headers);
     const answer = await response.json().catch(() => ({}));
     if (response.ok) return answer;
-    throw Object.assign(new Error((typeof answer.detail === "string" && answer.detail) || "Couldn't save that note."), { status: response.status });
+    throw Object.assign(new Error((typeof answer.detail === "string" && answer.detail) || "Couldn't save that note."), { status: response.status, code: answer.code });
   };
 
   Object.assign(window, {

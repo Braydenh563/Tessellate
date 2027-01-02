@@ -40,6 +40,8 @@ class Held:
     picture: bool
     deleted_at: datetime
     path: Path
+    stored: str
+    board_only: bool = False
 
 
 def _title(row: dict, column: str) -> str:
@@ -84,6 +86,8 @@ def _held(stash: undo_bin.Stash) -> Held:
         picture=Path(name or "").suffix.lower() in PICTURES,
         deleted_at=stash.at,
         path=stash.folder / "file-0",
+        stored=(row.get("filename") if media else row.get("stored_name")) or "",
+        board_only=bool(row.get("board_only")),
     )
 
 

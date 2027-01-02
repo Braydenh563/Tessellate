@@ -21,7 +21,10 @@ def _fit() -> str:
 def test_a_line_is_born_measuring() -> None:
     born = JS.split("noteMetaFit.observe = ", 1)[1].split("\n};\n", 1)[0]
     assert 'meta.classList.add("is-measuring")' in born
-    assert "more.hidden = !folds.length" in born and "more.firstChild.textContent = `+${folds.length}`" in born, "the reset state"
+    #: The chip's words are written in one place since 2026-12-27 (`noteMetaFit.say`): the number, and of what.
+    said = JS.split("noteMetaFit.say = (more, fold) => {", 1)[1].split("\n};\n", 1)[0]
+    assert "more.firstChild.textContent = `+${fold.length}`" in said
+    assert "more.hidden = !folds.length" in born and "noteMetaFit.say(more, [...folds].reverse())" in born, "the reset state"
     assert 'more.style.visibility = "hidden"' in born, "the +N it is measured with is not seen before the fit"
     assert "ResizeObserver.prototype.observe.call(noteMetaFit, meta)" in born
 

@@ -12,9 +12,9 @@ JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
 
 def _run(script: str):
-    source = (JS / "notes-list-late.js").read_text()
-    start = source.index("async function noteFormMayClose(")
-    fn = source[start : source.index("\n}\n", start) + 2]
+    source = (JS / "note-edit-panels.js").read_text()
+    start = source.index("  async function noteFormMayClose(")
+    fn = source[start : source.index("\n  }\n", start) + 4]
     stubs = """
 let noteFormDirty = true, saves = 0, saveWorks = true, answer, seen;
 const appState = { get: () => 1 }, toast = () => {};

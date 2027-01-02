@@ -563,6 +563,8 @@
       announceSavedNote(saved, slots?.due ? await quickNoteReminder(saved.id, slots) : slots?.ask ? ` No reminder was set. ${slots.ask}` : "");
     } catch (error) {
       //: Refused or failed and not held: the words stay in the box and in storage, the reason under them.
+      //: The password prompt (a private note, private notes locked) closed the box to be seen: "Not now" brings it back.
+      if (!$("quick-note").open) openQuickNote();
       quickNoteStatus(error.message, true);
     } finally {
       quickNoteSaving = false;
@@ -749,9 +751,10 @@
     if (lock) {
       new MutationObserver(() => {
         if (lock.classList.contains("hidden")) return void flushNoteOutbox();
+        $("quick-note").close();
+        if (lock.dataset.mode === "prompt") return; // a question over an open notebook, not a lock
         outboxOpen.clear();
         heldTurns.clear();
-        $("quick-note").close();
         appChannel?.postMessage({ type: "locked" }); // the quick capture window empties too (capture.js)
       }).observe(lock, { attributes: true, attributeFilter: ["class"] });
     }

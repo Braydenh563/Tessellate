@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import time
@@ -25,7 +26,9 @@ from tessellate.core import (
     jobruns,
     jobs,
     origin,
+    spare_room,
     validation_copy,
+    vault,
 )
 
 
@@ -104,6 +107,8 @@ def _register_client_error_handlers(app: FastAPI) -> None:
             code = detail.get("code", code)
             hint = detail.get("hint", hint)
             detail = detail.get("detail", detail)
+        elif detail == vault.LOCKED:
+            code = "private_locked"  # the page asks for the password and sends it again (`api.refuse`)
         return JSONResponse(
             status_code=exc.status_code,
             content={"detail": detail, "code": code, "hint": hint},
@@ -420,23 +425,42 @@ class SpaceGuard:
         if scope.get("type") != "http" or scope.get("method") in ("GET", "HEAD", "OPTIONS"):
             await self.app(scope, receive, send)
             return
-        wanted = _content_length(scope)
-        if wanted is not None and wanted > self.SMALL_BODY_BYTES:
-            try:
-                config = deps.get_config()
-            except Exception:  # noqa: BLE001  # pragma: no cover - before the config exists
-                config = None
-            if config is not None and not diskspace.has_room_for(config.data_dir, wanted):
-                logging.getLogger("tessellate.errors").error(
-                    "refused a %s-byte write: %s has %s free",
-                    wanted,
-                    config.data_dir,
-                    diskspace.free_bytes(config.data_dir),
-                )
-                response = JSONResponse(status_code=507, content=without_folders(Request(scope), out_of_space_body(wanted)))
-                await response(scope, receive, send)
-                return
-        await self.app(scope, receive, send)
+        try:
+            data_dir = deps.get_config().data_dir
+        except Exception:  # noqa: BLE001  # pragma: no cover - before the config exists
+            logging.getLogger(__name__).debug("a write came before the settings were read, so its room is not checked", exc_info=True)
+            await self.app(scope, receive, send)
+            return
+        #: Off the loop while low: the room is written back the moment there is plenty.
+        left = await asyncio.to_thread(spare_room.left, data_dir) if spare_room.low(data_dir) else spare_room.left(data_dir)
+        wanted = _content_length(scope) or 0
+        if wanted > self.SMALL_BODY_BYTES:
+            wanted += 0 if left is None else spare_room.SIZE
+            fits = diskspace.has_room_for(data_dir, wanted)
+        else:
+            fits = left is None or left >= diskspace.WRITE_HEADROOM_BYTES or _makes_room(scope)
+        if not fits:
+            logging.getLogger("tessellate.errors").error(
+                "refused a %s-byte write: %s has %s free", wanted, data_dir, diskspace.free_bytes(data_dir)
+            )
+            response = JSONResponse(status_code=507, content=without_folders(Request(scope), out_of_space_body(wanted)))
+            await response(scope, receive, send)
+            return
+
+        async def saying_low(message) -> None:  # noqa: ANN001
+            if message["type"] == "http.response.start":
+                message = {**message, "headers": [*message.get("headers", ()), (b"x-low-disk", str(left).encode())]}
+            await send(message)
+
+        await self.app(scope, receive, send if left is None else saying_low)
+
+
+#: What still answers when the last of the room is left: opening the notebook, and what clears space or stops work.
+_ROOM_PATHS = ("/auth/", "/recycle-bin/", "/tasks/", "/jobs/", "/shutdown")
+
+
+def _makes_room(scope) -> bool:  # noqa: ANN001
+    return scope.get("method") == "DELETE" or scope.get("path", "").startswith(_ROOM_PATHS)
 
 
 def _content_length(scope) -> int | None:  # noqa: ANN001

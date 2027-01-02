@@ -21,7 +21,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import filing_certainty, janitor, lexical_filing, lexical_hold, model_category, sensitive_rules
-from tessellate.core import deps
+from tessellate.core import deps, vault
 from tessellate.core.database import LIKE_ESCAPE, Entry, MediaUpload, Space, WhiteboardNode, impersonate_workspace, like_escape
 from tessellate.entry import (
     app_import,
@@ -32,6 +32,7 @@ from tessellate.entry import (
     manager_text,
     manager_wiki,
     named_in_text,
+    private_space,
     same_person,
 )
 from tessellate.entry.filing_check import RECENT_WHY, check_why, runner_up
@@ -800,15 +801,30 @@ def set_privacy(session: Session, entry, private: bool) -> bool:  # noqa: ANN001
     shut (the data key only exists in memory while the app is unlocked).
     Commits, then on sealing scrubs the note's words out of the search
     index's segments and the WAL too (SEC-03), not only out of the answers."""
+    key = vault.key()
     if not manager_private.set_private(session, entry, private):
         return False
     #: KG4: a private note has no property index; a public one gets it back.
     manager.reindex_properties(session, entry)
+    if vault.key() is not key:  # locked part way: some of the note is sealed and some is not
+        session.rollback()
+        return False
     session.commit()
     if private:
         manager_private.scrub_private_leftovers(session)
     session.refresh(entry)
     return True
+
+
+def set_privacy_many(session: Session, ids: list[int], private: bool) -> list[int] | None:
+    """`set_privacy` over many notes, all of them or none: the ids changed, or None when the vault is shut."""
+    kept = () if private else private_space.private_space_ids(session)  # a private space keeps its notes sealed
+    changed = manager_private.set_private_many(session, ids, private, kept)
+    if changed:
+        session.commit()
+        if private:
+            manager_private.scrub_private_leftovers(session)
+    return changed
 
 
 def make_all_private(session: Session) -> list[int] | None:

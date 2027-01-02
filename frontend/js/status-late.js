@@ -104,12 +104,16 @@ function insightLine(insight, text, onDone, extraClass = "", send = insightSend)
 //: transparency agent's half): "Finished: Warming up the filing model, took
 //: 4 s" or the failure, in the same row and place, under the history's key so
 //: the finished list does not add a second row. Returns whether it settled.
-function settleNotification(id, { key, kind, title, detail = "" }) {
+function settleNotification(id, { key, kind, title, detail = "", action = null }) {
   const items = storedNotifications();
   if (items.some((n) => n.id === key)) return true;
   const row = items.find((n) => n.id === id);
   if (!row) return false;
-  Object.assign(row, { id: key, kind, title, detail, at: Date.now() });
+  const report = noticeReport(action);
+  if (report && items.some((n) => n !== row && noticeReport(n.action) === report)) {
+    items.splice(items.indexOf(row), 1);
+    forgetNotification(key);
+  } else Object.assign(row, { id: key, kind, title, detail, action, at: Date.now() });
   delete row.runId;
   if (!prefs.set(NOTIFICATIONS_KEY, JSON.stringify(items))) return false;
   renderNotificationBadge();
@@ -264,6 +268,27 @@ function toastProgress(message) {
   };
 }
 
+//: An import the last run was closed in the middle of: said, and watched to its end (app-import.js).
+async function sayLeftImports() {
+  const left = await apiJson("/import/left", { silent: true }).catch(() => []);
+  if (left.length && (await ensureModule("appImport"))) watchLeftImports(left);
+}
+
+//: The words of `lowDisk` (status.js): the disk has filled up, or has room again.
+function sayLowDisk(on) {
+  if (!on) {
+    toast.over("low-disk");
+    toast("There is room on this disk again. Everything saves as before.");
+    return;
+  }
+  //: To what takes the space, each kind a link to where it is cleared (L-general-10604: it opened one 21 KB backup).
+  toastAction("This disk is full. Your notes still save, in room kept for this. Pictures, files and backups wait.", "Find room", () => openSettingsModal("about", "storage-bar"), {
+    go: { settings: "about", focus: "storage-bar" },
+    about: "low-disk",
+    sticky: true,
+  });
+}
+
 //: The notebook file's check at start (`GET /backups/integrity`, WORLD_CLASS
 //: 25e) in one sentence that says what to do. Shared by the boot notice and
 //: Settings, Import & export, so both say the same thing.
@@ -278,6 +303,7 @@ watchBackups.say = (check) => {
     prefs.set("indexMendedAt", check.at);
     toast(check.index_mended);
   }
+  lowDisk(check?.low_disk);
   //: `stale_backup`: the daily backup keeps failing and the last good one is old (core/daily_backup.py).
   const words = check?.ok === false ? integrityWords() : check?.stale_backup;
   if (!words || words === watchBackups.said) return; // said once a page, then only when the days move on

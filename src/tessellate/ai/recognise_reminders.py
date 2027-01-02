@@ -847,18 +847,22 @@ def _kinds_said(text: str, now: datetime) -> set[str]:
     return {s.kind for s in recognise(text, now=now, tense="future", bare_hours=True) if s.rank == 0 and s.kind in _TIME_KINDS and s.kind != "alert"}
 
 
+#: Brackets whose time was taken out of them: "order timber (@2031-03-04)", a kept task's own mark.
+_EMPTIED = re.compile(r" ?[(\[] ?[@#]? ?[)\]]")
+
+
 def _trim_dangling(rest: str) -> str:
     """The words a cut time left stranded. A dangling "on" or "at", dropped by
     word rather than by a `\\s+...$` pattern, which backtracks on a long run
     of spaces; and the "to" that "remind me at midnight to lock up" has left
     in front ("To lock up") once the "at" is gone, which `strip_lead` could
     not see through it."""
-    words = rest.split(" ")
-    stranded = {"on", "at", "by", "for", "every", "each"} - ({"on"} if _PARTICLE_VERB.search(rest) else set())
+    words = _EMPTIED.sub("", rest).split(" ")
+    stranded = {"on", "at", "by", "for", "every", "each", "@", "#"} - ({"on"} if _PARTICLE_VERB.search(rest) else set())
     while words and words[-1].lower() in stranded:
         words.pop()
     lead = 0
-    while lead < len(words) and words[lead].lower() in {"on", "at", "by"}:
+    while lead < len(words) and words[lead].lower() in {"on", "at", "by", "@", "#"}:
         lead += 1
     if lead and words[lead:lead + 2][:1] == ["to"] and len(words) > lead + 1:
         lead += 1

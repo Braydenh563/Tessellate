@@ -81,9 +81,21 @@ function storedNotifications() {
 // runs every thirty seconds and must not add the same fired reminder twice.
 //: Returns the row's id (null when nothing was recorded), so a toast's live
 //: action can be tied to its row (`keepToastAction`).
+//: The import report a row leads to: its finished job and its Undo are one row, not two.
+function noticeReport(action) {
+  const goes = action?.then || action;
+  return goes?.open === "report" && goes.id;
+}
+
 function recordNotification({ kind, title, detail = "", key = "", action = null, runId = "", reminderId = null, reminderDue = null, brief = null }) {
   if (kind !== "reminder" && notificationsMuted()) return null;
-  const items = storedNotifications();
+  let items = storedNotifications();
+  const report = noticeReport(action);
+  if (report) {
+    //: Kept out for good: with the Undo's row dismissed, the next look at the finished jobs put this one back.
+    if (kind === "task" && items.some((n) => noticeReport(n.action) === report)) return forgetNotification(key), null;
+    items = items.filter((n) => noticeReport(n.action) !== report);
+  }
   const id = key || `${kind}:${title}:${Date.now()}`;
   if (key && items.some((n) => n.id === id)) return null;
   if (key && dismissedNotificationIds().has(id)) return null;
@@ -194,6 +206,13 @@ function dismissedNotificationIds() {
   }
 }
 
+//: A reminder's row and a finished job's are made again from what is still due and what the server still lists, so a
+//: dismissed one is remembered: the next look, seconds later, put a finished job's back.
+function forgetNotification(...ids) {
+  const keyed = ids.filter((id) => /^(reminder|task):/.test(id));
+  if (keyed.length) prefs.set(NOTIFICATIONS_DISMISSED_KEY, JSON.stringify([...dismissedNotificationIds(), ...keyed].slice(-300)));
+}
+
 function unreadNotifications() {
   const since = notificationsReadAt();
   const forced = forcedUnreadIds();
@@ -274,7 +293,7 @@ $("notif-activity-mode")?.addEventListener("change", async (event) => {
 const noticeLive = new Map();
 const NOTICE_UNDO_MS = 5 * 60 * 1000;
 
-function keepToastAction(message, label, run, { go = null, record = true, kind = "" } = {}) {
+function keepToastAction(message, label, run, { go = null, then = null, record = true, kind = "" } = {}) {
   const once = !go;
   const undo = once && /\b(undo|put it back)\b/i.test(label);
   //: An Undo pressed after a space switch goes back to its own space first, as the stack's
@@ -291,7 +310,7 @@ function keepToastAction(message, label, run, { go = null, record = true, kind =
   const id = recordNotification({
     kind: kind || (undo ? "undo" : "done"),
     title: message,
-    action: { label, ...(go || {}), ...(once ? { once: true } : {}) },
+    action: { label, ...(go || {}), ...(once ? { once: true } : {}), ...(then && { then }) },
   });
   //: The app's stack entry this Undo stands for: callers push it just before
   //: the toast (`pushUndo` then `toastAction`), so it is the top one, now.
@@ -1356,7 +1375,7 @@ function toastActionButton(note, label, run, title = "", category = "") {
 
 //: A toast with one action button, used for Undo (Wave J). It stays until pressed or timed out, a bit longer than usual.
 //: `opts`: `go`, where the action leads as plain data, so its row in the
-//: bell still works after a reload; `record: false` for a notice that is
+//: bell still works after a reload; `then`, where the row leads once its Undo is spent (`{label, open, id}`); `record: false` for a notice that is
 //: already in the bell (`keepToastAction`); `also: {label, run}`, a second
 //: button beside the first (a bin notice's "Go to bin" next to its Undo,
 //: INBOX 705). It is the toast's own and is not kept in the bell: its row
@@ -1394,6 +1413,17 @@ function watchBackups(wait = 120000) {
   apiJson("/backups/integrity", { silent: true }).then(async (check) => (await lazyScript("/js/status-late.js")) && watchBackups.say(check)).catch(() => {});
   setTimeout(watchBackups, wait, 6 * 3600 * 1000);
 }
+
+//: A full disk (core/spare_room.py): `left` is what notes can still use, null once there is room again. Every change's
+//: answer carries it (`X-Low-Disk`), so the notice comes with the first save it is true of and goes with the last.
+function lowDisk(left) {
+  const on = left != null;
+  if (!on === !lowDisk.on) return;
+  lowDisk.on = on;
+  lazyScript("/js/status-late.js").then(() => sayLowDisk(on));
+}
+//: Only a write's answer says it: a read needs no room and carries no word of it.
+lowDisk.heard = (write, response) => write && lowDisk(response.headers.get("X-Low-Disk"));
 
 //: The second button of every "Moved to the bin." notice: the bin is the
 //: Library with "Include the bin" ticked (`library-bin` in REVEAL_TARGETS), so

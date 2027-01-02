@@ -543,7 +543,26 @@ def read(source: str, files: list[tuple[str, "bytes | BinaryIO"]], parse_frontma
     if len(result.notes) > MAX_NOTES:
         result.skipped.append(f"{len(result.notes) - MAX_NOTES} more notes past the {MAX_NOTES} one import takes")
         result.notes = result.notes[:MAX_NOTES]
+    if source not in ("memorymap", "tasks"):  # those two bring their own
+        _dated_tasks(result.notes)
     return result
+
+
+def _dated_tasks(notes: list[Imported]) -> None:
+    """Each note's dated tasks as the reminders they make here (`task_dates`), and one line for those gone by."""
+    from tessellate.core.config import user_now
+    from tessellate.entry import task_dates
+
+    now = user_now(importlib.import_module("tessellate.core.deps").get_config())
+    late = []
+    for note in notes:
+        note.due, gone = task_dates.reminders(note.body, now)
+        late += [(note, words) for words in gone]
+    if late:
+        one = len(late) == 1
+        more = f" and {len(late) - 5:,} more" if len(late) > 5 else ""
+        late[0][0].said.append(f"{len(late):,} open {'task was' if one else 'tasks were'} due on a day gone by, so "
+                               f"{'it has' if one else 'they have'} no reminder: {', '.join(words for _, words in late[:5])}{more}")
 
 
 #: Read whole by the readers of a vault or a folder of notes; every other file there is one a note keeps.
@@ -805,6 +824,11 @@ def preview(session, source: str, notes: list[Imported], limit: int = PREVIEW_LI
     return {"notes": rows, "more": max(0, len(notes) - len(shown)), "more_here": more_here}
 
 
+def _tell(progress, done: int, total: int) -> None:  # noqa: ANN001
+    if progress.step is not None and done % progress.every == 0:
+        progress.step(done, total)
+
+
 def write(session, source: str, notes: list[Imported], progress=None, uploads_dir=None, kept_as: str = "", plain: frozenset = frozenset()) -> dict:  # noqa: ANN001
     """Make the notes that are not already here. Returns the counts and ids.
 
@@ -813,7 +837,7 @@ def write(session, source: str, notes: list[Imported], progress=None, uploads_di
     `progress` (`export_folder.Progress`) is told every hundred notes and
     asked before each one whether to stop; every hundred notes are
     committed (and the rest at the end or on a stop), so a stop keeps what was written."""
-    from tessellate.entry import export_folder, private_tags
+    from tessellate.entry import export_folder, import_bin, manager, private_tags
 
     progress = progress or export_folder.Progress()
     #: A dropped file is kept as "dropped:<name>", so its chip names the file, not the reader (L-general-4662).
@@ -829,20 +853,24 @@ def write(session, source: str, notes: list[Imported], progress=None, uploads_di
     mended = import_files.put_back(session, existing, zip(keys, notes), uploads_dir, said)
     attached = sum(mended.values())
     reminders: list[int] = []
+    waiting, back = import_bin.Waiting(session), []
     with private_tags.forgetting_once(session):  # one look for shared tags, however many are private
         for done, (note, key) in enumerate(zip(notes, keys), 1):
-            if progress.stopped is not None and progress.stopped():
-                stopped = True
+            stopped = progress.stopped is not None and progress.stopped()
+            if stopped:
                 break
-            if progress.step is not None and done % progress.every == 0:
-                progress.step(done, len(notes))
+            _tell(progress, done, len(notes))
             if key in existing or key in seen or note.key in plain:
                 already += 1
                 continue
             seen.add(key)
             names = people_and_places(note.body)
-            entry = _make(session, note, key, names)
-            files, due = import_files.beside(session, entry, note, uploads_dir)
+            binned = waiting.note(key, note.body, private=bool((note.record or {}).get("is_private")))
+            if binned is not None:
+                manager.restore_entry(session, binned, alone=False)
+                back.append(binned)
+            entry = binned or _make(session, note, key, names)
+            files, due = import_files.beside(session, entry, note, uploads_dir, back=binned is not None)
             attached += files
             reminders += due
             said += note.said
@@ -852,6 +880,8 @@ def write(session, source: str, notes: list[Imported], progress=None, uploads_di
             made.append(entry)
             if done % progress.every == 0:
                 session.commit()  # in batches, not one fsync per note
+    session.flush()
+    import_bin.read_again(session, back)
     session.commit()
     _scrub_if_sealed(session, made)
     return {"imported": len(ids), "already": already, "ids": ids, "entries": made, "stopped": stopped,

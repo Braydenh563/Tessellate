@@ -17,12 +17,22 @@ const QUIET_TASK_KINDS = new Set([
 ]);
 
 //: "Finished: X, took 4 s", "Failed: X" with the reason, "Stopped: X".
+//: Where its row goes (L-general-10603): the report it left (an import's), or the one thing it worked on.
+const TASK_THINGS = { note: "entry", board: "board", document: "doc", chat: "conversation", recording: "recording" };
+function taskEndingGoes(ended) {
+  const about = ended?.about || [];
+  const report = about.find(([kind]) => kind === "report");
+  if (report) return { open: "report", id: report[1], label: "See the report" };
+  return about.length === 1 && TASK_THINGS[about[0][0]] ? { open: TASK_THINGS[about[0][0]], id: about[0][1] } : null;
+}
+
 function taskEndingWords(ended, label) {
   const took = ended ? jobDurationWords(ended.duration_ms) : "";
   const name = ended?.label || label;
-  if (ended?.outcome === "failed") return { kind: "error", title: `Failed: ${name}`, detail: ended.detail || "" };
-  if (ended?.outcome === "cancelled") return { kind: "task", title: `Stopped: ${name}`, detail: ended.detail || "" };
-  return { kind: "task", title: `Finished: ${name}${took ? `, took ${took}` : ""}`, detail: ended?.detail || "" };
+  const rest = { detail: ended?.detail || "", action: taskEndingGoes(ended) };
+  if (ended?.outcome === "failed") return { kind: "error", title: `Failed: ${name}`, ...rest };
+  if (ended?.outcome === "cancelled") return { kind: "task", title: `Stopped: ${name}`, ...rest };
+  return { kind: "task", title: `Finished: ${name}${took ? `, took ${took}` : ""}`, ...rest };
 }
 
 // --- a background job starting and finishing, said out loud --------------------
@@ -210,9 +220,7 @@ noticeTaskTransitions.recordEndings = function (history) {
     if (settleStartedNotification(item, key)) continue;
     if (taskEndingIsAppsOwn(item)) continue;
     recordNotification({
-      kind: item.outcome === "failed" ? "error" : "task",
-      title: item.label,
-      detail: item.detail || "",
+      ...taskEndingWords(item, item.label), // the words its "Started:" row would have ended in
       // Keyed on the job and when it stopped, so the three-second re-render
       // does not add the same finished job over and over.
       key,

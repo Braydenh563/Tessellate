@@ -5918,6 +5918,8 @@ rect.board-minimap-card,
     right: var(--space-4);
     width: auto;
     max-width: none;
+    /* To the tab strip: 60vh cut the second row through its button with 200px of page free under it. */
+    max-height: calc(var(--page-viewport) - var(--space-4));
   }
 }
 

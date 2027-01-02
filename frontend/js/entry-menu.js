@@ -550,7 +550,8 @@
           "unreadable on disk, in backups, and to anyone without that " +
           "password.\n\n" +
           "It also stops appearing in search and stops being given to Atlas.\n\n" +
-          "If you forget your password, only a recovery key opens this note again."
+          "If you forget your password, only a recovery key opens this note again.",
+        { confirmLabel: "Make private", danger: false }
       ));
       if (!ok) return;
     }

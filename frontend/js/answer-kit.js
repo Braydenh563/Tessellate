@@ -1233,7 +1233,8 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     if (files.length > 3) {
       const more = document.createElement("span");
       more.className = "chip chat-source-file muted";
-      chipWords(more, `+${files.length - 3}`);
+      chipWords(more, nounCount(files.length - 3, "more file", "more files"));
+      more.title = files.slice(3).map((file) => file.filename || "file").join(", ");
       strip.appendChild(more);
     }
     return strip;

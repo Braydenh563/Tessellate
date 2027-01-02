@@ -6,7 +6,7 @@ from fastapi import HTTPException
 from pydantic import Field
 from sqlalchemy.orm import Session
 
-from tessellate.core import deps, events
+from tessellate.core import deps, events, vault
 from tessellate.core.board_model import DEFAULT_BOARD_TYPE
 from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
 from tessellate.entry import manager_private, private_board
@@ -131,7 +131,7 @@ def duplicate(db: Session, board_id: int) -> tuple[Entry, str, int, int]:
         # switch's own path). A locked vault could not have read the source.
         if not manager_private.set_private(db, copy, True):
             db.rollback()
-            raise HTTPException(status_code=409, detail="Unlock the app first: the encryption key isn't loaded.")
+            raise HTTPException(status_code=409, detail=vault.LOCKED)
 
     nodes = whiteboard_repo.rows_on(db, WhiteboardNode, board_id)
     for node in nodes:

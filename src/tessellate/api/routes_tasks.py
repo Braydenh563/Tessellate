@@ -36,6 +36,7 @@ from tessellate.ai import embeddings as embeddings_module
 from tessellate.ai import model_manager as jobs
 from tessellate.core import deps, embedmodels, extras, jobruns, jobstore, names, question_seal, taskhistory
 from tessellate.core import jobs as bgpool
+from tessellate.api import import_undo
 from tessellate.api.this_computer import is_another_device, runs_on_this_computer, this_computer_only
 from tessellate.entry import import_report
 
@@ -632,7 +633,11 @@ def jobs_last_runs() -> dict:
         run.update(extra.get(run["kind"], {}))
         #: An import that kept a page: the overview offers it (ledger 1406).
         if run["kind"] == "import" and run.get("ran"):
-            run["report"] = import_report.latest(deps.get_config().data_dir)
+            data_dir = deps.get_config().data_dir
+            run["report"] = import_report.latest(data_dir)
+            #: "Imported 7 notes" beside a notebook they have been taken out of again.
+            with deps.get_db().session() as session:
+                run["undone"] = import_undo.is_undone(session, import_report.load(data_dir, run["report"]))
     return {"jobs": runs}
 
 
