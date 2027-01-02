@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Windows: a maximised window that was minimised opens again maximised at once; it was drawn small first and, on a slow computer, could stay so for a moment.
 - New design: Uncategorised, where every first note stands, is a quiet grey ground and no longer a heavy block; in the dark its hexagon is grey, where it was pinkish.
 - New design: a board or map card in the Library has its full height from the first moment; it was drawn short and grew when its picture came.
 - Timeline on a phone, old design: the months and the year menu stay on one line in a week that spans two years; the menu could drop to a line of its own and push the list down.

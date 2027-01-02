@@ -629,15 +629,18 @@ def track_window_state(window) -> None:
 def reassert_window_state(window) -> None:
     """Before the window is shown again: restore only a minimised one, then put a
     maximised one back to maximised (a restore from minimised on some backends
-    lands on Normal). A window that was never minimised is not touched."""
+    lands on Normal). On Windows a maximised one goes back in one step: by way of
+    Normal it was drawn small first, and a busy window thread left it so for
+    seconds. A window that was never minimised is not touched."""
     mem = WINDOW_MEMORY.get(id(window))
     if not mem or not mem["minimised"]:
         return
     was_maximised = mem["maximised"]  # the restore event below clears it
-    try:
-        window.restore()
-    except Exception as exc:  # noqa: BLE001 - optional on older pywebview
-        logger.debug("window.restore() did not work: %s", exc)
+    if not (was_maximised and sys.platform == "win32"):
+        try:
+            window.restore()
+        except Exception as exc:  # noqa: BLE001 - optional on older pywebview
+            logger.debug("window.restore() did not work: %s", exc)
     if was_maximised:
         try:
             window.maximize()
