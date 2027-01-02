@@ -111,10 +111,12 @@ def chat(page, question: str, found: str, seconds: int = 90) -> str:  # noqa: AN
 def remind(page, ask, words: str) -> dict:  # noqa: ANN001
     """A reminder in plain words on the Reminders tab."""
     tab(page, "reminders")
-    if not page.is_visible("#reminder-magic"):  # a narrow window keeps the form behind its New reminder button
+    if not page.is_visible("#reminder-magic"):  # a narrow window, and the new design, keep the form behind New reminder
         page.click("#reminders-new")
-    page.fill("#reminder-magic", words)
-    page.click("#reminder-magic-add")
+    # The new design has one form, whose first field reads the words (blend-days.js, `oneForm`).
+    words_, add = page.locator("#reminder-magic, #reminder-text").locator("visible=true").first, page.locator("#reminder-magic-add, #reminder-add")
+    words_.fill(words)
+    add.locator("visible=true").first.click()
     stem = words.split(" in ")[0]
     return until(lambda: next((r for r in ask("/reminders") if stem.lower() in r["text"].lower()), None), 30, "the reminder in the notebook")
 

@@ -4,7 +4,7 @@
 // source (global-setup.js); a model, when there is one, is covered by the
 // evals (`pytest -m evals`), never here.
 const { test, expect } = require("@playwright/test");
-const { openNoteSearch, openPart, watchErrors, openApp, openTab, reloadApp, api } = require("../helpers");
+const { newDesign, openNoteSearch, openPart, watchErrors, openApp, openTab, reloadApp, api } = require("../helpers");
 
 async function browse(page) {
   await openTab(page, "notes");
@@ -100,7 +100,8 @@ test("Ask with no model answers from the notes, with numbered citations that ope
   // Numbered citations in the answer, and the numbered sources under it.
   const cites = answer.locator(".answer-citation-link");
   await expect.poll(() => cites.count()).toBeGreaterThan(1);
-  await expect(page.locator("#raw-results .chat-source-index").first()).toBeVisible();
+  // The new design has them beside the answer, the list of everything found folded under it.
+  await expect(page.locator((await newDesign(page)) ? ".answer-sources .answer-source" : "#raw-results .chat-source-index").first()).toBeVisible();
   // A citation opens a look at the note it stands for.
   const first = cites.first();
   await first.click();
