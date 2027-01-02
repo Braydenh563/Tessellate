@@ -692,6 +692,10 @@ def _item_data(item: WhiteboardSketch | WhiteboardObject) -> str:
 
     owner = object_session(item)
     board = owner.get(Entry, item.board_id) if owner is not None and item.board_id is not None else None
+    if board is not None:
+        #: Kept for the session: let go of, it is read again for the next item, and each read first writes the items
+        #: changed so far (500 topics moved at once held the one writer for over 12 seconds).
+        owner.info["logged_board"] = board
     data = item.data
     if board is None or not board.is_private or not isinstance(data, str) or crypto.is_encrypted(data):
         return data

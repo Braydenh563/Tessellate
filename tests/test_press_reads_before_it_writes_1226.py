@@ -70,7 +70,7 @@ def test_a_list_with_no_shape_of_its_own_is_not_measured() -> None:
     asked = _node(
         """
 globalThis.window = globalThis; globalThis.innerWidth = 1280; globalThis.innerHeight = 752;
-let asked = 0; globalThis.document = { createElement: () => ({ remove() {} }) };
+let asked = 0; globalThis.document = { documentElement: { dataset: {} }, createElement: () => ({ remove() {} }) };
 const list = (id) => ({ id, firstChild: null, appendChild: (el) => (asked++, el), get clientWidth() { asked++; return 600; },
   getBoundingClientRect: () => (asked++, { top: 0 }) });
 """

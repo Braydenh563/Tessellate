@@ -481,8 +481,6 @@ def move_map_nodes(
         },
     )
     db.commit()
-    for node in out:
-        db.refresh(node)
     return [_object_to_out(node) for node in out]
 
 

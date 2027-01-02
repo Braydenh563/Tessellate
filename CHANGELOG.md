@@ -7,6 +7,11 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- New design: every screen that adds to itself is quicker (a 500-topic map opens in about three quarters of the time and zooms a third faster): a few style rules were asked again of every element in the app.
+- Maps: moving or tidying a whole big map no longer holds every other save back; 500 topics took over 12 seconds, and a save made meanwhile was refused as "busy".
+- New design: a tick in the note beside the list, and its undo, leave the keyboard on the same box; it jumped to Edit.
+- New design: the grey shapes shown while a page loads for the first time are the size of the rows that follow, on a computer and on a phone; and the page being left stands still until the next one comes.
+- New design, on a phone: a backup's date has its own line, so the row no longer changes height with the hour.
 - New design: a press on Create, a shelf or any button of a page that is still opening is kept and done once the page is ready; it used to do nothing.
 - Documents: "Expand the toolbar over several rows" works again the first time it is pressed.
 - New design, on a phone: Ctrl+Z on a keyboard takes back the last step while a note is open.

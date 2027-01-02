@@ -1263,7 +1263,7 @@ button.wb-export-format:disabled {
     display: none;
   }
   /* A drawing tool's options park where the zoom pill stands; a pinch zooms. */
-  #library-view-whiteboard:has(#wb-context:is([data-wb-anchor="rail"], [data-wb-anchor="bottom"]):not(.hidden)) .whiteboard-floating-panel.bottom-right {
+  #wb-canvas-view:has(> #wb-context:is([data-wb-anchor="rail"], [data-wb-anchor="bottom"]):not(.hidden)) .whiteboard-floating-panel.bottom-right {
     display: none;
   }
   /* An open list stands over the zoom cluster above the bar. */

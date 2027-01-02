@@ -513,6 +513,8 @@ blend.shell = () => {
     side.classList.toggle("is-all", $("library-subtab-all").classList.contains("active"));
     const section = tab === "library" ? document.querySelector("#library-subtabs > .active")?.id : tab === "notes" && document.querySelector("#notes-subtabs > .active")?.getAttribute("aria-controls");
     if (tab === "notes") document.body.classList.toggle("shows-wall", section === "browse");
+    //: A class, not a `:has()` on the page: that one was asked again, over every element, at each thing added anywhere.
+    document.body.classList.toggle("shows-ask", section === "ask");
     main.classList.toggle("is-quiet", blend.own.includes(section));
     //: A page that is a box to write in needs no second one over it.
     one.classList.toggle("is-away", ["ask", "capture"].includes(section));
@@ -527,8 +529,10 @@ blend.shell = () => {
     if (!blend.wide.matches) return;
     (tab === "library" ? line : parts).prepend(part);
     bar.place(tab);
-    document.documentElement.style.setProperty("--line-end", `${one.offsetWidth + 32}px`);
   };
+  //: How much of the line the box takes: its own report of its size, as a reading here laid out the page being opened.
+  const end = (wide) => blend.wide.matches && document.documentElement.style.setProperty("--line-end", `${wide + 32}px`);
+  observeSize(one, { read: () => one.offsetWidth, write: end });
   blend.shell.phoneHead = blend.phoneHead();
   blend.shell.named = () => blend.titled(title);
   blend.shell.fit = () => {
@@ -550,6 +554,7 @@ blend.shell = () => {
     side.append(blend.borrow($("library-subtabs")), blend.borrow($("library-filters")));
     blend.two.matches ? $("app-main").before(side) : $("tab-library").prepend(side);
     blend.shell.place();
+    end(one.offsetWidth);
   };
   blend.shell.fit();
   blend.shell.keep();
@@ -1227,11 +1232,15 @@ blend.note = async (id, { focus = false, quiet = false } = {}) => {
   const beside = blend.el("aside", "blend-beside");
   beside.setAttribute("aria-label", "What you already know");
   const held = page.contains(document.activeElement);
-  const kept = page.dataset.note === String(id) ? page.scrollTop : 0;
+  const again = page.dataset.note === String(id);
+  //: The same note drawn again (a tick, its undo) gives the keyboard back to the control it was on.
+  const control = again && held && heldNoteControl("#blend-note .blend-page-list > li");
+  const kept = again ? page.scrollTop : 0;
   page.dataset.note = id;
   page.replaceChildren(article, beside);
   page.scrollTop = kept;
-  if (held) edit.focus({ preventScroll: true });
+  if (control) restoreNoteControl(control, () => list.querySelector(":scope > li"), edit);
+  else if (held) edit.focus({ preventScroll: true });
   if (focus) article.tabIndex = -1, article.focus({ preventScroll: true });
   blend.note.form();
   return blend.note.aside(entry, article, beside);
@@ -1702,6 +1711,7 @@ blend.note.page = () => {
   if (page || !layout || !$("entry-list")) return page;
   page = blend.el("div", "blend-note");
   page.id = "blend-note";
+  $("browse").dataset.beside = page.id; // held with the list while another section comes
   layout.querySelector(".tab-main").after(page);
   blend.wall();
   const list = $("entry-list");

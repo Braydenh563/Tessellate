@@ -116,8 +116,22 @@
     "backup-list": [{ h: 96, n: 1 }, { h: 185, n: 1 }],
     "privacy-switches": [{ head: 61, h: 39, y: 61 }, { head: 109, h: 39, y: 109 }],
   };
+  //: The new design's rows, where they are not those above.
+  const BLEND_SHAPES = {
+    "goals-list": [{ h: 139, gap: 24 }, { h: 183, gap: 24 }],
+    "library-docs-list": [{ h: 219, min: 232, gap: 24, row: 32 }, { h: 173, min: 160, gap: 14, row: 28 }],
+    "library-boards-grid": [{ h: 220, min: 232, gap: 24, row: 32 }, { h: 173, min: 160, gap: 14, row: 28 }],
+    "timeline-feed": [{ h: 108, y: 8 }, { h: 99, x: 6, y: 6, gap: 1 }],
+    "reminder-groups": [{ head: 26, h: 46, y: 34 }, { head: 26, h: 62, y: 34 }],
+    "tasks-list": [{ h: 107, min: 480, gap: 64, row: 24 }, { h: 131, gap: 24 }],
+    "log-list": [{ h: 54, x: 8, y: 8 }, { h: 129, x: 8, y: 8 }],
+    "tool-list": [{ h: 71, gap: 4 }, { h: 82, gap: 4 }],
+    "backup-list": [{ h: 122, n: 1 }, { h: 193, n: 1 }],
+    "privacy-switches": [{ head: 84, h: 61, y: 84 }, { head: 109, h: 87, y: 109 }],
+  };
   window.skeletonGuess = (list, count) => {
-    const shape = ROW_SHAPES[list.id]?.[innerWidth < 600 ? 1 : 0];
+    const own = document.documentElement.dataset.design === "blend" && BLEND_SHAPES[list.id];
+    const shape = (own || ROW_SHAPES[list.id])?.[innerWidth < 600 ? 1 : 0];
     if (!shape) return null; //: before any reading: each of the dashboard's cards laid the page out to learn it has no shape (72 ms at 4x)
     //: An empty list is not displayed (`:empty`), so a stand-in child gives it its width for the reading.
     const stand = !list.firstChild && list.appendChild(document.createElement("li"));

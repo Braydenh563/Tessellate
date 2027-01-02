@@ -78,25 +78,26 @@ function restoreFocusTo(target) {
 
 //: The control of a note's row that holds the keyboard, as classes (without
 //: the state ones: "is-favourite" flips with the act) to find it in the redrawn row.
-function heldNoteControl() {
+function heldNoteControl(rows = "#entry-list > li[data-id]") {
   const el = document.activeElement;
-  const li = el?.closest?.("#entry-list > li[data-id]");
+  const li = el?.closest?.(rows);
   //: A word half typed in a row's field (a tag not yet entered) goes with it: the rebuilt field was empty (L-general-746).
   const typed = el.matches("input[type=text]") ? el.value : "";
   return li && { id: li.dataset.id, cls: [...el.classList].filter((t) => !t.startsWith("is-")).join("."), typed, name: el.ariaLabel };
 }
 
-function restoreNoteControl(held) {
+//: `rest` is where the keyboard goes when the control is gone: the row, or what the page beside the list names.
+function restoreNoteControl(held, row = () => noteRowFor(held.id), rest = null) {
   if (!held) return;
   restoreFocusTo(() => {
-    const li = noteRowFor(held.id);
+    const li = row();
     //: Else the row itself (Save changes closed its form), which a script may focus.
     if (li && !li.hasAttribute("tabindex")) li.tabIndex = -1;
     //: The one with the same name first: a file just attached brought a button of the same classes ahead of "More actions".
     const same = held.cls && li ? [...li.querySelectorAll(`.${held.cls}`)] : [];
     const control = same.find((el) => el.ariaLabel === held.name) || same[0];
     if (held.typed && control?.matches("input[type=text]") && !control.value) control.value = held.typed;
-    return control || li;
+    return control || rest || li;
   });
 }
 

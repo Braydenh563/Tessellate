@@ -284,7 +284,8 @@
   //: The offer is a row above the list, so it comes and goes only while the list is off screen (L-general-6362: a late
   //: `/tidy` answer pushed every row down under the pointer). True when it now waits for that.
   function waitsForList(list) {
-    if (!list.offsetParent || !list.querySelector(":scope > li[data-id]")) return false;
+    //: The class first: on another page, reading `offsetParent` laid that page out as it opened (160 ms in a 500 topic map).
+    if (list.closest(".hidden") || !list.offsetParent || !list.querySelector(":scope > li[data-id]")) return false;
     waitsForList.watch ||= new IntersectionObserver(([seen]) => {
       if (seen.isIntersecting) return;
       waitsForList.watch.disconnect();

@@ -139,7 +139,7 @@ const FIRST = [
   ["reminder-groups", "switchTab('reminders')", 0, true],
   ["tasks-list", "switchTab('notes'); setTimeout(() => document.querySelector('#tab-notes [data-section=\"tasks\"]').click(), 700)", 0, true],
   ["log-list", "openSettingsModal('logs')", 0, true],
-  ["chat-suggest", "switchTab('chat')", 0, true],
+  ["chat-suggest", "switchTab('chat')", 0, true, "now"], //: the new design offers its own starts, from the notes already read
   ["tool-list", "openSettingsModal('tools')", 0, true],
   ["privacy-switches", "openSettingsModal('privacy')", 0, true],
   ["backup-list", "openSettingsModal('data')", 0, true],
@@ -161,17 +161,24 @@ for (const width of [1440, 390]) test.describe(`at ${width}`, () => {
       await api(page, "/contacts", { method: "POST", body: JSON.stringify({ name: `Person ${i}` }) });
       await api(page, "/whiteboard/boards", { method: "POST", body: JSON.stringify({ name: `Board ${width} ${i}` }) });
     }
-    await page.addInitScript(() => ["skeleton-seen", "pageBoxes", "activeTab", "notesSection"].forEach((key) => localStorage.removeItem(key)));
+    await page.addInitScript(() => ["skeleton-seen", "pageBoxes", "activeTab", "notesSection", "design"].forEach((key) => localStorage.removeItem(key)));
     const home = page.url().split("#")[0];
     let holding = false;
     const waiting = [];
+    //: What stands first in the log hangs on how busy the machine was (past 200 lines, a button for the earlier ones):
+    //: twenty here, each as long as a usual one.
+    await page.route(/\/logs(\?|$)/, async (route) => {
+      const response = await route.fetch();
+      const usual = { logger: "tessellate.lag", level: "WARNING", trace: "", message: "[lag] request 4745.0ms on library: /whiteboard/boards/import" };
+      await route.fulfill({ response, json: (await response.json()).slice(-20).map((line) => ({ ...line, ...usual })) });
+    });
     await page.route("**/*", (route) => (holding && !ASSET.test(route.request().url()) && route.request().resourceType() !== "document" ? waiting.push(route) : route.fallback()));
     const faults = [];
-    for (const [id, press, only, within] of FIRST.filter(([id]) => ONLY.test(id))) {
+    for (const [id, press, only, within, design] of FIRST.filter(([id]) => ONLY.test(id))) {
       if (only && only !== width) continue;
       holding = false;
       await page.goto("about:blank");
-      await openApp(page, home);
+      await openApp(page, design ? home.replace(/\/?(?:\?.*)?$/, `/?design=${design}`) : home);
       await page.waitForTimeout(800);
       holding = true;
       await page.evaluate((code) => { setTimeout(() => (0, eval)(code), 0); }, press);
@@ -184,8 +191,15 @@ for (const width of [1440, 390]) test.describe(`at ${width}`, () => {
         return r && [el.classList.contains("skeleton"), r.x - from.x, r.y - from.y, r.width, r.height].map((n) => Math.round(n));
       }, [id, within]);
       await expect.poll(async () => (await first())?.[0], { message: `${id}: placeholders` }).toBe(1);
-      await page.waitForTimeout(2000); //: the tab's own arrival moves what is measured
-      const held = await first();
+      //: The tab's own arrival moves what is measured, so the last look in two seconds counts; a list whose first
+      //: read left before the hold (the log) may draw its rows within them, and a row is no placeholder.
+      let held = await first();
+      for (let look = 0; look < 10; look += 1) {
+        await page.waitForTimeout(200);
+        const now = await first();
+        if (now?.[0] !== 1) break;
+        held = now;
+      }
       holding = false;
       for (const route of waiting.splice(0)) route.fallback().catch(() => {});
       await expect.poll(async () => (await first())?.[0], { message: `${id}: rows` }).toBe(0);
@@ -238,7 +252,8 @@ test("a phone's Timeline table comes where its placeholders stood, recall row an
   });
   const home = page.url().split("#")[0];
   const open = async () => {
-    await page.evaluate(() => localStorage.removeItem("activeTab"));
+    //: The look before the new design: a phone's Timeline there opens as the table, in the new one as its list.
+    await page.evaluate(() => { localStorage.removeItem("activeTab"); localStorage.setItem("design", "now"); });
     await page.goto("about:blank");
     await openApp(page, home);
     await page.evaluate(() => { setTimeout(() => switchTab("timeline"), 0); });

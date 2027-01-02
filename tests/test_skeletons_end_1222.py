@@ -138,7 +138,8 @@ def test_a_block_to_the_foot_of_the_window_is_drawn_once():
     source = frontend_text("js/page-outline.js")
     guess = source[source.index("const ROW_SHAPES = {") : source.index("\n};\n", source.index("window.skeletonGuess = ")) + 4]
     script = (
-        "globalThis.window = globalThis; globalThis.innerWidth = 1440; globalThis.innerHeight = 900;\n" + guess
+        "globalThis.window = globalThis; globalThis.innerWidth = 1440; globalThis.innerHeight = 900;\n"
+        "globalThis.document = { documentElement: { dataset: {} } };\n" + guess
         + """
 const list = (id) => ({ id, firstChild: {}, clientWidth: 1000, getBoundingClientRect: () => ({ top: 100 }) });
 const tall = (id, n) => skeletonGuess(list(id), n).map((box) => box[3]);

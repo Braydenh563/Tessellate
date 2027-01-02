@@ -334,7 +334,11 @@ async function confirm(page) {
 //: is opened the way a person opens it: a press on its fold's head.
 async function openFoldOf(page, selector) {
   const head = page.locator(`details.settings-fold:not([open]):has(${selector}) > summary`);
-  if (await head.count()) await head.first().click();
+  // A page still arriving has no fold yet: looked for once, it was passed by and the field waited for in vain.
+  await expect(async () => {
+    if (await head.count()) await head.first().click({ timeout: 1000 });
+    await expect(page.locator(selector).first()).toBeVisible({ timeout: 500 });
+  }).toPass({ timeout: 20000 });
 }
 
 module.exports = { everyNote, editNote, docTitle, newDesign, openPart, openNoteSearch, holdFirstNotes, clickNoteBox, clickSettled, openFoldOf, reloadApp, noteRow, menuItem, confirm, makeZip, watchErrors, openApp, openTab, api, captureNote, waitFiled, noteExists };

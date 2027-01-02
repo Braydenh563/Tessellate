@@ -2532,7 +2532,7 @@
   font-size: var(--text-sm);
 }
 @media (min-width: 820px) {
-  :root[data-design="blend"] #tab-notes > .layout.layout:has(> .tab-main > #browse.is-cards:not(.hidden)) {
+  :root[data-design="blend"] #tab-notes > .layout.layout:has(> .tab-main > #browse.is-cards:not(.hidden, .page-staying)) {
     grid-template-columns: minmax(0, 1fr) !important;
   }
   :root[data-design="blend"] #tab-notes > .layout:has(> .tab-main > #browse.is-cards) > .blend-note {
@@ -2788,7 +2788,7 @@
     height: 100dvh;
     max-width: none;
   }
-  :root[data-design="blend"] #tab-notes > .layout:has(> .tab-main > #browse:not(.hidden)) {
+  :root[data-design="blend"] #tab-notes > .layout:has(> .tab-main > #browse:not(.hidden, .page-staying)) {
     grid-template-columns: 17.5rem minmax(0, 1fr) !important;
   }
   :root[data-design="blend"] #tab-notes > .layout:has(> .tab-main > #browse.hidden) > .blend-note {
@@ -2806,7 +2806,7 @@
     border-radius: 0;
     scrollbar-width: thin;
   }
-  :root[data-design="blend"] #tab-notes > .layout > .tab-main.tab-main:has(> #browse:not(.hidden)) {
+  :root[data-design="blend"] #tab-notes > .layout > .tab-main.tab-main:has(> #browse:not(.hidden, .page-staying)) {
     padding: 0;
     background: var(--rail-ground);
     scrollbar-width: none;
@@ -3395,110 +3395,63 @@
   border: 1px solid color-mix(in srgb, var(--ink) 50%, transparent);
   color: var(--ink);
 }
-/* The words a past note bears on, and the note itself, lit together. */
-:where(p)::highlight(blend-said),
-:where(li)::highlight(blend-said),
-:where(span)::highlight(blend-said),
-:where(a)::highlight(blend-said),
-:where(strong)::highlight(blend-said),
-:where(em)::highlight(blend-said),
-:where(b)::highlight(blend-said),
-:where(i)::highlight(blend-said),
-:where(u)::highlight(blend-said),
-:where(s)::highlight(blend-said),
-:where(del)::highlight(blend-said),
-:where(ins)::highlight(blend-said),
-:where(mark)::highlight(blend-said),
-:where(code)::highlight(blend-said),
-:where(pre)::highlight(blend-said),
-:where(h1)::highlight(blend-said),
-:where(h2)::highlight(blend-said),
-:where(h3)::highlight(blend-said),
-:where(h4)::highlight(blend-said),
-:where(h5)::highlight(blend-said),
-:where(h6)::highlight(blend-said),
-:where(blockquote)::highlight(blend-said),
-:where(td)::highlight(blend-said),
-:where(th)::highlight(blend-said),
-:where(div)::highlight(blend-said),
-:where(sup)::highlight(blend-said),
-:where(sub)::highlight(blend-said),
-:where(kbd)::highlight(blend-said),
-:where(small)::highlight(blend-said),
-:where(dt)::highlight(blend-said),
-:where(dd)::highlight(blend-said),
-:where(summary)::highlight(blend-said),
-:where(caption)::highlight(blend-said),
-:where(button)::highlight(blend-said),
-:where(label)::highlight(blend-said),
-:where(figcaption)::highlight(blend-said),
-:where(q)::highlight(blend-said),
-:where(abbr)::highlight(blend-said),
-:where(samp)::highlight(blend-said),
-:where(var)::highlight(blend-said),
-:where(cite)::highlight(blend-said),
-:where(dfn)::highlight(blend-said),
-:where(time)::highlight(blend-said),
-:where(font)::highlight(blend-said),
-:where(text)::highlight(blend-said),
-:where(section)::highlight(blend-said),
-:where(aside)::highlight(blend-said),
-:where(details)::highlight(blend-said),
-:where(figure)::highlight(blend-said),
-:where(tspan)::highlight(blend-said) {
+/* The words a past note bears on, and the note itself, lit together. Said of the page they stand in: a highlight rule
+   that matches every element is carried by every element, and a map of 500 topics took a third longer to open. */
+.blend-page .entry-content::highlight(blend-said),
+.blend-page .entry-content p::highlight(blend-said),
+.blend-page .entry-content li::highlight(blend-said),
+.blend-page .entry-content span::highlight(blend-said),
+.blend-page .entry-content a::highlight(blend-said),
+.blend-page .entry-content strong::highlight(blend-said),
+.blend-page .entry-content em::highlight(blend-said),
+.blend-page .entry-content b::highlight(blend-said),
+.blend-page .entry-content i::highlight(blend-said),
+.blend-page .entry-content del::highlight(blend-said),
+.blend-page .entry-content mark::highlight(blend-said),
+.blend-page .entry-content code::highlight(blend-said),
+.blend-page .entry-content pre::highlight(blend-said),
+.blend-page .entry-content h1::highlight(blend-said),
+.blend-page .entry-content h2::highlight(blend-said),
+.blend-page .entry-content h3::highlight(blend-said),
+.blend-page .entry-content h4::highlight(blend-said),
+.blend-page .entry-content h5::highlight(blend-said),
+.blend-page .entry-content h6::highlight(blend-said),
+.blend-page .entry-content blockquote::highlight(blend-said),
+.blend-page .entry-content td::highlight(blend-said),
+.blend-page .entry-content th::highlight(blend-said),
+.blend-page .entry-content sup::highlight(blend-said),
+.blend-page .entry-content sub::highlight(blend-said),
+.blend-page .entry-content summary::highlight(blend-said),
+.blend-page .entry-content div::highlight(blend-said) {
   text-decoration: underline 2px color-mix(in srgb, currentcolor 28%, transparent);
   text-underline-offset: 5px;
 }
-:where(p)::highlight(blend-lit),
-:where(li)::highlight(blend-lit),
-:where(span)::highlight(blend-lit),
-:where(a)::highlight(blend-lit),
-:where(strong)::highlight(blend-lit),
-:where(em)::highlight(blend-lit),
-:where(b)::highlight(blend-lit),
-:where(i)::highlight(blend-lit),
-:where(u)::highlight(blend-lit),
-:where(s)::highlight(blend-lit),
-:where(del)::highlight(blend-lit),
-:where(ins)::highlight(blend-lit),
-:where(mark)::highlight(blend-lit),
-:where(code)::highlight(blend-lit),
-:where(pre)::highlight(blend-lit),
-:where(h1)::highlight(blend-lit),
-:where(h2)::highlight(blend-lit),
-:where(h3)::highlight(blend-lit),
-:where(h4)::highlight(blend-lit),
-:where(h5)::highlight(blend-lit),
-:where(h6)::highlight(blend-lit),
-:where(blockquote)::highlight(blend-lit),
-:where(td)::highlight(blend-lit),
-:where(th)::highlight(blend-lit),
-:where(div)::highlight(blend-lit),
-:where(sup)::highlight(blend-lit),
-:where(sub)::highlight(blend-lit),
-:where(kbd)::highlight(blend-lit),
-:where(small)::highlight(blend-lit),
-:where(dt)::highlight(blend-lit),
-:where(dd)::highlight(blend-lit),
-:where(summary)::highlight(blend-lit),
-:where(caption)::highlight(blend-lit),
-:where(button)::highlight(blend-lit),
-:where(label)::highlight(blend-lit),
-:where(figcaption)::highlight(blend-lit),
-:where(q)::highlight(blend-lit),
-:where(abbr)::highlight(blend-lit),
-:where(samp)::highlight(blend-lit),
-:where(var)::highlight(blend-lit),
-:where(cite)::highlight(blend-lit),
-:where(dfn)::highlight(blend-lit),
-:where(time)::highlight(blend-lit),
-:where(font)::highlight(blend-lit),
-:where(text)::highlight(blend-lit),
-:where(section)::highlight(blend-lit),
-:where(aside)::highlight(blend-lit),
-:where(details)::highlight(blend-lit),
-:where(figure)::highlight(blend-lit),
-:where(tspan)::highlight(blend-lit) {
+.blend-page .entry-content::highlight(blend-lit),
+.blend-page .entry-content p::highlight(blend-lit),
+.blend-page .entry-content li::highlight(blend-lit),
+.blend-page .entry-content span::highlight(blend-lit),
+.blend-page .entry-content a::highlight(blend-lit),
+.blend-page .entry-content strong::highlight(blend-lit),
+.blend-page .entry-content em::highlight(blend-lit),
+.blend-page .entry-content b::highlight(blend-lit),
+.blend-page .entry-content i::highlight(blend-lit),
+.blend-page .entry-content del::highlight(blend-lit),
+.blend-page .entry-content mark::highlight(blend-lit),
+.blend-page .entry-content code::highlight(blend-lit),
+.blend-page .entry-content pre::highlight(blend-lit),
+.blend-page .entry-content h1::highlight(blend-lit),
+.blend-page .entry-content h2::highlight(blend-lit),
+.blend-page .entry-content h3::highlight(blend-lit),
+.blend-page .entry-content h4::highlight(blend-lit),
+.blend-page .entry-content h5::highlight(blend-lit),
+.blend-page .entry-content h6::highlight(blend-lit),
+.blend-page .entry-content blockquote::highlight(blend-lit),
+.blend-page .entry-content td::highlight(blend-lit),
+.blend-page .entry-content th::highlight(blend-lit),
+.blend-page .entry-content sup::highlight(blend-lit),
+.blend-page .entry-content sub::highlight(blend-lit),
+.blend-page .entry-content summary::highlight(blend-lit),
+.blend-page .entry-content div::highlight(blend-lit) {
   background-color: color-mix(in srgb, var(--accent) 32%, transparent);
 }
 :root[data-design="blend"] .blend-gloss.is-lit > q {
@@ -6420,14 +6373,14 @@
     bottom: 11rem;
     left: auto;
   }
-  :root[data-design="blend"] body[data-tab="notes"]:has(#ask:not(.hidden)) .scroll-top,
-  :root[data-design="blend"] body[data-tab="notes"]:has(#ask:not(.hidden)) #toast-box {
+  :root[data-design="blend"] body.shows-ask[data-tab="notes"] .scroll-top,
+  :root[data-design="blend"] body.shows-ask[data-tab="notes"] #toast-box {
     bottom: 6rem;
   }
 }
 @media (max-width: 599.98px) {
-  :root[data-design="blend"] body[data-tab="notes"]:has(#ask:not(.hidden)) .scroll-top:not(#glide),
-  :root[data-design="blend"] body[data-tab="notes"]:has(#ask:not(.hidden)) #toast-box:not(.is-yielding, .is-above, #glide) {
+  :root[data-design="blend"] body.shows-ask[data-tab="notes"] .scroll-top:not(#glide),
+  :root[data-design="blend"] body.shows-ask[data-tab="notes"] #toast-box:not(.is-yielding, .is-above, #glide) {
     bottom: calc(var(--status-bar-h) + var(--bottom-tabs-h) + 5rem + env(safe-area-inset-bottom, 0px));
   }
   :root[data-design="blend"] body[data-tab="chat"] #toast-box#toast-box:not(.is-yielding, .is-above, #glide) {
@@ -17471,4 +17424,11 @@
 /* A button of one icon may hold an empty place for its words: it takes no room, or the gap beside it moves the icon off the middle. */
 :root[data-design="blend"] .icon-only > span:empty {
   display: none;
+}
+
+/* A backup's date has a phone's line to itself: beside "Latest" it fitted at 7:29 and not at 12:10, so the row's height hung on the hour. */
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #backup-list > li > .entry-meta:first-child > strong {
+    flex-basis: 100%;
+  }
 }

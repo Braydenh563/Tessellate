@@ -73,7 +73,16 @@ pageArrives.stay = (from, ahead = false) => {
   from.classList.add("page-staying");
 };
 //: What stands beside a section being left (the Notes column) is held with it, and goes with it.
-pageArrives.beside = (from, el) => { for (const a of pageArrives.live) if (a.held && a.from === from) pageArrives.stay((a.also = el)); };
+pageArrives.beside = (from, el) => { for (const a of pageArrives.live) if (a.held && a.from === from) (a.also ||= new Set()).add(el), pageArrives.stay(el); };
+//: The page being left stands where it is. `data-beside` names what stands by it for good (the note beside the list):
+//: both read where they are, then both held.
+pageArrives.hold = ({ from }) => {
+  if (!from) return;
+  const by = from.dataset.beside, beside = by && document.getElementById(by);
+  if (beside) pageArrives.stay(beside, true);
+  pageArrives.stay(from);
+  if (beside) pageArrives.beside(from, beside);
+};
 //: The press reveals a page and the next task draws it: with the code and the data already in, both ran as one (a first
 //: Graph was 113ms of script in the press at 4x CPU). A window out of sight has no frames to wait for.
 pageArrives.seen = (a) => (a?.from && !document.hidden ? new Promise((go) => afterFrames(() => setTimeout(go), 1)) : null);
@@ -97,7 +106,7 @@ function pageArrives(to, from = null, { hold = PAGE_HOLD_MS, shown = null } = {}
   const parts = new Set([to]);
   const a = { to, from, held: true, shown, until: began + hold, owed: 1, lists: new Set(), works: [], last: [] };
   pageArrives.live.add(a);
-  if (a.from) pageArrives.stay(a.from);
+  pageArrives.hold(a);
   //: The caller hides it after this, in the same task; it goes when the new page comes (`leave`).
   a.keep = () => queueMicrotask(() => a.held && a.from?.classList.remove("hidden"));
   a.keep();
@@ -107,7 +116,7 @@ function pageArrives(to, from = null, { hold = PAGE_HOLD_MS, shown = null } = {}
     if (!a.held) return;
     a.held = false;
     a.from?.classList.replace("page-staying", "hidden");
-    a.also?.classList.remove("page-staying");
+    for (const el of a.also || []) el.classList.remove("page-staying");
     veil.classList.remove("page-arriving");
     a.shown?.();
     a.shown = null;

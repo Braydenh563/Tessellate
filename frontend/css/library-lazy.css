@@ -18186,7 +18186,7 @@ button.library-image-text:is(:hover, :focus-visible) {
 
 /* A chosen topic's strip stands where the tool bar is on a phone (L-mindmap-6401). */
 @media (max-width: 599.98px) {
-  #library-view-whiteboard:has(#wb-map-strip:not(.hidden)) #wb-tool-group {
+  #wb-canvas-view:has(> #wb-map-strip:not(.hidden)) #wb-tool-group {
     visibility: hidden;
   }
 }

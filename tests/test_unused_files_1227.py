@@ -59,7 +59,7 @@ def test_a_picture_in_a_sealed_chat_blocks_the_sweep(ai_client, session):
     [
         ("/contacts", {"name": "Ana", "description": "WORDS"}),
         ("/bookmarks", {"url": "https://kiln.example", "title": "Kiln", "note": "WORDS"}),
-        ("/reminders", {"text": "Fire it", "due_at": "2027-01-02T09:00:00", "description": "WORDS"}),
+        ("/reminders", {"text": "Fire it", "due_at": "2031-01-02T09:00:00", "description": "WORDS"}),
     ],
 )
 def test_a_picture_named_in_other_words_of_the_notebook_is_kept(ai_client, path, body):

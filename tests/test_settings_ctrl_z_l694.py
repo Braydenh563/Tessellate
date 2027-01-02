@@ -9,7 +9,8 @@ CONTROLS = with_pieces("settings-controls.js")
 
 
 def test_the_settings_dialog_is_not_a_pause_for_undo():
-    assert '.modal-overlay:not(#settings-modal):not(#ocr-workspace), dialog[open]' in WIRING
+    #: A phone's open note (`#sheet-note`) is no pause either: Ctrl+Z is for it too.
+    assert '.modal-overlay:not(#settings-modal):not(#ocr-workspace):not(#sheet-note), dialog[open]' in WIRING
 
 
 def test_a_focused_switch_or_slider_does_not_keep_the_chord():
