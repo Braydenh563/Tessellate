@@ -148,12 +148,14 @@ const FIRST = [
 
 for (const width of [1440, 390]) test.describe(`at ${width}`, () => {
   test.use({ viewport: { width, height: 900 }, hasTouch: width < 600, isMobile: width < 600 });
-  test("a first visit's placeholder is its row's box", async ({ page }) => {
+  test("a first visit's placeholder is its row's box", async ({ page }, info) => {
     test.setTimeout(300_000);
     await openApp(page);
-    //: Both widths write into one notebook at once: a year each, so a day of the Timeline holds one row.
+    //: Both widths write into one notebook at once, and a second try into the first one's: a year each, so a day of
+    //: the Timeline holds one row (a second try could not pass: its days held two).
+    const year = (width < 600 ? 2032 : 2031) + 2 * info.retry;
     for (let i = 1; i <= 3; i += 1) {
-      await api(page, "/reminders", { method: "POST", body: JSON.stringify({ text: `Due ${i}`, due_at: `${width < 600 ? 2032 : 2031}-02-0${i}T09:00:00` }) });
+      await api(page, "/reminders", { method: "POST", body: JSON.stringify({ text: `Due ${i}`, due_at: `${year}-02-0${i}T09:00:00` }) });
       await api(page, "/entries", { method: "POST", body: JSON.stringify({ content: `Jobs ${i}\n- [ ] one thing` }) });
       await api(page, "/goals", { method: "POST", body: JSON.stringify({ title: `Goal ${i}`, items: [{ text: "First step" }] }) });
       await api(page, "/documents", { method: "POST", body: JSON.stringify({ title: `Document ${i}`, content: "Some words here." }) });
@@ -166,11 +168,12 @@ for (const width of [1440, 390]) test.describe(`at ${width}`, () => {
     let holding = false;
     const waiting = [];
     //: What stands first in the log hangs on how busy the machine was (past 200 lines, a button for the earlier ones):
-    //: twenty here, each as long as a usual one.
+    //: twenty here, each as long as a usual one, and an hour old: the page's own lines come after them (Playwright's
+    //: "Service Worker registration blocked" is one line tall, and stood first when the page was opened before them).
     await page.route(/\/logs(\?|$)/, async (route) => {
       const response = await route.fetch();
       const usual = { logger: "tessellate.lag", level: "WARNING", trace: "", message: "[lag] request 4745.0ms on library: /whiteboard/boards/import" };
-      await route.fulfill({ response, json: (await response.json()).slice(-20).map((line) => ({ ...line, ...usual })) });
+      await route.fulfill({ response, json: (await response.json()).slice(-20).map((line) => ({ ...line, ...usual, time: new Date(Date.parse(line.time) - 3_600_000).toISOString() })) });
     });
     await page.route("**/*", (route) => (holding && !ASSET.test(route.request().url()) && route.request().resourceType() !== "document" ? waiting.push(route) : route.fallback()));
     const faults = [];
