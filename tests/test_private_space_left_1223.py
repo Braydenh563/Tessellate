@@ -92,6 +92,15 @@ await go(one, "home"); const outside = c.box.value; c.hide(); const plain = tab.
 await go(one, "shed"); say([kept, outside, plain, c.box.value])""") == [[False, True], "", 0, "osprey nest"]
 
 
+def test_words_half_typed_in_one_private_space_are_not_in_anothers_box(tmp_path):
+    """One lock holds every private space's drafts, and the next one's box was given them."""
+    assert _run(tmp_path, CHAT_PAGE + """
+const one = wire(page()); await rest(); one.ctx.spacesCache.push({ id: "barn", is_private: true }); const c = chat(one); await go(one, "shed");
+c.type("osprey nest"); await pause(); await go(one, "barn"); const barn = c.box.value;
+c.type("heron"); await pause(); await go(one, "shed"); const shed = c.box.value;
+await go(one, "barn"); say([barn, shed, c.box.value])""") == ["", "osprey nest", "heron"]
+
+
 def test_ordinary_chat_words_go_along_and_a_sent_or_private_chats_leave_nothing(tmp_path):
     assert _run(tmp_path, CHAT_PAGE + """
 const one = wire(page()); await rest(); const c = chat(one); c.type("milk"); await go(one, "shed"); await go(one, "home");

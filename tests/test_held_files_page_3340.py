@@ -32,7 +32,7 @@ function idb(broken) {
       const tx = {}; later(tx, "oncomplete");
       return Object.assign(tx, { objectStore: () => ({
         put: (row) => { disk.set(row.id, row); return {}; }, delete: (id) => { disk.delete(id); return {}; },
-        getAll: () => ({ result: [...disk.values()] }) }) });
+        getAll: (range) => ({ result: [...disk.values()].filter((row) => !range || (row.id >= range.lo && row.id <= range.hi)) }) }) });
     } };
     later(r, "onsuccess");
     return r;
@@ -46,7 +46,7 @@ function page({ key = "open", box = "", others = [] } = {}) {
   const ctx = {
     console, setTimeout, TypeError, crypto: globalThis.crypto, TextEncoder, TextDecoder, File, Blob, Uint8Array, atob, URL, FormData,
     Event: class { constructor(type) { this.type = type; } }, CustomEvent: class { constructor(type) { this.type = type; } },
-    MutationObserver: class { observe() {} }, indexedDB: idb(() => state.full),
+    MutationObserver: class { observe() {} }, IDBKeyRange: { bound: (lo, hi) => ({ lo, hi }) }, indexedDB: idb(() => state.full),
     navigator: { locks: { request: () => new Promise(() => {}), query: async () => ({ held: others.map((name) => ({ name })) }) } },
     prefs: { has: (k) => stored.has(k), get: (k, d) => stored.get(k) ?? d, set: (k, v) => stored.set(k, v), remove: (k) => stored.delete(k) },
     spacesCache: [], activeSpaceId: () => "home", captureStagedImages: [], captureStagedFiles: [], attachedImages: [], attachedDocuments: [],
@@ -207,7 +207,7 @@ say([text.includes("secret") || text.includes("the bytes"), back.images[0].file.
         ("quick-note-files.js", 'heldFilesKeep("quick", '),
         ("attach-accept.js", 'heldFilesKeep("uploads", '),
         ("documents-md-actions.js", 'heldFilesKeep("uploads", '),
-        ("whiteboard-instances.js", "heldFilesKeep.hold("),
+        ("whiteboard-instances.js", "heldFilesKeep.pack({ files: [kept.file] }"),
         ("palette.js", 'heldFilesKeep("agent", '),
         #: A lazy file: the page's own hand-back can be over before it loads, so it asks as well.
         ("palette.js", 'if (prefs.has("heldFilesWaiting")) ensureModule("heldFiles").then(agentFilesBack);'),

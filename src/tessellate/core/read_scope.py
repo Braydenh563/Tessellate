@@ -24,6 +24,14 @@ def scope(session: Session) -> tuple:
     return (str(session.get_bind().url), space or "all", tuple(sorted(hidden or ())), tuple(sorted(sealed or ())))
 
 
+def nowhere(session: Session, where) -> bool:  # noqa: ANN001  (one table's condition)
+    """True when a row this session did not find is not in a shut private space either. False with none shut: not asked."""
+    if not session.info.get("sealed_workspaces"):
+        return False
+    #: The connection's own: the space filter reads the ORM's statements only.
+    return session.connection().execute(select(1).where(where).limit(1)).first() is None
+
+
 def rescope(session: Session, scoped: tuple) -> None:
     """Read as the session `scoped` (a `scope`) came from did: for a worker that builds what a request asked for."""
     session.info.update(zip(_SCOPED_BY, (scoped[1], list(scoped[2]), list(scoped[3])), strict=True))

@@ -71,6 +71,8 @@ def _read_with(reader: Callable, session, turns: afterunlock.Turns) -> None:  # 
     try:
         reader(session, turns)
         session.rollback()  # each reading its own: one held for all of them kept the write-ahead log from being emptied
+    except jobs.JobStopped:
+        raise
     except Exception:  # noqa: BLE001  # the route itself still reads what it needs
         logger.warning("The read-ahead of %s did not finish; its first request reads instead.", reader.__module__, exc_info=True)
 

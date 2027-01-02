@@ -50,6 +50,13 @@
     all[place] = kept.private ? { id: kept.id, at: kept.at, by: kept.by, private: true, sealed: true } : kept;
     for (const [old] of Object.entries(all).sort((a, b) => b[1].at - a[1].at).slice(DOC_KEPT_MAX)) dropKeptDocEdit(all, old);
     prefs.setJSON(DOC_EDIT_KEPT, all);
+    //: Kept nowhere: leaving the page asks first (navigation.js).
+    if (kept.private) taken.then((held) => {
+      const now = docKeptDrafts();
+      if (held || now[place]?.at !== kept.at) return;
+      now[place].lost = true;
+      prefs.setJSON(DOC_EDIT_KEPT, now);
+    });
     return taken;
   }
 

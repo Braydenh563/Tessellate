@@ -75,6 +75,7 @@
     const { opts, question, sentAttachments, sentImages, sentDocuments, sentFiles, sentBoards, followupOf, sentPersona, bubble, timeline, toolEvents, effectiveUseTools, answerRaw, thinkingRaw, elapsedMs, resumeState, model } = t;
     return {
       question,
+      turn_key: t.key,
       answer: answerRaw || (t.askedQuestion ? `Asked: ${t.askedQuestion}` : ""),
       thinking: thinkingRaw || null,
       tools: toolEvents.length ? toolEvents : null,
@@ -173,7 +174,9 @@
     // The turn's bubbles, its live state and its place in the conversation: everything the stages after it share.
     open(p) {
       const { opts, question, input, status, answeringAgent, sentAttachments, sentImages, sentDocuments, sentFiles, sentMediaFiles, sentBoards, sentAttachmentCards } = p;
-      const t = { ...p };
+      //: `key` names this turn, so sent twice it is saved once (conversation_late.py); `space` is where it was asked.
+      const t = { ...p, key: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`, space: activeSpaceId() };
+      createNoteSafely.ready?.();
       // Regenerate re-runs the same question without adding a duplicate "you".
       //
       // `displayText` is what the *user* said when the message carries an
@@ -1494,6 +1497,7 @@
 
   // Delete one Q&A exchange: its assistant bubble AND the user bubble just
   // above it, from the screen, memory, and the saved conversation.
+  const letHeldGo = (bubble) => bubble.held?.drop();
   async function deleteChatTurn(assistantBubble) {
     if (chatQueue.busy()) return toast("Wait for the current answer to finish."); // don't edit a chat mid-stream
     //: A failed exchange is on screen and in no saved turn: it is not counted, and only the screen drops it.
@@ -1502,6 +1506,7 @@
     const index = bubbles.indexOf(assistantBubble);
     if (index === -1 && !unsaved) return;
     if (!(await confirmDialog("Delete this message?"))) return;
+    letHeldGo(assistantBubble); // one still waiting for the app is never sent
 
     let result = null;
     if (chatConv.id !== null && !unsaved) {

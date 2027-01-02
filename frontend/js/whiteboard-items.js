@@ -4,6 +4,8 @@
 
   function wbScheduleRender() {
     if (wbRenderQueued || renderWhiteboard.parts.phases.coming) return; // a board on its way draws itself, in steps
+    //: No board surface yet (changes held through a sign-in are read back on any page): opening it draws everything.
+    if (!wbInstances.layer("wb-html-layer")) return;
     wbRenderQueued = true;
     wbRenderFrame = requestAnimationFrame(() => {
       wbRenderFrame = 0;
@@ -54,6 +56,7 @@
     wbPushUndo(entry);
     try {
       await apiJson(`/whiteboard/sketches/${d.id}`, { method: "DELETE" });
+      wbInstances.outbox.forget("sketch", [d.id]);
       wbState.sketches = wbState.sketches.filter((s) => s.id !== d.id);
       wbForgetLinks(links);
       await wbFmtState.linkEdge?.afterDelete(edgeEnds);
@@ -75,6 +78,7 @@
     wbPushUndo(entry);
     try {
       await apiJson(`/whiteboard/nodes/${d.id}`, { method: "DELETE" });
+      wbInstances.outbox.forget("node", [d.id]);
       wbState.nodes = wbState.nodes.filter((n) => n.id !== d.id);
       wbForgetLinks(links);
       wbScheduleRender();
@@ -121,6 +125,7 @@
           ? res.deleted.map((row) => row.id)
           : [d.id]
       );
+      wbInstances.outbox.forget("object", [...gone]);
       wbState.objects = wbState.objects.filter((o) => !gone.has(o.id));
       wbScheduleRender();
     } catch (e) {
@@ -175,6 +180,7 @@
     const nodes = new Set(res.nodes || []);
     const sketches = new Set([...(res.sketches || []), ...(res.links || []).map((link) => link.id)]);
     const objects = new Set((res.deleted || []).map((row) => row.id));
+    for (const [kind, ids] of Object.entries({ node: nodes, sketch: sketches, object: objects })) wbInstances.outbox.forget(kind, [...ids]);
     wbState.nodes = wbState.nodes.filter((n) => !nodes.has(n.id));
     wbState.sketches = wbState.sketches.filter((s) => !sketches.has(s.id));
     wbState.objects = (wbState.objects || []).filter((o) => !objects.has(o.id));
@@ -524,8 +530,9 @@
 
   //: `boardId` is read when the save starts: a caller that awaited first (wbSaveMany) passes the one it began on.
   async function wbSaveNode(node, boardId = window.currentBoardId ?? null) {
-    if (wbInstances.outbox.pending(node)) return; // its create, still waiting, carries this (L-whiteboard-109)
+    if (wbInstances.outbox.waiting(node)) return; // its create, still waiting, carries this (L-whiteboard-109)
     delete node._unsaved;
+    const space = window.activeSpaceId?.(); // as the request leaves (L-general-6552)
     try {
       const saved = await apiJson(`/whiteboard/nodes/${node.id}`, {
         method: "PUT",
@@ -542,7 +549,7 @@
       });
       Object.assign(node, saved);
     } catch (err) {
-      if (wbInstances.outbox.hold(err, "node", node)) return; // offline: kept, sent when the server is back (L-whiteboard-109)
+      if (wbInstances.outbox.hold(err, "node", node, space)) return; // offline: kept, sent when the server is back (L-whiteboard-109)
       recordBrowserLog("WARN", [`[Whiteboard] card ${node.id} is stale: reloading the board`]);
       await fetchWhiteboardState();
       wbScheduleRender();
@@ -554,7 +561,7 @@
     //: A topic still on its way to the server (`wbMapAddChild`'s optimistic
     //: add) is saved once it has its real id.
     if (d._creating) return d._creating.then((ok) => (ok ? wbSaveObject(d) : undefined));
-    if (d._undoing || wbInstances.outbox.pending(d)) return; // a pending one's create carries this (L-whiteboard-109)
+    if (d._undoing || wbInstances.outbox.waiting(d)) return; // a pending one's create carries this (L-whiteboard-109)
     delete d._unsaved;
     const body = {
       kind: d.kind, data: d.data, board_id: d.board_id,
@@ -562,9 +569,9 @@
       rotation: d.rotation ?? null,
       group_id: d.group_id ?? null,
     };
-    const sentText = JSON.stringify(body.data);
+    const sentText = JSON.stringify(body.data), space = window.activeSpaceId?.();
     try {
-      wbInstances.outbox.check(body); // a picture still on this tab: held with it (L-whiteboard-118)
+      wbInstances.outbox.check(body); // a picture not sent yet: held with it (L-whiteboard-118)
       const saved = await apiJson(`/whiteboard/objects/${d.id}`, {
         method: "PUT",
         body: JSON.stringify(body),
@@ -580,7 +587,7 @@
       if (now.data !== body.data) d.data = now.data;
       wbSentData().set(d, sentText);
     } catch (err) {
-      if (wbInstances.outbox.hold(err, "object", d)) return; // offline: kept, sent when the server is back (L-whiteboard-109)
+      if (wbInstances.outbox.hold(err, "object", d, space)) return; // offline: kept, sent when the server is back (L-whiteboard-109)
       // Same recoverable-stale-client shape every other whiteboard write here
       // already follows: a 404 means this object (or its board) is gone.
       recordBrowserLog("WARN", [`[Whiteboard] object ${d.id} is stale: reloading the board`]);
@@ -649,6 +656,7 @@
         body.places.push(row);
       } else body[WB_KIND_INFO[kind].list].push(row);
     }
+    const space = window.activeSpaceId?.();
     try {
       wbInstances.outbox.check(body);
       await apiJson("/whiteboard/items/save-many", { method: "PUT", body: JSON.stringify(body) });
@@ -657,7 +665,7 @@
       return true;
     } catch (err) {
       //: Offline: each kept and sent when the server is back (L-whiteboard-109).
-      if (err instanceof TypeError) return slice.every(({ kind, item }) => wbInstances.outbox.hold(err, kind, item));
+      if (api.later(err)) return slice.every(({ kind, item }) => wbInstances.outbox.hold(err, kind, item, space));
       recordBrowserLog("WARN", ["[Whiteboard] a selection is stale: reloading the board"]);
       //: A board not live is read again by itself, not in the live one's place (L-whiteboard-65).
       if (wbInstances.active !== inst) {

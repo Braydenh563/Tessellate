@@ -31,6 +31,7 @@ from typing import Protocol, runtime_checkable
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core import read_scope
 from tessellate.core.database import Attachment, Bookmark, Contact, Document, Entry, Goal, Recording, Reminder
 from tessellate.repo import Conflict, NotFound
 
@@ -64,12 +65,16 @@ class _Adapter:
     kind = ""
     noun = ""
 
+    def nowhere(self, session: Session, row_id: int) -> bool:
+        """Whether a missing row is known not to be in a shut private space."""
+        return False
+
     def writable(self, session: Session, row_id: int):  # noqa: ANN201
         """The row, or `NotFound` (404) if there is none, or `Conflict` (409)
         if it is in the bin."""
         row = self.find_any(session, row_id)
         if row is None:
-            raise NotFound(f"That {self.noun} could not be found.")
+            raise NotFound(f"That {self.noun} could not be found.", nowhere=self.nowhere(session, row_id))
         if self.is_binned(session, row):
             raise Conflict(BINNED.format(noun=self.noun))
         return row
@@ -77,6 +82,9 @@ class _Adapter:
 
 class _Notes(_Adapter):
     kind = noun = "note"
+
+    def nowhere(self, session: Session, row_id: int) -> bool:
+        return read_scope.nowhere(session, Entry.__table__.c.id == row_id)
 
     def find_any(self, session: Session, row_id: int) -> Entry | None:
         return session.get(Entry, row_id)

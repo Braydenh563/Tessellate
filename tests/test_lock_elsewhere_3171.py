@@ -172,7 +172,11 @@ const store = new Map(), tab = {{}}, tabStorage = tab, puts = [], toasts = [];
 let server = null, serverHeld = {{}}, opens = true, keyed = {json.dumps(key)};
 const window = globalThis;
 globalThis.Event ||= class {{}}; globalThis.CustomEvent ||= class {{}};
-const document = {{ activeElement: null, getElementById: (id) => page[id] || null, dispatchEvent() {{}} }};
+const spacesCache = [{{ id: "shed", is_private: true }}, {{ id: "barn", is_private: true }}], heard = {{}};
+let inside = "shed"; // which private space is open, when the lock of the space open now is theirs
+const activeSpaceId = () => (scope === "space" ? inside : "default");
+const document = {{ activeElement: null, getElementById: (id) => page[id] || null, dispatchEvent() {{}},
+  addEventListener: (name, work) => (heard[name] = work) }};
 const $ = (id) => page[id] || null;
 for (const [name, value] of Object.entries({{ getItem: (k) => tab[k] ?? null, setItem: (k, v) => (tab[k] = v), removeItem: (k) => delete tab[k] }})) {{
   Object.defineProperty(tab, name, {{ value, writable: true }}); // as in a browser, not among its keys
@@ -413,9 +417,12 @@ await typedWords("leave");
 scope = "vault"; shutNow.space = true; await typedWords("restore");
 page["entry-content"].value = "merlin"; await typedWords("leave");
 out.sealed = sealedNow(); await typedWords("restore"); out.first = [page["entry-content"].value, page["chat-input"].value];
-delete shutNow.space; await typedWords("restore");
+delete shutNow.space; await typedWords("restore"); out.open = page["chat-input"].value;
+scope = "space"; await typedWords("restore");
 """)
-    assert got["sealed"] == [["space", {"chat-input": "kestrel in private"}], ["vault", {"entry-content": "merlin"}]]
+    #: Open is not enough (the security read of 2026-12-27): they come back in a private space alone.
+    assert got["open"] == ""
+    assert got["sealed"] == [["space", {"chat-input": "kestrel in private", "@in": "shed"}], ["vault", {"entry-content": "merlin"}]]
     assert got["first"] == ["merlin", ""] and got["page"]["chat-input"] == "kestrel in private" and got["tab"] == []
 
 
@@ -425,7 +432,33 @@ scope = "space"; page["entry-content"].value = "kestrel in private"; page["chat-
 await typedWords("leave");
 scope = "vault"; page["entry-content"].value = "merlin"; await typedWords("restore"); out.sealed = sealedNow();
 """)
-    assert got["sealed"] == [["space", {"entry-content": "kestrel in private"}]]
+    #: All of it: "back at once" came back to an ordinary space's chat box until the security read of 2026-12-27.
+    assert got["sealed"] == [["space", {"entry-content": "kestrel in private", "chat-input": "back at once", "@in": "shed"}]]
+    assert got["page"]["chat-input"] == ""
+
+
+def test_a_private_reminders_edit_waits_sealed_for_its_form_and_is_never_stored():
+    """It goes to the form in memory (reminder-edit.js); before that file is in, it stays sealed and nothing asks about it."""
+    got = _tab("""
+typedWords("away", { "@shut-edits": '{"4":{"now":["kestrel"]}}', "@in": "shed" });
+scope = "space"; inside = "barn"; await typedWords("restore"); out.barn = sealedNow().length;
+inside = "shed"; await typedWords("restore"); out.early = sealedNow().length; out.said = toasts.length;
+api.shutEdits = {}; await typedWords("restore"); out.edits = api.shutEdits;
+""")
+    assert [got["barn"], got["early"], got["said"]] == [1, 1, 0]
+    assert got["edits"] == {"4": {"now": ["kestrel"]}} and got["kept"] == {}
+
+
+def test_a_desk_that_could_not_be_sealed_keeps_the_servers_copy():
+    """Leaving a private space with no key: the desk's draft is in this window's memory alone, so the server's stays."""
+    source = (JS / "vault-unlock.js").read_text(encoding="utf-8")
+    assert "if (sealed && words[\"@desk\"]" in source
+    got = _tab("""
+keyed = false; window.heldFilesKeep.seal = async () => null; scope = "space";
+await typedWords("away", { "chat-input": "kestrel" }); out.none = sealedNow().length;
+keyed = true; await typedWords("restore"); out.back = page["chat-input"].value;
+""")
+    assert got["none"] == 0 and got["back"] == "kestrel"
 
 
 def test_a_private_edit_the_server_would_not_take_stays_sealed():
@@ -516,8 +549,9 @@ startApp(); console.log(JSON.stringify(lockNow));
 
 
 def test_a_private_edit_goes_into_the_seal_once_the_session_is_gone():
-    hold = _cut((JS / "note-edit-kept.js").read_text(encoding="utf-8"), "  async function holdDraft(key, text) {", "\n  }\n")
+    hold = _cut((JS / "note-edit-kept.js").read_text(encoding="utf-8"), "  async function holdDraft(key, text", "  //: The held draft: ")
     got = _node(f"""
+const document = {{ addEventListener() {{}} }}, window = document, prefs = {{ has: () => false }}, spacesCache = [], allEntries = [], activeSpaceId = () => "all";
 const sent = [], SPACE_ALL = "all", api = async (path) => {{ sent.push(path); return {{ ok: true, json: () => ({{}}) }}; }};
 {hold}
 (async () => {{
@@ -544,9 +578,10 @@ console.log(JSON.stringify(asked));
 
 @pytest.mark.parametrize("where", ["sealed-typed", "sealedKept", ""])
 def test_a_page_that_opened_with_no_password_asks_for_the_sealed_words(where):
-    """Another tab was unlocked first; and again when the private spaces open."""
+    """Another tab was unlocked first. When the private spaces open the server is asked whatever is here: words a Lock
+    pressed in one sealed there were never asked for again (the read of 2026-12-27)."""
     source = (JS / "kept-words.js").read_text(encoding="utf-8")
-    asks = _cut(source, "  const typedBack = ", 'document.addEventListener("private-spaces-open", typedBack);')
+    asks = source[source.index("  const typedBack = ") : source.rindex("})();")]
     got = _node(f"""
 const heard = {{}}, asked = [], where = {json.dumps(where)}, locked = () => false;
 const document = {{ addEventListener: (name, work) => (heard[name] = work) }}, prefs = {{ has: (key) => key === where }};
@@ -556,7 +591,31 @@ Object.defineProperty(globalThis, "sessionStorage", {{ configurable: true, value
 heard["private-spaces-open"]();
 console.log(JSON.stringify(asked));
 """)
-    assert got == (["restore", "restore"] if where else [])
+    assert got == (["restore", "restore"] if where else ["restore"])
+
+
+@pytest.mark.parametrize("left", ["leave", "keep", "spaceleave"])
+def test_words_typed_in_one_private_space_are_not_put_in_anothers_box(left):
+    """Both are under one lock, and the box of the second was filled with the first's words."""
+    go = f'await typedWords("{left}");' if left != "spaceleave" else 'heard.spaceleave(); await new Promise((done) => setTimeout(done, 20));'
+    got = _tab(f"""
+page.question = box("question"); scope = "space"; page.question.value = "kestrel in the shed";
+{go}
+if (server) server["@space"] = "1";
+inside = "barn"; await typedWords("restore"); out.barn = page.question.value; out.said = toasts.length;
+menu.length = 0; await typedWords("open"); out.listed = menu.some((row) => row.label.includes("kestrel"));
+inside = "shed"; await typedWords("restore");
+""")
+    assert (got["barn"], got["said"], got["listed"]) == ("", 0, False)
+    assert got["page"]["question"] == "kestrel in the shed"
+
+
+def test_words_of_a_private_space_that_is_gone_come_back_in_another():
+    got = _tab("""
+page.question = box("question"); scope = "space"; page.question.value = "kestrel in the shed"; await typedWords("leave");
+spacesCache.shift(); inside = "barn"; await typedWords("restore");
+""")
+    assert got["page"]["question"] == "kestrel in the shed"
 
 
 def test_two_tabs_document_copies_are_joined_newest_first():

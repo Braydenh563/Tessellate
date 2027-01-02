@@ -1116,7 +1116,7 @@
       if (!file || !file.type?.startsWith("image/")) return;
       if (file.size > prefs.limits.upload_mb * 1024 * 1024) return toast(`That picture is over ${prefs.limits.upload_mb} MB. Pick a smaller one.`);
       try {
-        const url = await wbInstances.outbox.upload(file); // offline: kept on this tab, sent with the save (L-whiteboard-118)
+        const url = await wbInstances.outbox.upload(file); // offline: kept on this device, sent with the save (L-whiteboard-118)
         await wbFmtApply("replace", () => ({ url }), "Picture replaced.");
       } catch (err) {
         toast(err?.message || "The picture could not be uploaded.");

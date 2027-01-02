@@ -26,11 +26,16 @@ api.ndjson = async (response, onEvent, { idleMs = 0, idleMessage = "The answer s
     }
     return onEvent(event);
   };
+  //: The app gone in the middle: "network error" is the browser's own wording. Still a `TypeError`, which is how a caller knows it.
+  const read = () => reader.read().catch((err) => {
+    if (err instanceof TypeError) err.message = "The app stopped answering before this was finished. Try again.";
+    throw err;
+  });
   const next = () => {
-    if (!idleMs) return reader.read();
+    if (!idleMs) return read();
     let timer;
     const idle = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("stream_idle_timeout")), idleMs); });
-    return Promise.race([reader.read(), idle]).catch((err) => {
+    return Promise.race([read(), idle]).catch((err) => {
       if (err.message !== "stream_idle_timeout") throw err;
       reader.cancel().catch(() => {});
       throw new Error(idleMessage);

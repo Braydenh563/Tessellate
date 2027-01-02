@@ -377,6 +377,14 @@ function afterFrames(fn, count = 2) {
   requestAnimationFrame(() => (count > 1 ? afterFrames(fn, count - 1) : fn()));
 }
 
+//: What a write that could not land now waits for, or "" when it was refused and belongs with the person: the app is
+//: gone, or it answers that its folder takes no write yet (503: busy, unplugged; 507: full). Its words are then held on
+//: this device and sent again. "as soon as" and "until" both read on into it.
+function heldUntil(error) {
+  if (error instanceof TypeError) return "the app answers";
+  return { 503: "the notebook can be written to", 507: "this disk has room" }[error?.status] || "";
+}
+
 //: **The one search-box pause** (L-general-512): `fn` runs once the box has been still for `SEARCH_PAUSE_MS`; `.cancel()` drops
 //: it and `.waiting()` says one is due. 25 characters typed at 200 ms a key sent 25 requests a box under the old 40 to 180 ms pauses.
 const SEARCH_PAUSE_MS = 300;

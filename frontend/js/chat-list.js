@@ -524,7 +524,7 @@ async function openConversation(id, turn = null) {
   // back/forward. Recorded here rather than at each of this function's
   // call sites (the sidebar, the Library) so neither has to remember to.
   recordTabVisit("chat", `conv:${full.id}`, full.title || "");
-  chatConv = { id: full.id, turns: [] };
+  chatConv = { id: full.id, turns: [], space: full.workspace_id };
   loadConversationList.current();
   //: The thread still being answered is the same object its turn holds, so the turn knows it is on screen again.
   if (live) chatConv = live.conv;
@@ -629,7 +629,7 @@ onSurface("chat", () => {
   });
   document.addEventListener("spaceleave", () => seal(box.value)); // the waiting ones stay with their chat
   document.addEventListener("spacechange", ({ detail }) => {
-    if (shut && isPrivate(detail.from) && !isPrivate(detail.id)) put("");
+    if (shut && isPrivate(detail.from) && detail.from !== detail.id) put("");
   });
   document.addEventListener("words-back", (event) => {
     if (event.detail.key !== key || box.value === event.detail.text) return;

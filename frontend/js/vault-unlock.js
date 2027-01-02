@@ -72,6 +72,7 @@
   const TAB_KEEPS = ["design-new", 
     "locked-by-hand", "mm-session-started", "screensaver-now", "aiOfflineDismissed", "embeddingToastShown",
     "shelvesOfferDismissed", "update-ask-hidden", "doc-focus", "doc-focus-tools", "doc-focus-sidebar", "sealed-typed",
+    "wb-outbox", // sealed board changes of a page from before (whiteboard-instances.js `fromTab`)
     "chat-open", // the open chat's number, never a private one's
     "meeting-tab", // a random mark, by which this tab finds its own unsent meeting again
   ];
@@ -92,7 +93,11 @@
   const fieldsOf = (ids) => ids.map((id) => document.getElementById(id)).filter((el) => el && el.value);
   const typedFields = () => fieldsOf(TYPED_IDS);
   //: What only goes along with words, and is none itself: where the desk's came from, and that the Capture box was private.
-  const BESIDE = ["@desk-from", "@shut"];
+  //: `@space`: the server's word that a lock in a private space sealed them (routes_kept_words.py).
+  //: `@in`: the private space they were typed in, which is the only one they come back in.
+  const BESIDE = ["@desk-from", "@shut", "@space", "@in"];
+  const SHUT_EDITS = "@shut-edits"; // the edits of a private space's reminders: they come back by themselves
+  const asksFor = (id) => id !== SHUT_EDITS && !BESIDE.includes(id);
   function fieldWords(found) {
     const fields = Object.fromEntries(found.map((el) => [el.id, el.value]));
     //: The desk's words came from a private note: that goes into the seal with them, never into the browser.
@@ -158,7 +163,9 @@
     for (const key of kept) fields[`@${key}`] = prefs.get(key, "");
     const held = sealedTabKeys();
     for (const key of held) fields[`@${key}`] = tabStore((store) => store.getItem(key));
-    if (!found.length && !kept.length && !held.length) return true;
+    const boards = (await window.wbInstances?.outbox.settled()) ?? true; // a board change in this window alone: no fresh page
+    if (!found.length && !kept.length && !held.length) return boards;
+    if (inPrivate()) fields["@in"] = activeSpaceId();
     const seal = () => apiJson("/kept-words", { method: "PUT", body: JSON.stringify({ fields, add: true }), silent: true, ownsAuthErrors: true });
     try {
       await seal();
@@ -180,7 +187,7 @@
     for (const el of [...found, ...fieldsOf(SEARCH_ONLY_IDS)]) el.value = "";
     for (const key of kept) prefs.remove(key);
     if (typeof noteFormDraft !== "undefined") noteFormDraft = null;
-    return true;
+    return boards;
   }
 
   // --- a tab whose session went away under it (L-general-3171) ---------------------
@@ -192,7 +199,7 @@
   //
   // **What can be kept:** every box in `TYPED_IDS`, the kept copies in `KEPT_TEXT_KEYS`, the tray, an open private
   // note's or document's edit, and the one box being typed in that no list names (`@loose`, put in the Capture box).
-  // **What cannot:** an answer still coming in chat, a private chat, and an object moved on a board in the last
+  // **What cannot:** an answer still coming in chat, a private chat, and a picture put on a board in the last
   // moment (no server to take them, and none of it is typed words). **With no key** (an address that is not a secure
   // one, a tab open for under three seconds, a file only this window has) nothing can be sealed: the words stay in
   // this window's memory, out of every box, the page is not loaded afresh, and the lock screen says not to close it.
@@ -203,6 +210,7 @@
   const HERE = "sealed-typed"; // this tab's
   const SHARED = "sealedKept"; // every tab's
   const MAPS = ["doc-edit-drafts", "diagram-drafts", "reminder-edits"]; // one copy per document, diagram or reminder: joined, never one set for the other
+  let aways = null; // words given to seal from other files: a lock and a restore wait for them
   let waiting = []; // `[{ at, sealed, words }]` not back yet; one with no `at` could not be sealed and is here alone
 
   const sealsAt = (at) => [].concat(JSON.parse((at === HERE ? tabStore((s) => s.getItem(HERE)) : prefs.get(SHARED, "")) || "[]"));
@@ -224,6 +232,7 @@
 
   //: Words that wait in memory alone, sealed as soon as there is a key, under the lock of the space they were typed in.
   async function sealMemory(seal) {
+    await aways;
     for (const set of waiting) {
       if (set.at) continue;
       set.sealed = await stow(set.words, HERE, seal || window.heldFilesKeep?.sealer?.(set.scope));
@@ -261,6 +270,67 @@
   let leaving = null; // the sealing under way: an unlock in the middle of it waits, or it would find no seal to open
   const leaveTyped = () => (leaving = sealTyped());
 
+  // --- what is typed in a private space stays there ----------------------------------
+  //
+  // A question or a draft typed in one stood in the same box of the next space, and a lock there sealed it with that
+  // space's words and gave it back to it (the security read of 2026-12-27). On the way out, and when the private spaces
+  // shut, each box typed in since the space was entered is sealed under their own lock and emptied. It is given back in a
+  // private space alone. What was brought in from an ordinary space, and not typed on, stays in its box.
+  const inPrivate = () => Boolean(spacesCache.find((space) => space.id === activeSpaceId())?.is_private);
+  //: Whether a set may come back, or be shown, in the space open now.
+  //: One lock is every private space's, so the words say which is theirs; of one that is gone, any of the others.
+  function mayShow({ sealed, scope, words = {} }) {
+    if (!inPrivate()) return (sealed?.scope || scope) !== "space" && !words["@space"];
+    const theirs = words["@in"];
+    return !theirs || theirs === activeSpaceId() || !spacesCache.some((space) => space.id === theirs && space.is_private);
+  }
+  //: These keep their own words by space: the note boxes and the chat's (kept-words.js, chat-list.js).
+  const BY_SPACE = ["entry-content", "entry-title", "entry-tags", "quick-note-text", "chat-input"];
+  const DESK = ["draft-thoughts", "draft-text", "draft-tags"]; // one draft with its sources and versions
+  const desk = () => (document.getElementById("draft-text") ? JSON.stringify(saveDraftLocally(1)) : "");
+  const deskSays = (text) => wordsIn(text || "{}").length > 0 || /"(sources|versions)":\[\{/.test(text);
+  const typedHere = () => [...typedFields(), ...fieldsOf(SEARCH_ONLY_IDS)].filter((el) => !BY_SPACE.includes(el.id) && !DESK.includes(el.id));
+  let brought = { desk: "", boxes: {} };
+  const bring = () => (brought = { desk: desk(), boxes: Object.fromEntries(typedHere().map((el) => [el.id, el.value])) });
+
+  async function leaveSpace() {
+    const from = activeSpaceId();
+    const found = typedHere().filter((el) => el.value !== brought.boxes[el.id]);
+    const words = Object.fromEntries(found.filter((el) => TYPED_IDS.includes(el.id)).map((el) => [el.id, el.value]));
+    const drafted = desk();
+    if (drafted !== brought.desk && deskSays(drafted)) words["@desk"] = drafted;
+    locks += 1; // words on their way back into these boxes stop there
+    for (const el of found) {
+      el.value = "";
+      el.dispatchEvent(new Event("input", { bubbles: true })); // a list filtered by it is whole again
+    }
+    if (words["@desk"]) setDesk();
+    bring();
+    if (!Object.keys(words).length) return;
+    words["@in"] = from;
+    const sealed = await keepAway(words);
+    if (sealed && words["@desk"] && !deskSays(desk())) saveDraftLocally(); // the copy the server held of it goes
+  }
+  //: Sealed for the private spaces; with no key they are in this window's memory, out of every box, until there is one.
+  async function keepAway(words) {
+    const keep = window.heldFilesKeep;
+    const seal = keep?.sealer?.("space") || (keep && ((text) => keep.seal(text, "space")));
+    if (await stow(words, SHARED, seal)) return true;
+    waiting.push({ words, scope: "space" });
+    toast("What you typed in a private space could not be kept on this device. It is in this window only: keep it open.");
+    return false;
+  }
+  //: Only now and then is there anything to do, and `leaving` holds an unlock's restore back until it is sealed.
+  const leaveIfPrivate = () => inPrivate() && (leaving = Promise.allSettled([leaving, leaveSpace()]));
+  document.addEventListener("spaceleave", leaveIfPrivate);
+  document.addEventListener("private-spaces-closed", leaveIfPrivate, true); // first: the key goes at this too (held-files.js)
+  document.addEventListener("spacechange", () => {
+    if (inPrivate()) bring();
+    const cut = restoring; // what it asked for in the last space is refused (`api.epoch`): asked again
+    if (cut) (locks += 1), (restoring = null);
+    if (cut || waiting.length || sealsAt(HERE).length || sealsAt(SHARED).length) restoreTypedWords();
+  });
+
   //: Called before the cover is up, and done with the page's boxes by the time it first waits: the cover empties them.
   async function sealTyped() {
     locks += 1;
@@ -284,22 +354,25 @@
     //: The words are in one of the two stores or in memory before their readable copy goes. One that will not fit
     //: waits in memory like one that cannot be sealed. Of what waited already, the sealed is let go here.
     waiting = waiting.filter((set) => !set.at);
-    for (const [at, words] of [[HERE, fields], [SHARED, shared]]) {
-      if (Object.keys(words).length && !(await stow(words, at, seal))) waiting.push({ words, scope });
+    const from = inPrivate() && { "@in": activeSpaceId() };
+    for (const [at, words] of [[HERE, fields], [SHARED, shared]].filter(([, words]) => Object.keys(words).length)) {
+      if (!(await stow(Object.assign(words, from), at, seal))) waiting.push({ words, scope });
     }
-    for (const key of Object.keys(shared)) if (!key.startsWith("@held:")) prefs.remove(key.slice(1));
-    return (await sealMemory()) && !window.heldFilesKeep?.onlyHere?.();
+    for (const key of KEPT_TEXT_KEYS) if (shared[`@${key}`]) prefs.remove(key);
+    return (await sealMemory()) && !window.heldFilesKeep?.onlyHere?.() && ((await window.wbInstances?.outbox.settled()) ?? true);
   }
 
   //: What this browser sealed itself, opened, and still where it was. One whose lock is still shut (a private space's) stays.
   //: `late`: some did not open because there is no key yet, not because it is another lock's.
   async function takeSealed() {
     api.heldAway = null;
-    const sets = waiting.filter((set) => !set.at);
+    const sets = waiting.filter((set) => !set.at && mayShow(set));
     if (sealsAt(HERE).length || sealsAt(SHARED).length) await ensureModule("heldFiles");
     for (const at of [HERE, SHARED]) {
       for (const sealed of sealsAt(at)) {
+        if (!mayShow({ sealed })) continue; // a private space's, for when one is open
         const words = JSON.parse((await window.heldFilesKeep?.unseal?.(sealed).catch(() => null)) || "null");
+        if (words && !mayShow({ sealed, words })) continue; // another private space's
         if (words) sets.push({ at, sealed, words });
         else if (sealed.scope !== "space" && !window.heldFilesKeep?.sealer?.("vault")) sets.late = true;
       }
@@ -344,7 +417,7 @@
   function restoreTypedWords() {
     if (restoring?.at === locks) return restoring.done;
     const mine = { at: locks };
-    mine.done = Promise.allSettled([leaving, restoring?.done]).then(() => bringBack(mine.at)).finally(() => {
+    mine.done = Promise.allSettled([leaving, aways, restoring?.done]).then(() => bringBack(mine.at)).finally(() => {
       if (restoring === mine) restoring = null;
     });
     return (restoring = mine).done;
@@ -379,11 +452,11 @@
     }
     const theirs = [kept?.fields, ...(kept?.more || [])].filter((words) => words && Object.keys(words).length);
     const left = [];
-    for (const words of theirs) left.push(await one(words));
+    for (const words of theirs) left.push(mayShow({ words }) ? await one(words) : words);
     if (turn !== locks) return; // the server has them all still
     if (theirs.length) sets.push(...(await takeServers(left.filter((words) => Object.keys(words).length))));
     if (turn !== locks) return;
-    waiting = sets.filter((set) => Object.keys(set.words).length);
+    waiting = [...waiting.filter((set) => !mayShow(set)), ...sets.filter((set) => Object.keys(set.words).length)];
     late ? askLater(turn) : (asked = 0);
     //: The document open at the lock opens again, now its kept copy is back to be offered (L-documents-146).
     document.dispatchEvent(new CustomEvent("typed-words-back"));
@@ -391,7 +464,7 @@
       prefs.remove(DROPPED_NOTE);
       toast("Some unsaved document changes were too large to keep through the lock and were discarded.");
     }
-    if (waiting.length) toast("Some typed words still wait, because their box holds others. They stay sealed until you pick them up.", "info", {
+    if (waiting.some((set) => mayShow(set) && Object.keys(set.words).some(asksFor))) toast("Some typed words still wait, because their box holds others. They stay sealed until you pick them up.", "info", {
       action: ["Where you left off", openLeftOff],
     });
     if (back) toast(`Your typed words are back. ${back === 1 ? "One box" : `${back} boxes`} to finish.`, false, { action: ["Where you left off", openLeftOff] });
@@ -406,7 +479,7 @@
     }
     const taken = [], there = [];
     for (const words of left) {
-      const sealed = await stow(words, SHARED, window.heldFilesKeep?.sealer?.("vault"));
+      const sealed = await stow(words, SHARED, window.heldFilesKeep?.sealer?.(words["@space"] ? "space" : "vault"));
       sealed ? taken.push({ at: SHARED, sealed, words }) : there.push(words);
     }
     const [fields, ...more] = there;
@@ -464,6 +537,14 @@
     return back;
   }
 
+  //: A private space's writing desk, onto an empty one.
+  function putDesk(text) {
+    if (!$("draft-text") || (deskSays(desk()) && desk() !== text)) return false;
+    setDesk(JSON.parse(text));
+    saveDraftLocally();
+    return true;
+  }
+
   //: What no box of its own takes: a draft the server held (a newer one there is not written over), a kept copy, and
   //: words whose box went with the page.
   function putKept(id, value, held) {
@@ -472,6 +553,9 @@
       if ((JSON.parse(held[key] || "{}").at || 0) > (JSON.parse(value).at || 0)) return false;
       return holdAgain(key, value).then(() => true, () => false);
     }
+    if (id === "@desk") return putDesk(value);
+    //: In memory alone, for the form (reminder-edit.js): sealed still until that file is in.
+    if (id === SHUT_EDITS) return Boolean(api.shutEdits && Object.assign(api.shutEdits, JSON.parse(value)));
     if (id !== "@loose") return putStore(id.slice(1), value);
     const put = intoCapture(value);
     if (put) toast("What you were typing when the notebook locked is in the Capture box, marked private.", false, { action: ["Where you left off", openLeftOff] });
@@ -539,9 +623,9 @@
     };
     const pageOf = (el) => el.closest(".tab-page").id.replace("tab-", "");
     const items = rows.map((el) => ({ label: `ph:pencil-simple ${nameOf(el)}: ${short(el.value)}`, run: () => jumpToTyped(el, pageOf(el)) }));
-    for (const set of waiting) {
+    for (const set of waiting.filter(mayShow)) {
       for (const [id, value] of Object.entries(set.words)) {
-        if (BESIDE.includes(id) || TAB_SEALS.includes(id.slice(1))) continue; // the tray's own come back when it is empty
+        if (!asksFor(id) || TAB_SEALS.includes(id.slice(1))) continue; // the tray's own come back when it is empty
         const name = nameOf(TYPED_IDS.includes(id) ? document.getElementById(id) : null);
         items.push({ label: `ph:clock-counter-clockwise Waiting, ${name}: ${short(wordsIn(value).join(" "))}`, run: () => pickUp(set, id) });
       }
@@ -569,9 +653,27 @@
     location.reload();
   }
 
+  //: Everything was deleted (settings-controls-data.js): so is every copy of its words this browser waits to bring back.
+  //: What a window holds in memory goes at `notebook-erased`; the others hear of it by the mark (spaces-find.js) and,
+  //: emptied too, load afresh: each still showed, and would have kept or sent, what was deleted.
+  async function eraseKept() {
+    locks += 1; // words on their way back stop
+    waiting = [];
+    document.dispatchEvent(new CustomEvent("notebook-erased"));
+    for (const key of [...KEPT_TEXT_KEYS, SHARED, "sealedWords", "noteOutbox", "captureDraft"]) prefs.remove(key);
+    dropTabWords();
+    tabStore((store) => store.removeItem(HERE));
+    dropHistories();
+    if ("indexedDB" in window) indexedDB.deleteDatabase("noteOutboxFiles"); // the outbox's pictures and files (quick-note-files.js)
+    await window.wbInstances?.outbox.empty();
+    if (await ensureModule("heldFiles")) await heldFilesKeep.erase();
+  }
+
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   //: `typedWords` is the one door to the typed-words trio (one name in the shared scope, ranked row 37a).
-  const typedWords = (action) => ({ keep: keepTypedWords, restore: restoreTypedWords, open: openLeftOff, afresh: loadAfresh, typed: typedFields,
-    drop: dropTabWords, leave: leaveTyped })[action]();
+  const typedWords = (action, words) => ({ keep: keepTypedWords, restore: restoreTypedWords, open: openLeftOff, afresh: loadAfresh,
+    erase: () => eraseKept().then(() => (words ? location.reload() : prefs.set("notebookErased", String(Date.now())))),
+    typed: typedFields, drop: dropTabWords, leave: leaveTyped,
+    away: () => (aways = Promise.allSettled([aways, keepAway(words)])) })[action]();
   Object.assign(window, { unlockPrivateNotes, ensureVaultOpen, typedWords });
 })();

@@ -293,7 +293,8 @@ function rememberNoteFilter(words) {
   if (words === noteEngine.remembered) return;
   noteEngine.remembered = words;
   try {
-    if (words) sessionStorage.setItem("note-filter", words);
+    //: What is looked for in a private space is not written down readable.
+    if (words && !spacesCache.find((space) => space.id === activeSpaceId())?.is_private) sessionStorage.setItem("note-filter", words);
     else sessionStorage.removeItem("note-filter");
   } catch {
     /* storage blocked: this page only */

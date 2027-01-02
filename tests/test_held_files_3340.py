@@ -11,7 +11,7 @@ import base64
 
 import pytest
 
-from tessellate.core import deps, sealed_files, vault
+from tessellate.core import deps, sealed_files, sync_state, vault
 
 CANARY = b"CANARYHELDZ"
 PICTURE = b"\x89PNG\r\n\x1a\n" + CANARY
@@ -40,12 +40,16 @@ def test_the_key_is_the_same_across_a_lock_and_is_never_the_vaults_own(signed_in
 
 
 def test_without_a_vault_there_is_nothing_to_seal_with(client):
-    assert _keys(client) == {"needed": False, "use": None, "vault": None, "space": None}
+    got = _keys(client)
+    assert got.pop("notebook") == sync_state.device_id(deps.get_config().data_dir), "what waits says whose it is"
+    assert got == {"needed": False, "use": None, "vault": None, "space": None}
 
 
 def test_a_shut_vault_says_a_key_is_needed_and_hands_none(signed_in, monkeypatch):
     monkeypatch.setattr(vault, "key", lambda: None)
-    assert _keys(signed_in) == {"needed": True, "use": None, "vault": None, "space": None}
+    got = _keys(signed_in)
+    assert got.pop("notebook") == sync_state.device_id(deps.get_config().data_dir)
+    assert got == {"needed": True, "use": None, "vault": None, "space": None}
 
 
 def test_a_private_spaces_files_wait_for_the_spaces_own_lock(signed_in, monkeypatch):

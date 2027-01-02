@@ -63,6 +63,7 @@ function fakeEl(tag, name) {
 }
 const PAGE_EL = Object.assign(fakeEl("div", "page"), { querySelector: (sel) => ({ sel, in: "page" }) });
 const document = {
+  addEventListener() {},
   getElementById: (id) => (id === "whiteboard-container" ? PAGE_EL : { id, in: "page" }),
   createElement: (tag) => fakeEl(tag),
   createElementNS: (ns, tag) => fakeEl(tag),
@@ -123,6 +124,8 @@ function renderWhiteboardNow() {
 }
 //: The server: every read is a fresh copy, as a real response is.
 const server = { 5: { nodes: [], sketches: [], objects: [{ id: 50, kind: "sticky" }] } };
+//: A refusal of the server carries its status (app.js `api.later`).
+const api = { later: (error) => !error.status };
 async function apiJson(url) { const id = Number(/board_id=(\d+)/.exec(url)?.[1]); return JSON.parse(JSON.stringify(server[id])); }
 async function wbRefreshMapState(forId) { return forId === undefined ? "LIVE-WRITE" : { type: "board", for: forId }; }
 window.wbMapState = { type: "page" };
@@ -687,7 +690,7 @@ const gate = new Promise((r) => { release = r; });
 apiJson = async (url, opts) => {
   if (opts?.method === "PUT") {
     puts.push({ url, body: JSON.parse(opts.body) });
-    if (failBatch && url.endsWith("save-many")) throw new Error("409");
+    if (failBatch && url.endsWith("save-many")) throw Object.assign(new Error("409"), { status: 409 });
     return {};
   }
   return { nodes: [], sketches: [], objects: [] };
@@ -1169,7 +1172,7 @@ def test_a_failed_save_many_reloads_the_board_that_is_not_live():
     out = _run(fns + """
 const reloads = [], embedReloads = [];
 let scheduledRenders = 0;
-apiJson = async () => { throw new Error("409"); };
+apiJson = async () => { throw Object.assign(new Error("409"), { status: 409 }); };
 function recordBrowserLog() {}
 //: A read that succeeds replaces `wbState`, as the real one does: activateInstance
 //: counts a refetch only when it did (L-whiteboard-74).

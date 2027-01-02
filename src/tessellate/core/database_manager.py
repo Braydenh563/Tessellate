@@ -19,7 +19,7 @@ from functools import partial
 from pathlib import Path
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
-from tessellate.core import concurrency, database_ids, database_url, txguard, wal_flush
+from tessellate.core import concurrency, database_ids, database_url, newer_notebook, start_check, txguard, wal_flush
 from tessellate.core.database_indexes import IndexesMixin
 from tessellate.core.database import Base, Space
 from tessellate.core.database_base import opened
@@ -139,17 +139,6 @@ def _safety_copy_before_migrating(cfg, current: tuple[str, ...], db_path: Path) 
 
 #: Whether this start's schema update did not finish; read by `/health`.
 update_state = {"failed": False}
-
-
-def from_newer_version(db_path: Path) -> bool:
-    """Whether a later Tessellate has already changed this notebook's tables: its stamp is no migration of ours."""
-    try:
-        with closing(sqlite3.connect(db_path)) as db:
-            row = db.execute("SELECT version_num FROM alembic_version").fetchone()
-    except sqlite3.DatabaseError:
-        return False
-    ours = [path.read_text(encoding="utf-8") for path in (bundle_root() / "migrations" / "versions").glob("*.py")]
-    return bool(row and ours) and not any(row[0] in text for text in ours)
 
 
 def _has_someone_in_it(connection) -> bool:  # noqa: ANN001
@@ -373,10 +362,13 @@ class DatabaseManager(IndexesMixin):
 
         txguard.watch(self.engine)
         wal_flush.watch(self.engine)
-        Base.metadata.create_all(self.engine)  # creates missing tables only
         #: A start that finds the schema as the last one stamped it has no column to add
         #: (audit 1028 K35): the scan is one `PRAGMA table_info` per table.
         stamped = self._schema_is_stamped()
+        if not stamped and newer_notebook.unreadable(Path(db_path)):  # before anything is written to it
+            self.engine.dispose()
+            raise start_check.CannotOpenError(start_check.NEWER)
+        Base.metadata.create_all(self.engine)  # creates missing tables only
         if not stamped:
             self._add_missing_columns()
         database_ids.make_ids_permanent(self.engine, Base.metadata)
