@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- New design: on a window about 900 to 1,180 wide, the Notes menu button and a note's own Edit and menu buttons take a press again; the box at the top and an empty strip lay over them.
 - New design: "Add a note here" and the other ways to start a note in the Notes menu open the card again; the search icon stands in the middle of its button, and the arrow beside Tags clear of the word.
 - The desktop window: the way to your spaces has its sign at the top of the side bar, where there was an empty place.
 - The launcher's details show the newest lines of the log, with no scrollbar beside half of them.

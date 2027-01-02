@@ -372,6 +372,11 @@
     gap: 0.25rem;
     height: var(--bar);
     padding-left: 0.75rem;
+    /* Its room between and past its buttons lies over the page's own, and takes no press from them. */
+    pointer-events: none;
+  }
+  :root[data-design="blend"] .blend-parts > * {
+    pointer-events: auto;
   }
   :root[data-design="blend"] body[data-tab="notes"] .blend-parts {
     display: flex;
@@ -2595,12 +2600,6 @@
   }
   :root[data-design="blend"] body.shows-wall[data-tab="notes"] .blend-one:not(#glide) {
     background: var(--ground);
-  }
-  :root[data-design="blend"] body.shows-wall[data-tab="notes"] .blend-parts:not(#glide) {
-    pointer-events: none;
-  }
-  :root[data-design="blend"] body.shows-wall[data-tab="notes"] .blend-parts > * {
-    pointer-events: auto;
   }
   :root[data-design="blend"] body.shows-wall[data-tab="notes"] #app-main#app-main,
   :root[data-design="blend"] body.shows-wall[data-tab="notes"] #tab-notes#tab-notes {
@@ -6603,6 +6602,15 @@
 :root[data-design="blend"] .blend-page-bar > .blend-made,
 :root[data-design="blend"] .blend-page-bar > .blend-edit {
   white-space: nowrap;
+}
+/* Its words give way, not its buttons: pushed on, they lay under the box at the top. */
+:root[data-design="blend"] .blend-page-bar > .blend-made {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:root[data-design="blend"] .blend-page-bar > :is(button, .menu-wrap):not(.blend-where) {
+  flex: none;
 }
 @container blend-bar (width < 26rem) {
   :root[data-design="blend"] .blend-roomy {

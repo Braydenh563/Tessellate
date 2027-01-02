@@ -1492,7 +1492,8 @@ def check_webview_touch() -> str:
         page.evaluate("() => switchTab('graph')")
         page.wait_for_function("() => typeof graphSvg !== 'undefined' && graphSvg && graphSvg.node()", timeout=30_000)
         time.sleep(6)
-        zoom = "() => d3.zoomTransform(graphSvg.node()).k"
+        # The new design's map keeps a zoom of its own beside the old one's: the one on show.
+        zoom = "() => d3.zoomTransform([...document.querySelectorAll('#tab-graph svg')].filter((e) => e.checkVisibility()).sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0]).k"
         seen = "() => `touch points ${navigator.maxTouchPoints}, ontouchstart ${'ontouchstart' in window}, fingers ${window.touches}`"
         near = page.evaluate(zoom)
         x, y = at(size[0] * 0.5, size[1] * 0.55)
