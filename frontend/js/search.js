@@ -344,7 +344,7 @@ function openFinder(prefill = "", opts = {}) {
   const early = window.findEarly;
   window.findEarly = null;
   finderState.wantNames?.(); // asked each opening: a page made since the last one is offered too
-  if (early?.cancelled) return;
+  if (early && overlay.classList.contains("hidden")) return; // opened early, and closed again while this file loaded
   const open = !early && !overlay.classList.contains("hidden");
   if (open && opts.toggle) return closeFinder();
   const input = document.getElementById("finder-input");
@@ -394,7 +394,7 @@ function closeFinder(now) {
   //: loses their place.
   //: Focus follows the frame that hides the overlay (L-general-503: focus() inside it laid the page out, 74 to 99 ms
   //: forced at 4x); a timer, not a frame loop, since that would be a new wake source.
-  const opener = finderState.opener;
+  const opener = finderState.opener || window.findEarly?.returnFocus; // closed before its last file was in
   finderState.opener = overlayReturnFocus = null;
   if (now === true) focusBackTo(opener, "#tab-bar [aria-selected='true']");
   else if (opener) setTimeout(() => document.contains(opener) && !finderOverlay()?.contains(document.activeElement) && opener.focus({ preventScroll: true }), 50);
@@ -424,6 +424,7 @@ function wireFinder() {
   onSurface("finder", () => {
     const input = document.getElementById("finder-input");
     input.addEventListener("input", () => {
+      if (window.findEarly) return; // the opening reads what was typed once every file is in
       finderQuery = input.value;
       Object.assign(finderState, { all: false, moved: false });
       syncFinderStar();
@@ -439,6 +440,7 @@ function wireFinder() {
       finderState.timer = setTimeout(finderSearch, !typed || typed.startsWith(">") || finderKind === "action" ? 0 : 90);
     });
     input.addEventListener("keydown", (event) => {
+      if (window.findEarly) return;
       if (event.key === "ArrowDown") { event.preventDefault(); finderMove(1); }
       else if (event.key === "ArrowUp") { event.preventDefault(); finderMove(-1); }
       else if (event.key === "Enter" && !event.isComposing) {

@@ -950,20 +950,22 @@ lazyScript("/js/lazy-back.js");
 //: **A door stays a stand-in until its whole bundle is in.** The files run one by one, so a press in the gap reached the
 //: real function before its neighbours: an Ask in the app's first second stopped at `digestMore is not defined`, its Stop
 //: button up for good (CI, 2026-12-25). Called as each script lands and once the bundle is whole; a call made by a file
-//: as it loads (`currentScript`) goes straight through.
+//: as it loads (`currentScript`) goes straight through. An entry may bring a `front` (settings-wiring.js, `openFinder`):
+//: it answers at once and does its own waiting, so it is the door the whole time (CI, 2027-01-02: Ctrl+K pressed while
+//: the last file came opened nothing, and "Open the bin" searched for "n the bin").
 ensureModule.hold = (() => {
   const doors = new Map(); // name: { door, real }
   const enter = (module, real) => (_, self, args) => (document.currentScript || ensureModule.ready.has(module) ? real.apply(self, args) : ensureModule(module).then(() => real.apply(self, args)));
   return () => {
-    for (const [name, [module, standIn]] of installStandIns.doors) {
+    for (const [name, [module, standIn, front]] of installStandIns.doors) {
       if (!lazyModuleLoads.has(module)) continue;
       const real = window[name];
       const held = doors.get(name);
       if (ensureModule.ready.has(module)) {
         if (held?.door === real) window[name] = held.real;
         installStandIns.doors.delete(name);
-      } else if (real !== standIn && held?.door !== real) {
-        const door = new Proxy(real, { apply: enter(module, real) });
+      } else if (real !== standIn && real !== front && held?.door !== real) {
+        const door = front || new Proxy(real, { apply: enter(module, real) });
         doors.set(name, { door, real });
         window[name] = door;
       }

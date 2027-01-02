@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Ctrl+K in the app's first seconds takes every letter and the Enter; the first ones could be lost, so "Open the bin" opened a note. A box closed with Escape in that moment stays closed, and a day typed in it still makes a reminder.
 - Windows: the companion's fallback card is set up before it is first shown, so it no longer goes away and comes back in its first moment; Logs say what a late first picture waited on.
 - Tests: the Windows checks answer a second start's question before they open Settings, as a person would.
 - Windows: a maximised window that was minimised opens again maximised at once; it was drawn small first and, on a slow computer, could stay so for a moment.

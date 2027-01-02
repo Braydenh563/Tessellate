@@ -895,6 +895,8 @@ blend.one.dress = () => {
   const run = async (name) => {
     const text = field.value.trim();
     if (!text) return field.focus();
+    //: Before the box's files are in, the Enter is left for the opening to press (search.js `openFinder`).
+    if (name === "find" && kind === "find" && window.findEarly) return void (window.findEarly.enter = true);
     if (name === "find") return kind === "find" ? finderState.enter() : (light((chosen = "find")), field.focus());
     prefs.remove("boxDraft");
     closeFinder(true);
@@ -941,7 +943,7 @@ blend.one.dress = () => {
     const words = field.value;
     const slots = await quickAddSlots(field).catch(() => null);
     //: What the box has already worked out (a timer, a sum) is its own row, not a reminder.
-    if (slots?.due && field.value === words && !finderState.view?.rows.some((row) => row.told)) light(chosen || blend.one.guess(words.trim(), true));
+    if (slots?.due && field.value === words && (window.findEarly || !finderState.view?.rows.some((row) => row.told))) light(chosen || blend.one.guess(words.trim(), true));
   };
   field.addEventListener("input", typed);
   //: An arrow into the list means the row, whatever the words were; otherwise Enter is the lit word.

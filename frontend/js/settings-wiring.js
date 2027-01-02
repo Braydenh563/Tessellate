@@ -1758,39 +1758,42 @@ function singleKeysOn() {
 //: the keydown (CI, 2026-10-06; lazy `runShortcut` lost the words, PR 333), and search.js reads `findEarly`.
 {
   const load = window.openFinder;
+  const asked = {};
+  let coming = null;
   window.openPalette = (opts) => window.openFinder("", opts);
   window.openFinder = (words = "", opts = {}) => {
     surfaceBuild("finder");
     const overlay = $("finder-overlay");
     const input = $("finder-input");
-    let early = window.findEarly;
     if (!overlay.classList.contains("hidden")) {
       if (opts.toggle) return closeFinder();
+      if (words) input.value = words;
     } else {
       //: What was selected, before the box takes the focus (app-palette.js `paletteCaught`).
       const held = window.getSelection();
       const range = held?.rangeCount ? held.getRangeAt(0).cloneRange() : null;
-      early = window.findEarly = { returnFocus: document.activeElement, selection: String(held || ""), range };
+      const early = window.findEarly = { returnFocus: document.activeElement, selection: String(held || ""), range };
       input.onkeydown = (e) => { if (e.key === "Enter") e.preventDefault(), (early.enter = true); }; //: braces: a handler's false drops the key
       input.value = words;
       overlay.classList.remove("hidden");
       input.focus();
     }
+    //: Escape before search.js arrives: closed at once, and a box found closed is not opened again (search.js).
     const shut = () => {
       overlay.classList.add("hidden");
-      early?.returnFocus?.focus();
+      window.findEarly?.returnFocus?.focus();
     };
-    //: Escape before the file arrives: close at once; `cancelled` stops the late open (search.js).
-    window.closeFinder ||= () => {
-      if (window.findEarly) window.findEarly.cancelled = true;
-      shut();
-    };
-    //: Still set after the load: the file never came, so close it here.
-    return load(words, opts).finally(() => {
-      input.onkeydown = null;
-      if (window.findEarly) shut((window.findEarly = null));
-    });
+    window.closeFinder ||= shut;
+    //: One opening waits for the files, for the last way it was asked for: a second one would find the box open and close it.
+    Object.assign(asked, { kind: undefined }, opts);
+    return (coming ||= load(words, asked).finally(() => {
+      coming = input.onkeydown = null;
+      //: Still set after the load: the files never came, so close it here.
+      if (window.findEarly) shut(), (window.findEarly = null);
+    }));
   };
+  //: The door until every file of the bundle is in (`ensureModule.hold`, lazy-entries.js).
+  installStandIns.doors.get("openFinder")?.push(window.openFinder);
 }
 
 onSurface("graph", () => {

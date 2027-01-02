@@ -102,20 +102,83 @@ test("a setting changed in Settings is still set after a reload", async ({ page 
   await expect(page.locator("#pref-display-name")).toHaveValue(name);
 });
 
-test("Ctrl+K types ahead while the palette's own script is still loading", async ({ page }) => {
-  // The palette is fetched on its first open; a slow fetch (a cold CI runner)
-  // used to lose the words typed at once and the Enter after them.
-  await page.route(/app-palette\.js/, async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    await route.continue();
+test.describe("words typed while the Find box's files are on their way", () => {
+  // Blocked, or the offline keeper answers for a file and the delay below never happens.
+  test.use({ serviceWorkers: "block" });
+  const slow = (page, file, ms) =>
+    page.route(file, async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, ms));
+      await route.continue();
+    });
+
+  test("Ctrl+K types ahead while the palette's own script is still loading", async ({ page }) => {
+    // The palette is fetched on its first open; a slow fetch (a cold CI runner)
+    // used to lose the words typed at once and the Enter after them.
+    await slow(page, /app-palette\.js/, 1500);
+    await openApp(page);
+    await page.keyboard.press("Control+k");
+    await page.keyboard.type("Open the bin");
+    await page.keyboard.press("Enter");
+    //: The Library may wait drawn out of sight (page-park.js), which counts as visible: up, it has no `hidden`.
+    await expect(page.locator("#tab-library")).not.toHaveClass(/\bhidden\b/);
+    await expect(page.locator("#finder-overlay")).toBeHidden();
   });
-  await openApp(page);
-  await page.keyboard.press("Control+k");
-  await page.keyboard.type("Open the bin");
-  await page.keyboard.press("Enter");
-  //: The Library may wait drawn out of sight (page-park.js), which counts as visible: up, it has no `hidden`.
-  await expect(page.locator("#tab-library")).not.toHaveClass(/\bhidden\b/);
-  await expect(page.locator("#finder-overlay")).toBeHidden();
+
+  // The app fetches these files itself a moment after it starts. With search.js in and the last one still coming,
+  // Ctrl+K waited for it and the first letters went nowhere: "n the bin" opened a note (CI, 2027-01-02).
+  const halfIn = async (page) => {
+    await slow(page, /search-kinds\.js/, 2500);
+    await openApp(page);
+    await page.evaluate(() => void ensureModule("search"));
+    await page.waitForFunction(() => typeof closeFinder === "function" && !ensureModule.ready.has("search"));
+  };
+
+  test("Ctrl+K takes every letter while the box's last file is still coming", async ({ page }) => {
+    const errors = watchErrors(page);
+    await halfIn(page);
+    await page.keyboard.press("Control+k");
+    await page.keyboard.type("Open the bin");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#finder-input")).toHaveValue("Open the bin");
+    await expect(page.locator("#tab-library")).not.toHaveClass(/\bhidden\b/);
+    await expect(page.locator("#finder-overlay")).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
+  test("a day typed while the box's files are still coming makes the reminder", async ({ page }) => {
+    // search.js itself is the late one: nothing of the box's own is there to ask.
+    const errors = watchErrors(page);
+    await slow(page, /\/(search\.js|bundle\.js\?f=[^&]*\bsearch\.js)/, 2500);
+    await openApp(page);
+    await page.evaluate(() => ensureModule("quickAdd"));
+    await page.keyboard.press("Control+k");
+    await page.keyboard.type("Ring the florist about peonies tomorrow at 9am");
+    await page.keyboard.press("Enter");
+    await expect.poll(async () => JSON.stringify(await api(page, "/reminders"))).toContain("peonies");
+    expect(errors).toEqual([]);
+  });
+
+  test("closed with Escape and opened again before the last file is in, the box stays open", async ({ page }) => {
+    await halfIn(page);
+    await page.keyboard.press("Control+k");
+    await page.keyboard.type("one");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#finder-overlay")).toBeHidden();
+    await page.keyboard.press("Control+k");
+    await page.keyboard.type("two");
+    await page.waitForFunction(() => ensureModule.ready.has("search"));
+    await expect(page.locator("#finder-results .finder-row").first()).toBeVisible();
+    await expect(page.locator("#finder-input")).toHaveValue("two");
+  });
+
+  test("closed with Escape before the last file is in, the box stays closed", async ({ page }) => {
+    await halfIn(page);
+    await page.keyboard.press("Control+k");
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => ensureModule.ready.has("appPalette") || ensureModule.ready.has("search"));
+    await page.waitForTimeout(300);
+    await expect(page.locator("#finder-overlay")).toBeHidden();
+  });
 });
 
 test("the Guide answers from the app's own help with no model", async ({ page }) => {

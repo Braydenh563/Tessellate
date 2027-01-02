@@ -79,6 +79,26 @@ process.stdout.write(JSON.stringify({ said, log }));
 
 
 @_NODE
+def test_an_entry_with_a_front_of_its_own_is_answered_by_it_until_the_last_file():
+    """CI, 2027-01-02: search.js in, its bundle not, and Ctrl+K waited where the box should have opened at once."""
+    out = _run(
+        """
+installStandIns({ ask: ["askIt"] });
+const load = window.askIt, front = (words) => (log.push("shown"), load(words));
+window.askIt = front; installStandIns.doors.get("askIt").push(front);
+const first = askIt("one"); ensureModule.hold();
+const real = (words) => log.push("real " + words);
+window.askIt = real; ensureModule.hold(); ensureModule.hold();
+const second = askIt("two");
+const early = [...log];
+finish(); await first; await second;
+process.stdout.write(JSON.stringify({ early, log, back: window.askIt === real }));
+"""
+    )
+    assert out == {"early": ["shown", "shown"], "log": ["shown", "shown", "real one", "real two"], "back": True}
+
+
+@_NODE
 def test_every_script_that_lands_is_followed_by_the_hold():
     #: The real `lazyScript` and `ensureModule`, with the script elements landed by hand: the hold runs before the
     #: load is told done, also for a file that threw as it ran, and again once a bundle's last file is in.
