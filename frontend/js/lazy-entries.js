@@ -43,7 +43,7 @@ const LAZY_MODULES = {
   ocrEngine: ["/js/ocr-engine.js"],
   //: The "needs an optional package" notice (INBOX 1748): extra-notice.js.
   extraNotice: ["/js/extra-notice.js"],
-  fieldClear: ["/js/field-clear.js"],
+  fieldClear: ["/js/field-clear.js", "/js/typing-boxes.js"],
   //: A date or time field's panel (Phase 12): see date-field.js.
   dateField: ["/css/date-field-lazy.css", "/js/date-field.js"],
   //: The app emblem as an assistant head (INBOX 463 (2)): assistant-avatar.js.

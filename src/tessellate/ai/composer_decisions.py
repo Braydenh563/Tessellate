@@ -31,7 +31,9 @@ from tessellate.search import query as query_understanding
 
 #: The words that say a question is about decisions; never part of its subject.
 KIND = re.compile(
-    r"\b(?:decisions?|decid(?:e|ed|ing)|cho(?:ose|se|sen)|(?<!multiple )choices?|picks?|picked|mind|minds|settled on|revers\w*|went back on|go back on)\b"
+    r"\b(?:decisions?|decid(?:e|ed|ing)|cho(?:ose|se|sen)|(?<!multiple )choices?|picks?|picked|mind|minds|settled on"
+    #: "How do I reverse a list" is no decision.
+    r"|reversed|reversals?|(?:did|have|had|that) (?:i|we)(?: \w+){0,2} revers\w+|went back on|go back on)\b"
     r"|\A(?:which|what) [\w -]{2,40} did (?:we|i) (?:finally )?go with\b", re.I)
 #: "Which database did we choose" names its subject before the verb; "which decisions did I reverse" names the kind, no subject.
 _WHICH = re.compile(r"^(?:which|what) (?!(?:[\w-]+ )*?(?:decisions?|choices?|options?)\b)(?P<s>[\w -]{2,40}?) (?:did|have|had|was|were|is|are|do) ", re.I)

@@ -10,6 +10,7 @@ import subprocess
 import pytest
 
 from tests._app_js import JS_DIR
+from tests.test_meeting_page_js_8509 import _drafts_js
 
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 
@@ -27,9 +28,8 @@ def _run(code: str) -> object:
 MODEL = """
 const on = {};
 const document = { addEventListener: (kind, run) => (on[kind] = run) };
-const window = { MeetingsKit: { page: {} }, addEventListener: (kind, run) => (on[kind] = run) };
+const window = { MeetingsKit: { page: {}, drafts }, addEventListener: (kind, run) => (on[kind] = run) };
 const structured = (value) => JSON.parse(JSON.stringify(value));
-const prefs = { json: () => ({}), set() {}, setJson() {}, get: () => null };
 const pushUndo = () => {}, offerUndo = () => {}, toastAction = () => {}, refreshEntries = async () => {};
 const voiceLine = () => "Could not save.";
 let up = true;
@@ -47,7 +47,7 @@ async function apiJson(path, options) {
 def test_words_typed_while_the_server_was_gone_are_sent_when_it_is_back() -> None:
     """A failed save waited for the next edit, and a reload before that lost it without a word."""
     said = _run(
-        MODEL + _js("meetings-page-model.js") + """
+        _drafts_js() + MODEL + _js("meetings-page-model.js") + """
 (async () => {
   const { load, touch, flush } = window.MeetingsKit.page;
   const s = await load(7);

@@ -79,6 +79,18 @@ def test_the_ci_gate_job_runs_the_merge_gates_lint_set() -> None:
 def test_the_heavy_ci_jobs_wait_for_the_fast_lint_jobs() -> None:
     """The account's 20 concurrent jobs are shared across projects: a red lint must stop the run before the heavy jobs take slots."""
     text = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-    for job in ("test", "pdf", "e2e", "e2e-budgets", "ui-sweeps"):
+    for job in ("test", "pdf", "e2e", "e2e-budgets", "e2e-placeholders", "ui-sweeps"):
         body = re.search(rf"^  {re.escape(job)}:\n((?:    .*\n|\s*\n)*)", text, re.M)
         assert body and "needs: [lint, gate]" in body.group(1), job
+
+
+def test_a_browser_spec_the_flows_leave_out_runs_in_another_job() -> None:
+    """The flows' job skips the budgets and the placeholders: each file it skips is named by a job that runs it."""
+    text = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    config = (ROOT / "tests-e2e" / "playwright.config.js").read_text(encoding="utf-8")
+    skipped = re.search(r"BUDGETS_APART\s*\?\s*\[(.*?)\]", config, re.S).group(1)
+    patterns = [re.compile(p) for p in re.findall(r"/((?:\\.|[^/\\])+)/", skipped)]
+    apart = [f.name for f in (ROOT / "tests-e2e" / "specs").glob("*.spec.js")
+             if f.name != "first-run.spec.js" and any(p.search(f.name) for p in patterns)]
+    assert {"budgets.spec.js", "skeletons.spec.js"} <= set(apart)
+    assert not [name for name in apart if f"specs/{name}" not in text]

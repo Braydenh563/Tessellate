@@ -19,8 +19,8 @@
   const mine = new Map(); // slot -> Set of the keys this window put in or took back: only those are ever removed
   const by = `w-${Math.random().toString(36).slice(2, 10)}`; // this window, for `uploads` still on their way
   let ring = null; // the server's last answer about keys
-  //: Over plain http from another device the browser gives a page no `crypto.subtle`. Files and private drafts stay in the
-  //: window there. The words typed when a tab is locked do not: they are sealed with this library's AES-GCM, so the page
+  //: Over plain http from another device the browser gives a page no `crypto.subtle`. Files stay in the window there.
+  //: Words do not (typed when a tab is locked, or a draft kept): they are sealed with this library's AES-GCM, so the page
   //: can be loaded afresh, which alone takes the notes out of its memory (L-general-7650).
   const TAB_SEAL = "/vendor/noble-ciphers/noble-gcm.min.js";
   let stale = false; // the space changed since: asked again, and the old answer serves only while the server is gone

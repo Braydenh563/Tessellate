@@ -1,4 +1,5 @@
-"""A question a note answers keeps that note, and one anyone could answer is sent none (L-chat-8400, L-chat-7738).
+"""Source text: the no-model lines and the placeholder are fixed copy, read from the files that hold them (the last
+test). The rest is behaviour: a question a note answers keeps that note, and one anyone could answer is sent none (L-chat-8400, L-chat-7738).
 
 Measured before: 6 of 20 lost their note on `/chat/stream` and 9 on `/chat` when only words were searched ("until", "days"
 and "cost" counted as what was asked about), so a model made up the date the note held; and with search by meaning the
@@ -7,6 +8,7 @@ capital of Portugal was sent a holiday in Lisbon."""
 from __future__ import annotations
 
 import re
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -193,3 +195,16 @@ def test_a_thing_at_home_is_theirs_whatever_it_is_named_for(asked):
 @pytest.mark.parametrize("asked", ["why do we celebrate Christmas", "who invented the internet", "what is a password", "what is at the Earth's core"])
 def test_the_world_stays_the_worlds(asked):
     assert general_ask.is_general(asked)
+
+
+def test_the_copy_of_chat_and_ask_says_they_answer_more_than_the_notes():
+    """The boxes said only the notes could be asked, long after both answered from the app's help and, with a model, anything (L-chat-7911)."""
+    front = Path(__file__).parents[1] / "frontend"
+    chat = (front / "surfaces" / "chat.html").read_text(encoding="utf-8")
+    said = {name: (front / "js" / f"{name}.js").read_text(encoding="utf-8") for name in ("status-bar", "ask-compose", "chat", "tour-sections")}
+    assert re.search(r'id="chat-input"[^>]*placeholder="Ask anything', chat)
+    for surface in ("Ask", "Chat"):
+        line = re.search(rf'"(No model needed: {surface} answers [^"]+)"', said["status-bar"])
+        assert line and "your notes and help" in line[1] and "ask anything" in line[1], line
+    for gone in ("answers from your notes alone", "use your notes only", "the answers come from your saved notes"):
+        assert not [name for name, js in said.items() if gone in js], gone

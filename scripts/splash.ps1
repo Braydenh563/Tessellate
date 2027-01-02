@@ -523,7 +523,9 @@ public static extern int DwmSetWindowAttribute(System.IntPtr window, int attribu
   $details              = New-Object System.Windows.Forms.TextBox
   $details.Multiline    = $true
   $details.ReadOnly     = $true
-  $details.ScrollBars   = "Vertical"
+  # No scrollbar: it stood beside the log's half of the panel only, with nothing
+  # to scroll to (the owner, 2026-12-28). Show-Log keeps the newest line in sight.
+  $details.ScrollBars   = "None"
   $details.BackColor    = $panel
   $details.ForeColor    = $muted
   $details.BorderStyle  = "None"
@@ -721,6 +723,9 @@ public static extern int DwmSetWindowAttribute(System.IntPtr window, int attribu
     $details.Top = Px ($ROW_TOP + $rows * $ROW_STEP + 14)
     $details.Height = $list.Height - $details.Top - (Px 10)
     $details.Text = Read-LogTail ([int][Math]::Floor($details.Height / $details.Font.Height))
+    # A long line wraps: the box stands at its end, so the newest line is the one seen.
+    $details.SelectionStart = $details.TextLength
+    $details.ScrollToCaret()
   }
 
   $btnDetails.Add_Click({

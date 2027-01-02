@@ -27,6 +27,7 @@ from tessellate.api.app import RevalidatedStatic
 from tessellate.api.app_guards import RequestPulse
 from tessellate.core import afterunlock, backup_tidy, concurrency, deps, gcpace, lantrust, log_emptier
 from tests._live_server import server
+from tests._wait import Patience
 
 
 @pytest.fixture
@@ -159,8 +160,8 @@ def test_private_words_leave_the_log_as_soon_as_the_reader_does(client, monkeypa
         assert b"quokkatown" in _log_bytes(), "the reader holds it there, or this test proves nothing"
     finally:
         connection.close()
-    until = time.monotonic() + 20
-    while (b"quokkatown" in _log_bytes() or log_emptier.owed()) and time.monotonic() < until:
+    patience = Patience(20)
+    while (b"quokkatown" in _log_bytes() or log_emptier.owed()) and patience.left():
         time.sleep(0.02)
     assert b"quokkatown" not in _log_bytes()
 
@@ -273,8 +274,8 @@ from tessellate import __main__ as launcher
 from tessellate.api import app
 
 def grind():
-    until = time.monotonic() + 60
-    while time.monotonic() < until:
+    began = time.monotonic()
+    while time.monotonic() - began < 60:
         sum(i * i for i in range(2000))
 
 create = app.create_app

@@ -373,9 +373,10 @@ function surfaceFind(id) {
 }
 
 //: Runs `run` now when the surface is built, else the moment it is; queued once however often it is asked.
-function onSurface(name, run) {
+//: `how` "unshift" is for what dresses the markup before any other hook reads it (blend.js's one box).
+function onSurface(name, run, how = "push") {
   const entry = SURFACES.get(name);
-  if (entry && !entry.done) entry.after.includes(run) || entry.after.push(run);
+  if (entry && !entry.done) entry.after.includes(run) || entry.after[how](run);
   else {
     if (entry) SURFACES.late(entry);
     run();

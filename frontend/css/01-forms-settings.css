@@ -292,7 +292,7 @@ input[type="datetime-local"] {
 textarea {
   font-size: var(--text-body);
 }
-/* A field for a sentence: one line, as tall as the field beside it (its own `--control-h`), and taller with its words, then it scrolls (settings-panes.js has its keys). `rows` is in the selector for
+/* A field for a sentence: one line, as tall as the field beside it (its own `--control-h`), and taller with its words, then it scrolls (typing-boxes.js has its keys). `rows` is in the selector for
    its weight: rules for writing boxes give every textarea in a panel a height. */
 textarea.sentence {
   font-size: var(--text-md);
@@ -1028,20 +1028,6 @@ input[type="range"] {
   height: var(--control-h);
   margin-bottom: 0;
   padding-block: 0;
-}
-/* **A text field in a Settings row is never squeezed below what it asks
-   for.** `.row input`'s `flex: 1` is a zero basis, so the row never wrapped
-   for a field: it shrank it instead. At 390 the server address was 62px
-   wide (34px of text for "http://localhost:11434"), the folder path 98px,
-   and five placeholders were cut off, one at 1440 too ("Optional, 8 or more
-   character"; qa1005-polish.js `placeholders`). 15rem or the whole row is
-   the floor, so a narrow row wraps the field onto a line of its own. */
-#settings-modal .settings-section .row > input:is([type="text"], [type="search"], [type="password"], [type="url"]),
-#settings-modal .settings-section .row > .sentence {
-  min-width: min(100%, 15rem);
-}
-#settings-modal .settings-section textarea.sentence {
-  --control-h: var(--settings-control-h);
 }
 /* **A button gets a floor, not a ceiling**, and the difference broke a
    real control. The first version of this rule gave buttons the same fixed
@@ -2687,11 +2673,6 @@ button:not(.ghost) > .spinner {
   flex-direction: column;
   gap: var(--space-1);
   min-width: 0;
-}
-#bookmark-form textarea.sentence[rows="1"] {
-  --control-h: max(var(--target-min), var(--button-min-h));
-  flex: none;
-  margin: 0;
 }
 #bookmark-form input,
 #bookmark-form button {

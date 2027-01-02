@@ -13,7 +13,7 @@ from collections.abc import Iterator
 
 from tessellate.ai import activity, composer, composer_unplaced, note_language, composer_compose, composer_digest, composer_digest_sentences, composer_suggest, composer_web, composer_lists, personal
 from tessellate.ai import composer_chat, composer_dialogue, composer_study, composer_talk, said_where, setting_asks
-from tessellate.ai import briefing, private_asks
+from tessellate.ai import briefing, general_ask, private_asks, relevance
 from tessellate.ai import (
     acts,
     guide_outside,
@@ -80,6 +80,18 @@ def _not_a_miss(req: _StreamRequest) -> list | None:
     return [{"type": "answer", "delta": said}, *_web_chip(req)] if said else None
 
 
+def _beside_it(req: _StreamRequest, prepared: dict) -> bool:
+    """Whether it asks what a thing is and the notes found only share a word with it: "what is a linked list" was
+    answered with a shopping list. Any other shape is the composer's to try: "how far in total" names no note's words."""
+    if req.images_raw or not onebox.of_neither(req):
+        return False
+    if general_ask.asks_help_with_work(req.question or ""):
+        return True  # the choice looked for the work itself, so what was found only says "help"
+    if not general_ask.asks_what_a_thing_is(req.question or ""):
+        return False
+    return not any(relevance.names_it(req.question or "", note) for note in prepared["notes"])
+
+
 def _no_forecast(req: _StreamRequest) -> list | None:
     """The weather, with web search off: no note and no model knows it, and a small model makes a forecast up."""
     if not onebox.of_neither(req) or _web_pref_on() or req.images_raw or not guide_outside.asks_the_weather(req.question or ""):
@@ -95,6 +107,8 @@ def _no_model_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
         return early
     if not prepared["notes"] and not req.images_raw:
         return (None if ollama_running else _not_a_miss(req)) or _no_notes_events(req, ollama_running, prepared)
+    if not ollama_running and _beside_it(req, prepared) and (said := _not_a_miss(req)) is not None:
+        return said
     if _composed(req, ollama_running) or not ollama_running:
         return _composed_events(req, prepared, ollama_running)
     return None
@@ -481,7 +495,8 @@ def _focus_events(req: _StreamRequest) -> list[dict] | None:
     #: A note the user attached is what the turn is about; one a follow-on reading bound is the framed note itself.
     attached = [i for i in req.body.note_ids or [] if i not in (chat_service_scope.last_frame(req).get("note_ids") or [])]
     now = user_now(deps.get_config()).replace(tzinfo=None)
-    found = None if attached else ask_events.events(req.session, typed, req.history, now, composer._words, composer_dialogue.judged_frame)  # noqa: SLF001
+    found = None if attached else ask_events.events(
+        req.session, typed, req.history, now, composer._words, composer_dialogue.judged_frame, req.body.attempt or 0)  # noqa: SLF001
     #: A day the answer named is the frame's, as a composed answer's is: "is it soon" counts from it.
     days = composer_dialogue._frame_days(found[0]["delta"], now.date()) if found else []
     return [{**e, "frame": {**e["frame"], "dates": days}} if days and e["type"] == "frame" else e for e in found] if found else None

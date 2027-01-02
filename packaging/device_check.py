@@ -283,7 +283,7 @@ def splash_ended(what: str) -> None:
 
 
 def open_settings(page, section: str, tab: str = "") -> None:  # noqa: ANN001
-    """A Settings section, at its tab. A first desktop run asks its console question over the page: answered first."""
+    """A Settings section, at its tab (the old design) or that group opened in the one page (the new). A first desktop run asks its console question over the page: answered first."""
     page.wait_for_timeout(4000)
     asked = page.locator(".confirm-overlay .confirm-actions button")
     while asked.count():
@@ -291,7 +291,13 @@ def open_settings(page, section: str, tab: str = "") -> None:  # noqa: ANN001
         page.wait_for_timeout(800)
     page.evaluate(f"openSettingsModal({section!r})")
     if tab:
-        page.click(f'#{section}-tabs button[title="{tab}"]')
+        strip = page.locator(f'#{section}-tabs button[title="{tab}"]')
+        group = page.locator(f"#settings-{section} details.settings-fold", has=page.locator(f'summary h3:text-is("{tab}")'))
+        strip.or_(group).locator("visible=true").first.wait_for(timeout=20_000)
+        if strip.is_visible():
+            strip.click()
+        elif not group.evaluate("fold => fold.open"):
+            group.locator("summary h3").click()
 
 
 def press_restart(port: int) -> None:
@@ -1359,8 +1365,7 @@ def web_page(play, cdp: int, port: int):  # noqa: ANN001, ANN201
 
 
 def open_card(page) -> None:  # noqa: ANN001
-    page.evaluate("() => switchTab('notes')")
-    page.click("#tab-notes .capture-bar-input")
+    device_day.open_card(page)
     page.wait_for_selector("[data-cc=file]", state="attached", timeout=20_000)
 
 
@@ -1472,7 +1477,14 @@ def check_webview_touch() -> str:
         size = page.evaluate("() => [innerWidth, innerHeight]")
         scrolled = "() => Math.max(scrollY, ...[...document.querySelectorAll('main, main *')].map((e) => e.scrollTop))"
         before = page.evaluate(scrolled)
-        finger([[at(size[0] * 0.55, size[1] * 0.8 - 12 * i) for i in range(30)]])
+        # In the middle of the widest thing on show that scrolls: the list stands at the side in the new design.
+        across = page.evaluate("""() => {
+            const long = [...document.querySelectorAll('main *')].filter((e) => e.scrollHeight > e.clientHeight + 400
+                && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.checkVisibility()).sort((a, b) => b.clientWidth - a.clientWidth)[0];
+            const box = long?.getBoundingClientRect();
+            return box ? box.x + box.width / 2 : innerWidth * 0.55;
+        }""")
+        finger([[at(across, size[1] * 0.8 - 12 * i) for i in range(30)]])
         time.sleep(1.5)
         after = page.evaluate(scrolled)
         shot("webview-touch-scroll")

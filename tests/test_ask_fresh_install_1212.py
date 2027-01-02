@@ -13,4 +13,4 @@ def test_no_model_chosen_says_what_ask_does_without_one():
     fresh = body.index("s.chat_model_chosen === false")
     #: The unanswering-server sentence is Settings' own since L-ui-modernisation-492.
     assert fresh < body.index("s.ollama_running === false) return")
-    assert "No model is set up, so Ask answers from your notes alone." in body
+    assert "No model is set up, so Ask answers from your notes and the app’s help." in body

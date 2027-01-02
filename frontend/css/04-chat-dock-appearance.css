@@ -4330,11 +4330,6 @@ i.category-mark:not([data-emoji=""])::before {
    app's `small` tier here as everywhere, and a head row is not the control
    column. `.doc-ai-result-actions` is in, so Cancel and Replace stand at the
    same height as the Suggest button that produced them. */
-.doc-ai-card > .doc-ai-ask > textarea.sentence[rows="1"] {
-  --control-h: inherit;
-  margin-bottom: 0;
-}
-
 .doc-ai-card > .doc-ai-ask button,
 .doc-ai-card .doc-ai-result-actions button {
   min-height: var(--control-h);
@@ -4373,10 +4368,6 @@ i.category-mark:not([data-emoji=""])::before {
 
 /* One action, one row: the field takes the room and the buttons keep their own
    size, the same division `.doc-outline-row` makes in the sidebar. */
-.doc-ai-ask > .sentence {
-  min-width: 0;
-}
-
 .doc-ai-ask > button {
   flex: 0 0 auto;
 }

@@ -133,8 +133,7 @@
  "settings-controls.js::raf": 1,
  "settings-find.js::raf": 1,
  "settings-pane-tools.js::mutation-observer": 1,
- "settings-panes.js::raf": 2,
- "settings-panes.js::resize-observer": 1,
+ "settings-panes.js::raf": 1,
  "settings-wiring.js::mutation-observer": 1,
  "settings.js::raf": 2,
  "sheets-selects.js::mutation-observer": 2,
@@ -180,5 +179,7 @@
  "whiteboard.js::raf": 1,
  "wiring.js::mutation-observer": 1,
  "glass-controls.js::raf": 1,
- "glass-material.js::mutation-observer": 1
+ "glass-material.js::mutation-observer": 1,
+ "typing-boxes.js::raf": 1,
+ "typing-boxes.js::resize-observer": 1
 }

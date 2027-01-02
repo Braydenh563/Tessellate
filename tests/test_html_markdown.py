@@ -50,13 +50,14 @@ def test_a_page_nested_without_end_is_read_and_quickly(opening):
     from tests._clock import cpu_time
 
     took = {}
-    for depth in (4000, 40000):
+    for depth in (10000, 40000):
         with cpu_time() as cpu:
             text = html_to_markdown(opening * depth + "words")
         assert "words" in text
         took[depth] = cpu.took
-    #: Ten times as deep is about ten times the work, whatever the machine; read level by level it would be a hundred.
-    assert took[40000] < 35 * took[4000]
+    #: Four times as deep is about four times the work, whatever the machine; read level by level it would be sixteen.
+    #: From 10,000 up: 4,000 took 13 ms, too little to measure against on a busy machine.
+    assert took[40000] < 10 * took[10000]
 
 
 # Any table is written in proportion to its source.

@@ -154,7 +154,7 @@ blend.tuck = (menu, b, icon, word, first) => {
   b.classList.add("is-under");
   if (list.querySelector(`[data-tucks="${key}"]`)) return;
   const inKebab = list.matches(".action-menu");
-  const act = () => (inKebab && closeActionMenus(), setTimeout(() => (b.matches("input") ? b.focus() : b.click())));
+  const act = () => (inKebab && closeActionMenus(), setTimeout(() => b.click())); //: a press, not a focus: what is tucked away is not drawn, and takes none
   const row = blend.button(`${icon} ph-lead`, word, act, inKebab ? "menu-item" : "doc-dock-menu-item");
   row.dataset.tucks = key;
   if (inKebab) row.role = "menuitem";
@@ -823,10 +823,7 @@ blend.offerNoteUndo = (id, text) => {
 //: "remind me" reminds, a long line is kept, a short one finds. A press on another word wins until the box is empty.
 //: It is the app's one Find box (search.js) with a field that takes more than a line and these words; none of that is made twice.
 //: It is dressed as it is first built, before the box's own files ask for the field.
-blend.one = () => {
-  const box = SURFACES.get("finder");
-  if (!box.done) box.after.unshift(blend.one.dress);
-};
+blend.one = () => onSurface("finder", blend.one.dress, "unshift");
 blend.one.field = (old) => {
   const field = blend.el("textarea", old.className);
   for (const a of old.attributes) if (a.name !== "type") field.setAttribute(a.name, a.value);

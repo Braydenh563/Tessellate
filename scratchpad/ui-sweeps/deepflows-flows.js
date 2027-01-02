@@ -228,10 +228,16 @@ flows.note = async (env) => {
 
 flows.private = async (env) => {
   const made = await fixtureNote(env, `Private flow ${env.STAMP}${env.width}${env.theme} secret text`);
+  //: A backup that holds the note's readable text, so the offer to replace it always comes: in CI the day's own backup
+  //: sometimes landed here, and the offer then stood over the list with nobody to answer it (#427).
+  await env.js(() => apiJson('/backups', { method: 'POST' }));
   await showNotesList(env);
   env.at('Make private');
   await rowMenu(env, made.id, 'Make private', 'Manage'); // Manage holds who reads it since L-ui-modernisation-332
   await confirmYes(env);
+  const offer = env.page.locator('.confirm-overlay', { hasText: 'Replace older backups?' });
+  await offer.waitFor({ state: 'visible', timeout: 6000 });
+  await offer.locator('button', { hasText: 'Cancel' }).click(); // the seeded notebook keeps its backups
   await env.wait(800);
   let now = await env.js(async (id) => (await apiJson(`/entries/${id}`)).is_private, made.id);
   if (!now) throw new Error('note is not private after Make private');

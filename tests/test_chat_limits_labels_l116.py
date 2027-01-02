@@ -19,7 +19,7 @@ def ask(client, session, monkeypatch):
     ("question", "line"),
     [
         ("search the web for kettles", "Web search is off"),
-        ("write me a poem", "needs a model: connect one in Settings, Models"),
+        ("write me a poem", "needs a model: connect one in [Settings](#/settings/models)"),
         ("translate hello to french", "Translating needs a model"),
         ("what is the weather", "The weather is not something this app knows by itself. Turn on web search in"),
     ],

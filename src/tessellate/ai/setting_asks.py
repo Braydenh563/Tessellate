@@ -135,7 +135,7 @@ _BEHAVE = (
     _s(rf"(?:say (?:hi|hello) to|wave (?:at|to)|talk to|pet|poke|feed)\s+{_T}"),
 )
 _WHY = (
-    _s(rf"(?:why|what|who)(?: is|'s| are| was)?\s+(?:there\s+)?(?:a |an |that |this |the |my |some )?(?:{_WHO_DESCRIBED}|(?:little )?(?:character|figure|creature|face|thing|guy)(?: [a-z ]{{0,24}})?(?: (?:in|on|at|over) (?:the |my )?(?:corner|screen|page|bottom|app)[a-z ]{{0,16}})?)(?: (?:for|doing|there|here|on my [a-z]+|in the [a-z ]+))*"),
+    _s(rf"(?:why|what|who)(?: is|'s| are| was)?\s+(?:there\s+)?(?:a |an |that |this |the |my |some )?(?:{_WHO_DESCRIBED}|(?:little )?(?:character|figure(?! number)|creature|face|thing|guy)(?: [a-z ]{{0,24}})?(?: (?:in|on|at|over) (?:the |my )?(?:corner|screen|page|bottom|app)[a-z ]{{0,16}})?)(?: (?:for|doing|there|here|on my [a-z]+|in the [a-z ]+))*"),
     _s(rf"(?:what(?:'s| is)|who(?:'s| is)) (?:the )?(?:{_WHO_DESCRIBED}) (?:for|about|doing)"),
     _s(rf"what does\s+{_T}\s+do"),
 )

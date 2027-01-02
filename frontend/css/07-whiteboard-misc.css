@@ -1450,22 +1450,6 @@ html.is-farewell {
 .wb-map-edges {
   cursor: default;
 }
-/* The "add a preference by hand" row above the list. Measured live during a
-   spacing audit: no margin-top meant this sat flush against #memory-budget
-   above it (0px gap): every other block-of-text-then-a-row transition in
-   Settings gets real breathing room; this was the one exception. */
-.memory-add {
-  gap: var(--space-3);
-  /* 1rem, matching .settings-group's own margin-bottom: the app-wide
-     rhythm between one block of Settings content and the next. */
-  margin-top: var(--space-6);
-  margin-bottom: var(--space-5);
-}
-.memory-add > textarea.sentence[rows="1"] {
-  flex: 1;
-  min-width: 0;
-  margin-bottom: 0;
-}
 /* --- the documents sidebar's vertical budget (§41) ----------------------------
    Reported as "the documents list on the side gets crushed", and it was: the
    list is `flex: 1 1 auto` with `min-height: 0`, and the outline and the help

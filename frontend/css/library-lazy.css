@@ -18424,3 +18424,9 @@ button.library-image-text:is(:hover, :focus-visible) {
 .doc-source-words p { margin: 0; }
 .doc-source-about { font-size: var(--text-sm); }
 .doc-source-words .chip { margin-block-start: var(--space-1); margin-inline-end: var(--space-1); }
+/* A bookmark's note is as tall as the fields beside it, and grows. */
+#bookmark-form textarea.sentence[rows="1"] {
+  --control-h: max(var(--target-min), var(--button-min-h));
+  flex: none;
+  margin: 0;
+}

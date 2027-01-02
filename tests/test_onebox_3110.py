@@ -13,7 +13,7 @@ import re
 
 import pytest
 
-from tessellate.ai import help_chat, question_source, setting_asks
+from tessellate.ai import commands, general_ask, help_chat, question_source, setting_asks
 from tessellate.api import onebox, onebox_guide
 from tessellate.entry import manager
 from tests import _onebox as box
@@ -282,6 +282,55 @@ def test_a_reopened_chat_still_says_what_a_reply_drew_on(client):
         assert "source" not in saved(wrong), wrong
 
 
+def test_an_answer_that_says_no_note_is_behind_it_has_no_second_line_saying_so(modelled):
+    """ "This is general knowledge from the model, not from your notes." and a chip "Not from your notes or the app"
+    stood under one answer; the line stays, since a copied or saved answer carries it."""
+    client, _ = modelled
+    for asked in ("explain recursion", "teach me the quadratic equation", "write a poem about the sea"):
+        got = box.chat(client, asked)
+        assert got["text"].rstrip().endswith(general_ask.NONE_USED), got["text"]
+        assert got["source"] == {"type": "source", "used": "neither", "label": ""}, (asked, got["source"])
+    body = {"question": "explain recursion", "answer": "It calls itself.", "by": {"composed": False, "model": "m", "source": got["source"]}}
+    made = client.post("/conversations", json=body).json()
+    kept = client.get(f"/conversations/{made['id']}").json()["messages"][1]
+    assert kept["by"]["source"] == {"used": "neither", "label": ""}
+
+
+#: Asked of anyone: 25 of these went to the notes or the app's help from Chat, and 22 from the Guide.
+OF_THE_WORLD = [
+    "teach me the quadratic equation", "explain the quadratic formula", "what is the capital of France", "explain how a graph database works",
+    "what is a binary search tree", "how does a search engine rank pages", "write a python function that reverses a list", "what is photosynthesis",
+    "explain the theme of Macbeth", "who wrote Hamlet?", "what are the themes in Romeo and Juliet", "how do vaccines work", "what is a linked list",
+    "explain recursion", "how do I sort a list in python", "what is the difference between a virus and a bacterium",
+    "how do I solve x^2 + 5x + 6 = 0", "teach me how to play chess", "explain supply and demand", "how does a bill become law",
+    "what is a balance sheet", "what is the timeline of the first world war", "how do I write a cover letter",
+    "help me with my homework: factorise x^2 + 7x + 12", "what is an import tax", "explain the water cycle", "what is a whiteboard made of",
+    "how do I calculate the area of a circle", "how do I export goods to Canada", "explain git branches", "how do I boil an egg",
+    "what causes the seasons", "translate good morning into french", "write a poem about the sea", "what is machine learning",
+    "what is a vector in maths", "how do I convert fractions to decimals",
+]
+#: The same words of asking, of the app: they stay its own.
+OF_THE_APPS_PARTS = [
+    "teach me how to use tags", "explain the graph view", "explain agent mode", "how do I use the equation editor", "how do I write an equation in a note",
+    "how do I draw a mind map", "how do I export a note", "how does the calculator work", "what is the difference between chat and ask",
+    "how do I change the theme", "how do I lock a note", "how do I import my notes", "how do I search by tag", "how do I turn on web search",
+    "how do I link two notes", "how do I add a formula", "how do I translate a note", "what is a private note", "how do I back up my notes",
+]
+
+
+@pytest.mark.parametrize("lean", ["notes", "app"], ids=["chat", "guide"])
+def test_what_anyone_could_teach_is_neither_the_notes_nor_the_apps(client, session, lean):
+    box.seed(session)
+    used = {q: question_source.choose(session, q, lean=lean).used for q in (*OF_THE_WORLD, *OF_THE_APPS_PARTS)}
+    assert {q: u for q, u in used.items() if u != ("neither" if q in OF_THE_WORLD else "app")} == {}
+
+
+def test_a_note_on_the_thing_is_still_looked_in_first(client, session):
+    manager.create_entry(session, "# Recursion\n\nMy lecture notes. A call stack grows until the base case.", category_name="Notes")
+    session.commit()
+    assert question_source.choose(session, "explain recursion").used == "notes"
+
+
 def test_the_guides_turn_says_how_it_read_a_slip_and_offers_the_words_as_typed(notebook):
     """Chat opens an answer with the word it read for a slip and offers the line as typed; its turn for the Guide did too."""
     typed = "how much is the kichen budgt"
@@ -295,3 +344,48 @@ def test_a_line_asked_again_as_typed_keeps_its_spelling_in_the_guide(modelled):
     client, prompts = modelled
     box.guide(client, "As typed: how much is the kichen budgt")
     assert "kichen budgt" in prompts[-1]
+
+
+@pytest.mark.parametrize(
+    ("asked", "says"),
+    [
+        #: Each of these was "Not sure what you mean", "I am not sure how to do that one", or a shopping list.
+        ("teach me the quadratic equation", "general knowledge"),
+        ("teach me about photosynthesis", "general knowledge"),
+        ("what is a linked list", "general knowledge"),
+        ("solve 2x + 3 = 11", "write or work out"),
+        ("how do I boil an egg", "How to boil an egg is general knowledge"),
+        ("give me ideas for a birthday party", "write or work out"),
+        ("help me with my homework: factorise x^2 + 7x + 12", "write or work out"),
+        ("can you help me with my homework", "write or work out"),
+        ("best way to learn guitar", "general knowledge"),
+        ("how many calories in a banana", "general knowledge"),
+    ],
+)
+def test_with_no_model_a_general_question_is_told_what_would_answer_it(notebook, asked, says):
+    for extra in ({}, {"notes_only": True}):
+        got = box.chat(notebook, asked, **extra)
+        assert says in got["text"] and "[Connect a model](#/settings/models)" in got["text"], (asked, got["text"][:200])
+        assert got["used"] == "neither"
+
+
+def test_a_question_back_names_no_source(notebook):
+    got = box.chat(notebook, "yeet")
+    assert "yeet" in got["text"] and not got["used"], got
+
+
+@pytest.mark.parametrize("asked", ["write code to reverse a list", "write a function to sort a list", "add a macro to number a list"])
+def test_what_code_is_for_is_not_the_name_of_a_list(client, session, asked):
+    """ "Write code to reverse a list" offered a note called "Reverse a list" with "Code" on it."""
+    assert commands.parse(asked, SUITE_NOW) is None
+    assert commands.parse("write milk on my shopping list", SUITE_NOW).args["intent"] == "append"
+
+
+def test_reversing_a_list_is_no_reversed_decision(notebook):
+    for asked in ("write code to reverse a list", "how do I reverse a list in python"):
+        assert "decision" not in box.chat(notebook, asked)["text"]
+    assert "reversed decision" in box.chat(notebook, "which decisions did I reverse")["text"]
+
+
+def test_a_cv_is_not_a_csv(notebook):
+    assert "csv" not in box.chat(notebook, "improve my cv")["text"]
