@@ -372,14 +372,14 @@
     gap: 0.25rem;
     height: var(--bar);
     padding-left: 0.75rem;
-  }
-  /* Its row runs over the list's own search and menu: only the name in it takes a press. */
-  :root[data-design="blend"] body[data-tab="notes"] .blend-parts {
-    display: flex;
+    /* Its room between and past its buttons lies over the page's own, and takes no press from them. */
     pointer-events: none;
   }
-  :root[data-design="blend"] body[data-tab="notes"] .blend-parts > * {
+  :root[data-design="blend"] .blend-part {
     pointer-events: auto;
+  }
+  :root[data-design="blend"] body[data-tab="notes"] .blend-parts {
+    display: flex;
   }
 }
 /* More, and the keys. */
@@ -6613,6 +6613,9 @@
 :root[data-design="blend"] .blend-page-bar > .blend-made,
 :root[data-design="blend"] .blend-page-bar > .blend-edit {
   white-space: nowrap;
+}
+:root[data-design="blend"] .blend-page-bar > :is(button, .menu-wrap):not(.blend-where) {
+  flex: none;
 }
 :root[data-design="blend"] .blend-brief {
   display: none;
