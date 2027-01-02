@@ -25,6 +25,11 @@ def function(file: str, name: str, js: Path = JS) -> str:
     return "\n".join(lines[at : end + 1])
 
 
+def whole(file: str, js: Path = JS) -> str:
+    """A small file run as it stands: one that is a single name and its helpers."""
+    return (js / file).read_text(encoding="utf-8")
+
+
 def run(source: str, stands: str, body: str) -> Any:
     """What `body` returns, run after the stand-ins and the source."""
     code = f"{stands}\n{source}\n(async () => {{ {body} }})().then((v) => console.log(JSON.stringify(v ?? null)));"

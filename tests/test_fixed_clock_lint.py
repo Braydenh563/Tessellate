@@ -241,7 +241,7 @@ def test_the_pin_lists_every_module_that_holds_a_clock_by_name():
 
 # L-general-70: a wall-time bound fails on a slow or busy runner and passes on
 # a fast one, so it measures the machine, not the code. A budget is CPU time
-# (`time.process_time()`), an op count, or a fake held by an event.
+# (read through tests/_clock), an op count, or a fake held by an event.
 _WALL = {"perf_counter", "perf_counter_ns", "monotonic", "monotonic_ns", "time", "time_ns"}
 _BOUND = (ast.Lt, ast.LtE, ast.Gt, ast.GtE)
 _WRAPS = {"round", "float", "int", "abs", "max", "min", "sum"}
@@ -295,7 +295,7 @@ def _wall_bounds(text: str) -> list[int]:
 
 
 def test_no_test_bounds_wall_time():
-    """No exceptions: time CPU with `time.process_time()`, count operations, or hold a fake on an event."""
+    """No exceptions: time CPU through tests/_clock, count operations, or hold a fake on an event."""
     offenders = [f"{path.name}:{line}" for path, text in _sources() for line in _wall_bounds(text)]
     assert not offenders, f"wall-time bounds depend on the runner's speed: {offenders}"
 
@@ -377,3 +377,60 @@ def test_the_lint_sees_a_timer_difference_compared_with_a_budget():
         "def test_c():\n    deadline = time.time() + 5\n    assert deadline > 0\n"
     )
     assert _timer_budget_lines(tree) == [5, 10]
+
+
+# L-general-8529: a bare CPU-clock read is billed for whatever runs on it, a
+# full garbage collection of the whole test process included (3.3 s for 6 ms of
+# work on CI). `least_cpu` runs the work again when it went over, `cpu_window`
+# covers a request's own threads, and the helpers' stopwatches are for a test
+# that already takes a least or a middle of many. Code a test hands to a child
+# process is a string, which this does not read: a child's heap is its own.
+_CPU_CLOCKS = {"thread_time", "thread_time_ns", "process_time", "process_time_ns"}
+_CLOCK_HELPERS = {"_clock.py", "_cpu_window.py"}
+#: File to why it reads the clock itself. An entry no longer needed fails too.
+#: A request over a TestClient runs on other threads, so the process clock is meant there; `cpu_window` cannot hold
+#: one that starts the app's own job loop, which outlives its join (test_perf_2000 hung on it).
+_REQUEST_LEAST = "times requests, other threads' work included, and takes the least of several: one collection is not billed"
+_OWN_CLOCK_READS = {
+    "test_chat_measures_l219.py": _REQUEST_LEAST,
+    "test_graph_local_scaling.py": _REQUEST_LEAST,
+    "test_perf_2000.py": _REQUEST_LEAST,
+    "test_perf_budget.py": _REQUEST_LEAST,
+    "test_budgets.py": "hands the process clock to routes_bench.time_share, which takes the median, over up to three rounds",
+    "test_composer_compose_1026.py": "the median and 95th percentile of 1,200 turns: one collection moves neither",
+    "test_learning_large_l133.py": "collects first, then keeps the collector off for its three runs",
+    "test_overlay_tick_bench_387.py": "spins the CPU on purpose, to plant a slow tick the budget must catch",
+    "test_overlay_spin_1696.py": "the median of over 35 pictures drawn in one throw, which cannot be thrown again on the same runner",
+}
+
+
+def _cpu_clock_reads(tree: ast.AST) -> list[int]:
+    """Lines that name a CPU clock of `time`: called, handed on, or imported by name."""
+    modules = {a.asname or a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names if a.name == "time"}
+    lines = {n.lineno for n in ast.walk(tree)
+             if isinstance(n, ast.Attribute) and n.attr in _CPU_CLOCKS and getattr(n.value, "id", "") in modules}
+    lines |= {n.lineno for n in ast.walk(tree)
+              if isinstance(n, ast.ImportFrom) and n.module == "time" and any(a.name in _CPU_CLOCKS for a in n.names)}
+    return sorted(lines)
+
+
+def test_no_test_reads_the_cpu_clock_itself():
+    found = {}
+    for path in sorted(TESTS.rglob("*.py")):
+        name = path.relative_to(TESTS).as_posix()
+        text = path.read_text(encoding="utf-8")
+        if name in _CLOCK_HELPERS or not ("thread_time" in text or "process_time" in text):
+            continue
+        if lines := _cpu_clock_reads(ast.parse(text)):
+            found[name] = lines
+    bare = {name: lines for name, lines in found.items() if name not in _OWN_CLOCK_READS}
+    assert not bare, f"a budget is read through tests/_clock.least_cpu or tests/_cpu_window: {bare}"
+    stale = sorted(set(_OWN_CLOCK_READS) - set(found))
+    assert not stale, f"drop from _OWN_CLOCK_READS, no longer read: {stale}"
+
+
+def test_the_lint_sees_every_way_of_reading_a_cpu_clock():
+    assert _cpu_clock_reads(ast.parse("import time\nt = time.thread_time()\nshare(timer=time.process_time)\n")) == [2, 3]
+    assert _cpu_clock_reads(ast.parse("import time as clock\nclock.process_time_ns()\n")) == [2]
+    assert _cpu_clock_reads(ast.parse("from time import thread_time as now\n")) == [1]
+    assert _cpu_clock_reads(ast.parse("import time\ntime.monotonic()\ncode = 'time.process_time()'\n")) == []

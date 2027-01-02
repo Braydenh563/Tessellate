@@ -1,5 +1,5 @@
 // row-window.js: `windowRows`, the one windowed list Notes and the Timeline both draw into.
-// Moved out of notes-list.js whole (its size cap, L-world-class-873); a classic boot script
+// A classic boot script
 // loaded just before it, so every caller finds it.
 
 (() => {
@@ -175,41 +175,55 @@
   //: **A batch at a time** (`o.batch`, L-general-160): two rows a frame put a DOM change, and so a whole page
   //: repaint, in every frame of a wheel scroll (80 repaints in 15 ticks at 4x on the Timeline). A light row
   //: waits in the queue until `o.batch` have come within the margin, or one is within half of it, or the
-  //: rows stop arriving for `ROW_WINDOW_REST_MS`, and the batch is built in one frame: a row enters the
-  //: margin 1,200px early, so the batch is built before any of it is on screen.
-  function rowWindowQueue(runs, fill, isOff, batch = 0) {
-    const shells = new Map(); // shell -> its gap from the window when last reported
+  //: rows stop arriving for `ROW_WINDOW_REST_MS` (how far the list has come since a row was reported counts: a
+  //: flick was on a waiting row before six had come), and the batch is built in one frame: a row enters the
+  //: margin 1,200px early, so the batch is built before any of it is on screen. Its rows are drawn ahead
+  //: (`draw`, off the page), two a frame as they come near, and go in together: drawn all at once, six note
+  //: cards were 10 to 25 ms of the batch's own frame at 4x CPU (L-general-10950).
+  function rowWindowQueue(runs, { draw, fill }, isOff, batch = 0) {
+    const shells = new Map(); // shell -> its gap from the window when last reported, and where the list was then
+    let at = 0; // where the list is scrolled to, read as the observer reports (a clean layout)
+    const drawn = new WeakMap(); // shell -> its row, off the page
     let framed = false; // a `pump` is waiting for its frame
     let rest = 0; // builds a part batch once rows stop arriving
-    const frame = () => { rest = 0; framed = true; afterFrames(pump, 1); };
-    const due = () => !batch || shells.size >= batch || [...shells.values()].some((gap) => gap < ROW_WINDOW_MARGIN_PX / 2);
-    function wake() {
+    let rested = false;
+    const frame = () => { framed = true; afterFrames(pump, 1); };
+    const due = () => !batch || shells.size >= batch || [...shells.values()].some(([gap, from]) => gap - Math.abs(at - from) < ROW_WINDOW_MARGIN_PX / 2);
+    function wake(now = at) {
+      at = now;
       clearTimeout(rest);
       if (framed || !shells.size) return;
-      if (due()) frame();
-      else rest = setTimeout(frame, ROW_WINDOW_REST_MS);
+      if (due() || ![...shells.keys()].every((shell) => drawn.has(shell))) frame();
+      else rest = setTimeout(() => { rested = true; frame(); }, ROW_WINDOW_REST_MS);
     }
-    function near(shell, { boundingClientRect: r, rootBounds }) {
+    function near(shell, { boundingClientRect: r, rootBounds }, now) {
       //: `rootBounds` is the root grown by the margin, so the window is that less the margin: measured against
       //: it every queued shell read 0 and every batch was due at once (L-general-160).
       const box = rootBounds ? { top: rootBounds.top + ROW_WINDOW_MARGIN_PX, bottom: rootBounds.bottom - ROW_WINDOW_MARGIN_PX } : { top: 0, bottom: innerHeight };
       const gap = Math.max(box.top - r.bottom, r.top - box.bottom, 0);
       if (gap > ROW_WINDOW_MARGIN_PX * 1.5) shells.delete(shell);
-      else shells.set(shell, gap);
+      else shells.set(shell, [gap, now]);
     }
     function pump() {
       framed = false;
       if (isOff()) return;
       const order = [];
-      for (const [shell, gap] of shells) {
+      for (const [shell, [gap]] of shells) {
         if (!shell.isConnected || !shell.classList.contains("row-shell") || runs.has(shell)) shells.delete(shell);
         else order.push([gap, shell]);
       }
       order.sort((a, b) => a[0] - b[0]);
-      for (const [, shell] of order.slice(0, batch || ROW_WINDOW_PER_FRAME)) {
-        shells.delete(shell);
-        fill(shell);
+      if (rested || due()) {
+        for (const [, shell] of order.slice(0, batch || ROW_WINDOW_PER_FRAME)) {
+          shells.delete(shell);
+          fill(shell, drawn.get(shell));
+        }
+      } else {
+        for (const [, shell] of order.filter(([, shell]) => !drawn.has(shell)).slice(0, ROW_WINDOW_PER_FRAME)) {
+          drawn.set(shell, draw(shell));
+        }
       }
+      rested = false;
       wake();
     }
     const stop = () => { clearTimeout(rest); shells.clear(); };
@@ -252,11 +266,6 @@
     return { drawn, cut };
   }
 
-  //: A built row reported its height: kept, so the shell that replaces it is as tall.
-  function rowWindowMeasured(o, learn, at, height) {
-    if (height) learn(o.keyOf(at.items[at.i]), height);
-  }
-
   //: The run spacer that stands for the row `key` (dropping the ones no longer in the page), or null.
   function rowWindowRunHolding(o, runs, info, key) {
     for (const run of runs) {
@@ -265,6 +274,19 @@
       for (let k = at.i; k < at.to; k++) if (o.keyOf(at.items[k]) === key) return run;
     }
     return null;
+  }
+
+  //: One row drawn afresh where it stands (a note opened in a list that has not changed, `flashEntry.inPlace`).
+  function rowWindowAgain(o, { rowFor, fill, info, make, live, observer }, key) {
+    const was = rowFor(key);
+    if (!was || was.classList.contains("row-shell")) return was && fill(was);
+    const at = info.get(was);
+    const li = make(at.items, at.i, was);
+    live.delete(was);
+    observer.unobserve(was);
+    was.replaceWith(li);
+    o.onFill?.(li);
+    return li;
   }
 
   //: Inside `windowRows`: a run opens into its shells and the observer builds the ones in the window;
@@ -292,8 +314,8 @@
       els.set(o.keyOf(items[i]), li);
       return carry(li, from);
     };
-    const make = (items, i, from) => {
-      const li = carry(o.build(items[i], i), from);
+    const make = (items, i, from, drawn) => {
+      const li = carry(drawn || o.build(items[i], i), from);
       info.set(li, { items, i });
       els.set(o.keyOf(items[i]), li);
       live.add(li);
@@ -323,14 +345,14 @@
     }
     function rowFor(key) {
       const el = els.get(key);
-      if (el?.isConnected) return el;
+      if (el?.isConnected) return ahead?.show(el), el; //: a row to go to is there to go to
       const run = rowWindowRunHolding(o, runs, info, key);
       if (!run) return null;
       open(run);
       return els.get(key) || null;
     }
     const spacers = (items, from, to) => rowWindowSpacers(o.run, from, to, (k, end) => (end - k > 1 ? runFor(items, k, end) : observed(shellFor(items, k))));
-    function fill(shell, last = false) {
+    function fill(shell, last = false, drawn = null) {
       if (runs.has(shell)) {
         const opened = open(shell);
         if (!opened.length) return shell;
@@ -338,12 +360,18 @@
       }
       const at = info.get(shell);
       if (!at || !shell.classList.contains("row-shell") || !shell.parentElement) return shell;
-      const li = make(at.items, at.i, shell);
+      const li = make(at.items, at.i, shell, drawn);
       shell.replaceWith(li);
       o.onFill?.(li);
       return li;
     }
-    const queue = rowWindowQueue(runs, fill, () => off, o.batch);
+    const again = (key) => rowWindowAgain(o, { rowFor, fill, info, make, live, observer }, key);
+    let ahead = null; //: the rows off screen, empty while the list is hidden (`windowRows.lead`, notes-list-view-late.js)
+    //: The queue's own rows, drawn ahead of their batch; a row asked for by key is drawn then, from what its note says now.
+    const queue = rowWindowQueue(runs, {
+      draw: (shell) => { const { items, i } = info.get(shell); return o.build(items[i], i); },
+      fill: (shell, drawn) => fill(shell, false, drawn),
+    }, () => off, o.batch);
     const queued = queue.shells;
     function settle() {
       if (off) return;
@@ -359,6 +387,7 @@
       }
       if (o.run) for (const list of owned) fold(list, box);
       held();
+      if (o.lead) (ahead ||= windowRows.lead?.(info, o.stays, root))?.see(live);
       o.onSettle?.();
     }
     const fold = (list, box) => (list.isConnected
@@ -366,18 +395,26 @@
       : owned.delete(list));
     const observer = new IntersectionObserver((seen) => {
       if (off) return;
+      if (ahead && !root.checkVisibility()) return ahead.hide(live);
+      ahead?.wake();
+      const now = (root || document.scrollingElement).scrollTop;
       for (const entry of seen) {
         const { target, isIntersecting } = entry;
         const at = info.get(target);
         if (!at || !target.parentElement) continue;
-        if (!target.classList.contains("row-shell")) rowWindowMeasured(o, learn, at, entry.boundingClientRect.height);
+        //: A built row reported its height: kept, so the shell that replaces it is as tall.
+        if (!target.classList.contains("row-shell")) {
+          const height = entry.boundingClientRect.height;
+          if (height) learn(o.keyOf(at.items[at.i]), height);
+        }
         else if (isIntersecting && runs.has(target)) open(target);
-        else if (isIntersecting) queue.near(target, entry);
+        else if (isIntersecting) queue.near(target, entry, now);
         else queued.delete(target);
       }
-      queue.wake();
+      queue.wake(now);
       clearTimeout(timer);
-      timer = setTimeout(settle, 300);
+      //: After a frame: beside whatever else had just written to the page, its reads laid all of it out (45 ms of a first Notes at 4x).
+      timer = setTimeout(() => afterFrames(settle, 1), 300);
     }, { root, rootMargin: ROW_WINDOW_MARGIN });
     function add(list, more, now = () => false) {
       const items = lists.get(list) || [];
@@ -399,12 +436,13 @@
       observer.disconnect();
       clearTimeout(timer);
       queue.stop();
+      ahead?.stop();
       runs.clear();
       els.clear();
       owned.clear();
     }
     const keys = (list) => (lists.get(list) || []).map(o.keyOf);
-    return { add, fill, rowFor, keys, stop };
+    return { add, fill, rowFor, again, keys, stop };
   }
 
   //: **Keyed rows** (L462: a refresh redrew every row, so nothing could fade in or out). A list calls
@@ -430,9 +468,12 @@
         if (next !== scope) { seen.clear(); painted = false; }
         scope = next;
         used = new Set();
+        //: Each list numbered once: a row's place asked of its list was a scan of the whole of it, a row.
+        const placed = new Map();
         for (const [, e] of seen) {
           const ul = e.node?.parentNode;
-          e.at = ul ? { group: ul.dataset.group, index: [...ul.children].indexOf(e.node) } : null;
+          if (ul && !placed.has(ul)) placed.set(ul, new Map([...ul.children].map((row, i) => [row, i])));
+          e.at = ul ? { group: ul.dataset.group, index: placed.get(ul).get(e.node) } : null;
         }
       },
       row(id, sig, make) {
@@ -471,6 +512,7 @@
           e.node.classList.remove("row-enter");
           e.node.classList.add("row-leave");
           e.node.setAttribute("aria-hidden", "true");
+          e.node.inert = true;
           ul.insertBefore(e.node, ul.children[e.at.index] || null);
           //: A timer, not `animationend` (under reduced motion the animation is `none` and never ends), and no
           //: computed-style read here: a read after a class write is a layout per row (test_css_invalidation).

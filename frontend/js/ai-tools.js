@@ -15,18 +15,6 @@
 //: `startLogStream` says why).
 const taskLineStream = { controller: null };
 
-
-
-
-// "45 s", "3 min 05 s", "1 h 12 min".
-function taskElapsed(seconds) {
-  const s = Math.max(0, Math.round(seconds));
-  if (s < 60) return `${s} s`;
-  if (s < 3600) return `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")} s`;
-  return `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min`;
-}
-
-
 // Model pickers (rewritten, Wave O). The old version let the status poll
 // (every ~3s while Settings is open) reset the dropdown to the SAVED
 // model, so a selection would "switch back after a few seconds".
@@ -49,7 +37,7 @@ function fillModelSelect(select, names, extraFirst, savedValue) {
   select.dataset.sig = signature;
   const previous = select.value; // preserve a live selection across a rebuild
   select.replaceChildren();
-  for (const extra of extras) select.append(new Option(extra.label, extra.value));
+  for (const extra of extras) select.append(appName.put(new Option("", extra.value), extra.label));
   for (const name of names) select.append(new Option(name, name));
   // Prefer the value already showing; else the saved preference.
   const values = [...select.options].map((o) => o.value);
@@ -108,6 +96,14 @@ function renderChatActiveModelBadge() {
     return;
   }
   delete badge.dataset.offline;
+  if (pinned?.override_kind === "composer") {
+    badge.hidden = false;
+    badge.classList.remove("is-missing");
+    badge.textContent = "Composer";
+    badge.title = "Composed from your notes, with no model";
+    badge.setAttribute("aria-description", "");
+    return;
+  }
   badge.hidden = !name;
   badge.classList.toggle("is-missing", Boolean(missing));
   //: The short form in the badge, the full id in the tooltip below, the
@@ -121,8 +117,8 @@ function renderChatActiveModelBadge() {
       ? `${shortModelName(name)}: not installed`
       : `${aiNameNow()} answers with ${shortModelName(name)}`;
   badge.setAttribute("aria-description", !name ? "" : missing
-    ? `${name} is set for chat but is not installed: click to pick a model you have`
-    : `${aiNameNow()} is answering with ${name}: click for what it is and what it can do`);
+    ? `${name} is set for chat but is not installed: press to pick a model you have`
+    : `${aiNameNow()} is answering with ${name}: press for what it is and what it can do`);
 }
 
 //: **What this model actually is.** Asked for: "in chat I want more details in
@@ -220,7 +216,45 @@ const answeringNames = (status) => (status?.installed_models || []).filter((m) =
 //: poll rather than hardcoded, so this file never has to carry a string
 //: that only means something because it matches model_manager.py's own
 //: constant.
-let featureModelFollow = { chat: "", utility: "" };
+const featureModels = {
+  follow: { chat: "", utility: "", composer: "" },
+  //: L-chat-3651: a feature answered in the app's own words until another choice is made.
+  composerLabel: "{name:withoutModel}",
+  //: Every status fills the rows here, for Settings and the pickers alike. Two things are added to what the server
+  //: said. The Ask box keeps its composer choice in its own switch (`ask-answer-from`), so its row shows that; and with
+  //: no server answering, the models it last had stay in the lists, so a choice can still be made.
+  take(status = modelStatus) {
+    this.follow = status.feature_model_follow || this.follow;
+    const composed = prefs.get("ask-answer-from") === "notes" && { overridden: true, override_kind: "composer", override_value: null };
+    featureModelRows = (status.feature_models || []).map((row) => (row.key === "ask" ? { ...row, composer: true, ...composed } : row));
+    featureModelNames = answeringNames(status);
+    const known = prefs.json("models-known", {});
+    if (!featureModelNames.length && status.ollama_running === false && known.at === status.base_url) featureModelNames = known.names;
+    else if (featureModelNames.length && String(known.names) !== String(featureModelNames)) {
+      prefs.set("models-known", JSON.stringify({ at: status.base_url, names: featureModelNames }));
+    }
+  },
+  //: What a row is set to, as its select and `/models/feature-model` say it: "" for the default, a sentinel or a name.
+  chosen(row) {
+    if (!row?.override_kind) return "";
+    return row.override_kind === "model" ? row.override_value : this.follow[row.override_kind];
+  },
+  //: What a surface's own picker shows: the composer, the feature's own model, or "" for as in Settings.
+  shown: (row) => (row.override_kind === "composer" ? featureModels.follow.composer : row.overridden ? row.model : ""),
+  option: () => ({ value: featureModels.follow.composer, label: featureModels.composerLabel }),
+  titleOf(row) {
+    const model = row.overridden ? row.model : row.inherits;
+    if (row.override_kind === "composer") return appName.fill(`${row.label}: ${this.composerLabel}`);
+    if (modelStatus?.ollama_running === false) return `No model is connected. ${row.label} would use ${model}.`;
+    return `${row.label}: ${model}${row.overridden ? "" : ", as in Settings"}`;
+  },
+};
+document.addEventListener("ask-answerer-changed", () => {
+  if (!modelStatus) return;
+  featureModels.take();
+  syncFeatureModelSelects();
+  settingsReadouts.featureRows?.(modelStatus);
+});
 
 function featureModelRow(key) {
   return featureModelRows.find((row) => row.key === key);
@@ -229,8 +263,9 @@ function featureModelRow(key) {
 //: The toast names what was actually chosen, never the raw sentinel: "now
 //: uses __follow_chat_model__" would mean nothing to anyone reading it.
 function featureModelChoiceLabel(name) {
-  if (name === featureModelFollow.chat) return "the chat model";
-  if (name === featureModelFollow.utility) return "the utility model";
+  if (name === featureModels.follow.chat) return "the chat model";
+  if (name === featureModels.follow.utility) return appName.fill("the {name:backgroundModel|low}");
+  if (name === featureModels.follow.composer) return "the composer, which needs no model";
   return name;
 }
 
@@ -238,15 +273,17 @@ function featureModelChoiceLabel(name) {
 //: before (a model, a follow sentinel, or "" for the default), Redo this one.
 async function applyFeatureModel(key, name, step = true) {
   const row = featureModelRow(key);
-  const before = !row || !row.override_kind ? "" : row.override_kind === "model" ? row.override_value : featureModelFollow[row.override_kind];
+  const before = featureModels.chosen(row);
   //: Drawn again whatever the answer: a refused change leaves its select on
   //: the choice, and the rows are only rebuilt when something moved.
   $("feature-models-list").dataset.sig = "";
+  const composer = Boolean(name) && name === featureModels.follow.composer;
   try {
-    await api("/models/feature-model", {
-      method: "POST",
-      body: JSON.stringify({ feature: key, name }),
-    });
+    if (key !== "ask" || !composer) await api("/models/feature-model", { method: "POST", body: JSON.stringify({ feature: key, name }) });
+    if (key === "ask") {
+      prefs.set("ask-answer-from", composer ? "notes" : "ai");
+      document.dispatchEvent(new Event("ask-answerer-changed"));
+    }
     const label = row ? row.label : "This feature";
     const line = name ? `${label} now uses ${featureModelChoiceLabel(name)}.` : `${label} is back on its default model.`;
     if (step && row && before !== name) offerUndo("Changed a feature's model", line, () => applyFeatureModel(key, before, false), () => applyFeatureModel(key, name, false));
@@ -256,19 +293,6 @@ async function applyFeatureModel(key, name, step = true) {
     toast(error.message || voiceLine("failed", "set that model"), true);
     refreshModelStatus();
   }
-}
-
-//: The menu row every surface uses to reach the picker above. One label, one
-//: place, so the three surfaces cannot drift apart in wording.
-function featureModelMenuItem(key) {
-  return {
-    label: "ph:cube Model for this feature",
-    //: A static title on purpose. These menus are built once and the model
-    //: can change under them, so the state is named by the sheet, which is
-    //: built at the moment it opens, rather than by a row that would go stale.
-    title: "Pick the model this feature runs on",
-    run: () => openFeatureModelSheet(key),
-  };
 }
 
 //: **The model picker inside a surface.** The owner, 2026-09-23: "I want to be
@@ -305,7 +329,8 @@ function syncFeatureModelSelects() {
     select.disabled = !row;
     if (!row) continue;
     const names = [...featureModelNames];
-    if (row.overridden && !names.includes(row.model)) names.unshift(row.model);
+    const wanted = featureModels.shown(row);
+    if (wanted === row.model && !names.includes(wanted)) names.unshift(wanted);
     //: **Never name a model that will not run as if it will** (INBOX 277).
     //: With no backend connected the inherited name is only the configured
     //: default: measured, the picker said "Inherited: llama3.2" under a banner
@@ -334,8 +359,8 @@ function syncFeatureModelSelects() {
     fillModelSelect(
       select,
       names,
-      { value: "", label: inherited },
-      row.overridden ? row.model : ""
+      [{ value: "", label: inherited }, row.composer && featureModels.option()],
+      wanted
     );
     //: The inherited name moves when the chat model is changed in Settings,
     //: and `fillModelSelect` only rebuilds when the *values* change, which
@@ -348,13 +373,8 @@ function syncFeatureModelSelects() {
     //: `fillModelSelect` prefers the live selection so a poll cannot undo a
     //: pick in flight, which is right for Settings and would leave this one
     //: stale after the other side changed it.
-    const wanted = row.overridden ? row.model : "";
     if (select.value !== wanted) select.value = wanted;
-    select.title = modelStatus?.ollama_running === false
-      ? `No model is connected. ${row.label} would use ${row.overridden ? row.model : row.inherits}.`
-      : row.overridden
-      ? `${row.label}: ${row.model}`
-      : `${row.label}: ${row.inherits}, as in Settings`;
+    select.title = featureModels.titleOf(row);
     select.setAttribute("aria-description", "The same setting as Settings, Models.");
   }
 }
@@ -369,9 +389,7 @@ function wireFeatureModelSelects() {
     if (!select || select.dataset.wired) continue;
     select.dataset.wired = "1";
     select.addEventListener("change", () => {
-      const row = featureModelRow(key);
-      const wanted = row && row.overridden ? row.model : "";
-      if (select.value !== wanted) applyFeatureModel(key, select.value);
+      if (select.value !== featureModels.chosen(featureModelRow(key))) applyFeatureModel(key, select.value);
     });
   }
 }
@@ -454,6 +472,7 @@ const MIRRORED_UI_EXTRAS = [
   //: Appearance that follows the person to a second browser (WORLD_CLASS 25f).
   //: Not `perf`: performance mode is a property of the machine.
   "contrast",
+  "technical-names",
   "progress-motion",
   "show-thinking-words",
   "border-style",
@@ -461,6 +480,7 @@ const MIRRORED_UI_EXTRAS = [
   "avatar-motion",
   "avatar-follow",
   "avatar-buddy",
+  "avatar-buddy-custom",
   "atlas-style",
   "assistant-avatar",
   "atlas-look",
@@ -476,6 +496,7 @@ const MIRRORED_UI_EXTRAS = [
   "graph-colour",
   "graph-view-names",
   "graph-size",
+  "graph-orbits",
   "graph-lines",
   "graph-options-open",
   "graph-trace-open",
@@ -533,11 +554,14 @@ let uiStateOnServer = null;
 
 //: The payload, built from `localStorage`, in `mirroredUiKeys()` order so two
 //: of these are comparable as strings.
+//: A value past what the notebook holds (`UI_VALUE_MAX`, routes_settings.py) is left out, never cut: half a character or half a
+//: stylesheet on the second browser is worse than none.
+const UI_VALUE_MAX = 4000;
 function uiStatePayload() {
   const state = {};
   for (const key of mirroredUiKeys()) {
     const value = prefs.get(key, null);
-    if (value != null) state[key] = String(value).slice(0, 400);
+    if (value != null && String(value).length <= UI_VALUE_MAX) state[key] = String(value);
   }
   return state;
 }
@@ -549,7 +573,7 @@ function uiStatePayload() {
 function uiStateFingerprint(state) {
   const out = {};
   for (const key of mirroredUiKeys()) {
-    if (state[key] != null) out[key] = String(state[key]).slice(0, 400);
+    if (state[key] != null) out[key] = String(state[key]);
   }
   return JSON.stringify(out);
 }
@@ -708,9 +732,12 @@ function applyRestoredLook() {
   tabBarOrder.apply();
   applyAppearance();
   applyThemeChoice(appearancePref("theme"), false);
-  applyPalette(appearancePref("palette"), false);
+  applyPalette(activePalette(), false);
   renderBrandLogo();
   if (bgArtOn()) startBgArt();
+  //: The companion too, your own character's parts with it (L-general-8500).
+  window.nameMarkBuddyCustomReset?.();
+  window.syncNameMarkBuddy?.();
 }
 
 //: **Live sync between two open windows** (OPEN ledger 286). A change in one
@@ -757,9 +784,9 @@ window.addEventListener("storage", lookFromOtherWindow);
 // Which manual overrides are currently sitting on top of the theme. Shown in
 // the UI so "why isn't the theme's colour showing?" has a visible answer.
 const OVERRIDABLE_KEYS = [
-  "theme", "palette", "accent", "accent-custom", "accent-tabs", "page-bg", "font", "fontsize",
-  "density", "radius", "glass", "glass-blur", "glass-opacity", "glass-sheen", "glass-controls", "page-wash",
-  "glass-sheen-strength", "bg-style", "bg-motion", "bg-intensity", "bg-hour", "bg-pace", "bg-colours", "bg-sky", "bg-year", "bg-face", "zoom",
+  "theme", "palette", "palette-dark", "palette-follow", "palette-own", "accent", "accent-custom", "accent-tabs", "page-bg", "font", "fontsize",
+  "density", "radius", "glass", "glass-blur", "glass-opacity", "glass-sheen", "glass-controls", "page-wash", "page-material",
+  "glass-sheen-strength", "bg-style", "bg-motion", "bg-lean", "bg-intensity", "bg-hour", "bg-pace", "bg-colours", "bg-sky", "bg-year", "bg-face", "zoom",
   "read-leading", "read-measure", "note-font", "code-font",
 ];
 
@@ -774,12 +801,10 @@ const OVERRIDABLE_KEYS = [
 const LOOK_KEYS = [...OVERRIDABLE_KEYS, "bgArt"].filter((key) => !DEVICE_ONLY_KEYS.includes(key));
 
 function applyPalette(id, remember = true) {
-  const root = document.documentElement;
-  // "default" means "no palette overrides", leave the attribute off rather
-  // than shipping a block that restates the base :root values.
-  if (id && id !== "default") root.dataset.palette = id;
-  else delete root.dataset.palette;
-  if (remember) prefs.set("palette", id || "default");
+  // "default" means "no palette overrides": the attribute is left off (`LOOK.put`).
+  //: A palette chosen is worn in both modes and all day, until dark mode or the clock is given it again.
+  if (remember) prefs.set("palette", id || "default"), prefs.remove("palette-dark"), prefs.remove("palette-follow");
+  LOOK.show(id || "default");
   // The generative background paints from the accent, so it has to be rebuilt, 
   // and so does the dashboard constellation, for the same reason.
   if (bgArtOn()) startBgArt();

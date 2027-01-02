@@ -43,7 +43,8 @@
       const made = await apiJson("/review/notes", { method: "POST", body });
       if (!made.added) return toast("Nothing new to add: this note has no questions and answers, or they are all in the queue.");
       let ids = made.card_ids;
-      toast(`${nounCount(made.added, "card")} added to your review.`);
+      //: The next step is on the notice: the review was only reachable by knowing its name.
+      toastAction(`${nounCount(made.added, "card")} added to your review.`, "Review", () => ensureModule("utilities").then(() => ensureModule.review()));
       pushUndo("Add to review", async () => { await apiJson("/review/drop", { method: "POST", body: JSON.stringify({ card_ids: ids }) }); },
         async () => { ids = (await apiJson("/review/notes", { method: "POST", body })).card_ids; });
     } catch (error) {
@@ -62,6 +63,7 @@
         label: "ph:check-square Select",
         title: "Select several notes from here", description: "Start selecting multiple notes, beginning with this one",
         run: () => {
+          notePageClose?.();
           enterSelectMode();
           selectedIds.add(entry.id);
           updateBatchCount();
@@ -100,8 +102,8 @@
         : {
             label: entry.is_private ? "ph:lock-open Make readable" : "ph:lock Make private",
             title: entry.is_private
-              ? "Decrypt: search and Atlas can use it"
-              : "Encrypt, and keep out of search",
+              ? "Search and Atlas can use it again"
+              : "Lock it, and keep it out of search",
             run: () => toggleEntryPrivacy(entry),
           },
       {
@@ -122,6 +124,7 @@
             entry.title || noteNamePlain(entry.content, 80)
           )),
       },
+      ...fillEntryMenu.follow(entry),
       {
         label: "ph:clock-counter-clockwise History",
         title: "Earlier versions of this note", description: "See earlier versions of this note, and put one back",
@@ -214,19 +217,13 @@
       //: every act the AI does, so Similar, Add context (Atlas may refile it) and
       //: Continue thought live here, not in Connect or Add.
       { label: "ph:approximate-equals Similar notes", run: () => toggleRelated(entry) },
-      { label: "ph:plus Add context", title: "Append detail: Atlas may refile it",
-        run: () => {
-          inlineAction = inlineActionIs(entry.id, "context") ? null : { id: entry.id, kind: "context" };
-          renderEntries();
-        },
+      { label: "ph:plus Add context", title: "Add detail. Atlas may refile it",
+        run: () => toggleInline(entry, "context"),
       },
       {
         label: "ph:arrow-bend-down-right Continue thought",
         title: "Start or extend a thread from this note",
-        run: () => {
-          inlineAction = inlineActionIs(entry.id, "continue") ? null : { id: entry.id, kind: "continue" };
-          renderEntries();
-        },
+        run: () => toggleInline(entry, "continue"),
       },
       //: Left off with no model: translating needs one (INBOX 1488).
       ...(aiIsOff() ? [] : [{
@@ -240,12 +237,7 @@
       {
         label: "ph:file-text Add to a document",
         title: "Attach to a started document", description: "Attach this note to a document you have already started",
-        run: () => {
-          inlineAction = inlineActionIs(entry.id, "document")
-            ? null
-            : { id: entry.id, kind: "document" };
-          renderEntries();
-        },
+        run: () => toggleInline(entry, "document"),
       },
       {
         //: INBOX 246's first sentence. Next to "Add to a document" because
@@ -253,12 +245,7 @@
         //: stays exactly where it is either way.
         label: "ph:squares-four Add to a board or map",
         title: "Put on a whiteboard or mind map", description: "Put this note on a whiteboard or a mind map",
-        run: () => {
-          inlineAction = inlineActionIs(entry.id, "board")
-            ? null
-            : { id: entry.id, kind: "board" };
-          renderEntries();
-        },
+        run: () => toggleInline(entry, "board"),
       },
       {
         label: "ph:file-text Expand into a document",
@@ -317,10 +304,7 @@
         : []),
       {
         label: "ph:alarm Remind me",
-        run: () => {
-          inlineAction = inlineActionIs(entry.id, "remind") ? null : { id: entry.id, kind: "remind" };
-          renderEntries();
-        },
+        run: () => toggleInline(entry, "remind"),
       },
       {
         label: "ph:cards Add to review",
@@ -396,7 +380,7 @@
     //: The Connect rows that send the note somewhere else join it; the rest of Connect is links and places.
     const shareWords = ["Add to a document", "Add to a board or map", "Expand into a document", "Copy wiki link", "Copy app link"];
     //: Done to the note, not ways to send it out: a Manage group with Select (L-ui-modernisation-332).
-    const manage = topLevel.filter((item) => ["Duplicate", "Make private", "Make readable", "Private in this space", "History"].some((w) => item.label.endsWith(` ${w}`)));
+    const manage = topLevel.filter((item) => ["Follow along", "Duplicate", "Make private", "Make readable", "Private in this space", "History"].some((w) => item.label.endsWith(` ${w}`)));
     const share = topLevel.filter((item) => ![select, move, headings, connections, ...manage].includes(item));
     const shareLinks = connectItems.filter((item) => shareWords.some((word) => item.label.endsWith(` ${word}`)));
     const connect = connectItems.filter((item) => !shareLinks.includes(item));
@@ -481,6 +465,12 @@
     }
   };
 
+  //: A note with steps in it opens them one at a time (follow-along.js).
+  fillEntryMenu.follow = (entry) => {
+    const row = { label: "ph:list-numbers Follow along", title: "Its steps one at a time, in large type", run: () => ensureModule.follow("note", entry.id) };
+    return noteIsMeeting.steps(entry) ? [row] : [];
+  };
+
   fillEntryMenu.headingCount = function (entry) {
     const titled = entry.title ? 1 : 0;
     if (entry.content_truncated) return Math.max(0, (entry.heading_count ?? 0) - titled);
@@ -556,11 +546,11 @@
     if (makingPrivate) {
       const ok = (await confirmDialog(
         "Make this note private?\n\n" +
-          "It gets encrypted with a key derived from your password, so it stays " +
-          "unreadable in the database, in backups, and to anyone without that " +
+          "It is locked with your password, so it stays " +
+          "unreadable on disk, in backups, and to anyone without that " +
           "password.\n\n" +
           "It also stops appearing in search and stops being given to Atlas.\n\n" +
-          "There is no recovery: if you forget your password this note is gone."
+          "If you forget your password, only a recovery key opens this note again."
       ));
       if (!ok) return;
     }
@@ -576,7 +566,7 @@
         await refreshEntries([entry.id]);
       };
       pushUndo(makingPrivate ? "Made a note private" : "Made a note readable", setPrivacy(!makingPrivate), setPrivacy(makingPrivate));
-      toast(makingPrivate ? "Note encrypted." : "Note is readable again.");
+      toast(makingPrivate ? "Note made private." : "Note is readable again.");
       await refreshEntries([entry.id]);
       if (makingPrivate) await offerFreshBackup(entry.created_at);
     } catch (error) {
@@ -635,8 +625,14 @@
   }
 
   //: Moved here from the boot files (W27): only this file calls them.
-  function inlineActionIs(id, kind) {
-    return inlineAction && inlineAction.id === id && inlineAction.kind === kind;
+  //: A box under the note's row in the list: a phone's note page covers that row, so the page closes first.
+  function toggleInline(entry, kind) {
+    const open = inlineAction && inlineAction.id === entry.id && inlineAction.kind === kind;
+    inlineAction = open ? null : { id: entry.id, kind };
+    notePageClose?.();
+    renderEntries();
+    //: The form opens under its row, which may be the last one on screen (L-general-12203).
+    setTimeout(() => $("entry-list").querySelector(".inline-action")?.scrollIntoView({ block: "nearest" }));
   }
 
   //: **Translate a note from where it is read** (INBOX 405). Writing room

@@ -170,7 +170,8 @@ apps carry the search model (BGE Small, 67 MB), the speech detection model
 (Silero VAD, 2 MB) and ONNX Runtime, which runs both. Search by meaning works
 from the first launch with no network, and nothing is downloaded. Settings,
 Packages shows them as Comes with the app and can turn each off. This adds about
-100 MB to the download and 200 MB on disk.
+100 MB to the download and 200 MB on disk. The Windows installer is 175 MB and takes 426 MB once installed
+(measured 2026-12-26).
 
 **From source, it asks before it downloads.** The launcher installs `fastembed`
 with the other requirements, and the model (about 70 MB from huggingface.co)
@@ -257,7 +258,8 @@ checker (LanguageTool, about 252 MB, which also needs Java already
 installed), the speaker label models (about 34 MB), the live captions model
 (`tiny.en`, about 32 MB) and the French, German and Spanish spelling packs
 (237 to 343 KB each). Each is pinned and checked against a sha256, and
-kept in the data folder. Live captions has builds for Windows x86_64, Linux
+kept in the data folder. The Windows Setup carries Tool calling without Ollama's
+files, so ticking its box there needs no network. Live captions has builds for Windows x86_64, Linux
 x86_64 and aarch64, and macOS on Apple silicon; elsewhere its row says "Not
 for this computer" and captions use the Voice notes engine.
 
@@ -367,6 +369,12 @@ Nothing about updating touches the network until you say so.
   **Check for updates** button checks once even with the switch off. On a
   packaged Windows install, the bar's **Update** button runs the official
   installer for you; nothing is downloaded or installed until you press it.
+  Before it runs, the app checks that the release signed that file as that
+  version, and that it is newer than the one you have. To go back, **Choose a
+  specific version** in Settings, About lists the recent releases with the older
+  ones marked; the one you pick must be signed as that version. A release that
+  cannot open the notebook as your version keeps it (0.8.0 and before) is not
+  installed, and the app says so.
   Elsewhere it opens the release page.
 - **A launcher copy** asks once, the first time it starts, whether to check for
   updates. Answer yes and the update bar tells you when a release exists. It

@@ -10,8 +10,11 @@ also runs.
 
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 SWEEPS = ROOT / "scratchpad" / "ui-sweeps"
@@ -45,7 +48,6 @@ def test_the_ci_job_runs_the_script_and_the_script_runs_the_list() -> None:
 
 
 def _plan(*args: str, env: dict | None = None) -> list[list[str]]:
-    import os
     import subprocess
 
     done = subprocess.run(
@@ -75,7 +77,7 @@ def test_a_long_sweep_runs_as_shards_each_well_under_the_timeout() -> None:
     per_shard = int(re.search(r"CELLS_PER_SHARD = (\d+)", matrix).group(1))
     html = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
     fonts = re.findall(r'<option value="([a-z0-9-]+)"', html.split('id="font-seg"')[1].split("</select>")[0])
-    cells = len(fonts) * 2 * 3  # fonts x light, dark x 1440, 1024, 390
+    cells = len(fonts) * 3  # fonts x 1440, 1024, 390; one walk reads both themes (tests/test_font_matrix.py)
     shards = [r[1:] for r in runs if r[0] == "fontmatrix"]
     assert shards == [[f"SHARD={n}"] for n in range(1, -(-cells // per_shard) + 1)]
     flows = (SWEEPS / "deepflows.js").read_text(encoding="utf-8")
@@ -91,6 +93,52 @@ def test_a_long_sweep_runs_as_shards_each_well_under_the_timeout() -> None:
         assert secs <= 240, name  # seconds per run
 
 
+def test_the_runs_that_time_nothing_share_the_box_and_the_rest_run_alone(tmp_path: Path) -> None:
+    """L-general-7501: the job was 30 minutes a slice, one sweep after another on
+    a 4-core runner. Two shared runs overlap, each on its own lane's server; a
+    timed one starts only when both are done; a red one is still named."""
+    import shutil
+    import subprocess
+
+    if shutil.which("node") is None:
+        pytest.skip("node is not installed")
+    sweeps = tmp_path / "scratchpad" / "ui-sweeps"
+    sweeps.mkdir(parents=True)
+    (tmp_path / "scripts").mkdir()
+    shutil.copy(ROOT / "scripts" / "ci_sweeps.sh", tmp_path / "scripts")
+    (sweeps / "serve.sh").write_text('mkdir -p "$2" && echo "port $1" > "$2/server.log"\n', encoding="utf-8")
+    (sweeps / "stable.txt").write_text("errors 9s\nfontmatrix 9s\ndocks 9s\nanimcost 9s\n", encoding="utf-8")
+    stub = (
+        "const fs = require('fs'); const name = require('path').basename(__filename, '.js');\n"
+        "const log = (w) => fs.appendFileSync('seen', `${name} ${w} ${Date.now()} ${process.env.BASE}\\n`);\n"
+        "log('start'); setTimeout(() => { log('end'); process.exit(name === 'fontmatrix' ? 1 : 0); }, 1500);\n"
+    )
+    for name in ("errors", "fontmatrix", "docks", "animcost"):
+        (sweeps / f"{name}.js").write_text(stub, encoding="utf-8")
+    # Its own ports: the script ends by killing what serves them, and at the default it killed a real run beside it.
+    done = subprocess.run(["bash", "scripts/ci_sweeps.sh"], cwd=tmp_path, capture_output=True, text=True, timeout=60, env={**os.environ, "PORT": "59100"})
+    assert done.returncode == 1 and "failed: fontmatrix" in done.stdout, done.stdout + done.stderr
+    seen = {(a, b): (int(c), d) for a, b, c, d in (line.split() for line in (tmp_path / "seen").read_text().splitlines())}
+    assert seen["errors", "start"][0] < seen["fontmatrix", "end"][0]
+    assert seen["fontmatrix", "start"][0] < seen["errors", "end"][0]
+    assert seen["errors", "start"][1] != seen["fontmatrix", "start"][1]
+    walkers = (seen["errors", "start"][1], seen["fontmatrix", "start"][1])
+    # A layout sweep overlaps them too, on a server no walker writes to.
+    assert seen["docks", "start"][0] < min(seen["errors", "end"][0], seen["fontmatrix", "end"][0])
+    assert seen["docks", "start"][1] not in walkers
+    assert seen["animcost", "start"][0] >= max(seen[n, "end"][0] for n in ("errors", "fontmatrix", "docks"))
+    # Nor on a server they wrote to: in list order they ran first, and what they left broke later sweeps.
+    assert seen["animcost", "start"][1] not in (*walkers, seen["docks", "start"][1])
+    # A 500 or a traceback is in the server's log, so it goes up with the sweeps' logs.
+    assert len(list((tmp_path / ".sweeps").glob("server-*.log"))) == 4
+    # A server that does not start (its port is taken): nothing runs against that port, and the run is named.
+    (tmp_path / "seen").unlink()
+    (sweeps / "serve.sh").write_text('mkdir -p "$2"; [ "$1" != 59100 ]\n', encoding="utf-8")
+    done = subprocess.run(["bash", "scripts/ci_sweeps.sh"], cwd=tmp_path, capture_output=True, text=True, timeout=60, env={**os.environ, "PORT": "59100"})
+    assert done.returncode == 1 and "no server" in done.stdout, done.stdout + done.stderr
+    assert "127.0.0.1:59100" not in (tmp_path / "seen").read_text(encoding="utf-8")
+
+
 def test_the_slices_split_the_runs_and_each_fits_the_job() -> None:
     """The whole list is over an hour of runs, so CI runs it as SLICES jobs:
     `SLICE=k/n` keeps the k-th share, balanced by each line's seconds. The
@@ -103,10 +151,13 @@ def test_the_slices_split_the_runs_and_each_fits_the_job() -> None:
     n = len(re.search(r"slice: \[([0-9, ]+)\]", job).group(1).split(","))
     assert f"SLICE: ${{{{ matrix.slice }}}}/{n}" in job
     assert "ui-sweep-logs-${{ matrix.slice }}" in job  # one artifact per slice
+    script = (ROOT / "scripts" / "ci_sweeps.sh").read_text(encoding="utf-8")
+    shared = re.search(r'^SHARED=" (.*) "$', script, re.M).group(1).split()
+    lanes = int(re.search(r'^LANES="\$\{LANES:-(\d+)\}"$', script, re.M).group(1))
     got = []
     for k in range(1, n + 1):
         part = _plan(env={"SLICE": f"{k}/{n}"})
-        assert sum(secs[r[0]] for r in part) <= 35 * 60, (k, part)
+        assert sum(secs[r[0]] / (lanes if r[0] in shared else 1) for r in part) <= 25 * 60, (k, part)
         got += part
     assert sorted(map(tuple, got)) == sorted(map(tuple, runs))
 

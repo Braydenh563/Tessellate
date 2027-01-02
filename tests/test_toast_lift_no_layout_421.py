@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_the_width_test_comes_before_any_rect_read():
     text = app_js_text()
-    assert "if (innerWidth >= 600 || !box?.children.length || !foot?.getClientRects().length) return;" in text
+    assert "if (innerWidth >= 600 || !box?.children.length || !foot?.checkVisibility()) return;" in text
 
 
 def test_the_graph_clearance_reads_nothing_off_its_tab():

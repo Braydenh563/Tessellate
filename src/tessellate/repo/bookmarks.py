@@ -5,17 +5,23 @@ a document. The first resource behind a repository (INBOX 1499); see
 
 from __future__ import annotations
 
+import json
 import re
+from collections.abc import Callable
 from datetime import datetime, timezone
 
 from sqlalchemy import delete as sa_delete
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Bookmark, DocumentBookmark, EntryBookmark, stamp, utcnow
+from tessellate.core import webclip
+from tessellate.entry.schemas import HEX_COLOUR
+from tessellate.core.database import LIKE_ESCAPE, Bookmark, DocumentBookmark, EntryBookmark, like_escape, stamp, utcnow
+from tessellate.core.jsontext import json_dict
 from tessellate.entry import manager_purge
 from tessellate.entry.manager import log_action
 from tessellate.repo import Conflict, Invalid, NotFound, content, map_refs
+from tessellate.repo.bookmarks_named import address_key
 
 MISSING = "That bookmark could not be found."
 
@@ -32,12 +38,14 @@ _SCHEME_RE = re.compile(r"^([a-z][a-z0-9+.-]*):", re.IGNORECASE)
 #: The fields `update` may change, each already cleaned by `clean_fields`.
 EDITABLE = ("url", "title", "note", "pinned", "is_read", "group_name", "tags", "icon", "color")
 
-#: The highlight colours a link or folder may take (L5): palette keys the stylesheet draws from its tokens
-#: (`.look-<key>`), never a free colour, so a dark theme and a light one both stay readable.
+#: The highlight colours a link or folder may take by name (L5), drawn by library-links.js `LOOKS`. A link may also
+#: keep a `#rrggbb` of the person's own, drawn as the shade of it that shows in light and in dark.
 COLORS = ("red", "orange", "yellow", "green", "teal", "blue", "purple", "pink", "gray")
 #: An icon is a Phosphor name ("ph:star") or a few emoji; markup never gets in.
 _ICON_RE = re.compile(r"^ph:[a-z0-9-]{1,60}$")
 MAX_EXCERPT = 400
+#: The longest thing a page may say of itself (a paper's authors).
+MAX_FACT = 600
 MAX_PAGE_TEXT = 20_000
 #: A fetched icon larger than this (as a data address) is not stored.
 MAX_FAVICON = 60_000
@@ -55,7 +63,7 @@ def clean_icon(raw: str) -> str:
 
 def clean_color(raw: str) -> str:
     color = (raw or "").strip().lower()
-    if color and color not in COLORS:
+    if color and color not in COLORS and not HEX_COLOUR.fullmatch(color):
         raise Invalid(f"Pick a colour from: {', '.join(COLORS)}.")
     return color
 
@@ -152,10 +160,10 @@ def page(session: Session, *, limit: int, offset: int) -> tuple[list[Bookmark], 
     return first(session, limit, offset), session.scalar(select(func.count(Bookmark.id))) or 0
 
 
-def first(session: Session, limit: int, offset: int = 0) -> list[Bookmark]:
+def first(session: Session, limit: int, offset: int = 0, among: Callable = lambda statement, _model: statement) -> list[Bookmark]:
     """`page`'s rows alone, for a list that says no total."""
     order = (Bookmark.pinned.desc(), Bookmark.created_at.desc(), Bookmark.id.desc())
-    return list(session.scalars(select(Bookmark).order_by(*order).limit(limit).offset(offset)))
+    return list(session.scalars(among(select(Bookmark), Bookmark).order_by(*order).limit(limit).offset(offset)))
 
 
 def by_ids(session: Session, ids: list[int]) -> list[Bookmark]:
@@ -170,7 +178,12 @@ def create(session: Session, **fields) -> tuple[Bookmark, int | None]:
     caller learns which earlier bookmark shares its URL, for a toast.
     """
     fields = clean_fields(fields)
-    twin = session.scalar(select(Bookmark.id).where(Bookmark.url == fields["url"]).limit(1))
+    wanted = address_key(fields["url"])
+    host = wanted.split("/")[0].split("?")[0]
+    near = session.execute(select(Bookmark.id, Bookmark.url).where(Bookmark.url.ilike(f"%{like_escape(host)}%", escape=LIKE_ESCAPE))).all() if wanted else []
+    twin = next((i for i, url in near if address_key(url) == wanted), None) if wanted else None
+    if not wanted:
+        twin = session.scalar(select(Bookmark.id).where(Bookmark.url == fields["url"]).limit(1))
     bookmark = Bookmark(**fields)
     session.add(bookmark)
     session.flush()
@@ -203,15 +216,15 @@ def import_rows(session: Session, rows: list[dict]) -> tuple[list[Bookmark], int
     date, so a long export does not all land on today. Returns the new rows and the number skipped as
     twins, of the shelf or of an earlier row in the same file.
     """
-    have = set(session.scalars(select(Bookmark.url)))
+    have = {address_key(url) or url for url in session.scalars(select(Bookmark.url))}
     made: list[Bookmark] = []
     twins = 0
     for row in rows:
         url = row["url"]
-        if url in have:
+        if (address_key(url) or url) in have:
             twins += 1
             continue
-        have.add(url)
+        have.add(address_key(url) or url)
         bookmark = Bookmark(
             url=url, title=row.get("title", ""), group_name=row.get("group_name", ""), tags=clean_tags(row.get("tags", ""))
         )
@@ -261,20 +274,32 @@ def excerpt_of(text: str) -> str:
     return " ".join(plain.split())[:MAX_EXCERPT]
 
 
-def apply_fetch(bookmark: Bookmark, *, title: str, excerpt: str, text: str, favicon: str, picture: str = "") -> None:
+def clean_facts(facts: object) -> str:
+    """What a page said of itself, as the row keeps it: the names the app knows, in words of a sane length."""
+    said = facts if isinstance(facts, dict) else {}
+    kept = {k: " ".join(str(said[k]).split())[:MAX_FACT] for k in webclip.FACTS if said.get(k)}
+    return json.dumps(kept, ensure_ascii=False) if kept else ""
+
+
+def facts_of(bookmark: Bookmark) -> dict:
+    return json_dict(bookmark.facts)
+
+
+def apply_fetch(bookmark: Bookmark, *, title: str, excerpt: str, text: str, favicon: str, picture: str = "", facts: dict | None = None) -> None:
     """Keep what a fetch found. The title is only filled in when the link has none (a name the person
-    typed is theirs); the icon, picture, excerpt and text always replace the old ones, so a changed site shows."""
+    typed is theirs); the icon, picture, excerpt, text and facts always replace the old ones, so a changed site shows."""
     if title and not bookmark.title:
         bookmark.title = title.strip()[:200]
     bookmark.excerpt = " ".join(excerpt.split())[:MAX_EXCERPT]
     bookmark.page_text = text.strip()[:MAX_PAGE_TEXT]
     bookmark.favicon = favicon if len(favicon) <= MAX_FAVICON else ""
     bookmark.picture = picture
+    bookmark.facts = clean_facts(facts)
 
 
 def forget_fetch(bookmark: Bookmark) -> None:
     """Everything a fetch kept, gone; the link's own fields stay."""
-    bookmark.favicon = bookmark.excerpt = bookmark.page_text = bookmark.picture = ""
+    bookmark.favicon = bookmark.excerpt = bookmark.page_text = bookmark.picture = bookmark.facts = ""
 
 
 def delete(session: Session, bookmark_id: int) -> None:

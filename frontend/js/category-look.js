@@ -1,6 +1,6 @@
 // How a category looks: its colour and its icon, chosen in one sheet (owner,
 // 2026-12-22: "can categories have not just colours but icons I can set as
-// well"). Lazy, in the `categories` bundle (LAZY_MODULES in app.js). The same
+// well"). Lazy, in the `categories` bundle (LAZY_MODULES in lazy-entries.js). The same
 // sheet with a name on top makes a new category, so what it will look like is
 // seen while its name is typed. What a category wears is drawn by the one
 // painter, `paintCategoryDot` (notes-list-view.js).
@@ -97,7 +97,7 @@
 
   //: The name of a category being made; each pause in typing asks what icon it would get.
   function nameField(onName) {
-    const input = Object.assign(document.createElement("input"), { type: "text", maxLength: 100, placeholder: "Category name" });
+    const input = Object.assign(document.createElement("input"), { type: "text", placeholder: "Category name" });
     input.setAttribute("aria-label", "Category name");
     let waiting = 0;
     input.addEventListener("input", () => {
@@ -146,6 +146,8 @@
           const colours = swatchPicker({
             label: "Colour",
             value: draft.colour,
+            custom: true,
+            judge: { kind: "mark", mode: "both" },
             onChange: (key) => {
               draft.colour = key;
               if (preview.isConnected) show();
@@ -154,8 +156,9 @@
           });
           const save = async () => {
             const typed = input?.value.trim();
-            if (making && !typed) {
-              toast("Name the new category first.", "info");
+            const problem = making && (typed ? categoryNameProblem(typed) : "Name the new category first.");
+            if (problem) {
+              toast(problem, "info");
               input.focus();
               return;
             }

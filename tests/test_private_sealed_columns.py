@@ -128,7 +128,7 @@ def test_a_private_links_tags_and_group_are_sealed(client, session):
 #: Why a text column is not sealed. Every other one must be in `database._SEALED_COLUMNS`.
 _APP = "the app's own words: a kind, state, key, id, model or colour, never a person's text"
 _SHARED = "no private owner: it is a list the whole notebook shares"
-_OWN = "sealed by its own path (note text, its history, link reasons), not the flush hook"
+_OWN = "sealed by its own path (note text, its history, link reasons, an answer held), not the flush hook"
 _REMOVED = "rows are deleted or scrubbed when the note is made private"
 _RUNS = "a run's words: sealed as the row is written when they quote a person"
 _JOBS = "counts, the app's own reasons, stored file names and ids, or a chosen folder's path"
@@ -138,13 +138,13 @@ _NUMBERS = "numbers or one of the app's own words, never typed ones"
 PLAIN = {
     #: `clean_peaks` keeps numbers only (test_private_sealed_edges); `derived` is one of the app's own words.
     _NUMBERS: "recordings.peaks recordings.derived",
-    _APP: """goal_links.kind activity_runs.run_id activity_runs.kind activity_runs.icon activity_runs.state ask_turns.raw_result_ids
+    _APP: """goal_links.kind contact_relations.kind activity_runs.run_id activity_runs.kind activity_runs.icon activity_runs.state ask_turns.raw_result_ids
         ask_turns.search_mode ask_turns.connected_ids ask_turns.workspace_id audit_log.action audit_log.entity_type
         audit_log.actor binned_readings.kind binned_readings.field binned_readings.reader binned_readings.model
-        binned_readings.caption_model board_libraries.kind board_library_marks.key board_library_items.kind
+        binned_readings.caption_model board_libraries.kind citation_styles.slug board_library_marks.key board_library_items.kind
         bookmarks.icon bookmarks.color bookmarks.workspace_id categories.colour categories.icon categories.auto_icon categories.workspace_id
         chunk_vectors.digest chunk_vectors.model_version document_vectors.digest document_vectors.model_version conversations.workspace_id embeddings_staged.model_version
-        embeddings.model_version entities.kind entities.model goals.kind goals.target_date goals.term goals.repeat
+        embeddings.model_version entities.kind entities.model entity_mentions.found_by goals.kind goals.target_date goals.term goals.repeat
         goals.period_start job_run_log.run_id job_run_log.kind job_run_log.origin job_run_log.outcome job_runs.kind
         job_runs.status jobs.kind jobs.state jobs.owner jobs.workspace_id night_runs.trigger night_runs.stopped_reason
         night_runs.model note_groups.workspace_id note_types.icon note_types.colour page_reads.kind page_reads.reader
@@ -158,14 +158,15 @@ PLAIN = {
         derived_facts.kind derived_facts.model document_ai_edits.verb document_revisions.source entry_dates.precision
         entry_links.link_type entry_links.origin entry_links.workspace_id entry_opens.day note_scores.workspace_id
         promise_marks.key promise_marks.state reminders.priority reminders.recurring reminders.importance
-        reminders.workspace_id reminders.kind review_cards.key whiteboard_nodes.group_id whiteboard_nodes.client_key
+        goals.workspace_id reminders.workspace_id reminders.kind reminders.skip_dates reminders.repeat_zone review_cards.key
+        whiteboard_nodes.group_id whiteboard_nodes.client_key
         whiteboard_nodes.workspace_id whiteboard_objects.kind whiteboard_objects.group_id whiteboard_objects.client_key
         whiteboard_objects.workspace_id whiteboard_sketches.group_id whiteboard_sketches.client_key
         whiteboard_sketches.workspace_id""",
-    _SHARED: """board_libraries.name goals.title goals.history goal_items.text
+    _SHARED: """board_libraries.name citation_styles.title citation_styles.csl
         note_types.name relation_types.name relation_types.inverse spaces.name users.username
         user_preferences.content web_pages.url web_pages.title web_pages.domain web_pages.text""",
-    _OWN: "entries.content entry_revisions.content entry_links.reason entries.source_path",
+    _OWN: "entries.content entry_revisions.content entry_links.reason entries.source_path ask_turns.sealed_answer conversations.sealed_title",
     _REMOVED: """entry_properties.key entry_properties.value entry_dates.phrase derived_facts.text
         derived_facts.original_text derived_facts.payload tensions.reason entities.name""",
     #: `quotes` or an agent run seals them (test_private_run_history_3094); any other run's words are the app's own.

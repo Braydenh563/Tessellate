@@ -61,6 +61,7 @@
   function gcDrawNebulae(ctx, s, inView) {
     const nebulaBox = s.size === "full" ? GC.gcEl("graph-nebula") : null;
     if (nebulaBox ? !nebulaBox.checked : prefs.get("graph-nebula", null) === "0") return;
+    if (GC.look) return GC.look.ground(ctx, s, gcClumps(s));
     //: Dark is what the ground is, read from the card token the rest of the map
     //: paints with: the "system" choice has no data-theme attribute at all, so
     //: the attribute called a dark OS light and the wash blended wrongly.
@@ -400,7 +401,8 @@
     ctx.restore();
     if (tree.source === "words") {
       ctx.save();
-      ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
+      const pad = s.paintPad || { x: 0, y: 0 }; // a layer painted wider than the map starts that far outside it
+      ctx.setTransform(s.dpr, 0, 0, s.dpr, s.dpr * pad.x, s.dpr * pad.y);
       ctx.font = `12px ${GC.s.gcTokens.font}`;
       ctx.fillStyle = GC.s.gcTokens.muted;
       ctx.textBaseline = "bottom"; // screen px, clear of the legend, zoom strip and corner map
@@ -511,7 +513,7 @@
     //: "Topics and categories": neither writes the other on its own). One
     //: move with one Undo, the batch bar's own (`moveNotesToCategory`).
     const file = smallButton("ph:folder-simple-plus File as a category", "File these notes under one category, named for the topic", async () => {
-      const wanted = (await promptDialog(`File these ${nounCount(topic.size, "note")} under the category`, home || topic.name.replace(/^#/, ""), { confirmLabel: "File" })).trim();
+      const wanted = (await promptDialog(`File these ${nounCount(topic.size, "note")} under the category`, home || topic.name.replace(/^#/, ""), { confirmLabel: "File", check: categoryNameProblem })).trim();
       if (wanted) await moveNotesToCategory(topic.ids, wanted);
     });
     actions.append(ask, file);
@@ -539,8 +541,21 @@
 
   const gcTopicPost = (route, ids) => () => apiJson(route, { method: "POST", body: JSON.stringify({ ids }) });
 
-  function gcResetTopicEdits() {
-    return gcTopicEditUndo("Reset the topic edits", () => apiJson("/graph/topics/edits", { method: "PUT", body: JSON.stringify({ merges: [], excluded: [] }) }));
+  //: The merges and the removals are kept apart: either can stay. The route answers what was there before.
+  async function gcResetTopicEdits() {
+    const made = graphStructure?.topic_edits || { merges: 0, removed: 0 };
+    const items = [];
+    if (made.merges) items.push({ key: "merges", label: `Merged topics (${made.merges})`, detail: "They are found apart again" });
+    if (made.removed) items.push({ key: "excluded", label: `Notes taken out of topics (${made.removed})`, detail: "They are grouped again" });
+    const picked = await askReset("Reset topic edits", items, { same: "There are no topic edits to reset." });
+    if (!picked) return;
+    const put = (edits) => apiJson("/graph/topics/edits", { method: "PUT", body: JSON.stringify(edits) });
+    return gcTopicEditUndo("Reset the topic edits", async () => {
+      const row = await put({ merges: [], excluded: [] });
+      if (picked.length === items.length) return row;
+      const kept = await put({ merges: picked.includes("merges") ? [] : row.was.merges, excluded: picked.includes("excluded") ? [] : row.was.excluded });
+      return { edits: kept.edits, was: row.was };
+    });
   }
 
   //: The topic card's ⋯ (`kebabMenu`): merge into another topic (a submenu of
@@ -692,8 +707,9 @@
   //: keyboard (graph.js). Tab only: a pane has no selection dock.
   const gcCat = (() => {
     function at(x, y, s = gcTab) {
+      if (s.tree?.bandAt) return s.tree.bandAt(s, x, y);
       const rects = s.size === "full" && s.tree && s.tree.treemap;
-      if (!rects) return null;
+      if (!rects) return GC.gcGroupAt(s, x, y);
       return rects.find((r) => x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y0 + (r.head || 18) + 1) || null;
     }
 

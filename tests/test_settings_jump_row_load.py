@@ -23,11 +23,25 @@ def test_a_bundle_loads_a_kit_before_the_files_that_need_it() -> None:
             makers.setdefault(kit, set()).add(name)
     rows = re.findall(r"^\s*(?:LAZY_MODULES\.)?(\w+)(?:: | = )\[(.*?)\]", lazy_modules_source(), re.M | re.S)
     assert len(rows) > 100 and "SettingsControlsKit" in makers
+    bundles = {bundle: set(re.findall(r'"/js/([^"]+)"', row)) for bundle, row in rows}
+    asks = {b: {n for n, text in source.items() if f'ensureModule("{b}")' in text} for b in bundles}
+    #: These wait for the characters bundle whoever asks (`CHARACTER_DEPENDENTS`), so what it makes is there first.
+    after_characters = re.findall(r'"(\w+)"', re.search(r"CHARACTER_DEPENDENTS = \[(.*?)\]", source["lazy-entries.js"]).group(1))
+    assert "companionSettings" in after_characters
     early = []
+    listed: dict[str, list[str]] = {}
     for bundle, row in rows:
-        files = re.findall(r'"/js/([^"]+)"', row)
+        #: `...LAZY_MODULES.graph` loads that bundle's files first.
+        files = [f for base, own in re.findall(r'\.\.\.LAZY_MODULES\.(\w+)|"/js/([^"]+)"', row) for f in ([own] if own else listed.get(base, []))]
+        listed[bundle] = files
         for at, name in enumerate(files):
             for kit in set(_READ.findall(source.get(name, ""))):
-                if not makers.get(kit, set()) & set(files[: at + 1]):
+                made = makers.get(kit, set())
+                #: Or every file that asks for the bundle is only ever loaded by bundles that make the kit: then it is
+                #: there before the ask (graph3d, asked for by the graph's own drawing file).
+                holders = [has for has in bundles.values() if has & asks[bundle]]
+                asked_after = holders and all(made & has for has in holders) and asks[bundle] <= set().union(*holders)
+                before = set(files[: at + 1]) | (bundles["characters"] if bundle in after_characters else set())
+                if not made & before and not asked_after:
                     early.append(f"{bundle}: {name} reads {kit} before it exists")
     assert not early, early

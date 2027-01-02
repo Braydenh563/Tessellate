@@ -105,10 +105,12 @@ NO_ROW = {
     "embedder_idle_unload_minutes": "an advanced key (decision 62), set by hand; 0 keeps the model loaded",
     "week_start_locale": "reported by the browser at startup; the First day of the week row overrides it",
     "season_locale": "reported by the browser at startup; the Seasons row overrides it",
+    "locale_reads": "read-only: what the browser's locale comes to, which the automatic options name (tests/test_locale_reads.py)",
     "semantic_engine_moved": "a status, not a choice: the old engine's files, listed under Old search files with Remove",
     "semantic_choice_made": "set by the one-time download question; Download search by meaning is the row that changes the answer",
     # Edited as lists or documents in their own panes, not one control.
     "writing_dictionary": "the dictionary editor (Documents)",
+    "style_sets": "the named sets in a document's Styles pane, where each is used, renamed and deleted (documents-styles.js)",
     "sensitive_filing": "a list of topic rules made from the sensitive hold, each with a button that stops it (L-general-599)",
     "link_offer_ignored": "the Ignore answer on a link offer, with its count and reset in Settings, Writing",
     "word_tune": "the weights the word suggestions learn per user, with its reset in Settings, Writing",

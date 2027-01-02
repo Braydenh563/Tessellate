@@ -5,12 +5,14 @@ features, the Guide."""
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
 from tessellate.ai import help_chat
 from tests import _js_scope
 from tests._guide import guide
+from tests._app_js import lazy_modules_source
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -35,7 +37,7 @@ def test_the_sheet_is_the_inbox_recipe_with_checkable_rows():
 
 def test_it_is_lazy_and_reached_from_the_dock():
     app = _read("app.js")
-    assert 'tidy: ["/css/tidy-lazy.css", "/js/status-late.js", "/js/tidy.js", "/js/tidy-shelves.js"]' in app
+    assert 'tidy: ["/css/tidy-lazy.css", "/js/status-late.js", "/js/tidy.js", "/js/tidy-shelves.js"]' in lazy_modules_source()
     assert 'tidy: ["openTidySheet"]' in app
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     dock = html[html.index('data-dock-name="notes"') : html.index('id="batch-bar"')]
@@ -159,8 +161,10 @@ def test_the_review_picker_is_an_overview_of_all_nine_not_a_dropdown():
     font = (ROOT / "frontend" / "vendor" / "phosphor" / "style.css").read_text(encoding="utf-8")
     for _, glyph in icons:
         assert f".ph-{glyph}:" in font, glyph
-    assert '"Nothing to tidy"' in tidy
-    assert "!state.reviews[a].count - !state.reviews[b].count" in tidy, "the empty reviews sort last"
+    #: The clear reviews are said once, on one line that opens them (L-ui-modernisation-6974, 5).
+    draw = tidy[tidy.index("function tidyOverviewDraw") : tidy.index("function tidyOverviewRow")]
+    assert "Nothing to tidy in ${clear.length}" in draw and 'setAttribute("aria-expanded"' in draw
+    assert tidy.count("Nothing to tidy in") == 1 and 'count.textContent = "Nothing to tidy"' not in tidy
     assert 'smallButton("ph:arrow-left All reviews"' in tidy and 'back.id = "tidy-back"' in tidy
     assert 'button.addEventListener("click", () => tidyShow(review.key))' in tidy
     #: The dock's badge is still the total of every review.
@@ -224,3 +228,64 @@ def test_the_card_is_tall_enough_for_all_eleven_rows_on_a_laptop():
     assert rule, "no .sheet-card.tidy-card rule"
     match = re.search(r"max-height:\s*(\d+)dvh", rule.group(1))
     assert match and int(match.group(1)) >= 80, "the tidy card must not stop at the sheet's 66dvh"
+
+
+def test_a_suggested_row_is_a_reason_an_accept_and_a_menu():
+    """Source text: the three row builders are the whole of it (L-ui-modernisation-6974, 6); measured in the app."""
+    inbox = _read("suggestions-inbox.js")
+    assert "inboxScoreBar" not in inbox and "link-suggestion-bar" not in inbox
+    acts = inbox[inbox.index("function inboxActions(") :][:600]
+    assert "answer: true" in acts and "adaptPace.rows(kind)" in acts
+    assert inbox.count("inboxActions(") == 3, "one builder, used by links and by the names and types row"
+
+
+def test_a_confirm_never_says_ok_and_category_buttons_are_quiet():
+    """The verb is run for real (L-ui-modernisation-6974, 7 and 8)."""
+    import subprocess
+
+    dialogs = _read("dialogs.js")
+    fn = dialogs[dialogs.index("confirmDialog.verb = ") : dialogs.index("// One confirm at a time")]
+    asks = ["Delete this?", "Permanently delete this note?", "Restart Tessellate?", "These words come from a note. Add them anyway?"]
+    script = f"const confirmDialog={{}};{fn};console.log(JSON.stringify({json.dumps(asks)}.map(confirmDialog.verb)))"
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == ["Delete", "Delete", "Restart", "Continue"]
+    assert '[state.allButton, create].forEach((b) => b.classList.add("quiet"));' in _read("categories-panel.js")
+
+
+def test_a_panel_heads_buttons_never_come_and_go():
+    """Source text: one declaration; measured in the app. The owner, 2026-12-27: "those buttons disappear so it looks
+    wierd", so where a panel goes and minimise stand beside Close always, not only under the pointer."""
+    css = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "panel-movable-lazy.css").read_text()
+    hidden = [line for line in css.splitlines() if ":hover" in line and ".panel-min" in line]
+    assert not hidden, hidden
+
+
+def test_a_glyph_only_settings_button_keeps_no_gap_for_its_hidden_words():
+    """Source text: the rules that hide the words; measured in the app (each glyph stood 3px left of its middle)."""
+    css = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "settings-controls-lazy.css").read_text()
+    rules = [body for body in re.findall(r"\{([^{}]*)& > \.ph \{ font-size: var\(--text-lg\)", css)]
+    assert len(rules) >= 3 and all("gap: 0;" in body for body in rules)
+
+def test_desktop_sheets_open_at_one_height():
+    """Source text: one rule; tops measured 90 for three sheets at 1440x900 (L-ui-modernisation-6974, 3)."""
+    css = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "01-forms-settings.css").read_text()
+    rule = css[css.index(".modal-overlay.sheet-overlay:not(.sheet-modeless, .sheet-corner, [data-panel-moved]) {") :]
+    assert rule[: rule.index("}")].count("align-items: flex-start;") == 1 and "padding-top: 10dvh;" in rule
+
+
+def test_the_palette_says_each_thing_once():
+    """Source text: a row says its sentence and key, and no pane beside the list says them again (L-ui-modernisation-6974, 9).
+
+    The pane went when the palette and Find anything became one box; this keeps a second telling from coming back."""
+    front = Path(__file__).resolve().parent.parent / "frontend"
+    assert "palette-preview" not in "".join(p.read_text(encoding="utf-8") for p in sorted((front / "css").glob("*.css")))
+    assert "palette-preview" not in (front / "index.html").read_text(encoding="utf-8")
+    for name in ("app-palette.js", "find-box.js"):
+        assert "richPickerPreview(" not in _read(name), name
+
+
+def test_the_graph_cards_close_out_ranks_the_icon_buttons_centring():
+    """Source text: one selector; measured in the app. `button.icon-only` centres itself on its row, so a one-class
+    rule left the X halfway down a five-line title (the owner, 2026-12-27)."""
+    css = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "graph-lazy.css").read_text()
+    assert re.search(r"\.graph-hovercard-head > \.graph-hovercard-close \{[^}]*align-self: flex-start", css)

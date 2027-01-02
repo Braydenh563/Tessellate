@@ -8,8 +8,7 @@
   //: The owner, 2026-10-11: "Can you add like buttons in settings to run them
   //: in like the about page??", about doctor, reinstall, tools and uninstall.
   //: Every route is this computer only (api/this_computer.py): on a phone the
-  //: first read is refused, the buttons go off and the status line carries the
-  //: server's own sentence.
+  //: first read is refused and the rows carry the one note of markOtherDevice.
   const MAINTENANCE_MARKS = {
     ok: ["check-circle", "Passed"],
     warn: ["warning", "Worth a look"],
@@ -26,8 +25,9 @@
     try {
       state = await apiJson("/system/maintenance");
     } catch (error) {
-      for (const button of buttons) button.disabled = true;
       $("maintenance-reinstall-row").classList.add("hidden");
+      if (window.whyHeldBack?.()) return; // the note above the rows says so already
+      for (const button of buttons) button.disabled = true;
       maintenanceSay(error.message || "Couldn't read this computer's state.");
       $("maintenance-status").append(" ", smallButton("ph:arrow-clockwise Try again", "Read this computer's state again", () => renderMaintenance()));
       return;
@@ -93,7 +93,7 @@
   const DOCTOR_REPAIRS = {
     "start-searxng": { label: "Start SearXNG", title: "Start the bundled SearXNG", again: true, run: () => ensureModule("webClip").then(() => startSearxng(false, toast)) },
     "open-models": { label: "Open Models", title: "Settings, Models", again: false, run: async () => openSettingsModal("models") },
-    reindex: { label: "Re-index", title: "Re-embed every note", again: true, run: () => ensureModule("statusSettings").then(() => startReindex()) }, //: A call after its bundle loads: startReindex is in lazy status-settings.js, so naming it at load threw.
+    reindex: { label: "Rebuild search index", title: "Read every note again for search", again: true, run: () => ensureModule("statusSettings").then(() => startReindex()) }, //: A call after its bundle loads: startReindex is in lazy status-settings.js, so naming it at load threw.
   };
 
   async function runMaintenanceDoctor() {
@@ -230,51 +230,60 @@
   wire("maintenance-shortcut").addEventListener("click", makeMaintenanceShortcut);
   wire("start-with-computer").addEventListener("change", setStartWithComputer);
   wire("maintenance-uninstall").addEventListener("click", openUninstallSteps);
-  //: Settings, Appearance, Themes (ledger 1451, 1452; INBOX 1300 C21, the
-  //: owner: "if the eye preview buttons are there on the themes then the hover
-  //: preview doesn't need to be a thing ... make sure that the preview ...
-  //: undoes if the user switches tabs"). The eye in a card's corner shows its
-  //: theme on the whole app and holds it under a notice with Apply and Cancel;
-  //: closing Settings, another section, leaving the window, Escape or a card
-  //: chosen ends it. No hover preview. The preview is `settingsLook.themePreview`
-  //: (settings.js), read ahead of the manual layer and never stored.
-  function previewTheme(name) {
-    if (settingsLook.themePreview === name) return;
-    settingsLook.themePreview = name;
-    applyAppearance();
-    applyThemeChoice(appearancePref("theme"), false);
-    applyPalette(appearancePref("palette"), false);
-  }
+  //: Settings, Appearance: the eye on a look (ledger 1451, 1452; INBOX 1300 C21, the owner: "if the eye preview buttons
+  //: are there on the themes then the hover preview doesn't need to be a thing ... make sure that the preview ... undoes if
+  //: the user switches tabs"). It shows the card's theme, palette or saved look on the whole app and holds it under a
+  //: notice with Apply and Cancel; closing Settings, another section, leaving the window or a card chosen ends it. The
+  //: look is worn by `settingsLook.wear` (settings-appearance.js), read ahead of the manual layer and never stored.
   function releaseThemeHold() {
-    settingsControlState.themeHold = "";
-    for (const b of document.querySelectorAll("#theme-presets .theme-eye")) {
-      b.setAttribute("aria-pressed", "false");
-      b.classList.remove("is-on");
-    }
+    const card = settingsControlState.themeHold;
+    settingsControlState.themeHold = null;
+    if (card) markEye(card, false);
     const note = settingsControlState.themeNotice;
     settingsControlState.themeNotice = null;
+    //: Keyboard focus in the notice goes back to the eye it came from.
+    if (note?.contains(document.activeElement)) eyeOf(card)?.focus();
     if (note) dismissToast(note);
-    previewTheme("");
+    if (card) settingsLook.wear(null);
+  }
+  settingsLook.endHold = releaseThemeHold;
+  const eyeOf = (card) => card?.closest(".theme-card-cell, .saved-look")?.querySelector(".theme-eye");
+  //: Escape takes off the look tried on and nothing else: it closed the whole window under it.
+  document.addEventListener("keydown", (event) => {
+    if (!settingsControlState.themeHold) return;
+    const at = event.target.closest?.(".theme-preview-notice .toast-action, .theme-preview-notice .ghost");
+    //: Tab between the two buttons: the open window takes every other Tab back into itself.
+    const beside = event.key === "Tab" && (event.shiftKey ? at?.previousElementSibling : at?.nextElementSibling);
+    if (event.key !== "Escape" && !beside) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (beside) beside.focus();
+    else releaseThemeHold();
+  }, true);
+  function markEye(card, on) {
+    const eye = eyeOf(card);
+    eye?.setAttribute("aria-pressed", String(on));
+    eye?.classList.toggle("is-on", on);
   }
   //: The held preview's notice: the toast recipe with two actions, kept up
   //: until one is pressed (unstamped, so the stack never folds it away).
-  function themePreviewNotice(name, label) {
-    if (settingsControlState.themeNotice) dismissToast(settingsControlState.themeNotice);
+  function themePreviewNotice(card, what) {
     const box = toastHost();
     const note = document.createElement("div");
     note.className = "toast theme-preview-notice";
     note.setAttribute("role", "status");
     const text = document.createElement("span");
     text.className = "toast-msg";
-    text.textContent = `Previewing the ${label} theme.`;
+    text.textContent = `Previewing ${what}.`;
     const apply = document.createElement("button");
     apply.type = "button";
     apply.className = "small toast-action";
     apply.textContent = "Apply";
     apply.addEventListener("click", () => {
       releaseThemeHold();
-      applyThemePreset(name, true);
-      renderAppearance();
+      //: The card's own press, with its Undo; the theme in use is worn again as designed, not turned off.
+      if (card.dataset.preset) settingsLook.chooseTheme(card.dataset.preset);
+      else card.click();
     });
     const cancel = document.createElement("button");
     cancel.type = "button";
@@ -285,49 +294,48 @@
     settingsControlState.themeNotice = note;
     toastStack(box, () => box.appendChild(note));
   }
-  function themeEyeButton(name, label) {
+  function lookEye(card) {
+    const label = card.dataset.saved || card.querySelector(".theme-card-name, .theme-name")?.textContent || "";
+    const what = card.dataset.saved ? `your look ${label}` : `the ${label} ${card.dataset.preset ? "theme" : "palette"}`;
     const eye = document.createElement("button");
     eye.type = "button";
-    eye.className = "theme-eye icon-only ghost small";
-    eye.dataset.preset = name;
-    eye.title = `Preview the ${label} theme`;
-    eye.setAttribute("aria-label", `Preview the ${label} theme`);
-    const held = settingsControlState.themeHold === name;
-    eye.setAttribute("aria-pressed", String(held));
-    eye.classList.toggle("is-on", held);
+    eye.className = "theme-eye icon-only ghost quiet small";
+    eye.title = `Preview ${what}`;
+    eye.setAttribute("aria-label", `Preview ${what}`);
+    eye.setAttribute("aria-pressed", "false");
     const icon = document.createElement("i");
     icon.className = "ph ph-eye";
     icon.setAttribute("aria-hidden", "true");
     eye.appendChild(icon);
     eye.addEventListener("click", (event) => {
       event.stopPropagation();
-      const wasHeld = settingsControlState.themeHold === name;
+      const wasHeld = settingsControlState.themeHold === card;
       releaseThemeHold();
       if (wasHeld) return;
-      settingsControlState.themeHold = name;
-      eye.setAttribute("aria-pressed", "true");
-      eye.classList.add("is-on");
-      previewTheme(name);
-      themePreviewNotice(name, label);
+      settingsControlState.themeHold = card;
+      markEye(card, true);
+      settingsLook.wear(card);
+      themePreviewNotice(card, what);
+      //: From the keyboard, on to Apply: the notice is outside the window, where Tab never came.
+      if (!event.detail) settingsControlState.themeNotice.querySelector(".toast-action").focus();
     });
     return eye;
   }
-  function decorateThemeCards() {
-    for (const card of document.querySelectorAll("#theme-presets > .theme-card")) {
+  //: Every card that has none yet; `renderAppearance` and the saved looks call it after they draw.
+  settingsLook.eyes = () => {
+    for (const card of document.querySelectorAll("#theme-presets > .theme-card, #palette-grid > .theme-card")) {
       const cell = document.createElement("span");
       cell.className = "theme-card-cell";
       card.before(cell);
-      cell.append(card, themeEyeButton(card.dataset.preset, card.querySelector(".theme-card-name")?.textContent || ""));
+      cell.append(card, lookEye(card));
     }
-  }
+    for (const card of document.querySelectorAll("#custom-themes [data-saved]")) {
+      const foot = card.parentElement.querySelector(".saved-look-foot");
+      if (!foot.querySelector(".theme-eye")) foot.lastElementChild.before(lookEye(card));
+    }
+  };
   (() => {
-    //: The cards are redrawn by settings.js on every Appearance render.
-    const draw = renderThemePresets;
-    renderThemePresets = function renderThemePresetsWithEyes() {
-      draw();
-      decorateThemeCards();
-    };
-    decorateThemeCards();
+    settingsLook.eyes();
     //: The ways out that are not the notice's buttons.
     const close = closeSettingsModal;
     closeSettingsModal = function closeSettingsModalEndingPreview() {
@@ -340,7 +348,8 @@
         SURFACES.park(`settings-${left.shift()}`);
         settingsControlState.parkTimer = setTimeout(park, 50);
       }, 300000);
-      return close();
+      close();
+      windowRows.lead?.back();
     };
     const show = showSettingsSection;
     showSettingsSection = function showSettingsSectionEndingPreview(name, settle) {
@@ -353,7 +362,7 @@
       if (document.hidden && settingsControlState.themeHold) releaseThemeHold();
     });
     //: Capture: a card chosen ends the preview before its own click applies it.
-    wire("theme-presets").addEventListener("click", (event) => {
+    for (const id of ["theme-presets", "palette-grid", "custom-themes"]) wire(id).addEventListener("click", (event) => {
       if (settingsControlState.themeHold && !event.target.closest?.(".theme-eye")) releaseThemeHold();
     }, true);
   })();
@@ -361,9 +370,11 @@
     const active = activeThemePreset();
     const names = Object.keys(THEME_PRESETS).filter((n) => n !== active);
     const pick = names[Math.floor(Math.random() * names.length)];
-    applyThemePreset(pick, true);
-    renderAppearance();
-    toast(`${THEME_PRESETS[pick].label} theme. Press Random theme again for another.`, "info");
+    settingsLook.lookFile.changeWithUndo("Random theme", `${THEME_PRESETS[pick].label} theme. Press Random theme again for another.`, () => {
+      applyThemePreset(pick, true);
+      renderAppearance();
+    });
+    document.querySelector(`#theme-presets [data-preset="${pick}"]`)?.scrollIntoView({ block: "nearest" });
   });
 
   //: Logs, from a job history row and the empty log (moved out of boot code, the

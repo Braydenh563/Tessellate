@@ -102,23 +102,29 @@
     const { s, ctx, k, inView } = f;
     if (f.unseen) {
       s.simScoreLabels = [];
+      GC.gcSeatGroups(f);
       return;
     }
     const scene = !f.over && !f.drag;
+    if (f.drag) s.groupSet = null; // a note moved: the clouds are measured again
     if (scene) {
-      gcDrawNebulae(ctx, s, inView);
+      if (!s.tree?.matrix) gcDrawNebulae(ctx, s, inView); // a glow down a Matrix's diagonal greyed its squares
       gcDrawTreemap(ctx, s, k);
       if (s.tree?.paint) s.tree.paint(ctx, s, k);
       gcDrawTopicHulls(ctx, s, k);
+      GC.gcSeatGroups(f);
       gcDrawMeaningNames(ctx, s, k);
     }
-    gcDrawEdges(f);
+    //: A Matrix paints its own squares, lit ones too.
+    if (s.tree?.matrix) s.simScoreLabels = [];
+    else gcDrawEdges(f);
     if (scene) GC.gcDrawTrace(ctx, k, s);
   }
 
   //: What a layout keeps readable over its notes (the Timeline's dates); the hover layer never repaints it.
-  function gcDrawFront({ s, ctx, k, over }) {
+  function gcDrawFront({ s, ctx, k, over, drag }) {
     if (!over && s.tree?.front) s.tree.front(ctx, s, k);
+    if (!over && !drag) GC.gcDrawGroupNames(ctx, s, k);
   }
 
   //: The fit balance waits for the timed label seating (L-graph-67).
@@ -129,6 +135,15 @@
     gcBalanceFit(s, placedLabels, left);
   }
 
+  //: The fit, then the reveal once it is settled and every name is seated; a seating still under way asks for a frame of its own.
+  function gcFitThenReveal(s, placedLabels) {
+    gcFitWhenSeated(s, placedLabels);
+    if (s.revealAfterFit && !(s.fitCheck > 0) && !s.seatJob) {
+      s.revealAfterFit = false;
+      GC.gcReveal(s);
+    }
+  }
+
   //: Whether this frame's label canvas may be kept for the next one: the map is at rest on its own canvas, no
   //: layout, drag or hover is running, the full draw is not dear, and the camera has been still a moment.
   function gcFrameKeepable(s) {
@@ -136,10 +151,33 @@
       && !gcTickSnaps(s) && performance.now() - (s.cameraAt || 0) > GC_KEEP_STILL_MS;
   }
 
-  const gcNoCanvas = (s) => !s.ctx || !s.canvas;
+  //: Nothing here for the flat map's painter: no canvas, or a view that draws itself.
+  const gcNotFlat = (s) => !s.ctx || !s.canvas || gcSolid(s);
+
+  //: **The Galaxy and the Brain draw their own frame** (graph-3d.js); what they held is let go at the first frame that is not theirs.
+  function gcSolid(s) {
+    if (gcTabHidden(s)) return false;
+    const solid = s.nodes.length ? s.tree?.solid : null;
+    //: The page left stays up until the next one is drawn (`page-staying`): its last picture stands.
+    if (solid && document.body.dataset.tab === "graph") solid.draw();
+    else if (!solid) s.solid?.leave();
+    return Boolean(solid);
+  }
+
+  //: A fit of one of them, on `some` of its notes or all: true when it was.
+  function gcFitSolid(s, instant, some) {
+    const solid = s?.tree?.solid;
+    solid?.frame(instant, some);
+    return Boolean(solid);
+  }
+
+  const GC_LAYER_MODES = new Set(["rest", "dim", "still"]);
+
+  //: Nothing this frame paints would be seen: a map not revealed yet, or one still behind its plain picture (`gcLightHold`).
+  const gcUnseen = (s) => Boolean(s.seatOnly) || (!s.paintMode && s.canvas.style.opacity === "0" && !gcStill());
 
   function gcDraw(s = gcTab) {
-    if (gcNoCanvas(s)) return;
+    if (gcNotFlat(s)) return;
     if (gcTabHidden(s)) return;
     //: Where the camera is for this frame, whichever way it is painted (`gcCameraStill`).
     const cam = s.transform || d3.zoomIdentity;
@@ -148,6 +186,7 @@
     //: What the map's canvas showed under the hover layer, kept only by a composed frame (`gcHoverLayerPaint`).
     if (!s.paintMode) [s.baseKeep, s.baseKey] = [s.baseKey, null];
     if (gcLightFrame(s)) return GC.gcHoverLayerHide(s), gcDrawLight(s);
+    if (GC.gcLightHold(s)) return;
     if (!s.paintMode && GC.gcDrawLabels.frame(s)) return GC.gcHoverLayerHide(s);
     if (!s.paintMode && gcDrawComposed(s)) return;
     if (!s.paintMode) GC.gcHoverLayerHide(s);
@@ -155,13 +194,13 @@
     //: `paintMode` (`gcDrawComposed`): null paints the frame whole; "rest" and
     //: "dim" paint a scene layer offscreen; "over" paints the hover on top.
     const over = s.paintMode === "over";
-    const layer = s.paintMode === "rest" || s.paintMode === "dim" || s.paintMode === "still";
+    const layer = GC_LAYER_MODES.has(s.paintMode);
     //: **A drag repaints only what moves** (L-graph-66): the rest is one copy of a layer painted without it.
     const drag = !s.paintMode && s.dragNode ? GC.gcDragStill(s) : null;
     //: **A frame on a hidden canvas paints nothing** (L-graph-81): the first one is drawn only so the fit
     //: balances on the names it seats, then the camera moves and the reveal draws again. Its edges, sprites
     //: and raster were 200 to 240 ms at 4x CPU on 2,000 notes. Not under reduced motion, which cuts it in.
-    const unseen = !s.paintMode && s.canvas.style.opacity === "0" && !gcStill();
+    const unseen = gcUnseen(s);
     if (!over) s.hairDrawn = false;
     if (!s.paintMode) s.scene = s.sceneWarm = null;
     const started = performance.now();
@@ -190,7 +229,7 @@
       ctx.clip();
     }
     if (drag) GC.gcDragBlit(s, drag);
-    else if (!over) ctx.clearRect(-pad.x, -pad.y, s.dims.w + 2 * pad.x, s.dims.h + 2 * pad.y);
+    else if (!over && !s.seatOnly) ctx.clearRect(-pad.x, -pad.y, s.dims.w + 2 * pad.x, s.dims.h + 2 * pad.y);
     ctx.save();
     ctx.translate(t.x, t.y);
     ctx.scale(k, k);
@@ -209,7 +248,7 @@
     const tess = Boolean(s.tree && s.tree.tess);
     const inView = tess
       ? (n) => gcTess.inView(n, view)
-      : (n) => n.x >= view.left && n.x <= view.right && n.y >= view.top && n.y <= view.bottom;
+      : (n) => !(over && s.tree?.under?.(n)) && n.x >= view.left && n.x <= view.right && n.y >= view.top && n.y <= view.bottom;
 
     const hl = gcHighlight(s);
     //: The labels switch is the Graph tab's. A pane is small enough that its
@@ -234,6 +273,7 @@
     const f = {
       s, ctx, t, k, over, layer, fadeStep, litAlpha, view, inView, hl, labelsOn, curvedLinks, openId, focusId, scoreFor,
       easing, gliding, started, fading: false, labelZoom: 0, labelBase: null, othersFading: false, placedLabels: [],
+      quiet: layer || Boolean(s.seatOnly),
       drag, unseen, moving: drag ? drag.moving : s.paintMode === "still" ? s.dragMoving : null,
     };
     gcDrawUnder(f);
@@ -266,11 +306,7 @@
     const keepable = gcFrameKeepable(s);
     let labelBase = null;
     if (s.paintMode !== "dim" && s.paintMode !== "still" && !unseen && GC.gcDrawLabels(ctx, s, placedLabels, fadeStep, k, keepable && !othersFading ? () => (labelBase = GC.gcDrawLabels.keep(s)) : null)) f.fading = true;
-    if (!over) gcFitWhenSeated(s, placedLabels);
-    if (!over && s.revealAfterFit && !(s.fitCheck > 0)) {
-      s.revealAfterFit = false;
-      GC.gcReveal(s);
-    }
+    if (!over) gcFitThenReveal(s, placedLabels);
 
     f.othersFading = othersFading;
     f.labelBase = labelBase;
@@ -283,11 +319,12 @@
   //: state (`s`, the context, the camera, the cull box, what is lit, what is still fading).
   //: The lines a frame draws: a hover's own, a resting tree's in steps (`treeWrap.trunks`), else every one whole.
   //: No note can leave its row (nothing is dragged in a computed layout, `gcMakeDrag`), so no step leaves a gap.
-  function gcEdgeList({ s, over, hl, moving }) {
+  function gcEdgeList({ s, over, hl, moving, drag }) {
     if (over && !s.searchOver) return gcOverEdges(s);
+    const edges = over || drag ? s.edges : GC.gcOutsideRibbons(s);
     const whole = over || moving || s.gliding || hl.active || hl.hovering || s.timeCutoff != null;
-    if (hl.hovering && !over && s.restEdges?.length) return s.edges.concat(s.restEdges.filter((e) => e.source.id === s.hoveredId || e.target.id === s.hoveredId));
-    if (whole || s.layoutKind !== "tree") return s.edges;
+    if (hl.hovering && !over && s.restEdges?.length) return edges.concat(s.restEdges.filter((e) => e.source.id === s.hoveredId || e.target.id === s.hoveredId));
+    if (whole || s.layoutKind !== "tree") return edges;
     if (s.trunks?.of !== s.edges || s.trunks.n !== s.edges.length) s.trunks = { of: s.edges, n: s.edges.length, list: gcLayouts.treeWrap.trunks(s.edges) };
     return s.trunks.list;
   }
@@ -369,12 +406,11 @@
     );
   }
 
-  //: **A small diamond on a line says it has a reason** (the owner, 2026-12-25: "because of the colour on links in the
-  //: graph now, I cant tell if links do or dont have a reason"). Weight alone said it (`GC_EDGE_REASONED`), and a line
-  //: between two categories is thinned and one the app is unsure of thinner still, so a reasoned bridge drew finer
-  //: than a plain link. The mark is the ink on every line, whatever its colour or weight, and dots are round, so it
-  //: is not a note. A line too short on screen to carry it goes without.
-  const GC_REASON_PX = 4.5;
+  //: **A dot on a line says it has a reason, on the links of the note pointed at** (the owner, 2026-12-25: "I cant tell
+  //: if links do or dont have a reason"; then 2026-12-26, of a diamond on every such line: "they look wierd and out of
+  //: place"). Most links have one, so a mark on each covered the map; at rest the heavier line says it. A line too
+  //: short on screen to carry the dot goes without.
+  const GC_REASON_PX = 3;
   const GC_REASON_LINE_PX = 34;
 
   //: The middle of the line as it is drawn: the bow's own middle, or a computed layout's path measured once.
@@ -384,32 +420,32 @@
       const bow = gcBowPoint(a, b, gcBowScratch, edge._side);
       return { x: (a.x + b.x) / 4 + bow.x / 2, y: (a.y + b.y) / 4 + bow.y / 2 };
     }
-    if (edge._midOf !== edge._path2d || !edge._mid) {
+    const drawn = gcTreePath(s, edge); // the path for where the ends are now, never a kept one read directly
+    if (edge._midOf !== drawn || !edge._mid) {
       const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
       line.setAttribute("d", s.tree.path ? s.tree.path(edge) : s.tree.arc ? arcPath(edge) : hierarchyPath(edge, s.tree.radial));
       edge._mid = line.getPointAtLength(line.getTotalLength() / 2);
-      edge._midOf = edge._path2d;
+      edge._midOf = drawn;
     }
     return edge._mid;
   }
 
   function gcMarkReasons(f, lines) {
-    const { s, ctx, k, curvedLinks } = f;
+    const { s, ctx, k, curvedLinks, over, hl } = f;
+    if (over ? s.searchOver : !hl.hovering) return; // nothing is pointed at
     if (s.tree?.box) return; // drawn as squares or stacked arcs, not lines with a middle to read
     const levels = new Map();
     for (let i = 0; i < lines.length; i += 2) {
       const edge = lines[i], level = lines[i + 1];
       const { source: a, target: b } = edge;
+      if (!over && a.id !== s.hoveredId && b.id !== s.hoveredId) continue;
       if (!edge._reasoned || !level || Math.hypot(a.x - b.x, a.y - b.y) * k < GC_REASON_LINE_PX) continue;
       if (!levels.has(level)) levels.set(level, new Path2D());
       const { x, y } = gcLineMiddle(s, edge, a, b, curvedLinks);
       const r = GC_REASON_PX / k;
       const path = levels.get(level);
-      path.moveTo(x, y - r);
-      path.lineTo(x + r, y);
-      path.lineTo(x, y + r);
-      path.lineTo(x - r, y);
-      path.closePath();
+      path.moveTo(x + r, y);
+      path.arc(x, y, r, 0, 2 * Math.PI);
     }
     ctx.setLineDash([]);
     ctx.lineWidth = 2 / k;
@@ -725,27 +761,76 @@
   }
 
   //: **A treemap name stays in its own group** (L-graph-99: 8 of 10 names crossed their group's right border,
-  //: worst 154 px, so a note looked filed in the neighbour). A name is set beside its dot; when the group's
-  //: right edge cannot hold it, it flips to the dot's left, else it is cut to the wider side, else it is left
-  //: to hover (`false`). Sets the node's text and width; returns where to seat it, or null off a treemap.
+  //: worst 154 px, so a note looked filed in the neighbour). A name is set beside its dot and ends with its
+  //: column: too long for one line it takes a second (and a third) where the row is tall enough, then it is cut, and
+  //: one cut to a few letters is left to hover (`false`): "Lec…" names nothing.
+  //: Sets the node's text and width; returns where to seat it and its lines, or null off a treemap.
   function gcTreemapSeat(s, node, size, padX) {
     const group = s.tree.treemap.find((g) => g.category === (node.category || "Unfiled"));
     if (!group) return null;
     const r = GC.gcDotR(node, s);
-    const rightX = node.x + r + 7, leftX = node.x - r - 7, pad = padX * 2;
-    const right = group.x1 - rightX - pad, left = leftX - group.x0 - pad;
-    const flip = node._labelWidth > right && left > right;
-    const room = flip ? left : right;
+    const x = node.x + r + 7;
+    const room = Math.min(group.x1, node.cell?.right ?? group.x1) - x - padX * 2;
+    if (room < size * 3) return false; // four letters: nothing to read, and no text to measure
+    let lines = [node._labelText];
     if (node._labelWidth > room) {
-      let text = node._labelText.replace(/…$/, "");
-      while (text.length > 3 && GC.gcLabelWidth(`${text}…`, size) > room) text = text.slice(0, -1).trimEnd();
-      if (text.length <= 3 || GC.gcLabelWidth(`${text}…`, size) > room) return false;
-      node._labelText = `${text}…`;
-      node._labelWidth = GC.gcLabelWidth(node._labelText, size);
+      const most = Math.min(3, Math.floor((node.cell?.h || 0) / (size * 1.2)));
+      lines = gcWrapName(node._labelText, room, most, size);
+      const told = lines && gcTellApart(s, node, lines, room, size);
+      if (told) lines = gcWrapName(told, room, most, size) || lines;
+      if (!lines) return false;
+      node._labelText = lines.join("\n");
+      node._labelWidth = Math.max(...lines.map((line) => GC.gcLabelWidth(line, size)));
     }
-    //: Both sides are left-anchored: the seating treats a name aligned any other way as one with other places to go.
-    const x = flip ? leftX - node._labelWidth : rightX;
-    return { x, left: x - padX, align: "left" };
+    return { x, left: x - padX, align: "left", lines: lines.length };
+  }
+
+  //: **Names cut alike drop what they share** ("Design notes 1..." eighty times): the part that differs is what is
+  //: left, or null where the cut already tells this note from its box's others.
+  function gcTellApart(s, node, lines, room, size) {
+    const last = lines.at(-1);
+    if (!last.endsWith("…")) return null;
+    if (s.namesFor !== s.nodes) {
+      s.namesFor = s.nodes;
+      s.namesBy = new Map();
+      for (const n of s.nodes) {
+        if (!n.preview) continue;
+        if (!s.namesBy.has(n.category)) s.namesBy.set(n.category, []);
+        s.namesBy.get(n.category).push(n.preview);
+      }
+    }
+    const kept = lines.join(" ").slice(0, -1);
+    const alike = (s.namesBy.get(node.category) || []).filter((name) => name !== node.preview && name.startsWith(kept));
+    if (!alike.length) return null;
+    let same = 0;
+    while (same < node.preview.length && alike.every((name) => name[same] === node.preview[same])) same += 1;
+    const from = node.preview.lastIndexOf(" ", same) + 1;
+    if (from <= 0 || from >= node.preview.length) return null;
+    const told = `…${node.preview.slice(from)}`;
+    //: The first word stays where the line has room for both: "Design …41" says more than "…41".
+    const whole = `${node.preview.split(" ")[0]} ${told}`;
+    return node.preview.indexOf(" ") + 1 < from && GC.gcLabelWidth(whole, size) <= room ? whole : told;
+  }
+
+  //: `text` on up to `most` lines of `room`, broken at its spaces, the last one cut; null when that leaves a scrap.
+  function gcWrapName(text, room, most, size) {
+    const fits = (line) => GC.gcLabelWidth(line, size) <= room;
+    const words = text.split(/\s+/);
+    const lines = [];
+    while (words.length && lines.length < Math.max(1, most)) {
+      let line = words.shift();
+      while (words.length && fits(`${line} ${words[0]}`)) line += ` ${words.shift()}`;
+      lines.push(line);
+      if (!fits(line)) break;
+    }
+    let last = lines.at(-1);
+    if (words.length || !fits(last)) {
+      last = words.length ? `${last} ${words[0]}` : last;
+      while (last.length > 3 && !fits(`${last.replace(/[\s….]+$/, "")}…`)) last = last.slice(0, -1);
+      lines[lines.length - 1] = `${last.replace(/[\s….]+$/, "")}…`;
+      if (last.length <= 3 || lines.join(" ").length < 8) return null;
+    }
+    return lines;
   }
 
   //: How early a note is named: its links, a favourite counted as three more (so one with no link is named too).
@@ -753,22 +838,21 @@
     return (s.adj.get(node.id) || { size: 0 }).size + (node.pinned ? 3 : 0);
   }
 
-  //: Of two notes with as many links, the newer is named first.
-  const gcNewer = (a, b) => String(b.created_at || "").localeCompare(String(a.created_at || ""));
+  //: Of two notes with as many links, the newer is named first. The server's ISO stamps sort as text, so
+  //: by code unit: `localeCompare` built a collator's key at each of 33,000 comparisons on 3,000 notes.
+  function gcDrawnOrder(nodes, degree) {
+    const keyed = nodes.map((node) => ({ node, links: degree(node), at: String(node.created_at || "") }));
+    keyed.sort((a, b) => b.links - a.links || (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
+    return { order: keyed.map((key) => key.node), degrees: keyed.map((key) => key.links) };
+  }
 
   //: The notes best-connected first, kept until the notes or the links are replaced.
   function gcDegreeOrder(s, degree) {
     const c = s._degreeOrder;
     if (c && c.nodes === s.nodes && c.adj === s.adj && c.n === s.nodes.length && c.e === s.edges.length) return c;
-    const order = s.nodes.slice().sort((a, b) => degree(b) - degree(a) || gcNewer(a, b));
-    s._degreeOrder = { nodes: s.nodes, adj: s.adj, n: s.nodes.length, e: s.edges.length, order, degrees: order.map(degree) };
+    s._degreeOrder = { nodes: s.nodes, adj: s.adj, n: s.nodes.length, e: s.edges.length, ...gcDrawnOrder(s.nodes, degree) };
     return s._degreeOrder;
   }
 
-  function gcDrawnOrder(drawn, degree) {
-    const order = drawn.slice().sort((a, b) => degree(b) - degree(a) || gcNewer(a, b));
-    return { order, degrees: order.map(degree) };
-  }
-
-  Object.assign(GC, { gcNameWeight, gcDegreeOrder, gcDrawnOrder, gcFitWhenSeated, gcTreemapWidth, gcTreemapSeat, gcDraw, gcLodInk, gcTreePath });
+  Object.assign(GC, { gcNameWeight, gcDegreeOrder, gcDrawnOrder, gcFitWhenSeated, gcTreemapWidth, gcTreemapSeat, gcDraw, gcFitSolid, gcLodInk, gcTreePath });
 })();

@@ -5,20 +5,10 @@
 """
 
 import json
-import shutil
-import subprocess
 
-import pytest
 
 from tests._app_js import frontend_text
-
-
-def _node(body: str):
-    node = shutil.which("node")
-    if not node:
-        pytest.skip("node is not installed")
-    script = "const wbFmtState = {};\nconst onSurface = () => {};\n" + frontend_text("whiteboard-draw-more.js") + "\n" + body
-    return json.loads(subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30, check=True).stdout)
+from tests.test_wb_loop import _node
 
 
 def _box(x, y, w=100, h=60):

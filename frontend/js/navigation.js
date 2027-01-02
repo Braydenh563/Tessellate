@@ -151,7 +151,7 @@ function rowMenuAtEvent(event) {
   if (target.closest("#entry-list img") && !target.closest(".att-card")) return null;
   const host = target.closest(ROW_MENU_HOSTS);
   if (!host) return null;
-  const opener = [...host.querySelectorAll('.menu-wrap > [aria-haspopup="menu"]')].find(
+  const opener = [...host.querySelectorAll('.menu-wrap > [aria-haspopup="menu"], .menu-wrap[data-row-menu] > button')].find(
     (button) => button.closest(ROW_MENU_HOSTS) === host
   );
   return opener ? { host, opener } : null;
@@ -405,6 +405,7 @@ function mdAppLinkRow(container, para) {
 
 function renderMarkdown(container, text, depth = 0, base = 0) {
   container.replaceChildren();
+  text = stripBlockIds(text);
   let lines = unlatex(text).replace(/\r\n/g, "\n").split("\n");
   const footnotes = depth === 0 ? mdFootnotePrepare(lines) : null;
   //: A render of its own (a note card, a chat answer) indexes its own equation labels (a document indexes its whole text first, documents.js).
@@ -428,9 +429,14 @@ function renderMarkdown(container, text, depth = 0, base = 0) {
   let blockLine = 0;
   let listLine = 0;
   let stamped = 0;
+  //: Each block runs the way its own first letter does, a list's bullets with it: an Arabic answer had them on the left.
+  const stamp = (el, at) => {
+    el.dataset.srcLine = String(at);
+    if (/^(P|H\d|[UO]L|BLOCKQUOTE|TABLE)$/.test(el.tagName)) el.dir = "auto";
+  };
   const stampNewBlocks = () => {
     while (stamped < container.childElementCount) {
-      container.children[stamped].dataset.srcLine = String(blockLine);
+      stamp(container.children[stamped], blockLine);
       stamped += 1;
     }
   };
@@ -438,7 +444,7 @@ function renderMarkdown(container, text, depth = 0, base = 0) {
   const closeList = () => {
     const list = lists.open[0]?.el;
     if (!list) return;
-    list.dataset.srcLine = String(listLine);
+    stamp(list, listLine);
     container.appendChild(list);
     stamped = container.childElementCount;
     lists.open.length = 0;
@@ -497,7 +503,7 @@ function renderMarkdown(container, text, depth = 0, base = 0) {
       setLabel(save, "ph:download-simple Save");
       save.title = "Save to the exports folder";
       save.setAttribute("aria-description", "Save this code block to the exports folder");
-      save.addEventListener("click", async () => !(await ensureModule("pictureFrame")) ? toast("The picture writer could not be loaded.", true, { action: ["Try again", () => save.click()] })
+      save.addEventListener("click", async () => !(await ensureModule("pictureFrame")) ? toast("The part that saves files could not be loaded.", true, { action: ["Try again", () => save.click()] })
         : saveFile(saveFile.picture.name(saveFile.picture.headingOver(block), language || "txt", "Code"), new Blob([text], { type: "text/plain" }))
       );
       //: Wrap or scroll (the owner, 2026-10-27), one icon beside Copy; the
@@ -713,7 +719,7 @@ function renderMarkdown(container, text, depth = 0, base = 0) {
       li.dataset.srcLine = blockLine;
       let itemText = entry.text;
       // GFM task list: "- [ ] item" / "- [x] done" → a real checkbox.
-      const task = itemText.match(/^\[([ xX])\]\s+(.*)$/);
+      const task = mdList.box(itemText);
       if (task) {
         li.className = "md-task";
         const box = document.createElement("input");
@@ -760,7 +766,7 @@ function renderMarkdown(container, text, depth = 0, base = 0) {
       !mdColumnsFrom.opens(lines[i]) &&
       !MD_TOC_LINE.test(lines[i]) &&
       !MD_PAGE_BREAK.test(lines[i]) &&
-      lines[i].trim() !== "$$" &&
+      !mdMathBlockFrom(rawLines, i) &&
       !mdList.item(lines[i], false) &&
       !(lines[i].includes("|") && i + 1 < lines.length && isTableSeparator(lines[i + 1]))
     ) {
@@ -881,6 +887,7 @@ function revealTab(name) {
   for (const tab of TABS) {
     $(`tab-${tab}`).classList.toggle("hidden", tab !== name);
   }
+  pageArrives.ahead.end(); //: after `hidden` went, or what was laid out would be dropped in between
   scheduleUndoBar();
   toastLift(true);
   if (name === "notes") window.initNotesSubtabHeightToken?.();
@@ -952,7 +959,7 @@ function closeNavHistoryMenu() {
   const held = menu.contains(document.activeElement);
   menu.classList.add("hidden");
   $("status-nav-history")?.setAttribute("aria-expanded", "false");
-  if (held) $("status-nav-history")?.focus({ preventScroll: true });
+  if (held) menu.opener?.focus({ preventScroll: true });
 }
 
 //: The rows (`renderNavHistoryMenu`) are nav-history.js's, a lazy bundle
@@ -976,7 +983,7 @@ openNavHistoryMenu.tableScroller = function tableScroller() {
 
 //: A popup opened from the keyboard takes focus to its first item, as action menus and Notifications do (L-ui-modernisation-375);
 //: a pointer press leaves focus alone. `:focus-visible` on the opener is how a key press shows.
-openNavHistoryMenu.focusFirst = function focusMenuForKeyboard(opener, menu) {
+openNavHistoryMenu.focusFirst = function (opener, menu) {
   if (!opener?.matches?.(":focus-visible")) return;
   //: The first one that is drawn: a filter field stays `hidden` until a list is long.
   [...menu.querySelectorAll('[role^="menuitem"], button, input, a[href]')].find((item) => item.getClientRects().length)?.focus({ preventScroll: true });
@@ -1226,7 +1233,7 @@ async function openHistoryEntry(entry, { from = null } = {}) {
   if (settingsModalOpen()) closeSettingsModal();
   //: Settings, the manual or Statistics closed onto the tab it was under: that page never left, so no switchTab (580ms at 4x; `renderDashboard` about 69 ms at 5,000 notes). `typeof`: router-overlays.js is lazy.
   const overOverlay = from?.tab === "settings" || (typeof OVERLAY_TABS !== "undefined" && OVERLAY_TABS[from?.tab]);
-  if (overOverlay && entry.tab === prefs.get("activeTab", null)) return;
+  if (overOverlay && entry.tab === prefs.get("activeTab")) return;
   //: Awaited: every branch below reaches straight into the tab's own file
   //: (`openWhiteboardBoard`, `openDocument`, `graphFocusModeId`), and two of
   //: those are lazily loaded now (A1). `graphFocusModeId` in particular is a
@@ -1246,7 +1253,7 @@ openHistoryEntry.section = async (entry) => {
   if (entry.tab === "notes" && entry.section?.startsWith("note:")) {
     //: A note: the list, scrolled to it and lit (`flashEntry`, which every
     //: way to a note already goes through).
-    flashEntry(Number(entry.section.slice("note:".length)));
+    flashEntry(Number(entry.section.slice("note:".length)), { search: entry.search });
   } else if (entry.tab === "notes" && entry.section) {
     showNotesSection(entry.section);
   } else if (entry.tab === "library") {
@@ -1302,7 +1309,7 @@ openHistoryEntry.section = async (entry) => {
     await openDocument(Number(entry.section.slice("doc:".length)));
   } else if (restoreTimelineView(entry)) {
     // the timeline's view was a stop in the history
-  } else if (entry.tab === "graph") await openHistoryEntry.graph(entry.section || "");
+  } else await openHistoryEntry[entry.tab]?.(entry.section || "");
 };
 //: A sub-tab not seen yet brings its page with it, as one arrival: the page came first, on the sub-tab it was left on.
 //: Another board than the one last open is not seen yet either.
@@ -1785,6 +1792,7 @@ document.addEventListener("click", async (event) => {
     untagged: () => showNotesFilter("is:untagged"),
     "suggest-links": () => openSuggestionsInbox("links"),
     capture: () => startNewNote(),
+    meeting: () => openNewMeeting(),
     samples: async () => (await lazyScript("/js/first-run.js")) && renderFirstSteps.addSamples(button),
     goals: () => showNotesSection("goals", { focus: true }),
     reminder: () => openReminderCompose(), // the form is a sheet on a phone; it knows which
@@ -1835,8 +1843,7 @@ const lazyTabsReady = new Set();
 // there to lose, the same reasoning `switchTab`'s own `graphSimulation`
 // check below already uses for a lazy tab that was never visited.
 function hasUnsavedWork() {
-  if (typeof docDirty !== "undefined" && docDirty) return true;
-  if (noteFormDirty && appState.get("note") !== null) return true;
+  if ((typeof docDirty !== "undefined" && docDirty) || (noteFormDirty && appState.get("note") !== null)) return true;
   //: Not the capture box: its text survives a tab switch (the box stays in
   //: the page) and a reload (the draft in localStorage), so leaving loses
   //: nothing, and asking "Leave without saving?" on every tab switch while a
@@ -1863,14 +1870,15 @@ function chatMidStream() {
 //: audio is only kept as far as it was sent). Not in `hasUnsavedWork`: a tab
 //: switch leaves it running in the dock. `typeof`: meetings.js loads lazily.
 function recordingLive() {
-  return window.meetingRecordingLive?.() === true;
+  //: And unsent board changes.
+  return window.wbInstances?.outbox.size || window.meetingRecordingLive?.();
 }
 
 window.addEventListener("beforeunload", (event) => {
   //: A private chat is gone with its tab (chat-private.js), and words in a Settings row's editor (row-edit.js) with a reload.
-  const privateChat = chatConv.private && chatConv.turns.length;
+  const gone = chatConv.private && chatConv.turns.length;
   if (lockedByHand && !recordingLive()) return; //: Lock sealed the words, then loads the page afresh (`lockNow`)
-  if (!hasUnsavedWork() && !chatMidStream() && !recordingLive() && !privateChat && !document.querySelector(".row-editor.is-dirty")) return;
+  if (!hasUnsavedWork() && !chatMidStream() && !recordingLive() && !gone && !document.querySelector(".row-editor.is-dirty")) return;
   event.preventDefault();
   event.returnValue = "";
 });
@@ -1888,7 +1896,7 @@ window.addEventListener("beforeunload", (event) => {
 let tabSwitchDeclined = false;
 async function confirmLeavingUnsavedWork(name) {
   tabSwitchDeclined = false;
-  if (prefs.get("activeTab", null) === name) return true;
+  if (prefs.get("activeTab") === name) return true;
   //: **Only a document can lose words on a tab switch, and it saves first**
   //: (INBOX 711, the owner: asked again and again after Leave, on a
   //: document that read Saved, and "doesnt the document auto save??"). An

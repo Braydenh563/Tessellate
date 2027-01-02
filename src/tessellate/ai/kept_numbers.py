@@ -22,6 +22,7 @@ from datetime import date, datetime, timedelta
 from statistics import median
 
 from tessellate.ai import kept_numbers_words, realise, recognise, recognise_figure_days, recognise_units, recognise_windows
+from tessellate.core import task_line
 from tessellate.core import text_memo
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import SENTENCE_END
@@ -82,7 +83,7 @@ POSSESSIVE = lazy_compile(r"['’]s?$")
 _SENTENCES = lazy_compile(SENTENCE_END + r"\s+")
 _PARTS = lazy_compile(r",(?!\d{3}\b)\s*|;\s*|\s+[-–]\s+|\s*\(")
 _BULLET = lazy_compile(r"^\s*(?:#{1,6}\s+|[-*+•]\s+(?!\[)|[-*+]\s+\[[xX]\]\s+|\d{1,3}[.)]\s+)")
-_SKIPPED = lazy_compile(r"^\s*(?:[-*+]\s+\[ \]|\||>)")
+_SKIPPED = lazy_compile(rf"^[ \t]*{task_line.BULLET}[ \t]+\[ \]|^\s*[|>]")
 _PAIR = lazy_compile(r"(?<![\d/.])(\d{1,3})\s?(?:/|\bover\b)\s?(\d{1,3})(?![\d/]|\.\d)")
 _BARE = lazy_compile(r"(?<![\w.,:/£$€#])(?<![^\s(:][+-])(\d{1,3}(?:,\d{3})+|\d{1,7})(\.\d+)?(\s?(?:°\s?[CF]\b|mmol/[lL]\b)|(?<=\d)[CF]\b)?(?![\w:/%+]|-\d|[.,]\d)")
 _FIGURES = lazy_compile(r"\d+(?:[.,]\d+)*")

@@ -20,9 +20,20 @@
     return wbMapSetThemeNow(...args);
   });
 
+  //: **A topic as wide as its words gets its box back with a look that draws boxes** (L-mindmap-6600): Classic's
+  //: padding inside the calm look's width broke "People" over two lines. One request for the lot.
+  const wbMapHuggedTopics = () => (wbState.objects || []).filter((o) => wbMapNodeSize.hugs(o) && o.width < WB_MAP_NODE_W);
+  async function wbMapBoxTopics(topics) {
+    for (const topic of topics) topic.width = WB_MAP_NODE_W;
+    await wbSaveMany(topics.map((item) => ({ kind: "object", item })));
+  }
+
   async function wbMapSetThemeNow(patch) {
     const boardId = window.currentBoardId;
     if (!boardId || !wbIsMap()) return false;
+    patch = wbMapLevelLooks.patch(wbMapTheme(), patch);
+    const hugged = wbMapHuggedTopics();
+    const calm = wbMapLevelLooks.calm();
     try {
       await apiJson(`/whiteboard/boards/${boardId}`, {
         method: "PUT",
@@ -34,6 +45,7 @@
         else theme[key] = value;
       }
       window.wbMapState = { ...window.wbMapState, theme };
+      if (hugged.length && !wbMapNodeSize.hugs(hugged[0])) await wbMapBoxTopics(hugged);
       //: A palette is a name here and its colours are the server's, so a new
       //: one is read back with the tree rather than looked up in a second copy.
       if ("palette" in patch) await wbRefreshMapState();
@@ -41,7 +53,7 @@
       renderWhiteboardNow();
       window.wbFormatSyncSoon?.();
       //: New gaps mean new places: the whole map, laid out again.
-      if ("spacing" in patch && wbMapLayout() !== "free") await wbMapTidy({ quiet: true });
+      if (("spacing" in patch || calm !== wbMapLevelLooks.calm()) && wbMapLayout() !== "free") await wbMapTidy({ quiet: true });
       const selected = wbSelectedMapNode();
       if (selected) wbSyncMapStrip(selected);
       return true;
@@ -425,6 +437,19 @@
     return (await created._creating) ? created : null;
   });
 
+  //: A new trunk goes under everything. The first topic of all goes in the middle of what is seen: at the board's own
+  //: zero it opened in the corner, under the sidebar.
+  function wbMapPlaceTrunk(row, index, below) {
+    if (index.roots.length) {
+      row.x = Math.min(...index.roots.map((r) => r.x));
+      row.y = below(index.roots) + wbMapGapDepth();
+      return;
+    }
+    const [x, y] = wbViewCentre(true);
+    row.x = Math.round(x - (row.width || WB_MAP_NODE_W) / 2);
+    row.y = Math.round(y - 20);
+  }
+
   //: Where a new topic starts, before any tidy: beside its parent and under
   //: its last sibling's whole branch (`wbMapPlaceAsChild`'s rule and the
   //: server's `_next_position`), or under everything for a new trunk. On a
@@ -444,11 +469,7 @@
     //: at the default box and 6px off once measured.
     const like = (parent && (index.childrenOf.get(parent.id) || [])[0]) || index.nodes.find((n) => n.parent_id != null && n !== row);
     if (like && !row.height) row.height = size(like).h;
-    if (!parent) {
-      row.x = index.roots.length ? Math.min(...index.roots.map((r) => r.x)) : 0;
-      row.y = index.roots.length ? below(index.roots) + wbMapGapDepth() : 0;
-      return;
-    }
+    if (!parent) return wbMapPlaceTrunk(row, index, below);
     let siblings = index.childrenOf.get(parent.id) || [];
     const mid = (node) => node.x + size(node).w / 2;
     //: **The central topic's children go to the side with fewer** (bug sweep
@@ -734,7 +755,7 @@
     if (!wbIsMap()) return 0;
     const layout = wbMapLayout();
     if (!wbMapLaysOut()) {
-      if (!quiet) toast("This map's layout is Free, pick a layout to tidy it.");
+      if (!quiet) toast("This map's layout is Free. Pick another layout to tidy it.");
       return 0;
     }
     const origin = wbMapTidyOrigin(onlyBranch, layout);
@@ -829,12 +850,13 @@
     return origin;
   }
 
-  //: A whole-map tidy that spilled fits the map, as it always did; only a narrow
-  //: canvas takes the 1:1 frame of `wbFrameMapOnOpen`, where a fit reads at 4px.
+  //: A whole-map tidy that spilled fits the map where the fit still reads (half size or more); a bigger map, and
+  //: any map on a narrow canvas, takes the frame it opens with (`wbFrameMapOnOpen`), on its root.
   function wbFrameSpilledMap() {
     const container = wbInstances.container();
-    if (container && container.clientWidth <= WB_MAP_PHONE_MAX_WIDTH) wbFrameMapOnOpen();
-    else wbZoomToFit({ animate: false });
+    const scales = container && wbMapFrameScales(container);
+    if (scales && !scales.phone && wbMapFitReads(wbContentBounds(), wbFreeArea(container), scales.pad, 0.5)) wbZoomToFit({ animate: false });
+    else wbFrameMapOnOpen();
   }
 
   //: Is any part of the map outside the canvas right now? Read off the rendered
@@ -879,6 +901,12 @@
     return origin;
   }
 
+  //: What a copy takes from a topic's data, or null when it has only its words.
+  function wbMapCopiedLook(data) {
+    const keys = [...WB_MAP_STYLE_KEYS, ...WB_MAP_CONTENT_KEYS].filter((key) => data?.[key] != null);
+    return keys.length ? Object.fromEntries(keys.map((key) => [key, data[key]])) : null;
+  }
+
   //: Copy a branch: this topic and everything under it, as a sibling of itself.
   //:
   //: Built from the node endpoint rather than from the board's copy/paste,
@@ -913,12 +941,9 @@
       if (!created) break;
       // The copy looks like the original: the styling lives in `data` and the
       // create endpoint only takes a label, so it is written straight after.
-      const style = {};
-      for (const key of [...WB_MAP_STYLE_KEYS, ...WB_MAP_CONTENT_KEYS]) {
-        if (node.data?.[key] != null) style[key] = node.data[key];
-      }
-      if (Object.keys(style).length) {
-        created.data = { ...created.data, ...style };
+      const look = wbMapCopiedLook(node.data);
+      if (look) {
+        created.data = { ...created.data, ...look };
         await wbSaveObject(created);
       }
       mapped.set(node.id, created.id);
@@ -928,6 +953,32 @@
     const rootCopy = mapped.get(id);
     if (rootCopy) selectWbItem("object", rootCopy);
     toast(`Copied ${nounCount(mapped.size, "topic")}.`);
+  });
+
+  //: Copied topics pasted with a topic selected go under it, each with its own look and its branch's line. They
+  //: landed loose on top of the map, beside a second topic made of their words. A topic copied with its parent stays
+  //: under it. One Undo step.
+  wbMapCopyBranch.paste = wbRecorded("wbMapPasteTopics",
+  async function wbMapPasteTopics(items, parentId) {
+    const made = [];
+    const copies = new Map();
+    const keys = new Set(items.map((item) => item.key));
+    const waiting = [...items];
+    while (waiting.length) {
+      const next = Math.max(0, waiting.findIndex((item) => !keys.has(item.parent) || copies.has(item.parent)));
+      const [{ key, parent, payload }] = waiting.splice(next, 1);
+      const created = await wbMapCreateNode({
+        parentId: copies.get(parent) ?? parentId, kind: payload.kind, text: wbMapLabel(payload), refId: payload.data?.ref_id ?? null,
+      });
+      if (!created) break;
+      copies.set(key, created.id);
+      created.data = { ...created.data, ...wbMapCopiedLook(payload.data) };
+      made.push(created);
+    }
+    await wbSaveMany(made.map((item) => ({ kind: "object", item })));
+    await wbMapTidy({ quiet: true });
+    renderWhiteboardNow();
+    if (made.length) selectWbItem("object", made.at(-1).id);
   });
 
   //: A branch big enough that copying it is a mistake rather than an intention.
@@ -1018,6 +1069,13 @@
     return wbMapSeverNow(...args);
   });
 
+  //: What a map's offer to join its loose things leaves alone (board-floats.js): put aside there, or cut free here.
+  function wbMapLeaveLoose(boardId, keys) {
+    prefs.setJSON(`wbMapLooseLeft:${boardId}`, [...new Set([...wbMapLeaveLoose.left(boardId), ...keys])].slice(-400));
+  }
+  wbMapLeaveLoose.none = (boardId) => prefs.setJSON(`wbMapLooseLeft:${boardId}`, []);
+  wbMapLeaveLoose.left = (boardId) => new Set(prefs.json(`wbMapLooseLeft:${boardId}`, []) || []);
+
   async function wbMapSeverNow(id) {
     const boardId = window.currentBoardId;
     const index = wbMapIndex();
@@ -1034,6 +1092,7 @@
         body: JSON.stringify({ parent_id: null }),
       });
       Object.assign(node, moved);
+      wbMapLeaveLoose(boardId, [`topic:${id}`]);
     } catch (err) {
       toast(err.message || voiceLine("failed", "cut that topic free"), true);
       return;
@@ -1152,7 +1211,7 @@
       renderWhiteboardNow();
       if (quiet) return;
       toast(layout === "free"
-        ? "Layout set to Free, nodes stay where you put them."
+        ? "Layout set to Free. Topics stay where you put them."
         : `Laid out ${nounCount(moved, "topic")}.`);
     } catch (err) {
       toast(err.message || voiceLine("failed", "change the layout"), true);
@@ -1160,5 +1219,6 @@
   }
 
   //: The file's surface: what other files call (L-whiteboard-49).
+  window.wbMapLeaveLoose = wbMapLeaveLoose;
   Object.assign(window, { wbMapSetTheme, wbMapClearEveryTopic, wbMapMoveAmongSiblings, wbMapSortChildren, wbMapSetNumbered, wbMapExpandAll, wbMapFoldToLevel, wbMapInsertBetween, wbMapAddChild, wbMapAddRootAt, wbMapAddReference, wbMapDuplicateTopic, wbMapOutdent, wbMapClearToOneTopic, wbMapToggleCollapse, wbMapTidy, wbMapCopyBranch, wbMapRemoveKeepingBranch, wbMapSever, wbMapUseLookForLevel, wbMapReverseEdge, wbMapSetLayout });
 })();

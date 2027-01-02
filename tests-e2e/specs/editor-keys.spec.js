@@ -4,7 +4,7 @@
 // does and reads the text back, because the faults lived between the keymap
 // and the surface adapter, where a unit test cannot see them.
 const { test, expect } = require("@playwright/test");
-const { watchErrors, openApp, openTab, api, clickNoteBox } = require("../helpers");
+const { docTitle, newDesign, openNoteSearch, openPart, watchErrors, openApp, openTab, api, clickNoteBox } = require("../helpers");
 
 async function openNewDoc(page, content = "Start.") {
   await openApp(page);
@@ -63,7 +63,7 @@ test("Ctrl+B with nothing selected leaves the placeholder selected, so typing re
 async function openCaptureBox(page) {
   await openApp(page);
   await openTab(page, "notes");
-  await page.click('#notes-subtabs [data-section="capture"]');
+  await openPart(page, "capture");
   const live = page.locator('.cm-content[aria-label="New note"]');
   // A click upgrades the textarea to the live editor, as it does for a person; focus may have upgraded it already.
   await clickNoteBox(page);
@@ -171,6 +171,8 @@ test("toolbar menus close after an item is chosen", async ({ page }) => {
   const summary = page.locator('#doc-toolbar summary[aria-label^="Style"]:visible').first();
   const menu = summary.locator("xpath=..");
   const before = await docText(page);
+  // Beside the new design's column the strip is narrower and Style waits behind its fold; this puts every tool out.
+  if (!(await summary.isVisible())) await page.locator('#doc-toolbar [aria-label^="Expand the toolbar"]').click();
   await summary.click();
   await expect(menu).toHaveAttribute("open", "");
   await menu.locator('button[data-md="underline"]').click();
@@ -189,7 +191,7 @@ test("Read mode shows the title once and no live formatting toolbar", async ({ p
   await expect(page.locator("#doc-toolbar"), "the edit toolbar stayed live in Read").toBeHidden();
   const shown = await page.evaluate(() => [...document.querySelectorAll("#doc-preview h1")].filter((h) => h.offsetParent).length);
   expect(shown, "the title is drawn again above the text").toBe(0);
-  await expect(page.locator("#doc-title")).toBeVisible();
+  await expect(await docTitle(page)).toBeVisible();
   await page.evaluate(() => setDocView("live"));
   await expect(page.locator("#doc-toolbar")).toBeVisible();
   expect(errors).toEqual([]);
@@ -204,8 +206,12 @@ test("a note card shows heading words, not heading hashes", async ({ page }) => 
   // list: reload it, or the note shows only when boot's load lost the race.
   await page.evaluate(() => loadEntries());
   await openTab(page, "notes");
+  await openNoteSearch(page);
   await page.fill("#note-search", mark);
-  const body = page.locator("#tab-notes .entry-content", { hasText: `Sub heading ${mark}` }).first();
+  // A row of the new design's list is its title alone: the note opened beside it has the text.
+  const whole = (await newDesign(page)) ? "#blend-note .entry-content" : "#tab-notes .entry-content";
+  if (await newDesign(page)) await page.locator("#entry-list > li", { hasText: mark }).click();
+  const body = page.locator(whole, { hasText: `Sub heading ${mark}` }).first();
   await expect(body).toBeVisible();
   // Two races, both in the read and not in the card: the filter redraws the
   // list after the first match (the node `body` found is then detached), and
@@ -213,12 +219,12 @@ test("a note card shows heading words, not heading hashes", async ({ page }) => 
   // INBOX 400), whose box is there for toBeVisible but whose text reads ""
   // until it nears the window (measured in Chromium). So the card is found
   // again and scrolled to on every try, in one step, until its text is drawn.
-  const drawn = () => page.evaluate((m) => {
-    const card = [...document.querySelectorAll("#tab-notes .entry-content")].find((el) => el.textContent.includes(`Sub heading ${m}`));
+  const drawn = () => page.evaluate(([m, where]) => {
+    const card = [...document.querySelectorAll(where)].find((el) => el.textContent.includes(`Sub heading ${m}`));
     if (!card) return "";
     card.scrollIntoView({ block: "nearest" });
     return card.innerText;
-  }, mark);
+  }, [mark, whole]);
   await expect.poll(drawn, { message: "the card's text is drawn" }).toContain(`Sub heading ${mark}`);
   const text = await drawn();
   expect(text, "the card kept the ## of its heading").not.toMatch(/^\s*#/m);

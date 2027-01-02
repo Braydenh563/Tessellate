@@ -558,12 +558,22 @@ const WB_INV_ZOOM_GRIPS = [
   ".wb-map-actions > button:not(#wb-map-actions-row)::after",
   ".wb-map-actions > button:not(#wb-map-actions-row).wb-map-add::after",
   ".wb-map-actions > button:not(#wb-map-actions-row).wb-map-ref::after",
+  "#whiteboard-container .wb-map-node-mirrored:not([data-flow=down]) > .wb-map-actions > button:not(#wb-map-actions-row)::after",
+  ".wb-embed .wb-map-node-mirrored:not([data-flow=down]) > .wb-map-actions > button:not(#wb-map-actions-row)::after",
   "#whiteboard-container .wb-map-node[data-flow=down] .wb-map-actions > button:not(#wb-map-actions-row)::after",
   ".wb-embed .wb-map-node[data-flow=down] .wb-map-actions > button:not(#wb-map-actions-row)::after",
   ".wb-map-collapse::after",
   ".wb-map-down .wb-map-collapse::after",
+  ".wb-map-node[data-look=calm] > .wb-map-count",
+  ".wb-map-node[data-look=calm] > .wb-map-count::after",
+  ":is(#whiteboard-container, .wb-embed) .wb-map-node-mirrored > .wb-map-actions",
+  ":is(#whiteboard-container, .wb-embed)[data-wb-zoom-far] .wb-map-node[data-look=calm]:not([data-flow=down]) > .wb-map-actions",
+  ":is(#whiteboard-container, .wb-embed)[data-wb-zoom-far] .wb-map-node-mirrored[data-look=calm]:not([data-flow=down]) > .wb-map-actions",
+  ":is(#whiteboard-container, .wb-embed)[data-wb-zoom-far] .wb-map-node.wb-map-leaf[data-look=calm]:not([data-flow=down]) > .wb-map-actions",
+  ":is(#whiteboard-container, .wb-embed)[data-wb-zoom-far] .wb-map-node-mirrored.wb-map-leaf[data-look=calm]:not([data-flow=down]) > .wb-map-actions",
   //: A task box's and a note mark's reach (L-ui-modernisation-442).
   ".wb-map-task::after",
+  ".wb-map-link::after",
   ".wb-map-note::after",
   ".wb-sketch-rotate-handle",
   ".wb-rotate-handle-stem",
@@ -587,11 +597,25 @@ function wbRefreshRaster(el) {
   }));
 }
 
+//: Below half zoom a topic's link button goes (INBOX 816: `inv` is 1 / zoom), and as early as a map's own levels are
+//: too close for both (28 screen pixels, 48 under a finger; a compact calm map's 34 board pixels, L-mindmap-10800). Under
+//: 14 even the one + does not fit beside a topic with children.
+function wbMarkZoomFar(el, inv = 1) {
+  //: Compact only: at normal spacing the pair keeps its half-zoom rule.
+  const gap = window.wbIsMap?.() && wbMapSpacing() < 1 ? wbMapSpacing.gap("depth") / inv : Infinity;
+  el.toggleAttribute("data-wb-zoom-far", Number(inv) > 2 || gap < (window.matchMedia?.("(pointer: coarse)").matches ? 48 : 28));
+  el.toggleAttribute("data-wb-map-tight", gap < 14);
+}
+
+//: A change of spacing moves no zoom, so the map's render asks again.
+wbMarkZoomFar.again = () => {
+  if (wbIsMap() && wbInstances.container()) wbMarkZoomFar(wbInstances.container(), wbInstances.page.invZoom);
+};
+
 function wbPublishInvZoom(el, inv, inst = wbInstances.page) {
   inst.invZoom = inv;
   wbRefreshRaster(el);
-  //: Below half zoom a topic's link button goes (INBOX 816): `inv` is 1 / zoom.
-  el.toggleAttribute("data-wb-zoom-far", Number(inv) > 2);
+  wbMarkZoomFar(el, inv);
   //: The clone arrows stand a fixed number of screen pixels off their sides.
   wbLayoutCloneGrips();
   window.wbPaintCommentMarks?.zoomed?.();
@@ -608,6 +632,9 @@ function wbPublishInvZoom(el, inv, inst = wbInstances.page) {
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, wbInvZoomSheet];
   }
   wbInvZoomSheet.replaceSync(wbInvZoomRules());
+  //: Which grips the selected topic's buttons lie over changes with the zoom.
+  const held = window.wbIsMap?.() ? wbSelectedMapNode() : null;
+  if (held) wbSyncMapEdgeHandles.under(held.id);
 }
 
 //: The page board's rule, then one per embed, scoped to its box: `:is()` takes
@@ -624,9 +651,9 @@ function wbInvZoomRules() {
     ".wb-map-node:is(:hover, .wb-selected, :focus-visible) .wb-map-actions",
     ".wb-map-actions:focus-within",
   ];
-  //: A row's buttons and the chevron's touch area inherit from the row or chevron, so naming them would re-style
+  //: A row's buttons, the chevron's touch area and the count's inherit from what they belong to, so naming them would re-style
   //: every hidden row's buttons too.
-  const inherits = (sel) => sel.includes(".wb-map-actions") || sel.includes(".wb-map-collapse::");
+  const inherits = (sel) => sel.includes(".wb-map-actions") || /\.wb-map-(collapse|count)::/.test(sel);
   const all = [...WB_INV_ZOOM_GRIPS.filter((sel) => !inherits(sel)), ...WB_INV_ZOOM_SHOWN];
   const grips = all.join(", ");
   //: `:is()` drops a pseudo-element, so an embed names a `::after` outside it.

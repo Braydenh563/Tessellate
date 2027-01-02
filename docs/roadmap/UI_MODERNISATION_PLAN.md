@@ -72,6 +72,16 @@ one of them and is judged by a count, not by looking at a screenshot.
 Standing order 3: a decision recorded here is not re-opened. A missing one
 becomes an INBOX entry with a one-line recommendation, which is then taken.
 
+- **The constellation is for seeing where notes gather and what is fresh, and for reading them there** (L-ui-modernisation-6600, 2026-12-26).
+  The Graph is where every note and link is worked on; this is a calm picture, read in seconds. A star is a note:
+  bigger is longer, brighter is newer (on the slider's day), a ring is this week, dust is older notes. Every line is a
+  real link; a note with none is a dot alone. **Categories that share more links stand nearer** and one with more notes
+  goes further (L-ui-modernisation-6400): the names are seated by the rank of what each pair shares, so a new
+  note moves nothing and only Regenerate does. The larger view names the week's notes and the most linked at
+  rest, the rest near the pointer; a one-line key says only what is in this sky. A press reads the note over the sky, a
+  second press or Open note leaves for Notes, and the sky comes back at that note. By keyboard: arrows walk, Enter reads,
+  Space looks closer, Escape goes back a step; Find a note dims the rest. A screen reader has the same notes as a list.
+  The card says in words how many notes are new and which is the newest.
 - **The formatting bar stays at the bottom of the editor card** (owner, 2026-12-05, via the hub): the same place as the phone's bottom dock (HISTORY 2840) and the chat composer; it does not move to the top. Folded or open it keeps one control order, mode switch, then outline, then the fold chevron last at the far right (L-ui-modernisation-34).
 - **A note's time ends its details line, and the line never wraps** (INBOX
   455 (1), 2026-10-03). Chosen over the head row beside the actions: Linear
@@ -239,6 +249,12 @@ survive its archiving; the numbering is that file's.
    words are sealed like a private note's); the tab's own filter finds them.
    rather than a same-session, same-commit add. Left inline then; the
    later pass is built (briefs-1011, 2026-10-11: countjs 1+1 to 0, HISTORY).
+9. **The free designs become one blend (L-ui-modernisation-8502, hub 15,
+   2026-12-26, from the owner's marks):** no whole-app jump and no pile of
+   separate tweaks. Today's design is the base and every feature and theme is
+   kept; the yeses are ledger rows, the maybes are drawn and judged inside the
+   blend (`data-design="blend"`), the noes are not built under any name. The
+   blend is shown to the owner page by page before anything lands.
 
 ## Phases 0 to 6: built
 
@@ -626,7 +642,7 @@ different problem than the list says.
   app.js gives both a captured Escape, a press outside and focus back on the
   opener. DESIGN.md's "A sheet" row carries the boundary;
   `tests/test_ui_recipes.py` holds the ratchet at two and the shared dismissal.
-  Measured with `scratchpad/ui-sweeps/sheetdismiss.js` at 390: the sidebar
+  Measured at 390: the sidebar
   sheet opens from its rail, a captured Escape closes it past a handler on
   `document.body` that stops Escape (the bubbling one it had never saw that
   event at all), a press outside closes it, and focus lands back on the toggle

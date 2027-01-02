@@ -127,6 +127,7 @@ def test_a_queued_chat_send_keeps_the_box() -> None:
     turn = frontend_text("chat-turn.js")
     assert "if (!opts.keepBox) {" in turn
     attach = _read("chat-attach.js")
-    send = attach[attach.index("async function sendChatMessage(") :][:1200]
+    send = attach[attach.index("async function sendChatMessage(") :]
+    send = send[: send.index("\n}\n")]
     assert "chatQueue.take(" in send and "chatQueue.next()" in send and "chatQueue.held = false" in send
     assert _read("wiring.js").count("chatQueue.held = true") == 2  # Stop holds the queue (owner, 2026-11-11)

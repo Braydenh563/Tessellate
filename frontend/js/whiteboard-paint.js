@@ -100,6 +100,17 @@
     }
   }
 
+  // The width the highlighter draws at. Takes the pen width rather than
+  // reading one: the board's `WB_STROKE_WIDTH` is a `let` inside
+  // `initWhiteboard`, and a module-level function that read it threw on the
+  // first stroke.
+  function highlighterWidth(penWidth) {
+    return Math.min(
+      HIGHLIGHTER_STYLE.maxWidth,
+      Math.max(HIGHLIGHTER_STYLE.minWidth, (penWidth || 3) * HIGHLIGHTER_STYLE.widthMultiplier),
+    );
+  }
+
   // A tiny inline SVG baked into a `cursor:` value, so the OS/GPU renders and
   // positions it: zero JS on the hot path. This replaces an earlier version
   // that tracked the pointer with a `mousemove`-positioned `<div>`: reported
@@ -120,7 +131,10 @@
   //: that read it threw `WB_STROKE_WIDTH is not defined` on the first stroke
   //: (found by the sweep, which drew nothing at all and said so).
   function wbHighlighterWidth(penWidth) {
-    return highlighterWidth(penWidth);
+    return Math.min(
+      HIGHLIGHTER_STYLE.maxWidth,
+      Math.max(HIGHLIGHTER_STYLE.minWidth, (penWidth || 3) * HIGHLIGHTER_STYLE.widthMultiplier),
+    );
   }
 
   //: **The blend follows the backdrop.** Multiply is worth 20 luminance units a

@@ -323,3 +323,16 @@ def test_a_starter_names_a_category_as_it_reads_in_a_sentence():
     assert _about("Travel plans") == "travel plans"
     assert _about("Jokes") == "jokes"
     assert _about("About") == "about"
+
+
+def test_the_welcome_cards_never_leave_one_alone_in_its_row(client):
+    """The cards are a two-column grid: three were two and one (L-chat-3664). A card once pressed, or a
+    notebook with no subject of its own, still gives four."""
+    from tessellate.api.chat_recent import EMPTY_STARTERS
+
+    client.post("/chat", json={"question": EMPTY_STARTERS[1]})
+    assert client.get("/chat/suggestions").json() == EMPTY_STARTERS
+    _save(client, "milk")
+    assert len(client.get("/chat/suggestions").json()) == 4
+    client.post("/chat", json={"question": "What have I saved recently?"})
+    assert len(client.get("/chat/suggestions").json()) == 4

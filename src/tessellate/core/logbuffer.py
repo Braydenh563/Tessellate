@@ -163,15 +163,23 @@ class BufferHandler(logging.Handler):
                     "time": clock.utc().isoformat(),
                     "level": record.levelname,
                     "logger": record.name,
-                    "message": sanitise(message),
+                    "message": sanitise(_scrubbed(message)),
                     # Kept as real multi-line text: the viewer renders it in a
                     # fold, not as rows, so it can't forge a record.
-                    "trace": trace[:8000],
+                    "trace": _scrubbed(trace[:8000]),
                 }
             )
 
 
 _TOKEN_QUERY = re.compile(r"(?i)([?&]token=)[^&\s\"]+")
+
+
+#: A calendar link's token is part of its path (core/reminder_feed.py).
+_FEED_TOKEN = re.compile(r"(/reminders/feed/)[^/\s\"?#]+(?=\.ics)")
+
+
+def _scrub_token(text: str) -> str:
+    return _FEED_TOKEN.sub(r"\1[redacted]", _TOKEN_QUERY.sub(r"\1[redacted]", text))
 
 
 class TokenScrubFilter(logging.Filter):
@@ -190,11 +198,11 @@ class TokenScrubFilter(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
         if isinstance(record.args, tuple):
             record.args = tuple(
-                _TOKEN_QUERY.sub(r"\1[redacted]", a) if isinstance(a, str) else a
+                _scrub_token(a) if isinstance(a, str) else a
                 for a in record.args
             )
-        if isinstance(record.msg, str) and "token=" in record.msg.lower():
-            record.msg = _TOKEN_QUERY.sub(r"\1[redacted]", record.msg)
+        if isinstance(record.msg, str):
+            record.msg = _scrub_token(record.msg)
         return True
 
 
@@ -242,7 +250,13 @@ def scrub_query_strings(text: str) -> str:
     support bundle in full: "q=my diagnosis". The keys stay, so the line still
     says which route and which parameters were used.
     """
-    return _PATH_QUERY.sub(lambda m: f"{m.group(1)}?{_scrub_query_string(m.group(2))}", text)
+    return _FEED_TOKEN.sub(r"\1[redacted]", _PATH_QUERY.sub(lambda m: f"{m.group(1)}?{_scrub_query_string(m.group(2))}", text))
+
+
+def _scrubbed(text: str) -> str:
+    """The finished line, whatever its words were made of: an argument that is an address object (httpx2 logs one) or an
+    error naming the page it asked for is no `str`, so the filters below pass it by."""
+    return scrub_query_strings(_scrub_token(text)) if "?" in text or ".ics" in text else text
 
 
 #: A quoted span in a log line: `%r` of a question, a run's title, a note's
@@ -299,6 +313,7 @@ def install() -> None:
     handler = BufferHandler()
     handler.addFilter(NoiseFilter())
     handler.addFilter(QueryScrubFilter())
+    handler.addFilter(TokenScrubFilter())
     targets = ["", "uvicorn", "uvicorn.access", "uvicorn.error"]
     for name in targets:
         logger = logging.getLogger(name)

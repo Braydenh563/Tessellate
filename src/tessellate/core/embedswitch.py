@@ -35,6 +35,7 @@ one outcome a stop can never have is a notebook on two models.
 from __future__ import annotations
 
 import logging
+import re
 import threading
 import time
 from dataclasses import dataclass
@@ -105,8 +106,8 @@ def task_row() -> dict | None:
     detail = {
         "prepare": "Getting the model ready. The first time it is downloaded.",
         "stage": f"{_state.done:,} of {_state.total:,} notes. Search uses the old model until this finishes.",
-        "swap": "Swapping the new vectors in.",
-        "paragraphs": f"Paragraph vectors for long notes: {_state.done:,} of {_state.total:,}.",
+        "swap": "Switching to the new model.",
+        "paragraphs": f"Preparing paragraphs of long notes: {_state.done:,} of {_state.total:,}.",
     }.get(_state.phase, "Starting…")
     fraction = None
     if _state.phase in ("stage", "paragraphs", "prepare") and _state.total:
@@ -207,13 +208,28 @@ def run(backend: str, model: str) -> None:
     except Exception as exc:  # noqa: BLE001  # a failed switch reports; the old model stays
         logger.warning("embedding model switch failed", exc_info=True)
         _drop_staged(db)
-        _end("failed", "Couldn't switch: the model didn't load. Search stayed on the model it was using. The log has the details.")
+        _end("failed", failed_words(exc))
         taskhistory.record("embed-switch", title, "failed", type(exc).__name__,
                            duration_ms=(time.monotonic() - started) * 1000)
         return
     _end("completed", f"Search now uses {_state.label}.")
     taskhistory.record("embed-switch", f"Search now uses {_state.label}", "completed",
                        duration_ms=(time.monotonic() - started) * 1000)
+
+
+class _DidNotAnswer(RuntimeError):
+    """The model was asked for one vector and gave none; carries the embedding service's own `last_error`."""
+
+
+def failed_words(exc: Exception) -> str:
+    """Why the switch failed, for the person. The app's own sentence is shown (a switch that needs a yes, or a computer
+    with downloads off, said only "the model didn't load"); a library's error, which `ai/embeddings.py` keeps behind its
+    class name, stays in the logs."""
+    said = str(exc)
+    if not isinstance(exc, _DidNotAnswer) or re.match(r"\w+: ", said):
+        return "Couldn't switch: the model didn't load. Search stayed on the model it was using. Settings, Logs has the details."
+    reason = said.removesuffix("; search uses keywords.").rstrip(".")
+    return f"Couldn't switch. {reason}. Search stayed on the model it was using."
 
 
 def _end(outcome: str, message: str) -> None:
@@ -246,7 +262,7 @@ def _prepare(target, backend: str, model: str) -> None:  # noqa: ANN001
                     _state.total = int(update["total"])
                     _state.done = int(update.get("completed", _state.done))
     if target.embed_text("Tessellate") is None:
-        raise RuntimeError(target.last_error or f"{_state.label} did not answer")
+        raise _DidNotAnswer(target.last_error or f"{_state.label} did not answer")
 
 
 def _stage(db, target, target_id: str) -> None:  # noqa: ANN001
@@ -279,7 +295,7 @@ def _stage(db, target, target_id: str) -> None:  # noqa: ANN001
             vectors = target.embed_many([embedding_text(session, entry) for entry in entries])
             for entry, vector in zip(entries, vectors):
                 if vector is None:
-                    raise RuntimeError(target.last_error or "the new model could not embed a note")
+                    raise RuntimeError(target.last_error or "the new model could not read a note")
                 session.add(
                     StagedEmbedding(
                         entry_id=entry.id,

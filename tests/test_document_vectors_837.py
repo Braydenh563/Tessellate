@@ -22,7 +22,9 @@ HANDBOOK = (
 
 
 @pytest.fixture()
-def fake(app_state):
+def fake(app_state, monkeypatch):
+    """The pass a save asks for is held back: each test runs its own, and on a slow machine the real one came first."""
+    monkeypatch.setattr(embeddings_documents, "QUIET", 3600.0)
     made = MeaningEmbeddings()
     deps.override_ai(embeddings=made)
     return made

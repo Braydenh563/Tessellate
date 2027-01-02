@@ -9,8 +9,6 @@ is unreachable: the foreign key forbids it, so the guard stays untested.)
 
 from __future__ import annotations
 
-import json
-from datetime import timedelta
 
 from sqlalchemy import delete, select
 
@@ -18,6 +16,7 @@ from tessellate.ai import facts
 from tessellate.core.database import DerivedFact, Entry, NightRun, utcnow
 import pytest
 from tests._clock import SUITE_NOW, pin_clock
+from tests.test_night_pairs import _note
 
 
 @pytest.fixture(autouse=True)
@@ -38,14 +37,6 @@ class Judge:
         if "answer the question" in system:
             return {"content": "yes - it names the day"}
         return {"content": ""}
-
-
-def _note(session, content, days_ago=0):  # noqa: ANN001, ANN201
-    entry = Entry(content=content, tags=json.dumps([]))
-    entry.created_at = utcnow() - timedelta(days=days_ago)
-    session.add(entry)
-    session.commit()
-    return entry
 
 
 def _new_night(session):  # noqa: ANN001, ANN201

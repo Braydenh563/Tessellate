@@ -37,7 +37,7 @@ def test_one_lead_paragraph_holds_the_old_name():
 
 def test_every_fact_is_a_tile_and_the_licence_links_to_github():
     hero = _hero()
-    names = re.findall(r"<dt>([^<]+)</dt>", hero)
+    names = re.findall(r"<dt[^>]*>([^<]+)<", hero)
     assert tuple(names) == FACTS
     assert 'id="about-github"' in hero.split("<dt>Licence</dt>")[1]
 
@@ -55,3 +55,11 @@ def test_copy_details_lists_every_fact_with_its_name():
     facts = js[js.index("function aboutFacts(health)") :][:1100]
     for name in FACTS[:-1]:
         assert f'["{name}"' in facts, name
+
+
+def test_the_folders_path_has_its_room_before_it_is_read():
+    """The path is a second read (`/storage`): the tile grew 22 to 45 px as it landed and pushed what was under it.
+    Measured in the app at 1366 and 1920: 61 px before and after."""
+    assert re.search(r"#about-data \{[^}]*min-height: 2lh;[^}]*white-space: pre-line;", CSS)
+    js = with_pieces("settings-controls-about.js")
+    assert '$("about-data").textContent = `${folder}\\n${' in js

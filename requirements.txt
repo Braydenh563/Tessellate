@@ -63,6 +63,7 @@ fastembed>=0.10.0,<0.11
 fsspec[http]<=2026.9.0,>=2026.9.0
 
 # The composer's word and date helpers (L-chat-64), all MIT, each added with its first use:
+python-dateutil>=2.9       # reads a calendar file's repeats (core/ics_series.py)
 holidays>=0.109,<1.0       # holiday dates: Easter, Thanksgiving, Anzac Day, Diwali and others (recognise_holidays.py)
 inflect>=7.6.0,<8.0        # plurals and a/an by the sound (realise.count_noun)
 rapidfuzz>=3.14.6,<4.0     # close names by WRatio (object_acts._close)
@@ -122,6 +123,8 @@ hypothesis>=6.100.0,<7.0
 #     labels); its two small voice models are a download in Settings.
 #   pip install pywhispercpp==1.5.1   # live captions engine (whisper.cpp), run as
 #     a child process; its tiny.en model is a download in Settings.
+#   pip install llama-cpp-python==0.3.38   # built-in chat model runner, run as
+#     a child process; its model file is a download in Settings.
 #   pip install piper-tts==1.8.0   # natural voice for audio overviews
 #     (Piper, on ONNX Runtime); its voice file is a download in Settings.
 #   Run Python files (Pyodide) and needle are downloads, not pip packages:

@@ -10,8 +10,9 @@
 // the top overlay and puts the history back where it was.
 
 //: The manual and Statistics are places too (INBOX 1335): overlays that push an
-//: entry on open, as Settings does; their own close steps back off it.
-const OVERLAY_TABS = { Manual: 1, Statistics: 1 };
+//: entry on open, as Settings does; their own close steps back off it. A meeting's page is one (`#/meetings/71`): a
+//: reload in the middle of one dropped to the notes list.
+const OVERLAY_TABS = { Manual: 1, Statistics: 1, Meeting: 1 };
 //: They read as `#/manual` and `#/statistics` while open (B43), and a pasted one
 //: opens them at load: both are routes in router.js (`ROUTE_TABS`, `routeEntry`,
 //: `routerRestore`), so they hold in the first seconds, before this file loads.
@@ -20,19 +21,29 @@ const routerBack = { swallow: 0, timer: 0, browse: null };
 //: The top overlay, closed the way its own Escape closes it. True when one was
 //: open. Topmost first: a sheet or a dialog sits over the palettes. Settings is
 //: not here: it has a history entry of its own, and Back already closes it.
+//: `.place` names the manual, Statistics or a meeting when the history is on it: only what
+//: lies over it closes here, never it or what it was opened from.
 function routerCloseTopOverlay() {
+  const place = routerCloseTopOverlay.place;
   //: The screensaver lies over everything: Back ends it, as any key does, and what is under it stays.
   if (document.querySelector("body > .screensaver")) {
     screensaverDo("end");
     return true;
   }
+  //: A question on screen (confirm, a name) is over everything else: Back answers it as Escape does (undefined, not "no").
+  const ask = [...document.querySelectorAll(".confirm-overlay")].at(-1);
+  if (ask) {
+    ask.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    return true;
+  }
+  //: A source preview floats over the page: Back takes a pinned one first (L-ui-modernisation-9804), a hovered one goes with the step.
+  const peek = typeof citationPeekState !== "undefined" && citationPeekState.panel && { pinned: citationPeekState.pinned };
+  if (peek && (closeCitationPeek({ restoreFocus: peek.pinned }), peek.pinned)) return true;
   const shown = (id) => {
     const el = document.getElementById(id);
-    return Boolean(el) && !el.classList.contains("hidden");
+    return Boolean(el) && !el.matches(".hidden, [data-panel-min]");
   };
-  const call = (name) => {
-    if (typeof window[name] === "function") window[name]();
-  };
+  const call = (name) => window[name]?.();
   //: Each modal overlay and the button that closes it (W12: Back stepped the tab and left these open).
   const OVERLAY_CLOSE_BUTTONS = {
     "history-overlay": "history-close",
@@ -46,22 +57,30 @@ function routerCloseTopOverlay() {
     "doc-ai-panel": "doc-ai-close",
     "features-overlay": "features-close",
   };
-  const sheets = document.querySelectorAll(".sheet-overlay:not(.sheet-leaving):not(.hidden)");
-  if (sheets.length) {
+  //: The top sheet closed by its own X, if one is up. One minimised to its pill is not in the way: Back is the page's.
+  const sheetClosed = () => {
+    const sheets = document.querySelectorAll(".sheet-overlay:not(.sheet-leaving):not(.hidden):not([data-panel-min])");
+    if (!sheets.length) return false;
     //: A dialog the phone shows as a sheet (PHONE_SHEET_DIALOGS, the OCR reader) keeps its own X and has no `.sheet-close`: Back pressed nothing and kept the step (W12 at 390, 8 of 9).
     const top = sheets[sheets.length - 1];
+    if (place === "Meeting" && top.dataset.sheet === "meeting") return false;
     const own = document.getElementById(OVERLAY_CLOSE_BUTTONS[top.id]);
-    (top.querySelector(".sheet-close") || own)?.click();
+    const x = top.querySelector(".sheet-close") || own;
+    //: A headless sheet (a `<sheet-host>`, a meeting's page) draws no X of the sheet's: closed as Escape does it. A
+    //: meeting had neither, so Back changed the address and left it open.
+    if (x) x.click();
+    else top.closeSheet?.();
     if (own && !top.classList.contains("hidden") && !top.querySelector(".sheet-close")) top.classList.add("hidden");
     return true;
-  }
-  const dialog = document.querySelector("dialog[open]");
+  };
+  if (sheetClosed()) return true;
+  const dialog = document.querySelector("dialog[open]:not([data-panel-min])");
   if (dialog) {
     if (typeof dialog.requestClose === "function") dialog.requestClose();
     else dialog.close();
     return true;
   }
-  if (typeof manualOpen !== "undefined" && manualOpen.close) {
+  if (place !== "Manual" && typeof manualOpen !== "undefined" && manualOpen.close) {
     manualOpen.close();
     return true;
   }
@@ -70,14 +89,18 @@ function routerCloseTopOverlay() {
     return true;
   }
   //: The graph's note panel is a sheet at a phone and floats on a desktop; Back left it open on the hidden map (L593).
-  const popup = document.getElementById("graph-popup");
-  if (popup && popup.offsetParent !== null && !popup.classList.contains("hidden")) {
-    call("closeGraphPopup");
-    return true;
-  }
+  const graphStepped = () => {
+    const popup = document.getElementById("graph-popup");
+    if (popup && popup.offsetParent !== null && !popup.classList.contains("hidden")) {
+      call("closeGraphPopup");
+      return true;
+    }
+    //: A Matrix's square opened for its notes is a step in: Back is the way out of it, not off the Graph.
+    return typeof GraphCanvasKit !== "undefined" && document.body.dataset.tab === "graph" && Boolean(GraphCanvasKit.gcShowBack?.());
+  };
+  if (!place && graphStepped()) return true;
   const closers = [
     ["sketch-overlay", "closeSketch"],
-    ["palette-overlay", "closePalette"],
     ["finder-overlay", "closeFinder"],
     ["shortcuts-overlay", "closeShortcuts"],
     ["features-overlay", "closeFeatures"],
@@ -110,16 +133,19 @@ function routerCloseTopOverlay() {
 //: browser already took is taken back with `history.go`, whose own popstate is
 //: swallowed.
 function routerBackHook(event) {
+  //: The colour sheet's own history entry (colour-picker.js): that step is spent on it alone.
+  if (window.ColourPicker?.tookBack()) return true;
   if (routerBack.swallow) {
     routerBack.swallow = 0;
     window.clearTimeout(routerBack.timer);
     return true;
   }
   //: Settings has an entry of its own and is not in the closer table, so an overlay over it (a sheet, a dialog) takes this Back first and Settings stays (L-world-class-75: it used to close under the sheet).
-  //: The manual and Statistics have entries of their own, as Settings does.
-  if (!document.querySelector("body > .screensaver") && OVERLAY_TABS[tabHistory.stack[tabHistory.index]?.tab]) return false;
+  //: The manual and Statistics have entries of their own, as Settings does; a question over one takes Back first (L-general-7350).
+  const place = OVERLAY_TABS[tabHistory.stack[tabHistory.index]?.tab] ? tabHistory.stack[tabHistory.index].tab : null;
+  routerCloseTopOverlay.place = place;
   //: Ask's trail (ask-browser.js, L-chat-58): a step back off a thread or a note opened around.
-  if (routerBack.browse?.(event.state)) return true;
+  if (!place && routerBack.browse?.(event.state)) return true;
   const navId = event.state && event.state.navId;
   const to = navId ? tabHistory.stack.findIndex((entry) => entry.navId === navId) : -1;
   const delta = to - tabHistory.index;
@@ -134,6 +160,35 @@ function routerBackHook(event) {
   history.go(-delta);
   return true;
 }
+
+//: **An entry from before a reload** (L-whiteboard-10650): the browser still has it, the list does not. It takes its place in
+//: the list, before or after what is open, so Back, Forward and the history menu go on from there; it was put on top as a
+//: new visit, and Back's own button then went round in a circle. False for what opens by a door of its own (one picture,
+//: the manual), which `routerOpen` does.
+routerBackHook.older = (entry, state) => {
+  if (!state?.navId || OVERLAY_TABS[entry.tab] || /^(image|file|recording|reminder|goal|bookmark|contact):/.test(entry.section)) return false;
+  const { stack, index } = tabHistory, back = state.depth < (stack[index]?.depth ?? 0);
+  let at = index + (back ? -1 : 1);
+  if (stack[at]?.tab !== entry.tab || stack[at].section != entry.section) stack.splice((at = back ? index : index + 1), 0, entry);
+  if (back && at === index) tabHistory.index += 1;
+  routerOnVisit(stack[at], false);
+  goToTabHistory(at, { fromBrowser: true }).then(() => {
+    routerBackHook.under();
+    routerPaintTitle(tabHistory.stack[tabHistory.index]);
+  });
+  return true;
+};
+
+//: What the browser's Back goes to from here, put under the open entry when the list does not hold it: the start page a
+//: reload opens on the way was never in the browser's history, and Back's own button named it.
+routerBackHook.under = () => {
+  const { stack, index } = tabHistory, from = history.state?.from, below = stack[index - 1];
+  if (!from?.tab || index > 1 || (below?.tab === from.tab && below.section === from.section)) return;
+  stack.splice(0, index, { ...from });
+  tabHistory.index = 1;
+  paintTabHistory();
+};
+routerRestore.done.then(routerBackHook.under);
 
 //: Settings closed by its own X or Escape rather than by a step through
 //: history. The entry Settings pushed is stepped back off, as Back would, so
@@ -195,11 +250,14 @@ function overlayClosed(name, { stay = false } = {}) {
 
 //: `openHistoryEntry`'s first step. The manual and Statistics open over what is
 //: under them (a manual opened from Settings keeps Settings behind it); any
-//: other entry closes both. True when the entry was one of the two.
+//: other entry closes both, and a meeting's page. True when the entry was one of them.
 async function overlayGo(entry) {
   if (entry.tab !== "Manual") (typeof manualOpen !== "undefined" ? manualOpen : null)?.close?.();
   if (entry.tab !== "Statistics" && typeof statsCard !== "undefined") statsCard.close?.();
-  if (entry.tab === "Manual") {
+  if (entry.tab !== "Meeting") window.MeetingsKit?.closeMeeting?.();
+  if (entry.tab === "Meeting") {
+    if (await ensureModule("meetings")) await openMeetingSheet(Number(entry.section.slice("meeting:".length)));
+  } else if (entry.tab === "Manual") {
     if (await lazyScript("/js/manual.js")) await openManual();
   } else if (entry.tab === "Statistics") {
     openStatistics(null, true);
@@ -208,4 +266,11 @@ async function overlayGo(entry) {
   }
   paintTabHistory();
   return true;
+}
+
+//: A notebook may hold "undefined" or junk where a colour goes (a picker once stored it): dropped on load, here
+//: because this file arrives right after the start and start-up bytes are capped. Readers check before they paint.
+for (const key of ["page-bg", "page-bg-dark", "accent-custom"]) {
+  const held = prefs.get(key, null);
+  if (held !== null && !CSS.supports("background", held)) prefs.remove(key);
 }

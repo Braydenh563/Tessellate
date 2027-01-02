@@ -8,14 +8,7 @@ import pytest
 
 from tessellate.core import vault
 
-
-@pytest.fixture(autouse=True)
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
+pytestmark = pytest.mark.usefixtures("open_vault")
 
 
 def _two_notes(client):

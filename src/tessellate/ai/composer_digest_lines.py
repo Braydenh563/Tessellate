@@ -7,8 +7,8 @@ from datetime import date, datetime, timedelta
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import NOT_ABBREVIATED
 from tessellate.ai import (
-    composer, composer_account,
-    composer_aliases,
+    composer, composer_account, composer_piece, composer_refer,
+    composer_aliases, composer_casing,
     composer_ask, composer_digest_cues,
     composer_frame, composer_naming, composer_note_time,
     composer_overview, composer_quote, composer_rank,
@@ -650,7 +650,7 @@ def _sentence_ends(held: list[Fact]) -> frozenset[str]:
     wrote it ("I didnt lock in 😔" ends on "in")."""
     ends = set()
     for f in held:
-        words = [w for w in (re.sub(r"[^\w']+$", "", t) for t in f.sentence.text.split()) if w]
+        words = [w for w in (re.sub(r"(?<![^\w'])[^\w']+$", "", t) for t in f.sentence.text.split()) if w]
         if words:
             ends.add(words[-1].lower())
     return frozenset(ends)
@@ -938,7 +938,7 @@ def _join(bodies: list[str], sentences: bool = False) -> str:
 
 _SUBJECT_START = lazy_compile(r"^(?:i|you|we|he|she|they|it|that|this|these|those|there|what|how|why|who|when|where)(?:'\w+|’\w+)?\b", re.I)
 #: The quote marks a quoted sentence closes on, read past to see how it ends.
-_CLOSING_QUOTE = lazy_compile("[\"'”’]+$")
+_CLOSING_QUOTE = lazy_compile("(?<![\"'”’])[\"'”’]+$")
 
 
 def _a_sentence(body: str) -> bool:
@@ -1536,7 +1536,66 @@ def _as_an_account(out: _Out, kind: str, today: date, summary: str) -> None:
         out.lines.insert(1, summary)
 
 
+def _said_plainly(view, sentence) -> str:  # noqa: ANN001
+    return _tidy(_second_person(composer_refer.resolved(view, sentence)), view.written)
+
+
+def _told_as_piece(members: list, name: str, today: date) -> tuple | None:
+    def said(view, sentence) -> str:  # noqa: ANN001
+        if view.kind != "reminder":
+            return _said_plainly(view, sentence)
+        text, day = view.title.strip().rstrip("."), _day(view.written, today) if view.written else ""
+        if composer_digest_cues.IMPERATIVE_LEAD.match(text):
+            return f"you have a reminder to {text[:1].lower()}{text[1:]}{f', {day}' if day else ''}"
+        return f"you have a reminder{f' for {day}' if day else ''}: {text}"
+
+    return composer_piece.piece(members, name, said)
+
+
+#: Up to this many notes are told as one piece whatever their form.
+_FEW = 7
+#: "Show me my running notes" asks for the notes, so how many there are is part of the answer.
+_NOTES_ASKED = lazy_compile(r"\bnotes\b", re.I)
+
+
+#: "Budget: flights 312, food 400", "Portugal reading: ...": a line that opens on its own label.
+_LABEL = lazy_compile(r"\s*#*\s*[^.:!?\n]{2,40}: \S")
+
+
+def _labelled(members) -> bool:  # noqa: ANN001
+    """Whether many notes are mostly labelled lines: they are a list as they stand, and run together they lose what each is."""
+    return len(members) > _FEW and 2 * sum(bool(_LABEL.match(str(v.note.get("content") or ""))) for v in members) > len(members)
+
+
+def _filed_under(question: str, members) -> bool:  # noqa: ANN001
+    """Whether many notes are a category or a tag asked for by its name ("courses & study", "pottery"): a set of notes, told
+    as its story or line by line under a count (INBOX 1743, gold B5), where a name many notes mention is told as one piece."""
+    stems = {composer._stem(w) for w in composer.subject_terms(clean(question))}  # noqa: SLF001
+    filed = sum(bool(stems) and all(composer._holds(st, v.filed_words) for st in stems) for v in members)  # noqa: SLF001
+    return len(members) > _FEW and 2 * filed > len(members)
+
+
 def _overview(out: _Out, question: str, members, facts, today: date, kind: str) -> None:  # noqa: ANN001
+    """An overview in the shape its notes ask for; one that would read the notes out is told as a piece instead."""
+    told = _Out()
+    _overview_shaped(told, question, members, facts, today, kind)
+    topic = _topic(question, members)
+    asked = composer_overview.topic(question) or composer_overview.named_alone(question)
+    listed = _labelled(members) or _filed_under(question, members)
+    told_so = any(p.search(question) for p in (_HISTORY_ASKED, _GOING, _COUNT_ASKED, _NOTES_ASKED))
+    plain = kind == "overview" and asked and len(members) <= composer_piece.NOTES and not listed and not told_so and composer_piece.reads_out(told.lines + told.more)
+    #: Many notes on a topic keep the counted overview: by theme, a semester lost its months and how it went, and ten
+    #: notes on pottery were read out. A name's many notes are one piece, or every line opens on the name.
+    plain = plain and (len(members) <= _FEW or composer_casing.is_name(topic, [v.note.get("content") for v in members]))
+    made = _told_as_piece(_definer_first(question, members, facts)[0], topic, today) if plain else None
+    if made:
+        told.lines, told.more, told.rows = made
+        told.closing, told.spare, told.framed, told.piece = [], (), True, True
+    for name, value in vars(told).items():
+        setattr(out, name, value)
+
+
+def _overview_shaped(out: _Out, question: str, members, facts, today: date, kind: str) -> None:  # noqa: ANN001
     if _HISTORY_ASKED.search(question):
         members, facts = _filed_first(question, members, facts)
     if kind == "overview" and (_HISTORY_ASKED.search(question) or not _defined(question, members)) and not _GOING.search(question) and not _COUNT_ASKED.search(question) and _storied(out, question, _chosen_members(question, members, kind), facts, today):

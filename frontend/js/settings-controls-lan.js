@@ -35,6 +35,7 @@
     if (words) setLabel(line, `${icon} ${words}`);
     renderLanTrust(state);
     renderAddressNames(state);
+    renderCalendarFeed(state);
     $("account-lan-restart")?.classList.toggle("hidden", !state.restart_required);
     //: The certificate the network is served with (core/lancert.py), shown
     //: while the switch is on so a phone's one-time warning can be checked.
@@ -413,6 +414,49 @@
     }
   }
 
+  //: **The calendar link** (L-general-7806): this space's reminders at an address a calendar app
+  //: follows. Shown while network access is on; the server answers it only then.
+  function renderCalendarFeed(state) {
+    const box = $("account-feed");
+    if (!box) return;
+    box.classList.toggle("hidden", !state.allow_lan);
+    if (!state.allow_lan) return;
+    const draw = (now) => {
+      const base = (state.addresses || []).filter(Boolean)[0] || location.origin;
+      const url = now.on ? base + now.path : "";
+      const value = $("account-feed-url");
+      value.textContent = url;
+      value.classList.toggle("hidden", !url);
+      $("account-feed-make").textContent = url ? "New link" : "Make link";
+      $("account-feed-make").title = url ? "Stops the link in use" : "";
+      const copy = $("account-feed-copy");
+      copy.classList.toggle("hidden", !url);
+      copy.onclick = () => copyToClipboard(url, copy);
+      $("account-feed-off").classList.toggle("hidden", !url);
+    };
+    //: A link is one space's, and the app is often on All spaces: the space is picked here.
+    const pick = $("account-feed-space");
+    const ask = async (method) => {
+      const asked = pick.value;
+      try {
+        const now = await apiJson("/reminders/feed", { method, headers: { "X-Workspace-ID": asked }, silent: true });
+        if (pick.value === asked) draw(now); // a slow reply never shows one space's link under another's name
+      } catch (error) {
+        toast(error.message, true);
+      }
+    };
+    $("account-feed-make").onclick = () => ask("POST");
+    $("account-feed-off").onclick = () => ask("DELETE");
+    pick.onchange = () => ask("GET");
+    apiJson("/spaces", { silent: true }).then((spaces) => {
+      const open = spaces.filter((space) => !space.is_private);
+      const kept = pick.value || activeSpaceId();
+      pick.replaceChildren(...open.map((space) => new Option(space.name, space.id)));
+      pick.value = open.some((space) => space.id === kept) ? kept : open[0]?.id;
+      ask("GET");
+    }).catch((error) => toast(error.message, true));
+  }
+
   //: **Address names** (the owner, "customise the domain name"): the short
   //: `<name>.localhost` the window opens and the domains a reverse proxy uses.
   //: Both live in the LAN reply (`names`); a new domain asks for the password.
@@ -471,12 +515,17 @@
   wire("account-names-save").addEventListener("click", saveAddressNames);
 
   //: No names of your own: the app is back at tessellate.localhost, and no domain is accepted. Undo puts
-  //: both fields back and saves them, asking for the password where a domain needs it.
-  wire("account-names-reset").addEventListener("click", async () => {
+  //: the fields back and saves them, asking for the password where a domain needs it.
+  async function resetAddressNames() {
     const [label, domains] = [$("account-local-name"), $("account-domains")];
+    const items = [];
+    if (!label.disabled && label.value.trim()) items.push({ key: "name", label: "Short name on this computer", detail: label.value.trim() });
+    if (domains.value.trim()) items.push({ key: "domains", label: "Domain names for a reverse proxy", detail: domains.value.trim() });
+    const picked = await askReset("Reset the address names", items, { same: "There are no names of your own." });
+    if (!picked) return;
     const was = [label.value, domains.value];
-    if (!label.disabled) label.value = "";
-    domains.value = "";
+    if (picked.includes("name")) label.value = "";
+    if (picked.includes("domains")) domains.value = "";
     if (!(await saveAddressNames())) return;
     $("account-names-status").textContent = "";
     const undo = () => {
@@ -485,7 +534,8 @@
       saveAddressNames();
     };
     toast("Address names are back to the default.", false, { action: ["Undo", undo] });
-  });
+  }
+  wire("account-names-reset").addEventListener("click", resetAddressNames);
 
   async function renderLanAccess() {
     if (!$("account-allow-lan")) return;

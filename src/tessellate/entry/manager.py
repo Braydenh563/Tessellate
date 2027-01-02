@@ -7,7 +7,7 @@ keeps capture working even when every AI piece is down (plan §4).
 
 from __future__ import annotations
 
-from tessellate.entry.manager_text import content_for_entry, readable, readable_content
+from tessellate.entry.manager_text import content_for_entry, extract_title, readable, readable_content
 
 import importlib
 import json
@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 
 
 from tessellate.core.database import (
+    NOTES_WRITTEN,
     UNCATEGORISED,
     Category,
     Entry,
@@ -34,35 +35,13 @@ from tessellate.core.database import (
 from tessellate.core import events
 from tessellate.entry import move_lessons, timewords
 from tessellate.entry.cleantext import clean_category_name, name_key
-from tessellate.entry.filing_check import EDITED_AWAY_CONFIDENCE, REVIEW_CONFIDENCE, WORDS_FILED, needs_check, unsure_filing
+from tessellate.entry.filing_check import EDITED_AWAY_CONFIDENCE, REVIEW_CONFIDENCE, WORDS_FILED, needs_check, waiting
 from tessellate.entry.tagnames import follow_edit, normalise_tags
 
 
 def review_queue_count(session: Session) -> int:
-    """How many live notes wait for a person to look at their filing: the
-    janitor was unsure (an attempt under `REVIEW_CONFIDENCE`) or left them in
-    Uncategorised, and nobody has decided since (`user_filed`). Drafts and
-    boards are not notes in the list, so they are not counted."""
-    return int(
-        session.scalar(
-            select(func.count(Entry.id))
-            .outerjoin(Category, Entry.category_id == Category.id)
-            .where(
-                Entry.is_deleted == False,  # noqa: E712
-                Entry.is_draft == False,  # noqa: E712
-                Entry.is_board == False,  # noqa: E712
-                Entry.user_filed == False,  # noqa: E712
-                #: One still being filed is not in the queue yet (`routes_vision.review_filter`).
-                or_(Entry.filing_state.is_(None), Entry.filing_state != "pending"),
-                or_(
-                    unsure_filing(),
-                    Entry.category_id.is_(None),
-                    Category.name == UNCATEGORISED,
-                ),
-            )
-        )
-        or 0
-    )
+    """How many notes wait for a person to look at their filing (`filing_check.waiting`)."""
+    return int(session.scalar(select(func.count(Entry.id)).outerjoin(Category, Entry.category_id == Category.id).where(waiting())) or 0)
 
 
 def log_action(
@@ -169,6 +148,15 @@ def category_label(name: str | None) -> str:
     one rule every writer shares, as `normalise_tags` is for tags, so a note
     route cannot make a name `/categories` would refuse."""
     return clean_category_name(name) or UNCATEGORISED
+
+
+def take_place(session: Session, category: Category, place: int | None) -> None:
+    """A category made again takes the colour place it had, unless another in its space holds it."""
+    if place is None or category.colour_place is not None:
+        return
+    same = select(Category.id).where(Category.workspace_id == category.workspace_id, Category.colour_place == place)
+    if session.scalar(same.limit(1)) is None:
+        category.colour_place = place
 
 
 def get_or_create_category(
@@ -435,6 +423,13 @@ def list_entries(
     if limit is not None:
         query = query.limit(limit)
     return list(session.scalars(query))
+
+
+def list_rows(session: Session, *columns) -> list:  # noqa: ANN002
+    """These columns of every entry `list_entries` gives, in its order: for a reader of the whole notebook that wants a
+    few fields of each (5,000 entries built whole took 90 ms)."""
+    query = select(*columns).order_by(Entry.pinned.desc(), Entry.created_at.desc(), Entry.id.desc())
+    return list(session.execute(_list_entries_filter(query, False, False, BOARDS_INCLUDE)))
 
 
 def list_sort_key(entry: Entry) -> tuple:
@@ -834,6 +829,12 @@ def reindex_properties(session: Session, entry: Entry) -> None:
 
 
 @events.writes("entry", "dated")
+def _days_named(content: str, now: datetime) -> list:
+    """The days the words name. A daily note's name is the day it is, not a day it points at."""
+    name = (extract_title(content) or "").strip().casefold()
+    return [m for m in timewords.find(content, now) if not (m.at == now.date() and m.time is None and m.phrase.casefold() == name)]
+
+
 def record_dates(session: Session, entry: Entry, now: datetime | None = None) -> None:
     """Resolve the relative time phrases in a note and store what they meant.
 
@@ -870,9 +871,11 @@ def record_dates(session: Session, entry: Entry, now: datetime | None = None) ->
         #: and edited yesterday is 4 August, never yesterday (L-chat-371).
         if entry.created_at is not None and entry.created_at.date() < now.date():
             now = entry.created_at
-        session.execute(delete(EntryDate).where(EntryDate.entry_id == entry.id).execution_options(synchronize_session="fetch"))
+        session.execute(
+            delete(EntryDate).where(EntryDate.entry_id == entry.id).execution_options(synchronize_session="fetch", **{NOTES_WRITTEN: (entry.id,)})
+        )
         resolved = []
-        for mention in timewords.find(entry.content or "", now):
+        for mention in _days_named(entry.content or "", now):
             session.add(
                 EntryDate(
                     entry_id=entry.id,
@@ -904,7 +907,7 @@ def record_dates(session: Session, entry: Entry, now: datetime | None = None) ->
             "dated",
             "entry",
             entry.id,
-            f"{len(resolved)} date(s)",
+            f"{len(resolved)} date{'' if len(resolved) == 1 else 's'}",
             payload={"dates": resolved},
         )
         session.flush()
@@ -1064,6 +1067,8 @@ def links_for_entries_bulk(
             )
         )
     )
+    if not links:
+        return {}
     links.sort(key=lambda link: link.id)  # else a card's links change order with the number of notes asked for
     touched_ids = set()
     for link in links:
@@ -1152,6 +1157,15 @@ def restore_entry(session: Session, entry: Entry) -> None:
     was = entry.deleted_at.isoformat() if entry.deleted_at else None
     entry.is_deleted = False
     entry.deleted_at = None
+    if entry.binned_category:
+        #: Only if nobody has filed it since: a person's own move wins over the remembered name.
+        held = session.get(Category, entry.category_id)
+        if held is None or held.name == UNCATEGORISED:
+            space = entry.workspace_id if held is None else held.workspace_id
+            back = get_or_create_category(session, entry.binned_category, workspace_id=space)
+            take_place(session, back, entry.binned_place)
+            entry.category_id = back.id
+        entry.binned_category = entry.binned_place = None
     log_action(
         session,
         "restored",
@@ -1162,6 +1176,9 @@ def restore_entry(session: Session, entry: Entry) -> None:
             "after": {"is_deleted": False, "deleted_at": None},
         },
     )
+    session.flush()
+    #: Contacts made, opened or sealed while it was in the bin matched the notes without it.
+    importlib.import_module("tessellate.entry.name_matching").read_note(session, entry)
     session.flush()
 
 

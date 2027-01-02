@@ -41,3 +41,10 @@
   max-width: 100%;
   overflow-wrap: anywhere;
 }
+.doc-ai-card > .doc-ai-ask > textarea.sentence[rows="1"] {
+  --control-h: inherit;
+  margin-bottom: 0;
+}
+.doc-ai-ask > .sentence {
+  min-width: 0;
+}

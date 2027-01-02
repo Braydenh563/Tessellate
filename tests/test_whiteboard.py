@@ -545,7 +545,7 @@ def test_a_text_object_round_trips_with_its_own_style(board_client):
         "caption": None,
         # Added with a picture's or text box's own keep-proportions switch (INBOX 1313, plan row 5).
         "keep_ratio": None,
-        # Added with a picture's alt text, a boundary's fill and a topic's sticky words (wb_model.py); None on a text box.
+        # Added with a picture's alt text, a boundary's fill and a topic's sticky words (board_model.py); None on a text box.
         "alt": None,
         "boundary_fill": None,
         "topic_sticky": None,
@@ -565,7 +565,7 @@ def test_a_text_object_round_trips_with_its_own_style(board_client):
         # And with tags, a frame's folded height (structure batch) and a lane's Stack (layouts batch).
         "tags": None, "fold_h": None, "stack": None,
         # And with a PDF page's file (L-whiteboard-2) and a frame's property binding (L-whiteboard-12).
-        "pdf": None, "pdf_name": None, "binds": None,
+        "pdf": None, "pdf_name": None, "binds": None, "edge_line": None, "branch_line": None,
         # And with the synced thing a map card waits for (L-general-5405).
         "ref_sid": None,
     }
@@ -573,7 +573,7 @@ def test_a_text_object_round_trips_with_its_own_style(board_client):
     #: null: 578 KB for 300 cards), so what was set comes back as written, and every
     #: field named above is still one the model holds, the whole list and no other.
     assert state["objects"][0]["data"] == {"content": "Meeting notes", "color": "#ffcc00", "font_size": 18}
-    from tessellate.api.wb_model import WhiteboardObjectData
+    from tessellate.core.board_model import WhiteboardObjectData
 
     assert set(named) == set(WhiteboardObjectData.model_fields)
 

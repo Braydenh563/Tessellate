@@ -20,7 +20,6 @@ KINDS = (JS / "diagram-kinds.js").read_text(encoding="utf-8")
 
 def test_the_builder_keeps_ctrl_z_for_itself_wherever_focus_is_inside_it():
     """The app's undo listener is on the document: a press on a tile or the picture also binned the new document."""
-    # Moved from diagram-bar.js (flowchart only) to diagram-kindbar.js (every kind); the intent is the same, the home is not.
     assert "function historyKey(" in KINDBAR
     assert "event.stopPropagation()" in KINDBAR.split("function historyKey(")[1].split("\n  }\n")[0]
     assert "diagramModel.kindbar.historyKey(S, event)" in BUILDER

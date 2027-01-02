@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import gc_frame, canvas_text, worker_text
-from tests._app_js import with_pieces
+from tests._app_js import frontend_text, with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
 CANVAS = canvas_text()
@@ -239,9 +239,10 @@ def test_a_fit_centres_on_the_canvas_not_round_the_corner_widgets():
     # reserved a 190px left column, margins 418 against 286; now 352 and 352.
     # Intent moved (the owner, 2026-11-30: the minimap hid nodes): the fit now reserves the minimap's
     # box, which folds to one button (`wireMinimapFold`), so the off-centre cost is a button wide when
-    # folded. The zoom strip stays corner furniture the fit centres past.
+    # folded. Moved again (the owner, 2026-12-26: "some graphs clash with the zoom buttons"): the strip is
+    # counted too, against the bottom, where it shares the key's own row and moves nothing sideways.
     overlays = _const_block("GC_FIT_OVERLAYS")
-    assert '"#graph-minimap"' in overlays and '"#graph-zoom"' not in overlays
+    assert '"#graph-minimap"' in overlays and '"#graph-zoom"' in overlays
     # Options left the fit on 2026-12-22 (owner: a layout must not depend on an open panel).
     assert '"#graph-options"' not in overlays
 
@@ -385,5 +386,5 @@ def test_the_first_map_waits_on_a_soft_placeholder_and_cuts_with_less_motion():
     arriving = _fn("gcArriving")
     assert 'box.classList.remove("graph-arriving"), 6000' in arriving
     assert "#graph-box.graph-arriving::after {\n  opacity: 1;" in CSS_LAZY
-    assert "@keyframes graph-arriving" in CSS_LAZY
+    assert "@keyframes graph-arriving" in frontend_text("css/07-whiteboard-misc.css")
     assert ':root[data-motion="reduced"] #graph-box::after {\n  transition: none;\n  animation: none;' in CSS_LAZY

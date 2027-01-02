@@ -10,31 +10,37 @@
 //: own under the columns, each reply one column on from the note it answers.
 //: Pure maths over the d3 hierarchy: `x` is down, `y` across, as `d3.tree` has them.
 window.gcLayouts.treeWrap = (() => {
-  const PITCH = 272; // screen px from one column to the next: a name cut to 30 characters and its date, its dot, the trunk
+  //: Screen px from one column to the next: a name of 30 characters, its dot and the trunk; then closer, the names cut
+  //: sooner, where only one column more shows every row (the owner, 2026-12-26: "tree graph gets cut off at the top").
+  const PITCHES = [272, 212, 172];
   const LAST = 44; // and past the last column's names, the fit's own margins
-  const NARROW = 150; // the same on a phone, whose names are cut to 14 (`gcLabelText`)
+  const NARROW = 116; // the same on a phone, whose names are cut to 14 (`gcLabelText`)
   const STUB = 24; // world units from a trunk to the dots it serves
   const CURL = 36; // and from where a reply's line leaves its note's row to the reply
+  const ROW = 34; // `TREE_ROW`, the rows at the default Spread
   const WHOLE = 0.4; // `frameTree` shows a tree whole down to this zoom,
   const READ = 0.5; // and past it pans at this one, where a row (34) is as tall as a name
   const GAPS = [1, 0.75, 0.5, 0.3]; // rows left empty between two categories, the most that lets every name in
   const NAMED = 16; // screen px a row needs for its name to be drawn (`gcPlaceLabels`)
-  const rowsOf = (n, most) => (n ? Math.ceil(n / Math.ceil(n / most)) : 0);
+  //: `most` rows in a column, or with `cols` as many columns as the widest category takes, three rows at the least.
+  const rowsOf = (n, most, cols) => (cols ? Math.max(Math.min(n, 3), Math.ceil(n / cols)) : n ? Math.ceil(n / Math.ceil(n / most)) : 0);
 
   //: The zoom a tree of `most` notes a column would be framed at, `frameTree`'s margins counted.
-  function plan(blocks, most, { width, height, row, col, name, gap }) {
+  function plan(blocks, most, { width, height, row, col, name, gap, even }) {
+    const cols = even ? Math.ceil(Math.max(1, ...blocks.map((b) => b.flat.length)) / most) : 0;
     let rows = (blocks.length - 1) * gap;
     let across = 1;
     for (const { flat, used } of blocks) {
-      rows += rowsOf(flat.length, most) + used;
+      rows += rowsOf(flat.length, most, cols) + used;
       across = Math.max(across, Math.ceil(flat.length / most));
     }
-    return { k: Math.min(1, (height - 20) / ((rows - 1) * row + 80), (width - LAST - across * name) / (2 * col)), most };
+    return { k: Math.min(1, (height - 20) / ((rows - 1) * row + 80), (width - LAST - across * name) / (2 * col)), most, cols };
   }
 
   //: A note and its replies: the rows it takes, the note level with the middle of its replies.
   function seat(point, y, top, row, step) {
     point.y = y;
+    point.data.nameRoom = point.children ? step - CURL : 0;
     let used = 0;
     for (const kid of point.children || []) {
       kid.route = { curl: CURL };
@@ -56,7 +62,6 @@ window.gcLayouts.treeWrap = (() => {
 
   function layout(laid, width, height, row, col) {
     row = Math.max(24, row);
-    const name = width < 600 ? NARROW : PITCH;
     const blocks = (laid.children || []).map((cat) => {
       const kids = cat.children || [];
       const deep = kids.filter((k) => k.children);
@@ -64,31 +69,51 @@ window.gcLayouts.treeWrap = (() => {
     });
     const widest = Math.max(1, ...blocks.map((b) => b.flat.length));
     const reach = Math.max(1, ...blocks.flatMap((b) => b.deep.map((k) => k.height + 1)));
-    const room = { width, height, row, col, name };
-    const planned = (gap) => {
-      let best = plan(blocks, widest, { ...room, gap });
+    const planned = (gap, name, even = false) => {
+      const room = { width, height, row, col, name };
+      let best = plan(blocks, widest, { ...room, gap, even });
       for (let n = widest - 1; n >= 2; n -= 1) {
-        const next = plan(blocks, n, { ...room, gap });
+        const next = plan(blocks, n, { ...room, gap, even });
         if (next.k > best.k + 0.01) best = next;
       }
-      return { ...best, gap };
+      return { ...best, gap, name };
     };
     //: **A dozen small categories fit whole** (the owner, 2026-12-23: the Tree is "a little too close", its first and
     //: last categories off the map): the empty rows between them were a third of its height, so they give way first.
-    const plans = GAPS.map(planned);
-    const best = plans.find((p) => p.k * row >= NAMED) || plans.find((p) => p.k >= WHOLE) || plans[0];
-    let { k, most } = best;
-    const { gap } = best;
-    if (k < WHOLE) {
+    //: A Spread asked for wider than the canvas holds gives way too: every row in view comes before air between them.
+    const pitches = width < 600 ? [NARROW] : PITCHES;
+    const tries = pitches.flatMap((name) => GAPS.map((gap) => [gap, name]));
+    const first = (ok, even) => tries.reduce((hit, [gap, name]) => hit || [planned(gap, name, even)].find(ok), null);
+    const whole = (p) => p.k >= WHOLE;
+    //: **Then every category takes the columns the largest one has** (the owner, 2026-12-26, views "too close"): 75
+    //: notes at 1366x768 ran 33 px off the top, a category of 11 in two columns under one of 17 in three.
+    const choose = () => first((p) => p.k * row >= NAMED) || first(whole) || first(whole, true);
+    let best = choose();
+    if (!best && row > ROW) {
+      row = ROW;
+      best = choose();
+    }
+    //: Fit was pressed: every note in view, however small (`graphFitWhole`).
+    const all = typeof gcTab !== "undefined" && gcTab?.fitWhole;
+    if (!best && all) for (const name of pitches) for (const even of [false, true]) {
+      const p = planned(GAPS.at(-1), name, even);
+      if (!best || p.k > best.k) best = p;
+    }
+    const shown = Boolean(best);
+    let { k, most, cols } = (best ||= planned(GAPS[0], pitches[0]));
+    const { gap, name } = best;
+    laid.whole = shown; // said to Fit, which lays the tree out again to be seen whole (`graphFitWhole`)
+    if (!shown) {
       //: Too tall to show whole: the columns the width holds at the zoom it is read at.
       k = READ;
+      cols = 0;
       col = Math.max(130, Math.min(col, (width - LAST - name) / (2 * k)));
       most = Math.max(2, Math.ceil(widest / Math.max(1, Math.floor((width - LAST - 2 * col * k) / name))));
     }
     //: **A category's name has its room**: it stands between its dot and its notes' trunk, and "Courses & Study" was
     //: wider than that, so it was not drawn at all. The notes move out by what the width has to spare, and a name
     //: still too long is cut (`gcTreeCut`, from `nameRoom`).
-    const across = Math.max(1, ...blocks.map((b) => Math.ceil(b.flat.length / Math.max(1, rowsOf(b.flat.length, most)))));
+    const across = Math.max(1, ...blocks.map((b) => Math.ceil(b.flat.length / Math.max(1, rowsOf(b.flat.length, most, cols)))));
     const longest = Math.max(0, ...blocks.map((b) => nameWidth(b.cat.data)));
     const wants = (longest + 30) / k + STUB - col;
     const spare = (width - LAST - across * name) / k - 2 * col;
@@ -98,13 +123,15 @@ window.gcLayouts.treeWrap = (() => {
     const step = Math.max(72, Math.min(pitch, ((width - LAST - name) / k - at) / Math.max(1, reach - 1)));
     let top = 0;
     for (const { cat, flat, deep } of blocks) {
-      const rows = rowsOf(flat.length, most);
+      const rows = rowsOf(flat.length, most, cols);
       flat.forEach((note, i) => {
         const seatRow = i % rows;
         const column = Math.floor(i / rows);
         note.x = top + (seatRow + 0.5) * row;
         note.y = at + column * pitch;
         note.route = { stub: STUB, up: column ? (seatRow + 0.5) * row : 0, first: at - col - STUB };
+        //: A name ends before the next column's trunk (`gcLabelText`): too long, it met the name there and was left out.
+        note.data.nameRoom = i + rows < flat.length ? pitch - STUB : 0;
       });
       let used = rows;
       for (const note of deep) {
@@ -125,7 +152,7 @@ window.gcLayouts.treeWrap = (() => {
 
   //: The zoom `frameTree` shows a tree at. "Nearly fits" is 0.4; past it the Tree pans at the zoom its columns were
   //: chosen for, and any other shape fits its width.
-  const fit = (both, wide, own) => (both >= WHOLE ? both : own && gcTab.layoutKind === "tree" ? READ : wide);
+  const fit = (both, wide, own) => (both >= WHOLE || (own && gcTab.fitWhole) ? both : own && gcTab.layoutKind === "tree" ? READ : wide);
 
   return { layout, fit };
 })();

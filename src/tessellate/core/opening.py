@@ -1,24 +1,24 @@
-"""The colours of the opening: everything on screen before the notebook is.
+"""What the opening looks like: everything on screen before the notebook is.
 
 Four things show in turn while the app opens: the launcher's splash
 (scripts/splash.ps1), the desktop loading window (launcher_loading.py), the
-page's boot splash and the lock screen (`--opening-*`,
-frontend/css/00-tokens-shell.css). They stand on one ground, made from one
-colour: the hue of the accent last in use, which the app mirrors to `ui_state`
-as `opening-hue`. With nothing stored it is the Tessellate mark's indigo.
+page's boot splash and the lock screen (frontend/css/blend.css). They draw one
+picture, the notebook as tiles, on one ground (owner, 2026-12-27: "can you
+redesign the splash with the new style?"). In the first two the tiles are the
+progress: they are laid one by one as the steps finish.
 
-The ground is the notebook's own charcoal or near white with a trace of that
-hue; the mark and the bar are the only colour (owner, 2026-12-22, of a navy
-ground: "should the launcher splash be this blue??").
-
-Only the hue is taken. Lightness is fixed per mode and chroma is capped, so a
-yellow accent and a navy one give the same contrast (tests/test_opening.py
-measures every accent). The CSS states the same recipe with
-`oklch(from var(--opening-hue) ...)`; the test holds the two together.
+The ground is the notebook's own paper. One colour is the person's: the hue of
+the accent last in use, which the app mirrors to `ui_state` as `opening-hue`,
+on the mark of the running step. With nothing stored it is the Tessellate
+mark's indigo. Only the hue is taken. Lightness is fixed per mode and chroma is
+capped, so a yellow accent and a navy one give the same contrast
+(tests/test_opening.py measures every accent). The CSS states the same recipe
+with `oklch(from var(--opening-hue) ...)`; the test holds the two together.
 
 The splash runs before Python can, so the resolved colours are written to
 `<data dir>/opening.json` whenever the look is saved and when the loading
-window opens.
+window opens. The tiles are the same for everyone, so the splash keeps its own
+copy of them, and the test compares the three.
 """
 
 from __future__ import annotations
@@ -37,21 +37,22 @@ MARK_HUE = "#4f6df5"
 #: name -> (lightness, most chroma), in oklch.
 RECIPE = {
     "dark": {
-        "ground": (0.22, 0.002),
-        "panel": (0.262, 0.002),
-        "track": (0.4, 0.01),
         "bar": (0.76, 0.13),
         "muted": (0.8, 0.01),
         "ink": (0.965, 0.005),
     },
     "light": {
-        "ground": (0.965, 0.002),
-        "panel": (0.99, 0.001),
-        "track": (0.86, 0.008),
         "bar": (0.5, 0.17),
         "muted": (0.44, 0.015),
         "ink": (0.25, 0.01),
     },
+}
+
+#: The notebook's paper, the panel the steps stand on, and the outline of a tile not laid yet (blend.css: `--ground`,
+#: `--rail-ground` or `--modal-bg`, and `--line` over the ground).
+PAPER = {
+    "dark": {"ground": "#1c1d1f", "panel": "#242527", "line": "#37383a"},
+    "light": {"ground": "#ffffff", "panel": "#f0f1f2", "line": "#e1e2e2"},
 }
 
 #: What a tick, a wait and a failure wear; they mean the same in every look.
@@ -61,6 +62,30 @@ STATUS = {
 }
 
 FILE_NAME = "opening.json"
+
+#: The notebook as tiles, as `#open-tiles` in frontend/index.html draws it: a cell is half a tile across and a row down.
+#: A letter is a tile: a to g the seven subjects' old notes, h to n their newer ones, o to u the newest.
+TILES = (
+    "....a.b.i.i.b.b.......",
+    "...o.a.b.p.p.b.c.c....",
+    "h.h.a.a.b.b.b.c.c.q.j.",
+    ".a.a.a.e.e.e.e.c.q.j..",
+    "d.d.d.e.s.l.l.e.c.c.c.",
+    ".k.d.d.e.l.e.e.f.f.f.f",
+    "..r.k.e.s.s.e.f.m.t.f.",
+    "...d.d.e.g.g.g.f.m....",
+    "......g.g.n.g.g.......",
+    "...........u..........",
+)
+#: The drawing's size, where its first cell's centre is, and how far apart cells and rows are.
+ART = (260.9, 203.5)
+FIRST = (12.3, 14.05)
+STEP = (11.257, 19.5)
+#: A tile from its own centre.
+TILE = ((0, -12.35), (10.7, -6.15), (10.7, 6.15), (0, 12.35), (-10.7, 6.15), (-10.7, -6.15))
+#: The seven subjects' hues, and (lightness, chroma) of the newest and the oldest tile of each.
+SUBJECTS = (255, 28, 163, 305, 350, 62, 230)
+SHADES = {"dark": ((0.56, 0.1), (0.375, 0.054)), "light": ((0.78, 0.1), (0.912, 0.048))}
 
 
 def _channels(hex_colour: str) -> list[float]:
@@ -76,6 +101,27 @@ def _oklch(hex_colour: str) -> tuple[float, float]:
     a = 1.9779984951 * lo - 2.4285922050 * me + 0.4505937099 * sh
     b2 = 0.0259040371 * lo + 0.7827717662 * me - 0.8086757660 * sh
     return math.hypot(a, b2), math.atan2(b2, a)
+
+
+def tiles() -> list[tuple[float, float, int]]:
+    """Every tile in the order it is laid: its centre, and which of `tile_colours` it wears. A subject at a time, and
+    in it the oldest notes first."""
+    cells = [
+        (ord(letter) - ord("a"), row, column)
+        for row, line in enumerate(TILES)
+        for column, letter in enumerate(line)
+        if letter != "."
+    ]
+    cells.sort(key=lambda cell: (cell[0] % len(SUBJECTS), cell[0] // len(SUBJECTS), cell[1], cell[2]))
+    return [(round(FIRST[0] + column * STEP[0], 1), round(FIRST[1] + row * STEP[1], 2), kind) for kind, row, column in cells]
+
+
+def tile_colours(mode: str) -> list[str]:
+    """The colour of each letter of `TILES`, a first."""
+    (new_l, new_c), (old_l, old_c) = SHADES[mode]
+    # The newer ones: 46% of the way from the oldest to the newest, as blend.css mixes them.
+    middle = (old_l + 0.46 * (new_l - old_l), old_c + 0.46 * (new_c - old_c))
+    return [_hex(*shade, math.radians(hue)) for shade in ((old_l, old_c), middle, (new_l, new_c)) for hue in SUBJECTS]
 
 
 def _hex(lightness: float, chroma: float, hue: float) -> str:
@@ -109,7 +155,7 @@ def colours(ui_state: dict | None) -> dict:
         tones = {name: _hex(light, min(chroma, most), angle) for name, (light, most) in recipe.items()}
         if state.get("contrast") == "on":
             tones["muted"] = tones["ink"]
-        out[mode] = {**tones, **STATUS[mode]}
+        out[mode] = {**PAPER[mode], **tones, **STATUS[mode]}
     return out
 
 
@@ -131,7 +177,7 @@ def remember(data_dir: str | Path, ui_state: dict | None) -> None:
     path = Path(data_dir) / FILE_NAME
     text = json.dumps(colours(ui_state), indent=1)
     try:
-        if not path.is_file() or path.read_text(encoding="utf-8") != text:
+        if not path.is_file() or path.read_text(encoding="utf-8", errors="replace") != text:
             atomic_write_text(path, text)
     except OSError:
         pass  # the splash then opens in the colours it has

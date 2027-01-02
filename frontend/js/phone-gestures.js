@@ -51,7 +51,7 @@
       if (event.pointerType !== "touch" || !window.matchMedia(PHONE_TABS).matches) return;
       const li = event.target.closest("li[data-id]");
       if (!li || li.querySelector("textarea")) return; // the edit form is not a row
-      if (event.target.closest("button, a, input, select, [contenteditable]")) return;
+      if (event.target.closest("button:not(.open-what), a, input, select, [contenteditable]")) return;
       row = li;
       startX = event.clientX;
       startY = event.clientY;
@@ -117,13 +117,29 @@
     });
   });
 
-  function openNotePage(entry, returnFocus = null) {
+  //: It covers the window, so it goes with the tab it stands over: "Show in graph" from its menu opened the graph under it.
+  //: `revealTab` calls this as it changes tab, before it keeps the new one's name (navigation.js).
+  const more = syncPhoneMoreButton;
+  syncPhoneMoreButton = (tab) => {
+    if (tab !== prefs.get("activeTab", null)) notePageClose?.();
+    more(tab);
+  };
+
+  //: `via`: the notes this one was reached through, by a row of the note before; Back goes to the last of them.
+  function openNotePage(entry, returnFocus = null, via = []) {
     if (!entry || notePageOpenId === entry.id) return;
     //: The card is `entryItem` (entry-card.js, lazy): in by the time any list was drawn, fetched here if not.
-    if (!window.entryItem) return ensureModule("entryCard").then((ok) => (ok && window.entryItem ? openNotePage(entry, returnFocus) : lazyLoadFailed("Notes")));
+    if (!window.entryItem) return ensureModule("entryCard").then((ok) => (ok && window.entryItem ? openNotePage(entry, returnFocus, via) : lazyLoadFailed("Notes")));
     expandedNotes.add(entry.id);
     notePageOpenId = entry.id;
     const title = entry.title || noteNamePlain(entry.content, 80) || "Note";
+    const leave = () => notePageClose?.();
+    const turnTo = (id, path) => {
+      const next = allEntries.find((e) => e.id === id);
+      leave();
+      if (next) openNotePage(next, returnFocus, path);
+      else flashEntry(id, { from: entry.id });
+    };
     notePageClose = openSheet({
       label: title,
       name: "note",
@@ -141,8 +157,14 @@
         item.querySelector(".entry-content")?.classList.remove("entry-clamped");
         item.querySelector(".entry-more")?.remove();
         entryItem.dropRepeatedTitle(item, title);
-        list.appendChild(item);
+        const joins = document.createElement("li");
+        joins.className = "note-page-joins";
+        list.append(item, joins);
         card.appendChild(list);
+        //: A note with no title of its own is named by its first words, which the page starts with: said once, below.
+        const words = item.querySelector(".entry-content")?.textContent.replace(/\s+/g, " ").trim() || "";
+        card.classList.toggle("is-title-said", words.startsWith(title.slice(0, 40)));
+        ensureModule("connections").then((ok) => ok && drawNotesRail.page(joins, entry, leave, (id) => turnTo(id, [...via, entry.id])));
         const actions = item.querySelector(".entry-actions");
         if (actions) {
           const bar = document.createElement("div");
@@ -160,6 +182,12 @@
       setLabel(close, "ph:arrow-left");
       close.setAttribute("aria-label", "Back");
       close.title = "Back (Escape)";
+      if (via.length) {
+        close.addEventListener("click", (event) => {
+          event.stopImmediatePropagation();
+          turnTo(via.at(-1), via.slice(0, -1));
+        }, { capture: true });
+      }
     }
   }
 
@@ -198,5 +226,6 @@
   }
 
   onSurface("notes", initNotePage);
-  Object.assign(window, { refreshNotePageNow });
+  refreshNotePageNow.open = openNotePage;
+  Object.assign(window, { initRowSwipe, refreshNotePageNow });
 })();

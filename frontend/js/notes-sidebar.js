@@ -86,7 +86,7 @@ function drawSidebar() {
     if (meta && category !== "Uncategorised") {
       const actions = document.createElement("span");
       actions.className = "category-actions";
-      const menu = kebabMenu(categoryMenuItems(meta), `Actions for ${category}`, { vertical: true });
+      const menu = kebabMenu(categoryMenuItems(meta), `Actions for ${category}`);
       menu.addEventListener("click", (event) => event.stopPropagation());
       actions.appendChild(menu);
       li.appendChild(actions);
@@ -109,7 +109,7 @@ function drawSidebar() {
     "ph:star Favourites",
     allEntries.filter((e) => e.pinned && noteListed(e)).length,
     favouritesOnly,
-    "Notes you have starred, they also float to the top of every list",
+    "Your favourites, which also sit at the top of every list",
     toggleFilter(false)
   );
 
@@ -136,6 +136,8 @@ function drawSidebar() {
   for (const [category, count] of [...counts.entries()].sort((a, b) => compareCategoryNames(a[0], b[0]))) {
     addRow(category, count, category);
   }
+  //: **The bin, last and quiet** (a tester looked here for a binned note; it was four presses away through the Library).
+  sheetRow("ph:trash Bin", "Notes you have binned, to restore or delete for good", () => revealFeature("library-bin")).classList.add("category-bin-row");
   sidebarRovingRows(ul);
   foldSide();
   for (const anchor of [$("capture-defaults"), document.querySelector('#tab-notes #capture-card [data-cc="status"]')]) if (anchor) drawSidebar.viewChip(anchor);
@@ -194,7 +196,8 @@ drawSidebar.filterRow = (ul, label, count, current, title, run) => {
   return li;
 };
 //: Notes that could not be read are not none (L-general-4810): no number, while the list beside it offers Try again.
-drawSidebar.counted = (count) => (loadEntries.failed && !allEntries.length ? "" : count);
+//: No figure for zero (DESIGN.md, "Numbers"): an empty row says so by being bare.
+drawSidebar.counted = (count) => (loadEntries.failed && !allEntries.length ? "" : count || "");
 drawSidebar.toggleFilter = (drafts) => () => {
   clearSidebarQuery(false);
   if (drafts) draftsOnly = !draftsOnly;

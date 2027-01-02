@@ -35,6 +35,8 @@ class Counted(StatAnswer):
     chart: dict | None = None
     next: list[str] = field(default_factory=list)
     asked: str = ""
+    things: list[dict] = field(default_factory=list)
+    """What a list names, a row each that opens it: {"title", "side", "kind", "id"}."""
 
 
 # --- the answers ---------------------------------------------------------------------
@@ -315,7 +317,7 @@ def _average(ask: Ask, desk: Desk) -> Counted:
     each = n / len(bars)
     said = f"{each:,.1f}".removesuffix(".0")
     spread = f"{len(bars)} {ask.per}{'' if len(bars) == 1 else 's'}"
-    text = filled(THINGS[key].said, f"{said} {THINGS[key].many}", kept_to(narrow, THINGS[key]), f" a {ask.per} on average{desk.when(period)}") + f": {n:,} over {spread}."
+    text = filled(THINGS[key].said, f"{said} {THINGS[key].one if said == '1' else THINGS[key].many}", kept_to(narrow, THINGS[key]), f" a {ask.per} on average{desk.when(period)}") + f": {n:,} over {spread}."
     return Counted("average", text, [{"label": f"per {ask.per}", "count": round(each)}, {"label": THINGS[key].many, "count": n, "opens": opens(key, period, narrow)}],
                    opens=opens(key, period, narrow), chart=_chart(replace(ask, by=ask.per), bars, f"{THINGS[key].many.capitalize()} by {ask.per}"))
 
@@ -455,19 +457,21 @@ def _next_due(ask: Ask, desk: Desk) -> Counted:
 
 def _name_of(item: Item, desk: Desk) -> str:
     if item.kind == "note":
-        return titles([item], desk.session)[0]
+        return titles([item], desk)[0]
     return "" if item.kind == "link" else item.title
 
 
-def titles(found: list[Item], session: Session) -> list[str]:
-    """Each item's name, the notes' read only for the ones shown."""
+def titles(found: list[Item], desk: Desk) -> list[str]:
+    """Each item's name, the notes' read only for the ones shown, and once for as long as the book they are in stands."""
     from sqlalchemy import select  # noqa: PLC0415
 
     from tessellate.ai.study import note_title  # noqa: PLC0415
     from tessellate.core.database import Entry  # noqa: PLC0415
 
     wanted = {item.id if item.kind == "note" else item.note for item in found if item.kind in ("note", "link")} | {int(item.title) for item in found if item.kind == "link"}
-    named = {ident: note_title(content) for ident, content in session.execute(select(Entry.id, Entry.content).where(Entry.id.in_(wanted)))} if wanted else {}
+    named = desk.book.titles
+    if unread := wanted - named.keys():
+        named.update({ident: note_title(content) for ident, content in desk.session.execute(select(Entry.id, Entry.content).where(Entry.id.in_(unread)))})
     return [
         named.get(item.id, "") if item.kind == "note" else f"{named.get(item.note, '')} and {named.get(int(item.title), '')}" if item.kind == "link" else item.title
         for item in found
@@ -657,7 +661,10 @@ def _for_the_notes(ask: Ask, asked: str, said: Counted | None) -> bool:
 def for_chat(asked: str, session: Session, now: datetime, first_day: int = 0, by_name: bool = False) -> Counted | None:
     """The counted answer Chat gives, None where the question is not for a number: "what are my tags" is answered with
     the tags, "summarise my week" with the week's notes."""
-    if not stats_read.asks_a_number(asked):
+    from tessellate.ai import meetings_when
+
+    #: Meetings are counted by the day each one is, not by when its note was written (L-chat-9200).
+    if not stats_read.asks_a_number(asked) or meetings_when.answer(session, asked):
         return None
     ask, said = reply(asked, session, now, first_day)
     if not isinstance(ask, Ask) or not (ask.plain or ask.since or ask.op in _ASKS_A_NUMBER) or _chat_says(ask, asked, by_name) and not _called(ask, session, now):

@@ -20,7 +20,7 @@ def eval_rows():
 
 
 def test_the_maxims_lint_is_zero_over_the_eval_answers(eval_rows):
-    """115 answers (the 25 showcase and the 90 voice questions): measured 17
+    """116 answers (the 25 showcase and the 91 voice questions): measured 17
     findings before Brief 67 (12 values said twice, 4 capitals after a comma
     that were titles, 1 number in a joining phrase), 0 after."""
     found = [
@@ -28,7 +28,7 @@ def test_the_maxims_lint_is_zero_over_the_eval_answers(eval_rows):
         for row, notes in eval_rows
         for f in validate.maxims(row["result"], row["question"], notes) + validate.computed_rule(row["result"], row["question"])
     ]
-    assert len(eval_rows) == 115
+    assert len(eval_rows) == 116
     assert found == []
 
 
@@ -128,15 +128,16 @@ def test_the_model_path_runs_the_same_validators(ai_client, fake_ollama, session
     from tessellate.entry import manager
     from tests.test_composer_route_688 import _ask
 
-    manager.create_entry(session, "# Harbor launch plan\n\nShip Harbor to the public on the 14th of next month.")
-    session.commit()
-    monkeypatch.setattr(deps, "get_ollama", lambda: _Says(fake_ollama, said))
     #: The route passes `user_now(...)` as one of the validator's sources, so
     #: a clock string whose minute matches the answer's number ("16:28" and
     #: the model's unsupported "28th") would falsely back it and the test
     #: would flake. Frozen to a minute that matches no number in the answer.
     frozen = datetime(2026, 10, 13, 16, 27, tzinfo=timezone.utc)
+    #: Before the note is written, so its "next month" and the answer's are the same month.
     pin_clock(monkeypatch, lambda: frozen)
+    manager.create_entry(session, "# Harbor launch plan\n\nShip Harbor to the public on the 14th of next month.")
+    session.commit()
+    monkeypatch.setattr(deps, "get_ollama", lambda: _Says(fake_ollama, said))
     out = _ask(ai_client, "When does Harbor ship?", use_tools=False, answer_from="ai")
     assert ("Heads up" in out["text"]) is flagged, out["text"]
     checks = [c for e in out.get("grounding", []) for c in e.get("checks", [])]
@@ -159,6 +160,7 @@ def test_every_broad_answer_over_several_notes_opens_with_the_topic_and_the_coun
         return "measure" in before and "asked" in before
 
     broad = [row for row, _ in eval_rows if row["result"].get("broad") and len({g["note_id"] for g in row["result"]["grounding"]}) >= 2]
+    #: "Catch me up on the half marathon" quotes its one plan (L-chat-3660); "catch me up on running" took its place here.
     assert len(broad) >= 10
     assert [row["question"] for row in broad if not opens_with_summary(row["result"])] == []
     assert "What do my notes say about running?" in {row["question"] for row in broad}

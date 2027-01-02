@@ -17,6 +17,9 @@ import urllib.request
 from pathlib import Path
 
 import pytest
+from tests._browsers import browser_run
+
+from tessellate.core.opening import PAPER
 
 ROOT = Path(__file__).resolve().parents[1]
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -43,7 +46,7 @@ def test_the_carry_over_page_wears_the_splash_style(tmp_path) -> None:
             pytest.skip("the server did not come up")
         node_env = {**env, "BASE": f"http://127.0.0.1:{port}", "PLAYWRIGHT_BROWSERS_PATH": env.get("PLAYWRIGHT_BROWSERS_PATH", "/opt/pw-browsers")}
         node_env["NODE_PATH"] = os.pathsep.join(filter(None, [env.get("NODE_PATH", ""), "/opt/node22/lib/node_modules"]))
-        run = subprocess.run(["node", str(ROOT / "tests" / "_origin_bridge_styled.js")], capture_output=True, text=True, env=node_env, timeout=120)
+        run = browser_run(["node", str(ROOT / "tests" / "_origin_bridge_styled.js")], capture_output=True, text=True, env=node_env, timeout=120)
         if "Executable doesn't exist" in run.stderr or "Cannot find module" in run.stderr:
             pytest.skip("needs playwright and its browser")
         assert run.returncode == 0, run.stderr[-2000:]
@@ -52,6 +55,7 @@ def test_the_carry_over_page_wears_the_splash_style(tmp_path) -> None:
         server.terminate()
         server.wait(timeout=10)
     assert out["position"] == "fixed" and out["height"] == out["vh"], out
-    assert out["page"].strip() and out["ground"].startswith("oklch("), out
-    assert float(re.findall(r"[\d.]+", out["ground"])[1]) > 0.02, f"a grey or white ground: {out}"
+    # The opening's own ground: since 2026-12-27 the notebook's paper, as in the window before and the app after.
+    ground = "#" + "".join(f"{int(v):02x}" for v in re.findall(r"\d+", out["ground"])[:3])
+    assert out["page"].strip() and ground == PAPER["light"]["ground"], f"not the opening's ground: {out}"
     assert "system-ui" in out["font"], out

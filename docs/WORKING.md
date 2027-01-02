@@ -254,8 +254,8 @@ here is new" is a fact rather than a guess.
 
 - **Do not install torch or `sentence-transformers`.** Set up by hand:
   `python3 -m venv .venv && .venv/bin/pip install fastapi "uvicorn[standard]" SQLAlchemy alembic python-dotenv requests numpy "fsspec[http]" bcrypt cryptography python-multipart pytest pytest-xdist httpx2 ruff defusedxml rapidfuzz inflect holidays hypothesis fonttools brotli Pillow` (Pillow: the overlay and desk tests draw frames with it)
-- The suite is 82,160 tests, about 80 minutes on CI in two legs
-  (2026-12-22). When to run it is standing order 5a. `PYTHONPATH=src` is needed to run the app.
+- The suite is 82,367 tests, about 80 minutes on CI in two legs
+  (2026-12-22 timing; count 2026-12-26). When to run it is standing order 5a. `PYTHONPATH=src` is needed to run the app.
 - `scripts/gate.sh` is the merge gate in one command: the lint set,
   `node --check`, ruff. `--changed` adds the tests that name files changed
   since `origin/main` (the routine local gate). `--staged` runs the lint set
@@ -265,6 +265,9 @@ here is new" is a fact rather than a guess.
   `--full` adds the whole suite. `BASE=... --sweeps` adds errors, docks,
   contrast and touch against a running app. Run it before every push and
   paste its five lines into the report.
+- UI flows runs on a pull request only for a push that touches the workflow or
+  `deepflows*.js`. Before merging such a pull request, run all of it on the head:
+  `gh api -X POST repos/{owner}/{repo}/actions/workflows/ui-sweeps.yml/dispatches -f ref=<branch>`.
 - `node --check frontend/js/<file>.js` after any JS edit; there is no
   bundler. Scripts live in `frontend/js/`; only `frontend/sw.js` stays at
   the root, because a service worker controls only pages under its path.

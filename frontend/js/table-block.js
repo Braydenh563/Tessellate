@@ -377,7 +377,7 @@ function buildTableBlock(scroller, headers, bodyRows, rawTable, shell = null) {
 
 //: The table as a spreadsheet, named after the heading it stands under, else the note it is in (L-general-5521).
 buildTableBlock.saveCsv = async function tableSaveCsv(block, csv, note) {
-  if (!(await ensureModule("pictureFrame"))) return toast("The picture writer could not be loaded.", true, { action: ["Try again", () => buildTableBlock.saveCsv(block, csv, note)] });
+  if (!(await ensureModule("pictureFrame"))) return toast("The part that saves files could not be loaded.", true, { action: ["Try again", () => buildTableBlock.saveCsv(block, csv, note)] });
   const { name, headingOver } = saveFile.picture;
   const title = headingOver(block) || allEntries.find((entry) => entry.id === note)?.title;
   return saveFile(name(title, "csv", "Table"), new Blob([csv], { type: "text/csv" }));

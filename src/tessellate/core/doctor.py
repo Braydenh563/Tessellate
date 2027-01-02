@@ -100,12 +100,16 @@ def port_row(port: int | None) -> dict:
 
 def model_row(provider: str, client) -> dict:  # noqa: ANN001  # a Provider
     url = str(getattr(client, "base_url", "") or "")
-    label = "Ollama" if provider == "ollama" else "Provider"
+    label = {"ollama": "Ollama", "builtin": "Built-in model"}.get(provider, "Provider")
     try:
         running = bool(client.is_running())
         models = client.list_models() if running else []
     except Exception:  # noqa: BLE001  # a probe that fails is an answer, not a crash
         running, models = False, []
+    if not running and provider == "builtin":  # no server and no address: the two Packages rows
+        from tessellate.ai import llama_process
+
+        return _row("warn", label, llama_process.unready_hint(), "Notes and search work without it.", "open-models")
     if not running:
         return _row(
             "warn", label, f"nothing answered at {url}",
@@ -114,7 +118,7 @@ def model_row(provider: str, client) -> dict:  # noqa: ANN001  # a Provider
         )
     if not models:
         return _row("warn", label, f"{url}, no models installed", "Settings, Models downloads one.", "open-models")
-    return _row("ok", label, f"{url}, models installed: {len(models)}")
+    return _row("ok", label, "runs inside the app" if provider == "builtin" else f"{url}, models installed: {len(models)}")
 
 
 def search_model_row(embeddings) -> dict:  # noqa: ANN001  # an EmbeddingService

@@ -14,7 +14,7 @@ CSS = Path("frontend/css/02-chat-graph.css").read_text(encoding="utf-8")
 
 
 def test_every_source_kind_has_a_group():
-    groups = table_kinds(frontend_text("chat-agent.js").split("const CHAT_SOURCE_GROUPS = [")[1].split("];")[0])
+    groups = table_kinds(frontend_text("answer-kit.js").split("const CHAT_SOURCE_GROUPS = [")[1].split("];")[0])
     for kind in ("web", "note", "document", "file", "map", "board"):
         assert kind in groups
 

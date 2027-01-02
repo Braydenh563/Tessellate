@@ -10,7 +10,7 @@ def _t(name):
 def test_the_theme_is_its_own_module_loaded_with_the_library_bundle():
     assert "function docCmTheme(CM) {" in _t("documents-cm-theme.js")
     assert "function docCmTheme" not in _t("documents-cm.js")
-    app = _t("app.js")
+    app = _t("lazy-entries.js")
     assert app.index('"/js/documents-cm-theme.js"') < app.index('"/js/documents.js"')
 
 

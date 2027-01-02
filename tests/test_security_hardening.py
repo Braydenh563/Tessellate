@@ -206,8 +206,6 @@ def test_cryptography_is_pinned_past_the_two_advisories():
 
 
 def test_a_link_with_credentials_is_refused_by_name():
-    import pytest
-
     from tessellate.core import security
 
     with pytest.raises(security.UnsafeUrl) as caught:

@@ -104,9 +104,10 @@ def test_a_word_only_a_binned_note_says_is_no_correction(client):
 # --- scripts without spaces ------------------------------------------------------------
 @pytest.mark.parametrize(
     ("q", "said"),
-    [("日本語", "matched the title"), ("漢字", "matched the text"), ("漢字 日本語", "matched the title"), ("kind:note", "matched your filters")],
+    [("日本語", "matched the first line"), ("漢字", "matched the text"), ("漢字 日本語", "matched the first line"), ("kind:note", "matched your filters")],
 )
 def test_a_substring_match_says_where_it_matched(client, q, said):
+    #: No heading, so no "title" to have matched: its first line (a tester, Ctrl+P).
     _add(client, "日本語の勉強ノート\n\n今日は漢字を十個覚えた。")
     assert _ask(client, q)["hits"][0]["explain"] == [said]
 
@@ -127,10 +128,10 @@ def test_a_slip_beside_a_right_word_is_put_right_before_any_word_will_do(client)
 
 def test_the_literal_search_and_the_words_agree_on_who_reads_a_number(client):
     """One of them looks, never both: a code file came back twice, and the count was one more than the rows."""
-    from tessellate.search import code_literal
+    from tessellate.search import query
 
     client.post("/documents", json={"title": "conf.py", "content": "x = 1\nweek 2 = 1:5:5\n", "file_type": "py"})
-    assert code_literal.wanted("x = 1") == "x = 1" and code_literal.wanted("1:5:5") == ""
+    assert query.typed("x = 1").letters == "x = 1" and query.typed("1:5:5").letters == ""
     for q in ("x = 1", "1:5:5", "week 2"):
         got = _ask(client, q)
         assert len({(hit["kind"], hit["id"]) for hit in got["hits"]}) == len(got["hits"]) == got["found"]["code"] == 1, (q, got)

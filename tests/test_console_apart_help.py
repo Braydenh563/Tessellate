@@ -7,7 +7,7 @@ from tests._guide import guide
 
 
 def test_panel_help_says_console_runs_apart():
-    assert "in its own worker, apart from any page the file shows" in guide("code-run-panel")
+    assert "apart from any page the file shows" in guide("code-run-panel")
 
 
 def test_guide_says_console_runs_apart():

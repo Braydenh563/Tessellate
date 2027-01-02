@@ -5,6 +5,7 @@
 (() => {
   async function reevaluateEntry(entry) {
     closeActionMenus();
+    notePageClose?.(); //: what it finds is shown under the list's row, which a phone's note page covers
     toast("Atlas is reading this note…");
     // Show a spinner on this exact card while the AI works.
     busyEntryId = entry.id;
@@ -132,22 +133,9 @@
           ? `[${image.original_name}](${image.url})\n`
           : `![${image.original_name}](${image.url})\n`;
         try {
-          //: The whole note, not a list row's first 300 characters (`fullEntry`).
-          const whole = await fullEntry(entry.id);
-          const nextContent = `${whole.content.trim()}\n\n${markdown}`.trim();
-          await apiJson(`/entries/${entry.id}`, {
-            method: "PUT",
-            body: JSON.stringify({ content: nextContent }),
-          });
+          await appendToNote(entry.id, markdown.trim(), `Attached ${pictureName(image)}`);
           toast(voiceLine("done", `Attached ${pictureName(image)}`));
           done();
-          await refreshEntries([entry.id]);
-          pushEntryPutUndo(
-            entry.id,
-            `Attached ${pictureName(image)}`,
-            { content: whole.content },
-            { content: nextContent }
-          );
         } catch (error) {
           toast(error.message || voiceLine("failed", "attach that file"), true);
         }

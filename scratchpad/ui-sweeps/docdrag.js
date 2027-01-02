@@ -5,8 +5,9 @@ const { boot } = require('./lib.js');
 const say = (k, v) => console.log(k.padEnd(46), JSON.stringify(v));
 const KINDS = [['md', 'Drag notes md'], ['py', 'drag_script'], ['mmd', 'Drag flow']];
 
+//: The tray is in the bar while a card is carried (behind the ⋯ at rest), so its place is read as it is then.
 async function box(page, sel, nth = 0) {
-  return page.evaluate(([sel, nth]) => { const r = [...document.querySelectorAll(sel)].filter((e) => e.offsetParent)[nth].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, [sel, nth]);
+  return page.evaluate(([sel, nth]) => { const root = document.documentElement; const carried = root.classList.contains('obj-dragging'); root.classList.add('obj-dragging'); const r = [...document.querySelectorAll(sel)].filter((e) => e.offsetParent)[nth].getBoundingClientRect(); root.classList.toggle('obj-dragging', carried); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, [sel, nth]);
 }
 async function rowAt(page, sel, want) {
   const i = await page.evaluate(([sel, want]) => [...document.querySelectorAll(sel)].filter((e) => e.offsetParent).findIndex((e) => (e.dataset.obj || e.querySelector('[data-obj]')?.dataset.obj) === want), [sel, want]);
@@ -66,7 +67,7 @@ async function held(page) { return page.evaluate(() => JSON.parse(sessionStorage
       // 3. board: Documents sits under the Library tab, so a hover cannot reach the board; the row goes to the tray (step 1) and the tray item to the board.
       await page.evaluate((id) => { switchTab('library'); return openWhiteboardBoard(id); }, ids.board); await page.waitForTimeout(1500);
       const before = await page.evaluate(() => document.querySelectorAll('#whiteboard-container [data-wb-id], #whiteboard-container .wb-object, #whiteboard-container svg > g > *').length);
-      if (await page.evaluate(() => document.getElementById('obj-tray').classList.contains('hidden'))) { await page.click('#status-tray'); await page.waitForTimeout(500); }
+      if (await page.evaluate(() => document.getElementById('obj-tray').classList.contains('hidden'))) { await page.evaluate(() => document.getElementById('status-tray').click()); await page.waitForTimeout(500); }
       const item = await box(page, '#obj-tray .obj-tray-item .obj-tray-use');
       await press(page, item);
       const cv = await box(page, '#whiteboard-container');

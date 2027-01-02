@@ -21,21 +21,14 @@ from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 
 from tessellate.core import backup as backup_module, backup_tidy
-from tessellate.core import deps, jobs, vault
+from tessellate.core import afterunlock, deps, jobs
 from tessellate.entry import manager_private, private_files
 from tessellate.search import index_store
 
+pytestmark = pytest.mark.usefixtures("open_vault")
+
 SECRET = "# Zebrasecret plan\n\nMy bank PIN is 4417, the spare key is at Quokkatown station."
 TOKENS = (b"quokkatown", b"zebrasecret")
-
-
-@pytest.fixture(autouse=True)
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 def _leaks(raw: bytes) -> list[bytes]:
@@ -305,6 +298,31 @@ def test_the_rewrite_spills_to_disk(app_state, monkeypatch):
     _during(monkeypatch, lambda copy: seen.append(copy.execute("PRAGMA temp_store").fetchone()[0]))
     assert backup_tidy.rewrite_old_pages(engine) is True
     assert seen == [1], "the working copy was held in memory"
+
+
+def test_the_rewrite_stands_aside_while_a_request_waits(app_state, monkeypatch):
+    """The first page's reads took three seconds beside it (the owner's lag log, 2026-12-26)."""
+    engine = deps.get_db().engine
+    monkeypatch.setattr(backup_tidy, "LOOK_EVERY", 50)
+    monkeypatch.setitem(afterunlock.pulse, "waiting", 1)
+    stood = []
+
+    def rest(seconds):
+        stood.extend([seconds] if seconds else [])  # the first try sleeps for none
+        if len(stood) == 3:
+            afterunlock.pulse["waiting"] = 0  # answered
+
+    monkeypatch.setattr(backup_tidy.time, "sleep", rest)
+    assert backup_tidy.rewrite_old_pages(engine) is True
+    assert stood == [afterunlock.Turns.REST] * 3
+
+
+def test_a_page_that_never_stops_asking_only_puts_the_rewrite_off(app_state, monkeypatch):
+    engine = deps.get_db().engine
+    monkeypatch.setattr(backup_tidy, "LOOK_EVERY", 50)
+    monkeypatch.setattr(afterunlock, "LONGEST_HOLD", 0.02)
+    monkeypatch.setitem(afterunlock.pulse, "waiting", 1)
+    assert backup_tidy.rewrite_old_pages(engine) is True
 
 
 def test_a_save_during_the_rewrite_lands_and_is_kept(app_state, monkeypatch):

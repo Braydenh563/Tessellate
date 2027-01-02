@@ -403,10 +403,10 @@ def test_the_filing_prompt_carries_the_corrections_for_that_category(app_state, 
     from tessellate.ai import librarian
 
     _correct(session, "ring the landlord back", "Work", "House")
-    prompt = librarian.filing_prompt(session, "call the plumber", ["House", "Work"])
+    prompt = librarian.filing_prompt(session, "the landlord sent a plumber", ["House", "Work"])
     assert "ring the landlord back" in prompt
     assert "moved from Work to House" in prompt
-    assert prompt.index("corrected") < prompt.index("Note: <<<data note>>>\ncall the plumber"), (
+    assert prompt.index("corrected") < prompt.index("Note: <<<data note>>>\nthe landlord sent a plumber"), (
         "the corrections come before the note, the same placement the contract "
         "nudge uses and for the same reason"
     )
@@ -416,8 +416,8 @@ def test_a_category_with_no_corrections_adds_nothing_to_the_prompt(app_state, se
     from tessellate.ai import librarian
 
     _correct(session, "ring the landlord back", "Work", "House")
-    assert librarian.corrections_note(session, ["Ideas"]) == ""
-    assert "corrected" not in librarian.filing_prompt(session, "a note", ["Ideas"])
+    assert librarian.corrections_note(session, ["Ideas"], "the landlord") == ""
+    assert "corrected" not in librarian.filing_prompt(session, "the landlord", ["Ideas"])
 
 
 # --- the two re-filing paths mark the AI's choice too -------------------------
@@ -468,13 +468,13 @@ def test_a_refiling_that_was_not_the_ai_leaves_the_state_alone(client, session, 
     assert manager.get_entry(session, entry.id).filing_state == "done"
 
 
-def test_only_the_last_few_corrections_ride_in_the_prompt(app_state, session):
-    """A prompt made of examples has no room left for the note being filed."""
+def test_only_a_few_corrections_ride_in_the_prompt(app_state, session):
+    """A prompt made of examples has no room left for the note being filed; of equally close ones, the newest."""
     from tessellate.ai import librarian
 
     for index in range(librarian.CORRECTIONS_REMEMBERED + 4):
-        _correct(session, f"note {index}", "Work", "House")
-    found = librarian.filing_corrections(session, ["House"])
+        _correct(session, f"boiler reading {index}", "Work", "House")
+    found = librarian.filing_corrections(session, ["House"], "the boiler")
     assert len(found) == librarian.CORRECTIONS_REMEMBERED
     assert found[0]["excerpt"].endswith("8"), "newest first"
 

@@ -66,6 +66,7 @@ const document = {
   getElementById: (id) => (id === "whiteboard-container" ? PAGE_EL : { id, in: "page" }),
   createElement: (tag) => fakeEl(tag),
   createElementNS: (ns, tag) => fakeEl(tag),
+  addEventListener() {},
 };
 //: d3-zoom's shape, enough of it: a behaviour is a function a selection calls,
 //: with getter-setters and a listener table; a transform lives on the element.
@@ -888,6 +889,7 @@ els["wb-view-rulers"] = el("wb-view-rulers");
 const document = {
   getElementById: (id) => els[id] || null,
   createElementNS: (ns, tag) => { const e = el(null); e.tag = tag; return e; },
+  addEventListener() {},
   querySelectorAll: () => [],
 };
 const pageT = { x: 0, y: 0, k: 1 };
@@ -995,6 +997,7 @@ async function wbApplyHistoryEntry() { return applies; }
 function toast() {}
 function wbIsMap() { return false; }
 function voiceLine() { return ""; }
+document.querySelectorAll = () => []; // no notice on screen to put away
 (async () => {
 const emb = I.mount(fakeEl("div", "box"), 5);
 const fired = { page: 0, emb: 0 };
@@ -1208,7 +1211,7 @@ def test_the_board_options_view_is_kept_per_instance():
     opts = (JS / "whiteboard-options.js").read_text(encoding="utf-8")
     stubs = r"""
 const window = globalThis;
-const document = { getElementById: () => null, querySelectorAll: () => [], createElementNS: () => ({}) };
+const document = { getElementById: () => null, querySelectorAll: () => [], createElementNS: () => ({}), addEventListener() {} };
 const wbFmtState = {};
 const onSurface = () => {};
 const wbInstances = { page: {}, active: null };

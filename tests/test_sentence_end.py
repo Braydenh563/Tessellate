@@ -8,13 +8,13 @@ note's prose build their split from `core/sentence_end.py`.
 from __future__ import annotations
 
 import re
-import time
 from pathlib import Path
 
 import pytest
 
 from tessellate.ai import chunks, composer_chips, composer_read, composer_tidy, facts, supersede
 from tessellate.core.sentence_end import ends_at, sentences
+from tests._clock import least_cpu
 
 WHOLE = [
     "GP: Dr. Imani Hughes at Riverside Practice.",
@@ -72,9 +72,8 @@ def test_ends_at_reads_the_text_before():
 
 def test_a_long_run_is_read_in_one_pass():
     text = "A. " * 40_000 + " " * 40_000
-    begun = time.thread_time()
-    sentences(text)
-    assert time.thread_time() - begun < 2
+    cpu, _ = least_cpu(lambda: sentences(text), under=2)
+    assert cpu.took < 2, f"{cpu.took:.3f}s; {cpu.why}"
 
 
 def test_no_reader_splits_at_every_stop():

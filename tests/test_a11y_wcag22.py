@@ -115,8 +115,7 @@ def test_find_anything_is_a_listbox_only_while_it_lists():
     find = _read("search.js")
     role = _function(find, "finderResultsRole")
     assert 'listing ? "listbox" : "group"' in role
-    assert "finderResultsRole(results, false);" in _function(find, "finderRenderEmpty")
-    assert "finderResultsRole(results, rows.length > 0);" in _function(find, "finderRender")
+    assert "finderResultsRole(results, rows.length > 0);" in _function(_read("find-box.js"), "render")
     assert 'id="finder-results" class="finder-results" role="group"' in _read("index.html")
 
 
@@ -124,7 +123,7 @@ def test_the_keyboard_lands_somewhere_after_every_note_step():
     # notekeys.js: F2 left the focus on <body>, Escape too, and a move by the
     # chooser too; a chooser opened on its X, so Enter closed it.
     notes = frontend_text("notes-list.js")
-    assert "else focusBodyAfterRender = id;" in _function(notes, "openNoteEditor")
+    assert "else focusBodyAfterRender = id;" in _function(frontend_text("notes-lazy.js"), "openNoteEditor")
     assert "focusNoteRow(back)" in _function(_read("note-edit-panels.js"), "closeNoteForm")
     # Since notes N11 the guard (only when focus is lost) and the focus call
     # live in the one `restoreFocusTo` contract, which focusNoteRow calls.
@@ -252,7 +251,7 @@ def test_buttons_js_builds_hidden_are_named_when_they_show():
     js = _all_js()
     map_js = _read("whiteboard-map.js")
     for marker in (
-        'box.setAttribute("aria-label", task === "done" ? "Done" : "Not done");',
+        'box.setAttribute("aria-label", appendPlainText.taskName(task === "done", wbMapLabel(d)));',
         'noteMark.setAttribute("aria-label", "Open the note behind this topic");',
         'link.setAttribute("aria-label", app ? "Open what this topic links to" : "Open the page this topic links to");',
         'chevron.setAttribute("aria-label", chevron.title);',
@@ -268,7 +267,7 @@ def test_a_task_checkbox_in_a_note_card_is_named_by_its_task():
     cards = _read("notes-list-late.js")
     start = cards.index('box.type = "checkbox";')
     block = cards[start: start + 900]
-    assert 'box.setAttribute("aria-label", `${box.checked ? "Done" : "To do"}: ' in block
+    assert 'box.setAttribute("aria-label", appendPlainText.taskName(box.checked, task[2]));' in block
 
 
 def test_the_heatmap_scroller_is_a_tab_stop_with_a_ring():
@@ -343,7 +342,7 @@ def test_the_chosen_chat_mode_keeps_a_visible_focus_ring_in_the_ink_palettes():
     # tint, so the white ring drew at 1.3:1 on it (focusring.js, 219 vs 255).
     css = _strip(css_text())
     rule = re.search(
-        r':root:is\(\[data-palette="utilitarian"\], \[data-palette="paper"\], \[data-palette="mono"\]\) '
+        r':root\[data-flat\] '
         r"\.chat-dock-controls \.seg > button:is\(\.active, \[aria-pressed=\"true\"\]\):focus-visible\s*\{([^}]*)\}",
         css,
     )
@@ -386,10 +385,8 @@ def _js(name: str) -> str:
 
 def test_a_reminders_priority_is_a_word_as_well_as_a_coloured_edge():
     js = _js("shell-reminders.js")
-    #: Unslop 1103, 13: high has the red edge and the bold words, so its word is
-    #: visually hidden text in the row (no chip repeating the edge); low, which
-    #: has no edge, keeps its chip.
-    assert '"High priority. "' in js and '"ph:flag Low priority"' in js
+    #: The edge and the flag are gone: both priorities are words on the row's facts line.
+    assert '"High priority" : "Low priority"' in js
 
 
 def test_a_toggle_says_it_is_on_to_a_screen_reader_as_well_as_to_the_eye():
@@ -494,8 +491,10 @@ def test_the_skills_panel_hands_the_focus_back_to_its_trigger():
 # flex row it shrank to 22.5 px (the custom accent picker), under the 24 px
 # floor in one dimension (a11ysurfaces.js). A swatch does not shrink.
 def test_a_colour_input_does_not_shrink_under_the_target_floor():
-    lazy = (CSS / "settings-controls-lazy.css").read_text(encoding="utf-8")
-    assert re.search(r'\.setting-row input\[type="color"\] \{\s*flex: none;\s*min-width: var\(--target-min\);', lazy)
+    #: One well for every colour field since L-ui-modernisation-8501, settings rows included.
+    well = (CSS / "04-chat-dock-appearance.css").read_text(encoding="utf-8")
+    rule = re.search(r'(?m)^input\[type="color"\]:not\([^)]*\) \{([^}]*)\}', well).group(1)
+    assert "flex: none;" in rule and "width: var(--control-h);" in rule
 
 
 def test_the_tag_popover_gives_focus_back_after_a_list_re_render():

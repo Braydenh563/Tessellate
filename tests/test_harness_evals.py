@@ -83,9 +83,9 @@ def notebook(app_state, fake_embeddings):
     return TestClient(create_app())
 
 
-def _turn(client, question: str) -> list[dict]:
+def _turn(client, question: str, **body) -> list[dict]:
     with client.stream(
-        "POST", "/chat/stream", json={"question": question, "use_tools": True}
+        "POST", "/chat/stream", json={"question": question, "use_tools": True, **body}
     ) as response:
         assert response.status_code == 200
         return [json.loads(line) for line in response.iter_lines() if line]

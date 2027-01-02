@@ -204,8 +204,6 @@ async function renderSkillsDashboard() {
   );
   workers.append(workersHead, workersHint, masterRow, jobsHint, workersRow);
   workers.open = false;
-  container.appendChild(workers);
-
   // --- the skills themselves --------------------------------------------------
   //: The search box is markup now, in this sub-tab's dock, because a Library
   //: sub-tab's search belongs in its head row beside the title like the other
@@ -228,7 +226,14 @@ async function renderSkillsDashboard() {
   // Appended *outside* the grid: the previous version put its empty state
   // inside a grid whose cards went somewhere else entirely, so an empty
   // library rendered as a blank page.
-  container.append(grid, empty);
+  //: That no model is connected is said once, above the list (DESIGN.md), not on each card.
+  const offline = document.createElement("div");
+  offline.id = "skills-offline";
+  offline.className = "ai-offline-note notice hidden";
+  offline.dataset.offlineLine = "Needs a model: most skills here.";
+  //: The workers are set once and left, so they follow the skills.
+  container.append(offline, grid, empty, workers);
+  renderAiOfflineNotice(offline, offline.dataset.offlineLine);
 
   skillCardsCache = skills.map((skill) => ({ skill, lastRun: lastRuns.get(skill.name) }));
   renderSkillCards(search ? search.value : "");
@@ -291,6 +296,8 @@ async function renderSkillLogs() {
     clear.disabled = !skillLogs.length;
     clear.title = skillLogs.length ? "Clear this log" : "Nothing to clear yet";
   }
+
+  $("skills-sidebar")?.restFolded?.(!skillLogs.length);
 
   if (!skillLogs.length) {
     logList.innerHTML =
@@ -555,24 +562,19 @@ onDomReady(() => onSurface("library", () => {
 async function importLibraryDocuments(files, asFile) {
   const made = [];
   for (const file of files) {
-    const form = new FormData();
-    form.append("file", file);
     try {
-      //: A Word file is read here by Mammoth (documents-word.js, Brief 42),
-      //: which keeps its headings, lists and tables; the server's extraction
-      //: keeps only the words. One with tracked changes goes to the server,
-      //: whose reader keeps them as suggestions (`docWordHasRevisions`). The converter
-      //: it hands the words to is documents.js's, so the library bundle comes first.
-      const word = /\.docx$/i.test(file.name) && (await ensureModule("library")) && (await lazyScript("/js/documents-word.js")) && !(await docWordHasRevisions(file))
+      //: A Word file is read here by Mammoth (documents-word.js, Brief 42), which keeps its headings, lists and tables;
+      //: the server's extraction keeps only the words. One with tracked changes goes to the server, whose reader keeps
+      //: them as suggestions, with its fields already lines (`upload`). The converter Mammoth's page is handed to is
+      //: documents.js's, so the library bundle comes first.
+      const word = /\.docx$/i.test(file.name) && (await ensureModule("library")) && (await lazyScript("/js/documents-word.js"))
         ? await docWordImport(file)
         : null;
-      const document_ = word
-        ? await apiJson("/documents", { method: "POST", body: JSON.stringify({ title: word.title, content: word.content, file_type: "md" }) })
-        : await apiJson("/documents/import", {
-          method: "POST",
-          headers: authHeaders(),
-          body: form,
-        });
+      const form = new FormData();
+      form.append("file", word?.upload || file);
+      const document_ = word && !word.upload
+        ? await toast.importFile("/documents", { method: "POST", body: JSON.stringify({ title: word.title, content: word.content, file_type: "md", imported: true }) })
+        : await toast.importFile("/documents/import", { method: "POST", headers: authHeaders(), body: form });
       made.push(document_);
     } catch (error) {
       //: A server that answered and said no: an unreachable one is not a reason to file it differently.
@@ -584,14 +586,13 @@ async function importLibraryDocuments(files, asFile) {
   offerCreatedDocsUndo(made);
   //: Both lists: dropped on All, the files were added and the list in front did not change (L-general-4607).
   await Promise.all([renderLibraryDocuments(), loadLibrary()]);
-  const cut = made.map(toast.importCut).filter(Boolean);
-  if (cut.length) toast(cut.join(" "), "info");
   // The list is already on screen and redrawn, so "Show them" would be a
   // button that does nothing; only a single import has somewhere to go.
   if (made.length > 1) {
     toast(`Added ${nounCount(made.length, "file")} to your documents.`);
     return;
   }
+  if (made[0].already_here) return; //: the "already here" notice has said it, with its own button
   toastAction(`Added “${made[0].title}” to your documents.`, "Open it", () => {
     switchTab("documents");
     openDocument(made[0].id);
@@ -612,7 +613,7 @@ function seedLibraryDocsAll() {
 //: hidden behind the Library tab.
 async function libraryNewDocument(fileType = null) {
   const named = listFilter.words($("library-docs-search"));
-  await ensureModule("library");
+  if (!(await ensureModule("library"))) return lazyLoadFailed();
   switchTab("documents");
   //: Through `window`: the editors are in by now, and a bare name would ask the
   //: list bundle for a stand-in it does not need (test_library_list_bundle.py).
@@ -654,8 +655,8 @@ function libraryDocsNewMount() {
         await ensureModule("library");
         const template = DOC_TEMPLATES.find((t) => t.id === "daily");
         const day = window.docTemplateFill(template).title;
-        //: A failed look-up must not start a second copy.
-        const found = await apiJson(`/documents?q=${encodeURIComponent(day)}&limit=50`).catch((e) => toast(voiceLine("failed", "look for today's document", e.message), true));
+        //: In quotes, its title and not that day's documents. A failed look-up must not start a second copy.
+        const found = await apiJson(`/documents?q=${encodeURIComponent(`"${day}"`)}&limit=50`).catch((e) => toast(voiceLine("failed", "look for today's document", e.message), true));
         if (!found) return;
         const doc = found.find((d) => (d.title || "").trim() === day);
         switchTab("documents");

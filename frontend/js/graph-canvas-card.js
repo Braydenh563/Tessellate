@@ -50,6 +50,7 @@
     card.facts.push(["Links", links ? String(links) : "None"]);
     card.facts.push(["Views", node.access_count ? String(node.access_count) : "Not opened yet"]);
     if (node.words) card.facts.push(["Words", String(node.words)]);
+    if (entry?.holds) card.facts.push(["Holds", entry.holds]);
     for (const [key, values] of Object.entries((entry && entry.properties) || {}).slice(0, 5)) {
       const shown = (values || []).filter(Boolean).map(wikiLinks.name);
       if (shown.length) card.props.push([key, shown.join(", ")]);
@@ -117,7 +118,7 @@
     //: One frame when the grace runs out, so a pointer that stopped on the
     //: crossed note gets that note's card.
     clearTimeout(s._holdTimer);
-    s._holdTimer = setTimeout(() => gcRequestDraw(s, true), GC_CARD_GRACE_MS - (now - s._ptrAt) + 1);
+    s._holdTimer = setTimeout(() => gcRequestDraw.own(s), GC_CARD_GRACE_MS - (now - s._ptrAt) + 1);
     return true;
   }
 
@@ -245,7 +246,7 @@
     }
     const left = GC_CARD_REST_MS - (now - s._restAt);
     if (left <= 0) return true;
-    if (!s._restTimer) s._restTimer = setTimeout(() => { s._restTimer = null; gcRequestDraw(s, true); }, left + 1);
+    if (!s._restTimer) s._restTimer = setTimeout(() => { s._restTimer = null; gcRequestDraw.own(s); }, left + 1);
     return false;
   }
 
@@ -326,12 +327,12 @@
       s._cardFoot = key?.height && key.top - top > s.dims.h / 2 ? key.top - top : s.dims.h;
       s._cardSeenAt = now;
     }
-    return { floor: Math.max(gap, s._cardSeen + gap), foot: s._cardFoot };
+    return { floor: Math.max(gap, s._cardSeen + gap), foot: s._cardFoot, names: s.tree?.matrix?.head };
   }
 
   //: No card while the map is being moved, nor beside a note's own right-click menu: its rows are what is being read.
   function gcCardWaits(s) {
-    return Boolean(s.dragNode || s.panning || s.intro) || Boolean(s.noteMenu?.isConnected && !s.noteMenu.classList.contains("hidden"));
+    return Boolean(s.tree?.pairing?.()) || Boolean(s.dragNode || s.panning || s.intro) || Boolean(s.noteMenu?.isConnected && !s.noteMenu.classList.contains("hidden"));
   }
 
   //: The boxes a hover lights, on the canvas: each neighbour's dot with the name under it.
@@ -350,13 +351,15 @@
   //: note's neighbours, whose names the same hover had just drawn). Right of the dot first, as ever, then the other
   //: sides and the corners; one that would leave the canvas is pushed back inside and judged there. `side` keeps the
   //: place it has while the same note is shown, so a zoom does not make it hop.
-  function gcCardPlace({ sx, sy, r, w, h, gap, floor, foot, dims }, side, boxes, card = {}) {
+  function gcCardPlace({ sx, sy, r, w, h, gap, floor, foot, dims, names = null }, side, boxes, card = {}) {
     const right = sx + r + gap, left = sx - r - gap - w, under = sy + r + gap, over = sy - r - gap - h;
     const spots = {
       right: [right, sy - h / 2], left: [left, sy - h / 2], under: [sx - w / 2, under], over: [sx - w / 2, over],
       rightUnder: [right, sy - r], leftUnder: [left, sy - r], rightOver: [right, sy + r - h], leftOver: [left, sy + r - h],
     };
-    const inside = ([x, y]) => ({ left: Math.max(gap, Math.min(x, dims.w - w - gap)), top: Math.max(floor, Math.min(y, foot - h - gap)) });
+    //: A Matrix's card stands in the grid, never over the names down its side and along its top (`names`), while there is room.
+    const least = names ? { left: Math.max(gap, Math.min(names.L + gap, dims.w - w - gap)), top: Math.max(floor, Math.min(names.T + gap, foot - h - gap)) } : { left: gap, top: floor };
+    const inside = ([x, y]) => ({ left: Math.max(least.left, Math.min(x, dims.w - w - gap)), top: Math.max(least.top, Math.min(y, foot - h - gap)) });
     const hides = (at, box) => at.left < box.right && at.left + w > box.left && at.top < box.bottom && at.top + h > box.top;
     const own = { left: sx - r, right: sx + r, top: sy - r, bottom: sy + r };
     if (side && !hides(inside(spots[side]), own)) return inside(spots[side]);
@@ -371,13 +374,22 @@
     return best.at;
   }
 
+  //: A closed note gives the arrow keys its place on the map (`graphKeyboardId`); its card is for a hand on the keys, so a
+  //: press hides it until a key goes down. On a phone it lay over the next note, and every third tap hit it instead.
+  let pressed = false;
+  //: Escape closes what a press opened: it is no hand on the arrow keys.
+  const hand = (event) => { pressed = event.type === "pointerdown" || (pressed && event.key === "Escape"); };
+  const byKeys = (id) => (pressed ? null : id);
+  for (const kind of ["pointerdown", "keydown"]) document.addEventListener(kind, hand, true);
+
   //: Once a frame (`gcDraw`): which note the card is about, the pointer's or
   //: else the keyboard's, and where it stands, beside the dot and inside the
   //: map. Hidden while a drag or a pan moves the map, while the note's popup
   //: is open, and on a pane (which keeps the native tooltip).
   function gcHoverCardFrame(s) {
     if (s.size !== "full") return;
-    let id = s.hoveredId != null ? s.hoveredId : gcKeyboardId(s);
+    const keyed = byKeys(gcKeyboardId(s));
+    let id = s.hoveredId != null ? s.hoveredId : keyed;
     const shown = s._hoverCard && !s._hoverCard.hidden && s._hoverCard._for != null ? s._hoverCard : null;
     //: Off its note, the shown card stays while `gcCardHold` says so, and over
     //: empty map a moment after, to be reached.
@@ -389,10 +401,10 @@
       if (shown._lingerAt == null) shown._lingerAt = now;
       if (now - shown._lingerAt < GC_CARD_LINGER_MS) {
         id = shown._for;
-        if (!s._lingerTimer) s._lingerTimer = setTimeout(() => { s._lingerTimer = null; gcRequestDraw(s, true); }, GC_CARD_LINGER_MS + 1);
+        if (!s._lingerTimer) s._lingerTimer = setTimeout(() => { s._lingerTimer = null; gcRequestDraw.own(s); }, GC_CARD_LINGER_MS + 1);
       }
     }
-    if (shown && (id !== shown._for || s.hoveredId != null || gcKeyboardId(s) != null)) shown._lingerAt = null;
+    if (shown && (id !== shown._for || s.hoveredId != null || keyed != null)) shown._lingerAt = null;
     //: A closed card stays closed until another note is pointed at: empty map between does not
     //: bring it back (L-graph-132, owner 2026-12-20).
     if (s._cardOff != null && id != null && s._cardOff !== id) s._cardOff = null;
@@ -447,8 +459,8 @@
     const w = card._w || 0;
     const h = card._h || 0;
     const gap = 12;
-    const { floor, foot } = gcCardRoom(s, now, gap);
-    const { left, top } = gcCardPlace({ sx, sy, r, w, h, gap, floor, foot, dims: s.dims }, fill || card._w !== card._placedW ? null : card._side, () => gcLitBoxes(s, node, t), card);
+    const room = gcCardRoom(s, now, gap);
+    const { left, top } = gcCardPlace({ sx, sy, r, w, h, gap, ...room, dims: s.dims }, fill || card._w !== card._placedW ? null : card._side, () => gcLitBoxes(s, node, t), card);
     card._placedW = w;
     card._ax = left;
     card._ay = top;
@@ -484,7 +496,7 @@
     }
     return (
       `${node.preview}\n[${node.category}] · ${nounCount(links, "connection")}` +
-      `${node.access_count ? ` · used ${node.access_count}×` : ""}` +
+      `${node.access_count ? ` · ${nounCount(node.access_count, "view")}` : ""}` +
       gcTooltipMatches(node, s)
     );
   }

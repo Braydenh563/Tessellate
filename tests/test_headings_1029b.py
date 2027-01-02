@@ -29,7 +29,7 @@ def test_the_chat_title_is_a_heading_with_a_real_button_inside() -> None:
     """A focusable `<h2>` was heard as a heading only, with nothing saying it renames (audit 1222): the heading holds a
     button, which brings Enter and Space with it."""
     page = (ROOT / "frontend" / "surfaces" / "chat.html").read_text(encoding="utf-8")
-    tag = re.search(r'<h2 class="chat-title-line"><button type="button" id="chat-title"[^>]*>', page).group(0)
+    tag = re.search(r'<h2 class="chat-title-line"[^>]*><button type="button" id="chat-title"[^>]*>', page).group(0)
     assert "role=" not in tag and "Click to rename" in tag
     wiring = (ROOT / "frontend" / "js" / "wiring.js").read_text(encoding="utf-8")
     assert '$("chat-title").addEventListener("click", renameCurrentConversation)' in wiring

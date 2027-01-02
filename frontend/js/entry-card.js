@@ -8,12 +8,21 @@
   // embedded note wait the same way, and the bundles that carry answer-kit.js list
   // it first (`clickableResult` draws a card).
 
+  //: Measure a card again after its text or its fold changed: a ResizeObserver only speaks on a change of size.
+  function noteClampRefit(content) {
+    noteClampFit.unobserve(content);
+    noteClampFit.observe(content);
+  }
+
   //: **One listener per kind on the host, not one per control per row** (L-general-507, 509: a row carried 15 and
   //: a search repaint added 865). Controls file their handlers here; the host runs them from the target outwards,
   //: stopping where one stops the event, as the browser did. A tag chip's hold rides one `wireLongPress` per host.
   const rowHandlers = new WeakMap(), rowHosts = new WeakSet();
   const ROW_EVENTS = ["click", "keydown", "change", "dragstart", "contextmenu", "remove-inline-image"];
   const rowOn = (el, type, fn) => { const kinds = rowHandlers.get(el) || {}; rowHandlers.set(el, kinds); (kinds[type] ||= []).push(fn); };
+  //: A note's colour: a swatch key, or one of the person's own as the shade of it that shows in this mode.
+  const noteSwatch = (colour) => CATEGORY_PALETTE[colour] || (hexRgb.six(colour) && readableTone.both(colour));
+
   function rowRun(event, host, type = event.type, ...rest) {
     for (let el = event.target; el; el = el === host ? null : el.parentNode) {
       for (const fn of rowHandlers.get(el)?.[type] || []) fn(event, ...rest);
@@ -71,9 +80,15 @@
 
   const MEETING_EMPTY_ITEM = /^[ \t]*(?:(?:[-*+]|\d{1,3}[.)])[ \t]*)?(?:\[[ xX]\][ \t]*)?$/;
 
+  //: The first point without its time, and how many more.
+  function meetingAgendaGlance([first, ...more]) {
+    return first.replace(/\s*\((?:\d+ min|done|took \d+)(?:, (?:done|took \d+))*\)$/, "") + (more.length ? ` (+${more.length})` : "");
+  }
+
+  const meetingByTypeOrTag = (entry) => entry?.tags?.includes("meeting") || (entry?.properties?.type || []).some((value) => String(value).toLowerCase() === "meeting");
+
   function meetingGlance(entry) {
-    const types = (entry?.properties?.type || []).map((value) => String(value).toLowerCase());
-    if (!types.includes("meeting")) return null;
+    if (!meetingByTypeOrTag(entry)) return null;
     const sections = { agenda: [], decisions: [], actions: [] };
     let current = "";
     for (const line of stripFrontmatter(entry.content || "").split("\n")) {
@@ -92,7 +107,8 @@
     const day = when ? new Date(when.replace(" ", "T")) : null;
     if (when) {
       const said = day && !Number.isNaN(day.getTime())
-        ? day.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }) + (/\d:\d/.test(when) ? `, ${day.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", ...clockOptions() })}` : "")
+        ? clockOptions.day(day, { weekday: "short", day: "numeric", month: "short" })
+          + (/\d:\d/.test(when) ? `, ${day.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", ...clockOptions() })}` : "")
         : when;
       rows.push({ label: "When", text: said });
     }
@@ -103,10 +119,11 @@
     if (who.length && whenRow) rows[0].text = [`${rows[0].text} · with `, ...withWho];
     else if (who.length) rows.push({ label: "With", text: withWho });
     const framed = rows.length;
-    if (sections.agenda.length) rows.push({ label: "Agenda", text: plain(sections.agenda[0]) + (sections.agenda.length > 1 ? ` (+${sections.agenda.length - 1})` : "") });
+    if (sections.agenda.length) rows.push({ label: "Agenda", text: meetingAgendaGlance(sections.agenda.map(plain)) });
     if (sections.decisions.length) rows.push({ label: "Decisions", text: `${sections.decisions.length}: ${plain(sections.decisions[0])}` });
-    const open = sections.actions.filter((line) => /^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+\[ \]/.test(line));
-    const done = sections.actions.filter((line) => /\[[xX]\]/.test(line)).length;
+    const marks = sections.actions.map((line) => mdList.task(line)?.[1]);
+    const open = sections.actions.filter((_line, at) => marks[at] === " ");
+    const done = marks.filter((mark) => mark === "x" || mark === "X").length;
     if (open.length) rows.push({ label: "Open actions", text: `${open.length}: ${plain(open[0])}` });
     else if (done) rows.push({ label: "Actions", text: `all ${done} done` });
     return rows.length > framed ? rows : [...rows, { label: "", text: "Nothing written yet." }];
@@ -156,11 +173,9 @@
     }
 
     if (inlineAction.kind === "remind") {
-      const shown = stripFrontmatter(entry.content).trim();
-      const preview = shown.length > 40 ? shown.slice(0, 39) + "…" : shown;
       const textInput = document.createElement("input");
       textInput.type = "text";
-      textInput.value = `Follow up: ${preview}`;
+      textInput.value = noteNamePlain.followUp(entry);
       const dueInput = document.createElement("input");
       dueInput.type = "datetime-local";
       dueInput.value = defaultDueValue();
@@ -262,22 +277,7 @@
     const mentioned = [];
     for (const when of entry.dates || []) {
       const day = new Date(`${when.at}T00:00:00`);
-      const dayLabel = day.toLocaleDateString(undefined, { day: "numeric", month: "short" });
-      //: UX-02: a clock said with the day, shown as written.
-      const clock = when.precision === "minute" && /^\d{2}:\d{2}$/.test(when.time || "")
-        ? new Date(`${when.at}T${when.time}:00`).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() })
-        : "";
-      //: A month or a year is shown as that, not as a day in it (audit 1031 N8:
-      //: "month of Nov 30" read as a date).
-      const label = clock
-        ? `${dayLabel}, ${clock}`
-        : when.precision === "month"
-          ? day.toLocaleDateString(undefined, { month: "short" })
-          : when.precision === "year"
-            ? String(day.getFullYear())
-            : when.precision === "week"
-              ? `week of ${dayLabel}`
-              : dayLabel;
+      const label = clockOptions.named(when);
       //: The date alone, the phrase on hover (owner, with a screenshot of
       //: "Tonight → 21 Sept on Friday → 25 Sept" in one meta line: "clean up
       //: the notes metadata and badges a bit more"). What a reader scans for is
@@ -324,7 +324,7 @@
     }
     if (entry.pinned) addState(chip("ph:star favourite", "favourite")).title = "A favourite";
     //: **A meeting says so, and the chip is its way in** (INBOX 644): the
-    //: meeting sheet, with its action items as reminders, its decisions,
+    //: meeting page, with its action items as reminders, its decisions,
     //: Summarise and Record. The draft chip's shape: a fact you press.
     if (options.actions && !entry.is_board && noteIsMeeting(entry)) {
       const meetingChip = chip("ph:users-three meeting", "meeting", (event) => {
@@ -333,6 +333,14 @@
       });
       meetingChip.title = "Open the meeting";
       addState(meetingChip);
+    } else if (options.actions && !entry.is_board && noteIsMeeting.steps(entry, false) > 2) {
+      //: A recipe or a how-to: its chip opens it one step at a time (follow-along.js).
+      const stepsChip = chip(`ph:list-numbers ${noteIsMeeting.steps(entry, false)} steps`, "steps", (event) => {
+        event.stopPropagation();
+        ensureModule.follow("note", entry.id);
+      });
+      stepsChip.title = "Follow along, one step at a time";
+      addState(stepsChip);
     }
     // A draft (the selection popup's "Save as draft note", the Writing Room's
     // "Save as note"): the Drafts filter finds them, and **the chip publishes**,
@@ -343,7 +351,7 @@
         publishDraft(entry);
       });
       draftChip.title =
-        "A draft: click to publish it";
+        "A draft: press to publish it";
       addState(draftChip);
     }
   }
@@ -371,6 +379,34 @@
     if (categoryChip.hasAttribute("aria-label")) categoryChip.setAttribute("aria-label", "Needs a category: move or manage");
   }
 
+  //: What the list item is called: without it, a focused card is named by every word on it.
+  function rowName(entry) {
+    const first = stripFrontmatter(entry.content || "").split("\n").find((line) => line.trim()) || "";
+    return entry.title ? stripMarkdownPreview(entry.title) : noteLabel({ content: first.trim() }, 80);
+  }
+
+  //: A note's words as its card draws them, sketches, pictures and embeds among them. `files` are what it has attached.
+  function noteCardText(host, text, files, terms = []) {
+    renderNoteInline.files = files;
+    //: Heading hashes are source, not words (dogfood item 18). Run on the
+    //: prose only, not the whole note: a code fence keeps its own `#` and `-`.
+    renderNoteText(host, text, terms, (prose) => footnoteMarks(prose).replace(/^#{1,6}[ \t]+/gm, "").replace(/^( *)-(?= \w)/gm, "$1•"));
+    renderNoteInline.files = null;
+  }
+
+  //: Everything a note holds, drawn in `host` under a `title` said already, for a preview outside the list: false when
+  //: it holds nothing else (L-ui-modernisation-8504: a preview of its own said "Only a title" of a note with a sketch).
+  function noteCardBody(host, entry, title) {
+    const lines = stripFrontmatter(entry.content).trimStart().split("\n");
+    if (plainText(lines[0]) === title) lines.shift();
+    const text = lines.join("\n").trim();
+    host.classList.add("entry-content");
+    noteCardText(host, text, entry.attachments);
+    const files = entry.attachments?.length > 0;
+    if (files) host.append(renderAttachmentCards(entry, false));
+    return Boolean(text || files);
+  }
+
   function entryItem(entry, options = {}) {
     if (entryItem.live?.dataset.id == entry.id) {
       if (appState.get("note") !== entry.id) entryItem.live = null;
@@ -386,9 +422,10 @@
     // The phone's swipe underlays read their words from the row (`initRowSwipe`,
     // 10-responsive.css): what a swipe right and a swipe left will do to it.
     if (entry.pinned) li.classList.add("is-favourite-row");
-    if (CATEGORY_PALETTE[entry.colour]) {
+    const swatch = noteSwatch(entry.colour);
+    if (swatch) {
       li.dataset.colour = entry.colour;
-      li.style.setProperty("--swatch", CATEGORY_PALETTE[entry.colour]);
+      li.style.setProperty("--swatch", swatch);
     }
     if (!entry.is_board && !entry.is_draft && options.actions) {
       li.dataset.swipeRight = entry.pinned ? "Unfavourite" : "Favourite";
@@ -406,6 +443,7 @@
       //: (188px, then 15, then 277, with note-edit-panels.js held 3s). The
       //: real function draws at once and answers nothing, so only the
       //: stand-in's promise puts placeholders up.
+      li.anew = !entryItem.live; //: built again on purpose (a kept draft), not because the list was drawn meanwhile
       entryItem.live = li;
       const drawn = renderEditForm(li, entry);
       if (drawn instanceof Promise) {
@@ -415,6 +453,7 @@
       return li;
     }
 
+    li.setAttribute("aria-label", rowName(entry));
     // The row's own open/close control. Rendered always and only *shown* in
     // rows view (CSS), since the view can change without a re-render. A direct
     // child of `<li>`, pinned to the card's top-left (`.row-expand`,
@@ -519,7 +558,7 @@
     //: (the `---` block in its text, which the body below leaves out).
     //: A meeting's When line says its date and people, and its chip says the type.
     const glance = meetingGlance(entry);
-    const props = Object.entries(entry.properties || {}).filter(([key]) => !(glance && /^(type|date|attendees)$/.test(key)));
+    const props = Object.entries(entry.properties || {}).filter(([key]) => !(glance && /^(type|date|attendees|finished)$/.test(key)));
     if (props.length) {
       const table = Object.assign(document.createElement("dl"), { className: "note-props" });
       //: Each value finds its notes (`prop:key=value` in the filter box).
@@ -557,14 +596,7 @@
     //: `body` is set again when a clipped row's card is filled with the whole note (INBOX 1525).
     const bodyOf = (note) => (note.title ? bodyWithoutTitleLine(note.content) : stripFrontmatter(note.content));
     let body = bodyOf(entry); const foldBlankLines = (text) => text.replace(/\n[ \t\r]*(?:\n[ \t\r]*)+/g, "\n");
-    const fillContent = () => { renderNoteInline.files = entry.attachments; renderNoteText(
-      content,
-      content.classList.contains("entry-clamped") ? foldBlankLines(body) : body,
-      searchHighlightTerms(entry.id),
-      //: Heading hashes are source, not words (dogfood item 18). Run on the
-      //: prose only, not the whole note: a code fence keeps its own `#` and `-`.
-      (prose) => footnoteMarks(prose).replace(/^#{1,6}[ \t]+/gm, "").replace(/^( *)-(?= \w)/gm, "$1•")
-    ); renderNoteInline.files = null; noteRowGlance(content, li, entry); };
+    const fillContent = () => { noteCardText(content, content.classList.contains("entry-clamped") ? foldBlankLines(body) : body, entry.attachments, searchHighlightTerms(entry.id)); noteRowGlance(content, li, entry); };
     fillContent();
     //: **A card drawn open fills itself with the whole note** (INBOX 1525 review). A clipped row's card read the rest only
     //: on a "Show more" press, so an opened-out card, row or phone note page drawn again showed 300 characters with no
@@ -1092,6 +1124,9 @@
     li.appendChild(meta);
     noteMetaFit.observe(meta);
 
+    //: What a later note changed here, or this one in an earlier (moved-lines.js), under the words it is about.
+    movedLines.card(meta, entry, options);
+
     searchLines(li, entry, options, meta);
     //: **A row is handed back for the next query** (L-general-509): what a query draws in it is drawn again.
     li.repaint = () => {
@@ -1110,7 +1145,7 @@
 
     // Inline add-context / continue-thought forms (Wave B).
     if (options.actions && inlineAction && inlineAction.id === entry.id) {
-      li.appendChild(renderInlineAction(entry));
+      li.classList.toggle("is-writing", Boolean(li.appendChild(renderInlineAction(entry)).querySelector("textarea")));
     }
 
     const drawLinks = () => {
@@ -1144,7 +1179,7 @@
         // every other chip stayed reachable (Web Interface Guidelines pass).
         const goToLinkedNote = (e) => {
           if (e.target.classList.contains("unlink")) return;
-          flashEntry(link.entry_id);
+          flashEntry(link.entry_id, { from: entry.id });
         };
         const linkChip = chip("", "link", goToLinkedNote);
         // **Which way the link points.** Every link used to draw the same
@@ -1309,7 +1344,7 @@
   //: which needs the model, so it is disabled with the reason when it is off.
   //: A link's ⋯ is a stub until pressed (`kebabMenu(null)`, as the model cards): built, it was 12 listeners a link.
   function linkKebab(items, named) {
-    const stub = kebabMenu(null, named, { vertical: true });
+    const stub = kebabMenu(null, named);
     stub.rowMenu = { items, ariaLabel: named };
     //: Filled in place once (`kebabMenu.fill`), so the opener keeps its node and focus.
     let built = 0;
@@ -1389,6 +1424,8 @@
     const row = document.createElement("div");
     row.className = "att-cards";
     const images = entry.attachments.filter((a) => a.is_image);
+    //: A picture the words already show keeps its row, for what can be done with it, without a second copy of itself.
+    const shownAbove = new Set(Array.from((entry.content || "").matchAll(/!\[\[([^\]|#]+)/g), (m) => m[1].split("/").pop().trim().toLowerCase()));
     for (const attachment of entry.attachments) {
       row.append(attachmentCard({
         name: attachment.filename,
@@ -1398,6 +1435,7 @@
         attachment,
         onChange: editable ? () => refreshEntries([entry.id]) : null,
         thumb: attachment.is_image ? () => attachmentObjectUrl(attachment) : null,
+        shownAbove: shownAbove.has(attachment.filename.toLowerCase()),
         gallery: attachment.is_image
           ? () => ({
             items: images.map((a) => ({ filename: a.filename, about: `/files/${a.id}`, getUrl: () => attachmentObjectUrl(a) })),
@@ -1522,5 +1560,6 @@
   }
   entryItem.dropRepeatedTitle = dropRepeatedTitle;
 
-  Object.assign(window, { entryItem });
+  entryItem.heldMark = heldCategoryMark;
+  Object.assign(window, { entryItem, noteCardBody });
 })();

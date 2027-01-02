@@ -24,6 +24,16 @@
      "source": "https://github.com/vacanza/holidays"
     },
     {
+     "name": "python-dateutil",
+     "licence": "Apache-2.0 or BSD-3-Clause",
+     "source": "https://github.com/dateutil/dateutil"
+    },
+    {
+     "name": "Unicode CLDR windowsZones",
+     "licence": "Unicode License v3",
+     "source": "https://github.com/unicode-org/cldr"
+    },
+    {
      "name": "inflect",
      "licence": "MIT",
      "source": "https://github.com/jaraco/inflect"
@@ -104,6 +114,11 @@
      "source": "https://github.com/antijingoist/opendyslexic"
     },
     {
+     "name": "Patrick Hand",
+     "licence": "SIL OFL 1.1",
+     "source": "https://fonts.google.com/specimen/Patrick+Hand"
+    },
+    {
      "name": "Emoji data",
      "licence": "MIT",
      "source": "https://github.com/milesj/emojibase"
@@ -129,6 +144,11 @@
      "source": "https://github.com/steveruizok/perfect-freehand"
     },
     {
+     "name": "noble-ciphers",
+     "licence": "MIT",
+     "source": "https://github.com/paulmillr/noble-ciphers"
+    },
+    {
      "name": "Mammoth",
      "licence": "BSD-2-Clause",
      "source": "https://github.com/mwilliamson/mammoth.js"
@@ -139,6 +159,11 @@
      "source": "https://github.com/dolanmiu/docx"
     },
     {
+     "name": "citeproc-js",
+     "licence": "AGPL-3.0 or later",
+     "source": "https://github.com/juris-m/citeproc-js, https://github.com/citation-style-language/locales"
+    },
+    {
      "name": "Spelling second opinion",
      "licence": "nspell MIT, dictionaries and lists SCOWL",
      "source": "https://github.com/wooorm/nspell"
@@ -147,6 +172,11 @@
      "name": "English word list",
      "licence": "the English Speller Database licence",
      "source": "https://wordlist.aspell.net"
+    },
+    {
+     "name": "Natural Earth",
+     "licence": "public domain",
+     "source": "https://www.naturalearthdata.com"
     },
     {
      "name": "Python standard library table",

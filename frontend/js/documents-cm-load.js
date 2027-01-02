@@ -288,6 +288,7 @@
   //: underline, a search match) can be added tomorrow without taking a column.
   function docTableGridRules() {
     const rules = {};
+    const lastMin = "calc(var(--doc-table-col-min) + 1.75rem)";
     for (let n = 1; n <= DOC_TABLE_GRID_MAX; n += 1) {
       rules[`.cm-md-cols-${n}`] = {
         //: **A column has a floor** (audit 1102 DX2): a zero minimum let 14
@@ -298,8 +299,10 @@
         //: Read view does, every row the same width. The floor is a fixed
         //: minimum, not `auto`, so a long unbroken word still wraps inside its
         //: track instead of widening the table.
-        gridTemplateColumns: `repeat(${n}, minmax(var(--doc-table-col-min), 1fr))`,
-        minWidth: `calc(${n} * var(--doc-table-col-min))`,
+        //: The last cell pads for the row's menu (`.cm-md-td-last`), so its floor
+        //: is that much higher: at 390 the third header read "Colum/n".
+        gridTemplateColumns: `${n > 1 ? `repeat(${n - 1}, minmax(var(--doc-table-col-min), 1fr)) ` : ""}minmax(${lastMin}, 1fr)`,
+        minWidth: `calc(${n} * var(--doc-table-col-min) + 1.75rem)`,
         //: **An implicit row gets no height** (the owner, twice: "when I click
         //: on a header row in a table on the live view, another row appears
         //: below it until I click off"). Measured with the caret in the header
@@ -345,14 +348,15 @@
   //: it cannot move the text. The marker of level `k` sits at `k * 1.6em` (the
   //: hanging indent in the theme), so the guide for level `j` is at that plus
   //: 0.3em, under the bullet's middle.
-  function docListGuides(depth) {
+  function docListGuides(depth, fromRight = false) {
     const tone = "color-mix(in srgb, var(--muted) 35%, transparent)";
     const ink = `linear-gradient(${tone}, ${tone})`;
     const layers = [];
     const places = [];
     for (let j = 0; j < depth; j += 1) {
       layers.push(ink);
-      places.push(`${(j * 1.6 + 0.3).toFixed(2)}em 0`);
+      const step = `${(j * 1.6 + 0.3).toFixed(2)}em`;
+      places.push(fromRight ? `right ${step} top 0` : `${step} 0`);
     }
     return {
       backgroundImage: layers.join(", "),

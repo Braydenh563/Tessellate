@@ -7,6 +7,8 @@ the point this block used to sit. Data only: no behaviour
 from __future__ import annotations
 
 from tessellate.ai import screensaver_asks
+from tessellate.core.citations import NAMES as CITE_STYLES
+from tessellate.core.listing import listed
 
 from tessellate.ai.help_topics_more_gaps_late import GAPS_LATE_META, GAPS_LATE_TOPICS
 
@@ -30,7 +32,7 @@ GAPS_TOPICS.extend([
         ),
         "body": (
             "Correct what was read by typing in it: the OCR workspace shows picture and text side by side.\n"
-            "## Find your place\n- Point at or caret in a word to see it in the picture, and the other way round.\n"
+            "## Find your place\n- Point at a word, or put the cursor in it, and to see it in the picture, and the other way round.\n"
             "- A dotted underline is a word the reader was unsure of: F8 goes to the next one, Shift+F8 to the one before.\n"
             "- Drag on the picture to read or describe one part.\n"
             "- Type a page number over the text or the picture, or pick one: both go to it.\n"
@@ -80,7 +82,7 @@ GAPS_TOPICS.extend([
             "- On Android, open the phone's own security settings: Encryption and credentials, Install a certificate, CA certificate.\n"
             "## Sign in and networks\n- The first sign-in waits, up to three minutes, until you choose Allow on this computer.\n"
             "- On a network you have not trusted (a cafe, an airport) nothing can reach the notebook until you trust it.\n"
-            "- The wifi icon ({keys:lanPanel}) shows open, closed or off, with the switch, address and networks.\n"
+            "- The Wi-Fi icon ({keys:lanPanel}) shows open, closed or off, with the switch, address and networks.\n"
             "- A phone's hotspot works too, with no restart.\n"
             "## If it cannot connect\n- Both must be on the same Wi-Fi, not a guest one, and the address must start with https.\n"
             "- This computer's firewall must let the app in; on Windows, choose Private networks.\n"
@@ -122,9 +124,9 @@ GAPS_TOPICS.extend([
         "keywords": ("encrypted", "encryption", "is my data encrypted", "encrypt my notes", "is it secure", "secure",
                      "who can read my notes"),
         "body": (
-            "Private notes are encrypted at rest with a key made from your unlock password; without it their words cannot be read from the data folder.\n"
-            "## What is sealed\n- Tags of private notes are sealed too: Their tags are sealed the same way, out of the tag list.\n"
-            "- A backup holds them only as ciphertext; copies made before this stay as they were.\n"
+            "Private notes are encrypted with a key made from your unlock password; without it their words cannot be read from the data folder.\n"
+            "## What is sealed\n- Their tags are sealed the same way, out of the tag list.\n"
+            "- A backup holds them only encrypted; copies made before this stay as they were.\n"
             "- Other notes are stored as they are written, in the data folder on your computer, so your disk's own encryption is what keeps them.\n"
             "- There is no switch that encrypts every note: Make private encrypts one.\n"
             "## Backups and keys\n- A full backup can be sealed with a password (Settings, Import & export).\n"
@@ -138,7 +140,7 @@ GAPS_TOPICS.extend([
                      "start over", "delete all my notes"),
         "body": (
             "Empty the notebook, or see where deleted things go first.\n"
-            "## Delete everything\n- Everything else is in the data folder (Settings, About shows where).\n"
+            "## Delete everything\n- Your notebook is in the data folder (Settings, About shows where).\n"
             "- To empty the notebook, press Delete everything in Settings, Import & export.\n"
             "- It asks your password and DELETE, saves a copy first, and keeps password and settings.\n"
             "## The bin\n- Single things wait in the bin, where Restore brings one back. Undo works right after.\n"
@@ -160,9 +162,9 @@ GAPS_TOPICS.extend([
                      "download a note", "download this note", "download .md", "download as word", "note as word", "save a note as markdown"),
         "body": (
             "Share a note as a file, by its address, or by opening the notebook on another device. Nothing goes through a server.\n"
-            "## Send or show it\n- The note's menu, Download .md, saves a Markdown file, and Download as Word saves a .docx. Print or save as PDF opens the print dialog.\n## Several at once\n- Select, tick them, then the bar's ... menu joins them into one, prints them, saves one Word file, or makes them private.\n- One category, tag or search: the menu beside a category or tag has Download .md and Print; the Notes ... menu does the same for what is listed.\n"
+            "## Send or show it\n- The note's menu, Download .md, saves a Markdown file, and Download as Word saves a .docx. Print or save as PDF opens the print dialog.\n## Several at once\n- Press Select, tick notes, then the bar's ... menu joins them into one, prints them, saves one Word file, or makes them private.\n- One category, tag or search: the menu beside a category or tag has Download .md and Print; the Notes ... menu does the same for what is listed.\n"
             "- A chat answer has both in its actions.\n"
-            "- Or copy its address (every view has one) for someone opening this notebook with you.\n"
+            "- Or copy its address for someone opening this notebook with you.\n"
             "- Or let them open the notebook over your network (Settings, Account & security, Other devices)."
         ),
         "badge": {"label": "Import & export", "section": "data"},
@@ -176,16 +178,17 @@ GAPS_TOPICS.append({
                  "trust a network", "trust this network", "stop trusting", "forget a network",
                  "turn off other devices", "other devices off", "lan off"),
     "body": (
-        "The wifi icon in the status bar says whether other devices on your network can open the app.\n"
+        "Other devices, in the status bar's ⋯, says whether devices on your network can open the app.\n"
         "## The icon\n- Green is open, amber closed on this network (one you have not trusted, or none), plain off.\n"
+        "- It stands beside the ⋯ while a device is using the app or asking to, or something is wrong.\n"
         "- It shows on this computer only.\n"
         "## The panel\n- Press it, or {keys:lanPanel}, for the switch, the address to type and Trust this network.\n"
         "- Two lists show one row per network, by Wi-Fi name where readable, with its address range.\n"
         "- Trusted networks have Stop trusting and Forget.\n"
         "- Untrusted networks, seen but kept closed, have Trust (asks your password) and Forget.\n"
         "## The switch\n- Off closes the port and signs other devices out, with no restart.\n"
-        "- Dropping wifi or joining an untrusted network closes the port by itself.\n"
-        "- Left on and unused for 14 days, it turns itself off and says so in the bell.\n"
+        "- Losing Wi-Fi or joining an untrusted network closes the port by itself.\n"
+        "- Left on and unused for {limit:lan_unused_days} days, it turns itself off and says so in the bell.\n"
         "- Each time a phone opens the app, the privacy receipt lists it as a connection coming in, with its address only.\n"
         "- A phone can never turn it on, trust a network or loosen a setting: those say Not available on this device.\n"
         "- A device outside your own network is never let in.\n"
@@ -198,7 +201,7 @@ GAPS_META.update({
     "searxng": {"title": "SearXNG", "path": "Settings, Web search, SearXNG"},
     "sign-in": {"title": "Signing in", "path": "Settings, Account & security, Signing in and locking"},
     "address-names": {"title": "A name instead of localhost", "path": "Settings, Account & security, Address names"},
-    "lan-networks": {"title": "Other devices and networks", "path": "The wifi icon in the status bar, or Settings, Account & security, Other devices"},
+    "lan-networks": {"title": "Other devices and networks", "path": "The status bar's ⋯, Other devices, or Settings, Account & security, Other devices"},
     "phone": {"title": "On your phone", "path": "Settings, Account & security, Other devices"},
     "two-computers": {"title": "Two computers", "path": "Settings, Import & export", "target": "sync-group"},
     "settings-reset": {"title": "Resetting and moving your settings", "path": "Settings, Import & export, Export your data", "target": "settings-file-group"},
@@ -236,15 +239,19 @@ GAPS_META["held-directives"] = {"title": "Talking your way in a conversation", "
 #: `help_topics_more.py`, which is at its size cap).
 GAPS_TOPICS.append({
     "id": "ask-decisions",
-    "keywords": ("my decisions", "decisions with dates", "every time i changed my mind", "how many times did i change", "decisions i reversed", "first decision", "decisions as a table", "decisions from meetings", "last 12 notes", "notes as a table", "sorted by", "group by", "average words"),
+    "keywords": ("my decisions", "decisions with dates", "every time i changed my mind", "how many times did i change", "decisions i reversed", "first decision", "decisions as a table", "decisions from meetings", "last 12 notes", "notes as a table", "sorted by", "group by", "average words",
+                 "any lacking tags", "notes with no tag", "untagged notes", "biggest file", "which category is empty", "how many contacts", "longest recording"),
     "body": (
-        "Ask Chat about your notes, tags, categories, links, goals, documents and decisions like a table.\n"
-        "## What you can ask\n- Any wording works, with or without a model.\n"
-        "- Filter (tagged, in a category, containing a word, over 20 words, about a meaning).\n"
+        "Ask in Chat, Ask or the Statistics page about anything the notebook keeps, like a table: notes, documents, boards, files, recordings, reminders, goals, contacts, bookmarks, chats, links, tags, categories, spaces, note groups, flashcards, entities and revisions.\n"
+        "## What you can ask\n- Any wording works, with or without a model. The answer says what it understood (\"notes with no tag, newest first\").\n"
+        "- What is missing: \"any lacking tags?\", \"contacts with no birthday\", \"which category is empty\".\n"
+        "- One thing's details: \"how big is the lease scan\", \"Lena's phone number\".\n"
+        "- Compare (\"more notes in Work or Garden\") and go on (\"only the ones from June\", \"which is the longest\").\n"
+        "- Filter (tagged, in a category, containing a word, over 20 words, \"before 2026\", \"older than June\", about a meaning).\n"
         "- Sort (by words, oldest first) or pick (the last 12, the 3 longest, skip the first 2).\n"
         "- Count, total or average, group (by month or category) and add linked notes.\n"
         "- Show it as a table with the columns you name.\n"
-        "## Decisions\n- Decisions also answer every change of mind, the reversed ones and those from meetings."
+        "## Decisions\n- Decisions include every change of mind, reversals and those from meetings."
     ),
     "badge": {"label": "Chat", "tab": "chat"},
 })
@@ -263,7 +270,7 @@ GAPS_TOPICS.append({
         "- A list the cards already show comes down to a one-line lead.\n"
         "## Coming back\n- The words are the same with or without a model.\n"
         "- Statistics tiles and layouts return when you reopen the chat; two asks in one message each get theirs.\n"
-        "## Long blocks\n- A long block in an answer from no model is folded to its first sentence and length.\n"
+        "## Long blocks\n- With no model, a long block folds to its first sentence and length.\n"
         "- Press it to read the whole.\n"
         "- A model's own answer is never folded; only its thinking is, under Thinking."
     ),
@@ -304,14 +311,33 @@ GAPS_TOPICS.append({
 })
 GAPS_META["ask-money"] = {"title": "Asking about your money", "path": "Chat"}
 
+#: L-chat-3668: saved quizzes and flashcards come back for spaced review.
+GAPS_TOPICS.append({
+    "id": "study-review",
+    "keywords": ("due for review", "review queue", "spaced repetition", "what should i review"),
+    "body": (
+        "Quizzes and flashcard decks you save from Chat come back for review on a spaced schedule, with or without a model.\n"
+        "## Review\n- Ask “what's due for review” for the sets due today, each with a chip that starts it.\n"
+        "- A new set is due the next day.\n"
+        "- Four in five or better, or every card got, waits longer: 1, 3, 7, 14, 30, then 60 days.\n"
+        "- A weaker quiz comes back tomorrow.\n"
+        "## Cards from notes\n- A note's ⋯ menu, Add to review, turns its questions and definitions into cards.\n"
+        "- Find anything, Review due cards: Space shows the answer, 1 to 4 grade it, and the note's name opens the note.\n"
+        "## Your sets\n- The Library card says when a set is next due.\n"
+        "- Make a note private and its quizzes and decks are sealed with it, and open again with it."
+    ),
+    "badge": {"label": "Chat", "tab": "chat"},
+})
+GAPS_META["study-review"] = {"title": "Spaced review", "path": "Chat"}
+
 #: The owner, 2026-12-13: tables, pictures, files, figures and checklists inside notes, cited as cards.
 GAPS_TOPICS.append({
     "id": "answer-items",
     "keywords": ("show me my tables", "my reminders in the answer", "open a reminder from an answer", "notes with images", "the table in", "what files do i have about", "item cards", "table in the answer", "cards in chat", "my checklists", "my diagrams in notes", "documents in matching records"),
     "body": (
-        "Chat reads the tables, pictures, files, mermaid figures and checklists in your notes. They are numbered per note (Table 1, Image 2).\n"
-        "## Ask for one\n- Ask show me my tables, notes with images, or what files do I have about Lisbon.\n"
-        "- For the second table in Budget 2026, it quotes a real table, cited as Table 2 in its note.\n"
+        "Chat reads the tables, pictures, files, Mermaid figures and checklists in your notes. They are numbered per note (Table 1, Image 2).\n"
+        "## Ask for one\n- Ask “show me my tables”, “notes with images”, “what files do I have about Lisbon”.\n"
+        "- “the second table in Budget 2026” quotes that table, cited as Table 2 in its note.\n"
         "- Each item is a card with first rows, a thumbnail or first ticks.\n"
         "- In the note opens the note at that item; Open file opens a file.\n"
         "- The cards come with or without a model, also for a quoted table of a cited note.\n"
@@ -319,10 +345,12 @@ GAPS_TOPICS.append({
         "## Matching records\n- Matching records lists more than notes, such as documents, boards, recordings, reminders, contacts and saved chats.\n"
         "- Also diagrams, code files, mind maps, files, images, bookmarks, goals, spaces, saved searches and templates.\n"
         "- A card needs every word of the question in it, or a citation; its kind shows and it opens.\n"
+        "- A linked note counts when its words, tags or category name the topic.\n"
         "- With the search model on, documents, files, images, recordings, bookmarks, reminders and goals also match by meaning.\n"
         "- Chats, spaces, searches, templates and meaning-only finds are listed, not read; never the open chat.\n"
         "## In the answer\n- The answer reads them too, with a model or without, naming each by kind; its mark opens it.\n"
         "- An empty board or mind map is named as empty.\n"
+        "- List my gym stuff names notes, documents, boards, files and reminders.\n"
         "- A reminder, goal, document, board, file, picture, recording, bookmark or contact named is a link.\n"
         "- A reminder card shows when it is due, with Done and Tomorrow, also in Chat's Sources."
     ),
@@ -356,22 +384,46 @@ GAPS_META["document-ai-ask"] = {"title": "Ask a question about a document", "pat
 #: L-documents-251: footnotes, citations, References, the signature block and the print setup's page options.
 GAPS_TOPICS.append({
     "id": "document-notes",
-    "keywords": ("footnote", "footnotes", "renumber footnotes", "references list", "bibliography", "citation by key", "signature block"),
+    "keywords": ("footnote", "footnotes", "renumber footnotes", "signature block", "signature line"),
     "body": (
-        "In a document, Insert (the / menu) has Footnote, Renumber footnotes, Citation by key, References and Signature block, and the command palette has the same.\n"
-        "## Footnotes and citations\n- Footnote (Ctrl+Alt+E) puts a numbered mark after the selection and its empty text at the end.\n"
+        "In a document, Insert (the / menu) has Footnote, Renumber footnotes and Signature block, and the command palette has the same.\n"
+        "## Footnotes\n- Footnote (Ctrl+Alt+E) puts a numbered mark after the selection and its empty text at the end.\n"
         "- It renumbers numbered footnotes in reading order. Named ones such as [^note] and anything in code are left alone.\n"
         "- Renumber footnotes does that on demand.\n"
-        "- Citation by key lists keys already used and takes a new one.\n"
-        "- It writes [@key] at the caret, and an empty [@key]: line at the end if the key has no source.\n"
-        "- References adds or refreshes a numbered ## References list at the end, in the order keys are first cited.\n"
-        "- A cited key with no source reads key (no source yet).\n"
+        "- Footnotes side by side read 1, 2, and three or more in a row read 1\u20133.\n"
+        "- A source has its own form and styles: see Citing sources.\n"
         "## Signature and printing\n- Signature block adds a line to sign on, a name line and today's date; a picture of a signature is the ordinary Image row.\n"
         "- What stands in the margins of a print (the title, the page number, a different first page) is under printing a document."
     ),
     "badge": {"label": "Documents", "tab": "documents"},
 })
-GAPS_META["document-notes"] = {"title": "Footnotes, references and signatures", "path": "A document, Insert"}
+#: L-documents-9600, 9601: citing outgrew the footnotes' topic.
+GAPS_TOPICS.append({
+    "id": "document-citing",
+    "keywords": ("cite a source", "citation", "references list", "reference list", "bibliography", "citation by key", "citation style", "apa", "harvard", "apa 6", "apa 7", "mla", "chicago", "cite a page", "add a citation style", "csl", "bibtex", "ris", "doi", "zotero"),
+    "body": (
+        "Press Cite in the bar over the page, or type /cite. Pick a source used here, anything kept here, or a new one.\n"
+        "## The source\n- Its form takes the title, authors, date, place and page, and shows how the source will read.\n"
+        "- A clipped page or a saved link fills in what its page says of itself.\n"
+        "- Paste a BibTeX or RIS entry in the search or the form, and the form is filled in.\n"
+        "- With an address or a DOI, Look it up asks the web for the title, authors and day. It needs Settings, Web search.\n"
+        "- In Edit, press a citation or its source to change it.\n"
+        f"## Citation styles\n- References, Citation style (also in the form and in Properties) has {listed(list(CITE_STYLES.values()), 'or')}.\n"
+        "- A document's first source starts in the style you chose last, APA 7 until then. The form shows it and can change it.\n"
+        "- Its Add a style takes a .csl file (zotero.org/styles has them); Remove takes one out.\n"
+        "- Another style rewrites every citation and puts the sources in its order: by name, or as first cited for numbers.\n"
+        "- Sources cited side by side, with or without a space, share one mark: 1, 2 or (Ito, 2019; Lee, 2020). A page stands inside it.\n"
+        "- Print, Word and Markdown files are written in the same style. Word's References tab can edit them, and a .docx added in the Library brings them back.\n"
+        "- Word knows no MLA after the seventh and no APA after the sixth, so it changes to those if it updates such a file.\n"
+        "## As text\n- Write [@key, p. 12] to name a page, and [-@key] when the sentence already names the author.\n"
+        "- A source is one line: [@lee-2020]: Lee, Kim; Ito, Ren (2020). \"Short naps\". In Sleep, 12(3), 44-59. <https://address>.\n"
+        "- Any other wording is kept and listed as typed. A cited key with no source reads key (no source yet).\n"
+        "- Citation by key puts [@key] at the cursor, and [@a; @b] reads as one citation; Bibliography adds or refreshes the list at the end."
+    ),
+    "badge": {"label": "Documents", "tab": "documents"},
+})
+GAPS_META["document-citing"] = {"title": "Citing sources", "path": "A document, Cite"}
+GAPS_META["document-notes"] = {"title": "Footnotes and signatures", "path": "A document, Insert"}
 #: L-documents-254: columns on a selection or the whole document, and the page break command.
 GAPS_TOPICS.append({
     "id": "document-columns",
@@ -388,8 +440,8 @@ GAPS_TOPICS.append({
         "## Headings and breaks\n- The headings row sets one font, size and colour for every heading, kept as heading-font, heading-size and heading-color.\n"
         "- The keep with next row says where a page or column may break. Headings stay with the next block by default.\n"
         "- Or headings and colon lines do, or neither (keep-with-next: lead-ins or off).\n"
-        "- Both rows apply to Read with columns, print, the HTML export and Word.\n"
-        "- Page break writes \\newpage on its own line. Live view draws a Page break rule when the caret is elsewhere.\n"
+        "- Both rows apply to Read with columns, print, the HTML export and Word; Edit draws the headings row too.\n"
+        "- Page break writes \\newpage on its own line. Live view draws a Page break rule when the cursor is away.\n"
         "- Read view shows a thin dashed rule, and print or PDF starts a new page with no rule.\n"
         "- Page break has no key of its own: Ctrl+Enter already leaves a table and runs a cell in a code file."
     ),
@@ -437,6 +489,7 @@ GAPS_TOPICS.append({
         "Draft with Atlas makes a persona from a few words, such as a blunt editor who hates adverbs.\n"
         "- Type them in Settings, Personas, Add your own.\n"
         "- The button fills in a name and a prompt for you to edit; nothing is saved until you press Add persona.\n"
+        "- The dice beside Name picks a random one.\n"
         "- Stop ends a draft part way and Undo puts back what the form held.\n"
         "- With no model connected the draft is put together from your words alone and the form says so."
     ),
@@ -462,7 +515,7 @@ GAPS_TOPICS.extend([
     },
     {
         "id": "what-is-board",
-        "keywords": ("what is a board", "what are boards", "what's a board", "whats a board", "explain boards", "what is a mind map", "what is a whiteboard"),
+        "keywords": ("what is a board", "what are boards", "what's a board", "whats a board", "explain boards", "what is a mind map", "what is a map", "what's a map", "whats a map", "what is a whiteboard"),
         "body": (
             "A board is a pannable canvas in Library, Boards & maps, for sticky notes, sketches, shapes and note cards, joined by connectors.\n"
             "## Start one\n- Press New board to start a blank one or pick a template.\n"
@@ -471,7 +524,7 @@ GAPS_TOPICS.extend([
             "- Paste or drop an image straight onto a board. Everything on a board stays searchable.\n"
             "- A connector follows whatever it joins, even when rotated.\n"
             "## The board list\n- Drag a card, or press Alt+Up or Alt+Down on it, to put the list in your own order. Ctrl+C copies a card.\n"
-            "- The Tray in the status bar holds cards while you change page.\n"
+            "- The Tray in the status bar's ⋯ holds cards while you change page.\n"
             "## The top bar\n- From the left: Boards (back to the list), which board or map to show, Insert, Edit, Arrange, View and Board.\n"
             "- Then Sidebar (shapes, icons, frames, your notes and layers), the Format panel and Present.\n"
             "- Edit has undo, select, duplicate and delete. Board has duplicate, export, clear and help.\n"
@@ -485,7 +538,7 @@ GAPS_TOPICS.extend([
         "id": "private-note",
         "keywords": ("make a note private", "make note private", "make it private", "make private"),
         "body": (
-            "Open the note's menu and pick Make private: the note is sealed with your vault password.\n"
+            "Open the note's menu and pick Make private: the note is sealed with your password.\n"
             "## What changes\n- It leaves search, the graph, the timeline and Atlas until you open it again.\n"
             "- Make readable takes it back.\n- A copy, a continued thought or a saved selection from it is private too. It cannot be expanded into a document or split.\n- Its reminders say A private reminder while the notebook is locked.\n"
             "## Copies and exports\n- A backup made before still has the text: Make private counts them and offers a fresh one in their place.\n"
@@ -501,9 +554,10 @@ GAPS_TOPICS.extend([
         "id": "needle",
         "keywords": ("needle",),
         "body": (
-            "Needle is the extra Tool calling without Ollama (about 36 MB, in Settings, Packages).\n"
-            "- It is a small model that picks and fills the app's tools with no model server running.\n"
-            "- It runs tools; it does not write replies."
+            "Needle is the package Tool calling without Ollama (about {size:needle}, in Settings, Packages).\n"
+            "- It is a small model that picks and fills the app's tools, with no model server.\n"
+            "- It runs tools; it does not write replies.\n"
+            "- On Windows, Setup offers it too, and carries it, so it needs no network there."
         ),
         "badge": {"label": "Packages", "section": "extras"},
     },
@@ -531,10 +585,11 @@ GAPS_TOPICS.extend([
         "id": "merge-duplicate",
         "keywords": ("merge notes", "combine notes", "duplicate a note"),
         "body": (
-            "There is no button that merges any two notes you pick.\n"
-            "- Notes that say much the same can be merged in Notes, Tidy, Near-duplicate notes.\n"
-            "- Or Settings, Import & export, Tidy up duplicates; tags are kept and the others go to the bin.\n"
-            "- To join two other notes, copy the text of one into the other, then delete it.\n"
+            "Two notes, or up to twenty, become one from the notes list.\n"
+            "## Merge\n- In Notes, choose Select, tick them, then More, Merge into one note. The first one ticked keeps its place.\n"
+            "- Tidy, Near-duplicate notes finds the ones that say much the same. Tags are kept, the others go to the bin, and Undo is offered.\n"
+            "## Compare first\n- Tick two notes and choose More, Compare two notes, or press Compare on a pair in Tidy.\n"
+            "## Copy one\n"
             "- To duplicate a note, open its three-dot menu and choose Duplicate."
         ),
         "badge": {"label": "Notes", "tab": "notes"},
@@ -550,7 +605,7 @@ GAPS_TOPICS.extend([
     },
 ])
 GAPS_META.update({
-    "needle": {"title": "Tool calling without Ollama (needle)", "path": "Settings, Packages"},
+    "needle": {"title": "{name:pkgTools}", "path": "Settings, Packages"},
     "plan-mode": {"title": "Plan mode", "path": "Chat tab, Plan"},
     "markdown": {"title": "Markdown and the / menu", "path": "A note or a document"},
     "merge-duplicate": {"title": "Merging and duplicating notes", "path": "Notes tab, Tidy"},
@@ -598,13 +653,13 @@ GAPS_TOPICS.append(
         "body": (
             "The installer carries search by meaning (BGE Small and ONNX Runtime) and speech detection. Both work offline from the first launch with nothing to download.\n"
             "## Their rows\n- In Settings, Packages their rows say Comes with the app, with version, size and licence.\n"
-            "- A row's ⋮ has Turn off (nothing is removed; Turn on brings it back, both with Undo).\n"
+            "- A row's ⋯ has Turn off (nothing is removed; Turn on brings it back, both with Undo).\n"
             "- Check for a newer version asks GitHub only when pressed, never under the Offline lock.\n"
             "- It also has Choose another model for search, Download again for speech, and Remove your own copy.\n"
             "## Missing or updated\n- Files missing means the search files are gone or damaged.\n"
-            "- Download the missing files fetches them (67 MB).\n"
+            "- Download the missing files fetches them ({limit:search_model_size}).\n"
             "- If you said no to that download before the app carried it, search by meaning starts turned off.\n"
-            "- A newer model is checked before use, and the app's own stays; notes need no re-indexing.\n"
+            "- A newer model is checked before use, and the app's own stays; notes are not read again.\n"
             "- ONNX Runtime itself arrives with an app update.\n"
             "- A copy run from source has none of this: there the same rows have Install."
         ),
@@ -622,10 +677,10 @@ GAPS_TOPICS.append(
         ),
         "body": (
             "New notes start private (Settings, Account & security) seals every new note from its first save. It is off by default.\n"
-            "- Such a note is not filed and not indexed.\n"
+            "- Such a note is not filed or searched.\n"
             "- The Private row in the Notes sidebar lists them.\n"
             "- Make all notes private, beside it, locks every ordinary note after a confirm.\n"
-            "- The app must be unlocked for it. A note's own menu makes it public again."
+            "- The app must be unlocked for it. A note's own menu makes it an ordinary note again."
         ),
         "badge": {"label": "Account & security", "section": "account"},
     }
@@ -636,11 +691,14 @@ GAPS_META["ocr-correct"] = {"title": "Correct and keep what was read", "path": "
 
 
 def _scenes_said(**named: str) -> str:
-    """The scenes of these groups, a line each, from the page's one list of them."""
-    return "".join(
-        f"- {said}: {', '.join(scene['name'] for scene in screensaver_asks.SCENES.values() if scene['group'] == group)}.\n"
-        for group, said in named.items()
-    )
+    """The scenes of these groups, from the page's one list of them, a dozen to a line."""
+    lines = []
+    for group, said in named.items():
+        names = [scene["name"] for scene in screensaver_asks.SCENES.values() if scene["group"] == group]
+        lines.extend(
+            f"- {'And' if start else said}: {', '.join(names[start : start + 12])}.\n" for start in range(0, len(names), 12)
+        )
+    return "".join(lines)
 
 
 GAPS_TOPICS.append(
@@ -651,24 +709,25 @@ GAPS_TOPICS.append(
             "start the screensaver", "turn off the screensaver", "idle scene", "shuffle the screensavers", "logo on the screensaver", "screensaver settings", "screensaver minutes",
         ),
         "body": (
-            "A quiet scene over the whole window after the lock screen has stood for a while, three minutes unless you change it.\n"
+            "A quiet scene over the whole window after the lock screen has stood a while, three minutes unless you change it.\n"
             "## Start and stop\n"
             "- Press {keys:screensaver}, or Start screensaver in the command palette or Find anything.\n"
             "- Right-click Lock in the top bar, use the App menu on a phone, or the lock screen's own button.\n"
-            "- In Chat, say start the lake screensaver, turn the screensaver off, make the screensaver wait ten minutes, change the screensaver every 10 minutes, or reset the screensaver.\n"
-            "- Any key, press, touch or move of the mouse ends it. The first one does nothing else, and you are back where you were.\n"
+            "- In Chat, say start the lake screensaver, make the screensaver wait ten minutes, or reset the screensaver.\n"
+            "- Any key, press or move of the mouse ends it, and does nothing else.\n"
             "## Choose the scene\n"
             "- Settings, Appearance, Screensaver has a card for each scene, with a live preview.\n"
             f"{_scenes_said(full='Full scenes', light='Light scenes, for a bright room')}"
-            "- The companion you chose lives in the full scenes and has a day of its own there.\n"
-            "- The full scenes go on: a wood, a road or a sea floor is another each time it starts, and goes back the way it came.\n"
+            "- The companion you chose lives in the full scenes and has its own day there.\n"
+            "- Each start is another place: a wood, a sea floor, what a train passes, a quarter of Atlantis, a cave of another colour.\n"
+            "- In Above the Earth it is day and night where it is now, and the moon has its real shape.\n"
             "## Make it yours\n- Each scene has its own choices: its hour, who is in it, its colours and how much moves.\n"
-            "- Show or hide the time and the app's logo, or shuffle through the scenes you tick.\n- Shuffle goes to another scene every 5 minutes until it dims. Change scene sets how often, or only at each start.\n"
-            "- Battery savers are a group of their own. With reduced motion every scene is still, and once it dims nothing moves.\n"
+            "- Show or hide the time and the app's logo.\n- Shuffle shows the scenes you tick, another every 5 minutes until it dims. Change scene sets how often.\n"
+            "- With reduced motion every scene is still, and once it dims nothing moves.\n"
             "## When it starts\n"
             "- Set how long it waits (1 to 60 minutes) and when it dims. Reset to default can be undone.\n"
             "- It may also start while the app is open and idle, and lock the app as it starts.\n"
-            "- In the open app it never starts by itself over words you have not saved, a recording or sound, a running timer, a presentation or an open dialog.\n"
+            "- In the open app it never starts by itself over unsaved words, a recording or sound, a running timer, a presentation or an open dialog.\n"
             "- It shows no note, name or reminder."
         ),
         "badge": {"label": "Screensaver", "section": "appearance", "target": "screensaver-preview"},
@@ -798,5 +857,34 @@ GAPS_TOPICS.append(
     }
 )
 GAPS_META["document-print"] = {"title": "Printing a document, or saving it as a PDF", "path": "A document, ⋯, Print or export"}
+GAPS_TOPICS.append(
+    {
+        "id": "document-styles",
+        "keywords": (
+            "styles",
+            "document styles",
+            "style gallery",
+            "heading style",
+            "title style",
+            "quote style",
+            "caption style",
+            "code style",
+            "save a style set",
+            "word styles",
+        ),
+        "body": (
+            "Styles sets how the title, headings, body text, quotes, captions and code of one document look, as in Word.\n"
+            "## Open it\n- Type / and pick Styles, use a document's ⋯ menu, or {keys:palette} and Styles.\n"
+            "## Use a style\n- Each style is drawn in its own look. Press one to make the line at the caret, or the selected lines, that style.\n"
+            "- Change sets the font, size, colour, weight, italic, alignment and line spacing (Single to Double, as in Word) with a live sample. Reset takes the style back.\n"
+            "## Sets\n- Plain, Report and Academic are built in. Save as a set keeps this document's styles by name, to use in any document.\n"
+            "- A set, a rename and a delete can all be undone.\n"
+            "## Where it shows\n- Edit, Read, print and PDF, HTML export, and Word, which writes them as its own styles; a .docx added in the Library brings them back.\n"
+            "- They are kept in the document's properties, so they travel with its Markdown file."
+        ),
+        "badge": {"label": "Documents", "tab": "documents"},
+    }
+)
+GAPS_META["document-styles"] = {"title": "Styles in a document", "path": "A document, ⋯, Styles"}
 GAPS_TOPICS.extend(GAPS_LATE_TOPICS)
 GAPS_META.update(GAPS_LATE_META)

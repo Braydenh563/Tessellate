@@ -245,8 +245,7 @@ function openGraphLinkPeek(edge, event, nodes) {
   const ends = [end(edge.source), end(edge.target)].filter(Boolean);
   const anchor = document.createElement("span");
   anchor.className = "graph-link-peek-anchor";
-  anchor.style.left = `${event.clientX}px`;
-  anchor.style.top = `${event.clientY}px`;
+  Object.assign(anchor.style, { left: `${event.clientX}px`, top: `${event.clientY}px` });
   document.body.appendChild(anchor);
   const panel = document.createElement("div");
   panel.className = "help-popover graph-link-peek";
@@ -750,7 +749,7 @@ const graphPopupRuns = {
     const related = await apiJson(`/entries/${entry.id}/related`).catch(() => null);
     if (!related) return toast(voiceLine("failed", "look for similar notes"), "info");
     if (!related.length) {
-      toast(meaningEngineMissing() ? "No similar notes found: the meaning engine is not ready. Set it up in Settings, Models." : "No similar notes found.");
+      toast(meaningEngineMissing() ? "No similar notes found: search by meaning is not ready. Set it up in Settings, Search and index." : "No similar notes found.");
       return;
     }
     // Reuse the existing highlight pass by searching for these ids.

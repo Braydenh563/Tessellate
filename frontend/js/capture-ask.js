@@ -58,7 +58,7 @@ onSurface("notes", () => {
       ),
     );
   }
-  document.addEventListener("filing-options", () => render());
+  document.addEventListener("filing-options", (event) => { event.drawn = render(); });
   //: Delegated: `$()` on a Settings id would build it at load.
   document.addEventListener("change", (e) => {
     if (e.target?.id === "pref-ask-when-unsure") render(e.target.checked);
@@ -99,23 +99,14 @@ function withTitle(content, title) {
   return trimmed ? `${content.slice(0, content.length - body.length)}# ${trimmed}\n\n${body.replace(/^\n+/, "")}` : content;
 }
 
-// **Tag suggestions while composing, not just after saving.** Reported
-// directly: "the ai and application doesnt suggest tags either before
-// creating a new note or after". `/entries/suggest-tags` needs only the
-// draft's text and title (INBOX 781: the same engine as the note card's and
-// Tag and file with Atlas), so it runs on the Capture box, debounced.
-let captureTagSuggestTimer = null;
-let captureTagSuggestSeq = 0; // invalidated on every keystroke, a slow reply
-// to an earlier, shorter draft must never overwrite what a newer one asked for.
-
 //: Says an empty note cannot be saved, and wipes that line as soon as the person answers it. Bound
 //: once per complaint rather than at startup, so a composer that never
 //: errored carries no listener at all, and `{ once: true }` means the pair
 //: cannot accumulate over a session of near-misses.
 //: The note limit, said before Save (L-ui-modernisation-331); on `captureNeedsWords` so the shared scope gains no name.
 captureNeedsWords.overLimit = (text, show = (m) => { $("save-status").textContent = m; $("save-status").classList.add("error"); }) => {
-  const over = text.length - 500000; // MAX_NOTE_CONTENT, api/schemas.py
-  if (over > 0) show(`This note is ${over.toLocaleString()} characters over the 500,000 limit. Shorten it or split it in two.`);
+  const over = text.length - 500000; // MAX_NOTE_CONTENT, entry/schemas.py
+  if (over > 0) show(`This note is ${over.toLocaleString()} characters over the 500,000 limit. Shorten it.`);
   return over > 0;
 };
 function captureNeedsWords() {
@@ -151,7 +142,7 @@ const SEARCH_MODE_LABELS = {
   // is up. Named for what it is: "semantic search" would now be a half-truth, and the label is the
   // app's own account of how it found what it is showing you.
   hybrid: "meaning + keywords",
-  semantic: "semantic search",
+  semantic: "search by meaning",
   keyword: "keyword search",
   recent: "recent notes", // broad question → showing recent entries
   // These two were missing and rendered raw, so the panel said "dated", the
@@ -170,6 +161,7 @@ const SEARCH_MODE_LABELS = {
   //: The notes written in the asked time ("what did I write this week"): it
   //: rendered raw, "Sources: 6 notes · window" (L-chat-299).
   window: "written then",
+  app: "the app's help", // a reopened turn the app's own help answered
   named: "named in the answer", // no search ran: the app's own reader named these (the owner, 2026-12-13)
 };
 
@@ -226,7 +218,6 @@ function holdPictureTokens(text) {
   return tail && "[picture 9.9]".startsWith(tail[0].toLowerCase().replace(/\d+/g, "9")) ? clean.slice(0, tail.index) : clean;
 }
 const FIGURES_MAX = 3;
-const PICTURE_ASK = /\b(picture|photo|image|screenshot|sketch|drawing|diagram|whiteboard|scan|show me|look(s|ed)? like)/i;
 
 //: **The answer, kept** (CHAT_PLAN B12): a note, a document, or a mind map of the notes it cites, from the ⋯ beside
 //: Copy; each goes on the undo stack. Built on first use in ask-compose.js (lazy).
@@ -397,7 +388,7 @@ async function loadTemplates() {
   // is why `saveTemplateList` (PUT, then this) still shows the new template.
   await loadPreferences().catch(() => prefsCache);
   // Saved filters live in the same payload, so draw them while it's fresh.
-  renderSavedSearches();
+  if ($("saved-searches") && savedSearches().length) renderSavedSearches(); //: none, or no page yet: nothing to fetch a bundle for
   //: Saved searches are the search box's sidebar rows (search.js, lazy),
   //: fetched now only when there are some to draw.
   if (prefsCache?.saved_finds?.length) ensureModule("search");

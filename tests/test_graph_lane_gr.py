@@ -126,6 +126,7 @@ def test_a_hover_in_a_warm_finishes_the_rest_layer_alone():
             "function gcLayerBand(s, b, mode) { bands += 1; b.canvas = b.canvas || { mode }; return ++b.i >= GC_SLICE_BANDS; }",
             _fn("gcWarmCurrent"),
             _fn("gcWarmStep"),
+            _fn("gcWarmScene"),
             _fn("gcWarmFinish"),
             "const t = { k: 1, x: 0, y: 0 };",
             "const s = { transform: t, dims: { w: 10, h: 10 }, dpr: 1, scene: null };",

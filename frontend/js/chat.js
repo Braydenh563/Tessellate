@@ -216,7 +216,7 @@ function chatOpenActTarget(target) {
 //: One setting this page keeps itself: returns [what it was, what it is now]. The Settings page, an act's
 //: card and the agent's `set_setting` (L-chat-403) all land here, so each reads the same way. Kept on
 //: `chatOpenActTarget`, as the act's other page-side halves, so the shared scope does not grow (ranked row 37a).
-chatOpenActTarget.setting = function applyPageSetting(key, value) {
+chatOpenActTarget.setting = function (key, value) {
   if (key === "avatar-buddy-size") {
     //: The companion's size is a scale the companion applies itself (`nameMarkBuddySetSize`), kept as the Settings select keeps it.
     const before = String(prefs.get("avatar-buddy-size") || "1");
@@ -287,17 +287,18 @@ function chatEmptySettle(empty) {
 
 //: One explanation line per mode (UI_MODERNISATION 13.2, Chat). The first
 //: person is Atlas's voice; a persona keeps the plain form. `appTools` is
-//: Agent with no model, which runs the app's own tools (CHAT_PLAN 22a).
+//: Agent with no model: the app's own tools (CHAT_PLAN 22a); `quoted`, Ask with none.
 const CHAT_MODE_LINES = {
-  chat: ["Ask me anything, and I'll show you the notes behind the answer.", "Ask anything; the answers come from your saved notes."],
+  chat: ["Ask me anything, and I'll show you the notes behind the answer.", "Ask anything. Answers name the notes used."],
+  quoted: ["Ask me about your notes or this app.", "Ask about your notes or this app."],
   agent: ["Tell me what to do; I ask before I change a note.", "Agent mode acts on your notes and asks before a change."],
-  appTools: ["Agent, app tools only, until a model is connected.", "Agent, app tools only, until a model is connected."],
+  appTools: ["Agent only has the app’s own tools until a model is connected.", "Agent only has the app’s own tools until a model is connected."],
 };
 
 //: The mode the segment shows (`renderChatModeSeg` keeps `data-line-mode`).
 function chatModeLine(own) {
   const mode = document.getElementById("chat-mode-seg")?.dataset.lineMode || "chat";
-  return (CHAT_MODE_LINES[mode] || CHAT_MODE_LINES.chat)[own ? 0 : 1];
+  return CHAT_MODE_LINES[mode][own ? 0 : 1];
 }
 
 function syncChatModeLine() {
@@ -363,7 +364,9 @@ function renderChatEmptyState() {
     if (!said.fact) return;
     if (!said.opens) return fact.append(" ", said.fact);
     const { kind, id } = said.opens;
-    fact.append(smallButton(`${thingIcon(kind)} ${said.fact}`, `Open this ${thingKind(kind).one}`, () => openThing(kind, id)));
+    const open = smallButton(`${thingIcon(kind)} ${said.fact}`, `Open this ${thingKind(kind).one}`, () => openThing(kind, id));
+    open.classList.add("place-link");
+    fact.append(open);
   });
   //: One line about the other assistant (INBOX 224). The empty chat is where
   //: somebody asks the app a question it cannot answer from notes, "how do I
@@ -371,6 +374,8 @@ function renderChatEmptyState() {
   //: Said shorter (INBOX 464 (16)): the default label named Atlas twice in
   //: one line and took two lines at 390.
   const offer = empty.appendChild(atlasSuggestion("What can Atlas change in my notebook?", "What can you change?"));
+  //: A text link here, not a chip: under four cards a fifth, smaller one read as a card left over (L-chat-3664).
+  offer.firstChild.className = "linklike";
   //: **The starters belong in the empty state, not in a strip above the
   //: composer.** Measured at 1440px: the welcome was a 326px column of centred
   //: text in a 1062px pane with four suggestion chips jammed against the
@@ -481,10 +486,11 @@ function mountChatActionsMenu() {
           data: { needsModel: "Compressing needs a model", modelOffer: "" },
           run: () => lazyScript("/js/chat-late.js").then((ok) => (ok ? compressChatContext() : lazyLoadFailed())),
         },
-        { ...featureModelMenuItem("chat"), group: "chat" },
+        //: The sheet names the model when it opens: a row built once would go stale.
+        { label: "ph:cube Model for this feature", group: "chat", title: "Pick the model this feature runs on", run: () => openFeatureModelSheet("chat") },
         //: The way into Activity when nothing runs: its status slot appears only while something does (HR6).
         { label: "ph:activity Activity and past runs", group: "chat", run: () => openActivity("runs") },
-        { label: "ph:download-simple Export as Markdown", group: "keep", run: () => exportChatMarkdown() },
+        { label: "ph:download-simple Export as Markdown", group: "keep", run: () => chatCopyDoor("save") },
         {
           //: Odysseus's "Save to Documents", which lands better here than it
           //: does there: this app *has* a Documents tab, and a conversation
@@ -502,11 +508,7 @@ function mountChatActionsMenu() {
         {
           label: "ph:copy Copy the whole transcript",
           group: "keep",
-          run: async () => {
-            const text = chatTranscriptText();
-            if (!text) return toast("There is nothing to copy yet.");
-            copyToClipboard(text);
-          },
+          run: () => chatCopyDoor("copy"),
         },
         { ...appLinkMenuItem("chat", () => chatConv.id), group: "keep" },
         { label: "ph:trash Delete this chat", group: "end", danger: true, run: () => chatWriteRecord("deleteCurrentChat") },
@@ -514,6 +516,11 @@ function mountChatActionsMenu() {
       "More actions for this conversation"
     )
   );
+}
+
+//: Copy chat and Save chat (chat-copy.js): one dialog for the menu, the palette and /copy, /save.
+function chatCopyDoor(verb) {
+  ensureModule("chatCopy").then((ok) => (ok ? chatCopyDoor.open(verb) : lazyLoadFailed()));
 }
 
 //: The transcript as text, the thing a person actually wants when they say
@@ -541,10 +548,6 @@ function chatTranscriptText() {
 // Nothing is deleted. The transcript on screen and the saved conversation keep
 // every turn: `chatSummary` only changes what `chatHistoryToSend` hands the
 // model, so Undo is one assignment.
-
-function compressSizeText(n) {
-  return n < 1000 ? `${Math.round(n)} characters` : `${Math.round(n / 10) / 100}k characters`;
-}
 
 function applyCompression() {
   const text = $("chat-compress-text").value.trim();

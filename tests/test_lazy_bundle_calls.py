@@ -57,15 +57,14 @@ def _boot_scripts() -> list[str]:
 
 
 def _lazy_files() -> dict[str, list[str]]:
-    """`LAZY_MODULES` as written in app.js, plus the bundles lazy-entries.js
+    """`LAZY_MODULES` as written in lazy-entries.js, plus the bundles it
     adds with `Object.assign(LAZY_MODULES, {...})`: bundle name to its files.
     lazy-entries.js went unread until 2026-11-01, when a bundle there lost a
     file and Ask threw `progressLine is not defined` on every question."""
-    source = (FRONTEND / "js" / "app.js").read_text(encoding="utf-8")
-    block = re.search(r"const LAZY_MODULES = \{(.*?)\n\};", source, re.S)
-    assert block, "LAZY_MODULES not found in app.js; has the loader moved?"
-    blocks = [block.group(1)]
     extra = (FRONTEND / "js" / "lazy-entries.js").read_text(encoding="utf-8")
+    block = re.search(r"const LAZY_MODULES = \{(.*?)\n\};", extra, re.S)
+    assert block, "LAZY_MODULES not found in lazy-entries.js; has the loader moved?"
+    blocks = [block.group(1)]
     blocks += re.findall(r"Object\.assign\(LAZY_MODULES, \{(.*?)\n\}\);", extra, re.S)
     out: dict[str, list[str]] = {}
     for text in blocks:
@@ -201,7 +200,6 @@ REACHED_AFTER_LOAD = {
     #: `file:name` keys (INBOX 1521): the same name is safe in one boot file and
     #: not in another, so these are per file. Every one is a call that only runs
     #: once the bundle is in, with the line that proves it.
-    "markdown.js:boardEmbedFill": "inside `fill`, which boardEmbedElement first runs from `ensureModule(\"boardEmbed\").then` and later only from that fill's own walk (2026-11-14)",
     "wiring.js:docFindInDocuments": "a click on the All documents button in the find bar, which openGlobalFind shows only while the Documents tab is visible, so the library bundle is in (L341, 2026-11-12)",
     "wiring.js:openDocReplace": "a click on the Replace in all button in the find bar, shown only while the Documents tab is visible, so the library bundle is in (L341, 2026-11-12)",
     "wiring.js:wbOpenBoardSearch": "behind `wb-canvas-view` showing, which only a board that is open shows, so the boards bundle is in (D22, 2026-11-11)",
@@ -497,6 +495,7 @@ REACHED_AFTER_LOAD = {
 #: bundle defines. `file:name` keys, each with the line that proves the call is
 #: reached only after the file that defines the name is in.
 LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
+    "settings-controls-appearance.js:nameMarkBuddyCustom": "the random name button awaits ensureModule(\"characters\") on the line before, for a companion's name only",
     "settings-controls-appearance.js:nameMarkBuddyActions": "fillBuddyBehaviour is called only as an afterCharacters callback",
     "mention.js:editorSplice": "putMention and swapMention, run by a row of the \"@\" menu, which editor.js opens and holds",
     "editor.js:docNotesRows": "inside `if (inDocument)` in editorBlockRows, true only for the document editor, which is the library bundle that carries documents-notes.js (L-documents-251)",
@@ -510,7 +509,6 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "settings-health.js:loadSamplingSettings": "a call made only once the Settings window is open or being searched, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-pane-tools.js) first (L-world-class-914)",
     "settings-health.js:paintIntegrity": "a call made only once the Settings window is open or being searched, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-pane-tools.js) first (L-world-class-914)",
     "settings-data.js:renderAppearance": "a call made only once the Appearance pane is showing or being repainted, which only happens with the Settings window open, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-appearance.js) first (L-world-class-914)",
-    "settings-rows.js:renderAppearance": "a call made only once the Appearance pane is showing or being repainted, which only happens with the Settings window open, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-appearance.js) first (L-world-class-914)",
     "settings-controls-about.js:nameMarkBuddyMotion": "inside the afterCharacters callback (refreshAboutPane, the About motion line, moved from settings.js with the pane refresh, L675), so avatars.js is in",
     "documents-synced.js:docText": "fetched only by a synced block's pencil in documents-embeds.js/documents-cm.js (`ensureModule(\"docSynced\")`), so documents.js is in; the `window.docBlockFind` guard names a global that moved to documents-block-ids.js with the rest of documents.js (L335)",
     "documents-synced.js:docSurface": "fetched only by a synced block's pencil in documents-embeds.js/documents-cm.js (`ensureModule(\"docSynced\")`), so documents.js is in; the `window.docBlockFind` guard names a global that moved to documents-block-ids.js with the rest of documents.js (L335)",
@@ -547,7 +545,7 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "capture-card.js:mountCaptureStage": "the .then of lazyScript(\"/js/capture-stage.js\"), which has loaded it",
     "capture-card.js:syncCaptureExtras": "behind `captureCard.root.dataset.extras`, which only mountCaptureExtras (capture-card-more.js) sets",
     "capture-card.js:uploadCapturePictures": "behind `captureCard.pictures.length`: a picture is added only by capture-stage.js",
-    "categories-panel.js:manageCountButton": "the panel's opener awaits ensureModule(\"tagManager\") (line 29) before it renders a row",
+    "categories-panel.js:manageRowTail": "the panel's opener awaits ensureModule(\"tagManager\") (line 29) before it renders a row",
     "categories-panel.js:manageRecent": "the panel's opener awaits ensureModule(\"tagManager\") (line 29) before it renders a row",
     "categories-panel.js:manageSorted": "the panel's opener awaits ensureModule(\"tagManager\") (line 29) before it renders a row",
     "chat-turn.js:docSurfaceById": "typeof-guarded with a designed fallback (the textarea's own text) when documents.js has never loaded",
@@ -560,6 +558,9 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "documents-history.js:docIdeCall": "the history dialog, the AI panel and version restore, which only documents.js opens; tool-consent.js loads documents-history.js for its diff model alone (docDiffLines, docDiffHunks, docDiffApply, docRenderDiff)",
     "documents-history.js:docSurface": "the history dialog, the AI panel and version restore, which only documents.js opens; tool-consent.js loads documents-history.js for its diff model alone (docDiffLines, docDiffHunks, docDiffApply, docRenderDiff)",
     "documents-history.js:restoreDocVersionWithUndo": "the history dialog, the AI panel and version restore, which only documents.js opens; tool-consent.js loads documents-history.js for its diff model alone (docDiffLines, docDiffHunks, docDiffApply, docRenderDiff)",
+    "documents-written.js:docText": "loaded by the history dialog's own button (docHistoryDates), and only documents.js opens that dialog",
+    "documents-written.js:setDocView": "loaded by the history dialog's own button (docHistoryDates), and only documents.js opens that dialog",
+    "documents-written.js:watchDocGutter": "loaded by the history dialog's own button (docHistoryDates), and only documents.js opens that dialog",
     "documents-codekit.js:docDiffLines": "in docAssistPropose, reached only from docAssistShow after `await lazyScript(\"/js/documents-history.js\")` (docAssistAsk)",
     "documents-codekit.js:docRenderDiff": "in docAssistPropose, reached only from docAssistShow after `await lazyScript(\"/js/documents-history.js\")` (docAssistAsk)",
     "improve-panel.js:docDiffWords": "reached only with a version on screen, and runImprove makes one only after improveRequest awaited the documents-history.js then diff-words.js load",
@@ -600,8 +601,13 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "meetings.js:loadLibrary": "typeof-guarded refresh of the Library's list: skipping is right when it was never opened, and opening it loads and renders it (lazy-entries.js rule 2)",
     "meetings.js:stopRecorderWords": "behind `meetingLive.on`, which meetingLiveWordsStart sets only after `await ensureModule(\"captions\")`",
     "note-edit-panels.js:noteOffersAttach": "typeof-guarded: a form opened before quickadd.js (preloaded three seconds after boot) has no offers, by design",
+    "graph-3d-key.js:applyGraphHighlight": "only graph-render.js and graph-scene-menu.js, of the graph's own bundle, load `graph3d`",
+    "graph-3d-key.js:graphHighlightIds": "only graph-render.js and graph-scene-menu.js, of the graph's own bundle, load `graph3d`",
     "note-properties.js:applyGraphHighlight": "behind `typeof renderGraph`/`typeof applyGraphHighlight` guards, both graph.js's: with the graph never loaded there is no map to colour",
     "note-properties.js:graphColourMode": "behind `typeof renderGraph`/`typeof applyGraphHighlight` guards, both graph.js's: with the graph never loaded there is no map to colour",
+    "obj-ref.js:attachBoardToChat": "run by a paste, a drop or a press, long after the chain this file starts as it loads: chat-stage.js is its first entry",
+    "obj-ref.js:attachDocumentToChat": "run by a paste, a drop or a press, long after the chain this file starts as it loads: chat-stage.js is its first entry",
+    "obj-ref.js:attachLibraryFile": "run by a paste, a drop or a press, long after the chain this file starts as it loads: chat-stage.js is its first entry",
     "obj-carry.js:wbIsMap": "behind `window.wbCommandsLive?.()`, true only once the board's files (whiteboard-commands.js, whiteboard-map.js, whiteboard.js, one bundle) are in",
     "obj-clip.js:wbAnnounce": "behind `window.wbCommandsLive?.()` in the board renderer, true only once the board's files (one bundle) are in",
     "obj-clip.js:wbClientToBoard": "behind `window.wbCommandsLive?.()` in the board renderer, true only once the board's files (one bundle) are in",
@@ -616,7 +622,6 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "obj-reorder.js:LIBRARY_MEDIA_SORTS": "a surface's `all()` runs for a reorder inside a list the Library drew (#library-images-grid holds tiles only after library.js ran)",
     "obj-reorder.js:libraryDocSort": "a surface's `all()` runs for a reorder inside a list the Library drew (#library-docs-list holds items only after library.js ran)",
     "obj-reorder.js:libraryMediaSort": "a surface's `all()` runs for a reorder inside a list the Library drew (#library-images-grid holds tiles only after library.js ran)",
-    "quickadd.js:renderPalette": "behind `!$(\"palette-overlay\").classList.contains(\"hidden\")`: only openPalette shows it, and its stand-in loads app-palette.js",
     "reveal-targets.js:libraryKind": "a reveal target's `open` runs after `module: \"library\"` has loaded the library bundle (the target table's own rule)",
     "shortcut-fixed.js:renderDocShortcutSheet": "typeof-guarded; the section says where its rows come from when the library bundle is not in (the note beside it)",
     "reveal-targets.js:renderLibrary": "a reveal target: `await switchTab(target.tab)` (line 563), revealDocument, revealBoard or revealBoardsGallery has loaded the library bundle first",
@@ -627,7 +632,6 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "reveal-targets.js:wbExportBoard": "a reveal target: `await switchTab(target.tab)` (line 563), revealDocument, revealBoard or revealBoardsGallery has loaded the library bundle first",
     "reveal-targets.js:wbNewUntitledBoard": "a reveal target: `await switchTab(target.tab)` (line 563), revealDocument, revealBoard or revealBoardsGallery has loaded the library bundle first",
     "run-core.js:docCsvTableHtml": "the run bundle is fetched only by documents-code.js (`ensureModule(\"run\")`, runDocument), which defines it",
-    "search.js:paletteFind": "finderActions is called after `await ensureModule(\"appPalette\")` (search.js lines 187 and 357)",
     "settings-controls-panes.js:atlasLookReason": "inside the afterCharacters callback",
     "settings-data.js:helpChatHistory": "restoreGuideTurns' one caller awaits ensureModule(\"helpChat\") first (the undo handler, `kept.kind === \"guide\"`)",
     "settings-data.js:helpChatNewChat": "restoreGuideTurns' one caller awaits ensureModule(\"helpChat\") first (the undo handler, `kept.kind === \"guide\"`)",
@@ -636,7 +640,6 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "space-swap.js:showNoDocument": "behind `typeof currentDoc`/`typeof wbFlushNudge` guards: with documents.js or the board never loaded there is nothing open to put away",
     "space-swap.js:wbFlushNudge": "behind `typeof currentDoc`/`typeof wbFlushNudge` guards: with documents.js or the board never loaded there is nothing open to put away",
     "statistics.js:overlayClosed": "typeof-guarded back-stack note: router-overlays.js is in the quickNote bundle, preloaded three seconds after boot, and without it no overlay entry was pushed to pop",
-    "whiteboard-commands.js:renderPalette": "behind `!$(\"palette-overlay\").classList.contains(\"hidden\")`: only openPalette shows it, and its stand-in loads app-palette.js",
     "whiteboard-interchange.js:mermaidKnown": "typeof-guarded with a designed fallback (no picture, the plain placeholder) until mermaid-draw.js is in",
 }
 
@@ -1166,7 +1169,8 @@ def _top_level_data(source: str) -> frozenset[str]:
     return frozenset(names)
 
 
-def _top_level_bindings(path: Path) -> tuple[set[str], set[str]]:
+@functools.lru_cache(maxsize=None)  # asked 300,000 times a run, of about 150 files that do not change under it
+def _top_level_bindings(path: Path) -> tuple[frozenset[str], frozenset[str]]:
     """Column-zero functions, and the top level's const/let/class names, destructured and chained ones included
     (the reads are scoped by `_ShadowIndex`, so a local of the same name is not mistaken for them)."""
     source = path.read_text(encoding="utf-8")
@@ -1241,6 +1245,10 @@ def lazy_to_lazy_gaps(used: set[str] | None = None) -> list[str]:
     for _, files in chains:
         for f in files:
             names_of.setdefault(f, _globals_of(FRONTEND / "js" / f))
+    for files in lazy.values():  # read once each: asked per route, the path alone was most of the minute
+        for f in files:
+            if f.endswith(".js") and f not in names_of and (FRONTEND / "js" / f).exists():
+                names_of[f] = _globals_of(FRONTEND / "js" / f)
     funcs_in: dict[str, set[str]] = {}
     data_in: dict[str, set[str]] = {}
     for file_name in universe:
@@ -1261,13 +1269,13 @@ def lazy_to_lazy_gaps(used: set[str] | None = None) -> list[str]:
         out: list[set[str]] = []
         for bundle, files in lazy.items():
             if file_name in files:
-                out.append(set().union(*(names_of.get(f) or _globals_of(FRONTEND / "js" / f) for f in files if f.endswith(".js") and (FRONTEND / "js" / f).exists())))
+                out.append(set().union(*(names_of.get(f, ()) for f in files)))
         for host, files in chains:
             if file_name in files and file_name != host:
                 before = set().union(*(names_of[f] for f in files[: files.index(file_name) + 1]))
                 out += [before | names_of.get(host, set()) | r for r in (host_routes(host, seen) or [set()])]
         for host, awaited, with_it in direct.get(file_name, ()):
-            loaded = set().union(set(), *(set().union(*(names_of.get(f) or _globals_of(FRONTEND / "js" / f) for f in lazy[b] if f.endswith(".js"))) for b in awaited if b in lazy))
+            loaded = set().union(set(), *(set().union(*(names_of.get(f, ()) for f in lazy[b])) for b in awaited if b in lazy))
             loaded |= set().union(set(), *(names_of.get(f) or _globals_of(FRONTEND / "js" / f) for f in with_it))
             out += [names_of.get(file_name, set()) | names_of.get(host, set()) | loaded | r for r in (host_routes(host, seen) or [set()])]
         routes_memo[file_name] = out
@@ -1450,7 +1458,7 @@ def test_the_binding_scan_reads_patterns():
 
 def test_the_object_move_chain_is_read_in_load_order():
     chains = dict(_loader_chains())
-    assert chains["obj-ref.js"] == ["obj-order.js", "obj-drag.js", "obj-reorder.js", "obj-clip.js", "obj-carry.js", "obj-tray.js"]
+    assert chains["obj-ref.js"] == ["chat-stage.js", "obj-order.js", "obj-drag.js", "obj-reorder.js", "obj-clip.js", "obj-carry.js", "obj-tray.js"]
 
 
 def test_a_wrapped_file_s_window_exports_are_its_globals():

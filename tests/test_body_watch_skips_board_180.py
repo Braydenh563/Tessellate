@@ -12,16 +12,32 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from tests._js_run import run
+
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
 
 def test_board_layer_records_never_reach_the_subscribers():
-    text = (JS / "status-bar.js").read_text()
-    body = text[text.index("const bodyNodesAdded = "):]
-    body = body[: body.index("}).observe(document.body")]
-    skip = 'all.filter((r) => !r.target.closest?.(".wb-html-layer, .wb-svg-layer"))'
-    assert skip in body
-    assert body.index(skip) < body.index("for (const each of bodyNodesAdded.watch) each(records);")
+    """The shipped watch, run in node: what it hands its subscribers when the board's layers and the page change."""
+    lines = (JS / "status-bar.js").read_text(encoding="utf-8").split("\n")
+    at = next(i for i, line in enumerate(lines) if line.startswith("const bodyNodesAdded = "))
+    end = next(i for i in range(at, len(lines)) if lines[i].startswith("bodyNodesAdded.observer.observe(document.body"))
+    seen = run("\n".join(lines[at : end + 1]), """
+    let deliver; class MutationObserver { constructor(fn) { deliver = fn; } observe() {} }
+    const document = { body: {} }, modelStatus = null, syncModelGatedControls = () => {};
+    """, """
+    const got = { watch: [], records: [], hook: 0 };
+    bodyNodesAdded.watch.push((records) => got.watch.push(records.map((r) => r.id)));
+    bodyNodesAdded.records.push((records) => got.records.push(records.map((r) => r.id)));
+    bodyNodesAdded.hook = () => { got.hook += 1; };
+    const under = (cls) => ({ closest: (selector) => (selector.split(",").map((s) => s.trim()).includes(cls) ? {} : null) });
+    const record = (id, cls) => ({ id, type: "childList", target: under(cls), addedNodes: [] });
+    deliver([record("card", ".wb-html-layer"), record("line", ".wb-svg-layer")]);
+    const board = JSON.parse(JSON.stringify(got));
+    deliver([record("card2", ".wb-html-layer"), record("toast", ".toasts")]);
+    return [board, got];
+    """)
+    assert seen == [{"watch": [], "records": [], "hook": 0}, {"watch": [["toast"]], "records": [["toast"]], "hook": 1}]
 
 
 def test_no_board_item_builds_what_a_subscriber_looks_for():

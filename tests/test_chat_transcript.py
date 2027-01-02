@@ -135,14 +135,13 @@ def test_tab_off_either_end_of_a_pinned_peek_closes_it_at_the_mark() -> None:
 
 
 def test_a_grounding_chip_fits_its_answer_and_says_its_sentences_in_characters() -> None:
-    """At 390 an answer is 288px wide and the chips were 352px, running 79px
-    past the bubble; and the chip's tooltip printed the answer's Markdown
-    (6 of 9 tooltips in the seeded chats showed `**`, 0 after)."""
+    """At 390 an answer is 288px wide and the chips were 352px, running 79px past the bubble; and Markdown
+    was printed raw (6 of 9 tooltips in the seeded chats showed `**`). The cited notes are now a list whose
+    quoted lines are printed as characters (L-chat-8500)."""
     chip = re.search(r"\n\.result-reason-chip \{([^}]*)\}", CSS)
     assert chip, "the chip rule is gone"
     assert "max-width: min(22rem, 100%)" in chip.group(1), "the chip may be wider than the answer holding it again"
-    grounding = _function(app_js_text(), "renderAnswerGrounding")
-    assert 'chip.title = plainText(forSentences.join(" "))' in grounding, "the tooltip prints raw Markdown again"
+    assert "return { line: plainText(line.text) };" in frontend_text("answer-sources.js"), "a line prints raw Markdown"
 
 
 def test_a_touch_action_row_has_room_of_its_own_under_its_message() -> None:
@@ -221,7 +220,7 @@ def test_the_ask_again_row_has_its_menu():
     assert 'ensureModule("askHistory").then(() => askAgainMenu(box, questions));' in frontend_text("status.js")
     ask = frontend_text("ask-history.js")
     assert "function askAgainMenu(box, questions)" in ask
-    assert 'box.appendChild(kebabMenu(items, "Ask again options"));' in ask
+    assert 'box.querySelector("h3").append(kebabMenu(items, "Ask again options"));' in ask  # on the list's heading since L-general-12852
     clear = ask[ask.index("async function clearAskHistory()") :][:900]
     assert "askHistoryRepaint();" in clear
     assert "loadRecentQuestions();" in ask[ask.index("function askHistoryRepaint()") :][:200]
@@ -239,7 +238,7 @@ def test_a_board_in_the_results_is_drawn_and_opened_as_a_board():
     assert "entry.board_kind ? () => openWhiteboardBoard(entry.id) : () => openBeside(\"note\", entry.id)" in ask
     agent = frontend_text("chat-agent.js")
     assert 'kind: board === "map" ? "map" : board ? "board" : "note",' in agent
-    assert "board" in table_kinds(agent.split("const CHAT_SOURCE_GROUPS = [")[1].split("];")[0])
+    assert "board" in table_kinds(frontend_text("answer-kit.js").split("const CHAT_SOURCE_GROUPS = [")[1].split("];")[0])
 
 
 def test_the_ask_wait_is_on_screen():
@@ -296,7 +295,7 @@ def test_web_pieces_of_the_owners_list():
     #: The web-first order now feeds the first-mention numbering (audit 1029
     #: rank 49), which keeps a web page's place: the intent is unchanged.
     assert '[...sources.filter((s) => s.kind === "web"), ...sources.filter((s) => s.kind !== "web")],' in agent
-    groups = agent[agent.index("const CHAT_SOURCE_GROUPS = [") :][:600]
+    groups = frontend_text("answer-kit.js").split("const CHAT_SOURCE_GROUPS = [")[1][:600]
     assert groups.index('key: "web"') < groups.index('"note"')
     #: The web panel's search code moved to the lazy web-results.js (AI6); the
     #: composer's status line stays in chat.js. The intent is unchanged.

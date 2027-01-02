@@ -10,9 +10,9 @@ properties and a type adds its fields to a new note.
 from __future__ import annotations
 
 import sqlite3
-from pathlib import Path
 
 from tessellate.entry import properties
+from tests.test_category_colour import _alembic_head
 
 NOTE = "---\nstatus: open\ntags: [a, b]\n---\n# Kiln plan\n\nFire on Thursday."
 
@@ -155,13 +155,3 @@ def test_the_migration_adds_the_two_tables(tmp_path):
         assert {"entry_properties", "note_types"} <= tables
     finally:
         conn.close()
-
-
-def _alembic_head() -> str:
-    from alembic.config import Config
-    from alembic.script import ScriptDirectory
-
-    root = Path(__file__).resolve().parents[1]
-    config = Config(str(root / "alembic.ini"))
-    config.set_main_option("script_location", str(root / "migrations"))
-    return ScriptDirectory.from_config(config).get_current_head()

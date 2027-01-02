@@ -28,6 +28,16 @@ _TOP_LEVEL = re.compile(
 )
 
 
+_EXPORTED = re.compile(r"^export (?=(?:async )?(?:function|const|let|class)\b)", re.M)
+_EXPORTED_NAME = re.compile(r"^export (?:async )?(?:function\s*\*?|const|let|class)\s+([A-Za-z_$][\w$]*)", re.M)
+
+
+def is_module(source: str) -> bool:
+    """A real ES module (lazy-entries.js `lazyScript.modules`): it exports at top
+    level, and only what it exports reaches `window`."""
+    return bool(_EXPORTED.search(source))
+
+
 def is_wrapped(source: str) -> bool:
     """The whole script is one closure: nothing but comments before its opening
     line, nothing after its closing one."""
@@ -55,6 +65,8 @@ def global_names(source: str) -> set[str]:
     any other script's top-level declarations."""
     if is_wrapped(source):
         return exported(source)
+    if is_module(source):
+        return set(_EXPORTED_NAME.findall(source))
     return {a or b for a, b in _TOP_LEVEL.findall(strip_js_comments(source))}
 
 
@@ -95,7 +107,9 @@ def template_lines(src: str) -> set[int]:
             line += src.count("\n", i, j)
             i = j + 2
             continue
-        if c == "/" and src[:i].rstrip()[-1:] in "(,=:[!&|?{};+" or (c == "/" and not src[:i].strip()):
+        before = src[max(0, i - 200) : i].rstrip() if c == "/" else ""
+        #: After an arrow too: `(line) => /["']/` was read as a division and its quote as a string's.
+        if c == "/" and (before[-1:] in "(,=:[!&|?{};+" or before.endswith("=>")) or (c == "/" and not src[:i].strip()):
             # a regex literal: its quotes and backticks are not string starts
             j = i + 1
             in_class = False
@@ -150,6 +164,9 @@ def _unwrapped(source: str) -> str:
     Only the wrapper changed, so nothing a test asserts is weaker; the closure
     itself is covered by the ratchet. The foot's `Object.assign(window, ...)`
     goes too: unwrapped, every name is a global already."""
+    if is_module(source):
+        #: As a classic script would declare them, for a test that runs or slices the code.
+        return _EXPORTED.sub("", source)
     if not is_wrapped(source):
         return source
     lines = source.split("\n")
@@ -221,7 +238,7 @@ def _without_sc_kit(body: list[str]) -> list[str]:
 
 #: A script carved into sibling files that load right after it and attach to its names (LEDGER L624, the 800-line bar):
 #: a test that means "the file's code" reads the parent and its siblings joined, as it read the one file before the carve.
-SPLIT_SIBLINGS = {"atlas-life.js": ("atlas-flat.js", "atlas-morph.js", "atlas-props.js"), "atlas-motion.js": ("atlas-toss.js",), "menus.js": ("menus-help.js",), "app-palette.js": ("palette-utility.js", "palette-objects.js"), "atlas.js": ("atlas-classic.js",), "whiteboard-view.js": ("whiteboard-cull.js",), "whiteboard-map-more.js": ("whiteboard-map-grammar.js",), "whiteboard-map-radial.js": ("whiteboard-map-chrome.js",), "whiteboard-map-edges.js": ("whiteboard-map-ribbons.js",), "whiteboard-handles.js": ("whiteboard-path-move.js",), "whiteboard-map-strip.js": ("whiteboard-map-multi.js",), "whiteboard-map-record.js": ("whiteboard-map-crosslink.js",), "whiteboard-ctxmenu.js": ("whiteboard-ctxmenu-wire.js",), "documents-commands.js": ("documents-block-move.js",), "documents-wiring.js": ("documents-format-bar.js",), "reveal-targets.js": ("shortcut-sheet.js", "shortcut-fixed.js"), "help-chat.js": ("help-chat-stream.js",), "whiteboard-commands.js": ("whiteboard-help-sheet.js",), "whiteboard-export.js": ("whiteboard-map-propose.js",), "library.js": ("library-media-select.js",), "panel-movable.js": ("panel-stacking.js",)}
+SPLIT_SIBLINGS = {"atlas-life.js": ("atlas-flat.js", "atlas-morph.js", "atlas-props.js"), "atlas-motion.js": ("atlas-toss.js",), "menus.js": ("menus-help.js",), "app-palette.js": ("palette-utility.js",), "atlas.js": ("atlas-classic.js",), "whiteboard-view.js": ("whiteboard-cull.js",), "whiteboard-map-more.js": ("whiteboard-map-grammar.js",), "whiteboard-map-radial.js": ("whiteboard-map-chrome.js",), "whiteboard-map-edges.js": ("whiteboard-map-ribbons.js",), "whiteboard-handles.js": ("whiteboard-path-move.js",), "whiteboard-map-strip.js": ("whiteboard-map-multi.js",), "whiteboard-map-record.js": ("whiteboard-map-crosslink.js",), "whiteboard-ctxmenu.js": ("whiteboard-ctxmenu-wire.js",), "documents-commands.js": ("documents-block-move.js",), "documents-wiring.js": ("documents-format-bar.js",), "reveal-targets.js": ("shortcut-sheet.js", "shortcut-fixed.js"), "help-chat.js": ("help-chat-stream.js",), "whiteboard-commands.js": ("whiteboard-help-sheet.js",), "whiteboard-export.js": ("whiteboard-map-propose.js",), "library.js": ("library-media-select.js",), "panel-movable.js": ("panel-stacking.js",)}
 
 
 
@@ -236,8 +253,7 @@ FOLDED = {"whiteboard-map-chrome.js": "whiteboard-map-waypoints.js", "whiteboard
           "whiteboard-ctxmenu-wire.js": "whiteboard-place.js", "whiteboard-help-sheet.js": "whiteboard-keys.js",
           "library-media-select.js": "library-readings.js",
           "documents-block-move.js": "documents-tablemenu.js", "documents-format-bar.js": "documents-callouts.js",
-          "whiteboard-shapes-js.js": "whiteboard-shape-more.js", "documents-code-indent.js": "documents-code-css.js",
-          "media-busy.js": "value-field.js"}
+          "whiteboard-shapes-js.js": "whiteboard-shape-more.js", "documents-code-indent.js": "documents-code-css.js"}
 _FOLD_LINE = re.compile(r"^// Folded in whole from ([\w.-]+\.js) .*\n", re.M)
 
 
@@ -364,6 +380,7 @@ GRAPH_CANVAS_FILES = (
     "graph-canvas-render.js",
     "graph-canvas-pane.js",
     "graph-canvas-bubbles.js",
+    "graph-canvas-groups.js",
 )
 
 

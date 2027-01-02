@@ -117,6 +117,7 @@ KEPT_ON_RESTORE = frozenset(
         "semantic_auto_install",
         "bundled_off",
         "desktop_companion",
+        "desktop_companion_remark_day",
         "show_console_on_startup",
         "close_to_tray",
         "new_window_on_launch",
@@ -127,6 +128,8 @@ KEPT_ON_RESTORE = frozenset(
         "allow_lan",
         "allowed_hosts",
         "local_name",
+        #: Each serial opens a calendar link: one handed out, renewed or stopped here stays as it is here.
+        "reminder_feeds",
         "fallback_endpoints",
         "llm_provider",
         "web_browser_reads",
@@ -159,8 +162,6 @@ _RESTORED = frozenset(
         "chat_list_view",
         "chat_model",
         "chat_model_chosen_why",
-        "dates_read_cursor",
-        "dates_read_version",
         "embedding_backend",
         "embedding_model",
         "graph_topic_edits",
@@ -175,11 +176,15 @@ _RESTORED = frozenset(
         "ocr_engine",
         "ocr_language",
         "ocr_model",
+        #: When each person's or subject's room was last looked at, by the ids that come back with the notes.
+        "rooms_looked",
         "sample_notebook_added",
         "sample_notebook_categories",
         "sampling_overrides",
         "tags_offered_again",
         "tensions_dismissed",
+        #: Whether this notebook's links were joined (`entry/relink.py`): about the notes, so it comes with them.
+        "links_joined_version",
         "theme",
         "tidy_auto",
         "tidy_dismissed",
@@ -188,12 +193,15 @@ _RESTORED = frozenset(
         "word_said",
     }
 )
+#: How far a one-time read of the notes has got: true of the notes it read, so it comes with them. A zip that says nothing of
+#: one is older than it, and its notes have not been read (`routes_backups.restore_bundle`).
+ONE_TIME_READS = ("dates_read_version", "dates_read_cursor", "links_joined_version")
 _RESTORED_PREFIXES = ("learn.", "feature_model_")
 
 
 def may_restore(key: str) -> bool:
     """Whether a setting that is not in the Settings form may come back from a zip."""
-    return key in _RESTORED or key.startswith(_RESTORED_PREFIXES)
+    return key in _RESTORED or key in ONE_TIME_READS or key.startswith(_RESTORED_PREFIXES)
 
 
 class BundleError(ValueError):

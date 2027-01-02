@@ -15,7 +15,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from tessellate.ai.recognise_around import same_day_months_on
 from tessellate.ai.recognise_units import UNITS
 from tessellate.ai.recognise_windows import _MONTHS, _PARTS, _WEEKDAY_CODES, _amount, _month_end, _valid_day, find, span
-from tessellate.core.calendar_words import ORDINALS, WEEKDAYS, WEEKDAY_ALT_LOWER, localised_days
+from tessellate.core.calendar_words import ORDINALS, WEEKDAY_ALT_LOWER, WEEKDAYS, day_said
 from tessellate.core.lazyre import lazy_compile
 
 _NAMES = WEEKDAY_ALT_LOWER + "|mon|tues|tue|weds|wed|thurs|thur|thu|fri|sat|sun"
@@ -44,6 +44,9 @@ _DAY_AFTER_NEXT = lazy_compile(rf"\b(?:on )?(?:the )?(?P<d>{_NAMES}|weekend) aft
 #: "the 1st of the month": one day, the next to come, its "of the month" with it.
 _OF_THE_MONTH = lazy_compile(rf"\b(?:on )?(?:the )?(?P<d>last day|(?:\d{{1,2}}(?:st|nd|rd|th)|{'|'.join(ORDINALS)})(?: day)?) of the month\b")
 
+#: "friday 8th" with no month said. A month right after it is the date reader's ("friday 8th jan").
+_DAY_NUMBERED = lazy_compile(rf"\b(?P<d>{_NAMES}),? (?:the )?(?P<n>\d{{1,2}})(?:st|nd|rd|th)\b(?! (?:of|{'|'.join(_MONTHS)})\b)")
+_WEEKDAY_ALONE = lazy_compile(rf"(?:on |this )?(?:{_NAMES})\.?")
 #: (start, end, the day, the part of it said).
 Base = tuple[int, int, date, "str | None"]
 
@@ -58,6 +61,31 @@ def _day_at(low: str, at: int, today: date, tense: str) -> tuple[date, int] | No
         if got and got[0] == got[1]:
             return got[0], at + len(lead) + found[1]
     return None
+
+
+def _numbered(low: str, today: date):  # noqa: ANN202
+    """"Friday 8th" as the next 8th that is a Friday; one more than a year off is a slip, left as it was."""
+    for found in _DAY_NUMBERED.finditer(low):
+        weekday = _WEEKDAY_CODES.index(found["d"][:2].upper())
+        for ahead in range(366):
+            day = today + timedelta(days=ahead)
+            if day.day == int(found["n"]) and day.weekday() == weekday:
+                yield found.start(), found.end(), day, None
+                break
+
+
+def with_weekday(low: str, bases: list[tuple]) -> list[tuple]:
+    """The days with the weekday said before one taken into it: "Friday 8 January" is one day, and next Friday was offered beside it."""
+    alone = {base[1]: base for base in bases if _WEEKDAY_ALONE.fullmatch(low[base[0]:base[1]])}
+    out, taken = [], set()
+    for base in bases:
+        gap = re.search(r",? (?:the )?$", low[max(0, base[0] - 6):base[0]])
+        lead = alone.get(base[0] - len(gap.group())) if gap else None
+        if lead and base[1] not in alone:
+            taken.add(lead[:2])
+            base = (lead[0], *base[1:])
+        out.append(base)
+    return [base for base in out if base[:2] not in taken]
 
 
 def _moved(day: date, amount: int, unit: str) -> date:
@@ -114,7 +142,7 @@ def which_after_next(low: str, today: date) -> str:
     if not open_:
         return ""
     later = first + timedelta(days=7)
-    return localised_days(f"Is that {WEEKDAYS[first.weekday()]} {first.day} {first:%B} or {WEEKDAYS[later.weekday()]} {later.day} {later:%B}?")
+    return f"Is that {WEEKDAYS[first.weekday()]} {day_said(first, today)} or {WEEKDAYS[later.weekday()]} {day_said(later, today)}?"
 
 
 def counted_days(low: str, today: date, tense: str | None = None) -> list[Base]:
@@ -122,6 +150,7 @@ def counted_days(low: str, today: date, tense: str | None = None) -> list[Base]:
     out = list(_from_a_day(low, today, tense or "future"))
     if tense == "past":
         return out
+    out.extend(_numbered(low, today))
     for found in _DAY_WEEK.finditer(low):
         base = _day_at(low, found.start("d"), today, "future")
         if base:
@@ -230,7 +259,7 @@ def _word_clock(found: re.Match) -> tuple[int, int, str | None] | None:
     thirty", "at 1530", "at 15h30". The figure forms are 24-hour notation, so
     their hour is stated, never guessed: 1 to 11 is am, 12 is noon, 0 and
     13 to 23 stand as written. The word and o'clock forms keep the bare-hour
-    rule (`_hour24`) unless they say am or pm."""
+    rule (`bare_hours.hour24`) unless they say am or pm."""
     got = found.groupdict()
     if got["o"] or got["w"]:
         said = got["o"] or got["w"]
@@ -251,18 +280,6 @@ def _word_clock_ok(low: str, found: re.Match) -> bool:
         return True
     rest = low[found.end():].split()
     return got["w"] != "one" and not (rest and (rest[0].endswith("s") or rest[0] in UNITS or rest[0] in _NOT_A_CLOCK_NEXT))
-
-
-def _hour24(hour: int, meridiem: str | None, evening: bool) -> int:
-    if meridiem == "am":
-        return 0 if hour == 12 else hour
-    if meridiem == "pm":
-        return hour if hour == 12 else hour + 12
-    if hour > 12 or hour == 0:
-        return hour
-    if evening:
-        return hour if hour == 12 else hour + 12
-    return hour + 12 if 1 <= hour <= 6 and meridiem != "24" else hour
 
 
 # --- a day no calendar has ---------------------------------------------------
@@ -290,6 +307,20 @@ def _figures_date(found: re.Match) -> tuple[int, int, int | None] | None:
     month, day = sorted((int(found["a"]), int(found["b"])))
     year = int(found["z"]) + (2000 if len(found["z"]) == 2 else 0) if found["z"] else None
     return (day, month, year) if 1 <= month <= 12 and 28 < day <= 31 else None
+
+
+_BARE_NTH = lazy_compile(r"(?:on )?(?:the )?(?P<d>\d{1,2}(?:st|nd|rd|th))")
+
+
+def monthly_day_again(words: str, now: date) -> date | None:
+    """The next such day after today for "the 31st" or "last day of the month", else None (L-general-6558): said
+    late on the day itself it is next month's, as "thursday" said on a Thursday is next week's."""
+    low = words.lower().strip()
+    found = _OF_THE_MONTH.match(low) or _BARE_NTH.match(low)
+    #: A clock may follow ("the 31st at 6pm"); a month may not ("the 31st of march" is one day).
+    if found and not re.match(r"(?: at |$)", low[found.end():]):
+        found = None
+    return _next_numbered(found["d"], now + timedelta(days=1)) if found else None
 
 
 def no_such_day(low: str, today: date) -> tuple[int, int, str] | None:

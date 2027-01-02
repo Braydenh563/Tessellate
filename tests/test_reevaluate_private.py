@@ -12,15 +12,6 @@ from tessellate.search import search_manager
 
 
 @pytest.fixture
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
-
-
-@pytest.fixture
 def arm(monkeypatch):
     """Call after the note exists: creating one files it, which is allowed."""
     calls = []

@@ -983,7 +983,6 @@ test_shortcut_hints.py
 test_shortcuts_focus_s58.py
 test_sidebar_head_1311.py
 test_silent_mutations.py
-test_skeleton_memory_k1.py
 test_sketch_media.py
 test_sketch_pad.py
 test_sketch_recent_remove.py
@@ -1085,7 +1084,6 @@ test_update.py
 test_update_bar_1440.py
 test_update_beta.py
 test_update_dialogs_x12.py
-test_update_verify_1031.py
 test_upgrade_keeps_data_folder.py
 test_usage_ledger.py
 test_utility_timers_1029.py

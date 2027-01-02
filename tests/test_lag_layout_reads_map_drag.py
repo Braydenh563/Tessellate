@@ -288,8 +288,8 @@ def test_a_zoom_step_draws_the_transform_and_settles_once() -> None:
     assert "wbPublishInvZoom(el, inv, inst), wbZoomSettle.ms)" in sync
     cull = _code(_fn(WB, "function wbCullNow("))
     # The skip comes before any class is toggled, and the ground drawn is kept for the next step.
-    assert cull.index("if (unlessDrawn && drawn") < cull.index("classList.toggle")
-    assert "wbCullNow.drawn = { x0, x1, y0, y1 };" in cull
+    assert cull.index("if (unlessDrawn && !wbCullNow.more && drawn") < min(cull.index("classList.toggle"), cull.index("classList.add"), cull.index("wbCullNow.bring("))
+    assert "wbCullNow.drawn = { x0: view.x0 - mx, x1: view.x1 + mx, y0: view.y0 - my, y1: view.y1 + my };" in cull
 
 
 def test_the_zoom_number_does_not_resize_its_dock() -> None:

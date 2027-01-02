@@ -247,7 +247,7 @@ def test_a_finished_draw_restarts_the_figure_in_its_own_frames(over, tmp_path, m
     over.main_window.evaluate_js = lambda script: json.dumps(look_data()) if script == dc.LOOK_SCRIPT else page(script)
     clock = Clock()
     real = capture.fetch_frames
-    monkeypatch.setattr(capture, "fetch_frames", lambda ask: real(ask, sleep=clock.sleep, clock=clock))
+    monkeypatch.setattr(capture, "fetch_frames", lambda ask, **more: real(ask, sleep=clock.sleep, clock=clock, **more))
     over.set_main_hidden(True)
     first = FakeRunner.started[0]
     assert first.look == "masculine" and not capture.complete(key)
@@ -262,7 +262,7 @@ def test_a_failed_draw_is_logged_kept_atlas_and_not_retried_at_once(over, tmp_pa
     over.main_window.evaluate_js = lambda script: json.dumps(look_data()) if script == dc.LOOK_SCRIPT else None
     clock = Clock()
     real = capture.fetch_frames
-    monkeypatch.setattr(capture, "fetch_frames", lambda ask: real(ask, sleep=clock.sleep, clock=clock))
+    monkeypatch.setattr(capture, "fetch_frames", lambda ask, **more: real(ask, sleep=clock.sleep, clock=clock, **more))
     over.set_main_hidden(True)
     with caplog.at_level("WARNING"):
         jobs_run.pop()()

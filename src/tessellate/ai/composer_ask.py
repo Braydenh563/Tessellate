@@ -276,13 +276,17 @@ def _without_trailer(text: str) -> str:
     return _TRAILERS.sub(r"\1", text)
 
 
+#: "Catch me up on the marathon" asks what the notes say of it; its words are not the marathon's.
+_CAUGHT_UP = lazy_compile(r"\b(?:(?:catch|update|brief) me(?: up)?|fill me in|(?:bring|get) me up to (?:speed|date)|(?:where am i|where are we) (?:up to|at)) (?:on|about|with) (?=\w)", re.I)
+
+
 def rephrase(question: str) -> str:
     """The question with its casual wrapper off: "hey, can you remind me
     when the dentist is please?" reads as "when the dentist is?". Text-speak
     is spelled out and a misspelt question word put right first ("whn is
     the launch" reads "when is the launch"). Never adds a word of the
     subject the person did not write."""
-    text = _respell(" ".join((question or "").split())).lstrip(".,;:!?-*~ ")
+    text = _CAUGHT_UP.sub("tell me about ", _respell(" ".join((question or "").split())).lstrip(".,;:!?-*~ "))
     for _ in range(4):
         before = text
         for pattern in _WRAPPERS:
@@ -419,7 +423,8 @@ def _holds(stem: str, words: set[str]) -> bool:
 SYNONYM_WEIGHT = 0.7
 
 
-@text_memo.lru(1 << 14)
+#: Room for every sentence of 5,000 notes (some 33,000): a question reads them in order, so a smaller table is never hit.
+@text_memo.by_text(1 << 16)
 def _words_of(text: str) -> tuple[str, ...]:
     return tuple(_stem(w) for w in query_understanding.search_terms(text))
 
@@ -521,6 +526,8 @@ def subject_terms(question: str) -> list[str]:
     #: bare "the list is slow" reads to the parser as a list command.
     question = re.sub(r"^how come\b", "why", question, flags=re.I)
     question = re.sub(r"^(?:what time|how many (?:of my )?notes (?:mention|are about|about|on))\b", "", question, flags=re.I)
+    #: "Give me an overview of my finances" is about finances: "give" and "overview" are no words to miss (audit 1222).
+    question = re.sub(r"^(?:(?:please|can you|could you) )*(?:give me )?(?:a |an |the )?(?:quick |short |brief )?(?:overview|summary|rundown|recap) (?:of|on) ", "", question, flags=re.I)
     question = rec.without_windows(question)
     understood = query_understanding.understand(question)
     source = understood.subject or question

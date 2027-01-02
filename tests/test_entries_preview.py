@@ -9,6 +9,8 @@ reads each note's answer once.
 
 from __future__ import annotations
 
+import pytest
+
 from tessellate.entry import tag_reasons
 
 LONG = "# Plan\n\n" + " ".join(f"word{i}" for i in range(400))
@@ -33,6 +35,22 @@ def test_preview_cuts_at_a_word_and_says_so(client):
     assert row["content_hash"] == made["content_hash"]  # the whole text's
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "See https://example.org/" + "a/" * 400,  # one long link after one word
+        "- [ ] one\n\n```\n" + "z" * 600 + "\n```",  # a long line in a fence
+    ],
+)
+def test_a_long_unbroken_run_is_cut_inside_it_not_dropped_whole(client, text):
+    """The cut backs up to a space only to save a half word: backing up over a long link or line left a card
+    holding "See", or an empty code block, with Show more under it."""
+    made = client.post("/entries", json={"content": text, "defer_filing": True}).json()
+    row = next(r for r in client.get("/entries?preview=300").json() if r["id"] == made["id"])
+    assert row["content_truncated"] is True
+    assert 200 < len(row["content"]) <= 300
+
+
 def test_a_short_note_is_not_marked_truncated(client):
     made = client.post("/entries", json={"content": "short", "defer_filing": True}).json()
     row = next(r for r in client.get("/entries?preview=120").json() if r["id"] == made["id"])
@@ -52,7 +70,8 @@ def test_a_preview_row_carries_the_numbers_of_the_whole_text(client):
     made = client.post("/entries", json={"content": text, "defer_filing": True}).json()
     row = next(r for r in client.get("/entries?preview=60").json() if r["id"] == made["id"])
     assert row["content_truncated"] is True and len(row["content"]) <= 60
-    assert (row["word_count"], row["tasks_open"], row["tasks_done"]) == (len(text.split()), 2, 1)
+    #: The one word count (L-chat-7403): three task words and the body, not the title line or the marks.
+    assert (row["word_count"], row["tasks_open"], row["tasks_done"]) == (303, 2, 1)
     whole = next(r for r in client.get("/entries").json() if r["id"] == made["id"])
     assert whole["word_count"] is None  # a whole row is counted by whoever holds it
 
@@ -82,3 +101,12 @@ def test_a_preview_row_counts_the_headings_of_the_whole_text_outside_code_fences
     assert row["heading_count"] == 3
     whole = next(r for r in client.get("/entries").json() if r["id"] == made["id"])
     assert whole["heading_count"] is None
+
+
+def test_a_note_a_card_can_hold_is_not_cut(client):
+    """`whole_upto` (L-general-6362): a card that had room for the rest read it at once and changed height."""
+    short = client.post("/entries", json={"content": "word " * 100}).json()["id"]
+    long = client.post("/entries", json={"content": "word " * 400}).json()["id"]
+    rows = {r["id"]: r for r in client.get("/entries?preview=300&whole_upto=1200").json()}
+    assert rows[short]["content_truncated"] is False and len(rows[short]["content"]) > 300
+    assert rows[long]["content_truncated"] is True and len(rows[long]["content"]) <= 300

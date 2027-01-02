@@ -1,6 +1,6 @@
 // toast-place.js: a toast never covers what is being worked with: the focused control, an open menu or popover, an
 // open dialog's controls, Chat's composer or the last answer's buttons, a note's Save row, a phone's
-// formatting bar or a surface's title
+// formatting bar or a surface's title and toolbar (L-documents-10904: a kept banner left Export under it)
 // (L-ui-modernisation-2866, L-general-3360). Lazy: `toastLift` (status.js) fetches it with the first toast and asks on
 // every toast, tab change and Notes section. `toastYield` still fades a toast when there is no free space at all.
 (() => {
@@ -19,8 +19,9 @@
     return near.length ? Math.round(near.reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a))) : null;
   }
 
+  //: A page waiting laid out has boxes too (page-park.js): on a board a toast stepped over Chat's composer, unseen.
   const rect = (el) => {
-    const r = el?.getClientRects().length ? el.getBoundingClientRect() : null;
+    const r = el?.getClientRects().length && !el.closest?.(".tab-page.hidden") ? el.getBoundingClientRect() : null;
     return r && r.width && r.height ? [r.left, r.top, r.right, r.bottom] : null;
   };
 
@@ -55,7 +56,7 @@
     const title = page?.querySelector("#chat-title, #doc-title") || [...(page?.querySelectorAll("h2") || [])].find((h) => h.offsetWidth > 1);
     const open = all(OPEN).filter(Boolean);
     //: Under an open menu the floating button only closes the menu, so there the toast may stand on it.
-    return [focused(), ...open, ...(open.length ? [] : all(".dock-fab")), rect(title), rect(document.querySelector("#tab-chat .chat-dock")), rect([...document.querySelectorAll("#chat-messages .msg-actions")].pop()), rect(document.querySelector("#capture .capture-commit-row")), rect(document.getElementById("doc-phone-bar")), ...editRows()];
+    return [focused(), ...open, ...(open.length ? [] : all(".dock-fab")), rect(title), ...(page ? all(".dock-actions", page) : []), rect(document.querySelector("#tab-chat .chat-dock")), rect([...document.querySelectorAll("#chat-messages .msg-actions")].pop()), rect(document.querySelector("#capture .capture-commit-row")), rect(document.getElementById("doc-phone-bar")), rect(document.querySelector(".blend-one")), ...editRows()];
   }
 
   //: **In Settings a notice stays by its corner.** The page there is one long column of controls: stepping over every one
@@ -70,8 +71,9 @@
 
   //: **A toast that had to fade keeps its time**: it cannot be read or pressed, so its life starts when it is drawn again.
   function hold(box) {
-    const faded = box.classList?.contains("is-yielding");
+    const yielding = box.classList?.contains("is-yielding");
     for (const note of box.children) {
+      const faded = yielding || Boolean(note.classList?.contains("is-waiting"));
       if (!note.toastTimer || faded === Boolean(note.toastFaded)) continue;
       note.toastFaded = faded;
       clearTimeout(note.toastTimer);
@@ -81,54 +83,128 @@
 
   //: **Beside a floating panel, not on it.** With the panel's own switches under it a toast was ghosted there, its words
   //: lying over the panel's (the owner, 2026-12-23, the Appearance panel). No room to the left: it stays, and yields.
+  //: The Guide is such a panel in an overlay's clothes: its card is what counts (the owner, 2026-12-26: a notice lay on its
+  //: Send, and its close button could not be pressed).
   //: A minimised panel is hidden but keeps its box, so it no longer counts: the toast goes home to its corner.
-  function beside(box, card) {
-    const lefts = all("[role=dialog]:not(.modal-overlay, [aria-modal=true], .hidden, [data-panel-min])").filter((r) => r && over(card, r)).map((r) => r[0]);
+  const panels = () => all("[role=dialog]:not(.modal-overlay, [aria-modal=true], .hidden, [data-panel-min]), .sheet-modeless:not(.hidden, [data-panel-min]) > .sheet-card").filter(Boolean);
+  function beside(box, card, out) {
+    const lefts = out.filter((r) => over(card, r)).map((r) => r[0]);
     const to = Math.min(...lefts) - GAP;
     if (!lefts.length || to - (card[2] - card[0]) < GAP) return card;
-    box.dataset.placed = "1";
+    box.dataset.placed = "side";
     box.style.right = `${innerWidth - to}px`;
     return card.map((v, i) => (i % 2 ? v : v - card[2] + to));
+  }
+
+  //: **The box is held by the edge its newest card is at**, so a stack opening behind it grows the other way and that card,
+  //: with the button being aimed at, stays put. Held by its top, a card appended below was pushed down (d-04).
+  function anchor(box, at) {
+    const born = (el) => el?.toastBorn || 0;
+    //: One card has no stack to open: it is held by its top, and a later one is placed again.
+  const low = box.children.length > 1 && born(box.lastElementChild) >= Math.max(...[...box.children].map(born));
+    box.dataset.placed = low ? "foot" : "head";
+    box.style.top = low ? "auto" : `${at}px`;
+    box.style.bottom = low ? `${innerHeight - at - box.getBoundingClientRect().height}px` : "auto";
+  }
+
+  function release(box) {
+    const was = box.dataset.placed;
+    if (!was) return;
+    delete box.dataset.placed;
+    for (const side of ["top", "right"]) box.style.removeProperty(side);
+    //: A foot set by someone else (a surface's own lift) stays.
+    if (was === "foot" || box.style.bottom === "auto") box.style.removeProperty("bottom");
+  }
+
+  //: **On a phone a sheet's Undo stands clear of its title, its close button and the row just changed** (m-04, m-21): above
+  //: the sheet where it fits (`toastYield`), as every other notice; else on a blank part of it, at the foot of the window,
+  //: or above the row where the row is there. At the foot of a short sheet it lay on Move to bin and Quit (L-ui-modernisation-12050).
+  function overSheet(box) {
+    const sheet = [...document.querySelectorAll("[data-sheet]:not(.hidden) > .sheet-card")].pop();
+    const cards = [...box.children];
+    if (innerWidth >= 600 || !sheet || !cards.some((c) => c.toastUndo) || !matchMedia("(hover: none)").matches) return false;
+    const head = rect(sheet.querySelector(".sheet-head"));
+    const row = rect(sheet.querySelector(".is-just")) || focused();
+    const { left, height } = box.getBoundingClientRect();
+    const foot = innerHeight - GAP;
+    if (sheet.getBoundingClientRect().top >= height + 24) return false;
+    const spot = [left, foot - height, innerWidth - left, foot];
+    const keep = [head, row].filter(Boolean), band = [head ? head[3] : GAP, foot];
+    const at = top(spot, [...keep, ...all("button, a, input, select, textarea", sheet).filter(Boolean)], band) ?? top(spot, keep, band) ?? spot[1];
+    const low = at + height / 2 > innerHeight / 2;
+    //: The newest nearest the edge the box is held by.
+    const newest = cards.reduce((a, b) => ((b.toastBorn || 0) > (a.toastBorn || 0) ? b : a));
+    if (!box.contains(document.activeElement) && newest !== (low ? box.lastElementChild : box.firstElementChild)) box[low ? "append" : "prepend"](newest);
+    box.dataset.placed = low ? "foot" : "head";
+    box.style.top = low ? "auto" : `${at}px`;
+    box.style.bottom = low ? `${innerHeight - at - height}px` : "auto";
+    return true;
+  }
+
+  //: A phone's notice held at the top is under the open sheet's title and Close, not on them, unless what is in use is
+  //: there: for its whole life the sheet could not be closed by its own button.
+  function underHead(box, modal) {
+    const card = rect([...box.children].find((el) => el.getClientRects().length));
+    const shut = rect(modal?.querySelector(".sheet-close") || modal?.querySelector("button")); // a headless page starts with its Back
+    if (!card || !shut || !over(card, shut)) return;
+    const to = shut[3] + GAP, used = focused();
+    if (used && over([card[0], to, card[2], to + card[3] - card[1]], used)) return;
+    box.dataset.placed = "head";
+    box.style.top = `${to}px`;
+    box.style.bottom = "auto";
+  }
+
+  //: **A phone's search page is all results**, with no room beside or above them: "3 reminders are due" stood on the first
+  //: two for as long as the search was open (L-ui-modernisation-12050). A notice there waits, unseen and with its time
+  //: held, until the search closes; so does one while a search field is typed in, on any page. An error or an Undo is about what was just pressed, so it still comes at once.
+  function wait(box) {
+    const page = document.getElementById("finder-overlay");
+    const searching = (page && !page.classList.contains("hidden")) || document.activeElement?.type === "search";
+    const on = innerWidth < 600 && Boolean(searching);
+    for (const note of box.children) note.classList?.toggle("is-waiting", on && !note.toastUndo && !note.classList.contains("error"));
   }
 
   function place() {
     const box = document.getElementById("toast-box");
     //: A mouse resting on a toast is about to press it: it is not moved from under the pointer.
     if (!box || (box.matches?.(":hover") && matchMedia("(hover: hover)").matches)) return;
-    if (box.dataset.placed) {
-      delete box.dataset.placed;
-      for (const side of ["top", "right"]) box.style.removeProperty(side);
-      if (box.style.bottom === "auto") box.style.removeProperty("bottom");
+    release(box);
+    wait(box);
+    if (box.childElementCount && overSheet(box)) {
+      window.toastYield?.();
+      return hold(box);
     }
     //: A phone's sheet and the tour have their own rules (`toastYield`, `.is-above`); a native dialog has its own box (`toastHost`).
     const modal = dialog();
-    const elsewhere = modal ? innerWidth < 600 : document.querySelector("dialog:modal, [data-sheet][role=dialog]");
+    const elsewhere = innerWidth < 600 ? modal || document.querySelector("dialog:modal, [data-sheet][role=dialog]") : !modal && document.querySelector("dialog:modal");
     const cards = elsewhere ? [] : [...box.children].map(rect).filter(Boolean);
     if (cards.length) {
-      const card = beside(box, [0, 1, 2, 3].map((i) => (i < 2 ? Math.min : Math.max)(...cards.map((r) => r[i]))));
+      const out = panels();
+      const card = beside(box, [0, 1, 2, 3].map((i) => (i < 2 ? Math.min : Math.max)(...cards.map((r) => r[i]))), out);
       const foot = modal ? [] : [...document.querySelectorAll("#status-bar, #bottom-tabs")].map(rect).filter(Boolean);
       const head = modal ? null : rect(document.querySelector("header"));
       const band = [head ? head[3] : GAP, Math.min(innerHeight - (modal ? GAP : 0), ...foot.map((r) => r[1]))];
-      const at = inSettings(modal, card, band, top(card, keepClear(modal).filter(Boolean), band));
-      if (at !== null) {
-        box.dataset.placed = "1";
-        box.style.top = `${at - (card[1] - box.getBoundingClientRect().top)}px`;
-        box.style.bottom = "auto";
-      }
+      //: As wide as the page (a phone's sheet), the panel has no beside: the toast goes above it, where a look tried on
+      //: keeps its Apply and Cancel.
+      const on = modal ? [] : out.filter((r) => over(card, r));
+      const at = on.length ? top(card, on, band) : inSettings(modal, card, band, top(card, keepClear(modal).filter(Boolean), band));
+      if (at !== null) anchor(box, at - (card[1] - box.getBoundingClientRect().top));
     }
     window.toastYield?.();
+    if (elsewhere) underHead(box, modal);
     hold(box);
   }
 
-  //: Two frames on: the arriving card, or the page that just showed, is laid out.
+  //: Once the frame with the arriving card, or the page that just showed, is painted: read in a frame of its own beside what
+  //: the page was drawing, the rects laid all of it out there (75ms of a first Notes at 4x CPU).
   let due = false;
   function soon() {
     if (due) return;
     due = true;
-    afterFrames(() => {
+    afterFrames(() => setTimeout(() => {
       due = false;
       place();
-    });
+    }), 1);
   }
 
   //: Focus on the toast's own button leaves it where it is.
@@ -174,5 +250,5 @@
     if (note) dismissToast(note);
   }, true);
   addEventListener("resize", () => document.getElementById("toast-box")?.childElementCount && soon());
-  window.toastPlace = Object.assign(soon, { top, go });
+  window.toastPlace = Object.assign(soon, { top, go, wait });
 })();

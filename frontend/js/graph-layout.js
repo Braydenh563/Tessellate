@@ -93,8 +93,10 @@ function graphLayout() {
   //: The contacts web is a web: the other shapes read notes' own filing and dates.
   if (window.graphPeople?.on) return "force";
   const saved = prefs.get("graph-layout", null);
-  return ["force", "tree", "radial", "arc", "map", "treemap", "tessellation", "matrix", "timeline", "subway"].includes(saved) ? saved : "force";
+  return ["force", "tree", "radial", "arc", "map", "treemap", "tessellation", "matrix", "timeline", "subway", ...graphLayout.scenes].includes(saved) ? saved : "force";
 }
+//: The 3D views of the notes (graph-3d.js), a group of their own in the picker.
+graphLayout.scenes = ["galaxy", "brain", "islands", "city", "spiral", "ocean"];
 
 //: **Tree, Radial and Arc compute every position, so nothing in them moves.**
 //: Reported on 2026-09-09: "on the other graph view types, they all have the
@@ -136,7 +138,7 @@ function setGraphPhysicsEnabled(layoutKind) {
     radial: ["graph-gravity", "graph-spread"],
     arc: ["graph-spread"],
   }[layoutKind] || [];
-  const why = "Only applies to the Web layout: this layout's positions come from the filing hierarchy, not physics.";
+  const why = "Only applies to the Web layout: this layout places notes by where they are filed, so these settings do nothing here.";
   box.classList.toggle("is-disabled", !live.length);
   box.classList.toggle("is-partial", Boolean(live.length) && !applies);
   for (const id of ["graph-gravity", "graph-spread", "graph-link-force"]) {
@@ -166,6 +168,8 @@ function setGraphPhysicsEnabled(layoutKind) {
   //: The Tessellation view's Look row (Cells or Hexes) shows under that layout only.
   const tess = $("graph-tess-row");
   if (tess) tess.hidden = layoutKind !== "tessellation";
+  const orbits = $("graph-orbits-row");
+  if (orbits) orbits.hidden = layoutKind !== "galaxy";
   const lines = $("graph-lines-row");
   if (lines) lines.hidden = !applies;
   const shape = $("graph-shape");
@@ -291,11 +295,15 @@ function layoutTreemap(nodes, width, height, info) {
   //: links, capped at 12 so one hub cannot take the page; no `info` weighs
   //: every note 1, which is the plain count.
   const weightOf = (note) => 1 + Math.min((info && info.degree && info.degree.get(note.id)) || 0, 12);
+  //: **A box of two notes is still a box with names**: no category is given less than `least` of the page (Shed, 2
+  //: of 413, was a 22 px sliver with neither a heading nor a name).
+  const weights = new Map([...byCategory].map(([category, notes]) => [category, notes.reduce((n, note) => n + weightOf(note), 0)]));
+  const least = 0.025 * [...weights.values()].reduce((a, b) => a + b, 0);
   const root = d3
     .hierarchy({
       children: [...byCategory].map(([category, notes]) => ({ category, children: notes.map((note) => ({ note })) })),
     })
-    .sum((d) => (d.note ? weightOf(d.note) : 0))
+    .sum((d) => (d.note ? weightOf(d.note) * Math.max(1, least / weights.get(d.note.category)) : 0))
     .sort((a, b) => b.value - a.value);
   //: A category header is one line (18) when the name fits the rectangle's
   //: width and two (32) when it must wrap at a space or end on a whole word and
@@ -305,6 +313,30 @@ function layoutTreemap(nodes, width, height, info) {
   function treemapHeaderH(name, count, width) {
     const room = Math.max(24, width - 12);
     return (name || "Unfiled").length * 7 <= room ? 18 : 32;
+  }
+  //: How a box `w` by `h` seats its `n` notes: the `head`, named in columns of rows, and the `rest`, dots alone.
+  const line = width < 800 ? 28 : 22; // a named row; a phone's map is fitted smaller
+  function treemapRows(n, w, h) {
+    let [cols, best] = [0, 0];
+    for (let c = 1; c <= n && (c === 1 || w / c >= 130); c++) {
+      const row = h / Math.ceil(n / c);
+      const score = row < line - 2 ? 0 : Math.min(1, w / c / 200) * Math.min(1, row / 28);
+      if (score > 0 && score >= best) [cols, best] = [c, score];
+    }
+    const block = (count, across, named, top, tall) => {
+      const rows = Math.max(1, Math.ceil(count / across));
+      return { n: count, cols: across, rows, named, top, cell: { w: w / across, h: tall / rows } };
+    };
+    if (cols) return { head: block(n, cols, true, 0, h) };
+    cols = Math.max(1, Math.floor(w / 170));
+    //: Dots 16 apart where the names still have a row, and never more than three quarters of the box named.
+    let lines = Math.floor((h * 0.75) / line);
+    const side = (count) => Math.sqrt((w * Math.max(1, h - count * line)) / Math.max(1, n - count * cols));
+    while (lines > 0 && (lines * cols >= n || side(lines) < 16)) lines--;
+    const named = lines * cols;
+    const left = h - lines * line;
+    const across = Math.max(1, Math.min(n - named, Math.ceil(Math.sqrt(((n - named) * w) / Math.max(1, left)))));
+    return { head: block(named, cols, true, 0, lines * line), rest: block(n - named, across, false, lines * line, Math.max(1, left)) };
   }
   const heads = new Map();
   d3
@@ -318,6 +350,7 @@ function layoutTreemap(nodes, width, height, info) {
       heads.set(d.data.category, head);
       return head;
     })(root);
+  const seats = new Map();
   for (const group of root.children) {
     done.treemap.push({
       category: group.data.category,
@@ -329,19 +362,32 @@ function layoutTreemap(nodes, width, height, info) {
       x1: group.x1,
       y1: group.y1,
     });
-    for (const leaf of group.children) {
+    //: **A box is read as columns of rows, the most linked first** (the owner, 2026-12-26: half the dots unnamed though
+    //: there is room). A cell of its own size put each dot in the middle of a tile and its name over the next one's dot:
+    //: 20 of 42 named at 1366. As many columns as leave a name its width and a row its height; a box too full to name
+    //: every note names its most linked in such rows and fills what is left with even dots.
+    const [n, w, h] = [group.children.length, group.x1 - group.x0 - 8, group.y1 - group.y0 - (heads.get(group.data.category) || 18) - 6];
+    const plan = treemapRows(n, w, h);
+    group.children.forEach((leaf, i) => {
       const node = leaf.data.note;
-      node.x = (leaf.x0 + leaf.x1) / 2;
-      node.y = (leaf.y0 + leaf.y1) / 2;
+      const part = i < plan.head.n ? plan.head : plan.rest;
+      const at = i < plan.head.n ? i : i - plan.head.n;
+      const { cols, rows, cell } = part;
+      const left = group.x0 + 4 + (part.named ? Math.floor(at / rows) : at % cols) * cell.w;
+      node.x = left + (part.named ? Math.min(cell.w / 2, 20) : cell.w / 2);
+      node.y = group.y1 - 3 - h + part.top + ((part.named ? at % rows : Math.floor(at / cols)) + 0.5) * cell.h;
       node.fx = node.x;
       node.fy = node.y;
-      node.cell = { w: leaf.x1 - leaf.x0, h: leaf.y1 - leaf.y0 };
+      node.cell = { ...cell, right: left + cell.w };
       node.depth = 2;
       node.isLeaf = true;
       node.shared = false;
       done.nodes.push(node);
-    }
+      seats.set(node, part.named ? at % rows : n);
+    });
   }
+  //: Every box's first rows before any box's last: a full map names no more than `GC_LABEL_ITEMS_MAX` at once, in this order.
+  done.nodes.sort((a, b) => seats.get(a) - seats.get(b));
   return done;
 }
 
@@ -493,7 +539,7 @@ function layoutHierarchy(nodes, kind, width, height, info, physics) {
       });
     }
   });
-  return { nodes: placed, links, radial, arc, vertical, rowNames: arc && "slant" };
+  return { nodes: placed, links, radial, arc, vertical, rowNames: arc && "slant", whole: laid.whole };
 }
 
 // Straight diagonals read as loose string: a tree's lines are graph-tree-wrap.js's, a radial's follow the rings.
@@ -587,6 +633,24 @@ function arcFrame(nodes, links, width, height, vertical) {
   return { scale, riseBy, step, box, tx: vertical ? acrossT : alongT, ty: vertical ? alongT : acrossT };
 }
 
+//: A layout laid out for the room there is, or one that sets its own camera (a Matrix); false when it is neither.
+function frameByLayout(svg, zoomBehavior, nodes, width, height, instant) {
+  if (gcTab.tree?.fill) {
+    GraphCanvasKit.gcFrameFilled(svg, zoomBehavior, width, height, instant);
+    return true;
+  }
+  const cam = gcTab.tree?.camera?.(gcTab, nodes === gcTab.tree.frame ? null : nodes);
+  if (!cam) return false;
+  //: Its own words say there are more rows (graph-matrix.js), so no toast does.
+  GraphCanvasKit.gcSayPart(false);
+  graphZoomFloor(svg, zoomBehavior, cam.whole);
+  if (!graphMinimapFinite(cam.x, cam.y, cam.k)) return true;
+  const to = d3.zoomIdentity.translate(cam.x, cam.y).scale(cam.k);
+  if (instant) svg.interrupt().call(zoomBehavior.transform, to);
+  else graphGlide(svg, zoomBehavior, "transform", [to], 700);
+  return true;
+}
+
 // A tall tree does not want to be squeezed into the panel: zoomed to fit, 29
 // rows of text become illegible. Fit the *width*, never magnify past 1:1, and
 // start at the top, the panel pans, and a readable tree you scroll beats a
@@ -594,12 +658,16 @@ function arcFrame(nodes, links, width, height, vertical) {
 function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false, instant = false) {
   //: In the part of the map the overlays and open panels leave (INBOX 792, `gcFitInsets`), as the force fit is.
   const own = typeof gcTab !== "undefined" && gcTab.svg === svg;
-  if (own) gcTab.fitCheck = 0; // a balance still waiting from the last layout measured that one's dots (L-graph-94)
+  if (own) {
+    if (arc || gcTab.tree?.fill) GraphCanvasKit.gcSayPart(false);
+    gcTab.fitCheck = 0; // a balance still waiting from the last layout measured that one's dots (L-graph-94)
+  }
   if (arc && nodes.length) return GraphCanvasKit.gcFrameArc(svg, zoomBehavior, nodes, width, height, instant, own);
-  if (own && gcTab.tree?.fill) return GraphCanvasKit.gcFrameFilled(svg, zoomBehavior, width, height, instant); //: laid out for the room there is
-  //: A treemap's boxes, framed whole, hide the minimap (`graph-minimap-redundant`): its corner is theirs to use.
+  if (own && frameByLayout(svg, zoomBehavior, nodes, width, height, instant)) return;
+  //: A map seen whole hides the minimap (`graph-minimap-redundant`), so its corner is free: the column kept for it put a
+  //: Tree 80 px right of centre (the owner, 2026-12-26: "quite to the right").
   const whole = nodes.length > 0 && nodes.every((n) => n.corner);
-  const ins = !own ? { left: 0, top: 0, right: 0, bottom: 0 } : whole ? gcFitInsets(gcTab, false) : gcFitInsets(gcTab, true);
+  const ins = own ? gcFitInsets(gcTab, false) : { left: 0, top: 0, right: 0, bottom: 0 };
   const { left: offX, top: offY } = ins;
   width = Math.max(1, width - offX - ins.right);
   height = Math.max(1, height - offY - ins.bottom);
@@ -607,38 +675,23 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   const ys = nodes.map((n) => n.y);
   //: Labels stick out past their node (right in a tree, every side on a radial; no element to measure on a canvas).
   //: **A tree's names are measured, not padded** (L-graph-1800: a fixed 200 px put the column 10.7% right of
-  //: centre at 1280x800): `over` is the widest drawn name in screen px, which keeps its size under any zoom.
-  const over = !radial && own && !whole ? GraphCanvasKit.gcTreeNameWidth(gcTab) : 0;
-  let box = {
-    x: Math.min(...xs) - (over ? 8 : 40),
-    y: Math.min(...ys) - 30,
-    width: Math.max(...xs) - Math.min(...xs) + (over ? 16 : 200),
-    height: Math.max(...ys) - Math.min(...ys) + 60,
+  //: centre at 1280x800): `over` is how far the names run past the last dot in screen px. The longest one alone, wherever
+  //: it stood, put 42 notes 60 px right of centre (the owner, 2026-12-26: "quite to the right"), so it is asked again
+  //: at the zoom it gives, below.
+  const named = !radial && own && !whole;
+  let over = named ? GraphCanvasKit.gcTreeNameWidth(gcTab) : 0;
+  const [loX, hiX, loY, hiY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const around = (left, top, wide, high) => ({ x: loX - left, y: loY - top, width: hiX - loX + wide, height: hiY - loY + high });
+  const boxOf = () => {
+    //: **A treemap is framed by its rectangles** (the caller passes their corners, `corner: true`): the headers sit
+    //: above and beside the dots, so the dots' own box would crop them.
+    if (whole) return around(0, 0, 0, 0);
+    //: **A radial's names hang under its dots on every side**, so its pad is the same left and right. The tree's +200
+    //: put the ring 60px left of the view's centre (the owner, 2026-10-10: "it put me on a random corner").
+    if (radial) return around(90, 30, 180, 60);
+    return over ? around(8, 30, 16, 60) : around(40, 30, 200, 60);
   };
-  //: **A radial's names hang under its dots on every side** (the canvas
-  //: renderer centres a label under its node), so its pad is the same left
-  //: and right. The tree's +200 to the right only, kept above for the
-  //: labels a tree draws beside its dots, put the ring 60px left of the
-  //: view's centre (the owner, 2026-10-10: "it put me on a random corner").
-  if (radial) {
-    box = {
-      x: Math.min(...xs) - 90,
-      y: Math.min(...ys) - 30,
-      width: Math.max(...xs) - Math.min(...xs) + 180,
-      height: Math.max(...ys) - Math.min(...ys) + 60,
-    };
-  }
-  //: **A treemap is framed by its rectangles** (the caller passes their
-  //: corners, `corner: true`): the headers sit above and beside the dots, so
-  //: the dots' own box would crop them.
-  if (whole) {
-    box = {
-      x: Math.min(...xs),
-      y: Math.min(...ys),
-      width: Math.max(...xs) - Math.min(...xs),
-      height: Math.max(...ys) - Math.min(...ys),
-    };
-  }
+  const box = boxOf();
   const minX = box.x - 10;
   const maxX = box.x + box.width + 10;
   const minY = box.y - 10;
@@ -650,7 +703,16 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   // exactly what made 29 rows unreadable, but a notebook that *nearly* fits
   // is worth a small zoom-out to see whole, and only falls back to panning
   // when the price of fitting would be text you can't read.
-  const both = Math.min((width - 20 - over) / spanX, (height - 20) / spanY);
+  const down = (height - 20) / spanY;
+  const bothFit = () => {
+    let both = Math.min((width - 20 - over) / spanX, down);
+    for (let pass = 0; named && over && pass < 3; pass++) {
+      over = GraphCanvasKit.gcTreeNameWidth(gcTab, hiX, Math.min(1, both));
+      both = Math.min((width - 20 - over) / spanX, down);
+    }
+    return both;
+  };
+  const both = bothFit();
   //: An arc is framed by `arcFrame` (above). A tree fits when it nearly does and otherwise fits its width.
   //: "Nearly" was 0.8; at 0.55 a 34-note tree ran a column off the top and
   //: bottom of the map (the owner, round 2, and INBOX 792: fit "should be
@@ -658,26 +720,20 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   const fit = radial || whole ? both : gcLayouts.treeWrap.fit(both, (width - 20 - over) / spanX, own);
   //: A radial the same (measured before: 1,051px across a 362px phone map
   //: and a 997px tablet one at the 0.35 floor).
-  const floor = radial || whole ? 0 : 0.35;
+  const floor = radial || whole || (own && gcTab.fitWhole) ? 0 : 0.35;
   const scale = Math.max(floor, Math.min(1, fit));
   graphZoomFloor(svg, zoomBehavior, scale);
-  //: Where it does not fit, **the root is centred** (INBOX 430, the owner:
-  //: "the Tree view sits at the top instead of centred"). A tree's root is
-  //: the middle of its column, not its top, so anchoring the top edge put
-  //: the first category's notes in view and the notebook and its categories
-  //: a screen or more below. The root at the centre of the map shows the
-  //: shape the view is named for, with its branches going off either way.
-  const root = nodes.find((n) => n.depth === 0);
-  const tx =
-    spanX * scale + over <= width - 20
-      ? (width - over) / 2 - scale * (minX + maxX) / 2
-      : 10 - scale * minX;
-  const ty =
-    spanY * scale <= height - 20
-      ? height / 2 - scale * (minY + maxY) / 2
-      : root
-        ? height / 2 - scale * root.y
-        : 10 - scale * minY;
+  //: Where it does not fit, **its first row stands clear at the top**, the rest below, and a toast says so (the owner,
+  //: 2026-12-26: the "tree graph gets cut off at the top when fitted"). The root was centred (INBOX 430: "sits at the
+  //: top instead of centred"), which cut the first rows under the bar; a tree that fits is centred still, and one is
+  //: laid out to fit wherever its names can be read (`treeWrap.layout`).
+  const tall = spanY * scale > height - 19;
+  if (own) GraphCanvasKit.gcSayPart(tall && !radial && !whole);
+  const seat = () => [
+    spanX * scale + over <= width - 20 ? (width - over) / 2 - (scale * (minX + maxX)) / 2 : 10 - scale * minX,
+    tall ? 10 - scale * minY : height / 2 - (scale * (minY + maxY)) / 2,
+  ];
+  const [tx, ty] = seat();
   //: Same rule as `fitGraphToView`: see the note beside its own check.
   if (!graphMinimapFinite(tx, ty, scale)) return;
   const framed = d3.zoomIdentity.translate(tx + offX, ty + offY).scale(scale);
@@ -688,8 +744,9 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   //: **A radial is balanced on its names too** (L-graph-93: the disc was 67% of the height at 2000x1100, a
   //: cap of 1:1 on a shape read whole): once the camera has arrived `gcBalanceFit` fits the dots and the
   //: names they drew to the map less its overlays, magnifying past 1:1 where the room allows.
+  //: The Map of meaning too: its topic plates stand outside the dots' box, and one sat under the dock (2026-12-26).
   const balance = () => {
-    if (!radial || !own) return;
+    if (!own || !(radial || gcTab.tree?.map)) return;
     gcTab.fitCheck = 2;
     gcRequestDraw(gcTab);
   };

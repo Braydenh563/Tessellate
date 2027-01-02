@@ -23,6 +23,7 @@ from typing import Callable
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
+from tessellate.ai import done_jobs
 from tessellate.ai.provider import DEFAULT_CONTEXT_TOKENS
 from tessellate.core.calendar_words import day_said
 from tessellate.core import clock, deps, events, mcp_scope
@@ -343,7 +344,7 @@ def _readable(entry: Entry) -> str:
 
 
 def _note_summary(
-    session: Session, entry: Entry, chars: int = PREVIEW_CHARS, dates: list | None = None, also_in: list | None = None
+    session: Session, entry: Entry, chars: int = PREVIEW_CHARS, dates: list | None = None, also_in: list | None = None, marked: done_jobs.Marked | None = None
 ) -> dict:
     """What the model gets back about a note, enough to talk about it
     and to reference it in later tool calls.
@@ -352,7 +353,8 @@ def _note_summary(
     `_summarize_notes`) pass in a pre-fetched, batched lookup instead of
     paying one `entry_dates` query per row: the N+1 ROADMAP.md Tier 1 item
     8 named. Left `None` for the single-note callers, which still fetch it
-    themselves below; `also_in` the same, from `memberships.also_in_bulk`.
+    themselves below; `also_in` the same, from `memberships.also_in_bulk`,
+    and `marked`, what is done in the whole notebook, read once.
     """
     text = _readable(entry)
     clipped = _clip(text, chars)
@@ -365,6 +367,9 @@ def _note_summary(
         "pinned": entry.pinned,
         "created_at": entry.created_at.isoformat() if entry.created_at else None,
     }
+    #: Its jobs that are done, beside its words and not in them, so an edit never writes the mark into the note.
+    if finished := (marked or done_jobs.Marked(session)).quotes(entry.id, text):
+        summary["done_since"] = finished
     #: Where else it is filed (L-world-class-695); the key is left out when there is none, so no note pays for it.
     if also_in is None:
         also_in = memberships.also_in_bulk(session, [entry]).get(entry.id, [])
@@ -438,11 +443,20 @@ def outside_reminder_clauses(session: Session) -> list:
     return [Reminder.workspace_id.notin_(private)] if private else []
 
 
+def _real_ids(session: Session) -> str:
+    """The newest ids that can be read, for the owner's own AI only; never a private note's."""
+    ids = session.scalars(
+        select(Entry.id).where(Entry.is_deleted.is_(False), Entry.is_private.is_(False)).order_by(Entry.id.desc()).limit(8)
+    ).all()
+    return f". The newest notes are ids {', '.join(map(str, ids))}; use one a list or search returned." if ids else ""
+
+
 def _require_note(session: Session, args: dict, field: str = "note_id") -> Entry:
     entry = manager.get_entry(session, int(args[field]))
     #: Outside a token's scope reads as missing, so the client learns nothing.
     if entry is None or entry.is_deleted or not mcp_scope.in_scope(entry.id):
-        raise ToolError(f"No note with id {args.get(field)}")
+        #: A small model guesses ids and asks the same one again until the tool is taken away (L-chat-925).
+        raise ToolError(f"No note with id {args.get(field)}" + ("" if outside_agent() else _real_ids(session)))
     if entry.is_private and outside_agent():
         # An outside agent (MCP) is not the owner's own AI: a private note
         # reads as missing, so its existence is not told (L-general-458).
@@ -464,6 +478,12 @@ _READ_MORE = (
     f"These are previews, clipped to about {PREVIEW_CHARS} characters. "
     "Call get_note with a note's id to read it in full before quoting it."
 )
+
+
+def read_more(notes: list[dict]) -> dict:
+    """`_READ_MORE`, when a note in the list was clipped. Said of three whole notes it sent a 1.5B to read them again,
+    or was read out as the answer's last line (three runs of six, 2026-12-26)."""
+    return {"how_to_read_more": _READ_MORE} if any(n.get("truncated") for n in notes) else {}
 
 
 def board_top_z(session: Session, board_id: int | None) -> int:

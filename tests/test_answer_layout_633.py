@@ -87,8 +87,8 @@ def test_a_counted_list_of_notes_is_a_table_with_its_figure_at_the_end(client, c
     out = _ask(client, "what are my longest notes", use_tools=False)
     [block] = _layouts(out)
     assert block["kind"] == "table"
-    assert block["columns"] == [{"key": "note", "label": "Note"}, {"key": "figure", "label": "Words", "align": "end"}]
-    figures = [r["figure"] for r in block["rows"]]
+    assert "title" in {c["key"] for c in block["columns"]} and block["columns"][-1] == {"key": "words", "label": "Words", "align": "end"}
+    figures = [r["words"] for r in block["rows"]]
     assert figures == sorted(figures, reverse=True) and all(isinstance(r["id"], int) for r in block["rows"])
 
 

@@ -16,7 +16,7 @@ TOOLS = ROOT / "tools"
 JS = ROOT / "frontend" / "js"
 SHIMS = (TOOLS / "lab-shims.js").read_text(encoding="utf-8")
 #: The renderers the benches load (tools/*.js `script("js/...")` and modules).
-RENDERERS = ("avatars.js", "avatars-mood.js", "avatars-mark.js", "avatars-draw.js", "avatars-draw-body.js", "avatars-draw-face.js", "avatars-draw-held.js", "avatars-lines.js", "avatars-acts.js", "avatars-state.js", "avatars-world.js", "avatars-shape.js", "avatars-spots.js", "avatars-ride.js", "avatars-follow.js", "avatars-travel.js", "avatars-go.js", "avatars-place.js", "avatars-views.js", "avatars-act.js", "avatars-mind.js", "avatars-work.js", "avatars-notice.js", "avatars-build.js", "avatars-sync.js", "atlas.js", "atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js", "atlas-motion.js", "companion-settings.js", "prefs.js")
+RENDERERS = ("avatars.js", "avatars-mood.js", "avatars-mark.js", "avatars-parts.js", "avatars-costumes.js", "avatars-wear.js", "avatars-kinds.js", "avatars-draw.js", "avatars-draw-body.js", "avatars-draw-face.js", "avatars-draw-held.js", "avatars-lines.js", "avatars-acts.js", "avatars-state.js", "avatars-world.js", "avatars-shape.js", "avatars-spots.js", "avatars-ride.js", "avatars-follow.js", "avatars-travel.js", "avatars-go.js", "avatars-place.js", "avatars-views.js", "avatars-act.js", "avatars-mind.js", "avatars-work.js", "avatars-notice.js", "avatars-build.js", "avatars-sync.js", "avatars-pace.js", "atlas.js", "atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js", "atlas-motion.js", "companion-settings.js", "prefs.js")
 
 
 def _lab_modules() -> dict[str, list[str]]:
@@ -25,9 +25,10 @@ def _lab_modules() -> dict[str, list[str]]:
 
 
 def _app_modules() -> dict[str, list[str]]:
-    app = (JS / "app.js").read_text(encoding="utf-8").split("const LAZY_MODULES = {", 1)[1].split("\n};", 1)[0]
-    #: The map grew a sibling file: lazy-entries.js adds its own rows with `Object.assign(LAZY_MODULES, {...})`.
-    app += (JS / "lazy-entries.js").read_text(encoding="utf-8").split("Object.assign(LAZY_MODULES, {", 1)[1].split("\n});", 1)[0]
+    entries = (JS / "lazy-entries.js").read_text(encoding="utf-8")
+    app = entries.split("const LAZY_MODULES = {", 1)[1].split("\n};", 1)[0]
+    #: And the rows added with `Object.assign(LAZY_MODULES, {...})`.
+    app += entries.split("Object.assign(LAZY_MODULES, {", 1)[1].split("\n});", 1)[0]
     return {m.group(1): re.findall(r'"([^"]+)"', m.group(2)) for m in re.finditer(r"^\s+(\w+):\s*\[([^\]]*)\],", app, re.M)}
 
 

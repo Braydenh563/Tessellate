@@ -146,3 +146,74 @@ async function fillGuideSelect(select) {
   select.replaceChildren(new Option("No writing guide", ""), ...guides.map((g) => new Option(g.name, g.name)));
   select.value = guides.some((g) => g.name === kept) ? kept : "";
 }
+
+//: **The one Thinking fold** (INBOX 457), on every surface that shows
+//: reasoning; `tests/test_ui_recipes.py` holds it to this builder.
+function thinkingFold(open = true) {
+  const el = document.createElement("details");
+  el.className = "agent-step thinking-fold";
+  el.open = open;
+  const summary = document.createElement("summary");
+  summary.className = "fold-summary";
+  setLabel(summary, "ph:sparkle Thinking");
+  const body = document.createElement("div");
+  body.className = "thinking";
+  el.append(summary, body);
+  return el;
+}
+
+//: Reasoning as Markdown, data fences out, newest line in view (INBOX 489).
+function thinkingPaint(fold, raw) {
+  const body = fold.querySelector(".thinking");
+  if (!body.paint) body.paint = liveMarkdownRenderer(body, () => keepAtBottom(body));
+  body.paint(String(raw || "").replace(/<<<(?:end )?data[^<>]{0,40}>>>/g, ""));
+}
+
+//: **What "the open note" means** (decision 9's "Use the open note" toggle,
+//: which scopes a run to the entry on screen). In order: the document open in
+//: the editor while the Library's document pane is showing, then the note
+//: being edited, then the last note opened in this session. The palette floats
+//: over every tab, so "on screen" has to be answered from what the app knows
+//: rather than from what happens to be scrolled into view.
+function agentOpenSubject() {
+  //: `getElementById`, not `$`: `$` builds the surface holding an id it cannot find, and a chat
+  //: send asking whether the board view showed built it every time (51 ms of the Enter at 4x).
+  //: A page never built is not on screen.
+  const shown = (id) => {
+    const el = document.getElementById(id);
+    return Boolean(el) && !el.classList.contains("hidden");
+  };
+  const showing = (name) => shown(`tab-${name}`);
+  if (showing("documents") && typeof currentDoc !== "undefined" && currentDoc?.id) {
+    return { kind: "document", id: currentDoc.id, label: currentDoc.title || "this document" };
+  }
+  //: **A board is not a note, and saying so was the whole report** (INBOX
+  //: 189, the owner: "I think the test note the popup agent is referring to
+  //: is the mind map I just made called test"). A board and a mind map are
+  //: `Entry` rows like everything else here, so the last thing opened can be
+  //: one of them, and this called it a note: the toggle offered "Use test",
+  //: the run sent it as `note_ids`, and the model was handed a note whose
+  //: whole content is `# test`. `mapBoardById` is the one place that knows
+  //: which entry ids are boards, and a board row carries its own `type`, so a
+  //: map is named a map and a board a board.
+  const asBoard = (id) => {
+    const board = mapBoardById(id);
+    if (!board) return null;
+    const kind = (board.type || "map") === "map" ? "map" : "board";
+    return { kind, id, label: board.title || `${kind} ${id}` };
+  };
+  //: The canvas first: a board open in front of you is more "the thing on
+  //: screen" than whichever note was last opened before you came here.
+  const openBoardId = typeof window !== "undefined" ? window.currentBoardId : null;
+  if (openBoardId && shown("library-view-whiteboard") && showing("library")) {
+    return asBoard(openBoardId) || { kind: "board", id: openBoardId, label: `board ${openBoardId}` };
+  }
+  const noteId = prefs.noteShown?.() || appState.get("note") || lastOpenedEntryId; //: the new design's page beside the wall first
+  if (!noteId) return null;
+  const board = asBoard(noteId);
+  if (board) return board;
+  const entry = (typeof allEntries !== "undefined" ? allEntries : []).find(
+    (row) => row.id === noteId
+  );
+  return { kind: "note", id: noteId, label: entry ? noteLabel(entry, 40) : `note ${noteId}` };
+}

@@ -13,7 +13,7 @@ import zipfile
 
 import pytest
 
-from tessellate.api.routes_settings_transfer import _parse_frontmatter
+from tessellate.entry.dir_import import parse_frontmatter
 from tessellate.core import deps
 from tessellate.core.database import (
     Attachment, Base, Bookmark, Document, DocumentBookmark, Entry, EntryBookmark, EntryRevision, MediaUpload, Recording)
@@ -66,7 +66,7 @@ def _export(session, **options) -> tuple[bytes, dict]:
 
 
 def _bring_in(session, data: bytes) -> tuple[dict, app_import.ReadResult]:
-    read = app_import.read("memorymap", [("tessellate-notebook.zip", io.BytesIO(data))], parse_frontmatter=_parse_frontmatter)
+    read = app_import.read("memorymap", [("tessellate-notebook.zip", io.BytesIO(data))], parse_frontmatter=parse_frontmatter)
     return export_folder.write(session, read, deps.get_config().uploads_dir), read
 
 
@@ -81,9 +81,10 @@ def test_the_folder_holds_the_picture_the_recording_and_the_link(session):
     note, _ = _fill(session)
     data, manifest = _export(session)
     archive = zipfile.ZipFile(io.BytesIO(data))
-    assert archive.read(f"media/{CAT}") == PNG
+    assert archive.read("media/the cat.png") == PNG
     assert archive.read("recordings/aa11.webm") == AUDIO
-    assert json.loads(archive.read(f"media/{CAT}.json"))["original_name"] == "the cat.png"
+    record = json.loads(archive.read("media/the cat.png.json"))
+    assert (record["original_name"], record["filename"]) == ("the cat.png", CAT)
     counts = manifest["counts"]
     assert (counts["pictures"], counts["recordings"], counts["bookmarks"], counts["missing"]) == (1, 1, 1, 0)
 
@@ -92,8 +93,8 @@ def test_the_words_point_at_the_picture_in_the_folder(session):
     _fill(session)
     data, manifest = _export(session)
     archive = zipfile.ZipFile(io.BytesIO(data))
-    assert f"](../../media/{CAT})" in archive.read(manifest["notes"][0]["md"]).decode()
-    assert f"](../media/{CAT})" in archive.read(manifest["documents"][0]["md"]).decode()
+    assert "](../../media/the%20cat.png)" in archive.read(manifest["notes"][0]["md"]).decode()
+    assert "](../media/the%20cat.png)" in archive.read(manifest["documents"][0]["md"]).decode()
 
 
 def test_everything_comes_back_in_a_second_notebook(session, tmp_path):
@@ -150,7 +151,7 @@ def test_a_picture_whose_file_is_gone_is_counted_as_missing(session):
     _fill(session)
     (_folder("media") / CAT).unlink()
     _, manifest = _export(session)
-    assert manifest["missing"] == [f"media/{CAT}"]
+    assert manifest["missing"] == ["media/the cat.png"]
 
 
 @pytest.mark.parametrize("name", ["../../evil.png", "page.html", ".hidden.png"])

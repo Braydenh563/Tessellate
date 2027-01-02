@@ -34,7 +34,7 @@ EXTRA_ID = "translate"
 #: Said wherever Translate this cannot run yet: names the package as
 #: Settings, Packages lists it.
 INSTALL_HINT = (
-    "Translate this needs the offline translator. Install “Translate "
+    "“Translate this” needs the offline translator. Install “Translate "
     "offline” in Settings, Packages."
 )
 

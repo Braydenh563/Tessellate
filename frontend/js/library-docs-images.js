@@ -125,7 +125,7 @@ libraryDocsScroll.item = function (doc) {
           }], 0);
         }),
         ...libraryNewDocument.actions(doc, () => { libraryDocsSelection.delete(doc.id); return renderLibraryDocuments(); }),
-    ], "document", doc.title, doc.id), `Actions for "${doc.title || "Untitled"}"`);
+    ], "document", doc.title, doc.id), `Actions for “${doc.title || "Untitled"}”`);
     menu.classList.add("doc-list-menu");
     menu.addEventListener("click", (event) => event.stopPropagation());
     // `kebabMenu()` moves its own list out of the clipping panel; wiring that here too would reparent it twice.
@@ -219,10 +219,6 @@ async function renderLibraryDocuments() {
   list.replaceChildren();
   const isFilteredEmpty = (Boolean(needle) || propertyFiltered) && !docs.length;
   empty?.classList.toggle("hidden", docs.length > 0 || isFilteredEmpty);
-  //: One New document at a time: the empty state's own button is the action
-  //: while there is nothing, so the head's copy steps aside (audit 1028 U29).
-  document.getElementById("library-docs-new")?.closest(".split-button")?.classList.toggle("hidden", !docs.length && !isFilteredEmpty);
-  $("library-docs-new-diagram")?.classList.toggle("hidden", !docs.length && !isFilteredEmpty);
   noMatch?.classList.toggle("hidden", !isFilteredEmpty);
   if (isFilteredEmpty) renderLibraryDocuments.noMatch(noMatch, needle);
 
@@ -251,6 +247,7 @@ async function renderLibraryDocuments() {
     document.getElementById("library-docs-page-next").disabled = libraryDocsCurrentPage >= totalPages;
   }
 
+  rowActions.sameOnEvery(list, docs.map((doc) => relativeTime(doc.updated_at))); // `.doc-list-when`
   for (const doc of docs) list.appendChild(libraryDocsScroll.item(doc));
   if (scrolled) libraryDocsScroll.watch(list);
   syncLibraryDocsSelectbar();
@@ -442,9 +439,8 @@ applyLibraryMediaView.pane = (grid, files) => {
   const coming = grid?.parentElement.querySelector(":scope > .file-pane-coming");
   if (!files || applyLibraryMediaView.pane.drawn) return void coming?.remove();
   if (!grid || coming) return;
-  const outline = document.createElement("div");
-  outline.className = "skeleton file-pane-coming";
-  outline.setAttribute("aria-hidden", "true");
+  const outline = skeletonBox("div");
+  outline.classList.add("file-pane-coming");
   grid.after(outline);
 };
 function applyLibraryMediaView() {
@@ -525,6 +521,8 @@ const LIBRARY_MEDIA_COPY = {
 
 function setLibraryMediaKind(kind) {
   libraryMediaKind = kind === "files" ? "files" : "images";
+  //: Placeholders still up are the other kind's shape: the render draws its own.
+  clearSkeletons($("library-images-grid"));
   //: The view toggle only means something on Files, so it appears and
   //: disappears with the sub-tab, see `applyLibraryMediaView`.
   applyLibraryMediaView();
@@ -697,4 +695,17 @@ const ocrPageCaptions = new Map();
 
 function ocrIsPdf(image) {
   return Boolean(image) && /\.pdf$/i.test(image.original_name || image.filename || "");
+}
+
+//: A file the reader can open (the Read this offer and the reader's rail): a picture, a PDF, or a text-ish file
+//: (`GET /files/{id}/text` also converts .docx). A workbook, a zip or any other binary cannot be shown, and
+//: offering it opened a reader that could only refuse.
+function ocrIsTextFile(row) {
+  if (!row || row._isImage || ocrIsPdf(row)) return false;
+  if (/\.(txt|md|markdown|csv|tsv|json|ya?ml|log|py|js|ts|html?|css|sql|sh|ini|toml|docx|rtf)$/i.test(row.original_name || row.filename || "")) return true;
+  return (row.mime || "").startsWith("text/");
+}
+
+function ocrCanOpen(row) {
+  return Boolean(row && (row._isImage || ocrIsPdf(row) || ocrIsTextFile(row)));
 }

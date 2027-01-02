@@ -283,14 +283,6 @@
   opacity: 1;
   animation: graph-arriving 1.6s var(--ease-in-out) infinite alternate;
 }
-@keyframes graph-arriving {
-  from {
-    scale: 0.9;
-  }
-  to {
-    scale: 1.05;
-  }
-}
 /* Less motion asked for: no breathing, and the glow goes with the map's cut. */
 :where(:root[data-motion="reduced"]) #graph-box::after,
 :where(:root[data-motion="reduced"]) #graph-box.graph-arriving::after {
@@ -356,6 +348,7 @@
   flex-direction: column;
 }
 .graph-link-peek-actions {
+  gap: var(--space-2);
   margin-top: var(--space-1);
   padding-top: var(--space-2);
   border-top: 1px solid var(--divider);
@@ -366,9 +359,8 @@
   border-color: transparent;
 }
 .graph-link-peek-actions > button.ghost:not(.danger, [aria-pressed="true"]) {
-  background: transparent;
+  background: var(--btn-fill);
   border-color: transparent;
-  color: var(--accent-text);
 }
 .graph-link-peek-notes > button.ghost,
 .graph-link-peek-actions > button.ghost {
@@ -491,7 +483,7 @@
   position: relative;
   border-top-width: 4px;
 }
-/* The diamond the map draws on the line (`gcMarkReasons`). */
+/* The dot the map draws on the line while its note is pointed at (`gcMarkReasons`). */
 .legend-line-reasoned::after {
   content: "";
   position: absolute;
@@ -500,8 +492,9 @@
   width: 7px;
   aspect-ratio: 1;
   background: var(--ink);
+  border-radius: var(--radius-pill);
   outline: 1px solid var(--card);
-  transform: translate(-50%, -50%) rotate(45deg);
+  transform: translate(-50%, -50%);
 }
 .legend-line-similar {
   border-top-style: dashed;
@@ -639,8 +632,9 @@
 }
 
 /* In the corner however many lines the title takes (the owner, 2026-12-24: a four-line one pushed it down). Pulled out
-   by its own padding, so the X itself lines up with the title's first line and the card's edge. */
-.graph-hovercard-close {
+   by its own padding, so the X itself lines up with the title's first line and the card's edge. Two classes: one lost to
+   `button.icon-only { align-self: center }`, so the X still stood halfway down (the owner, 2026-12-27). */
+.graph-hovercard-head > .graph-hovercard-close {
   flex: none;
   align-self: flex-start;
   margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-1)) 0 auto;
@@ -725,21 +719,6 @@
   background: var(--modal-bg);
 }
 
-/* **A fold's '?' sits in its head, right after its label** (INBOX 1400, L-ui-modernisation-460),
-   as View's does. It is the wrapper's first child, beside the `<details>` and
-   not in its `<summary>` (a button inside a summary is a control inside a
-   control, axe's nested-interactive), laid over the room the summary keeps at
-   its end, so pressing it cannot toggle the fold. The row's own height, not
-   the button's 2rem, so a head stays 39px. The wrapper carries the hairline
-   the sibling rule gave the section, which no longer touches its neighbour. */
-#graph-options .dock-menu-section-head {
-  justify-content: flex-start;
-}
-#graph-options .dock-menu-section-head > .graph-help-toggle {
-  flex: 0 0 auto;
-  width: max(var(--control-h), var(--target-min));
-  height: max(var(--control-h), var(--target-min));
-}
 #graph-options .graph-fold-wrap {
   position: relative;
   border-top: 1px solid var(--divider);
@@ -1114,4 +1093,545 @@
   #graph-minimap {
     display: none;
   }
+}
+
+/* --- the Galaxy and the Brain (graph-3d.js) ----------------------------------
+   The hand says the view turns; the tour's bar stands on the key's line at the
+   map's foot, as the selected notes' bar does. */
+#graph-canvas.graph-turning {
+  cursor: grabbing;
+}
+.dock.graph-tour-dock,
+.dock.graph-selection-dock {
+  position: absolute;
+  left: var(--space-3);
+  bottom: var(--space-3);
+  z-index: var(--layer-stuck);
+  gap: var(--space-1);
+  width: max-content;
+  max-width: calc(100% - var(--space-3) * 3 - 4 * max(var(--control-h-lg), var(--target-min)) - var(--space-1) * 5 - 2px);
+  margin: 0;
+}
+.graph-touring .graph-legend-row,
+.graph-touring .graph-selection-dock {
+  visibility: hidden;
+}
+.graph-tour-name {
+  min-width: 0;
+  max-width: 28ch;
+}
+.graph-tour-name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 599.98px) {
+  #tab-graph:has(.dock-fab) .graph-tour-dock {
+    max-width: calc(100% - var(--space-3) * 2);
+  }
+  /* The tour's bar takes the zoom buttons' place: two fingers zoom. */
+  .graph-touring .graph-zoom {
+    visibility: hidden;
+  }
+}
+
+/* A traced route's chip and its swatch (from 02-chat-graph.css: only a trace draws one). */
+.graph-trace-route-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--inner);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .graph-trace-route-chip:hover,
+  .graph-trace-route-chip:is(:focus-visible, :has(:focus-visible)) {
+    border-color: var(--edge-hover);
+    color: var(--ink);
+  }
+}
+/* The selected route. A border and the full ink colour rather than a fill:
+   the swatch is already carrying the route's colour, and filling the chip in
+   the same colour would leave the swatch invisible against it. */
+.graph-trace-route-chip.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+/* The dot that ties a chip to its line on the map. `currentColor` would make
+   every swatch the chip's own text colour, so each one names its route's
+   stroke explicitly: the same three tokens, in the same order. */
+.graph-trace-route-swatch {
+  width: 0.6rem;
+  aspect-ratio: 1;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+.graph-trace-route-chip[data-route="1"] .graph-trace-route-swatch {
+  background: var(--ok);
+}
+.graph-trace-route-chip[data-route="2"] .graph-trace-route-swatch {
+  background: var(--warn);
+}
+
+/* A section of this panel that is set once and then left, folded away on the
+   app's `details.settings-fold` recipe (DESIGN.md, the recipe index): the
+   flat summary, the chevron and the hover fill all come from
+   07-whiteboard-misc.css's disclosure rules, which `.settings-fold` already
+   names. Only the room is restated here, because a fold in a popover list
+   is a row among rows and the Settings screen's `--space-3` block padding
+   plus a `0.5rem` margin would stand a head taller than every
+   `.graph-option-row` beside it. */
+.graph-options .graph-options-fold > summary {
+  min-height: max(var(--control-h), var(--target-min));
+  margin: 0;
+  padding: 0;
+}
+
+/* `<details>` is a block box; the section's own `flex-direction: column` and
+   `gap` above only apply to what the browser lays out as flex items, and the
+   disclosure's contents are not those. Restating the column on the open
+   fold keeps its rows on the same rhythm as the rest of the panel. */
+.graph-options details.graph-options-fold {
+  display: block;
+}
+
+/* Every row under the head but its help card (named, not counted: `tests/test_css_invalidation.py`). */
+.graph-options .graph-options-fold > :not(summary, .help-body) {
+  margin-top: var(--space-1);
+}
+
+/* --- the graph's options panel -----------------------------------------------
+   Owner, with a screenshot: "the arrows in this graph dropdown are right
+   against the edge of the rows and the text box is a different height to
+   the button next to it." Measured: every fold's summary had 0px of inline
+   padding, so its disclosure triangle sat on the row's edge (and on the
+   open fold's filled ground, flush against its left side); the Groups row
+   centred a 36px input beside a taller button. The summary gets the same
+   inset as the rows under it, and the row stretches its two controls to
+   one height. */
+#graph-options .graph-options-fold > summary {
+  border-radius: var(--radius-sm);
+}
+
+/* --- Graph options: one section-head style --- */
+/* Measured: the panel's four section heads wore three styles. Physics 12px
+   600 muted, Show and Time 12px 400 muted, Groups 16px 600 ink (its summary
+   had no label span, so it took the body size). Four heads of one rank now
+   read as one: the small 600 label in ink, the utilitarian look's label
+   grammar (see the sentence case block above). */
+#graph-options .dock-menu-label,
+#graph-options .graph-options-fold > summary {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* **One head for every section** (INBOX 621). The fold's chevron led its
+   name, so Physics, Display, Filter, Groups and Minimap began 20px right of
+   View, Show and Time: two left edges for one rank of head. The chevron
+   goes to the far end, where a disclosure's state reads without moving the
+   word, and the summary gives its inset back so every name stands on the
+   section's own edge: as a margin that takes out what the padding puts in,
+   so the hover fill reaches past the word and the chevron instead of
+   stopping on them (owner, 2026-12-26). */
+#graph-options .graph-options-fold > summary:not(.icon-only):not(.icon-button) {
+  margin-inline: calc(-1 * var(--space-2));
+  padding-inline: var(--space-2);
+  border: 0;
+}
+
+#graph-options .graph-options-fold > summary::before {
+  order: 1;
+  margin-left: auto;
+  color: var(--muted);
+}
+
+#graph-options .graph-options-fold > summary:not(.icon-only):not(.icon-button):hover,
+#graph-options .graph-options-fold > summary:not(.icon-only):not(.icon-button):is(:focus-visible, :has(:focus-visible)) {
+  background: var(--row-hover-bg);
+}
+
+/* GRAPH_PLAN KG8: the graph's Filter fold, two rows of toggle chips. */
+.graph-filter-head {
+  margin: var(--space-2) 0 var(--space-1);
+  /* A row's label, at a row label's size and ink (INBOX 621): it was the
+     one 11px label in a panel of 13.6px ones. */
+  font-size: var(--text-md);
+  color: var(--ink);
+}
+/* Wrapped, whatever the panel's rows do: a long value never runs past the
+   panel's edge. */
+#graph-filter-section .graph-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  max-width: 100%;
+  font-size: var(--text-sm);
+}
+/* A finger's chip is `--target-min` tall (the `.chip-interactive::after`
+   overhang), so wrapped rows keep that much apart. */
+@media (pointer: coarse) {
+  #graph-filter-section .graph-filter-chips {
+    row-gap: calc(var(--target-min) - 1.5rem);
+  }
+}
+#graph-filter-section .graph-filter-chip {
+  gap: var(--space-2);
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* Off keeps its place, struck through, so pressing it again is where the
+   pointer already is; the count goes with it. */
+#graph-filter-section .graph-filter-chip.is-off {
+  background: transparent;
+  text-decoration: line-through;
+}
+/* A lit property: the chosen row's edge (DESIGN.md, the edge of anything you
+   aim at), never the tint alone. */
+#graph-filter-section .graph-filter-chip.is-lit {
+  box-shadow: inset 0 0 0 1px var(--accent-text);
+}
+
+/* GRAPH_PLAN Phase 3: groups in the display options and the legend. */
+/* The form that makes a group, which is why it is not a `.graph-option-row`
+   (03-dashboard-widgets.css: that recipe is one setting, its name on the left
+   and its control on the right). It still stands on the same height scale, so
+   a form row reads as a different *kind* of row rather than as a row that got
+   away: `max(--control-h, --target-min)` is the same floor the settings rows
+   take, which on a phone is the 44px finger target. */
+.graph-group-add-row {
+  display: flex;
+  gap: var(--space-2);
+  min-height: max(var(--control-h), var(--target-min));
+  align-items: stretch;
+}
+.graph-group-add-row > .search-field {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+.graph-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.graph-group-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-h-lg);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+}
+.graph-group-row:hover,
+.graph-group-row:is(:focus-visible, :has(:focus-visible)) {
+  background: var(--surface-2);
+}
+.graph-group-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.legend-group {
+  font-weight: 500;
+}
+/* **On the key's line, at the map's foot** (2026-12-22): in the column under the bar it was laid over notes, so the map
+   was fitted again as it came and the second Shift-click missed its note. The key's box is already kept clear, so
+   nothing moves: the key gives way to the bar while notes are selected. A thumb reaches it, and it is the next Tab stop. */
+.graph-selecting .graph-legend-row {
+  visibility: hidden;
+}
+/* **One row at every width** (wrap/zoom sweep, 2026-11-11): its six worded
+   actions are 792px, so in a column under that (768 wide) Mind map and the
+   close dropped to a second row and the bar was 114px tall. Below 1100 the
+   words go, the dock's own recipe (`.dock-word`, the Notes dock): each stays
+   the button's name in the tree, the title stays its tooltip, and the button
+   is a square like the close beside it (about 340px for the bar). */
+@media (max-width: 1099.98px) {
+  .graph-selection-dock .dock-word,
+  .dock[data-dock-name="graph"] .dock-find .dock-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .graph-selection-dock .ph-lead:has(~ .dock-word),
+  .dock[data-dock-name="graph"] .dock-find .ph-lead:has(~ .dock-word) {
+    translate: none;
+    margin: 0;
+  }
+  .graph-selection-dock > button:has(> .ph-lead + .dock-word),
+  .dock[data-dock-name="graph"] .dock-find > button:has(> .ph-lead + .dock-word) {
+    width: var(--control-h);
+    padding-inline: 0;
+    justify-content: center;
+  }
+}
+/* On a phone the bar is one row: what is done to a selection now and then is in its menu, with its
+   words (`wireSelectionMore`). */
+@media (max-width: 599.98px) {
+  #graph-selection-pin,
+  #graph-selection-unpin,
+  #graph-selection-link-one,
+  #graph-selection-unlink {
+    display: none;
+  }
+}
+/* The map's own dock, the same way: Clear highlight and Exit focus (144px
+   with their words) made the find zone's floor 288px at 768, so the actions
+   dropped to a second row whenever a highlight was on (52px of chrome over
+   the map). Square, and with the zone asking for the search's own floor (the
+   basis a find zone that is only a search already has, 10-responsive.css),
+   it fits beside the identity and the actions. Not on a phone, where the
+   find zone takes a row of its own by design. */
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  .dock[data-dock-name="graph"] > .dock-find {
+    flex-basis: 8rem;
+  }
+}
+
+/* from 04-chat-dock-appearance.css: the trace bar is built by graph code only, which this file loads with. */
+/* A real chip: the earlier plain text-link read as a wall of underlined
+   words with nothing marking where one note ended and the next began.
+   `--card`/`--border` rather than a new colour: same materials every
+   other chip in the app already uses. */
+.graph-trace-note {
+  background: var(--accent-soft);
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: var(--space-1) var(--space-3);
+  margin: 0;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--accent-text);
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 12rem;
+  /* Both of these are load-bearing, see the rule below for why. */
+  justify-content: flex-start;
+  min-width: 0;
+}
+
+/* **Why the chips were cut off at both ends with no ellipsis.**
+   Reported as "fix the ui and cut off text of the trace text path", and the
+   screenshot showed chips reading "ting is the delivery of computing se", 
+   missing the start *and* the end of the sentence, which no `text-overflow`
+   can produce.
+
+   Measured: the chip is a `<button>`, which this app's button rule makes a
+   flex container, and `renderInlineMarkdown` writes the preview into a
+   `<span>` child. So the overflowing thing is a **flex item**, not inline
+   text in this box, and `text-overflow: ellipsis` on the button never
+   applies to it. Worse, a flex item that cannot shrink (`min-width: auto` is
+   the default) and is centred by the button's own `justify-content: center`
+   overflows *equally on both sides*: the span measured 511px wide in a 192px
+   box, sitting at x = -160px relative to it. That is the both-ends clip,
+   exactly.
+
+   The truncation has to live on the item that actually contains the text.
+   `min-width: 0` lets it shrink to the box, and then its own ellipsis works
+   on the inline text inside it. `justify-content: flex-start` on the button
+   is the belt to that braces: if a future child ever refuses to shrink, it
+   overflows off the *end*, where an ellipsis would have been, rather than
+   losing the first word too. */
+.graph-trace-note > * {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.graph-trace-note:hover,
+.graph-trace-note:is(:focus-visible, :has(:focus-visible)) {
+  background-image: linear-gradient(var(--hover-veil), var(--hover-veil));
+  text-decoration: none;
+}
+
+/* Generate from path: the filled button recipe; after `.graph-trace-note` to win. */
+.story-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  --button-ground: var(--accent-surface);
+  background: var(--button-ground);
+  color: var(--on-accent);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  /* It carries `.graph-trace-note` (graph.js), whose 12rem cap clipped the label to "Generate Story fr…". */
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+/* A `<summary>` shows a disclosure triangle by default, and this one already
+   carries an explicit caret icon, two markers on one control. */
+.graph-trace-story > .story-mode-btn {
+  list-style: none;
+  cursor: pointer;
+}
+
+.graph-trace-story > .story-mode-btn::-webkit-details-marker {
+  display: none;
+}
+
+.story-mode-btn:is(:hover, :focus-visible, :has(:focus-visible)) {
+  --button-ground: var(--accent-surface-hover);
+  text-decoration: none;
+}
+
+/* --- the Layout picker's scenes (graph-scene-menu.js) -----------------------
+   A choice among pictures: the group's label over a grid of the select's own
+   option rows, three across where they fit and two in a narrower menu, each a
+   picture of this notebook in that scene with its name under it. The menu is
+   moved to <body> while open, so nothing here hangs from the tab. */
+.select-menu .select-group.scene-grid {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: var(--space-2);
+  width: 20rem;
+  max-width: 100%;
+  margin-top: var(--space-2);
+  border-top: 1px solid var(--divider);
+  padding: 0 var(--space-3) var(--space-2);
+}
+.select-menu .scene-grid > .select-group-label {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: var(--space-3) var(--space-2) 0;
+  border: 0;
+}
+.select-menu .scene-grid > .select-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-1);
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  text-align: center;
+}
+/* The quiet surface is the box's own, so it holds the picture's exact size
+   before there is one, and when there is none. */
+.scene-picture {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.scene-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.scene-name {
+  line-height: 1.3;
+}
+/* Which one is chosen: a tick and a heavier edge on its picture, not colour alone. */
+.scene-mark {
+  display: none;
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--modal-bg-opaque);
+  color: var(--accent-text);
+}
+.scene-grid > .is-chosen > .scene-mark {
+  display: block;
+}
+.scene-grid > .is-chosen > .scene-picture {
+  border: 2px solid var(--accent-text);
+}
+
+/* A map that could not be loaded again keeps the last one up: what went wrong stands on a plate over it. */
+#graph-empty.is-failed {
+  width: fit-content;
+  height: fit-content;
+  margin: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--modal-bg-opaque);
+  box-shadow: var(--glass-shadow);
+}
+/* --- what a scene shows (graph-3d-key.js) ------------------------------------
+   The panel shell of the column it stands in, no wider than its words, and in
+   the corner the scenes leave empty: it floats, so no scene is made smaller
+   for it, and names keep out from under it. */
+.graph-overlay .graph-scene-key {
+  align-self: flex-start;
+  position: relative;
+  width: max-content;
+  max-width: min(100%, 36rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--modal-bg-opaque);
+  box-shadow: var(--glass-shadow);
+  font-size: var(--text-sm);
+}
+.graph-scene-key.folded > .graph-scene-key-more {
+  display: none;
+}
+.graph-scene-key > .graph-scene-key-home {
+  margin-left: auto;
+}
+.graph-scene-key > button.icon-only[aria-expanded] {
+  background: none;
+}
+.graph-scene-key-more {
+  flex: 1 0 100%;
+  min-width: 0;
+}
+.graph-scene-key p {
+  margin: 0 0 var(--space-1);
+}
+.graph-scene-key-acts {
+  display: flex;
+  gap: var(--space-1);
+  margin-inline-start: calc(var(--space-2) * -1);
+}
+.graph-scene-key-acts > button {
+  flex: none;
+  white-space: nowrap;
+}
+/* Only the finding gives way: its words are cut short before a button is. */
+.graph-scene-key-acts > button:has(> .graph-scene-key-found) {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.graph-scene-key-found {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.graph-touring .graph-scene-key {
+  display: none;
 }

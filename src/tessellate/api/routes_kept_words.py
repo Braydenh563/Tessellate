@@ -7,9 +7,10 @@ the data folder and handed back after the next unlock. While locked the file is
 ciphertext and this router answers 401 like every other, so the words are no
 more readable than a private note.
 
-One file, replaced on each lock: a stale set from an earlier lock never comes
-back over a newer one. Nothing here is a note; it never reaches search or the
-graph.
+One file, for every tab. A lock adds its set (`add`): two tabs that idle out in one
+moment both seal here, and the second wrote over the first one's words. The newest is
+`fields`, the ones before it wait in `more`, and the unlock that hands them back clears
+all of them. Nothing here is a note; it never reaches search or the graph.
 
 **`held`** is the other half: the draft of a private note or document while it
 is being edited. The browser keeps such a draft so a reload loses nothing, and
@@ -60,6 +61,9 @@ _LOCK = threading.Lock()
 
 class KeptWordsIn(BaseModel):
     fields: dict[str, str] | None = Field(default=None, max_length=MAX_FIELDS)
+    #: A lock's set, beside the ones still waiting; without it `fields` and `more` are all there is.
+    add: bool = False
+    more: list[dict[str, str]] = Field(default_factory=list, max_length=MAX_FIELDS)
     #: Drafts to hold, by "note:12", "document:7" or "document:new" (an empty value lets one go). Given alone, the typed fields stay as they are.
     held: dict[str, str] = Field(default_factory=dict, max_length=MAX_FIELDS)
 
@@ -74,15 +78,27 @@ def _load(config: ConfigManager, dek: bytes) -> dict:
         data = loads_stored(crypto.decrypt(dek, _path(config).read_text(encoding="utf-8")))
     except (crypto.DecryptionError, ValueError, OSError):
         data = {}
-    return {"fields": data.get("fields", {}), "held": data.get("held", {}), "at": data.get("at")}
+    return {"fields": data.get("fields", {}), "more": data.get("more", []), "held": data.get("held", {}), "at": data.get("at")}
 
 
-def _store(config: ConfigManager, dek: bytes, fields: dict[str, str], held: dict[str, dict]) -> None:
+def _sets(now: dict, body: KeptWordsIn) -> list[dict[str, str]]:
+    """Every set of typed fields to keep, newest first, none of them twice."""
+    waiting = [now["fields"], *now["more"]]
+    given = [] if body.fields is None else [body.fields, *body.more]
+    found: list[dict[str, str]] = []
+    for one in [*given, *(waiting if body.add or body.fields is None else [])]:
+        kept = {key[:80]: text for key, text in one.items() if text}
+        if kept and kept not in found:
+            found.append(kept)
+    return found
+
+
+def _store(config: ConfigManager, dek: bytes, sets: list[dict[str, str]], held: dict[str, dict]) -> None:
     path = _path(config)
-    if not fields and not held:
+    if not sets and not held:
         path.unlink(missing_ok=True)
         return
-    sealed = crypto.encrypt(dek, json.dumps({"fields": fields, "held": held, "at": time.time()}))
+    sealed = crypto.encrypt(dek, json.dumps({"fields": sets[0] if sets else {}, "more": sets[1:], "held": held, "at": time.time()}))
     tmp = path.with_suffix(".tmp")
     tmp.write_text(sealed, encoding="utf-8")
     os.replace(tmp, path)
@@ -123,7 +139,7 @@ def keep(
         raise HTTPException(status_code=409, detail="Unlock first.")
     with _LOCK:
         now = _load(config, dek)
-        fields = now["fields"] if body.fields is None else {k[:80]: v for k, v in body.fields.items() if v}
+        sets = _sets(now, body)
         held = now["held"]
         desk = None
         for key, text in body.held.items():
@@ -133,12 +149,12 @@ def keep(
             held.pop(key[:80], None)
             if text:
                 held[key[:80]] = {"text": text, "space": _in_private_space(session, key)}
-        _refuse_over(list(fields.values()))
+        _refuse_over([text for one in sets for text in one.values()])
         #: The desk's drafts have a cap of their own, so they never crowd out an unsaved edit.
         for desks in (True, False):
             _refuse_over([one["text"] for key, one in held.items() if key.startswith("desk:") is desks])
-        _store(config, dek, fields, held)
-    return {"kept": len(fields), **({"desk": desk} if desk else {})}
+        _store(config, dek, sets, held)
+    return {"kept": len(sets[0]) if sets else 0, **({"desk": desk} if desk else {})}
 
 
 def _shut_desk(session: Session, text: str) -> str:
@@ -185,7 +201,7 @@ def read(config: ConfigManager = Depends(get_config), x_auth_token: str | None =
     """The kept fields and the held drafts, or none."""
     dek = vault.key()
     if dek is None:
-        return {"fields": {}, "held": {}, "at": None}
+        return {"fields": {}, "more": [], "held": {}, "at": None}
     data = _load(config, dek)
     shut = not spacelock.opened(x_auth_token)
     return {**data, "held": {key: one["text"] for key, one in data["held"].items() if not (shut and one["space"])}}
@@ -205,7 +221,7 @@ def forget(config: ConfigManager = Depends(get_config)) -> Response:
         if dek is None:
             _path(config).unlink(missing_ok=True)
         else:
-            _store(config, dek, {}, _load(config, dek)["held"])
+            _store(config, dek, [], _load(config, dek)["held"])
     return Response(status_code=204)
 
 

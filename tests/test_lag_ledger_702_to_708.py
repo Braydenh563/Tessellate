@@ -44,7 +44,9 @@ def test_l702_palette_groups_below_the_fold_skip_layout() -> None:
 
 
 def test_l705_timeline_scroll_to_today_lays_out_once():
-    body = _fn(frontend_text("timeline.js"), "function timelineScrollToToday")
+    source = frontend_text("timeline.js")
+    assert "timelineLandOn(section)" in _fn(source, "function timelineScrollToToday")
+    body = _fn(source, "function timelineLandOn")
     assert "window.innerHeight" in body
     assert "box.clientHeight;" not in body.split("feed.style.paddingBottom")[0]
 

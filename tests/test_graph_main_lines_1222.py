@@ -81,7 +81,7 @@ console.log(JSON.stringify({ small, first, all: GC.gcMainLines(edges, cat, { mod
 def test_the_links_left_out_stay_in_the_counts_and_come_back_on_hover() -> None:
     canvas = canvas_text()
     assert "gcStartWorker(nodes, lines.main," in canvas
-    assert "gcDressNodes(s, nodes, visibleEdges, adj);" in canvas, "a dot's size and neighbours count every link"
+    assert "gcDressNodes(next, nodes, visibleEdges, adj);" in canvas, "a dot's size and neighbours count every link"
     got = _node(
         "graph-canvas-lines.js",
         """

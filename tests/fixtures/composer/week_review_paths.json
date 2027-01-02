@@ -1333,7 +1333,7 @@
     "verdict": "supported"
    }
   ],
-  "key": "83fc5efdc4d4",
+  "key": "3c4b4b5dce3a",
   "kind": "week_review",
   "parts": [
    [
@@ -1342,19 +1342,11 @@
    ],
    [
     "template",
-    " in the last seven days, from "
+    " in the last seven days, "
    ],
    [
     "measure",
     "yesterday"
-   ],
-   [
-    "template",
-    " to "
-   ],
-   [
-    "measure",
-    "today"
    ],
    [
     "template",
@@ -1363,18 +1355,6 @@
    [
     "template",
     "\n\n"
-   ],
-   [
-    "template",
-    "What stands out:"
-   ],
-   [
-    "template",
-    "\n"
-   ],
-   [
-    "template",
-    "- "
    ],
    [
     "template",
@@ -1460,11 +1440,11 @@
   "sources": [
    1
   ],
-  "text": "You wrote one note in the last seven days, from yesterday to today.\n\nWhat stands out:\n- **Harbor launch plan** (yesterday): “Ship the mobile app to the public on the 14th of next month.”\n\nStill open:\n- [ ] Store listing copy, in **Harbor launch plan**"
+  "text": "You wrote one note in the last seven days, yesterday.\n\n**Harbor launch plan** (yesterday): “Ship the mobile app to the public on the 14th of next month.”\n\nStill open:\n- [ ] Store listing copy, in **Harbor launch plan**"
  },
  "one_untitled": {
   "grounding": [],
-  "key": "f0e3c71fc4e0",
+  "key": "6a4b6c4d7b28",
   "kind": "week_review",
   "parts": [
    [
@@ -1484,36 +1464,12 @@
     "\n\n"
    ],
    [
-    "template",
-    "What stands out:"
-   ],
-   [
-    "template",
-    "\n"
-   ],
-   [
-    "template",
-    "- "
-   ],
-   [
     "word",
     "“Garden shed roof leaks in the…”"
-   ],
-   [
-    "template",
-    " ("
-   ],
-   [
-    "measure",
-    "today"
-   ],
-   [
-    "template",
-    ")"
    ]
   ],
   "sources": [],
-  "text": "You wrote one note today.\n\nWhat stands out:\n- “Garden shed roof leaks in the…” (today)"
+  "text": "You wrote one note today.\n\n“Garden shed roof leaks in the…”"
  },
  "only_done_tasks": {
   "grounding": [
@@ -2299,7 +2255,7 @@
  },
  "title_only_alone": {
   "grounding": [],
-  "key": "1a2afcc3d228",
+  "key": "aaae7336d45a",
   "kind": "week_review",
   "parts": [
    [
@@ -2308,7 +2264,7 @@
    ],
    [
     "template",
-    " in the last seven days, from "
+    " in the last seven days, "
    ],
    [
     "measure",
@@ -2316,19 +2272,11 @@
    ],
    [
     "template",
-    " to "
-   ],
-   [
-    "measure",
-    "today"
-   ],
-   [
-    "template",
     "."
    ]
   ],
   "sources": [],
-  "text": "You wrote one note in the last seven days, from yesterday to today."
+  "text": "You wrote one note in the last seven days, yesterday."
  },
  "title_only_no_lead": {
   "grounding": [

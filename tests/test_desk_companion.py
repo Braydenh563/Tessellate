@@ -14,6 +14,7 @@ from __future__ import annotations
 from tests._app_js import with_pieces
 
 import re
+import threading
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -278,7 +279,7 @@ def test_a_bad_hit_opens_the_app_with_no_script(made, prefs):
 
 def test_the_page_can_ask_for_nothing_else():
     public = {name for name in dir(dc.DeskApi) if not name.startswith("_")}
-    assert public == {"open_app", "open_hit", "set_size", "drag_start", "drag_to", "drag_end", "hide_companion", "hide_panel", "panel_blur", "panel_kind", "panel_motion", "let_it_walk", "set_roam", "figure_do", "set_stay", "set_lively", "set_figure_size", "snooze", "companion_choices", "choose_companion"}
+    assert public == {"open_app", "open_hit", "set_size", "drag_start", "drag_to", "drag_end", "hide_companion", "hide_panel", "page_drawn", "panel_blur", "panel_kind", "panel_motion", "let_it_walk", "set_roam", "figure_do", "set_stay", "set_lively", "set_figure_size", "snooze", "companion_choices", "choose_companion"}
 
 
 def test_hide_turns_the_preference_off_and_hides_the_window(made, prefs):
@@ -350,7 +351,6 @@ def _wait(cond, timeout=2.0):
 def test_a_slow_app_window_script_never_holds_the_click(monkeypatch, prefs):
     """Owner report 2026-11-04 (d): Settings took 5 to 10 seconds. `evaluate_js` on a
     window that is not drawn yet can wait; the click must not."""
-    import threading
 
     import tessellate.__main__ as launcher
 
@@ -488,7 +488,8 @@ def test_the_settings_switch_with_a_question_mark_gives_way_to_it():
     #: push the "?" off, is that `minmax(0, max-content)`.
     rule = css[css.index("#settings-modal .setting-check:not(.tool-picker > *) {") :][:200]
     assert "grid-template-columns: minmax(0, max-content) auto minmax(min-content, 1fr) auto;" in rule
-    assert ":is(.setting-hint-toggle, .graph-help-toggle) {\n  grid-area: 1 / 2;" in css
+    row = "#settings-modal .setting-check:not(.tool-picker > *) > "
+    assert f"{row}.setting-hint-toggle,\n{row}.graph-help-toggle {{\n  grid-area: 1 / 2;" in css
 
 
 # --- INBOX 1620: shown, on a monitor that is there, a tool window ---------------------
@@ -583,7 +584,6 @@ def test_raise_on_desktop_never_rebuilds_the_form_or_waits_on_its_thread():
 
 
 def test_a_stuck_show_never_holds_the_tray_or_the_way_out(made, prefs, monkeypatch):
-    import threading
 
     monkeypatch.setattr(dc, "LOCK_WAIT", 0.05)
     prefs[dc.PREF] = True
@@ -860,3 +860,61 @@ def test_a_cancelled_drag_lets_go_of_the_window() -> None:
     script = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "desk-companion.js").read_text(encoding="utf-8")
     for event in ("pointercancel", "lostpointercapture"):
         assert f'pet.addEventListener("{event}", abandon)' in script
+
+
+def test_frames_drawn_while_a_slow_start_holds_the_lock_still_restart_the_figure(made, monkeypatch):
+    """Windows companion-late (L-general-11650): the frames landed while the overlay's start held the lock for more
+    than `LOCK_WAIT`, the restart was skipped for good, and Atlas stood in for your own companion."""
+    monkeypatch.setattr(dc, "LOCK_WAIT", 0.05)
+    monkeypatch.setattr(dc.capture, "fetch_frames", lambda ask, spent: {})
+    monkeypatch.setattr(dc.capture, "write_set", lambda key, frames: None)
+    restarts: list[str] = []
+    made.runner = SimpleNamespace(show=lambda: None)
+    monkeypatch.setattr(made, "_start_overlay", lambda: restarts.append("start") or True)
+    held, let_go = threading.Event(), threading.Event()
+
+    def slow_start() -> None:
+        with dc._lock:  # noqa: SLF001
+            held.set()
+            let_go.wait(5)
+
+    starter = threading.Thread(target=slow_start)
+    starter.start()
+    held.wait(5)
+    drawer = threading.Thread(target=made._render_frames, args=("c-0123456789ab",))  # noqa: SLF001
+    drawer.start()
+    time.sleep(0.3)  # six times LOCK_WAIT
+    let_go.set()
+    starter.join(5)
+    drawer.join(5)
+    assert restarts == ["start"]
+
+
+def test_where_the_figure_is_looking_is_not_part_of_its_cache_key():
+    """L-general-11650: the gaze and pose variables were hashed with the figure, so every start could give a new key
+    and draw all the frames again, with Atlas standing in meanwhile."""
+    pattern = re.search(r"replace\(/(.+?)/g,''\)", dc.capture.FIGURE_JS).group(1)
+
+    def keyed(style: str) -> str:
+        return re.sub(pattern, "", f'<span class="nm-eyes" style="left: 7%; {style}">')
+
+    looking = "--nmb-ex: 1.00; --nmb-ey: 0.04; --nmb-hx: 0.80; --nmb-hy: 0.10; --nmb-lean: 2deg; --nmb-tilt: 1deg; --nmb-sink: 1px;"
+    ahead = "--nmb-ex: 0; --nmb-ey: 0; --nmb-hx: 0; --nmb-hy: 0; --nmb-lean: 0deg; --nmb-tilt: 0deg; --nmb-sink: 0px;"
+    assert keyed(looking) == keyed(ahead)
+    assert "left: 7%" in keyed(looking)
+
+
+def test_the_card_says_how_long_its_first_frame_took(caplog):
+    """The card's window is see-through: a late page is a late companion, and the log is the only place that says so."""
+    clock = [100.0]
+    companion = dc.DeskCompanion.__new__(dc.DeskCompanion)
+    companion._now, companion._made_at = lambda: clock[0], 100.0
+    clock[0] = 112.0
+    with caplog.at_level("INFO"):
+        assert dc.DeskApi(companion).page_drawn(2500)
+        assert dc.DeskApi(companion).page_drawn(11900, {"answer": 100, "script": 600, "bridge": 900, "seen": 11800, "other": "<b>", "shown": "x"})
+        assert not dc.DeskApi(companion).page_drawn("soon")
+    assert "the card drew 12.0 s after its window was made (2.5 s of page)" in caplog.text
+    # What the frame waited on, so a late one names its cause: the page, the bridge, or a window not seen until then.
+    assert "(11.9 s of page; answer 0.1 s, script 0.6 s, bridge 0.9 s, seen 11.8 s)" in caplog.text
+    assert 'ask("page_drawn"' in (Path(__file__).parents[1] / "frontend" / "js" / "desk-companion.js").read_text(encoding="utf-8")

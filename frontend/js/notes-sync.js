@@ -73,3 +73,32 @@ if (window.BroadcastChannel) {
     noteChanges.busy ? (noteChanges.again = true) : followNoteChanges();
   };
 }
+
+//: **Left open overnight**, "today" and "tomorrow" move: the tab on screen that says them is drawn again the
+//: first minute of a new day, or when the window comes back. Not under a hand that is typing.
+(() => {
+  const dayShown = { day: new Date().toDateString(), tabs: ["dashboard", "library", "reminders", "timeline"] };
+  function followDayChange() {
+    const day = new Date().toDateString();
+    const at = document.activeElement;
+    //: Text entry only: a ticked box or a pressed button keeps the focus, and the day would wait on it for ever.
+    const typing = at?.isContentEditable || at?.tagName === "TEXTAREA"
+      || (at?.tagName === "INPUT" && !["checkbox", "radio", "button", "submit", "reset", "range", "color", "file", "image"].includes(at.type));
+    if (day === dayShown.day || document.hidden || !authToken() || typing) return;
+    dayShown.day = day;
+    clearApiCache();
+    const tab = document.body.dataset.tab || "dashboard";
+    if (dayShown.tabs.includes(tab)) refreshActiveTab();
+    //: Goals, Tasks and Promises say "due today" and roll a repeating list over; the chat list heads its days.
+    else if (tab === "notes") showLazyNotesSection.again();
+    else if (tab === "chat") loadConversationList();
+  }
+  setInterval(followDayChange, 60_000);
+  document.addEventListener("visibilitychange", followDayChange);
+})();
+
+//: A deleted meeting takes its unsent words.
+document.addEventListener("notebook-written", (e) => {
+  const id = /E.entries.(\d+)(.p|$)/.exec(e.detail)?.[1];
+  if (id) for (const key in localStorage) if (key.startsWith(`meeting-draft:${id}@`)) prefs.remove(key);
+});

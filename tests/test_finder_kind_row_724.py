@@ -1,6 +1,8 @@
 """Source text: layout and fit need a real browser (the sweep measured it), so this pins the structure. L-chat-724: Find anything's kind row is one line ordered by count."""
 from pathlib import Path
 
+from tests._app_js import lazy_modules_source
+
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -22,7 +24,7 @@ def test_the_kind_row_is_one_nowrap_row_with_a_more_menu() -> None:
 
 
 def test_the_row_is_built_by_the_lazy_search_bundle_and_search_calls_it() -> None:
-    assert '"/js/search-kinds.js"' in _read("frontend/js/app.js")
+    assert '"/js/search-kinds.js"' in lazy_modules_source()
     assert "finderState.filters.render()" in _read("frontend/js/search.js")
 
 

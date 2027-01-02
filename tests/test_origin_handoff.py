@@ -205,9 +205,18 @@ def test_every_opener_uses_the_window_host(monkeypatch):
     import webbrowser
 
     monkeypatch.setattr(webbrowser, "open", lambda u, **k: opened.append(u))
-    monkeypatch.setattr(launcher, "_existing_instance", lambda: ("live", type("R", (), {"port": 8799})()))
-    assert launcher._capture() == 0
-    assert opened == ["http://tessellate.localhost:8799/capture.html"]
+    monkeypatch.setattr(launcher, "_existing_instance", lambda: ("live", type("R", (), {"port": 8799, "token": "t"})()))
+    # The running copy hands the page a ticket through the door since 2026-12-26 (tests/test_launch_proof.py);
+    # a copy too old to have any still gets the plain address, at the same host.
+    from tessellate.core import instance_lock
+
+    for tickets in (["T"], []):
+        monkeypatch.setattr(instance_lock, "request_tickets", lambda running, t=tickets: t)
+        assert launcher._capture() == 0
+    assert opened == [
+        "http://tessellate.localhost:8799/origin-bridge.html#here=T&capture",
+        "http://tessellate.localhost:8799/capture.html",
+    ]
 
 
 def test_an_empty_second_put_keeps_the_held_set(client, _clock):
@@ -230,7 +239,7 @@ def test_the_bridge_page_draws_in_the_systems_colours_and_font(client):
     L-general-587 (owner) settled which sheet: the splash's own, so the page wears the splash's colours
     and type (its dark scheme included) rather than a separate system-colours sheet."""
     page = client.get("/origin-bridge.html")
-    assert '/css/00-tokens-shell.css' in page.text and 'class="boot-splash"' in page.text
+    assert '/css/00-tokens-shell.css' in page.text and 'class="boot-splash is-bridge"' in page.text
     css = client.get("/css/00-tokens-shell.css")
     assert css.status_code == 200 and "prefers-color-scheme: dark" in css.text and "system-ui" in css.text
 

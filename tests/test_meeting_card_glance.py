@@ -10,10 +10,12 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from tests._app_js import md_lists_js
 from tests._js_scope import unwrapped
 from tests._things import THINGS_JS
 
 import pytest
+from tests._app_js import day_words_js
 
 ROOT = Path(__file__).resolve().parents[1]
 CARDS = ((ROOT / "frontend/js/note-cards.js").read_text(encoding="utf-8") + unwrapped((ROOT / "frontend/js/entry-card.js").read_text(encoding="utf-8")))
@@ -54,12 +56,16 @@ def _glance(content: str, types=("Meeting",), **props):
     if not node:  # pragma: no cover
         pytest.skip("node is not available")
     script = (
-        THINGS_JS
+        md_lists_js()
+        + THINGS_JS
         + "thingKind.link = (kind, id, words) => words;\n"
         + "const clockOptions = () => ({ hour12: false });\n"
+        + day_words_js()
         + _block(REMINDERS, "function stripFrontmatter(text) {", "\n}\n")
         + _block(CARDS, "const MEETING_GLANCE_SECTIONS = {", "};\n")
         + _block(CARDS, "const MEETING_EMPTY_ITEM =", ";\n")
+        + _block(CARDS, "const meetingByTypeOrTag =", ";\n")
+        + _block(CARDS, "function meetingAgendaGlance(", "\n}\n")
         + _block(CARDS, "function meetingGlance(entry) {", "\n}\n")
         + "\nconst [content, types, props] = JSON.parse(process.argv[1]);\n"
         "process.stdout.write(JSON.stringify(meetingGlance({ content, properties: { type: types, ...props } })));\n"
@@ -122,5 +128,6 @@ def test_when_and_who_come_first_from_the_properties():
 
 
 def test_a_meeting_card_says_when_and_who_once():
-    """Audit a3: the properties table repeated the When line and the meeting chip."""
-    assert re.search(r"filter\(\(\[key\]\) => !\(glance && /\^\(type\|date\|attendees\)\$/\.test\(key\)\)\)", CARDS)
+    """Audit a3: the properties table repeated the When line and the meeting chip; L-general-12005: nor the raw
+    "finished" stamp."""
+    assert re.search(r"filter\(\(\[key\]\) => !\(glance && /\^\(type\|date\|attendees\|finished\)\$/\.test\(key\)\)\)", CARDS)

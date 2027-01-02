@@ -152,6 +152,8 @@ answers from the notes alone, and the janitor files by meaning or keywords.
 5. The entry is written to SQLite, its embedding is stored, and the action is
    recorded in the audit log.
 
+**Layers:** `ai/` sits below `api/` and imports nothing from it (`tests/test_ai_below_api.py`); what a route and a chat act both do lives in `entry/` or `core/`, and both call it.
+
 **Asking a question** (`POST /chat/stream`, a thin route in `api/routes_chat.py` over `api/chat_service.py`, which calls the `chat_attach`, `chat_request`, `chat_pool`, `chat_recent`, `chat_web`, `chat_agent`, `chat_said` and `chat_turn` layers and never imports the route):
 
 The route streams newline-delimited JSON events (`status`, `meta`, `token`,
@@ -407,6 +409,9 @@ Tessellate/
 │   │   ├── answer_trim.py   # strips the padding a model puts round an answer
 │   │   ├── fence.py         # text from outside, fenced as quoted data
 │   │   ├── source_check.py  # verify an agent answer against its sources
+│   │   ├── held_words.py    # what nothing read holds waits for the check before it is on the page
+│   │   ├── own_facts.py     # an answer about the person stands, stays with a mark, or is replaced
+│   │   ├── figure_match.py  # the same figure said another way: 30k, a count, a sum, an age
 │   │   ├── when.py          # a time in your words, resolved by the app
 │   │   ├── timetravel.py    # time travel over meaning
 │   │   ├── questions.py     # open questions: the list and its states
@@ -493,7 +498,7 @@ Tessellate/
 │   ├── icon-picker.js       # the one emoji and icon picker (with
 │   │                        #   css/icon-picker.css); lazy, on first use
 │   ├── screensaver*.js      # the screensavers and their scenes
-│   ├── statistics*.js · contacts*.js · graph-contacts.js # the Statistics
+│   ├── statistics*.js · contact*.js · graph-contacts.js # the Statistics
 │   │                        #   page; Contacts, and their web in the Graph
 │   ├── run-core.js · run-debug.js · run-tests.js · documents-code-*.js
 │   │                        #   running, debugging and testing a code document
@@ -646,7 +651,7 @@ gate** (`routes_auth.require_unlock`). Routers are grouped by feature area:
 | `routes_library` | `/library` | **everything you have made, in one list**: notes, documents, chats, files, tags, bin, activity, assembled server-side |
 | `routes_whiteboard` | `/whiteboard` | note cards and freehand sketches on a pannable canvas (§39C). A *board* is itself an entry, so it is searchable and filable like anything else; `board_id IS NULL` is the unnamed scratch board |
 | `routes_statistics` | `/statistics` | the Statistics page: the figures for a stretch of days, the things behind any figure, and a question over the same counts, all with no model |
-| `routes_contacts` | `/contacts` | contacts, each with an interaction log and linked notes (`repo/contacts.py`) |
+| `routes_contacts` | `/contacts` | contacts, each with an interaction log and linked notes (`repo/contacts.py`), and `brief`, what to know before you meet (`api/contact_brief.py`, read from the notes, events and log, stored nowhere) |
 | `routes_debug` | `/debug` | `GET /debug/health`: one cheap, under-20ms read across data that already exists elsewhere (running jobs, task history, the log), for "is this notebook okay" in one glance |
 | `routes_search` | `/search` | one search over every kind of thing (WORLD_CLASS_PLAN B3) |
 | `routes_learned` · `routes_learned_audit` · `routes_night` · `routes_resurface` | `/learned`, `/learned/audit`, `/night`, `/resurface` | what the notebook worked out for itself (facts you can correct), the night pass on demand, three notes a day slipping out of reach |
@@ -662,7 +667,7 @@ gate** (`routes_auth.require_unlock`). Routers are grouped by feature area:
 | `routes_board_history` | `/whiteboard/history` | a board's time machine: its event log, one event, and restoring the board or the selection to a moment |
 | `routes_map_suggest` · `routes_map_from_notes` | `/whiteboard/boards/{id}/nodes/{id}/suggest` and `/branches` and `/summary`, `/whiteboard/maps/from-notes` | grow a map topic from the notebook, and make a mind map from the graph's own structure |
 | `routes_bench` | `/models/bench` | run the model bench and read its report |
-| `routes_usage` | `/usage`, `/capture` | the local usage ledger's door, and `GET /capture/command`, the exact `--capture` command line for this install |
+| `routes_usage` | `/usage`, `/capture` | the local usage ledger's door (`/usage/offer`: GET asks whether one is due, POST names the features), and `GET /capture/command`, the exact `--capture` command line for this install |
 | `routes_capabilities` | `/capabilities` | what this install can do, asked once |
 | `routes_board_library` | `/board-library` | the whiteboard's object library: built-in sets, favourites, your own saved pieces |
 | `routes_privacy` | `/privacy` | the privacy receipt: what left this machine, from the app's own egress record |
@@ -709,6 +714,30 @@ in `app.js` from the two jobs that happened to be in `/models/status`, which
 is why the embedding warm-up and the multi-minute SearXNG install ran with
 nothing on that screen to say so. Only *running* work is listed: a finished
 job is not a task, and a screen that accumulates them is the Logs screen.
+
+### Which page is on this computer (threat note, L-general-8503)
+
+A forwarding header (`X-Forwarded-For` and the like) means "another device" and asks more of whoever sign-in does not
+trust (`api/this_computer.py`). An ad blocker can add one to the app's own window, so that window proves where it is
+(`core/launch_proof.py`): a one-time ticket, traded at `POST /auth/here` for a cookie. What was weighed:
+
+1. The proof signs nobody in. It answers "is this page on this computer", and the password or PIN is still asked for.
+2. The ticket is random (256 bits), works once, for two minutes, and rides in the address's fragment: no server, log or
+   Referer sees it, and the page takes it out of its own history first. The
+   browser's list of visited pages may keep it: by then it is spent, or late.
+3. The cookie is HttpOnly, SameSite=Strict, for one host name, for the browser's session, and named by port. The app
+   keeps SHA-256 hashes in memory only and compares them in constant time; the service worker never caches either page.
+4. A proof counts only on a loopback connection, to a loopback socket, under a loopback name, and never when the app was
+   told to trust a proxy's headers; without one, a header counts only when all it names is this
+   computer's network address, never 127.0.0.1. So a tunnel, the network and DNS rebinding are judged as before, cookie or not.
+5. A stolen link is spent, or late. A cross-site page cannot read a ticket, send the cookie or learn if a ticket was good.
+6. One launch only: a restart ends every proof. A restart asked for by a proven page hands the next copy one new hash.
+7. A second launch, `start.bat` and `start.sh` get tickets with the token in `instance.lock`, a file only its owner reads.
+8. Another program of the same user can read that file, and any local user a command line in the ticket's first
+   moments. Spent by them, the window is judged as it was before proofs; they gain nothing: any local program without a forwarding header already counts as this computer.
+9. Left open: cookies are not split by port, so another server on plain `localhost` opened in the same browser is sent the
+   cookie. It is of use only through a tunnel that also rewrites the host name; `tessellate.localhost`, the default, avoids it.
+10. An extension allowed to read cookies can take the proof, and one allowed to change pages can already read the notes.
 
 ## 7. The agent's tools (Wave G)
 
@@ -1496,7 +1525,7 @@ stripped (`api/asset_strip.py`); the files on disk keep them
 | The app's own code | `settings-body.js` first (it keeps the surfaces the page shows only on request as raw `<script type="text/x-surface">` text and builds each on first need), then the 45 in `index.html`'s order, from `app.js`, `prefs.js` and `store.js` to `spaces-find.js` and `agent-activity.js` | at the end of `<body>`, in this order |
 | The boot surfaces | `rich-picker.js`, the three `editor-*.js` boot files, the five `dashboard*.js` files, `timeline-boot.js`, `palette-boot.js`, `settings.js` | straight after, in this order (`bg-art.js` left the boot list: it is the lazy `bgArt`, fetched only when the art is on) |
 | Lazy bundles | `graph.js` and `graph-canvas.js` (the Graph tab); `undo-store.js`, `documents-code.js`, `documents-prose.js`, `documents.js`, `margin-reader.js`, `whiteboard-map.js`, `whiteboard.js`, `whiteboard-commands.js`, `whiteboard-library.js`, `whiteboard-format.js`, `whiteboard-interchange.js`, `library.js` (Library and Documents; the bundle has grown many more `documents-*.js` and `whiteboard-*.js` files since, and its exact list is `LAZY_MODULES.library`); `boards-gallery.js` (`boardsGallery`: the Boards & maps cards, painted from the library code before the 2.6 MB board code has run, which then loads in idle time) | on the first visit to the tab, by `ensureModule` from `LAZY_MODULES` in `app.js` and `lazy-entries.js` |
-| Lazy pieces | one entry each in `LAZY_MODULES` (the earliest moves are named here; the tables in `app.js` and `lazy-entries.js` are the full list): `panel-movable.js` (`panelMovable`, with `panel-movable-lazy.css`), `lightbox-view.js`, `edit-conflict.js`, `categories-panel.js`, `tag-manager.js`, `chip-menus.js`, `note-history.js`, `ask-history.js`, `settings-data.js`, `settings-find.js` + `settings-models.js` (`settingsUi`), `tag-suggest.js`, `attachment-actions.js`, `ocr-engine.js`, `quick-note.js`, `field-clear.js`, `assistant-avatar.js`, `quick-access.js`, `notes-rail-spy.js`, `dash-boards.js`, `suggestions-inbox.js` + `entity-page.js` + `link-types.js` + `note-properties.js` (`inbox`), `model-bench.js`, `web-clip.js`, `app-import.js`, `usage-ledger.js`, and (2026-10-05) `reveal-targets.js`, `onboarding.js`, `update-dialogs.js`, `app-palette.js`, `note-panels.js` + `note-edit-panels.js` (`notePanels`), `attach-to.js`, `settings-controls.js` (no entry points: `openSettingsModal` awaits it on the first open), and, from the boot-budget moves, `tour.js` (the guided tour, when one starts or Settings, Help opens), `icon-picker.js` (the one emoji and icon picker), `nav-history.js` (the Back and Forward list's rows), `settings-packages.js`, `help-chat.js` (the Guide), `chord-guide.js`, `batch-space.js`, `note-templates.js`, `companion-menu.js`, `avatars.js` + `atlas.js` + `characters-ready.js` (`characters`: the faces, the companion and Atlas, fetched once the app is open and idle; `afterCharacters` and the stand-ins in `lazy-entries.js` carry what the boot files ask of them meanwhile), `vault-unlock.js`, `pick-row.js`, `drag-edge.js`, `atlas-life.js` and `atlas-motion.js`, `ask-chart.js` (with `ask-history.js`), and `whiteboard-history.js` (with the boards) | on first use through `LAZY_ENTRY_POINTS`, to keep the boot scripts under their gzip budget; `quick-note.js` is fetched a few seconds after boot, because its outbox is for the moment the server is gone and a script cannot be fetched then |
+| Lazy pieces | one entry each in `LAZY_MODULES` (the earliest moves are named here; the table in `lazy-entries.js` is the full list): `panel-movable.js` (`panelMovable`, with `panel-movable-lazy.css`), `lightbox-view.js`, `edit-conflict.js`, `categories-panel.js`, `tag-manager.js`, `chip-menus.js`, `note-history.js`, `ask-history.js`, `settings-data.js`, `settings-find.js` + `settings-models.js` (`settingsUi`), `tag-suggest.js`, `attachment-actions.js`, `ocr-engine.js`, `quick-note.js`, `field-clear.js`, `assistant-avatar.js`, `quick-access.js`, `notes-rail-spy.js`, `dash-boards.js`, `suggestions-inbox.js` + `entity-page.js` + `link-types.js` + `note-properties.js` (`inbox`), `model-bench.js`, `web-clip.js`, `app-import.js`, `usage-ledger.js`, and (2026-10-05) `reveal-targets.js`, `onboarding.js`, `update-dialogs.js`, `app-palette.js`, `note-panels.js` + `note-edit-panels.js` (`notePanels`), `attach-to.js`, `settings-controls.js` (no entry points: `openSettingsModal` awaits it on the first open), and, from the boot-budget moves, `tour.js` (the guided tour, when one starts or Settings, Help opens), `icon-picker.js` (the one emoji and icon picker), `nav-history.js` (the Back and Forward list's rows), `settings-packages.js`, `help-chat.js` (the Guide), `chord-guide.js`, `batch-space.js`, `note-templates.js`, `companion-menu.js`, `avatars.js` + `atlas.js` + `characters-ready.js` (`characters`: the faces, the companion and Atlas, fetched once the app is open and idle; `afterCharacters` and the stand-ins in `lazy-entries.js` carry what the boot files ask of them meanwhile), `vault-unlock.js`, `pick-row.js`, `drag-edge.js`, `atlas-life.js` and `atlas-motion.js`, `ask-chart.js` (with `ask-history.js`), and `whiteboard-history.js` (with the boards) | on first use through `LAZY_ENTRY_POINTS`, to keep the boot scripts under their gzip budget; `quick-note.js` is fetched a few seconds after boot, because its outbox is for the moment the server is gone and a script cannot be fetched then |
 
 Plus five that are not scripts of the main page: `sw.js` (the service worker),
 `graph-worker.js` and `harper-worker.js` (web workers for the graph's layout
@@ -1637,6 +1666,15 @@ focused element's `offsetParent`) catches far more than a screenshot.
    `<button data-section="NAME">` in the nav. Miss the first and the section
    never hides; miss the third and it is unreachable.
 12. **The desk frames' canvas is wider than before** (masculine 289x304, feminine 275x298, was 263x302 and 263x299), so the centred crop and the wave swing's reach changed, and the window size at 100 percent follows it. Not verified on a real Windows desktop: PNG crops and targeted pytest only. (git history: deskframes-1108.md)
+
+**A lazy file as a real ES module** (L-general-3708; `edit-conflict.js` is the first). No build step. To do the next one:
+1. Pick a leaf: alone in its `LAZY_MODULES` bundle (`import()` is not ordered with classic tags), reached only through
+   its `LAZY_ENTRY_POINTS` stand-ins or after `ensureModule`, and no other file uses a name of its it does not export.
+2. Take the closure wrapper off, `export` what the closure's foot put on `window`, and add the file to
+   `lazyScript.modules` (lazy-entries.js). Classic globals are still readable from it; it runs in strict mode.
+3. No static `import`: the specifier would carry no stamp, so a cached old file could meet a new one. Use
+   `await import("/js/x.js" + lazyAssetStamp("/js/x.js"))`, and put its exports to use from the value returned.
+4. `tests/test_es_modules_3708.py` holds these; `tests/_js_scope.py` reads a module's exports as its globals.
 
 ## 11. Configuration
 
@@ -1875,7 +1913,7 @@ thread; a plain save and an edit still embed on the request (corrected
 | Change how a note is filed with no model | `ai/lexical_filing.py` (`suggest_categories`, `suggest_tags`); the janitor and `_keep_suggestions` in `routes_entries.py` call it |
 | Change a Settings model card (size, fit, good for) | `ai/model_cards.py` `decorate`, with `core/hardware.py` for the memory figure |
 | Change what happens when a note is saved with the server away | `frontend/js/quick-note.js` (the outbox, `client_key`) and `_already_delivered` in `routes_entries.py` |
-| Add a lazily loaded script | a `LAZY_MODULES` entry in `app.js`, a stand-in in `LAZY_ENTRY_POINTS`, and its name in `LAZY_PIECES` in `tests/_app_js.py` |
+| Add a lazily loaded script | a `LAZY_MODULES` entry in `lazy-entries.js`, a stand-in in `LAZY_ENTRY_POINTS`, and its name in `LAZY_PIECES` in `tests/_app_js.py` |
 | Add a kind to the Library | `api/routes_library.py`: one builder function, and `app.js` needs no change |
 | Make something installable | `core/extras.py`'s allowlist, never a package name from a request. `unavailable` greys it out *and* refuses it server-side |
 | Add an embedding model | `core/embedmodels.py`'s allowlist. The `org/name` → `models--org--name` flattening is the traversal defence, not formatting |
@@ -1898,7 +1936,8 @@ ANALYSIS, AUDIT, MODERNISATION_AUDIT, REDESIGN, PLAN, AGENT_SKILLS_REFORM and FA
 - Library verdicts: drop networkx, Whoosh, NLTK, textblob, snips-nlu, adapt-parser, hunspell, pyspellchecker, rapidfuzz, transformers.js, ruff-wasm, KaTeX; Pyodide, sql.js and eslint-linter stay optional downloads, never vendored; Harper's 16 MB stays lazy and off the boot gzip budget; model2vec potion is the torch-free embedding candidate, unmeasured against bge-small. (was ANALYSIS.md:4112; topic: ARCHITECTURE.md vendoring section or docs/THIRD_PARTY.md)
 - Algorithm verdicts: build bigram LLR collocations, pair-count co-occurrence, Naive Bayes (only if it beats TF-IDF on the filing eval), SimHash, K-means; skip BK-tree; drop t-SNE/UMAP/HMM/CRF/SVM. (was ANALYSIS.md:4096; topic: BACKLOG.md filing section)
 - Architecture review verdicts: keep FastAPI+SQLite in one process, the no-build frontend, imperative DOM helpers, the event log and job runtime as the spine (finish B2 before new background features); change to cascade layers, ES modules (rejected as of CLAUDE.md: 45 classic scripts stay), and move the 20 stable sweeps into CI. (was ANALYSIS.md:3676; topic: ARCHITECTURE.md decisions)
-- Vendor shortlist ranked: Silero VAD via faster-whisper plus browser audio constraints and language/initial_prompt (built), then Piper, Kokoro-82M via kokoro-onnx (no code yet), perfect-freehand, model2vec potion; rbush, dagre, MiniSearch, chrono-node, GLiNER, lingua-py, DeepFilterNet left until a measurement asks. (was ANALYSIS.md:4488; topic: BACKLOG.md voice/whiteboard sections)
+- Vendor shortlist ranked: Silero VAD via faster-whisper plus browser audio constraints and language/initial_prompt (built), then Piper, Kokoro-82M via kokoro-onnx (no, measured 2026-12-26: see below), perfect-freehand, model2vec potion; rbush, dagre, MiniSearch, chrono-node, GLiNER, lingua-py, DeepFilterNet left until a measurement asks. (was ANALYSIS.md:4488; topic: BACKLOG.md voice/whiteboard sections)
+- Kokoro-82M as a second read-aloud voice: **no** (2026-12-26, this 4-core CPU, one 190-character passage, kokoro-onnx 0.7.0 against piper-tts lessac-medium). Model 326 MB (int8 92 MB) plus 28 MB of voices against 63 MB; render 0.42 to 0.67 of real time against 0.07 to 0.12 (int8 is not faster); peak memory 682 MB (int8 519) against 322 MB; whisper base heard every word of both. Licences are no obstacle (model Apache-2.0, kokoro-onnx MIT, its espeak-ng GPL-3.0, which AGPL takes). Whether it sounds more like a person was not judged: nobody here can hear it, and no measured gain pays for the size and the wait.
 - A tool argument is either intent (the model's) or a fact the app can compute (never asked of the model): reminder arithmetic, dates, offsets are computed by the harness. (was AGENT_SKILLS_REFORM.md:134; topic: ARCHITECTURE.md agent harness section)
 - Real-model reach for tests is two env vars, TESSELLATE_EVALS_URL and TESSELLATE_EVALS_MODEL, read at import by the eval module; no pytest option or conftest hook, so 'every eval skipped' is the default. (was AGENT_SKILLS_REFORM.md:143; topic: CLAUDE.md section 4 / WORKING.md evals)
 - Measured on Qwen2.5-3B-Instruct Q4_K_M (llama-server --jinja): right first tool 9/10, finished 10/10; forced first call fires on 20/20 imperatives and 0/10 questions, right tool 14/20; two calls in one reply 2/20; picture placement 5/5 after fix. At 1.5B the stall on step 1 of 'Auto-tag my notes' is the model, not the scaffolding. 4B and Ollama's native dialect on a real Ollama are unmeasured. (was AGENT_SKILLS_REFORM.md:285; topic: CHAT_PLAN.md harness evals section)

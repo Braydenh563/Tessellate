@@ -4,11 +4,10 @@ built for (the same shape as tests/test_redos_1031b.py)."""
 
 from __future__ import annotations
 
-import time
-
 import pytest
 
 from tessellate.ai import composer_lists, composer_slots, notebook_stats
+from tests._clock import least_cpu
 
 N = 50_000
 BOUND_S = 2.0
@@ -22,10 +21,8 @@ RUNS = {
 }
 
 
-def _timed(fn, text):
-    started = time.process_time()
-    fn(text)
-    return time.process_time() - started
+def _least(fn, text):
+    return least_cpu(lambda: fn(text), under=BOUND_S)[0]
 
 
 @pytest.mark.parametrize("name", RUNS)
@@ -37,7 +34,8 @@ def test_each_reader_is_linear_on_the_runs_codeql_named(name):
         ("asks_state", composer_slots.asks_state),
         ("_held_word", lambda t: notebook_stats._held_word(t, t)),  # noqa: SLF001
     ):
-        assert _timed(fn, text) < BOUND_S, label
+        cpu = _least(fn, text)
+        assert cpu.took < BOUND_S, f"{label}: {cpu.took:.3f}s; {cpu.why}"
 
 
 def test_the_readings_did_not_change():

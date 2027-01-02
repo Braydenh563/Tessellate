@@ -64,10 +64,10 @@ def test_a_recording_is_a_card_with_a_playhead_and_the_time():
 
 
 def test_marks_at_the_playhead_with_a_comment_link_into_the_transcript():
-    add = JS.split("async function addRecordingMark(li) {")[1].split("\n}\n")[0]
+    add = JS.split("async function addRecordingMark(li, kept = null) {")[1].split("\n}\n")[0]
     assert "audio.currentTime * 1000" in add and "promptDialog(" in add and "pushUndo(" in add
-    save = JS.split("async function saveRecordingMarks(li, marks) {")[1].split("\n}\n")[0]
-    assert "{ at: m.at, note: m.note }" in save
+    #: One mark at a time (two windows): never the list the page holds.
+    assert "const mark = { at, note: note.trim() };" in add and "saveRecordingMark(li, { mark })" in add
     assert "recordingShowLine(li, ms)" in JS
     assert 'event.key.toLowerCase() !== "m"' in JS.split("function recordingMarkKey(node, li) {")[1].split("\n}\n")[0]
 
@@ -108,7 +108,6 @@ def test_the_microphone_is_chosen_cleaned_and_tested_in_one_set_of_controls():
     for key in ("micNoise", "micEcho", "micGain", "deviceId: { ideal: device }"):
         assert key in media
     captions = _js_scope.unwrapped((ROOT / "frontend/js/captions.js").read_text(encoding="utf-8"))
-    # Dictation is in gesture-kit.js (moved from media.js, 2026-11-11, gzip budget).
     dictation = (ROOT / "frontend/js/gesture-kit.js").read_text(encoding="utf-8")
     for text in (dictation, JS, captions):
         assert "getUserMedia({ audio: true })" not in text

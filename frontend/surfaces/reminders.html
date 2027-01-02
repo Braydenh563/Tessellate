@@ -1,3 +1,10 @@
+    <!-- Two views of one page (L-general-8507): the reminders, and every loose end in the notebook. The page's card
+  or cards of the view not chosen are hidden by reminder-edit.js `remindersView`. -->
+    <div class="notes-subtabs reminders-views tabs-line edge-fade" id="reminders-views" role="tablist" aria-label="Reminders sections">
+      <button type="button" role="tab" id="reminders-list-tab" data-view="list" aria-selected="true" aria-controls="reminder-list-card">Reminders</button>
+      <button type="button" role="tab" id="still-open-tab" data-view="open" aria-selected="false" aria-controls="still-open" tabindex="-1">Still open</button>
+    </div>
+
     <!-- Compose: from 1100 a rail at the list's left; below that the sheet New reminder opens.
   One entry at a time: the sentence box, or (More options open) a labelled field for each part of it. -->
     <div class="reminders-rail">
@@ -6,7 +13,6 @@
         <h2>Add a reminder</h2>
         <button type="button" id="reminder-clock" class="ghost small live-clock" title="Open the Clock">
           <span class="clock-time"></span>
-          <span class="clock-date muted"></span>
         </button>
       </div>
       <!-- Plain words: rules read the time (ai/when), the AI only what they cannot. A textarea that grows,
@@ -23,7 +29,7 @@
       <summary class="fold-summary"><span class="is-closed-word">More options</span><span class="is-open-word">Back to one sentence</span></summary>
       <div class="reminder-form">
         <label class="field"><span>Reminder</span>
-          <input id="reminder-text" data-autocorrect data-mention type="text" maxlength="500" aria-label="Reminder text"></label>
+          <textarea id="reminder-text" data-autocorrect data-mention rows="1" wrap="off" maxlength="1000" aria-label="Reminder text"></textarea></label>
         <!-- Two plain fields, not one datetime-local (six segments to tab through). #reminder-due stays the
   single hidden source of truth, so every caller (presets, steppers, a note's Remind) works unchanged.
   Presets land near the time, the steppers settle it, the readout says what that adds up to. -->
@@ -139,8 +145,11 @@ further out. The same hairline `kebabMenu` draws. -->
             <input id="reminder-search" class="search-field-input" type="search" placeholder="Search reminders"
               aria-label="Search reminders: their words, details, place and people" autocomplete="off">
           </div>
+        </div>
+        <div class="dock-arrange">
           <!-- One of three lists, so a seg beside the search (TIMELINE_PLAN decision 28), not a chip row of its own under
-  the bar. In this zone, not the arrange one: a tight bar folds that away into the ⋯. -->
+  the bar. The arrange zone, as on every other page: a phone's bar folds it into the ⋯ (DESIGN.md, "Page
+  anatomy"; it was a third row there). -->
           <div class="seg seg-compact" id="reminder-filter" role="group" aria-label="Which reminders to show">
             <button type="button" class="active" aria-pressed="true" data-filter="open"><i class="ph ph-circle ph-lead" aria-hidden="true"></i> Open</button>
             <button type="button" aria-pressed="false" data-filter="all"><i class="ph ph-list-bullets ph-lead" aria-hidden="true"></i> All</button>
@@ -155,7 +164,7 @@ further out. The same hairline `kebabMenu` draws. -->
   shown, it left the title 79px of its 117 at 390 (Brief 85). -->
           <button id="reminder-clear-done" class="ghost small" data-fold-narrow
             title="Move every completed reminder to the bin"><i class="ph ph-broom ph-lead" aria-hidden="true"></i> <span class="dock-word">Clear done</span></button>
-          <div class="help-body hidden" id="reminders-help" role="dialog" aria-label="About reminders" data-guide="reminders-controls#Times and repeats">
+          <div class="help-body hidden" id="reminders-help" role="dialog" data-names="toBin allToBin" aria-label="About reminders" data-guide="reminders-controls#Times and repeats">
             <p>Get a reminder about anything, on the day you choose.</p>
             <ul>
               <li><b>Add one</b> Type "dentist Friday 3pm", then press Enter.</li>
@@ -199,7 +208,7 @@ refused permission is close to permanent, and every due reminder after it fell
 back to a toast without a word as to why. Shown and worded by the
 lazy notification script; the same line sits in Settings, General. A state that stops
 the feature working is a `.notice` with its action (L-ui-modernisation-604). -->
-      <div class="notice notice-warn notif-blocked hidden" role="status">
+      <div class="notice notice-warn notif-blocked hidden" role="status" data-passing>
         <i class="ph ph-bell-slash" aria-hidden="true"></i>
         <span class="notif-say">Notifications are blocked.</span>
         <button type="button" class="small notif-allow hidden">Allow</button>
@@ -209,7 +218,7 @@ the feature working is a `.notice` with its action (L-ui-modernisation-604). -->
         <button type="button" id="notif-x" class="ghost small icon-only" data-dismiss="notice" title="Hide this line on this device" aria-label="Hide this line on this device"><i class="ph ph-x" aria-hidden="true"></i></button>
       </div>
       <div class="help-body hidden" id="reminders-notif-help" role="dialog" aria-label="How to allow notifications" data-guide="reminders#Notifications">
-        <p>Your browser is blocking notices from this app.</p>
+        <p>Your browser is blocking notifications from this app.</p>
         <ul>
           <li><b>Still works</b> Reminders ring and show here.</li>
           <li><b>Fix it</b> Follow the steps below for your browser.</li>
@@ -220,7 +229,38 @@ the feature working is a `.notice` with its action (L-ui-modernisation-604). -->
       <div id="reminders-empty" class="empty-state hidden">
         <span class="empty-icon" aria-hidden="true"><i class="ph ph-alarm ph-lead" aria-hidden="true"></i></span>
         <p class="empty-title">No reminders yet</p>
-        <p class="muted"><span class="reminder-form-word">Write the first one in the box beside this</span><span class="reminders-new-word">Add one with New reminder</span>, or hit Remind on any note.</p>
+        <p class="muted"><span class="reminder-form-word">Write the first one in the box beside this</span><span class="reminders-new-word">Add one with New reminder</span>, or press Remind on any note.</p>
       </div>
     </section>
   
+
+    <section class="card reminders-card hidden" id="still-open" role="tabpanel" aria-labelledby="still-open-tab">
+      <div class="dock" data-dock-name="still-open" role="toolbar" aria-label="Still open controls">
+        <div class="dock-identity">
+          <h2>Still open</h2>
+          <span id="still-open-late" class="open-late"></span>
+          <button type="button" id="still-open-help-toggle" class="icon-only ghost small graph-help-toggle"
+            data-help-for="still-open-help" aria-controls="still-open-help" aria-expanded="false"
+            title="About Still open" aria-label="About Still open"><i class="ph ph-question" aria-hidden="true"></i></button>
+        </div>
+        <div class="dock-actions">
+          <select id="still-open-kind" aria-label="What to show" title="What to show">
+            <option value="" data-label="Everything">Everything</option>
+            <option value="task" data-label="To do">To do</option>
+            <option value="promise" data-label="Promises">Promises</option>
+            <option value="question" data-label="Questions">Questions</option>
+            <option value="reminder" data-label="Late reminders">Late reminders</option>
+          </select>
+        </div>
+      </div>
+      <div class="help-body hidden" id="still-open-help" role="dialog" aria-label="About Still open" data-guide="still-open">
+        <p>Everything you have not finished, from all your notes.</p>
+        <ul>
+          <li><b>Done with it</b> Tick it. Its note says so too.</li>
+          <li><b>Not now</b> Put it off from its ⋯ menu. It comes back on the day.</li>
+          <li><b>Not needed</b> Drop it from the same menu.</li>
+          <li><b>Its note</b> Press its words to open it.</li>
+        </ul>
+      </div>
+      <div class="open-groups" id="still-open-groups"></div>
+    </section>

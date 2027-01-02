@@ -12,14 +12,11 @@ from datetime import date, datetime
 
 from sqlalchemy import delete as sa_delete
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from tessellate.core.database import Goal, GoalItem, utcnow
 from tessellate.entry.manager import log_action
-from tessellate.repo import Conflict, Invalid, NotFound, content, goal_links, goal_notes, goal_repeat, goal_reminders  # noqa: F401  # goal_reminders: its Reminder.done listener
-
-# Imported for its side effect (the Reminder.done listener), so it is named here as kept.
-__all__ = ["goal_reminders"]
+from tessellate.repo import Conflict, Invalid, NotFound, content, goal_links, goal_notes, goal_reminders, goal_repeat
 
 KINDS = ("goal", "list")
 MISSING = "That goal or list could not be found."
@@ -91,6 +88,12 @@ def items_of(session: Session, goal_id: int) -> list[GoalItem]:
     return list(session.scalars(select(GoalItem).where(GoalItem.goal_id == goal_id).order_by(GoalItem.id)))
 
 
+def where(session: Session, goal_id: int) -> dict:
+    """What a step's reminder is made with, so it is in the goal's space and sealed with it. Empty for a goal in none."""
+    space = get(session, goal_id).workspace_id
+    return {"workspace_id": space} if space else {}
+
+
 def get_item(session: Session, goal_id: int, item_id: int) -> GoalItem:
     item = session.get(GoalItem, item_id)
     if item is None or item.goal_id != goal_id:
@@ -106,9 +109,15 @@ def progress(items: list[GoalItem]) -> dict:
 
 
 def shape(goal: Goal, items: list[GoalItem]) -> dict:
+    steps = [{"id": i.id, "text": i.text, "done": i.done_at is not None} for i in items]
+    session = object_session(goal)
+    if session is not None:
+        goal_reminders.due(session, steps, {i.id: i.reminder_id for i in items if i.reminder_id})
     return {
         "id": goal.id,
         "title": goal.title,
+        "space": goal.workspace_id,
+        "is_private": bool(goal.is_private),
         "kind": goal.kind,
         "target_date": goal.target_date,
         "done_at": goal.done_at.isoformat() if goal.done_at else None,
@@ -117,7 +126,7 @@ def shape(goal: Goal, items: list[GoalItem]) -> dict:
         "period_start": goal.period_start,
         "periods": len(goal_repeat.history_of(goal)),
         "created_at": goal.created_at.isoformat(),
-        "items": [{"id": i.id, "text": i.text, "done": i.done_at is not None} for i in items],
+        "items": steps,
         "progress": progress(items),
     }
 
@@ -145,9 +154,10 @@ def targeted(session: Session) -> list[tuple[Goal, dict, date]]:
 
 
 def page(session: Session, kind: str | None = None, state: str = "open", limit: int = MAX_GOALS, term: str | None = None) -> dict:
-    """`{goals, counts}`: every goal or list of a `kind` (both when None) and `term` ("none" for no term), `open`,
+    """`{goals, counts, finished}`: every goal or list of a `kind` (both when None) and `term` ("none" for no term), `open`,
     `done` (achieved) or `all`, newest first, each with its items and progress. `counts` is per kind over the open
-    ones. A repeating list whose period has ended rolls over first (L-chat-303), so the caller commits."""
+    ones, `finished` how many
+    are achieved. A repeating list whose period has ended rolls over first (L-chat-303), so the caller commits."""
     goal_repeat.roll(session)
     query = select(Goal).order_by(Goal.id.desc()).limit(min(limit, MAX_GOALS))
     if kind:
@@ -166,17 +176,33 @@ def page(session: Session, kind: str | None = None, state: str = "open", limit: 
     counts = dict.fromkeys(KINDS, 0)
     for k, n in session.execute(select(Goal.kind, func.count(Goal.id)).where(Goal.done_at.is_(None)).group_by(Goal.kind)):
         counts[k] = n
+    finished = session.scalar(select(func.count(Goal.id)).where(Goal.done_at.is_not(None))) or 0
     noted = goal_notes.by_goal(session, list(by_goal))
     linked = goal_links.by_goal(session, list(by_goal), noted)
-    return {"goals": [{**shape(row, by_goal[row.id]), "notes": noted.get(row.id, []), "linked": linked.get(row.id, [])} for row in rows], "counts": counts}
+    shown = [
+        {**shape(row, by_goal[row.id]), "notes": noted.get(row.id, []), "linked": linked.get(row.id, [])}
+        for row in rows
+    ]
+    return {"goals": shown, "counts": counts, "finished": finished}
+
+
+#: `create`'s space when the caller names none: the one the request is in.
+HERE = object()
+
+
+def _space(session: Session, space: object) -> str | None:
+    if space is HERE:
+        current = session.info.get("workspace_id")
+        return current if current and current != "all" else None
+    return space or None
 
 
 def create(session: Session, title: str, kind: str = "goal", target_date: str = "", items: list[dict] | None = None, term: str = "", repeat: str = "",
-           period_start: str = "", history: list | None = None, restore: dict | None = None) -> Goal:
+           period_start: str = "", history: list | None = None, restore: dict | None = None, space: object = HERE) -> Goal:
     """A goal or list with its items. `items` is `[{text, done}]`. An Undo of a delete passes `delete`'s answer back (the period and
     history, the items' own ids, and `restore`: `{id, done_at, created_at, links}`), so it returns as it was, in its old place."""
     if (session.scalar(select(func.count(Goal.id))) or 0) >= MAX_GOALS:
-        raise Invalid("There are too many goals and lists; delete some first.")
+        raise Invalid("There are too many goals and lists. Delete some first.")
     back = restore or {}
     #: Still in the bin, it is there whole: taken out, never made a second time. Sent with other words than it went in with
     #: (the Undo of one a backup had put back), it gets those: its steps and links are made again under it.
@@ -190,8 +216,9 @@ def create(session: Session, title: str, kind: str = "goal", target_date: str = 
         goal_links.drop_goal(session, goal.id)
         return _fill(session, goal, items, repeat, period_start, history, back)
     #: Goal ids are never handed out twice (`PermanentIds`), so the old one is free unless this Undo already ran.
-    old = back.get("id") if back.get("id") and find(session, back["id"]) is None else None
-    goal = Goal(id=old, title=_title(title), kind=_kind(kind), target_date=_target(target_date), term=goal_repeat.check_term(term),
+    old = back.get("id") if back.get("id") and not _taken(session, Goal, back["id"]) else None
+    goal = Goal(id=old, title=_title(title), kind=_kind(kind), target_date=_target(target_date), term=goal_repeat.check_term(term), 
+                workspace_id=_space(session, space), is_private=bool(back.get("is_private")),
                 done_at=_when(back.get("done_at")), created_at=_when(back.get("created_at")))
     session.add(goal)
     session.flush()
@@ -229,7 +256,9 @@ def update(session: Session, goal_id: int, title: str | None = None, kind: str |
     if repeat is not None:
         goal_repeat.set_repeat(goal, goal_repeat.check_repeat(repeat))
     if done is not None:
-        goal.done_at = (goal.done_at or utcnow()) if done else None
+        before = goal.done_at
+        goal.done_at = (before or utcnow()) if done else None
+        goal_reminders.goal_finished(session, goal, before)
     session.flush()
     return goal
 
@@ -248,10 +277,11 @@ def delete(session: Session, goal_id: int) -> dict:
     goal.deleted_at = utcnow()
     log_action(session, "deleted", "goal", goal.id)
     session.flush()
-    return before
+    return {**before, "reminders": goal_reminders.goal_binned(session, goal)}
 
 
 def restore(session: Session, goal: Goal) -> None:
+    goal_reminders.goal_restored(session, goal, goal.deleted_at)
     goal.deleted_at = None
     log_action(session, "restored", "goal", goal.id)
     session.flush()
@@ -271,11 +301,18 @@ def purge(session: Session, goal: Goal) -> None:
     session.flush()
 
 
+def _taken(session: Session, model: type, row_id: int) -> bool:
+    """Whether any row has this id, one this request may not see included: a clash that reached the table
+    answered 500, which told that a hidden goal or step had it. Off the table, which no filter narrows."""
+    table = model.__table__
+    return session.connection().execute(select(table.c.id).where(table.c.id == row_id)).first() is not None
+
+
 def add_item(session: Session, goal: Goal, text: str, done: bool = False, item_id: int | None = None) -> GoalItem:
     """`item_id` is a deleted step's own id, given back by Undo; one in use since is not taken."""
     if (session.scalar(select(func.count(GoalItem.id)).where(GoalItem.goal_id == goal.id)) or 0) >= MAX_ITEMS:
         raise Invalid(f"A goal or list holds at most {MAX_ITEMS} items.")
-    if item_id is not None and session.get(GoalItem, item_id) is not None:
+    if item_id is not None and _taken(session, GoalItem, item_id):
         item_id = None
     item = GoalItem(id=item_id, goal_id=goal.id, text=_text(text), done_at=utcnow() if done else None)
     session.add(item)
@@ -287,9 +324,11 @@ def update_item(session: Session, goal_id: int, item_id: int, text: str | None =
     goal_repeat.roll(session, goal_id)
     item = get_item(session, goal_id, item_id)
     if text is not None:
-        item.text = _text(text)
+        old, item.text = item.text, _text(text)
+        goal_reminders.renamed(session, item, old)
     if done is not None:
         item.done_at = (item.done_at or utcnow()) if done else None
+        goal_reminders.follow(session, item, done)
     session.flush()
     return item
 
@@ -297,7 +336,7 @@ def update_item(session: Session, goal_id: int, item_id: int, text: str | None =
 def delete_item(session: Session, goal_id: int, item_id: int) -> dict:
     item = get_item(session, goal_id, item_id)
     links = [row for row in goal_links.links_of(session, goal_id) if row["item_id"] == item_id]
-    gone = {"id": item.id, "text": item.text, "done": item.done_at is not None, "links": links}
+    gone = {"id": item.id, "text": item.text, "done": item.done_at is not None, "links": links, "reminder_id": goal_reminders.taken_off(session, item)}
     goal_links.drop_item(session, goal_id, item_id)
     session.delete(item)
     session.flush()

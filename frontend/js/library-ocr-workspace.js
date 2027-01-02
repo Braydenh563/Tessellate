@@ -601,8 +601,8 @@ function ocrSetViewMode(mode, image, opts = {}) {
     if (opts.asked && !pending) {
       toast(
         ocrIsPdf(image)
-          ? `Scrolling needs a document with more than one page, this one has ${ocrWorkspacePages}.`
-          : "Scrolling through pages is for documents, this is a single image."
+          ? `Scrolling needs a document with more than one page. This one has ${ocrWorkspacePages}.`
+          : "Scrolling through pages is for documents. This is a single image."
       );
     }
     return;

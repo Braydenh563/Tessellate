@@ -83,7 +83,7 @@ const SURFACES = [
   // line), the editor's palette (Ctrl+Shift+P) and the keys sheet, at 390.
   { tab: 'library', label: 'Run panel console', sel: '.cm-run-panel', extra: '[role="separator"]', wait: 7000, byName: true,
     openFn: "(async () => { switchTab('documents'); await new Promise((r) => setTimeout(r, 1200)); const d = await apiJson('/documents', { method: 'POST', body: JSON.stringify({ title: 'touch-console.js', content: 'console.log(1)', file_type: 'js' }) }); await loadDocuments(d.id); await new Promise((r) => setTimeout(r, 800)); await docRunCode(); docRunShowTab('console'); })()" },
-  { tab: 'library', label: 'Editor palette', sel: '#palette-card', wait: 6000, byName: true, closeFn: 'closePalette()',
+  { tab: 'library', label: 'Editor palette', sel: '.finder-card', wait: 6000, byName: true, closeFn: 'closeFinder()',
     openFn: "(async () => { switchTab('documents'); await new Promise((r) => setTimeout(r, 1200)); const d = await apiJson('/documents', { method: 'POST', body: JSON.stringify({ title: 'touch-palette.js', content: 'let a = 1;', file_type: 'js' }) }); await loadDocuments(d.id); for (let i = 0; i < 40 && typeof docIdeOpenPalette !== 'function'; i++) await new Promise((r) => setTimeout(r, 250)); await docIdeOpenPalette(); })()" },
   { tab: 'library', label: 'Editor keys sheet', sel: '#doc-keys-overlay .modal-card', wait: 6000, byName: true, closeFn: 'docIdeCloseKeys()',
     openFn: "(async () => { switchTab('documents'); await new Promise((r) => setTimeout(r, 1200)); const d = await apiJson('/documents', { method: 'POST', body: JSON.stringify({ title: 'touch-keys.js', content: 'let a = 1;', file_type: 'js' }) }); await loadDocuments(d.id); for (let i = 0; i < 40 && typeof docIdeOpenKeys !== 'function'; i++) await new Promise((r) => setTimeout(r, 250)); docIdeOpenKeys(); })()" },
@@ -167,10 +167,13 @@ const SURFACES = [
         // visible control standing for it: a `<select>` kept only as the value
         // a handler reads (`.dock-native-hidden`), the app's clipped
         // screen-reader recipes (`.visually-hidden`, `.sr-only` — the chat
-        // composer's file input is one, driven by a visible paperclip), and a
+        // composer's file input is one, driven by a visible paperclip; the
+        // head of a lone Settings section, said by its tab, is another), and a
         // `.seg` group, whose own buttons are what a finger lands on.
-        .filter((e) => !e.closest('.dock-native-hidden, .select-native-hidden, .visually-hidden, .sr-only'))
+        .filter((e) => !e.closest('.dock-native-hidden, .select-native-hidden, .visually-hidden, .sr-only, .fold-echo[open] > summary'))
         .filter((e) => !e.classList.contains('seg'))
+        //: A lone first section's head is clipped on purpose (`fold-echo`) until a keyboard reaches it.
+        .filter((e) => !e.matches('details.fold-echo[open] > summary:not(:focus-visible)'))
         .filter((e) => !e.closest('.dock-menu-list'));
 
       const name = (e) => `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : '.' + [...e.classList].slice(0, 2).join('.')}`;
@@ -201,7 +204,15 @@ const SURFACES = [
       // about. Doing both in one pass compared a control measured at the top of
       // the page with one measured after a scroll, and invented collisions
       // between controls a screen apart.
-      const boxes = controls.map((control) => target(control).getBoundingClientRect());
+      //: A chip painted 24px high takes a tap over `--target-min` through a transparent overhang (DESIGN.md, Hit
+      //: targets), so the size asked about is the paint joined with a positioned `::after` that takes presses.
+      const tapBox = (el) => {
+        const box = el.getBoundingClientRect();
+        const over = getComputedStyle(el, '::after');
+        if (over.content === 'none' || over.position !== 'absolute' || over.pointerEvents === 'none') return box;
+        return new DOMRect(box.x, box.y, Math.max(box.width, parseFloat(over.width) || 0), Math.max(box.height, parseFloat(over.height) || 0));
+      };
+      const boxes = controls.map((control) => tapBox(target(control)));
 
       // A sideways row's end arrows follow its scroll on the next frames (they
       // hide at the end they have scrolled to), so a control scrolled to the
@@ -213,7 +224,8 @@ const SURFACES = [
         if (box.width + 0.5 < MIN || box.height + 0.5 < MIN) {
           small.push(`${name(control)} ${box.width.toFixed(1)}x${box.height.toFixed(1)}`);
         }
-        const key = `${Math.round(box.left + box.width / 2)},${Math.round(box.top + box.height / 2)}`;
+        const paint = target(control).getBoundingClientRect();
+        const key = `${Math.round(paint.left + paint.width / 2)},${Math.round(paint.top + paint.height / 2)}`;
         if (seen.has(key)) shared.push(`${name(control)} shares ${key} with ${seen.get(key)}`);
         else seen.set(key, name(control));
       });

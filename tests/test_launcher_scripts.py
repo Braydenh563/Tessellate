@@ -15,9 +15,11 @@ import re
 import shutil
 import socket
 import subprocess
+import sys
 import time
 import urllib.error
 import urllib.request
+from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
@@ -477,6 +479,14 @@ class TestSelfRepairStructure:
     right words is not a script that does the right thing.
     """
 
+    def test_both_scripts_give_pip_the_app_s_own_lines_and_compile_nothing_up_front(self):
+        """Source text: start.bat cannot run here; start.sh is run by the repair test below (L-general-8502)."""
+        for name, listed in (("start.bat", ".venv\\.mm_requirements.txt"), ("start.sh", ".venv/.mm_requirements.txt")):
+            text = (ROOT / name).read_text(encoding="utf-8")
+            [install] = [line for line in text.splitlines() if "-m pip install -r " in line and not line.lstrip().startswith(("REM", "#"))]
+            assert "--no-compile" in install and "MM_REQUIREMENTS" in install, install
+            assert listed in text
+
     def test_both_scripts_repair_once_and_stop(self):
         for text in (_read(START_SH), _read(START_BAT)):
             assert "MM_AUTO_REPAIRED" in text
@@ -526,9 +536,12 @@ class TestSelfRepairStructure:
     def test_start_bat_relaunches_carry_mm_args(self):
         """start.bat's own MM_ARGS (captured from %* before :parse_args,
         see TestBatchFileRules) is the same fix already in place there;
-        the two self-repair relaunches just have to keep using it."""
-        text = _read(START_BAT)
-        assert text.count('call "!MM_SELF!" !MM_ARGS!') >= 3
+        every relaunch just has to keep using it. There are two: after an
+        update and after .venv was rebuilt. Putting back a missing package no
+        longer relaunches at all (L-general-8502): it does that and goes on."""
+        relaunches = re.findall(r'(?m)^\s*call "!MM_SELF!".*$', _read(START_BAT))
+        assert len(relaunches) == 2
+        assert {line.strip() for line in relaunches} == {'call "!MM_SELF!" !MM_ARGS!'}
 
 
 class TestSelfRepair:
@@ -604,9 +617,10 @@ class TestSelfRepair:
         real_pip = site_packages / "pip"
         for dist_info in site_packages.glob("pip-*.dist-info"):
             shutil.rmtree(dist_info)
-        if real_pip.exists():
-            shutil.rmtree(real_pip)
-        real_pip.mkdir()
+        # scripts/ready.py reads requirement lines with pip's own `packaging`.
+        for entry in real_pip.iterdir():
+            if entry.name != "_vendor":
+                shutil.rmtree(entry) if entry.is_dir() else entry.unlink()
         (real_pip / "__init__.py").write_text(
             '"""Stub pip - tests/conftest.py refuses the real one."""\n',
             encoding="utf-8",
@@ -631,6 +645,7 @@ def main() -> None:
                     else:
                         shutil.copy2(entry, dest)
         print("Requirement already satisfied: fake-pip stub for launcher tests")
+        print("fake-pip was asked:", " ".join(sys.argv[1:]))
     sys.exit(0)
 
 
@@ -645,7 +660,7 @@ if __name__ == "__main__":
         repo.mkdir()
         shutil.copy2(ROOT / "start.sh", repo / "start.sh")
         (repo / "start.sh").chmod(0o755)
-        for name in ("src", "frontend", "migrations"):
+        for name in ("src", "frontend", "migrations", "scripts"):
             shutil.copytree(ROOT / name, repo / name)
         for name in ("alembic.ini", "pyproject.toml", "requirements.txt", ".env.example"):
             shutil.copy2(ROOT / name, repo / name)
@@ -662,10 +677,7 @@ if __name__ == "__main__":
         (site_packages / "mm_test_editable.pth").write_text(
             str(repo / "src") + "\n", encoding="utf-8"
         )
-        req_hash = subprocess.run(
-            ["cksum", "requirements.txt"], cwd=repo, capture_output=True, text=True, check=True
-        ).stdout.split()[0]
-        (repo / ".venv" / ".mm_installed").write_text(req_hash, encoding="utf-8")
+        subprocess.run([str(venv_py), "scripts/ready.py", "--installed"], cwd=repo, check=True)
         healthy = subprocess.run(
             [str(venv_py), "-c", "import tessellate.api.app"], capture_output=True
         )
@@ -756,9 +768,10 @@ if __name__ == "__main__":
         assert up, "the app never came back up after the automatic repair:\n" + out
         # Repaired once, not in a loop, and said so in one line.
         assert out.count("looks broken - reinstalling") == 1, out
-        # The flag this run was started with survived the repair's own
-        # relaunch (see TestSelfRepairStructure.
-        # test_start_sh_reexecs_with_the_arguments_it_was_given).
+        #: L-general-8502: pip gets the app's own lines and compiles nothing up front.
+        [asked] = [line for line in out.splitlines() if "fake-pip was asked: install" in line]
+        assert "-r .venv/.mm_requirements.txt" in asked and "--no-compile" in asked, asked
+        # The flag this run was started with is still in force after it.
         assert "No browser will be opened (--no-browser)" in out, out
 
     def test_a_repair_that_does_not_fix_it_fails_once_with_no_loop(self, tmp_path):
@@ -807,22 +820,19 @@ class TestTheWindowsSplash:
     def text(self) -> str:
         return _read(ROOT / "scripts" / "splash.ps1")
 
-    def test_the_splash_mark_has_the_marks_three_stops_and_the_apps_taskbar_id(self):
-        """INBOX 1574: the splash tile was a two-stop blend, much pinker than the
-        mark everywhere else, and the taskbar showed PowerShell's icon, because
-        the window carried powershell.exe's AppUserModelID."""
-        svg = _read(ROOT / "frontend" / "favicon.svg")
-        tile = svg[svg.index('<linearGradient id="tile"') :]
-        tile = tile[: tile.index("</linearGradient>")]
-        stops = re.findall(r'offset="(\d+)%" stop-color="#([0-9a-f]{6})"', tile)
-        rgb = [tuple(int(h[i : i + 2], 16) for i in (0, 2, 4)) for _, h in stops]
-        blend = self.text[self.text.index("$blend.Colors = @(") :]
-        blend = blend[: blend.index("$tile.InterpolationColors")]
-        assert [tuple(map(int, m)) for m in re.findall(r"FromArgb\((\d+), (\d+), (\d+)\)", blend)] == rgb
-        assert [round(float(m) * 100) for m in re.findall(r"\[float\]([\d.]+)", blend)] == [int(o) for o, _ in stops]
+    def test_the_splash_has_the_apps_taskbar_id(self):
+        """INBOX 1574: the taskbar showed PowerShell's icon, because the window carried powershell.exe's AppUserModelID.
+        (The mark this also held is drawn no more: since 2026-12-27 the picture is the notebook's tiles.)"""
         app_id = re.search(r'SetCurrentProcessExplicitAppUserModelID\(\s*"([^"]+)"', _read(ROOT / "src" / "tessellate" / "launcher_relaunch.py")).group(1)
         assert f'SetCurrentProcessExplicitAppUserModelID("{app_id}")' in self.text
         assert self.text.index("SetCurrentProcessExplicitAppUserModelID(\"") < self.text.index("$form                 = New-Object")
+
+    def test_no_two_names_differ_only_by_case(self):
+        """PowerShell reads `$TILES` and `$tiles` as one variable: the second assignment empties the first."""
+        names = {}
+        for name in re.findall(r"^  \$(\w+)\s*=", self.text, re.M):
+            names.setdefault(name.lower(), set()).add(name)
+        assert not [found for found in names.values() if len(found) > 1]
 
     def test_the_braces_balance(self):
         """The one structural error a read can catch. Counted outside
@@ -842,15 +852,15 @@ class TestTheWindowsSplash:
         down to the bottom of the screen every step completed"). It was
         centred at 252px and grew downwards, a row per step and the log under
         them. Now nothing assigns its height after creation: the rows are a
-        fixed panel and Details swaps the log into it. Not verified on
-        Windows."""
+        fixed panel with the log under them, and Details swaps it with the
+        picture. Not verified on Windows."""
         t = self.text
         assert "$form.Size            = New-Object System.Drawing.Size((Px $WIDTH), (Px $HEIGHT))" in t
         assert "$form.Height =" not in t and "$form.Height=" not in t
         assert t.count("New-RoundPath $form.Width $form.Height") == 1, "the corners are cut once, at the one size"
         layout = t[t.index("  function Set-Layout {") : t.index("  Set-Layout\n")]
         assert "Size" not in layout.replace("SuspendLayout", "").replace("ResumeLayout", "")
-        assert "$on = -not $details.Visible" in layout, "the log replaces the rows, in place"
+        assert "$list.Visible = $st.details" in layout and "$c.Visible = -not $st.details" in layout, "the steps replace the picture, in place"
         assert "$list.Controls.Add($details)" in t
         rows = t[t.index("  function Update-Rows($steps) {") : t.index("  function Update-Hint($steps) {")]
         assert "$first = [Math]::Max(0, $all.Count - $MAX_ROWS)" in rows
@@ -866,8 +876,10 @@ class TestTheWindowsSplash:
     def test_it_says_which_step_of_how_many(self):
         t = self.text
         assert '$counted = "Step $([Math]::Min($total, $done + 1)) of $total"' in t
-        # The status line says "failed"; "Stopped at step 4 of 6" was cut by its own label (2026-12-22).
-        assert '$count.Text = "Step $($step.Step) of $($step.Total)"' in t
+        # On a failure the reason has both lines, so the one label says the step too.
+        assert '$status.Text = "$($step.Title) failed (step $($step.Step) of $($step.Total)): $($step.Detail)"' in t
+        # A step that takes minutes says how long it has been, without opening Details.
+        assert '$counted += ", $($secs)s"' in t
 
     def test_it_does_not_repaint_what_did_not_change(self):
         """C38: "the splash popup flickers quite a bit". The form is double
@@ -899,14 +911,21 @@ class TestTheWindowsSplash:
         assert "0x25CF" in t  # dot, active
         assert "$rowName" in t and "$rowDetail" in t
 
-    def test_the_one_bar_counts_finished_steps_in_the_app_accent(self):
+    def test_the_tiles_count_finished_steps(self):
         """Brief 85: a stock ProgressBar was green under the system theme and
-        a Marquee bar white beside it. One hand-painted bar in the accent."""
+        a Marquee bar white beside it. One hand-painted bar took their place,
+        and since 2026-12-27 the picture itself: nothing else counts."""
         t = self.text
-        assert "$progress" not in t and "$bar." not in t
-        assert "$barFill.BackColor = $accent" in t
+        assert "$progress" not in t and "$bar" not in t
         assert '$_.State -eq "done"' in t
         assert "$pct = [int](($done * 100) / $total)" in t
+        assert "$frac = ($done + 0.5) / $total" in t
+
+    def test_the_tile_being_laid_is_still_where_windows_animations_are_off(self):
+        t = self.text
+        assert "SystemParametersInfo(0x1042, 0, [ref]$moves, 0)" in t
+        laid = t[t.index("  function Set-Laid(") :]
+        assert "-and $moves -and -not $st.failed" in laid[: laid.index("Set-Tile $st.laid (")]
 
     def test_the_lockup_is_the_name_alone_centred_over_the_tagline(self):
         """The owner, 2026-10-27: a small "notes" beside the name made the
@@ -916,16 +935,11 @@ class TestTheWindowsSplash:
         assert "$x = ($title.Width - $nameW) / 2" in t
         assert "Starting Tessellate Notes" not in t
 
-    def test_the_mark_is_decoded_before_the_window_is_shown(self):
-        """The icon used to appear about a second after the window."""
+    def test_the_picture_is_drawn_before_the_window_is_shown(self):
+        """The mark used to appear about a second after the window."""
         t = self.text
-        assert t.index("$logoBmp = New-LogoBitmap") < t.index("ShowDialog()")
-        assert "DrawImage($logoBmp" in t
-
-    def test_the_mark_is_the_three_cell_logo_not_the_old_nodes(self):
-        t = self.text
-        assert "35.3,48.7" in t and "57.3,18.4" in t  # favicon.svg cells
-        assert "78.5, 40.7" not in t  # the old five-node ring
+        assert t.index("$canvas.DrawPolygon($edge, $t.shape)") < t.index("$form                 = New-Object") < t.index("ShowDialog()")
+        assert "$art.Image     = $artBmp" in t
 
     def test_the_tagline_and_a_borderless_rounded_window(self):
         t = self.text
@@ -947,11 +961,13 @@ class TestTheWindowsSplash:
         assert "TotalSeconds" in self.text
         assert '$($secs)s' in self.text
 
-    def test_there_are_five_tips_and_they_rotate_every_six_seconds(self):
+    def test_a_first_run_has_five_tips_and_they_rotate_every_six_seconds(self):
         t = self.text
         block = t[t.index("$tips = @(") : t.index("$tip  ", t.index("$tips = @("))]
         quoted = re.findall(r'^\s*"[^"]+",?\s*$', block, re.M)
-        assert len(quoted) == 4, quoted  # the fifth is the data folder, below
+        assert len(quoted) == 3, quoted
+        #: The other two: the first run's own, only without a .venv (an update showed it too), and the data folder.
+        assert block.count("The first run installs about 300 MB once.") == 1
         assert "as plain files you can copy" in t
         assert "TotalSeconds -ge 6" in t
 
@@ -1002,10 +1018,27 @@ class TestTheBrowserBootSplash:
     def test_it_carries_a_tip_line_in_the_markup(self):
         """In the markup, not made by boot-guard.js: it has to be there
         before first paint and survive a script that never runs, which is
-        the case boot-guard.js itself exists for."""
-        html = _read(ROOT / "frontend" / "index.html")
-        assert 'class="boot-splash-tip"' in html
-        assert "Your notes never leave this machine." in html
+        the case boot-guard.js itself exists for.
+        """
+        tips = []
+
+        class Splash(HTMLParser):
+            open: list[str] = []
+
+            def handle_starttag(self, tag, attrs):
+                if tag not in ("img", "br", "input", "meta", "link"):
+                    self.open.append(f"{dict(attrs).get('class') or ''}")
+
+            def handle_endtag(self, tag):
+                if self.open:
+                    self.open.pop()
+
+            def handle_data(self, data):
+                if self.open and "boot-splash-tip" in self.open[-1].split() and any("boot-splash" in c.split() for c in self.open[:-1]):
+                    tips.append(data.strip())
+
+        Splash().feed(_read(ROOT / "frontend" / "index.html"))
+        assert tips and len(tips[0].split()) >= 4 and tips[0].endswith("."), "the splash has no tip line of its own"
 
     def test_the_tip_line_is_styled_in_the_first_stylesheet(self):
         css = _read(ROOT / "frontend" / "css" / "00-tokens-shell.css")
@@ -1031,14 +1064,20 @@ class TestOneDesignThreeSurfaces:
         main = _read(ROOT / "src" / "tessellate" / "__main__.py") + _read(ROOT / "src" / "tessellate" / "launcher_loading.py")
         ps1 = _read(ROOT / "scripts" / "splash.ps1")
         html = _read(ROOT / "frontend" / "index.html")
-        shared = "Your notes never leave this machine."
+        shared = "Your notes never leave this computer."
         assert shared in main and shared in ps1 and shared in html
-        for tip in (
-            "The command palette runs any command by name.",
-            "The first run installs about 300 MB once. Later starts take seconds.",
-        ):
-            assert tip in main, tip
-            assert tip in ps1, tip
+        tip = "The command palette runs any command by name."
+        assert tip in main and tip in ps1
+
+    def test_only_a_first_run_is_called_one(self):
+        """The splash named a first run on an update too (2026-12-26). It says so while there is no .venv, and the
+        loading page, which comes after every install, never does."""
+        first = "The first run installs about 300 MB once."
+        ps1 = _read(ROOT / "scripts" / "splash.ps1")
+        assert ps1.count(first) == 1
+        guard = ps1[:ps1.index(first)].splitlines()[-2]
+        assert '".venv"' in guard and "-not (Test-Path" in guard, guard
+        assert first not in _read(ROOT / "src" / "tessellate" / "launcher_loading.py")
 
     def test_the_loading_window_seeds_itself_from_the_launcher(self):
         main = _read(ROOT / "src" / "tessellate" / "__main__.py")
@@ -1069,6 +1108,7 @@ class TestTheSplashLayoutDoesNotOverlap:
         "hint": 18,
         "tip": 18,
         "status": 20,
+        "count": 20,
     }
 
     def _ps1(self) -> str:
@@ -1094,14 +1134,13 @@ class TestTheSplashLayoutDoesNotOverlap:
         panel_top = self._int(r"\$PANEL_TOP\s*=\s*(\d+)")
         panel_h = self._int(r"\$PANEL_H\s*=\s*(\d+)")
         height = self._int(r"\$HEIGHT\s*=\s*(\d+)")
-        bar = self._int(r"\$barTrack\.Location = New-Object System\.Drawing\.Point\(\$BAR_X, (\d+)\)")
         links = self._int(
             r"\$b\.Location\s*=\s*New-Object System\.Drawing\.Point\(\$x, (\d+)\)"
         )
         bands = [
-            ("status", self._y("status"), self._y("status") + self.HEIGHTS["status"]),
-            ("bar", bar, bar + 4),
             ("steps", panel_top, panel_top + panel_h),
+            ("status", self._y("status"), self._y("status") + self.HEIGHTS["status"]),
+            ("count", self._y("count"), self._y("count") + self.HEIGHTS["count"]),
             ("hint", self._y("hint"), self._y("hint") + self.HEIGHTS["hint"]),
             ("tip", self._y("tip"), self._y("tip") + self.HEIGHTS["tip"]),
             ("links", links, links + 20),
@@ -1109,9 +1148,11 @@ class TestTheSplashLayoutDoesNotOverlap:
         for (name_a, _, end_a), (name_b, start_b, _) in zip(bands, bands[1:]):
             assert end_a <= start_b, name_a + " runs into " + name_b
         assert bands[-1][2] <= height, "the links row ends inside the window"
-        # Every row, and the log that takes their place, inside the panel.
-        assert row_top + rows * step <= panel_h
-        assert "$details.Size         = New-Object System.Drawing.Size(($BAR_W - 20), ($PANEL_H - 16))" in self._ps1()
+        # A failure's reason has two lines (Show-ErrorCard) and still ends above the hint.
+        assert "$status.Height = Px 38" in self._ps1() and self._y("status") + 38 <= self._y("hint")
+        # Every row inside the panel, with room under them for some of the log.
+        assert row_top + rows * step + 14 + 60 <= panel_h
+        assert "$details.Height = $list.Height - $details.Top - (Px 10)" in self._ps1()
 
     def test_the_retry_link_shares_the_links_row(self):
         assert "$btnRetry   = New-FooterLink" in self._ps1()
@@ -1494,3 +1535,113 @@ class TestTheActionFiles:
     @pytest.mark.parametrize("name", ACTION_BAT)
     def test_bat_files_are_crlf_on_disk(self, name):
         assert b"\r\n" in (ROOT / name).read_bytes()
+
+
+def test_a_restart_waits_for_the_old_copy_before_the_port_check():
+    """Source text: cmd cannot be run here (device-checks.yml runs it on Windows); before this wait the new
+    start.bat found the old copy answering, opened it and exited, leaving nothing running."""
+    bat = (ROOT / "start.bat").read_text(encoding="utf-8")
+    assert bat.index("if defined MM_RESTART_PID call :wait_for_old_copy") < bat.index("\ncall :port_check\n")
+    assert 'set "MM_NO_BROWSER=1"' in bat[bat.index('if /i "%~1"=="--restart-after"') :][:600]
+
+
+def _picked_python(tmp_path: Path, versions: dict[str, str]) -> str:
+    """What start.sh's `mm_find_python` picks when PATH holds exactly these fake interpreters."""
+    for name, version in versions.items():
+        fake = tmp_path / name
+        fake.write_text(f"#!/bin/sh\nexit {0 if version else 1}\n")
+        fake.chmod(0o755)
+    text = _read(ROOT / "start.sh")
+    body = text[text.index("mm_find_python() {") :]
+    body = body[: body.index("\n}") + 2]
+    run = subprocess.run(
+        [shutil.which("bash"), "-c", f'{body}\nPATH="{tmp_path}"; mm_find_python'], capture_output=True, text=True, check=False
+    )
+    return run.stdout.strip()
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="start.sh")
+class TestStartShPicksATestedPython:
+    """As start.bat does: 3.13, 3.12, 3.11 before a newer untested `python3` (L-general-7770)."""
+
+    def test_a_tested_version_beats_a_newer_python3(self, tmp_path):
+        assert _picked_python(tmp_path, {"python3": "3.14", "python3.12": "3.12", "python3.11": "3.11"}) == "python3.12"
+
+    def test_python3_when_no_tested_name_is_there(self, tmp_path):
+        assert _picked_python(tmp_path, {"python3": "3.14", "python": "3.14"}) == "python3"
+
+    def test_a_name_that_does_not_run_is_passed_over(self, tmp_path):
+        # A pyenv shim for a version that is not selected exists and exits 1.
+        assert _picked_python(tmp_path, {"python3.13": "", "python3": "3.12"}) == "python3"
+
+    def test_every_use_of_a_system_python_asks_it(self):
+        text = _read(ROOT / "start.sh")
+        assert text.count("$(mm_find_python)") == 2
+        assert "PYTHON=python3" not in text and "py=python3" not in text
+
+
+class TestBatMarksSurviveDelayedExpansion:
+    """`[!]` under delayed expansion: `^^!` unquoted, `^!` inside quotes. Real cmd printed `[ESC` for the unquoted `^!`
+    on eight lines of start.bat (device-checks run 51946324547); packaging/device_check.py bat-marks runs each on Windows."""
+
+    def test_every_mark_in_every_bat_has_the_carets_its_quoting_needs(self):
+        wrong, seen = [], 0
+        for bat in sorted(ROOT.glob("*.bat")):
+            for number, line in enumerate(_read(bat).splitlines(), 1):
+                if line.lstrip().lower().startswith("rem"):
+                    continue
+                for mark in re.finditer(r"\[(\^*)!\]", line):
+                    seen += 1
+                    quoted = line[: mark.start()].count('"') % 2 == 1
+                    if mark.group(1) != ("^" if quoted else "^^"):
+                        wrong.append(f"{bat.name}:{number} {line.strip()[:60]}")
+        assert seen >= 9, "the marks moved: this check no longer sees them"
+        assert not wrong, "\n".join(wrong)
+
+
+#: What Finder does for `make alias file`: it names the alias "start.sh alias" unless given a name, and says where an
+#: alias points. Real macOS printed "Alias created" and the dry run found none (device-checks run 51944330516).
+_FAKE_FINDER = r"""#!/bin/bash
+script="$2"
+if [[ "$script" == *"make alias file"* ]]; then
+  name="start.sh alias"
+  [[ "$script" =~ name:\"([^\"]+)\" ]] && name="${BASH_REMATCH[1]}"
+  [ -e "$HOME/Desktop/$name" ] && exit 1
+  [[ "$script" =~ POSIX\ file\ \"([^\"]+)\" ]] && echo "${BASH_REMATCH[1]}" > "$HOME/Desktop/$name"
+  exit 0
+fi
+[[ "$script" =~ alias\ file\ \"([^\"]+)\" ]] && cat "$HOME/Desktop/${BASH_REMATCH[1]}"
+"""
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="start.sh")
+class TestMacShortcutIsFoundByTheUninstaller:
+    def _mac(self, tmp_path: Path) -> tuple[Path, Path, dict]:
+        repo = _scratch_repo(tmp_path)
+        bin_dir, home = tmp_path / "bin", tmp_path / "home"
+        bin_dir.mkdir()
+        (home / "Desktop").mkdir(parents=True)
+        for name, body in (("uname", "#!/bin/sh\necho Darwin\n"), ("osascript", _FAKE_FINDER)):
+            (bin_dir / name).write_text(body)
+            (bin_dir / name).chmod(0o755)
+        return repo, home / "Desktop", dict(os.environ, HOME=str(home), PATH=f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
+
+    def _run(self, repo: Path, env: dict, *args: str) -> str:
+        done = subprocess.run(["bash", *args], cwd=repo, env=env, capture_output=True, text=True, timeout=120, check=False)
+        assert done.returncode == 0, done.stdout + done.stderr
+        return done.stdout
+
+    def test_the_alias_it_makes_is_the_one_the_dry_run_lists(self, tmp_path):
+        repo, desktop, env = self._mac(tmp_path)
+        for _ in range(2):  # a second --shortcut replaces the first rather than failing
+            assert "on your Desktop" in self._run(repo, env, "./start.sh", "--shortcut")
+        assert [p.name for p in desktop.iterdir()] == ["Tessellate"]
+        assert str(desktop / "Tessellate") in self._run(repo, env, "./uninstall.sh", "--dry-run", "--shortcuts")
+
+    def test_an_alias_an_earlier_version_named_is_listed_only_when_it_is_this_copy(self, tmp_path):
+        repo, desktop, env = self._mac(tmp_path)
+        old = desktop / "start.sh alias"
+        old.write_text(f"{repo}/start.sh\n")
+        assert str(old) in self._run(repo, env, "./uninstall.sh", "--dry-run", "--shortcuts")
+        old.write_text("/somewhere/else/start.sh\n")
+        assert str(old) not in self._run(repo, env, "./uninstall.sh", "--dry-run", "--shortcuts")

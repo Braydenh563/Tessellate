@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 
 from tessellate.ai import composer_ages, composer_amounts, composer_feeling, composer_limits, composer_measures, composer_calc, composer_diagrams, composer_query, composer_records, composer_sources, composer_follow, composer_free, composer_goals, composer_money_rows, composer_notes, composer_plan, composer_read_next, composer_reminders, composer_quick, composer_study, composer_switch, composer_walk, composer_web, composer_happened, composer_realise_check, composer_records_floor, composer_topics, composer_follow_rank, composer_aliases  # noqa: F401  # re-exported (tests/test_composer_boundary.py)
-from tessellate.ai import composer_forms
+from tessellate.ai import composer_forms, composer_which_day
 from tessellate.ai.composer_study import Ctx, Reply
 
 # Read through this front door (the one the boundary test counts): `composer_walk` by the walk route,
@@ -56,7 +56,7 @@ _SEARCH_DOWN = re.compile(r"searxng|web search|search service", re.I)
 def start_it(ctx: Ctx) -> Reply | None:
     """"Start it" after a reply that said the search service is off: the same
     buttons a failed search shows (Start SearXNG when the app can launch it,
-    Set it up in Settings, Open the web panel, Use another provider), not a
+    Set it up in Settings, Open the web panel, another search service), not a
     command to paste. Never runs anything itself; the button does."""
     if not _START_IT.match(" ".join((ctx.asked or ctx.question or "").split())):
         return None
@@ -86,14 +86,20 @@ def answer(ctx: Ctx) -> Reply | None:
 
 def asks_worked(question: str) -> bool:
     """Whether `worked` could answer: read before the whole pool is loaded."""
-    return composer_limits.asks(question) or composer_forms.asked(question) is not None
+    return composer_limits.asks(question) or composer_which_day.read(question) is not None or composer_forms.asked(question) is not None
+
+
+def _which_day(ctx: Ctx) -> Reply | None:
+    from tessellate.ai import composer_lists, composer_small  # at the call: both read this door
+
+    return composer_which_day.answer(ctx, composer_small._views, composer_lists._find_only, composer_lists._day)  # noqa: SLF001
 
 
 def worked(ctx: Ctx) -> Reply | None:
     """A price against the notes' stated limit, the app's sum, for the turn a model answers too (L-chat-953): a
-    1.5B model handed both figures said "you can afford it" of a car $200 over budget. A form asked for as well:
+    1.5B model handed both figures said "you can afford it" of a car $200 over budget. So are two of the notes' days set against each other. A form asked for as well:
     Ask gives a model no tool to draw one with, so it described the form in words."""
-    return _form(ctx) or composer_limits.answer(ctx)
+    return _form(ctx) or composer_limits.answer(ctx) or _which_day(ctx)
 
 
 def when(ctx: Ctx, text: str) -> Reply | None:

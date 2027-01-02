@@ -1,6 +1,6 @@
 (() => {
   // tag-suggest.js: the tag list under a tags field (INBOX 435), loaded on the
-  // first focus of one (app.js `LAZY_MODULES.tagSuggest`).
+  // first focus of one (lazy-entries.js `LAZY_MODULES.tagSuggest`).
   //
   // It replaces a native `<datalist>`. The owner, with a screenshot of
   // Capture: "the dropdown arrow on the tags row in the capture subtab is not
@@ -15,6 +15,9 @@
   // Keys, the field keeping the focus throughout (a combobox): Down and Up move
   // the lit row, Enter or Tab takes it, Escape closes. A press takes a row too.
 
+  //: What the list offers: the tags, or a caller's own names (a new meeting's Who, the people). `load` answers
+  //: `{ name: what its row says beside it }`.
+  const TAGS = { load: () => apiJson("/tags", { silent: true, cacheMs: 30000 }), named: "Tags you have used", glyph: "ph:hash", about: (count) => nounCount(count, "note") };
   let tagSuggest = null;
 
   function tagSuggestToken(input) {
@@ -37,27 +40,41 @@
     tagSuggest = null;
   }
 
+  //: The Save buttons of the forms that have a tags field: Capture's, the graph
+  //: card's, and whatever marks itself `data-keep-clear` (the note's edit form).
+  const TAG_SUGGEST_KEEPS = "#save-btn, #graph-popup-save, [data-keep-clear]";
+
   function placeTagSuggest() {
     const { input, box } = tagSuggest;
     const field = input.getBoundingClientRect();
-    const room = { below: window.innerHeight - field.bottom, above: field.top };
-    box.style.left = `${Math.max(8, field.left)}px`;
+    const left = Math.max(8, field.left);
+    const width = Math.min(field.width, window.innerWidth - 16);
+    //: **Never over Save** (L-ui-modernisation-6602): the list opened under the
+    //: field and over "Save changes" on a phone, so the press took a tag. A
+    //: Save below is the floor, one above the ceiling.
+    const saves = [...document.querySelectorAll(TAG_SUGGEST_KEEPS)]
+      .map((button) => button.getBoundingClientRect())
+      .filter((r) => r.width && r.right > left && r.left < left + width);
+    const floor = Math.min(window.innerHeight, ...saves.filter((r) => r.top >= field.bottom).map((r) => r.top));
+    const ceil = Math.max(0, ...saves.filter((r) => r.bottom <= field.top).map((r) => r.bottom));
+    const room = { below: floor - field.bottom, above: field.top - ceil };
+    box.style.left = `${left}px`;
     box.style.width = `${Math.min(field.width, window.innerWidth - 16)}px`;
-    //: Below when it fits, above when the field is near the window's foot
-    //: (Capture's tags row usually is), never over the field itself.
+    //: Below when it fits, above when the field is near the window's foot or
+    //: Save is just under it, never over the field itself.
     if (room.below >= 180 || room.below >= room.above) {
       box.style.top = `${field.bottom + 4}px`;
       box.style.bottom = "auto";
-      box.style.maxHeight = `${Math.max(120, Math.min(280, room.below - 12))}px`;
+      box.style.maxHeight = `${Math.max(44, Math.min(280, room.below - 8))}px`;
     } else {
       box.style.top = "auto";
       box.style.bottom = `${window.innerHeight - field.top + 4}px`;
-      box.style.maxHeight = `${Math.max(120, Math.min(280, room.above - 12))}px`;
+      box.style.maxHeight = `${Math.max(44, Math.min(280, room.above - 8))}px`;
     }
   }
 
   function fillTagSuggest() {
-    const { input, list, counts } = tagSuggest;
+    const { input, list, counts, source } = tagSuggest;
     const { token } = tagSuggestToken(input);
     //: A tag just taken or entered in the note form: shut until the next key.
     if (!token && input.dataset.tagged) {
@@ -73,6 +90,8 @@
       if (have.has(lower) && lower !== wanted) return false;
       return !wanted || lower.includes(wanted);
     });
+    //: People are not listed at a press: a name is typed.
+    if (!wanted && source !== TAGS) names.length = 0;
     //: Starts-with first, then contains, each most used first (the route's
     //: own order).
     names.sort((a, b) => Number(!a.toLowerCase().startsWith(wanted)) - Number(!b.toLowerCase().startsWith(wanted)));
@@ -84,9 +103,9 @@
     if (said.size) names.sort((a, b) => Number(!said.has(a)) - Number(!said.has(b)));
     const rows = names.slice(0, 40).map((tag, i) => {
       const row = richPickerRow({
-        icon: "ph:hash",
+        icon: source.glyph,
         label: tag,
-        about: `${nounCount(counts[tag], "note")}${said.has(tag) ? ", in this note" : ""}`,
+        about: `${source.about(counts[tag])}${said.has(tag) ? ", in this note" : ""}`,
         query: wanted,
         id: `tag-suggest-${i}`,
       });
@@ -146,7 +165,7 @@
   //: flag).
   let tagSuggestOpening = null;
 
-  async function openTagSuggest(input) {
+  async function openTagSuggest(input, source = TAGS) {
     if (tagSuggest && tagSuggest.input === input) return fillTagSuggest();
     //: A press fires focusin and click together: one open at a time, or the
     //: second orphaned the first's list where Escape could not reach it.
@@ -157,7 +176,7 @@
     }
     closeTagSuggest();
     const opening = (tagSuggestOpening = { input, value: input.value, typed: false });
-    const counts = await apiJson("/tags", { silent: true, cacheMs: 30000 }).catch(() => null);
+    const counts = await source.load().catch(() => null);
     tagSuggestOpening = null;
     if (!counts || !Object.keys(counts).length || document.activeElement !== input || tagSuggest) return;
     //: **Late is not now.** The first open waits for this file and for the
@@ -174,7 +193,7 @@
     list.className = "rich-picker-list";
     list.setAttribute("role", "listbox");
     list.id = "tag-suggest-list";
-    list.setAttribute("aria-label", "Tags you have used");
+    list.setAttribute("aria-label", source.named);
     box.appendChild(list);
     document.body.appendChild(box);
     input.setAttribute("role", "combobox");
@@ -199,6 +218,10 @@
         event.preventDefault();
         event.stopPropagation();
         takeTagSuggest(state.rows[state.active].dataset.tag);
+      } else if (event.key === "Enter") {
+        //: Nothing typed or chosen: Enter (a phone keyboard's Done) is finished
+        //: with the field, so the list goes; typing opens it again.
+        closeTagSuggest();
       } else if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
@@ -212,7 +235,7 @@
     input.addEventListener("blur", onBlur);
     const stopResize = onViewportResize({ write: onWindow }); // the one resize phase (prefs.js)
     window.addEventListener("scroll", onWindow, true);
-    tagSuggest = { stopResize, input, box, list, counts, rows: [], active: -1, moved: false, onInput, onKey, onBlur, onWindow };
+    tagSuggest = { source, stopResize, input, box, list, counts, rows: [], active: -1, moved: false, onInput, onKey, onBlur, onWindow };
     fillTagSuggest();
   }
 

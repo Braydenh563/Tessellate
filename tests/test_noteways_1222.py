@@ -108,7 +108,9 @@ def test_all_means_all_recordings_and_bookmarks_with_no_search(client):
 def test_an_embed_by_name_shows_the_file_on_the_note():
     """L-general-4630: `![[cell.png]]` is the note's own file, never a note to create."""
     assert "renderNoteInline.files" in script_file_text("notes-list-late.js")
-    assert "renderNoteInline.files = entry.attachments" in script_file_text("entry-card.js")
+    card = script_file_text("entry-card.js")
+    assert "function noteCardText(host, text, files, terms = []) {\n    renderNoteInline.files = files;" in card
+    assert ": body, entry.attachments, searchHighlightTerms(entry.id))" in card
 
 
 def test_import_a_document_takes_many_and_names_the_others():
@@ -198,3 +200,43 @@ def test_each_search_box_on_notes_says_what_it_does():
     live, engine = (re.search(rf"const {n}_QUERY_RE = /(.*)/gi;", js).group(1) for n in ("LIVE", "ENGINE"))
     assert not re.search(live, "type:note", re.I) and re.search(live, "type:meeting", re.I) and re.search(live, "type:notebook", re.I)
     assert re.search(engine, "type:note", re.I) and not re.search(engine, "type:meeting", re.I)
+
+
+def test_a_mark_typed_after_the_one_enter_gave_replaces_it():
+    """"- [ ] " from Enter, then "- [ ] book" typed by habit, must not read "- [ ] - [ ] book"."""
+    boot = (ROOT / "frontend/js/editor-boot.js").read_text(encoding="utf-8")
+    rule = boot[boot.index("//: note-list-keys") : boot.index("//: end note-list-keys")]
+    probe = """
+const k = editorDocIsCode.lists;
+const t = (v) => k.retyped(v, v.length, v.lastIndexOf("\\n") + 1);
+process.stdout.write(JSON.stringify([
+  t("- [ ] a\\n- [ ] - "), t("- a\\n- * "), t("1. a\\n2. 2. "), t("- a\\n- milk "), t("- a\\n- 1. "), t("- [ ] a\\n- [ ] "),
+]));
+"""
+    stub = "const EDITOR_SURFACES={};const document={addEventListener(){}};function editorDocIsCode(){}\n"
+    out = json.loads(subprocess.run(["node", "-"], input=stub + rule + probe, capture_output=True, text=True, check=True).stdout)
+    assert out[0] == {"from": 8, "to": 16, "text": "- "}
+    assert out[1] == {"from": 4, "to": 8, "text": "* "}
+    assert out[2] == {"from": 5, "to": 11, "text": "2. "}
+    assert out[3:] == [None, None, None]
+
+
+def test_an_empty_meetings_list_offers_to_start_one():
+    """Source text: the box is painted by the app's own scope. L-general-12202: the sidebar's Meetings was
+    "No notes match your filter" on a new notebook, with no way to make one."""
+    assert '"No meetings yet"' in script_file_text("notes-lazy.js")
+    assert "meeting: () => openNewMeeting()" in script_file_text("navigation.js")
+    notes = (ROOT / "frontend/surfaces/notes.html").read_text(encoding="utf-8")
+    box = notes[notes.index('id="no-match-message"') :]
+    assert 'data-empty-action="meeting"' in box[: box.index("</div>")]
+
+
+def test_the_meetings_list_keeps_a_way_to_start_one() -> None:
+    """With meetings already listed the empty state is gone; the add row carries the start (L-general-12202)."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1] / "frontend"
+    assert 'id="capture-bar-meeting" data-empty-action="meeting"' in (root / "surfaces/notes.html").read_text(encoding="utf-8")
+    view = (root / "js/notes-list-view.js").read_text(encoding="utf-8")
+    assert 'closest?.("[data-empty-action]")) return;' in view
+    assert '"capture-bar-meeting").classList.toggle("hidden", noteSearch !== "tag:meeting")' in view

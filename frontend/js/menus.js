@@ -1,7 +1,5 @@
 // menus.js: action menus and their escape, help popovers, connections, history,
-// the menu keyboard, the note's overflow menu. Moved out of app.js on
-// 2026-09-26 as one contiguous range (INBOX 426 cc,
-// docs/roadmap/agent-remaining/appjs-split.md). A classic script sharing
+// the menu keyboard, the note's overflow menu. A classic script sharing
 // app.js's globals, loaded in app.js's old order; nothing in an earlier file
 // calls into it while the page loads (scratchpad/appjs-map.js --check).
 
@@ -67,10 +65,15 @@
     }, 1);
   }
 
+  //: No menu was open at the last look: one opened since is under 200 ms old, which a scroll leaves alone (below). A list
+  //: that builds rows as it scrolls empties the live collection, and each frame walked the whole page for it again.
+  let noMenuOpenAt = -Infinity;
+
   function closeActionMenusAfterScroll(target) {
+    if (performance.now() - noMenuOpenAt < 200) return;
     const openMenus = [];
     for (const menu of ACTION_MENUS) if (!menu.classList.contains("hidden")) openMenus.push(menu);
-    if (openMenus.length === 0) return;
+    if (openMenus.length === 0) return void (noMenuOpenAt = performance.now());
     //: **A sheet is not anchored to the page.** A phone's kebab menu opens as a
     //: bottom sheet (`openKebabSheet`, `menu._inSheet`), fixed over the page, so
     //: a page scroll leaves it where it was and has nothing to close. The list
@@ -1059,8 +1062,9 @@
     const from = Math.max(0, Math.min(text.length, row.hit_start | 0));
     const to = Math.max(from, Math.min(text.length, row.hit_end | 0));
     const mark = document.createElement("mark");
-    mark.textContent = text.slice(from, to);
-    line.append(document.createTextNode(text.slice(0, from)), mark, document.createTextNode(text.slice(to)));
+    //: A link is said as its words, as the note itself draws it.
+    mark.textContent = wikiLinks.words(text.slice(from, to));
+    line.append(wikiLinks.words(text.slice(0, from)), mark, wikiLinks.words(text.slice(to)));
     return line;
   }
 
@@ -1124,7 +1128,7 @@
           //: which left every select in the app without ArrowDown (and without
           //: this Escape, so inside Settings the Escape went on to close the
           //: whole Settings window and left the list floating over the page).
-          ':scope > [role="option"], ' +
+          ':scope > [role="option"], :scope > [role="group"] > [role="option"], ' +
           ':scope > [role="menuitem"], :scope > .menu-group > [role="menuitem"], :scope > [role="menuitemradio"], ' +
           //: `role="group"` as well as `.menu-group`, so a menu written in
           //: markup can use the wrapper ARIA actually names. `kebabMenu` builds
@@ -1294,6 +1298,15 @@
     submenu.classList.toggle("submenu-left", onLeft);
   };
 
+  //: A nested level can be wider or taller than the rows its menu was placed for.
+  function pullIntoWindow(menu) {
+    menu.style.removeProperty("--nest-x");
+    menu.style.removeProperty("--nest-y");
+    const { right, bottom } = menu.getBoundingClientRect();
+    menu.style.setProperty("--nest-x", `${Math.min(0, window.innerWidth - 8 - right)}px`);
+    menu.style.setProperty("--nest-y", `${Math.min(0, window.innerHeight - 8 - bottom)}px`);
+  }
+
   // A grouped trigger ("Atlas ›") that opens a side flyout of its own items,
   // to cut a 15-item flat list down to something scannable. Hover (150 ms), a
   // click, Right arrow or Enter opens it; Left arrow or Escape closes it back to
@@ -1370,6 +1383,8 @@
         backRow();
         groupWrap.classList.add("menu-group-open");
         groupWrap.parentElement.classList.add("menu-nested");
+        const host = groupWrap.closest(".action-menu, .wb-board-menu");
+        if (host) pullIntoWindow(host);
         submenu.firstElementChild.focus();
       } else {
         submenu._escapedHome = { parent: submenu.parentElement, next: submenu.nextSibling };
@@ -1446,7 +1461,7 @@
     return groupWrap;
   }
 
-  //: Moved from app.js (its gzip ratchet): called only at save time, never at
+  //: Called only at save time, never at
   //: load, so any boot piece may hold it.
   //: **Two windows, one note** (WORLD_CLASS_PLAN 22.1 item 5). A save the
   //: server refused because the text changed elsewhere since this editor
@@ -1514,7 +1529,7 @@
     const id = `${input.closest("[aria-labelledby]").getAttribute("aria-labelledby")}-why`;
     const why = document.getElementById(id) || Object.assign(document.createElement("p"), { className: "status error", id });
     why.setAttribute("role", "alert");
-    why.textContent = input.value.trim() ? input.validationMessage : "Type a name first. A blank name is not saved.";
+    why.textContent = input.value.trim() || input.validity.customError ? input.validationMessage : "Type a name first. A blank name is not saved.";
     input.after(why);
     input.setAttribute("aria-describedby", why.id);
     input.addEventListener("input", () => (input.setCustomValidity(""), why.remove(), input.removeAttribute("aria-describedby")), { once: true });

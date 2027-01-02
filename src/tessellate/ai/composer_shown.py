@@ -10,8 +10,12 @@ from tessellate.core.lazyre import lazy_compile
 
 #: "the third item", "how many are left" after a checklist answer (CHAT_PLAN U13): said again about that list.
 _ITEM_NTH = lazy_compile(r"^\s*(?:and |what(?:'s| is) )?(?:the )?(first|1st|second|2nd|third|3rd|fourth|4th|fifth|5th|last)(?: item| one| thing)?[\s?.]*$", re.I)
-_ITEMS_LEFT = lazy_compile(r"^\s*(?:and )?how many (?:items |are |is )*(left|open|done|remaining|ticked|unticked|to go)[\s?.]*$", re.I)
+_ITEMS_LEFT = lazy_compile(r"^\s*(?:and |so )*how many (?:items |things |steps |tasks |are |is )*(left|open|done|remaining|ticked|unticked|to go|to do|still to do|left to do)[\s?.]*$", re.I)
 SHOWN_LIST_NAME = lazy_compile(r"\bYour (?:note )?\**([^*\n]+?)\**(?: note)? has\b")
+#: A list with only the open items, or only the ticked ones, drawn under its count: "2 still to do on Shed job:".
+SHOWN_PART_NAME = lazy_compile(r"^\d+ (?P<state>still to do|done) on \**(?P<name>[^*\n]+?)\**:\s*$", re.I | re.M)
+#: "How many is that" under such a list.
+HOW_MANY_THAT = lazy_compile(r"^\s*(?:and |so |ok )*how many (?:is|are|was|were) (?:that|those|these|there|they|it)(?: (?:in all|in total|altogether|then))?[\s?.]*$", re.I)
 #: "which one is done", "which are left" after a checklist: its items in that state.
 _ITEMS_WHICH = lazy_compile(r"^\s*(?:and |so )?which (?:ones?|items?|things?)? ?(?:is|are|have i|did i)? ?(?:still )?(left|open|done|remaining|ticked|unticked|finished|to do|not done)(?: yet)?[\s?.]*$", re.I)
 

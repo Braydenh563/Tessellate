@@ -2,7 +2,7 @@
 // folds, a double-click edits exactly there, a code block runs, the reading place is offered back, the back-to-top arrow
 // comes in a document under two screens, and an archived document says it is read-only.
 const { test, expect } = require("@playwright/test");
-const { watchErrors, openApp, api } = require("../helpers");
+const { newDesign, noteRow, watchErrors, openApp, api } = require("../helpers");
 
 const WORDS = "Words that fill the line and keep going for a while. ".repeat(5);
 const PARTS = Array.from({ length: 12 }, (_, k) => [`## Part ${k + 1}`, "", WORDS, "", WORDS, "", WORDS, ""]).flat();
@@ -159,8 +159,9 @@ test("Notes: a card drawn whole ticks its own line, and Undo takes it back", asy
   const { id } = await api(page, "/entries", { method: "POST", body: JSON.stringify({ content }) });
   const lines = async () => (await api(page, `/entries/${id}`)).content.split("\n");
   await page.evaluate(async () => (switchTab("notes"), showNotesSection("browse"), await loadEntries()));
-  const card = page.locator(`#entry-list > li[data-id="${id}"]`);
-  await card.locator(".entry-more").click();
+  const card = await noteRow(page, id);
+  // The new design's page beside the list is always whole; a card in the list is opened to be.
+  if (!(await newDesign(page))) await card.locator(".entry-more").click();
   const boxes = card.locator(".entry-content input");
   await expect(boxes).toHaveCount(4);
   for (const [n, line, done, words] of [[1, 3, "- [x] same", "same"], [2, 6, "> - [x] inside", "inside"], [3, 10, "| x | [x] |", "x"]]) {
@@ -172,4 +173,18 @@ test("Notes: a card drawn whole ticks its own line, and Undo takes it back", asy
     await page.evaluate(() => performUndoNow());
     await expect.poll(async () => (await lines()).join("\n")).toBe(content);
   }
+});
+
+//: L-general-6362: the press after an Undo landed on a box the redraw had not wired yet.
+test("Notes: a redrawn card's ticks are ready and keep the keyboard at once", async ({ page }) => {
+  await openApp(page, "/#/notes");
+  const { id } = await api(page, "/entries", { method: "POST", body: JSON.stringify({ content: "Redraw ticks\n\n- [ ] one\n- [ ] two" }) });
+  await page.evaluate(async () => (switchTab("notes"), showNotesSection("browse"), await loadEntries()));
+  const boxes = (await noteRow(page, id)).locator(".entry-content input");
+  await expect(boxes.nth(1)).toBeEnabled();
+  await boxes.nth(1).focus();
+  // Read in the redraw's own turn: no wait can stand between it and the next press.
+  const now = await page.evaluate(() => (renderEntries(), { disabled: document.activeElement.disabled, line: document.activeElement.className }));
+  expect(now.disabled).toBe(false);
+  expect(now.line).toContain("task-3-0");
 });

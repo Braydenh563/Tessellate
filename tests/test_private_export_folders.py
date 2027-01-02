@@ -16,17 +16,10 @@ import pytest
 from tessellate.core import deps, vault
 from tests._app_js import frontend_text
 
+pytestmark = pytest.mark.usefixtures("open_vault")
+
 WORDS = "zanzibar"
 SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>'
-
-
-@pytest.fixture(autouse=True)
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 @pytest.fixture
@@ -60,7 +53,7 @@ def test_the_boards_notes_folder_never_carries_a_private_note(client, two):
 def test_the_notebook_folder_names_and_marks_a_private_note(client, two):
     files = _files(client.get("/export/folder"))
     assert not [name for name in files if WORDS in name], list(files)
-    md = next(text for name, text in files.items() if name.endswith("-private.md"))
+    md = next(text for name, text in files.items() if name.endswith("/Private note.md"))
     assert "private: true" in md and WORDS in md
 
 
@@ -193,7 +186,7 @@ process.stdout.write(JSON.stringify([7, 8].map((id) => wbCardTitleForExport({{ e
 
 
 def test_a_binned_private_card_keeps_no_copied_name(client, session):
-    from tessellate.api import wb_tree
+    from tessellate.entry import board_tree as wb_tree
     from tessellate.core.database import Entry
 
     entry = Entry(content="x", is_private=True, is_deleted=True)

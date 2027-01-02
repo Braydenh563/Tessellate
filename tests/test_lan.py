@@ -975,7 +975,15 @@ def _print_log_tail(log: Path) -> None:
     print("server.log tail:\n" + "\n".join(log.read_text(errors="replace").splitlines()[-60:]))
 
 
-def _start(tmp_path: Path, preferences: dict) -> tuple[subprocess.Popen, int, Path]:
+#: One machine plays both parts here, and the app knows its own addresses and never makes itself wait (2f41236b).
+#: For a test whose phone is this machine's network address, that one answer is "no, another device".
+_PHONE_HERE = (
+    "from tessellate.api import routes_auth; routes_auth._from_own_address = lambda _request: False; "
+    "from tessellate.__main__ import main; main()"
+)
+
+
+def _start(tmp_path: Path, preferences: dict, *, phone_here: bool = False) -> tuple[subprocess.Popen, int, Path]:
     """The real launcher. The HTTPS port other devices use is `port + 1000`,
     pinned through `TESSELLATE_LAN_PORT` (see `_lan_port`)."""
     data = tmp_path / "data"
@@ -991,7 +999,7 @@ def _start(tmp_path: Path, preferences: dict) -> tuple[subprocess.Popen, int, Pa
         "TESSELLATE_LAN_PORT": str(_lan_port(port)),
     }
     proc = subprocess.Popen(  # noqa: S603  # our own launcher, fixed argv
-        [sys.executable, "-m", "tessellate"],
+        [sys.executable, *(("-c", _PHONE_HERE) if phone_here else ("-m", "tessellate"))],
         cwd=str(tmp_path),
         env=env,
         stdout=log.open("w"),
@@ -1076,7 +1084,7 @@ def test_lan_mode_end_to_end(tmp_path, network_address):
         assert status == 200
     finally:
         _stop(proc)
-    proc, port, log = _start(tmp_path, prefs)
+    proc, port, log = _start(tmp_path, prefs, phone_here=True)
     try:
         cert = tmp_path / "data" / "lan-tls" / "cert.pem"
         lan = _Http(network_address, _lan_port(port), cafile=cert)
@@ -1138,15 +1146,18 @@ def test_lan_mode_end_to_end(tmp_path, network_address):
         # INBOX 867: a new device waits until this computer allows it. The
         # phone's sign-in is held open; the computer's window hears of it at
         # once (/auth/lan-watch) and Allow lets the same sign-in through.
-
+        # The phone is this machine at its own network address, which is not
+        # asked to allow itself; passed on for another, it is a device.
+        passed_on = {"X-Forwarded-For": "192.0.2.77"}
         result = {}
         asking = threading.Thread(
-            target=lambda: result.update(r=lan.call("POST", "/auth/unlock", {"password": PASSWORD}))
+            target=lambda: result.update(r=lan.call("POST", "/auth/unlock", {"password": PASSWORD}, passed_on))
         )
         asking.start()
         status, watch, _ = here.call("GET", "/auth/lan-watch?since=-1", headers=owner)
-        patience = Patience(10)
-        while not watch["pending"] and patience.left():
+        for _ in range(3):  # each look is held open for up to 25 s
+            if watch["pending"]:
+                break
             status, watch, _ = here.call("GET", f"/auth/lan-watch?since={watch['version']}", headers=owner)
         assert watch["pending"] and watch["pending"][0]["address"] == network_address
         assert lan.call("GET", "/auth/lan-watch", headers={"X-Auth-Token": owner["X-Auth-Token"]})[0] == 403
@@ -2250,6 +2261,24 @@ def _trust_phone(client) -> TestClient:
         client.app, base_url="https://192.168.0.50:8443", client=("192.168.0.50", 50001),
         headers={"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Safari/604.1"},
     )
+
+
+def test_this_computer_by_its_own_network_address_is_not_asked_to_allow_itself(trust_lan_app, monkeypatch):
+    """The owner, 2026-12-26: "it didnt accept my pin and now it is stuck not signing in": the notice with Allow is in
+    the window this computer was being kept out of. Its PIN stays for loopback, and the answer says so."""
+    here = _trust_phone(trust_lan_app)
+    monkeypatch.setattr(netbind, "lan_addresses", lambda include_v6=None: ["192.168.0.50"])
+    monkeypatch.setattr(routes_auth.pinstore, "is_set", lambda _data_dir: True)
+    refused = here.post("/auth/unlock", json={"password": "482915"})
+    assert refused.status_code == 401 and "Your PIN works" in refused.json()["detail"]
+    assert here.post("/auth/unlock", json={"password": PASSWORD}).status_code == 200
+    #: Passed on for somebody else, or from another address, it is a device like any other.
+    lent = here.post("/auth/unlock", json={"password": PASSWORD}, headers={"X-Forwarded-For": "192.168.0.50"})
+    assert lent.status_code != 200
+    monkeypatch.setattr(netbind, "lan_addresses", lambda include_v6=None: ["192.168.0.51"])
+    phone = _trust_phone(trust_lan_app)
+    assert phone.post("/auth/unlock", json={"password": PASSWORD}).json()["device_pending"] is True
+    assert "Your PIN works" not in phone.post("/auth/unlock", json={"password": "482915"}).json()["detail"]
 
 
 def test_a_new_device_waits_and_this_computer_allows_it(trust_lan_app, monkeypatch):

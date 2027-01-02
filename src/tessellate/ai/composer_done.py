@@ -11,6 +11,7 @@ import functools
 import re
 from datetime import date
 
+from tessellate.core import task_line
 from tessellate.ai import factgraph, variants
 from tessellate.ai.composer_ask import _words
 from tessellate.core.lazyre import lazy_compile
@@ -93,7 +94,7 @@ def recorded_later(views: list, view, task):  # noqa: ANN001, ANN202
     yes or no and the reminder offer all ask this (fable-eye F3, F15)."""
     if task.kind != "task" or task.done or not view.written:
         return None
-    words = _DOING_END.split(re.sub(r"^\s*[-*]?\s*\[[ xX]\]\s*", "", task.text).strip(), 1)[0].split()
+    words = _DOING_END.split(task_line.LEAD.sub("", task.text).strip(), 1)[0].split()
     if len(words) < 2 or not (obj := _stems(_asked_thing(words))):
         return None
     return _done_later([v for v in views if v is not view], _verb_forms(words[0]), obj, view)
@@ -109,7 +110,7 @@ def done_later(views: list, view, tasks: list) -> dict[int, tuple]:  # noqa: ANN
 #: A line that plans the doing is not a record of it: "did I pay rent"
 #: beside "Remember to pay rent on the 1st" is "not yet" (audit 1030 Z19).
 _INTENT = lazy_compile(
-    r"^\s*(?:[-*]\s*)?(?:i\s+)?(?:remember to|need to|have to|must|should|plan to|going to|want to|don't forget to|todo:?|to do:?)\b",
+    r"^\s*(?:[-*]\s*)?(?:i\s+)?(?:remember to|need to|have to|must|should|plan to|hop(?:e|ing) (?:to|i|that i)|going to|want to|don't forget to|todo:?|to do:?)\b",
     re.I,
 )
 _DUE = lazy_compile(r"\b(?:due|deadline)\b", re.I)

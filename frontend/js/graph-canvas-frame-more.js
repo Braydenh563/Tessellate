@@ -4,7 +4,12 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { gcDotR, GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE, GC_LABEL_ITEMS_MAX, GC_LABEL_LANDMARKS, GC_LABEL_LANDMARK_HUBS, GC_LABEL_LANDMARK_SHARE, GC_LABEL_SPARE_FACTOR, GC_LOD_PX, GC_MIN_DOT_PX, gcBornAlpha, gcBoxLineCount, gcCat, gcDegreeOrder, gcDrawLeaving, gcDrawnOrder, gcFadeToward, gcGlideFinish, gcHoverMark, gcKeyboardId, gcLineGrid, gcLitAlpha, gcNodeSprite, gcOverlayBoxes, gcPlaceLabels, gcPlacePill, gcRequestDraw, gcSmooth, gcTab, gcTickSnaps } = GC;
+  const {
+    gcDot, gcDotR, GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE, GC_LABEL_ITEMS_MAX, GC_LABEL_LIST_MAX,
+    GC_LABEL_LANDMARKS, GC_LABEL_LANDMARK_HUBS, GC_LABEL_LANDMARK_SHARE, GC_LABEL_SPARE_FACTOR, GC_LOD_PX, GC_MIN_DOT_PX, gcBornAlpha,
+    gcBoxLineCount, gcCat, gcDegreeOrder, gcDrawLeaving, gcDrawnOrder, gcFadeToward, gcGlideFinish, gcHoverMark, gcKeyboardId, gcLineGrid,
+    gcLitAlpha, gcNodeSprite, gcOverlayBoxes, gcPlaceLabels, gcPlacePill, gcRequestDraw, gcSmooth, gcTab, gcTickSnaps,
+  } = GC;
 
   //: **How many names the overview asks for: a share of the notes, and no more than the map has room for**
   //: (28,000 px a name). The owner has said it three times: 0.3.31 ("the labels on the graph are a bit much"),
@@ -29,10 +34,11 @@
     //: twelve arbitrary dots. They join the queue below as ordinary labels:
     //: the collision pass decides whether each has room.
     if (!labelsOn || labelled.length >= drawn.length) return;
-    if (s.tree?.map) return GC.gcAddMapLabels(s, labelled, drawn);
+    if (GC.gcNamesItself(s)) return GC.gcAddMapLabels(s, labelled, drawn);
     //: **A tree's rows and columns are spaced for names** (graph-tree-wrap.js), so every note asks for its place beside
     //: its dot (the owner, 2026-12-22: most dots had none; the third below queued 21 of 63) and takes it where free.
-    if (s.layoutKind === "tree") return GC.gcAddEveryLabel(f, labelled, drawn);
+    //: A Treemap's rows the same.
+    if (GC.GC_LISTS.has(s.layoutKind)) return GC.gcAddEveryLabel(f, labelled, drawn);
     if (k <= labelZoom && s.nodes.length > GC_LABEL_ALL_SMALL) {
       const already = new Set(labelled.map((node) => node.id));
       const degree = (node) => GC.gcNameWeight(node, s);
@@ -121,8 +127,7 @@
             batch = { colour: halo.colour, alpha: Math.round(alpha * 8) / 8, path: new Path2D() };
             lodPaths.set(key, batch);
           }
-          batch.path.moveTo(node.x + rWorld, node.y);
-          batch.path.arc(node.x, node.y, rWorld, 0, Math.PI * 2);
+          gcDot(batch.path, node.x, node.y, rWorld);
           lodNodes += 1;
           continue;
         }
@@ -185,13 +190,15 @@
     ctx.globalAlpha = 1;
     if (!over) { GC.gcDrawSelection(ctx, k, s); GC.gcDrawTraceEnds(ctx, k, s); }
     if (!s.paintMode) GC.gcDrawLasso(ctx, k, s);
+    //: A grouped Matrix is walked by its squares, which it lights itself: the note standing in for a category is not ringed.
+    if (s.tree?.matrix?.mode === "groups") return;
     gcDrawInsets(f, ringed);
     for (const item of ringed) {
       const node = item.node;
       ctx.globalAlpha = litAlpha(node._lit) * item.ringFade;
       const tile = gcTess.outline(s, node); //: A Tessellation note's ring is its tile's edge (L-graph-131): no dot to ring.
       ctx.beginPath();
-      ctx.arc(node.x, node.y, gcDotR(node, s), 0, Math.PI * 2);
+      gcDot(ctx, node.x, node.y, gcDotR(node, s));
       if (node === s.dropTarget) {
         ctx.strokeStyle = GC.s.gcTokens.ok;
         ctx.lineWidth = 4 / k;
@@ -202,7 +209,7 @@
         //: The focus ring, offset (`gcHoverMark.draw`'s comment): a fresh path
         //: at the gap rather than on the node's edge.
         ctx.beginPath();
-        ctx.arc(node.x, node.y, gcDotR(node, s) + (gcHoverMark.ringGap + gcHoverMark.ringW / 2) / k, 0, Math.PI * 2);
+        gcDot(ctx, node.x, node.y, gcDotR(node, s) + (gcHoverMark.ringGap + gcHoverMark.ringW / 2) / k);
         ctx.strokeStyle = GC.s.gcTokens.accent;
         ctx.lineWidth = gcHoverMark.ringW / k;
       } else if (item.matched) {
@@ -294,8 +301,55 @@
   //: The selected and pointed-at names, a few hits, and a shared trait's hub, whose spokes say nothing without its name.
   const gcNamedAnyway = (node, rank, forceHits) => rank === 0 || node.type === "trait" || (rank === 1 && forceHits);
 
-  function gcLabelItems(f, labelled, drawn, book, size, beside) {
-    const { s, k, hl } = f;
+  //: Which claim a name makes on room: 0 asked for by name, 1 a search hit, 2 the rest.
+  function gcLabelRankOf(f) {
+    const { s, hl } = f;
+    return (node) =>
+      node.id === s.hoveredId || node.id === gcKeyboardId(s) || node.id === hl.current || node.id === f.focusId
+        ? 0
+        : hl.active && hl.searchOk(node)
+          ? 1
+          : 2;
+  }
+
+  function gcLandmarksInView(f, drawn) {
+    const { s, k } = f;
+    //: **The landmarks** are the ten best-connected notes in view, what the
+    //: map is read by. They were let sit on a dot (GRAPH_PLAN.md, "Decision
+    //: made, 2026-09-26"); since INBOX 693 they are not ("labels never over
+    //: dots or lines", the owner), and only keep the right to the place
+    //: crossing the fewest lines when none crosses none (`gcPlaceLabels`).
+    //: In view, not map-wide (L-general-170): zoomed in, the map's hubs are mostly off the canvas.
+    const { t } = f;
+    const seen = (node) => {
+      const x = node.x * k + t.x;
+      const y = node.y * k + t.y;
+      return x >= 0 && x <= s.dims.w && y >= 0 && y <= s.dims.h;
+    };
+    const links = (node) => GC.gcNameWeight(node, s);
+    //: Each note's link count is read once (L-graph-1506: the sort read it at every comparison, 2,000 notes in view).
+    const ranked = drawn.filter((node) => !node._dim && seen(node)).map((node) => [node, links(node)]).filter((e) => e[1] >= 2).sort((a, b) => b[1] - a[1]);
+    //: A note as well linked as the tenth is a landmark too: which of a tie is "the tenth" is only the order.
+    const floor = ranked.length > GC_LABEL_LANDMARK_HUBS ? ranked[GC_LABEL_LANDMARK_HUBS - 1][1] : 0;
+    const landmarkIds = new Set(ranked.filter((e, i) => i < GC_LABEL_LANDMARK_HUBS || e[1] >= floor).map((e) => e[0].id));
+    return { seen, links, landmarkIds };
+  }
+
+  //: A list (Tree, Treemap) asks for each category's names in turn: in one order the categories at the end of it
+  //: got none of the frame's items, bare dots under three headings (413 notes, 2026-12-27).
+  function gcTakeTurns(keyed) {
+    const seen = new Map();
+    for (const key of keyed) {
+      const of = key.node.category || "";
+      key.turn = seen.get(of) || 0;
+      seen.set(of, key.turn + 1);
+    }
+    return keyed.sort((a, b) => a.rank - b.rank || a.turn - b.turn);
+  }
+
+  //: The queue in the order it claims room (`seatable`), and who in it is asked for or a landmark.
+  function gcLabelQueue(f, labelled, drawn, book, beside) {
+    const { s } = f;
     // **Labels do not stack.** Reported with a screenshot: with the Labels
     // tickbox on, a fitted map drew all of them (every board under
     // `GC_LABEL_ALL_MAX`), and in the dense middle of a force layout that is
@@ -315,12 +369,7 @@
     // set is bounded by the frame's area over a label's, a few dozen, so
     // this is thousands of number comparisons and no allocation, not the
     // quadtree it looks like it wants.
-    const labelRank = (node) =>
-      node.id === s.hoveredId || node.id === gcKeyboardId(s) || node.id === hl.current || node.id === f.focusId
-        ? 0
-        : hl.active && hl.searchOk(node)
-          ? 1
-          : 2;
+    const labelRank = gcLabelRankOf(f);
     // **A search that matches half the notebook is not a request for half the
     // notebook's labels.** Found by the probe on the 300-note fixture:
     // searching a word every note contains made all 264 hits rank 1, and rank
@@ -332,33 +381,41 @@
     // subject to the same test as everything else. The hovered or
     // keyboard-focused note is never in this trade: there is exactly one of
     // it, and it was pointed at.
-    //: **The landmarks** are the ten best-connected notes in view, what the
-    //: map is read by. They were let sit on a dot (GRAPH_PLAN.md, "Decision
-    //: made, 2026-09-26"); since INBOX 693 they are not ("labels never over
-    //: dots or lines", the owner), and only keep the right to the place
-    //: crossing the fewest lines when none crosses none (`gcPlaceLabels`).
-    //: In view, not map-wide (L-general-170): zoomed in, the map's hubs are mostly off the canvas.
-    const { t } = f;
-    const seen = (node) => {
-      const x = node.x * k + t.x;
-      const y = node.y * k + t.y;
-      return x >= 0 && x <= s.dims.w && y >= 0 && y <= s.dims.h;
-    };
-    const links = (node) => GC.gcNameWeight(node, s);
-    //: Each note's link count is read once (L-graph-1506: the sort read it at every comparison, 2,000 notes in view).
-    const ranked = drawn.filter((node) => !node._dim && seen(node)).map((node) => [node, links(node)]).filter((e) => e[1] >= 2).sort((a, b) => b[1] - a[1]);
-    //: A note as well linked as the tenth is a landmark too: which of a tie is "the tenth" is only the order.
-    const floor = ranked.length > GC_LABEL_LANDMARK_HUBS ? ranked[GC_LABEL_LANDMARK_HUBS - 1][1] : 0;
-    const landmarkIds = new Set(ranked.filter((e, i) => i < GC_LABEL_LANDMARK_HUBS || e[1] >= floor).map((e) => e[0].id));
+    const { seen, links, landmarkIds } = gcLandmarksInView(f, drawn);
     //: Each name's sort key is read once, not at each comparison (L-graph-1506: 2,000 search hits read it 44,000 times).
     const keyed = labelled.map((node) => ({ node, rank: labelRank(node), mark: landmarkIds.has(node.id) ? 0 : 1, links: links(node) }));
     const hits = keyed.reduce((n, key) => n + (key.rank === 1 ? 1 : 0), 0);
     const forceHits = hits <= GC_LABEL_FORCE_MAX;
     //: The landmarks in view claim their space first (L-general-170), then the best-connected.
     keyed.sort((a, b) => a.rank - b.rank || a.mark - b.mark || b.links - a.links);
+    const list = GC.GC_LISTS.has(s.layoutKind);
+    if (list) gcTakeTurns(keyed);
     keyed.forEach((key, i) => (labelled[i] = key.node));
     book.labelsWanted = labelled.length;
     book.labelsPriority = 0;
+    //: Only the ranked head becomes items (L-graph-97), and no dot off the canvas is named (audit c3).
+    const seatable = labelled.slice(0, list ? GC_LABEL_LIST_MAX : GC_LABEL_ITEMS_MAX).filter((node) => beside || seen(node));
+    return { items: [], made: 0, at: new Map(), seatable, labelRank, forceHits, landmarkIds };
+  }
+
+  //: A name's own place: its treemap cell, beside its dot (the plate clears the dot at any zoom), or under it.
+  function gcNamePlace(f, node, seat, beside, width, padX) {
+    if (seat) return { x: seat.x, y: node.y, left: seat.left, align: seat.align };
+    if (!beside) return { x: node.x, y: node.y + gcDotR(node, f.s) + 13, left: node.x - width / 2 - padX, align: "center" };
+    const x = node.x + gcDotR(node, f.s) + padX + 3 / Math.min(1, f.k);
+    return { x, y: node.y, left: x - padX, align: "left" };
+  }
+
+  //: The queue's names as boxes, or null when `pause` says the slice is spent: `held` keeps the queue and
+  //: the place reached. Cutting and measuring a few hundred names was one 98 ms task on 3,000 notes settling.
+  //: `held.at` takes where each named dot stood when its box was made, which `gcSeatMoved` carries the box from.
+  function gcLabelItems(f, labelled, drawn, book, size, beside, held = {}, pause = () => false) {
+    const { s, k } = f;
+    if (!held.items) {
+      Object.assign(held, gcLabelQueue(f, labelled, drawn, book, beside));
+      if (pause()) return null;
+    }
+    const { items, seatable, labelRank, forceHits, landmarkIds } = held;
     const padX = 4 / k;
     const padY = GC.gcNamePad(s) / k;
     //: Past the name zoom (`gcDotScale` below 1) a name may cross a line (`GC_LABEL_ZOOM_SHARE`).
@@ -369,10 +426,17 @@
     const plate = overview && gcPhoneMap(s);
     //: The overview at rest: a name stands clean beside its own dot or waits for the zoom (`gcPlaceLabels`).
     const rest = overview && !s.tree;
-    //: Only the ranked head becomes items (L-graph-97), and no dot off the canvas is named (audit c3).
-    const items = [], seatable = labelled.slice(0, GC_LABEL_ITEMS_MAX).filter((node) => beside || seen(node));
-    const rooms = beside ? null : gcLabelRooms(f, seatable, drawn);
+    //: Beside-dot layouts have their rows' room; a name under its dot has what its neighbours leave.
+    if (held.rooms === undefined) {
+      held.rooms = beside ? null : gcLabelRooms(f, seatable, drawn);
+      if (pause()) return null;
+    }
+    const rooms = held.rooms;
+    let done = held.made;
     for (const node of seatable) {
+      if (done-- > 0) continue;
+      held.made += 1;
+      held.at.set(node.id, [node.x, node.y]);
       let text = GC.gcLabelText(node, s, rooms && rooms.get(node));
       // `measureText` is cheap but not free at a few hundred labels a frame,
       // and the answer only changes when the text or the zoom does. The zoom
@@ -386,9 +450,7 @@
       if (seat === false) continue;
       if (seat) text = node._labelText;
       const width = node._labelWidth;
-      const x = seat ? seat.x : beside ? node.x + gcDotR(node, s) + padX + 3 / Math.min(1, k) : node.x; // the plate clears the dot at any zoom
-      const y = beside ? node.y : node.y + gcDotR(node, s) + 13;
-      const left = seat ? seat.left : (beside ? x : x - width / 2) - padX;
+      const { x, y, left, align } = gcNamePlace(f, node, seat, beside, width, padX);
       const rank = labelRank(node);
       if (rank < 2) book.labelsPriority += 1;
       //: **Where else the name may go** when its own place is taken. Under the
@@ -399,6 +461,7 @@
       //: A tree keeps its one place (beside), which its row spacing is built
       //: around.
       const r = gcDotR(node, s);
+      const tall = GC.gcNameTall(seat, size);
       const half = size / 2 + padY;
       const alts = beside ? [] : gcLabelAlts(node, r, k, width, padX, half);
       // The id and the rank ride along with the geometry because the only
@@ -411,12 +474,12 @@
         force: gcNamedAnyway(node, rank, forceHits),
         left,
         right: left + width + padX * 2,
-        top: y - size / 2 - padY,
-        bottom: y + size / 2 + padY,
+        top: y - tall - padY,
+        bottom: y + tall + padY,
         text,
         x,
         y,
-        align: seat ? seat.align : beside ? "left" : "center",
+        align,
         alts,
         landmark: landmarkIds.has(node.id),
         plated: plate && landmarkIds.has(node.id),
@@ -424,6 +487,8 @@
         cross: zoomed,
         rest,
       });
+      //: Asked after every name: one with a room cut not counted yet walks every preview (`gcLabelTail`).
+      if (held.made < seatable.length && pause()) return null;
     }
     return items;
   }
@@ -455,7 +520,7 @@
       // Divided by the zoom so a label is a constant size on screen: the whole
       // context is scaled by k, and a fixed font size would make labels grow
       // with the map until three of them filled the card.
-      ctx.font = `500 ${size}px ${GC.s.gcTokens.font}`;
+      ctx.font = `500 ${size}px ${GC.s.gcTokens.names}`;
       // A tree's rows are 34px apart, so a label under the node lands on the next row's; beside it is the only
       // place it fits. The web reads better with the label under the dot. (Radial and arc labels are centred
       // under the node rather than rotated onto the spoke: GRAPH_PLAN.md's "Built" section.)
@@ -505,7 +570,8 @@
       //: made from older inputs, is dropped.
       if (!over && !s.paintMode && s.size === "full") {
         s.seatJob = null;
-        s.seatKept = { sig: gcSeatSig(job), nodes: s.nodes, k, at: job.at, placed: placedLabels, wanted: book.labelsWanted, priority: book.labelsPriority };
+        const { labelsWanted: wanted, labelsPriority: priority } = book;
+        s.seatKept = { sig: gcSeatSig(job), nodes: s.nodes, k, t, walls: blocked, frame, at: job.at, placed: placedLabels, wanted, priority };
       }
     }
     return { book, placedLabels };
@@ -521,12 +587,15 @@
   //: check waits for the seating it reads (`gcSeatPending`); a hover, the keyboard, a drag, a layer and a pane seat in the frame.
   const GC_SEAT_SLICE_MS = 16;
   const GC_SEAT_SLICE_NODES = 1000;
+  //: A map's first seating measures every name cold (L-graph-6800: 250 notes at 4x CPU, 107 to 184 ms in the
+  //: first frame), so from this size it runs in slices too and the names arrive just after the dots.
+  const GC_SEAT_FIRST_NODES = 100;
 
   function gcSeatSlices(f) {
     const { s } = f;
     //: A name pointed at, or the keyboard's, is drawn in the frame that asks for it.
     if (f.over || s.size !== "full" || s.dragNode || s.paintMode || s.hoveredId != null || gcKeyboardId(s) != null) return false;
-    return gcTickSnaps(s) || s.nodes.length >= GC_SEAT_SLICE_NODES;
+    return gcTickSnaps(s) || s.nodes.length >= (s.seatKept ? GC_SEAT_SLICE_NODES : GC_SEAT_FIRST_NODES);
   }
 
   //: One step of a seating: the label boxes, then the dots and the line grid, then the placing,
@@ -534,8 +603,10 @@
   function gcSeatStep(job, pause) {
     const { f, s } = job;
     if (!job.items) {
-      job.items = gcLabelItems(f, job.labelled, job.drawn, job.book, job.size, job.beside);
-      job.at = new Map(job.labelled.map((node) => [node.id, [node.x, node.y]]));
+      job.held ||= {};
+      job.items = gcLabelItems(f, job.labelled, job.drawn, job.book, job.size, job.beside, job.held, pause);
+      if (!job.items) return false;
+      job.at = job.held.at;
       if (pause()) return false;
     }
     if (!job.discs) {
@@ -608,12 +679,31 @@
   function gcSeatNear(kept, job, sig) {
     const { s } = job;
     if (!kept || kept.nodes !== s.nodes || s.layoutRunning || s.dragNode) return false;
-    return Math.abs(job.f.k / kept.k - 1) < 0.01 && gcSeatLoose(kept.sig) === gcSeatLoose(sig);
+    return Math.abs(job.f.k / kept.k - 1) < 0.01 && gcSeatLoose(kept.sig) === gcSeatLoose(sig) && gcSeatClear(kept, job);
   }
 
-  //: A seating's inputs without the camera (zoom, pan) and the dot sum, whose radii follow the zoom.
+  //: Whether the kept names may stay under the camera as it is now: what no name may cover is still there,
+  //: and no name, carried to where its dot is, has come under it or past the canvas's edge. A panel keeps its place
+  //: on the screen and a topic's plate its place on the map, so each is looked for in both: held to the map's units
+  //: alone, a nudge of 4 px moved every panel and seated every name again, a second whole paint of a map
+  //: just shown (L-general-3214).
+  function gcSeatClear(kept, job) {
+    const { frame, blocked, f } = job;
+    const at = (t, k, b) => [b.left * k + t.x, b.top * k + t.y, b.right * k + t.x, b.bottom * k + t.y].map(Math.round).join();
+    const plain = { x: 0, y: 0 };
+    const [onScreen, onMap] = [new Set(blocked.map((b) => at(f.t, f.k, b))), new Set(blocked.map((b) => at(plain, 1, b)))];
+    if (!kept.walls.every((b) => onScreen.has(at(kept.t, kept.k, b)) || onMap.has(at(plain, 1, b)))) return false;
+    const meets = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+    const free = (n, box, walls) => n.left >= box.left && n.right <= box.right && n.top >= box.top && n.bottom <= box.bottom && !walls.some((b) => meets(n, b));
+    //: A name seated in the way (one always named) is no worse off there now.
+    const held = new Set(kept.placed.filter((n) => !free(n, kept.frame, kept.walls)).map((n) => n.id));
+    return gcSeatMoved(kept, job.s, f.k).every((n) => held.has(n.id) || free(n, frame, blocked));
+  }
+
+  //: A seating's inputs without the camera (zoom, pan), the dot sum, whose radii follow the zoom, and the
+  //: walls, which move with the camera (`gcSeatClear` reads those).
   function gcSeatLoose(sig) {
-    return sig.split("|").filter((_, i) => i > 2 && i !== 10).join("|");
+    return sig.split("|").filter((_, i) => i > 2 && i !== 10 && i !== 14).join("|");
   }
 
   function gcSeatStart(job, sig) {
@@ -625,12 +715,16 @@
     const run = () => {
       if (s.seatJob !== job) return;
       const end = performance.now() + GC_SEAT_SLICE_MS;
-      if (!gcSeatStep(job, () => performance.now() > end)) {
+      //: The placing reads the slice's own `pause`, so it is set there: left as the frame's (never), a
+      //: sliced seating placed every name in one task, 77 ms of it on 3,000 notes.
+      job.slice.pause = () => performance.now() > end;
+      if (!gcSeatStep(job, job.slice.pause)) {
         setTimeout(run, 0);
         return;
       }
       s.seatJob = null;
-      s.seatKept = { sig, nodes: job.nodes, k: job.f.k, at: job.at, placed: job.placed, wanted: job.book.labelsWanted, priority: job.book.labelsPriority };
+      const { nodes, f: { k, t }, blocked: walls, frame, at, placed, book: { labelsWanted: wanted, labelsPriority: priority } } = job;
+      s.seatKept = { sig, nodes, k, t, walls, frame, at, placed, wanted, priority };
       //: A fit waiting on these names moves first, so one frame draws both (L-graph-2601).
       GC.gcFitWhenSeated(s, job.placed);
       gcRequestDraw(s);
@@ -728,9 +822,9 @@
   }
 
   function gcFrameEnd(f, drawn) {
-    const { s, ctx, k, t, hl, over, layer, started, easing, gliding, labelBase, othersFading, placedLabels, fading } = f;
+    const { s, ctx, k, t, hl, over, started, easing, gliding, labelBase, othersFading, placedLabels, fading } = f;
     ctx.restore();
-    if (layer) return;
+    if (f.quiet) return;
     GC.gcHoverCardFrame(s);
     if (s === gcTab && typeof graphPopupId !== "undefined" && graphPopupId !== null) placeGraphPopup();
     s.timing.lastFrame = performance.now() - started;

@@ -20,11 +20,12 @@ def _in_window(at: datetime, since, until, on, today_here: str) -> bool:  # noqa
     return not on or (day.strftime("%m-%d") == on and day.isoformat() != today_here)
 
 
-def candidates(session: Session, since, until, on, today_here: str) -> list[tuple]:  # noqa: ANN001
-    """(taken, id, row) for each shown picture in the window; a note's private or binned file is left out."""
+def candidates(session: Session, since, until, on, today_here: str, found) -> list[tuple]:  # noqa: ANN001
+    """(taken, id, row) for each shown picture in the window that holds the words looked for; a note's private or binned
+    file is left out."""
     shown, files = repo_timeline.photo_rows(session)
     rows = [(m.date_taken.replace(tzinfo=None), m.id, m) for m in shown] + [(a.date_taken.replace(tzinfo=None), -a.id, a) for a in files]
-    return [row for row in rows if _in_window(row[0], since, until, on, today_here)]
+    return [row for row in rows if _in_window(row[0], since, until, on, today_here) and found.holds(type(row[2]), row[2].id)]
 
 
 def page(session: Session, kinds: tuple, marks: dict, limit: int, window: tuple) -> list[tuple]:

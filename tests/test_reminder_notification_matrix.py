@@ -53,7 +53,7 @@ Object.defineProperty(globalThis, "navigator", {{ value: {{ serviceWorker: {{ ge
 globalThis.NOTIFICATION_AUTOCLOSE_MS = 20;
 globalThis.toast = (text) => log.toasts.push(text);
 //: The notice carries its way to the list (TIMELINE_PLAN decision 32).
-globalThis.toastAction = (text, label) => {{ log.toasts.push(text); log.action = label; return {{ text }}; }};
+globalThis.toastAction = (text, label, _run, opts = {{}}) => {{ log.toasts.push(text); log.action = label; if (opts.record !== false) log.filed = text; return {{ text }}; }};
 globalThis.dismissToast = (note) => (log.taken = note.text);
 globalThis.appState = {{ subscribe: (_name, run) => (globalThis.redrawn = run) }};
 globalThis.onList = {json.dumps(on_list)};
@@ -76,13 +76,13 @@ ONE = [{"id": 4, "text": "Water the fern"}]
 def test_granted_in_the_page_is_one_notification_and_the_toast():
     log = _run("granted", worker=False, launcher=False, fresh=ONE)
     assert log["notes"] == [{"via": "page", "title": "Reminder", "body": "Water the fern"}]
-    assert log["toasts"] == ["Water the fern"]
+    assert log["toasts"] == ["Reminder: Water the fern"]
 
 
 def test_granted_with_the_worker_has_done_and_snooze_and_the_toast():
     log = _run("granted", worker=True, launcher=False, fresh=ONE)
     assert log["notes"] == [{"via": "worker", "title": "Reminder", "body": "Water the fern", "tag": "reminder-4", "actions": ["Done", "Snooze 10 minutes"]}]
-    assert log["toasts"] == ["Water the fern"]
+    assert log["toasts"] == ["Reminder: Water the fern"]
 
 
 def test_without_a_scoped_token_the_notification_shows_with_no_buttons():
@@ -94,13 +94,13 @@ def test_without_a_scoped_token_the_notification_shows_with_no_buttons():
 def test_denied_or_default_is_the_toast_alone(permission):
     log = _run(permission, worker=True, launcher=False, fresh=ONE)
     assert log["notes"] == []
-    assert log["toasts"] == ["Water the fern"]
+    assert log["toasts"] == ["Reminder: Water the fern"]
 
 
 def test_the_desktop_launcher_posts_its_own_so_the_page_posts_none():
     log = _run("granted", worker=True, launcher=True, fresh=ONE)
     assert log["notes"] == []
-    assert log["toasts"] == ["Water the fern"]
+    assert log["toasts"] == ["Reminder: Water the fern"]
 
 
 def test_several_at_once_are_one_summary_and_a_reminder_about_a_note_says_so():
@@ -119,4 +119,10 @@ def test_several_due_are_said_with_a_way_there_and_not_over_the_list_itself():
     there = _run("denied", worker=False, launcher=False, fresh=many, on_list=True)
     assert there["toasts"] == []
     one = _run("denied", worker=False, launcher=False, fresh=many[:1], on_list=True)
-    assert one["toasts"] == ["A"] and "taken" not in one, "one that rings now is said wherever you are"
+    assert one["toasts"] == ["Reminder: A"] and "taken" not in one, "one that rings now is said wherever you are"
+
+
+@pytest.mark.parametrize("fresh", [ONE, [{"id": 1, "text": "A"}, {"id": 2, "text": "B"}]])
+def test_the_notice_is_not_filed_in_the_bell_beside_the_reminders_own_rows(fresh):
+    """L-general-9654: each due reminder has its row already, so a filed notice counted 19 on the bell for 18 reminders."""
+    assert "filed" not in _run("denied", worker=False, launcher=False, fresh=fresh)

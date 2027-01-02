@@ -11,7 +11,7 @@ from datetime import date
 from typing import NamedTuple
 
 from tessellate.core import first_line
-from tessellate.ai import composer_lists, composer_money, realise
+from tessellate.ai import composer_lists, composer_money, realise, standing_amounts
 from tessellate.core.lazyre import lazy_compile
 
 _SPEND_ON = lazy_compile(r"^how much (?:money )?(?:did|have|do) (?:i|we) (?:spend|spent|pay|paid) (?:on|for) (?P<x>[\w' -]+)$", re.I)
@@ -88,7 +88,8 @@ def _spent(views: list, stems: set[str], today: date) -> list[_Line]:
         if composer_money._planned(view, today):  # noqa: SLF001
             continue
         for sentence in view.sentences:
-            if not (titled or _names(stems, sentence.text)) or composer_money._RATE.search(sentence.text) or composer_money._PLANNED.search(sentence.text):  # noqa: SLF001
+            said = sentence.text
+            if not (titled or _names(stems, said)) or standing_amounts.read(said) or composer_money._PLANNED.search(said):  # noqa: SLF001
                 continue
             out.extend(_Line(_label(sentence.text, m), m.group("sign"), float(m.group("n").replace(",", "")), view, sentence) for m in _AMOUNT.finditer(sentence.text))
     return out

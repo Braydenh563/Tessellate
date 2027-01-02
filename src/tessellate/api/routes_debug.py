@@ -31,7 +31,7 @@ from tessellate.core import clock
 from tessellate import __version__
 from tessellate.api import routes_activity, routes_tasks
 from tessellate.api.this_computer import without_folders
-from tessellate.core import deps, filecheck, jobs, logbuffer, selfcheck, taskhistory, undo_bin
+from tessellate.core import deps, jobs, logbuffer, selfcheck, taskhistory, undo_bin
 from tessellate.repo import diagnostics as diagnostics_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import reminders as reminder_repo
@@ -269,7 +269,7 @@ def integrity_check(session: Session = Depends(get_session)) -> dict:
 
     from tessellate.search import engine
 
-    damage, _index = filecheck.split(diagnostics_repo.integrity_rows(session))
+    damage, _index = diagnostics_repo.integrity_faults(session)
     try:
         index = engine.stats(session).get("index", {})
     except Exception:  # noqa: BLE001  # an unreadable index is a finding, not a 500

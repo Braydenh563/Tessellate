@@ -45,7 +45,10 @@ async function binNoteWithUndo(entry) {
     (heir || empty || document.getElementById("capture-bar-input"))?.focus();
   }
   window.nameMarkBuddyReact?.("binned");
-  toastAction(`Moved “${noteNamePlain(entry.content, 40) || "a note"}” to the bin.`, "Undo", async () => {
+  //: Its reminders are not binned with it (L-general-10051), so the toast says so.
+  await lazyScript("/js/status-late.js");
+  const stays = await remindersStay([entry.id]);
+  toastAction(`Moved “${noteNamePlain(entry.content, 40) || "a note"}” to the bin.${stays}`, "Undo", async () => {
     settleUndoFromToast(action);
     await restoreIt();
     toast(`Restored “${noteNamePlain(entry.content, 40) || "a note"}”.`);
@@ -74,6 +77,22 @@ async function binNoteWithUndo(entry) {
 function noteIsMeeting(entry) {
   return entry.tags.includes("meeting") || /^meeting$/i.test(entry.properties?.type?.[0] || "");
 }
+//: The numbered lines of a note, for its steps chip and Follow along (follow-along.js); its checklist when it has none
+//: and `tasks` asks. A clipped row carries the server's counts of the whole text (`step_count`, entry_out.py).
+noteIsMeeting.steps = (entry, tasks = true) => {
+  const count = (re) => {
+    let [fenced, found] = [false, 0];
+    for (const line of stripFrontmatter(entry.content || "").split("\n")) {
+      if (/^[ \t]*(?:```|~~~)/.test(line)) fenced = !fenced;
+      else if (!fenced && re.test(line)) found++;
+    }
+    return found;
+  };
+  const steps = entry.step_count ?? count(/^ ?\d{1,3}[.)][ \t]+\S/);
+  if (steps > 1 || !tasks) return steps;
+  const ticks = entry.tasks_open == null ? count({ test: (line) => /^ ?[-*+]/.test(line) && mdList.task(line)?.[2] }) : entry.tasks_open + entry.tasks_done;
+  return ticks > 1 ? ticks : 0;
+};
 
 //: A deduced link reason's confidence as a word, not a percentage (ledger
 //: 943): a percentage claimed a precision the guess does not have. Used
@@ -109,7 +128,7 @@ async function answerFilingOffer(entry, body, undo, label, done) {
 answerFilingOffer.items = (offer) => [
   ...(offer.title ? [{
     key: "title", label: `ph:plus Title: ${offer.title}`, name: `Use the title ${offer.title}`,
-    title: `Use "${offer.title}" as the title`, take: { take_title: true },
+    title: `Use “${offer.title}” as the title`, take: { take_title: true },
     drop: { drop_title: true }, undo: { restore_title: true }, done: "Title added.", dropped: "Won't suggest this title again.",
     dismissName: "Dismiss the title", dismissTitle: "Don't suggest a title for this note",
   }] : []),
@@ -117,7 +136,7 @@ answerFilingOffer.items = (offer) => [
     const kind = (link.type_label || "Related").toLowerCase();
     return {
       key: `link-${link.id}`, label: `ph:link Link: ${link.name}`, name: `Link to ${link.name} as ${kind}`,
-      title: `Link to "${link.name}" as ${kind}. ${link.why}.`, take: { take_link: link.id },
+      title: `Link to “${link.name}” as ${kind}. ${link.why}.`, take: { take_link: link.id },
       drop: { drop_link: link.id }, undo: { restore_link: link.id }, done: `Linked to ${link.name}.`,
       dropped: `Won't suggest linking ${link.name} again.`, dismissName: `Dismiss the link to ${link.name}`,
       dismissTitle: `Don't suggest linking ${link.name}`,
@@ -235,14 +254,25 @@ function filingChoiceChips(entry, categoryChip, rowOn, options) {
   };
   if (entry.filing_choices !== undefined) return draw();
   filingChoiceChips.waiting.set(entry, draw);
-  filingChoiceChips.due ||= setTimeout(filingChoiceChips.read, 0);
+  filingChoiceChips.due ||= setTimeout(() => pageArrives.soon($("entry-list"), filingChoiceChips.read()), Math.max(0, filingChoiceChips.again - performance.now()));
 }
 Object.assign(filingChoiceChips, {
   waiting: new Map(),
   due: 0,
+  //: The first draw asks at once; cards a scroll draws two a frame then share a read each quarter second (a request a frame, L-general-10950).
+  again: 0,
+  //: One note's offers, for a menu: the card's own when the list has asked, else asked here. A read that fails is asked again.
+  async of(entry) {
+    if (entry.filing_choices === undefined) {
+      const got = await apiJson(`/entries/filing-offer/choices?ids=${entry.id}`, { silent: true }).catch(() => null);
+      if (got) entry.filing_choices = got[entry.id] || null;
+    }
+    return entry.filing_choices;
+  },
   //: The cards of one draw are one read. A read that fails is asked again by the next draw.
   async read() {
     filingChoiceChips.due = 0;
+    filingChoiceChips.again = performance.now() + 250;
     const rows = [...filingChoiceChips.waiting];
     filingChoiceChips.waiting = new Map();
     for (let from = 0; from < rows.length; from += 100) {
@@ -269,7 +299,7 @@ answerFilingOffer.rest = (entry, draw) => {
   const { waiting } = answerFilingOffer.rest;
   if (waiting.has(entry)) return waiting.get(entry).push(draw);
   waiting.set(entry, [draw]);
-  if (!answerFilingOffer.rest.due) answerFilingOffer.rest.due = setTimeout(answerFilingOffer.rest.read, 0);
+  if (!answerFilingOffer.rest.due) answerFilingOffer.rest.due = setTimeout(() => pageArrives.soon($("entry-list"), answerFilingOffer.rest.read()), 0);
 };
 Object.assign(answerFilingOffer.rest, {
   waiting: new Map(),
@@ -434,8 +464,10 @@ function notePropRows(table, props, press, verb) {
     const dt = Object.assign(document.createElement("dt"), { textContent: key });
     const dd = document.createElement("dd");
     for (const value of (values || []).filter(Boolean)) {
-      const shown = wikiLinks.name(value);
-      const find = chip(shown, "refs", (event) => (event.stopPropagation(), press(key, shown)));
+      //: A link shows the words it was given (`[[@Sam Lee#12|@Sam Lee]]`); the search asks for the whole of it.
+      const whole = wikiLinks.name(value);
+      const shown = /^\[\[.*\]\]$/.test(value) ? whole.split("|").at(-1) : whole;
+      const find = chip(shown, "refs", (event) => (event.stopPropagation(), press(key, whole)));
       find.title = `${verb} the notes whose ${key} is ${shown}`;
       dd.append(find);
     }
@@ -471,26 +503,31 @@ const noteMetaFit = new ResizeObserver((seen) => {
 //: **A line is born measuring** (L-general-508): built in the state the fit measures in (`is-measuring`, every tag
 //: shown, the "+N" counting them all but not seen), so its first fit reads the frame's own layout and writes once.
 //: Reset first, as a refit is, every fit in a 30-step wheel forced a layout of the rows the window had just built
-//: (28 to 38 fits, 726 to 1,228 ms at 4x CPU). A line with no "+N" is never fitted, so it is born as it is drawn,
-//: and so is a phone's: it wraps rather than folds (L-ui-modernisation-439), so it is never over as drawn.
+//: (28 to 38 fits, 726 to 1,228 ms at 4x CPU). A line with no "+N" is never fitted, so it is born as it is drawn.
+//: **A phone's is born folded** (L-general-6362): it wraps, so born open each long suggestion took a row of the card
+//: until the fit, and 212px of it went under the pointer a frame later.
 //: What may fold into the "+N". A closed row shows no suggestions, so it counts tags
 //: alone: a suggested tag, not drawn, measured -1088px, and every tag folded for it.
 noteMetaFit.folds = (meta) => [...meta.querySelectorAll(meta.closest(".is-rows > li:not(.row-expanded)") ? ":scope > [data-tag]:not(.suggested-tag)" : ":scope > :is([data-tag], [data-offer])")];
 noteMetaFit.observe = (meta) => {
   const more = meta.querySelector(":scope > .note-meta-more");
-  if (more && !noteMetaFitWidth.has(meta) && !matchMedia("(max-width: 599.98px)").matches) {
-    const folds = meta.querySelectorAll(":scope > :is([data-tag], [data-offer])").length;
-    more.hidden = !folds;
-    more.firstChild.textContent = `+${folds}`;
-    more.style.visibility = "hidden";
-    meta.classList.add("is-measuring");
+  if (more && !noteMetaFitWidth.has(meta)) {
+    const phone = matchMedia("(max-width: 599.98px)").matches;
+    const folds = phone ? noteMetaFit.folds(meta) : meta.querySelectorAll(":scope > :is([data-tag], [data-offer])");
+    more.hidden = !folds.length;
+    more.firstChild.textContent = `+${folds.length}`;
+    if (phone) for (const el of folds) el.hidden = true;
+    else {
+      more.style.visibility = "hidden";
+      meta.classList.add("is-measuring");
+    }
   }
   ResizeObserver.prototype.observe.call(noteMetaFit, meta);
 };
 //: What sizes a chip besides its words: the window, the fonts, the root's look and density, the list's view.
 noteMetaFit.key = () => {
   const root = document.documentElement;
-  return [innerWidth, document.fonts?.status, ...[...root.attributes].map((a) => (a.name === "data-scrolling" ? "" : `${a.name}=${a.value}`))].join("|");
+  return [innerWidth, document.fonts?.status, ...[...root.attributes].map((a) => `${a.name}=${a.value}`)].join("|");
 };
 //: The line's words but the "+N", which the fit itself rewrites.
 noteMetaFit.text = (meta, more) => [...meta.children].map((el) => (el === more ? "" : el.textContent + (el.dataset.categoryDot ? el.firstElementChild?.className : ""))).join("\u0001");
@@ -597,13 +634,22 @@ function fitNoteMetasDue() {
   noteMetaFitDue.clear();
   fitNoteMetas(due);
 }
+//: On a page still on its way every late reader (links, offers, counts) asked for a fit of its own: one, as it is shown.
+fitNoteMetasDue.none = (metas) => {
+  if (!metas.length) return true;
+  const arriving = pageArrives.over(metas[0]);
+  if (!arriving?.held) return false;
+  if (!noteMetaFitDue.size) arriving.last.push(fitNoteMetasDue);
+  for (const meta of metas) noteMetaFitDue.add(meta);
+  return true;
+};
 //: The icon font landing changes a chip's width but not the line's.
 document.fonts?.addEventListener("loadingdone", () => fitNoteMetas([...document.querySelectorAll(".note-meta")]));
 //: Nor does a category's icon taking its dot's place.
 document.addEventListener("categorycolours", () => fitNoteMetas([...document.querySelectorAll(".note-meta")]));
 
 function fitNoteMetas(metas) {
-  if (!metas.length) return;
+  if (fitNoteMetasDue.none(metas)) return;
   const drawn = [];
   for (const meta of metas) {
     const more = meta.querySelector(":scope > .note-meta-more");
@@ -718,3 +764,11 @@ function fitNoteMetas(metas) {
     meta.classList.remove("is-measuring");
   }
 }
+
+//: **What a reminder about a note says**, the one way: the note's words, never its
+//: Markdown ("# Sourdough logLoaf 6"), and nothing of a private note's (a
+//: reminder's text is stored unencrypted).
+noteNamePlain.followUp = (entry) => {
+  if (entry.is_private) return "Follow up: private note";
+  return `Follow up: ${noteNamePlain(entry.title || entry.content, 60) || "a note"}`;
+};

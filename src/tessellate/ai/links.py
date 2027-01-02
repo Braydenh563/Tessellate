@@ -12,13 +12,14 @@ and asks the model to name the *specific* thing connecting the two notes,
 from __future__ import annotations
 
 import logging
+import re
 
 from sqlalchemy import select
 
 from tessellate.ai import librarian, model_manager, ollama_client
 from tessellate.core.database import Entry, EntryLink, plain_reason
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import manager
+from tessellate.entry import link_worth, manager
 from tessellate.entry import manager_links
 
 logger = logging.getLogger("tessellate.ai.links")
@@ -60,6 +61,9 @@ VAGUE_PHRASES = (
 #: tooltip into a paragraph.
 MAX_REASON_CHARS = 80
 
+#: Where a long reason can stop and still be whole.
+_CLAUSE_END = re.compile(r"([.;:,]\s+)")
+
 #: How many times a link may fail (raise, or come back empty/vague) in this
 #: process's lifetime before the audit stops retrying it. Without this, a
 #: link that fails for a structural reason, a note whose content trips the
@@ -85,15 +89,19 @@ def _is_vague_reason(reason: str) -> bool:
     lowered = reason.strip().lower()
     if not lowered:
         return True
-    return any(phrase in lowered for phrase in VAGUE_PHRASES)
+    #: And one with no word of its own ("both reference a student") says no more than the phrases above (L-chat-8506).
+    return any(phrase in lowered for phrase in VAGUE_PHRASES) or not link_worth.substance(reason)
 
 
 def _clean_reason(raw: str) -> str:
     """A model's reply, trimmed to something safe to store: no wrapping
-    quotes, no trailing punctuation, capped at `MAX_REASON_CHARS`."""
+    quotes, no trailing punctuation, and never cut mid-thought: one over
+    `MAX_REASON_CHARS` keeps the clauses that fit, or is "" (asked again later)."""
     reason = (plain_reason(raw.strip()) or "").strip("\"'“”‘’").strip()
     reason = reason.rstrip(" .,;:!-")
-    return reason[:MAX_REASON_CHARS].strip()
+    while len(reason) > MAX_REASON_CHARS:
+        reason = "".join(_CLAUSE_END.split(reason)[:-2]).rstrip(" .,;:!-")
+    return reason
 
 
 def restore_link_reasons(session, log_id: int) -> int:
@@ -111,7 +119,7 @@ def restore_link_reasons(session, log_id: int) -> int:
         link.reason, link.reason_confidence = item.get("reason"), item.get("confidence")
         restored.append({"id": link.id})
     if restored:
-        manager.log_action(session, "restored", "entry", detail=f"put back {len(restored)} link reason(s)",
+        manager.log_action(session, "restored", "entry", detail=f"put back {len(restored)} link reason{'' if len(restored) == 1 else 's'}",
                            payload={"links": restored})  # what `sync_facts.said_of_links` reads
         session.commit()
     return len(restored)
@@ -210,7 +218,7 @@ def audit_vague_links(
 
     if updated_count:
         row = manager.log_action(
-            session, "audited", "entry", detail=f"audited {updated_count} link reason(s)", payload={"links": rewritten}
+            session, "audited", "entry", detail=f"audited {updated_count} link reason{'' if updated_count == 1 else 's'}", payload={"links": rewritten}
         )
         session.commit()
         if batch is not None and row is not None:

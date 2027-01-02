@@ -19,6 +19,10 @@
   const mine = new Map(); // slot -> Set of the keys this window put in or took back: only those are ever removed
   const by = `w-${Math.random().toString(36).slice(2, 10)}`; // this window, for `uploads` still on their way
   let ring = null; // the server's last answer about keys
+  //: Over plain http from another device the browser gives a page no `crypto.subtle`. Files stay in the window there.
+  //: Words do not (typed when a tab is locked, or a draft kept): they are sealed with this library's AES-GCM, so the page
+  //: can be loaded afresh, which alone takes the notes out of its memory (L-general-7650).
+  const TAB_SEAL = "/vendor/noble-ciphers/noble-gcm.min.js";
   let stale = false; // the space changed since: asked again, and the old answer serves only while the server is gone
   let chain = Promise.resolve();
   let order = 0;
@@ -68,12 +72,19 @@
     stale = false;
     const open = async (text) => {
       if (!text || !crypto.subtle) return null;
-      return crypto.subtle.importKey("raw", Uint8Array.from(atob(text), (c) => c.charCodeAt(0)), "AES-GCM", false, ["encrypt", "decrypt"]);
+      return crypto.subtle.importKey("raw", toBytes(text), "AES-GCM", false, ["encrypt", "decrypt"]);
     };
-    ring = { needed: told.needed, use: told.use, vault: await open(told.vault), space: await open(told.space), older: [] };
+    const held = { needed: told.needed, use: told.use, vault: await open(told.vault), space: await open(told.space), older: [] };
     //: From before the vault was given a new key: they open what was sealed with them, and seal nothing.
-    for (const one of told.older || []) ring.older.push({ vault: await open(one.vault), space: await open(one.space) });
-    return ring;
+    for (const one of told.older || []) held.older.push({ vault: await open(one.vault), space: await open(one.space) });
+    //: Ready before a lock, for then the key is gone: `tab`, the keys as the library in place of the browser's reads them.
+    if (!crypto.subtle && told.needed && (await lazyScript(TAB_SEAL))) {
+      const bytes = (one) => ({ vault: one.vault && toBytes(one.vault), space: one.space && toBytes(one.space) });
+      held.tab = [told, ...(told.older || [])].map(bytes);
+    }
+    //: Locked while they were on their way: not kept. The lock screen fading after an unlock is no lock (there is a
+    //: sign-in): taken for one, the keys were thrown away and the words typed before the lock stayed sealed, unsaid.
+    return (ring = locked() && !prefs.get("token", null) ? null : held);
   }
 
   //: To seal with: the ones in memory while they serve, so a file is written before a slow or absent server answers.
@@ -126,8 +137,38 @@
     const held = scope && ring?.[scope] ? ring : await sealing();
     if (!held) return null;
     if (!held.needed) return { scope: "", text };
-    const use = scope || held.use, key = held[use];
-    if (!key) return null;
+    const use = scope || held.use, key = held[use], bare = held.tab?.[0][use];
+    //: Plain http has no crypto.subtle.
+    return bare ? tabSealed(bare, use, text) : key ? sealWith(key, use, text) : null;
+  }
+
+  //: The seal for a tab that is being locked under it (vault-unlock.js `leaveTyped`): bound now to the keys in memory,
+  //: which go as soon as the lock screen is up. Null when there are none: then nothing can be sealed here.
+  //: `scope`: the lock the words are under already, where they are sealed again.
+  function sealer(scope = null) {
+    const held = ring, use = scope || lockHere() || held?.use, key = held?.[use], bare = held?.tab?.[0][use];
+    if (bare) return async (text) => tabSealed(bare, use, text);
+    return key ? (text) => sealWith(key, use, text) : null;
+  }
+
+  function tabSealed(key, use, text) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    return { scope: use, iv: toText(iv), box: toText(window.tabSeal.seal(key, iv, new TextEncoder().encode(text))) };
+  }
+
+  //: `decrypted`, with the library's keys.
+  function tabOpened(held, scope, { iv, box }) {
+    for (const one of held?.tab || []) {
+      try {
+        if (one[scope]) return window.tabSeal.open(one[scope], iv, box);
+      } catch {
+        /* sealed with an older key: the next one */
+      }
+    }
+    return null;
+  }
+
+  async function sealWith(key, use, text) {
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const box = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(text));
     return { scope: use, iv: toText(iv), box: toText(new Uint8Array(box)) };
@@ -138,7 +179,8 @@
     if (!sealed.scope) return sealed.text;
     const shut = { iv: toBytes(sealed.iv), box: toBytes(sealed.box) };
     //: The keys in memory first; then the server's, which may have a newer one.
-    const plain = (ring && (await decrypted(ring, sealed.scope, shut))) || (await decrypted(await keys(), sealed.scope, shut));
+    const opened = async (held) => tabOpened(held, sealed.scope, shut) || decrypted(held, sealed.scope, shut);
+    const plain = (ring && (await opened(ring))) || (await opened(await keys()));
     return plain && new TextDecoder().decode(plain);
   }
 
@@ -194,7 +236,8 @@
     } catch {
       why = "this browser has no room for it";
     }
-    const told = stranded.has(id);
+    const told = stranded.has(id) || (slot === "sketch" && sketch.told);
+    if (slot === "sketch") sketch.told = true; // a new copy at every pause: said once
     stranded.set(id, [slot, key, file]);
     if (!told && slot !== "uploads") toast(`“${file.name}” is only in this window for now: ${why}. Save before you close or reload.`, "info");
   }
@@ -291,15 +334,21 @@
     if (sending.delete(file)) heldFilesKeep("uploads", [...sending].map((one) => ({ file: one })));
   }
 
-  //: Uploads the last page never finished. Another window's are its own while it is open (its lock says so).
-  async function offerUnfinished() {
+  //: What a page that closed left in a slot. Another window's is its own while it is open (its lock says so).
+  async function leftBehind(slot) {
     const open = new Set(((await navigator.locks?.query?.())?.held || []).map((lock) => lock.name));
     let left = [];
-    await heldFilesBack("uploads", (rows) => {
-      for (const row of rows) if (open.has(`held-files-${row.by}`)) had("uploads").delete(row.key);
-      left = rows.filter((row) => had("uploads").has(row.key));
-      for (const { file } of left) sending.add(file);
+    await heldFilesBack(slot, (rows) => {
+      for (const row of rows) if (open.has(`held-files-${row.by}`)) had(slot).delete(row.key);
+      left = rows.filter((row) => had(slot).has(row.key));
     });
+    return left;
+  }
+
+  //: Uploads the last page never finished.
+  async function offerUnfinished() {
+    const left = await leftBehind("uploads");
+    for (const { file } of left) sending.add(file);
     if (!left.length) return;
     const what = left.length === 1 ? `“${left[0].file.name}”` : `${left.length} files`;
     toastAction(`${what} did not finish uploading before the page closed.`, "Put in Library", () => sendUnfinished(left), {
@@ -309,6 +358,34 @@
   }
 
   const sendUnfinished = async (left) => (await ensureModule("libraryAdd")) && addLibraryFiles(left.map(({ file }) => file));
+
+  // --- a sketch being drawn --------------------------------------------------------
+
+  //: The quick sketch's page while it is not saved (sketch-pad.js `keepSoon`), and those a closed page left.
+  const sketch = {
+    now: null,
+    waiting: [],
+    hold: (...also) => heldFilesKeep("sketch", [...sketch.waiting, ...also, sketch.now].filter(Boolean).map((file) => ({ file }))),
+    //: The new copy is written before the last one goes, so there is always one.
+    keep(file) {
+      const last = sketch.now;
+      sketch.now = file;
+      sketch.hold(last);
+      return sketch.hold();
+    },
+    async take() {
+      sketch.waiting.push(...(await leftBehind("sketch")).map(({ file }) => file));
+      return (sketch.now = sketch.waiting.pop() || null);
+    },
+    async offer() {
+      sketch.waiting.push(...(await leftBehind("sketch")).map(({ file }) => file));
+      if (!sketch.waiting.length || window.SketchPad?.isOpen()) return;
+      toastAction("A sketch was not saved before the page closed.", "Carry on", () => openSketch(), {
+        sticky: true,
+        also: { label: "Discard", run: () => ((sketch.waiting = []), sketch.hold()) },
+      });
+    },
+  };
 
   // --- the page's start --------------------------------------------------------------
 
@@ -373,6 +450,7 @@
         await chatBack();
         for (const slot of ["card", "quick"]) if (takers.has(slot)) await heldFilesBack(slot, takers.get(slot));
         await offerUnfinished();
+        await sketch.offer();
         document.dispatchEvent(new CustomEvent("held-files-back"));
         await sweep();
       }
@@ -431,12 +509,14 @@
   document.addEventListener("spaceleave", left);
   document.addEventListener("private-spaces-closed", () => {
     if (ring) ring.space = null;
+    for (const one of ring?.tab || []) one.space = null;
     stale = true;
     inTurn(keys);
   });
 
   //: One name on the page: the rest hang off it, read once `ensureModule("heldFiles")` has answered.
   Object.assign(heldFilesKeep, { locked, back: heldFilesBack, hold: heldFileHold, letGo: heldFileLetGo, restore: heldFilesRestore, pack: heldFilesPack, unpack: heldFilesUnpack, seal: sealWords, unseal: unsealWords, scope: async () => (await sealing())?.use });
+  Object.assign(heldFilesKeep, { sketch, sealer, here: lockHere, onlyHere: () => stranded.size > 0 });
   window.heldFilesKeep = heldFilesKeep;
   heldFilesRestore();
 })();

@@ -10,15 +10,12 @@ every layout, a header too wide wraps or shrinks (Q31 retired the ellipsis), and
 the legend says what a dot's size means.
 """
 
-import json
 import re
-import shutil
-import subprocess
 from pathlib import Path
 
-import pytest
 from tests._js_scope import canvas_text
 from tests._app_js import index_html_text
+from tests.test_graph_compose_1400 import _run
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
@@ -30,15 +27,6 @@ HTML = index_html_text()
 def _function(text: str, name: str) -> str:
     start = re.search(rf"\nfunction {name}\(", text).start() + 1
     return text[start : text.index("\n}\n", start) + 2]
-
-
-def _run(script: str) -> dict:
-    node = shutil.which("node")
-    if not node:
-        pytest.skip("node is not installed")
-    run = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=60)
-    assert run.returncode == 0, run.stderr
-    return json.loads(run.stdout)
 
 
 def test_a_title_too_wide_for_its_box_wraps_whole_and_keeps_its_count_where_it_fits() -> None:

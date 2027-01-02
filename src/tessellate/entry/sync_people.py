@@ -11,11 +11,11 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
-from tessellate.core.database import Contact, ContactInteraction, ContactNote
+from tessellate.core.database import Contact, ContactInteraction, ContactNote, ContactRelation
 from tessellate.entry import sync_named
 from tessellate.entry.sync_facts import iso, when
 from tessellate.entry.sync_rows import Kind
-from tessellate.repo import contacts, other_names
+from tessellate.repo import contact_relations, contacts, other_names
 
 
 def _items(stored: str | None) -> list:
@@ -37,6 +37,10 @@ class Contacts(Kind):
     #: One in the bin travels as binned; the log tells of one deleted for good.
     binned = False
     owns = ()
+    #: Its links to other contacts (`repo/contact_relations.py`), as `kind|sid` on both ends. A key of their own: an
+    #: older version reads "on" for saved links alone, and would drop what those are put on.
+    attaches = True
+    told_under, kept_under = "links", "attached_contact"
 
     def changed(self, row: Contact) -> Any:
         return row.updated_at
@@ -68,6 +72,35 @@ class Contacts(Kind):
         return {"name": contacts._clean_name(line.get("name")), "description": str(line.get("description") or "").strip()[:20_000],
                 "details": json.dumps(contacts.clean_details(line.get("details"))), "fields": json.dumps(contacts.clean_fields(line.get("fields"))),
                 "birthday": contacts._birthday(line.get("birthday")), "deleted_at": clock.naive_utc(when(line.get("deleted_at")))}
+
+    def attached(self, session: Session, names: Any) -> dict[int, list[str]]:
+        out: dict[int, list[str]] = defaultdict(list)
+        for row in session.scalars(select(ContactRelation).order_by(ContactRelation.id)):
+            for end in (row.contact_id, row.other_id):
+                other, kind = contact_relations.read_from(row, end)
+                if sid := sync_named.sid(session, names, "contact", other):
+                    out[end].append(f"{kind}|{sid}")
+        return out
+
+    def speaks_of(self, on: str, listed: dict) -> bool:
+        #: One made private there is not held there, and its links went with it: that is not an unlinking.
+        return on.partition("|")[2] in listed
+
+    def attach(self, session: Session, names: Any, row_id: int, on: str, put: bool) -> bool:
+        kind, _, sid = on.partition("|")
+        other = sync_named.local(session, names, "contact", sid)
+        if other is None or other == row_id or kind not in contact_relations.KINDS:
+            return False
+        have = contact_relations.between(session, row_id, other)
+        same = have is not None and contact_relations.read_from(have, row_id)[1] == kind
+        if not put:
+            if same:
+                contact_relations.unlink(session, session.get(Contact, row_id), have.id)
+            return True
+        if have is None:  # one linked another way here keeps that
+            contact_relations.link(session, session.get(Contact, row_id), session.get(Contact, other), kind)
+            return True
+        return same
 
     def arrive(self, session: Session, names: Any, row: Contact, line: dict) -> None:
         if names.local(self.name, str(line.get("sid") or "")) is None:  # new here: its person is found or made, as for a new contact

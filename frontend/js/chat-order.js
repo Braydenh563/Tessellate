@@ -36,7 +36,7 @@
 
   //: Eight rows fit beside a conversation; grouped, a heading is worth a few more.
   function chatListLimit(searching) {
-    return (searching ? 4 : chatView.group === "none" ? 1 : 3) * RECENT_CHATS_SHOWN;
+    return searching ? prefs.limits.chats_found : (chatView.group === "none" ? 1 : 3) * RECENT_CHATS_SHOWN;
   }
 
   // Pinned notes stay first by default (a divider marks the boundary), that promise predates this
@@ -78,11 +78,11 @@
     const midnight = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
     if (group === "day") {
       const days = Math.round((midnight(now) - midnight(at)) / 86400000);
-      const heading = days <= 0 ? "Today" : days === 1 ? "Yesterday" : days < 7 ? at.toLocaleDateString(undefined, { weekday: "long" }) : at.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+      const heading = days <= 0 ? "Today" : days === 1 ? "Yesterday" : days < 7 ? clockOptions.day(at, { weekday: "long" }) : clockOptions.day(at, { day: "numeric", month: "short" });
       return [midnight(at).getTime(), heading];
     }
     const weeks = Math.round((chatWeekStart(now) - chatWeekStart(at)) / (7 * 86400000));
-    const heading = weeks <= 0 ? "This week" : weeks === 1 ? "Last week" : `Week of ${chatWeekStart(at).toLocaleDateString(undefined, { day: "numeric", month: "short" })}`;
+    const heading = weeks <= 0 ? "This week" : weeks === 1 ? "Last week" : `Week of ${clockOptions.day(chatWeekStart(at), { day: "numeric", month: "short" })}`;
     return [chatWeekStart(at).getTime(), heading];
   }
 
@@ -145,6 +145,7 @@
   async function chatMoveToFolder(conversation) {
     //: A failed read says so: an empty list would offer "No folders yet" over folders that exist.
     let all;
+    if (!(await lazyScript("/js/pick-row.js"))) return lazyLoadFailed("Folders");
     try {
       all = await apiJson("/chat-folders");
     } catch (error) {

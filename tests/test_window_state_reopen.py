@@ -4,6 +4,7 @@ minimised window, and a maximised one is put back afterwards."""
 from types import SimpleNamespace
 
 import tessellate.__main__ as launcher
+from tessellate.core import window_fit
 
 
 class _Event:
@@ -75,6 +76,20 @@ def test_a_maximised_window_hidden_to_the_tray_comes_back_maximised():
 def test_a_maximised_then_minimised_window_returns_maximised():
     w = _tracked("maximized")
     w.minimize()
+    launcher._bring_forward(w)
+    assert w.state == "maximized"
+
+
+def test_on_windows_it_is_maximised_in_one_step(monkeypatch):
+    """By way of Normal the window is drawn small first, and on a slow machine stands so (device checks, 2027-01-02:
+    (51, 36, 972, 684) two seconds after it was opened). WinForms goes from minimised to maximised at once."""
+    monkeypatch.setattr(window_fit.sys, "platform", "win32")
+    w = _tracked("maximized")
+    w.minimize()
+    w.calls.clear()
+    launcher._bring_forward(w)
+    assert w.calls == ["maximize", "show"] and w.state == "maximized"
+    w.minimize()  # and it is remembered the next time too
     launcher._bring_forward(w)
     assert w.state == "maximized"
 

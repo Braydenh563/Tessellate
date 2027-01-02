@@ -11,9 +11,10 @@ APP = frontend_text("app.js")
 
 
 def test_api_announces_a_landed_write():
-    assert 'document.dispatchEvent(new Event("notebook-written"))' in APP
-    line = next(row for row in APP.splitlines() if "notebook-written" in row)
-    assert "response.ok" in line and "readOnly" in line
+    assert 'document.dispatchEvent(new CustomEvent("notebook-written"' in APP
+    rows = APP.splitlines()
+    guard = rows[next(i for i, row in enumerate(rows) if "notebook-written" in row) - 1]
+    assert guard.strip().startswith("if (response.ok && !readOnly")
 
 
 def test_sync_channel_posts_on_write_and_pulls_on_tick():

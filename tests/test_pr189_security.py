@@ -4,7 +4,8 @@ end in a 500, a poisoned stored value or a slow regex."""
 from __future__ import annotations
 
 import json
-import time
+
+from tests._clock import least_cpu
 
 
 def test_a_pin_id_that_is_not_an_ascii_number_is_a_404_not_a_500(client):
@@ -53,10 +54,11 @@ def test_slash_find_reads_a_few_words_and_none_as_a_pattern(client):
     assert "No note is tagged #%" in _said(client, "/count %")
 
 
-def _seconds(call) -> float:
-    started = time.process_time()
-    call()
-    return time.process_time() - started
+def _within(under: float, call) -> object:
+    """What `call` made, once its cheapest run is under `under` CPU seconds."""
+    cpu, made = least_cpu(call, under=under)
+    assert cpu.took < under, f"{cpu.took:.3f}s; {cpu.why}"
+    return made
 
 
 def test_open_checkbox_scan_is_linear_in_blank_lines():
@@ -64,10 +66,9 @@ def test_open_checkbox_scan_is_linear_in_blank_lines():
     from tessellate.ai import slash_more
 
     note = "[ ]\n" + " \n" * 20000 + "- [ ] call the dentist"
-    found = []
-    assert _seconds(lambda: found.extend(slash_more._OPEN_BOX.findall(note))) < 0.5
+    found = _within(0.5, lambda: [m.group(2) for m in slash_more._OPEN_BOX.finditer(note)])
     assert found == ["call the dentist"]
-    assert slash_more._OPEN_BOX.findall("  * [ ] \tbuy milk\n- [x] done") == ["buy milk"]
+    assert [m.group(2) for m in slash_more._OPEN_BOX.finditer("  * [ ] \tbuy milk\n- [x] done")] == ["buy milk"]
 
 
 def test_proofread_modal_lookup_is_linear_in_a_long_word():
@@ -75,7 +76,7 @@ def test_proofread_modal_lookup_is_linear_in_a_long_word():
     from tessellate.ai import proofread
 
     line = "x" * 30000 + " we shoud"
-    assert _seconds(lambda: proofread._modal("shoud", line)) < 1.0
+    _within(1.0, lambda: proofread._modal("shoud", line))
     assert proofread._modal("shoud", "we shoud prepare") == "should"
     assert proofread._modal("shoud", "shoud prepare") == ""
 

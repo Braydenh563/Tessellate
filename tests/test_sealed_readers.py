@@ -27,6 +27,7 @@ SEALED_CALL = re.compile(r"\bsealed_files\.|\bunsealed\(|\bsealed_aware\(")
 #: helper `downloads.unsealed`, 423 locked and 409 damaged), or skips a
 #: sealed file because it has no key (a background pass).
 THROUGH = {
+    "repo/documents.py::_picture_bytes",
     "api/app.py::_sweep_sealed_leftovers",
     "api/chat_attach.py::_attached_files",
     "api/chat_attach.py::_attached_media_files",
@@ -71,6 +72,8 @@ THROUGH = {
 #: Hands the folder or a path in it to a function above (or to one that
 #: refuses a sealed file with a 409), and reads nothing itself.
 HANDS_ON = {
+    "api/document_files.py::_stored": "seals with sealed_files.append, as a pasted upload is (private_files.lands_sealed)",
+    "api/document_files.py::stored": "as _stored, the writer inside it",
     "entry/folder_files.py::take_note_files": "copy_plain reads each file through sealed_files",
     "entry/import_files.py::beside": "write_files seals a private space's file",
     "api/chat_attach.py::_picture_sizes": "core/imagesize reads the header through sealed_files",
@@ -87,9 +90,10 @@ HANDS_ON = {
     "api/routes_board_library.py::_process_pasted_images": "media_process skips a sealed file",
     "api/routes_conversations.py::_process_committed_media": "media_process skips a sealed file",
     "api/routes_documents.py::_process_committed_media": "media_process skips a sealed file",
-    "api/routes_documents.py::export_bundle": "docexport.bundle reads through sealed_files",
+    "api/routes_documents.py::bundle_file": "docexport.bundle reads through sealed_files",
     "entry/capture.py::process_committed_media": "media_process skips a sealed file",
     "api/routes_files_exports.py::_describe_media_document": "_extracted_text opens the file with unsealed",
+    "api/routes_files.py::_already_attached": "_same_bytes reads both files through sealed_files",
     "api/routes_files.py::_media_upload_path": "its callers open the path with unsealed",
     "api/routes_files_exports.py::save_media_to_library": "media_process skips a sealed file",
     "api/routes_import.py::folder_zip": "export_folder writes sealed files through sealed_files (the notebook and a space export)",
@@ -112,6 +116,7 @@ HANDS_ON = {
 
 #: Names, sizes on disk, deletes, moves or folders; no bytes are read.
 PATHS_ONLY = {
+    "api/document_bundle.py::_discard": "unlinks a picture it stored a moment ago",
     "ai/docreader.py::_uploads_path": "resolves the contained path; `_read_and_store` reads it through sealed_files",
     "ai/captions.py::begin": "names the spool; `_hear` appends to it sealed in a private space (L-world-class-670)",
     "api/routes_import.py::_import": "hands `uploads_dir` to export_folder.write, which seals a private space's files",

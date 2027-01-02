@@ -69,7 +69,7 @@ def test_the_timeline_pages_into_the_shared_window_and_counts_from_the_data():
     # Built rows are fewer than loaded rows, so the count is the data's.
     assert 'querySelectorAll(".timeline-row")' not in body
     # The count is the array's length, handed to the one writer of the line (it was a set's size over the same rows).
-    assert "timelineCountLine.show(shownRows.length" in body
+    assert "timelineCountLine.show(timelineRows.length" in body and ", shownRows)" in body
     assert "windowRows(" in function_body(source, "newTimelineWindow")
     # The Notes list and the Timeline share the one window (S16, S53).
     assert "windowRows(" in function_body(frontend_text("notes-list.js"), "renderWindowed")
@@ -81,7 +81,8 @@ def test_the_timeline_keyboard_and_focus_reach_rows_that_are_not_built():
     assert "timelineRowByKey(key)" in function_body(source, "focusTimelineRow")
     # The keydown handler is the named timelineRowKeys (timeline-scrubber.js, 346603aa).
     assert '$("timeline-scroll").addEventListener("keydown", timelineRowKeys)' in source
-    assert "timelineRowEls()" in function_body(source, "timelineRowKeys")
+    # Shells are stops of the walk, and so is a gap between two rows (L-timeline-11158).
+    assert 'querySelectorAll(".timeline-row, .row-shell, .timeline-gap")' in function_body(source, "timelineRowKeys")
     # Leaving the feed (table, calendar) stops the window's observer.
     assert "timelineWindow.win?.stop()" in function_body(source, "paintTimeline")
 
@@ -140,7 +141,8 @@ def test_a_library_cards_menu_rows_are_built_on_its_first_open():
     # L-general-673: the card holds the stub opener (`kebabMenu(null)`) and `rowMenu`; the grid's one click listener
     # fills the stub in place, rows and all, on the first press (L-ui-modernisation-1367: the opener keeps its node).
     library = frontend_text("library.js")
-    assert "const stub = kebabMenu(null, label);" in library
+    #: Source text: the stub is what keeps the rows unbuilt until the first press; one action gets a button of its own.
+    assert ": kebabMenu(null, label);" in library
     assert "stub.rowMenu = { items: actions, ariaLabel: label };" in library
     wire = library[library.index("libraryCard.records = new WeakMap();") :][:1200]
     assert "kebabMenu.fill(menu, rec.actions, rec.label).press();" in wire

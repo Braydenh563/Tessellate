@@ -356,7 +356,7 @@
   async function wbAudioPick(node) {
     const id = await wbAudioChoose(
       "Audio note",
-      `Pick the recording to attach to "${wbMapLabel(node) || "this topic"}". The audio stays in Recordings.`,
+      `Pick the recording to attach to “${wbMapLabel(node) || "this topic"}”. The audio stays in Recordings.`,
     );
     const live = wbAudioLive(node.id);
     if (id == null || !live) return;
@@ -370,7 +370,7 @@
   async function wbMapTopicsFromRecording(node) {
     const id = await wbAudioChoose(
       "Topics from a recording",
-      `Pick a transcribed recording. Each line of its transcript becomes a topic under "${wbMapLabel(node) || "this topic"}".`,
+      `Pick a transcribed recording. Each line of its transcript becomes a topic under “${wbMapLabel(node) || "this topic"}”.`,
     );
     if (id == null) return;
     let segments;
@@ -670,7 +670,7 @@
     const found = find(tree.roots);
     if (!found) return;
     const { title, body } = wbMapTreeMarkdown([found]);
-    if (!(await ensureModule("pictureFrame"))) return toast("The picture writer could not be loaded.", true, { action: ["Try again", () => wbBranchSaveMarkdown(node)] });
+    if (!(await ensureModule("pictureFrame"))) return toast("The part that saves files could not be loaded.", true, { action: ["Try again", () => wbBranchSaveMarkdown(node)] });
     await saveFile(saveFile.picture.name(title, "md", "Branch"), new Blob([body ? `# ${title}\n\n${body}\n` : `# ${title}\n`], { type: "text/markdown" }));
   }
 

@@ -1,12 +1,14 @@
 """What the Library keeps, in the notebook folder (L-general-4627).
 
     media/<name>, media/<name>.json            a picture, PDF or video and its record
+    attachments/<name>                         a note's attached file (`export_folder` writes and reads them)
     recordings/<name>, recordings/<name>.json  a recording and its transcript
     bookmarks.json                             saved links, and what each is kept with
 
 The folder was notes, documents, boards and chats, so a document came back with dead
-pictures. A file keeps its stored name on the way in: it is random, so it is free in any
-other notebook, and every `/media/<name>` in a note, a document or a board still finds it.
+pictures. In the folder a file is called by its own name, once (`vault_export.Shelf`), and its record holds the
+name it is stored by. That one comes back on the way in: it is random, so it is free in any other notebook, and every
+`/media/<name>` in a note, a document or a board still finds it.
 Hung off `folder_rest`, which `export_folder` writes and reads through.
 
 The tables below say what the folder does with every table there is; a test fails when a
@@ -24,17 +26,19 @@ import tempfile
 import zipfile
 from pathlib import Path
 from typing import NamedTuple
+from urllib.parse import quote, unquote
 
 from sqlalchemy import func, select
 
 from tessellate.core import database, deps, file_drop, picture_kinds, sealed_files, vault, zipread
 from tessellate.core.database import Bookmark, DocumentBookmark, EntryBookmark, MediaUpload, Recording
-from tessellate.entry import manager_text
+from tessellate.entry import manager_text, vault_export
 from tessellate.entry.bin import including_binned
 from tessellate.entry.import_spaces import place_in
 from tessellate.entry.rows import _json, _keep_updated, _parsed, _restore, _row, day_of
 
 MEDIA = "media/"
+ATTACHMENTS = "attachments/"
 RECORDINGS = "recordings/"
 BOOKMARKS = "bookmarks.json"
 #: Every file here is held to this alone, not to an import's 200 MB: it is copied, never held.
@@ -71,6 +75,7 @@ LEFT_OUT = (
     Left("binned_readings", "readings in the bin"),
     Left("note_types", "kinds of note"),
     Left("relation_types", "kinds of link"),
+    Left("citation_styles", "added citation styles"),
 )
 WORKED_OUT = {
     "users": "this install's password", "vault": "this install's key", "web_pages": "a week's cache",
@@ -80,12 +85,14 @@ WORKED_OUT = {
     "night_runs": "a log", "entry_opens": "a log", "job_runs": "a log", "job_run_log": "a log", "activity_runs": "a log",
     "jobs": "this install's queue", "audit_log": "a log", "stays_home": "this install's sync",
     "board_libraries": "counted as its items", "board_library_marks": "favourites of built-in items",
-    "contact_interactions": "counted as its contact", "contact_notes": "counted as its contact",
+    "contact_interactions": "counted as its contact", "contact_notes": "counted as its contact", "contact_relations": "counted as its contact",
     "goal_items": "counted as its goal", "goal_notes": "counted as its goal", "goal_links": "counted as its goal",
 }
 
 STORED_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,139}")
-_UPWARD = re.compile(r"(?:\.\./)+(media/[A-Za-z0-9][A-Za-z0-9._-]{0,119})")
+_UPWARD = re.compile(r"(?:\.\./)+media/([A-Za-z0-9._~%-]+)")
+#: The shape of every name the app stores a file by: the only one a record may ask for that is not its member's own.
+_MINTED = re.compile(r"[0-9a-f]{32}\.[a-z0-9]{1,12}")
 _LEFT = {"id", "workspace_id", "category_id", "entry_id", "source_id"}
 _SOUND = {".webm": "audio/webm", ".ogg": "audio/ogg", ".m4a": "audio/mp4", ".wav": "audio/wav"}
 
@@ -97,15 +104,20 @@ def _where(folder: str) -> Path:
 # --- the words -------------------------------------------------------------------
 
 
-def pointed(text: str, base: str, names: set[str]) -> str:
-    """The reading copy's words, each `/media/<name>` the folder holds made an address from `base`."""
+def pointed(text: str, base: str, names: dict[str, str]) -> str:
+    """The reading copy's words, each `/media/<stored>` the folder holds made an address from `base`, by its name there."""
     up = "../" * base.count("/")
-    return manager_text.MEDIA_NAME_RE.sub(lambda m: f"{up}{MEDIA}{m[1]}" if m[1] in names else m[0], text)
+    return manager_text.MEDIA_NAME_RE.sub(lambda m: f"{up}{MEDIA}{quote(names[m[1]])}" if m[1] in names else m[0], text)
 
 
-def addressed(text: str) -> str:
-    """The way back, for a page with no sidecar: `../../media/<name>` is the app's `/media/<name>`."""
-    return _UPWARD.sub(r"/\1", text)
+def addressed(text: str, stored: dict[str, str] | None = None) -> str:
+    """The way back, for a page with no sidecar: `../../media/<name>` is the app's `/media/<stored>`."""
+    def swap(match: re.Match) -> str:
+        name = unquote(match[1])
+        found = (stored or {}).get(name) or (name if STORED_NAME.fullmatch(name) else None)
+        return f"/{MEDIA}{found}" if found else match[0]
+
+    return _UPWARD.sub(swap, text)
 
 
 # --- out -------------------------------------------------------------------------
@@ -119,9 +131,17 @@ class Kept(NamedTuple):
     bookmarks: list
     held_back: int
 
-    @property
-    def names(self) -> set[str]:
-        return {row.filename for row in self.media}
+
+def shelved(rows: Kept, shelf: vault_export.Shelf, digest) -> dict[str, str]:  # noqa: ANN001
+    """Each picture's place on the shelf: its stored name to what the folder calls it. `digest(path)` tells twins."""
+    names = {}
+    for row in rows.media:
+        stored = Path(row.filename).name
+        #: A name the app did not make cannot be asked for again on the way in, so it stays the file's.
+        own = vault_export.file_name(row.original_name or stored, os.path.splitext(stored)[1]) if _MINTED.fullmatch(stored) else stored
+        member, _new = shelf.place(MEDIA, own, lambda path=_where(MEDIA) / stored: digest(path))
+        names[row.filename] = member[len(MEDIA):]
+    return names
 
 
 def kept(session, spaces: dict, gone: set[int], leave_private: bool) -> Kept:  # noqa: ANN001
@@ -140,22 +160,24 @@ def kept(session, spaces: dict, gone: set[int], leave_private: bool) -> Kept:  #
     return Kept(*out, held_back=sum(map(len, rows)) - sum(map(len, out)))
 
 
-def take_note_files(session, entry: database.Entry, text: str, archive: zipfile.ZipFile, taken: set[str]) -> str:  # noqa: ANN001
-    """The note's pictures and attached files into the zip, and its words pointed at them (L-general-4798).
+def take_note_files(session, entry: database.Entry, text: str, archive: zipfile.ZipFile, taken: set[str], base: str) -> str:  # noqa: ANN001
+    """The note's pictures and attached files into the zip, and its words pointed at them from
+    `base`, the note's own path (L-general-4798).
     A file that does not open (a private one, the vault locked) is left, and its address with it."""
-    data = deps.get_config().data_dir
+    data, up = deps.get_config().data_dir, "../" * base.count("/")
     for name in set(manager_text.MEDIA_NAME_RE.findall(text)):
         member = f"media/{name}"
         if member in taken or copy_plain(archive, data / "media" / name, member):
             taken.add(member)
-    text = pointed(text, "note/", {m.removeprefix("media/") for m in taken if m.startswith("media/")})
+    held = (m.removeprefix("media/") for m in taken if m.startswith("media/"))
+    text = pointed(text, base, {name: name for name in held})
     links = []
     for row in session.scalars(select(database.Attachment).where(database.Attachment.entry_id == entry.id).order_by(database.Attachment.id)):
         #: A private note's file keeps its stored name: the real one says what it is about.
         shown = row.stored_name if entry.is_private else re.sub(r"[^\w.-]+", "-", row.filename).strip("-.") or row.stored_name
         member = f"attachments/{row.id}-{shown}"
         if copy_plain(archive, deps.get_config().uploads_dir / row.stored_name, member):
-            links.append(f"- [{shown}](../{member})")
+            links.append(f"- [{shown}]({up}{member})")
     return f"{text}\nFiles:\n" + "\n".join(links) + "\n" if links else text
 
 
@@ -182,11 +204,15 @@ def copy_plain(archive: zipfile.ZipFile, path: Path, member: str) -> bool:
     return True
 
 
-def _files_out(archive: zipfile.ZipFile, folder: str, records: list[dict], missing: list[str]) -> int:
+def _files_out(archive: zipfile.ZipFile, folder: str, records: list[dict], missing: list[str], names: dict[str, str]) -> int:
+    """`names`: what the folder calls a file, when not by its stored name. Twins share one, and the first one's record
+    holds the others under `also`."""
+    together: dict[str, list[dict]] = {}
     for record in records:
-        member = f"{folder}{record['filename']}"
-        archive.writestr(f"{member}.json", json.dumps(record, ensure_ascii=False, indent=1))
-        if not copy_plain(archive, _where(folder) / Path(record["filename"]).name, member):
+        together.setdefault(f"{folder}{names.get(record['filename'], record['filename'])}", []).append(record)
+    for member, (first, *twins) in together.items():
+        archive.writestr(f"{member}.json", json.dumps({**first, "also": twins} if twins else first, ensure_ascii=False, indent=1))
+        if not copy_plain(archive, _where(folder) / Path(first["filename"]).name, member):
             missing.append(member)
     return len(records)
 
@@ -198,7 +224,7 @@ def partners(session, model, column: str) -> dict:  # noqa: ANN001
     return out
 
 
-def export(session, archive: zipfile.ZipFile, spaces: dict, rows: Kept, missing: list[str]) -> dict:  # noqa: ANN001
+def export(session, archive: zipfile.ZipFile, spaces: dict, rows: Kept, missing: list[str], media_names: dict[str, str]) -> dict:  # noqa: ANN001, PLR0913
     """Write them into `archive`; the manifest's counts. A file that is not there is named in `missing`."""
     names = _category_names(session)
     media = [{"id": r.id, **_row(r, _LEFT), "category": names.get(r.category_id), "space": spaces.get(r.workspace_id)}
@@ -209,8 +235,8 @@ def export(session, archive: zipfile.ZipFile, spaces: dict, rows: Kept, missing:
     links = [{"id": r.id, **_row(r, _LEFT), "space": spaces.get(r.workspace_id), "notes": notes.get(r.id, []),
               "documents": documents.get(r.id, [])} for r in rows.bookmarks]
     archive.writestr(BOOKMARKS, json.dumps(links, ensure_ascii=False, indent=1))
-    return {"pictures": _files_out(archive, MEDIA, media, missing),
-            "recordings": _files_out(archive, RECORDINGS, takes, missing), "bookmarks": len(links)}
+    return {"pictures": _files_out(archive, MEDIA, media, missing, media_names),
+            "recordings": _files_out(archive, RECORDINGS, takes, missing, {}), "bookmarks": len(links)}
 
 
 def left_out(session, rows: Kept) -> dict:  # noqa: ANN001
@@ -241,8 +267,30 @@ def _suffixes(folder: str) -> set[str]:
     return set(picture_kinds.MEDIA) if folder == MEDIA else set(_SOUND)
 
 
+def _lands_as(record: dict, member: str) -> str | None:
+    """The stored name a record asks for, when it is one the app makes and of the file's own kind."""
+    asked = record.get("filename")
+    fits = isinstance(asked, str) and _MINTED.fullmatch(asked) and os.path.splitext(asked)[1] == os.path.splitext(member)[1].lower()
+    return asked if fits else None
+
+
+def _stored(rel: str, name: str, files: dict, skipped: list[str]) -> list[dict]:
+    """One member's record, and its twins'."""
+    sidecar = files.get(f"{rel}.json")
+    record = (_json(sidecar) if sidecar else None) or {}
+    stored = _lands_as(record, name) or (name if STORED_NAME.fullmatch(name) else None)
+    if stored is None or os.path.splitext(name)[1].lower() not in _suffixes(f"{os.path.dirname(rel)}/"):
+        skipped.append(f"{rel}: not a kind of file the Library keeps")
+        return []
+    also = record.get("also") if isinstance(record.get("also"), list) else []
+    twins = [twin for twin in also if isinstance(twin, dict) and _lands_as(twin, name)]
+    landing = [{**record, "filename": stored}, *twins]
+    return [{**row, "member": name, "data": files[rel]} for row in landing]
+
+
 def _records_in(folder: str, files: dict, skipped: list[str]) -> list[dict]:
-    """One record per file, by the member's own name: a sidecar cannot choose where a file lands."""
+    """One record per stored file: a sidecar cannot choose where a file lands. It lands under the member's own name,
+    or under the app's kind of name its record says it had."""
     out = []
     for rel in sorted(rel for rel in files if rel.startswith(folder)):
         name = rel[len(folder):]
@@ -250,11 +298,7 @@ def _records_in(folder: str, files: dict, skipped: list[str]) -> list[dict]:
             if rel[: -len(".json")] not in files:
                 skipped.append(f"{rel[:-len('.json')]}: missing from the folder")
             continue
-        if not STORED_NAME.fullmatch(name) or os.path.splitext(name)[1].lower() not in _suffixes(folder):
-            skipped.append(f"{rel}: not a kind of file the Library keeps")
-            continue
-        sidecar = files.get(f"{rel}.json")
-        out.append({**((_json(sidecar) if sidecar else None) or {}), "filename": name, "data": files[rel]})
+        out.extend(_stored(rel, name, files, skipped))
     return out
 
 
@@ -318,6 +362,7 @@ class Landing:
             _land(path, record["data"], sealed)
             row.size_bytes = len(record["data"])
             self.files += 1
+            taken.add(record["filename"])
             yield row, record
 
     def _put_back(self, model, path: Path, record: dict) -> None:  # noqa: ANN001

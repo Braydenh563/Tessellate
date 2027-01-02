@@ -59,7 +59,10 @@ def test_a_name_with_a_known_extension_sets_the_type():
 
 
 def test_a_date_from_another_year_says_so():
-    assert 'getFullYear() ? undefined : "numeric"' in _between(_js("sheets-selects.js"), "function relativeTime(", "\n}\n")
+    #: The year is `clockOptions.day`'s to add, as for every other date; what it says for 200 days across the years is run
+    #: in test_formatters_kept_1227.
+    assert 'clockOptions.day(then, { day: "numeric", month: "short" })' in _between(_js("sheets-selects.js"), "function relativeTime(", "\n}\n")
+    assert "when.getFullYear() !== new Date().getFullYear()" in _between(_js("prefs.js"), "clockOptions.day = ", "\n};\n")
 
 
 def test_ctrl_p_and_clipping():
@@ -76,9 +79,8 @@ def test_a_link_to_a_heading_reaches_the_note(session):
     assert manager_wiki.find_by_wiki_name(session, "C# notes").id == sharp.id
     assert manager_wiki.find_by_wiki_name(session, "Nothing#Water") is None
     assert "wikiLinks.showHeading(target)" in _js("notes-list-late.js")
-    #: Set beside `const wikiLinks`, never in a file that loads before it (a load-time ReferenceError).
-    reminders = _js("shell-reminders.js")
-    assert reminders.index("const wikiLinks = {") < reminders.index("wikiLinks.showHeading = ")
+    #: With its one caller, which loads after `wikiLinks` (boot), never in a file that loads before it.
+    assert "wikiLinks.showHeading = " in _js("notes-list-late.js")
     assert "wikiLinks.showHeading = " not in _js("notes-list.js")
 
 

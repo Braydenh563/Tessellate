@@ -260,25 +260,28 @@ const noteClampFit = new ResizeObserver((seen) => {
     return room > 0 && target.scrollHeight * (target.wholeWords / Math.max(1, shown)) <= room * 1.25;
   }
 
+  //: "Show more" takes a line of its own, so it is not offered to hide one: a list of four under its title lost the
+  //: fourth behind a button taller than it (a tester). Not in a one-line row, nor for a cut preview.
+  function nothingWorthHiding(target) {
+    const over = target.scrollHeight - target.clientHeight;
+    //: A tenth over is a tick box's taller line, not a hidden one.
+    if (over <= Math.max(2, target.clientHeight * 0.1)) return true;
+    if (target.wholeWords) return false;
+    const line = parseFloat(getComputedStyle(target).lineHeight);
+    return over <= line + 2 && target.clientHeight > 2 * line;
+  }
+
   //: Every read first, then the writes: an unclip between two cards' reads made each next read a forced layout.
   const fits = [];
   for (const { target } of seen) {
     if (!target.isConnected) noteClampFit.unobserve(target);
-    else if (target.clientHeight && target.classList.contains("entry-clamped") && target.scrollHeight <= target.clientHeight + 2) fits.push([target, target.wholeWords ? noteWholeMayFit(target) : null]);
+    else if (target.clientHeight && target.classList.contains("entry-clamped") && nothingWorthHiding(target))
+      fits.push([target, target.wholeWords ? noteWholeMayFit(target) : null]);
   }
   //: A trimmed preview that fits says nothing about the whole note (L-chat-710): the whole is read and measured
   //: when it may fit, and a really long note keeps its toggle without a read.
   for (const [target, whole] of fits) whole === null ? target.unclip() : whole ? target.fillWhole() : noteClampFit.unobserve(target);
 });
-
-//: Measure a card again after its text or its fold changed: a ResizeObserver only speaks on a change of size.
-function noteClampRefit(content) {
-  noteClampFit.unobserve(content);
-  noteClampFit.observe(content);
-}
-
-
-
 
 //: The page size each of those lists is asked for, matching the server's own
 //: default (routes_documents.DOCUMENTS_PAGE_SIZE and routes_files

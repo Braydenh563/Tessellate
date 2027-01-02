@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import errno
 import sqlite3
+import sys
 import threading
 
 import pytest
@@ -102,29 +103,37 @@ def test_the_launcher_prints_the_sentence_and_no_traceback(notebook, monkeypatch
 
     monkeypatch.setenv("TESSELLATE_DATA_DIR", str(notebook))
     monkeypatch.setattr(start_check, "_probe", _refusing(errno.EROFS))
+    boxed = []
+    monkeypatch.setattr(launcher, "message_box", boxed.append)  # on Windows the real one waits for a press
     with pytest.raises(SystemExit) as stopped:
         launcher._run_server_holding_lock()
     assert stopped.value.code == 1
     assert "cannot write to its folder" in capsys.readouterr().err
+    assert all("cannot write to its folder" in words for words in boxed) and len(boxed) == (sys.platform == "win32")
     assert not (notebook / "instance.lock").exists()
 
 
-def test_a_notebook_from_a_newer_version_is_said_and_left_alone(tmp_path):
-    """Going back to an older version after an update: the tables it does not know stop it."""
+def _from_the_future(folder, *changes: str) -> None:
     from tessellate.core import deps
 
     deps.reset_app_state()
-    deps.init_app_state(data_dir=tmp_path)
+    deps.init_app_state(data_dir=folder)
     deps.reset_app_state()
-    path = tmp_path / "tessellate.db"
-    with sqlite3.connect(path) as db:
+    with sqlite3.connect(folder / "tessellate.db") as db:
         db.execute("CREATE TABLE IF NOT EXISTS alembic_version (version_num TEXT)")
         db.execute("DELETE FROM alembic_version")
         db.execute("INSERT INTO alembic_version VALUES ('from-the-future')")
-        db.execute("DROP VIEW search_rows")
-        db.execute("DROP TABLE search_docs")
-        db.execute("CREATE TABLE search_docs (another_shape TEXT)")
+        for change in changes:
+            db.execute(change)
     db.close()
+
+
+def test_a_notebook_from_a_newer_version_is_said_and_left_alone(tmp_path):
+    """Going back to an older version after an update: a table it does not know stops it. (The notes' own table: a
+    search index in another shape stopped it once, and is made again from the notes now, the test below.)"""
+    from tessellate.core import deps
+
+    _from_the_future(tmp_path, "ALTER TABLE entries RENAME TO entries_next", "CREATE VIEW entries AS SELECT * FROM entries_next")
     try:
         with pytest.raises(start_check.CannotOpenError, match="newer Tessellate"):
             deps.init_app_state(data_dir=tmp_path)
@@ -132,4 +141,17 @@ def test_a_notebook_from_a_newer_version_is_said_and_left_alone(tmp_path):
     finally:
         deps.reset_app_state()
         startup_status.set_phase("Starting…")
-    assert path.exists() and not list(tmp_path.glob("*damaged*"))
+
+
+def test_a_newer_versions_search_index_is_made_again_and_the_notebook_opens(tmp_path):
+    from tessellate.core import deps
+
+    _from_the_future(tmp_path, "DROP VIEW search_rows", "DROP TABLE search_docs", "CREATE TABLE search_docs (another_shape TEXT)")
+    try:
+        deps.init_app_state(data_dir=tmp_path)
+        with sqlite3.connect(tmp_path / "tessellate.db") as db:
+            assert "ref_id" in {row[1] for row in db.execute("PRAGMA table_info(search_docs)")}
+        db.close()
+    finally:
+        deps.reset_app_state()
+        startup_status.set_phase("Starting…")

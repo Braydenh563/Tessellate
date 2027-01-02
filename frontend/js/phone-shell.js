@@ -48,7 +48,7 @@ function emblemHsl(colour) {
 //: **The mark wears the page's accent.** Within 12 degrees of indigo (both
 //: Quiet defaults, Classic's) it keeps favicon.svg's colours exactly; other
 //: accents turn every colour by the hue difference, and a grey accent
-//: (saturation under a half) greys them as far.
+//: (saturation under a half) greys them as far. The flat looks' own: theme-boot.js `LOOK.emblem`.
 function emblemPalette(accentHex) {
   const [baseHue] = emblemHsl("#4664f0");
   const [hue, sat] = emblemHsl(accentHex);
@@ -88,7 +88,7 @@ function emblemArt(size, { arrive = false, still = false, head = false, brand = 
     : getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() ||
       prefs.get("accent-custom", null) ||
       "#4664f0";
-  const colours = emblemPalette(accentHex);
+  const colours = (!brand && LOOK.emblem?.(accentHex)) || emblemPalette(accentHex);
   const art = $("emblem-template").content.firstElementChild.cloneNode(true);
   const [shadow, top] = art.querySelectorAll(".emblem-shadow polygon, .emblem-lift polygon");
   for (const name of ["fill", "stroke"]) shadow.setAttribute(name, colours.shadow);
@@ -347,14 +347,14 @@ for (const button of document.querySelectorAll("#tab-bar button")) {
     }
     //: The tab you are on, pressed again, goes to the top of its page (INBOX 1314).
     const again = button.classList.contains("active") && matchMedia(PHONE_TABS).matches;
-    //: Notes paints first, then draws a list gone stale behind another tab (INBOX 1516, 650 ms at 4x).
-    if (button.dataset.tab === "notes" && ($("entry-list").dataset.stale || window.notesSidebarOwed)) {
+    //: Notes paints first; a list gone stale is drawn in the next task (INBOX 1516).
+    if (button.dataset.tab === "notes" && $("entry-list").dataset.stale) {
       $("entry-list").dataset.stale = "";
       //: Owed again at the draw: `renderEntries` draws the sidebar's rows and carets only for a stale list (owner 2026-12-05).
-      afterFrames(() => {
+      afterFrames(() => setTimeout(() => {
         $("entry-list").dataset.stale = "1";
         renderEntries();
-      });
+      }));
     }
     switchTab(button.dataset.tab);
     if (again) tabPageScroller(button.dataset.tab)?.scrollTo({ top: 0, behavior: reducedMotionWanted() ? "auto" : "smooth" });
@@ -418,7 +418,9 @@ function tabPageScroller(tab) {
           best = area;
           target = el;
         }
-        if (depth < 4) walk(el, depth + 1);
+        //: Not into a closed fold: the browser skips what is in it, and one read lays all of that out (the new
+        //: reminder's 203 elements, 55 ms at 4x in the task after the press; L-general-6358).
+        if (depth < 4 && el.open !== false) walk(el, depth + 1);
       }
     };
     walk(page, 1);
@@ -568,7 +570,7 @@ function initHeaderHeightToken() {
   //: height is the same bar within a pixel writes nothing.
   let written = 0;
   //: Read with every resize job's reads, written with their writes (prefs.js `observeSize`, L-ui-modernisation-396).
-  const read = () => [Math.round(bar.getBoundingClientRect().height), parseFloat(getComputedStyle(root).fontSize) || 16];
+  const read = () => [Math.round(bar.getBoundingClientRect().height), prefs.rootPx()];
   const write = ([h, em]) => {
     // Zero while the bar is display:none (the lock screen) would collapse
     // every sticky sidebar to the full window height and hand the sheet a
@@ -655,18 +657,12 @@ const PHONE_TABS = "(max-width: 599.98px)";
 
 //: The phone's own row gestures and note page (phone-gestures.js, lazy): fetched in the phone band only, so a
 //: desktop never pays for them. Its listeners check the band again when they fire, as they always did.
-{
-  const phoneBand = window.matchMedia(PHONE_TABS);
-  if (phoneBand.matches) ensureModule("phoneGestures");
-  phoneBand.addEventListener("change", (event) => event.matches && ensureModule("phoneGestures"));
-}
+dockAt(PHONE_TABS, (on) => on && ensureModule("phoneGestures"));
+//: A load that failed is forgotten (app.js), so the next press asks again; a load that worked answers from memory.
+addEventListener("pointerdown", () => matchMedia(PHONE_TABS).matches && ensureModule("phoneGestures"), { capture: true, passive: true });
 
 //: The Settings jump list (phone-settings-jump.js, lazy): the select is shown below 820 px (07-whiteboard-misc.css), so a wider window never fetches it.
-{
-  const jumpBand = window.matchMedia("(max-width: 819.98px)");
-  if (jumpBand.matches) ensureModule("phoneSettingsJump");
-  jumpBand.addEventListener("change", (event) => event.matches && ensureModule("phoneSettingsJump"));
-}
+dockAt("(max-width: 819.98px)", (on) => on && ensureModule("phoneSettingsJump"));
 
 function dockTabBar(toBottom) {
   const bar = $("tab-bar");
@@ -699,13 +695,15 @@ function dockTabBar(toBottom) {
   syncTabOverflowFade();
 }
 
-function initBottomTabBar() {
-  const query = window.matchMedia(PHONE_TABS);
-  dockTabBar(query.matches);
-  query.addEventListener("change", (event) => dockTabBar(event.matches));
+/** Calls `dock(on)` now, and again each time the window crosses `media`. */
+function dockAt(media, dock) {
+  const query = window.matchMedia(media);
+  dock(query.matches);
+  query.addEventListener("change", (event) => dock(event.matches));
+  return query;
 }
 
-initBottomTabBar();
+dockAt(PHONE_TABS, dockTabBar);
 
 // --- the phone top bar: one menu where the desktop has four squares ----------
 // UI_MODERNISATION_PLAN Phase 11 item 1. At 320 the bar held six 44px squares
@@ -734,6 +732,7 @@ const PHONE_STATUS_ROWS = [
   { id: "status-nav-history", label: "ph:clock-counter-clockwise Recent places" },
   { id: "status-redo", label: "ph:arrow-clockwise Redo" },
   { id: "status-task", label: "ph:gear Background tasks" },
+  //: In the header from 360 up.
   { id: "status-find", label: "ph:magnifying-glass Find" },
   //: INBOX 896: the bar's button opens a sheet itself when it has no box.
   { id: "status-lan", label: "ph:wifi-high Other devices" },
@@ -794,7 +793,8 @@ function initPhoneHeaderMore() {
         row.hidden =
           !source ||
           source.classList.contains("hidden") ||
-          source.classList.contains("status-slot-off");
+          source.classList.contains("status-slot-off") ||
+          source.offsetParent?.closest("#top-bar");
         if (spec.live && source?.dataset.menuLabel) setLabel(row, source.dataset.menuLabel);
         const unavailable = Boolean(source?.disabled);
         row.classList.toggle("menu-item-unavailable", unavailable);
@@ -823,11 +823,10 @@ function watchStatusBarIdle() {
 
 watchStatusBarIdle();
 
-// The three status-bar controls that move into the phone header, and back
-// above 600. Moved, never copied: a marker holds each one's place in the bar,
+// The status-bar controls that move into the phone header, and back above 600. Moved, never copied: a marker holds each one's place in the bar,
 // as `floatPrimaryActions` does for the floating +. Back and Undo sit after
 // the space switcher, where a phone keeps its back chevron (the HIG's
-// navigation-bar order); the AI dot sits before the bell, since both say
+// navigation-bar order), with Find after them (one press, DESIGN.md rule 9); the AI dot sits before the bell, since both say
 // what the app is doing rather than go anywhere.
 const PHONE_STATUS = `${PHONE_TABS}, ${PHONE_SIDE.media}`;
 
@@ -843,8 +842,9 @@ function dockPhoneStatus(phone) {
     switcher.after(nav);
   }
   const moves = [
-    { el: $("status-back"), into: nav, first: false },
-    { el: $("status-undo"), into: nav, first: false },
+    { el: $("status-back"), into: nav },
+    { el: $("status-undo"), into: nav },
+    { el: $("status-find"), into: nav },
     { el: $("ai-status")?.closest(".ai-status-wrap"), into: bellCluster, first: true },
   ];
   for (const { el, into, first } of moves) {
@@ -867,13 +867,7 @@ function dockPhoneStatus(phone) {
   if (!phone) nav?.remove();
 }
 
-function initPhoneStatus() {
-  const query = window.matchMedia(PHONE_STATUS);
-  dockPhoneStatus(query.matches);
-  query.addEventListener("change", (event) => dockPhoneStatus(event.matches));
-}
-
-initPhoneStatus();
+dockAt(PHONE_STATUS, dockPhoneStatus);
 
 // --- the phone's sidebar opener: a button in the head, not a rail ------------
 // UI_MODERNISATION_PLAN Phase 11 item 2 ("the list as full-width rows") and
@@ -1030,17 +1024,13 @@ function ocrPhonePage(phone) {
   close.title = phone ? "Back (Escape)" : "Close (Esc)";
 }
 
-function initOcrPhonePage() {
-  // Only while it is open: a band crossed with the reader shut has nothing to
-  // move, and stamping a variant on a hidden dialog leaves state behind that
-  // the next open would have to undo.
-  window.matchMedia(PHONE_TABS).addEventListener("change", (event) => {
-    const overlay = $("ocr-workspace");
-    if (overlay && !overlay.classList.contains("hidden")) ocrPhonePage(event.matches);
-  });
-}
-
-initOcrPhonePage();
+// Only while it is open: a band crossed with the reader shut has nothing to
+// move, and stamping a variant on a hidden dialog leaves state behind that
+// the next open would have to undo.
+window.matchMedia(PHONE_TABS).addEventListener("change", (event) => {
+  const overlay = $("ocr-workspace");
+  if (overlay && !overlay.classList.contains("hidden")) ocrPhonePage(event.matches);
+});
 
 //: The dialogs a phone shows as bottom sheets (UI_MODERNISATION 13c, OPEN row
 //: 567): each fits two thirds of a 390 window (97 to 294 px measured), so a
@@ -1068,8 +1058,7 @@ function phoneSheetDialogs(phone = window.matchMedia(PHONE_TABS).matches) {
   }
 }
 
-phoneSheetDialogs(window.matchMedia(PHONE_TABS).matches);
-window.matchMedia(PHONE_TABS).addEventListener("change", (event) => phoneSheetDialogs(event.matches));
+dockAt(PHONE_TABS, phoneSheetDialogs);
 
 // **The row under the box is one row that fits** (INBOX 392). Measured at 390
 // with every tool in it: 767px of controls in a 312px strip that scrolled
@@ -1124,13 +1113,7 @@ function dockChatTools(phone) {
 
 //: A window 520px high or less (a laptop at 200% zoom, a phone on its side) takes the phone's short bar too, beside the
 //: box instead of under it: the thread had 134 of 450px.
-function initPhoneChatRow() {
-  const query = window.matchMedia(`${PHONE_TABS}, (max-height: 520px)`);
-  dockChatTools(query.matches);
-  query.addEventListener("change", (event) => dockChatTools(event.matches));
-}
-
-onSurface("chat", initPhoneChatRow);
+onSurface("chat", () => dockAt(`${PHONE_TABS}, (max-height: 520px)`, dockChatTools));
 
 function sheetOverOpener(overlay, returnFocus) {
   //: **Above whatever it was opened from.** A sheet is a `.modal-overlay`
@@ -1216,6 +1199,7 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
   const title = document.createElement("h2");
   title.className = "sheet-title dialog-head-title";
   title.textContent = label;
+  overlay.closeSheet = () => close();
   const closeButton = document.createElement("button");
   closeButton.type = "button";
   closeButton.className = "icon-only ghost small dialog-head-btn sheet-close";
@@ -1236,11 +1220,13 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
   }
 
   let settled = false;
+  let inner = [];
   const close = () => {
     if (settled) return;
     settled = true;
     document.removeEventListener("keydown", onKey, true);
     wide.removeEventListener("change", applyModeless);
+    inner.forEach((e) => e.setAttribute("role", "dialog"));
     onClose?.();
     returnFocus?.focus?.();
     //: **The way out** (OPEN.md, after the menus got theirs): a sheet used to
@@ -1273,8 +1259,10 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
     //: **One Escape, one sheet.** A sheet can open over a sheet (a ⋯ action
     //: sheet over the note page, INBOX 392), and every sheet's listener is
     //: on the document, so one Escape closed both. Only the topmost answers.
-    const sheets = document.querySelectorAll(".sheet-overlay:not(.sheet-leaving)");
-    if ((sheets.length && sheets[sheets.length - 1] !== overlay) || [...document.querySelectorAll(".confirm-overlay, .icon-picker")].some((o) => overlay.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
+    //: Not a hidden one (moved to the body's end by `liftOpenedDialogs`, it swallowed every Escape), nor one minimised
+    //: to its pill, which closed on the page's Escape and left the pill behind.
+    const sheets = document.querySelectorAll(".sheet-overlay:not(.sheet-leaving, .hidden, [data-panel-min])");
+    if (sheets[sheets.length - 1] !== overlay || [...document.querySelectorAll(".confirm-overlay, .icon-picker")].some((o) => overlay.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
     //: A dialog over this sheet (Connect to… over the Blocks list) takes the Escape too.
     //: A ⋯ menu open over the sheet takes its own Escape (an entity page's).
     //: Not the menu this sheet *is* (`openKebabSheet` moves a ⋯ menu in,
@@ -1298,6 +1286,8 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
 
   closeButton.addEventListener("click", close);
   build(card, close);
+  //: A panel moved in gives up its own dialog role: the sheet is the dialog (L-chat-881).
+  (inner = card.querySelectorAll('[role="dialog"]')).forEach((e) => e.removeAttribute("role"));
 
   overlay.appendChild(card);
   //: A stray press on the scrim does not throw away work the sheet holds (`hasWork`); Escape and the X still close it.
@@ -1334,7 +1324,8 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
       const touchOnly = window.matchMedia("(hover: none), (pointer: coarse)").matches;
       const field = touchOnly
         ? [...card.querySelectorAll("input:not([type=hidden], [type=range], [type=checkbox], [type=radio]), textarea")].find(
-            (el) => el.offsetParent !== null
+            //: One further down than the first screen is not where the sheet starts: a contact opened scrolled past its name.
+            (el) => el.offsetParent !== null && el.getBoundingClientRect().top < innerHeight
           )
         : card.querySelector("input:not([type=hidden]), select, textarea");
       //: The first of these that actually takes focus: a field inside a closed
@@ -1635,9 +1626,7 @@ function floatPrimaryActions(floating) {
 }
 
 function initPrimaryFab() {
-  const query = window.matchMedia(PHONE_FAB);
-  floatPrimaryActions(query.matches);
-  query.addEventListener("change", (event) => floatPrimaryActions(event.matches));
+  const query = dockAt(PHONE_FAB, floatPrimaryActions);
   for (const name of ["notes", "notesTasks", "notesPromises", "library", "reminders", "timeline", "graph"]) onSurface(name, () => floatPrimaryActions(query.matches));
 }
 

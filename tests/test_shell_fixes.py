@@ -5,6 +5,7 @@ keep the wiring from being removed.
 """
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -12,7 +13,7 @@ from pathlib import Path
 import pytest
 
 from tests._app_js import app_js_text, frontend_text
-from tests import _js_scope
+from tests._js_run import function, run
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -44,9 +45,11 @@ def _node(script: str) -> str:
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    #: The plural helper the shipped code calls (prefs.js, loaded before everything).
-    prefs = (ROOT / "frontend" / "js" / "prefs.js").read_text(encoding="utf-8")
-    helper = prefs[prefs.index("function nounCount(") :].split("\n}\n", 1)[0] + "\n}\n"
+    #: The plural helpers the shipped code calls: prefs.js is loaded before everything, status-late.js with the import.
+    helper = ""
+    for file, name in (("prefs.js", "nounCount"), ("status-late.js", "notesAndBoards")):
+        source = (ROOT / "frontend" / "js" / file).read_text(encoding="utf-8")
+        helper += source[source.index(f"function {name}(") :].split("\n}\n", 1)[0] + "\n}\n"
     done = subprocess.run([node, "-e", helper + script], capture_output=True, text=True, timeout=30)
     assert done.returncode == 0, done.stderr
     return done.stdout.strip()
@@ -64,7 +67,7 @@ def _extract(path: str, *heads: str) -> str:
 def test_timeline_count_line_pluralises_and_marks_a_page():
     body = _extract("timeline.js", "function timelineUnitText(", "function timelineKindsText(", "function timelineCountLine(")
     script = (
-        "let timelineNextCursor = null;\nconst timelineRenders = { total: null };\n"
+        "let timelineNextCursor = null;\nconst timelineRenders = { total: null };\nconst timelineQuery = { words: () => '' };\n"
         + body
         + """
 const out = [];
@@ -89,8 +92,10 @@ console.log(JSON.stringify(out));
         "100+ items · 4 months",
         "1+ items · 1 year",
         # The months of a part say nothing of the range's, and growing they moved the search (L-general-4809).
-        "100 of 1200 items",
-        "2 of 100 items (1200 in the range)",
+        # And the range's own count, not how much of it is read: "100 of 1200" read as a filter left on (blind test, 2026-12-27).
+        # A thousand and more is written with its comma, as the Library writes it (2026-12-27).
+        "1,200 items",
+        "2 of 100 items (1,200 in the range)",
         "3 items · 2 days",
     ]
 
@@ -132,13 +137,13 @@ def test_an_import_that_made_nothing_still_says_what_happened():
 
 def test_palette_is_a_combobox_with_a_live_count():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    start = html.index('<input id="palette-input"')
-    field = html[start : html.index(">", html.index("aria-autocomplete", start))]
-    for attr in ('role="combobox"', 'aria-expanded="true"', 'aria-haspopup="listbox"', 'aria-controls="palette-list"'):
+    start = html.index('<input type="search" id="finder-input"')
+    field = html[start : html.index(">", html.index("spellcheck", start))]
+    for attr in ('data-suggest-pane="finder-results"', 'aria-label="Find anything"'):
         assert attr in field
-    assert 'id="palette-count" class="visually-hidden" role="status" aria-live="polite"' in html
-    js = _js_scope.unwrapped((ROOT / "frontend" / "js" / "app-palette.js").read_text(encoding="utf-8"))
-    assert 'aria-activedescendant' in js and "if (count.textContent !== said)" in js
+    assert re.search(r'id="finder-summary"[^>]*role="status"|role="status"[^>]*id="finder-summary"', html)
+    js = (ROOT / "frontend" / "js" / "find-box.js").read_text(encoding="utf-8")
+    assert "aria-activedescendant" in js and "if (summary.textContent !== line)" in js
 
 
 def test_onboarding_dialog_is_named_by_its_slide_heading():
@@ -158,10 +163,24 @@ def test_unlock_focuses_the_open_tab_and_the_more_button_names_its_sheet():
 
 
 def test_completing_a_reminder_gives_an_undo_toast():
-    """L-general-659: the checkbox's complete says so with Undo, like snooze and delete."""
-    js = (ROOT / "frontend" / "js" / "shell-reminders.js").read_text(encoding="utf-8")
-    edit = (ROOT / "frontend" / "js" / "reminder-edit.js").read_text(encoding="utf-8")
-    assert "L-general-659" in js and 'voiceLine("done", "Reminder done")' in edit
+    """L-general-659: the checkbox's complete says so with Undo, like snooze and delete. The box is ticked here and Undo pressed."""
+    source = "\n".join([function("reminder-edit.js", "reminderPutUndoably"), function("reminder-edit.js", "loadReminders.ticked"),
+                        function("status.js", "offerUndo")])
+    seen = run(source, """
+    const puts = [], toasts = [];
+    const apiJson = async (url, init) => puts.push([url, JSON.parse(init.body)]);
+    const loadReminders = async () => {};
+    const pushUndo = (label, undo, redo) => ({ label, undo, redo }), settleUndoFromToast = () => {};
+    const toast = (text) => toasts.push([text]), toastAction = (text, label, press) => toasts.push([text, label, press]);
+    const voiceLine = (kind, words) => words, atlasOn = () => {};
+    """, """
+    await loadReminders.ticked({ id: 4, done: false, recurring: "none" }, { checked: true });
+    const said = toasts.map(([text, label]) => [text, label]);
+    await toasts[0][2]();
+    return [said, puts];
+    """)
+    assert seen[0] == [["Reminder done", "Undo"]]
+    assert seen[1] == [["/reminders/4", {"done": True}], ["/reminders/4", {"done": False, "restore": True}]]
 
 
 def test_the_calendar_add_sheet_returns_focus_to_its_day_cell():

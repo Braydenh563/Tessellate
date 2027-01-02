@@ -97,7 +97,7 @@ function renderImageAttachments() {
           // dropping the array entry alone leaks the bytes while the tab is open.
           if (image.objectUrl) URL.revokeObjectURL(image.objectUrl);
           renderImageAttachments();
-          announce(`Removed image. ${attachedImages.length} image(s) attached.`);
+          announce(`Removed image. ${nounCount(attachedImages.length, "image")} attached.`);
           // A staged image was never uploaded (see `attachImageFiles`), so
           // there is nothing to tell the server. One already on the server (a
           // regenerate re-using an earlier message) is left alone: the sent
@@ -113,9 +113,9 @@ async function attachImageFiles(files) {
   // selected shouldn't abort the whole batch because one was too big or the
   // wrong type: the same "drop what's wrong, keep what's fine" the note
   // picker already does with unresolved wiki-links.
-  const room = 4 - attachedImages.length;
+  const room = attachImageFiles.most - attachedImages.length;
   const over = Array.from(files).slice(Math.max(0, room)).map((file) => `“${file.name}”`);
-  if (over.length) toast(`One message takes 4 pictures. Left out: ${over.join(", ")}.`, "info");
+  if (over.length) toast(`One message takes ${attachImageFiles.most} pictures. Left out: ${over.join(", ")}.`, "info");
   for (const file of Array.from(files).slice(0, Math.max(0, room))) {
     // **Staged, not uploaded.** REDESIGN.md R7.2, asked for directly: "files
     // should only be staged and not permanently saved while uploaded to a
@@ -142,6 +142,8 @@ async function attachImageFiles(files) {
   }
   renderImageAttachments();
 }
+//: `ChatRequest.image_ids` takes the same number.
+attachImageFiles.most = 4;
 
 // --- one attach button, two destinations ---------------------------------------
 //
@@ -203,15 +205,6 @@ let attachedFiles = [];
 //: already a large fraction of a small local model's context.
 const MAX_CHAT_FILES = 4;
 
-function attachLibraryFile(id, name) {
-  if (attachedFiles.some((f) => f.id === id)) return true;
-  if (attachedFiles.length >= MAX_CHAT_FILES) return false;
-  attachedFiles.push({ id, name: name || "File" });
-  renderFileAttachments();
-  announce(`Attached “${name || "file"}”. ${attachedFiles.length} file(s) attached.`);
-  return true;
-}
-
 function renderFileAttachments() {
   const box = $("chat-file-attachments");
   if (!box) return;
@@ -225,7 +218,7 @@ function renderFileAttachments() {
         onRemove: () => {
           attachedFiles = attachedFiles.filter((f) => f.id !== file.id);
           renderFileAttachments();
-          announce(`Removed attachment. ${attachedFiles.length} file(s) attached.`);
+          announce(`Removed attachment. ${nounCount(attachedFiles.length, "file")} attached.`);
         },
       }),
     );
@@ -242,24 +235,6 @@ function renderFileAttachments() {
 //: request carries `board_ids` separately (routes_chat.py) so the server can
 //: send the map's *outline* instead.
 let attachedBoards = [];
-
-//: At most four boards, matching `MAX_CHAT_DOCUMENTS`/`MAX_CHAT_FILES` and the server's own
-//: `max_length=4`. An outline is capped at 3,000 characters server-side, so
-//: four maps is ~12k, the same ceiling one attached file already has.
-//: A goal, a reminder, a bookmark, a recording or a contact (`kind`) is held here too, its id "goal:3" as the server
-//: takes it (`thing_refs`, split from the maps in `streamChatEvents.heldBody`).
-function attachBoardToChat(id, name, kind = "map") {
-  if (!id) return false;
-  if (attachedBoards.some((b) => b.id === id)) {
-    renderBoardAttachments();
-    return true;
-  }
-  if (attachedBoards.length >= 4) return false;
-  attachedBoards.push({ id, kind, name: name || (kind === "map" ? "Mind map" : thingKind(kind).one) });
-  renderBoardAttachments();
-  announce(`Attached “${name || thingKind(kind).one}”.`);
-  return true;
-}
 
 function renderBoardAttachments() {
   const box = $("chat-board-attachments");
@@ -280,33 +255,6 @@ function renderBoardAttachments() {
   }
 }
 
-//: **Stage one document on the message being written.**
-//:
-//: The composer has staged documents as removable chips since files could be
-//: dropped into chat, but the only way in was that import path, so every
-//: *other* surface that wanted to ask the AI about a document had to paste its
-//: text into the box instead. Reported about the Documents tab's own button:
-//: "the 'check with ai' button in the documents should attach a link to the
-//: document or an excerpt from the document to read but in a little attached
-//: badge that can be removed so the document text isnt just pasted below."
-//:
-//: Returns false rather than throwing when it cannot: no id (an unsaved
-//: document), or the four-attachment ceiling already reached. The caller
-//: decides what to do about it, `docAiReview` falls back to pasting, because
-//: silently asking a question about nothing is the worse failure.
-function attachDocumentToChat(id, name, kind) {
-  if (!id) return false;
-  if (attachedDocuments.some((d) => d.id === id)) {
-    renderDocumentAttachments();
-    return true; // already staged: the badge the caller wanted is on screen
-  }
-  if (attachedDocuments.length >= MAX_CHAT_DOCUMENTS) return false;
-  attachedDocuments.push({ id, name: name || "Document", kind });
-  renderDocumentAttachments();
-  announce(`Attached “${name || "document"}”. ${attachedDocuments.length} document(s) attached.`);
-  return true;
-}
-
 function renderDocumentAttachments() {
   heldFilesKeep("chat", [...attachedImages, ...attachedDocuments]);
   const box = $("chat-doc-attachments");
@@ -320,7 +268,7 @@ function renderDocumentAttachments() {
         //: A staged file was never sent to the server (`importChatDocuments`), so dropping it here leaves nothing behind.
         attachedDocuments = attachedDocuments.filter((d) => d !== document_);
         renderDocumentAttachments();
-        announce(`Removed attachment. ${attachedDocuments.length} document(s) attached.`);
+        announce(`Removed attachment. ${nounCount(attachedDocuments.length, "document")} attached.`);
       },
     };
     box.appendChild(
@@ -414,9 +362,8 @@ function flattenNoteMarkdown(md) {
   const words = previewBlocks(stripFrontmatter(md)).replace(/^\s{0,3}(?:#{1,6}\s+|>\s?|[-*+]\s+|\d+[.)]\s+)/gm, "");
   //: A picture or a file shown in place (`![[file]]`) says its name only when the note has no words: a titled note read "Fern Fern" and "Fern x.jpg" (2026-12-21).
   const unpictured = words.replace(/!\[(?:\[[^\]]{0,300}\]\]|[^\]]{0,300}\]\([^)]{0,500}\)?)/g, "");
-  return (/\S/.test(unpictured) ? unpictured : wikiLinks.unpictured(words))
+  return (/\S/.test(unpictured) ? wikiLinks.said(unpictured) : wikiLinks.unpictured(words))
     .replace(/!?\[([^\]|]{0,300})[^\]]{0,300}\]\([^)]{0,500}\)?/g, "$1")
-    .replace(/!(?=\[\[)/g, "")
     .replace(wikiLinks.shown, "$1")
     .replace(/\s+/g, " ")
     .trim();
@@ -429,6 +376,14 @@ function flattenNoteMarkdown(md) {
 //: than matching pairs.
 function plainText(md) {
   return stripMarkdownPreview(flattenNoteMarkdown(md)).replace(/\s+/g, " ").trim();
+}
+
+//: Where the server's place in a text falls in this page's string. Python counts an emoji as one character and
+//: JavaScript as two, so a place taken as it came ended a highlight inside the emoji and both halves were drawn as
+//: "�" (the owner, 2026-12-26). A place past the end is given back past it: the text has changed since.
+function textPlace(text, place) {
+  const held = [...text].slice(0, place);
+  return held.join("").length + place - held.length;
 }
 
 //: A toggle that is on says so to a screen reader as well as to the eye: the
@@ -449,7 +404,7 @@ function setActiveChoice(button, on) {
 //: hand-rolled `.split("\n")[0]` on a note's content everywhere else.
 function noteNamePlain(content, limit = 0) {
   const line = stripFrontmatter(String(content ?? "")).split("\n").map((l) => l.trim()).find(Boolean) || "";
-  const name = notePreviewText(flattenNoteMarkdown(line.replace(/^(?:>\s*|[-*+]\s+\[[ xX]\]\s+)+/, ""))).replace(/^[#>\s]+/, "").trim();
+  const name = notePreviewText(flattenNoteMarkdown(line.replace(/^(?:>\s*|(?:[-*+]|\d+[.)])\s+\[[ xX]\]\s+)+/, ""))).replace(/^[#>\s]+/, "").trim();
   return limit ? clipText(name, limit) : name;
 }
 
@@ -466,7 +421,7 @@ function renderAttachments() {
           attachedNoteIds = attachedNoteIds.filter((id) => id !== entry.id);
           renderAttachments();
           renderNotePickerList();
-          announce(`Removed attachment. ${attachedNoteIds.length} note(s) attached.`);
+          announce(`Removed attachment. ${nounCount(attachedNoteIds.length, "note")} attached.`);
         },
       }),
     );
@@ -479,37 +434,9 @@ function renderAttachments() {
 //: something new; the rest is what the notebook holds.
 let notePickerSource = "notes";
 
-//: "In Weekly review", or "In Weekly review and 2 more": where a file or a
-//: picture is used, which places it better than a generated filename does.
-function notePickerUsedIn(row) {
-  const used = Array.isArray(row.used_by) ? row.used_by : [];
-  const first = used[0]?.label;
-  if (!first) return "";
-  return used.length > 1 ? `In ${first} and ${used.length - 1} more` : `In ${first}`;
-}
-
 //: One line of facts, the parts that exist joined by a middle dot.
 function notePickerFacts(...parts) {
   return parts.filter(Boolean).join(" · ");
-}
-
-//: The empty state recipe (`.empty-state`): one sentence and, where there is
-//: one, the one thing to do about it.
-function notePickerEmpty(list, text, action) {
-  const li = document.createElement("li");
-  li.className = "empty-state note-picker-empty";
-  const line = document.createElement("p");
-  line.textContent = text;
-  li.appendChild(line);
-  if (action) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "ghost small";
-    setLabel(button, action.label);
-    button.addEventListener("click", action.run);
-    li.appendChild(button);
-  }
-  list.appendChild(li);
 }
 
 //: The phone sheet's own close while the panel is in one (`openNotePicker`, chat-picker.js), else null.
@@ -593,6 +520,15 @@ function chatTidyTyped(text) {
 //: while that answer streams.
 async function sendChatMessage(preset, opts = {}) {
   const input = $("chat-input");
+  //: /copy and /save act on this chat: nothing is sent.
+  const copyVerb = /^\/(copy|save)$/i.exec((preset ?? input.value).trim())?.[1].toLowerCase();
+  if (copyVerb) {
+    if (preset == null) {
+      input.value = "";
+      input.dispatchEvent(new Event("input"));
+    }
+    return chatCopyDoor(copyVerb);
+  }
   if (chatQueue.busy()) {
     chatQueue.take(chatTidyTyped((preset ?? input.value).trim()));
     if (preset == null) {
@@ -731,7 +667,7 @@ function newChatConversation() {
   // the common path (a chat that already had messages).
   clearChatEmptyState();
   $("chat-messages").replaceChildren();
-  $("chat-title").textContent = "New chat";
+  $("chat-title").textContent = "Chat"; // the page's name until the chat has its own (the list's row says New chat)
   renderChatUsage(0);
   //: A fresh pane has no turn to measure, so the meter goes away rather than
   //: keeping the last conversation's number over an empty one.
@@ -763,34 +699,8 @@ function chatDeleteUndo(gone, after = () => {}) {
 
 //: **Every chat write is on the undo bar** (CHAT_PLAN 8 row 5): the helpers
 //: are chat-undo.js, fetched on the first write, out of the boot scripts.
-async function promptTitle(message, initial) {
-  const asked = promptDialog(message, initial);
-  //: A blank title cannot be saved (the field is required, so Save says
-  //: so in place), which makes "" mean one thing: Esc or Cancel, and that
-  //: changes nothing, so nothing is said (AI19; it toasted "Title kept.").
-  const field = document.querySelector(".prompt-card input");
-  field.maxLength = 120;
-  field.required = true;
-  return (await asked)?.trim() || null;
-}
-
 function chatWriteRecord(name, ...args) {
   lazyScript("/js/chat-undo.js").then(() => window[name](...args));
-}
-
-// Download the open conversation as clean Markdown (questions + answers).
-async function exportChatMarkdown() {
-  if (!chatConv.turns.length) {
-    toast("Nothing to export yet, ask something first.");
-    return;
-  }
-  const title = $("chat-title").textContent || "Chat";
-  let md = `# ${title}\n\n`;
-  for (const turn of chatConv.turns) {
-    md += `**You:** ${turn.question}\n\n${turn.answer}\n\n---\n\n`;
-  }
-  if (!(await ensureModule("pictureFrame"))) return toast("The picture writer could not be loaded.", true, { action: ["Try again", exportChatMarkdown] });
-  await saveFile(saveFile.picture.name(title, "md", "Chat"), new Blob([md], { type: "text/markdown" }));
 }
 
 //: Typing on Chat or Ask goes to the message box (type-focus.js): fetched when either page is first built.

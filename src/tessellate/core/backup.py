@@ -507,6 +507,20 @@ def check_at_boot(db_path: Path) -> dict:
         return dict(answer)
 
 
+#: What a start says once it has put the search index right, in one line.
+INDEX_MENDED = "The search index was damaged, so Tessellate made it again from your notes. Nothing was lost."
+
+
+def mend_at_boot(db_path: Path) -> bool:
+    """The search index put right when the start's check named it, and the answer kept for the page. True when it was."""
+    if check_at_boot(db_path)["index_ok"] or not filecheck.mend_file(db_path):
+        return False
+    logger.warning("%s", INDEX_MENDED)
+    with _boot_check_lock:
+        _boot_checks[str(Path(db_path).resolve())].update(index_ok=True, index_mended=INDEX_MENDED)
+    return True
+
+
 class DamagedNotebookError(RuntimeError):
     """The notebook file failed its check and the app could not open it."""
 
@@ -680,7 +694,9 @@ def _keep_current(db_path: Path, data_dir: Path, keep: int) -> Path | None:
         #: Into the file itself, so a kill after the caller drops the `-wal`
         #: and before its rename leaves every word in the notebook still live.
         with contextlib.closing(sqlite3.connect(db_path, timeout=5)) as live:
-            live.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            #: Held up by another connection it answers busy and raises nothing.
+            if live.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()[0]:
+                raise ValueError("The notebook was busy, so nothing was changed. Try again.")
         return safety
     except (sqlite3.DatabaseError, OSError):
         forget_boot_check(db_path)
@@ -718,8 +734,8 @@ def _refuse_unusable(tmp_path: Path, name: str) -> None:
     if not names:
         raise ValueError(
             "That backup is empty, so restoring it would replace your "
-            "notebook with nothing. It was most likely written when this "
-            "computer was out of disk space."
+            "notebook with nothing. A full disk, or an export from version 0.3, "
+            "can leave one like this. Choose another backup."
         )
 
 

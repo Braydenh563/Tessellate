@@ -189,7 +189,7 @@ FACTS: tuple[Advice, ...] = (
             r"|\bhow (?:big|large) (?:is|are) (?:my |the )?(?:notebook|notes|data(?: folder)?)\b"),
         "Settings, About, Health shows the data folder's size, and its Files on disk bar splits it into the "
         "notebook, attached files, pictures, backups and optional features. While the app is open, the built-in "
-        "search engine uses about 300 MB of memory.",
+        "search engine uses about {limit:engine_memory_mb} MB of memory.",
         ("health", "performance"),
         plain=True,
     ),

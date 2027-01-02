@@ -124,8 +124,21 @@ async function openRow(env, id) {
     if (open && !(await env.page.locator('.sheet-overlay[data-sheet="note"] .note-page-list > li').first().getAttribute('data-id').then((v) => v === String(id), () => false))) await closeNotePage(env);
     if (await env.page.$('.sheet-overlay[data-sheet="note"] .note-page-bar')) return;
     const li = await scrollSettled(env, id);
+    //: What the page saw of the tap, for the day it opens nothing (CI 2026-12-26, link flow at 390, not seen again in six
+    //: local runs): no event, a press on something else, or one of the list's own reasons to leave a tap alone.
+    await env.js(() => {
+      window.__dfTap = [];
+      const mark = (e) => window.__dfTap.push(`${e.type} on ${e.target.tagName}.${e.target.className}`);
+      for (const type of ['touchstart', 'touchcancel', 'click']) document.addEventListener(type, mark, { capture: true, once: true });
+    });
     await li.locator('.entry-content').first().tap({ position: { x: 20, y: 8 } });
-    await env.page.waitForSelector('.sheet-overlay[data-sheet="note"] .note-page-bar', { timeout: 4000 });
+    await env.page.waitForSelector('.sheet-overlay[data-sheet="note"] .note-page-bar', { timeout: 4000 }).catch(async (error) => {
+      const seen = await env.js((s) => ({
+        events: window.__dfTap, row: document.querySelector(s)?.className ?? 'gone', selecting: selectMode, selected: String(getSelection()).slice(0, 60),
+        known: allEntries.some((e) => document.querySelector(s)?.dataset.id === String(e.id)), sheets: [...document.querySelectorAll('.sheet-overlay')].map((o) => o.className),
+      }), rowSel(id));
+      throw new Error(`the tap on the row opened no note page: ${JSON.stringify(seen)} (${error.message.split('\n')[0]})`);
+    });
     return;
   }
   const li = await scrollSettled(env, id);
@@ -215,10 +228,16 @@ flows.note = async (env) => {
 
 flows.private = async (env) => {
   const made = await fixtureNote(env, `Private flow ${env.STAMP}${env.width}${env.theme} secret text`);
+  //: A backup that holds the note's readable text, so the offer to replace it always comes: in CI the day's own backup
+  //: sometimes landed here, and the offer then stood over the list with nobody to answer it (#427).
+  await env.js(() => apiJson('/backups', { method: 'POST' }));
   await showNotesList(env);
   env.at('Make private');
   await rowMenu(env, made.id, 'Make private', 'Manage'); // Manage holds who reads it since L-ui-modernisation-332
   await confirmYes(env);
+  const offer = env.page.locator('.confirm-overlay', { hasText: 'Replace older backups?' });
+  await offer.waitFor({ state: 'visible', timeout: 6000 });
+  await offer.locator('button', { hasText: 'Cancel' }).click(); // the seeded notebook keeps its backups
   await env.wait(800);
   let now = await env.js(async (id) => (await apiJson(`/entries/${id}`)).is_private, made.id);
   if (!now) throw new Error('note is not private after Make private');
@@ -664,7 +683,8 @@ async function openSettingsByGear(env) {
 //: tests/test_usage_ledger.py covers it.
 //: `#mcp-client-*` are the Make a link form's fields, read once when the link is made and cleared after:
 //: not a saved preference, so a reload resets them by design.
-const SETTINGS_SKIP = /pref-simple-mode|mcp-client-|password when the app opens|other devices on this network|newer version|Update automatically|newest changes|SearXNG|autonomous optimization/i;
+//: `design-toggle` reads the page again in the other design, so the switches after it are gone (L row: a flow of its own).
+const SETTINGS_SKIP = /pref-simple-mode|design-toggle|mcp-client-|password when the app opens|other devices on this network|newer version|Update automatically|newest changes|SearXNG|autonomous optimization/i;
 
 //: Every switch visible in the current section: its index, label and state.
 //: With `want` ({ label, nth }), the element of that switch instead, found in the
@@ -881,7 +901,8 @@ async function settingsBody(env, toggled) {
   for (const section of sections) {
     await goSettings(env, section);
     //: A fold's heading row holds its words, chevron and '?' (nothing sticking out of the summary).
-    const spill = await env.js(() => [...document.querySelectorAll('#settings-modal summary')].filter((s) => s.offsetParent).map((s) => {
+    //: A lone first section's head is clipped on purpose (`fold-echo`): not a row until a keyboard reaches it.
+    const spill = await env.js(() => [...document.querySelectorAll('#settings-modal summary')].filter((s) => s.offsetParent && !s.matches('details.fold-echo[open] > summary:not(:focus-visible)')).map((s) => {
       const sr = s.getBoundingClientRect();
       const worst = [...s.querySelectorAll('*')].filter((e) => e.offsetParent).reduce((m, e) => { const r = e.getBoundingClientRect(); return Math.max(m, r.bottom - sr.bottom, sr.top - r.top); }, 0);
       return { text: s.textContent.trim().replace(/\s+/g, ' ').slice(0, 40), spill: Math.round(worst) };
@@ -980,48 +1001,41 @@ async function settingsBody(env, toggled) {
 
 const activeTab = (env) => env.js(() => [...document.querySelectorAll('.tab-page')].filter((t) => !t.classList.contains('hidden')).map((t) => t.id.replace(/^tab-/, '')));
 
-async function openPaletteUi(env) {
+//: Ctrl+K and `openPalette` open the one Find box (cc2854a66): commands are rows in it, below what the notebook holds.
+async function openCommands(env) {
   if (!env.phone) await env.page.keyboard.press('Control+k');
-  //: A phone has no Ctrl+K and no status bar; its way in is the More sheet's "Commands" row,
-  //: so the flow opens it by its function there and covers the palette itself.
+  //: A phone's way in is the More sheet's row; the flow opens the box by its function there and covers the box itself.
   else await env.js(() => openPalette());
-  await env.page.waitForSelector('#palette-overlay:not(.hidden)', { timeout: 4000 });
+  await env.page.waitForSelector('#finder-overlay:not(.hidden)', { timeout: 4000 });
   await env.wait(500);
 }
 
 flows.palette = async (env) => {
+  const rows = () => env.js(() => [...document.querySelectorAll('#finder-overlay [role="option"]')].filter((e) => e.offsetParent).map((e) => e.textContent));
   env.at('open');
-  await openPaletteUi(env);
-  const rows = await env.js(() => document.querySelectorAll('#palette-list li').length);
-  if (rows < 4) throw new Error(`the palette lists ${rows} rows with nothing typed`);
-  if (!(await env.js(() => document.activeElement === document.getElementById('palette-input')))) throw new Error('the palette input is not focused on open');
-  await env.overflow('palette open');
-  env.at('find a note');
-  await env.page.keyboard.type('Alpha project');
-  await env.wait(900);
-  const found = await env.js(() => [...document.querySelectorAll('#palette-list li')].some((li) => /Alpha project/.test(li.textContent)));
-  if (!found) throw new Error('typing a note\'s title finds no row for it');
-  await env.overflow('palette with results');
+  await openCommands(env);
+  const first = await rows();
+  if (first.length < 4) throw new Error(`Find lists ${first.length} rows with nothing typed`);
+  if (!(await env.js(() => document.activeElement === document.getElementById('finder-input')))) throw new Error('the Find input is not focused on open');
+  await env.overflow('commands open');
   env.at('run a command');
-  await env.page.keyboard.press('Escape');
-  await env.wait(400);
-  if (await env.page.isVisible('#palette-overlay')) throw new Error('Escape did not close the palette');
-  await openPaletteUi(env);
   await env.page.keyboard.type('go to graph');
-  await env.wait(700);
+  await until(env, () => (/Go to Graph/.test(document.querySelector('#finder-overlay [role="option"]')?.textContent || '') ? true : null), null, 6000);
+  await env.overflow('commands with results');
   await env.page.keyboard.press('Enter');
   await env.wait(1200);
-  if (await env.page.isVisible('#palette-overlay')) throw new Error('the palette stayed open after running a command');
+  if (await env.page.isVisible('#finder-overlay')) throw new Error('Find stayed open after running a command');
   const tab = await activeTab(env);
   if (!tab.includes('graph')) throw new Error(`"Go to Graph" left the app on ${tab.join(',')}`);
-  //: The palette does not search what you keep (INBOX 666): a typed title offers
-  //: "Search everything for", and Enter there opens Find anything.
-  env.at('hand a typed title to Find anything');
-  await openPaletteUi(env);
+  env.at('a note leads a command');
+  await openCommands(env);
   await env.page.keyboard.type('Alpha project');
-  await env.wait(900);
-  const typedRows = await env.js(() => [...document.querySelectorAll('#palette-overlay [role="option"]')].map((e) => e.textContent));
-  if (!typedRows.some((t) => /Search everything for/.test(t))) throw new Error('the palette offers no way on to Find anything for a typed title');
+  const lead = await until(env, () => (/Alpha project/.test(document.querySelector('#finder-overlay [role="option"]')?.textContent || '') ? true : null), null, 8000);
+  if (!lead) throw new Error(`a note's title does not lead the rows: ${(await rows()).slice(0, 3).join(' | ')}`);
+  env.at('Escape');
+  await env.page.keyboard.press('Escape');
+  await env.wait(400);
+  if (await env.page.isVisible('#finder-overlay')) throw new Error('Escape did not close Find');
 };
 
 flows.tabs = async (env) => {
@@ -1185,9 +1199,12 @@ flows.views = async (env) => {
   }
 };
 
-//: Find anything: the notebook-wide search, by the way a person reaches it on this screen (a phone: the header's App menu, not the tab bar's More).
+//: Find anything: the notebook-wide search, by the way a person reaches it on this screen (a phone: its button in the header, or below 360
+//: the App menu's row, which the header's button takes away).
 async function openFind(env) {
-  if (env.phone) {
+  const inHeader = env.page.locator('#top-bar #status-find:visible');
+  if (env.phone && (await inHeader.count())) await inHeader.tap();
+  else if (env.phone) {
     // The sheet may still be animating out from the last use: wait until no menu rows
     // are showing, open it, and wait for the Find row itself (a real condition).
     const find = env.page.locator('[role="menuitem"]:visible', { hasText: /^Find/ }).first();
@@ -1226,7 +1243,8 @@ flows.find = async (env) => {
   await env.overflow('find open');
   env.at('search');
   await env.page.keyboard.type('Alpha project');
-  const row = await until(env, () => ([...document.querySelectorAll('#finder-results *')].find((e) => e.offsetParent && e.children.length === 0 && /Alpha project/.test(e.textContent)) ? true : null), null, 10000);
+  //: The title's own words, each marked where it matched, so no one element inside it holds them all.
+  const row = await until(env, () => ([...document.querySelectorAll('#finder-results .finder-row-title')].find((e) => e.offsetParent && /Alpha project/.test(e.textContent)) ? true : null), null, 10000);
   if (!row) throw new Error('searching for a note by its title shows no row for it');
   await env.overflow('find results');
   env.at('open a result');

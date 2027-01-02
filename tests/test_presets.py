@@ -154,10 +154,11 @@ def test_an_unset_sampling_option_is_omitted_not_nulled():
     assert "temperature" in presets.sampling_options(presets.resolve("quick"))
 
 
-def test_the_openai_dialect_has_no_thinking_toggle_to_send(openai_client):
-    """There is no standard spelling for it in the OpenAI shape, so nothing is
-    sent rather than something guessed at."""
-    assert openai_client.request_extras("quick") == {}
+def test_the_openai_dialect_asks_the_template_not_to_think(openai_client):
+    """Nothing was sent until a small model thought for minutes over "how are you" (L-chat-3656). llama.cpp, vLLM and
+    SGLang all read `chat_template_kwargs`; a server that refuses it is asked again without it
+    (`tests/test_chat_general_1997.py`)."""
+    assert openai_client.request_extras("quick") == {"chat_template_kwargs": {"enable_thinking": False}}
 
 
 # --- both dialects translate the same preset ---------------------------------

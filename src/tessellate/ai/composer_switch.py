@@ -36,7 +36,7 @@ TOOLS: tuple[Tool, ...] = (
     _t("agent", "Agent mode", r"\bagent(?: mode)?\b|\bits tools\b", "reveal:chat-agent-mode",
        "lets Atlas use its tools: search your notes, open a page, create, tag, link and organise", "the Agent switch beside the chat box"),
     _t("dictation", "Dictation", r"\bdictat\w*|\bvoice notes? add-?on\b", "reveal:notes-dictation",
-       "types what you say into the capture box", "Capture, with the Voice notes add-on installed"),
+       "types what you say into the capture box", "Capture, with the Voice notes package installed"),
     _t("ocr", "OCR workspace", r"\bocr\b|text from (?:a |the )?(?:picture|image|scan)|scanned", "reveal:page-reader",
        "reads the text out of a picture or PDF, page by page", "Library, OCR workspace"),
     _t("memory", "Memory", r"\bmemory\b|what it remembers", "settings:memory",
@@ -58,7 +58,7 @@ _BARE = re.compile(r"^(?:it|that|this|them)(?:\s+(?:on|up))?$|^on\s+(?:it|that|t
 
 PHRASES = {
     "lead": (
-        "I can not switch {name} on for you, but it is one control away.",
+        "I cannot switch {name} on for you, but it is one control away.",
         "{name} is off, and the switch is yours to flip: I do not change settings on my own.",
         "{name} is yours to turn on, so I will point you to it instead of doing it.",
     ),

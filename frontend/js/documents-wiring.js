@@ -41,7 +41,7 @@
     serif: 'Georgia, "Iowan Old Style", "Times New Roman", serif',
     mono: 'ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace',
     wide: 'Verdana, "DejaVu Sans", Geneva, sans-serif',
-    hand: '"Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive',
+    hand: '"Patrick Hand", "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive',
   });
 
   function mdRunParse(spec) {
@@ -50,7 +50,8 @@
       const [key, value] = pair.split("=");
       if (key === "size" && /^\d{1,3}$/.test(value) && value >= 8 && value <= 200) out.size = Number(value);
       else if (key === "font" && Object.prototype.hasOwnProperty.call(MD_RUN_FONTS, value)) out.font = value;
-      else if ((key === "ink" || key === "hl") && MD_COLOURS.includes(value)) out[key] = value;
+      //: A name, or six hex digits for a colour of the person's own: no `#`, which would read as a tag in the words.
+      else if ((key === "ink" || key === "hl") && (MD_COLOURS.includes(value) || /^[0-9a-f]{6}$/.test(value))) out[key] = value;
     }
     return out;
   }
@@ -69,11 +70,14 @@
     const attrs = mdRunParse(spec);
     const node = document.createElement(attrs.hl ? "mark" : "span");
     if (attrs.hl) node.classList.add("text-highlight", `text-highlight-${attrs.hl}`);
+    //: An own colour has no rule in the stylesheet: the tint is mixed here, the ink is the shade that reads in each theme.
+    if (attrs.hl && !MD_COLOURS.includes(attrs.hl)) node.style.backgroundColor = `color-mix(in srgb, #${attrs.hl} 28%, transparent)`;
     if (attrs.size) node.style.fontSize = `${attrs.size}px`;
     if (attrs.font) node.style.fontFamily = MD_RUN_FONTS[attrs.font];
     if (!attrs.ink) return [node, node];
     const host = attrs.hl ? node.appendChild(document.createElement("span")) : node;
     host.classList.add("text-ink", `text-ink-${attrs.ink}`);
+    if (!MD_COLOURS.includes(attrs.ink)) host.style.color = readableTone.both(`#${attrs.ink}`, 4.5);
     return [node, host];
   }
 
@@ -295,7 +299,7 @@
         ]
       : [];
     return [
-      ...(finds ? [docCmSearch(CM)] : []),
+      ...(finds ? [docCmSearch(CM), CM.view.EditorView.editorAttributes.of({ "data-note-finds": "" })] : []),
       host.noteReadOnlySlot.of(host.noteReadOnlyExtensions(host.readOnly)),
       //: The same whole-line copy and cut the document has (INBOX 652).
       CM.state.Prec.high(docLineClipboardExtension(CM)),
@@ -325,6 +329,7 @@
       //: task boxes) would silently draw nothing.
       docCmLanguageFor(CM, "md"),
       CM.view.highlightSpecialChars(),
+      window.DocsCmKit.lineDirections(CM),
       CM.commands.history(),
       //: The native caret unless several ranges or an unfocused selection (L342).
       ...docCmParts.drawSelectionWhenNeeded(CM, new CM.state.Compartment()),

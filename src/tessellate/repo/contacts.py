@@ -23,11 +23,12 @@ import re
 from collections.abc import Callable, Iterable
 from datetime import datetime
 
-from sqlalchemy import delete as sa_delete
+from sqlalchemy import delete as sa_delete, or_
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import (
+    ContactRelation,
     Contact,
     ContactInteraction,
     ContactNote,
@@ -40,7 +41,9 @@ from tessellate.core.database import (
 )
 from tessellate.core import backup_tidy, birthday as dates, database
 from tessellate.entry import people_names as said
-from tessellate.entry import private_space
+from tessellate.entry import meetings, name_sources, names_let_go, private_space, properties
+from tessellate.entry.manager_text import bare_line, join_blocks
+from tessellate.entry.name_matching import let_go_of_matches
 from tessellate.repo import Conflict, Invalid, NotFound, content, other_names
 from tessellate.repo.other_names import LOCKED
 
@@ -144,18 +147,59 @@ def _vault_open() -> bool:
 # ---- the entity a contact is the record of ------------------------------------------------------------------
 
 
+def _match(session: Session, contact: Contact, entity: Entity) -> None:
+    """The notes that say the contact's name become mentions of its person, model or none; never for a private one."""
+    if not contact.is_private and not _space_private(session, contact.workspace_id):
+        other_names.match_soon(session, entity)
+
+
+def _name_settled(session: Session, contact: Contact, name: str) -> None:
+    """A contact pointing at nobody has come to `name`, or gone from it."""
+    if contact.entity_id is None and not other_names.is_sealed(session, contact):
+        _settle(session, name)
+
+
+def _settle(session: Session, name: str) -> None:
+    """Who has the name is matched by it only while they alone do."""
+    session.flush()
+    entity = said.holder(session, name)
+    if entity is not None:
+        let_go_of_matches(session, entity, unsaid_only=True)
+        other_names.match_soon(session, entity)
+
+
+def _leave_own(session: Session, contact: Contact) -> None:
+    """The contact is to be the record of somebody else, or of nobody: the person it made goes if nothing else uses it."""
+    made = session.get(Entity, contact.made_entity_id) if contact.made_entity_id is not None else None
+    others = other_names.used_by_others(session, contact)
+    contact.entity_id, was = None, contact.entity_id
+    contact.made_entity_id = None
+    session.flush()
+    if made is None or made.id != was or others:  # somebody else's too: their mentions are not this contact's to take
+        return
+    if (heir := other_names.heir(session, contact)) is not None:
+        link_by_name(session, heir)
+        return
+    let_go_of_matches(session, made)
+    names_let_go.let_go(session, [made.id])
+
+
 def _link_to(session: Session, contact: Contact, entity_id: int) -> None:
     """Point the contact at the entity asked for."""
-    contact.made_entity_id = None
     entity = said.survivor(session, session.get(Entity, entity_id))
     if entity is None:
         raise NotFound("That name could not be found.")
     held = for_entity_ids(session, [entity.id])
     if held and held.get(entity.id) not in (None, contact.id):
         raise Conflict("That name already has a contact.")
+    if contact.entity_id == entity.id:
+        contact.made_entity_id = None
+    else:
+        _leave_own(session, contact)
     contact.entity_id = entity.id
     if entity.kind is None:
         entity.kind = "person"
+    _match(session, contact, entity)
 
 
 def _relink(session: Session, contact: Contact, entity_id: int | None) -> None:
@@ -163,8 +207,7 @@ def _relink(session: Session, contact: Contact, entity_id: int | None) -> None:
     if entity_id is not None:
         _link_to(session, contact, int(entity_id))
         return
-    contact.entity_id = None
-    contact.made_entity_id = None
+    _leave_own(session, contact)
 
 
 def link_by_name(session: Session, contact: Contact) -> None:
@@ -173,19 +216,36 @@ def link_by_name(session: Session, contact: Contact) -> None:
     entity = said.holder(session, contact.name)
     if entity is not None and entity.id not in for_entity_ids(session, [entity.id]):
         contact.entity_id = entity.id
+        _match(session, contact, entity)
         return
     if entity is None and not contact.is_private and not _space_private(session, contact.workspace_id):
-        made = Entity(name=contact.name, kind="person", model="local")
+        made = Entity(name=contact.name, kind="person", model="local", made_by=contact.id)
         session.add(made)
         session.flush()
         contact.entity_id = contact.made_entity_id = made.id
+        _match(session, contact, made)
+        return
+    _name_settled(session, contact, contact.name)
 
 
 def relink_own_entity(session: Session, contact: Contact) -> None:
-    """Readable again: the person sealing took back is linked (or made) once more."""
+    """Readable again: the person sealing took back is linked (or made) once more, and the notes are matched to them."""
+    if other_names.is_sealed(session, contact):
+        return
     if contact.entity_id is None and contact.made_entity_id is not None:
+        if other_names.take_back(session, contact):
+            _settle(session, contact.name)
+            return
         contact.made_entity_id = None
         link_by_name(session, contact)
+    elif contact.entity_id is not None:
+        entity = said.survivor(session, session.get(Entity, contact.entity_id))
+        if entity is not None:
+            if not entity.name:
+                other_names.name_again(session, contact, entity)
+            _match(session, contact, entity)
+    else:
+        _name_settled(session, contact, contact.name)
 
 
 private_space.RELINK_CONTACT = relink_own_entity
@@ -197,8 +257,10 @@ def for_entity_ids(session: Session, entity_ids: list[int]) -> dict[int, int]:
     if not entity_ids:
         return {}
     chain = other_names.merged_into(session, entity_ids)
-    rows = session.execute(select(Contact.entity_id, Contact.id).where(Contact.entity_id.in_(list(chain)))).all()
-    return {chain[entity_id]: contact_id for entity_id, contact_id in rows}
+    readable = select(Contact.entity_id, Contact.id).where(Contact.entity_id.in_(list(chain)))
+    if not _vault_open():  # a row with no name: whose it is shows nowhere, and it holds no person from another
+        readable = readable.where(Contact.is_private.is_(False))
+    return {chain[entity_id]: contact_id for entity_id, contact_id in session.execute(readable).all()}
 
 
 # ---- reads -----------------------------------------------------------------------------------------------------
@@ -217,6 +279,12 @@ def get(session: Session, contact_id: int) -> Contact:
     return contact
 
 
+def known_fields(session: Session, contact_id: int) -> list[dict]:
+    """The lines written about one contact ("Allergy", "Nuts"); none for a locked one."""
+    contact = session.get(Contact, contact_id)
+    return [] if contact is None or _sealed_unreadable(contact) else _json_list(contact.fields)
+
+
 def _sealed_unreadable(contact: Contact) -> bool:
     """A private contact while the key is not loaded: its name reads as the placeholder."""
     return bool(contact.is_private) and not _vault_open()
@@ -230,7 +298,7 @@ def row(contact: Contact, counts: dict | None = None, also_called: list[str] | N
         "id": contact.id,
         "name": contact.name,
         "also_called": also_called or [],
-        "entity_id": contact.entity_id,
+        "entity_id": None if _sealed_unreadable(contact) else contact.entity_id,
         "description": _line(contact.description, 160),
         "first_detail": details[0] if details else None,
         "interactions": count,
@@ -262,7 +330,7 @@ def everyone(session: Session) -> list[tuple[Contact, Entity | None]]:
     contacts = list(session.scalars(select(Contact)))
     #: Held while the chains are walked, so each is read from the session and not by a query of its own.
     entities = {e.id: e for e in session.scalars(select(Entity).where(Entity.id.in_(select(Contact.entity_id))))}
-    return [(c, said.survivor(session, entities.get(c.entity_id))) for c in contacts]
+    return [(c, None if _sealed_unreadable(c) else said.survivor(session, entities.get(c.entity_id))) for c in contacts]
 
 
 #: What people write between the digits of a phone number, on one line.
@@ -309,10 +377,41 @@ def _visible_notes(session: Session, ids: set[int]) -> dict[int, Entry]:
     return {entry.id: entry for entry in rows}
 
 
-def _title(entry: Entry) -> str:
+def visible_notes(session: Session, ids: set[int]) -> list[Entry]:
+    return sorted(_visible_notes(session, ids).values(), key=lambda e: e.created_at, reverse=True)
+
+
+def title_of(entry: Entry) -> str:
+    """The name every row of a contact's page gives a note."""
     from tessellate.ai.study import note_title  # the one name reader, outside the composer boundary
 
     return note_title(entry.content or "", size=80)
+
+
+#: As much of a note as three lines of the page hold (L-general-6554), and how much of it leads up to the name.
+PASSAGE_CHARS, PASSAGE_LEAD = 220, 80
+
+
+def _passage(entry: Entry, names: set[str]) -> str:
+    """The words around the first place the note names them; "" when its title already says all of it."""
+    #: Without the property block, and past the title line: the row's link already says it.
+    raw = properties.strip(entry.content or "").lstrip()
+    #: Only a window round the name is cleaned of marks: whole long notes, thirty of them, took 80ms.
+    #: The name as a word: "Al" is not found in "Also".
+    named = re.compile(rf"(?<!\w)(?:{'|'.join(map(re.escape, names)) or '(?!)'})(?!\w)", re.I)
+    hit = named.search(raw)
+    first = hit.start() if hit else 0
+    opens = max(0, first - 2 * PASSAGE_CHARS)
+    closes = first + 3 * PASSAGE_CHARS
+    #: A heading is the note's scaffolding, unless it is the line that names them.
+    words = join_blocks(raw[opens:closes], lambda line: "" if line.startswith("#") and not named.search(line) else bare_line(line))
+    if not opens:
+        words = words.removeprefix(title_of(entry)).lstrip(" .:·")
+    hit = named.search(words)
+    start = max(0, (hit.start() if hit else 0) - PASSAGE_LEAD)
+    cut = words[start : start + PASSAGE_CHARS]
+    more = closes < len(raw) or start + PASSAGE_CHARS < len(words)
+    return ("…" if start or opens else "") + cut.strip() + ("…" if more else "")
 
 
 def _interactions(session: Session, contact: Contact) -> list[dict]:
@@ -338,7 +437,7 @@ def _interactions(session: Session, contact: Contact) -> list[dict]:
             "id": item.id,
             "at": item.at.isoformat(),
             "text": item.text,
-            "notes": [{"id": n, "title": _title(notes[n])} for n in links.get(item.id, []) if n in notes],
+            "notes": [{"id": n, "title": title_of(notes[n])} for n in links.get(item.id, []) if n in notes],
         }
         for item in log
     ]
@@ -353,8 +452,24 @@ def note_ids_naming(session: Session, entity_id: int) -> list[int]:
 def _named_in(session: Session, contact: Contact, also: Iterable[int]) -> list[dict]:
     """The notes that name its person, newest first (the entity's mentions and `also`, visible notes only)."""
     ids = {*also, *(note_ids_naming(session, contact.entity_id) if contact.entity_id is not None else [])}
-    notes = sorted(_visible_notes(session, ids).values(), key=lambda e: e.created_at, reverse=True)
-    return [{"id": n.id, "title": _title(n), "at": n.created_at.isoformat() if n.created_at else None} for n in notes[:PAGE_NAMED_IN]]
+    notes = visible_notes(session, ids)
+    names = _names(session, contact)
+    return [
+        {"id": n.id, "title": title_of(n), "at": n.created_at.isoformat() if n.created_at else None, "held": held_at(n), "passage": _passage(n, names)}
+        for n in notes[:PAGE_NAMED_IN]
+    ]
+
+
+def held_at(entry: Entry) -> str:
+    """The day (and time, where it has one) a meeting's note is about, on the person's own clock, as ISO; "" for any
+    other note, whose day is when it was written."""
+    text = entry.content or ""
+    said_as = meetings.meeting_date(text).strip() if meetings.is_meeting(text) else ""
+    try:
+        when = datetime.fromisoformat(said_as)
+    except ValueError:
+        return ""
+    return said_as if len(said_as) <= 10 else when.replace(tzinfo=None).isoformat(timespec="minutes")
 
 
 def _names(session: Session, contact: Contact) -> set[str]:
@@ -383,12 +498,12 @@ def people_events(session: Session) -> list[tuple[Reminder, set[str]]]:
     return [(r, who) for r, who in named if r.entry_id is None or r.entry_id in shown]
 
 
-def _events(session: Session, contact: Contact) -> list[dict]:
+def events_with(session: Session, contact: Contact) -> list[Reminder]:
     """The events whose people include the contact's name (TIMELINE_PLAN, L-timeline-23), newest first."""
     if _sealed_unreadable(contact):
         return []
     names = _names(session, contact)
-    return [_event(r) for r, who in people_events(session) if who & names][:PAGE_EVENTS]
+    return [r for r, who in people_events(session) if who & names]
 
 
 def mentions(session: Session, found: list[tuple[Contact, Entity | None]]) -> dict[int, dict[int, datetime]]:
@@ -420,8 +535,8 @@ def page(session: Session, contact: Contact, also: Iterable[int] = ()) -> dict:
             "fields": [] if locked else _json_list(contact.fields),
             "birthday": "" if locked else dates.of(contact.birthday, _json_list(contact.fields)),
             "log": [] if locked else _interactions(session, contact),
-            "named_in": _named_in(session, contact, also),
-            "events": _events(session, contact),
+            "named_in": [] if locked else _named_in(session, contact, also),
+            "events": [_event(r) for r in events_with(session, contact)[:PAGE_EVENTS]],
             "entity_name": None,
             "offered_names": [],
             "created_at": contact.created_at.isoformat() if contact.created_at else None,
@@ -447,6 +562,12 @@ def _space_private_cached(contact: Contact) -> bool:
 
     session = object_session(contact)
     return bool(session) and _space_private(session, contact.workspace_id)
+
+
+def added_alone(session: Session, contact: Contact) -> bool:
+    """Whether no other contact here was added in that very moment, as two of one import can be on a coarse clock."""
+    twin = select(Contact.id).where(Contact.created_at == contact.created_at, Contact.id != contact.id)
+    return session.scalar(twin.limit(1)) is None
 
 
 def create(
@@ -519,17 +640,48 @@ def update(session: Session, contact: Contact, changes: dict) -> Contact:
 
 def keep_names(session: Session, contact: Contact, old: str) -> None:
     """After a rename the notes' person answers to both names (never written for a private contact)."""
+    if _rename_undone(session, contact, old):
+        return
+    #: One that pointed at nobody had a name somebody else has: that stays theirs alone.
+    theirs = contact.entity_id is None and said.holder(session, old) is not None
     if contact.entity_id is None:
+        _name_settled(session, contact, old)
         link_by_name(session, contact)
     entity = session.get(Entity, contact.entity_id) if contact.entity_id is not None else None
-    if entity is None:
-        return
+    if entity is not None:
+        _keep_both(session, contact, entity, old, theirs)
+        session.flush()
+
+
+def _keep_both(session: Session, contact: Contact, entity: Entity, old: str, theirs: bool) -> None:
+    renamed = {"contact": contact.id, "was": said.folded(old)}
+    if theirs and entity.made_by == contact.id:  # made for the new name: they go with it
+        name_sources.put(entity, contact.name, renamed)
     held = {entity.name.casefold(), *(str(a).casefold() for a in entity.aliases or [])}
     #: The new name stays another person's where the notes already gave it to one.
-    new = [name for name in (old, contact.name) if name.casefold() not in held and (name == old or said.holder(session, name) is None)]
+    new = [name for name in (old, contact.name) if name.casefold() not in held and ((name == old and not theirs) or said.holder(session, name) is None)]
     if new:
         entity.aliases = [*(entity.aliases or []), *new]
+        for name in new:
+            name_sources.put(entity, name, renamed if name == contact.name else {"contact": contact.id})
+        _match(session, contact, entity)
+
+
+def _rename_undone(session: Session, contact: Contact, old: str) -> bool:
+    """A contact has back the name it had before `old`: what only that rename brought goes again, matches and all."""
+    entity = said.survivor(session, session.get(Entity, contact.entity_id)) if contact.entity_id is not None else None
+    if entity is None or name_sources.of(entity, old) != {"contact": contact.id, "was": said.folded(contact.name)}:
+        return False
+    if any(said.folded(alias) == said.folded(old) for alias in entity.aliases or []):
+        other_names.drop(session, entity, old)
+        _match(session, contact, entity)
+    elif entity.aliases or said.folded(entity.name) != said.folded(old):
+        return False  # they have been given names of their own since
+    else:
+        _leave_own(session, contact)
+        link_by_name(session, contact)
     session.flush()
+    return True
 
 
 def set_private(session: Session, contact: Contact, private: bool) -> Contact:
@@ -554,8 +706,8 @@ def set_private(session: Session, contact: Contact, private: bool) -> Contact:
         else:
             unseal_row(item)
     if not private:
-        other_names.unseal(session, contact)
         relink_own_entity(session, contact)
+        other_names.unseal(session, contact)
     contact.updated_at = _now()
     session.flush()
     _log(session, "edited", contact, "private" if private else "ordinary")
@@ -570,6 +722,8 @@ def delete(session: Session, contact: Contact, unmade: bool = False) -> None:
     contact.deleted_at = _now()
     _log(session, "deleted", contact)
     session.flush()
+    other_names.hand_on(session, contact)
+    _name_settled(session, contact, contact.name)
 
 
 def restore(session: Session, contact: Contact) -> None:
@@ -581,6 +735,8 @@ def restore(session: Session, contact: Contact) -> None:
     contact.deleted_at = None
     _log(session, "restored", contact)
     session.flush()
+    relink_own_entity(session, contact)  # what went from its person while it was in the bin
+    other_names.unseal(session, contact)
 
 
 content.CONTACTS.own_restore = restore
@@ -599,15 +755,30 @@ def remove(session: Session, contact: Contact, action: str = "deleted", unmade: 
     if ids:
         session.execute(sa_delete(ContactNote).where(ContactNote.interaction_id.in_(ids)))
         session.execute(sa_delete(ContactInteraction).where(ContactInteraction.id.in_(ids)))
+    session.execute(sa_delete(ContactRelation).where(or_(ContactRelation.contact_id == contact.id, ContactRelation.other_id == contact.id)))
     _log(session, action, contact)
+    other_names.hand_on(session, contact)
     entity = session.get(Entity, contact.entity_id) if contact.entity_id is not None else None
+    if unmade and entity is not None and contact.made_entity_id == entity.id and not other_names.used_by_others(session, contact):
+        let_go_of_matches(session, entity)
+    name, plain = contact.name, not other_names.is_sealed(session, contact)
     session.delete(contact)
     session.flush()
-    #: Undone, the person it made and no note names goes too, so a contact made by mistake leaves nothing.
-    if unmade and entity is not None and entity.model == "local" and not note_ids_naming(session, entity.id) and not for_entity_ids(session, [entity.id]):
-        if len(other_names.merged_into(session, [entity.id])) == 1:
-            session.delete(entity)
-            session.flush()
+    if plain:
+        _settle(session, name)
+    if entity is not None and _nobodys(session, entity, unmade):
+        session.delete(entity)
+        session.flush()
+
+
+def _nobodys(session: Session, entity: Entity, unmade: bool) -> bool:
+    """Whether the person goes with the contact removed: a sealed one's, with no name in the row and nobody to give it
+    back. Undone, also one it made that no note names, so a contact made by mistake leaves nothing."""
+    if not entity.name:
+        return not other_names.contact_ids(session, entity)
+    if not unmade or entity.model != "local" or note_ids_naming(session, entity.id) or other_names.contact_ids(session, entity):
+        return False
+    return len(other_names.merged_into(session, [entity.id])) == 1
 
 
 def _clean_note_ids(session: Session, raw: object) -> list[int]:

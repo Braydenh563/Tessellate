@@ -723,6 +723,7 @@ function setNoteSource(on) {
     pane.parentNode.classList.toggle("is-reading", reading);
     if (reading) {
       renderMarkdown(pane, $("entry-content").value);
+      wikiLinks.layer?.(pane);
       ensureModule("readTasks").then((ok) => ok && renderMarkdown.tasks.box(pane));
     }
   }
@@ -850,13 +851,13 @@ function initGraphOptionFolds() {
     const key = `graph-fold-${fold.id}`;
     try {
       fold.open = prefs.get(key, null) === "1";
-    } catch (error) {
+    } catch {
       fold.open = false;
     }
     fold.addEventListener("toggle", () => {
       try {
         prefs.set(key, fold.open ? "1" : "0");
-      } catch (error) {
+      } catch {
         /* A browser with storage refused still folds, it just forgets. */
       }
     });
@@ -893,18 +894,7 @@ let graphSheetClose = null;
 //: fold below 1100 moves one of the pieces the sheet borrowed. Closing puts
 //: every one of them back where the width that is arriving expects it.
 window.matchMedia(PHONE_TABS).addEventListener("change", () => graphSheetClose?.());
-// A popover closes the three ways every popover in this app closes: its own
-// button, a click outside it, and Escape. It gained the last two when it
-// stopped being a strip in the column and became the gear's menu (INBOX 21):
-// a panel anchored to a button that only that button can dismiss is the one
-// shape a menu never has.
-document.addEventListener("click", (event) => {
-  const panel = document.getElementById("graph-options");
-  if (!panel || panel.classList.contains("hidden")) return;
-  if (panel.contains(event.target) || $("graph-options-toggle").contains(event.target)) return;
-  if (!event.target.isConnected) return;
-  setGraphOptionsOpen(false);
-});
+// Escape closes the graph's options panel; the click outside it is graph.js's.
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
   const panel = document.getElementById("graph-options");
@@ -1026,6 +1016,11 @@ onSurface("notes", () => {
   //: Tidy (INBOX 691, tidy.js): fetched once the boot is done, so its count is on the dock.
   $("notes-tidy").addEventListener("click", () => openTidySheet());
 });
+//: Its count as last read, until it is read again: written into a page already up it pushed the dock's row 29px along.
+onSurface("notes", () => {
+  const said = prefs.get("tidyCount", null);
+  if (said) Object.assign($("notes-tidy-count"), { hidden: false, textContent: said });
+});
 setTimeout(() => ensureModule("tidy"), 4e3);
 onSurface("notes", () => {
   $("notes-filter-menu").addEventListener("toggle", (event) => {
@@ -1035,7 +1030,7 @@ onSurface("notes", () => {
     $("notes-more-menu")?.removeAttribute("open");
     openTagsSheet();
   });
-  for (const [id, how] of [["notes-download-listed", "md"], ["notes-print-listed", "print"]]) {
+  for (const [id, how] of [["notes-download-listed", "md"], ["notes-print-listed", "print"], ["notes-web-listed", "web"]]) {
     $(id).addEventListener("click", () => {
       $("notes-more-menu")?.removeAttribute("open");
       ensureModule("skills").then(() => downloadBlob.rows(how, libraryVisibleRows()));
@@ -1135,7 +1130,7 @@ function renderPlanToggle() {
   button.setAttribute("aria-pressed", planModeOn);
   button.classList.toggle("active", planModeOn);
   button.title = planModeOn
-    ? "Plan mode is on: click to turn off"
+    ? "Plan mode is on: press to turn off"
     : `Plan mode: ${aiNameNow()} shows the steps first`;
 }
 
@@ -1163,34 +1158,6 @@ onSurface("chat", () => {
   renderPlanToggle();
 });
 
-//: `openFirst` is the button's own click: with web on and the panel shut it opens the
-//: panel rather than turning web off. The palette and slash row pass nothing and always toggle.
-async function toggleWebSearch({ openFirst = false } = {}) {
-  if (openFirst && prefsCache?.web_search_enabled && $("web-panel").classList.contains("hidden")) {
-    toggleWebPanel(true);
-    return;
-  }
-  const next = !(prefsCache && prefsCache.web_search_enabled);
-  //: The Web button is the one online switch in the dock, so its first turn-on asks once (AI5).
-  if (next && openFirst && prefs.get("web-search-asked", null) !== "1") {
-    const asked = await confirmDialog("Turn on web search?\n\nOnly your search words leave this computer, never your notes. You can turn it off in Settings, Web search.", { confirmLabel: "Turn on", danger: false, checkbox: { label: "Don't ask again" } });
-    if (!asked.ok) return;
-    if (asked.checked) prefs.set("web-search-asked", "1");
-  }
-  prefsCache = await apiJson("/preferences", {
-    method: "PUT",
-    body: JSON.stringify({ web_search_enabled: next }),
-  }).catch(() => prefsCache);
-  renderWebSearchToggle();
-  $("pref-web-search").checked = next; // keep the Settings checkbox in sync
-  if (next) {
-    toggleWebPanel(true); // turning it on reveals the search panel
-    toast("Web search on: Atlas can search, and you can browse here.");
-  } else {
-    toggleWebPanel(false);
-    toast("Web search off.");
-  }
-}
 //: On with the panel shut, a click opens the panel rather than turning web off (the owner,
 //: 2026-10-26: it took off-then-on to see it). A click with the panel open turns web off.
 onSurface("chat", () => {

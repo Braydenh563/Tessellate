@@ -11,12 +11,22 @@
 //: the notes are in now, since a note moved out of the space on screen is
 //: one this window's own space filter no longer sees.
 (() => {
+  //: A locked private space answers 423: the password is asked for there, and the move goes on.
+  async function opened(send) {
+    try {
+      return await send();
+    } catch (error) {
+      if (error.status !== 423 || !(await privateSpaces("unlock"))) throw error;
+      return send();
+    }
+  }
+
   function batchSpaceRequest(spaceId, ids, from, keepPrivate = true) {
-    return api(`/spaces/${encodeURIComponent(spaceId)}/move-notes`, {
+    return opened(() => apiJson(`/spaces/${encodeURIComponent(spaceId)}/move-notes`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Auth-Token": authToken(), "X-Workspace-ID": from },
+      headers: { "X-Workspace-ID": from },
       body: JSON.stringify({ ids, keep_private: keepPrivate }),
-    }).then((r) => r.json());
+    }));
   }
 
   function pickSpaceDialog(title) {
@@ -105,7 +115,7 @@
       await refreshEntries(ids);
     };
     const action = pushUndo(`Moved ${batchNoun(ids)} to ${space.name}`, back, again);
-    toastAction(`Moved ${moved.moved} to ${space.name}.`, "Undo", async () => {
+    toastAction(`Moved ${moved.moved} to ${space.name}.${hides(space)}`, "Undo", async () => {
       settleUndoFromToast(action);
       await back();
     });
@@ -114,19 +124,19 @@
 
   //: **Anything but a note into another space** (L-general-4617), one or a selection of one kind (`moving_things.KINDS`).
   //: The answer names everything that went, a document's pages and pictures too, so Undo sends each back where it was.
-  const THING_WORDS = { document: "document", media: "file", attachment: "file", recording: "recording", bookmark: "link", reminder: "reminder", contact: "contact", chat: "chat" };
+  const THING_WORDS = { document: "document", media: "file", attachment: "file", recording: "recording", bookmark: "link", reminder: "reminder", contact: "contact", chat: "chat", goal: "goal" };
   async function moveThingsToSpace(kind, ids, after) {
     const noun = THING_WORDS[kind];
     const space = await askSpace(ids.length === 1 ? `this ${noun}` : nounCount(ids.length, noun));
     if (!space) return null;
-    const send = (to, what, which, from, keep = true) => apiJson(`/spaces/${encodeURIComponent(to)}/move`, {
+    const send = (to, what, which, from, keep = true) => opened(() => apiJson(`/spaces/${encodeURIComponent(to)}/move`, {
       method: "POST",
       headers: { "X-Workspace-ID": from },
       body: JSON.stringify({ kind: what, ids: which, keep_private: keep }),
-    });
+    }));
     const fromPrivate = spacesCache.find((s) => s.id === activeSpaceId())?.is_private && !space.is_private;
-    //: Only a document and a contact can be private outside a private space.
-    const asks = fromPrivate && (kind === "document" || kind === "contact");
+    //: Only a document, a contact and a goal can be private outside a private space.
+    const asks = fromPrivate && ["document", "contact", "goal"].includes(kind);
     const keep = asks ? await privateSpaces("askKeep", ids.length === 1 ? `this ${noun}` : `these ${noun}s`) : true;
     if (keep === null) return null;
     let moved;
@@ -137,7 +147,7 @@
       return null;
     }
     if (!moved.moved) {
-      toast(moved.held ? `${moved.held === 1 ? "It goes" : "They go"} with the note or document that has ${moved.held === 1 ? "it" : "them"}. Move that instead.` : `Already in ${space.name}.`, "info");
+      toast(moved.held ? `${moved.held === 1 ? "It goes" : "They go"} with the note, document or goal that has ${moved.held === 1 ? "it" : "them"}. Move that instead.` : `Already in ${space.name}.`, "info");
       return moved;
     }
     const each = async (one) => {
@@ -147,13 +157,17 @@
     const back = () => each(async (what, rows) => {
       const groups = new Map();
       for (const [id, from] of Object.entries(rows)) groups.set(from, [...(groups.get(from) || []), Number(id)]);
-      for (const [from, group] of groups) await send(from, what, group, space.id);
+      for (const [from, group] of groups) {
+        //: "" is no space, which only a goal can be in: there is no space to move it into.
+        if (from) await send(from, what, group, space.id);
+        else for (const id of group) await apiJson(`/goals/${id}`, { method: "PATCH", headers: { "X-Workspace-ID": space.id }, body: JSON.stringify({ space: "" }) });
+      }
     });
     const again = () => each((what, rows) => send(space.id, what, Object.keys(rows).map(Number), SPACE_ALL, keep));
     await after?.();
     const words = `Moved ${nounCount(moved.moved, noun)} to ${space.name}`;
     const action = pushUndo(words, back, again);
-    toastAction(`${words}.`, "Undo", async () => {
+    toastAction(`${words}.${hides(space)}`, "Undo", async () => {
       settleUndoFromToast(action);
       await back();
     });
@@ -291,5 +305,47 @@
       error.textContent = err.message;
     }
   }
-  Object.assign(window, { batchMoveToSpace, moveNotesToSpace, moveThingsToSpace, rmSpace });
+
+  //: Said at the move, where it is news: what goes into a private space goes from sight with it.
+  const hides = (space) => (space.is_private ? " Hidden whenever it is locked." : "");
+
+  //: Every space's list and the Notes sub-tab last shown (its goals and tasks carry the spaces' own).
+  const allSpacesAgain = () => activeSpaceId() === SPACE_ALL && Promise.all([loadEntries(), showLazyNotesSection.again()]);
+
+  //: Flip a space in or out of the everything-view. A view filter, not a
+  //: privacy boundary: the space stays completely usable when selected.
+  async function toggleSpaceHidden(id, hidden) {
+    try {
+      await apiJson(`/spaces/${id}`, {
+        method: "PUT",
+        body: JSON.stringify({ hidden_from_all: hidden }),
+      });
+      pushRequestUndo(
+        hidden ? "Hid a space from All spaces" : "Showed a space in All spaces",
+        `/spaces/${id}`,
+        "PUT",
+        { hidden_from_all: !hidden },
+        { hidden_from_all: hidden },
+        async () => {
+          await loadSpaces();
+          renderSpaceMenu();
+          await allSpacesAgain();
+        }
+      );
+      await loadSpaces();
+      renderSpaceMenu();
+      toast(
+        hidden
+          ? "Hidden from All spaces. It still opens normally when you pick it."
+          : "Showing in All spaces again."
+      );
+      // The everything-view's contents just changed under whatever is on
+      // screen, so it has to be re-read rather than left stale.
+      await allSpacesAgain();
+    } catch (error) {
+      toast(error.message || voiceLine("failed", "change that space"), true);
+    }
+  }
+
+  Object.assign(window, { batchMoveToSpace, moveNotesToSpace, moveThingsToSpace, rmSpace, toggleSpaceHidden });
 })();

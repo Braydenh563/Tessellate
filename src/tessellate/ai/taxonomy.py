@@ -37,6 +37,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from tessellate.ai import filing_noise
 from tessellate.vendor.flashtext import KeywordProcessor
 
 DATA_DIR = Path(__file__).with_name("data") / "taxonomy"
@@ -492,7 +493,7 @@ def reload_taxonomy() -> None:
 
 
 def context_rules() -> dict:
-    """The pack's 30 word-sense seed rules: specification for the phase after
+    """The word-sense seed rules: specification for the phase after
     (decision 9), not executed here."""
     return _read("memorymap_context_rules.json")
 
@@ -601,7 +602,8 @@ def _hits(text: str, purposes: bool) -> dict[str, list[str]]:
     index = _keyword_index()
     purpose_names = functional_categories()
     found: dict[str, list[str]] = {}
-    normalized = normalize_text(text or "")
+    #: Every reader of a topic drops the other senses here, the sensitive hold included.
+    normalized = normalize_text(filing_noise.without_senses(text or ""))
     processor = get_keyword_processor()
     #: The pack's phrases are mostly singular ("squat", "deadlift"), so the
     #: text is matched as written and once more with its plurals folded:

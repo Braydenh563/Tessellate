@@ -69,7 +69,7 @@ def test_retry_backs_off_and_is_capped() -> None:
     schedule = _function(app, "scheduleServerDownRetry")
     assert "serverDownRetryDelay = Math.min(serverDownRetryDelay * 2, SERVER_DOWN_RETRY_MAX_MS);" in schedule
     assert "const SERVER_DOWN_RETRY_MIN_MS = 3000;" in app
-    assert "const SERVER_DOWN_RETRY_MAX_MS = 30000;" in app
+    assert "const SERVER_DOWN_RETRY_MAX_MS = 5000;" in app
 
 
 def test_recovery_resets_the_backoff_and_cancels_the_pending_retry() -> None:
@@ -93,8 +93,11 @@ def test_poll_health_hits_the_open_health_route_with_a_timeout() -> None:
     screen, the same route the startup probe already uses."""
     app = app_js_text()
     poll = _function(app, "pollServerHealth")
-    assert 'fetch("/health"' in poll
-    assert "AbortSignal.timeout(4000)" in poll
+    assert "await serverAnswers()" in poll
+    #: One question, asked by the poll and by lazy-back.js (a file that did not load).
+    asked = next(line for line in app.splitlines() if line.startswith("const serverAnswers ="))
+    assert 'fetch("/health"' in asked
+    assert "AbortSignal.timeout(4000)" in asked
 
 
 def test_a_write_while_the_server_is_down_is_refused_with_the_banners_message() -> None:
@@ -102,7 +105,7 @@ def test_a_write_while_the_server_is_down_is_refused_with_the_banners_message() 
     server, it is refused at once with the banner's own words, as the
     TypeError the held-note paths already treat as "the server is gone"
     (`noteServerGone`); the refusal also asks the health poll to look now,
-    so a server that came back clears the banner without the 30 s backoff."""
+    so a server that came back clears the banner without the backoff."""
     app = app_js_text()
     api_fn = _function(app, "api")
     before_fetch = api_fn[: api_fn.index("response = await fetch(")]

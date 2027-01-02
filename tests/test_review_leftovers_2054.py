@@ -32,4 +32,4 @@ def test_the_dashboard_has_an_opt_in_cards_due_widget_that_opens_the_review():
     assert '"cards"' in dash.split("const DASH_OPT_IN", 1)[1].split("\n", 1)[0]
     cards = frontend_text("dashboard-cards.js")
     body = cards.split("DASH_WIDGETS.cards.render", 1)[1].split("\n};", 1)[0]
-    assert "/review/summary" in body and "ensureModule.review()" in body
+    assert "dashFigures()" in body and "cards_due" in body and "ensureModule.review()" in body

@@ -23,6 +23,8 @@ def _js(name: str) -> str:
 def test_a_control_has_one_of_four_heights():
     declared: dict[str, list[str]] = {}
     for path in CSS:
+        if path.name == "blend.css":  # the new design has a scale of its own, held below
+            continue
         for name, value in re.findall(r"(--control-h-[a-z]+):\s*([^;]+);", path.read_text(encoding="utf-8")):
             declared.setdefault(name, []).append(value.strip())
     # Dense is the touch height on a coarse pointer (its second declaration); the composers' row is the finger's
@@ -36,6 +38,13 @@ def test_a_control_has_one_of_four_heights():
         # L-ui-modernisation-282 decided it (2026-12-05); it is not a control row height.
         "--control-h-hit": ["1.5rem"],
     }, f"a control height was added or moved: {declared}"
+
+
+def test_the_new_design_keeps_to_its_own_heights():
+    """32px for a control, 36 for a place in the rail, 44 for a row; 44 for a control under a finger."""
+    text = next(path for path in CSS if path.name == "blend.css").read_text(encoding="utf-8")
+    found = sorted(re.findall(r"--control-h-([a-z]+):\s*([^;]+);", text))
+    assert found == [("dense", "2.75rem"), ("dense", "2rem"), ("hit", "2.75rem"), ("hit", "2rem"), ("lg", "2.75rem"), ("rail", "2.25rem"), ("row", "2.75rem")]
 
 
 def test_every_strip_that_scrolls_has_the_one_recipe():

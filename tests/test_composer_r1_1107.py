@@ -57,5 +57,6 @@ def test_d3_the_bare_tick_ticks_the_checklist_line(session):
     manager.create_entry(session, "# Lisbon packing list\n\n- [x] Passport\n- [ ] Charger\n- [ ] Sunscreen")
     session.commit()
     planned = acts.preview(session, acts.parse("tick the charger", NOW))
-    step = planned["card"]["steps"][0]
-    assert "- [x] Charger" in step["arguments"]["content"], planned
+    acts.run(session, planned["card"]["steps"])
+    session.expire_all()
+    assert "- [x] Charger" in session.query(Entry).one().content, planned

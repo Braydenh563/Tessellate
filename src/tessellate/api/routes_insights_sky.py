@@ -45,3 +45,15 @@ def sky(
         }
         for row in rows
     ]
+
+
+@router.get("/sky/made")
+def sky_made(session: Session = Depends(get_session)) -> dict[str, list[list[int]]]:
+    """How many notes each category had at any time, for the sky on a past day (`insights_repo.sky_made`)."""
+    return insights_repo.sky_made(session)
+
+
+@router.get("/sky/between")
+def sky_between(session: Session = Depends(get_session)) -> list[tuple[str, str, int]]:
+    """How many links each two categories share: the more, the nearer they stand (`insights_repo.sky_between`)."""
+    return insights_repo.sky_between(session)

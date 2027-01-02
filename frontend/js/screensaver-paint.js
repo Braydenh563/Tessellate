@@ -446,18 +446,32 @@
   }
   //: The moon's seas as they lie on the face we see: across, down (shares of its radius), how wide and how dark.
   const SEAS = [[-0.28, -0.44, 0.27, 1], [0.18, -0.42, 0.17, 1], [0.34, -0.17, 0.2, 1], [0.64, -0.27, 0.11, 1], [0.56, 0.08, 0.15, 0.8], [0.4, 0.27, 0.1, 0.8], [-0.6, -0.14, 0.3, 0.8], [-0.5, 0.14, 0.23, 0.7], [-0.2, 0.34, 0.18, 0.8], [-0.45, 0.42, 0.11, 0.9], [0.02, -0.17, 0.11, 0.7], [-0.12, -0.72, 0.2, 0.55], [0.14, -0.7, 0.17, 0.5]];
-  //: The moon with its seas and craters, lit by `phase` (0 new, 0.5 full).
-  function moon(phase, r = 60) {
+  const SEA = 30; // the sheet's side, in pixels: how soft a shore is
+  //: The whole face, seas and craters: some 700 shapes, the same at every phase, so the last size's is kept.
+  let faced = null;
+  function moonFace(r) {
     const { canvas, ctx } = cloth(r * 2.4, r * 2.4, 1.5);
     const roll = dice(31);
     ctx.translate(r * 1.2, r * 1.2);
     ctx.save();
     disc(ctx, 0, 0, r, css([232, 230, 221]));
     ctx.clip();
+    //: The seas run into one another: all in one ink on a small sheet, laid over once and softened by its own size. One at a
+    //: time, each glow over the last, they were a dozen round spots.
+    const seas = cloth(SEA, SEA);
+    seas.ctx.scale(SEA / 2, SEA / 2);
+    seas.ctx.translate(1, 1);
     for (const [x, y, s, deep] of SEAS) {
-      glow(ctx, x * r, y * r, s * r * 1.25, [138, 141, 150], 0.5 * deep, 0.35);
-      for (let i = 0; i < 60; i += 1) disc(ctx, (x + roll.near(s * 0.8)) * r, (y + roll.near(s * 0.7)) * r, s * r * roll.of(0.08, 0.4), css([124, 128, 140], 0.07 * deep));
+      disc(seas.ctx, x, y, s * 0.72, css([112, 116, 130], deep));
+      for (let i = 0; i < 26; i += 1) {
+        const [turn, out] = [roll() * TAU, s * roll.of(0.45, 0.95)];
+        disc(seas.ctx, x + Math.cos(turn) * out, y + Math.sin(turn) * out, s * roll.of(0.1, 0.34), css([112, 116, 130], deep * 0.8));
+      }
     }
+    ctx.globalAlpha = 0.62;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(seas.canvas, -r, -r, r * 2, r * 2);
+    ctx.globalAlpha = 1;
     for (let i = 0; i < 520; i += 1) disc(ctx, roll.near(r), roll.near(r), r * roll.of(0.004, 0.016), css(roll() < 0.55 ? [168, 167, 164] : [252, 251, 244], 0.45));
     //: Craters: a shadow inside one edge and light on the other.
     for (let i = 0; i < 46; i += 1) {
@@ -483,6 +497,14 @@
     ctx.fillStyle = limb;
     ctx.globalCompositeOperation = "source-atop";
     ctx.fillRect(-r * 1.2, -r * 1.2, r * 2.4, r * 2.4);
+    return canvas;
+  }
+  //: The moon lit by `phase` (0 new, 0.5 full).
+  function moon(phase, r = 60) {
+    if (faced?.r !== r) faced = { r, canvas: moonFace(r) };
+    const { canvas, ctx } = cloth(r * 2.4, r * 2.4, 1.5);
+    ctx.drawImage(faced.canvas, 0, 0, faced.canvas.width / 1.5, faced.canvas.height / 1.5); // pixel for pixel
+    ctx.translate(r * 1.2, r * 1.2);
     ctx.globalCompositeOperation = "destination-in";
     const k = Math.cos(phase * TAU);
     const side = phase < 0.5 ? 1 : -1;
@@ -493,5 +515,11 @@
     return canvas;
   }
 
-  window.screensaverPaint = { TAU, dice, clamp, ease, mix, css, tone, wave, cloth, line, shape, disc, glow, fade, land, wood, limb, leaves, broadleaf, pine, blades, bloom, mace, seeds, stone, boards, sheet, cells, moon };
+  //: Is the page this is for a dark one? A scene whose hour can be chosen (`hours`) has it by the hour, and so has a
+  //: background: it is told one always, and is drawn in a thread of its own where there is no page to look at. One told "now" goes by the clock.
+  const BY_HOUR = { night: true, dusk: true, dawn: false, day: false };
+  const lateNow = () => { const hour = new Date().getHours(); return hour < 6 || hour >= 18; };
+  const darkly = ({ rec, run }, hours = false) => (hours || run.behind ? BY_HOUR[rec.hour] : null) ?? (run.behind ? lateNow() : document.documentElement.dataset.mode === "dark");
+
+  window.screensaverPaint = { darkly, TAU, dice, clamp, ease, mix, css, tone, wave, cloth, line, shape, disc, glow, fade, land, wood, limb, leaves, broadleaf, pine, blades, bloom, mace, seeds, stone, boards, sheet, cells, moon };
 })();

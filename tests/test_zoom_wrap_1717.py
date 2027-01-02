@@ -193,4 +193,11 @@ def test_dock_title_shrinks_with_its_ellipsis_on_a_phone():
 
 
 def test_timeline_month_label_stays_on_one_line():
-    assert "white-space: nowrap" in body(".timeline-daystrip-label.ghost.small")
+    """At every zoomed width (720 and up) the label is one line. The phone band is read apart: since 2027-01-02 a month
+    pair ("Dec 2026 to Jan 2027") may fold there, inside the same 44px button, so the year menu keeps its place (measured
+    at 360: 113x44, one row; at 600 and up always one line)."""
+    label = re.escape(".timeline-daystrip-label.ghost.small") + r"\s*\{([^}]*)\}"
+    phone = r"@media \(max-width: 599\.98px\)\s*\{\n.*?\n\}\n"
+    wide = re.findall(r"(?<=[{}])\s*" + label, re.sub(phone, "", CLEAN, flags=re.S))
+    spaces = [v for rule in wide for v in re.findall(r"white-space:\s*([\w-]+)", rule)]
+    assert spaces and set(spaces) == {"nowrap"}

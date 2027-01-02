@@ -141,8 +141,12 @@ def _with_suffixes(found: dict | None) -> dict | None:
     return found if content else None
 
 
+#: "Remember I owe Tom twenty pounds" tells as much as "remember that I owe Tom twenty pounds".
+_REMEMBER_I = lazy_compile(r"^remember (?=(?:i|i['’]m|i['’]ve|we)\s)", re.I)
+
+
 def _new_note(text: str) -> dict | None:
-    return _with_suffixes(_new_note_said(capture_said.plain(text)))
+    return _with_suffixes(_new_note_said(_REMEMBER_I.sub("remember that ", capture_said.plain(text)) if "?" not in text else capture_said.plain(text)))
 
 
 def _new_note_said(text: str) -> dict | None:
@@ -311,6 +315,8 @@ def _find_by_head(text: str) -> dict | None:
             listed = _listing(text, head, rest)
             if listed is not None:
                 return listed or None
+        elif note_recency.counted_listing(rest):
+            return None  # "pull up my last 12 notes": rows to list, not a note called "last 12" (L-general-720)
         return _found_object(intent, head, rest)
     return None
 

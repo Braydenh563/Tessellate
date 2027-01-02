@@ -13,7 +13,7 @@ JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
 
 def _library_files() -> list[str]:
-    app = (JS / "app.js").read_text(encoding="utf-8")
+    app = (JS / "lazy-entries.js").read_text(encoding="utf-8")
     block = app[app.index("  library: [") :]
     block = block[: block.index("\n  ],")]
     return re.findall(r'"/js/([\w.-]+\.js)"', block)

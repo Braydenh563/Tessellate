@@ -22,6 +22,10 @@ CONTAINS = {
     ".activity-scroll", ".ocr-page", ".ocr-rail",
     # The chart maker's one scrolling part: a sheet over the page, its head and foot standing still.
     ".chart-maker-body",
+    # The three panes of the meeting page, a sheet that covers the window.
+    ".meeting-page .mp-left, .meeting-page .mp-main, .meeting-page .mp-side",
+    # The new design's sheets and its More menu, each over the page.
+    ':root[data-design="blend"] .sheet-card, :root[data-design="blend"] .sheet-list, :root[data-design="blend"] .blend-more-menu',
 }  # fmt: skip
 
 

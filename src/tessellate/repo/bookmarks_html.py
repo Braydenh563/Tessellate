@@ -96,7 +96,7 @@ def parse(html: str) -> tuple[list[dict], int]:
     reader.feed(html)
     reader.close()
     if len(reader.rows) > MAX_LINKS:
-        raise Invalid(f"That file has more than {MAX_LINKS:,} links; split it first.")
+        raise Invalid(f"That file has more than {MAX_LINKS:,} links. Split it first.")
     return reader.rows, reader.skipped
 
 

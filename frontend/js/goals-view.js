@@ -2,7 +2,7 @@
 // a card each with its progress, its items ticked off in place, an add line
 // and a menu (rename, target day, finish, delete with Undo).
 //
-// Lazy (app.js `LAZY_MODULES.goalsView`, with goals-lazy.css), like the
+// Lazy (lazy-entries.js `LAZY_MODULES.goalsView`, with goals-lazy.css), like the
 // Questions view: nothing here runs until the Goals sub-tab is shown, which
 // hears `goals:show`, which `showNotesSection` fires after `ensureModule("goalsView")`. The agent's `edit_goals` tool writes the same rows.
 
@@ -15,6 +15,7 @@
     "": ["ph-target", "No goals or lists yet", "A goal has steps you tick off and a progress bar; a list is for shopping, packing or anything you cross off."],
     goal: ["ph-target", "No goals yet", "Add one, then break it into steps."],
     list: ["ph-list-checks", "No lists yet", "Add one, then add its lines."],
+    finished: ["ph-flag-checkered", "Nothing open", "What you finished is kept: choose it in the list of what to show."],
     done: ["ph-flag-checkered", "Nothing finished yet", "A goal you finish is kept here."],
   };
 
@@ -53,6 +54,28 @@
     };
   }
 
+  //: Out of a private space it is sealed no more, so what happened is said, and Undo puts it back.
+  async function takeOut(goal) {
+    const out = () => send(`/${goal.id}`, "PATCH", { space: "" }).then(loadGoals);
+    const back = () => apiJson(`/spaces/${encodeURIComponent(goal.space)}/move`, { method: "POST", body: JSON.stringify({ kind: "goal", ids: [goal.id] }) }).then(loadGoals);
+    const from = spacesCache.find((space) => space.id === goal.space);
+    try {
+      await out();
+    } catch (error) {
+      return toast(error.message || voiceLine("failed", "take it out"), true);
+    }
+    offerUndo(`Took a ${goal.kind} out of its space`, `Out of ${from?.name || "its space"}: it shows in every space now${from?.is_private ? ", and is no longer private" : ""}.`, back, out);
+  }
+
+  //: A goal may be in a space or in none (L-general-8440): one in none shows in every space.
+  function spaceLines(goal) {
+    return [
+      { label: "ph:stack Move to space…", title: `Move this ${goal.kind} to one space`, run: () => moveThingsToSpace("goal", [goal.id], loadGoals) },
+      ...(goal.space ? [{ label: "ph:circle-dashed Take out of its space", title: "It then shows in every space", run: () => takeOut(goal) }] : []),
+      ...(goal.is_private ? [{ label: "ph:lock-open Make ordinary", title: "No longer private of its own", run: () => change(() => send(`/${goal.id}`, "PATCH", { private: false }), "make it ordinary") }] : []),
+    ];
+  }
+
   //: A repeating list's past periods (`/goals/<id>/history`), shown under its card and hidden by the same menu line.
   async function toggleHistory(goal) {
     if (goalsView.history.has(goal.id)) goalsView.history.delete(goal.id);
@@ -81,11 +104,11 @@
     return kebabMenu(
       [
         { label: "ph:pencil-simple Rename", run: async () => {
-          const title = await promptDialog("Rename it", goal.title, { required: true });
+          const title = await promptDialog("Rename it", goal.title, { required: true, mention: true });
           if (title && title.trim() && title !== goal.title) await change(() => send(`/${goal.id}`, "PATCH", { title }), "rename that");
         } },
         ...(goal.kind === "goal" ? [{ label: "ph:calendar-blank Target day", title: "Pick a day or type one, like next Friday", run: async () => {
-          const target = await promptDialog("Target day", goal.target_date, { type: "date" });
+          const target = await promptDialog("Target day", goal.target_date, { type: "date", leave: null });
           if (target !== null && target !== undefined) await change(() => send(`/${goal.id}`, "PATCH", { target_date: target.trim() }), "set that day");
         } }] : []),
         ...(goal.kind === "goal" ? [settingMenu(goal, "term", "ph:flag Term", "Short, medium, long or someday", TERMS, "No term")] : []),
@@ -94,6 +117,7 @@
         goal.done_at
           ? { label: "ph:arrow-counter-clockwise Reopen", run: () => setDone(goal, false) }
           : { label: "ph:flag-checkered Finish", title: pct.total && pct.done < pct.total ? `${pct.total - pct.done} left` : "", run: () => setDone(goal, true) },
+        ...spaceLines(goal),
         { label: "ph:link Link to…", title: "A note, a document or anything you keep", run: () => linkThing(goal) },
         { label: "ph:arrow-u-up-left Referenced by", title: `What points at this ${goal.kind}`, run: () => referencedBy("goal", goal.id, goal.title) },
         { label: "ph:copy Use again", title: "A new copy with every step unticked", run: () => useAgain(goal) },
@@ -113,7 +137,8 @@
       return null;
     });
     if (!ok) return loadGoals();
-    const where = done ? " It is under Show, Finished." : "";
+    const quiet = done && goal.items?.some((item) => !item.done && item.reminder_id);
+    const where = done ? ` It is under Show, Finished.${quiet ? " Reminders for its open steps are off." : ""}` : "";
     offerUndo(done ? `Finished a ${goal.kind}` : `Reopened a ${goal.kind}`, `${done ? "Finished" : "Reopened"} “${goal.title}”.${where}`, () => flip(!done), () => flip(done));
     return loadGoals();
   }
@@ -122,7 +147,7 @@
   //: template"): a new open copy with the same steps, term and repeat, every step unticked and no target day
   //: (an old day would be past). Undo deletes the copy.
   async function useAgain(goal) {
-    const make = () => send("", "POST", { title: `${goal.title} (again)`.slice(0, 200), kind: goal.kind, items: (goal.items || []).map((item) => ({ text: item.text })), term: goal.term || "", repeat: goal.repeat || "" });
+    const make = () => send("", "POST", { title: `${goal.title} (again)`.slice(0, 200), kind: goal.kind, items: (goal.items || []).map((item) => ({ text: item.text })), term: goal.term || "", repeat: goal.repeat || "", space: goal.space, is_private: goal.is_private });
     const copy = await make().catch((error) => {
       toast(error.message || voiceLine("failed", "copy that"), true);
       return null;
@@ -153,7 +178,9 @@
     //: Out of the bin whole, in its place: its steps, its history and its notes (L-general-3330).
     const back = () => apiJson(`/bin/goal/${goal.id}/restore`, { method: "POST" }).then(loadGoals).then(() => focusCard(goal.id));
     const redo = () => send(`/${goal.id}`, "DELETE").then(loadGoals);
-    offerUndo(`Deleted a ${gone.kind}`, `Moved ${toastName(gone.title, `the ${gone.kind}`)} to the bin.`, back, redo, { also: GO_TO_BIN });
+    const along = gone.reminders ? ` and its ${gone.reminders === 1 ? "reminder" : `${gone.reminders} reminders`}` : "";
+    const said = `Moved ${toastName(gone.title, `the ${gone.kind}`)}${along} to the bin.`;
+    offerUndo(`Deleted a ${gone.kind}`, said, back, redo, { also: GO_TO_BIN });
     await loadGoals();
   }
 
@@ -162,8 +189,10 @@
     const path = `/${goal.id}/items`;
     await change(async () => {
       const gone = await send(`${path}/${item.id}`, "DELETE");
-      const back = () => send(path, "POST", { text: gone.text, done: gone.done, id: gone.id, links: gone.links }).then(loadGoals).then(() => listRefocus($("goals-list").querySelector(`[data-goal="${goal.id}"] [data-item="${gone.id}"] input`)));
-      offerUndo(`Removed a ${goal.kind === "goal" ? "step" : "line"}`, `Removed “${gone.text}”.`, back, () => send(`${path}/${gone.id}`, "DELETE").then(loadGoals));
+      const step = { text: gone.text, done: gone.done, id: gone.id, links: gone.links, reminder_id: gone.reminder_id };
+      const shown = () => $("goals-list").querySelector(`[data-goal="${goal.id}"] [data-item="${gone.id}"] input`);
+      const back = () => send(path, "POST", step).then(loadGoals).then(() => listRefocus(shown()));
+      offerUndo(`Removed a ${goal.kind === "goal" ? "step" : "line"}`, `Removed “${gone.text}”${gone.reminder_id ? " and its reminder" : ""}.`, back, () => send(`${path}/${gone.id}`, "DELETE").then(loadGoals));
     }, "remove that");
   }
 
@@ -217,19 +246,50 @@
   //: A step is the Tasks row (list-kit.js's drawn check, `.task-row`), its words a label for the box, its remove in the row's hover actions.
   //: **A day the words name is offered, never taken** (L-general-4705): one press makes it the target or the reminder.
   function dayOffer(iso, verb, run) {
-    const day = new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+    const day = clockOptions.day(new Date(`${iso}T00:00:00`), { day: "numeric", month: "short" });
     const chip = smallButton(`ph:calendar-plus ${day}`, `${verb} on ${day}`, run);
     chip.classList.add("goal-day-offer");
     return chip;
   }
 
-  //: At nine that day, as Remind me on a task offers it.
-  async function remindStep(goal, item) {
+  //: A step's reminder is a task's due time: the same chip, moved and cleared the same way (tasks-acts.js).
+  const due = taskActs.due({ change, loadTasks: loadGoals, part: (tag, className, text = "") => evidenceSpan(className, text, tag) });
+
+  //: `at` is given by a day the words name, at nine that day as Remind me on a task offers it; without it, it is asked.
+  const askWhen = (item, shown, options) =>
+    promptDialog(`When to remind you of “${clipText(item.text, 40)}”?`, shown, { confirmLabel: "Set", type: "datetime-local", ...options });
+
+  async function remindStep(goal, item, at = null) {
+    const offered = item.day ? `${item.day}T${presetDate.time()}` : "";
+    const when = at || new Date((await askWhen(item, offered, { required: true })) || NaN);
+    if (Number.isNaN(when.getTime())) return;
     await change(async () => {
-      const { id } = await send(`/${goal.id}/items/${item.id}/remind`, "POST", { due_at: new Date(`${item.day}T${presetDate.time()}`).toISOString() });
+      const { id } = await send(`/${goal.id}/items/${item.id}/remind`, "POST", { due_at: when.toISOString() });
       const action = await pushBinPairUndo("Set a reminder", `/reminders/${id}`, `/reminders/${id}/restore`, true, loadGoals);
-      offerUndo.shown(action, "The reminder is set.");
+      offerUndo.shown(action, `The reminder is set for ${reminderDueText(when)}.`);
     }, "set that reminder");
+  }
+
+  //: The chip opens its time; emptied, the reminder is taken off.
+  async function changeDue(item) {
+    const said = await askWhen(item, toLocalInputValue(parseServerTime(item.due_at)), { leave: null, note: "Clear it to take the reminder off." });
+    if (said === null) return;
+    const when = new Date(said || NaN);
+    if (Number.isNaN(when.getTime())) await due.clearDue(item);
+    else await due.moveDue(item, when);
+  }
+
+  function stepDue(goal, item) {
+    if (item.day) return [dayOffer(item.day, "Remind me", () => remindStep(goal, item, new Date(`${item.day}T${presetDate.time()}`)))];
+    if (!item.due_at) return [];
+    const chip = due.dueChip(item);
+    const button = evidenceSpan(`${chip.className} goal-step-due`, "", "button");
+    button.type = "button";
+    button.title = "Change or clear this reminder";
+    button.setAttribute("aria-label", `Reminder of “${item.text}”: ${chip.textContent}`);
+    button.append(...chip.childNodes);
+    button.addEventListener("click", () => changeDue(item));
+    return [button];
   }
 
   async function takeTarget(goal) {
@@ -249,17 +309,24 @@
     const id = `goal-step-${goal.id}-${item.id}`;
     const check = listCheck(item.done, `Done: ${item.text}`, (box) => change(() => send(`/${goal.id}/items/${item.id}`, "PATCH", { done: box.checked }), "tick that"), id);
     //: The words edit in place; only the box ticks (L-general-4681, -4682).
-    const text = evidenceSpan("task-title", item.text, "button");
+    const text = evidenceSpan("task-title", wikiLinks.words(item.text), "button");
     text.type = "button";
     text.title = "Edit this line";
     text.addEventListener("click", () => renameItem(goal, item, text));
     const drop = smallButton("ph:x", `Remove “${item.text}”`, () => removeItem(goal, item));
     drop.classList.add("quiet");
     const actions = evidenceSpan("task-actions");
-    const tie = smallButton("ph:link", `Link “${item.text}” to something`, () => linkThing(goal, item));
-    tie.classList.add("quiet");
-    actions.append(tie, drop);
-    line.append(check, text, ...(item.day ? [dayOffer(item.day, "Remind me", () => remindStep(goal, item))] : []), actions);
+    const rings = goal.kind === "goal" && !goal.done_at && !item.done && !item.due_at;
+    const menu = kebabMenu(
+      [
+        ...(rings ? [{ label: "ph:alarm Remind me", title: "Pick a day and a time", run: () => remindStep(goal, item) }] : []),
+        { label: "ph:link Link to…", title: "A note, a document or anything you keep", run: () => linkThing(goal, item) },
+        { label: "ph:pencil-simple Edit words", title: "Or press the words", run: () => renameItem(goal, item, text) },
+      ],
+      `Menu for “${item.text}”`
+    );
+    actions.append(menu, drop);
+    line.append(check, text, ...stepDue(goal, item), actions);
     li.append(line, ...linkedRow(goal, item));
     return li;
   }
@@ -271,6 +338,7 @@
     field.className = "task-title task-rename";
     field.maxLength = 300;
     field.value = item.text;
+    field.dataset.mention = "";
     field.setAttribute("aria-label", `Words of “${item.text}”`);
     let done = false;
     const finish = async (keep, refocus) => {
@@ -324,6 +392,7 @@
     }, "add those");
   }
 
+
   function addLine(goal) {
     const label = goal.kind === "goal" ? "Add a step" : "Add a line";
     return listAddLine({
@@ -345,6 +414,19 @@
     });
   }
 
+  //: Said under All spaces only, as a note's card says it: inside one space it is that one, or none.
+  function spaceName(goal) {
+    return goal.space && activeSpaceId() === SPACE_ALL && spacesCache.find((space) => space.id === goal.space)?.name;
+  }
+
+  //: The space a new goal starts in: the one you are in, or none under All spaces.
+  function fillSpaces() {
+    const select = $("goal-new-space");
+    const inside = activeSpaceId() === SPACE_ALL ? "" : activeSpaceId();
+    select.replaceChildren(new Option("No space (shows in all)", ""), ...spacesCache.map((space) => new Option(space.is_private ? `${space.name} (private)` : space.name, space.id)));
+    select.value = inside;
+  }
+
   function goalCard(goal) {
     const li = document.createElement("li");
     li.className = "goal-card";
@@ -356,9 +438,9 @@
     //: A day already gone on an open goal is said, not just shown as a date.
     const late = goal.target_date && !goal.done_at && goal.target_date < new Date().toLocaleDateString("sv");
     const day = goal.target_date && evidenceSpan(late ? "goal-late" : "", late ? `Was due ${targetWords(goal.target_date)}` : `By ${targetWords(goal.target_date)}`);
-    const facts = [total ? `${done} of ${total} done` : "Nothing in it yet", day, goal.term && (goal.term === "someday" ? "Someday" : TERMS.find(([value]) => value === goal.term)[1]), goal.repeat && `Repeats ${goal.repeat}`, goal.done_at && "Finished"].filter(Boolean);
+    const facts = [total ? `${done} of ${total} done` : "Nothing in it yet", day, goal.term && (goal.term === "someday" ? "Someday" : TERMS.find(([value]) => value === goal.term)[1]), goal.repeat && `Repeats ${goal.repeat}`, goal.done_at && "Finished", spaceName(goal)].filter(Boolean);
     const bar = total ? [100, percent, `${goal.title}: ${done} of ${total} done`] : null;
-    const head = listHead({ lead: icon, title: goal.title, facts, bar, menu: goalMenu(goal) });
+    const head = listHead({ lead: icon, title: wikiLinks.words(goal.title), facts, bar, menu: goalMenu(goal) });
     const list = document.createElement("ul");
     list.className = "goal-items task-items";
     for (const item of goal.items) list.appendChild(itemRow(goal, item));
@@ -366,24 +448,9 @@
     return li;
   }
 
+  //: No button: both creators are in the dock over it (DESIGN.md, "At rest": a thing is said once).
   function emptyState(key) {
-    const [glyph, heading, sentence] = EMPTY[key] || EMPTY[""];
-    const li = listEmpty(glyph, heading, sentence);
-    //: The action sits in the empty state itself (L-ui-modernisation-475), the `.empty-state` recipe's one action:
-    //: the same two creators as the dock, so a first goal is one press from the blank page. Quiet: the dock's is the filled one.
-    const actions = [];
-    if (key !== "done" && key !== "list") actions.push(["goal", "ph:target New goal"]);
-    if (key !== "done" && key !== "goal") actions.push(["list", "ph:list-checks New list"]);
-    for (const [kind, label] of actions) {
-      const add = document.createElement("button");
-      add.type = "button";
-      add.className = "ghost small";
-      add.dataset.emptyAction = `new-${kind}`;
-      setLabel(add, label);
-      add.addEventListener("click", () => makeOne(kind));
-      li.appendChild(add);
-    }
-    return li;
+    return listEmpty(...(EMPTY[key] || EMPTY[""]));
   }
 
   function refocus(list, spot) {
@@ -422,7 +489,7 @@
     list.replaceChildren(...reply.goals.map(goalCard));
     if (spot) refocus(list, spot);
     revealNewItem(list);
-    if (!reply.goals.length) list.appendChild(emptyState(finished ? "done" : goalsView.kind));
+    if (!reply.goals.length) list.appendChild(emptyState(finished ? "done" : goalsView.kind || (reply.finished ? "finished" : "")));
     const counts = reply.counts || {};
     for (const option of $("goals-show").options) {
       const count = option.value === "goal" || option.value === "list" ? counts[option.value] : option.value === "" ? (counts.goal || 0) + (counts.list || 0) : 0;
@@ -433,7 +500,7 @@
 
   async function makeOne(kind) {
     if (kind === "goal") return newGoalDialog();
-    const title = await promptDialog("Name the list", "", { confirmLabel: "Add" });
+    const title = await promptDialog("Name the list", "", { confirmLabel: "Add", mention: true });
     if (!title || !title.trim()) return;
     showKind(kind);
     await change(() => send("", "POST", { title: title.trim(), kind }), `add that ${kind}`);
@@ -449,6 +516,7 @@
     input.maxLength = 300;
     input.value = text;
     input.autocomplete = "off";
+    input.dataset.mention = "";
     input.setAttribute("aria-label", `Step ${$("goal-new-steps").children.length + 1}`);
     input.addEventListener("keydown", (event) => {
       if (event.key !== "Enter" || !input.value.trim()) return;
@@ -491,7 +559,7 @@
         //: Closed only once it is kept: a save that failed threw the name and its steps away with the dialog.
         if (form.dataset.saving) return;
         form.dataset.saving = "1";
-        const made = await send("", "POST", { title, kind: "goal", term: $("goal-new-term").value, target_date: $("goal-new-date").value, items }).catch((error) => {
+        const made = await send("", "POST", { title, kind: "goal", term: $("goal-new-term").value, target_date: $("goal-new-date").value, space: $("goal-new-space").value, items }).catch((error) => {
           $("goal-new-error").textContent = error.message || voiceLine("failed", "add that goal");
         });
         delete form.dataset.saving;
@@ -503,6 +571,7 @@
       });
     }
     form.reset();
+    fillSpaces();
     $("goal-new-steps").replaceChildren();
     $("goal-new-error").textContent = "";
     dialog.showModal();
@@ -512,6 +581,8 @@
   function initGoalsView() {
     if (goalsView.ready || !$("goals")) return;
     goalsView.ready = true;
+    //: The page is called what its tab is called, read from the tab (L-ui-modernisation-6962).
+    $("goals-heading").textContent = document.querySelector('#notes-subtabs [data-section="goals"]').textContent;
     const show = $("goals-show");
     show.addEventListener("change", () => {
       goalsView.state = show.value === "done" ? "done" : "open";

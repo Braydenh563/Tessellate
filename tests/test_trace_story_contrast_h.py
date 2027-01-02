@@ -12,7 +12,7 @@ specificity (0,3,1)) outranked `.story-mode-btn`'s own colours, so the filled
 face written for it never showed. It is the trace card's one action, so it is
 the filled recipe (DESIGN.md, Buttons: the ramp): `--on-accent` over
 `--accent-surface`, 7.69:1 light and 8.01:1 dark (4.5 wanted), 6.4px
-(`--space-2`) between icon, label and chevron. The two generic rules now skip it.
+(`--space-2`) between icon, label and chevron. The generic rules now weigh no more than `summary`.
 """
 
 from __future__ import annotations
@@ -21,7 +21,8 @@ import re
 from pathlib import Path
 
 CSS = Path(__file__).resolve().parents[1] / "frontend" / "css"
-DOCK = (CSS / "04-chat-dock-appearance.css").read_text(encoding="utf-8")
+#: The trace card's rules load with the graph, out of the boot CSS.
+DOCK = (CSS / "graph-lazy.css").read_text(encoding="utf-8")
 MISC = (CSS / "07-whiteboard-misc.css").read_text(encoding="utf-8")
 
 
@@ -44,5 +45,8 @@ def test_hover_takes_the_deeper_accent_through_the_same_property():
 
 
 def test_the_generic_summary_rules_leave_it_alone():
-    assert "summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary, .story-mode-btn) {" in MISC
-    assert MISC.count("summary:not(.icon-only):not(.icon-button):not(.story-mode-btn):") == 2
+    """They weigh no more than the element, so the class wins whatever it says."""
+    assert _body(MISC, "summary").count("background: var(--btn-quiet-bg)") == 1
+    hover = "background: var(--ghost-btn-bg)"
+    assert hover in _body(MISC, "summary:where(:hover, :focus-visible, :has(:focus-visible))")
+    assert not re.search(r"\nsummary:not\(", MISC)

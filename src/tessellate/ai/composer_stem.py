@@ -1,6 +1,6 @@
 """The composer's stemmer: the key a word is matched on ("booked" meets "book", "josé" meets "jose").
 
-Moved out of `composer_ask.py` for its size cap; `composer_ask` imports every name here,
+`composer_ask` imports every name here,
 so `composer_ask._stem` and `composer._stem` still work."""
 
 from __future__ import annotations
@@ -10,6 +10,7 @@ import re
 import unicodedata
 
 from tessellate.ai import variants
+from tessellate.core import text_memo
 
 #: Words whose final "s" is not a plural: "news" is not "new", "lens" not
 #: "len" (the stemmer's own rule, below; found by the 2026-10-10 triage).
@@ -38,6 +39,7 @@ def _unaccented(word: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFKD", word) if not unicodedata.combining(c))
 
 
+@text_memo.lru(1 << 15)
 def _stem(word: str) -> str:
     """A light stem, so "testers" meets "tester" and "booked" meets "book".
 

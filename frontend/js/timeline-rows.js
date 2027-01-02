@@ -42,6 +42,16 @@
       }
       return line;
     },
+    //: Something still ahead with a contact in it leads to their page before you meet (contact-brief.js); `place` is
+    //: where the buttons go, once the server has said who it is with.
+    async meet(row, place) {
+      //: One that says no end is an hour long, as the page itself counts it (`meeting_people.USUAL`).
+      if (row.done || (row.end || new Date(+row.when + 36e5)) < new Date()) return;
+      const { contacts = [] } = await apiJson(`/reminders/${row.id}/brief/contacts`, { silent: true }).catch(() => ({}));
+      for (const who of contacts.slice(0, 3)) {
+        place.append(smallButton(`ph:address-book Before you meet ${who.name}`, "What is open between you, the last time, and what to raise", () => (closeHelpPopovers(), openContact(who.id, "before"))));
+      }
+    },
   };
 
   function timelineDensitySpanOf(density, head = -Infinity) {
@@ -83,6 +93,15 @@
     return when;
   };
 
+  //: A list that dates its rows by the day still says at what time a reminder or a meeting is: that is the fact it is for.
+  timelineRowElement.clock = (row, density) => {
+    if (density === "full" || row.allDay || row.until || !(row.kind === "reminder" || row.placedBy === "meeting")) return null;
+    const clock = document.createElement("span");
+    clock.className = "timeline-row-clock";
+    clock.textContent = timelineEvent.clock(row);
+    return clock;
+  };
+
   //: Which rows share the day of the row above: a week's list prints each day
   //: once, at its first row. A span keeps its own dates, so the row under it says its day again.
   timelineRowElement.markDays = (rows) => {
@@ -103,6 +122,20 @@
     const row = [...pane.querySelectorAll(".timeline-row")].find((el) => el.getBoundingClientRect().bottom > top);
     timelineRowElement.stopKey = pane.scrollTop ? row?.dataset.key : null;
     applyTimelineRowTabOrder();
+  };
+  //: **The first row whole under the stuck head says its day** though a row above it, scrolled off, said it first
+  //: (L-timeline-3160): a week's list began with a blank date column. Marked once a scroll has settled.
+  timelineRowElement.leadDay = () => {
+    const pane = $("timeline-scroll");
+    if (!pane.clientHeight || timelineViewMode() !== "feed") return;
+    const head = pane.querySelector(".timeline-bucket-head")?.offsetHeight || 0;
+    //: The date's own line, not the row: a compact row's padding passes under the head with the day still whole.
+    const top = pane.getBoundingClientRect().top + head;
+    const day = [...pane.querySelectorAll(".timeline-row > .timeline-row-when")].find((el) => el.getBoundingClientRect().top >= top);
+    const old = pane.querySelector(".timeline-row-when.is-lead");
+    if (old === day) return;
+    old?.classList.remove("is-lead");
+    day?.classList.add("is-lead");
   };
   //: The row Today means in a date-sorted table: newest first, the first that
   //: has reached today (the days ahead are above it); oldest first, the first
@@ -129,6 +162,9 @@
     return tr;
   };
   onSurface("timeline", () => {
-    $("timeline-scroll").addEventListener("scrollend", timelineRowElement.stopInView, { passive: true });
+    $("timeline-scroll").addEventListener("scrollend", () => {
+      timelineRowElement.leadDay();
+      timelineRowElement.stopInView();
+    }, { passive: true });
   });
 })();

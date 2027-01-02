@@ -1008,7 +1008,7 @@
         const rows = wbFmtState.exporters.rowsOf(new Uint8Array(await chosen.arrayBuffer()));
         dialog.close();
         if (rows) await wbImportBoardRows(rows);
-        else toast("That PNG has no board inside it. Export a PNG with Include a copy of the diagram on, or insert it as a picture.", "info");
+        else toast("That PNG has no board inside it. Export a PNG with Editable copy on, or insert it as a picture.", "info");
         return;
       }
       if (/\.emf$/i.test(chosen.name)) {

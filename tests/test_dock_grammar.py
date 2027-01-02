@@ -48,6 +48,7 @@ yet is not failed for it, the ratchet is the count of docks that carry it.
 from __future__ import annotations
 
 import re
+from functools import cache
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -63,6 +64,9 @@ ZONES = ["dock-identity", "dock-find", "dock-arrange", "dock-actions"]
 #: surface lands; the test below fails if the markup and this list disagree,
 #: so the ratchet cannot silently loosen.
 ON_THE_GRAMMAR = {
+    # A form page's head is a dock too (L-ui-modernisation-6953; docs/DESIGN.md, "Page anatomy" 4).
+    "capture",
+    "ask",
     # The live captions dock, floated over any surface (captions.js, Brief 82).
     "captions",
     # A recording that outlives its dialog (meetings.js, UI_MODERNISATION V1).
@@ -91,6 +95,8 @@ ON_THE_GRAMMAR = {
     "promises",
     "timeline",
     "reminders",
+    #: The Reminders tab's second view (still-open.js, L-general-8507).
+    "still-open",
     # The Notes tab's Writing room sub-tab (WORLD_CLASS_PLAN D16): its head
     # was an h2 and a lone round '?' with no control bar at all, and the two
     # filled buttons it carried were one per column.
@@ -306,6 +312,7 @@ class _Parser(HTMLParser):
                 return
 
 
+@cache  # read by ten `parametrize`s and nothing changes what it returns
 def _docks() -> list[_Dock]:
     text = re.sub(r"<!--.*?-->", "", INDEX.read_text(encoding="utf-8"), flags=re.S)
     parser = _Parser()

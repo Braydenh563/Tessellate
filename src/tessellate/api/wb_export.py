@@ -14,9 +14,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from tessellate.entry.manager_text import extract_title
 from tessellate.core.deps import get_session
-from tessellate.api.wb_model import MAP_TOPIC_KIND
-from tessellate.api.wb_tree import MAX_MAP_DEPTH, _build_tree, _cross_links, _map_objects
-from tessellate.api.wb_board import _board_entry, _board_numbered, _board_settings, _board_theme, _themed_style, _without_pins
+from tessellate.core.board_model import MAP_TOPIC_KIND
+from tessellate.entry.board_tree import MAX_MAP_DEPTH, _build_tree, _cross_links, _map_objects
+from tessellate.entry.board_state import _board_entry, _board_numbered, _board_settings, _board_theme, _themed_style, _without_pins
 
 router = APIRouter()
 
@@ -313,6 +313,8 @@ _FREEMIND_PRIVATE = {
     "effect": "_effect",
     "icon": "_icon",
     "edge_label": "_edge_label",
+    "edge_line": "_edge_line",
+    "branch_line": "_branch_line",
     "edge_dashed": "_edge_dashed",
     "edge_width": "_edge_width",
     "edge_arrow": "_edge_arrow",
@@ -355,6 +357,8 @@ _OPML_PRIVATE = {
     "icon": "_icon",
     "edge_label": "_edge_label",
     "edge_style": "_edge_style",
+    "edge_line": "_edge_line",
+    "branch_line": "_branch_line",
     "edge_dashed": "_edge_dashed",
     "edge_width": "_edge_width",
     "edge_arrow": "_edge_arrow",

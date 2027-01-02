@@ -34,7 +34,7 @@ BUDGET = {
     #: and the goals that point here (L-general-5404). Each is one read for the page, not one per note.
     "/entries/reference-counts?ids=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20": (9, 1.0),
     "/insights/stats": (6, 1.0),  # 4, 7 ms
-    "/insights/heatmap": (4, 1.0),  # 2, 6 ms
+    "/statistics/widgets": (4, 1.0),  # every count the dashboard shows
     "/categories": (5, 1.0),  # 3, 5 ms
     "/tags": (5, 1.0),  # 3, 6 ms
     "/reminders?limit=50": (5, 1.0),  # 3, 7 ms
@@ -80,7 +80,7 @@ def _measure(client, path: str) -> tuple[int, float, int]:
 @pytest.mark.parametrize("path", list(BUDGET))
 def test_each_route_stays_inside_its_budget(notebook, path):
     _measure(notebook, path)  # warm: the first call builds caches and matrices
-    #: Wall time is the best of three: one CI run read /insights/heatmap at
+    #: Wall time is the best of three: one CI run read a heatmap route at
     #: 1.20 s against a measured 6 ms (2026-10-05, Python 3.11 runner, the
     #: same route passing on 3.12 and 3.13 of that push), a stall of the
     #: runner rather than of the route. The minimum is what a timing gate

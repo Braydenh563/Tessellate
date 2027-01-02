@@ -4,11 +4,11 @@
 // source (global-setup.js); a model, when there is one, is covered by the
 // evals (`pytest -m evals`), never here.
 const { test, expect } = require("@playwright/test");
-const { watchErrors, openApp, openTab, api } = require("../helpers");
+const { newDesign, openNoteSearch, openPart, watchErrors, openApp, openTab, reloadApp, api } = require("../helpers");
 
 async function browse(page) {
   await openTab(page, "notes");
-  await page.click('#notes-subtabs [data-section="browse"]');
+  await openNoteSearch(page);
 }
 
 test("keyword search finds the seeded note by a word in its body", async ({ page }) => {
@@ -71,7 +71,7 @@ test.describe("with no service worker", () => {
     });
     await openApp(page);
     await openTab(page, "notes");
-    await page.click('#notes-subtabs [data-section="ask"]');
+    await openPart(page, "ask");
     await page.fill("#question", "How long is the train from Lisbon to Porto?");
     await expect.poll(() => asked).toBeGreaterThan(0);
     await page.waitForTimeout(1500);
@@ -87,7 +87,7 @@ test("Ask with no model answers from the notes, with numbered citations that ope
   const errors = watchErrors(page);
   await openApp(page);
   await openTab(page, "notes");
-  await page.click('#notes-subtabs [data-section="ask"]');
+  await openPart(page, "ask");
   await page.fill("#question", "How long is the train from Lisbon to Porto?");
   await page.click("#ask-btn");
   const answer = page.locator("#ai-answer");
@@ -100,7 +100,23 @@ test("Ask with no model answers from the notes, with numbered citations that ope
   // Numbered citations in the answer, and the numbered sources under it.
   const cites = answer.locator(".answer-citation-link");
   await expect.poll(() => cites.count()).toBeGreaterThan(1);
-  await expect(page.locator("#raw-results .chat-source-index").first()).toBeVisible();
+  // The new design has them beside the answer, the list of everything found folded under it.
+  await expect(page.locator((await newDesign(page)) ? ".answer-sources .answer-source" : "#raw-results .chat-source-index").first()).toBeVisible();
+  if (await newDesign(page)) {
+    // An answer from one note wears no number (`has-one-source`): the note beside it is what opens.
+    const source = page.locator(".answer-sources .answer-source-open").first();
+    const named = (await source.locator(".answer-source-title").innerText()).replace(/…$/, "").slice(0, 20);
+    await source.click();
+    const sheet = page.locator("[role=dialog]:visible", { hasText: named }).first();
+    await expect(sheet).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    // From several, each part wears its note's number.
+    await page.fill("#question", "What do I know about Lisbon?");
+    await page.click("#ask-btn");
+    await expect.poll(() => page.locator(".answer-sources .answer-source").count()).toBeGreaterThan(1);
+    await expect(cites.first()).toBeVisible();
+  }
   // A citation opens a look at the note it stands for.
   const first = cites.first();
   await first.click();
@@ -113,7 +129,7 @@ test("Ask with no model answers from the notes, with numbered citations that ope
 test("Ask's own suggestion, Summarise my notes in Health, answers from Health only", async ({ page }) => {
   await openApp(page);
   await openTab(page, "notes");
-  await page.click('#notes-subtabs [data-section="ask"]');
+  await openPart(page, "ask");
   await page.fill("#question", "Summarise my notes in Health.");
   await page.click("#ask-btn");
   const sources = page.locator("#raw-results > li");
@@ -137,4 +153,16 @@ test("Chat with no model answers from the notes and says what a model adds", asy
   // And the empty state points at what does work without one: starters asked
   // here, since Chat answers with no model (L-chat-773; it used to say "Try in Ask").
   await expect(page.getByRole("group", { name: "Try asking" }).getByRole("button").first()).toBeVisible();
+});
+
+test("the open chat is still there after going back and reloading", async ({ page }) => {
+  await openApp(page);
+  await openTab(page, "chat");
+  await page.fill("#chat-input", "where is the Alfa Pendular");
+  await page.press("#chat-input", "Enter");
+  await expect(page.locator("#chat-messages .msg.assistant")).toContainText("Pendular");
+  await openTab(page, "dashboard");
+  await reloadApp(page);
+  await openTab(page, "chat");
+  await expect(page.locator("#chat-messages .msg.assistant")).toContainText("Pendular");
 });

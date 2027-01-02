@@ -29,7 +29,7 @@ def _lift(box_rect: dict | None, foot: dict | None, width: int = 390, inner: int
         "const box = { children: boxRect ? [{}] : [], style: {"
         " setProperty: (k, v) => (inline[k] = v), removeProperty: (k) => (inline[k] = '') },"
         " getBoundingClientRect: () => boxRect };"
-        "const row = footRect && { getClientRects: () => [footRect], getBoundingClientRect: () => footRect };"
+        "const row = footRect && { checkVisibility: () => true, getBoundingClientRect: () => footRect };"
         "const $ = () => box; const document = { querySelector: () => row };"
         + body
         + "\ntoastLift(); console.log(JSON.stringify(inline));"

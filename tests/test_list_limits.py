@@ -45,6 +45,8 @@ BOUNDED = {
     # (ai/writing_guides.py); outside servers: at most MAX_SERVERS (ai/mcp_tools.py).
     "/guides",
     "/mcp-servers",
+    # Citation styles: .csl files added by hand one at a time, names only.
+    "/citation-styles",
     "/extras",
     # The document file types the importer accepts: also a literal.
     "/documents/file-types",
@@ -117,7 +119,6 @@ def test_the_allowlist_names_routes_that_exist(app_state):
 #: (WORLD_CLASS_PLAN ARCH-04, L-world-class-11). Each names the line in its
 #: route file that bounds it, or why the whole notebook is the answer.
 NAMED = {
-    "/chat/suggestions": ("routes_chat_meta.py", "return _fill(candidates, asked)"),  # SUGGESTIONS_SHOWN
     "/entries/link-suggestions": ("routes_entries_relations.py", "if len(suggestions) == 12:"),
     "/documents/outline": ("routes_documents.py", "document_repo.live(session, limit=OUTLINE_DOCUMENTS)"),
     # The rows drawn are capped; `ids` stays whole on purpose: it is the Notes

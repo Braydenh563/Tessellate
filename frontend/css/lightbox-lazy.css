@@ -1,5 +1,5 @@
 /* lightbox-lazy.css: the full-screen file viewer, loaded with lightbox-view.js
-   (app.js `LAZY_MODULES.lightbox`) rather than at boot, for the gzip budget
+   (lazy-entries.js `LAZY_MODULES.lightbox`) rather than at boot, for the gzip budget
    (tests/test_boot_budget.py). Only its place in the stack is boot CSS
    (02-chat-graph.css, `.lightbox`).
 
@@ -13,24 +13,23 @@
    scrim with floating boxes: the page behind stayed readable through it, and
    the details were a dark card between two light bars. */
 .lightbox {
-  /* The stage sits a step below the bars and the panel, which are the app's
-     modal ground. */
-  --lightbox-ground: color-mix(in srgb, var(--modal-bg-opaque) 94%, black);
   display: grid;
   grid-template:
     "bar bar" auto
     "stage info" minmax(0, 1fr)
     "foot foot" auto / minmax(0, 1fr) auto;
-  background: var(--lightbox-ground);
+  /* The stage sits a step below the bars and the panel, which are the app's
+     modal ground. */
+  background: color-mix(in srgb, var(--modal-bg-opaque) 94%, black);
   color: var(--ink);
   cursor: default;
 }
 :root[data-theme="dark"] .lightbox {
-  --lightbox-ground: color-mix(in srgb, var(--modal-bg-opaque) 72%, black);
+  background: color-mix(in srgb, var(--modal-bg-opaque) 72%, black);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .lightbox {
-    --lightbox-ground: color-mix(in srgb, var(--modal-bg-opaque) 72%, black);
+    background: color-mix(in srgb, var(--modal-bg-opaque) 72%, black);
   }
 }
 .lightbox:focus {
@@ -208,7 +207,7 @@ audio.lightbox-player {
 }
 .lightbox-nav:hover,
 .lightbox-nav:focus-visible {
-  background: var(--accent-soft);
+  background: var(--row-hover-bg);
 }
 .lightbox-prev {
   left: var(--space-4);

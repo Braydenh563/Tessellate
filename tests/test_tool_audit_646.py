@@ -18,22 +18,14 @@ from alembic.script import ScriptDirectory
 from sqlalchemy import text
 
 from tessellate.ai import tools
-from tessellate.core import vault
 from tessellate.core.database_models_more import AuditLog
 from tessellate.core.database import Entry, Space
 from tessellate.entry import manager
 
+pytestmark = pytest.mark.usefixtures("open_vault")
+
 SECRET = "Quillfeather vault code 77412"
 ROOT = Path(__file__).resolve().parents[1]
-
-
-@pytest.fixture(autouse=True)
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 def _tool_rows(session):

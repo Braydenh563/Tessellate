@@ -35,7 +35,9 @@ _OPENERS = re.compile(
         # the required punctuation, "Hello World is the name of the note you
         # saved" loses its first word.
         (?:
-            (?:hello|hi|hey|greetings)(?:\s+there)?
+            # The name said with it goes too: "Hello, Sam. The boiler..." opened on
+            # "Sam. The boiler..." (INBOX 1997, L-chat-3657). "Hello World" is a thing, not a person.
+            (?:hello|hi|hey|greetings)(?:\s+there)?(?-i:,?\s+(?!World\b)[A-Z][\w'-]{1,30}(?=[.!]))?
             | (?:sure|certainly|of\s+course|absolutely|okay|ok)
             | (?:great|good|interesting)\s+question
         )\s*[,.!:]+
@@ -58,10 +60,11 @@ _OPENERS = re.compile(
     re.IGNORECASE | re.VERBOSE,
 )
 
-#: A trailing sentence that offers more rather than saying anything.
+#: A trailing sentence that offers more rather than saying anything, taken from its own first word: matched from the
+#: middle, "Please let me know what you want" left the answer ending on "Please".
 _CLOSERS = re.compile(
-    r"""(?:
-        (?:let\s+me\s+know|just\s+let\s+me\s+know)\b[^.!?]*
+    r"""(?:^|(?<=\n)|""" + SENTENCE_END + r"""[)\]"'\u201d\u2019*]*\s+)(?:(?:please|so|and|just)\s+)?(?:if\s+(?:you|there)\b[^.!?\n,]*,\s*(?:please\s+|just\s+)?)?(?:
+        (?:let\s+me\s+know)\b[^.!?]*
         | (?:feel\s+free\s+to)\b[^.!?]*
         | (?:i\s+hope\s+(?:this|that)\s+helps)\b[^.!?]*
         | (?:hope\s+(?:this|that)\s+helps)\b[^.!?]*
@@ -203,6 +206,9 @@ _PLACEHOLDER_SIGN_OFF = re.compile(
 _SENTENCE_END = re.compile(r"[.!?][)\]\"'\u201d\u2019*]*(?=\s|$)")
 
 
+_FENCE_LINE = re.compile(r"^[ \t]*```", re.MULTILINE)
+
+
 def to_last_sentence(text: str) -> str:
     """A reply the token cap cut, ended at its last full sentence or list line (L-chat-953: "who owes me
     money" stopped mid-sentence at the cap). Unchanged when nothing whole is left to end at."""
@@ -210,7 +216,9 @@ def to_last_sentence(text: str) -> str:
     ends = [m.end() for m in _SENTENCE_END.finditer(body)]
     line = body.rfind("\n")
     cut = max(ends[-1] if ends else 0, line if line > 0 else 0)
-    return body[:cut].rstrip() if cut else body
+    kept = body[:cut].rstrip() if cut else body
+    #: Cut inside a block of code, the block is closed, or whatever is written next lands in it.
+    return f"{kept}\n```" if len(_FENCE_LINE.findall(kept)) % 2 else kept
 
 
 #: A weekday beside a whole date, either way round: "Monday, 14 March 2027", "Monday, March 14, 2027".

@@ -38,6 +38,7 @@ const noteFormParts = (content) => ({ block: "", title: "", body: content });
 const api = (path, { body }) => { puts.push(JSON.parse(body)); return new Promise((ok, no) => answer.push({ ok, no })); };
 const settle = async () => { for (let i = 0; i < 30; i++) await null; };
 function renderEditForm() {}
+const li = { isConnected: true }, saveButton = { click: () => {} };
 const allEntries = [{ id: 1, content: "Body" }], gone = [], list = { swaps: true, redraw: null };
 const swapNoteRows = (id) => list.swaps && Boolean(gone.push(id)), row = { inert: false }, noteRowFor = () => row;
 const renderEntries = () => new Promise((done) => { list.redraw = done; }), document = { activeElement: null };
@@ -52,9 +53,12 @@ def _node(script: str):
     helpers = source[fields : source.index("\n", fields)] if fields else ""
     take = source.index("    const takeText = (current) => {")
     helpers += "\n" + source[take : source.index("\n    };\n", take) + 8]
+    #: The binned-elsewhere question the save asks first (`offerRestore`); without it and the row (`li`) the stub threw and "theirs" was never read.
+    binned = source.index("  const BINNED_REFUSAL = ")
+    helpers += "\n" + source[binned : source.index("\n  }\n", binned) + 5]
     close = source.index("  async function closeNoteForm() {")
     helpers += "\n" + source[close : source.index("\n  }\n", close) + 5]
-    listed = (JS_DIR / "notes-list.js").read_text(encoding="utf-8")
+    listed = (JS_DIR / "notes-list-late.js").read_text(encoding="utf-8")
     may = listed.index("async function noteFormMayClose(")
     helpers += "\n" + listed[may : listed.index("\n}\n", may) + 3].replace("window.renderEditForm", "renderEditForm")
     for name in ("once", "saved", "pickCategory"):

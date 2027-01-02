@@ -8,10 +8,11 @@ with the embedding backend off, which is the case that used to answer `[]`.
 from __future__ import annotations
 
 import random
-import time
 from datetime import datetime, timedelta
 
 from tessellate.ai.relations import MIN_CONFIDENCE, NoteFacts, recognise
+from tests.test_path_explain_kg8 import _mention
+from tests._clock import cpu_time
 
 
 def _notes(n, facts=None):
@@ -119,9 +120,9 @@ def test_cost_at_2k_and_10k_notes():
     #: lifted for the 10k ones (or the reverse) skewed the ratio by itself.
     for _ in range(5):
         for n in sizes:
-            started = time.thread_time()
-            found = recognise(*data[n], exclude=set())
-            runs[n].append(time.thread_time() - started)
+            with cpu_time() as cpu:
+                found = recognise(*data[n], exclude=set())
+            runs[n].append(cpu.took)
             assert found
     took = {n: min(runs[n]) for n in sizes}
     for n in sizes:
@@ -143,17 +144,6 @@ def _note(client, content):
     response = client.post("/entries", json={"content": content})
     assert response.status_code in (200, 201), response.text
     return response.json()
-
-
-def _mention(session, name, *entry_ids):
-    from tessellate.core.database import Entity, EntityMention
-
-    entity = Entity(name=name)
-    session.add(entity)
-    session.flush()
-    for entry_id in entry_ids:
-        session.add(EntityMention(entity_id=entity.id, entry_id=entry_id))
-    session.commit()
 
 
 def test_the_route_suggests_structure_with_embeddings_off(client, session):

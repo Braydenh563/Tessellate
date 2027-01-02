@@ -1,6 +1,6 @@
 // date-field.js: the panel of a date or time field (UI_MODERNISATION_PLAN
 // Phase 12 decision 5; DESIGN.md, "A date or a time in a form"). A lazy piece
-// (app.js `LAZY_MODULES.dateField`): `enhanceDateField` in sheets-selects.js
+// (lazy-entries.js `LAZY_MODULES.dateField`): `enhanceDateField` in sheets-selects.js
 // draws the face at boot and loads this on the first press. The panel is the
 // help popover shell with the Timeline month pop's grid, or the day's times
 // every 15 minutes in the person's clock; a typed phrase is read by
@@ -134,8 +134,18 @@
     return row;
   }
 
-  //: The typed field on top: Enter has `ai/when` read the words and `take` set what it found.
-  function dateFieldTyped(placeholder, take, past = false) {
+  //: The one reader of typed dates and times: `{date, time}`, or a 422 with the words to say.
+  function dateFieldRead(text, past = false, options = {}, day = null) {
+    return apiJson("/reminders/when", {
+      method: "POST",
+      body: JSON.stringify({ text, tz_offset_minutes: -new Date().getTimezoneOffset(), past, day }),
+      ...options,
+    });
+  }
+
+  //: The typed field on top: Enter has `ai/when` read the words and `take` set what it found. `shown` gives the day the
+  //: field holds, which a clock typed alone keeps.
+  function dateFieldTyped(placeholder, take, past, shown) {
     const typed = document.createElement("input");
     typed.type = "text";
     typed.placeholder = placeholder;
@@ -147,10 +157,7 @@
       if (event.key !== "Enter" || !typed.value.trim()) return;
       event.preventDefault();
       try {
-        take(await apiJson("/reminders/when", {
-          method: "POST",
-          body: JSON.stringify({ text: typed.value.trim(), tz_offset_minutes: -new Date().getTimezoneOffset(), past }),
-        }));
+        take(await dateFieldRead(typed.value.trim(), past, {}, shown() || null));
       } catch (error) {
         status.textContent = error.message || "I couldn't read a date or time from that.";
       }
@@ -165,7 +172,9 @@
     //: day's times. A day sets the date and keeps the time; a time sets the time and closes. Value stays `YYYY-MM-DDTHH:MM`.
     const both = input.type === "datetime-local";
     const hhmm = (d) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-    const stamp = (day, time) => `${day || dateFieldKey(new Date())}T${time || input.value.slice(11, 16) || hhmm(new Date())}`;
+    //: A day picked before any time: the hour to come today, nine o'clock on another day, never this minute of the clock.
+    const ownTime = (day) => (day && day !== dateFieldKey(new Date()) ? "09:00" : hhmm(new Date(Math.min(Date.now() + 3600000, new Date().setHours(23, 0)))).replace(/..$/, "00"));
+    const stamp = (day, time) => `${day || dateFieldKey(new Date())}T${time || input.value.slice(11, 16) || ownTime(day)}`;
     const commit = (value) => {
       input.value = value;
       input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -178,6 +187,14 @@
       input.dispatchEvent(new Event("input", { bubbles: true }));
       input.dispatchEvent(new Event("change", { bubbles: true }));
       render(`${key.slice(0, 7)}-01`, key);
+      showTimes(true);
+    };
+    //: The times stand at the chosen one, and once a day is picked in sight: the time is what is asked next.
+    const showTimes = (inSight = false) => {
+      const times = panel.querySelector(".dt-times");
+      const chosen = times?.querySelector('[tabindex="0"]');
+      if (chosen) times.scrollTop = chosen.offsetTop - times.firstElementChild.offsetTop;
+      if (inSight) times?.scrollIntoView({ block: "nearest" });
     };
     //: A field that ends today or before is of days gone by: "1 june" is the last one, and no day in it looks over and done.
     const gone = () => input.type === "date" && Boolean(input.max) && input.max <= dateFieldKey(new Date());
@@ -185,6 +202,7 @@
       both ? "Type a day and time, like friday 3pm" : isTime ? "Type a time, like 3pm" : gone() ? "Type a day, like last friday" : "Type a day, like next friday",
       (at) => commit(both ? stamp(at.date, at.time) : isTime ? at.time : at.date),
       gone(),
+      () => both && input.value.slice(0, 10),
     );
     const render = (month, focusKey) => {
       const parts = dateFieldMonth(month, {
@@ -196,7 +214,7 @@
         onMonth: (first) => render(first, null),
         mark: (day, key) => day.classList.toggle("is-past", !gone() && key < dateFieldKey(new Date())),
       });
-      panel.replaceChildren(typedRow(), dateFieldPresets(input, (key) => commit(both ? stamp(key) : key)), ...parts, ...(both ? [timeGrid()] : []), foot());
+      panel.replaceChildren(typedRow(), dateFieldPresets(input, both ? pickDay : commit), ...parts, ...(both ? [timeGrid()] : []), foot());
       if (focusKey) panel.querySelector(`[data-key="${focusKey}"]`)?.focus({ preventScroll: true });
     };
     const timeGrid = () => {
@@ -235,9 +253,7 @@
     panel._beforeOpen = () => {
       if (isTime) renderTimes();
       else render(`${(input.value || dateFieldKey(new Date())).slice(0, 7)}-01`, null);
-      const times = panel.querySelector(".dt-times");
-      const chosen = times?.querySelector('[tabindex="0"]');
-      if (chosen) times.scrollTop = chosen.offsetTop - times.firstElementChild.offsetTop;
+      showTimes();
       setTimeout(() => {
         const at = panel.querySelector('.timeline-monthday[tabindex="0"], .timeline-monthday[aria-pressed="true"]');
         if (at) { at.focus({ preventScroll: true }); at.scrollIntoView?.({ block: "nearest" }); }
@@ -250,5 +266,5 @@
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { dateFieldWire });
   //: The month beside the Reminders list is the same grid with the same keys, and no shared name of its own.
-  Object.assign(dateFieldWire, { month: dateFieldMonth, keydown: dateFieldKeydown, key: dateFieldKey });
+  Object.assign(dateFieldWire, { month: dateFieldMonth, keydown: dateFieldKeydown, key: dateFieldKey, read: dateFieldRead });
 })();

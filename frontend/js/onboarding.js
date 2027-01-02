@@ -1,12 +1,15 @@
 (() => {
-  // onboarding.js: the first-run welcome card, one slide (L-chat-956, the owner's audit 2026-12-20: password,
+  // onboarding.js: the first run's welcome. **It covers nothing** (a blind tester, 2026-12-26: the sheet stood over the
+  // page and its New note): on a first run its parts are in the dashboard's first-steps card (`welcomeGreeting`,
+  // `welcomeFoot`, drawn by first-run.js), and the card over the page is "Replay the welcome", or a first run whose
+  // steps are not on screen. One slide (L-chat-956, the owner's audit 2026-12-20: password,
   // four slides, a tour and a checklist stood before the first note). What it is, where the notes live, a recovery
   // key button while a fresh setup's password waits for it, and the name asked once. Regional settings come from
   // the browser's locale and stay in Settings; the tour is offered in a toast, never started.
   // Moved out of settings-wiring.js on 2026-10-05 (the boot-script gzip budget, ratchet in
   // tests/test_static_compression.py): the card opens once per notebook, or when someone presses "Replay the
   // welcome", so nothing here is needed to draw the first screen. Loaded on first use by
-  // `LAZY_MODULES.onboarding` (app.js), whose stand-in for `openOnboarding` fetches this file and then calls the
+  // `LAZY_MODULES.onboarding` (lazy-entries.js), whose stand-in for `openOnboarding` fetches this file and then calls the
   // real one. `maybeShowOnboarding` stays in onboarding-gate.js, because it decides whether to open the card.
 
   //: **True with no model** (L-general-71 measured the old once-a-model-is-on filing claim false): notes are
@@ -18,9 +21,10 @@
     //: here: the card says neither twice. What goes online is under its question, for whoever asks it.
     title: "Your notebook is ready",
     text: "Write notes and ask about them. After a few, it files them by their words.",
-    kept: "Your notes stay on this computer. Only model downloads, web search and the update check use the internet. Web search and the update check stay off until you turn them on.",
+    kept: "Your notes stay on this computer. It goes online only when you ask: downloads, web search, update checks. Web search and the update check stay off until you turn them on.",
   };
-  const onboardingRun = { name: null, keyless: false };
+  const FIRST_STEP_LEFT = "#dash-first-steps button.start-step:not(.is-done)";
+  const onboardingRun = { name: null, keyless: null };
 
   //: The recovery offer: a row on the card, not a slide of its own, and quiet, since Get started is the card's one
   //: filled button. A fresh setup's password waits for it (account-recovery.js `offerRecoveryKey.pending`); after a
@@ -28,21 +32,25 @@
   function recoveryButton() {
     const pending = window.offerRecoveryKey?.pending || {};
     if (!pending.password && !onboardingRun.keyless) return null;
-    pending.visited = true;
     const make = document.createElement("button");
     make.type = "button";
     make.className = "ghost small";
     make.textContent = "Make a recovery key";
     make.addEventListener("click", async () => {
+      //: Asked again at the press: in the first-steps card the row is drawn before the setup's password waits.
+      const pending = window.offerRecoveryKey?.pending || {};
       setBusy(make, true, "Making…");
       try {
         const key = await recoveryKey(pending);
         if (!key) return;
         pending.password = "";
+        onboardingRun.keyless = false;
         make.textContent = "Key made";
         make.disabled = true;
         await showRecoveryKey(key);
-        $("onboarding-next").focus(); // the pressed button is off now, and the page behind the card took the focus
+        // The pressed button is off now, and the page behind the card took the focus.
+        (make.closest("#onboarding-card") ? $("onboarding-next") : document.querySelector(FIRST_STEP_LEFT))?.focus();
+        document.dispatchEvent(new Event("recovery-key-made"));
       } catch (error) {
         toast(error.message || voiceLine("failed", "make a recovery key"), true);
       } finally {
@@ -82,7 +90,22 @@
     input.addEventListener("keydown", (event) => {
       if (event.key === "Enter") onboardingNext();
     });
-    return [label, input];
+    const random = document.createElement("button");
+    random.type = "button";
+    random.className = "icon-only ghost small";
+    random.dataset.nameFor = input.id;
+    random.dataset.nameKind = "person";
+    random.title = "Random name";
+    random.setAttribute("aria-label", random.title);
+    random.innerHTML = '<i class="ph ph-dice-five" aria-hidden="true"></i>';
+    random.addEventListener("click", async () => {
+      await ensureModule("nameMaker");
+      SURFACES.nameMaker.fill(random);
+    });
+    const row = document.createElement("div");
+    row.className = "row onboarding-name-row";
+    row.append(input, random);
+    return [label, row];
   }
 
   async function saveOnboardingName() {
@@ -102,28 +125,51 @@
   function renderOnboardingSlide() {
     //: **Atlas says hello on the card** (the owner: "atlas should also be in the welcome tour as well to greet new
     //: users"): its own face, pleased and always moving, with one line in its own voice.
-    const atlas = $("onboarding-atlas");
+    const say = document.createElement("p");
+    say.className = "onboarding-atlas-say";
+    say.textContent = `Hi, I'm ${aiNameNow()}. Ask me about your notes or this app.`;
+    $("onboarding-atlas").replaceChildren(welcomeFace(104), say);
+    $("onboarding-title").textContent = WELCOME.title;
+    $("onboarding-text").textContent = WELCOME.text;
+    if (window.offerRecoveryKey?.pending) window.offerRecoveryKey.pending.visited = true;
+    $("onboarding-actions").replaceChildren(...nameField(), ...welcomeDoors());
+  }
+
+  function welcomeFace(size) {
     const face = document.createElement("span");
     face.className = "nm-live";
     //: The swirl and orbit paint up to 4px past the svg's own box (measured at 390); the holder's padding keeps them off the bubble.
     face.style.padding = "var(--space-1)";
-    face.appendChild(atlasMark(104, "happy"));
-    const say = document.createElement("p");
-    say.className = "onboarding-atlas-say";
-    say.textContent = `Hi, I'm ${aiNameNow()}. Ask me about your notes.`;
-    atlas.replaceChildren(face, say);
-    $("onboarding-title").textContent = WELCOME.title;
-    $("onboarding-text").textContent = WELCOME.text;
-    const box = $("onboarding-actions");
+    face.appendChild(atlasMark(size, "happy"));
+    return face;
+  }
+
+  //: What the welcome offers besides the steps: where the notes are, the recovery key, and a notebook to bring in.
+  function welcomeDoors() {
     const kept = whereKept();
     //: Somebody moving from another computer has a way in from the first card (L-general-4675).
     const bring = smallButton("ph:tray-arrow-down Bring a notebook or backup in", "Settings, Import & export", () => {
-      closeOnboarding();
-      openSettingsModal("data");
+      if (!$("onboarding-overlay").classList.contains("hidden")) closeOnboarding();
+      openSettingsModal("data", "import-memorymap");
     });
     bring.className = "linklike";
-    box.replaceChildren(...[...nameField(), ...kept, recoveryButton(), bring].filter(Boolean));
     sayFolder(kept[1]);
+    return [...kept, recoveryButton(), bring].filter(Boolean);
+  }
+
+  //: The first-steps card's own copy of them, under its steps (first-run.js).
+  async function welcomeFoot() {
+    await readKeyless();
+    const foot = document.createElement("div");
+    foot.className = "first-steps-foot onboarding-actions";
+    foot.append(...welcomeDoors());
+    return foot;
+  }
+
+  async function readKeyless() {
+    if (onboardingRun.keyless !== null) return;
+    const account = await apiJson("/auth/account", { silent: true }).catch(() => null);
+    if (account) onboardingRun.keyless = account.recovery_key_created_at === null;
   }
 
   //: The folder, once it is known (`/storage`); a failed read leaves the answer without it.
@@ -190,8 +236,14 @@
     //: offer used to draw over it (scan 2026-10-11), on top of the very page the
     //: person had just been sent to. It takes its turn when Settings closes.
     //: The lock screen too: a surface queued at setup waits for the notebook.
-    return shown("lock-overlay") || shown("onboarding-overlay") || shown("tour-card") || shown("settings-modal") ||
-      Boolean(document.querySelector("dialog[open], .confirm-overlay"));
+    if (shown("lock-overlay") || shown("onboarding-overlay") || shown("tour-card") || shown("settings-modal")) return true;
+    if (document.querySelector("dialog[open], .confirm-overlay")) return true;
+    //: And whatever the person opened or is writing: the backup question drew over Find anything mid-search in the
+    //: Windows app and took the keyboard, so the next Enter or Escape answered it unread.
+    const over = activeOverlay();
+    if (over && !over.matches("[data-panel-min]")) return true;
+    const typing = inEditable(document.activeElement);
+    return Boolean((typing?.value ?? typing?.textContent)?.trim());
   }
 
   function whenFirstRunClear() {
@@ -267,8 +319,9 @@
   //: The welcome's turn ends when the welcome closes and, when its last button
   //: started the tour, when the tour ends too (`tour-closed`, tour.js). Without
   //: the second wait the gap while tour.js loads looked like a clear screen.
-  function showOnboardingTurn() {
-    return new Promise((resolve) => {
+  async function showOnboardingTurn() {
+    if (await welcomedInPlace()) return;
+    await new Promise((resolve) => {
       document.addEventListener("onboarding-closed", (event) => {
         if (!event.detail?.tour) return resolve();
         document.addEventListener("tour-closed", () => resolve(), { once: true });
@@ -282,6 +335,25 @@
     });
   }
 
+  //: The steps card with the welcome's parts in it is on screen: that was the welcome, and it is remembered as one.
+  //: The turn is held while the setup's password still makes a key in one press, so the recovery dialog (next in the
+  //: queue) neither opens over the first note nor drops the password under the row; ten minutes at most.
+  async function welcomedInPlace() {
+    //: The card waits for the notes to be read; five seconds without it and the sheet says welcome.
+    const until = Date.now() + 5000;
+    const onScreen = () => document.querySelector("#dash-first-steps .first-steps")?.getClientRects().length;
+    while (!onScreen()) {
+      if (Date.now() > until || $("tab-dashboard").classList.contains("hidden")) return false;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    rememberWelcomed();
+    await new Promise((resolve) => {
+      document.addEventListener("recovery-key-made", resolve, { once: true });
+      setTimeout(resolve, 600000);
+    });
+    if (window.offerRecoveryKey?.pending) window.offerRecoveryKey.pending.visited = true;
+    return true;
+  }
 
   //: A first run's welcome waits its turn; "Replay the welcome" opens at once.
   function openOnboarding() {
@@ -292,18 +364,14 @@
   async function showOnboarding() {
     await lazyScript("/css/first-run-lazy.css");
     overlayReturnFocus = document.activeElement;
-    if (firstRun.fresh && !window.offerRecoveryKey?.pending?.password) {
-      const account = await apiJson("/auth/account", { silent: true }).catch(() => null);
-      onboardingRun.keyless = account?.recovery_key_created_at === null;
-    }
+    await readKeyless();
     renderOnboardingSlide();
     $("onboarding-overlay").classList.remove("hidden");
     //: The one thing to type has the caret; by touch it would raise the keyboard over the card.
     (matchMedia("(pointer: coarse)").matches ? $("onboarding-next") : onboardingRun.name).focus();
   }
 
-  function closeOnboarding() {
-    $("onboarding-overlay").classList.add("hidden");
+  function rememberWelcomed() {
     prefs.set("onboardingDone", "1");
     //: Closing the card, by any button, answers the tour question (`tourClose` writes the same key when the tour
     //: ends), so nothing offers it again by itself.
@@ -311,8 +379,13 @@
     //: Sent now, not after the 15 s hold: "Get started", then the window closed inside it, and the next start in a
     //: browser or window without this storage asked it all again (measured 2026-12-22, 1.2 s and 5 s).
     flushUiState();
+  }
+
+  function closeOnboarding() {
+    $("onboarding-overlay").classList.add("hidden");
+    rememberWelcomed();
     //: On to the first step still to do, where there is one: it was 23 Tabs away.
-    focusBackTo(overlayReturnFocus, document.querySelector("#dash-first-steps button.start-step:not(.is-done)") || "#tab-bar [aria-selected='true']");
+    focusBackTo(overlayReturnFocus, document.querySelector(FIRST_STEP_LEFT) || "#tab-bar [aria-selected='true']");
     //: Whatever waited for the welcome (the first start's update question).
     document.dispatchEvent(new CustomEvent("onboarding-closed", { detail: { tour: false } }));
     overlayReturnFocus = null;
@@ -335,7 +408,7 @@
   $("onboarding-next").addEventListener("click", onboardingNext);
   $("onboarding-skip").addEventListener("click", () => closeOnboarding());
 
-  // Moved from app.js (its gzip cap); `startApp` loads this bundle for it
+  // `startApp` loads this bundle for it
   // only while the question is unanswered.
   // First-run "Dev view or User view?" prompt for the desktop app, gated on its
   // own preference (console_view_intro_seen). Two fixed bugs: it fired on a
@@ -389,5 +462,6 @@
       toast(`${error.message} Set it in Settings, Import & export.`, "info");
     }
   }
+  Object.assign(firstRun, { face: welcomeFace, foot: welcomeFoot });
   Object.assign(window, { closeOnboarding, firstRun, firstRunTurn, maybeShowConsoleViewIntro, openOnboarding });
 })();

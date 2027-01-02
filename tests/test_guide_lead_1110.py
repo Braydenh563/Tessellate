@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import pytest
 
-from tessellate.ai import help_chat
+from tessellate.ai import guide_lead, help_chat
 from tests._help_text import after_path
 
 #: A switch topic reads its preference through deps.get_config(); without a
@@ -62,7 +62,8 @@ def test_a_tab_question_leads_with_the_tab_topics_first_sentence(question, tab):
     assert said(question, tab).startswith(first_sentence(topic_id)[:60])
 
 
-@pytest.mark.parametrize("question", ["how do I make a private note", "weekly review"])
+#: "weekly review" left this list with L-general-3110: it is the notebook's own, and `asks_notes` below holds that.
+@pytest.mark.parametrize("question", ["how do I make a private note"])
 def test_the_recovery_and_template_sentences_no_longer_lead(question):
     content = say(question)["content"]
     for wrong in ("Forgot your password", "A map's twenty-seven", "Kinds chooses"):
@@ -70,16 +71,14 @@ def test_the_recovery_and_template_sentences_no_longer_lead(question):
 
 
 @pytest.mark.parametrize("question", ["when is my dentist appointment", "how many notes do I have", "weekly review", "daily review", "what did I write on monday"])
-def test_a_question_about_the_persons_notes_is_handed_to_chat(question):
-    reply = say(question)
-    assert reply["content"].startswith("That is one for your notebook")
-    #: The chip asks the same question, with a capital first (L-chat-35, the owner 2026-11-13).
-    assert reply["asks"] == [question[:1].upper() + question[1:]] and reply["asks_to"] == "chat"
+def test_a_question_about_the_persons_notes_is_read_as_the_notebooks(question):
+    #: Refused with a chip for Chat until L-general-3110: the Guide's box answers it itself now (`api/onebox.py`).
+    assert guide_lead.asks_notes(question)
 
 
 @pytest.mark.parametrize("question", ["what is my name", "how do I change my name", "how do I set a reminder", "how do I see my notes"])
 def test_a_how_to_about_the_app_is_not_handed_over(question):
-    assert not say(question)["content"].startswith("That is one for your notebook")
+    assert not guide_lead.asks_notes(question)
 
 
 #: "what's the weather" moved to the outside-the-app line (L-chat-38), which
@@ -125,7 +124,7 @@ def test_a_follow_on_with_no_history_is_a_miss():
     assert say("where do they show up")["content"].startswith("I don't have help on that.")
 
 
-def test_the_model_up_path_keeps_greetings_and_hand_overs_composed():
+def test_the_model_up_path_keeps_greetings_composed():
     """Parity: with a model up, a greeting or a question about the notes is still the composed reply, with its chips."""
 
     class Up:
@@ -143,7 +142,5 @@ def test_the_model_up_path_keeps_greetings_and_hand_overs_composed():
 
     hello = help_chat.answer("hello", Manager(), Up())
     assert hello["content"] == help_chat.GREETING_REPLY and hello.get("greeting")
-    mine = help_chat.answer("when is my dentist appointment", Manager(), Up())
-    assert mine["content"].startswith("That is one for your notebook") and mine["asks_to"] == "chat"
     streamed = list(help_chat.answer_stream("hello", Manager(), Up()))
     assert streamed[-1]["type"] == "done" and streamed[-1]["content"] == help_chat.GREETING_REPLY

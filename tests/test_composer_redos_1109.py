@@ -3,11 +3,11 @@ character run of whitespace or commas in under 50 ms, and still read a short que
 
 from __future__ import annotations
 
-import time
 
 import pytest
 
 from tessellate.ai import composer_event_verdict, composer_intent, composer_lists
+from tests._clock import least_cpu
 
 LONG = 50_000
 
@@ -16,12 +16,7 @@ def _fast(fn, *args):
     """The best of three runs: a polynomial pattern is slow every run, while a
     busy machine (the suite's workers) only slows some (PR 216: 23 ms alone,
     up to 101 ms under load, against the 50 ms bar)."""
-    times = []
-    for _ in range(3):
-        start = time.process_time()
-        fn(*args)
-        times.append(time.process_time() - start)
-    return min(times)
+    return least_cpu(lambda: fn(*args), under=0.05)[0].took
 
 
 @pytest.mark.parametrize("junk", [" ", "\t", ",", ", "])

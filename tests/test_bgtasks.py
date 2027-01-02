@@ -288,7 +288,7 @@ def test_stopping_the_warmup_asks_the_download_and_skips_what_follows(monkeypatc
     from tessellate.ai import embeddings as embeddings_module
     from tessellate.core import embedmodels
 
-    assert embeddings_module.stop_warmup() == (False, "The embedding model is not loading.")
+    assert embeddings_module.stop_warmup() == (False, "The search model is not loading.")
     asked = []
     monkeypatch.setitem(embeddings_module._warmup, "running", True)
     monkeypatch.setitem(embeddings_module._warmup, "cancel", False)

@@ -62,7 +62,7 @@ def test_an_answers_costs_wait_for_the_pointer_and_its_warnings_do_not() -> None
 
 
 def test_a_grounding_chip_reads_the_notes_name_not_its_first_words() -> None:
-    assert "noteNamePlain(entry?.content)" in frontend_text("answer-ground.js")
+    assert "noteNamePlain(entry?.content, " in frontend_text("answer-sources.js")
 
 
 def test_the_ask_and_writing_model_pickers_are_filled_and_wired_when_notes_opens() -> None:
@@ -83,14 +83,14 @@ def test_a_heading_in_an_ask_answer_is_no_smaller_than_its_text() -> None:
 
 
 def test_an_evidence_card_is_read_whole_and_is_no_card_in_the_answers_box() -> None:
-    """Its `aria-label` replaced the passage and the verdict for a screen reader (audit 1222)."""
-    js = frontend_text("answer-ground.js")
-    body = js.split('evidenceSpan("answer-evidence-card"', 1)[1].split("sources.append(holder)", 1)[0]
-    assert 'card.setAttribute("aria-label"' not in body
+    """An `aria-label` replaced the passage and the verdict for a screen reader (audit 1222), and a source is a
+    row of the page, never a card (L-chat-8500)."""
+    assert 'setAttribute("aria-label"' not in frontend_text("answer-sources.js").split("function sourceRow(", 1)[1].split("\n}\n", 1)[0]
     from tests._app_js import FRONTEND_DIR
 
-    css = (FRONTEND_DIR / "css" / "02-chat-graph.css").read_text(encoding="utf-8")
-    assert "border: 0;" in css.split("\n.answer-evidence .answer-evidence-card {", 1)[1].split("}", 1)[0]
+    css = (FRONTEND_DIR / "css" / "answer-sources-lazy.css").read_text(encoding="utf-8")
+    rule = css.split("\nbutton.answer-source-open {", 1)[1].split("}", 1)[0]
+    assert "border: 0;" in rule and "background: none;" in rule
 
 
 def test_a_composer_control_that_needs_a_model_shows_it_at_rest() -> None:
@@ -100,7 +100,8 @@ def test_a_composer_control_that_needs_a_model_shows_it_at_rest() -> None:
     css = (FRONTEND_DIR / "css" / "04-chat-dock-appearance.css").read_text(encoding="utf-8")
     rule = css.split('.chat-dock-bar .chat-tool-group>button.ghost.ai-unavailable:not([aria-pressed="true"]),', 1)[1].split("}", 1)[0]
     assert ".chat-dock-controls .seg>button.ai-unavailable" in rule
-    assert "1px dashed" in rule and "color: var(--muted)" in rule
+    #: Muted beside Skills' ink, without a dashed edge (L-ui-modernisation-6970: dashed is an empty slot).
+    assert "dashed" not in rule and "color: var(--muted)" in rule
 
 
 def test_the_trail_claims_no_cited_note_when_nothing_matched() -> None:

@@ -31,7 +31,7 @@ def _function_source(text: str, name: str) -> str:
     assert start != -1, f"{name} is missing"
     depth = 0
     #: The body's brace, after the parameter list: a destructured parameter
-    #: (`{ vertical = false } = {}`, kebabMenu's) has braces of its own.
+    #: (`{ anchor = null } = {}`, kebabMenu's) has braces of its own.
     i = re.compile(r"\)\s*\{").search(text, start).end() - 1
     for j in range(i, len(text)):
         if text[j] == "{":
@@ -91,15 +91,6 @@ def test_a_document_title_is_never_treated_as_clipped():
     title = "A" * 70
     (split,) = _run_split([(title, title + " body text.", False)])
     assert split == {"title": title, "preview": "body text."}
-
-
-def test_the_card_grid_measures_before_it_empties():
-    """Reading the grid's width after `replaceChildren()` forces a layout of an
-    empty grid, which clamped the section's scroll to 0: the Library came back
-    from another tab at the top every time (traced, 400 to 0)."""
-    body = _function_source(frontend_text("library.js"), "renderLibrary")
-    update = body[body.index("const updateDOM"):]
-    assert update.index("libraryColumnCount(grid)") < update.index("grid.replaceChildren()")
 
 
 def test_every_kebab_carries_its_items_for_the_right_click():

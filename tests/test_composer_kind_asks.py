@@ -44,6 +44,8 @@ TODAY = date(2026, 11, 9)
         ("address book", "contact", ""),
         ("what are my bookmarks", "bookmark", ""),
         ("show me the saved links", "bookmark", ""),
+        #: Answered with the app's help page for Bookmarks (audit 1222).
+        ("what's in my bookmarks", "bookmark", ""),
     ],
 )
 def test_a_kind_and_its_subject_are_read(typed, kind, subject):
@@ -145,7 +147,7 @@ def test_bookmarks_alone_are_listed(client, shed, typed):
 
 def test_a_kind_with_nothing_on_the_subject_says_so(client, shed):
     said = _final(sd.ask(client, "any bookmarks concerning volcanoes"))
-    assert said.startswith("No bookmark matches “volcanoes”."), said
+    assert said.startswith("No, you have no bookmarks about volcanoes."), said
 
 
 def test_an_earlier_chat_is_named_when_asked_about(client, shed):

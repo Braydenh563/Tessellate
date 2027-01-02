@@ -11,15 +11,19 @@ name and is passed in, so it is defined where it is read.
 
 from __future__ import annotations
 
+import hashlib
 import logging
+import re
 from collections import Counter
 from collections.abc import Callable
 from datetime import datetime
+from pathlib import Path
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import Select, func, or_, select
 from sqlalchemy import delete as sa_delete
 from sqlalchemy.orm import Session
 
+from tessellate.core import sealed_files
 from tessellate.core.database import (
     LIKE_ESCAPE,
     Document,
@@ -28,6 +32,7 @@ from tessellate.core.database import (
     DocumentLink,
     DocumentRevision,
     like_escape,
+    including_binned,
     utcnow,
 )
 from tessellate.entry import private_files, private_words
@@ -60,8 +65,6 @@ def get(session: Session, document_id: int) -> Document:
 
 def get_any(session: Session, document_id: int) -> Document:
     """The document, binned or not: the bin's purge reads this."""
-    from tessellate.entry.bin import including_binned
-
     with including_binned(session):
         document = session.get(Document, document_id)
     if document is None:
@@ -106,8 +109,6 @@ def would_cycle(session: Session, document_id: int, parent_id: int) -> bool:
     """Whether putting `document_id` under `parent_id` makes a loop: the
     parent is the document itself or one of its own sub-pages. Read through
     the bin too, so a binned middle page cannot hide a loop until restored."""
-    from tessellate.entry.bin import including_binned
-
     seen: set[int] = set()
     with including_binned(session):
         current: int | None = parent_id
@@ -123,8 +124,6 @@ def would_cycle(session: Session, document_id: int, parent_id: int) -> bool:
 def subtree(session: Session, document_id: int) -> list[Document]:
     """Every document under this one, at any depth, binned ones included
     (the caller filters): what binning, restoring and purging a parent reach."""
-    from tessellate.entry.bin import including_binned
-
     found: list[Document] = []
     frontier, seen = [document_id], {document_id}
     with including_binned(session):
@@ -137,25 +136,16 @@ def subtree(session: Session, document_id: int) -> list[Document]:
     return found
 
 
-def page(
-    session: Session, *, term: str, since: datetime | None, until: datetime | None, limit: int, offset: int
-) -> tuple[list[Document], int]:
-    """A page of the live (unshelved) documents, newest edit first, and how
-    many match in all. `term` is a case-insensitive substring of the title or
-    the text; `since` and `until` bound the last edit (until exclusive). The
-    count reads the same filters as the page, so a caller paging a search
-    never loops past the end of its own results."""
-    filters = [Document.archived_at.is_(None)]
-    if since is not None:
-        filters.append(Document.updated_at >= since)
-        if until is not None:
-            filters.append(Document.updated_at < until)
-    if term:
-        like = f"%{like_escape(term)}%"
-        filters.append(Document.title.ilike(like, escape=LIKE_ESCAPE) | Document.content.ilike(like, escape=LIKE_ESCAPE))
-    total = session.scalar(select(func.count(Document.id)).where(*filters)) or 0
-    rows = session.scalars(select(Document).where(*filters).order_by(*_NEWEST).limit(limit).offset(offset))
-    return list(rows), total
+def page(session: Session, *, narrowed: Callable[[Select], Select], sign: str, limit: int, offset: int) -> tuple[list[Document], int]:
+    """A page of the live (unshelved) documents, newest edit first, and how many there are in all. `narrowed` leaves the
+    rows a search found, and `sign` is a mark looked for as typed. The count reads the same filters as the page, so a
+    caller paging a search never loops past the end of its own results."""
+    rows = narrowed(select(Document).where(Document.archived_at.is_(None)))
+    if sign:
+        like = f"%{like_escape(sign)}%"
+        rows = rows.where(Document.title.ilike(like, escape=LIKE_ESCAPE) | Document.content.ilike(like, escape=LIKE_ESCAPE))
+    total = session.scalar(select(func.count()).select_from(rows.with_only_columns(Document.id).subquery())) or 0
+    return list(session.scalars(rows.order_by(*_NEWEST).limit(limit).offset(offset))), total
 
 
 def live(session: Session, *, limit: int, file_type: str | None = None) -> list[Document]:
@@ -294,13 +284,10 @@ def pinned(session: Session) -> list[Document]:
         select(Document).where(Document.deleted_at.is_(None), Document.graph_pin_x.is_not(None))
     ))
 
-def listing(session: Session, like: str | None, limit: int) -> list[Document]:
+def listing(session: Session, limit: int, among: Callable = lambda statement, _model: statement) -> list[Document]:
     """Every document not on the shelf, newest edit first (a shelved one is
-    listed by `shelved`, once); `like` (an escaped LIKE pattern) narrows to a
-    title or text match: the Library's document rows."""
-    stmt = select(Document).where(Document.archived_at.is_(None))
-    if like:
-        stmt = stmt.where(or_(Document.title.ilike(like, escape=LIKE_ESCAPE), Document.content.ilike(like, escape=LIKE_ESCAPE)))
+    listed by `shelved`, once), of the ones `among` keeps: the Library's document rows."""
+    stmt = among(select(Document).where(Document.archived_at.is_(None)), Document)
     return list(session.scalars(stmt.order_by(Document.updated_at.desc()).limit(limit)))
 
 
@@ -343,8 +330,6 @@ def created_days(session: Session, in_range: Callable) -> list[datetime]:
 
 def titled(session: Session, name: str, *, deleted: bool = False) -> list[Document]:
     """Non-private documents called `name` (casefolded), live or in the bin."""
-    from tessellate.entry.bin import including_binned
-
     where = Document.deleted_at.is_not(None) if deleted else Document.deleted_at.is_(None)
     query = (
         select(Document)
@@ -363,6 +348,13 @@ def writing(session: Session, like: str) -> list[Document]:
             Document.deleted_at.is_(None), Document.is_private.is_(False),
             Document.content.ilike(like, escape=LIKE_ESCAPE),
         ).order_by(Document.id)
+    ))
+
+
+def title_holding(session: Session, like: str) -> list[Document]:
+    """Every document that is neither binned nor private whose title matches."""
+    return list(session.scalars(
+        select(Document).where(Document.deleted_at.is_(None), Document.is_private.is_(False), Document.title.ilike(like, escape=LIKE_ESCAPE)).order_by(Document.id)
     ))
 
 
@@ -593,3 +585,40 @@ def any_title(session: Session, document_id: int) -> str | None:
     """A document's title whatever its state, for a stop on a graph route."""
     row = session.get(Document, document_id)
     return row.title if row is not None else None
+
+
+_MEDIA_ADDRESS = re.compile(r"\]\(/media/[^)\s]*")
+
+
+def _picture_bytes(data_dir: Path, content: str) -> list[object]:
+    """What each picture the words name holds: two uploads of one picture have two addresses. One that is not there is
+    None; one sealed with no key at hand is like no other."""
+    held: list[object] = []
+    for address in re.findall(r"\]\((/media/[^\s)]+)", content):
+        file = data_dir / "media" / Path(address).name
+        try:
+            held.append(hashlib.sha256(sealed_files.read(file)).digest() if file.is_file() else None)
+        except sealed_files.SealedLocked:
+            held.append(object())
+    return held
+
+
+def already_here(session: Session, data_dir: Path, title: str, content: str, shut: Callable[[Session, str], bool]) -> Document | None:
+    """The oldest document of this space with these words: an import answers with it, no second copy (L-general-8512).
+
+    Private documents, and those of a space `shut` says is private, are left out: their titles and words stay behind the lock."""
+    text = content.strip()
+    if not text:
+        return None
+    pictured = "](/media/" in text
+    query = select(Document).where(
+        Document.deleted_at.is_(None), Document.is_private.is_(False),
+        Document.title == title if pictured else func.trim(Document.content, " \t\r\n") == text,
+    ).order_by(Document.id)
+    for other in session.scalars(query):
+        if shut(session, other.workspace_id):
+            continue
+        if not pictured or (_MEDIA_ADDRESS.sub("](", other.content.strip()) == _MEDIA_ADDRESS.sub("](", text)
+                            and _picture_bytes(data_dir, other.content) == _picture_bytes(data_dir, text)):
+            return other
+    return None

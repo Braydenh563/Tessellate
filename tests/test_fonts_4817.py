@@ -33,7 +33,8 @@ def test_each_face_is_shipped_with_its_licence_and_recorded():
 
 def test_nothing_is_fetched_until_a_face_is_chosen_or_the_lists_are_shown():
     raw = (FRONTEND / "index.html").read_text(encoding="utf-8")
-    assert "fonts-lazy" not in raw, "the page links it for nobody"
+    #: Only named for the new design, whose files theme-boot.js asks for when it is the one chosen.
+    assert "fonts-lazy" not in re.sub(r' data-blend="[^"]*"', "", raw), "the page links it for nobody"
     assert not re.search("Lexend|Literata|OpenDyslexic", (FRONTEND / "css/00-tokens-shell.css").read_text(encoding="utf-8"))
     widgets = (FRONTEND / "js/dashboard-widgets.js").read_text(encoding="utf-8")
     faces = widgets[widgets.index("refreshArtForTheme.faces = {") :]

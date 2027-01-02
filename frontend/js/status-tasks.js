@@ -1,7 +1,20 @@
 // status-tasks.js: a background job starting and finishing, said out loud (`noticeTaskTransitions`,
 // called by status.js's task poll). Moved out of status.js (LEDGER L698) to come out of the boot gzip
-// budget: lazy, the `statusTasks` bundle with a stand-in in lazy-entries.js. `QUIET_TASK_KINDS` stays in
-// status.js, because chat-tasks.js reads it without this file.
+// budget: lazy, the `statusTasks` bundle with a stand-in in lazy-entries.js.
+
+//: **Housekeeping is listed, not announced** (INBOX 432). Warming the filing
+//: model at launch opened the Agent activity panel over the notes and then
+//: flew "Finished: Warming up the filing model" past the corner, two signals
+//: for work nobody asked for and nothing waits on; filing a note already has
+//: its own line under the composer. They still get a row in the run list and
+//: still say so when they fail.
+//: Start-up upkeep and Settings downloads too (INBOX 653).
+const QUIET_TASK_KINDS = new Set([
+  "job-warm-filing", "job-file-entry", "filing-late",
+  "embeddings", "embedding-model", "reindex", "searxng-start", "searxng",
+  "job-caption", "caption", "page-read", "ocr-range", "pull", "extra",
+  "job-warm", "maintenance", "job-maintenance", "redate", "job-redate", "job-names", "backup",
+]);
 
 //: "Finished: X, took 4 s", "Failed: X" with the reason, "Stopped: X".
 function taskEndingWords(ended, label) {
@@ -56,6 +69,13 @@ function noticeTaskTransitions(running, history) {
   const taskKey = (task) => `${task.kind || "job"}:${task.name || ""}`;
   //: A bar only for a job that reports a real fraction.
   const fraction = (task) => (typeof task.progress === "number" ? task.progress : null);
+  //: No run when the run list's surface never arrived (the server went away first).
+  const keepRunRow = (key, run, task) => {
+    if (!run) return;
+    run.progress = fraction(task);
+    renderAgentRunSummary(run);
+    backgroundRunRows.set(key, run);
+  };
   const now = new Map(running.map((task) => [taskKey(task), task]));
   const firstPoll = !noticeTaskTransitions.polled;
   noticeTaskTransitions.polled = true;
@@ -91,10 +111,7 @@ function noticeTaskTransitions(running, history) {
       //: Stop is the same cancel the Running tab's Stop sends, for a job that can stop part way.
       stop: task.cancellable ? () => ensureModule("activity").then(() => ActivityKit.stopJob(`task:${task.kind}:${task.name || ""}`, task.kind)) : null,
     });
-    run.progress = fraction(task);
-    renderAgentRunSummary(run);
-    backgroundRunRows.set(key, run);
-    if (!QUIET_TASK_KINDS.has(task.kind)) openPanelForRun(run);
+    keepRunRow(key, run, task);
     //: Upkeep the app starts itself is not news for the bell: only its
     //: failure is, which agentActivityNotice records below (audit 1030 Y7).
     if (!QUIET_TASK_KINDS.has(task.kind)) task.noticeId = recordNotification({
@@ -148,7 +165,7 @@ function noticeTaskTransitions(running, history) {
   noticeTaskTransitions.recordEndings(history);
 }
 
-// --- a finished job's row in the notifications centre (moved out of chat-tasks.js, L-world-class-844) ---
+// --- a finished job's row in the notifications centre ---
 //: Recording is the poll's work and drawing the Tasks pane is not: while both lived in `renderTaskHistory`
 //: (the settingsPanes bundle, 33 KB) every boot fetched that bundle only to write the bell's rows.
 

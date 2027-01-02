@@ -207,7 +207,7 @@
     $("account-hello-state").textContent = !facts.here
       ? "Windows Hello can be turned on only on the computer this notebook runs on."
       : /^[\d.]+$|:/.test(location.hostname) && facts.available
-        ? "Windows Hello needs localhost."
+        ? "Windows Hello works only when you open the app at localhost."
         : !ok
         ? "This browser can't use Windows Hello here. The ? says what it needs."
         : !facts.available

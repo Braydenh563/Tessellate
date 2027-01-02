@@ -9,6 +9,7 @@
 // same `POST /models/chat-model` the model picker calls.
 
 (() => {
+  lazyScript("/css/bench-lazy.css");
   const benchPoll = { timer: null };
 
   function benchPercent(value) {
@@ -86,6 +87,10 @@
     for (const row of report.models) host.append(benchRow(row, report.recommended, chatModel));
   }
 
+  function benchMinutes(seconds) {
+    return seconds < 90 ? `${Math.round(seconds)} s` : `${Math.round(seconds / 60)} minutes`;
+  }
+
   function benchStatusLine(state) {
     if (state.running) {
       const p = state.progress;
@@ -93,10 +98,13 @@
     }
     const report = state.report;
     //: No report yet (a fresh notebook): the next step, so the box is not blank (L-chat-1466).
-    if (!report) return state.short || "Not tested yet. Test my models runs the ticked ones on your filed notes, then suggests one.";
-    if (report.stopped === "budget") return `Stopped at the time limit after ${report.seconds} s, so no recommendation.`;
-    if (report.stopped) return "Stopped, so no recommendation.";
-    const tested = `Tested on ${report.items} of your notes in ${Math.round(report.seconds)} s.`;
+    if (!report) return state.short || "Not tested yet. A test runs the ticked models on your filed notes, then suggests one.";
+    const minutes = benchMinutes(report.seconds);
+    //: A run the time limit ended is still a comparison once every model has finished the same notes (ai/bench.py, rounds).
+    const compared = report.stopped === "budget" && report.models?.length && report.models.every((row) => !row.stopped);
+    if (report.stopped === "budget" && !compared) return `Stopped at the time limit after ${minutes}, so no recommendation.`;
+    if (report.stopped && !compared) return "Stopped, so no recommendation.";
+    const tested = `Tested on ${report.items} of your notes in ${minutes}${compared ? ", the time limit" : ""}.`;
     return report.recommended || !report.models?.length ? tested : `${tested} None of these passed.`;
   }
 
@@ -137,13 +145,15 @@
       select.setAttribute("aria-label", `Model ${label}`);
       for (const name of installed) select.append(new Option(name, name));
       select.selectedIndex = Math.min(index, installed.length - 1);
+      const length = document.createElement("select");
+      length.setAttribute("aria-label", `Answer length of model ${label}`);
       const note = document.createElement("input");
       note.type = "text";
       note.maxLength = 300;
-      note.placeholder = `Note to model ${label} (optional)`;
-      note.setAttribute("aria-label", `Note to model ${label}`);
-      wrap.append(select, note);
-      return { wrap, select, note };
+      note.placeholder = `Instruction for model ${label} (optional)`;
+      note.setAttribute("aria-label", `Instruction for model ${label}`);
+      wrap.append(select, length, note);
+      return { wrap, select, length, note };
     }
 
   //: Blind A and B comparison (L-chat-822, routes_blind.py): the server keeps which model is behind A and B until the vote.
@@ -156,7 +166,7 @@
         const a = blindPick("A", 0, installed);
         const b = blindPick("B", 1, installed);
         const columns = document.createElement("div");
-        columns.className = "row gap";
+        columns.className = "row gap blind-columns";
         columns.append(a.wrap, b.wrap);
         const prompt = document.createElement("textarea");
         prompt.rows = 3;
@@ -167,7 +177,11 @@
         const samples = document.createElement("select");
         samples.setAttribute("aria-label", "Sample prompts");
         samples.append(new Option("Sample prompts", ""));
-        apiJson("/models/blind/prompts").then(({ groups }) => {
+        apiJson("/models/blind/prompts").then(({ groups, lengths, default_length }) => {
+          for (const column of [a, b]) {
+            column.length.replaceChildren(...lengths.map((l) => new Option(`${l.label} answer`, l.id)));
+            column.length.value = default_length;
+          }
           for (const group of groups) {
             const set = document.createElement("optgroup");
             set.label = group.name;
@@ -197,6 +211,7 @@
           shown.replaceChildren();
           status.textContent = "Both models are answering…";
           const query = new URLSearchParams({ prompt: prompt.value, a: a.select.value, b: b.select.value, note_a: a.note.value, note_b: b.note.value });
+          for (const [key, column] of [["length_a", a], ["length_b", b]]) if (column.length.value) query.set(key, column.length.value);
           try {
             const round = await apiJson(`/models/blind/round?${query}`);
             status.textContent = "Which answer is better?";
@@ -237,7 +252,7 @@
     });
   }
 
-  //: The one-click llama-server sheet (L-chat-873, routes_llama_server.py): download the program a release file names,
+  //: The one-click llama-server sheet (L-chat-873, routes_llama_server.py): download the pinned program,
   //: then start it on a model file and stop it. Each step has its inverse as the Undo.
   function openLlamaEngine() {
     openSheet({
@@ -253,15 +268,25 @@
         path.setAttribute("aria-label", "Model file");
         const row = document.createElement("div");
         row.className = "row gap";
-        card.append(status, path, row);
+        //: Which release to fetch is chosen here, from the program's own release page (no file to edit).
+        const field = (words) => Object.assign(document.createElement("input"), { type: "text", placeholder: words, ariaLabel: words });
+        const url = field("Download address of llama-server for this computer");
+        const sha = field("Its SHA-256, shown beside it");
+        const page = Object.assign(document.createElement("a"), { target: "_blank", rel: "noopener", textContent: "Open llama.cpp's releases" });
+        card.append(status, page, url, sha, path, row);
 
         const ops = { download: ["POST", "/download", "remove"], start: ["POST", "/start", "stop"], stop: ["POST", "/stop", "start"], remove: ["DELETE", "", "download"] };
         let lastModel = "";
+        let pin = {};
 
         async function engine(op, quiet = false) {
           const [method, tail, inverse] = ops[op];
+          const waiting = { download: "Downloading.", start: "Starting. A large model can take a minute." }[op];
+          if (waiting) status.textContent = waiting;
           const body = op === "start" ? { model_path: op === "start" && !quiet ? path.value.trim() : lastModel } : null;
           try {
+            //: The pinned release as it stands is not written back: that would replace a hand-kept entry with guesses.
+            if (op === "download" && !quiet && (url.value !== pin.url || sha.value !== pin.sha)) await apiJson("/models/llama-server/release", { method: "PUT", body: JSON.stringify({ url: url.value, sha256: sha.value }) });
             await apiJson(`/models/llama-server${tail}`, { method, ...(body ? { body: JSON.stringify(body) } : {}) });
             if (op === "start") lastModel = body.model_path;
             if (!quiet) pushUndo(`${op} llama-server`, () => engine(inverse, true), () => engine(op, true));
@@ -278,10 +303,14 @@
           status.textContent = s.running ? `Running on port ${s.port}.`
             : s.downloaded ? "Downloaded, not running."
               : s.offline_lock ? "The Offline lock is on, so nothing can be downloaded."
-                : s.pinned ? `Ready to download (${s.platform}).`
-                  : `No download is named for ${s.platform} yet. Fill in ${s.manifest} (the first press of Download makes it).`;
+                : s.pinned ? `Ready to download: ${s.version ? `llama.cpp ${s.version}` : s.platform}${s.size ? `, ${window.BackupsKit.humanBytes(s.size)}` : ""}.`
+                  : `To download it, paste the address and SHA-256 of the ${s.platform} file from llama.cpp's releases.`;
+          page.href = s.releases;
+          page.hidden = url.hidden = sha.hidden = s.downloaded || s.offline_lock;
+          if (s.pinned) pin = { url: s.url, sha: s.sha256 };
+          if (s.pinned && !url.value && !sha.value) [url.value, sha.value] = [s.url, s.sha256];
           const buttons = [];
-          if (!s.downloaded) buttons.push(smallButton("Download", "Fetch the program the release file names, and check its hash", () => engine("download"), false));
+          if (!s.downloaded && !s.offline_lock) buttons.push(smallButton("Download", "Fetch the program at that address, and check it arrived unchanged", () => engine("download"), false));
           if (s.downloaded && !s.running) buttons.push(smallButton("Start", "Run it on the model file above", () => engine("start"), false));
           if (s.running) buttons.push(smallButton("Stop", "Stop the program", () => engine("stop"), false));
           if (s.downloaded && !s.running) buttons.push(smallButton("Remove", "Delete the downloaded program", () => engine("remove")));
@@ -376,7 +405,7 @@
   $("bench-run")?.addEventListener("click", runModelBench);
   $("bench-stop")?.addEventListener("click", () => {
     apiJson("/models/bench/stop", { method: "POST" })
-      .catch((error) => toast(error.message || voiceLine("failed", "stop the bench"), true))
+      .catch((error) => toast(error.message || voiceLine("failed", "stop the test"), true))
       .finally(renderModelBench);
   });
 

@@ -650,6 +650,20 @@
     return false;
   }
 
+  //: Enter adds beside, Shift+Enter above, Ctrl+Enter a parent. True when the key is not for anything after the map's.
+  //: **A control reached with the keyboard keeps its own Enter** (L-mindmap-8501): on a toolbar button it added a
+  //: topic, so no menu of the strip could be opened without a pointer. After a click the key is the map's still.
+  function wbMapEnterKey(e, mapNode) {
+    const at = document.activeElement;
+    if (!wbInstances.container()?.contains(at) && at?.matches("button:focus-visible, [role='menuitem']:focus-visible, a:focus-visible")) return true;
+    const chord = e.ctrlKey || e.metaKey;
+    if (e.altKey || (chord && e.shiftKey)) return false;
+    e.preventDefault();
+    if (chord) wbMapInsertParent(mapNode.id);
+    else wbMapAddSibling(mapNode.id, { above: e.shiftKey });
+    return true;
+  }
+
   function wbMenusKeydownPart2({ e, mapNode, selectWbTool }) {
       if (mapNode) {
         //: Any real key (not a bare modifier) means the person is working in
@@ -672,16 +686,7 @@
           else wbMapAddChild(mapNode.id);
           return null;
         }
-        if (e.key === "Enter" && !e.ctrlKey && !e.metaKey && !e.altKey) {
-          e.preventDefault();
-          wbMapAddSibling(mapNode.id, { above: e.shiftKey });
-          return null;
-        }
-        if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey) {
-          e.preventDefault();
-          wbMapInsertParent(mapNode.id);
-          return null;
-        }
+        if (e.key === "Enter" && wbMapEnterKey(e, mapNode)) return null;
         if (wbMapSiblingKey(e, mapNode)) return null;
         if (e.key === "F2") {
           e.preventDefault();
@@ -744,7 +749,7 @@
           wbMapDeleteSubtree(mapNode.id);
           return null;
         }
-        // The arrows walk the tree, but only unmodified. Shift/Ctrl arrows stay
+        // The arrows go from topic to topic, but only unmodified. Shift/Ctrl arrows stay
         // with the nudge below, so a node that genuinely needs moving by hand
         // still can be.
         if (
@@ -776,6 +781,12 @@
   function wbInitMenusPart5({ WB_ACTION_KEYS, WB_TOOL_KEYS, WB_TOOL_SHIFT_KEYS, selectWbTool, wbSetSpaceHeld }) {
     document.addEventListener("keydown", (e) => {
       if (typeof e.key !== "string") return;
+      //: **A key something off the board has answered is spent** (L-mindmap-8501): Enter on a map's card in the Library
+      //: opened the map at once when it was still loaded, and then, on its way up here, added a topic to it.
+      if (e.defaultPrevented && !wbInstances.container()?.contains(e.target)) return;
+      //: **A menu's own keys are not the board's** (tester, 2026-12-26): Right in the Branch line menu walked the map,
+      //: which shut the menu, and arrows in any open menu nudged the selection under it. Chords (Undo) still pass.
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && /^(.|Arrow\w+|Home|End|Enter|Tab)$/.test(e.key) && e.target?.closest?.("[role=menu]")) return;
       const r1 = wbMenusKeydownPart1({ e, selectWbTool, wbSetSpaceHeld });
       if (!r1) return;
       const { mapNode } = r1;
@@ -802,7 +813,18 @@
   //: here reaches the board. Escape is the capture listener's, below.
   wbInitMenus.keys = wbCtxMenuKeys;
   function wbCtxMenuKeys(event) {
-    const rows = [...event.currentTarget.querySelectorAll(':scope > .menu-item, :scope > .menu-group > .menu-item')].filter((row) => row.getClientRects().length);
+    const all = [...event.currentTarget.querySelectorAll(':scope > .menu-item, :scope > .menu-group > .menu-item, :scope > .menu-icon-row > .menu-item')];
+    const shown = all.filter((row) => row.getClientRects().length);
+    //: The icon row is one stop for Up and Down; Left and Right walk along it.
+    const bar = document.activeElement?.closest(".menu-icon-row");
+    const along = bar && { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (along) {
+      const icons = [...bar.children];
+      icons[(icons.indexOf(document.activeElement) + along + icons.length) % icons.length].focus();
+      event.preventDefault();
+    }
+    const stop = (row) => (row.parentElement === bar ? document.activeElement : row.parentElement.firstElementChild);
+    const rows = shown.filter((row) => !row.parentElement.matches(".menu-icon-row") || row === stop(row));
     const at = rows.indexOf(document.activeElement);
     const to = { ArrowDown: (at + 1) % rows.length, ArrowUp: (at - 1 + rows.length) % rows.length, Home: 0, End: rows.length - 1 }[event.key];
     if (event.key === "Tab") wbCloseContextMenu();

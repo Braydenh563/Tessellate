@@ -2,7 +2,7 @@
 // down, widgets should stay where they are positioned if not being edited". The grid packed itself
 // (`row dense`), so one card growing (a Convert result, the heatmap's first paint) sent others to new columns.
 // Grows three cards and scrolls the page; no card may change column, and no two cards in a column may overlap.
-// Second phase (was dashhang.js, INBOX 513): the stats request is held open, so Stats and Streak end on
+// Second phase (was dashhang.js, INBOX 513): the two requests their counts come from are held open, so Stats and Streak end on
 // Retry, never "Loading…" for good, and Retry draws them.
 // Third phase (L-ui-modernisation-402): with the widget requests held, the grid's loading outline scrolls with
 // the page by the grid's own delta. Fourth (L-ui-modernisation-403): with widget data 2 s late, each card's
@@ -11,13 +11,21 @@ const { boot, fillLock } = require('./lib.js');
 (async () => {
   const { browser, ctx, page } = await boot();
   await page.setViewportSize({ width: +process.env.W || 1600, height: +process.env.H || 820 });
+  //: A notebook with no notes shows Capture alone (`bare`, dashboard-widgets.js), and CI's starts with none.
+  await page.evaluate(async () => {
+    if (allEntries.length) return;
+    for (const content of ['Repot the basil', 'Library books are due', 'Soup: leeks, potato, thyme']) await apiJson('/entries', { method: 'POST', body: JSON.stringify({ content, category: 'General' }) });
+    await loadEntries();
+  });
+  await page.waitForFunction(() => allEntries.length > 0, null, { timeout: 15000 });
   await page.evaluate(() => {
     window.__realFetch = window.fetch;
-    window.fetch = (u, o) => String(u).includes('/insights/stats')
+    window.fetch = (u, o) => /[/]insights[/]stats|[/]statistics[/]widgets/.test(String(u))
       ? new Promise((_, rej) => o?.signal?.addEventListener('abort', () => rej(new DOMException('aborted', 'AbortError'))))
       : window.__realFetch(u, o);
     //: The boot's own render left a request in flight that `fetchDashStats` would share for 2 s.
     dashStatsInflight = null;
+    clearApiCache();
     prefsCache.dashboard_layout = { order: [...DASH_DEFAULT_SHOWN, 'calculator', 'stopwatch', 'alarm', 'convert', 'stats', 'streak'], hidden: [] };
     switchTab('dashboard'); renderDashboard();
   });

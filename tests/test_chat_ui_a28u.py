@@ -40,7 +40,8 @@ def test_e47_the_chat_list_has_a_search_field():
 def test_e61_plan_and_agent_say_why_in_view_and_stay_reachable():
     js = app_js_text()
     # The visible line names both; Agent is aria-disabled (a Tab stop) with the model-offer popover.
-    assert "Connect one for Plan and Agent." in js
+    #: The words moved 2026-12-26 (general questions need a model too); the line still names both.
+    assert "A model adds general questions, Plan and Agent mode." in js
     body = js[js.index("function renderChatModeSeg") :][:2600]
     #: `gated` itself since DX23 (audit 1102): setAttribute writes "true" or "false" either way.
     assert 'agentButton.setAttribute("aria-disabled", gated)' in body
@@ -95,4 +96,4 @@ def test_e41_the_models_pane_speaks_plainly():
     chat = (JS_DIR / "model-spec.js").read_text(encoding="utf-8")
     spec = chat[chat.index('["Size", spec.parameters]') :][:1500]
     assert "Thinking mode declared" not in spec and '"Thinking switch"' in spec
-    assert "in use`" not in spec and '"Reads at once"' in spec
+    assert "in use`" not in spec and '"{name:readsAtOnce}"' in spec

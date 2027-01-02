@@ -26,7 +26,7 @@ KINDS = {"tail_pose", "lower_sway", "body_position", "transition", "idle_act", "
 PREFIX = {"tail_pose": "tail", "lower_sway": "lower", "body_position": "pos", "transition": "trans", "idle_act": "act",
           "reaction": "react", "interaction": "int", "face": "face", "movement": "move"}
 SIDES = ("app", "desk")
-APP_FILES = ("avatars.js", "avatars-mood.js", "avatars-mark.js", "avatars-draw.js", "avatars-draw-body.js", "avatars-draw-face.js", "avatars-draw-held.js", "avatars-lines.js", "avatars-acts.js", "avatars-state.js", "avatars-world.js", "avatars-shape.js", "avatars-spots.js", "avatars-ride.js", "avatars-follow.js", "avatars-travel.js", "avatars-go.js", "avatars-place.js", "avatars-views.js", "avatars-act.js", "avatars-mind.js", "avatars-work.js", "avatars-notice.js", "avatars-build.js", "avatars-sync.js", "atlas.js", "atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js", "atlas-life.js", "atlas-micro.js", "companion-menu.js")
+APP_FILES = ("avatars.js", "avatars-mood.js", "avatars-mark.js", "avatars-parts.js", "avatars-costumes.js", "avatars-wear.js", "avatars-kinds.js", "avatars-draw.js", "avatars-draw-body.js", "avatars-draw-face.js", "avatars-draw-held.js", "avatars-lines.js", "avatars-acts.js", "avatars-state.js", "avatars-world.js", "avatars-shape.js", "avatars-spots.js", "avatars-ride.js", "avatars-follow.js", "avatars-travel.js", "avatars-go.js", "avatars-place.js", "avatars-views.js", "avatars-act.js", "avatars-mind.js", "avatars-work.js", "avatars-notice.js", "avatars-build.js", "avatars-sync.js", "avatars-pace.js", "atlas.js", "atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js", "atlas-life.js", "atlas-micro.js", "companion-menu.js")
 MIN_ACTS, MAX_HOLD = 12, 90.0
 MIN_TAILS, MIN_LOWERS, MIN_FACES = 4, 4, 6
 HOURS, SEEDS = (9, 14, 20, 23), (1, 2, 3)
@@ -218,7 +218,8 @@ def seeded_hour(seed: int, hour: int, side: str | None = None) -> dict:
     `side`, only what that side has built. The acts, tail poses, lower sways and faces shown, and the longest hold."""
     d, ids, rng = doc(), by_id(), random.Random(seed)
     parts_rng = random.Random(seed * 7919 + 1)  # its own stream: building a part row must not reshuffle the acts drawn
-    acts = [e for e in entries() if e["kind"] == "idle_act" and e.get("w", 0) > 0 and (side is None or has_side(e, side))]
+    #: Atlas's hour: an act only a companion of your own has (`who`: act.trick, L-general-8500) is not one it can pick.
+    acts = [e for e in entries() if e["kind"] == "idle_act" and e.get("w", 0) > 0 and "who" not in e and (side is None or has_side(e, side))]
     parts = {e["id"] for e in entries() if side is None or has_side(e, side)}
     t, mood, mood_until, recent, last_end = 0.0, "content", 0.0, [], {}
     seen: dict[str, set] = {"acts": set(), "tail": set(), "lower": set(), "face": set()}

@@ -1,6 +1,6 @@
 """The ORM models for documents, boards, recordings, uploads and the audit log, and the sealed-column registry entries for them.
 
-Moved out of `database.py` whole (L-world-class-914, a pure move: the classes, their order and every column unchanged); `database` imports every name back at its end, so `from tessellate.core.database import Document` and the rest read as before. This module imports `database` at its top, so it must only ever be imported by `database` itself.
+`database` imports every name back at its end, so `from tessellate.core.database import Document` and the rest read as before. This module imports `database` at its top, so it must only ever be imported by `database` itself.
 """
 
 from __future__ import annotations

@@ -161,7 +161,7 @@ def test_ocr_media_says_so_when_a_scanned_pdf_cannot_be_drawn(ai_client, monkeyp
     monkeypatch.setattr(pdfpages, "available", lambda: False)
     response = ai_client.post(f"/media/{_pdf_upload(ai_client)}/ocr")
     assert response.status_code == 409
-    assert "PDF viewer extra" in response.json()["detail"]
+    assert "Read scanned PDFs" in response.json()["detail"]
 
 
 def test_ocr_media_still_refuses_other_files(ai_client, monkeypatch):
@@ -650,7 +650,7 @@ def test_pdf_info_without_the_extra_says_so(ai_client, monkeypatch):
     payload = ai_client.get(f"/media/pdf-info/{stored}").json()
     assert payload["available"] is False
     assert payload["pages"] == 0
-    assert "rasteriser" in payload["message"].lower() or "extras" in payload["message"].lower()
+    assert "Read scanned PDFs" in payload["message"]
 
 
 def test_pdf_info_on_an_unopenable_pdf_says_so_not_probably_a_scan(ai_client, monkeypatch):
@@ -808,3 +808,11 @@ def test_media_limit_is_validated(client):
     assert client.get("/media", params={"offset": -1}).status_code == 422
     over = routes_files.MEDIA_PAGE_SIZE_MAX + 1
     assert client.get("/media", params={"limit": over}).status_code == 422
+
+
+@pytest.mark.parametrize("name,sent", [("mystery.bin", b"\x00\x01\x02"), ("plan.png", b"\x89PNG\r\n\x1a\n")])
+def test_a_saved_upload_keeps_its_own_name(ai_client, name, sent):
+    """The stored name is a hex id; the person's file came in with a name of its own."""
+    made = ai_client.post("/media/upload", data={"direct": "true"}, files={"file": (name, sent, "application/octet-stream")}).json()
+    served = ai_client.get(made["url"])
+    assert f'filename="{name}"' in served.headers["content-disposition"]

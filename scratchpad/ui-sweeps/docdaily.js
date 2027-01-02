@@ -21,8 +21,8 @@ const ok = (n, c, d) => {
   await page.evaluate(() => switchTab("documents"));
   await page.waitForTimeout(2200);
 
-  //: timeline.js loads with the Timeline's first press (L-general-153); dailyNoteTitle is its.
-  await page.evaluate(() => lazyScript("/js/timeline.js"));
+  //: the Timeline loads as one set with its first press (L-general-153); dailyNoteTitle is in it, and one file alone draws no rows.
+  await page.evaluate(() => ensureModule("timeline"));
   const gallery = await page.evaluate(() => {
     const daily = DOC_TEMPLATES.find((t) => t.id === "daily");
     return {
@@ -70,7 +70,8 @@ const ok = (n, c, d) => {
   ok("pressing Daily opens a document titled with the day", made.title === gallery.wanted, JSON.stringify(made));
 
   await page.evaluate(() => switchTab("timeline"));
-  await page.waitForTimeout(3000);
+  //: Waited for, not slept: on a loaded machine the first read takes longer than 3 s, and no row at all was read as a fault.
+  await page.waitForSelector('.timeline-row[data-key^="document:"]', { timeout: 20000 }).catch(() => {});
   const timeline = await page.evaluate((wanted) => {
     const rows = [...document.querySelectorAll(".timeline-row")];
     const day = rows.find((r) => (r.dataset.key || "").startsWith("document:"));

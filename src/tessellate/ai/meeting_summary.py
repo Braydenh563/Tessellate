@@ -40,7 +40,7 @@ SYSTEM = (
 )
 
 _SPACE = re.compile(r"\s+")
-_EDGE = re.compile(r"^[\s\"'“”‘’.,;:]+|[\s\"'“”‘’.,;:]+$")
+_EDGE = re.compile(r"^[\s\"'“”‘’.,;:]+|(?<![\s\"'“”‘’.,;:])[\s\"'“”‘’.,;:]+$")
 
 
 def _norm(text: str) -> str:

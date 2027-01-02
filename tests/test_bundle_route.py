@@ -1,14 +1,14 @@
-"""Source text: the Library list is read from app.js to ask the route for exactly the files the page asks for (L-general-143: one request)."""
+"""Source text: the Library list is read from the bundle table to ask the route for exactly the files the page asks for (L-general-143: one request)."""
 
 import re
 import subprocess
 
 from tessellate.api.app import FRONTEND_DIR
-from tests._app_js import app_js_text
+from tests._app_js import lazy_modules_source
 
 
 def _library_files():
-    block = app_js_text().split("  library: [", 1)[1].split("],", 1)[0]
+    block = lazy_modules_source().split("  library: [", 1)[1].split("],", 1)[0]
     return [f[4:] for f in re.findall(r'"(/js/[^"]+)"', block)]
 
 

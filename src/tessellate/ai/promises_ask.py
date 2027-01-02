@@ -37,6 +37,7 @@ _BORROWED, _LENT = "borrowed", "lent"
 _LISTS = (
     (MINE, rf"(?:what|who|which people) (?:else )?do i (?:still )?owe(?: {_ANYONE})?(?: (?:something|anything|things|a reply|an answer|stuff))?"),
     (MINE, rf"what (?:else )?do i (?:still )?owe (?:to )?{_WHO}"),
+    (MINE, rf"what (?:else )?(?:do i (?:still )?(?:have|need) to do|should i (?:still )?do|have i (?:still )?got to do)(?: still)? for {_WHO}"),
     (MINE, rf"what (?:have i|did i|i(?:'ve|’ve| have)?) (?:promise(?:d)?|commit(?:ted)?(?: to)?|agree(?:d)? to do)(?: (?:to )?{_ANYONE})?(?: to do)?"),
     (MINE, r"(?:what|which) promises (?:have i made|did i make|do i have|have i got|am i yet to keep)"),
     (MINE, rf"what (?:have i|did i|i(?:'ve|’ve| have)?) promise(?:d)? (?:to (?:do for )?)?{_WHO}"),
@@ -53,6 +54,7 @@ _LISTS = (
     (THEIRS, rf"what did {_WHO} say (?:he|she|they)(?:'d|’d| would) do(?: for me)?"),
     (_LENT, r"(?:what|who) (?:have i|did i) (?:lent|lend)(?: (?:out|things to|to))?|(?:have i lent|did i lend) (?:anyone )?anything(?: out)?|who has (?:my things|my stuff|something of mine)"),
     ("", rf"what(?:'s|’s| is)?(?: still)? (?:open|outstanding|unfinished|pending|between me|between us|left)(?: and| with| between me and) {_WHO}"),
+    ("", rf"(?:(?:is there|do i have|have i got) )?(?:anything|something)(?: else)?(?: still)? (?:open|outstanding|unfinished|pending|left)(?: to do)? (?:with|for|between me and) {_WHO}"),
     ("", rf"what (?:do|have) {_WHO} and i (?:still )?(?:owe each other|have open|outstanding|got open)"),
     ("", r"(?:what are|show(?: me)?|list|read|do i have any|any)(?: all)? (?:my |the )?(?:open |outstanding )?(?:promises|commitments)|(?:my|open|outstanding) (?:open |outstanding )?(?:promises|commitments)"),
 )
@@ -90,7 +92,7 @@ def _when(ledger: Ledger, promise: Promise) -> str:
     return f"from {_day(ledger, first.at)}"
 
 
-def _row(ledger: Ledger, promise: Promise, *, name: bool = True) -> str:
+def row(ledger: Ledger, promise: Promise, *, name: bool = True) -> str:
     who = f"**{ledger.names(promise.owing)}**: " if name else ""
     thing = _thing(promise) if name else promise.what
     if not name and len(promise.owing) > 1:
@@ -99,7 +101,7 @@ def _row(ledger: Ledger, promise: Promise, *, name: bool = True) -> str:
 
 
 def _rows(ledger: Ledger, found: list[Promise], *, name: bool = True) -> str:
-    lines = [_row(ledger, p, name=name) for p in found[:SHOWN]]
+    lines = [row(ledger, p, name=name) for p in found[:SHOWN]]
     if len(found) > SHOWN:
         lines.append(f"\n{len(found) - SHOWN} more are in Notes, Promises.")
     return "\n".join(lines)
@@ -245,9 +247,29 @@ def _happened(ledger: Ledger, promise: Promise) -> str:
     return f"Not yet, from what your notes say. The last word on it is from {_day(ledger, said.at)}: “{said.line.quote}” ({_link(ledger, said)})"
 
 
+#: "What do I owe dad", "do I owe dad anything", of a person no note names: another person's debt is no answer.
+_OWE_SOMEBODY = re.compile(
+    _LEAD + r"(?:(?:what|how much)(?: else)? do i (?:still )?owe|do i (?:still )?owe) (?:my )?(?P<who>[^\W\d_][\w'’-]*)(?: anything| any money| money)?" + _END, re.I)
+
+
+def _owed_to_nobody_noted(session: Session, text: str) -> str | None:
+    """Said plainly when no note holds the name asked about."""
+    from tessellate.repo import visible_notes
+
+    m = _OWE_SOMEBODY.match(text)
+    if m is None or re.fullmatch(f"{_ANYONE}|the|for|to|on|in|anything|money", m["who"], re.I):
+        return None
+    name = re.compile(rf"\b{re.escape(m['who'])}\b", re.I)
+    if any(name.search(row.content or "") for row in visible_notes.texts(session)):
+        return None
+    return f"No note says you owe {m['who'].capitalize()} anything."
+
+
 def answer(session: Session, question: str) -> str | None:
     """The promises a sentence asks for, in words, or None when it asks for none."""
     text = " ".join((question or "").split())
+    if nobody := _owed_to_nobody_noted(session, text):
+        return nobody
     for side, pattern in _ASKED:
         m = pattern.match(text)
         if m is None:

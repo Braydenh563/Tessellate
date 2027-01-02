@@ -16,6 +16,8 @@ import urllib.request
 from pathlib import Path
 
 import pytest
+from tests._browsers import browser_run
+
 
 ROOT = Path(__file__).resolve().parents[1]
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -51,7 +53,7 @@ def scenario(tmp_path_factory: pytest.TempPathFactory):
         node_env["NODE_PATH"] = os.pathsep.join(filter(None, [node_env.get("NODE_PATH", ""), "/opt/node22/lib/node_modules"]))
 
         def run(name: str, **extra: str) -> dict:
-            got = subprocess.run(
+            got = browser_run(
                 ["node", str(ROOT / "tests" / "_lane_c_live.js")], capture_output=True, text=True,
                 env={**node_env, "SCENARIO": name, **extra}, timeout=240,
             )
@@ -183,3 +185,13 @@ def test_library_activity_is_one_column_not_css_columns(scenario) -> None:
     got = scenario("libraryActivity")
     assert got.get("cards", 0) >= 4 and len(got["lefts"]) == 1, got
     assert got["columnWidth"] == "auto", got
+
+
+def test_a_document_of_long_links_measures_in_one_go_and_leaves_no_empty_page(scenario) -> None:
+    """L-documents-3255: "Measure loop restarted more than 5 times" on 6 of 8 jumps, and up to 1,231 px left empty."""
+    got = scenario("longLinks")
+    assert got["errors"] == [], got
+    for doc in got["docs"]:
+        assert doc["live"] > 0, f"the links were not drawn as Live draws them: {doc}"
+        assert doc["warnings"] == [], doc
+        assert doc["gaps"] == [0] * 8, doc

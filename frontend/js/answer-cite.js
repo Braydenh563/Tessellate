@@ -5,7 +5,7 @@
   function askOpenContext() {
     const out = {};
     //: A document or board in front of the person is what "this" means, the
-    //: subject the popup agent already names (`agentOpenSubject`, palette.js).
+    //: subject the popup agent already names (`agentOpenSubject`, chat-agent-late.js).
     const subject = agentOpenSubject();
     const key = { document: "open_document_id", map: "open_board_id", board: "open_board_id" }[subject?.kind];
     if (key) {
@@ -305,6 +305,7 @@
       ...(answerEl && !answerEl.nodeType ? [...answerEl] : answerEl ? [answerEl] : []),
     ];
     if (!targets.length) return;
+    Kit.answerSources?.unwrap(targets);
     //: **Idempotent.** The Ask tab now calls this after every live paint as
     //: well as once at the end (INBOX 320), and a paint that happened not to
     //: rebuild the box would otherwise collect a second set of digits.
@@ -312,7 +313,7 @@
       for (const old of target.querySelectorAll(".answer-citation")) old.remove();
       target.normalize();
     }
-    if (!sentences || !sentences.length) return;
+    if (!sentences || !sentences.length) return void Kit.answerSources?.rewrap(targets);
     //: Notes only: a document or recording in `rawResults` has its own table's id, and note 1 is not document 1.
     const byId = new Map((rawResults || []).filter((entry) => !isItemRow(entry)).map((entry) => [entry.id, entry]));
     // One number per note, in the order they are first cited, the numbering a
@@ -356,6 +357,8 @@
     if (sentences.some((g) => g.said)) {
       ensureModule("askCompose").then(() => markSaidSentences(targets, sentences));
     }
+    //: The sentences are wrapped again over the fresh marks (answer-sources.js).
+    Kit.answerSources?.rewrap(targets);
   }
 
   function collapseCitationRuns(targets) {
@@ -485,9 +488,10 @@
     //: where it could say which forty words of note 4. The card is the
     //: place for it rather than a tooltip: it is already the thing that
     //: says what this source is, and a tooltip cannot hold a paragraph.
+    const held = entry?.content || "";
     const passage =
       Number.isInteger(g.start) && Number.isInteger(g.end) && g.end > g.start
-        ? (entry?.content || "").slice(g.start, g.end)
+        ? held.slice(textPlace(held, g.start), textPlace(held, g.end))
         : "";
     if (passage) {
       for (const name of ["mouseenter", "focus"]) {
@@ -619,8 +623,12 @@
     const existing = first.parentElement.querySelector(":scope > .answer-support");
     if (existing) existing.remove();
     if (!support || !support.low) return;
+    //: The sources' foot line counts a partly backed answer (answer-sources.js), so it is not said here too.
+    if (support.by_model !== false && support.supported && evidenceChecksKnown !== false) return;
     const line = document.createElement("p");
     line.className = "notice notice-warn answer-support";
+    //: Nothing backs it: the foot chip then says what was read, not "Sources" (answer-foot.js).
+    if (support.by_model !== false && !support.supported) line.classList.add("answer-support-zero");
     line.setAttribute("role", "note");
     const { supported = 0, sentences = 0 } = support;
     //: No model wrote an answer composed from the notes (INBOX 724): the
@@ -630,10 +638,10 @@
       line,
       support.by_model === false
         ? "ph:info Most of this is how the app read your pictures; no model wrote any of it."
-        : !supported ? "ph:warning None of this comes from your notes. It is the model's own writing, treat it as a draft."
+        : !supported ? "ph:warning None of this comes from your notes. It is the model's own writing. Treat it as a draft."
         : `ph:warning Only ${supported} of ${sentences} sentences here ` +
             `${supported === 1 ? "comes" : "come"} from your notes. ` +
-            "The rest is the model's own writing, treat it as a draft."
+            "The rest is the model's own writing. Treat it as a draft."
     );
     first.parentElement.insertBefore(line, first);
   }
@@ -684,6 +692,6 @@
     }
     return row;
   }
-  Object.assign(Kit, { addInlineCitations, askOpenContext, citationKey, citedAddress, citationNumbers, citationTextIndex, citeKey, groundingThumbs, isItemRow, notePictures, numberMatchingRecords, openRecordItem, renderAnswerSupport, showCitedPassage });
+  Object.assign(Kit, { addInlineCitations, askOpenContext, citationKey, citationMarker, citedAddress, citationNumbers, citationTextIndex, citeKey, groundingThumbs, isItemRow, notePictures, numberMatchingRecords, openRecordItem, renderAnswerSupport, showCitedPassage });
   Object.assign(window, { addInlineCitations, citationKey, citationNumbers, citationTextIndex, clickableResult, numberMatchingRecords, placeResultBadge });
 })();

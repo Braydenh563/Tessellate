@@ -67,7 +67,7 @@ def test_a_private_boards_kept_version_is_private_too(keyed):  # noqa: F811
     sync(b), sync(a)
     keys.at(b)
     mine = next(x for x in b.session.scalars(select(Entry).where(Entry.is_board.is_(True))))
-    mine.content = "Locker 4417 plan"
+    mine.content = "Locker 4417km plan"
     b.stamp(mine, 5)
     keys.at(a)
     private_space.switch(a.session, row, True)
@@ -75,10 +75,10 @@ def test_a_private_boards_kept_version_is_private_too(keyed):  # noqa: F811
     a.session.commit()
     sync(b)
     keys.at(b)
-    assert "Locker 4417 plan (before the other computer's version)" in boards(b)
+    assert "Locker 4417km plan (before the other computer's version)" in boards(b)
     b.session.expire_all()
     assert all(x.is_private for x in b.session.scalars(select(Entry).where(Entry.is_board.is_(True))))
-    assert "4417" not in lay(b)
+    assert "4417km" not in lay(b)
 
 
 def test_a_private_link_without_the_other_key_is_said_to_wait(pair):  # noqa: F811
@@ -90,7 +90,7 @@ def test_a_private_link_without_the_other_key_is_said_to_wait(pair):  # noqa: F8
     pull(b)
     vault.set_key(crypto.new_dek())
     manager_private.set_private(a.session, one, True)
-    a.session.add(EntryLink(source_entry_id=one.id, target_entry_id=two.id, reason="4417"))
+    a.session.add(EntryLink(source_entry_id=one.id, target_entry_id=two.id, reason="4417km"))
     a.session.commit()
     vault.close()
     done = pull(b)

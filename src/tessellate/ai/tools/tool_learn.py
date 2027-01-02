@@ -122,7 +122,7 @@ def _audit_link_reasons(session: Session, args: dict) -> dict:
     limit = int(args.get("limit", 50))
     batch: dict = {}
     updated = links.audit_vague_links(session, deps.get_model_manager(), deps.get_ollama(), limit, batch)
-    result = {"updated": updated, "message": f"Successfully audited and rewrote {updated} link reasons."}
+    result = {"updated": updated, "message": f"Checked and rewrote {updated} link reasons."}
     if batch.get("log_id"):
         result["undo"] = {"tool": "restore_link_reasons", "arguments": {"log_id": batch["log_id"]}}
     return result
@@ -187,7 +187,7 @@ def _find_contradictions(session: Session, args: dict) -> dict:
     if not embeddings.is_ready():
         return {
             "tensions": [],
-            "message": "Semantic search is off, so there is no shortlist of notes to compare.",
+            "message": "Search by meaning is off, so there is no shortlist of notes to compare.",
         }
 
     limit = max(1, min(int(args.get("limit", 5)), 10))

@@ -26,10 +26,6 @@ _LOOKED_AT = 500
 _NO_WHAT = frozenset({"it", "that", "this", "then", "now", "bed", "work", "lunch", "dinner", "midnight", "noon"})
 
 
-def _minutes(amount: str, unit: str) -> int:
-    return recognise.amount_minutes(amount, unit)
-
-
 def read(text: str) -> dict | None:
     """The reminder `text` asks for against a named time, or None. `due_at` stays empty until `settle`."""
     found = _TASK_FIRST.match(text) or _PLAIN.match(text)
@@ -38,7 +34,7 @@ def read(text: str) -> dict | None:
     what = " ".join(found.group("what").split())
     if not what or what.lower() in _NO_WHAT or re.search(r"\d", what):
         return None
-    minutes = _minutes(found.group("n"), found.group("unit"))
+    minutes = recognise.amount_minutes(found.group("n"), found.group("unit"))
     task = " ".join((found.group("task") or "").split())
     phrase = f"{found.group('n')} {found.group('unit')} before the {what}"
     return {

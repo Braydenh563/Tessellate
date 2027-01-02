@@ -36,7 +36,8 @@
   const PANEL_MIN_W = 280;
   const PANEL_MIN_H = 160;
   const PANEL_MEDIA = "(min-width: 600px) and (pointer: fine)";
-  const PANEL_SKIP = "button, a, input, select, textarea, summary, [contenteditable], .panel-grip";
+  //: A face too: the head took the pointer, so a press on the Guide's own face never reached it (the owner, 2026-12-26).
+  const PANEL_SKIP = "button, a, input, select, textarea, summary, [contenteditable], .panel-grip, .name-mark, .atlas-mark";
   const PANEL_STATE = new WeakMap();
   //: INBOX 1472: a band from the very edge (0px, and past it when the pointer is
   //: captured outside the window) in to 48px. It was 24 with `x >= vw - 24`, which
@@ -101,6 +102,15 @@
     const south = zone === "bottom" || zone === "bl" || zone === "br";
     return { left: east ? sr - inset - w : sx + inset, top: south ? sb - inset - h : sy + inset, width: w, height: h };
   }
+  //: What the app's own bars take off `safe`. A bar runs along an edge: one that stands down the side takes its width, not
+  //: the window's height, and one drawn out of sight (one pixel, for a screen reader) takes nothing.
+  function panelSafeBars(safe, bar, foot, tabs, vw, ignore) {
+    const across = (r) => r && r.width > r.height;
+    const aside = (r) => r && r.height > r.width && r.left < vw / 2 && ignore !== "left";
+    if (across(bar)) safe.top = Math.max(safe.top, Math.round(bar.bottom));
+    if (across(foot)) safe.bottom = Math.min(safe.bottom, Math.round(foot.top));
+    for (const side of [bar, tabs]) if (aside(side)) safe.left = Math.max(safe.left, Math.round(side.right));
+  }
   //: The window minus the top bar, the status bar, a side tab rail, a sidebar
   //: and the panels docked to a side, read when a drag starts or a dock is
   //: fitted, never per move. `except` is the panel being placed; what it draws
@@ -122,9 +132,7 @@
     const bar = bars ? barBox("top-bar") : seen("top-bar");
     const foot = bars ? barBox("status-bar") : seen("status-bar");
     const tabs = seen("tab-bar");
-    if (bar) safe.top = Math.max(safe.top, Math.round(bar.bottom));
-    if (foot) safe.bottom = Math.min(safe.bottom, Math.round(foot.top));
-    if (tabs && tabs.height > tabs.width && tabs.left < vw / 2 && ignore !== "left") safe.left = Math.max(safe.left, Math.round(tabs.right));
+    panelSafeBars(safe, bar, foot, tabs, vw, ignore);
     const sides = [...document.querySelectorAll("aside.sidebar-panel")].filter((el) => !(except && el.contains(except)));
     const docked = [...document.querySelectorAll(".panel-movable-on")].filter((el) => el !== except && PANEL_STATE.get(el)?.dock);
     for (const el of [...sides, ...docked]) {
@@ -829,8 +837,7 @@
   //: **Minimise** (INBOX 1475, the owner: "popups should have a minimise button
   //: with a popup or indicator somewhere so the user can open it up or close the
   //: popup"). A pinned panel (a dialog or overlay) hides with its state kept and
-  //: shows as a pill in `#panel-min-tray`, floating above the composer at the
-  //: content's bottom left; the pill restores it, its x closes it. A dialog is
+  //: shows as a pill in `#panel-min-tray`, in the status bar; the pill restores it, its x closes it. A dialog is
   //: re-opened non-modal while hidden (a modal one would keep the app inert) and
   //: modal again on restore; the `close` it fires is swallowed so the panel's own
   //: close handling does not run. Shift+Escape minimises from the keyboard.
@@ -840,7 +847,8 @@
   }
   function panelTitle(panel) {
     const el = panel.querySelector(".dialog-head-title");
-    return el ? el.dataset.panelName || el.textContent.trim().replace(/\s+/g, " ") || "Panel" : "Panel";
+    //: `innerText`, so a head that keeps two names and shows one (Meeting notes, Voice note) says the one shown.
+    return el ? el.dataset.panelName || (el.innerText || el.textContent).trim().replace(/\s+/g, " ") || "Panel" : "Panel";
   }
   //: **One order for every popup head** (INBOX 1498, the owner: "this order of
   //: buttons on the guide doesnt make sense"): the position menu this file adds
@@ -922,18 +930,32 @@
     }
     return tray;
   }
-  //: Above the chat composer when it is on screen, else above the status bar, at
-  //: the left of the page the reader is on.
+  //: **In the status bar, where it covers nothing** (the owner, 2026-12-26: "the minimised panels pill covers a
+  //: button"): floating at the page's bottom left it lay over Add for today, the graph's legend and the chat list's
+  //: Browse all. With no bar on screen it floats, above the composer or at the foot of the page.
   function panelMinPlace() {
     const tray = document.getElementById("panel-min-tray");
     if (!tray) return;
     const shown = (el) => (el && el.getClientRects().length ? el.getBoundingClientRect() : null);
+    //: The new design keeps that bar for a screen reader alone, so its rail holds the pill, by the work in progress.
+    const blend = document.documentElement.dataset.design === "blend";
+    const rail = blend && document.querySelector(".blend-busy");
+    const bar = blend ? null : document.getElementById("status-bar");
+    const home = shown(rail)?.width ? rail : shown(bar) ? bar.querySelector('[data-status-zone="state"]') : document.body;
+    if (tray.parentElement !== home) {
+      const focused = tray.contains(document.activeElement) ? document.activeElement : null;
+      if (home === document.body) tray.setAttribute("popover", "manual");
+      else tray.removeAttribute("popover");
+      home.appendChild(tray);
+      focused?.focus({ preventScroll: true });
+    }
+    if (home !== document.body) return;
+    if (!tray.matches(":popover-open")) tray.showPopover();
     const page = shown(document.querySelector("#app-main > .tab-page:not(.hidden)"));
-    const dock = shown(document.querySelector(".chat-dock"));
-    const foot = shown(document.getElementById("status-bar"));
+    const dock = shown(document.querySelector(".tab-page:not(.hidden) .chat-dock"));
     const gap = parseFloat(getComputedStyle(tray).paddingLeft) || 8;
     const left = (dock || page || { left: 0 }).left + gap;
-    const floor = dock ? dock.top : foot ? foot.top : window.innerHeight;
+    const floor = dock ? dock.top : window.innerHeight;
     tray.style.left = `${Math.round(left)}px`;
     tray.style.bottom = `${Math.round(window.innerHeight - floor + gap)}px`;
   }
@@ -974,7 +996,6 @@
     //: the tray's placing laid that change out inside the press (142ms at 4x).
     const tray = panelMinTray();
     tray.appendChild(chip);
-    if (!tray.matches(":popover-open")) tray.showPopover();
     panelMinPlace();
     host.setAttribute("data-panel-min", "");
     host.inert = true;
@@ -997,7 +1018,7 @@
     PANEL_MIN.delete(host);
     m.chip.remove();
     host.inert = false;
-    if (!PANEL_MIN.size) panelMinTray().hidePopover();
+    if (!PANEL_MIN.size && panelMinTray().popover) panelMinTray().hidePopover();
     const gone = () => !host.isConnected || (host.tagName === "DIALOG" ? !host.open : host.classList.contains("hidden"));
     if (close) {
       if (!gone()) {
@@ -1104,7 +1125,7 @@
     document.addEventListener("keydown", panelMinKey, true);
     for (const type of ["pointerdown", "mousedown", "click"]) window.addEventListener(type, panelAdopt.trayPress, true);
     window.addEventListener("panel-open", ({ target: el }) => [...PANEL_MIN.keys()].filter((h) => h === el || h.contains(el)).forEach((h) => panelRestore(h))); // an opener on its minimised window (Settings' gear, the owner 2026-12-13)
-    //: A pill rides above the page the reader is on: put it back after a tab change.
+    //: The bar can go (a board full screen, a reading view): the pill follows after the press.
     document.addEventListener("click", () => { if (PANEL_MIN.size) setTimeout(panelMinPlace, 250); }, true);
     document.addEventListener("pointerover", (e) => {
       const t = e.target;

@@ -441,6 +441,8 @@ FALLBACK_ALLOWED = {
     "--pane-dock-h",  # set by ensurePaneTabs (settings-controls-panes.js) from measured heights; 0px is a pane with no dock or row
     "--pane-stick-h",  # same writer: dock plus jump row
     "--grip-gap",  # set per grip by panelGripRoom (panel-movable.js) as minus the panel's own row gap; 0px is a panel with none
+    "--written-at",  # set per part by documents-written.js from where its words start; 0px is a date over its words
+    "--written-run",  # same writer: how far down that part runs
     "--desk-wave",  # set inline per frame by scripts/render_desk_frames.js only; the fallback is the idle wave
 }
 
@@ -835,7 +837,8 @@ def test_a_field_is_deeper_than_a_track_in_both_themes():
 #: Surfaces measured nested inside a rounded container closer than its radius
 #: (DESIGN.md rule 3's rollout, op4-1005), and the stylesheet that draws each.
 NESTED_SURFACES = {
-    ".theme-swatch": "01-forms-settings.css",
+    #: The theme card's surface is the drawn page since magic-1226 (it was the dot swatch).
+    ".look-mini": "settings-controls-lazy.css",
     ".theme-preview": "05-sidebars-themes.css",
     ".setup-snippet": "04-chat-dock-appearance.css",
 }
@@ -896,12 +899,14 @@ def test_the_nested_surfaces_are_concentric():
 #: 2026-12-20 (L-world-class-1041): 99 board-only rules moved from 07 to board-lazy.css and one literal went with
 #: them: 07 38 to 37, board-lazy 0 to 1 (the total is unchanged).
 LITERAL_HEIGHTS = {
-    "01-forms-settings.css": 21, "02-chat-graph.css": 31, "03-dashboard-widgets.css": 18,
+    "01-forms-settings.css": 21, "02-chat-graph.css": 30, "graph-lazy.css": 1, "03-dashboard-widgets.css": 18,
     "04-chat-dock-appearance.css": 18, "05-sidebars-themes.css": 27, "06-timeline-dialogs.css": 19,
     "07-whiteboard-misc.css": 28, "09-editor.css": 3, "board-lazy.css": 1,
     # 2026-12-22: the OCR workspace has its own sheet (library 29 to 24, ocr 0 to 2).
     "library-lazy.css": 23, "image-edit-lazy.css": 1, "ocr-lazy.css": 2, "agent-runs-lazy.css": 1, "nav-history-lazy.css": 1,
     "inbox-lazy.css": 1, "chord-guide-lazy.css": 3, "characters-lazy.css": 19,
+    # 2026-12-26, the blend design: its control heights read the tokens; these are layout (rules, a logo, a chart, row text).
+    "blend.css": 22,
 }
 LITERAL_HEIGHT = re.compile(r"(?<![-\w])(?:min-|max-)?height:\s*[0-9.]+(?:rem|px)\s*[;}]")
 
@@ -967,8 +972,9 @@ def test_a_circle_is_a_face_a_colour_or_a_drawn_shape():
 
 # --- colour literals (UI_MODERNISATION Phase 13 decision 10) ------------------------
 
-#: The two files whose job is colour.
-COLOUR_HOMES = {"00-tokens-shell.css", "05-sidebars-themes.css"}
+#: The files whose job is colour. The kinds of glass are colour tokens too, in a sheet of their own so that start-up does
+#: not carry them; the test below holds that file to tokens alone.
+COLOUR_HOMES = {"00-tokens-shell.css", "05-sidebars-themes.css", "palettes-lazy.css", "glass-material-lazy.css"}
 #: The literals still outside them, per file, as Brief 57 left them: a ratchet
 #: that only goes down. A file not named here may hold none.
 COLOUR_LITERALS_LEFT = {
@@ -1011,6 +1017,16 @@ COLOUR_LITERALS_LEFT = {
 COLOUR_LITERAL = re.compile(r"#[0-9a-fA-F]{3,8}\b(?![\w-])|\b(?:rgba?|hsla?)\(")
 
 
+def test_the_glass_sheet_writes_a_colour_only_as_a_token():
+    """It is a colour home for what it declares: a literal straight on a property is one no theme can reach."""
+    from tests._css_paths import CSS_FILES
+
+    path = next(p for p in CSS_FILES if p.name == "glass-material-lazy.css")
+    text = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
+    loose = [d.strip()[:80] for d in re.split(r"[;{}]", text) if COLOUR_LITERAL.search(d) and not d.strip().startswith("--")]
+    assert not loose, loose
+
+
 def test_colour_literals_live_in_the_two_colour_files():
     """240 hex and rgb literals sat in component files, where a theme or a
     palette cannot reach them. The accent presets moved to the themes file
@@ -1026,7 +1042,7 @@ def test_colour_literals_live_in_the_two_colour_files():
         counts[path.name] = len(COLOUR_LITERAL.findall(text))
     over = {n: (c, COLOUR_LITERALS_LEFT.get(n, 0)) for n, c in counts.items() if c > COLOUR_LITERALS_LEFT.get(n, 0)}
     assert not over, (
-        "New colour literals outside 00-tokens-shell.css and 05-sidebars-themes.css "
+        "New colour literals outside 00-tokens-shell.css, 05-sidebars-themes.css and palettes-lazy.css "
         f"(file: found, allowed): {over}. Use a token, or declare one in a colour file."
     )
 
@@ -1053,7 +1069,10 @@ def test_colour_literals_live_in_the_two_colour_files():
 #: `--page` and `--ui-font`, gave their sites to the tokens they named.
 #: 405 (L-general-173): `--layer-stuck` came in, and the three `--sw-*` defaults no preview ever read went.
 #: 404 (L-ui-modernisation-3060): `--quote-bar` came in; a second chat hairline and the tour's glow went.
-TOKEN_BUDGET = 404
+#: Still 404 (L-general-6850): `--muted-theme` came in; the outline's `--tree-depth`, read by one rule, is that rule's padding.
+#: 418 (2026-12-26, the blend design, its own sheet): its own grounds, lines, rail and two row heights, each read
+#: twice or more or an override of one of the app's.
+TOKEN_BUDGET = 418
 
 
 def test_the_token_count_only_falls():
@@ -1118,7 +1137,7 @@ LOCAL_LAYERS = {
     "library-lazy:.wb-resize-handle=5": "board objects, ranked by script",
     "library-lazy:.wb-rotate-handle=5": "board objects, ranked by script",
     "library-lazy:.wb-map-resize-grip=5": "board objects, ranked by script",
-    "library-lazy:.wb-object-grip:where(:not(.wb-map-resize-grip, .wb-resize-h=6": "board objects, ranked by script",
+    "library-lazy:.wb-object-grip=6": "board objects, ranked by script",
     "library-lazy:.wb-card:active=100": "board objects, ranked by script",
     "library-lazy:.wb-map-collapse=6": "board chrome",
     "library-lazy:.wb-map-count=5": "board chrome",
@@ -1281,14 +1300,14 @@ IMPORTANT_LEFT = 9
 #: count moves, up or down, fails, so a pattern cannot widen or go stale unseen.
 #: Everything else is the residual IMPORTANT_LEFT counts, and that only falls.
 IMPORTANT_ALLOWED = [
-    ("motion switches", r"data-motion=|data-progress-motion|data-ui-motion|data-buddy-motion", 47,
+    ("motion switches", r"data-motion=|data-progress-motion|data-ui-motion|data-buddy-motion", 46,
      "a motion switch has to beat every element's own animation and transition, whatever its specificity"),
     ("atlas pause", r"data-atlas-lite|data-atlas-hidden|atl-off|atl-calm|atl-lit|#nm-buddy\.nmb-away|#nm-buddy\.nm-buddy-dragging", 6,
      "the pause switches of the figure's loops (class and root flags) must beat the loops' own play-state and animation"),
     ("print", r"printing-pages|^@media print", 6,
      "print hides the app around the page and must beat every screen rule"),
-    ("hidden utility", r"^\.hidden:where\(:not\(#settings-modal\)\)$|^\[hidden\]$", 2,
-     "the utility that hides an element has to win over any display a component sets; closed Settings is skipped by content-visibility instead (L-general-1108)"),
+    ("hidden utility", r"^\.hidden:where\(:not\(#settings-modal, \.page-ahead\)\)$|^\[hidden\]$", 2,
+     "the utility that hides an element has to win over any display a component sets; closed Settings is skipped by content-visibility instead (L-general-1108), and a page made ready is laid out unseen (L-general-8150)"),
     ("glass off", r"data-glass=\"off\"", 2,
      "the glass switch removes every blur, whatever the component asked for"),
     ("perch inline style", r"nm-viewer-figure > #nm-buddy$", 3,
@@ -1506,8 +1525,9 @@ def test_every_native_control_takes_the_accent_from_the_page():
 
 
 def test_goals_and_tasks_empty_states_leave_the_filled_button_to_the_dock():
-    """Hub list 2026-12-22: both blank pages showed New goal or New task filled twice, in the dock and under the words."""
+    """Hub list 2026-12-22: both blank pages showed New goal or New task filled twice, in the dock and under the words.
+    Since 2026-12-26 neither is under the words at all (DESIGN.md, "At rest"; `tests/test_said_once.py`)."""
     goals = (FRONTEND_DIR / "js" / "goals-view.js").read_text(encoding="utf-8")
     tasks = (FRONTEND_DIR / "js" / "tasks-view.js").read_text(encoding="utf-8")
-    assert 'add.className = "ghost small";' in goals
+    assert "accent" not in goals.split("function emptyState(", 1)[1].split("\n  }\n", 1)[0]
     assert 'first.classList.add("accent")' not in tasks

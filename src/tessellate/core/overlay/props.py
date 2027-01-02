@@ -16,7 +16,7 @@ import math
 from typing import Any, NamedTuple
 
 from . import behaviour as bh
-from . import catalogue, faces
+from . import catalogue, faces, life
 from . import sprites as sp
 
 S = 3  # supersampling of the prop layer
@@ -83,7 +83,7 @@ PROP_ACTS: dict[str, tuple[Spec, bh.Activity, float]] = {
     "hold_lantern": (
         Spec("lantern", 6.0, 4, "curious", (0.3, 0.5)),
         _act("wave", (10.0, 20.0), ((0, 1, 1, 0), (0.15, 1, 1.02, 0.02), (0.9, 1, 1.02, 0.02), (1, 1, 1, 0)), (("curiosity", -0.15),), "curious"),
-        3,
+        0.4,  # not 3: it showed in 11.7 of 12 seeded hours against the table's 7.4 (30 seeds; 7.4 to 8.8 here)
     ),
     "lift_weights": (
         Spec("dumbbell", 2.0, 4, "strain", (0.28, 0.2)),
@@ -115,7 +115,7 @@ PROP_ACTS: dict[str, tuple[Spec, bh.Activity, float]] = {
     "knit_starlight": (
         Spec("knit", 2.0, 4, "content", (0.1, 0.7)),
         _act("sit", (30.0, 60.0), ((0, 1, 1, 0), (0.1, 1, 0.97, 0.05), (0.9, 1, 0.97, 0.05), (1, 1, 1, 0)), (("rest", -0.15), ("curiosity", -0.1)), "content"),
-        2,
+        0.5,  # not 2: 10.8 of 12 seeded hours against the table's 6.3
     ),
     #: L178: the catalogue's idle acts with a prop (`act.cloud_pillow` and the rest; the hour weights are the catalogue's;
     #: each at L178_WEIGHT: the Mind's freshness term lifts a rare act to most hours (facepalm 12 of 12 against the table's 4), so at 1
@@ -159,6 +159,8 @@ PROP_ACTS: dict[str, tuple[Spec, bh.Activity, float]] = {
         L178_WEIGHT,
     ),
 }
+#: An act that can run this long (s) gives way to the ten-minute sit: one begun just before it held the sit off by up to 70 s.
+LONG_ACT = 20.0
 #: Acts with no prop that the app has and the desk had not.
 #: What a presence spell (INBOX 1692) uses that the short acts do not: a sky, a blanket, a plant. Weight 0: the mind never
 #: picks them by itself, only the engine's spell does, for minutes.
@@ -180,6 +182,9 @@ SPELL_ACTS: dict[str, tuple[Spec, bh.Activity]] = {
 #: The wind-spirit ride (E5, INBOX 1692 n; `windspirit.py` chooses): not acts, the pictures a floater gets on its way.
 #: Motes streaming behind it, a spiral that unwinds after a turn, an eddy at its feet where it settles. Drawn through the
 #: same `Output.prop` channel as the rest, so the lean, the trailing wisp and the tail stay on (`Output.fx` would switch them off).
+#: A figure's own trick (`life`): what is drawn is in the prop's name, and `Extras.view` gives it. TRICK_S is its length.
+TRICK_S = 2.6
+TRICK_SPEC = Spec(life.TRICK, 12.0, 40, "smile", (0.0, 0.5))
 WIND_SPECS: dict[str, Spec] = {
     "gust": Spec("gust", 6.0, 4, "", (0.0, 0.5)),
     "spiral": Spec("spiral", 8.0, 4, "", (0.0, 0.5)),
@@ -199,6 +204,8 @@ ACT_PROPS: dict[str, Spec] = {
     "card_nap": Spec("notecard", 0.3, 2, "", (0.0, 0.86), under=True),
 }
 PLAIN_ACTS: dict[str, tuple[bh.Activity, float, str]] = {
+    #: A figure's own trick: the body's part of it is the figure's own (`Life.body`), so its keys here hold still.
+    life.TRICK: (_act("stand", (TRICK_S, TRICK_S), ((0, 1, 1, 0), (1, 1, 1, 0)), (("play", -0.25),), "happy"), 1.0, TRICK_SPEC.face),
     "hum": (_act("stand", (4.0, 7.0), ((0, 1, 1, 0), (0.25, 1, 1.01, 0.04), (0.75, 1, 1.01, -0.04), (1, 1, 1, 0)), (("play", -0.15),), "happy"), 3, "content"),
     "tiptoe": (_act("look", (2.0, 3.2), ((0, 1, 1, 0), (0.3, 0.98, 1.06, 0.03), (0.7, 0.98, 1.06, 0.03), (1, 1, 1, 0)), (("curiosity", -0.15),), "curious"), 3, "curious"),
     "stargaze": (_act("look", (6.0, 10.0), ((0, 1, 1, 0), (0.2, 0.98, 1.04, -0.05), (0.85, 0.98, 1.04, -0.05), (1, 1, 1, 0)), (("curiosity", -0.2), ("rest", -0.1)), "sleepy"), 2, "content"),
@@ -236,6 +243,7 @@ def register() -> None:
         _add(name, act, weight, spec.face)
     for name, (act, weight, face) in PLAIN_ACTS.items():
         _add(name, act, weight, face)
+    bh.YIELD_TO_SIT.update(n for n in (*PROP_ACTS, *PLAIN_ACTS) if bh.ACTIVITIES[n].seconds[1] >= LONG_ACT)
     for name, (spec, act) in SPELL_ACTS.items():
         _add(name, act, 0, spec.face)
     # E5 (c): these register after the catalogue was read, so they would carry none of its mood, energy and day weights;
@@ -253,7 +261,7 @@ def _add(name: str, act: bh.Activity, weight: float, face: str) -> None:
 def spec_of(act: str | None) -> Spec | None:
     if act in PROP_ACTS:
         return PROP_ACTS[act][0]
-    return SPELL_ACTS[act][0] if act in SPELL_ACTS else ACT_PROPS.get(act or "")
+    return SPELL_ACTS[act][0] if act in SPELL_ACTS else TRICK_SPEC if act == life.TRICK else ACT_PROPS.get(act or "")
 
 
 def _fetch(length: float) -> float:
@@ -300,6 +308,7 @@ def _spec_of(name: str) -> Any:
         next((sp_ for sp_, _a, _w in PROP_ACTS.values() if sp_.prop == name), None)
         or next((sp_ for sp_, _a in SPELL_ACTS.values() if sp_.prop == name), None)
         or WIND_SPECS.get(name)
+        or (TRICK_SPEC if name.startswith(life.TRICK) else None)
         or next((r for r in (*REACT_PROPS.values(), *ACT_PROPS.values()) if r.prop == name), None)
     )
 
@@ -361,6 +370,9 @@ def _layer(spec: Any, prop: tuple[str, int, int], flip: bool, shape: tuple, m: i
         h = max(1.0, float(b - t))
         d = -1 if flip else 1
         cw, ch = width + 2 * m, height + 2 * m
+        if name.startswith(life.TRICK):  # pictures already, so no supersampling
+            kept = life.trick_layer((cw, ch), name, phase / TRICK_SPEC.fps / TRICK_S, (lx + m, t + m, r + m, b + m), d)
+            return _keep(key, kept)
         big = Image.new("RGBA", (cw * S, ch * S), (0, 0, 0, 0))
         g = ImageDraw.Draw(big)
         u = h / 100.0 * S * SIZES[size]
@@ -379,10 +391,14 @@ def _layer(spec: Any, prop: tuple[str, int, int], flip: bool, shape: tuple, m: i
             if lying is not None:
                 big = big.transform(big.size, Image.Transform.AFFINE, (1, 0, 0, 0, 1, -((b + m) * S - lying[3])), resample=Image.Resampling.BICUBIC)
         kept = _down(big, (cw, ch))
-    _LAYERS[key] = kept
+    return _keep(key, kept)
+
+
+def _keep(key: tuple, layer: Any) -> Any:
+    _LAYERS[key] = layer
     while len(_LAYERS) > LAYER_KEEP:
         del _LAYERS[next(iter(_LAYERS))]
-    return kept
+    return layer
 
 
 def draw(frame: sp.Frame, prop: tuple[str, int, int], flip: bool) -> sp.Frame:
@@ -398,16 +414,17 @@ def draw(frame: sp.Frame, prop: tuple[str, int, int], flip: bool) -> sp.Frame:
     m = int(h * ROOM)  # the canvas grows so a line, a plant or a sky is never cut at the picture's edge (the window keeps its place)
     cw, ch = frame.width + 2 * m, frame.height + 2 * m
     layer = _layer(spec, prop, flip, (frame.width, frame.height, (lx, t, r, b)), m)
+    # The pixels stay premultiplied BGRA: only the rectangle the prop draws in is composited, the rest is copied as it is.
     whole = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
-    whole.paste(Image.frombytes("RGBA", (frame.width, frame.height), frame.bgra, "raw", "BGRa"), (m, m))
-    if spec.under:
-        done = layer.copy()
-        done.alpha_composite(whole)
-    else:
-        done = whole
-        done.alpha_composite(layer)
+    whole.paste(Image.frombuffer("RGBA", (frame.width, frame.height), frame.bgra, "raw", "RGBA", 0, 1), (m, m))
+    at = layer.getbbox()
+    if at is not None:
+        size = (at[2] - at[0], at[3] - at[1])
+        figure, art = Image.frombytes("RGBA", size, whole.crop(at).tobytes(), "raw", "BGRa"), layer.crop(at)
+        done = Image.alpha_composite(art, figure) if spec.under else Image.alpha_composite(figure, art)
+        whole.paste(Image.frombuffer("RGBA", size, sp.cleared_bgra(done), "raw", "RGBA", 0, 1), at[:2])
     fl, ft, fr, fb = frame.box
-    return sp.Frame(cw, ch, sp.cleared_bgra(done), frame.pad_x + m, frame.pad_y + m, (fl + m, ft + m, fr + m, fb + m))
+    return sp.Frame(cw, ch, whole.tobytes(), frame.pad_x + m, frame.pad_y + m, (fl + m, ft + m, fr + m, fb + m))
 
 
 def _book(g: Any, x: float, y: float, u: float, d: int, phase: int) -> None:

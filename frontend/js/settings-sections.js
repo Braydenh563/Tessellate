@@ -26,6 +26,49 @@
     box.prepend(head);
   }
 
+  //: **A pane does not say its name twice** (L-ui-modernisation-8250): the chosen row of the list beside it
+  //: (the jump list on a phone) already does, so the pane's first h3 is marked `.jump-echo` and clipped, still a
+  //: heading to a screen reader. An h3 in a fold's summary is that fold's only name, so it stays (audit 1030 Y3).
+  //: Below 820px a title with its '?' stays: the '?' sits right after the words it explains (DESIGN.md).
+  const narrowPane = matchMedia("(max-width: 819.98px)");
+  narrowPane.addEventListener("change", () => window.echoSettingsPaneTitle?.(currentSettingsSection));
+  function echoSettingsPaneTitle(name) {
+    //: Written only when it changes: a remove and add on every call was two class mutations a key that marked the pane
+    //: stale for the search index (L-world-class-359). Never in the pane still on screen: it went down.
+    const head = document.querySelector(`#settings-${CSS.escape(name)} h3`);
+    const label = document.querySelector(`#settings-nav [data-section="${CSS.escape(name)}"]`)?.textContent.trim().toLowerCase();
+    const want = head && !head.closest("summary") && !(narrowPane.matches && head.parentElement.querySelector(":scope > [data-help-for]"))
+      && head.textContent.trim().toLowerCase() === label && head;
+    for (const h of document.querySelectorAll("#settings-modal h3.jump-echo")) if (!pageArrives.holds(h)) h.classList.toggle("jump-echo", h === want);
+    want && want.classList.toggle("jump-echo", true);
+  }
+
+  //: The head of a pane stands over its jump row (L-ui-modernisation-8250), so what is under it keeps clear of it:
+  //: the width of what the head still shows, as `--pane-head-w`. Watched, so "Collapse all" or "Reset 2 changes"
+  //: arriving moves the room with it. Call again after adding a control to the head.
+  const headRoom = new WeakMap();
+  function watchPaneHead(box) {
+    const dock = box?.querySelector(":scope > .dock.settings-pane-title");
+    if (!dock) return;
+    let job = headRoom.get(box);
+    if (!job) {
+      job = {
+        //: With the dock's own gap between them: counted as 8 each, the words under them ran up to the first button.
+        read: () => {
+          const shown = [...dock.querySelectorAll(":scope > .dock-identity > [data-help-for], :scope > .dock-actions, :scope > .settings-reset-section")]
+            .map((el) => el.offsetWidth).filter(Boolean);
+          return shown.reduce((sum, width) => sum + width + (parseFloat(getComputedStyle(dock).columnGap) || 0), 0);
+        },
+        write: (width) => {
+          box.classList.toggle("pane-head-over", width > 0);
+          observeSize.vars(box, { "--pane-head-w": `${width}px` });
+        },
+      };
+      headRoom.set(box, job);
+    }
+    for (const el of dock.querySelectorAll(":scope > .dock-identity > [data-help-for], :scope > .dock-actions, :scope > .settings-reset-section")) observeSize(el, job);
+  }
+
   //: The section's own scrolling ancestor. Shared with the back/forward
   //: history (navigation.js), which remembers where in a section you were.
   //: Asked on every scroll event of a section (navigation.js), so the walk, a computed style
@@ -35,13 +78,68 @@
   //: find the same box, and a first show no longer forces the style of the pane it just built
   //: (L-world-class-355: 10 of the Appearance first show's 76 ms at 4x CPU).
 
+  //: **A section is built, and what it reads is asked for, while the pointer is on its way to its row** (L-ui-modernisation-6800):
+  //: a first visit took 170 to 300 ms from the press, of building and of waiting for the answer. The press takes what is
+  //: already on its way (`openSettingsSection`). A section read ahead writes to itself alone; those `renderPrefs` fills write to
+  //: every open field, so for them the preferences are asked for and the press does the writing: a passing pointer never loses a
+  //: word being typed. With a change still to be saved they wait for the press.
+  const SECTIONS_READ_AHEAD = ["skills", "tools", "templates", "memory", "websearch", "privacy", "extras", "filing", "models", "shortcuts", "about", "help"];
+  const SECTIONS_OF_PREFS = ["preferences", "general", "searchindex", "personas", "account"];
+  function sectionAhead(name) {
+    const first = !$(`settings-${name}`)?.dataset.arrived;
+    const shown = name === currentSettingsSection && !$("settings-modal").classList.contains("hidden");
+    if (!first || shown || sectionAhead.kept?.name === name) return;
+    surfaceBuild(`settings-${name}`);
+    const pane = $(`settings-${name}`);
+    enhanceAllSelects(pane);
+    ensureSettingsPaneTitle(pane, name);
+    ensureSettingsFoldAll(pane);
+    const ofPrefs = SECTIONS_OF_PREFS.includes(name);
+    if (!(ofPrefs ? !prefsDirty && !prefsSaveInFlight : SECTIONS_READ_AHEAD.includes(name)) || currentSettingsSection === "logs") return;
+    sectionAhead.works = [];
+    if (name === "help") {
+      renderTourReplay();
+      window.renderHelpTopics?.(true);
+    }
+    fillSettingsSection(name, ofPrefs && loadPreferences.ahead());
+    sectionAhead.kept = { name, at: performance.now(), work: Promise.all(sectionAhead.works) };
+  }
+  sectionAhead.works = [];
+  function openSettingsSection(name) {
+    const early = sectionAhead.kept;
+    sectionAhead.kept = null;
+    sectionAhead.works = [];
+    const ofPrefs = SECTIONS_OF_PREFS.includes(name);
+    const ready = early?.name === name && performance.now() - early.at <= 4000;
+    let filled;
+    if (!ready) filled = fillSettingsSection(name, ofPrefs && renderPrefs());
+    else filled = ofPrefs ? Promise.all([early.work, renderPrefs(loadPreferences.kept).catch(() => {})]) : early.work;
+    openSettingsModal.drawn = ready ? filled : Promise.all(sectionAhead.works); // a link's landing waits for it
+    return filled;
+  }
+  document.getElementById("settings-nav")?.addEventListener("pointerover", (event) => {
+    const name = event.target.closest?.("[data-section]")?.dataset.section;
+    clearTimeout(sectionAhead.rests); //: a pointer that only crosses the list builds nothing
+    if (name) sectionAhead.rests = setTimeout(sectionAhead, 40, name);
+  });
+
+  //: The sections that are one draw and nothing else.
+  const SECTION_DRAWS = {
+    general: () => renderPrefs.regions(),
+    websearch: () => renderWebSearch(),
+    skills: () => renderSkillSettings(),
+    templates: () => renderTemplateSettings(),
+  };
+
   //: What each section draws when it is shown: split out of showSettingsSection (L-world-class-914), with the
   //: Settings window's other lazy code, so a section opened from a boot file is drawn after settingsControls is in.
-  function fillSettingsSection(name) {
+  //: `filling`: for a section `renderPrefs` fills, that work, or only the answer it will need when the section is read ahead.
+  function fillSettingsSection(name, filling = null) {
     const pane = $(`settings-${name}`);
     //: What a pane draws from a read comes with the pane (`pageArrives`): after it, Skills' Add your own went down 1,738px.
     const comes = (work) => {
       const drawn = Promise.resolve(work).catch(() => {});
+      sectionAhead.works.push(drawn);
       pageArrives.over(pane)?.wait(drawn);
     };
     //: Per pane, once it is built: on the window's open the pane shown first did not exist yet, so its long hints
@@ -51,13 +149,11 @@
     // the only one that has to be told it is no longer being looked at.
     if (name !== "logs") closeLogs();
     if (name === "logs") renderLogs();
-    const read = ["preferences", "general", "searchindex", "personas", "account"].includes(name) && renderPrefs().catch(() => {});
-    renderPrefs.arrives(name, read);
-    if (name === "websearch") comes(renderWebSearch());
+    const read = filling && filling.catch(() => {});
+    if (read) comes(read);
+    if (SECTION_DRAWS[name]) comes(SECTION_DRAWS[name]());
     //: Personas draws from the read above, not a second GET of the same document (INBOX 1696 f).
     if (name === "personas") comes(renderPersonas(read));
-    if (name === "skills") comes(renderSkillSettings());
-    if (name === "templates") comes(renderTemplateSettings());
     if (name === "tools") {
       comes(renderToolSettings());
       //: `#pref-mcp-writes` sits in Tools and was filled only by
@@ -142,6 +238,7 @@
     if (name === "searchindex") {
       //: Search suggestions are kept on this device (search-suggest.js).
       $("pref-search-suggest").checked = prefs.get("searchSuggest", "on") !== "off";
+      $("pref-name-offer").checked = prefs.get("nameOffer", "on") !== "off";
       comes(renderEmbedChoices());
       comes(showSettingsSection.loadCurrencyRates());
     }
@@ -232,6 +329,8 @@
     const help = wrap.querySelector(":scope > .fold-help");
     const slot = wrap.querySelector(":scope > details > summary .fold-help-slot");
     if (!help || !slot || !slot.checkVisibility()) return null;
+    //: A clipped head (`fold-echo`) has no slot to stand over: the '?' keeps the group's corner, from the stylesheet.
+    const clipped = slot.closest("summary").offsetWidth <= 2;
     const box = wrap.getBoundingClientRect();
     const at = slot.getBoundingClientRect();
     const layoutWidth = parseFloat(getComputedStyle(wrap).width);
@@ -241,9 +340,9 @@
     const top = `${(at.top - box.top) / scale}px`;
     const left = `${(at.left - box.left) / scale}px`;
     return () => {
-      help.style.top = top;
-      help.style.left = left;
-      help.style.right = "auto";
+      help.style.top = clipped ? "" : top;
+      help.style.left = clipped ? "" : left;
+      help.style.right = clipped ? "" : "auto";
     };
   }
 
@@ -408,7 +507,7 @@
         $("currency-rates-save").addEventListener("click", () => saveCurrencyRates());
         $("currency-rates-update").addEventListener("click", () => updateCurrencyRates());
         $("currency-rates-bank").addEventListener("click", () => saveCurrencyRates({ bank: true }));
-        $("currency-rates-reset").addEventListener("click", () => saveCurrencyRates({ reset: true }));
+        $("currency-rates-reset").addEventListener("click", () => resetCurrencyRates());
       }
       try {
         currencyRatesPaint(await apiJson("/utilities/rates", { silent: true }));
@@ -461,10 +560,38 @@
       }
     }
 
-    //: Save rates; `reset` is Back to built-in rates, `bank` drops the person's own where the bank has one.
-    async function saveCurrencyRates({ reset = false, bank = false } = {}) {
+    //: Back to built-in rates: each rate of the person's own, and the bank's as one, can be kept.
+    async function resetCurrencyRates() {
+      try {
+        const before = await apiJson("/utilities/rates", { silent: true });
+        const items = Object.keys(before.own).map((code) => ({
+          key: code, label: `${code}, your rate`, detail: `${before.rates[code]} from ${saidDay(before.own[code])}`,
+        }));
+        if (before.bank) items.push({ key: "bank", label: "The European Central Bank's rates", detail: `From ${saidDay(before.bank.date)}` });
+        const picked = await askReset("Back to built-in rates", items, { same: "These are already the built-in rates." });
+        if (!picked) return;
+        currencyRatesWrong("");
+        let after;
+        if (picked.length === items.length) after = await writeCurrencyRates("", "DELETE");
+        else {
+          const table = structuredClone(before.table);
+          for (const code of picked) {
+            delete table.rates?.[code];
+            delete table.dates?.[code];
+          }
+          if (picked.includes("bank")) delete table.bank;
+          after = await writeCurrencyRates("/table", "PUT", { table });
+        }
+        currencyRatesUndo("Back to built-in rates", "Currency rates reset.", before, after);
+      } catch (error) {
+        currencyRatesWrong(error.message);
+      }
+    }
+
+    //: Save rates; `bank` drops the person's own where the bank has one.
+    async function saveCurrencyRates({ bank = false } = {}) {
       const status = $("currency-rates-status");
-      const typed = !reset && !bank;
+      const typed = !bank;
       const parsed = typed ? currencyRatesParse($("currency-rates-text").value) : {};
       if (parsed.error) return currencyRatesWrong(parsed.error, "currency-rates-text");
       if (typed && !$("currency-rates-date").value) return currencyRatesWrong("Say the date your rates are from.", "currency-rates-date");
@@ -477,12 +604,10 @@
         const before = await apiJson("/utilities/rates", { silent: true });
         const over = currencyRatesOver(before);
         const rates = bank ? Object.fromEntries(Object.keys(before.own).filter((code) => !over.includes(code)).map((code) => [code, before.rates[code]])) : parsed.rates;
-        const after = reset
-          ? await writeCurrencyRates("", "DELETE")
-          : await writeCurrencyRates("", "PUT", { date: typed ? $("currency-rates-date").value : today(), rates });
-        const [label, message] = reset
-          ? ["Back to built-in rates", "Currency rates are the built-in ones."]
-          : bank ? ["Use the bank's rates", `${over.join(", ")} now ${over.length === 1 ? "uses" : "use"} the European Central Bank's rates.`] : ["Save currency rates", "Saved the currency rates."];
+        const after = await writeCurrencyRates("", "PUT", { date: typed ? $("currency-rates-date").value : today(), rates });
+        const [label, message] = bank
+          ? ["Use the bank's rates", `${over.join(", ")} now ${over.length === 1 ? "uses" : "use"} the European Central Bank's rates.`]
+          : ["Save currency rates", "Saved the currency rates."];
         currencyRatesUndo(label, message, before, after);
       } catch (error) {
         currencyRatesWrong(error.message);
@@ -499,5 +624,6 @@
     onSurface("settings", () => { for (const [name, entry] of SURFACES) if (entry.parent === "settings") onSurface(name, run); });
   }
 
-  Object.assign(window, { ensureSettingsPaneTitle, fillSettingsSection, renderJobOverview });
+  openSettingsModal.section = sectionAhead; //: the one the gear opens on, made ready with the window
+  Object.assign(window, { echoSettingsPaneTitle, ensureSettingsPaneTitle, watchPaneHead, fillSettingsSection: openSettingsSection, renderJobOverview });
 })();

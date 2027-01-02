@@ -76,7 +76,7 @@ def _offered() -> list[str]:
 
     from tessellate.ai import composer_suggest, composer_talk
 
-    chips = re.findall(r'"([A-Z][^"{}]*\?)"', inspect.getsource(composer_talk.acts_for) + inspect.getsource(composer_talk._empty_day_acts))
+    chips = re.findall(r'"([A-Z][^"{}]*\?)"', inspect.getsource(composer_talk.acts_for) + inspect.getsource(composer_talk._plain_acts) + inspect.getsource(composer_talk._empty_day_acts))
     #: "that week" reads the day answered before it: tests/test_composer_windows_1206.py asks it after one.
     chips = [c for c in chips if "that week" not in c]
     return list(dict.fromkeys([*composer_suggest._TRY, *composer_suggest._ASK_FOR.values(), *chips,

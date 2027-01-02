@@ -6,7 +6,10 @@ than a missing one."""
 
 from __future__ import annotations
 
+import re
+import sys
 from datetime import date, datetime
+from pathlib import Path
 
 import pytest
 
@@ -188,6 +191,9 @@ def test_a_sentence_that_only_looks_like_one_says_nothing(text: str) -> None:
         ("Priya will send the services list on Monday.", date(2026, 12, 14)),
         ("I told Tom I'd call him tomorrow.", date(2026, 12, 9)),
         ("I'll send Lena the deck.", None),
+        ("I'll send Lena the deck by 18/12/2026.", date(2026, 12, 18)),
+        ("I'll send Lena the deck by 18/12.", date(2026, 12, 18)),
+        ("I'll send Lena the deck by 2026-12-18.", date(2026, 12, 18)),
         ("Tom will send last week's numbers.", None),  # a day gone by is what it is about, not when it is due
     ],
 )
@@ -266,3 +272,60 @@ def test_a_reminder_with_somebody_in_it_is_looked_up(text):
 @pytest.mark.parametrize("text", ["Water the plants", "Pay the bill", "Book a table for 7", "Drink some water", "Renew the car insurance"])
 def test_a_reminder_with_nobody_in_it_is_not(text):
     assert not promises_read.names_somebody(text, frozenset({"tom", "mark hale"}))
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Need to call the plumber.", "I need to ring the plumber", "- [ ] call the plumber", "Remember to call the plumber",
+     "I'll call the plumber", "I must phone the dentist on Friday.", "I need to call the plumber about the leak."],
+)
+def test_ringing_a_trade_or_a_service_is_a_task_not_a_promise(text):
+    """L-chat-3662: "call the plumber" made a promise to a person called The plumber."""
+    assert _read(text) == []
+
+
+@pytest.mark.parametrize(
+    "text, who",
+    [("Need to call the plumber back.", "the plumber"), ("Need to ring Sam", "Sam"), ("Need to call my sister", "my sister"),
+     ("I'll send the plumber the photos", "the plumber"), ("the plumber will call", "the plumber")],
+)
+def test_somebody_owed_a_call_or_a_thing_is_still_a_person(text, who):
+    assert [person for _side, person, _what in _read(text)] == [who]
+
+
+def test_a_rule_that_waits_for_a_word_misses_nothing_without_it(monkeypatch):
+    """Each rule that looks for somebody anywhere in a sentence is tried only where its cue is (it is what costs). The
+    cue is a shortcut: with none of them, every sentence of the tables is read the same."""
+    from tests import test_promises_guess, test_promises_people
+
+    said = [
+        text
+        for module in (sys.modules[__name__], test_promises_guess, test_promises_people)
+        for text in re.findall(r'"([^"\\\n]{12,})"', Path(module.__file__).read_text(encoding="utf-8"))
+    ]
+    assert len(said) > 300 and sum(bool(cue) for *_rest, cue, _opens in promises_read._MAKES) >= 15
+    quick = [promises_read.read_note(text, WRITTEN) for text in said]
+    slow = tuple((side, pattern, how, "", False) for side, pattern, how, _cue, _opens in promises_read._MAKES)
+    monkeypatch.setattr(promises_read, "_MAKES", slow)
+    assert quick == [promises_read.read_note(text, WRITTEN) for text in said]
+
+
+@pytest.mark.parametrize(
+    "said,what,due",
+    [
+        ("I told @Ines Varga I will send her the paper samples by Tuesday.", "Send the paper samples", "2026-12-29"),
+        ("I owe @Ines Varga the envelope order.", "The envelope order", "None"),
+        ("I will send @Ines Varga the ribbon list by Wednesday.", "Send the ribbon list", "2026-12-30"),
+        ("- [ ] I will send @Ines Varga the ribbon list by Wednesday.", "Send the ribbon list", "2026-12-30"),
+    ],
+)
+def test_a_person_named_with_an_at_is_owed_the_same_l8508(said, what, due):
+    [line] = promises_read.read_note(said, datetime(2026, 12, 26, 20, 0), frozenset({"ines varga"}))
+    assert (line.side, line.who, line.what, str(line.due)) == ("mine", "Ines Varga", what, due)
+    assert "@Ines Varga" in line.quote, "it is quoted as it was written"
+
+
+def test_a_notes_properties_are_not_read_as_what_somebody_said_l8509():
+    block = "---\ntype: meeting\ndate: 2026-12-29 10:00\nattendees: [Ines Varga]\ntodo: I'll send Ines the ribbon list\n---\n"
+    [line] = promises_read.read_note(f"{block}# Paper\n- [ ] I'll send Ines the envelope order\n", WRITTEN)
+    assert (line.what, line.at) == ("Send the envelope order", 7), "and its line is still counted from the note's top"

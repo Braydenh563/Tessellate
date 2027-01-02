@@ -17,6 +17,7 @@ import subprocess
 import pytest
 
 from tests._app_js import frontend_text
+from tests.test_ai_status_error_reachable import _function
 
 
 def test_one_category_pie_widget():
@@ -25,16 +26,6 @@ def test_one_category_pie_widget():
     assert "pie: {" not in source and '"pie"' not in source.split("const DASH_OPT_IN")[1].split("\n")[0]
     assert "renderCategoriesWidget.pie" not in frontend_text("dashboard-activity.js")
     assert "pie:" not in frontend_text("dashboard-widgets.js").split("mix:")[1].split("\n")[0]
-
-
-def _function(src: str, name: str) -> str:
-    start = src.index(f"function {name}(")
-    depth, i = 0, src.index("{", start)
-    while True:
-        depth += {"{": 1, "}": -1}.get(src[i], 0)
-        i += 1
-        if depth == 0:
-            return src[start:i]
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")

@@ -11,20 +11,13 @@ import pytest
 
 from tessellate.core import vault
 
+pytestmark = pytest.mark.usefixtures("open_vault")
+
 FRONTEND = Path(__file__).resolve().parent.parent / "frontend/js"
 
 
 def _js(name):
     return (FRONTEND / name).read_text(encoding="utf-8")
-
-
-@pytest.fixture(autouse=True)
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 def _note(client, content):
@@ -190,7 +183,8 @@ def test_the_note_picker_leaves_out_what_the_caller_excludes():
 
 def test_every_board_rename_offers_the_links_written_by_name():
     #: The open board's name field, the map's root topic, the gallery and Suggest a name.
-    assert _js("whiteboard-boards.js").count("offerWikiRename(") == 2
+    assert "offerWikiRename(" in _js("whiteboard-boards.js")
+    assert "offerWikiRename(" in _js("whiteboard-map-node.js")
     assert "offerWikiRename(" in _js("boards-gallery.js")
     assert "offerWikiRename(" in _js("whiteboard-pan.js")
 

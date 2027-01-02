@@ -16,16 +16,9 @@ from tessellate.core.database import Entry, EntryLink, EntryRevision
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import manager_private
 
+pytestmark = pytest.mark.usefixtures("open_vault")
+
 SECRET = "named after my oncologist, Dr Weatherby"
-
-
-@pytest.fixture(autouse=True)
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 def _raw_reason(session):

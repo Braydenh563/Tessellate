@@ -12,12 +12,14 @@ test below is about something a browser on this machine could be made to do.
 
 from __future__ import annotations
 
+import re
 import time
 
 import pytest
 from fastapi.testclient import TestClient
 from starlette.datastructures import Headers
 
+from tessellate.core import passwords
 from tessellate.api import bounds, routes_auth
 from tessellate.core import security, vault
 from tests._app_js import FRONTEND_DIR, frontend_text
@@ -679,10 +681,10 @@ def test_a_password_of_up_to_72_bytes_keeps_the_plain_bcrypt_hash():
     import bcrypt
 
     old = bcrypt.hashpw(PASSWORD.encode(), bcrypt.gensalt()).decode()
-    assert routes_auth._password_matches(PASSWORD, old)
-    assert not routes_auth._password_matches("not it", old)
-    assert routes_auth._password_matches("x" * 72, routes_auth._hash_password("x" * 72))
-    assert not routes_auth._password_matches("x" * 73, routes_auth._hash_password("x" * 72))
+    assert passwords.password_matches(PASSWORD, old)
+    assert not passwords.password_matches("not it", old)
+    assert passwords.password_matches("x" * 72, passwords.hash_password("x" * 72))
+    assert not passwords.password_matches("x" * 73, passwords.hash_password("x" * 72))
 
 
 @pytest.mark.usefixtures("_auth_hardening_clean")
@@ -823,6 +825,32 @@ def test_a_signed_in_json_body_has_the_json_cap(client):
     for path, kind in (("/entries/1/files", b"multipart/form-data; boundary=x"), ("/files/1/text", b"application/json")):
         assert security._body_limit(path, Headers(raw=[(b"x-auth-token", token), (b"content-type", kind)])) == security.LARGE_BODY_BYTES, path
     assert security.JSON_BODY_BYTES >= 4 * bounds.TURN_TEXT_MAX * bounds.HISTORY_MAX_TURNS
+
+
+def test_every_route_that_reads_json_is_known_to_read_json(client):
+    """`parses_json` reads FastAPI's own route objects, whose shape changed in 0.168: it knew no route and every one
+    quietly took the upload cap. Checked against the routes as the routers declare them."""
+    from fastapi import params
+
+    from tessellate.core import json_body_routes
+
+    declared = []
+
+    def walk(routes, prefix):
+        for route in routes:
+            if hasattr(route, "original_router"):
+                walk(route.original_router.routes, prefix + (route.include_context.prefix or ""))
+            elif body := getattr(getattr(route, "dependant", None), "body_params", None):
+                if not any(isinstance(field.field_info, params.Form) for field in body):
+                    declared.extend((method, prefix + route.path) for method in route.methods)
+
+    client.app.state.lazy_routes.load_all()
+    walk(client.app.router.routes, "")
+    assert ("POST", "/entries") in declared and len(declared) > 200, len(declared)
+    filled = [(method, re.sub(r"\{[^}]*\}", "1", path)) for method, path in declared]
+    missed = [(m, p) for m, p in filled if not json_body_routes.parses_json(client.app, m, p)]
+    assert missed == []
+    assert not json_body_routes.parses_json(client.app, "POST", "/media/upload")
 
 
 @pytest.mark.usefixtures("_auth_hardening_clean")

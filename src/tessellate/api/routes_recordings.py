@@ -17,7 +17,7 @@ import logging
 import re
 from collections.abc import Callable
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Form, Header, HTTPException, Query, Request, Response, UploadFile
 from pydantic import BaseModel, Field, model_validator
@@ -27,7 +27,7 @@ from tessellate.ai import diarize, speakers, voice
 from tessellate.api import paging
 from tessellate.api.downloads import attachment_headers, sealed_aware, sealed_http
 from tessellate.api.routes_voice import model_for
-from tessellate.core import activity, deps, event_words, jobs, recordings, sealed_files, spacelock, transcript, vault
+from tessellate.core import activity, deps, event_words, jobs, names, recordings, sealed_files, spacelock, transcript, vault
 from tessellate.core import recording_trim as trim_audio
 from tessellate.core.database import Recording, utcnow
 from tessellate.core.database_base import SealedWriteRefused
@@ -78,10 +78,18 @@ class RecordingTrim(BaseModel):
         return self
 
 
+class MarkIn(BaseModel):
+    at: int = Field(ge=0, le=24 * 3600 * 1000)
+    #: Cut to `MARK_NOTE_MAX` as it is kept (`clean_markers`), not refused.
+    note: str = Field(default="", max_length=10 * recordings.MARK_NOTE_MAX)
+
+
 class RecordingPatch(BaseModel):
     title: bounds.name_of(200) | None = None
-    #: A number, or `{at, note}` for a mark with a comment (Brief 96).
-    markers: list[float | dict] | None = Field(default=None, max_length=recordings.MARKERS_MAX)
+    #: One mark added, or given another comment, by its moment; and one taken off. Never the whole list, which would drop
+    #: a mark another window added since.
+    mark: MarkIn | None = None
+    unmark: int | None = Field(default=None, ge=0)
     entry_id: int | None = None
 
 
@@ -123,7 +131,7 @@ def list_recordings(
     limit: int = Query(default=RECORDINGS_PAGE_SIZE, ge=1, le=RECORDINGS_PAGE_SIZE_MAX),
     offset: int = Query(default=0, ge=0),
     cursor: str | None = paging.cursor_param(),
-    q: bounds.SearchWords = Query(default=""),
+    q: bounds.SearchWords = "",
     sort: Literal["newest", "oldest", "az", "longest"] = "newest",
     session: Session = Depends(get_session),
 ) -> dict:
@@ -214,7 +222,7 @@ def append_chunk(
             return {"id": row.id, "size_bytes": row.size_bytes, "duration_ms": row.duration_ms}
         raise HTTPException(status_code=409, detail="That slice is out of step with the saved recording.")
     if len(data) > room:
-        raise HTTPException(status_code=413, detail="That recording is larger than 300 MB.")
+        raise HTTPException(status_code=413, detail=f"That recording is larger than {recordings.MAX_RECORDING_BYTES // (1024 * 1024)} MB.")
     if not row.size_bytes and data and not recordings.matches(row.mime, data[:16]):
         raise HTTPException(status_code=415, detail="That audio isn't the type it says it is.")
     if data:
@@ -335,8 +343,14 @@ def update_recording(
     row = _writable(session, recording_id)
     if body.title is not None:
         row.title = body.title.strip()[:200]
-    if body.markers is not None:
-        row.markers = recordings.clean_markers(body.markers, row.duration_ms or None)
+    if body.mark is not None or body.unmark is not None:
+        marks = {m["at"]: m for m in transcript.marks_of(row)}
+        marks.pop(body.unmark, None)
+        if body.mark is not None:
+            if body.mark.at not in marks and len(marks) >= recordings.MARKERS_MAX:
+                raise HTTPException(status_code=422, detail=f"A recording keeps up to {recordings.MARKERS_MAX} marks. Remove one first.")
+            marks[body.mark.at] = body.mark.model_dump()
+        row.markers = recordings.clean_markers(list(marks.values()), row.duration_ms or None)
     if "entry_id" in body.model_fields_set:
         row.entry_id = body.entry_id
     session.commit()
@@ -629,9 +643,17 @@ def name_speakers(recording_id: int, session: Session = Depends(get_session)) ->
     if not deps.get_ollama().is_running():
         raise HTTPException(status_code=503, detail="Naming the speakers needs the local AI, which is off.")
     named = _named(session, row, [{**seg, "speaker": None} for seg in segments])
-    row.segments = transcript.dumps(named)
+    if not any(seg["speaker"] for seg in named):
+        named = segments
+    return _relabelled(session, row, segments, named)
+
+
+def _relabelled(session: Session, row: Recording, before: list[dict], after: list[dict]) -> dict:
+    """The transcript kept with its new speakers. `was` and `now` name every line's, which is what an Undo sends."""
+    row.segments = transcript.dumps(after)
     session.commit()
-    return {"segments": named, "speakers": any(seg["speaker"] for seg in named)}
+    kept = transcript.loads(row.segments)
+    return {"segments": kept, "speakers": any(seg["speaker"] for seg in kept), "was": [seg["speaker"] for seg in before], "now": [seg["speaker"] for seg in kept]}
 
 
 @router.post("/recordings/{recording_id}/speakers/voice", status_code=202)
@@ -643,7 +665,7 @@ def label_speakers_by_voice(recording_id: int, session: Session = Depends(get_se
     Speakers bundle: without it, 503 and the sentence that says where."""
     row, _segments = _segments_of(session, recording_id, write=True)
     if not diarize.available():
-        raise HTTPException(status_code=503, detail=diarize.INSTALL_HINT)
+        raise HTTPException(status_code=503, detail=names.fill(diarize.INSTALL_HINT))
     path = recordings.path_of(row)
     if not path.is_file():
         raise HTTPException(status_code=404, detail="That recording's audio is missing.")
@@ -715,16 +737,36 @@ def rename_speaker(recording_id: int, body: RenameSpeakerBody, session: Session 
     """Rename one speaker everywhere in a transcript (ledger 1514): the model's
     "Speaker A" becomes "Priya", or a wrong guess is corrected. An empty new
     name drops the label from those turns. No model needed."""
-    _row, segments = _segments_of(session, recording_id, write=True)
+    row, segments = _segments_of(session, recording_id, write=True)
     old = " ".join(body.from_name.split())
     new = " ".join(body.to_name.split()) or None
     if not any(seg["speaker"] == old for seg in segments):
         raise HTTPException(status_code=404, detail="No turn in this transcript has that speaker.")
     renamed = [{**seg, "speaker": new} if seg["speaker"] == old else seg for seg in segments]
-    _row.segments = transcript.dumps(renamed)
     log_action(session, "edited", "recording", recording_id, f"speaker {old} renamed")
-    session.commit()
-    return {"segments": transcript.loads(_row.segments), "speakers": any(seg["speaker"] for seg in renamed)}
+    return _relabelled(session, row, segments, renamed)
+
+
+Speaker = Annotated[str, Field(max_length=transcript.MAX_SPEAKER)] | None
+
+
+class SpeakerLines(BaseModel):
+    """Who says each line, in the transcript's order: as the page has it, and as it is to be."""
+
+    was: list[Speaker] = Field(max_length=transcript.MAX_SEGMENTS)
+    now: list[Speaker] = Field(max_length=transcript.MAX_SEGMENTS)
+
+
+@router.put("/recordings/{recording_id}/speakers/lines")
+def set_speakers(recording_id: int, body: SpeakerLines, session: Session = Depends(get_session)) -> dict:
+    """Say who speaks line by line: some picked lines given a name, or an earlier labelling put back. Undoing a rename
+    by name could not tell the lines that had the new name already. Refused when the labels are not `was` any more."""
+    row, segments = _segments_of(session, recording_id, write=True)
+    if [seg["speaker"] for seg in segments] != body.was or len(body.now) != len(segments):
+        raise HTTPException(status_code=409, detail="The speakers in this transcript changed since, so they were left as they are.")
+    named = [{**seg, "speaker": " ".join((who or "").split()) or None} for seg, who in zip(segments, body.now, strict=True)]
+    log_action(session, "edited", "recording", recording_id, "speakers set by line")
+    return _relabelled(session, row, segments, named)
 
 
 def _subtitles(session: Session, recording_id: int, ext: str) -> Response:

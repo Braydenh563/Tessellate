@@ -34,7 +34,7 @@ class RunIn(BaseModel):
     kind: Literal["agent", "plan", "skill", "job"]
     name: str = Field(default="", max_length=400)
     icon: str = Field(default="", max_length=40)
-    state: Literal["done", "failed", "stalled", "stopped"] = "done"
+    state: Literal["done", "failed", "stalled", "stopped", "paused"] = "done"
     detail: str = Field(default="", max_length=400)
     started: float = 0.0
     ended: float = 0.0

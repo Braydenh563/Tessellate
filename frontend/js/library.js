@@ -274,7 +274,6 @@ function filterLibraryImagesGallery() {
   const filterMenu = $("library-media-filter-menu");
   const filters = libraryFilter.sync(filterMenu);
   //: The empty state's Upload is the action while there is nothing (unslop 1103, 18); the dock's steps aside.
-  $("library-images-upload")?.classList.toggle("hidden", !ofKind.length);
   const matched = query
     ? filtered.filter((i) => [pictureName(i), i.original_name, i.caption, i.ocr_text, i.vision_ocr_text].some((words) => (words || "").toLowerCase().includes(query)) || filedLine.filter.has(i, query))
     : filtered;
@@ -288,6 +287,7 @@ function filterLibraryImagesGallery() {
   const noun = libraryMediaKind === "files" ? "file" : "image";
   nounCount.dock("library-media", images.length, noun, undefined, ofKind.length);
   grid.replaceChildren();
+  rowActions.sameOnEvery(grid, images.map((image) => relativeTime(image.created_at))); // `.library-image-age`, `.library-file-when`
   filterLibraryImagesGallery.listed = images; // the preview pane (file-preview.js) reads it as it loads
   filterLibraryImagesGallery.drawn?.(images);
   if (!ofKind.length) {
@@ -322,18 +322,8 @@ filterLibraryImagesGallery.steps = {
     fig.className = "library-image-tile";
     //: A picture is staged by its media row, a note's attachment as `file`, an upload that is no picture (a PDF) as `upload`: the two tables number their rows apart (obj-ref.js).
     Object.assign(fig.dataset, { obj: `${image._isAttachment ? "file" : image._isImage ? "image" : "upload"}:${image.id}`, objTitle: pictureName(image), objUrl: image.url || "" });
-    // **A PDF is not an image, and rendering one as an <img> is why files
-    // "dont appear anywhere".** Reported directly, and this is the whole
-    // mechanism: every `/media/upload` row was rendered into an `<img
-    // src="/media/…">` regardless of type, so a PDF failed to decode, the
-    // `error` handler below fired, and the tile *deleted itself*, silently,
-    // with no message, from the only screen that lists uploads at all. The
-    // file was on disk and in the database the entire time.
-    //
-    // The gallery already knew how to open one: the lightbox sniffs a
-    // non-image `/media/…` url and hands it to the document viewer. Only the
-    // tile was missing, so this gives a non-image its own tile instead of an
-    // image that cannot exist.
+    // A PDF drawn as an `<img>` fails to decode, and the `error` handler below then removed the tile: a non-image gets a
+    // tile of its own, and the lightbox hands it to the document viewer.
     // `image._isImage` (set in renderLibraryImagesGallery), not
     // `isImageUrl(image.url)`: an Attachment row's url is `/files/{id}`, 
     // served by id, no file extension at all, so the url-sniffing test
@@ -412,33 +402,18 @@ filterLibraryImagesGallery.steps = {
     //: longer a reason to send a document to the image viewer.
     const openThisRow = () => {
       if (image._isImage) openLightbox(libraryLightboxItems(images), images.indexOf(image));
-      else openOcrWorkspace(image, images);
+      else if (ocrCanOpen(image)) openOcrWorkspace(image, images);
+      else t.save.click(); //: Nothing here can show it, so a press saves a copy.
     };
     img.addEventListener("click", openThisRow);
-    //: **The card's own action was pointer-only** (INBOX 164, the fourth report
-    //: on these cards: "the image cards in the library images subtab need a
-    //: massive improvement in ui and ux"). Opening the picture is the whole
-    //: point of a gallery, and it was a click handler on an `<img>` and another
-    //: on the filename: neither focusable, neither announced, no key binding.
-    //: Measured with `scratchpad/ui-sweeps/imagecard4.js`: the two controls a
-    //: keyboard could reach on a resting card were the selection tick and the
-    //: Rename button, so a keyboard could select a picture and rename it but
-    //: could not open one, and a screen reader was read the file's `alt` with
-    //: nothing to say it did anything.
-    //:
-    //: So the thumbnail becomes the control it already behaved like. `role` and
-    //: `tabindex` on the picture rather than a `<button>` wrapped round it: the
-    //: frame positions the image absolutely at `inset: 0` (00-tokens-shell.css)
-    //: and a wrapper would need that geometry copied onto it, and the filename
-    //: inside the same frame is its own click target, which may not be nested
-    //: inside a button. The name is the file's, with the verb in front, because
-    //: "card4-full.png" announced on a control says what it is about and not
-    //: what pressing it does.
+    //: The thumbnail is the control it behaves like (INBOX 164), so a keyboard and a screen reader can open it. `role` and
+    //: `tabindex` on the picture, not a `<button>` round it: the frame places the image at `inset: 0`, and the filename in
+    //: the same frame is its own click target. Its name has the verb in front, since a bare filename says nothing of the press.
     img.setAttribute("role", "button");
     img.setAttribute("tabindex", "0");
     img.setAttribute(
       "aria-label",
-      image._isImage ? `Open ${pictureName(image)}` : `Read ${pictureName(image)}`
+      image._isImage ? `Open ${pictureName(image)}` : ocrCanOpen(image) ? `Read ${pictureName(image)}` : `Save a copy of ${pictureName(image)}`
     );
     //: Enter *and* Space, because a `role="button"` element gets neither for
     //: free: a real `<button>` is what turns those keys into a click, and the
@@ -475,6 +450,7 @@ filterLibraryImagesGallery.steps = {
     setLabel(del, "ph:trash");
     del.addEventListener("click", async (e) => {
       e.stopPropagation();
+      await lazyScript("/js/media-acts.js");
       if (!(await mediaActs.remove(image, renderLibraryImagesGallery))) return; // kept, or refused and said so: the tile stays
       libraryMediaSelection.delete(mediaRowKey(image));
       syncLibraryMediaSelectbar();
@@ -505,7 +481,7 @@ filterLibraryImagesGallery.steps = {
     const cap = document.createElement("figcaption");
     cap.textContent = pictureName(image);
     //: The stored name is in the picture's details; the line's own title is the whole of what the line may have cut.
-    cap.title = image._isImage ? pictureName(image) : `${pictureName(image)}\n\nClick to open by page.`;
+    cap.title = image._isImage ? pictureName(image) : `${pictureName(image)}\n\n${ocrCanOpen(image) ? "Click to open by page." : "Click to save a copy."}`;
     //: The title is the row's name, so it opens the row, the same click the
     //: thumbnail takes. Not while it is being renamed: `rename` replaces the
     //: caption's contents with an `<input>`, and a click into a text field
@@ -544,6 +520,7 @@ filterLibraryImagesGallery.steps = {
         // Optimistic, then corrected: the server is the authority on what a
         // name may contain, and it rejects with a reason worth showing.
         finish(typed);
+        await lazyScript("/js/media-acts.js");
         image.original_name = (await mediaActs.rename(image, next, renderLibraryImagesGallery)) || image.original_name;
         const shown = pictureName(image);
         cap.replaceChildren(document.createTextNode(shown));
@@ -875,7 +852,7 @@ filterLibraryImagesGallery.steps = {
     openBtn.className = "ghost small library-image-open";
     openBtn.title = image._isImage
       ? `Open “${pictureName(image)}” at full size`
-      : `Open “${pictureName(image)}” page by page, beside the text`;
+      : ocrCanOpen(image) ? `Open “${pictureName(image)}” page by page, beside the text` : `Save a copy of “${pictureName(image)}”`;
     openBtn.addEventListener("click", (event) => {
       event.stopPropagation();
       openThisRow();
@@ -898,7 +875,7 @@ filterLibraryImagesGallery.steps = {
     copyRef.addEventListener("click", async (event) => {
       event.stopPropagation();
       const markdown = `![${image.original_name}](${image.url})`;
-      if (await copyToClipboard(markdown)) toast("Markdown reference copied.");
+      if (await copyToClipboard(markdown)) toast(voiceLine("done", "Copied. Paste it into a note"));
     });
 
     //: The description's own placeholder used to be a permanent row of every
@@ -945,13 +922,17 @@ filterLibraryImagesGallery.steps = {
   actionsMenu(t) {
     const { captionBtn, copyRef, del, image, ocrBtn, ocrOpenBtn, openBtn, openUse, rename, save, useIcon, visionOcrBtn, writeCaption, writeReading } = t;
     const menuActions = [
-      {
-        button: openBtn,
-        label: image._isImage ? "ph:arrows-out Open full size" : wordCount(mediaReading(image)) ? "ph:book-open-text Open reader" : "ph:scan Read this",
-      },
+      ...(ocrCanOpen(image)
+        ? [
+            {
+              button: openBtn,
+              label: image._isImage ? "ph:arrows-out Open full size" : wordCount(mediaReading(image)) ? "ph:book-open-text Open reader" : "ph:scan Read this",
+            },
+          ]
+        : []),
       ...(image._isAttachment
         ? []
-        : [{ button: copyRef, label: "ph:code Copy markdown reference" }]),
+        : [{ button: copyRef, label: "ph:code {name:copyNoteLink}" }]),
       { button: rename, label: "ph:pencil-simple Rename" },
       { button: save, label: "ph:download-simple Save a copy" },
       { button: writeCaption, label: "ph:pencil-line Write a description", text: true },
@@ -1024,10 +1005,13 @@ filterLibraryImagesGallery.steps = {
     //: Into a note, not only on to the clipboard (L-general-4614). An upload's own reference: a note's file is its note's.
     if (!image._isAttachment) {
       const markdown = `${image._isImage ? "!" : ""}[${image.original_name}](${image.url})`;
-      rows.splice(rows.findIndex((row) => row.label.endsWith("Copy markdown reference")), 0,
+      rows.splice(rows.findIndex((row) => row.label.endsWith("{name:copyNoteLink}")), 0,
         { label: "ph:note Add to a note…", title: "Put this at the end of a note you choose", run: () => appendSelectionToNote(markdown, { jump: false, message: `Add “${pictureName(image)}” to which note?`, what: "this" }) },
         { label: "ph:file-plus New note with this", title: "Start a note that holds this", run: () => saveSelectionAsNote(markdown) });
     }
+    //: The line under the name shows on hover and focus; under a finger it is here (the places it is used are rows already).
+    const unknown = image.usage_incomplete && !(image.used_by || []).length ? ", use unknown" : "";
+    if (image.created_at) rows.splice(-1, 0, { label: `ph:clock Added ${relativeTime(image.created_at)}${unknown}`, disabled: true });
     const menu = kebabMenu(rows, `More actions for “${pictureName(image)}”`);
     //: What is marked shows without opening the menu: a picture's on its corner (`corner`), a file's before its menu.
     if (!image._isImage) actions.append(...filterLibraryImagesGallery.marks.badge(image));
@@ -1222,6 +1206,7 @@ filterLibraryImagesGallery.steps = {
     });
     t.showReading(openRowReadings.has(mediaRowKey(image)));
     fig.append(img, cap, facts, t.captionField, read, when, actions, visionField);
+    if (!words && !ocrCanOpen(image)) read.remove(); //: No offer to read what cannot be read.
     grid.appendChild(fig);
   },
 
@@ -1237,6 +1222,7 @@ filterLibraryImagesGallery.steps = {
     frame.className = "library-image-frame";
     frame.append(img, MediaBusy.host(MediaBusy.keyOf(image)), this.corner(t));
     const facts = metaLine([image.created_at ? `Added ${relativeTime(image.created_at)}` : "", usageFact || (image.usage_incomplete ? "use unknown" : "")], "library-image-meta");
+    if (image.created_at) facts.firstChild.className = "library-image-age";
     if (links.length) facts.lastChild.title = `Used ${links.map((use) => use.label).join(", ")}. Open the menu to go there`;
     else if (image.usage_incomplete) facts.lastChild.title = "A locked note could not be checked";
     fields.replaceChildren(t.captionField);

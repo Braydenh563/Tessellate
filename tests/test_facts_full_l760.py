@@ -21,7 +21,7 @@ def test_when_is_hands_the_model_the_reminder_and_the_note(ai_client, fake_ollam
     fake_ollama.librarian_reply = "x"
     _stream(ai_client, "when is Jess's party?", False)
     prompt = _prompt(fake_ollama)
-    assert "Friday 1 January at 4am" in prompt and "Saturday 2 January at her place in Leederville" in prompt, prompt
+    assert "Friday 1 January 2027 at 4am" in prompt and "Saturday 2 January at her place in Leederville" in prompt, prompt
 
 
 def test_a_miss_reply_does_not_stand_over_the_weeks_table(ai_client, fake_ollama, session, monkeypatch):

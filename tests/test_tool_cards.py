@@ -140,7 +140,7 @@ def test_a_file_row_without_a_usable_kind_is_dropped():
 
 def test_the_default_board_is_a_card_even_though_its_id_is_none():
     """`None` is a real board id in this app, it is the default board, which
-    is why `_whiteboard_board_filter` exists. A "no id means no card" rule
+    is why `_board_filter` exists. A "no id means no card" rule
     would have made the most-used board the one you cannot open."""
     out = cards.result_cards(
         "read_whiteboard",

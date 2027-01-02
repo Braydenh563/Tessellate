@@ -22,9 +22,10 @@ from itertools import islice
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import arithmetic, lexical_filing, realise, recognise
-from tessellate.core import ring_times
+from tessellate.ai import arithmetic, done_jobs, lexical_filing, realise, recognise
+from tessellate.core import clock, ring_times
 from tessellate.entry import people_names
+from tessellate.repo import reminders as reminder_repo
 
 #: The row under the editor holds this many; more is a list nobody reads.
 LIMIT = 5
@@ -116,6 +117,18 @@ def _reminders(text: str, spans: list[recognise.Span], now: datetime, quoted: li
             + "; a reminder goes on the timeline and the calendar",
             "value": {"text": words, "due_at": due[0].isoformat(timespec="minutes")},
         }
+
+
+def _not_set(session: Session, found: Iterator[dict], entry_id: int | None) -> Iterator[dict]:
+    """The reminder offers the note being edited has no open reminder for already: same moment, same job."""
+    held = [
+        (clock.naive_utc(reminder.due_at), reminder.text)
+        for reminder in (reminder_repo.open_on_notes(session, [entry_id]) if entry_id else [])
+    ]
+    for offer in found:
+        due = clock.naive_utc(datetime.fromisoformat(offer["value"]["due_at"]))
+        if not any(at == due and done_jobs.same_job(offer["value"]["text"], words) for at, words in held):
+            yield offer
 
 
 def _sum_offer(sum_: re.Match, equals: re.Match | None, worked: float, said: str | None) -> dict:
@@ -293,7 +306,7 @@ def offers(session: Session, text: str, *, now: datetime, entry_id: int | None =
     spans = recognise.recognise(text, now=now, locale=locale or "en-GB")
     #: Only as many of a kind as the row can show are worked out: a log of 3,000 dates is not 3,000 reminders.
     found = [
-        *islice(_reminders(text, spans, now, quoted), PER_KIND["reminder"]),
+        *islice(_not_set(session, _reminders(text, spans, now, quoted), entry_id), PER_KIND["reminder"]),
         *islice(_sums(text, quoted), PER_KIND["sum"]),
         *islice(_totals(text, quoted), PER_KIND["sum"]),
         *islice(_links(session, text, spans, quoted, entry_id), PER_KIND["link"]),
@@ -325,7 +338,7 @@ def date_chip(text: str, *, now: datetime, locale: str | None = None) -> dict | 
             continue
         value = span.value
         day = value.date() if isinstance(value, datetime) else value
-        short = realise.localised_days(f"{day:%a} {day.day} {day:%b}") + (f", {value:%H:%M}" if isinstance(value, datetime) else "")
+        short = realise.say_day(day, now.date(), short=True) + (f", {value:%H:%M}" if isinstance(value, datetime) else "")
         offer = next(_reminders(text, [span], now, quoted), None)
         return {"said": span.text, "short": short, "read_as": span.read_as, "start": span.start, "end": span.end,
                 "reminder": offer["value"] if offer else None}

@@ -1,6 +1,6 @@
 // boards-gallery.js: the Boards & maps sub-tab's gallery, out of whiteboard.js so it
 // paints without waiting for the 2.3 MB of board code to be fetched and run (INBOX 1772).
-// Loads with the `library` files (app.js `LAZY_MODULES`) and on its own as
+// Loads with the `library` files (lazy-entries.js `LAZY_MODULES`) and on its own as
 // `boardsGallery` the first time the sub-tab is reached or pressed (library.js).
 // Everything it calls in the board code is a stand-in (lazy-entries.js `boards`) that
 // fetches the bundle first, and only runs from a click on a card or its menu.
@@ -217,7 +217,6 @@
       return;
     }
     surfaceRecovered(empty);
-    boardsNewShown(boards.length > 0);
     const counts = drawLibraryBoardsGallery.counts(boards);
     renderBoardTypeFilter(counts);
     //: The picker's static "Default board" row is not a board while the gallery
@@ -234,7 +233,7 @@
     //: a board card is already a `.library-card`, so this is the whole change:
     //: the same class the All sub-tab toggles, driven by the same preference.
     //: Rows by default on a phone, where a card is about 318 px tall and two fit a screen (L-whiteboard-102); a saved choice wins.
-    grid.classList.toggle("library-list", libraryView() === "list");
+    grid.classList.toggle("library-list", libraryView("boards") === "list");
     grid.replaceChildren();
     if (!shown.length) {
       //: First-run copy only with no boards at all (L-whiteboard-99).
@@ -285,6 +284,7 @@
       // lines here and four in the dashboard's own widget, which is how the two
       // came to disagree about what to call a map's objects.
       const count = document.createElement("span");
+      count.className = "library-card-fact";
       count.textContent = mapCountLabel(board);
       meta.appendChild(count);
       //: **When it last changed**, which every other Library card says and this
@@ -393,7 +393,7 @@
           //: Six rows is past the ceiling (DESIGN.md): what you do to it, its
           //: address, and the row that ends it.
           ].map((item) => ({ ...item, group: /Copy app link/.test(item.label) ? "copy" : /Delete/.test(item.label) ? "end" : "act" })),
-          `Actions for "${board.title}"`
+          `Actions for “${board.title}”`
         );
         menu.classList.add("library-card-menu");
         menu.addEventListener("click", (event) => event.stopPropagation());
@@ -410,11 +410,6 @@
     wbFmtState.look.setLook(board.id, true);
     openWhiteboardBoard(board.id);
   });
-  //: With none, the empty state's two buttons are the way in (as on Documents and Images).
-  function boardsNewShown(shown) {
-    $("wb-boards-new")?.closest(".split-button")?.classList.toggle("hidden", !shown);
-  }
-
   //: The boards counted per type, with the just-made empty one added back; split from `drawLibraryBoardsGallery`.
   //: The gallery goes away with the open: the focus moves to the board, not to the body (L-whiteboard-100).
   drawLibraryBoardsGallery.open = async function (board) {

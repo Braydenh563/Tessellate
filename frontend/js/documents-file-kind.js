@@ -124,7 +124,7 @@
     if (head && !head.firstChild) {
       const { wrap, opener } = docTypeMenu((ext) => startBlankDocument(ext), "Start a document of another type");
       opener.id = "doc-new-type";
-      opener.classList.remove("icon-only", "ghost");
+      opener.classList.remove("icon-only");
       opener.classList.add("split-button-caret");
       setLabel(opener, "ph:caret-down");
       opener.title = "New document of another type";
@@ -170,7 +170,13 @@
   function docRunMenuRows() {
     const { ext } = docFileType();
     const cells = /^\s*(?:#|\/\/|--)\s*%%/m.test(docCmView ? docStr(docCmView.state.doc) : "");
-    const page = Boolean(docRunSyncAvailability.shown[ext]) || ext === "html";
+    const way = docRunWay(ext);
+    const page = Boolean(way.preview) || ext === "html";
+    //: Tests and Debug are always listed: where a type has none, the row is muted and says why.
+    const offered = (id, label, cannot) => {
+      const muted = cannot && { disabled: true, description: cannot, keys: "", run: () => toast(cannot, "info") };
+      return { ...docRunMenuRow(id, label, "run"), ...muted };
+    };
     const input = { label: "ph:keyboard Input lines", title: `The lines ${docRunReads()} reads`, group: "with" };
     input.run = () => {
       if (!docRun) docPanelToggle("output");
@@ -180,10 +186,10 @@
       //: Shift+Enter with nothing selected is a new line, so that row shows no keys.
       !page && (docCmView?.state.selection.main.empty ? { ...docRunMenuRow("run-selection", "Run this statement", "run"), keys: "" } : docRunMenuRow("run-selection", "Run selected lines", "run")),
       cells && docRunMenuRow("run-cell", "Run this cell", "run"),
-      DOC_RUN_TESTS.has(ext) && docRunMenuRow("run-tests", "Run tests", "run"),
-      DOC_DEBUG_KINDS.has(ext) && docRunMenuRow("debug", "Debug", "run"),
+      offered("run-tests", "Run tests", way.no_tests),
+      offered("debug", "Debug", way.no_debug),
       docRunReads() && input,
-      DOC_DEBUG_KINDS.has(ext) && docRunMenuRow("run-data", "Notebook data", "with"),
+      way.debug && docRunMenuRow("run-data", "Notebook data", "with"),
       !page && docRunMenuRow("run-timeout", `Time limit, ${DOC_RUN_TIMEOUT_MS / 1000} seconds`, "with"),
       docRunMenuRow("panel", `${docRun ? "Hide" : "Show"} the panel`, "panel"),
     ].filter(Boolean);
@@ -260,9 +266,10 @@
   //: read `#` lines. Print stays: a code file prints its own listing (documents-print.js). A slide deck is made from headings,
   //: so plain text and CSV have none; the image bundle is markdown's alone, the server answers 400 to any other type (L-documents-2128).
   function docSyncExportRows(type) {
-    for (const id of ["doc-export-zip", "doc-map-headings"]) $(id)?.classList.toggle("hidden", docIsCodeFile());
+    for (const id of ["doc-export-word", "doc-map-headings", "doc-styles-row"]) $(id)?.classList.toggle("hidden", docIsCodeFile());
     $("doc-export-slides")?.classList.toggle("hidden", docIsCodeFile() || ["txt", "csv"].includes(type.ext));
     $("doc-export-zip")?.classList.toggle("hidden", type.ext !== "md");
+    $("doc-export-txt")?.classList.toggle("hidden", type.ext !== "md");
   }
   function syncDocFileType({ prose = true } = {}) {
     const type = docFileType();
@@ -287,7 +294,7 @@
       //: A phone's "Edit as" row for a view this file cannot take is not drawn: it did nothing (L-documents-211).
       for (const row of document.querySelectorAll(`[data-click-proxy="#doc-view-menu [data-doc-view=${button.dataset.docView}]"]`)) row.classList.toggle("hidden", button.disabled);
       //: The sentence is the description; the title stays a short name (the comma runs the attribute first).
-      const why = type.ext === "mmd" ? "A diagram has Picture, List, Split and Source." : `A .${type.ext} file has no rendered form, this is for markdown.`;
+      const why = type.ext === "mmd" ? "A diagram has Picture, List, Split and Source." : `A .${type.ext} file has no formatted view. This is for markdown.`;
       button.title = button.disabled
         ? (button.setAttribute("aria-description", why), "Not for this file")
         : (button.setAttribute("aria-description", button.dataset.docDesc), button.dataset.docTitle || button.title);
@@ -318,7 +325,7 @@
     //: Grid is the csv and tsv document's (documents-csvgrid.js); a grid still showing another file closes.
     for (const grid of document.querySelectorAll("#doc-csv-grid, [data-click-proxy=doc-csv-grid]")) grid.classList.toggle("hidden", type.ext !== "csv");
     if (docViewState.csvGrid?.isOpen() && (type.ext !== "csv" || docViewState.csvGrid.forDoc() !== (currentDoc?.id ?? null))) docViewState.csvGrid.close();
-    $("doc-run-split")?.classList.toggle("hidden", !docRunnable(type));
+    $("doc-run-split")?.classList.toggle("hidden", !type.run);
     docRunMenuMount();
     docProblemsChip.type(type);
     docRunSyncAvailability(type);
@@ -692,7 +699,7 @@
   //: ninth row, behind the layout switches. The rows keep their markup order;
   //: the group is moved, so ids and handlers are untouched.
   const docDownloadGroup = foldDocMenuGroup("ph:download-simple Download or print", [
-    "doc-export-md", "doc-export-svg", "doc-export-picture", "doc-copy-picture", "doc-export-slides", "doc-export-zip", "doc-export-pdf",
+    "doc-export-md", "doc-export-word", "doc-export-txt", "doc-export-svg", "doc-export-picture", "doc-copy-picture", "doc-export-slides", "doc-export-zip", "doc-export-pdf",
   ]);
   docDownloadGroup?.parentElement?.prepend(docDownloadGroup);
   //: The goal's one door: the status bar shows a goal only while one is set (library-lazy.css).
@@ -702,14 +709,19 @@
   setLabel(docGoalRow, "ph:flag Word goal");
   document.getElementById("doc-delete").before(docGoalRow);
   syncDocFileType.groups = [foldDocMenuGroup("ph:layout Page and toolbar", [
-    "doc-width-menu", "doc-page-view-menu", "doc-text-size", "doc-line-spacing", "doc-serif", "doc-code-wrap-row", "doc-whitespace-row",
+    "doc-width-menu", "doc-page-view-menu", "doc-text-size", "doc-line-spacing", "doc-serif", "doc-line-numbers-row", "doc-code-wrap-row", "doc-whitespace-row",
     "doc-minimap-row", "doc-format-toggle", "doc-toolbar-mode",
   ]), foldDocMenuGroup("ph:pencil-simple While you write", [
     docGoalRow, "doc-dim-others", "doc-typewriter", "doc-margin-reader", "doc-autocorrect-row", "doc-autocorrect-here-row", "doc-complete-row",
     "doc-vim-row", "doc-paste-special",
   ])];
+  const docStylesRow = Object.assign(document.createElement("button"), { type: "button", className: "menu-item doc-dock-menu-item", title: "How headings and body text look" });
+  docStylesRow.id = "doc-styles-row";
+  setLabel(docStylesRow, "ph:paint-brush Styles");
+  docStylesRow.addEventListener("click", () => docStyles.open());
+  document.getElementById("doc-delete").before(docStylesRow);
   //: What is made from, or done across, the words themselves. The model row is last: it is Atlas's, for all of these.
-  const docTextGroup = foldDocMenuGroup("ph:text-t Text tools", ["doc-extract", "doc-map-headings", "doc-read-aloud", "doc-replace-everywhere", "doc-ai-model"]);
+  const docTextGroup = foldDocMenuGroup("ph:text-t Text tools", [docStylesRow, "doc-extract", "doc-map-headings", "doc-read-aloud", "doc-replace-everywhere", "doc-ai-model"]);
   //: **The open page's own copy of the document's one list** (`documents-actions.js`, L-general-4608); Download, the app
   //: link, the tags and the bin keep the rows the dock already has. By the words of the row: the list said "Copy app
   //: link" and this looked for "Copy link", so the menu had it twice.
@@ -786,4 +798,92 @@
   }
 
   Object.assign(window, { docRunBits: { problems: docProblemsChip, nameHint: docRunNameHint, data: docRunDataLoad }, docDetectIndent, docTypeState, loadDocFileTypes, docFileType, docMaxChars, docBlankPlaceholder, syncDocFileType });
+})();
+
+//: --- Offered as Python, once (L-documents-8501) ---
+//:
+//: Pasted or typed code lands in a Markdown document, where it has no colours,
+//: no checks and no Run. The offer is two buttons in the status bar's empty
+//: room, so the page does not move for it (L-documents-1545 took a banner out of
+//: there): Treat as Python is the file type menu's own change, with its Undo, and
+//: Run's output then docks under the code. Either answer is remembered for that
+//: document, so it is asked once.
+(() => {
+  const OFFER_KEY = "doc-python-asked";
+
+  // DOC-PYTHON-PURE-START
+  //: Lines only Python writes. Prose has "import tax" and "for a while", so each is whole-line.
+  const PY_SURE = [
+    /^\s*(?:async\s+)?def \w+\(.*\)?.*[:,(]$/,
+    /^\s*class \w+(?:\(.*\))?:$/,
+    /^import [\w.]+(?: as \w+)?(?:, ?[\w.]+(?: as \w+)?)*$/,
+    /^from [\w.]+ import (?:\(|\*|\w+(?: as \w+)?(?:, ?\w+(?: as \w+)?)*,?)$/,
+    /^\s*(?:for \w+(?:, ?\w+)* in .+|while .+|(?:el)?if .+|else|try|except(?: .+)?|finally|with .+ as \w+):$/,
+    /^\s*print\(.*\)$/,
+  ];
+  //: Lines Python shares with other languages: they count towards the whole, and prove nothing alone.
+  const PY_FITS = [
+    /^\s*#/, /^\s*@\w[\w.]*(?:\(.*\))?$/, /^\s*(?:return|yield|raise|assert|pass|break|continue|del|global|await)\b[^.]*(?:\.\w[^.]*)*$/,
+    /^\s*[\w.[\]"', ]+\s*(?::\s*[\w.[\], |]+)?\s*(?:[-+*/%]|\*\*|\/\/)?=\s*\S/, /^\s*[\w.]+\(.*\)?,?$/, /^\s*[)\]}]+[,:)\]}.\w()]*$/, /^\s+[^\s].*[,([{]$/, /^\s+["'\w].*["')\]}]$/,
+  ];
+  const PY_NOT = [/^\s*(?:const|let|var|function|public|private|#include|package|fn|func)\b/, /[;{]\s*$/, /^\s*(?:```|~~~|\||>|[-*+] )/];
+
+  //: Whether the whole text is a Python file: two lines or more, one that only Python writes, and nine lines in
+  //: ten that fit. A page of prose with one fenced block is prose, and so is a list. The first 200 lines answer.
+  function docHoldsPython(text) {
+    const code = String(text || "").slice(0, 20000).replace(/("""|''')[\s\S]*?(?:\1|$)/g, '""');
+    const lines = code.split("\n").map((line) => line.replace(/(?<=\S)\s+#\s.*$/, "").trimEnd()).filter((line) => line.trim()).slice(0, 200);
+    if (lines.length < 2) return false;
+    let sure = 0;
+    let fits = 0;
+    for (const line of lines) {
+      if (PY_NOT.some((re) => re.test(line))) continue;
+      if (PY_SURE.some((re) => re.test(line))) sure += 1;
+      else if (line.trim() !== '""' && !PY_FITS.some((re) => re.test(line))) continue;
+      fits += 1;
+    }
+    return sure > 0 && fits / lines.length >= 0.9;
+  }
+  // DOC-PYTHON-PURE-END
+
+  const asked = () => prefs.json(OFFER_KEY, []);
+
+  function answered(id) {
+    prefs.setJSON(OFFER_KEY, [...asked().filter((one) => one !== id), id].slice(-200));
+    place(false);
+  }
+
+  function offer() {
+    const host = Object.assign(document.createElement("span"), { id: "doc-python-offer", className: "doc-python-offer" });
+    host.setAttribute("role", "group");
+    host.setAttribute("aria-label", "This reads as Python");
+    const yes = smallButton("ph:file-py Treat as Python", "Colours, checks and Run, with the output under the code", async () => {
+      answered(currentDoc.id);
+      await docTypeState.choose("py");
+      docCmView?.focus();
+    });
+    yes.classList.add("doc-statusbar-item", "doc-statusbar-button");
+    const no = smallButton("ph:x", "Keep it as it is", () => {
+      answered(currentDoc.id);
+      docCmView?.focus();
+    });
+    host.append(yes, no);
+    return host;
+  }
+
+  function place(show) {
+    const there = $("doc-python-offer");
+    $("doc-statusbar")?.classList.toggle("is-offering", show);
+    if (!show) there?.remove();
+    else if (!there) $("doc-statusbar")?.querySelector(".doc-statusbar-spacer")?.before(offer());
+  }
+
+  function look() {
+    const doc = currentDoc;
+    if (!doc || !["md", "txt"].includes(docFileType().ext) || asked().includes(doc.id)) return place(false);
+    place(/\.py$/i.test($("doc-title").value.trim()) || docHoldsPython(docText()));
+  }
+
+  document.addEventListener("doc-shown", look);
+  document.addEventListener("doc-saved", look);
 })();

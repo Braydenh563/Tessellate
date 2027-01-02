@@ -12,7 +12,6 @@ import logging
 import threading
 import time
 
-from sqlalchemy import event
 from sqlalchemy.orm import Session
 
 from tessellate.core import jobs, text_memo
@@ -20,6 +19,7 @@ from tessellate.core.config import user_now
 from tessellate.core.read_scope import rescope, scope
 from tessellate.core.database import writes_total as _writes_total
 from tessellate.core.database_models_jobs import ActivityRun, JobRun, JobRunLog
+from tessellate.core.session_events import on_session
 
 logger = logging.getLogger("tessellate.remarks_warm")
 
@@ -56,20 +56,6 @@ def found_for(session: Session, now) -> list:  # noqa: ANN001
     return found
 
 
-@event.listens_for(Session, "after_commit")
-def _after_commit(session) -> None:  # noqa: ANN001
-    global _worker  # noqa: PLW0603
-    if getattr(_here, "warming", False) or not _asked():
-        return
-    with _lock:
-        #: A commit that wrote nothing (every read request ends in one) moves no total and builds nothing.
-        total = writes_total()
-        if _worker is not None or total == _scheduled_for.get("total"):
-            return
-        _scheduled_for["total"] = total
-        _worker = jobs.thread("remarks-warm", _warm)
-
-
 #: The notebook's write total the last scheduled build was for.
 _scheduled_for: dict = {}
 
@@ -77,22 +63,23 @@ _scheduled_for: dict = {}
 def _asked() -> bool:
     """Whether any page has asked for something this worker keeps warm (L-general-2210): the dashboard's
     remarks, the graph's projection or the duplicates scan. A notebook that never opened them is never built for."""
-    from tessellate.api import routes_duplicates, routes_graph
+    from tessellate.entry import duplicates, graph_cache
 
-    return "key" in MEMO or "projection" in routes_graph._cache or "key" in routes_duplicates._GROUPS_MEMO
+    return "key" in MEMO or "projection" in graph_cache.slots or "opened" in duplicates.GROUPS_MEMO
 
 
 def _warm_others(session: Session) -> None:
     """Rebuild the graph projection and the duplicates scan, when they were asked for, so the first visit
     after a save reads them (cold at 1,200 notes: 924 ms and 430 ms)."""
-    from tessellate.api import routes_duplicates, routes_graph, routes_graph_projection
+    from tessellate.api import routes_graph_projection
+    from tessellate.entry import duplicates, graph_cache
 
-    if held := routes_graph._cache.get("projection"):
+    if held := graph_cache.slots.get("projection"):
         rescope(session, held[0][0])
         routes_graph_projection.graph_projection(session, routes_graph_projection.MAX_PROJECTED)
-    if "key" in routes_duplicates._GROUPS_MEMO:
-        rescope(session, routes_duplicates._GROUPS_MEMO["key"][0])
-        routes_duplicates._groups(session, routes_duplicates._GROUPS_MEMO["key"][2])
+    if opened := duplicates.GROUPS_MEMO.get("opened"):
+        rescope(session, opened[0])
+        duplicates.kept_duplicates(session, opened[2])
 
 
 def _warm() -> None:
@@ -127,3 +114,18 @@ def settle(timeout: float = 10.0) -> None:
     end = time.monotonic() + timeout
     while (worker := _worker) is not None and time.monotonic() < end:
         worker.join(0.05)
+
+
+#: Last in the file: a commit elsewhere may call it the moment it is given, and it reads names from the whole module.
+@on_session("after_commit")
+def _after_commit(session) -> None:  # noqa: ANN001
+    global _worker  # noqa: PLW0603
+    if getattr(_here, "warming", False) or not _asked():
+        return
+    with _lock:
+        #: A commit that wrote nothing (every read request ends in one) moves no total and builds nothing.
+        total = writes_total()
+        if _worker is not None or total == _scheduled_for.get("total"):
+            return
+        _scheduled_for["total"] = total
+        _worker = jobs.thread("remarks-warm", _warm)

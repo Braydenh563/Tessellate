@@ -90,8 +90,7 @@
 
   renderWebClip();
 
-  //: **The web panel's reader** (moved from chat.js for the boot scripts' gzip
-  //: ratchet; chat.js's `openWebReader` loads this file and calls it).
+  //: **The web panel's reader**: chat.js's `openWebReader` loads this file and calls it.
   async function showWebReader(url) {
     //: The reader's typography and the Analyse block live in web-lazy.css, not
     //: in the boot sheets (the boot gzip ratchet has no room); app.js's
@@ -310,8 +309,7 @@
   //: (chat.js loads it first), so the button cannot be pressed before this runs.
   onSurface("chat", () => $("web-reader-analyse").addEventListener("click", analyseWebPage));
 
-  //: The reader's Save as note (moved from chat.js with the reader: its button
-  //: is on screen only once `showWebReader` has drawn a page).
+  //: The reader's Save as note: its button is on screen only once `showWebReader` has drawn a page.
   async function saveWebPageAsNote() {
     if (!webReaderPage) return;
     // Prefer the structured read, it drops the nav/cookie chrome.

@@ -212,9 +212,12 @@ def titled(session, pinned):
 
 
 def test_a_search_that_finds_nothing_names_the_nearest_title(client, titled):
-    body = client.get("/search", params={"q": "sour dough"}).json()
+    # Asked with "sour dough" until 2026-12-27: that is inside the title, so the search now finds the note itself.
+    body = client.get("/search", params={"q": "sower dough"}).json()
     assert body["hits"] == []
     assert body["nearest"]["title"] == "Sourdough starter schedule"
+    inside = client.get("/search", params={"q": "sour dough"}).json()
+    assert inside["hits"][0]["title"] == "Sourdough starter schedule"
 
 
 def test_a_search_with_hits_names_no_nearest_title(client, titled):

@@ -132,14 +132,14 @@
       //: is that Ollama is not running, and "unknown" with no reason sends
       //: people looking at the wrong thing.
       failed.textContent =
-        "The backend didn't answer. This needs the model runner to be up, everything else in this panel comes from it.";
+        "The model server didn't answer. Start it, then open this panel again.";
       panel.appendChild(failed);
       return;
     }
     const fact = (label, value, why) => {
       if (value === null || value === undefined || value === "") return;
       const dt = document.createElement("dt");
-      dt.textContent = label;
+      appName.put(dt, label);
       const dd = document.createElement("dd");
       dd.textContent = String(value);
       if (why) dd.title = why;
@@ -147,10 +147,10 @@
     };
     fact("Family", spec.family, "The architecture this model is built on");
     fact("Size", spec.parameters, "How many parameters it has");
-    fact("Quantisation", spec.quantisation, "How much its weights were compressed to fit in memory");
+    fact("{name:compression}", spec.quantisation, "How much its weights were compressed to fit in memory");
     if (spec.context_length) {
       fact(
-        "Declared window",
+        "{name:readsAtOnceShort}",
         `${compactTokens(spec.context_length)} tokens`,
         "What the model says it can hold"
       );
@@ -159,7 +159,7 @@
       fact(
         "Used here",
         `${compactTokens(spec.usable_context)} tokens`,
-        "What this app actually runs it at, often lower on purpose, to leave room for the key/value cache"
+        "What this app actually runs it at, often lower on purpose, to save memory"
       );
     }
     //: Tri-state, and rendered as three states. `null` means this backend does
@@ -213,30 +213,29 @@
         return;
       }
       const turnIndex = turnNow();
+      const question = chatConv.turns[turnIndex]?.question;
       if (chatConv.id) {
-        const priorAnswer = chatConv.turns[turnIndex]?.answer;
         const chatId = chatConv.id;
         try {
           await apiJson(`/conversations/${chatConv.id}/turns/${turnIndex}/answer`, {
             method: "PUT",
-            body: JSON.stringify({ content: next }),
+            body: JSON.stringify({ content: next, question }),
           });
         } catch (error) {
           toast(error.message, true);
           return; // leave the editor open rather than losing the edit
         }
-        if (priorAnswer != null) {
-          pushRequestUndo(
-            "Edited an answer",
-            `/conversations/${chatId}/turns/${turnIndex}/answer`,
-            "PUT",
-            { content: priorAnswer },
-            { content: next },
-            () => (chatConv?.id === chatId ? openConversation(chatId) : null)
-          );
-        }
+        pushRequestUndo(
+          "Edited an answer",
+          `/conversations/${chatId}/turns/${turnIndex}/answer`,
+          "PUT",
+          { content: current, question },
+          { content: next, question },
+          () => (chatConv?.id === chatId ? openConversation(chatId) : null)
+        );
       }
-      if (chatConv.turns[turnIndex]) chatConv.turns[turnIndex].answer = next;
+      //: The turn is what the AI is told: a private answer keeps its stand-in there (`replaySavedAssistantMessage.turn`).
+      if (chatConv.turns[turnIndex] && !handles.bubble.dataset.private) chatConv.turns[turnIndex].answer = next;
       handles.bubble.answerText = next;
       if (versions?.length) versions[versions.length - 1].text = next;
       finish(next);
@@ -275,8 +274,8 @@
     const facts = [`Written ${shortDate(full.created_at)}`];
     if (full.category && full.category !== "Uncategorised") facts.push(`in ${full.category}`);
     if (full.tags?.length) facts.push(`tagged ${all(full.tags)}`);
-    const boxes = (full.content || "").match(/^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+\[[ xX]\]/gm) || [];
-    const open = boxes.filter((box) => box.endsWith("[ ]")).length;
+    const boxes = (full.content || "").split("\n").map((line) => mdList.task(line)).filter(Boolean);
+    const open = boxes.filter((box) => box[1] === " ").length;
     const tasks = open ? ` ${open} of ${nounCount(boxes.length, "task")} ${open === 1 ? "is" : "are"} still open.` : "";
     const links = full.links || [];
     const name = (link) => `“${noteNamePlain(link.preview).slice(0, 80) || "a note"}”`;
@@ -456,6 +455,10 @@
       recorder.stop(); // second press = stop → transcribe
       return;
     }
+    if (typeof MediaRecorder === "undefined") {
+      toast("This browser cannot record audio.", "info");
+      return;
+    }
     if (voiceStatus === null) {
       voiceStatus = await apiJson("/voice/status").catch(() => ({ available: false }));
     }
@@ -471,7 +474,7 @@
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: micAudioConstraints() });
     } catch {
-      toast("Microphone access was blocked, allow it in your browser.", "info");
+      toast("Microphone access was blocked. Allow it in your browser.", "info");
       return;
     }
     //: **The button's resting label, read once and kept.** Reported: the word
@@ -542,6 +545,8 @@
     //: gives a menu 200ms of grace from such a scroll.
     window._menuOpenedAt = performance.now();
     const home = menu.parentElement;
+    //: A canvas may stand as the opener (a topic's sheet): it only takes the focus back.
+    const kebab = opener.hasAttribute("aria-haspopup");
     let closeSheet = null;
     let sheetCard = null;
     // A group's row and a level's back row move inside the sheet (`buildMenuGroupButton`), so they leave it open.
@@ -565,7 +570,7 @@
       },
       onClose: () => {
         closeSheet = null;
-        opener.setAttribute("aria-expanded", "false");
+        if (kebab) opener.setAttribute("aria-expanded", "false");
       },
       //: After the sheet's exit (`openSheet`'s `onGone`), so the card is not an
       //: empty rectangle while it leaves. Skipped when the menu has already
@@ -582,7 +587,7 @@
         });
       },
     });
-    opener.setAttribute("aria-expanded", "true");
+    if (kebab) opener.setAttribute("aria-expanded", "true");
   }
 
   //: Clear all, undoable (L-ui-modernisation-355); the click handler is in phone-shell.js, and a

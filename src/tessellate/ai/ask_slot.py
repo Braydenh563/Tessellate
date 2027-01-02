@@ -21,7 +21,8 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import arithmetic, ask_claim, ask_focus, recognise
+from tessellate.core.listing import listed as listed_in
+from tessellate.ai import arithmetic, ask_claim, ask_focus, recognise, standing_amounts
 
 _ASKS = re.compile(
     r"^(?:(?:and|so|ok|okay|but|then|also)[, ]+)*(?P<ask>how much|where|who)\s+(?P<aux>is|are|was|were|am|do|does|did|will|would)\s+(?P<rest>.+?)[?.!\s]*$", re.I)
@@ -45,6 +46,8 @@ class Slot:
     ask: str
     about: tuple[str, ...]
     doing: ask_claim.Claim | None = None
+    #: "How much was Disney": what it cost is still the answer once it is cancelled.
+    past: bool = False
 
 
 def _elsewhere(ask: str, aux: str, rest: str) -> bool:
@@ -69,7 +72,7 @@ def read(question: str, now: datetime, words: ask_claim.Words) -> Slot | None:
     doer = re.match(r"(?:i|we)\s+(?P<verb>\w+)\b", rest, re.I) if aux in ("do", "does", "did") else None
     verb = (words(doer["verb"]) or [""])[0] if doer else ""
     doing = ask_claim.Claim((), (), "", (), "i", verb, False) if verb else None
-    return Slot(ask, about, doing) if about else None
+    return Slot(ask, about, doing, aux in ("was", "were", "did")) if about else None
 
 
 def _done_to(words: ask_claim.Words, slot: Slot, sentence: str) -> str:
@@ -86,9 +89,29 @@ def _whole(sentence: str, best) -> str:  # noqa: ANN001
     return f"{re.sub(r'[0-9.,]+', '', best.text).strip()}{found[1]:,.10g} ({found[0]} x {best.text})" if found else ""
 
 
-def _amount(slot: Slot, sentence: str, spans: list, typed: list) -> str:
+#: "How much do I pay for Disney" of "Cancelled Disney, 7.99 a month".
+_NOTHING_NOW = "nothing now"
+
+
+def _beside(words: ask_claim.Words, slot: Slot, sentence: str) -> str:
+    """The standing amount beside the thing asked about: "32 a month" of "Netflix is 10.99 a month, gym 32", asked of the gym."""
+    asked = [w for w in slot.about if w != "subscription"]
+    of_it = [a for a in standing_amounts.read(sentence, lambda name: any(ask_claim.same(w, set(words(name))) for w in asked))
+             if any(ask_claim.same(w, set(words(a.clause))) for w in asked)]
+    if not of_it:
+        return ""
+    #: "Water used to be £30 a month, now it is £36": asked what it is, the price that stands; asked what it was, the first.
+    amount = of_it[0] if slot.past else next((a for a in of_it if not a.over), of_it[0])
+    if amount.over and not slot.past:
+        return _NOTHING_NOW
+    return f"{ask_focus._figure(amount.value, amount.sign)} a {amount.per}"  # noqa: SLF001
+
+
+def _amount(words: ask_claim.Words, slot: Slot, sentence: str, spans: list, typed: list) -> str:
     if _DEBT.search(sentence) and "owe" not in slot.about:
         return ""
+    if beside := _beside(words, slot, sentence):
+        return beside
     #: A bare number is an amount only where the sentence prices it ("cost 340", "is 60"): "terminal 2" is a name.
     typed = [s for s in typed if s.kind != "number" or _PRICED.search(sentence[: s.start])]
     best = (typed or [None])[0]
@@ -110,7 +133,7 @@ def _span(words: ask_claim.Words, slot: Slot, sentence: str, now: datetime) -> s
     fresh = [s for s in spans if not set(words(s.text)) & set(slot.about)]
     typed = [s for s in fresh if s.kind in _KINDS[slot.ask]]
     if slot.ask == "how much":
-        return _amount(slot, sentence, spans, typed)
+        return _amount(words, slot, sentence, spans, typed)
     named = _named(slot, sentence, fresh, typed)
     return named[0].text if named else _done_to(words, slot, sentence)
 
@@ -137,10 +160,7 @@ def _best(session: Session, slot: Slot, now: datetime, words: ask_claim.Words) -
     """(rank, span, sentence, note id, content) of the sentence that fills the slot best; None when no sentence
     does, or two notes fill it as well as each other: that is a sum or a choice, and the composer's readers lay it out."""
     best, tied = None, 0
-    for note_id, content, title, sentences in ask_claim.notes(session, words):
-        noted = {w for s in sentences for w in words(s)} | set(title)
-        if not all(ask_claim.same(w, noted) for w in slot.about):
-            continue
+    for note_id, content, title, sentences in ask_claim.notes(session, words, slot.about):
         for at, sentence in enumerate(sentences):
             filled = _filled(words, slot, now, title, at, sentence)
             if filled is None:
@@ -153,11 +173,81 @@ def _best(session: Session, slot: Slot, now: datetime, words: ask_claim.Words) -
     return None if tied else best
 
 
+def _lines(session: Session, words: ask_claim.Words) -> list[standing_amounts.Line]:
+    from tessellate.repo import visible_notes
+
+    written = {row.id: row.created_at.date() for row in visible_notes.texts(session)}
+    return [standing_amounts.Line(written[note_id], sentence, (note_id, content), note_id)
+            for note_id, content, _title, sentences in ask_claim.notes(session, words) for sentence in sentences]
+
+
+def _quoted_at(line: standing_amounts.Line) -> str:
+    note_id, content = line.ref
+    return f"{ask_focus.quoted(line.text)}, {ask_focus._cited(note_id, content)}"  # noqa: SLF001
+
+
+def _standing_text(settled: list) -> str:
+    """One price with its line, or each of several and what they come to."""
+    figures = [ask_focus._figure(f.amount.value, f.amount.sign) for f, _ in settled]  # noqa: SLF001
+    first = settled[0][0]
+    pers = {f.amount.per for f, _ in settled}
+    if len(settled) == 1:
+        text = f"{figures[0]} a {first.amount.per}: {_quoted_at(first.line)}."
+    else:
+        parts = [f"{f.name} {figure}" + ("" if len(pers) == 1 else f" a {f.amount.per}") for (f, _), figure in zip(settled, figures, strict=True)]
+        named = listed_in(parts)
+        total = sum(f.amount.value for f, _ in settled)
+        lead = f"{ask_focus._figure(total, first.amount.sign)} a {first.amount.per} in all: {named}" if len(pers) == 1 and len({f.amount.sign for f, _ in settled}) == 1 else named  # noqa: SLF001
+        text = f"{lead}: {_quoted_at(first.line)}."
+    for found, change in settled:
+        if change:
+            when = f" {change.when}" if change.when else ""
+            text += f"\n\n{found.name.capitalize()} is going to {ask_focus._figure(change.value, change.sign or found.amount.sign)}{when}: {_quoted_at(change.line)}."  # noqa: SLF001
+    return text
+
+
+def _priced_now(lines: list, asked: list[str], now: datetime, words: ask_claim.Words) -> tuple[list, list]:
+    """(the amounts the notes give for what was asked, those still paid with each change to come)."""
+    every = [f for line in lines for f in standing_amounts.found_in(line, lambda name: any(ask_claim.same(w, set(words(name))) for w in asked))
+             if not f.amount.over]
+    picked = standing_amounts.of_asked(every, asked, words, ask_claim.same)
+    return picked, standing_amounts.settle(picked, lines, words, now.date())
+
+
+def _standing(session: Session, asked: list[str], now: datetime, words: ask_claim.Words, listed: bool = True) -> tuple[str, int, str] | None:
+    """"How much is broadband" where the notes list, move or give up its price; None where one line says it all."""
+    if not asked:
+        return None
+    picked, settled = _priced_now(_lines(session, words), asked, now, words)
+    if not settled or not (standing_amounts.moved(picked, settled) or listed and settled[0][0].head):
+        return None
+    return _standing_text(settled), settled[0][0].line.ref[0], " ".join(asked)
+
+
+#: "Do I still pay for Disney", "what is my rent": asked of the price as it stands, not of the newest line about it.
+_STILL = re.compile(r"^(?:(?:and|so)[, ]+)?(?:do|am) (?:i|we) (?:still )?pay(?:ing)? for (?:(?:my|the|our) )?(?P<thing>[^?.!]+)[?.!\s]*$", re.I)
+_WHAT_IS = re.compile(r"^(?:(?:and|so)[, ]+)?what(?:['’]s| is) (?:my|our|the) (?P<thing>rent|mortgage|[\w'-]+ (?:bill|subscription|membership))[?.!\s]*$", re.I)
+
+
+def _as_it_stands(session: Session, question: str, now: datetime, words: ask_claim.Words) -> tuple[str, int, str] | None:
+    said = " ".join((question or "").split())
+    if m := _WHAT_IS.match(said):
+        return _standing(session, words(m["thing"]), now, words, listed=False)
+    if not (m := _STILL.match(said)):
+        return None
+    line = standing_amounts.dropped(_lines(session, words), m["thing"], words)
+    return (f"No. {_quoted_at(line)}.", line.ref[0], m["thing"]) if line else None
+
+
 def said(session: Session, question: str, now: datetime, words: ask_claim.Words) -> tuple[str, int, str] | None:
     """(the answer, the note it quotes, what was asked about) when a visible note's sentence fills the slot."""
+    if stands := _as_it_stands(session, question, now, words):
+        return stands
     slot = read(question, now, words)
     if slot is None:
         return None
+    if slot.ask == "how much" and (standing := _standing(session, list(slot.about), now, words)):
+        return standing
     best = _best(session, slot, now, words)
     if best is None:
         return None

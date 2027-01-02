@@ -26,6 +26,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
+from tests._browsers import browser_run
+
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -85,7 +87,7 @@ def saved(tmp_path_factory: pytest.TempPathFactory) -> dict:
         node_env = {**env, "BASE": f"http://127.0.0.1:{port}", "SWEEPS": str(ROOT / "scratchpad" / "ui-sweeps"), "SCRATCH": str(out), "OUT": str(out), "THEME": theme, **more}
         node_env.setdefault("PLAYWRIGHT_BROWSERS_PATH", "/opt/pw-browsers")
         node_env["NODE_PATH"] = os.pathsep.join(filter(None, [node_env.get("NODE_PATH", ""), "/opt/node22/lib/node_modules"]))
-        run = subprocess.run(["node", str(ROOT / "tests" / "_export_pictures_live.js")], capture_output=True, text=True, env=node_env, timeout=180)
+        run = browser_run(["node", str(ROOT / "tests" / "_export_pictures_live.js")], capture_output=True, text=True, env=node_env, timeout=180)
         if "Executable doesn't exist" in run.stderr or "Cannot find module" in run.stderr:
             pytest.skip("needs playwright and its browser")
         assert run.returncode == 0, f"{theme}: {run.stderr[-2000:]}"
@@ -184,7 +186,7 @@ SAVES = {
     "sketch-host.js": "sketch",
     "table-block.js": "table",
     "navigation.js": "code: under its heading's name",
-    "chat-attach.js": "chat",
+    "chat-copy.js": "a chat as text, under its own title (tests/test_chat_copy_3658.py)",
     "documents-word.js": "word",
     "whiteboard-export.js": "board-*",
     "whiteboard-interchange.js": "text of a board, named by wbExportFileName",
@@ -194,14 +196,15 @@ SAVES = {
     "whiteboard-ink-replay.js": "a moving picture of the ink as it was drawn, named by wbExportFileName: no frame is wrapped round a film",
     "whiteboard-library.js": "a library of shapes, under its own name",
     "documents-export.js": "a document as a web page: its title line is on the page unless its text opens on one",
-    "documents-export-ops.js": "the server's file under the server's name (docexport.with_title)",
     "lightbox-read.js": "the words read from a picture, under the picture's name",
     "attachment-actions.js": "an attached file as it was given, not a picture of something in the app",
     "documents-dictionary.js": "the writing dictionary, a list of words",
+    "look-picture.js": "a look: the picture is read back by Import look, so nothing goes round or over it",
     "private-spaces.js": "a space, under its own name",
     "library-cards.js": "the activity list, a spreadsheet",
     "library-selectbars.js": "bookmarks, in the browsers' own format",
     "diag-report.js": "diagnostics",
+    "web-copy.js": "notes as one web page, under the name asked for: the page opens on its title",
     "settings-controls-data.js": "a backup",
     "settings-late.js": "the support bundle",
     "skills.js": "saveFile itself, and settings as JSON",
@@ -218,7 +221,8 @@ def test_every_file_that_saves_is_known_here():
 def test_one_frame_for_every_picture():
     """Only picture-frame.js turns a drawing into a picture to save: an exporter with a canvas of its own is a second frame."""
     #: A photograph put in another format, or onto a board: nothing in the app was drawn.
-    converts = {"attachment-actions.js", "documents-word.js", "sketch-host.js"}
+    #: A look carries its own settings in its pixels, so a frame would spoil it.
+    converts = {"attachment-actions.js", "documents-word.js", "look-picture.js", "sketch-host.js", "web-copy.js"}
     second = {path.name for path in JS.glob("*.js") if path.name in SAVES and re.search(r"\.toBlob\(", path.read_text(encoding="utf-8"))}
     assert sorted(second - converts) == []
 

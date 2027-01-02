@@ -10,10 +10,11 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from sqlalchemy import select
+from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import LIKE_ESCAPE, Entry, like_escape
+from tessellate.core.database import LIKE_ESCAPE, Entry, like_escape, writes
+from tessellate.core.read_scope import once
 
 
 def _visible():  # noqa: ANN202
@@ -29,6 +30,24 @@ def holding(session: Session, words: str, *, limit: int, besides: Iterable[int] 
     if besides:
         query = query.where(Entry.id.notin_(besides))
     return session.execute(query.limit(limit)).all()
+
+
+def among_ids(statement: Select, model: type, ids_json: str) -> Select:
+    """`statement` with only the rows of `model` in this JSON list: one bound value however many were found, where a
+    common word is in more notes than SQLite takes parameters."""
+    listed = func.json_each(ids_json).table_valued("value")
+    return statement.where(model.id.in_(select(listed.c.value)))
+
+
+def named_with(session: Session, word: str, *, limit: int) -> list:
+    """(id, the start of its text, created_at) of the newest notes that hold `word` near the top: what
+    `entry/again.py` reads names from. No draft and no board."""
+    start = func.substr(Entry.content, 1, 600)
+    return session.execute(
+        select(Entry.id, start, Entry.created_at)
+        .where(*_visible(), Entry.is_board == False, Entry.is_draft == False, start.ilike(f"%{like_escape(word)}%", escape=LIKE_ESCAPE))  # noqa: E712
+        .order_by(Entry.created_at.desc()).limit(limit)
+    ).all()
 
 
 def by_ids(session: Session, ids: Iterable[int]) -> list:
@@ -49,6 +68,14 @@ def all_rows(session: Session, *, boards: bool | None = None) -> list[Entry]:
     return list(session.scalars(query).all())
 
 
+def texts(session: Session) -> list:
+    """(id, content, tags, created_at) of every visible note, boards left out: what a question reads the whole notebook
+    for. Columns, not entries: a turn reads this several times, and 2,000 entries took 60 ms to build each time.
+    Read from the database once a turn (15 ms at 5,000 notes, four to seven times)."""
+    asked = select(Entry.id, Entry.content, Entry.tags, Entry.created_at).where(*_visible(), Entry.is_board == False)  # noqa: E712
+    return list(once(session, "visible_texts", writes(Entry), lambda: tuple(session.execute(asked))))
+
+
 def content_of(session: Session, note_id: int) -> str | None:
     """The text of one visible note (not a board either: the note tools' floor), or None."""
     return session.scalar(
@@ -60,6 +87,12 @@ def written(session: Session, ids: Iterable[int]) -> dict[int, tuple[str, object
     """`{id: (content, created_at)}` for the visible notes among `ids`, for a quoted answer's sources."""
     rows = session.execute(select(Entry.id, Entry.content, Entry.created_at).where(Entry.id.in_(list(ids)), *_visible()))
     return {row.id: (row.content or "", row.created_at) for row in rows}
+
+
+def note_texts(session: Session, ids: Iterable[int]) -> dict[int, str]:
+    """`{id: content}` of the visible notes among `ids`, no board among them."""
+    query = select(Entry.id, Entry.content).where(Entry.id.in_(list(ids)), *_visible(), Entry.is_board == False)  # noqa: E712
+    return {row.id: row.content or "" for row in session.execute(query)}
 
 
 def facets(session: Session, ids: Iterable[int]) -> dict[int, tuple[str, object]]:

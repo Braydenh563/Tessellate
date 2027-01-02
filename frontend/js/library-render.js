@@ -8,9 +8,8 @@ function renderLibrary(options) {
   const quiet = options?.quiet === true;
   const grid = $("library-grid");
   if (!grid) return;
-  watchLibraryColumns(grid);
   const query = ($("library-search")?.value || "").trim().toLowerCase();
-  let items = libraryItems;
+  let items = renderLibrary.matching(query);
   // "meeting" isn't a real kind (item.kind is still "note"), a meeting note
   // is a real, finished note, unlike a draft, so it stays reachable from
   // "Everything" too and doesn't get its own excluded bucket there. The chip
@@ -42,45 +41,25 @@ function renderLibrary(options) {
     // view is exactly where an archived note would clutter the notebook it was archived to get out of.
     items = items.filter((i) => i.kind !== "shelved");
   }
-  if (query) {
-    // Title *and* preview, as the conversation search reads message text: you remember what a thing was about.
-    const heldWords = libraryPhrase.q === query ? libraryPhrase.words : null;
-    const wordMatch = (i) =>
-      i.serverMatch === query ||
-      (i.kind === "note" && Boolean(heldWords?.has(i.id))) ||
-      (i.title || "").toLowerCase().includes(query) ||
-      (i.preview || "").toLowerCase().includes(query);
-    // With Semantic on, a note also matches if the meaning search returned it,
-    // even when it shares no words with the query. Everything else is
-    // unchanged: see `librarySemanticIds`.
-    const phrase = libraryPhrase.q === query && libraryPhrase.ids;
-    const rest = libraryPhrase.rest;
-    const restMatch = (i) => !rest || Boolean(heldWords?.has(i.id)) || (i.title || "").toLowerCase().includes(rest) || (i.preview || "").toLowerCase().includes(rest);
-    items = phrase
-      ? items.filter((i) => i.kind === "note" && libraryPhrase.ids.has(i.id) && restMatch(i))
-      : librarySemanticIds
-        ? items.filter((i) => (i.kind === "note" && librarySemanticIds.has(i.id)) || wordMatch(i))
-        : items.filter(wordMatch);
-  }
   items = librarySorted(items);
   toggleLibrarySelection.keep(librarySelection, items, libraryKeyOf);
   libraryDockCount(items.length, query);
+  const all = items;
   //: The count after a load or a filter, said once to a screen reader (audit 1028 S92).
   if (prefs.get("activeTab", null) === "library") announce(`Library: ${nounCount(items.length, "item")}`, { settle: 600, once: true });
 
   // The server sends the newest page of a big kind; say so under the grid
-  // rather than let 200 cards pass for all of them. A search reaches the
-  // rest, so the line only shows while there is no search.
+  // rather than let 200 cards pass for all of them.
+  const whole = query ? renderLibrary.found(query) : libraryTruncated;
+  const shown = (k) => (query ? all : libraryBaseItems).filter((i) => i.kind === k).length;
+  //: A search's own kinds when it found more than a page of them (the meetings are among the notes).
+  const cut = Object.keys(whole).filter((k) => (libraryKind === "all" || libraryKind === k) && (!query || (k in libraryTruncated && whole[k] > shown(k))));
   const cutNote = $("library-truncated");
   if (cutNote) {
-    const cut = Object.keys(libraryTruncated).filter((k) => libraryKind === "all" || libraryKind === k);
-    const shown = (k) => libraryBaseItems.filter((i) => i.kind === k).length;
-    cutNote.classList.toggle("hidden", Boolean(query) || !cut.length);
-    cutNote.textContent = cut.length
-      ? `Showing the newest ${cut
-          .map((k) => `${shown(k)} of ${libraryTruncated[k]} ${LIBRARY_KINDS.find((x) => x.key === k)?.label.toLowerCase() || k}`)
-          .join(", ")}. Search to reach the rest.`
-      : "";
+    const name = (k) => LIBRARY_KINDS.find((x) => x.key === k)?.label.toLowerCase() || k;
+    const said = cut.map((k) => `${shown(k).toLocaleString()} of ${whole[k].toLocaleString()} ${name(k)}`).join(", ");
+    cutNote.classList.toggle("hidden", !cut.length);
+    cutNote.textContent = cut.length ? `Showing ${said}. ${query ? "Add a word to narrow it." : "Search to reach the rest."}` : "";
   }
 
   // Sliced after filtering/sorting and before the render loop, as renderLibraryDocuments() does.
@@ -95,8 +74,7 @@ function renderLibrary(options) {
     items = items.slice(start, start + pageSize);
     pageBar?.classList.remove("hidden");
     //: The pages count what came back, not the notebook: when the server cut a kind the line says so (L-ui-modernisation-431).
-    const cutKinds = !query && Object.keys(libraryTruncated).some((k) => libraryKind === "all" || libraryKind === k);
-    $("library-page-status").textContent = `Page ${libraryCurrentPage} of ${totalPages}${cutKinds ? ", newest only" : ""}`;
+    $("library-page-status").textContent = `Page ${libraryCurrentPage} of ${totalPages}${cut.length ? ", newest only" : ""}`;
     $("library-page-prev").disabled = libraryCurrentPage <= 1;
     $("library-page-next").disabled = libraryCurrentPage >= totalPages;
   }
@@ -110,33 +88,22 @@ function renderLibrary(options) {
   const generation = ++libraryRenderGen;
   const updateDOM = () => {
     if (generation !== libraryRenderGen) return;
-    //: Measured before the grid is emptied, never after: reading its width
-    //: forces a layout, and a layout of an empty grid clamps the section's
-    //: scroll to 0, which is how the Library came back from another tab at
-    //: the top every time (traced: the offset was still 400 when the tab
-    //: showed, then 0 on the re-render's first layout).
-    const cols = libraryColumnCount(grid);
     renderLibrary.rows.begin(`${libraryKind}|${query}|${libraryCurrentPage}|${libraryView()}`, grid);
     grid.replaceChildren();
     grid.classList.toggle("library-list", libraryView() === "list" || libraryKind === "activity");
-    libraryColumnsShown = cols;
-    grid.classList.toggle("library-columns", cols > 1);
-    const columns = [];
-    for (let c = 0; c < cols && cols > 1; c++) {
-      const col = document.createElement("div");
-      col.className = "library-col";
-      columns.push(col);
-    }
-    grid.append(...columns);
+    rowActions.sameOnEvery(grid, items.map((item) => libraryCard.age(item))); // `.library-card-when`
+    //: The cards below the window are skipped while the Library is away (`windowRows.lead`): `content-visibility: auto` draws every
+    //: card within 3,000px of it, 460 elements of 752 on each return, 144 ms a press at 4x CPU and 104 without them.
+    renderLibrary.lead?.stop();
+    renderLibrary.lead = windowRows.lead?.(null, (card) => card.contains(document.activeElement), nearestScrollParent(grid), grid);
     // Same incremental renderer the Notes list uses. The Library holds notes, documents, images, chats and
     // skills together, so it is the one list that can be larger than any single collection in the app.
-    //: In columns, card i goes to column i mod n and the renderer is handed an empty fragment for it, so a
-    //: chunk that lands later still deals its cards across the same columns in the same order.
     renderIncrementally(grid, items, (item, i) => {
       const card = renderLibrary.rows.row(libraryKeyOf(item), "", () => (item.day ? libraryLog.heading(item) : libraryCard(item)));
-      if (!columns.length) return card;
-      columns[i % columns.length].appendChild(card);
-      return document.createDocumentFragment();
+      //: A run of one time says it once (`.library-card-when-repeat`); a log line is its time.
+      card.classList.toggle("library-card-when-repeat", libraryKind !== "activity" && i > 0 && libraryCard.age(items[i - 1]) === libraryCard.age(item));
+      renderLibrary.lead?.see([card]);
+      return card;
     }, {
       //: The first chunk is one screen's cards, not sixty (audit 1029 X15): sixty cards were 3,300 nodes built in one
       //: task (170 to 240ms at 4x CPU) when a 1440px window shows about a dozen; the frame pump below carries on
@@ -174,12 +141,50 @@ function renderLibrary(options) {
   }
 }
 
+//: The items the words in the box keep, of every kind: the grid draws them and the chips count them.
+renderLibrary.matching = (query) => {
+  if (!query) return libraryItems;
+  const heldWords = libraryPhrase.q === query ? libraryPhrase.words : null;
+  const holds = (i, words) =>
+    (i.kind === "note" && Boolean(heldWords?.has(i.id))) || `${i.title || ""}\n${i.preview || ""}`.toLowerCase().includes(words);
+  if (libraryPhrase.q === query && libraryPhrase.ids) {
+    return libraryItems.filter((i) => i.kind === "note" && libraryPhrase.ids.has(i.id) && (!libraryPhrase.rest || holds(i, libraryPhrase.rest)));
+  }
+  //: The server's answer is the whole of it, as Find has it. Only while there is none are the cards' own words read here.
+  const answered = libraryServerQuery.toLowerCase() === query;
+  //: With Semantic on, a note also matches if the meaning search returned it (`librarySemanticIds`).
+  return libraryItems.filter((i) => (i.kind === "note" && librarySemanticIds?.has(i.id)) || (answered ? i.serverMatch === query : holds(i, query)));
+};
+
+//: How many of each kind that is: the server's own count, past the page it sent, or a tally when a phrase or Semantic chose.
+renderLibrary.found = (query) => {
+  if (!query) return null;
+  const said = refreshLibraryServerSearch.said;
+  const plain = !librarySemanticIds && !(libraryPhrase.q === query && libraryPhrase.ids) && libraryServerQuery.toLowerCase() === query;
+  if (plain && said?.found) return said.found;
+  const tally = {};
+  for (const item of renderLibrary.matching(query)) {
+    tally[item.kind] = (tally[item.kind] || 0) + 1;
+    if (item.kind === "note" && item.tags?.includes("meeting")) tally.meeting = (tally.meeting || 0) + 1;
+  }
+  return tally;
+};
+
 //: The server did not answer this search: that is not a search that found nothing.
 renderLibrary.failed = (query) => Boolean(query) && refreshLibraryServerSearch.failed === $("library-search").value.trim();
 
+//: Why the words found nothing, when the answer said why ("a minus sign only leaves things out"): it stands in the empty
+//: page for "Try fewer words", and not a second time in the chips' row, which a phone cuts.
+renderLibrary.reason = (query) => {
+  const said = libraryServerQuery.toLowerCase() === query.toLowerCase() ? refreshLibraryServerSearch.said : null;
+  return said?.notices?.length && !Object.values(said.found || {}).some(Boolean) ? said.notices.join(" ") : "";
+};
+
 renderLibrary.nothing = (query, bin, madeAnything) => {
   if (renderLibrary.failed(query)) return "The search did not finish";
-  if (query) return `Nothing matches “${$("library-search").value.trim()}”`;
+  //: Named when Find holds some: "Nothing matches" beside "5 reminders in Find" were two answers.
+  const elsewhere = Object.values(refreshLibraryServerSearch.said?.elsewhere || {}).some(Boolean);
+  if (query) return `Nothing ${elsewhere ? "in the Library " : ""}matches “${$("library-search").value.trim()}”`;
   if (bin) return "The bin is empty";
   if (!madeAnything) return "Nothing here yet";
   const kindName = libraryKind === "all" ? "" : LIBRARY_KINDS.find((k) => k.key === libraryKind)?.label;
@@ -217,14 +222,12 @@ renderLibrary.empty = (items, query) => {
       createBtn.replaceChildren(...[...dockCreate.childNodes].map((n) => n.cloneNode(true)));
       createBtn.title = dockCreate.title;
     }
-    //: One Create at a time (unslop 1103, 18): the empty state's is the action while there is nothing, so the dock's steps aside, as Documents' does.
-    dockCreate?.classList.toggle("hidden", offerCreate && Boolean(dockCreate));
   }
   const bin = libraryKind === "archived" && !query;
   const fresh = !items.length && !query && !madeAnything && !bin;
   const freshText = $("library-empty-text");
   setLabel(empty.querySelector(".empty-icon"), query ? "ph:magnifying-glass" : bin ? "ph:trash" : "ph:books");
-  freshText.textContent = renderLibrary.failed(query) ? "The app could not read everything just now. Change the words to try again." : query ? "Try fewer words, or clear the search." : bin ? `What you delete stays here for ${nounCount(renderLibrary.binDays(), "day")}, then it is cleared.` : fresh ? "Make a document, a diagram, a board or a map, or upload a file." : "";
+  freshText.textContent = renderLibrary.failed(query) ? "The app could not read everything just now. Change the words to try again." : renderLibrary.reason(query) || (query ? "Try fewer words, or clear the search." : bin ? `What you delete stays here for ${nounCount(renderLibrary.binDays(), "day")}, then it is cleared.` : fresh ? "Make a document, a diagram, a board or a map, or upload a file." : "");
   freshText.classList.toggle("hidden", !freshText.textContent);
   empty.querySelector(".help-atlas")?.classList.toggle("hidden", !fresh); // it asks what the Library is for
   if (!items.length) $("library-empty-title").textContent = renderLibrary.nothing(query, bin, madeAnything);
@@ -254,7 +257,8 @@ withLibraryCopyActions.copies = function libraryCopyActions(kind, title, id) {
   const name = String(title || "").replace(/^#{1,6}\s+/, "").trim();
   if (!name || kind === "activity" || kind === "tag" || kind === "highlight") return [];
   const out = [
-    makeMenuItem("ph:copy Copy title", "Copy the name to the clipboard", () => copyToClipboard(name)),
+    //: A card with only this one gets it as a button, which is handed over to flash its tick.
+    makeMenuItem("ph:copy Copy title", "Copy the name to the clipboard", (button) => copyToClipboard(name, button)),
   ];
   if (libraryIsDoc(kind)) {
     out.push(
@@ -324,7 +328,9 @@ function libraryActions(item) {
       // note and take you back to the old panel to get rid of it, which is the
       // two-places problem the move was for.
       makeMenuItem("ph:trash Delete for good", `Permanently delete this ${bin.noun}`, async () => {
-        if (!(await confirmDialog(`Delete this ${bin.noun} permanently?\n\nThis cannot be undone.`))) return;
+        await lazyScript("/js/status-late.js");
+        const stays = bin.noun === "note" ? await remindersStay([item.id], true) : "";
+        if (!(await confirmDialog(`Delete this ${bin.noun} permanently?\n\nThis cannot be undone.${stays}`))) return;
         const gone = await apiJson(bin.purge, { method: "DELETE" }).catch((e) => toast(e.message, true));
         if (gone) undoStoreClear.purged(bin.noun, item.id);
         reload();
@@ -415,7 +421,8 @@ function libraryActions(item) {
           refreshEntries([item.id]);
         };
         const action = pushUndo("Moved a note to the bin", restoreIt, binIt);
-        toastAction(`Moved ${toastName(item.title, "the note")} to the bin.`, "Undo", async () => {
+        await lazyScript("/js/status-late.js");
+        toastAction(`Moved ${toastName(item.title, "the note")} to the bin.${await remindersStay([item.id])}`, "Undo", async () => {
           settleUndoFromToast(action);
           await restoreIt();
           toast(`Restored ${toastName(item.title, "the note")}.`);
@@ -470,11 +477,10 @@ function libraryActions(item) {
       // own ⋯ menu specifically; bulk-select delete already worked
       // (`library-bulk-delete` already has a `file` branch), but nothing
       // offered it from the one place someone looks first.
-      makeMenuItem("ph:trash Delete", "Move this file to the bin", async () => {
-        if (!(await confirmDialog(`Delete “${item.title}”?\n\n${GO_TO_BIN.promise()}`))) return;
+      makeMenuItem("ph:trash Move to bin", "Move this file to the bin", async () => {
         const gone = await apiJson(door.del, { method: "DELETE" }).catch((e) => toast(e.message, true));
         if (gone) {
-          pushTokenUndo(`Deleted “${item.title}”`, [{ del: [door.del, "DELETE"], restore: door.restore, token: gone.undo_token }], reload,
+          pushTokenUndo(`Moved “${item.title}” to the bin`, [{ del: [door.del, "DELETE"], restore: door.restore, token: gone.undo_token }], reload,
             `Moved “${item.title}” to the bin.`, { also: GO_TO_BIN });
         }
         reload();
@@ -505,6 +511,7 @@ libraryActions.chat = (item, reload) => {
       }
     ),
     makeMenuItem("ph:pencil-simple Rename", "Rename this chat", async () => {
+      if (!(await lazyScript("/js/sheets-selects-late.js"))) return;
       const next = await promptTitle("Rename this chat", item.title);
       if (!next) return;
       const renamed = await apiJson(`/conversations/${item.id}`, {
@@ -578,12 +585,11 @@ async function linkNoteFromLibrary(item) {
   }
   try {
     const made = await apiJson(`/entries/${item.id}/links`, { method: "POST", body: JSON.stringify({ target_id: other.id }) });
-    pushLinkCreateUndo(item.id, other.id, made, { target_id: other.id });
+    offerUndo.shown(await pushLinkCreateUndo(item.id, other.id, made, { target_id: other.id }), voiceLine("done", "Linked"));
   } catch (error) {
     toast(error.message, true);
     return;
   }
-  toast(voiceLine("done", "Linked"));
   refreshEntries([item.id, other.id]);
 }
 
@@ -603,7 +609,7 @@ function renderLibraryContextBars() {
     // one thing it said that this bar did not. It is the difference between a
     // bin you can trust to clear itself and one you assume you have to empty.
     $("library-bin-note").textContent =
-      `Each is kept for ${nounCount(renderLibrary.binDays(), "day")}, then cleared. Open one to read it, or restore it from its ⋯ menu.`;
+      `Each is kept for ${nounCount(renderLibrary.binDays(), "day")}, then cleared. Open one to read it, or tick several to restore them.`;
   }
   // The audit trail's one action, on its own screen (BACKLOG 115 row 11).
   $("library-activitybar").classList.toggle("hidden", libraryKind !== "activity");
@@ -622,6 +628,7 @@ function renderLibraryContextBars() {
   // is offering a button that cannot work.
   const allBinned = chosen.every((key) => key.startsWith("archived:"));
   $("library-bulk-restore").classList.toggle("hidden", !allBinned);
+  bar.classList.toggle("is-bin", allBinned);
   //: Tags, category and a property for the notes ticked (WORLD_CLASS_PLAN
   //: decision 65, L-world-class-392): the dialogs the Notes bar opens, given
   //: the notes' ids. Documents, chats and files carry none of the three.

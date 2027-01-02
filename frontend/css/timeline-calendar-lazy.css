@@ -17,11 +17,38 @@
   --cal-hour: 3.5rem;
 }
 .timeline-cal-head {
+  /* The day strip's height: the head stands where the strip does in the other two views. */
+  --control-h: max(var(--control-h-dense), var(--target-min));
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   margin: 0 0 var(--space-3);
+  /* Today scrolls a Year's month into view: the head stays with it (L-timeline-13102). The ground is the stuck-ground
+     recipe (07-whiteboard-misc.css). */
+  position: sticky;
+  top: 0;
+  z-index: var(--layer-stuck);
+}
+@supports (container-type: scroll-state) {
+  .timeline-cal-head {
+    container-type: scroll-state;
+  }
+  @container scroll-state(stuck: top) {
+    .timeline-cal-head::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      background: var(--modal-bg-opaque);
+    }
+  }
+}
+@supports not (container-type: scroll-state) {
+  .timeline-cal-head {
+    background: var(--modal-bg-opaque);
+  }
 }
 /* **One row, one control height** (the Library head's recipe, `.library-head`
    in 07-whiteboard-misc.css): the steps, the Show chip and the span strip
@@ -53,6 +80,7 @@
 }
 /* The head's end: the Show chip, then the span strip (or either alone). */
 .timeline-cal-head > .timeline-cal-span,
+.timeline-cal-head > .timeline-cal-pick,
 .timeline-cal-head > .timeline-cal-only {
   margin-left: auto;
 }
@@ -63,6 +91,16 @@
 .timeline-cal-phone {
   padding-bottom: var(--space-3);
   border-bottom: 1px solid var(--divider);
+}
+/* Two dots from two items, three from five. */
+.timeline-cal-phone .timeline-monthday[data-dots="2"]::after {
+  margin-left: calc(var(--space-2) * -1.25);
+  box-shadow: calc(var(--space-2) * 1.5) 0 0 var(--accent);
+}
+.timeline-cal-phone .timeline-monthday[data-dots="3"]::after {
+  box-shadow:
+    calc(var(--space-2) * -1.5) 0 0 var(--accent),
+    calc(var(--space-2) * 1.5) 0 0 var(--accent);
 }
 .timeline-cal-phone + .timeline-cal-holidays {
   margin-top: var(--space-2);
@@ -117,13 +155,13 @@
   overflow: hidden;
 }
 /* A month's weeks share the pane (measured at 1440x900: five fixed 9.5rem weeks were 839px in a 704px pane, the last
-   one a faded sliver under half-empty cells). The floor holds the head, a chip and its "+n"; 17.5rem is what stands
+   one a faded sliver under half-empty cells). The floor holds the head, a chip and its "+n"; 15.75rem is what stands
    above the first week. */
 .timeline-cal-month[data-weeks="5"] {
-  --cal-month-cell: clamp(5.5rem, calc((100dvh - 17.5rem) / 5), 12rem);
+  --cal-month-cell: clamp(5.5rem, calc((100dvh - 15.75rem) / 5), 12rem);
 }
 .timeline-cal-month[data-weeks="6"] {
-  --cal-month-cell: clamp(5.5rem, calc((100dvh - 17.5rem) / 6), 12rem);
+  --cal-month-cell: clamp(5.5rem, calc((100dvh - 15.75rem) / 6), 12rem);
 }
 .timeline-cal-monthcell {
   height: var(--cal-month-cell);
@@ -310,6 +348,104 @@
 .timeline-cal-week.timeline-cal-weektop {
   flex: 0 0 auto;
 }
+/* **To fit in** (timeline-cal-fit.js): what waits with no time of its own, beside the day it can go on. */
+.timeline-cal-weekwrap.has-fit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(14rem, 24%, 20rem);
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: var(--space-4);
+}
+.timeline-cal-fit {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.has-fit > .timeline-cal-fit {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  overflow-y: auto;
+}
+.timeline-cal-fittitle,
+.timeline-cal-fithow,
+.timeline-cal-fitlist {
+  margin: 0;
+}
+.timeline-cal-fittitle {
+  font-size: var(--text-md);
+}
+.timeline-cal-fithow,
+.timeline-cal-fitfrom {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.timeline-cal-fitlist {
+  align-self: stretch;
+  padding: 0;
+}
+.dash-list > li.timeline-cal-fitrow {
+  gap: var(--space-1);
+  padding: 0;
+}
+.timeline-cal-fitrow[draggable="true"] {
+  cursor: grab;
+}
+.timeline-cal-fitrow > .ghost.small.timeline-cal-fitwords {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  min-width: 0;
+  height: auto;
+  padding: var(--space-1) 0;
+  text-align: left;
+  cursor: inherit;
+}
+.timeline-cal-fitname,
+.timeline-cal-fitfrom {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.timeline-cal-fitfrom {
+  font-weight: 400;
+}
+.timeline-cal-fitfrom.is-late {
+  color: var(--warn);
+}
+.timeline-cal-fitrow > .timeline-cal-fitadd {
+  flex: none;
+}
+.timeline-cal-fitfold {
+  margin: var(--space-2) 0;
+  padding: 0 var(--space-1);
+}
+/* The app's fold row (`.fold-summary`), as tall as the days over it. */
+.timeline-cal-fitfold > .fold-summary {
+  min-height: var(--target-min);
+  color: var(--ink);
+  font-weight: 600;
+}
+/* Now, over today's hours and behind its blocks. */
+.timeline-cal-now {
+  position: absolute;
+  top: calc(var(--at) * (var(--cal-hour) + var(--space-1)));
+  right: 0;
+  left: 0;
+  border-top: 2px solid var(--accent);
+  pointer-events: none;
+}
+.timeline-cal-now::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: -4px;
+  border: 4px solid var(--accent);
+  border-radius: var(--radius-pill);
+}
 .timeline-cal-week.timeline-cal-hours {
   flex: 1 1 auto;
   min-height: calc(var(--cal-hour) * 4); /* four hour rows */
@@ -445,6 +581,8 @@
   padding: 0;
 }
 .timeline-cal-title > .ghost.small.timeline-cal-titlebtn {
+  min-height: var(--control-h);
+  padding-block: 0;
   margin: 0;
   font-size: inherit;
   font-weight: inherit;
@@ -478,11 +616,20 @@
 /* No number to show, so no blank row over the chips (28px before): only a
    holiday, a day page or the dots give this head a height. */
 .timeline-cal-alldaycell > .timeline-cal-cellhead {
+  flex: none;
   min-height: 0;
 }
 /* The day has the room: its all-day row holds the day's written notes. */
 .timeline-cal-weekwrap.is-day .timeline-cal-alldaycell {
   max-height: calc(var(--cal-allday) * 1.8);
+}
+/* "+n more" pressed there: all of them, to half the window before it scrolls, so the hours stay in reach. */
+.timeline-cal-weekwrap.is-day .timeline-cal-alldaycell.is-unfolded {
+  max-height: 50dvh;
+  overflow-y: auto;
+}
+.timeline-cal-alldaycell.is-unfolded .timeline-cal-item {
+  flex: none;
 }
 .timeline-cal-cell.timeline-cal-hourcell {
   height: var(--cal-hour);
@@ -492,12 +639,7 @@
   border-radius: 0;
 }
 
-/* The calendar's loading state is the Timeline list's: five rows of the same
-   placeholder (07-whiteboard-misc.css `.timeline-feed > .skeleton`). */
-.timeline-cal-loading > .skeleton {
-  height: var(--control-h-body);
-  margin-bottom: var(--row-gap);
-}
+/* The calendar's loading state is one block where its grid comes (`skeletonGuess`, page-outline.js). */
 .timeline-cal-loading > .skeleton::before {
   top: 50%;
   translate: 0 -50%;
@@ -511,4 +653,136 @@
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
+}
+
+/* **A year** (timeline-cal-year.js): twelve small months, each day a square in the colour of what most of it was about,
+   deeper the more it holds. The number stays readable on the deepest step in both themes (contrast.js). */
+.timeline-cal-yeartop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-2);
+}
+.timeline-cal-yearsum {
+  margin: 0;
+}
+.timeline-cal-yearkey {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.timeline-cal-yearmonths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-3);
+}
+.timeline-cal-yearmonth {
+  position: relative;
+  min-width: 0;
+}
+.timeline-cal-yearmonth > .ghost.small.timeline-cal-yearname {
+  margin: 0 0 var(--space-1);
+  padding-inline: var(--space-1);
+  border-color: transparent;
+  background: none;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.timeline-cal-yeargrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+.timeline-cal-yeardow,
+.timeline-cal-yearday {
+  display: grid;
+  place-items: center;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.timeline-cal-yearday {
+  --swatch: var(--accent);
+  border-radius: var(--radius-sm);
+}
+.timeline-cal-yearday[data-level] {
+  color: var(--ink);
+}
+.timeline-cal-yearday[data-level="1"] { background: color-mix(in oklab, var(--swatch) 22%, transparent); }
+.timeline-cal-yearday[data-level="2"] { background: color-mix(in oklab, var(--swatch) 36%, transparent); }
+.timeline-cal-yearday[data-level="3"] { background: color-mix(in oklab, var(--swatch) 50%, transparent); }
+.timeline-cal-yearday[data-level="4"] { background: color-mix(in oklab, var(--swatch) 64%, transparent); font-weight: 600; }
+/* A colour the reader chose can be near black or near white: its lightness is held where the day's number still reads. */
+@supports (color: oklch(from red l c h)) {
+  :root:not([data-mode="dark"]) .timeline-cal-yearday[data-level="1"] { background: oklch(from var(--swatch) max(l, 0.55) c h / 0.22); }
+  :root:not([data-mode="dark"]) .timeline-cal-yearday[data-level="2"] { background: oklch(from var(--swatch) max(l, 0.55) c h / 0.36); }
+  :root:not([data-mode="dark"]) .timeline-cal-yearday[data-level="3"] { background: oklch(from var(--swatch) max(l, 0.55) c h / 0.5); }
+  :root:not([data-mode="dark"]) .timeline-cal-yearday[data-level="4"] { background: oklch(from var(--swatch) max(l, 0.55) c h / 0.64); }
+  :root[data-mode="dark"] .timeline-cal-yearday[data-level="1"] { background: oklch(from var(--swatch) min(l, 0.62) c h / 0.22); }
+  :root[data-mode="dark"] .timeline-cal-yearday[data-level="2"] { background: oklch(from var(--swatch) min(l, 0.62) c h / 0.36); }
+  :root[data-mode="dark"] .timeline-cal-yearday[data-level="3"] { background: oklch(from var(--swatch) min(l, 0.62) c h / 0.5); }
+  :root[data-mode="dark"] .timeline-cal-yearday[data-level="4"] { background: oklch(from var(--swatch) min(l, 0.62) c h / 0.64); }
+}
+.timeline-cal-yearday.is-today {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  color: var(--ink);
+  font-weight: 600;
+}
+.timeline-cal-yearday.timeline-cal-stop {
+  min-height: var(--control-h-hit);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .timeline-cal-yearday.timeline-cal-stop:is(:hover, :focus-visible) {
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+}
+/* A phone's day is too small to press, so its month is the button. */
+/* No press shrink: a transform makes the name the square's box, which lifts it from under the finger mid tap. */
+.timeline-cal-year.by-month .timeline-cal-yearmonth > .ghost.small.timeline-cal-yearname,
+.timeline-cal-year.by-month .timeline-cal-yearmonth > .ghost.small.timeline-cal-yearname:active {
+  position: static;
+  overflow: visible;
+  transform: none;
+  scale: none;
+}
+.timeline-cal-year.by-month .timeline-cal-yearmonth:has(.timeline-cal-yearname:active) {
+  background: var(--ghost-btn-bg);
+  border-radius: var(--radius-sm);
+}
+.timeline-cal-year.by-month .timeline-cal-yearname::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.timeline-cal-year.by-month .timeline-cal-yearkey {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+.timeline-cal-year.by-month .timeline-cal-yearkey > button {
+  flex: none;
+}
+@media (min-width: 600px) {
+  .timeline-cal-yearmonths { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1100px) {
+  .timeline-cal-yearmonths { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-1) var(--space-4); }
+}
+/* A phone: the head stays one row, at 360 too, beside "September 2026". */
+@media (max-width: 599.98px) {
+  /* What a search found in other days takes a line of its own: between the title and the year it pushed the year's button down. */
+  .timeline-cal-head > .things-in-find,
+  .timeline-cal-head > .search-says {
+    order: 1;
+  }
+  .timeline-cal-head {
+    gap: var(--space-1);
+  }
+  .timeline-cal-title > .ghost.small.timeline-cal-titlebtn {
+    padding-inline: var(--space-2);
+  }
 }

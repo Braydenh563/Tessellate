@@ -15,7 +15,7 @@ somebody typed into the dashboard.
 from __future__ import annotations
 
 import json
-from tests._app_js import with_pieces
+from tests._app_js import with_pieces, lazy_modules_source, shared_js
 import re
 import shutil
 import subprocess
@@ -25,7 +25,7 @@ from tests._things import THINGS_JS
 
 import pytest
 
-from tessellate.api.settings_apply import QUICK_ACCESS_MAX
+from tessellate.entry.settings_apply import QUICK_ACCESS_MAX
 
 ROOT = Path(__file__).resolve().parents[1]
 DASH = with_pieces("dashboard.js")
@@ -175,7 +175,8 @@ def test_edit_and_reset_are_rows_of_the_quick_access_menu():
     assert draw.count("kebabMenu(") == 1 and "kebabMenu(dashQuickItems()" in draw
     custom = _block(DASH, "function dashQuickItems()", "\n}\n")
     assert "Edit quick access" in custom and "Reset quick access" in custom
-    assert "saveQuickAccess([])" in custom and '$("dash-edit").click()' in custom and "quickEditing" not in DASH
+    #: Reset names what it puts back and takes it all back in one Undo (`askReset`).
+    assert "askReset(\"Reset Quick access\"" in custom and "put([], {})" in custom and '$("dash-edit").click()' in custom and "quickEditing" not in DASH
 
 
 def test_the_row_view_has_a_keyboard_route_and_no_hand_built_menu():
@@ -246,7 +247,7 @@ def test_it_is_stored_in_preferences_not_only_the_browser():
 
 
 def test_the_editing_view_is_lazy_and_reachable_before_it_loads():
-    assert 'quickAccess: ["/css/quick-access-lazy.css", "/js/screensaver-list.js", "/js/app-features.js", "/js/quick-access.js"]' in APP
+    assert 'quickAccess: ["/css/quick-access-lazy.css", "/js/screensaver-list.js", "/js/app-features.js", "/js/quick-access.js"]' in lazy_modules_source()
     assert 'quickAccess: ["quickAccessEdit"]' in APP
     page = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert "quick-access.js" not in page, "it loads on first use, not at boot"
@@ -277,8 +278,8 @@ def test_highlights_round_trip_and_default_to_none_stored(client):
 
 def test_the_server_keeps_only_known_highlights(client):
     """A tint ends up in a CSS custom property, so only the palette's keys, the
-    accent and "none" are stored: no hex, no named CSS colour, nothing else."""
-    dirty = {"a": "teal", "b": "#ff0000", "c": "red; x: y", "": "teal", "x" * 81: "teal", "d": 3, "e": "accent"}
+    accent, "none" and six hex digits are stored: no named CSS colour, nothing else."""
+    dirty = {"a": "teal", "b": "#ff00", "c": "red; x: y", "": "teal", "x" * 81: "teal", "d": 3, "e": "accent"}
     saved = client.put("/preferences", json={"dashboard_quick_tints": dirty}).json()["dashboard_quick_tints"]
     assert saved == {"a": "teal", "e": "accent"}
     many = {f"k{i}": "blue" for i in range(40)}
@@ -290,7 +291,8 @@ def _tint(expr: str):
     if not node:  # pragma: no cover - node is in the sandbox and in CI
         pytest.skip("node is not available")
     script = (
-        'const CATEGORY_PALETTE = { teal: "#159172", blue: "#387fe3" };\n'
+        shared_js()
+        + 'const CATEGORY_PALETTE = { teal: "#159172", blue: "#387fe3" };\n'
         + _block(DASH, "function quickTintKey(", "\n}\n")
         + f"\nprocess.stdout.write(JSON.stringify({expr}));\n"
     )

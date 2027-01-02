@@ -56,20 +56,6 @@ let noteFormDirty = false;
 //: on Save and on Cancel, the only two ways the form closes on purpose.
 let noteFormDraft = null;
 
-//: Ask before throwing away a form with changes in it. Answers true when it
-//: is fine to leave (nothing changed, saved, or the person agreed). `opening`: another note is waiting,
-//: so saving first is offered too.
-async function noteFormMayClose({ opening = false } = {}) {
-  if (appState.get("note") === null || !noteFormDirty) return true;
-  await window.renderEditForm?.saving; // a save on its way answers first
-  if (!noteFormDirty) return true;
-  const answer = await confirmDialog("Discard your changes to this note?", { confirmLabel: "Discard", alt: opening ? "Save and open" : "" });
-  if (answer !== "alt") return answer;
-  //: A save that fails or is stopped leaves the form dirty, and open.
-  await window.renderEditForm?.save().catch((error) => toast(error.message, true));
-  return !noteFormDirty;
-}
-
 //: **One focus contract after an act** (audit 1031 N11): when an act leaves
 //: the keyboard on the page (the control it was on went away or was hidden),
 //: it goes to `target`, a node or a function that finds one after the redraw.
@@ -92,57 +78,35 @@ function restoreFocusTo(target) {
 
 //: The control of a note's row that holds the keyboard, as classes (without
 //: the state ones: "is-favourite" flips with the act) to find it in the redrawn row.
-function heldNoteControl() {
+function heldNoteControl(rows = "#entry-list > li[data-id]") {
   const el = document.activeElement;
-  const li = el?.closest?.("#entry-list > li[data-id]");
+  const li = el?.closest?.(rows);
   //: A word half typed in a row's field (a tag not yet entered) goes with it: the rebuilt field was empty (L-general-746).
   const typed = el.matches("input[type=text]") ? el.value : "";
   return li && { id: li.dataset.id, cls: [...el.classList].filter((t) => !t.startsWith("is-")).join("."), typed, name: el.ariaLabel };
 }
 
-function restoreNoteControl(held) {
+//: `rest` is where the keyboard goes when the control is gone: the row, or what the page beside the list names.
+function restoreNoteControl(held, row = () => noteRowFor(held.id), rest = null) {
   if (!held) return;
   restoreFocusTo(() => {
-    const li = noteRowFor(held.id);
+    const li = row();
     //: Else the row itself (Save changes closed its form), which a script may focus.
     if (li && !li.hasAttribute("tabindex")) li.tabIndex = -1;
     //: The one with the same name first: a file just attached brought a button of the same classes ahead of "More actions".
     const same = held.cls && li ? [...li.querySelectorAll(`.${held.cls}`)] : [];
     const control = same.find((el) => el.ariaLabel === held.name) || same[0];
     if (held.typed && control?.matches("input[type=text]") && !control.value) control.value = held.typed;
-    return control || li;
+    return control || rest || li;
   });
 }
 
-//: Every "edit this note" goes through here, so a form with changes is
-//: never swapped for another note's without asking.
-async function openNoteEditor(id, { focusTags = false } = {}) {
-  const prevEditing = appState.get("note");
-  const formWasOpen = prevEditing !== null;
-  if (prevEditing !== id) {
-    if (formWasOpen && !(await noteFormMayClose({ opening: true }))) return false;
-    noteFormDirty = false;
-    noteFormDraft = null;
-    //: The copy kept on this device goes with a form the person closed over (note-edit-panels.js); a kept copy
-    //: nobody has opened yet stays, and its note's form restores it (L-general-461).
-    if (formWasOpen && typeof forgetNoteEditLocally === "function") forgetNoteEditLocally();
-  }
-  setEditingNote(id);
-  //: On a phone the note page (`openNotePage`, phone-shell.js) covers the list the form is drawn into: it closes first.
-  notePageClose?.();
-  //: The caret goes into the form (WCAG 2.4.3); it was left on <body>.
-  if (focusTags) focusTagsAfterRender = id;
-  else focusBodyAfterRender = id;
-  //: The swap (notes-list-late.js) comes with the cards it swaps.
-  if (!globalThis.entryItem || !swapNoteRows(prevEditing, id)) await renderEntries();
-  //: Filtered out, on another tab or not in this list yet: brought here as a link to it is, or the form is where nobody sees it.
-  //: Asked by class, not by `offsetParent`: that laid the redrawn list out at once (83 of a 285ms step at 4x, L-general-3212).
-  if (noteRowFor(id)?.closest(".hidden, details:not([open])") !== null) {
-    await refreshEntries([id]);
-    await flashEntry(id);
-  }
-  requestAnimationFrame(() => scrollEditingEntryIntoView(id));
-  return true;
+//: Said before the server would cut it (L-general-10303): every box that names a category asks here.
+function categoryNameProblem(name) {
+  const max = prefs.limits.category_name_max;
+  //: Counted as the server keeps it (`clean_category_name`): code points, with spacing collapsed.
+  const length = [...name.replace(/\s+/g, " ").trim()].length;
+  return length > max ? `A category name is ${max} characters at most; this one is ${length}.` : "";
 }
 
 // Category <select> shared by capture (guided mode) and the edit form.
@@ -173,17 +137,6 @@ function fillCategoryOptions(select, selected) {
   select.appendChild(custom);
 }
 
-// "" → null (AI decides); "__new__" → ask for a name; else the value.
-// Returns undefined when the user cancels the prompt.
-async function resolveCategoryChoice(select) {
-  if (select.value === "") return null;
-  if (select.value !== "__new__") return select.value;
-  // promptDialog resolves to trimmed text, or "" for cancel: one shape for
-  // both, so there is no null to check the way window.prompt needed.
-  const name = await promptDialog("Name for the new category", "", { confirmLabel: "Create" });
-  return name || undefined;
-}
-
 // Text filter (Wave J): match note content or any tag, case-insensitive.
 // --- the notes filter ------------------------------------------------------------
 // Same lesson as the server's keyword search: a single substring match means
@@ -208,8 +161,8 @@ async function resolveCategoryChoice(select) {
 // Anything else is a plain word: all of them must appear, in any order.
 
 //: KG7: the structural terms, `-` included, quoted or [[bracketed]] values whole.
-//: And `prop:key="a value"` whole (query.py's `_TOKEN`).
-const LIVE_QUERY_RE = /(^|\s)(-?(?!type:notes?(?:\s|$))(?:type|prop|links|rel|entity):(?:\[\[[^\]]{1,120}\]\]|"[^"]{1,200}"|[^\s"=<>!]{1,60}[=<>!]{1,2}"[^"]{1,200}"|\S+))/gi;
+//: And `prop:key="a value"` whole, the key quoted when it has a space (query.py's `_TOKEN`).
+const LIVE_QUERY_RE = /(^|\s)(-?(?!type:notes?(?:\s|$))(?:type|prop|links|rel|entity):(?:\[\[[^\]]{1,120}\]\]|"[^"=<>!]{1,60}"[=<>!]{1,2}(?:"[^"]{1,200}"|[^\s"]{1,200})|"[^"]{1,200}"|[^\s"=<>!]{1,60}[=<>!]{1,2}"[^"]{1,200}"|\S+))/gi;
 //: The ids the server gives for these terms, or null while it is asked.
 function liveQueryIds(q) {
   return noteEngine.ask(noteEngine.live, q, () => apiJson(`/entries/query?q=${encodeURIComponent(q)}`, { silent: true }).then((body) => ({ ids: new Set(body.ids || []) })), new Set());
@@ -247,7 +200,7 @@ const noteEngine = {
     return null;
   },
   bodyIds(query) {
-    query.asked ??= [...query.words, ...query.phrases.map((p) => `"${p}"`), ...query.exclude.map((w) => `-${w}`)].join(" ");
+    query.asked ??= [...query.words, ...query.phrases.map((p) => `"${p}"`), ...query.exclude.map((w) => `-${w}`)].join(query.any ? " OR " : " ");
     return noteEngine.literal(noteEngine.body, query.asked, noteEngine.bodyAnswered);
   },
   //: The same match for a picker's words (the `[[` and `@` menus, Attach notes): `redraw` runs when it lands. A name no
@@ -286,7 +239,7 @@ const TAG_COUNT_RE = /^tags:(<=|>=|<|>|=)?(\d+)$/;
 //: unsure, or left the note in Uncategorised, and nobody has decided since.
 //: The server's `review_queue_count` is the same rule, and `filing_check` its verdict.
 function entryNeedsReview(entry) {
-  if (!entry || entry.user_filed || entry.is_draft || entry.is_board || entry.filing_state === "pending") return false;
+  if (!entry || entry.user_filed || entry.is_draft || entry.is_board || entry.is_private || entry.archived_at || entry.filing_state === "pending") return false;
   return !!entry.filing_check || !entry.category || entry.category === "Uncategorised";
 }
 
@@ -312,7 +265,7 @@ function meaningEngineMissing() {
   return Boolean(modelStatus) && modelStatus.embedding_ready === false && !modelStatus.embedding_warming;
 }
 
-const MEANING_ENGINE_WORDS = "The meaning engine is not ready, so only the words are compared. Set it up in Settings, Models.";
+const MEANING_ENGINE_WORDS = "Search by meaning is not ready, so only the words are compared. Set it up in Settings, Models.";
 
 //: The `is:` words the filter knows (`matchesSearch` below). Any other is a typo or a
 //: filter that does not exist, and an empty list says so (audit 1031 N18).
@@ -326,7 +279,8 @@ function linkNeighbours(wanted, rows) {
   for (const id of wanted) {
     const was = allEntries.find((entry) => entry.id === id);
     if (was?.content === now.get(id)?.content) continue;
-    for (const link of [...(was?.links || []), ...(now.get(id)?.links || [])]) near.add(link.entry_id);
+    //: `moved` is quoted on the other note (moved-lines.js).
+    for (const note of [was, now.get(id)]) for (const link of [...(note?.links || []), ...(note?.moved || [])]) near.add(link.entry_id);
     for (const entry of allEntries) if (entry.links?.some((link) => link.entry_id === id)) near.add(entry.id);
   }
   return [...near].filter((id) => !wanted.includes(id));
@@ -418,7 +372,9 @@ function parseNoteQuery(raw) {
     query.phrases.push(phrase.toLowerCase().trim());
     return " ";
   });
-  for (const token of remainder.split(/\s+/)) {
+  //: The shouted `NOT word` and `OR` or `|`, as Find anything reads them (`search/query_habits.py`): lowercase stays a word.
+  query.any = /(?<!\S)(?:OR|\|)(?!\S)/.test(remainder);
+  for (const token of remainder.replace(/(?<!\S)NOT\s+(?=\S)/g, "-").split(/(?<!\S)(?:OR|\|)(?!\S)|\s+/)) {
     if (!token) continue;
     const lower = token.toLowerCase();
     const tagCountMatch = TAG_COUNT_RE.exec(lower);
@@ -446,6 +402,7 @@ function parseNoteQuery(raw) {
     } else if (lower.startsWith("-") && lower.length > 1) query.exclude.push(lower.slice(1));
     else query.words.push(lower);
   }
+  query.any &&= query.words.length + query.phrases.length; //: `tag:a OR tag:b` has no words to choose between
   return query;
 }
 
@@ -548,7 +505,7 @@ function matchesSearch(entry) {
     if (!ids || !ids.has(entry.id)) return false;
   }
   // A private note's words are not searchable anywhere (/search, finder, ?q= answer none), so the filter agrees.
-  const { content, tags, category, haystack } = noteFold(entry);
+  const { tags, category, haystack } = noteFold(entry);
 
   // A tag: or cat: filter is a statement about which notes count at all.
   //: A tag matches whole, or as the parent of a nested one (`tag:home`
@@ -598,7 +555,7 @@ function matchesSearch(entry) {
   //: whole text: a note is in when either finds it, and a server still asking, or failed, leaves the rows' own
   //: answer, never every note. A `-word` can be past a clipped row's preview, so there the server decides.
   const served = noteEngine.bodyIds(query);
-  const held = !unwanted && query.phrases.every((phrase) => content.includes(phrase)) && query.words.every((word) => haystack.includes(word));
+  const held = !unwanted && [...query.phrases, ...query.words][query.any ? "some" : "every"]((word) => haystack.includes(word));
   return Boolean(served?.has(entry.id)) || (held && !(served && entry.content_truncated && query.exclude.length));
 }
 
@@ -729,6 +686,18 @@ function attachmentFacts(meta, ext, spec) {
   attachmentMetaCache.get(stored[1]).then((row) => row && write(row.size, row.created_at));
 }
 
+//: The picture on an attachment card's tile, dropped when it cannot be read.
+function attachmentThumb(spec, tile, url) {
+  const img = document.createElement("img");
+  img.className = "att-card-thumb";
+  img.alt = "";
+  img.loading = "lazy";
+  img.addEventListener("load", () => tile.classList.add("has-thumb"));
+  img.addEventListener("error", () => img.remove());
+  Promise.resolve(spec.thumb ? spec.thumb() : mediaSrc(url)).then((src) => (img.src = src), () => img.remove());
+  tile.append(img);
+}
+
 function attachmentCard(spec) {
   const url = spec.url || "";
   const label = spec.name && spec.name !== url ? spec.name : url.split("/").pop();
@@ -754,16 +723,7 @@ function attachmentCard(spec) {
   const glyph = document.createElement("i");
   glyph.className = `ph ${attachmentIconClass(url, label) || "ph-file"}`;
   tile.append(glyph);
-  if (kind === "image" && url) {
-    const img = document.createElement("img");
-    img.className = "att-card-thumb";
-    img.alt = "";
-    img.loading = "lazy";
-    img.addEventListener("load", () => tile.classList.add("has-thumb"));
-    img.addEventListener("error", () => img.remove());
-    Promise.resolve(spec.thumb ? spec.thumb() : mediaSrc(url)).then((src) => (img.src = src), () => img.remove());
-    tile.append(img);
-  }
+  if (kind === "image" && url && !spec.shownAbove) attachmentThumb(spec, tile, url);
   const text = document.createElement("span");
   text.className = "att-card-text";
   const nameEl = document.createElement("span");
@@ -852,6 +812,13 @@ function unlatex(text) {
   // The overwhelmingly common case: nothing to do, and not worth two regex
   // passes over every note and every streaming frame to find that out.
   if (!text || (!text.includes("\\") && !text.includes("$"))) return text;
+  //: **Models write maths as `\(x\)` and `\[x\]`**: "teach me the quadratic equation" showed every formula as its
+  //: source. Each becomes the `$x$` the app draws. Code is left alone, as are escaped brackets round words
+  //: (`\(see below\)`). No newline is added or lost: `renderMarkdown` reads line by line.
+  text = text.replace(/(```[\s\S]*?(?:```|$)|`[^`\n]*`)|\\\(([^\n]{1,300}?)\\\)|\\\[([^\n]{1,300}?)\\\]/g, (whole, code, round, square) => {
+    const tex = (round || square || "").trim();
+    return tex && !tex.includes("$") && (tex.length < 3 || /[\\^_=+<>\d]/.test(tex)) ? `$${tex}$` : whole;
+  });
   const swap = (s) =>
     s.replace(/\\([A-Za-z]+)/g, (whole, name) =>
       Object.prototype.hasOwnProperty.call(LATEX_SYMBOLS, name)
@@ -1372,6 +1339,11 @@ function wikiForms(entry, needleLength) {
 //: The same trick for the imported-vault path: a file stem is derived from
 //: `source_path` with a split, a pop and a regex, which was also being redone
 //: per link per note.
+//: `[[Reading/Lighting]]`: Obsidian writes the folder when two files share a name.
+function wikiPathEnds(entry, needle) {
+  return `/${entry.source_path.replace(/^[a-z]+:/, "").replace(/\.(md|markdown)$/i, "").toLowerCase()}`.endsWith(`/${needle}`);
+}
+
 function wikiStem(entry) {
   const path = entry.source_path || "";
   if (entry._wikiStemSrc !== path) {
@@ -1436,7 +1408,7 @@ function resolveWikiTarget(name) {
   //: rule as `find_by_wiki_name` in entry/manager.py, which is what makes the
   //: link the backend stores and the link this pane draws point at one note.
   const vaultNote = entries.find(
-    (e) => !e.is_private && e.source_path && wikiStem(e) === needle
+    (e) => !e.is_private && e.source_path && (wikiStem(e) === needle || (needle.includes("/") && wikiPathEnds(e, needle)))
   );
   if (vaultNote) return { kind: "note", entry: vaultNote };
   //: **A board is a link target, and it is not a note.** MINDMAP_PLAN.md §5
@@ -1459,7 +1431,7 @@ function resolveWikiTarget(name) {
   //: this used to resolve against a list that will not have the board in it.
   //: `mapBoardIndexCache` is `/whiteboard/boards`, which is the list of
   //: boards by definition, and it is already loaded for the map chips.
-  const board = mapBoardTitled(needle);
+  const board = mapBoardTitled(needle.replace(/\.canvas$/, "")); // Obsidian names a canvas by its file
   if (board) return { kind: "board", entry: board };
   //: **Two ways a note's opening words can be written, and both resolve.** The
   //: `[[` picker inserts the note's first line *verbatim*, `# ` and all, so
@@ -1570,10 +1542,12 @@ function loadEmbedDocuments() {
 //: The name is held to Phosphor's own character set, and it is only ever a
 //: class: nothing typed reaches the markup.
 const INLINE_ICON_RE = /:ph-([a-z0-9-]+):/g;
+//: A box inside a line of words.
+const INLINE_BOX_RE = /\[([ xX])\](?!\S)/;
 
 function appendPlainText(element, text) {
   let cursor = 0;
-  for (const match of text.matchAll(/\[([ xX])\](?!\S)|:ph-([a-z0-9-]+):/g)) {
+  for (const match of text.matchAll(new RegExp(`${INLINE_BOX_RE.source}|:ph-([a-z0-9-]+):`, "g"))) {
     const icon = match[2] && appendPlainText.icon?.(match[2]);
     if (match[2] && !icon) continue;
     element.append(text.slice(cursor, match.index));
@@ -1584,13 +1558,16 @@ function appendPlainText(element, text) {
       box.className = "md-task-inline";
       box.disabled = true;
       box.checked = match[1] !== " ";
-      box.ariaLabel = box.checked ? "Done" : "Not done";
+      box.ariaLabel = appendPlainText.taskName(box.checked, text.slice(match.index + 3));
       element.append(box);
     }
     cursor = match.index + match[0].length;
   }
   element.append(text.slice(cursor));
 }
+
+//: A task box is named by its task, so two in one note are told apart (L-world-class-963).
+appendPlainText.taskName = (done, words) => `${done ? "Done" : "To do"}: ${words.split(new RegExp(`\\n|${INLINE_BOX_RE.source}`))[0].replace(/[*_`~[\]]/g, "").trim()}`;
 
 function highlightIconsInto(element, text, terms) {
   if (!text.includes(":ph-")) {
@@ -1706,7 +1683,7 @@ function notesScroller(list) {
   //: The Notes column is the scroller by its own rule (04-chat-dock-appearance.css,
   //: `#tab-notes .layout>.tab-main`), so it is found by selector: the walk's first
   //: computed-style read still cost 93ms of style at 4x on the first Notes press (L705).
-  const column = list.closest("#tab-notes .layout > .tab-main");
+  const column = list.closest("[data-scrolls], #tab-notes .layout > .tab-main");
   if (column) return (notesScroller.kept = column);
   for (let el = list.parentElement; el && el !== document.body; el = el.parentElement) {
     if (nearestScrollParent.scrolls(el)) return (notesScroller.kept = el);
@@ -1715,8 +1692,12 @@ function notesScroller(list) {
 }
 onViewportResize({ write: () => (notesScroller.kept = null) });
 
-//: Built on a first draw; unbuilt rows go in runs of `run` (L-world-class-873).
-const NOTE_WINDOW = { first: 12, run: 50 };
+//: Built on a first draw; unbuilt rows go in runs of `run` (L-world-class-873), and the ones a scroll reaches land
+//: `batch` at once (L-general-10950).
+const NOTE_WINDOW = { first: 12, run: 50, batch: 6 };
+//: **Read before the list is emptied** (`resetNoteList`): on a phone `innerWidth` lays the page out, and a layout
+//: of an emptied list clamps the scroll to 0, so Save changes threw the reader to the top (a tester, 390px).
+noteWindow.screenful = () => (noteWindow.first = windowRows.firstScreenful(notesViewMode, innerWidth, innerHeight, NOTE_WINDOW.first));
 //: **Note `id`'s row in the Notes list**, built or a shell, its run opened if
 //: it was folded into one (L-world-class-873). Every lookup of a Notes row by
 //: id comes here: a query alone misses a row inside a run.
@@ -1751,6 +1732,7 @@ function renderWindowed(list, items, buildItem, { keep, afterChunk, settled, gro
     guess: notesViewMode === "rows" ? 50 : 132,
     keyOf: (item) => item[0].id,
     run: NOTE_WINDOW.run,
+    batch: NOTE_WINDOW.batch,
     //: Cards sit `--space-3` apart (01-forms-settings.css); rows touch.
     gap: notesViewMode === "rows" ? "" : "var(--space-3)",
     tag: (li, item) => { li.dataset.id = item[0].id; },
@@ -1762,8 +1744,9 @@ function renderWindowed(list, items, buildItem, { keep, afterChunk, settled, gro
       li.setAttribute("aria-setsize", noteWindow.items.length);
       return li;
     },
-    stays: (li) => li.contains(document.activeElement) || Number(li.dataset.id) === appState.get("note")
+    stays: (li) => li.contains(document.activeElement) || [appState.get("note"), noteEngine.jumpId].includes(Number(li.dataset.id))
       || li.matches(':has(textarea, details[open], [contenteditable="true"], .action-menu:not(.hidden))'),
+    lead: true,
     //: Every row the window builds or folds back is placed again in the Cards gallery (notes-list-view-late.js).
     onFill: (li) => {
       entryCardControls(li, li.tabIndex === 0);
@@ -1776,9 +1759,9 @@ function renderWindowed(list, items, buildItem, { keep, afterChunk, settled, gro
   });
   noteWindow.win = win;
   noteWindow.fill = win.fill;
-  //: A redraw builds the rows built before it, the note jumped to or edited, or the first screenful.
-  const first = windowRows.firstScreenful(notesViewMode, innerWidth, innerHeight, NOTE_WINDOW.first);
-  win.add(list, items, (item, i) => (keep.size ? keep.has(item[0].id) : i < first));
+  //: The first screenful is always built, so a row new at the top is not an empty shell that grows under the pointer; a
+  //: redraw also builds the rows built before it and the note jumped to or edited.
+  win.add(list, items, (item, i) => i < noteWindow.first || keep.has(item[0].id));
   noteWindow.masonry?.changed();
   afterChunk?.();
 }

@@ -162,11 +162,13 @@ _QUESTION_RANGES: list[tuple[str, object]] = [
     #: The first or last seven days of a month ("the start of the month", "the end of last month").
     (r"\b(?:at\s+)?the\s+(?:start|beginning)\s+of\s+(?:the|this)\s+month\b", "month_start"),
     (r"\b(?:at\s+)?the\s+end\s+of\s+last\s+month\b", "last_month_end"),
-    #: "last week" is the week before this one, Monday to Sunday, as everywhere else (the owner's Q24); "past week" rolls.
+    #: "last week" is the week before this one, Monday to Sunday, as everywhere else (the owner's Q24), and "last month"
+    #: and "last year" the calendar's, as Chat counts them; "the past week", "month" and "year" roll.
     (r"(?:in|over|during)?\s*(?:the\s+)?last\s+week\b(?!\s+of\b)", "last_week"),
     (r"(?:in|over|during)?\s*(?:the\s+)?past\s+(week)\b", "back"),
-    (r"(?:in|over|during)?\s*(?:the\s+)?(?:last|past)\s+(month)\b", "back"),
-    (r"(?:in|over|during)?\s*(?:the\s+)?(?:last|past)\s+(year)\b", "back"),
+    (r"(?:in|over|during)?\s*(?:the\s+)?last\s+month\b", "last_month"),
+    (r"(?:in|over|during)?\s*(?:the\s+)?last\s+year\b", "last_year"),
+    (r"(?:in|over|during)?\s*(?:the\s+)?past\s+(month|year)\b", "back"),
     (r"\btoday\b", "today"),
     (r"(?<!before )\byesterday\b", "yesterday"),
     (r"\bthis\s+week\b", "this_week"),
@@ -196,39 +198,45 @@ def _range_count(word: str) -> int:
     }.get(word, 1)
 
 
+def _month_before(today: date) -> date:
+    """The last day of the calendar month before this one."""
+    return today.replace(day=1) - timedelta(days=1)
+
+
+def _days_back(match: re.Match, today: date) -> tuple[date, date]:
+    """"The last 3 weeks", "the past month": counted back from today."""
+    groups = [g for g in match.groups() if g]
+    if len(groups) >= 2:
+        days = _range_count(groups[0]) * _RANGE_UNIT_DAYS[groups[1].lower()]
+    else:
+        days = _RANGE_UNIT_DAYS[groups[0].lower()] if groups else RECENT_DAYS
+    return today - timedelta(days=days), today
+
+
+#: Each named stretch's first and last day, by its kind in `_QUESTION_RANGES`.
+_NAMED_RANGES = {
+    "today": lambda today: (today, today),
+    "yesterday": lambda today: (today - timedelta(days=1), today - timedelta(days=1)),
+    "this_week": lambda today: (today - timedelta(days=today.weekday()), today),
+    "last_week": lambda today: (today - timedelta(days=today.weekday() + 7), today - timedelta(days=today.weekday() + 1)),
+    "last_month": lambda today: (_month_before(today).replace(day=1), _month_before(today)),
+    "last_year": lambda today: (date(today.year - 1, 1, 1), date(today.year - 1, 12, 31)),
+    "this_month": lambda today: (today.replace(day=1), today),
+    "month_start": lambda today: (today.replace(day=1), today.replace(day=7)),
+    "last_month_end": lambda today: (_month_before(today) - timedelta(days=6), _month_before(today)),
+    "this_year": lambda today: (today.replace(month=1, day=1), today),
+    "recent": lambda today: (today - timedelta(days=RECENT_DAYS), today),
+}
+
+
 def _range_for(kind: str, match: re.Match, today: date) -> tuple[date, date]:
-    if kind == "back":
-        groups = [g for g in match.groups() if g]
-        if len(groups) >= 2:
-            days = _range_count(groups[0]) * _RANGE_UNIT_DAYS[groups[1].lower()]
-        else:
-            days = _RANGE_UNIT_DAYS[groups[0].lower()] if groups else RECENT_DAYS
-        return today - timedelta(days=days), today
-    if kind == "today":
-        return today, today
-    if kind == "yesterday":
-        return today - timedelta(days=1), today - timedelta(days=1)
-    if kind == "this_week":
-        return today - timedelta(days=today.weekday()), today
-    if kind == "last_week":
-        monday = today - timedelta(days=today.weekday() + 7)
-        return monday, monday + timedelta(days=6)
-    if kind == "this_month":
-        return today.replace(day=1), today
-    if kind == "month_start":
-        first = today.replace(day=1)
-        return first, first + timedelta(days=6)
-    if kind == "last_month_end":
-        last = today.replace(day=1) - timedelta(days=1)
-        return last - timedelta(days=6), last
-    if kind == "this_year":
-        return today.replace(month=1, day=1), today
-    return today - timedelta(days=RECENT_DAYS), today  # "recent"
+    return _days_back(match, today) if kind == "back" else _NAMED_RANGES[kind](today)
 
 
 def is_lately(phrase: str) -> bool:
     """True for a bare "recently" or "lately": a lean towards new, not a span."""
     return bool(re.fullmatch(_LATELY, (phrase or "").strip().lower()))
+
 
 def question_range(text: str, today: date) -> tuple[date, date, str, int, int, bool] | None:
     """(since, until, phrase, start, end, soft) for the first stretch-ending-now
@@ -469,6 +477,53 @@ def since_question(text: str) -> tuple[str, str] | None:
     return (found.group("u") or found.group("u2") or "days").lower(), found.group("d").strip()
 
 
+#: The unit a count of time is asked in, read before the word that ends the frame ("weeks until the dentist's 3 days off").
+_UNIT_ASKED = lazy_compile(r"^.*?\b(?:(days|weeks|months|sleeps)|until|till|til|since|between|from|to)\b", re.I)
+#: Said after the event: "until the wedding, how many weeks?", "how long until the wedding in weeks".
+_UNIT_AFTER = lazy_compile(r"\bhow many (?:more |whole |full )?(days|weeks|months|sleeps)\b|\bin (days|weeks|months)\W*$", re.I)
+
+
+def unit_asked(text: str) -> str:
+    """"weeks" for "how many weeks until the wedding", "days" when none is named ("how long until")."""
+    if after := _UNIT_AFTER.search(text or ""):
+        unit = (after.group(1) or after.group(2)).lower()
+        return "days" if unit == "sleeps" else unit
+    found = _UNIT_ASKED.match(text or "")
+    unit = (found.group(1) or "").lower() if found else ""
+    return unit if unit in ("weeks", "months") else "days"
+
+
+def gap_words(low: date, high: date, unit: str = "days") -> str:
+    """The time between two days in the unit asked, with the other beside it: "168 days (24 weeks)", "24 weeks (168 days)",
+    "5 months and 17 days (168 days)". Always in figures: "18 weeks and three days" reads as two hands."""
+    def said(n: int, noun: str) -> str:
+        return f"{n} {noun}{'' if n == 1 else 's'}"
+
+    def both(whole: int, noun: str, rest: int) -> str:
+        return said(whole, noun) + (f" and {said(rest, 'day')}" if rest else "")
+
+    days = (high - low).days
+    weeks, rest = divmod(days, 7)
+    if unit == "weeks" and weeks:
+        return f"{both(weeks, 'week', rest)} ({said(days, 'day')})"
+    if unit == "months":
+        months = (high.year - low.year) * 12 + high.month - low.month
+        months -= shift_day(low, months, "month", 1) > high
+        if months:
+            return f"{both(months, 'month', (high - shift_day(low, months, 'month', 1)).days)} ({said(days, 'day')})"
+    return said(days, "day") + (f" ({both(weeks, 'week', rest)})" if days >= 14 else "")
+
+
+def asked_gap(question: str, day: date, today: date, number=str) -> str:  # noqa: ANN001
+    """The time between today and `day` as the question asked for it: "26 days", or "3 weeks and 5 days (26 days)".
+    `number` writes a plain count of days (words up to twelve in the composer)."""
+    unit, (low, high) = unit_asked(question), sorted((day, today))
+    if unit != "days":
+        return gap_words(low, high, unit)
+    n = (high - low).days
+    return f"{number(n)} day{'' if n == 1 else 's'}"
+
+
 def states_its_date(text: str, now: datetime) -> bool:
     """Whether the first date `text` reads as is written out (a month and a
     day, or a numeric date), rather than counted from the day it was said on
@@ -690,3 +745,12 @@ def part_of_a_day(text: str) -> str:
     """The part of a named day a question asks about ("tomorrow morning"), "" for none."""
     found = _PART_AFTER_DAY.search(text or "")
     return "" if not found else (found.group(1) or "night").lower()
+
+
+#: "Why does bread go stale", "what makes crisps stale": the food, not the notes.
+_GOES_STALE = re.compile(r"\b(?:go(?:es)?|going|get(?:s|ting)?|turns?|makes?|become?s?) (?:\w+ )?stale\b", re.I)
+
+
+def goes_stale(text: str) -> bool:
+    """Whether `text` asks about a thing going stale, not about old notes."""
+    return bool(_GOES_STALE.search(text)) and not re.search(r"\bnotes?\b", text, re.I)

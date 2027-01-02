@@ -48,7 +48,7 @@
     const links = [...libraryLinksSelection.values()];
     if (!links.length) return;
     const value = await promptDialog(
-      `Folder for ${nounCount(links.length, "bookmark")} (e.g. Work/Reading)`,
+      `Folder for ${nounCount(links.length, "bookmark")} (for example Work/Reading)`,
       ""
     );
     //: Cancel and an empty field both resolve "" (see `moveToGroup`), so a bulk
@@ -487,9 +487,6 @@
     return { root, body };
   }
 
-  //: `bookmarkKind` (what a link points at, its tile) lives in selection.js,
-  //: which is loaded at boot: the notebook picker draws it too (INBOX 572).
-
   //: **A note typed right here** (L-general-713): the field is the search field's well, and Enter saves what is in it
   //: as a note through the same door as the quick note, with that note's toast and Undo (`announceSavedNote`), so a
   //: thought needs no trip to the Notes tab. A refusal keeps the words in the field.
@@ -499,9 +496,8 @@
     const mark = document.createElement("i");
     mark.className = "ph ph-note search-field-icon";
     mark.setAttribute("aria-hidden", "true");
-    const field = document.createElement("input");
-    field.type = "text";
-    field.className = "search-field-input";
+    const field = Object.assign(document.createElement("textarea"), { rows: 1, className: "search-field-input sentence" });
+    field.dataset.lines = "";
     field.placeholder = "Type a note and press Enter";
     field.setAttribute("aria-label", "Type a note");
     quick.append(mark, field);
@@ -513,7 +509,7 @@
       try {
         const result = await createNoteSafely({ content });
         close();
-        if (result.queued) toast(voiceLine("done", "Saved on this device. It goes into your notebook as soon as the server answers"));
+        if (result.queued) toast(voiceLine("done", "Saved on this device. It goes into your notebook as soon as Tessellate answers"));
         else announceSavedNote(result.saved);
       } catch (error) {
         field.disabled = false;

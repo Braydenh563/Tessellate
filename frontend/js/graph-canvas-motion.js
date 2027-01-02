@@ -49,6 +49,16 @@
     return past;
   }
 
+  //: **The last look leaves a map that still stands clear alone** (the owner, 2026-12-23: opening "zooms out a little and
+  //: goes back"): 75 notes at 1366x768 opened 0.743, 0.765, then 0.709 when the layout came to rest, two of the three for
+  //: a name a few pixels into the band. Half the band is slack; past it the map is framed again.
+  function gcStands(box, over, insets, { transform: t, dims, fitRoom = 0 }, passes, k) {
+    if (passes || !insets || k >= t.k * 1.04) return false;
+    const slack = fitRoom / 2;
+    return t.applyX(box.minX) - over.left >= insets.left - slack && dims.w - t.applyX(box.maxX) - over.right >= insets.right - slack
+      && t.applyY(box.minY) - over.top >= insets.top - slack && dims.h - t.applyY(box.maxY) - over.bottom >= insets.bottom - slack;
+  }
+
   //: **A fit is balanced on what was drawn** (the owner, 2026-10-10, two
   //: screenshots: "this is my graph's fitted view and it is a bit off",
   //: "thats more fitted"). `fitGraphToView` pads every dot by the same 34
@@ -62,6 +72,19 @@
   //: fixed rather than scaled with the dots.
   //: `passes` more are allowed after this one: a new zoom places a different
   //: set of names, so a second look settles what the first changed.
+  //: How far the middle of the drawing would move on screen, in px, from the view `t` to the view `to`.
+  function gcOffMiddle(to, t, box) {
+    const [midX, midY] = [(box.minX + box.maxX) / 2, (box.minY + box.maxY) / 2];
+    return Math.hypot(to.x - t.x + midX * (to.k - t.k), to.y - t.y + midY * (to.k - t.k));
+  }
+
+  //: Within a pixel and a percent is already balanced: no motion for nothing. After one fit, so is a map a little small
+  //: for its frame, unless it is off its middle by more than a dot's width: a Radial rested 40 px left.
+  function gcNearFrame(to, t, box, settled) {
+    if (Math.abs(to.k / t.k - 1) < 0.01 && Math.abs(to.x - t.x) < 1.5 && Math.abs(to.y - t.y) < 1.5) return true;
+    return Boolean(settled) && to.k >= t.k && to.k < t.k * 1.04 && gcOffMiddle(to, t, box) < 16;
+  }
+
   function gcBalanceFit(s, placed, passes = 0) {
     //: Not gated on `userZoomed`: the Fit button is pressed after a pan, and
     //: a gesture after the fit clears `fitCheck` instead (the zoom handler).
@@ -85,11 +108,10 @@
     s.fitOver = { over, kind: s.layoutKind };
     const insets = gcFitInsets(s);
     const floor = gcFitFloor(s);
-    const { k, x, y } = graphFitClear(graphFitFrame(box, W, H, insets, over, floor), box, W, H, insets, over, shown, (n) => n.r || 6, floor);
+    const { k, x, y } = graphFitClear(graphFitFrame(box, W, H, insets, over, floor), box, W, H, insets, over, shown, (n) => n.r || 6, floor, true);
     if (!graphMinimapFinite(x, y, k)) return;
-    //: Within a pixel and a percent is already balanced: no motion for nothing.
-    if (Math.abs(k / t.k - 1) < 0.01 && Math.abs(x - t.x) < 1.5 && Math.abs(y - t.y) < 1.5) return;
-    if (settled && k >= t.k && k < t.k * 1.04) return;
+    if (gcNearFrame({ x, y, k }, t, box, settled)) return;
+    if (gcOffMiddle({ x, y, k }, t, box) < 16 && gcStands(box, over, insets, s, passes, k)) return;
     const framed = d3.zoomIdentity.translate(x, y).scale(k);
     const still = gcStill();
     //: **A costly map balances in one step** (L-graph-82): each pass and each 220 ms glide frame was a
@@ -117,7 +139,9 @@
   //: nodes). INBOX 802 kept it out because a 178px box reserved a column and
   //: put a fitted map 132px off centre; it folds to one button now and the
   //: fit takes the box that is showing (its fade does not count, so the frame
-  //: never depends on it). The zoom strip stays corner furniture.
+  //: never depends on it).
+  //: **The zoom buttons are one too** (the owner, 2026-12-26: "some graphs clash with the zoom buttons"): they were
+  //: clear only while the key stood beside them, and with it folded the Treemap ran under them to the map's edge.
   const GC_FIT_OVERLAYS = [
     "#graph-card > .graph-overlay > .dock",
     "#graph-card .graph-legend-row",
@@ -125,6 +149,7 @@
     "#graph-trace",
     "#graph-topic",
     "#graph-minimap",
+    "#graph-zoom",
   ];
 
   //: **A menu is not a panel** (the owner, 2026-10-11, and 2026-12-22: "idk if the layout should even
@@ -133,10 +158,21 @@
   //: layout frames the same with them open or shut. Names still keep out from under them. The dock is
   //: counted, but its menu opening inside it does not refit.
   //: While a fit still waits to be balanced on the names (`fitCheck`) they are not kept clear either, or the balance would measure fewer.
-  const GC_FLOATING = ["#graph-options", "#graph-help-panel", ".legend-open > .graph-legend-key"];
+  const GC_FLOATING = ["#graph-options", "#graph-help-panel", "#graph-scene-key", ".legend-open > .graph-legend-key"];
   const GC_FIT_MENUS = "#graph-card > .graph-overlay > .dock, #graph-selection-dock"; // the selected notes' bar stands on the key's line
 
   const GC_FIT_GAP = 4;
+
+  //: **The clear band a fit leaves inside the map's edge** (the owner, 2026-12-26: "the graph goes too close to the
+  //: edges"; 25 px on the left, 35 on the right, one dot under the edge at 2000 wide, while the dock gave the top 60).
+  //: A share of the map's short side, so a phone keeps its room: it holds a dot's glow and its grow under the pointer.
+  //: A side an overlay stands on takes half, for the overlay's own box already parts it from the edge. A layout of
+  //: tiles is a filled shape with its own border and takes half everywhere.
+  const GC_FIT_ROOM = 0.045;
+  function gcFitRoom(s, c) {
+    const room = Math.max(16, Math.min(56, Math.min(c.width, c.height) * GC_FIT_ROOM));
+    return s.layoutKind === "treemap" || s.layoutKind === "tessellation" ? room / 2 : room;
+  }
 
   //: **The overlays a name is kept out from under**, in world units for this
   //: frame (INBOX 1300 C41: at 1.8x on the 57-note seed, 6 names were drawn
@@ -158,9 +194,11 @@
   function gcReadOverlays(s, c) {
     s._overlayAt = performance.now();
     s._overlayRects = [];
-    for (const selector of [...GC_FIT_OVERLAYS, ...GC_FLOATING, "#graph-zoom"]) {
+    for (const selector of [...GC_FIT_OVERLAYS, ...GC_FLOATING]) {
       const b = gcShownRect(selector);
       if (!b || !b.width || !b.height || b.right <= c.left || b.left >= c.right || b.bottom <= c.top || b.top >= c.bottom) continue;
+      //: A minimap faded out over a map seen whole hides no name: the Treemap's widest box had its name pushed in for it.
+      if (selector === "#graph-minimap" && document.querySelector(".graph-minimap-redundant:not(:hover, :focus-within)")) continue;
       s._overlayRects.push({ left: b.left - c.left, right: b.right - c.left, top: b.top - c.top, bottom: b.bottom - c.top, floats: GC_FLOATING.includes(selector) });
     }
   }
@@ -193,9 +231,11 @@
         right: c.right - b.left,
       };
       const cost = (side) => depth[side] / (side === "top" || side === "bottom" ? c.height : c.width);
-      const side = ["top", "bottom", "left", "right"].reduce((best, next) => (cost(next) < cost(best) ? next : best));
+      const side = selector === "#graph-zoom" ? "bottom" : ["top", "bottom", "left", "right"].reduce((best, next) => (cost(next) < cost(best) ? next : best));
       insets[side] = Math.max(insets[side], depth[side] + GC_FIT_GAP);
     }
+    const room = (s.fitRoom = gcFitRoom(s, c)); // kept for the names, which ask on every frame (`gcRowNames`)
+    for (const side of ["top", "right", "bottom", "left"]) insets[side] += insets[side] ? room / 2 : room;
     return insets;
   }
 
@@ -255,6 +295,7 @@
 
   function gcTweenFromPrior(s, nodes, prior, move = true) {
     if (gcStill()) return;
+    if (s.tree?.solid) return;
     const now = performance.now();
     let moved = 0;
     //: **A new note settles into its cell** (INBOX 1744): in the Map and the
@@ -743,10 +784,26 @@
       if (full && !s.lightDrawn) gcNoteDrawCost(s, performance.now() - drawn);
       if (s.minimapQueued) {
         s.minimapQueued = false;
-        graphMinimapFrame();
+        //: The first picture of the map is a full paint of the minimap too (24ms at 4x CPU): a task of its own, not the arrival's.
+        if (graphMinimapProjection) graphMinimapFrame();
+        else setTimeout(graphMinimapFrame);
       }
     });
   }
+
+  //: **A frame the map asks of itself**, from its own draw or from a timer that draw set. Counted, so nothing the map
+  //: does alone can go on past the cap: its settle and rest timers asked as if from outside, which set the count
+  //: back to nothing each time, and a rebuild that kept starting again drew for as long as Graph was open
+  //: (L-general-6359: 28 to 42 draws a second with nobody at the screen).
+  gcRequestDraw.own = (s, cheap = true) => {
+    if ((s.selfFrames = (s.selfFrames || 0) + 1) > gcRequestDraw.selfCap) return;
+    s.drawAsking = true;
+    try {
+      gcRequestDraw(s, cheap);
+    } finally {
+      s.drawAsking = false;
+    }
+  };
 
   //: **The minimap rides the draw's frame.** A pan used to repaint it
   //: synchronously on every pointer event: measured over a forty-move pan,
@@ -789,7 +846,7 @@
       //: the force fit read the arc's dots alone and overshot (1920x1080).
       if (!s.userZoomed && s.tree) frameTree(s.svg, s.zoom, gcTreeFrameNodes(s.tree, s.nodes), s.dims.w, s.dims.h, s.tree.radial, s.tree.arc, !wasReal);
       else if (!s.userZoomed) fitGraphToView(s.svg, s.zoom, s.nodes, s.dims.w, s.dims.h, !wasReal);
-      else s.svg.call(s.zoom.translateBy, (s.dims.w - before.w) / 2 / s.transform.k, (s.dims.h - before.h) / 2 / s.transform.k);
+      else if (!s.tree?.solid) s.svg.call(s.zoom.translateBy, (s.dims.w - before.w) / 2 / s.transform.k, (s.dims.h - before.h) / 2 / s.transform.k);
     }
     gcRequestDraw(s);
   }

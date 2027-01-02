@@ -11,6 +11,8 @@
   const wide = window.matchMedia(`(min-width: ${ASIDE_MIN_WIDTH}px)`);
 
   //: `room` is the widest the page beside it allows (it keeps its reading width).
+  //: The blend's Timeline has its months at the side until the day is asked for there.
+  const usual = (key) => (key === "timeline-aside" && document.documentElement.dataset.design === "blend" ? "off" : "on");
   function asideClamp(width, room, most) {
     return Math.min(Math.max(Math.round(width), ASIDE_W_MIN), Math.max(ASIDE_W_MIN, Math.min(most, room)));
   }
@@ -25,22 +27,22 @@
   // **The width is the grid's `grid-auto-columns`** (the panel is its implicit third track, INBOX 1443); removed, the
   // stylesheet's clamp() is back. The grip is a sibling of the panel on its left edge (not inside it, which scrolls),
   // on a fine pointer at 600px or wider. Arrows move 16px (WCAG 2.5.7), Home or a double click resets.
-  // Answers `{ handle, restore }`: `restore` puts the kept width back once, against the room there is when it is drawn.
+  // Answers `{ restore }`: it puts the kept width back once, against the room there is when it is drawn.
   function resize(panel, { key, page, reading, most = 560, name }) {
-    const grip = { handle: null, restore: null };
+    const grip = { restore: null };
     if (!panel || !window.matchMedia("(pointer: fine) and (min-width: 600px)").matches) return grip;
     const layout = panel.parentElement;
-    const handle = (grip.handle = document.createElement("div"));
+    const handle = document.createElement("div");
     handle.className = "sidebar-resize notes-rail-resize";
     handle.setAttribute("role", "separator");
     handle.setAttribute("aria-orientation", "vertical");
     handle.setAttribute("tabindex", "0");
     handle.setAttribute("aria-label", `Resize ${name}: arrow keys, or drag`);
     handle.title = "Drag to resize; double-click to reset";
-    //: `.sidebar-resize` gives the look; here it sits in column 3 as a grid item, on the panel's left edge.
-    Object.assign(handle.style, { position: "static", gridArea: "1 / 3", justifySelf: "start", translate: "-50% 0" });
-    handle.hidden = true; // shown with the panel
-    panel.after(handle);
+    //: `.sidebar-resize` gives the look; here it sits in column 3 as a grid item, from the page card's edge
+    //: over the gap (`.layout`'s 0.5rem) into the panel's padding, so it never lies on the page's own scrollbar.
+    Object.assign(handle.style, { position: "static", gridArea: "1 / 3", justifySelf: "start", translate: "-0.5rem 0" });
+    panel.after(handle); // right after it: the stylesheet shows it with the panel
     const room = () => Math.floor(panel.getBoundingClientRect().width + (page()?.getBoundingClientRect().width || 0)) - reading - 2;
     //: The one separator recipe: min, max and the width as the panel resizes.
     trackSeparatorValue(handle, panel, ASIDE_W_MIN, most);
@@ -103,22 +105,21 @@
   function pageAside({ host, id, title, card, key, back, said, sync, ...grip }) {
     const parts = frame(id, title, card);
     host.append(parts.el);
-    const { handle, restore } = resize(parts.el, { ...grip, key: `${key}-width`, name: "the side panel" });
+    const { restore } = resize(parts.el, { ...grip, key: `${key}-width`, name: "the side panel" });
     let first = restore;
     const aside = {
       ...parts,
-      wanted: () => wide.matches && prefs.get(key, "on") !== "off",
+      wanted: () => wide.matches && prefs.get(key, usual(key)) !== "off",
       get on() { return !parts.el.hidden; },
       show(on) {
         if (parts.el.hidden === !on) return false;
         parts.el.hidden = !on;
         host.classList.toggle("has-aside", on);
-        if (handle) handle.hidden = !on;
         if (on) first = first?.() ?? null;
         return true;
       },
       //: The way back and the X: the choice is kept, and the page draws itself again.
-      turn(on = prefs.get(key, "on") === "off") {
+      turn(on = prefs.get(key, usual(key)) === "off") {
         try { prefs.set(key, on ? "on" : "off"); } catch { /* this visit only */ }
         const held = parts.el.contains(document.activeElement);
         if (!on && held) back();
@@ -139,7 +140,7 @@
   //: A menu row that says whether the panel is on, the Notes column's own wording; none on a window it cannot show on.
   pageAside.toggle = (row, key, words) => {
     if (!row) return;
-    const on = prefs.get(key, "on") !== "off";
+    const on = prefs.get(key, usual(key)) !== "off";
     row.classList.toggle("hidden", !wide.matches);
     setLabel(row, `${on ? "ph:check-square" : "ph:square"} ${words}`);
     const tick = /^menuitem/.test(row.getAttribute("role") || "");

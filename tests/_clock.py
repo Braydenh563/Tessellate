@@ -36,10 +36,14 @@ SUITE_LOCAL = SUITE_NOW.astimezone().replace(tzinfo=None)
 HOLDERS: tuple[tuple[str, str], ...] = (
     ("tessellate.ai.briefing", "utcnow"),
     ("tessellate.api.chat_by_name", "user_now"),
+    ("tessellate.api.chat_elsewhere", "user_now"),
     ("tessellate.api.chat_extra", "user_now"),
+    ("tessellate.api.chat_general", "user_now"),
     ("tessellate.api.chat_nearest", "user_now"),
+    ("tessellate.api.onebox", "user_now"),
     ("tessellate.api.routes_kept_numbers", "user_now"),
     ("tessellate.api.routes_review", "utcnow"),
+    ("tessellate.api.study_review", "utcnow"),
     ("tessellate.entry.revision_sitting", "utcnow"),
     ("tests.test_adapt_reasons", "utcnow"),
     ("tests.test_agent_tools_827", "utcnow"),
@@ -71,16 +75,18 @@ HOLDERS: tuple[tuple[str, str], ...] = (
     ("tessellate.api.chat_service_parts", "user_now"),
     ("tessellate.api.chat_service_retrieve", "user_now"),
     ("tessellate.api.chat_service_slash", "user_now"),
+    ("tessellate.api.chat_service_told", "user_now"),
     ("tessellate.api.remarks_warm", "user_now"),
     ("tessellate.api.chat_turn", "user_now"),
     ("tessellate.api.routes_board_library", "utcnow"),
+    ("tessellate.entry.board_place", "utcnow"),
     ("tessellate.api.routes_chat_meta", "user_now"),
     ("tessellate.api.routes_code_snippets", "utcnow"),
     ("tessellate.api.routes_conversations", "utcnow"),
-    ("tessellate.api.routes_documents", "user_now"),
     ("tessellate.api.routes_documents", "utcnow"),
     ("tessellate.api.routes_editor", "user_now"),
     ("tessellate.api.routes_entries", "utcnow"),
+    ("tessellate.api.routes_entries_links", "user_now"),
     ("tessellate.api.routes_insights", "user_now"),
     ("tessellate.api.routes_insights", "utcnow"),
     ("tessellate.api.routes_learned", "utcnow"),
@@ -89,6 +95,7 @@ HOLDERS: tuple[tuple[str, str], ...] = (
     ("tessellate.api.routes_recordings", "utcnow"),
     ("tessellate.api.reminder_calendar", "utcnow"),
     ("tessellate.api.routes_reminders", "utcnow"),
+    ("tessellate.entry.reminders", "utcnow"),
     ("tessellate.api.routes_settings", "utcnow"),
     ("tessellate.api.routes_settings_transfer", "utcnow"),
     ("tessellate.api.routes_settings_audit", "utcnow"),
@@ -96,6 +103,8 @@ HOLDERS: tuple[tuple[str, str], ...] = (
     ("tessellate.api.routes_tidy", "user_now"),
     ("tessellate.api.routes_timeline", "utcnow"),
     ("tessellate.api.timeline_repeats", "utcnow"),
+    ("tessellate.api.timeline_when", "utcnow"),
+    ("tessellate.api.routes_vision", "user_now"),
     ("tessellate.api.routes_vision", "utcnow"),
     ("tessellate.api.routes_webclip", "user_now"),
     ("tessellate.core.events", "utcnow"),
@@ -103,14 +112,13 @@ HOLDERS: tuple[tuple[str, str], ...] = (
     ("tessellate.core.recordings", "utcnow"),
     ("tessellate.core.vault", "utcnow"),
     ("tessellate.entry.bin", "utcnow"),
-    ("tessellate.entry.dir_import_parts", "utcnow"),
+    ("tessellate.entry.dir_import", "utcnow"),
     ("tessellate.entry.folder_sync", "utcnow"),
     ("tessellate.entry.kept_bin", "utcnow"),
     ("tessellate.entry.listing", "utcnow"),
     ("tessellate.entry.manager", "utcnow"),
     ("tessellate.entry.manager_purge", "utcnow"),
     ("tessellate.entry.manager_wiki", "utcnow"),
-    ("tessellate.entry.opens", "utcnow"),
     ("tessellate.entry.saved_words", "utcnow"),
     ("tessellate.entry.tidy", "utcnow"),
     ("tessellate.entry.wiki_names", "utcnow"),
@@ -146,6 +154,7 @@ HOLDERS: tuple[tuple[str, str], ...] = (
     ("tests.test_timeline_query_count", "utcnow"),
     ("tests.test_undo_bin", "utcnow"),
     ("tests.test_web_store_1111", "utcnow"),
+    ("tests.test_table_kinds_cards_entities", "utcnow"),
 )
 
 _REAL_USER_NOW = config.user_now
@@ -181,8 +190,10 @@ def pin_clock(monkeypatch, now: datetime | Callable[[], datetime]) -> None:  # n
     # and calls it reads the pinned clock like the app does.
     fakes = {"user_now": user, "utcnow": utc}
     for name, attr in HOLDERS:
-        if (module := sys.modules.get(name)) is not None:
-            monkeypatch.setattr(module, attr, fakes[attr])
+        module = sys.modules.get(name)
+        if module is None or (not hasattr(module, attr) and getattr(module.__spec__, "_initializing", False)):
+            continue  # half imported on another thread: its own import line, still to run, takes the pinned one
+        monkeypatch.setattr(module, attr, fakes[attr])
 
 
 def unpin_late_imports() -> None:

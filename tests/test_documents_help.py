@@ -20,6 +20,7 @@ INDEX = index_html_text()
 
 #: The one phrase the Guide uses for each ⋯ menu row, by id.
 DOCK_MENU_WORDS = {
+    "doc-phone-refs": "References",
     "doc-format-toggle": "formatting toolbar",
     "doc-filed-menu": "Tags, category and space",
     "doc-paste-special": "Paste special",
@@ -31,6 +32,8 @@ DOCK_MENU_WORDS = {
     "doc-extract": "Extract notes",
     "doc-map-headings": "Map the headings",
     "doc-export-md": ".md",
+    "doc-export-txt": ".txt",
+    "doc-export-word": "Word",
     "doc-export-svg": ".svg",
     "doc-export-picture": ".png",
     "doc-copy-picture": "Copy as picture",
@@ -42,6 +45,7 @@ DOCK_MENU_WORDS = {
     "doc-text-size": "text size",
     "doc-line-spacing": "line spacing",
     "doc-toolbar-mode": "toolbar row",
+    "doc-line-numbers-row": "line numbers",
     "doc-code-wrap-row": "wrap",
     "doc-whitespace-row": "whitespace",
     "doc-minimap-row": "minimap",

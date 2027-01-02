@@ -5,9 +5,12 @@ See `repo/__init__.py` for the rules every repository keeps.
 
 from __future__ import annotations
 
-from sqlalchemy import func, select, text
+import sqlite3
+
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from tessellate.core import filecheck
 from tessellate.core.database import Attachment, Entry, MediaUpload
 
 
@@ -27,14 +30,17 @@ def kind_counts(session: Session) -> dict[str, int]:
     Settings, About said "96 notes" for a notebook whose dashboard said 44: the
     other 52 were boards and drafts. The same split the dashboard uses.
     """
-    live = Entry.is_deleted == False  # noqa: E712
-    count = select(func.count(Entry.id))
-    return {
-        "entries": session.scalar(count.where(live)) or 0,
-        "notes": session.scalar(count.where(live, Entry.is_board == False, Entry.is_draft == False)) or 0,  # noqa: E712
-        "drafts": session.scalar(count.where(live, Entry.is_board == False, Entry.is_draft == True)) or 0,  # noqa: E712
-        "boards": session.scalar(count.where(live, Entry.is_board == True)) or 0,  # noqa: E712
+    count = func.count(Entry.id)
+    board, draft = Entry.is_board == True, Entry.is_draft == True  # noqa: E712
+    kinds = {
+        "entries": count,
+        "notes": count.filter(Entry.is_board == False, Entry.is_draft == False),  # noqa: E712
+        "drafts": count.filter(Entry.is_board == False, draft),  # noqa: E712
+        "boards": count.filter(board),
     }
+    #: One read of the table, not one a kind.
+    row = session.execute(select(*(made.label(name) for name, made in kinds.items())).where(Entry.is_deleted == False)).one()  # noqa: E712
+    return {name: int(n) for name, n in row._mapping.items()}
 
 
 def file_counts(session: Session) -> dict[str, int]:
@@ -55,5 +61,9 @@ def note_count(session: Session) -> int:
     )
 
 
-def integrity_rows(session: Session) -> list[str]:
-    return [str(row[0]) for row in session.execute(text("PRAGMA integrity_check")).fetchall()]
+def integrity_faults(session: Session) -> tuple[list[str], list[str]]:
+    """The whole check as (damage to the notebook, faults of a search index), also for a file the check cannot read."""
+    try:
+        return filecheck.check(session.connection().connection.driver_connection, full=True)
+    except sqlite3.DatabaseError:
+        return ["the file could not be read"], []

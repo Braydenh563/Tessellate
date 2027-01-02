@@ -141,6 +141,8 @@ const DOCK_FABS = document.getElementsByClassName("dock-fab");
 function aboveDockFab() {
   if (!matchMedia("(max-width: 599.98px)").matches) return 0;
   for (const fab of DOCK_FABS) {
+    //: A page laid out ahead (page-park.js) has boxes on no screen: its New held this button halfway up the page.
+    if (fab.closest(".tab-page.hidden")) continue;
     const r = fab.getBoundingClientRect();
     if (r.width && r.height) return innerHeight - r.top + spacingPx("--space-3", 8);
   }
@@ -179,57 +181,6 @@ function positionScrollTopForNested(button, tab) {
   if (button.style.bottom !== bottom) button.style.bottom = bottom;
 }
 
-//: **The back-to-top button must never sit on top of a Save button.**
-//: Reported with a screenshot of the capture form: the floating button
-//: landed over the one irreversible action on the screen, so the control you
-//: reached for was not the one you got.
-//:
-//: This is a geometric test rather than a bigger `bottom` offset, and that is
-//: deliberate. The button is `position: fixed` at the bottom-right of the
-//: viewport while a form's footer can be at any scroll position and any
-//: width, so "raise it by 3rem" is a value that happens to work at the width
-//: it was measured at and silently stops working at the next one. Asking, on
-//: every scroll and resize, whether the two boxes actually intersect is the
-//: only version of this that is a guarantee.
-//:
-//: Touching counts as covering: the clearance below is the same step the rest
-//: of the app puts between two adjacent controls, because the point is that
-//: the floating button and the form's Save must never read as one cluster.
-//:
-//: Only *primary* buttons count. A form footer also holds ghost buttons
-//: (Discard, Undo, Extract notes), and hiding the back-to-top control every
-//: time one of those drifted underneath would make it flicker in and out on
-//: pages that have no problem at all.
-//: **Scopes first, then their buttons, and only the scopes on screen.** This
-//: runs on every scroll frame while the button shows, and it used to be one
-//: descendant selector over the whole document: every button in the app was
-//: matched against six scopes, including the hundreds inside the Settings
-//: dialog, which is in the DOM and hidden nearly all the time. Traced over a
-//: 30-step wheel scroll at 1184x760: this callback was 185ms on the Library
-//: and 203ms on Notes, the largest script cost of the scroll. A scope that is
-//: not rendered (`getClientRects()` is empty) is skipped before any of its
-//: buttons are looked at. And the scopes are found by id and by live
-//: class collections, never by a selector: a `querySelectorAll` of the six
-//: scopes alone measured 1.5ms a call over the app's 10,700 elements, where
-//: the collections below are kept up to date by the engine and cost nothing
-//: to walk (15 elements).
-const FORM_PRIMARY_SCOPE_IDS = ["capture", "writing-room", "ask"];
-const FORM_PRIMARY_SCOPE_CLASSES = ["doc-ai-card", "extract-card", "modal-card", "note-edit-foot"].map((name) =>
-  document.getElementsByClassName(name)
-);
-const FORM_PRIMARY_BUTTON = "button:not(.ghost):not(.icon-only):not(.linklike)";
-
-function formPrimaryButtons() {
-  const out = [];
-  const take = (scope) => {
-    //: Seen, not only boxed: closed, the Settings window is `visibility: hidden`, and its 400 buttons kept the arrow away.
-    if (scope?.checkVisibility({ visibilityProperty: true })) out.push(...scope.querySelectorAll(FORM_PRIMARY_BUTTON));
-  };
-  for (const id of FORM_PRIMARY_SCOPE_IDS) take($(id));
-  for (const list of FORM_PRIMARY_SCOPE_CLASSES) for (const scope of list) take(scope);
-  return out;
-}
-
 //: `--space-3` is declared in rem and wrapped in the density multiplier, so
 //: it cannot be read as a pixel count directly. Resolving it through a real
 //: element is what makes the clearance track the density setting instead of
@@ -241,8 +192,8 @@ function formPrimaryButtons() {
 //: all of which are attributes or inline style on <html>, or with a resize.
 const spacingPxCache = new Map();
 onViewportResize({ write: () => spacingPxCache.clear() });
-//: Only the attributes that can move a spacing token: `data-scrolling` is set on <html> by every scroll gesture, and
-//: an unfiltered observer emptied the cache then, so each gesture paid a probe layout (L-general-163).
+//: Only the attributes that can move a spacing token: any other flag set on <html> would empty the cache for a probe
+//: layout (L-general-163).
 new MutationObserver(() => spacingPxCache.clear()).observe(document.documentElement, {
   attributes: true,
   attributeFilter: ["style", "class", "data-density", "data-font", "data-simple", "data-mode", "data-chrome", "data-perf"],
@@ -260,21 +211,6 @@ function measureSpacingPx(name, fallback) {
   const px = probe.getBoundingClientRect().width;
   probe.remove();
   return px > 0 ? px : fallback;
-}
-
-function coversAFormPrimary(button) {
-  const f = button.getBoundingClientRect();
-  if (!f.width || !f.height) return false;
-  const pad = spacingPx("--space-3", 8);
-  for (const el of formPrimaryButtons()) {
-    const s = el.getBoundingClientRect();
-    if (!s.width || !s.height) continue;
-    //: Off-screen footers cannot be covered, and skipping them keeps this to
-    //: a handful of rect reads per scroll event.
-    if (s.bottom < 0 || s.top > innerHeight) continue;
-    if (f.right >= s.left - pad && f.left <= s.right + pad && f.bottom >= s.top - pad && f.top <= s.bottom + pad) return true;
-  }
-  return false;
 }
 
 function initScrollTopButton() {
@@ -300,7 +236,12 @@ function initScrollTopButton() {
   });
   //: A pointer press keeps focus (and so the caret) where it was; the click still fires.
   button.addEventListener("mousedown", (e) => e.preventDefault());
-  document.body.appendChild(button);
+  //: **In a home of its own, not in `body`**: Chat's dock borrows it, and taking a child out of `body` restyled every
+  //: `span` and icon in the app (243 elements in the Chat press, 25 ms at 4x).
+  const home = (initScrollTopButton.home = document.createElement("div"));
+  home.className = "scroll-home";
+  home.append(button);
+  document.body.append(home);
 
   let wasVisible = false;
   let followed = null;
@@ -322,12 +263,15 @@ function initScrollTopButton() {
     //: A document shows it after half a screen: Read has no empty room at its foot as the editor has, so a list of under two
     //: screens could never be scrolled a whole one and the arrow never came (the owner, 2026-12-22).
     const after = tab === "documents" ? target?.clientHeight / 2 : tab === "dashboard" ? 200 : 400;
-    const visible = scrollTop > after && !window.docReadingOn?.(target) && !coversAFormPrimary(button);
+    //: What it must not cover is asked in navigation-late.js: the first time far enough down it comes once that is in.
+    const wanted = scrollTop > after && !window.docReadingOn?.(target);
+    if (wanted && typeof coversAFormPrimary !== "function") return void ensureModule("navLate").then((ok) => ok && scheduleUpdate());
+    const visible = wanted && !coversAFormPrimary(button);
     button.classList.toggle("visible", visible);
-    //: On a phone a document's arrow stands in the page's foot line, over no words (L-documents-3288).
+    //: On a phone a document's arrow stands in the page's foot line, over no words (L-documents-3288). The blended design has no such line.
     const foot = tab === "documents" && innerWidth < 600 && $("doc-statusbar");
-    if (foot && foot.getClientRects().length) button.parentElement === foot || foot.append(button);
-    else if (button.parentElement?.id === "doc-statusbar") document.body.append(button);
+    if (foot && !document.documentElement.dataset.design && foot.getClientRects().length) button.parentElement === foot || foot.append(button);
+    else if (button.parentElement?.id === "doc-statusbar") home.append(button);
     //: INBOX 33: `--scroll-top-clearance` used to be unconditional
     //: `padding-bottom` on every scrolling list, so a short page (an empty
     //: Ask sub-tab, three notes on a fresh space) scrolled a hundred-odd
@@ -382,20 +326,13 @@ function initScrollTopButton() {
   return scheduleUpdate;
 }
 
-const chatTabNode = $("tab-chat");
-if (chatTabNode) {
+//: Chat's dock borrows the button while Chat is up. The page's class changes several times a press; the button moves once.
+if ($("tab-chat"))
   new MutationObserver(() => {
     const btn = document.querySelector(".scroll-top");
-    const dock = document.querySelector(".chat-dock");
-    if (!btn || !dock) return;
-
-    if (!chatTabNode.classList.contains("hidden")) {
-      dock.append(btn);
-    } else {
-      document.body.append(btn);
-    }
-  }).observe(chatTabNode, { attributes: true, attributeFilter: ["class"] });
-}
+    const place = $("tab-chat").classList.contains("hidden") ? initScrollTopButton.home : document.querySelector(".chat-dock");
+    if (btn && place && btn.parentElement !== place) place.append(btn);
+  }).observe($("tab-chat"), { attributeFilter: ["class"] });
 
 // Library used to relocate the button into #tab-library's own DOM subtree
 // the same way Chat does, relying on CSS `position: absolute` there. Moved
@@ -431,11 +368,12 @@ let overlayReturnFocus = null;
 // picked up by the same observer watching <body> for added nodes.
 // `.lightbox` is the same idea under a different class (it's built at runtime
 // rather than living in index.html), so it locks the page too.
-const OVERLAY_SELECTOR = ".modal-overlay, .lightbox";
+const OVERLAY_SELECTOR = ".modal-overlay, .lightbox, .lock-overlay[aria-modal], #sketch-overlay, #improve-overlay";
 
 function syncScrollLock() {
+  window.liftOpenedDialogs?.(); // status-late.js
   const anyOpen = [...document.querySelectorAll(OVERLAY_SELECTOR)].some(
-    (el) => !el.classList.contains("hidden") && el.isConnected
+    (el) => !el.classList.contains("hidden")
   );
   document.documentElement.classList.toggle("modal-open", anyOpen);
 }
@@ -471,6 +409,7 @@ onSurface("graph", () => {
     //: then shadows, so the re-frame asked for here would be lost.
     await ensureModule("graph");
     setGraphPhysicsEnabled(event.target.value);
+    gcTab.fitWhole = false; // Fit pressed on the last shape said nothing of this one (`graphFitWhole`)
     // A different layout is a different shape (a radial ring is nothing like
     // a force-directed cloud): re-frame for it, unlike the filter/slider
     // changes that intentionally leave the camera alone.

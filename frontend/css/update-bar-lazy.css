@@ -13,3 +13,11 @@
   flex: 1 1 0;
   min-width: 0;
 }
+/* The ask's sentence is long: a floor wide enough to read, so on a phone the
+   two answers wrap under it (at 390 it was 34px wide and the bar 321px tall). */
+#update-ask {
+  flex-wrap: wrap;
+}
+#update-ask .update-bar-text {
+  flex-basis: 16rem;
+}

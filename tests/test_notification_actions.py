@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._js_run import run
 from tests._design import design_text
 from tests._js_scope import unwrapped
 
@@ -26,7 +27,7 @@ from tests._app_js import frontend_text
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 #: The bell's panel is notifications.js (lazy) since Brief 101a; its store stays in status.js (the server-down banner is status-banners.js, L624).
-STATUS = "\n".join(unwrapped((JS / name).read_text(encoding="utf-8")) for name in ("status.js", "status-banners.js", "status-embedding.js", "notifications.js"))
+STATUS = "\n".join(unwrapped((JS / name).read_text(encoding="utf-8")) for name in ("status.js", "status-late.js", "status-banners.js", "status-embedding.js", "notifications.js"))
 APP = app_js_text()
 CSS = css_text()
 
@@ -132,7 +133,6 @@ OPENERS = {
     "chat-turn.js": ['go: { open: "conversation", id: fork.id }'],
     #: Save an answer (ask-compose.js) or a chat (quick-note.js, e4b220e) as a document.
     "ask-compose.js": ['go: { open: "doc", id: doc.id }'],
-    #: L-chat-1654 moved the fork toast from wiring.js into chat-forks.js; the opener is unchanged.
     "chat-forks.js": ['go: { open: "conversation", id: fork.id }'],
     "palette.js": ['go: { open: "conversation", id: conversation.id }'],
     "library-skills-docs.js": ['go: { open: "doc", id: made[0].id }'],
@@ -140,7 +140,6 @@ OPENERS = {
     "lightbox-read.js": ['go: { tab: "library" }'],
     "attach-to.js": ['go: { open: "board", id }', 'go: { open: "doc", id: Number(id) }'],
     "capture-save.js": ['go: { open: "entry", id: entry.id }', 'go: { open: "entry", id: status.similar.id }'],
-    #: With the reminder from a chat answer, moved here from chat.js (boot budget).
     "quick-note.js": ['go: { open: "entry", id: saved.id }', 'go: { open: "entry", id: note.id }', 'go: { open: "capture" }'],
     "chat-keep.js": ['go: { open: "reminder", id: reminder.id }', 'go: { open: "doc", id: doc.id }'],
     #: Moved to the lazy selection-popup.js (boot bytes, 21977ca8); intent unchanged.
@@ -196,7 +195,7 @@ def test_the_controls_are_the_rows_centred_right_column_and_always_drawn():
 
 
 # The corner's toast stack: identical notices merge with a count, three show and the rest fold into the bell (owner 2026-10-11).
-_STACK_JS = (ROOT / "frontend/js/status.js").read_text(encoding="utf-8")
+_STACK_JS = "".join((ROOT / "frontend/js" / name).read_text(encoding="utf-8") for name in ("status.js", "status-late.js"))
 _STACK_CSS = (ROOT / "frontend/css/01-forms-settings.css").read_text(encoding="utf-8")
 _STACK_DESIGN = design_text()
 
@@ -219,7 +218,7 @@ def test_an_undo_merges_only_with_the_same_undo():
     action = _stack_fn("toastAction")
     assert "if (toastMerge(box, key, onAction)) return;" in action
     # The progress toast never merges: its key is null.
-    assert "toastMark(note, null," in _stack_fn("toastProgress")
+    assert "toastMark(note, null," in _body(STATUS, "function toastProgress(")
 
 
 def test_a_double_fired_gesture_is_one_notice_but_a_later_repeat_counts():
@@ -264,12 +263,28 @@ def test_the_recipe_says_so():
 
 def test_a_toast_holds_while_pointed_at_or_focused():
     """Audit 1028 S19 (WCAG 2.2.1): toasts left on a fixed timer, even under
-    the pointer or with focus on their button. Measured in the browser by a
-    one-off sweep (its numbers are in the CHANGELOG line)."""
+    the pointer or with focus on their button. And the other way (2026-12-27):
+    one that only rose under a still pointer, or under the spot a finger had
+    tapped (:hover stays there), was held for minutes."""
     status = frontend_text("status.js")
     start = status.index("function toastHold(")
-    body = status[start: status.index("\n}\n", start)]
-    assert "clearTimeout(note.toastTimer)" in body
-    assert 'note.matches(":hover, :focus-within")' in body and "note.toastLife" in body
-    assert '[["pointerover", true], ["pointerout", false], ["focusin", true], ["focusout", false]]' in status
-    assert "document.addEventListener(kind, (event) => toastHold(event, on))" in status
+    source = status[start : status.index("\n}\n", status.index('["focusout", false]', start)) + 3]
+    stands = """
+    const heard = {}; const document = { addEventListener: (kind, fn) => (heard[kind] = fn) };
+    let armed = 0; const setTimeout = () => ++armed; let cleared = 0; const clearTimeout = () => cleared++;
+    const dismissToast = () => {}; const TOAST_LIFE_MS = 8000;
+    let under = []; const note = { toastTimer: 9, classList: { contains: () => false }, contains: () => false,
+      matches: (s) => s.split(", ").some((part) => under.includes(part)) };
+    const at = (kind, pointerType) => heard[kind]?.({ target: { closest: () => note }, pointerType });
+    """
+    said = run(source, stands, """
+    const out = {};
+    under = [":hover"]; at("pointerover", "mouse"); out.rose = cleared;
+    at("pointermove", "mouse"); out.moved = cleared;
+    armed = 0; at("pointerout", "mouse"); out.stillOver = armed;
+    under = []; at("pointerout", "mouse"); out.left = armed;
+    under = [":hover"]; armed = 0; at("pointerdown", "touch"); at("pointerout", "touch"); out.lifted = armed;
+    under = [":focus-within"]; armed = 0; at("focusout"); out.focused = armed;
+    return out;
+    """)
+    assert said == {"rose": 0, "moved": 1, "stillOver": 0, "left": 1, "lifted": 1, "focused": 0}

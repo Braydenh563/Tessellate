@@ -160,6 +160,15 @@ def _seed(salt: str | None, turn: int, retry: int) -> str:
     return f"{salt}:{first_turn}" if (salt or turn) else ""
 
 
+def _closed(asked: str, result: dict, notes: list[dict], rec) -> dict:  # noqa: ANN001
+    """The last word on an answer. "who with" or "when is she coming" of a note in hand that shares
+    no word with it is answered by the note's own words; anything else out of domain (step 11) gets
+    the plain no-answer, the closest note and what the app can do."""
+    if composer_ood.of_the_note_in_hand(asked, result, notes):
+        return composer_ood.its_words(result, notes, month_first=rec._reads_month_first(None))
+    return composer_judge.lead(asked, composer_ood.framed(asked, result, notes), notes)
+
+
 def compose(
     question: str,
     notes: list[dict],
@@ -210,12 +219,12 @@ def compose(
         if helped:
             return helped
         voice = composer_tables.DEFAULT_VOICE
-    if help_surface.asks_about_a_part(question, notes) and (helped := _help_result(question, salt=salt, turn=turn, dialogue=dialogue, previous=previous)):
+    if _about_the_app(question, notes) and (helped := _help_result(question, salt=salt, turn=turn, dialogue=dialogue, previous=previous)):
         return helped
     #: A message of several sentences is answered on its asking ones; an entry with nothing asked is met in kind (`composer_long`).
     reading = composer_long.read(question)
     if reading.statement:
-        return _statement(question, voice=voice, seed=f"{salt}:{turn}", dialogue=dialogue)
+        return statement(question, voice=voice, seed=f"{salt}:{turn}", dialogue=dialogue)
     question = composer_topic_switch.strip(reading.question)
     #: In a conversation (decisions 34, 35): turn and salt choose the wording; a terse turn is read against the ones before.
     names = composer_names.names_of(notes)
@@ -255,18 +264,17 @@ def compose(
         helped = _help_result(asked, salt=salt, turn=turn, dialogue=None, previous=previous)
         if helped:
             result = helped
-    #: Out of domain (step 11): the plain no-answer, the closest note, what the app can do.
-    result = composer_judge.lead(asked, composer_ood.framed(asked, result, notes), notes)
+    result = _closed(asked, result, notes, rec)
     if dialogue is not None:
         dialogue.record(asked, result)
     return result
 
 
-def _statement(said: str, *, voice: str, seed: str, dialogue: Dialogue | None) -> dict:
+def statement(said: str, *, voice: str, seed: str, dialogue: Dialogue | None = None) -> dict:
     """An entry, not a question ("Had a long day at work today. ..."): a line
     in kind and the offer to keep it as a note, never a search that missed."""
-    parts, offer = composer_long.statement_parts(said, voice=composer_tables.voice_of(voice), seed=seed)
-    result = {**_result(parts, "statement"), "answered": True, "offer": offer}
+    parts = composer_long.statement_parts(said, voice=composer_tables.voice_of(voice), seed=seed)
+    result = {**_result(parts, "statement"), "answered": True, "offer": {"kind": "note", "label": "Save as a note", "text": said}}
     if dialogue is not None:
         dialogue.record(said, result)
     return result
@@ -276,6 +284,12 @@ def _names_app(question: str) -> bool:
     from tessellate.ai import help_chat
 
     return help_chat.names_app(question)
+
+
+def _about_the_app(question: str, notes: list[dict]) -> bool:
+    from tessellate.ai import help_chat
+
+    return help_surface.asks_about_a_part(question, notes) or help_chat.names_how_it_works(question, notes)
 
 
 def _help_result(question: str, *, salt: str, turn: int | None, dialogue: Dialogue | None, previous: str) -> dict | None:
@@ -794,7 +808,7 @@ def brief(
     spans = {(row["note_id"], row["start"]) for row in composed.get("grounding") or []}
     for view in candidates:
         _add_spanned(by_note, view, spans)
-        _add_matching(by_note, view, terms)
+        _add_matching(by_note, view, [*terms, *composer_brief.when_words(question)])
     out, marks, shortened, before, after = cite_marks.pack(notes, views, by_note, BRIEF_WHOLE)
     return {
         "notes": out,

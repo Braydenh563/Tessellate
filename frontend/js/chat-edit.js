@@ -89,7 +89,7 @@ function editAndResend(bubble, text) {
     //: A message sent while this was open is being answered: the cut would take it out from under its own save.
     if (chatQueue.busy()) return toast("Wait for the current answer to finish.");
     //: Over the limit is refused before the cut (W1 A4).
-    if (edited.length > 2e4) return chatTooLong(edited, false);
+    if (edited.length > prefs.limits.question_max) return chatTooLong(edited, false);
 
     const bubbles = [...$("chat-messages").querySelectorAll(".msg")];
     //: The turn rides on the bubble (addBubble), not on its place in the DOM: an offer
@@ -111,7 +111,7 @@ function editAndResend(bubble, text) {
         }
         const result = await apiJson(`/conversations/${chatConv.id}/truncate`, {
           method: "POST",
-          body: JSON.stringify({ from_turn: turnIndex }),
+          body: JSON.stringify({ from_turn: turnIndex, question: chatConv.turns[turnIndex]?.question }),
         });
         cut = result;
         if (result.conversation_deleted) chatConv.id = null;
@@ -130,7 +130,9 @@ function editAndResend(bubble, text) {
     const [words, carried] = questionForBubble.again(questionForBubble.carried(bubble), bubble.dataset.sent, edited);
     await sendChatMessage(words, { priorVersions, again: true, ...carried });
     //: Once the new answer is in, so the step knows the chat it landed in.
-    if (cut) chatWriteRecord("chatEditUndo", wasId, turnIndex, cut, chatConv.id);
+    if (cut) chatWriteRecord("chatEditUndo", wasId, cut.from_turn ?? turnIndex, cut, chatConv.id);
+    //: Another window had changed the chat: the edit found its question where it now stands, and the rest is read again.
+    if (cut?.from_turn != null && cut.from_turn !== turnIndex) openConversation(chatConv.id);
   });
 
   body.classList.add("hidden");
@@ -165,7 +167,7 @@ function showCopyFallback(text) {
   const note = document.createElement("p");
   note.className = "muted";
   note.textContent =
-    "This browser wouldn't let the app write to the clipboard, it's already " +
+    "This browser wouldn't let the app write to the clipboard. The text is already " +
     "selected below, so press Ctrl+C (⌘C on a Mac).";
 
   const box = document.createElement("textarea");
@@ -213,7 +215,7 @@ async function regenerateFrom(bubble, opts = {}) {
     try {
       await apiJson(`/conversations/${chatConv.id}/truncate`, {
         method: "POST",
-        body: JSON.stringify({ from_turn: turnIndex + (unsaved ? 0 : 1) }),
+        body: JSON.stringify({ from_turn: turnIndex + (unsaved ? 0 : 1), ...(unsaved ? {} : { turn: turnIndex, question: chatConv.turns[turnIndex]?.question }) }),
       });
       chatConv.turns = chatConv.turns.slice(0, turnIndex + (unsaved ? 0 : 1));
     } catch (error) {
@@ -248,7 +250,7 @@ async function confirmRerun(answerBubble) {
   });
 }
 
-//: **A message over the 20,000 character limit** (`ChatRequest.question`). It
+//: **A message over the character limit** (`ChatRequest.question`). It
 //: used to go out, come back as a 422 the screen blamed on the model, and clear
 //: the box. Now it stays in the box, the sentence names the limit, and the
 //: one way forward that needs no cutting is offered: the text saved as a note
@@ -256,7 +258,7 @@ async function confirmRerun(answerBubble) {
 function chatTooLong(text, fromBox) {
   const box = $("chat-input");
   toastAction(
-    `That message is ${text.length.toLocaleString()} characters and the limit is 20,000.`,
+    `That message is ${text.length.toLocaleString()} characters and the limit is ${prefs.limits.question_max.toLocaleString()}.`,
     "Save as a note and ask about it",
     async () => {
       try {

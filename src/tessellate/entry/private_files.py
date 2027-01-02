@@ -43,13 +43,14 @@ its own WAL connection, which never waits for the writer), so there is no invers
 
 from __future__ import annotations
 
+import importlib
 import logging
 import re
 import threading
 from pathlib import Path
 from types import SimpleNamespace
 
-from sqlalchemy import event, inspect as sa_inspect, select, text
+from sqlalchemy import inspect as sa_inspect, select, text
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
@@ -58,6 +59,7 @@ from tessellate.core.database import (
     Attachment, Contact, Entry, MediaUpload, Space, WhiteboardObject, impersonate_workspace, seal_row, unseal_row,
 )
 from tessellate.core.database_base import note_private
+from tessellate.core.session_events import on_session
 from tessellate.entry.manager_text import MEDIA_NAME_RE, readable_content
 
 logger = logging.getLogger(__name__)
@@ -215,13 +217,18 @@ def owe_scrub(session: Session) -> None:
     backup_tidy.owe_scrub(session.connection())
 
 
+def scrub_after_commit(session: Session) -> None:
+    """Words that were plain are being sealed: no copy of them stays in the file once this commits."""
+    owe_scrub(session)
+    session.info[_SCRUB] = True
+
+
 def _embed(session: Session, names: set[str]) -> None:
     if not names:
         return
     for row in _uploads(session, names):
         if not row.in_private_note:
-            owe_scrub(session)
-            session.info[_SCRUB] = True  # its words were plain until now: the log still holds them
+            scrub_after_commit(session)  # its words were plain until now: the log still holds them
         row.in_private_note = True
         seal_row(row, every_column=True)
         _queue(session, row)
@@ -360,12 +367,11 @@ def scrub_private_leftovers(session: Session) -> None:
     database, every backup and the export zip. This merges both FTS tables
     (`optimize`); every connection has `secure_delete` on
     (`database_manager`), so the freed pages are zeroed. Then it truncates the WAL, whose old frames still hold the plaintext pages.
-    The checkpoint is best effort: a reader holding a snapshot can stop it
-    from finishing, and the next one takes it the rest of the way.
+    A reader holding a snapshot can stop that: it is then tried until it is done, at the latest at the quit or the next start (`log_emptier`), and nobody's save waits for it.
     Most SQLite versions still leave a row's old copy on a page it moved off: a job then rewrites the
     file (`backup_tidy.clear_copies`), so the person who pressed Private does not wait for it.
     """
-    from tessellate.core import backup_tidy, jobs
+    from tessellate.core import backup_tidy, jobs, log_emptier
     from tessellate.core.backup import optimize_fts
 
     try:
@@ -378,18 +384,12 @@ def scrub_private_leftovers(session: Session) -> None:
         session.rollback()
         logger.warning("could not clear a private note's old words now; the next start does", exc_info=True)
         return
-    raw = session.get_bind().raw_connection()
-    try:
-        raw.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-    except Exception:  # noqa: BLE001  # best effort, see the docstring
-        logging.getLogger("tessellate.entries").warning("could not checkpoint after making a note private", exc_info=True)
-    finally:
-        raw.close()
+    log_emptier.soon(session.get_bind())
     if backup_tidy.copies_owed(session.get_bind()):
         jobs.enqueue("clear-copies", backup_tidy.clear_copies, session.get_bind(), dedupe_key="clear-copies")
 
 
-@event.listens_for(Session, "after_commit")
+@on_session("after_commit")
 def _settle_after_commit(session: Session) -> None:
     ids = session.info.pop(_PENDING, None)
     if ids:
@@ -431,7 +431,7 @@ def _uploads_by_id(session: Session, ids: set[int]) -> list[MediaUpload]:
         return list(session.scalars(select(MediaUpload).where(MediaUpload.id.in_(ids))))
 
 
-@event.listens_for(Session, "after_soft_rollback")
+@on_session("after_soft_rollback")
 def _forget_after_rollback(session: Session, previous_transaction) -> None:  # noqa: ANN001
     if not previous_transaction.nested:
         session.info.pop(_PENDING, None)
@@ -474,7 +474,7 @@ def _settings_write(session: Session, board: Entry) -> None:
             queue_release(session, shown)
 
 
-@event.listens_for(Session, "before_flush")
+@on_session("before_flush")
 def _board_writes(session: Session, flush_context, instances) -> None:  # noqa: ANN001
     """A picture put on, changed on or taken off a board (L-general-789): on a
     private board it is sealed as it lands; the one it no longer shows may be
@@ -487,7 +487,7 @@ def _board_writes(session: Session, flush_context, instances) -> None:  # noqa: 
             _settings_write(session, obj)
 
 
-@event.listens_for(Session, "before_commit")
+@on_session("before_commit")
 def _release_board_pictures(session: Session) -> None:
     if session.new or session.dirty or session.deleted:
         session.flush()  # the commit's own flush comes after this event: `_board_writes` runs in it
@@ -638,6 +638,8 @@ def seal_legacy() -> int:
         sealed = 0
         with impersonate_workspace(session, ""):
             sealed += flag_embedded(session) + _release_unreferenced(session) + mark_sealed_contacts(session)
+            sealed += importlib.import_module("tessellate.entry.private_sets").seal_legacy(session)
+            sealed += importlib.import_module("tessellate.entry.private_answers").sweep(session)
             for attachment_id in ids:
                 row = session.get(Attachment, attachment_id)
                 if row is None or not note_private(session, row.entry_id):

@@ -24,7 +24,7 @@ import pytest
 
 from tests import _js_scope
 
-from tests._app_js import app_js_text, frontend_text
+from tests._app_js import app_js_text, frontend_text, lazy_modules_source
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -49,13 +49,14 @@ def _harness() -> str:
         _grab(r"^const INLINE_MD =\n?[^\n]*;\n", "INLINE_MD"),
         _grab(r"^const STAGED_URL_PREFIX = [^\n]*;\n", "STAGED_URL_PREFIX"),
         _grab(r"^function isRenderableUrl\(url\) \{.*?^\}\n", "isRenderableUrl"),
-        _grab(r"^const FIRST_MD_IMAGE = [^\n]*;\n", "FIRST_MD_IMAGE"),
+        _grab(r"^firstNoteImage\.mark = [^\n]*;\n", "firstNoteImage.mark"),
         _grab(r"^function firstNoteImage\(content\) \{.*?^\}\n", "firstNoteImage"),
         #: `notePreviewText` now strips footnote marks (`footnoteMarks`, L-general-485) and `noteRowImage` skips a web picture (`isRemoteImage`); both are the app's own, pulled in like the rest.
         _grab(r"^function footnoteMarks\(text, tasks = false\) \{.*?^\}\n", "footnoteMarks"),
         _grab(r"^function isRemoteImage\(url\) \{.*?^\}\n", "isRemoteImage"),
         _grab(r"^function noteRowImage\(entry\) \{.*?^\}\n", "noteRowImage"),
         _grab(r"^function stripFrontmatter\(text\) \{.*?^\}\n", "stripFrontmatter"),
+        _grab(r"^function stripBlockIds\(text\) \{.*?^\}\n", "stripBlockIds"),
         _grab(r"^function previewBlocks\(text\) \{.*?^\}\n", "previewBlocks"),
         _grab(r"^const wikiLinks = \{.*?^\};\n", "wikiLinks"),
         _grab(r"^function notePreviewText\(content\) \{.*?^\}\n", "notePreviewText"),
@@ -140,8 +141,7 @@ def test_the_list_is_capped_and_says_how_much_is_left():
 
 
 def test_the_rows_are_a_lazy_bundle_with_its_own_stylesheet():
-    app = (JS / "app.js").read_text(encoding="utf-8")
-    assert 'navHistory: ["/css/nav-history-lazy.css", "/js/nav-history.js"]' in app
+    assert 'navHistory: ["/css/nav-history-lazy.css", "/js/nav-history.js"]' in lazy_modules_source()
     nav = frontend_text("navigation.js")
     assert "function renderNavHistoryMenu" not in nav, "the rows moved out of the boot script"
     opener = re.search(r"async function openNavHistoryMenu\(anchorEl\) \{(.*?)\n\}", nav, re.S)

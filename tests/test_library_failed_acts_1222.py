@@ -39,12 +39,12 @@ const GO_TO_BIN = { promise: () => "" }, pushUndo = () => {}, nounCount = (n, w)
 const loadLibrary = async () => {}, loadEntries = async () => {}, refreshEntries = async () => {}, loadConversationList = async () => {};
 """
         + _function(source, "function binRoutes(item) {")
-        + _function(source, "async function bringBack(items) {")
+        + _function(source, "async function bringBack(items, more) {")
         + _function(source, "function libraryActions(item) {")
         + "libraryActions.door = (item) => ({ get: `/files/${item.id}`, del: `/files/${item.id}`, restore: \"/files/restore\" });\n"
         + """
 (async () => {
-  const acts = [[{ kind: "note" }, "Archive"], [{ kind: "archived", subtype: "note" }, "Restore"], [{ kind: "shelved", subtype: "note" }, "Unarchive"], [{ kind: "file" }, "Delete"]];
+  const acts = [[{ kind: "note" }, "Archive"], [{ kind: "archived", subtype: "note" }, "Restore"], [{ kind: "shelved", subtype: "note" }, "Unarchive"], [{ kind: "file" }, "Move to bin"]];
   const out = [];
   for (fail of [true, false]) for (const [item, word] of acts) {
     said.length = 0;

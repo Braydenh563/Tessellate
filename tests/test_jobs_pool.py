@@ -25,7 +25,6 @@ from tests._wait import Patience
 def joins_offered(monkeypatch):
     """Every `Thread.join` timeout asked for while the fixture is live (L-general-70):
     a shutdown's budget is the waits it allows itself, not a loaded runner's clock."""
-    import threading
 
     offered: list = []
     real = threading.Thread.join
@@ -296,3 +295,42 @@ def test_a_hold_waits_for_the_running_job_and_starts_no_other() -> None:
     finally:
         release.set()
         pool.shutdown(deadline=2.0)
+
+
+def test_a_hold_asks_a_warm_up_to_stop_instead_of_waiting_for_it(monkeypatch) -> None:
+    """A warm-up rests while a request is being answered, and a restore is a request: each waited for the other, and
+    the restore said "A background job is still running" after its whole wait."""
+    from tessellate.core import afterunlock
+
+    monkeypatch.setattr(afterunlock, "stirring", lambda: True)
+    monkeypatch.setattr(afterunlock.Turns, "LONGEST", 0.05)
+    pool = jobs.Pool({"batch": 1}, kind_lanes={"warm": "batch"})
+    ended: list[str] = []
+
+    def warm() -> None:
+        turns = afterunlock.Turns()
+        for _ in range(400):
+            time.sleep(0.006)
+            turns.rest()
+        ended.append("the whole of it")
+
+    try:
+        pool.enqueue("warm", warm)
+        patience = Patience(5)
+        while pool.running_count() == 0 and patience.left():
+            time.sleep(0.01)
+        with pool.held(deadline=5) as idle:
+            assert idle is True and ended == []
+    finally:
+        pool.shutdown(deadline=2.0)
+
+
+def test_start_up_work_does_not_stand_aside_for_the_restore_that_waits_for_it(monkeypatch) -> None:
+    """The start-up housekeeping took a calm moment before each step, and a waiting restore is a request being answered."""
+    from tessellate.core import afterunlock
+
+    monkeypatch.setattr(afterunlock, "_busy", lambda: 1)
+    assert afterunlock.stirring() is True
+    with jobs.pool().held(deadline=0.1):
+        assert afterunlock.stirring() is False
+    assert afterunlock.stirring() is True

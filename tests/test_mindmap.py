@@ -25,7 +25,7 @@ from pathlib import Path
 
 import pytest
 
-from tessellate.api.routes_whiteboard import MAP_BRANCH_PALETTE
+from tessellate.api.routes_whiteboard import MAP_BRANCH_PALETTES
 from tessellate.core.database import Entry, WhiteboardObject
 
 
@@ -309,7 +309,8 @@ def test_a_node_cannot_be_moved_under_its_own_descendant(client):
         json={"parent_id": grandchild["id"]},
     )
     assert refused.status_code == 422, refused.text
-    assert "descendant" in refused.json()["detail"].lower()
+    tree = client.get(f"/whiteboard/boards/{board['id']}/tree").json()
+    assert [n["id"] for n in tree["roots"]] == [root["id"]]
 
     # And the obvious degenerate case of the same thing.
     itself = client.put(
@@ -410,7 +411,7 @@ def test_a_maps_thumbnail_carries_its_edges(client):
     assert all(0.0 <= edge[axis] <= 1.0 for axis in ("x1", "y1", "x2", "y2"))
     # The edge carries the branch it belongs to, so the thumbnail is the same
     # picture as the canvas rather than a grey diagram of one.
-    assert edge["color"] in MAP_BRANCH_PALETTE
+    assert edge["color"] in MAP_BRANCH_PALETTES["calm"]
 
 
 def test_an_ordinary_board_has_no_edges_to_draw(client):
@@ -617,18 +618,18 @@ def test_a_101_topic_map_made_here_round_trips_losslessly(client, fmt):
 
 
 @pytest.mark.parametrize("fmt", ["freemind", "opml", "markdown"])
-def test_an_imported_map_opens_in_the_tree_right_layout(client, fmt):
+def test_an_imported_map_opens_in_the_map_default_layout(client, fmt):
     """Audit FEAT-05: an import landed in the Free layout, so the first Tab
     piled new topics on top of old ones (240 overlapping pairs over 101
-    topics, measured). A map made here starts in tree-right, and so does
-    one brought in."""
+    topics, measured). A map made from text starts laid out, never Free: in
+    both directions since L-mindmap-6654, which the client draws at first open."""
     board = _big_map(client, name="Laid out")
     exported = client.get(f"/whiteboard/boards/{board['id']}/export?format={fmt}").text
     back = client.post("/whiteboard/boards/import", json={"format": fmt, "content": exported})
     assert back.status_code == 201, back.text
-    assert back.json()["layout"] == "tree-right"
+    assert back.json()["layout"] == "tree-both"
     listed = {b["id"]: b for b in client.get("/whiteboard/boards").json()}
-    assert listed[back.json()["id"]]["layout"] == "tree-right"
+    assert listed[back.json()["id"]]["layout"] == "tree-both"
 
 
 def test_freemind_round_trips_through_the_export(client):
@@ -671,7 +672,7 @@ def test_a_multi_root_map_exports_under_one_freemind_root(client):
 
 
 def test_a_freemind_import_with_a_doctype_is_refused(client):
-    """The second XML door. It shares `_parse_xml_document` with OPML for
+    """The second XML door. It shares `parse_xml_document` with OPML for
     exactly this reason: a security check copied per format is a check that
     is one day only in one of them."""
     bomb = (

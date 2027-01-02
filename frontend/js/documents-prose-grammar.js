@@ -48,7 +48,7 @@ const DOC_GRAMMAR_FILES = [
 
 async function docGrammarWhy() {
   const found = [];
-  if (typeof WebAssembly !== "object") found.push("this browser has no WebAssembly");
+  if (typeof WebAssembly !== "object") found.push("this browser is too old to run it, so update it");
   for (const file of DOC_GRAMMAR_FILES) {
     try {
       //: `api()` throws on a refusal and carries its status, so a 404 here reads as one.
@@ -680,7 +680,8 @@ function noteGrammarMenu(view, plugin, finding, x, y) {
       host.refresh();
     },
   });
-  openMenuAtPoint(items, finding.message, x, y);
+  //: The box the menu is over: focus goes back to it, and Ctrl+F still finds there (L-documents-9300).
+  openMenuAtPoint(items, finding.message, x, y, view.contentDOM || host.el);
 }
 //: The highlight, and the queue kept in step with typing while it reads: the
 //: sentences still to come are moved through each edit, so reading carries

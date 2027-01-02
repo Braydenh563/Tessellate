@@ -32,11 +32,9 @@ const { boot } = require('./lib.js');
     await route.fulfill({ response, body: JSON.stringify(body) });
   });
 
-  await page.evaluate(() => {
-    if (typeof openSettingsModal === 'function') openSettingsModal();
-    else document.getElementById('settings-btn')?.click();
-  });
-  await page.waitForTimeout(600);
+  await page.evaluate(() => openSettingsModal());
+  //: The first open fetches the window's files: a press on its list before it shows is one nobody can make.
+  await page.waitForSelector('#settings-modal:not(.hidden)', { timeout: 15000 });
   await page.evaluate(() => {
     document.querySelector('#settings-nav button[data-section="data"]')?.click();
   });
@@ -147,6 +145,8 @@ const { boot } = require('./lib.js');
   if (!said.includes('Your notebook is in')) fail('the save error lost the hint, which is the actionable half');
 
   console.log(failures ? `FAIL: ${failures} findings` : 'PASS: 0 findings');
+  //: The page may ask for its storage again as it goes: an answer still on its way would throw after the last check.
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
   await browser.close();
   process.exit(failures ? 1 : 0);
 })();

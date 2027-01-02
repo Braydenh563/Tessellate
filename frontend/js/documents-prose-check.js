@@ -46,37 +46,26 @@
   //: words are refused outright because almost every three-letter string is one
   //: edit from several real words.
   const DOC_CONFIDENT_MIN = 4;
-  function docSpellConfident(word) {
-    if (!docWordlist) return null;
+  //: The real words one swap, or one dropped letter, from this one.
+  function docSpellNear(word, edit) {
     const lower = docSpellRoot(word);
-    if (lower.length < DOC_CONFIDENT_MIN) return null;
-    const swaps = [];
-    const drops = [];
-    for (const [candidate, rank] of docEditsOnce(lower)) {
-      if (rank > DOC_EDIT_DROP) continue;
-      if (!docWordlist.has(candidate)) continue;
-      (rank === DOC_EDIT_SWAP ? swaps : drops).push(candidate);
-    }
+    if (!docWordlist || lower.length < DOC_CONFIDENT_MIN) return [];
+    return [...docEditsOnce(lower, false)].filter(([near, rank]) => rank === edit && docWordlist.has(near)).map(([near]) => near);
+  }
+  function docSpellConfident(word) {
     //: A swap outranks a dropped letter rather than competing with it. "tets"
     //: has one of each ("test" and "tet", the Vietnamese new year), and
     //: treating those as a tie left the app with no opinion about the most
     //: ordinary typo there is.
-    if (swaps.length === 1) return swaps[0];
-    if (!swaps.length && drops.length === 1) return drops[0];
-    return null;
+    const swaps = docSpellNear(word, DOC_EDIT_SWAP);
+    const sure = swaps.length ? swaps : docSpellNear(word, DOC_EDIT_DROP);
+    return sure.length === 1 ? sure[0] : null;
   }
   //: Is this word one swap of two letters from exactly one real word? The test a
   //: capitalised word in mid-sentence has to pass to be called a typo and not a
   //: name (`docSpellNameKind`).
   function docSpellTransposed(word) {
-    if (!docWordlist) return false;
-    const lower = docSpellRoot(word);
-    if (lower.length < DOC_CONFIDENT_MIN) return false;
-    let swaps = 0;
-    for (const [candidate, rank] of docEditsOnce(lower)) {
-      if (rank === DOC_EDIT_SWAP && docWordlist.has(candidate)) swaps += 1;
-    }
-    return swaps === 1;
+    return docSpellNear(word, DOC_EDIT_SWAP).length === 1;
   }
   function docSpellLookup(word) {
     const key = docSpellRoot(word);
@@ -147,6 +136,11 @@
     //: masked, the unit is; a unit with no number before it is prose.
     /(?<=\d)[ \u00a0]?(?:min|mins|h|hr|hrs|sec|secs|s|ms|ns|kg|g|mg|km|m|cm|mm|ml|l|kb|mb|gb|tb|khz|mhz|ghz|hz|kw|w|v|mv|ma|px|pt|dpi|fps|rpm|mph|lb|lbs|oz|ft|kcal|cal|kj|mol|db|x|am|pm|st|nd|rd|th)\b/gi,
     /(?<=\d)[ \u00a0]?(?:%|°[CFKcfk]?|℃|℉)/g,
+    //: **A source is a record, not prose** (a tester's citation became `[@stick gold-2005]` at one press of the tick): its line
+    //: at the foot, a citation's key and place, and the name a caption or a line is pointed at by.
+    /^\[@[^\]\s]{1,40}\]:.*$/gm,
+    /\[-?@[^\]\n]{1,300}\]/g,
+    /(?<=[ \t])\^[A-Za-z0-9][A-Za-z0-9-]{0,31}(?=[ \t]*$)/gm,
   ];
   //: **The words of a link** are the writer's label for an address, a name or a
   //: phrase pasted from somewhere ("something" in the owner's capture, K11), not
@@ -789,8 +783,8 @@
         : win
           ? "No suggestions in view"
           : "No suggestions";
-    //: A phone shows the short form (L-documents-1344).
-    const brief = docProse.hidden ? "Hidden" : found ? found.toLocaleString("en") : "None";
+    //: A phone shows the short form (L-documents-1344), which still says what it counts: "None" alone did not.
+    const brief = docProse.hidden ? "Hidden" : found ? `${found.toLocaleString("en")} to check` : "All clear";
     //: The same words again drew the whole bar again, two seconds after the document was up.
     if (count.textContent !== full + brief) count.replaceChildren(
       Object.assign(document.createElement("span"), { className: "doc-prose-long", textContent: full }),
@@ -1461,7 +1455,7 @@
     //: which is the one failure a writing aid must never have.
     if (box.value.slice(finding.start, finding.end) !== finding.text) {
       renderDocProse();
-      return toast("That text has changed, the list is refreshed.", "info");
+      return toast("That text has changed, so the list was refreshed.", "info");
     }
     //: Its own step in the editor's history (Ctrl+Z, rule 1.8), never folded
     //: into the typing before it.
@@ -1494,7 +1488,7 @@
     markDocDirty();
     box.dispatchEvent(new Event("input", { bubbles: true }));
     renderDocProse();
-    toast(voiceLine("done", `Fixed ${applied}. Ctrl+Z undoes it`));
+    toast(voiceLine("done", `Fixed ${applied}. ${chordLabel("Ctrl+Z")} undoes it`));
   }
   function docAutocorrectEnabled() {
     //: Never in a code file: `teh` may be a variable, and an editor that rewrote
@@ -1613,7 +1607,7 @@
     //: says nothing is the reason people turn autocorrect off, and this one
     //: names both words so a wrong correction is visible rather than found
     //: later.
-    toast(`“${match[1]}” → “${replacement}”. Ctrl+Z or Backspace puts it back.`);
+    toast(`“${match[1]}” → “${replacement}”. ${chordLabel("Ctrl+Z")} or Backspace puts it back.`);
     //: **Highlighted, with a menu on hover or click** (INBOX 904 B04), the same
     //: underline the note boxes get. autocorrect.js is lazy: the first
     //: correction of a visit fetches it (cached, so a promise already settled).
@@ -1715,7 +1709,7 @@
     //: whole-text split is one long task at 4x CPU in a long document, and it landed inside a key.
     docVocabTimer = setTimeout(() => {
       docCompleteWords = null;
-      if (window.requestIdleCallback) requestIdleCallback(() => { if (!docCompleteWords) docBuildVocabulary(); docCompleteIndexOf(docCompleteWords); });
+      if (window.requestIdleCallback) docBuildVocabulary.idle();
     }, 1200);
   }
   //: **The editing box an event landed in, as a surface.** Three shapes reach

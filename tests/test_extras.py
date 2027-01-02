@@ -8,6 +8,10 @@ of validating the string afterwards makes it safe.
 
 from __future__ import annotations
 
+import inspect
+import re
+import threading
+
 import pytest
 
 from tessellate.api import routes_tasks
@@ -235,9 +239,21 @@ def test_the_pip_constraint_file_has_no_extras(client, monkeypatch):
 # here, so a future session can see it used to be unavailable and why.
 
 
-def test_an_extra_nothing_calls_yet_says_so(client):
-    extras = {e["id"]: e for e in client.get("/extras").json()["extras"]}
-    assert extras["localllm"]["unavailable"]
+#: localllm was the one unbuilt extra until L-chat-873 built it (2026-12-21);
+#: no row is unbuilt now, so these tests mark it unbuilt to keep the rule tested.
+@pytest.fixture()
+def unbuilt(monkeypatch):
+    import dataclasses
+
+    marked = dataclasses.replace(extras.EXTRAS_BY_ID["localllm"], unavailable="Not built yet.")
+    monkeypatch.setattr(extras, "EXTRAS", tuple(marked if e.id == "localllm" else e for e in extras.EXTRAS))
+    monkeypatch.setitem(extras.EXTRAS_BY_ID, "localllm", marked)
+    return marked
+
+
+def test_an_extra_nothing_calls_yet_says_so(client, unbuilt):
+    extras_listed = {e["id"]: e for e in client.get("/extras").json()["extras"]}
+    assert extras_listed["localllm"]["unavailable"]
 
 
 def test_a_ready_extra_carries_no_such_reason(client):
@@ -247,7 +263,7 @@ def test_a_ready_extra_carries_no_such_reason(client):
     assert extras["documents"]["unavailable"] == ""
 
 
-def test_an_unavailable_extra_is_refused_by_the_server_not_only_the_button(client):
+def test_an_unavailable_extra_is_refused_by_the_server_not_only_the_button(client, unbuilt):
     """The greyed-out button is a courtesy; this is the rule. `core/extras.py`
     is the allowlist, so whether something may be installed belongs there and
     not in app.js: a POST straight at the endpoint has to be refused too."""
@@ -256,7 +272,7 @@ def test_an_unavailable_extra_is_refused_by_the_server_not_only_the_button(clien
     assert "isn't ready" in body["message"]
 
 
-def test_asking_twice_does_not_make_it_ready(client):
+def test_asking_twice_does_not_make_it_ready(client, unbuilt):
     """`reinstall=true` is the escape hatch for a package that is installed and
     broken. An extra nothing calls cannot be in that state, so the flag must
     not be a way round the refusal."""
@@ -773,7 +789,6 @@ def test_the_installer_page_runs_the_apps_own_installer():
     assert "pending-extras.txt" in iss and "GetSelectedExtras('')" in iss
     assert "waituntilterminated runasoriginaluser; Check: HasSelectedExtras" not in iss
     assert "install-extras.ps1" not in iss
-    import re
 
     #: Every id the page can hand over, whether a box sends one or several
     #: ("documents,pdfpages," since Brief 42), is a real extra.
@@ -947,3 +962,35 @@ def test_pip_started_after_a_stop_is_terminated_at_once(client, monkeypatch):
     extras._run_install(extras.EXTRAS_BY_ID["rapidocr"], reinstall=False)
     assert seen["terminated"] is True
     assert extras._state.outcome == "cancelled"
+
+
+def test_the_setup_pick_starts_before_the_housekeeping(app_state, monkeypatch):
+    """Each step can wait 12 s for a calm moment, so a later place was minutes late (L-general-11803)."""
+    from tessellate.api import app as app_module
+
+    ran = []
+    for name in re.findall(r'\("(_\w+)",', inspect.getsource(app_module._startup_maintenance)):
+        monkeypatch.setattr(app_module, name, lambda name=name: ran.append(name))
+    app_module._startup_maintenance()
+    assert ran[0] == "_install_pending_extras"
+
+
+def test_the_setup_pick_begins_while_the_app_is_in_use(app_state, monkeypatch):
+    """`turn()` held it for a calm moment like any housekeeping step (L-general-11804)."""
+    from tessellate.api import app as app_module
+    from tessellate.core import afterunlock
+
+    began = threading.Event()
+    for name in re.findall(r'\("(_\w+)",', inspect.getsource(app_module._startup_maintenance)):
+        monkeypatch.setattr(app_module, name, lambda: None)
+    monkeypatch.setattr(app_module, "_install_pending_extras", began.set)
+    monkeypatch.setitem(afterunlock.pulse, "waiting", 1)
+    monkeypatch.setattr(afterunlock, "LONGEST_HOLD", 60.0)
+    run = threading.Thread(target=app_module._startup_maintenance, daemon=True)
+    run.start()
+    try:
+        assert began.wait(10)
+    finally:
+        monkeypatch.setattr(afterunlock, "LONGEST_HOLD", 0.0)
+        afterunlock.pulse["waiting"] = 0
+        run.join(30)

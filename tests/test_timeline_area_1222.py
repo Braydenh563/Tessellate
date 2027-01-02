@@ -65,8 +65,9 @@ console.log(JSON.stringify([fed, dots, stayed, pane.scrollTop]));
 """
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=30)
     fed, dots, stayed, moved = json.loads(out.stdout)
-    assert fed == [["c", "b", "trip"], "2026-12-23"]
-    assert dict(dots) == {"2026-12-05": 1, "2026-12-24": 2, "2026-12-26": 1}
+    # A day a note only names is listed and dotted as the desktop month draws it (L-timeline-13104).
+    assert fed == [["c", "b", "trip", "named"], "2026-12-23"]
+    assert dict(dots) == {"2026-12-05": 1, "2026-12-24": 2, "2026-12-26": 2}
     assert (stayed, moved) == (90, 0), "a press on a day leaves the page where it is; another month starts at its top"
 
 

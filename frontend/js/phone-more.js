@@ -61,6 +61,13 @@
           list.appendChild(counted(row, tab === "reminders" ? phoneMoreDueCount() : 0));
           pages += 1;
         }
+        //: Contacts, a Library page whose own tab is off the side of a phone's strip.
+        list.appendChild(sheetRow("ph ph-address-book tab-icon", "Contacts", async () => {
+          close();
+          await switchTab("library");
+          $("library-subtab-contacts")?.click();
+        }));
+        pages += 1;
         if (pages) {
           const rule = document.createElement("div");
           rule.className = "menu-sep";
@@ -100,6 +107,7 @@
           close();
           openSettingsModal();
         }));
+        if (document.documentElement.dataset.design === "blend") blend.sheet(list, close);
         card.appendChild(list);
       },
     });

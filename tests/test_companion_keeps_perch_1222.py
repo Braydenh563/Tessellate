@@ -91,7 +91,7 @@ def test_a_drop_steps_aside_along_the_card_not_off_its_end() -> None:
 
 def test_carried_to_another_page_its_look_asks_about_the_words_there() -> None:
     """`wordsAt` is the scroll the words were last asked at; a new page is as good as a scroll."""
-    arrive = VIEWS[VIEWS.index('if ((nmb.perch === "bar" || nmb.perch === "hang") && !nmb.away) {') :]
+    arrive = VIEWS[VIEWS.index('if (["bar", "hang", "corner"].includes(nmb.perch) && !nmb.away) {') :]
     arrive = arrive[: arrive.index("return;")]
     assert arrive.index("nmb.wordsAt = -1;") < arrive.index("setTimeout(queueNameMarkBuddyCheck, 300)")
     assert "nmb.wordsAt === nmbFollow.scrollAt" in _fn(PLACE, "nameMarkBuddyWordsMove")

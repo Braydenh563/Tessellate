@@ -17,6 +17,7 @@ from pathlib import Path
 from tests import _js_scope
 from tests._app_js import frontend_text
 from tests._css_paths import FORMER_10, sheets
+from tests.test_note_flow_0432 import _function
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,14 +26,6 @@ FRONTEND = ROOT / "frontend"
 
 def _read(name: str) -> str:
     return (FRONTEND / ("js/" + name if name.endswith(".js") else name)).read_text(encoding="utf-8")
-
-
-def _function(source: str, name: str) -> str:
-    start = re.search(rf"^(?:async )?function {name}\(", source, re.M)
-    assert start, f"{name} not found"
-    rest = source[start.end():]
-    end = re.search(r"^}", rest, re.M)
-    return rest[: end.start()]
 
 
 def test_a_tap_is_not_settled_as_a_swipe():
@@ -94,7 +87,8 @@ def test_a_phone_toast_stands_above_the_floating_button():
 def test_the_command_palette_carries_the_notes_rows():
     #: The rows moved to palette-notes.js (L624, the file size ratchet).
     palette = _js_scope.unwrapped(_read("palette-notes.js"))
-    rows = _function(palette, "notesPaletteCommands")
+    #: What the typed words may name is its own function (the function size ratchet).
+    rows = _function(palette, "notesPaletteCommands") + _function(palette, "notesPaletteNamed")
     for label in (
         "Manage categories",
         "Go to category: ${name}",

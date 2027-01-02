@@ -17,6 +17,7 @@ from tessellate.ai import embeddings
 from tessellate.ai.provider import ProviderError
 from tessellate.api.this_computer import is_another_device, without_folders
 from tessellate.core import (
+    afterunlock,
     concurrency,
     deps,
     diagring,
@@ -129,7 +130,7 @@ def _register_client_error_handlers(app: FastAPI) -> None:
         error_logger.info("text with a character that can not be stored: %s", exc)
         return JSONResponse(
             status_code=422,
-            content={"detail": "That text has a character in it that can not be stored. Take it out and try again.",
+            content={"detail": "That text has a character in it that cannot be stored. Take it out and try again.",
                      "code": "invalid", "hint": None, "fields": []},
         )
 
@@ -288,7 +289,7 @@ def _register_server_error_handlers(app: FastAPI) -> None:
             status_code=500,
             content={
                 "detail": (
-                    "Something went wrong inside Tessellate. Try again, and if it "
+                    "Tessellate hit an error of its own. Try again, and if it "
                     "keeps happening, check Settings, Logs."
                 ),
                 "code": "internal",
@@ -371,7 +372,7 @@ def out_of_space_body(wanted: int | None = None) -> dict:
         "hint": (
             f"{where}{room}{need or ' Free some space and try again.'}"
             " Nothing already in your notebook has been lost, and you can still"
-            " read and export it. Emptying the trash, or deleting old backups"
+            " read and export it. Emptying the bin, or deleting old backups"
             " and exports in Settings, is usually the quickest space to find."
         ).strip(),
         #: The numbers as numbers too, so the Settings panel and any future
@@ -468,6 +469,7 @@ class RequestPulse:
             nonlocal status
             if message["type"] == "http.response.start":
                 status = message["status"]
+                afterunlock.pulse["waiting"] -= 1
             await send(message)
 
         #: Which device this request is for (core/origin.py): carried into
@@ -476,9 +478,12 @@ class RequestPulse:
         if not another and scope.get("method") in _ACTS and origin.has_deferred():
             origin.run_deferred(jobs.enqueue)
         #: The request's endpoint names a model call no run owns (INBOX 805).
+        afterunlock.pulse["waiting"] += 1
         try:
             with origin.acting_for(another), jobruns.for_request(scope):
                 await self.app(scope, receive, timed_send)
         finally:
+            if not status:  # it ended with no answer begun
+                afterunlock.pulse["waiting"] -= 1
             #: A slow route is one line in the diagnostics report (core/diagring.py).
             diagring.note_request(scope.get("method", ""), scope.get("path", ""), (time.perf_counter() - started) * 1000, status)

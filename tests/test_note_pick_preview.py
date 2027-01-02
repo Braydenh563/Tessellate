@@ -19,7 +19,7 @@ import subprocess
 
 import pytest
 from tests import _js_scope
-from tests._app_js import JS_DIR
+from tests._app_js import JS_DIR, lazy_modules_source
 from tests._app_js import frontend_text
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -34,7 +34,7 @@ def _function(name: str, file: str) -> str:
 
 
 def _constant(name: str, file: str) -> str:
-    match = re.search(rf"^const {name} =(?:\s*\{{\n.*?^\}}|.*?);$", (JS_DIR / file).read_text(encoding="utf-8"), re.S | re.M)
+    match = re.search(rf"^(?:const )?{name} =(?:\s*\{{\n.*?^\}}|.*?);$", (JS_DIR / file).read_text(encoding="utf-8"), re.S | re.M)
     assert match, f"{name} is gone from {file}"
     return match.group(0)
 
@@ -46,12 +46,13 @@ def _node(body: str):
 #: `notePreviewText` strips footnote marks through `footnoteMarks` (L-general-485), so the cut-out scope carries it.
 def _excerpt(content: str) -> list[str]:
     preview = _js_scope.unwrapped((JS_DIR / "note-pick-preview.js").read_text(encoding="utf-8"))
-    head = re.search(r"^const NOTE_PICK_LINES.*?^function notePickThumb", preview, re.S | re.M).group(0).rsplit("//:", 1)[0]
+    head = re.search(r"^const NOTE_PICK_LINES.*?(?=^function richPickerNote)", preview, re.S | re.M).group(0)
     script = f"""
 {_constant("INLINE_MD", "notes-list.js")}
 {_constant("wikiLinks", "shell-reminders.js")}
 {_function("footnoteMarks", "markdown.js")}
 {_function("stripFrontmatter", "shell-reminders.js")}
+{_function("stripBlockIds", "shell-reminders.js")}
 {_function("previewBlocks", "shell-reminders.js")}
 {_function("notePreviewText", "shell-reminders.js")}
 {head}
@@ -108,19 +109,20 @@ def test_a_note_that_opens_on_a_picture_keeps_its_first_words_as_the_title():
 
 def test_the_preview_file_rides_the_note_panels_bundle():
     app = (JS_DIR / "app.js").read_text(encoding="utf-8")
-    assert '"/js/note-edit-panels.js", "/js/note-pick-preview.js"]' in app
+    assert '"/js/note-edit-panels.js", "/js/note-pick-preview.js"]' in lazy_modules_source()
     assert '"renderEditForm", "richPickerNote", "holdDraft", "heldDraft"]' in app
 
 
 def _thumb(entry: dict, fail: bool = False) -> dict:
-    """Run notePickThumb with a fake DOM and api, as the picker draws an attached picture (L516)."""
-    preview = _js_scope.unwrapped((JS_DIR / "note-pick-preview.js").read_text(encoding="utf-8"))
-    thumb = re.search(r"^function notePickThumb\(.*?^\}", preview, re.S | re.M).group(0)
+    """Run noteThumb, the picker's and the peek's picture, with a fake DOM and api, as the picker draws an attached picture (L516)."""
+    thumb = "\n".join(_function(name, "dashboard-cards.js") for name in ("firstNoteImage", "noteRowImage", "noteThumb"))
+    image = _constant(r"firstNoteImage\.mark", "dashboard-cards.js")
     loader = re.search(
         r"^async function attachmentObjectUrl\(.*?^\}", (JS_DIR / "lightbox.js").read_text(encoding="utf-8"), re.S | re.M
     ).group(0)
     script = f"""
-const NOTE_PICK_IMAGE = /!\\[[^\\]\\n]{{0,200}}\\]\\(([^)\\s\\n]{{1,500}})[^)\\n]*\\)/;
+{image}
+{_constant("wikiLinks", "shell-reminders.js")}
 const document = {{ createElement: () => ({{ className: "", alt: "", src: "", removed: false, remove() {{ this.removed = true; }} }}) }};
 const calls = [];
 const api = async (path) => {{ calls.push(path); if ({json.dumps(fail)}) throw new Error("401"); return {{ blob: async () => "bytes" }}; }};
@@ -131,9 +133,9 @@ const thumbUrlCache = new Map();
 {loader}
 {thumb}
 (async () => {{
-  const img = notePickThumb({json.dumps(entry)});
+  const img = noteThumb({json.dumps(entry)});
   await new Promise((r) => setTimeout(r, 10));
-  const again = notePickThumb({json.dumps(entry)});
+  const again = noteThumb({json.dumps(entry)});
   await new Promise((r) => setTimeout(r, 10));
   process.stdout.write(JSON.stringify({{ has: !!img, src: img && img.src, removed: img && img.removed, calls, againSrc: again && again.src }}));
 }})();

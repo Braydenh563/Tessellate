@@ -143,7 +143,7 @@ def _redo(session: Session, restored_ids: list[int], *, apply: bool, force: bool
                 "redone",
                 "entry",
                 entry.id,
-                detail=f"redid {len(undid)} change(s)"[:200],
+                detail=f"redid {len(undid)} change{'' if len(undid) == 1 else 's'}"[:200],
                 payload={**changed(was, entry_state(entry)), "redid": [row.id], "undid": undid},
             )
         redone += 1

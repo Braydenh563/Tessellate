@@ -77,12 +77,17 @@ async function view(out) {
   //: A page scrolled part way, a dialog open over it, the caret in a box in the dialog.
   await page.evaluate(() => {
     const long = Object.assign(document.createElement('div'), { id: 'probe-long' }); long.style.cssText = 'height:200px;overflow:auto';
-    long.innerHTML = '<p style="height:900px">long</p>'; document.querySelector('main').prepend(long); long.scrollTop = 130;
+    //: The height is set on the object: the page's policy refuses a style written in markup, and nothing scrolled.
+    const tall = Object.assign(document.createElement('p'), { textContent: 'long' }); tall.style.height = '900px';
+    long.append(tall); document.querySelector('main').prepend(long); long.scrollTop = 130;
     const d = document.createElement('dialog'); d.id = 'probe-dialog'; d.innerHTML = '<input id="probe-box" value="half a thought">'; document.body.append(d); d.showModal();
     const box = document.getElementById('probe-box'); box.focus(); box.setSelectionRange(3, 6);
   });
   const state = () => page.evaluate(() => { const b = document.getElementById('probe-box'); return JSON.stringify([document.activeElement.id, b.selectionStart, b.selectionEnd, b.value, document.getElementById('probe-long').scrollTop, document.getElementById('probe-dialog').open, document.querySelectorAll('body > [inert]').length, document.documentElement.className, getComputedStyle(document.querySelector('.bg-art-canvas')).opacity]); });
+  //: The background has faded in: its opacity part way there is not what it comes back to.
+  await page.waitForFunction(() => [...document.querySelectorAll('.bg-art-canvas')].every((c) => !c.getAnimations().some((one) => one.playState === 'running')));
   const before = await state();
+  out.start = JSON.parse(before).slice(0, 6);
   await page.keyboard.press('Alt+Shift+W'); await wait(page, 700);
   out.up = await up();
   out.others = await others(page);
@@ -94,7 +99,9 @@ async function view(out) {
   out.toastHidden = (await others(page))[0];
   const life = await page.evaluate(() => TOAST_LIFE_MS); await wait(page, life + 600);
   await page.keyboard.press('Escape'); await wait(page, 400);
-  out.back = [await up(), (await state()) === before, await page.evaluate(() => { const t = [...document.querySelectorAll('.toast')].find((one) => one.textContent.includes('Said meanwhile.')); return Boolean(t?.checkVisibility({ visibilityProperty: true })); })];
+  const after = await state();
+  if (after !== before) out.changed = [before, after];
+  out.back = [await up(), after === before, await page.evaluate(() => { const t = [...document.querySelectorAll('.toast')].find((one) => one.textContent.includes('Said meanwhile.')); return Boolean(t?.checkVisibility({ visibilityProperty: true })); })];
   await page.evaluate(() => document.getElementById('probe-dialog').remove());
   await page.waitForFunction(() => ![...document.querySelectorAll('.toast')].some((t) => t.textContent.includes('Said meanwhile.')), null, { timeout: life + 4000 }).then(() => { out.toastGoes = true; }, () => { out.toastGoes = false; });
 

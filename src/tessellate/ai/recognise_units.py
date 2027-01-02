@@ -8,6 +8,7 @@ currency rates stay in `utilities` with their date.
 from __future__ import annotations
 
 import re
+from typing import NamedTuple
 
 from tessellate.core.lazyre import lazy_compile
 
@@ -280,6 +281,22 @@ def stopwatch_times(text: str) -> list[tuple[int, int, int]]:
     return out
 
 
+#: How far or how long a run was: under a note's name for it, a run done ("Running: 5k in 27:40").
+_HOW_FAR = lazy_compile(r"\b\d+(?:\.\d+)? ?(?:k|km|kms|mi|miles?|laps?|lengths?|min|mins|minutes?|hours?)\b|\b\d{1,2}:\d\d\b", re.I)
+#: "Bake at 220 for 25 minutes": an oven's figure with no degree sign, never a weight or a time.
+_OVEN_AT = lazy_compile(r"\b(?:bak\w+|roast\w*|cook\w*|oven|preheat\w*|grill\w*)\b[^.;\n]{0,24}?\b(?:at|to|on)\s+([1-4]\d0)\b(?!\s?(?:g|ml|kg|grams?|minutes?|mins?)\b)", re.I)
+
+
+def says_how_far(text: str) -> bool:
+    """Whether a line gives a distance, a length of time or a stopwatch time."""
+    return bool(_HOW_FAR.search(text))
+
+
+def oven_figure(text: str) -> str:
+    """The heat an oven is set to where no degree sign is written; "" for none."""
+    return found[1] if (found := _OVEN_AT.search(text)) else ""
+
+
 #: A bill is an amount said as money beside "due"; a recipe is two or more kitchen measures (filing_first reads both through here).
 _BILL = lazy_compile(r"\b(?:over)?due\b[^.\n]{0,60}?(?:[$£€]\s?\d|\b\d+(?:\.\d{2})?\s?(?:dollars|bucks|pounds|euros)\b)", re.I)
 _KITCHEN = lazy_compile(r"\b\d+(?:[./]\d+)?\s?(?:cups?|tbsp|tsp|tablespoons?|teaspoons?|g|kg|ml|grams?|cloves?|eggs?)\b|\bpinch of\b", re.I)
@@ -329,6 +346,64 @@ def bare_prices(text: str) -> list[tuple[float, int, int]]:
     return [(float(m.group(1).replace(",", "") + m.group(2)), m.start(), m.end()) for m in _BARE_PRICE.finditer(text or "")]
 
 
+#: Money said in words. "Pounds" is a weight as often, so it is money only where its clause pays, prices or owes something;
+#: the other names are never anything else. A currency with no sign of its own ("85 rand") is left as it was.
+_SIGN_OF = {"pound": "£", "pounds": "£", "quid": "£", "gbp": "£", "dollar": "$", "dollars": "$", "bucks": "$", "euro": "€", "euros": "€", "eur": "€"}
+_WORDED = lazy_compile(rf"(?<![\w.,$£€¥-])(\d{{1,3}}(?:,\d{{3}})+(?:\.\d{{1,2}})?|\d{{1,9}}(?:\.\d{{1,2}})?)(k)? ?({'|'.join(sorted(_SIGN_OF, key=len, reverse=True))})\b", re.I)
+_PAYS = lazy_compile(
+    r"\b(?:pa(?:y|ys|id|ying)|charg\w+|cost\w*|spen[dt]\w*|pric\w+|quot\w+|ow(?:e|es|ed|ing)|rent|bills?|invoic\w+|budget\w*|fees?|fares?|deposits?|refund\w*|worth|earn\w*"
+    r"|salary|wages?|b(?:uy|ought)|s(?:ell|old)|lent|lend|borrow\w*|sav(?:e|ed|ings)|tips?|donat\w+|money|cash|cheque|bank|tickets?|due|for (?:petrol|fuel|food))\b", re.I)
+_WEIGHS = lazy_compile(r"\b(?:weigh\w*|weights?|lift\w*|bench\w*|squat\w*|deadlift\w*|dumb-?bells?|kettlebells?|reps?|sets?|lighter|heavier|overweight|body"
+    r"|lost|gain\w*|put on|caught|bab(?:y|ies)|born)\b", re.I)
+#: "Lost 20 pounds on the horses": what is lost or gained there is money; "weighed 40 pounds at the market" is not.
+_STAKED = lazy_compile(r"\b(?:lost|los(?:e|es|ing)|gain\w*|won|win|made|bet|blew|staked|put)\b", re.I)
+_AT_STAKE = lazy_compile(
+    r"\s+(?:on|at|in|from) (?:the |a |my |some )?(?:horses?|dogs|bets?|betting|races|casino|poker|cards|slots|lottery|bingo|shares?|stocks?|sale|deal|market|crypto\w*|investments?)\b", re.I)
+#: "It was 12 pounds, paid in cash": how it was paid, said straight after.
+_PAID_HOW = lazy_compile(r"\s*[,(-]?\s*(?:paid )?(?:in cash|by card|on (?:my |the )?card|with cash|by cheque)\b", re.I)
+#: "45 pounds a time": what is charged for each, which no weight is said by.
+_CHARGED_EACH = lazy_compile(r"\s+(?:a|per|each|every) (?:time|session|visit|lesson|class)\b", re.I)
+_FED = lazy_compile(r"\b(?:feed\w*|fed|eats?|eating|portions?|dos(?:e|es|ing)|scoops?)\b", re.I)
+#: Where one statement ends and the next begins, for what is said of an amount.
+_CLAUSE_END = lazy_compile(r"[;!?\n]|[.,](?!\d)|\b(?:and|but|since|because|so|while|when|we|i)\b", re.I)
+#: "A 10 pound turkey" is its weight, "30 pounds cat sitting" and "20 pound joint fee" are paid; "of" after either is a weight.
+_HEADING = lazy_compile(r"\s*#[^\n]*")
+_OF = lazy_compile(r"\s+of\b", re.I)
+_A_BAG_OF = lazy_compile(r"(?:\s|-)(?:bags?|sacks?|boxe?s?|tubs?) of\b", re.I)
+_BY_WEIGHT = lazy_compile(r"(?:\s|-)(?:bag|sack|turkey|goose|fish|pike|carp|salmon|baby|dog|cat|hammer|ball|weight|plate|joint)s?\b(?! (?:sitting|fees?|hire|account|food|walk\w*)\b)", re.I)
+
+
+def _is_paid(raw: str, start: int, end: int, beside: str) -> bool:
+    """Whether "12 pounds" at `start` is money: what stands before it in its sentence pays, or its own clause does and
+    weighs nothing. A word of paying or of weighing elsewhere in the note says nothing about it."""
+    if _OF.match(raw, end) or _A_BAG_OF.match(raw, end) or (raw[end - 1] in "dD" and _BY_WEIGHT.match(raw, end)):
+        return False
+    #: The whole line: one long line is read from its last 400 characters.
+    sentence = re.split(r"[;!?\n]|\.(?!\d)", raw[max(0, start - 400):start])[-1]
+    before = _CLAUSE_END.split(sentence)[-1]
+    after = _CLAUSE_END.split(raw[end:end + 200])[0]
+    if _AT_STAKE.match(raw, end) and _STAKED.search(before):
+        return True
+    if _WEIGHS.search(before):
+        return False
+    if _PAID_HOW.match(raw, end) or (_CHARGED_EACH.match(raw, end) and not _WEIGHS.search(after) and not _FED.search(before)):
+        return True
+    heading = _HEADING.match(raw)
+    return bool(_PAYS.search(sentence) or (not _WEIGHS.search(after) and _PAYS.search(f"{after} {heading[0] if heading else ''} {beside}")))
+
+
+def worded_money(text: str, beside: str = "") -> list[tuple[str, float, int, int]]:
+    """(sign, amount, start, end) of each sum said in words: "charged 85 pounds", "20 euros", never "5 pounds of flour".
+    `beside` is what else says money is meant (the question asked of the text)."""
+    found, raw = [], text or ""
+    for m in _WORDED.finditer(raw):
+        name = m.group(3).lower()
+        if name in ("pound", "pounds") and not _is_paid(raw, m.start(), m.end(), beside):
+            continue
+        found.append((_SIGN_OF[name], float(m.group(1).replace(",", "")) * (1000 if m.group(2) else 1), m.start(), m.end()))
+    return found
+
+
 #: A sum of money: the sign, the figure, "k" or "million".
 SUM_OF_MONEY = lazy_compile(
     #: "€1.200,50" and "1.200.000", then "12,50", then "1,200.50".
@@ -347,6 +422,28 @@ def sum_of(symbol: str, figure: str, times: str | None) -> float:
     return float(figure.replace(",", "")) * _TIMES.get((times or "").strip().lower(), 1)
 
 
+#: What a sum is for each of: "£1,200 a month", "$40/hour".
+_FOR_EACH = lazy_compile(r"\s*(?:\b(?:an?|per)|/)\s*(month|week|year|day|hour)\b", re.I)
+
+
+class RatedSum(NamedTuple):
+    """A sum of money where it stands in the text, with what it is for each of ("" when it is one sum)."""
+
+    start: int
+    end: int
+    said: str
+    value: tuple[str, float, str]
+
+
+def rated_sums(text: str) -> list[RatedSum]:
+    out = []
+    for found in SUM_OF_MONEY.finditer(text):
+        each = _FOR_EACH.match(text, found.end())
+        end = each.end() if each else found.end() - (found.group().endswith(","))
+        out.append(RatedSum(found.start(), end, text[found.start():end], (found.group(1), sum_of(*found.groups()), each.group(1).lower() if each else "")))
+    return out
+
+
 #: An address, a number to ring (8 to 15 digits in groups, no date) and a formula ("A = P(1 + r/n)"): each is the
 #: thing asked for whether or not the note names it "email", "phone" or "formula" (audit 1222).
 WRITTEN_SHAPES = {
@@ -359,3 +456,28 @@ WRITTEN_SHAPES = {
     #: A colour by its own word, or a paint's or yarn's name after the label ("Paint for the hall: Skimming Stone").
     "colour": lazy_compile(r":\s+[A-Z][a-z]+|\b(?:is|in)\s+[A-Z][a-z]+|\b(?:red|orange|yellow|green|blue|purple|pink|brown|black|white|gr[ae]y|navy|teal|cream|beige|sage)\b"),
 }
+
+
+#: How a length of time is put: "a couple of weeks", "five more days", "2 to 3 months".
+_LENGTH_COUNT = r"\d{1,3}|an?|(?:a )?couple(?: of)?|(?:a )?few|half a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|eighteen|twenty"
+_LENGTH_UNIT = r"minute|min|hour|hr|day|week|wk|weekend|fortnight|month|year|yr|decade"
+_LENGTH_LONG = {"min": "minute", "hr": "hour", "wk": "week", "weekend": "week", "yr": "year"}
+_LENGTH_WORDS = {"a": 1, "an": 1, "half a": 1, "couple": 2, "few": 3, "fifteen": 15, "eighteen": 18, "twenty": 20} | {
+    word: n for n, word in enumerate("one two three four five six seven eight nine ten eleven twelve".split(), 1)
+}
+
+#: A length of time, in any words around it, but not one that has gone, is somebody's age or is a rate.
+_LENGTH_SAID = lazy_compile(
+    rf"(?<![\w.,/:$£€])(?:(?:{_LENGTH_COUNT}) ?(?:to|or|-|–) ?)?(?P<n>{_LENGTH_COUNT})(?: more| another| good| full| solid| whole)?[- ]?(?P<unit>{_LENGTH_UNIT})s?\b"
+    r"(?!'?s? (?:ago|old|late|early|ahead|notice|earlier|later than|in a row|running|since)\b|[- ]old\b| (?:a|per|every|each) )",
+    re.I,
+)
+
+
+def length_said(said: str) -> tuple[int, str] | None:
+    """(how many, of what) for the last length of time `said` gives, or None."""
+    spans = [m for m in _LENGTH_SAID.finditer(said) if not re.search(r"\b(?:last|past|previous|for the) $", said[: m.start()], re.I)]
+    if not spans:
+        return None
+    n, unit = re.sub(r"^a (?=few|couple)| of$", "", spans[-1].group("n").lower()), spans[-1].group("unit").lower()
+    return (int(n) if n.isdigit() else _LENGTH_WORDS[n]), _LENGTH_LONG.get(unit, unit)

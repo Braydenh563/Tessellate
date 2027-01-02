@@ -131,3 +131,32 @@ def test_a_birthday_comes_over_and_goes_back(client):
 
     c = _make(client, birthday="1985-03-02")
     assert _join(client, c["id"], b["id"]).json()["birthday"] == _page(client, c["id"])["birthday"] != before_b["birthday"]
+
+
+def test_a_goal_keeps_its_person_when_two_contacts_are_joined_and_parted(client):
+    kept, gone = _make(client, "Sam Reed"), _make(client, "Samuel Reed")
+    goal = client.post("/goals", json={"title": "Move house", "items": [{"text": "Call"}, {"text": "Pack"}]}).json()
+    call, pack = (step["id"] for step in goal["items"])
+    links = f"/goals/{goal['id']}/links"
+    for contact, step in ((gone, call), (gone, pack), (kept, pack)):
+        client.post(links, json={"kind": "contact", "id": contact["id"], "item_id": step})
+
+    def linked():
+        return sorted((row["item_id"], row["id"]) for row in client.get("/goals").json()["goals"][0]["linked"])
+
+    before = linked()
+    joined = _join(client, kept["id"], gone["id"]).json()
+    assert linked() == [(call, kept["id"]), (pack, kept["id"])], "each step names the one kept, once"
+    client.post(f"/contacts/{kept['id']}/part", json=joined["joined"])
+    assert linked() == before
+
+
+def test_a_goal_link_taken_off_after_the_join_stays_off_when_parted(client):
+    kept, gone = _make(client, "Sam Reed"), _make(client, "Samuel Reed")
+    goal = client.post("/goals", json={"title": "Move house"}).json()
+    client.post(f"/goals/{goal['id']}/links", json={"kind": "contact", "id": gone["id"]})
+    joined = _join(client, kept["id"], gone["id"]).json()
+    client.delete(f"/goals/{goal['id']}/links/contact/{kept['id']}")
+    client.post(f"/contacts/{kept['id']}/part", json=joined["joined"])
+    goals = client.get("/goals").json()["goals"]
+    assert goals[0]["linked"] == []

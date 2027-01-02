@@ -25,8 +25,10 @@ def test_the_loop_rests_while_a_modal_is_open():
     body = _draw()
     rest = body.index("rest();")
     # L-general-1764 moved the check into `artShouldRest`, which the draw calls before it rests or draws.
-    rule = SRC[SRC.index("function artShouldRest("):][:300]
-    assert '.modal-overlay:not(.hidden)' in rule
+    # The live list of the modals since 2026-12-26: the search of the page was a fifth of every frame's script
+    # (tests/test_constellation_live_1222.py opens one).
+    rule = SRC[SRC.index("function artShouldRest("):][:700]
+    assert "artCovered(holder)" in rule and 'getElementsByClassName("modal-overlay")' in rule and "querySelector" not in rule
     assert "artShouldRest(" in body[:rest], "the modal check must come before the rest"
     assert body.index("artShouldRest(") < body.index("paint("), "nothing is drawn before the check"
 

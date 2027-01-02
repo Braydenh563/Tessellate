@@ -31,15 +31,36 @@
     return all;
   }
 
+  //: Which window wrote a copy: every window of the app shares this one store.
+  function docThisWindow() {
+    return (docKeptDrafts.window ||= Math.random().toString(36).slice(2));
+  }
+
   //: The newest five are kept. A private document's words are sealed by the server and only a marker stays here
   //: (`holdDraft`, note-edit-kept.js; audit 1222, a2). Answers whether they were taken, for the lock to wait on.
+  //: **Two windows, two copies** (L-general-10102): the document's own place is the first window's; other words from a second
+  //: go beside it (`7~<window>`), where they replaced the first's and those were gone.
   function docStoreDrafts(all, kept) {
-    const taken = kept.private ? holdDraft(`document:${kept.id}`, JSON.stringify(kept)) : true;
-    all[kept.id] = kept.private ? { id: kept.id, at: kept.at, private: true, sealed: true } : kept;
-    const newest = Object.values(all).sort((a, b) => b.at - a.at);
-    for (const old of newest.splice(DOC_KEPT_MAX)) if (old.sealed) holdDraft(`document:${old.id}`, "");
-    prefs.setJSON(DOC_EDIT_KEPT, Object.fromEntries(newest.map((one) => [one.id, one])));
+    kept.by = docThisWindow();
+    const [there, mine] = [all[kept.id], `${kept.id}~${kept.by}`];
+    const theirs = there?.by && there.by !== kept.by && (there.sealed || there.content !== kept.content);
+    const place = theirs ? mine : String(kept.id);
+    if (!theirs && all[mine]) dropKeptDocEdit(all, mine);
+    const taken = kept.private ? holdDraft(`document:${place}`, JSON.stringify(kept)) : true;
+    all[place] = kept.private ? { id: kept.id, at: kept.at, by: kept.by, private: true, sealed: true } : kept;
+    for (const [old] of Object.entries(all).sort((a, b) => b[1].at - a[1].at).slice(DOC_KEPT_MAX)) dropKeptDocEdit(all, old);
+    prefs.setJSON(DOC_EDIT_KEPT, all);
     return taken;
+  }
+
+  function dropKeptDocEdit(all, place) {
+    if (all[place].sealed) holdDraft(`document:${place}`, "");
+    delete all[place];
+  }
+
+  //: Where a document's copies are, its own place first.
+  function docKeptPlaces(all, id) {
+    return Object.keys(all).filter((place) => place.split("~")[0] === String(id)).sort((a, b) => a.length - b.length);
   }
 
   //: **A document not yet made keeps its words too** (audit 1028 D3): typing into
@@ -66,12 +87,17 @@
     }
   }
 
-  function forgetDocEditLocally(id) {
+  //: `landed`: the text a save of this window just put on the server. A copy another window wrote with other words
+  //: stays: that window's words are on no server, and it may be closed by now (a desktop window asks nothing).
+  function forgetDocEditLocally(id, landed) {
     try {
       const all = docKeptDrafts();
-      if (!(id in all)) return;
-      if (all[id].sealed) holdDraft(`document:${id}`, "");
-      delete all[id];
+      const gone = docKeptPlaces(all, id).filter((place) => {
+        const { by, content } = all[place];
+        return by === docThisWindow() || (landed === undefined ? place === String(id) : !by || content === landed);
+      });
+      if (!gone.length) return;
+      for (const place of gone) dropKeptDocEdit(all, place);
       if (Object.keys(all).length) prefs.setJSON(DOC_EDIT_KEPT, all);
       else prefs.remove(DOC_EDIT_KEPT);
     } catch {
@@ -91,10 +117,20 @@
   //: the older text until a button was pressed). Any other is offered, not
   //: applied: the server has moved on since, and which text wins is the
   //: writer's to say.
+  function adoptKeptDocEdit(place) {
+    const all = docKeptDrafts();
+    if (all[place]) prefs.setJSON(DOC_EDIT_KEPT, { ...all, [place]: { ...all[place], by: docThisWindow() } });
+  }
+
   function offerKeptDocEdit(doc) {
-    let kept = docKeptDrafts()[doc?.id ?? "new"];
-    if (kept?.sealed && !offerKeptDocEdit.held) return offerHeldDocEdit(doc);
-    if (kept?.sealed) [kept, offerKeptDocEdit.held] = [offerKeptDocEdit.held, null];
+    const all = docKeptDrafts();
+    const places = docKeptPlaces(all, doc?.id ?? "new");
+    //: One new page at a time: the next is offered the next time the app opens.
+    if (!doc) places.splice(1);
+    for (const place of places) all[place].sealed ? offerHeldDocEdit(doc, place) : offerKeptCopy(doc, all[place], place);
+  }
+
+  function offerKeptCopy(doc, kept, place) {
     //: No document: the unsaved new one, once per page load (`loadDocuments`). It comes back
     //: as a new page filled with its words, saved by the ordinary autosave.
     if (!doc) {
@@ -103,6 +139,7 @@
       docSaveQueue.newOffered = true;
       if (!fresh.content?.trim() && !fresh.title?.trim()) return forgetDocEditLocally("new");
       toastAction(`Your unsaved new document \u201c${clipText(fresh.title || "Untitled", 40)}\u201d was kept.`, "Put it back", async () => {
+        adoptKeptDocEdit(place);
         await startBlankDocument(fresh.type);
         if (currentDoc) return;
         if (fresh.title) $("doc-title").value = fresh.title;
@@ -112,20 +149,18 @@
       });
       return;
     }
-    if (!kept) return;
-    if (kept.content === doc.content && (kept.title || "") === (doc.title || "")) {
-      forgetDocEditLocally(doc.id);
-      return;
-    }
+    if (kept.content === doc.content && (kept.title || "") === (doc.title || "")) return adoptKeptDocEdit(place), forgetDocEditLocally(doc.id, doc.content);
     const put = (title, content) => {
       const box = docSurface();
       if (!currentDoc || currentDoc.id !== kept.id || !box) return false;
       if (title) $("doc-title").value = title;
       docReplaceRange(box, 0, docText().length, String(content || ""));
+      adoptKeptDocEdit(place);
       return true;
     };
     const name = clipText(kept.title || "Untitled", 40);
-    if (kept.base && kept.base === doc.content_hash) {
+    const beside = place !== String(kept.id);
+    if (!beside && kept.base && kept.base === doc.content_hash) {
       if (!put(kept.title, kept.content)) return;
       markDocDirty();
       toastAction(`Restored your unsaved changes to \u201c${name}\u201d.`, "Undo", () => {
@@ -137,28 +172,35 @@
       });
       return;
     }
-    toastAction(`Your unsaved changes to \u201c${name}\u201d were kept.`, "Put them back", () => {
-      if (put(kept.title, kept.content)) markDocDirty();
+    toastAction(`Your unsaved changes to \u201c${name}\u201d${beside ? " in another window" : ""} were kept.`, "Put them back", () => {
+      //: The document has moved on since: what this replaces is one press away.
+      const now = [$("doc-title").value, docText()];
+      if (!put(kept.title, kept.content)) return;
+      markDocDirty();
+      toastAction(`Put your kept changes back into \u201c${name}\u201d.`, "Undo", () => put(...now) && markDocDirty());
     });
   }
 
   //: A private document's copy is read from the server first, then offered as any other.
-  async function offerHeldDocEdit(doc) {
+  async function offerHeldDocEdit(doc, place) {
     const id = doc?.id ?? "new";
     if (!doc && docSaveQueue.newOffered) return;
-    const held = await heldDraft(`document:${id}`);
-    if (held === null) forgetDocEditLocally(id);
-    if (!held || (currentDoc?.id ?? "new") !== id || docDirty) return;
-    offerKeptDocEdit.held = held;
-    offerKeptDocEdit(doc);
+    const held = await heldDraft(`document:${place}`);
+    if (held === null) {
+      const all = docKeptDrafts();
+      delete all[place];
+      prefs.setJSON(DOC_EDIT_KEPT, all);
+    }
+    if (!held || (currentDoc?.id ?? "new") !== id || (docDirty && place === String(id))) return;
+    offerKeptCopy(doc, held, place);
   }
 
   //: Plain copies of private documents from before the seal: sealed once, left as they are when that is refused.
   (async () => {
-    for (const old of Object.values(docKeptDrafts())) {
-      if (!old.private || old.sealed || !(await holdDraft(`document:${old.id}`, JSON.stringify(old)))) continue;
+    for (const [place, old] of Object.entries(docKeptDrafts())) {
+      if (!old.private || old.sealed || !(await holdDraft(`document:${place}`, JSON.stringify(old)))) continue;
       const all = docKeptDrafts();
-      if (all[old.id]?.at === old.at) prefs.setJSON(DOC_EDIT_KEPT, { ...all, [old.id]: { id: old.id, at: old.at, private: true, sealed: true } });
+      if (all[place]?.at === old.at) prefs.setJSON(DOC_EDIT_KEPT, { ...all, [place]: { id: old.id, at: old.at, private: true, sealed: true } });
     }
   })();
 

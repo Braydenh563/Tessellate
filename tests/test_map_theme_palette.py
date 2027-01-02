@@ -85,23 +85,25 @@ def test_the_classic_palette_is_the_one_every_map_had():
         assert len(set(colours)) == len(colours), name
 
 
-def test_eight_curated_palettes_and_the_picker_offers_each():
+def test_nine_curated_palettes_and_the_picker_offers_each():
     """MINDMAP_PLAN §12.2 item 7: "auto-colour by branch ... with eight
     curated palettes". Every stored name is one the theme accepts, and the
     canvas's picker offers exactly the server's names (no colour lives in
     the client), so a palette added on one side is never missing on the
-    other."""
+    other. L-mindmap-6600 made it nine: `calm` is what a map with no look
+    draws, and `classic`, which used to be the unnamed default, has a name so
+    a map can still pick it (no blank row, which named neither)."""
     import re
 
     from tessellate.api.routes_whiteboard import MAP_THEME_FIELDS
 
-    assert len(MAP_BRANCH_PALETTES) == 8
-    assert set(MAP_BRANCH_PALETTES) - {"classic"} == set(MAP_THEME_FIELDS["palette"])
+    assert len(MAP_BRANCH_PALETTES) == 9
+    assert set(MAP_BRANCH_PALETTES) == set(MAP_THEME_FIELDS["palette"])
     js = frontend_text("whiteboard-map.js")
     block = js[js.index('key: "palette"'):]
     block = block[: block.index("] },")]
     offered = set(re.findall(r'\["([a-z]*)", "', block))
-    assert offered == (set(MAP_BRANCH_PALETTES) - {"classic"}) | {""}
+    assert offered == set(MAP_BRANCH_PALETTES)
 
 
 def test_every_palette_colour_is_a_line_on_the_light_paper():
@@ -122,7 +124,7 @@ def test_every_palette_colour_is_a_line_on_the_light_paper():
 def test_the_tree_hands_the_canvas_its_resolved_palette(client):
     """The canvas no longer keeps its own copy: `/tree` says which colours."""
     board = _map(client)
-    assert _tree(client, board["id"])["palette"] == MAP_BRANCH_PALETTES["classic"]
+    assert _tree(client, board["id"])["palette"] == MAP_BRANCH_PALETTES["calm"]
     _theme(client, board["id"], {"palette": "deep"})
     tree = _tree(client, board["id"])
     assert tree["theme"] == {"palette": "deep"}
@@ -144,7 +146,7 @@ def test_the_thumbnail_draws_the_picked_palette_and_its_cache_notices(client):
     _node(client, board["id"], parent_id=root["id"], text="One")
     _node(client, board["id"], parent_id=root["id"], text="Two")
     before = _preview(client, board["id"])
-    assert before["One"]["color"] == MAP_BRANCH_PALETTES["classic"][0]
+    assert before["One"]["color"] == MAP_BRANCH_PALETTES["calm"][0]
 
     _theme(client, board["id"], {"palette": "soft"})
     after = _preview(client, board["id"])
@@ -152,7 +154,7 @@ def test_the_thumbnail_draws_the_picked_palette_and_its_cache_notices(client):
     assert after["Two"]["color"] == MAP_BRANCH_PALETTES["soft"][1]
 
     _theme(client, board["id"], {"palette": None})
-    assert _preview(client, board["id"])["One"]["color"] == MAP_BRANCH_PALETTES["classic"][0]
+    assert _preview(client, board["id"])["One"]["color"] == MAP_BRANCH_PALETTES["calm"][0]
 
 
 # --- the font -------------------------------------------------------------------

@@ -1,7 +1,6 @@
 """The Guide's reference, the controls block's final entries.
 
-Moved out of `help_topics_core_tail.py` whole (a pure move, text and order
-unchanged); `TAIL_TOPICS` extends itself with `TAIL_LATE_TOPICS` at the end, so the
+`TAIL_TOPICS` extends itself with `TAIL_LATE_TOPICS` at the end, so the
 Guide's order is the one it always had. Data only: no behaviour.
 """
 
@@ -90,7 +89,7 @@ TAIL_LATE_TOPICS.extend(
                 "- The tiles are what is due today, today's meetings, notes to file and the note you were last in.\n"
                 "## Quick access\n- The ... beside Quick access arranges its tiles.\n"
                 "- A tile's menu has Move left, Move right, Highlight and Remove.\n"
-                "- The first tile is highlighted. Highlight gives any tile the accent, one of twelve colours or No highlight.\n"
+                "- The first tile is highlighted. Highlight gives any tile the accent, one of twelve colours, any colour (More colours) or No highlight.\n"
                 "- Reset highlights clears the colours, and Reset quick access goes back to the defaults.\n"
                 "- Quick access starts as New note, Ask your notes, Sketch, Remind me and New meeting.\n"
                 "- All of it is remembered per user.\n"
@@ -115,7 +114,7 @@ TAIL_LATE_TOPICS.extend(
                 "- Add or arrange lists every command, with the ones on your dashboard checked and first.\n"
                 "- Check as many as you like, drag a row or press Alt with Up or Down to reorder, or search to narrow it. Done saves them all at once.\n"
                 "## Colours\n- The first tile is highlighted in the accent.\n"
-                "- Highlight gives any tile the accent, one of twelve colours or No highlight.\n"
+                "- Highlight gives any tile the accent, one of twelve colours, any colour (More colours) or No highlight.\n"
                 "## Start again\n- Reset highlights clears the colours, and the first tile is highlighted again.\n"
                 "- Reset quick access goes back to New note, Ask your notes, Sketch, Remind me and New meeting."
             ),
@@ -147,7 +146,7 @@ TAIL_LATE_TOPICS.extend(
             #: tables, so a letter added there has to be added here.
             "body": (
                 "Keys and shortcuts that are easy to miss.\n"
-                "## Open things\n- {keys:palette} is the command palette (jump anywhere, run an action). {keys:findAnything} is Find anything (notes, files and actions).\n"
+                "## Open things\n- {keys:palette} or {keys:findAnything} is Find anything: notes, files, places and actions in one box.\n"
                 "- Press ? to list every shortcut. Settings, Keyboard shortcuts rebinds them.\n"
                 "- {keys:askAgent} opens the agent over any tab, {keys:askAtlas} asks Atlas about the app, and {keys:inlineAi} writes at the cursor.\n"
                 "- {keys:selectionActions} acts on selected text, as does a right-click on the selection. {keys:quickSketch} opens the quick sketch pad.\n"
@@ -188,7 +187,7 @@ TAIL_LATE_TOPICS.extend(
                 "- Private notes, drafts and binned notes are never read for it.\n"
                 "## Look at them\n- Open Numbers you keep from the command palette or a number under a note's Connections.\n"
                 "- The dashboard's Digest also names one when it reaches a new lowest or highest.\n"
-                "- Its page has a line of it and every reading with its day. Click one to open its note at that sentence.\n"
+                "- Its page has a line of it and every reading with its day. Press one to open its note at that sentence.\n"
                 "- A box for today's number saves an ordinary note in the words you use.\n"
                 "- Its ⋯ has Copy as a list, to paste or print, and Put away for a number you do not follow.\n"
                 "- The list keeps those under Put away, each with Bring back.\n"

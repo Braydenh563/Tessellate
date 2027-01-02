@@ -133,7 +133,7 @@ L.load = async () => ({
     constructor(options) { this.style = options.format?.["indent-style"] || "none"; }
     format(text) {
       if (text.includes("(((")) throw new Error("Expected an expression");
-      return text.replace(/def +f\( a \)/g, "def f(a)") + (this.style === "tab" ? "# tab\\n" : "");
+      return text.replace(/def +f\\( a \\)/g, "def f(a)") + (this.style === "tab" ? "# tab\\n" : "");
     }
     free() {}
   },

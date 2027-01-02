@@ -112,7 +112,7 @@
     return hasUnsavedWork() || chatMidStream() || open || seen(".row-editor.is-dirty");
   }
   //: A box with words in it on the page being looked at; a search is not writing.
-  const typed = (el) => el.getClientRects().length > 0 && !/search|query|find/.test(el.id);
+  const typed = (el) => el.checkVisibility() && !/search|query|find/.test(el.id);
   //: Why it may not start by itself now, "" when it may. The lock screen has only its own window to ask about.
   async function busy() {
     if (document.hidden) return "hidden";
@@ -126,10 +126,26 @@
   //: The files a scene is drawn by: the shared ones, the companion's, and its own.
   async function fetchScene(id) {
     const { files: own, from } = scenes().find((scene) => scene.id === id);
+    //: It stands on the graph's own shapes, with none of the graph's drawing.
+    LAZY_MODULES["screensaver-galaxy"] ??= ["/js/graph-3d-shape.js", "/js/screensaver-galaxy.js"];
     for (const name of own) LAZY_MODULES[`screensaver-${name}`] ??= [`/js/screensaver-${name}.js`];
     await Promise.all([ensureModule("companionMenu"), ensureModule("screensaverDraw"), from && ensureModule(from)]);
     for (const name of own) await ensureModule(`screensaver-${name}`); // one may read the one before it
+    await window.screensaverPlaces?.[id]?.files?.(); // the pictures it reads, for one that has any
   }
+  //: The same as addresses, for a scene drawn in a thread of its own (screensaver-worker.js): nobody is in it, and of the
+  //: bundle one stands on it needs the one file its background is in (`builder` in the list).
+  function filesOf(id) {
+    const { files: own, builder } = scenes().find((scene) => scene.id === id);
+    const shared = LAZY_MODULES.screensaverDraw.filter((file) => !file.endsWith("-companion.js"));
+    const more = [...(builder ? ["bg-art", builder] : []), ...own.map((name) => `screensaver-${name}`)].map((name) => `/js/${name}.js`);
+    return [...shared, ...more].map((file) => file + lazyAssetStamp(file));
+  }
+  //: While Settings is scrolled every scene holds its picture (screensaver.js): each adds what holds it.
+  const held = (window.screensaverHeld = new Set());
+  document.addEventListener("scroll", ({ target }) => {
+    if (held.size && target.closest?.("#settings-modal, #appearance-panel")) held.forEach((hold) => hold());
+  }, { capture: true, passive: true });
   //: The ones ticked for the shuffle; all but the battery savers until some are.
   const ticked = (rec) => {
     const own = rec.mix.split(" ").filter((id) => CHOICES.scene.includes(id));
@@ -294,7 +310,8 @@
     layer.style.bottom = `${byId("status-bar").offsetHeight}px`; // clear of the bar, so that a press there is the bar's
     const away = [...document.querySelectorAll(BESIDES)].filter((el) => !el.inert);
     //: They are in a box of their own, or in the window that is open (`toastHost`).
-    const hold = (type) => { for (const note of document.querySelectorAll(".toast")) note.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: "touch" })); }; // no hand is at a place: nothing looks under it
+    //: Asked of `toastHold` itself: this view takes the pointer's own events, and no hand is at a place to look under.
+    const hold = (on) => { for (const note of document.querySelectorAll(".toast")) toastHold({ target: note, pointerType: "touch" }, on); };
     //: Each at full strength, by its own element: the page's strength is what the words were read against, and stays.
     const strong = new Map();
     //: Said again when another background comes up: it rests when nobody touches the app (bg-art.js), and here somebody looks.
@@ -308,12 +325,12 @@
       }
     };
     const watch = new MutationObserver(() => {
-      hold("pointerover");
+      hold(true);
       raiseArt();
     });
     for (const el of away) el.inert = true;
     root.classList.add("is-bg-alone");
-    hold("pointerover");
+    hold(true);
     raiseArt();
     watch.observe(document.body, { childList: true, subtree: true });
     return {
@@ -328,7 +345,7 @@
         }
         root.classList.remove("is-bg-alone");
         for (const el of away) el.inert = false;
-        hold("pointerout");
+        hold(false);
       },
     };
   }
@@ -383,6 +400,9 @@
       const back = before || (locked() ? byId("lock-password") : null);
       if (back && document.activeElement !== back) back.focus({ preventScroll: true });
       layer.remove();
+      //: The press that ended it is swallowed, so a figure that had dozed off in it was never woken: its wakers, run now that
+      //: it is out of the page, let it go. Kept, each start left a figure's thousand nodes behind (L-general-7502).
+      globalThis.atlasTailCalm?.rest.stir?.();
       tell(false);
     };
     if (looking) gone(); // the background is the app itself, which is wanted back in this frame
@@ -465,9 +485,10 @@
   }
 
   // --- the notebook constellation ----------------------------------------------
-  //: The lock screen cannot ask for the notes, so the sky's shape is kept while that scene is chosen: numbers only (how
+  //: The lock screen cannot ask for the notes, so the sky's shape is kept while a scene drawn from it is chosen: numbers only (how
   //: long, linked to which, each category's colour), never a word, a name or a date. Taken again twice a day.
-  const hasSky = (rec) => rec.scene === "sky" || (rec.shuffle && ticked(rec).includes("sky"));
+  const OF_NOTES = ["sky", "galaxy"];
+  const hasSky = (rec) => OF_NOTES.includes(rec.scene) || (rec.shuffle && ticked(rec).some((id) => OF_NOTES.includes(id)));
   async function skyKeep(rec) {
     if (!hasSky(rec) || lockMode() || Date.now() - (prefs.json(SKY, {}).at || 0) < 12 * 3600000) return;
     await ensureModule("dashArt");
@@ -496,6 +517,7 @@
     end: () => shown && finish({}), // as a press would: what is listening goes with it
     //: Everything as it was made, handing back what it was so the caller can offer it again.
     reset: () => change(USUAL).was,
+    usual: () => ({ ...USUAL }),
     settings: () => revealFeature("set-screensaver"),
     //: What the chat's card or the AI's tool asked for: a start, or a patch. Hands back what those keys were and are.
     asked: (patch) => {
@@ -516,6 +538,7 @@
     battery,
     ticked,
     fetch: fetchScene,
+    files: filesOf,
     //: **A place's small picture is a file, not a drawing** (the owner, 2026-12-24): drawn live, each card cost the scene's
     //: code, its shaders and a frame, one after another. scripts/render_scene_cards.js makes them. True when it is there.
     card: async ({ canvas, id, hour }) => {

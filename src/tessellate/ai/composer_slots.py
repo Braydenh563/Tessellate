@@ -17,11 +17,12 @@ from collections.abc import Callable
 from datetime import date
 from typing import NamedTuple
 
+from tessellate.core import task_line
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_digest_words, composer_doings, composer_lists, composer_notime, composer_subject, realise, recognise
-from tessellate.ai import composer_ask, composer_how_often, composer_table_rows, recognise_reminders
+from tessellate.ai import composer_ask, composer_how_often, composer_how_well, composer_table_rows, recognise_reminders, recognise_windows
 from tessellate.ai import composer_body, composer_side_by_side
-from tessellate.ai import composer_named_days, composer_slot_words
+from tessellate.ai import composer_named_days, composer_covers, composer_slot_words
 from tessellate.ai.composer_span import pair_subject as _pair_subject
 from tessellate.ai import when as when_words
 from tessellate.ai.composer_done import (  # noqa: F401  (moved; re-exported)
@@ -127,7 +128,7 @@ def _left(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     if not open_:
         out.lines.append(f"Nothing is left on {title}: all {len(finished)} items are done.")
     else:
-        items = [(re.sub(r"^\s*[-*]\s*\[ \]\s*", "", task.text).strip(), v, task) for v, task in open_[:12]]
+        items = [(task_line.LEAD.sub("", task.text).strip(), v, task) for v, task in open_[:12]]
         composer_lists._block(out, f"{len(open_)} still to do on {title}:", items)  # noqa: SLF001
     _say_recorded(out, views, finished, today)
     return True
@@ -183,7 +184,7 @@ def _counted(out, q: str, views: list) -> bool:  # noqa: ANN001
         return False
     picked = finished if asked[1] else open_
     view = (open_ or finished)[0][0]
-    names = [re.sub(r"^\s*[-*]?\s*\[[ xX]\]\s*", "", t.text).strip().rstrip(".") for _v, t in picked]
+    names = [task_line.LEAD.sub("", t.text).strip().rstrip(".") for _v, t in picked]
     state = "ticked off" if asked[1] else "still open"
     total = len(open_) + len(finished)
     line = f"{realise.count_word(len(picked)).capitalize()} of {realise.count_word(total)} {'is' if len(picked) == 1 else 'are'} {state} on {composer_lists._title(view)}"  # noqa: SLF001
@@ -212,7 +213,7 @@ _EVERYTHING = frozenset({"everything", "all", "it all", "all of it", "everything
 
 
 def _task_name(task) -> str:  # noqa: ANN001
-    return re.sub(r"^\s*[-*]?\s*\[[ xX]\]\s*", "", task.text).strip().rstrip(".")
+    return task_line.LEAD.sub("", task.text).strip().rstrip(".")
 
 
 def _all_of(out, open_: list, done: list) -> None:  # noqa: ANN001
@@ -337,7 +338,7 @@ def _done_on(out, place: str, views: list) -> bool:  # noqa: ANN001
 
 
 def _verdict(out, view, task, verb_said: str) -> None:  # noqa: ANN001
-    text = re.sub(r"^\s*[-*]\s*\[[ xX]\]\s*", "", task.text).strip()
+    text = task_line.LEAD.sub("", task.text).strip()
     if task.done:
         line = f"Yes, {realise.in_quotes(text)} is ticked off in {composer_lists._title(view)}."  # noqa: SLF001
     else:
@@ -378,13 +379,15 @@ def _first_did(views: list, verb: frozenset[str], obj):  # noqa: ANN001
     return next(filter(None, (said, task, _titled_sentence(views, verb, obj))), None)
 
 
-_OPEN_BOX = lazy_compile(r"^[^\S\n]*[-*]\s*\[ \]\s*(.+)$", re.M)
+#: A bullet, with its box when it has one, taken off before a line's words are said.
+_MARKED = lazy_compile(r"^\s*[-*]\s*(?:\[[ xX]\]\s*)?")
+_OPEN_BOX = lazy_compile(task_line.named(task_line.OPEN), re.M)
 
 
 def open_doings(content: str) -> list[str]:
     """What each unticked checkbox line asks ("Renew library membership"),
     so the route can fetch the notes that may record it done."""
-    found = [_DOING_END.split(m.group(1).strip(), 1)[0].strip() for m in _OPEN_BOX.finditer(content or "")]
+    found = [_DOING_END.split(m.group(2).strip(), 1)[0].strip() for m in _OPEN_BOX.finditer(content or "")]
     return [d for d in found if len(d.split()) >= 2]
 
 
@@ -405,7 +408,7 @@ def _title_of(view, s) -> str:  # noqa: ANN001
 
 
 def _say_line(out, view, s, lead: str, via: str = "") -> None:  # noqa: ANN001
-    text = re.sub(r"^\s*[-*]\s*(?:\[[ xX]\]\s*)?", "", s.text).strip()
+    text = _MARKED.sub("", s.text).strip()
     out.lines.append(f"{lead}: {text.rstrip('.') + f' ({via}).' if via else text}")
     composer_lists._cite(out, view, s, s.text)  # noqa: SLF001
 
@@ -422,7 +425,7 @@ def _cap(text: str) -> str:
 
 def _imperative_of(text: str, verb_word: str) -> bool:
     """"Call mum about christmas plans", or "Family: call mum", opens with the verb asked ("did I call mum"): a to-do, not a record (R9-7)."""
-    first = (re.findall(r"[A-Za-z']+", re.sub(r"^\s*[-*]\s*(?:\[[ xX]\]\s*)?", "", re.sub(r"^[^:.]{2,40}:\s+", "", text))) or [""])[0].lower()
+    first = (re.findall(r"[A-Za-z']+", _MARKED.sub("", re.sub(r"^[^:.]{2,40}:\s+", "", text))) or [""])[0].lower()
     typed = verb_word.lower()
     #: "have I called mum" meets "Call mum": the question's verb is read by its stem (audit 2 G1).
     bare = {typed} | ({typed[:-2], typed[:-1], re.sub(r"(.)\1ed$", r"\1", typed)} if typed.endswith("ed") else set()) | ({typed[:-3]} if typed.endswith("ing") else set())
@@ -562,25 +565,74 @@ def _say_taste(out, view, said: list, today: date) -> None:  # noqa: ANN001
     day = view.written
     where = f"Your {view.title} note" if getattr(view, "titled", False) and view.title else "Your note"
     when = f" of {composer_lists._day(day, today)}" if day else ""  # noqa: SLF001
-    text = " ".join(re.sub(r"^\s*[-*]\s*(?:\[[ xX]\]\s*)?", "", s.text).strip() for s in said)
+    text = " ".join(_MARKED.sub("", s.text).strip() for s in said)
     out.lines.append(f"{where}{when} says: {text}")
     for s in said:
         composer_lists._cite(out, view, s, s.text)  # noqa: SLF001
 
 
-def _did(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
-    words = rest.split()
-    if len(words) < 2:
+_GONE_FOR = lazy_compile(r"^(?:go|gone|been) (?:for|on) (?:a |an |my )?((?:run|walk|swim|ride|cycle|hike|jog)\b.*)$", re.I)
+
+
+_TO_COME = lazy_compile(
+    rf"\b(?:plan\w*|need\w*|want\w*|will|going to|next|should|hope\w*|before i|target\w*|goal\w*|aim\w*|meet\w*|every|cost\w*|{recognise_windows.AHEAD_DAY_WORDS}|race|sign(?:ed)? up)\b", re.I)
+
+
+def _is_a_time(sentence) -> bool:  # noqa: ANN001
+    text = sentence.text
+    return bool(sentence.kind != "task" and recognise.says_how_far(text)) and not (_TO_COME.search(text) or _UNDONE.search(text) or planned(text))
+
+
+def _did_bare(out, verb: str, views: list, today: date) -> bool:  # noqa: ANN001
+    """"Did I go for a run": the line that says so, else the note called by it that is not a plan."""
+    said = _first_did(views, _verb_forms(verb), [])
+    titled = next(((v, s) for v in sorted(views, key=lambda v: v.rank) if _titled_for(v, _stems(verb)) for s in v.sentences if _is_a_time(s)), None)
+    if (best := said if said and said[1].kind != "task" and not (_UNDONE.search(said[1].text) or _TO_COME.search(said[1].text)) else titled) is None:
         return False
-    verb = _verb_forms(words[0])
-    obj = _stems(_asked_thing(words))
-    if not obj:
-        return False
+    if _is_a_time(best[1]):
+        _say_line(out, *best, f"Yes, {_note_of(best[0], today)} says so")  # "Walk with Priya, 8 km" is no order to walk
+    else:
+        _say_did(out, *best, verb, today)
+    return True
+
+
+def _say_seen(out, words: list, obj, views: list, today: date) -> bool:  # noqa: ANN001
+    """A liking or a piece of writing, which any note on the thing answers; False for every other doing."""
     if words[0] in _TASTE and (best := _taste_said(views, obj) or _one_line(_first_did(views, frozenset(), obj))):
         _say_taste(out, *best, today)
         return True
     if words[0].lower() in _WRITING and (seen := _first_did(views, frozenset(), obj)):
         _say_line(out, *seen, f"Yes, {_note_of(seen[0], today)} mentions {_asked_thing(words)}")
+        return True
+    return False
+
+
+def _say_how_well(out, words: list, verb, views: list, today: date) -> bool:  # noqa: ANN001
+    how = composer_how_well.find(words, verb, views)
+    if how is not None and how[0] is None:
+        line = f"Both: {_note_of(how[1], today)} says “{'” and “'.join(_MARKED.sub('', s.text).strip(' .') for s in how[2])}”."
+        out.lines.append(line)
+        for s in how[2]:
+            composer_lists._cite(out, how[1], s, line)  # noqa: SLF001
+    elif how is not None:
+        _say_line(out, how[1], how[2], f"{'Yes' if how[0] else 'No'}, {_note_of(how[1], today)} says")
+    return how is not None
+
+
+def _did(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
+    words = rest.split()
+    #: "Did I go for a run" asks what "did I run" does.
+    if gone := _GONE_FOR.match(rest):
+        words = gone[1].split()
+    if len(words) < 2:
+        return bool(gone) and _did_bare(out, words[0], views, today)
+    verb = _verb_forms(words[0])
+    if _say_how_well(out, words, verb, views, today):
+        return True
+    obj = _stems(_asked_thing(words))
+    if not obj:
+        return False
+    if _say_seen(out, words, obj, views, today):
         return True
     best = _first_did(views, verb, obj)
     if best is not None and best[1].kind == "task" and not best[1].done:
@@ -601,7 +653,7 @@ def _need_to(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     found = _first_did(views, frozenset(), obj)
     if found is not None and found[1].kind == "task":
         view, task = found
-        text = re.sub(r"^\s*[-*]?\s*\[[ xX]\]\s*", "", task.text).strip()
+        text = task_line.LEAD.sub("", task.text).strip()
         line = (f"No, {realise.in_quotes(text)} is ticked off in {composer_lists._title(view)}." if task.done  # noqa: SLF001
                 else f"Yes, {realise.in_quotes(text)} is still open in {composer_lists._title(view)}.")
         out.lines.append(line)
@@ -638,7 +690,7 @@ def _is_still(out, rest: str, views: list, today: date, *, asks_done: bool = Fal
     if best is None or best[1].kind != "task":
         return False
     view, task = best
-    text = re.sub(r"^\s*[-*]?\s*\[[ xX]\]\s*", "", task.text).strip()
+    text = task_line.LEAD.sub("", task.text).strip()
     title = composer_lists._title(view)  # noqa: SLF001
     if not task.done and (got := recorded_later(views, view, task)):
         _later_line(out, got, view, today, asks_done=asks_done)
@@ -889,8 +941,10 @@ def _quantity_pattern(unit: str) -> re.Pattern[str]:
 
 
 def _read_temperature(text: str, unit: str | None) -> str | None:
-    found = _temperature_pattern().search(text)
-    return found.group(0).strip() if found else None
+    if found := _temperature_pattern().search(text):
+        return found.group(0).strip()
+    #: "Bake at 220 for 25 minutes": an oven's figure with no degree sign.
+    return recognise.oven_figure(text) or None
 
 
 def _read_quantity(text: str, unit: str | None) -> str | None:
@@ -918,12 +972,17 @@ def _read_pace(text: str, unit: str | None) -> str | None:
     return f"{found.group(1)} {found.group(2)} in {found.group(3)}:{found.group(4)}, {int(pace // 60)}:{int(pace % 60):02d} a {found.group(2)}"
 
 
+#: A day that comes round: "on Thursdays", "every Wednesday", "each other Monday". A day for "what day is it", though no date.
+_WEEKLY = lazy_compile(rf"\b(?:(?:every|each)\s+(?:other\s+|second\s+)?(?:{'|'.join(WEEKDAYS_LOWER)})s?|(?:{'|'.join(WEEKDAYS_LOWER)})s)\b", re.I)
+
+
 def _read_date(text: str, unit: str | None) -> str | None:
-    """The first time phrase that names a day: a date, not a bare "May"."""
+    """The first time phrase that names a day: a date (not a bare "May"), else a day that comes round."""
     for _start, _end, phrase in when_words.find(text):
         if recognise.names_a_day(phrase):
             return phrase
-    return None
+    weekly = _WEEKLY.search(text)
+    return weekly[0] if weekly else None
 
 
 #: The table. A new kind is a row here.
@@ -1010,12 +1069,8 @@ def _slot_line(slot: Slot, value: str, view, s, today: date) -> str:  # noqa: AN
     return f"Your notes say {value}, in {composer_lists._title(view)}: {said}"  # noqa: SLF001
 
 
-def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa: ANN001
-    """The sentence of the notes that names the subject AND holds the slot's
-    value; else the plain statement that none does, with the nearest note."""
-    stems = _subject_stems(ask.subject)
-    if not stems:
-        return False
+def _held_and_near(slot: Slot, ask: Ask, views: list, stems: list[str]) -> tuple[list, list]:
+    """The sentences that say the asked words with a value the slot reads, and every one that says the words."""
     held, near = [], []
     for view in views:
         for s in view.sentences:
@@ -1029,6 +1084,17 @@ def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa
             fit = _weekday_fits(ask, view, s)
             if value and fit >= 0:
                 held.append((score, bound, fit, -view.rank, view, s, value))
+    held = _of_the_thing(held, ask)
+    return held, near
+
+
+def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa: ANN001
+    """The sentence of the notes that names the subject AND holds the slot's
+    value; else the plain statement that none does, with the nearest note."""
+    stems = _subject_stems(ask.subject)
+    if not stems:
+        return False
+    held, near = _held_and_near(slot, ask, views, stems)
     if held and slot.plain:
         return False
     if held:
@@ -1037,7 +1103,52 @@ def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa
         out.lines.append(line)
         composer_lists._cite(out, view, s, line)  # noqa: SLF001
         return True
-    return _say_missing(out, slot.noun.format(unit=ask.unit or ""), ask, near, stems)
+    return _in_the_title(out, slot, ask, near, stems) or _say_missing(out, slot.noun.format(unit=ask.unit or ""), ask, near, stems)
+
+
+def _in_the_title(out, slot: Slot, ask: Ask, near: list, stems: list[str]) -> bool:  # noqa: ANN001
+    """"When does the car MOT expire", of a note whose title is "Car MOT expires 3 February 2027" and whose text gives no day."""
+    if slot.kind == "time" or ask.day:
+        return False
+    for *_, view, s in sorted(near, key=lambda n: n[:2], reverse=True):
+        title = composer_lists._title(view)  # noqa: SLF001
+        value = slot.read(title, ask.unit) if all(composer._holds(w, set(view.title_words)) for w in stems) else None  # noqa: SLF001
+        if value:
+            line = f"Your notes say {value}: the note is called “{title.rstrip('.')}”."
+            out.lines.append(line)
+            composer_lists._cite(out, view, s, line)  # noqa: SLF001
+            return True
+    return False
+
+
+#: A when with no day in it: a season, a part of the day, a habit.
+_LOOSE_WHEN = lazy_compile(
+    r"\b(?:(?:in|until|till|before|after|by|from|during|over|every|each|early|late)\s+(?:the\s+|early\s+|late\s+|second\s+|other\s+)*(?:spring|summer|autumn|fall|winter|frost|mornings?|evenings?|nights?|days?|weeks?|months?|years?|weekends?)"
+    r"|(?:once|twice|daily|weekly|monthly|yearly)(?:\s+an?\s+(?:day|week|month|year))?)\b", re.I)
+
+
+def _said_loosely(out, near: list) -> bool:  # noqa: ANN001
+    """"Leave the cherry until summer", "feed it every day": the answer to when, though it names no day."""
+    loose = [n for n in near if _LOOSE_WHEN.search(n[3].text)]
+    if not loose:
+        return False
+    _score_, _rank, view, s = max(loose, key=lambda n: n[:2])
+    line = f"{s.text.strip().rstrip('.')}, from your {composer_lists._title(view)} note."  # noqa: SLF001
+    out.lines.append(line)
+    composer_lists._cite(out, view, s, line)  # noqa: SLF001
+    return True
+
+
+def _the_owned_thing(ask: Ask):  # noqa: ANN202
+    """"Jo's passport": the nearest is about the passport, not only about Jo (L-general-4666)."""
+    owned = [w for w in ask.subject if not w.endswith(("'s", "\u2019s"))]
+    return _subject_stems(owned) if len(owned) < len(ask.subject) else None
+
+
+def _of_the_thing(held: list, ask: Ask) -> list:
+    """Jo's Tuesday lessons are no date for Jo's passport."""
+    asked = _the_owned_thing(ask)
+    return [h for h in held if _score(h[4], h[5], asked)] if asked else held
 
 
 def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> bool:  # noqa: ANN001
@@ -1045,9 +1156,7 @@ def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> b
     if missing == "time":
         return False  # the ordinary answer words the line, and `composer_notime` says when it has no time
     written = " ".join(s.text for *_, s in near)  # the notes' own capitals, "Jo" and not "jo"
-    #: "Jo's passport": the nearest is about the passport, not only about Jo (L-general-4666).
-    owned = [w for w in ask.subject if not w.endswith(("'s", "\u2019s"))]
-    if len(owned) < len(ask.subject) and (asked := _subject_stems(owned)):
+    if asked := _the_owned_thing(ask):
         about = [n for n in near if _score(n[2], n[3], asked)]
         near, out.held = about, bool(near) and not about  # a name the notes hold is the person's own: a miss is never "general knowledge"
     flat = " ".join(_flat(ask.subject, _AUX | _SELF))
@@ -1055,8 +1164,11 @@ def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> b
     if not near:
         out.lines.append(f"I found no note about {subject or flat or stems[0]}, so I have no {missing} to give. Do you remember roughly when you wrote it?")  # a dead end names a way on (L-chat-1644)
         return True
+    if missing == "date" and _said_loosely(out, near):
+        return True
     _score_, _rank, view, s = max(near, key=lambda n: n[:2])
-    line = f"Your notes do not say a {missing}{f' for {subject}' if subject else ''}. The nearest is {composer_lists._title(view)}: {s.text.strip()}"  # noqa: SLF001
+    what = f"{missing} for {subject}" if subject else missing
+    line = f"Your notes do not say a {what}. The nearest is {composer_lists._title(view)}: {s.text.strip()}"  # noqa: SLF001
     out.lines.append(line)
     composer_lists._cite(out, view, s, line)  # noqa: SLF001
     return True
@@ -1218,7 +1330,7 @@ def _old(out, rest: list[str], views: list, today: date, raw: str = "") -> bool:
             day, s = got
             n = (today - day).days
             line = f"Your {subject} is {realise.numbered(n, 'day')} old, started on {composer_lists._day(day, today)}"  # noqa: SLF001
-            line += f", about {n // 30} months." if n >= 60 else "."
+            line += f", {realise.about_span(n)}." if n >= 60 else "."
             out.lines.append(line)
             composer_lists._cite(out, view, s, line)  # noqa: SLF001
             return True
@@ -1238,6 +1350,8 @@ def answer(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
     if _pair_subject(q) is not None and _pair(out, q, views, today):
         return True
     if _counted(out, q, views) or _state(out, " ".join(q.lower().split()).rstrip("?.!"), views, today):
+        return True
+    if composer_covers.answer(out, q, views):
         return True
     tokens = composer_slot_words.tokens(q)
     shaped = _by_words(out, tokens, views, today, q)
@@ -1262,7 +1376,8 @@ def _by_words(out, tokens: list[str], views: list, today: date, raw: str = "") -
 def _how(out, tokens: list[str], views: list, today: date, raw: str = "") -> bool:  # noqa: ANN001
     """A doing counted from the lines that say it was done (audit 1030 Z23),
     how often the notes are filed under a subject, or how old a thing is."""
-    if composer_how_often.answer(out, " ".join(tokens), views, today) or composer_doings.answer(out, " ".join(tokens), views, today):
+    text = " ".join(tokens)
+    if any(reader.answer(out, text, views, today) for reader in (composer_how_often, composer_how_well, composer_doings)):
         return True
     if len(tokens) > 4 and tokens[1] == "often" and tokens[2] in _AUX - {"should"} and tokens[3] in _SELF and _often(out, tokens[4:], views, today):
         return True

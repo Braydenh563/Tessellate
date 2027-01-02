@@ -11,7 +11,7 @@ import pytest
 SEARCH = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "search.js").read_text(encoding="utf-8")
 
 
-def _why(kind: str, entries: list[dict]) -> str:
+def _why(kind: str, entries: list[dict], spaces: list[dict] | None = None) -> str:
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
@@ -19,7 +19,7 @@ def _why(kind: str, entries: list[dict]) -> str:
     b = SEARCH.index("async function finderOffer(")
     script = (
         f"const FINDER_KINDS = {json.dumps([{'key': 'note', 'many': 'notes'}, {'key': 'document', 'many': 'documents'}])};"
-        f"let finderKind = {json.dumps(kind)}; const allEntries = {json.dumps(entries)};"
+        f"let finderKind = {json.dumps(kind)}; const finderState = {{}}; const allEntries = {json.dumps(entries)}; const spacesCache = {json.dumps(spaces or [])};"
         + SEARCH[a:b]
         + "console.log(JSON.stringify(finderWhyNothing('Sara')));"
     )
@@ -35,3 +35,9 @@ def test_no_private_notes_or_another_kind_leaves_the_copy_alone():
     assert "Private" not in _why("", [{"is_private": False}])
     assert "Private" not in _why("", [])
     assert "Private" not in _why("document", [{"is_private": True}])
+
+
+def test_a_private_space_is_named_for_every_kind():
+    """It holds goals, documents and boards too, and a search for one said nothing holds it (L-general-8440)."""
+    for kind in ("", "note", "document"):
+        assert _why(kind, [], [{"is_private": True}]).endswith("Private things are not searched.")

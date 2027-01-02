@@ -1,17 +1,20 @@
 // The pre-installed Playwright first; CI's e2e job has only `@playwright/test` (boottime step, test_boottime_ci.py).
-let chromium;
-try { ({ chromium } = require('playwright')); }
-catch (e) { ({ chromium } = require('@playwright/test')); }
+//: ENGINE=firefox or webkit runs a sweep in that engine (installed apart: PLAYWRIGHT_BROWSERS_PATH).
+let engines;
+try { engines = require('playwright'); }
+catch (e) { engines = require('@playwright/test'); }
+const ENGINE = process.env.ENGINE || 'chromium';
+const engine = engines[ENGINE];
 // The two questions a fresh data dir asks after unlock, answered the moment they
 // are drawn, on every document the context loads (an init script, so it is there
 // before the app is). `boot` calls it; a sweep that makes its own context calls
 // it before its first page.
 //
 // **Updates ask once** (the owner, 2026-10-05): a fresh data dir is asked
-// "Check for updates automatically?" after unlock, a dialog that would sit
-// over every click a sweep makes. It is answered "Don't check" here (nothing
-// touches the network either way); UPDATE_ASK=1 leaves it for a sweep that
-// measures the dialog itself.
+// "Check for updates automatically?" after unlock, a notice that would move
+// the page under a sweep's measurements. It is answered "Don't check" here
+// (nothing touches the network either way); UPDATE_ASK=1 leaves it for a sweep
+// that measures the notice itself.
 //
 // **By watching for the card, not by waiting for it** (L-general-20). The
 // card comes behind the first-run queue, and when is not a number a sweep can
@@ -20,12 +23,19 @@ catch (e) { ({ chromium } = require('@playwright/test')); }
 // any length either costs a minute on every boot or gives up too soon; an
 // observer answers it the moment it is drawn, on every document a sweep loads
 // or reloads (an init script, so it is there before the app is).
+//: **The sweeps here measure the old look's boxes and press its bars**, which is still one switch away, so a run asks for it;
+//: DESIGN=blend is the app's own look, and stable.txt runs those that hold in both. Only where nothing is chosen: a sweep
+//: that presses the switch, or sets its own, keeps it through a reload.
+const pinDesign = (ctx) => ctx.addInitScript((design) => {
+  try { if (!localStorage.getItem('design')) localStorage.setItem('design', design); } catch (e) {}
+}, process.env.DESIGN || 'now');
+
 async function quietFirstRun(ctx) {
+  await pinDesign(ctx);
   if (!process.env.UPDATE_ASK) {
     await ctx.addInitScript(() => {
       const answer = () => {
-        const card = [...document.querySelectorAll('.confirm-overlay')]
-          .find((o) => /Check for updates automatically/.test(o.textContent));
+        const card = document.getElementById('update-ask');
         const no = card && [...card.querySelectorAll('button')].find((b) => /Don.t check/.test(b.textContent));
         if (no) no.click();
       };
@@ -132,7 +142,7 @@ async function boot(opts={}) {
   //: `opts.buddy` picks the companion after boot (see the end of this function).
   //: `opts.args` are extra Chromium flags (the captions sweep's fake
   //: microphone: --use-fake-device-for-media-stream and a WAV to play).
-  const browser = await chromium.launch({
+  const browser = await engine.launch({
     ...(process.env.HEADED ? { headless: false } : {}),
     ...(process.env.SCROLLBARS ? { ignoreDefaultArgs: ["--hide-scrollbars"] } : {}),
     ...(opts.args ? { args: opts.args } : {}),
@@ -145,6 +155,7 @@ async function boot(opts={}) {
   //: companion yawns at night (22:00 to 06:00) in place of a drift or a pick, so a sweep run at
   //: night failed on a fresh data dir (2026-11-22, companionlife "drift: no change" at 05:53Z).
   if (opts.daytime && opts.timezoneId === undefined) ctxOpts.timezoneId = daytimeZone();
+  if (ENGINE === 'firefox') delete ctxOpts.isMobile; // Firefox has no mobile viewport and throws on it.
   const ctx = await browser.newContext(ctxOpts);
   // Deterministic theme: the app remembers the last theme server-side, so a
   // sweep after a dark screenshot run would otherwise measure dark. THEME=dark
@@ -334,11 +345,11 @@ async function boot(opts={}) {
   }
   await page.waitForTimeout(800);
   //: **Updates ask once** (the owner, 2026-10-05): a fresh data dir is asked
-  //: "Check for updates automatically?" after unlock, a dialog that would sit
-  //: over every click a sweep makes. Answered "Don't check" here (nothing
+  //: "Check for updates automatically?" after unlock, a notice that would move
+  //: the page under a sweep's measurements. Answered "Don't check" here (nothing
   //: touches the network either way); UPDATE_ASK=1 leaves it for a sweep
-  //: that measures the dialog itself. Answered through the API first, and the
-  //: card, if it still comes, by `quietFirstRun`'s observer (L-general-20).
+  //: that measures the notice itself. Answered through the API first, and the
+  //: notice, if it still comes, by `quietFirstRun`'s observer (L-general-20).
   if (!process.env.UPDATE_ASK) {
     await page.waitForFunction(() => typeof prefsCache !== 'undefined' && prefsCache, null, {timeout: 8000}).catch(() => {});
     await page.evaluate(async () => {
@@ -610,4 +621,4 @@ async function watchMoves(page) {
   });
 }
 
-module.exports = {playwright: { chromium }, boot, serveOverrides, fillLock, clickNoteBox, quietFirstRun, fakeAnswerer, OUT, PW, BASE, openBoardsTab, waitForBoardOpen, routeBefore, setBuddy, newBoard, seedLibtextIfEmpty, seedBulkOnce, venvPython, mainCpuMs, pinFullFigure, watchMoves };
+module.exports = {playwright: engines, boot, serveOverrides, fillLock, clickNoteBox, quietFirstRun, pinDesign, fakeAnswerer, OUT, PW, BASE, openBoardsTab, waitForBoardOpen, routeBefore, setBuddy, newBoard, seedLibtextIfEmpty, seedBulkOnce, venvPython, mainCpuMs, pinFullFigure, watchMoves };

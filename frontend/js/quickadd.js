@@ -1,6 +1,7 @@
 // quickadd.js: one grammar for every field where a dated or tagged thing is
 // typed (CHAT_PLAN decision 50, Brief 66): the quick note sheet, the reminders
-// box, the new meeting's title, the timeline's search and the palette.
+// box, the new meeting's title and the palette. The timeline's search reads its own
+// range (`timelineSearch`, timeline-scrubber.js), as Find does.
 //
 // The reading is the server's (`GET /read`, ai/reading.py, decision 47); this
 // file never reads language itself (tests/test_one_reader.py). It draws what
@@ -10,11 +11,14 @@
 // chips said. With no reading (the route missing, the server away) no chips
 // show and every field does what it did before.
 //
-// Lazy (app.js `LAZY_MODULES.quickAdd`, fetched a few seconds after boot):
-// the reminders box and the timeline's search are attached when it loads,
+// Lazy (lazy-entries.js `LAZY_MODULES.quickAdd`, fetched a few seconds after boot):
+// the reminders box is attached when it loads,
 // the quick note, meeting and palette fields when they open.
 
 (() => {
+  //: Written here, read by the Reminders list (`loadReminders.assumed`): which times were assumed, and at what.
+  const markAssumed = (made, slots) => slots?.assumed && made?.id && prefs.set("assumedTimes", JSON.stringify({ ...JSON.parse(prefs.get("assumedTimes") || "{}"), [made.id]: made.due_at }));
+
   const QA_ICONS = {
     date: "ph:calendar-blank",
     time: "ph:clock",
@@ -34,7 +38,6 @@
     note: ["date", "time", "datetime", "duration", "recurrence", "tag"],
     meeting: ["date", "time", "datetime", "person"],
     event: ["date", "time", "datetime", "range", "duration", "recurrence", "alert", "person"],
-    timeline: ["date", "range"],
     palette: ["date", "time", "datetime", "duration", "recurrence", "alert", "tag", "person", "place"],
   };
   //: Kinds whose words leave the title when their chip is on ("dentist friday
@@ -116,7 +119,12 @@
   //: itself (every 2 weeks, weekdays, the last Friday of the month,
   //: TIMELINE_PLAN 11 row 8) without its hour, which is the due time's.
   //: `null` for a shape the store does not take; its chip says so.
-  const QA_RULE = /^FREQ=(?:DAILY|WEEKLY|MONTHLY|YEARLY)(?:;INTERVAL=\d{1,2})?(?:;BYDAY=(?:-1|[1-4])?[A-Z]{2}(?:,[A-Z]{2}){0,6})?(?:;BYMONTHDAY=\d{1,2})?(?:;UNTIL=\d{8})?$/;
+  const QA_RULE = new RegExp(
+    /^FREQ=(?:DAILY|WEEKLY|MONTHLY|YEARLY)(?:;INTERVAL=\d{1,2})?/.source +
+    /(?:;BYDAY=(?:-1|[1-4])?[A-Z]{2}(?:,[A-Z]{2}){0,6})?(?:;BYMONTHDAY=\d{1,2})?/.source +
+    /(?:;BYMONTH=\d{1,2}(?:,\d{1,2}){0,10})?(?:;BYSETPOS=(?:-1|1))?/.source +
+    /(?:;HOLIDAYS=[A-Z]{2}(?:-[A-Z0-9]{1,6})?)?(?:;NOTON=(?:\d{4}){1,2}(?:,(?:\d{4}){1,2}){0,5})?(?:;UNTIL=\d{8})?$/.source,
+  );
   function qaRecurring(value) {
     if (["daily", "weekly", "monthly"].includes(value)) return value;
     if (value && typeof value === "object") {
@@ -138,7 +146,7 @@
   }
 
   function qaDayWords(date) {
-    return new Date(`${date}T00:00:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+    return clockOptions.day(new Date(`${date}T00:00:00`), { weekday: "short", day: "numeric", month: "short" });
   }
 
   //: What a chip stands for, as its save will carry it (`data-value`, which the
@@ -160,6 +168,13 @@
   function qaChipWords(span) {
     //: The icon already says "tag", "person" or "place": the chip is the name.
     if (["tag", "person", "place"].includes(span.kind)) return qaChipValue(span);
+    //: A clock is written the way Settings says (the server's own words are 24-hour), its note kept.
+    const clock = (span.kind === "time" || span.kind === "datetime") && qaDateTime(span.value);
+    if (clock?.time) {
+      const at = clockOptions.day(new Date(`2000-01-01T${clock.time}`), { hour: "numeric", minute: "2-digit" });
+      const note = /\s\(.*\)$/.exec(String(span.read_as || ""))?.[0] || "";
+      return `${clock.date ? `${qaDayWords(clock.date)} at ` : ""}${at}${note}`;
+    }
     if (span.read_as) return String(span.read_as);
     if (span.kind === "date") return qaDayWords(qaDateTime(span.value).date || span.text);
     return String(span.text || "");
@@ -286,10 +301,31 @@
         : `Read “${span.text}” as this. ${on ? "Press to leave it as words." : "Press to use it."}`;
       row.insertBefore(el, ask);
     }
+    qaHalf(state);
     quickAddAttach.edit?.draw(state, spans, qaDraw, qaSlotsOf);
     if (state.asked && !qaMissing(state)) qaSetAsk(state, "");
     row.classList.toggle("hidden", !spans.length && !state.opts.always && ask.classList.contains("hidden"));
     state.opts.onSlots?.(qaSlotsOf(state));
+  }
+
+  //: An hour said without its half is guessed by what the words are about ("party at 7" is the evening): the other
+  //: half is one press, and goes into the words, so what is saved is what is read. Not beside a time set by hand.
+  //: Pressed, it offers the way back, which is the words as they were.
+  function qaHalf(state) {
+    const { field, text, halved } = state;
+    const back = halved?.wrote === text && halved;
+    const half = back || state.reading?.slots?.half;
+    if (!half || state.off.size || state.edits?.time) return;
+    const el = chip(`ph:swap Make it ${half.words}`, "tag qa-chip qa-half", () => {
+      const wrote = back ? back.text : `${text.slice(0, half.at)} ${half.add}${text.slice(half.at)}`;
+      state.halved = !back && { wrote, text, words: half.words.replace(/.m$/, half.add === "am" ? "pm" : "am") };
+      field.value = wrote;
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      field.focus();
+      qaStart(state);
+    });
+    el.dataset.kind = "half";
+    state.row.insertBefore(el, state.ask);
   }
 
   function qaSetAsk(state, words) {
@@ -342,7 +378,6 @@
     }
     if (allOn && typeof own.recurring === "string" && qaRecurring(own.recurring)) slots.recurring = qaRecurring(own.recurring);
     quickAddAttach.edit?.apply(state, slots);
-    if (slots.date && !slots.range && state.surface === "timeline") slots.range = { start: slots.date, end: slots.date };
     //: The words less the read spans (end first, offsets stay true) and any joining word left hanging ("pay rent on the"), or the reading's own title.
     //: Overlapping spans ("every friday" and "friday at 4pm") are cut as one.
     const runs = [];
@@ -447,6 +482,8 @@
     if (!text) {
       status.classList.add("error");
       status.textContent = "Type what to remind you of first, like “pay rent on the 1st at 9am”.";
+      //: Words typed are the answer to it.
+      input.addEventListener("input", () => { status.classList.remove("error"); status.textContent = ""; }, { once: true });
       input.focus();
       return;
     }
@@ -472,7 +509,7 @@
       quickAddClear(input);
       reminderFormClear(); // the form's own error is about words no longer there (L-ui-modernisation-447)
       reminderMadeUndo(reminder);
-      loadReminders.assumed.mark(reminder, slots);
+      markAssumed(reminder, slots);
       status.textContent = `Added ${reminderMadeUndo.says(reminder)}. ${slots?.assumed ? "The time was assumed: change it on the row." : `Edit ${reminder.also ? "them" : "it"} below if needed.`}`;
       if (reminder.duplicate) toast(`You already had “${reminder.text}” at that time, so there are now two.`, "info");
       askNotificationPermission();
@@ -496,6 +533,7 @@
     line.classList.remove("hidden");
     control.setAttribute("aria-invalid", "true");
     control.setAttribute("aria-describedby", "reminder-form-error");
+    for (const on of ["input", "change"]) control.addEventListener(on, reminderFormClear, { once: true });
     control.focus();
   }
 
@@ -513,7 +551,7 @@
     if (reminderComposeBusy) return;
     reminderComposeBusy = true;
     try {
-      await reminderComposeAddOnce();
+      (await reminderComposeLines()) || (await reminderComposeAddOnce());
     } finally {
       reminderComposeBusy = false;
     }
@@ -524,10 +562,19 @@
     return $("reminder-compose").dataset.dueByHand ? slots : qaAssume(slots);
   }
 
-  async function reminderComposeAddOnce() {
-    reminderFormClear();
+  //: Several lines that each name a time are a reminder each, as in the sentence box.
+  async function reminderComposeLines() {
     const box = $("reminder-text");
-    let text = box.value.trim();
+    const problem = $("reminder-form-error");
+    reminderFormClear();
+    if (!/\n\s*\S/.test(box.value.trim()) || !(await quickLines.add(box, problem, reminderComposeDone))) return false;
+    problem.classList.toggle("hidden", !problem.textContent);
+    return true;
+  }
+
+  async function reminderComposeAddOnce() {
+    const box = $("reminder-text");
+    let text = box.value.trim().replace(/\s+/g, " ");
     let due = $("reminder-due").value;
     let recurring = $("reminder-recurring").value;
     const slots = text ? await qaFormSlots(await quickAddSlots(box).catch(() => null)) : null;
@@ -542,7 +589,7 @@
     try {
       await lazyScript("/js/reminder-edit.js");
       const made = await addReminder(text, due, null, { priority: $("reminder-priority").value, recurring, detail: snoozeReminderTo.event.detail(), event: $("reminder-is-event").checked ? snoozeReminderTo.event.fields(due) : null });
-      loadReminders.assumed.mark(made, slots);
+      markAssumed(made, slots);
     } catch (error) {
       return reminderFormError(error.message, "reminder-date");
     }
@@ -561,32 +608,12 @@
     reminderComposeSheetClose?.();
   }
 
-  //: The timeline's search: Enter with a day or a window read turns it into
-  //: the timeline's own range (the From and To fields), and the box keeps the
-  //: rest of the words as its filter.
-  async function qaTimelineEnter(event) {
-    if (event.key !== "Enter" || event.isComposing) return;
-    const field = event.currentTarget;
-    const slots = await quickAddSlots(field);
-    if (!slots?.range) return;
-    event.preventDefault();
-    const days = $("timeline-days");
-    days.value = "custom";
-    days.dispatchEvent(new Event("change"));
-    $("timeline-start-date").value = slots.range.start;
-    $("timeline-end-date").value = slots.range.end;
-    $("timeline-end-date").dispatchEvent(new Event("change"));
-    field.value = slots.title;
-    quickAddClear(field);
-    field.dispatchEvent(new Event("input"));
-  }
-
   //: The palette's first row when the reading is an act (decision 50: "remind
   //: me friday 9 dentist" shows the reminder it would make, with its chips).
   //: Synchronous, for `paletteMatches`; the reading arrives on its own and
   //: redraws the palette.
   function quickAddPaletteRow(query) {
-    const field = $("palette-input");
+    const field = $("finder-input");
     const state = qaFields.get(field);
     if (!state?.reading || state.text !== query) return null;
     const slots = qaSlotsOf(state);
@@ -595,10 +622,11 @@
       const words = slots.due
         ? reminderDueText(slots.due)
         : slots.date && !slots.ask
-          ? `${new Date(`${slots.date}T12:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}, what time?`
+          ? `${clockOptions.day(new Date(`${slots.date}T12:00`), { weekday: "short", day: "numeric", month: "short" })}, what time?`
           : slots.both ? "two reminders" : "when?";
       return {
         group: "Do it",
+        does: "remind",
         label: `${thingIcon("reminder")} Remind you: ${slots.title || query.trim()} (${words})`,
         about: "Makes the reminder the chips under the box describe. A missing day or time is asked in Reminders.",
         run: () => qaPaletteRemind(query.trim(), slots),
@@ -611,7 +639,7 @@
     if (qaIntent(state.reading, "new_note") && read.content) {
       return {
         group: "Do it",
-        label: `ph:note Save as a note: ${String(read.content).slice(0, 60)}`,
+        label: `ph:note Save as a note: ${noteNamePlain(read.content, 60)}`,
         about: "Opens Quick note with these words, ready to save.",
         run: () => { openQuickNote(); setTimeout(() => { const box = $("quick-note-text"); box.value = String(read.content); box.dispatchEvent(new Event("input", { bubbles: true })); box.focus(); }, 60); },
       };
@@ -655,7 +683,7 @@
         body: JSON.stringify({ text: slots.title || text, due_at: slots.due.toISOString(), priority: slots.priority || "normal", recurring: slots.recurring || "none", alert_minutes: slots.alert }),
       });
       askNotificationPermission();
-      loadReminders.assumed.mark(reminder, slots);
+      markAssumed(reminder, slots);
       loadReminders();
       reminderMadeUndo(reminder);
       toastAction(`Reminder set: ${relativeWhen(reminder.due_at)}.`, "Open it", () => flashReminder(reminder.id), { go: { open: "reminder", id: reminder.id } });
@@ -688,24 +716,12 @@
     $("reminder-date").min = toLocalInputValue(new Date()).slice(0, 10);
   });
 
-  onSurface("timeline", () => {
-    const search = $("timeline-search");
-    quickAddAttach(search, "timeline", { after: search.closest(".search-field") || search });
-    search.addEventListener("keydown", qaTimelineEnter);
-  });
-
   (() => {
     //: The reader's first answer loads its tables (over 4 s cold); asked now, a few seconds after boot, so the
     //: first word typed is not the one that waits.
     qaPrewarm();
-    const palette = $("palette-input");
-    if (palette) {
-      quickAddAttach(palette, "palette", {
-        onSlots: () => {
-          if (!$("palette-overlay").classList.contains("hidden") && typeof renderPalette === "function") renderPalette(palette.value);
-        },
-      });
-    }
+    //: The Find box's field is built on its first opening (L-world-class-530).
+    onSurface("finder", () => quickAddAttach($("finder-input"), "palette", { after: $("finder-input").closest(".finder-head"), onSlots: () => typeof finderState !== "undefined" && finderState.refresh?.() }));
   })();
 
   // --- The note editor's offers (CHAT_PLAN section 2, the note editor row) ---
@@ -746,6 +762,8 @@
     const why = document.createElement("span");
     why.className = "qa-ask muted hidden";
     row.appendChild(why);
+    //: The box keeps the focus: losing it folded the composer's bar, the row moved from under the press and nothing happened.
+    row.addEventListener("mousedown", (event) => event.preventDefault());
     (opts.after || field).after(row);
     state = { field, opts, row, why, seq: 0, timer: 0, done: new Set(), text: "" };
     noteOfferFields.set(field, state);
@@ -763,6 +781,16 @@
     state.timer = setTimeout(() => noteOffersFetch(state), NOTE_OFFER_WAIT_MS);
   }
 
+  //: The note left the box without an `input` (saved): its offers go with it, and one passed over is offered again.
+  function noteOffersClear(state) {
+    clearTimeout(state.timer);
+    state.seq++;
+    state.text = "";
+    state.done.clear();
+    noteRings.made.length = 0;
+    noteOffersDraw(state, []);
+  }
+
   //: Only the words around the caret go to the server past this many characters (L-general-466): the route
   //: refuses a draft over 100,000, so a long note lost its offers.
   const NOTE_OFFER_WINDOW = 20000;
@@ -770,6 +798,13 @@
     const from = Math.max(0, Math.min((field.selectionStart ?? 0) - NOTE_OFFER_WINDOW / 2, text.length - NOTE_OFFER_WINDOW));
     return text.length <= NOTE_OFFER_WINDOW ? text : text.slice(from, from + NOTE_OFFER_WINDOW);
   }
+
+  //: Words still being written, sent to be read and kept nowhere (a POST, as a note does not fit in an address). The
+  //: earlier notes under Save (capture-close.js) ask through it too.
+  function noteOffersAsk(path, words, options) {
+    return apiJson(path, { method: "POST", readOnly: true, body: JSON.stringify(words), ...options });
+  }
+  noteOffersAttach.ask = noteOffersAsk;
 
   async function noteOffersFetch(state) {
     const text = state.field.value;
@@ -783,15 +818,12 @@
     let offers = [];
     try {
       const select = state.opts.category;
-      const result = await apiJson("/read/offers", {
-        method: "POST",
-        body: JSON.stringify({
-          content: noteOfferWindow(state.field, text),
-          entry_id: state.opts.entryId || null,
-          category: select && select.value && select.value !== "__new__" ? select.value : null,
-          title: state.opts.title?.value || "",
-          tz_offset_minutes: -new Date().getTimezoneOffset(),
-        }),
+      const result = await noteOffersAsk("/read/offers", {
+        content: noteOfferWindow(state.field, text),
+        entry_id: state.opts.entryId || null,
+        category: select && select.value && select.value !== "__new__" ? select.value : null,
+        title: state.opts.title?.value || "",
+        tz_offset_minutes: -new Date().getTimezoneOffset(),
       });
       offers = result.offers || [];
     } catch {
@@ -876,10 +908,12 @@
     }
     if (offer.kind === "reminder") {
       try {
-        const reminder = await apiJson("/reminders", {
+        const making = apiJson("/reminders", {
           method: "POST",
           body: JSON.stringify({ text: offer.value.text, due_at: offer.value.due_at, entry_id: state.opts.entryId || null, priority: "normal", recurring: "none" }),
         });
+        if (!state.opts.entryId) noteRings.made.push(making);
+        const reminder = await making;
         loadReminders();
         toastAction(`Reminder set: ${relativeWhen(reminder.due_at)}, on the timeline and the calendar.`, "Show on calendar", () => noteOfferCalendar(reminder.due_at));
         pushBinPairUndo("Reminder set", `/reminders/${reminder.id}`, `/reminders/${reminder.id}/restore`, true, loadReminders);
@@ -890,13 +924,23 @@
     }
   }
 
+  //: Reminders made from a note not yet saved. The save (capture-save.js) sends their ids and each is given the note, so an
+  //: edit, a tick or the list of dates finds it there; a box emptied without a save lets them be.
+  const noteRings = {
+    made: [],
+    async ids() {
+      return (await Promise.allSettled(noteRings.made)).filter((one) => one.status === "fulfilled").map((one) => one.value.id);
+    },
+  };
+
   onSurface("notes", () => {
     const box = $("entry-content");
-    noteOffersAttach(box, { after: box.closest(".note-composer") || box.parentElement, category: $("entry-category"), title: $("entry-title") });
+    const offers = noteOffersAttach(box, { after: box.closest(".note-composer") || box.parentElement, category: $("entry-category"), title: $("entry-title") });
+    $("capture").addEventListener("reset", () => noteOffersClear(offers));
   });
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   //: The per-field state, read by the quickadd.js sweep (L532); a property, not a new global.
   quickAddAttach.fields = qaFields;
-  Object.assign(window, { magicAddReminder, noteOffersAttach, quickAddAsk, quickAddAttach, quickAddClear, quickAddPaletteRow, quickAddSlots, reminderComposeAdd });
+  Object.assign(window, { magicAddReminder, noteOffersAttach, noteRings, quickAddAsk, quickAddAttach, quickAddClear, quickAddPaletteRow, quickAddSlots, reminderComposeAdd });
 })();

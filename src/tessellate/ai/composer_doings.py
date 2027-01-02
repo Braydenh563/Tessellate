@@ -182,7 +182,7 @@ def _times(n: int) -> str:
 
 
 def _days_said(done: list[Done]) -> str:
-    said = [realise.localised_days(f"{d.day.day} {d.day:%B}") + (f" ({d.km:g} km)" if d.km else "") + (f" ({_times(d.times)})" if d.times > 1 else "") for d in done]
+    said = [realise.say_day(d.day, weekday=False) + (f" ({d.km:g} km)" if d.km else "") + (f" ({_times(d.times)})" if d.times > 1 else "") for d in done]
     return realise.listed(said)
 
 
@@ -240,7 +240,7 @@ def say_rate(out, got: tuple, done: list[Done]) -> None:  # noqa: ANN001
     line = f"{rate[:1].upper()}{rate[1:]}{going_by(view, s)}: {s.text.strip()}"
     logged = [d for d in done if d.sentence is not s]
     if logged:
-        line += realise.localised_days(f" You last logged it on {logged[-1].day.day} {logged[-1].day:%B}.")
+        line += f" You last logged it on {realise.say_day(logged[-1].day, weekday=False)}."
     out.lines.append(line)
     composer_lists._cite(out, view, s, line)  # noqa: SLF001
 
@@ -306,7 +306,9 @@ def last(text: str, views: list, today: date) -> Done | None:
     found = _LAST.match(" ".join(text.lower().replace("?", " ").split()))
     if not found or _ABOUT.match(found.group("v")):
         return None
-    done = doings(views, _forms(found.group("v"))[2], _object(found.group("r")), today)
+    #: Two on one day are told by the note written last, and `doings` keeps the first it reads of a day.
+    newest = sorted(views, key=lambda v: v.note.get("source_id") or v.id, reverse=True)
+    done = doings(newest, _forms(found.group("v"))[2], _object(found.group("r")), today)
     return max(done, key=lambda d: d.day) if done else None
 
 
@@ -328,7 +330,7 @@ def first(text: str, views: list, today: date) -> tuple[str, Done] | None:
     said = f"{found.group('v')}{found.group('r')}".rstrip()
     did = f"started {'to ' if ' to ' in q[:28] else ''}{said}" if began else f"first {_forms(verb)[1]}{found.group('r')}".rstrip()
     km = f" ({oldest.km:g} km)" if oldest.km else ""
-    return realise.localised_days(f"You {did} on {oldest.day.day} {oldest.day:%B}{km}."), oldest
+    return f"You {did} on {realise.say_day(oldest.day, today, weekday=False)}{km}.", oldest
 
 
 def _in_month(done: list[Done], month: tuple[int, int] | None) -> list[Done]:

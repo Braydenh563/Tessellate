@@ -103,7 +103,7 @@
 
   //: What each tab holds, fetched once per dialog and per source, not per keystroke. A failed read is not remembered as an
   //: empty source: the next visit to the tab asks again.
-  //: `exclude`: a Set of ids to leave out of the shown rows (Move under leaves out the page and its sub-pages).
+  //: `exclude`: ids to leave out, a Set, or `{ has(id, kind) }` where one kind only is meant (a note and a document share numbers).
   function pickReader(available, { exclude }) {
     const cache = {};
     //: Notes are never cached: `allEntries` is kept current by every save.
@@ -111,7 +111,7 @@
     //: usually the very thing this picker was opened from).
     const notes = () =>
       (typeof allEntries !== "undefined" ? allEntries : []).filter(
-        (entry) => !entry.is_draft && !entry.is_deleted && !entry.is_board && !entry.is_private && !exclude?.has(entry.id)
+        (entry) => !entry.is_draft && !entry.is_deleted && !entry.is_board && !entry.is_private && !exclude?.has(entry.id, "note")
       );
     const fetchRows = async (kind) => {
       if (kind === "note") return notes();
@@ -126,7 +126,7 @@
       if (!rows) return [];
       const list = Array.isArray(rows) ? rows : rows.documents || [];
       const kept = source.keep ? list.filter(source.keep) : list;
-      cache[kind] = exclude ? kept.filter((row) => !exclude.has(row.id)) : kept;
+      cache[kind] = exclude ? kept.filter((row) => !exclude.has(row.id, kind)) : kept;
       return cache[kind];
     };
     const has = (kind) => kind === "note" || !!cache[kind];
@@ -167,7 +167,7 @@
 
   //: The shown source is read first; the others after it, one at a time, so each tab carries its count (what matches the
   //: words typed, or everything) and opens at once. A slow fetch that lands after the tab changed paints nothing.
-  //: `all` offers every kind the app keeps, under one tab that holds them together. `typed(words)` is a row for the words
+  //: `all` offers every kind the app keeps, under one tab that holds them together. `typed(words)` is a row (or a few) for the words
   //: as they stand (an address to link, a source to cite), first in every tab; `query` is what the field starts with.
   function pickLibraryItemDialog(message, { sources = null, exclude = null, all = false, typed = null, query = "" } = {}) {
     const named = LIBRARY_PICK_SOURCES.filter((source) =>
@@ -194,7 +194,9 @@
         const term = shell.search.value.trim();
         for (const tab of seg.children) {
           const source = available.find((one) => one.kind === tab.dataset.pickKind);
-          tab.querySelector(".seg-count").textContent = reader.ready(source) ? String(reader.matching(source, term).length) : "";
+          //: No "All 0" over the rows `typed` gives.
+          const nought = typed && source === EVERYTHING ? "" : 0;
+          tab.querySelector(".seg-count").textContent = reader.ready(source) ? String(reader.matching(source, term).length || nought) : "";
         }
       };
 
@@ -210,8 +212,7 @@
         counts();
         if (mine !== token || active !== source) return;
         const items = reader.first(source, term).map((found) => pickItem(found, source === EVERYTHING));
-        const own = typed?.(term);
-        if (own) items.unshift(own);
+        items.unshift(...[typed?.(term) || []].flat());
         if (!items.length && !reader.ready(source)) return box.loading("Loading what you keep…");
         const empty = typeof source.icon === "function" ? source.empty : source.icon;
         box.fill(items, term, pickerEmpty(source === EVERYTHING ? "things" : source.label.toLowerCase(), term, empty, source.hint));

@@ -20,15 +20,18 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.ai.realise import say_day
+from tessellate.core import task_line
 from tessellate.core import first_line
 from tessellate.ai import meaning, recognise_reminders, task_times
+from tessellate.ai import open_jobs as _open_jobs, promises_read
 from tessellate.ai.task_twins import told_apart as _told_apart, twins as _twins, utc_iso as _utc_iso
-from tessellate.core.calendar_words import PLACES_IN_LIST, localised_days
+from tessellate.core.calendar_words import PLACES_IN_LIST
 from tessellate.core.listing import listed
 from tessellate.core.lazyre import lazy_compile
 
 #: The item ends on a non-space so the trailing `[ \t]*` has one place to start (CodeQL: `\S.*?[ \t]*$` was polynomial on tabs).
-_BOX = re.compile(r"^(?P<lead>[ \t]*(?:[-*+]|\d+[.)])[ \t]+)\[ \][ \t]+(?P<item>\S(?:[^\n]*[^ \t\n])?)[ \t]*$", re.MULTILINE)
+_BOX = re.compile(rf"^(?P<lead>[ \t]*{task_line.BULLET}[ \t]+)\[ \][ \t]+(?P<item>\S(?:[^\n]*[^ \t\n])?)[ \t]*$", re.MULTILINE)
 _LISTS = r"(?:to-?do|todo|to do|tasks?)"
 #: "to my to-do list", "on the task list", "onto my tasks"
 _ON_LIST = lazy_compile(rf"\s(?:to|on|onto|in|into)\s+(?:my |the |our )?{_LISTS}(?: list)?\b[ :,]*", re.IGNORECASE)
@@ -257,23 +260,6 @@ def _complete_rest(text: str) -> str | None:
 _DONE_LEADS = ("finish ", "i finished ", "i've finished ", "i have finished ", "done with ", "i'm done with ", "im done with ")
 
 
-#: "I've booked the car service" (R9-12): a deed that names an open task is that task ticked.
-#: Only verbs a task starts with, so "I've seen the film" is no act.
-_DEED = lazy_compile(r"^i(?:'ve|’ve| have)\s+(?P<verb>[a-z]+)\s+(?P<rest>.+)$", re.IGNORECASE)
-_DEED_VERBS = {
-    "booked": "book", "called": "call", "paid": "pay", "emailed": "email", "sent": "send", "bought": "buy", "renewed": "renew",
-    "cleaned": "clean", "fixed": "fix", "ordered": "order", "posted": "post", "returned": "return", "submitted": "submit",
-    "phoned": "phone", "texted": "text", "tidied": "tidy", "washed": "wash", "cancelled": "cancel", "replied": "reply",
-}
-
-
-def _deed_rest(text: str) -> str | None:
-    """"book the car service" for "I've booked the car service", or None."""
-    found = _DEED.match(text.strip().rstrip(".!"))
-    verb = _DEED_VERBS.get(found.group("verb").lower()) if found else None
-    return f"{verb} {found.group('rest')}" if verb else None
-
-
 #: "the dentist reminder is done", "dentist reminder done": the kind word must be said, as for the loose leads (L-chat-346).
 _DONE_AFTER = lazy_compile(r"^(?:the |my )?(?P<r>.+?\b(?:reminder|task|todo|to-do))\s+(?:is |was |has been )?(?:done|finished|complete|completed|ticked off)[.!]*$", re.IGNORECASE)
 
@@ -286,10 +272,6 @@ def read_complete(text: str) -> dict | None:
     if rest is None and (after := _DONE_AFTER.match(text.strip())):
         about, said = _split_kind(after.group("r"))
         return _task_found("complete", about, said) if said else None
-    deed = _deed_rest(text) if rest is None else None
-    if deed:
-        about, said = _split_kind(deed)
-        return _task_found("complete", about, said)
     loose = rest is None
     if loose:
         lead = next((w for w in _DONE_LEADS if text.lower().startswith(w)), None)
@@ -463,17 +445,34 @@ def _candidates(session: Session, kind: str | None, title, done: bool = False) -
     return out
 
 
+def open_items(session: Session, title, done: bool = False) -> list[dict]:  # noqa: ANN001
+    """Every job that is open, or with `done` marked done, but the plans: those are looked for by their words."""
+    return _open_jobs.of_promises(session, done) + _candidates(session, None, title, done)
+
+
+def _jobs(session: Session, parsed: dict, title, about: str | None = None) -> list[dict]:  # noqa: ANN001
+    """What a tick or an untick can name, one row a job (`ai/open_jobs.py`): the tasks and reminders, and unless the
+    sentence says which of the two, the promises and plans too. Anything else done to a task is done to the task."""
+    done = parsed.get("intent") == "uncomplete"
+    if parsed.get("kind") or parsed.get("intent") not in ("complete", "uncomplete"):
+        return _candidates(session, parsed.get("kind"), title, done)
+    words = promises_read.words_of(str(parsed.get("about") or "") if about is None else about)
+    items = open_items(session, title, done) + _open_jobs.of_plans(session, words, title, done)
+    for item in items:
+        item.setdefault("stems", _stems(f"{item.get('full', '')} {item['text']} {' '.join(item.get('deeds') or ())}"))
+    return _open_jobs.joined(items)
+
+
 def _reminders(session: Session, done: bool) -> list[dict]:
-    from tessellate.core.database import Entry, Reminder
+    from tessellate.ai import reminder_private
+    from tessellate.core.database import Reminder
 
     wanted = select(Reminder).where(Reminder.done.is_(done), Reminder.deleted_at.is_(None)).order_by(Reminder.due_at.desc() if done else Reminder.due_at).limit(500)
     rows = session.scalars(wanted).all()
-    linked = {r.entry_id for r in rows if r.entry_id is not None}
-    private = set(session.scalars(select(Entry.id).where(Entry.id.in_(linked), Entry.is_private.is_(True)))) if linked else set()
     return [
-        {"kind": "reminder", "id": row.id, "text": row.text, "due": row.due_at,
-         "where": localised_days(f"reminder due {due.strftime('%a')} {due.day} {due.strftime('%b')}")}
-        for row in rows for due in (task_times.own_wall(row.due_at),) if row.entry_id not in private
+        {"kind": "reminder", "id": row.id, "text": row.text, "due": row.due_at, "entry_id": row.entry_id, "repeats": row.recurring not in (None, "", "none"),
+         "where": f"reminder due {say_day(due, short=True)}"}
+        for row in reminder_private.nameable(session, rows) for due in (task_times.own_wall(row.due_at),)
     ]
 
 
@@ -515,17 +514,22 @@ def pick(session: Session, parsed: dict, title) -> tuple[dict | None, str]:  # n
     carries is said to be ticked, not missing (audit 1031 C41)."""
     about = str(parsed.get("about") or "")
     reopening = parsed.get("intent") == "uncomplete"
-    items = _candidates(session, parsed.get("kind"), title, done=reopening)
+    items = _jobs(session, parsed, title)
     split = _ON_NOTE.match(" ".join(about.split()))
     item, note = (split.group("item"), split.group("note")) if split else (about, "")
     found, say = _on_note(items, about, item, note) if split else (None, "")
     if not (found or say):
         found, say = _match(items, about, parsed.get("kind"), "ticked task or reminder" if reopening else "")
-    if found is None and say.startswith("I found no") and reopening:
-        say = _not_ticked(session, parsed, title) or say
-    elif found is None and say.startswith("I found no") and parsed.get("kind") != "reminder":
-        say = _already_ticked(session, item, note, title) or say
+    if found is None and say.startswith("I found no"):
+        say = _as_it_stands(session, parsed, item, note, title) or say
     return found, say
+
+
+def _as_it_stands(session: Session, parsed: dict, item: str, note: str, title) -> str:  # noqa: ANN001
+    """What is said of a name no open (or no ticked) task has when the other sort has it, or ""."""
+    if parsed.get("intent") == "uncomplete":
+        return _not_ticked(session, parsed, title)
+    return "" if parsed.get("kind") == "reminder" else _already_ticked(session, item, note, title) or _marked_done(session, parsed, title)
 
 
 def _on_note(items: list[dict], about: str, item: str, note: str) -> tuple[dict | None, str]:
@@ -533,11 +537,11 @@ def _on_note(items: list[dict], about: str, item: str, note: str) -> tuple[dict 
     wanted = _stems(note)
     if not wanted or _match(items, about)[0]:
         return None, ""
-    on_note = [i for i in items if i["kind"] == "checklist" and wanted <= _stems(i["where"])]
+    on_note = [i for i in items if i["kind"] in ("checklist", "plan") and wanted <= _stems(i["where"])]
     return _match(on_note, item) if on_note else (None, "")
 
 
-_TICKED = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+\[[xX]\][ \t]+(?P<item>\S(?:[^\n]*[^ \t\n])?)[ \t]*$", re.MULTILINE)
+_TICKED = re.compile(rf"^[ \t]*{task_line.BULLET}[ \t]+\[[xX]\][ \t]+(?P<item>\S(?:[^\n]*[^ \t\n])?)[ \t]*$", re.MULTILINE)
 
 
 def _already_ticked(session: Session, about: str, on_note: str, title) -> str:  # noqa: ANN001
@@ -565,9 +569,17 @@ def _already_ticked(session: Session, about: str, on_note: str, title) -> str:  
     return ""
 
 
+def _marked_done(session: Session, parsed: dict, title) -> str:  # noqa: ANN001
+    """"“Send the budget” (promised to Priya) is marked done already.", for a promise, a plan or a reminder."""
+    if parsed.get("intent") != "complete":
+        return ""
+    found, _ = _match(_jobs(session, {**parsed, "intent": "uncomplete"}, title), str(parsed.get("about") or ""))
+    return f"{_name(found)} is marked done already." if found else ""
+
+
 def _not_ticked(session: Session, parsed: dict, title) -> str:  # noqa: ANN001
     """"“Charger” is not ticked off (in Lisbon packing list)." for an untick of an open item."""
-    found, _ = _match(_candidates(session, parsed.get("kind"), title), str(parsed.get("about") or ""))
+    found, _ = _match(_jobs(session, {**parsed, "intent": "complete"}, title), str(parsed.get("about") or ""))
     return f"{_name(found)} is not ticked off." if found else ""
 
 
@@ -637,40 +649,49 @@ def _the_names(items: list[dict]) -> str:
 
 
 def _each_label(head: str, tail: str, items: list[dict]) -> str:
-    where = "" if len(items) > 1 or items[0]["kind"] == "reminder" else f" ({items[0]['where']})"
+    where = "" if len(items) > 1 or items[0]["kind"] in ("reminder", "plan") else f" ({items[0]['where']})"
     if head == "Remove" and all(i["kind"] == "reminder" for i in items):
         head = "Remove the reminder" + "s" * (len(items) > 1)  # never "Cancel “…”", over a button Cancel that keeps it (audit b1)
     return f"{head} {_the_names(items)}{f' {tail}' if tail else ''}{where}"
 
 
-def _each_steps(items: list[dict], reminder_step, rewrite) -> list[dict]:  # noqa: ANN001
+def done_steps(items: list[dict], done: bool = True) -> list[dict]:
+    """The steps that mark these jobs done, or open again, in every place that shows them (`ai/one_tick.py`)."""
+    return [
+        {"name": "complete_reminder", "arguments": {"reminder_id": i["id"], "done": done}} if i["kind"] == "reminder"
+        else {"name": "mark_job", "arguments": {"note_id": i["id"], "words": i["said"][0][1] if i["kind"] == "plan" else i["text"], "done": done, **({"promise": i["promise"]} if i["kind"] == "promise" else {})}}
+        for i in items
+    ]
+
+
+def _removed_steps(items: list[dict]) -> list[dict]:
     """One step per reminder, and one edit per note that holds checklist lines: two
-    lines on one note are changed in one edit, or the second would undo the first."""
+    lines on one note are taken out in one edit, or the second would undo the first."""
     from tessellate.ai import act_steps
 
     steps: list[dict] = []
     edits: dict[int, dict] = {}
     for item in items:
         if item["kind"] == "reminder":
-            steps.append(reminder_step(item))
+            steps.append({"name": "delete_reminder", "arguments": {"reminder_id": item["id"]}})
             continue
         step = edits.get(item["id"])
         if step is None:
             step = edits[item["id"]] = act_steps.locked_edit(item["id"], item["content"], item["content"])
             steps.append(step)
-        step["arguments"]["content"] = rewrite(step["arguments"]["content"], item["line"])
+        step["arguments"]["content"] = _without_line(step["arguments"]["content"], item["line"])
     return steps
 
 
-def _plan_each(session: Session, parsed: dict, card, title, head: str, tail: str, reminder_step, rewrite) -> dict:  # noqa: ANN001
+def _plan_each(session: Session, parsed: dict, card, title, head: str, tail: str, steps_of) -> dict:  # noqa: ANN001
     items, left, said = pick_each(session, parsed, title)
     if not items:
         #: "the first one" is still an ordinal when no list was shown to count from.
-        if (twins := _twins(_candidates(session, parsed.get("kind"), title, done=parsed.get("intent") == "uncomplete"), _stems(str(parsed.get("about") or "")))) is not None:
+        if (twins := _twins(_jobs(session, parsed, title), _stems(str(parsed.get("about") or "")))) is not None:
             return _told_apart(twins, head, tail)
         return {"line": NO_LIST if ordinal_of(parsed.get("about")) else said}
     label = _each_label(head, tail, items)
-    return {"line": f"{label}.", "card": card(label, _each_steps(items, reminder_step, rewrite), left)}
+    return {"line": f"{label}.", "card": card(label, steps_of(items), left)}
 
 
 def plan_complete(session: Session, parsed: dict, card, title) -> dict:  # noqa: ANN001
@@ -678,22 +699,30 @@ def plan_complete(session: Session, parsed: dict, card, title) -> dict:  # noqa:
     the question that asks which. `card` is `commands._card` and `title` the one
     reader's (`composer_frame.note_title`), passed in because this module sits
     below commands."""
-    return _plan_each(session, parsed, card, title, "Mark", "done",
-                      lambda i: {"name": "complete_reminder", "arguments": {"reminder_id": i["id"], "done": True}},
-                      lambda content, line: content.replace(line, line.replace("[ ]", "[x]", 1), 1))
+    planned = _plan_each(session, parsed, card, title, "Mark", "done", done_steps)
+    missed = planned["line"].startswith("I found no") and " Did you mean" not in planned["line"] and parsed.get("kind") != "reminder"
+    return {**planned, "line": f"{planned['line']} {KEEP_IT}", "asks": ["Save it as a note"]} if missed else planned
+
+
+#: A thing done that was on no list is still worth having: a yes keeps it (`composer_offers._keep_it`).
+KEEP_IT = "Save it as a note?"
+
+
+def done_note(said: str) -> str:
+    """"Wash the dog: done" of "tick off wash the dog", or the words as they are."""
+    about = str((read_complete(said.strip().rstrip(".!")) or {}).get("about") or "")
+    return f"{about[:1].upper()}{about[1:]}: done" if about else said
 
 
 def plan_uncomplete(session: Session, parsed: dict, card, title) -> dict:  # noqa: ANN001
     """The card that reopens the ticked task or tasks named (a done reminder, or a
     `[x]` line made `[ ]` again), run at once with Undo, or the question that asks which."""
-    return _plan_each(session, parsed, card, title, "Mark", "not done",
-                      lambda i: {"name": "complete_reminder", "arguments": {"reminder_id": i["id"], "done": False}},
-                      lambda content, line: content.replace(line, re.sub(r"\[[xX]\]", "[ ]", line, count=1), 1))
+    return _plan_each(session, parsed, card, title, "Mark", "not done", lambda items: done_steps(items, done=False))
 
 
 def plan_cancel(session: Session, parsed: dict, card, title) -> dict:  # noqa: ANN001
     """The card, with Undo, that bins the reminders or removes the checklist lines named, or the question that asks which."""
-    return _plan_each(session, parsed, card, title, "Remove", "", lambda i: {"name": "delete_reminder", "arguments": {"reminder_id": i["id"]}}, _without_line)
+    return _plan_each(session, parsed, card, title, "Remove", "", _removed_steps)
 
 
 def _without_line(content: str, line: str) -> str:
@@ -734,7 +763,7 @@ def plan_snooze(session: Session, parsed: dict, card, title, said_when, now=None
 
 
 #: The steps this module runs itself (`commands.run` hands them over).
-OWN_STEPS = frozenset({"restore_reminder", "snooze_reminder"})
+OWN_STEPS = frozenset({"restore_reminder", "snooze_reminder", "mark_job"})
 
 
 def _named(session: Session, reminder_id: int) -> str:
@@ -747,16 +776,19 @@ def _named(session: Session, reminder_id: int) -> str:
 
 def run_step(session: Session, name: str, args: dict) -> dict:
     """Run `restore_reminder` (Undo of a cancel) or `snooze_reminder` through
-    the reminders' own routes: {"label", "undo"}, or {"error"}."""
+    the reminders' own acts (`entry/reminders`), or `mark_job`: {"label", "undo"}, or {"error"}."""
 
     from fastapi import HTTPException
 
-    from tessellate.api import routes_reminders as rr
+    from tessellate.entry import reminders
+
+    if name == "mark_job":
+        return _mark_job(session, args)
 
     reminder_id = int(args["reminder_id"])
     try:
         if name == "restore_reminder":
-            rr.restore_reminder(reminder_id, session)
+            reminders.restore(session, reminder_id)
             return {"label": f"Restored reminder {_named(session, reminder_id)}", "undo": {"tool": "delete_reminder", "arguments": {"reminder_id": reminder_id}}}
         #: restore=True: the time was checked against the person's clock when
         #: planned, and Undo's old time is usually past (see ReminderUpdate).
@@ -764,11 +796,24 @@ def run_step(session: Session, name: str, args: dict) -> dict:
             due = datetime.fromisoformat(str(args["due_at"]))
         except ValueError:
             return {"error": "That time is not a date I can read, such as 31 February."}
-        rr.update_reminder(reminder_id, rr.ReminderUpdate(due_at=due, restore=True), tz_offset_minutes=0, session=session)
+        reminders.update(session, reminder_id, reminders.ReminderUpdate(due_at=due, restore=True))
     except HTTPException as exc:
         return {"error": str(exc.detail)}
     back = {"reminder_id": reminder_id, "due_at": args["was"], "was": args["due_at"], **({"moved": True} if args.get("moved") else {})} if args.get("was") else None
     return {"label": f"{'Moved' if args.get('moved') else 'Snoozed'} reminder {_named(session, reminder_id)}", "undo": {"tool": "snooze_reminder", "arguments": back} if back else None}
+
+
+def _mark_job(session: Session, args: dict) -> dict:
+    """A job of a note done, or open again, wherever it shows; Undo is the same the other way."""
+    from tessellate.ai import one_tick, promises
+
+    done, words = bool(args.get("done", True)), str(args["words"])
+    promise = promises.ledger(session).find(str(args["promise"])) if args.get("promise") else None
+    out = one_tick.of_promise(session, promise, done) if promise else one_tick.mark(session, int(args["note_id"]), words, done)
+    if not any(out[k] for k in ("promises", "boxes", "plans", "reminders")):
+        return {"error": f"“{words[:60]}” is already {'done' if done else 'open'}, or no longer in its note."}
+    return {**out, "id": int(args["note_id"]), "words": words, "label": f"{'Ticked off' if done else 'Opened again'} “{words[:80]}”",
+            "undo": {"tool": "mark_job", "arguments": {**args, "done": not done}}}
 
 
 def undo_step(name: str, args: dict) -> dict | None:
@@ -812,7 +857,7 @@ def plan_task_line(session: Session, parsed: dict, card, title, confirm) -> dict
         return {"line": f"“{item}” is already open on your {name} note."}
     body = (note.content or "").rstrip()
     last = next((x for x in reversed(body.split("\n")) if x.strip()), "")
-    content = act_steps.appended(body, item) if re.match(r"\s*[-*+]\s+\[[ xX]\]", last) else f"{body}\n\n- [ ] {item}"
+    content = act_steps.appended(body, item) if task_line.TASK.match(last) else f"{body}\n\n- [ ] {item}"
     label = f"Add “{item}” to your {name} note"
     return {"line": f"{label}.", "card": card(label, [act_steps.locked_edit(note.id, note.content, content)], items=[name])}
 
@@ -821,6 +866,11 @@ _ORDINAL_NAME = lazy_compile(
     rf"^(?:the |number |no\.? |#)*(?P<nth>{'|'.join(PLACES_IN_LIST)}|\d{{1,2}}(?:st|nd|rd|th)?)(?: (?:one|item|task|thing|line))?$", re.IGNORECASE
 )
 _LIST_LINE = lazy_compile(r"^[^\S\n]*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?(?P<item>\S.*?)\s*$", re.MULTILINE)
+
+
+#: A promise's row (`promises_ask.row`): who it is to, then the job, then when: "**Mum**: drive her, from 5 November ([note](...))".
+_OWED_TO = lazy_compile(r"^\*\*(?P<who>[^*]{1,80})\*\*: (?=\S)")
+_OWED_WHEN = lazy_compile(r", (?:from|by|likely by|was due) [^,()\[\]]{1,30}(?:, up again on [^,()\[\]]{1,30})?(?= \(\[)")
 
 
 NO_LIST = "I do not have a list in front of me to count from. Name the task, like: tick buy stamps."
@@ -844,11 +894,16 @@ def counted_from(parsed: dict, history: list[dict] | None) -> dict:
     return {**parsed, "about": shown} if shown else parsed
 
 
+#: "**Mum**: drive her, from 5 November" is the job "drive her": cut at its colon it was "Mum", so "tick the first one"
+#: asked about every job that names her.
+
+
 def items_in(answer: str) -> list[str]:
     """Every list item the answer showed, in order, parsed once."""
     items = []
     for line in _LIST_LINE.finditer(answer or ""):
-        text = re.sub(r"\[([^\]]{1,300})\]\([^)]{0,1000}\)", r"\1", line.group("item"))
+        text = _OWED_TO.sub(r"\g<who> ", _OWED_WHEN.sub("", line.group("item")))
+        text = re.sub(r"\[([^\]]{1,300})\]\([^)]{0,1000}\)", r"\1", text)
         text = re.sub(r"[*_`]+|\s*\[[^\]]{0,300}\]\s*$", "", text)
         text = re.split(r"\s+\(|:\s", text, maxsplit=1)[0].strip(" .;")
         if text:

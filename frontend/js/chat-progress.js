@@ -25,11 +25,6 @@
     return Boolean(prefsCache && prefsCache.battery_efficient_mode);
   }
 
-  //: The status bar's power-saver chip follows the preference (`Power.start`, once the preferences are in).
-  function batteryIndicatorSync() {
-    $("power-saver-indicator")?.classList.toggle("hidden", !batteryModeOn());
-  }
-
   //: **Low power** (L-general-997, Settings, Tasks, Low power; `core/power.py`): four switches per power source,
   //: all on by default. The page reads the battery (`getBattery`; a computer that cannot say counts as plugged in),
   //: tells the server (its jobs and warm-ups cannot read it) and re-applies on a plug or unplug. Here, beside
@@ -50,7 +45,8 @@
     const report = () => send?.(JSON.stringify({ on_battery: onBattery })).catch(backgroundWriteFailed);
     const start = (fn) => {
       send = fn;
-      batteryIndicatorSync();
+      //: The status bar's power-saver chip follows the preference.
+      $("power-saver-indicator")?.classList.toggle("hidden", !batteryModeOn());
       report();
     };
     navigator.getBattery?.().then((battery) => {
@@ -440,7 +436,7 @@
   //: whimsy: a fixed list cannot hallucinate a privacy claim.
   const PROGRESS_MUSINGS = [
     "Searching uses meaning and keywords together, then merges the two rankings.",
-    "A note you never tagged is still findable, the links between notes count too.",
+    "A note you never tagged is still findable. The links between notes count too.",
     "Private notes are held back from Atlas, even when it asks for them.",
     "Ask mode reads. Agent mode asks before changing a note.",
     "Long answers are slower on a small model, not stuck.",
@@ -450,7 +446,7 @@
   ];
 
   //: Only while it is so: the model answers from this machine and web search is off.
-  const ALL_LOCAL_MUSING = "Everything here runs on your machine, nothing is sent anywhere.";
+  const ALL_LOCAL_MUSING = "Everything here runs on your computer. Nothing is sent anywhere.";
   const progressMusings = () => {
     const local = modelStatus?.is_local === true && prefsCache && !prefsCache.web_search_enabled;
     return local ? [ALL_LOCAL_MUSING, ...PROGRESS_MUSINGS] : PROGRESS_MUSINGS;

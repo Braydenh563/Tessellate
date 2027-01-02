@@ -29,7 +29,7 @@ def _read(name: str) -> str:
 def _run(expr: str) -> object:
     text = unwrapped(_read("documents-prose.js"))
     region = text[text.index("// DOC-CITE-BEGIN") : text.index("// DOC-CITE-END")]
-    script = "function docPairInput() {}\n" + region + f"\nconsole.log(JSON.stringify({expr}));\n"
+    script = "function docPairInput() {}\nconst window = {};\n" + _read("cite-engine.js") + "\nconst { CiteEngine } = window;\n" + region + f"\nconsole.log(JSON.stringify({expr}));\n"
     out = subprocess.run(["node", "-"], input=script, capture_output=True, text=True, timeout=30)
     assert out.returncode == 0, out.stderr[-500:]
     return json.loads(out.stdout.strip().splitlines()[-1])
@@ -49,9 +49,9 @@ def test_a_key_comes_from_the_host_or_the_first_words_and_never_repeats() -> Non
 @node
 def test_defined_citations_become_footnotes_and_undefined_ones_stay() -> None:
     text = "A [@smith] and [@nobody].\\n```\\n[@smith]\\n```\\n\\n[@smith]: Smith, 2020"
-    got = _run(f"docPairInput.citeFootnotes('{text}')")
+    got = _run(f"CiteEngine.written('{text}')")
     assert got == "A [^smith] and [@nobody].\n```\n[@smith]\n```\n\n[^smith]: Smith, 2020"
-    assert _run("docPairInput.citeFootnotes('plain [@a]')") == "plain [@a]"
+    assert _run("CiteEngine.written('plain [@a]')") == "plain [@a]"
 
 
 @node
@@ -81,13 +81,34 @@ def test_a_note_cited_by_title_is_written_as_a_wikilink_and_keeps_its_key() -> N
 def test_the_cite_row_opens_the_picker_not_a_bare_prompt() -> None:
     docs = _read("documents.js")
     cite = docs[docs.index('action.custom === "cite"') :][:900]
-    assert "docPairInput.citePick(" in cite and "promptDialog" not in cite
+    assert "docCite.form((form) => form.cite(" in cite and "promptDialog" not in cite
 
 
 def test_the_wiring_is_in_place() -> None:
     docs = _read("documents.js")
-    assert 'cite: { custom: "cite" }' in docs and "docPairInput.citeInsert(" in docs
-    assert "docPairInput.citeFootnotes(String(raw" in docs
-    assert "docPairInput.citeKeys(docStr(doc))" in frontend_text("documents-cm.js")
+    assert 'cite: { custom: "cite" }' in docs
+    assert "docPairInput.citeInsert(" in _read("documents-cite-form.js")
+    assert "docCite.forPage(String(raw" in docs
+    assert "docCite.live(c, d, visible)" in frontend_text("documents-cm.js")
     assert 'id: "cite"' in frontend_text("editor.js")
-    assert "`\\n[${sigil}${id}]:`" in _read("documents-callouts.js")
+
+
+@node
+def test_a_new_source_is_written_where_read_will_list_it() -> None:
+    """Edit and Read show the sources in one order (L-documents-9603): by name, and by first citing when they are numbered."""
+    page = "A[@zed] B[@abe]\\n\\n[@abe]: Abe, Al (2001). \"One\".\\n[@zed]: Zed, Zo (2002). \"Two\".\\n"
+    cite = (
+        "((text) => CiteEngine.spliced(text, CiteEngine.styleEdits(text, CiteEngine.styleOf(text).id).map((e) => [e.from, e.to, e.insert])))"
+        "(docPairInput.citeInsert('%s', %d, %d, 'Moss, Mo (2003). \"Mid\".', {name: 'moss'}).value)"
+    )
+    keys = lambda value: [line.split("]")[0][2:] for line in value.split("\n") if line.startswith("[@") and "]: " in line]  # noqa: E731
+    styled = "---\\ncitations: apa\\n---\\n\\n" + page
+    escaped = lambda text: text.replace("'", "\\'").replace('"', '\\"')  # noqa: E731
+    assert keys(_run(cite % (escaped(styled), 24, 24))) == ["abe", "moss", "zed"]
+    assert keys(_run(cite % (escaped(page), 0, 0))) == ["moss", "zed", "abe"]
+
+
+def test_word_hangs_a_styled_list_of_sources() -> None:
+    """Source text: the .docx is built by the page's library; measured there, w:left and w:hanging 720 (L-documents-9602)."""
+    text = _read("documents-word.js")
+    assert 'planned.style !== "numbers"' in text and "indent: { left: 720, hanging: 720 }" in text

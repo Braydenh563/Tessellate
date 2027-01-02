@@ -14,13 +14,13 @@ from datetime import timezone
 from sqlalchemy.orm import Session
 
 from tessellate.ai import address, ask_sentence, fact_check, composer, composer_social, composer_unplaced, composer_aware, composer_digest_sentences, composer_suggest, find_it, personal, run_query
-from tessellate.ai import ask_chips, composer_empty, composer_smalltalk, composer_talk, persona_smalltalk, private_asks, question_noise
+from tessellate.ai import ask_chips, composer_empty, composer_smalltalk, composer_talk, persona_smalltalk, private_asks, question_noise, utilities
 from tessellate.ai import (
     intent,
     librarian,
 )
 from tessellate.ai.answer_trim import trim_assistant_padding
-from tessellate.api import chat_by_name, chat_extra, chat_nearest, chat_people, chat_pinned, chat_ranking, chat_recent, chat_unsure, chat_service_walk
+from tessellate.api import chat_by_name, chat_extra, chat_general, chat_nearest, chat_people, chat_pinned, chat_ranking, chat_recent, chat_unsure, chat_service_walk
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.repo import notes as notes_repo
@@ -28,7 +28,7 @@ from tessellate.api.chat_request import ChatRequest, ChatResponse, _StreamReques
 from tessellate.api.chat_pool import _or_empty_notebook
 from tessellate.api.chat_web import _web_chip, _web_pref_on
 from tessellate.api.chat_elsewhere import _related_elsewhere
-from tessellate.api.chat_said import _capability_answer, _miss_events, _app_answers, _asks_capability, _asks_only_a_time, _awareness, _engine_counts, _engine_stands, _held_reply, _help_events, _listed_below, _model_said, _newest_titles, _newest_word, _ping_offer, _related_sentence, _reply_seed, _saved_joke_reply, _sees, _stats_chart, _stats_listed, _suggest_events, reply_panel
+from tessellate.api.chat_said import _capability_answer, _miss_events, _app_answers, _asks_capability, _asks_only_a_time, _tells_itself, _awareness, _engine_counts, _engine_stands, _held_reply, _help_events, _listed_below, _model_said, _newest_titles, _newest_word, _ping_offer, _related_sentence, _reply_seed, _saved_joke_reply, _sees, _stats_chart, _stats_listed, _suggest_events, reply_panel
 
 from tessellate.api.chat_service_assist import _composer_embed, _composer_voice, _persona_voice, _tool_read_events
 
@@ -217,7 +217,7 @@ def _app_said(req: _StreamRequest, prepared: dict, ollama_running: bool) -> list
     if placed is not None and ask_sentence.said(req.session, req.question or "", user_now(deps.get_config()).replace(tzinfo=None), composer._words) is not None:  # noqa: SLF001
         placed = None
     if placed is not None:
-        return [{"type": "answer", "delta": placed["text"]}, {"type": "offer", "offer": placed["offer"]}]
+        return [{"type": "answer", "delta": placed["text"], "from": "app"}, {"type": "offer", "offer": placed["offer"]}]
     if _nothing_open(req.body):
         return [{"type": "answer", "delta": composer_digest_sentences.PHRASES["nothing_open"]}]
     return None
@@ -251,7 +251,7 @@ def _exact_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> 
     goes on to compose or generate."""
     if figured := chat_extra.figures_events(req.session, req.body.question or "", req.history or [], user_now(deps.get_config()).date(), (req.body.open_note_id, *req.body.note_ids)):
         return figured  # F6: a sum or a comparison over what the last answer showed, with a model up or not
-    said = _app_said(req, prepared, ollama_running) if _app_answers(req, ollama_running) else None
+    said = _app_said(req, prepared, ollama_running) if _app_answers(req, ollama_running) or _tells_itself(req, prepared) else None
     if said is not None:
         return said
     if prepared["stats"] is not None:
@@ -261,6 +261,12 @@ def _exact_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> 
         if shown:
             return list(shown)
     return None
+
+
+def _listed(prepared: dict, answers: list[dict]) -> list[dict]:
+    """The list the engine drew under its answer, or the figures' own."""
+    drawn = [{"type": "answer", "delta": e["delta"]} for e in answers if e.get("attached")]
+    return drawn or (_stats_listed(prepared["stats"]) if prepared["stats"] is not None else [])
 
 
 def _fact_events(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[dict]:
@@ -279,20 +285,20 @@ def _fact_events(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[dict
     under it (a second `meta`, which every client reads as the latest)."""
     engine = list(_exact_events(req, prepared, True) or [])
     answers = [e for e in engine if e.get("type") == "answer"]
-    listed = [{"type": "answer", "delta": e["delta"]} for e in answers if e.get("attached")]
-    listed = listed or (_stats_listed(prepared["stats"]) if prepared["stats"] is not None else [])
+    listed = _listed(prepared, answers)
     facts = "".join(str(e.get("delta") or "") for e in answers)
     counts = _engine_counts(prepared, answers)
     #: A reading of the notes goes as a draft with them (L-chat-495, `chat_unsure`).
     notes = chat_unsure.notes_for(req.session, prepared, facts)
     messages = librarian.build_facts_messages(
         _in_full(req), facts, style=prepared["style"], profile=prepared["profile"], history=req.history,
-        persona_prompt=req.persona_prompt, mode=req.mode, notes=notes,
+        persona_prompt=req.persona_prompt, mode=req.mode, notes=notes, worked=(worked := not notes and utilities.kind_of(req.question or "") is not None),
     )
     held = _held_reply(req, messages)
     prose = trim_assistant_padding(held["prose"]).strip()
     needs_figure = chat_unsure.needs_figure(prepared, bool(listed), bool(notes), req.question or "")
-    if facts and fact_check.keeps(prose, facts, req.question or "", counts, needs_figure, user_now(deps.get_config())):
+    #: A sum worked out here is not something the notes said.
+    if facts and not (worked and fact_check.credits_notes(prose, req.question or "")) and fact_check.keeps(prose, facts, req.question or "", counts, needs_figure, user_now(deps.get_config())):
         yield from held["thinking"]
         yield from _model_said(prose, listed, engine, held["stats"])
         return
@@ -400,14 +406,16 @@ def _small_talk_events(req: _StreamRequest, prepared: dict, ollama_running: bool
     helped = _help_events(req, prepared, ollama_running)
     if helped is not None:
         return helped
+    if _composed(req, ollama_running) and prepared["intent"] == intent.GENERAL:
+        return [{"type": "answer", "delta": librarian.NOTES_ONLY_CHOSEN}, *chat_general.offer(req)]
     if _composed(req, ollama_running):
         #: The app answers small talk itself when the answer is composed (the
         #: Ask box's From your notes, or no model): "what can you do" or
         #: "hello" there used to get no answer at all (engine probe P2).
         return [{"type": "answer", "delta": _social_reply(req, prepared)}, *_ping_offer(req, prepared), *_persona_asks(req, prepared), *chat_service_walk.greeting_events(req)]
-    #: A question about what Atlas can do is not small talk: with a model
+    #: A question about one thing Atlas can do is not small talk: with a model
     #: up it goes to the model with the app's own line (decision 75).
-    if req.body.notes_only and not _asks_capability(req, prepared):
+    if req.body.notes_only and prepared["intent"] != intent.GENERAL and not _asks_capability(req, prepared):
         # The Notes tab's Ask box has one job (§35A). A greeting is the one
         # input it has nothing to do with, so it says what it is for rather
         # than spending a model round chatting back.
@@ -485,6 +493,7 @@ def _unplaced_events(req: _StreamRequest) -> list[dict]:
     web search the person did not ask for."""
     if (by_name := chat_by_name.events(req, None, composer._words, composer_unplaced.unplaced)) is not None:
         return by_name
+    req.drew.add("asked_back")
     web_on = _web_pref_on()
     said = composer_unplaced.clarify(req.question or "", web_on=web_on, voice=_composer_voice(), seed=_reply_seed(req)[1])
     asks = composer_unplaced.chips(req.question or "", web_on=web_on, previous=composer_talk.stumped_asks(req.session, req.history, user_now(deps.get_config()).date()))
@@ -518,7 +527,7 @@ def _no_notes_events(req: _StreamRequest, ollama_running: bool, prepared: dict) 
         return nearest
     if not ollama_running and not req.images_raw and composer_unplaced.unplaced(req.question or ""):
         return _unplaced_events(req)
-    return _no_notes_answer(req, ollama_running, prepared) + _web_chip(req)
+    return _no_notes_answer(req, ollama_running, prepared) + (chat_general.offer(req) or _web_chip(req))
 
 
 def _no_notes_answer(req: _StreamRequest, ollama_running: bool, prepared: dict) -> list:

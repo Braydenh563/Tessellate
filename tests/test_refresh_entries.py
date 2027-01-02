@@ -50,8 +50,8 @@ def test_the_named_paths_patch_rather_than_re_read():
         ("capture-save.js", "watchFiling"),
         ("note-cards.js", "binNoteWithUndo"),
         ("entry-card.js", "publishDraft"),  # moved with its only callers (boot gzip budget)
-        ("status.js", "pushEntryPutUndo"),
-        ("selection-popup.js", "appendSelectionToNote"),
+        ("undo-kit.js", "pushEntriesPutUndo"),  # the one store every note Undo goes through
+        ("undo-kit.js", "appendToNote"),  # the one way words are added to a note, the selection's too
     ):
         body = _code(_function(file, name))
         assert "refreshEntries([" in body, f"{file} {name} does not patch"

@@ -6,13 +6,11 @@ the similar-notes highlight, and the dock says "N matches" in a polite region.
 
 import json
 import re
-import shutil
-import subprocess
 from pathlib import Path
 
-import pytest
 from tests._js_scope import gc_frame, canvas_text
 from tests._app_js import index_html_text, with_pieces
+from tests.test_graph_compose_1400 import _run
 
 ROOT = Path(__file__).resolve().parent.parent
 GRAPH = with_pieces("graph.js")
@@ -23,16 +21,6 @@ HTML = index_html_text()
 def _function(text: str, name: str) -> str:
     start = re.search(rf"\n(?:async )?function {name}\(", text).start() + 1
     return text[start : text.index("\n}\n", start) + 2]
-
-
-def _run(script: str):
-    node = shutil.which("node")
-    if not node:
-        pytest.skip("node is not installed")
-    run = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=60)
-    assert run.returncode == 0, run.stderr
-    return json.loads(run.stdout)
-
 
 
 def test_the_count_reads_in_words_and_says_so_when_nothing_matches() -> None:

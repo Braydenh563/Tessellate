@@ -13,12 +13,10 @@ from tests._help_text import help_chat_text
 
 import json
 import re
-import shutil
-import subprocess
 from pathlib import Path
 
-import pytest
 from tests._app_js import index_html_text, frontend_text
+from tests.test_device_sizes import _node
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -35,14 +33,6 @@ EAGER = _slice(STATUS, "let settingsPrefsLast = null;", "function jobsRunning() 
 #: The noting half (settings-data.js): the diff, the words, the coalescing, the toast.
 NOTING = _slice(DATA, "const SETTINGS_HISTORY_SKIP", "//: Every box's remembered searches")
 LISTED = DATA[DATA.index('// --- Settings, Data: "Recent changes"') :]
-
-
-def _node(script: str) -> str:
-    if shutil.which("node") is None:
-        pytest.skip("node is not installed")
-    result = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
-    assert result.returncode == 0, result.stderr
-    return result.stdout.strip()
 
 
 HARNESS = f"""
@@ -186,6 +176,7 @@ def test_the_list_keeps_twenty_newest_first_and_every_row_can_undo() -> None:
         f"""
 globalThis.settingsModalOpen = () => false;
 globalThis.$ = () => null;
+globalThis.document = {{ getElementById: () => null }};
 eval({json.dumps(LISTED)} + "; globalThis.settingsHistoryAdd = settingsHistoryAdd; globalThis.settingsHistoryLoad = settingsHistoryLoad; globalThis.settingsHistoryBigKept = settingsHistoryBigKept;");
 for (let i = 0; i < 25; i++) settingsHistoryAdd({{ kind: "prefs", at: 100000 + i * 10000, sig: "prefs:k" + i, label: "L" + i, changes: [{{ key: "k" + i, old: i, new: i + 1 }}] }});
 settingsHistoryAdd({{ kind: "prefs", at: 900000, sig: "prefs:x", label: "unknown", changes: [{{ key: "x", old: undefined, new: 1 }}] }});
@@ -300,7 +291,9 @@ const settingsHistoryFind = () => null, settingsHistoryLoad = () => [], settings
 const renderSettingsHistory = () => {}, settingsModalOpen = () => false;
 const store = {};
 const prefs = { set: (k, v) => { store[k] = v; }, remove: (k) => { delete store[k]; }, get: (k, d) => store[k] ?? d };
-const applyThemeChoice = () => {}, applyAppearance = () => {}, bgArtOn = () => false, stopBgArt = () => {}, renderAppearance = () => {};
+const applyThemeChoice = () => {}, applyAppearance = () => {}, bgArtOn = () => false, stopBgArt = () => {};
+// No `renderAppearance`: Settings has not been opened, so its pane's code is not there.
+const currentSettingsSection = "general";
 const setTimeout = (fn, ms) => timers.push(ms), clearTimeout = (id) => { if (id === uiStateSaveTimer) uiStateSaveTimer = null; };
 const uiStatePayload = () => ({ font: store.font });
 const uiStateRememberSynced = (s) => { synced = s; };

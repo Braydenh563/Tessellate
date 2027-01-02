@@ -12,7 +12,7 @@ from tests._app_js import frontend_text
 from tests._js_scope import canvas_text
 
 JS = canvas_text()
-CSS = frontend_text("css/02-chat-graph.css")
+CSS = frontend_text("css/02-chat-graph.css") + frontend_text("css/graph-lazy.css")
 HTML = frontend_text("surfaces/graph.html")
 
 

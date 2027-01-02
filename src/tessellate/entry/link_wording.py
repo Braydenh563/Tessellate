@@ -40,6 +40,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime
 
+from tessellate.core import text_memo
 from tessellate.core.database import UNCATEGORISED
 from tessellate.core.sentence_end import SENTENCE_END
 
@@ -68,7 +69,7 @@ AUTO_REASON_TEXT = "similar in meaning"
 #: Close in time, for the category clue.
 CLOSE_DAYS = 7
 
-_STOP = frozenset(
+LINKING_WORDS = frozenset(
     """a about after again all also am an and any are as at be because been
     before being but by can could did do does doing done for from get got had
     has have having he her here him his how i if in into is it its just like
@@ -87,7 +88,9 @@ _PLAIN = frozenset(
     """month week year time half easy long short work trip sign plan list idea
     start first last next little much many every back keep maybe think feel
     thing once twice three four five early late open close high low small
-    large big best better right left""".split()
+    large big best better right left come came comes coming go goes going went gone
+    get gets got getting make makes made making take takes took taken taking put give
+    gave given say says said see saw seen look looks looked way""".split()
 )
 
 #: Capitalised, but a date word rather than a name: every note has a Monday.
@@ -100,7 +103,7 @@ _CALENDAR = frozenset(
 _WORD = re.compile(r"[a-z0-9]+(?:'[a-z]+)?")
 #: A run of capitalised words, joined by single spaces ("Alfa Pendular").
 _CAPS = re.compile(r"[A-Z][\w'’-]*(?: [A-Z][\w'’-]*)*")
-_WIKI = re.compile(r"\[\[([^\]|#]+)(?:[#|][^\]]*)?\]\]")
+_WIKI = re.compile(r"\[\[([^\]|#]{1,300})(?:[#|][^\]]{0,1000})?\]\]")
 _NUMBER_WORDS = ("zero", "one", "two", "three", "four", "five", "six", "seven")
 
 
@@ -117,19 +120,33 @@ class PairNote:
     entities: frozenset[str] = frozenset()
 
 
+def _folded(word: str) -> str:
+    """The word less its plural: what two notes are compared by, never what is shown ("Atlas" folds to "atla")."""
+    if len(word) > 4 and word.endswith("ies"):
+        return word[:-3] + "y"
+    return word[:-1] if len(word) > 3 and word.endswith("s") and not word.endswith("ss") else word
+
+
 def tokens(text: str) -> list[str]:
     """Lower-case words, stop words out, a light plural fold."""
-    out = []
-    for word in _WORD.findall((text or "").lower()):
-        word = word.replace("'", "")
-        if len(word) < 4 or word in _STOP or word.isdigit():
-            continue
-        if len(word) > 4 and word.endswith("ies"):
-            word = word[:-3] + "y"
-        elif len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
-            word = word[:-1]
-        out.append(word)
-    return out
+    words = (word.replace("'", "") for word in _WORD.findall((text or "").lower()))
+    return [_folded(word) for word in words if len(word) >= 4 and word not in LINKING_WORDS and not word.isdigit()]
+
+
+def as_written(token: str, text: str) -> str:
+    """A word of `tokens(text)` as the text first writes it, in lower case unless it is always a capital; `token` when
+    the text has it only in another form ("replay" where it says "replayed")."""
+    text = text or ""
+    #: Found in the lower case `tokens` reads: `_WORD` knows no capitals. A letter whose lower case is longer moves the rest.
+    lowered = text.lower()
+    source = text if len(lowered) == len(text) else lowered
+    shown = [source[m.start() : m.end()] for m in _WORD.finditer(lowered) if _folded(m.group().replace("'", "")) == token]
+    return next((w for w in shown if w[0].islower()), shown[0] if shown else token)
+
+
+def says_little(word: str) -> bool:
+    """A word that joins nothing: a day, a month, or one of the plain words any two notes share."""
+    return word in _PLAIN or word in _CALENDAR
 
 
 def _at_start(text: str, i: int) -> bool:
@@ -151,7 +168,7 @@ def _names(text: str) -> tuple[dict[str, str], set[str]]:
         words = match.group(0).split(" ")
         start = match.start()
         #: "In Porto": the capital on "In" is the sentence's, not the name's.
-        while words and words[0].casefold() in _STOP:
+        while words and words[0].casefold() in LINKING_WORDS:
             start += len(words.pop(0)) + 1
         shown = " ".join(words).strip("'’-")
         key = shown.casefold()
@@ -161,6 +178,14 @@ def _names(text: str) -> tuple[dict[str, str], set[str]]:
         if not _at_start(plain, start):
             mid.add(key)
     return found, mid
+
+
+def names_in(text: str) -> tuple[set[str], set[str]]:
+    """The words of the names a text says, and every word it writes with a capital: a sentence's own first word may be
+    a name ("Marek quoted") or not ("Quoted")."""
+    found, mid = _names(text)
+    names = {word for name in found for word in tokens(name if name in mid else name.partition(" ")[2])}
+    return names, {word for name in found for word in tokens(name)}
 
 
 @dataclass
@@ -296,7 +321,7 @@ def _shared_words(a: PairNote, b: PairNote, counts: Counts, taken: set[str]) -> 
     if not shared:
         return None
     order = sorted(shared, key=lambda w: (counts.word_df.get(w, 2), w))[:2]
-    return "both mention " + _and([f"“{w}”" for w in order])
+    return "both mention " + _and([f"“{as_written(w, a.text)}”" for w in order])
 
 
 def _close_in_time(a: PairNote, b: PairNote) -> str | None:
@@ -345,7 +370,8 @@ PAIR_QUOTE = 31
 _SENTENCE_END = re.compile(SENTENCE_END + r"\s+|\n+")
 
 
-def _sentences(text: str) -> list[str]:
+def sentences(text: str) -> list[str]:
+    """`text` in whole sentences, marks and link brackets off, none under twelve characters."""
     out = []
     for raw in _SENTENCE_END.split(_WIKI.sub(lambda m: m.group(1), text or "")):
         line = _ITALIC.sub(r"\1", _MARKS.sub("", _LEAD.sub("", raw.strip()))).strip()
@@ -370,9 +396,9 @@ def _quoted_pair(a: PairNote, b: PairNote, counts: Counts) -> str | None:
         return {w for w in tokens(line) if w not in _PLAIN and w not in _CALENDAR and not counts.word_df.get(w, 0) > max(RARE_FLOOR, counts.total // 4)}
 
     best: tuple[int, int, str, str] | None = None
-    for sa in _sentences(a.text):
+    for sa in sentences(a.text):
         wa = keep(sa)
-        for sb in _sentences(b.text):
+        for sb in sentences(b.text):
             shared = wa & keep(sb)
             if len(shared) < 2:
                 continue
@@ -401,10 +427,11 @@ def specific_reason(a: PairNote, b: PairNote, counts: Counts) -> str | None:
 _PLAIN_WORD = re.compile(r"[^\W_]+")
 
 
-def fit_words(content: str) -> set[str]:
+@text_memo.by_text(8192)
+def fit_words(content: str) -> frozenset[str]:
     """A note's words as `tidy.tag_fit` reads them: the linking words, and every
     word as written, for a tag made of short ones ("flu-jab", "vet")."""
-    return set(tokens(content)) | set(_PLAIN_WORD.findall((content or "").lower()))
+    return frozenset(tokens(content)) | set(_PLAIN_WORD.findall((content or "").lower()))
 
 
 def tag_words(spoken: str) -> list[str]:

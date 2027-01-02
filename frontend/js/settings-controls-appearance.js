@@ -26,11 +26,35 @@
     prefs.set("searchSuggest", event.target.checked ? "on" : "off");
     toast(event.target.checked ? "Search and chat boxes suggest as you type." : "Search and chat boxes no longer suggest.");
   });
+  wire("pref-name-offer").addEventListener("change", (event) => {
+    prefs.set("nameOffer", event.target.checked ? "on" : "off");
+    toast(event.target.checked ? "A contact's name you type offers its link." : "Names you type no longer offer a link.");
+  });
   wire("bg-art-toggle").addEventListener("change", (e) => {
     toggleBgArt(e.target.checked);
     renderAppearance(); // enable/disable the style + intensity rows
   });
   wire("contrast-toggle").addEventListener("change", (e) => applyContrast(e.target.checked));
+  wire("technical-names-toggle").addEventListener("change", (e) => {
+    prefs.set(appName.KEY, e.target.checked ? "on" : "off");
+    appName.refresh();
+  });
+
+  //: After the frame: a pane's Reset sets several rows in one go, and they are all kept before the page goes.
+  wire("design-toggle").addEventListener("change", (e) => {
+    prefs.set("design", e.target.checked ? "blend" : "now");
+    afterFrames(() => prefs.design(e.target.checked ? "blend" : "now"), 1);
+  });
+
+  //: **The press is answered, then the page is restyled** (L-general-8555): every size is in rem, so these
+  //: restyle all of it (about a second at 4x CPU, 2,000 notes), and the choice just made waited behind that.
+  //: A task after the frame, not the next frame's callback: a restyle forced inside one cost 1.7 times as much.
+  function applyAfterPress() {
+    afterFrames(() => setTimeout(() => {
+      applyAppearance();
+      renderAppearance();
+    }), 1);
+  }
 
   // Wave O: expanded appearance controls.
   onSurface("settings-appearance", () => {
@@ -43,28 +67,25 @@
     for (const b of document.querySelectorAll("#fontsize-seg button")) {
       b.addEventListener("click", () => {
         prefs.set("fontsize", b.dataset.fontsize);
-        applyAppearance();
-        renderAppearance();
+        for (const other of b.parentElement.querySelectorAll("button")) setActiveChoice(other, other === b);
+        applyAfterPress();
       });
     }
   });
   wire("font-seg").addEventListener("change", (e) => {
     prefs.set("font", e.target.value);
-    applyAppearance();
-    renderAppearance();
+    applyAfterPress();
   });
   wire("density-seg").addEventListener("change", (e) => {
     //: Auto is no choice at all: the window's height decides.
     if (e.target.value === "auto") prefs.remove("density");
     else prefs.set("density", e.target.value);
-    applyAppearance();
-    renderAppearance();
+    applyAfterPress();
   });
   for (const key of ["read-leading", "read-measure", "note-font", "code-font"]) {
     wire(key).addEventListener("change", (e) => {
       prefs.set(key, e.target.value);
-      applyAppearance();
-      renderAppearance();
+      applyAfterPress();
     });
   }
   wire("perf-mode").addEventListener("change", (e) => {
@@ -73,25 +94,81 @@
     renderAppearance();
   });
 
-  //: **A look slider paints at the pace the machine keeps**: one step restyles the whole window, 65 to 120 ms of it here
-  //: and up to 750 on the owner's (the log of 2026-12-23), and that long frame held the thumb too. A step that came
-  //: cheap is painted at once; after a dear one the next waits until the thumb rests, and its number still moves.
-  const DEAR_FRAME_MS = 50, THUMB_REST_MS = 70;
+  //: **A look slider keeps the thumb's sixty frames, and stores its number once, on release.** A step on the page's own root
+  //: restyles all that is on screen, 20 to 45 ms at best and 750 ms on the owner's (the log of 2026-12-23). So a step is
+  //: drawn at once where it costs nothing: its number, the Glass sample and the background's opacity (`look.live`). The rest
+  //: of the page follows in the same frame while that is cheap, and once the thumb rests while it is not.
+  const CHEAP_FRAME_MS = 6, THUMB_REST_MS = 70;
   function paced(apply) {
-    let due = 0, cost = 0;
+    let asked = false, timer = 0, cost = 0, last = 0;
     const run = () => {
-      due = 0;
-      const from = performance.now();
+      clearTimeout(timer);
+      asked = false;
+      timer = 0;
+      const start = performance.now();
       apply();
-      afterFrames(() => setTimeout(() => (cost = performance.now() - from)), 1);
+      setTimeout(() => (cost = performance.now() - start)); // the task after this frame: its style, layout and paint are in
     };
-    return () => {
-      clearTimeout(due);
-      if (cost < DEAR_FRAME_MS) run();
-      else due = setTimeout(run, THUMB_REST_MS);
+    const step = () => {
+      const gap = Math.min(performance.now() - last, 400); // a slow screen's steps come slowly too: rest is two of them missed
+      last = performance.now();
+      if (cost < CHEAP_FRAME_MS) {
+        if (!asked) afterFrames(() => asked && run(), 1);
+        asked = true;
+      } else {
+        clearTimeout(timer);
+        timer = setTimeout(run, gap < 400 ? Math.max(THUMB_REST_MS, gap * 2) : THUMB_REST_MS);
+      }
     };
+    return Object.assign(step, { now: run });
   }
   const paintLook = paced(() => applyAppearance());
+  //: `appearancePref` reads what is held first, so everything drawn meanwhile is the value under the thumb.
+  const { held } = settingsLook;
+  //: What the sample draws from a root number: the tokens resolve on the root, so the sample gets their text with the number changed.
+  const DRAWN_FROM = {
+    "glass-blur": ["--glass-blur", ["--glass-filter", "--glass-filter-float"], (v) => `${v}px`, (v) => `blur(${v})`],
+    "glass-opacity": ["--glass-opacity", ["--card"], (v) => String(v / 100), (v) => `calc(${v} * 100%)`],
+    "glass-sheen-strength": ["--glass-sheen-strength", ["--glass-catch"], (v) => String(v / 100), (v) => `calc(${v} * 100%)`],
+  };
+  const look = {
+    root: null,
+    live(id, value) {
+      const sample = $("glass-sample");
+      if (id === "bg-intensity") {
+        for (const drawn of [sample, ...document.querySelectorAll(".bg-art-canvas")]) drawn.style.setProperty("--bg-art-opacity", value / 100);
+      }
+      const [name, tokens, text, used] = DRAWN_FROM[id] || [];
+      if (!name) return;
+      //: Read once a drag, before anything is written: a later read would settle the page's style again.
+      if (!look.root) {
+        const now = getComputedStyle(document.documentElement);
+        look.root = Object.fromEntries([name, ...tokens].map((token) => [token, now.getPropertyValue(token).trim()]));
+      }
+      for (const token of tokens) sample.style.setProperty(token, look.root[token].replaceAll(used(look.root[name]), used(text(value))));
+    },
+    done() {
+      look.root = null;
+      $("glass-sample").removeAttribute("style");
+      for (const canvas of document.querySelectorAll(".bg-art-canvas")) canvas.style.removeProperty("--bg-art-opacity");
+    },
+  };
+  function lookSlider(id, step) {
+    wire(id).addEventListener("input", (e) => {
+      step(e.target.value);
+      look.live(id, Number(e.target.value));
+      paintLook();
+    });
+    wire(id).addEventListener("change", () => {
+      for (const [key, value] of Object.entries(held)) {
+        delete held[key];
+        if (value === null) prefs.remove(key);
+        else prefs.set(key, value);
+      }
+      look.done();
+      paintLook.now();
+    });
+  }
 
   wire("glass-toggle").addEventListener("change", (e) => {
     const turningOn = e.target.checked && appearancePref("glass") !== "on";
@@ -102,6 +179,10 @@
     if (turningOn) prefs.set("glass-sheen", "on");
     applyAppearance();
     renderAppearance();
+  });
+  wire("page-material").addEventListener("change", (e) => {
+    prefs.set("page-material", e.target.value);
+    applyAppearance();
   });
   wire("page-wash-toggle").addEventListener("change", (e) => {
     prefs.set("page-wash", e.target.checked ? "on" : "off");
@@ -119,14 +200,12 @@
     if (e.target.checked) glassWake();
     applyAppearance();
   });
-  wire("glass-sheen-strength").addEventListener("input", (e) => {
-    const none = Number(e.target.value) === 0;
+  lookSlider("glass-sheen-strength", (value) => {
+    const none = Number(value) === 0;
     //: 0 is the shine off, which is where it starts, so the strength behind it goes back to its own default too.
-    if (none) prefs.remove("glass-sheen-strength");
-    else prefs.set("glass-sheen-strength", e.target.value);
-    prefs.set("glass-sheen", none ? "off" : "on");
+    held["glass-sheen-strength"] = none ? null : value;
+    held["glass-sheen"] = none ? "off" : "on";
     if (!none) glassWake();
-    paintLook();
     renderGlassRows();
   });
   //: A ready-made glass sets its two dials, and a clear one a background strong enough to see. It asks nothing back,
@@ -150,9 +229,11 @@
   //: scroll back to the section"). Its height on screen is read before the change lands and the page is scrolled by what
   //: it moved: on the next frame, and once more when a new font has come in, unless the person has scrolled by then.
   function holdPlace(event) {
-    if (!event.isTrusted) return; // a control moved by another: the press itself is already held
     const el = event.target.closest?.(":is(.setting-row, .setting-check, .theme-grid)");
     if (!el) return;
+    //: What the page under the window holds off screen is not styled again for it (`windowRows.lead`).
+    windowRows.lead?.rest();
+    if (!event.isTrusted) return; // a control moved by another: the press itself is already held
     const pane = nearestScrollParent(el);
     const was = el.getBoundingClientRect().top;
     let left = pane.scrollTop;
@@ -166,12 +247,37 @@
     clearTimeout(holdPlace.late);
     holdPlace.late = setTimeout(settle, 400);
   }
+  //: A look no `/preferences` answer reports (this device's own, or one that is not a theme's): compared around each
+  //: press on a row, for the same toast and Undo every other look has.
+  function noteOwnLooks(event) {
+    if (!event.target.closest?.(":is(.setting-row, .setting-check)")) return;
+    //: The rows' file is fetched after the window shows: a press before it is in is compared on the names below alone.
+    const rows = (globalThis.paintSettingRow?.looks || []).map((row) => row.key).filter((key) => !LOOK_KEYS.includes(key));
+    const keys = [...new Set([...rows, "zoom", "avatar-buddy-size", "avatar-buddy-motion", "avatar-buddy-rest", "avatar-buddy-actions"])];
+    const before = keys.map((key) => prefs.get(key, null));
+    const look = Object.fromEntries(LOOK_KEYS.map((key) => [key, prefs.get(key, null)]));
+    setTimeout(() => {
+      const changes = keys.map((key, at) => ({ key, old: before[at], new: prefs.get(key, null) })).filter((c) => c.old !== c.new);
+      //: What the same press moved in a theme's look too (Motion off stills the background) goes in the one Undo.
+      if (changes.length) LOOK_KEYS.forEach((key) => prefs.get(key, null) !== look[key] && changes.push({ key, old: look[key], new: prefs.get(key, null) }));
+      if (changes.length) ensureModule("settingsData").then(() => settingsPrefsSeen.onDevice(changes));
+    });
+  }
   //: On the page, not on a pane: the Appearance panel takes the same rows out of the Settings window.
-  for (const type of ["click", "input", "change"]) document.addEventListener(type, holdPlace, true);
+  for (const type of ["click", "input", "change"]) {
+    document.addEventListener(type, holdPlace, true);
+    document.addEventListener(type, noteOwnLooks, true);
+  }
   onSurface("settings-appearance", () => {
     $("glass-looks").addEventListener("click", (event) => {
       const name = event.target.closest("button")?.dataset.glassLook;
       if (name) glassLookSet(name);
+    });
+    //: The sample's two tabs only shows how a chosen one looks.
+    $("glass-sample-tabs").addEventListener("click", (event) => {
+      const pressed = event.target.closest("button");
+      if (!pressed) return;
+      for (const button of event.currentTarget.children) button.classList.toggle("active", button === pressed);
     });
     $("glass-perf-off").addEventListener("click", () => {
       $("perf-mode").value = "off";
@@ -216,14 +322,13 @@
     prefs.set("ui-motion", e.target.checked ? "on" : "off");
     applyAppearance();
   });
-  wire("bg-intensity").addEventListener("input", (e) => {
-    prefs.set("bg-intensity", e.target.value);
+  lookSlider("bg-intensity", (value) => { // the picture's opacity follows the thumb; its density waits for the release
+    held["bg-intensity"] = value;
     // Using it while the art is off turns the art on (`.dependent-off`, settings.js).
     if (!bgArtOn()) {
       toggleBgArt(true);
       renderAppearance();
     }
-    paintLook(); // the picture's opacity follows the thumb; its density waits for the release
     renderGlassRows(); // its number here and beside the glass
   });
   //: Density is how many things are drawn, which only a rebuild changes: once, on release, not on every step of a drag.
@@ -232,23 +337,17 @@
     startBgArt();
   });
   // Corner rounding + glass blur: live sliders over CSS custom properties.
-  wire("radius-slider").addEventListener("input", (e) => {
-    prefs.set("radius", e.target.value);
-    $("radius-value").textContent = `${e.target.value}px`;
-    paintLook();
+  lookSlider("radius-slider", (value) => {
+    held.radius = value;
+    $("radius-value").textContent = `${value}px`;
   });
-  wire("glass-blur").addEventListener("input", (e) => {
-    prefs.set("glass-blur", e.target.value);
-    glassWake();
-    paintLook();
-    renderGlassRows();
-  });
-  wire("glass-opacity").addEventListener("input", (e) => {
-    prefs.set("glass-opacity", e.target.value);
-    glassWake();
-    paintLook();
-    renderGlassRows();
-  });
+  for (const key of ["glass-blur", "glass-opacity"]) {
+    lookSlider(key, (value) => {
+      held[key] = value;
+      glassWake();
+      renderGlassRows();
+    });
+  }
   // All four routes go through app.js's setZoom, so the slider, the buttons, the
   // Ctrl+/- shortcut and the command palette cannot disagree about the range,
   // the step, or where the value is stored.
@@ -265,55 +364,51 @@
       });
     }
   });
-  wire("shadow-intensity").addEventListener("input", (e) => {
-    prefs.set("shadow-intensity", e.target.value);
-    $("shadow-intensity-value").textContent = `${e.target.value}%`;
-    paintLook();
+  lookSlider("shadow-intensity", (value) => {
+    held["shadow-intensity"] = value;
+    $("shadow-intensity-value").textContent = `${value}%`;
   });
   // Custom accent + page background.
-  // A pick whose button words would read under 4.5:1 in the mode showing is
-  // refused, not quietly altered: the row says the ratio and offers the
-  // nearest shade that reads, one press to take it (Brief 95).
+  // A pick whose button words would read under 4.5:1 is shown toned (`accentTone`), and the colour popover says the
+  // ratio and offers the nearest shade that reads (`colourJudge`, Brief 95).
   function setCustomAccent(hex) {
-    $("accent-offer").classList.add("hidden");
-    prefs.set("accent-custom", hex);
+    if (hex) prefs.set("accent-custom", hex);
+    else prefs.remove("accent-custom");
     applyEffectiveAccent();
     renderAppearance();
     if (bgArtOn()) startBgArt();
     renderBrandLogo();
   }
-  wire("accent-custom").addEventListener("input", (e) => {
-    const pick = e.target.value;
-    const dark = resolvedTheme() === "dark";
-    const tone = accentTone(pick, dark);
-    if (tone === pick) return setCustomAccent(pick);
-    const ratio = hexRatio(pick, accentInk(dark)).toFixed(1);
-    $("accent-offer-text").textContent =
-      `Words on ${pick} read at ${ratio}:1 in ${dark ? "dark" : "light"} mode, under the 4.5:1 they need.`;
-    $("accent-offer-dot").style.setProperty("--swatch", tone);
-    $("accent-offer-label").textContent = `Use ${tone} (${hexRatio(tone, accentInk(dark)).toFixed(1)}:1)`;
-    $("accent-offer-use").dataset.tone = tone;
-    $("accent-offer").classList.remove("hidden");
+  //: What Escape in the popover puts back: the stored choice, none included.
+  const storedColour = (key, show) => () => {
+    const before = prefs.get(key, null);
+    return () => {
+      if (before === null) prefs.remove(key);
+      else prefs.set(key, before);
+      show(before);
+    };
+  };
+  //: Words sit on the accent: the ink of the mode showing (it is toned for each mode on its own).
+  const accentJudge = { kind: "words", on: { light: accentInk(false), dark: accentInk(true) } };
+  //: The value, snapshot and judge are the element's own: `wire` is a listener stub, so these wait for the pane.
+  onSurface("settings-appearance", () => {
+    const accent = $("accent-custom");
+    accent.addEventListener("input", () => applyCustomAccent(accent.value));
+    accent.addEventListener("change", () => setCustomAccent(accent.value));
+    accent.colourSnapshot = storedColour("accent-custom", setCustomAccent);
+    accent.colourJudge = accentJudge;
   });
-  wire("accent-offer-use").addEventListener("click", (e) => {
-    const tone = e.currentTarget.dataset.tone;
-    if (!tone) return;
-    $("accent-custom").value = tone;
-    setCustomAccent(tone);
-  });
-  wire("accent-custom-clear").addEventListener("click", () => {
-    $("accent-offer").classList.add("hidden");
-    prefs.remove("accent-custom");
-    applyEffectiveAccent();
-    renderAppearance();
-    if (bgArtOn()) startBgArt();
-    renderBrandLogo();
-  });
+  wire("accent-custom-clear").addEventListener("click", () => setCustomAccent(null));
   //: **Accent per tab** (L-ui-modernisation-508): one colour input and a Clear for each tab, stored as `accent-tabs`.
   function renderAccentTabs() {
     const holder = $("accent-tabs");
     if (!holder) return;
     const chosen = prefs.json("accent-tabs", {});
+    //: Built again only when a tab, a pick or the accent beneath them has changed, not on every press in the page.
+    const names = tabBarOrder.names();
+    const key = JSON.stringify([names, chosen, currentAccentHex()]);
+    if (renderAccentTabs.drawn === key && holder.childElementCount) return;
+    renderAccentTabs.drawn = key;
     const save = (tab, hex) => {
       const next = { ...prefs.json("accent-tabs", {}) };
       if (hex) next[tab] = hex;
@@ -324,7 +419,7 @@
       if (bgArtOn()) startBgArt();
       renderBrandLogo();
     };
-    holder.replaceChildren(...tabBarOrder.names().map((tab) => {
+    holder.replaceChildren(...names.map((tab) => {
       const label = document.querySelector(`#tab-bar [data-tab="${tab}"] .tab-label`).textContent.trim();
       const row = document.createElement("div");
       row.className = "row setting-control";
@@ -342,7 +437,17 @@
       clear.textContent = "Clear";
       clear.setAttribute("aria-label", `Clear the ${label} accent`);
       clear.hidden = !chosen[tab];
-      input.addEventListener("input", () => { clear.hidden = false; save(tab, input.value); });
+      //: Previewed while the popover is dragged, written when it settles.
+      input.addEventListener("input", () => { if (prefs.get("activeTab", null) === tab) applyCustomAccent(input.value); });
+      input.addEventListener("change", () => { clear.hidden = false; save(tab, input.value); });
+      input.colourJudge = accentJudge;
+      input.colourSnapshot = () => {
+        const before = prefs.json("accent-tabs", {})[tab];
+        return () => {
+          clear.hidden = !before;
+          save(tab, before);
+        };
+      };
       clear.addEventListener("click", () => { clear.hidden = true; save(tab, null); input.value = own(); });
       row.append(input, name, clear);
       return row;
@@ -350,9 +455,16 @@
   }
   document.addEventListener("appearance-rendered", renderAccentTabs);
   renderAccentTabs();
-  wire("page-bg-custom").addEventListener("input", (e) => {
-    prefs.set("page-bg", e.target.value);
-    applyPageBackground(e.target.value);
+  onSurface("settings-appearance", () => {
+    const pageBg = $("page-bg-custom");
+    pageBg.addEventListener("input", () => applyPageBackground(pageBg.value));
+    pageBg.addEventListener("change", () => {
+      prefs.set("page-bg", pageBg.value);
+      applyPageBackground(pageBg.value);
+    });
+    pageBg.colourSnapshot = storedColour("page-bg", applyPageBackground);
+    //: One colour for both themes, with the words of each written on it.
+    pageBg.colourJudge = { kind: "page", mode: "both" };
   });
   wire("page-bg-clear").addEventListener("click", () => {
     prefs.remove("page-bg");
@@ -373,6 +485,16 @@
     syncNameMarkBuddy();
     nameMarkBuddySizeSelect();
   });
+  //: A random name for the field beside each (name-maker.js); a companion's suits its kind and is none of the saved ones'.
+  for (const id of ["pref-display-name-random", "avatar-buddy-name-random", "avatar-buddy-preset-random", "persona-name-random"]) {
+    wire(id).addEventListener("click", async (e) => {
+      const button = e.currentTarget;
+      await ensureModule("nameMaker");
+      const own = button.dataset.nameKind === "companion";
+      if (own) await ensureModule("characters");
+      SURFACES.nameMaker.fill(button, own ? { about: nameMarkBuddyCustom().style.kind, avoid: prefs.json("avatar-buddy-presets", []).map((p) => p.name) } : { saves: button.dataset.nameKind === "person" });
+    });
+  }
   wire("avatar-buddy-size").addEventListener("change", (e) => nameMarkBuddySetSize(Number(e.target.value)));
   wire("avatar-buddy-motion").addEventListener("change", (e) => {
     try {
@@ -448,6 +570,11 @@
     // Still vs moving is decided in setup, so the sketch has to be rebuilt.
     if (bgArtOn()) startBgArt();
   });
+  //: Nothing is drawn anew: the picture comes level, or leans at the next move.
+  wire("bg-lean").addEventListener("change", (e) => {
+    prefs.set("bg-lean", e.target.checked ? "on" : "off");
+    window.BgArtKit?.parallax?.level();
+  });
   // Custom CSS (advanced).
   wire("custom-css-apply").addEventListener("click", () => {
     const css = $("custom-css").value;
@@ -466,7 +593,16 @@
 
   wire("theme-clear-overrides").addEventListener("click", clearManualOverrides);
 
-  wire("harmony-apply").addEventListener("click", applyHarmony);
+  //: Your own palette's row: its maker is lazy, and only Settings or wearing it fetches it.
+  ensureModule("ownPalette").then((ok) => ok && LOOK.own.wire());
+  //: Its file did not come: the first press on a button of the row tries again, then does what was pressed.
+  wire("own-row").addEventListener("click", async (e) => {
+    const button = e.target.closest("#harmony-apply, #own-picture");
+    if (!button || $("own-row").dataset.wired) return;
+    if (!(await ensureModule("ownPalette"))) return toast("Your own palette could not load.", true, { action: ["Try again", () => button.click()] });
+    LOOK.own.wire();
+    button.click();
+  });
   wire("custom-theme-save").addEventListener("click", () => {
     saveCurrentLook().catch((error) => toast(error.message, true));
   });
@@ -475,7 +611,31 @@
   });
   wire("look-surprise").addEventListener("click", () => settingsLook.lookFile.surpriseNow());
   wire("look-export").addEventListener("click", () => settingsLook.lookFile.exportNow());
-  wire("look-import").addEventListener("click", () => pickJsonFile("look-import-file", (data) => settingsLook.lookFile.importNow(data)));
+  const lookPicture = async () => (await lazyScript("/js/look-picture.js")) && settingsLook.picture;
+  wire("look-picture").addEventListener("click", async () => (await lookPicture())?.save());
+  //: One press takes either: a look file, or a picture of one. The input is opened inside the press.
+  wire("look-import").addEventListener("click", () => {
+    const input = $("look-import-file");
+    input.onchange = async () => {
+      const file = input.files[0];
+      input.value = "";
+      if (!file) return;
+      if (file.type.startsWith("image/")) return (await lookPicture())?.importPicture(file);
+      try {
+        settingsLook.lookFile.importNow(JSON.parse(await file.text()));
+      } catch {
+        toast("That file isn't a Tessellate look.", "info");
+      }
+    };
+    input.click();
+  });
+  wire("look-copy").addEventListener("click", () => settingsLook.lookText.copy());
+  wire("look-paste").addEventListener("click", () => settingsLook.lookText.paste());
+  wire("look-text").addEventListener("input", () => settingsLook.lookText.preview());
+  wire("look-text").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !$("look-text-apply").disabled) settingsLook.lookText.apply();
+  });
+  wire("look-text-apply").addEventListener("click", () => settingsLook.lookText.apply());
 
   wire("log-source").addEventListener("change", renderActiveLogView);
   wire("log-level").addEventListener("change", renderActiveLogView);
@@ -588,20 +748,34 @@
     $("log-terminal-hint").classList.toggle("hidden", logView !== "terminal");
   });
 
-  wire("sampling-reset").addEventListener("click", async () => {
-    const was = { ...(samplingState?.overrides || {}) };
+  async function resetSampling() {
+    const was = { ...samplingState?.overrides };
+    const items = (samplingState?.knobs || [])
+      .filter((knob) => knob.name in was)
+      .map((knob) => ({ key: knob.name, label: knob.label, detail: `You set ${was[knob.name]}` }));
+    const picked = await askReset("Reset the sampling settings", items, { same: "These are already what each model recommends." });
+    if (!picked) return;
+    const next = Object.fromEntries(Object.entries(was).filter(([name]) => !picked.includes(name)));
     try {
-      await apiJson("/models/sampling", {
-        method: "PUT",
-        body: JSON.stringify({ overrides: {} }),
-      });
-      if (Object.keys(was).length) pushRequestUndo("Reset the sampling settings", "/models/sampling", "PUT", { overrides: was }, { overrides: {} }, loadSamplingSettings);
-      toast("Back to what each model recommends.");
+      await apiJson("/models/sampling", { method: "PUT", body: JSON.stringify({ overrides: next }) });
+      offerUndo(
+        "Reset the sampling settings",
+        "Back to what each model recommends.",
+        async () => {
+          await apiJson("/models/sampling", { method: "PUT", body: JSON.stringify({ overrides: was }) });
+          await loadSamplingSettings();
+        },
+        async () => {
+          await apiJson("/models/sampling", { method: "PUT", body: JSON.stringify({ overrides: next }) });
+          await loadSamplingSettings();
+        },
+      );
     } catch {
       toast(voiceLine("failed", "reset those settings"), true, { action: ["Reload them", loadSamplingSettings] });
     }
     await loadSamplingSettings();
-  });
+  }
+  wire("sampling-reset").addEventListener("click", resetSampling);
 
   //: The persona hint's "(Atlas)" follows the name too.
   onSurface("settings-personas", () => {
@@ -611,36 +785,6 @@
   wire("atlas-open").addEventListener("click", () => openHelpChat());
 
   //: Moved here from the boot files (W27): only this file calls them.
-  function applyHarmony() {
-    const base = $("harmony-base").value;
-    const kind = $("harmony-kind").value;
-    const scheme = harmonyScheme(base, kind, resolvedTheme() === "dark");
-    const note = $("harmony-note");
-    if (!scheme) {
-      note.textContent = "That colour didn't parse: try picking it again.";
-      return;
-    }
-    prefs.set("accent-custom", scheme.accent);
-    // A scheme's background is worked out *for a mode*, the same accent wants a
-    // near-white page in light and a near-black one in dark. Storing only the one
-    // for whichever mode happened to be on is what made the light/dark toggle
-    // "stop working on the background": the stored value is written inline on
-    // <html>, and an inline custom property outranks every `[data-mode="dark"]`
-    // rule in the stylesheet, so the page stayed put while the rest of the UI
-    // changed around it. Both are computed and stored; `currentPageBackground`
-    // picks the right one whenever the mode changes.
-    const dark = harmonyScheme(base, kind, true);
-    const light = harmonyScheme(base, kind, false);
-    prefs.set("page-bg", light ? light.page : scheme.page);
-    prefs.set("page-bg-dark", dark ? dark.page : scheme.page);
-    applyCustomAccent(scheme.accent);
-    applyPageBackground(currentPageBackground());
-    renderAppearance();
-    note.textContent =
-      `Accent ${scheme.accent}, background ${scheme.page}. ` +
-      "Both have their own Clear buttons above if you'd rather start again.";
-  }
-
   async function copyLogs() {
     const shown = logRecords.filter(logMatchesFilters);
     if (!shown.length) {
@@ -655,18 +799,40 @@
 
   // Drop the manual layer, keeping the chosen theme, the counterpart to
   // "reset the theme" below.
-  function clearManualOverrides() {
-    for (const key of manualOverrides()) prefs.remove(key);
-    applyCustomAccent(null);
-    applyPageBackground(null);
-    applyThemePreset(activeThemePreset());
-    renderAppearance();
-    toast("Your manual changes are cleared, the theme is showing on its own.");
+  //: By section, as Reset appearance asks: only the changes of the reader's that sit on top of the theme.
+  async function clearManualOverrides() {
+    const mine = manualOverrides();
+    const own = (section) => resetAppearance.keys(section).filter((key) => mine.includes(key));
+    const sections = await askReset("Clear my changes", resetAppearance.items((section) => own(section).length), {
+      go: "Clear",
+      same: "There are no changes of yours on top of the theme.",
+    });
+    if (!sections) return;
+    const was = sections.flatMap(own).map((key) => [key, prefs.get(key, "")]);
+    const repaint = () => {
+      applyCustomAccent(prefs.get("accent-custom", null));
+      applyPageBackground(prefs.get("page-bg", null));
+      applyThemePreset(activeThemePreset());
+      renderAppearance();
+    };
+    const quiet = () => Object.assign(settingsLook, { quiet: Date.now() + 5000, quietWords: "Clear my changes" });
+    quiet();
+    for (const [key] of was) prefs.remove(key);
+    repaint();
+    const undo = () => {
+      quiet();
+      for (const [key, value] of was) prefs.set(key, value);
+      repaint();
+    };
+    toast("Cleared. The theme shows through there now.", false, { action: ["Undo", undo] });
   }
 
   function applyContrast(on) {
-    if (on) document.documentElement.dataset.contrast = "on";
-    else delete document.documentElement.dataset.contrast;
+    //: In one step, as light and dark change: every colour fading by itself redrew the whole window ten times over.
+    repaintThemeAtOnce(() => {
+      if (on) document.documentElement.dataset.contrast = "on";
+      else delete document.documentElement.dataset.contrast;
+    });
     prefs.set("contrast", on ? "on" : "off");
   }
 
@@ -674,10 +840,13 @@
   // default because I want my own colours instead" does exactly that, rather
   // than wiping the colours too (user request).
   function resetThemeOnly() {
-    prefs.remove("themePreset");
-    applyThemePreset("");
-    renderAppearance();
-    toast("Theme reset to the app default. Your own changes are still applied.");
+    const was = activeThemePreset();
+    const put = (name) => {
+      applyThemePreset(name);
+      renderAppearance();
+    };
+    put("");
+    toast("Theme reset to the app default. Your own changes are still applied.", false, { action: ["Undo", () => put(was)] });
   }
 
   function nearLogBottom() {

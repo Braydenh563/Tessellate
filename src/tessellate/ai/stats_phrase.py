@@ -4,7 +4,7 @@ question said in full so it reads back as itself."""
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 
 from sqlalchemy.orm import Session
@@ -27,13 +27,19 @@ class Desk:
     session: Session
     now: datetime
     first_day: int
+    #: The page asks for the same notes in the same days dozens of times over, for one count or another.
+    _held: dict[tuple, list[Item]] = field(default_factory=dict, repr=False)
 
     @property
     def today(self) -> date:
         return self.now.date()
 
     def items(self, key: str, period: Period | None, narrow: Narrow = Narrow()) -> list[Item]:
-        return stats_book.items(self.book, self.session, key, period, narrow)
+        """The items of one count. The list is shared by all who ask: read it, never change it."""
+        asked = (key, period, narrow)
+        if asked not in self._held:
+            self._held[asked] = stats_book.items(self.book, self.session, key, period, narrow)
+        return self._held[asked]
 
     def count(self, key: str, period: Period | None, narrow: Narrow = Narrow()) -> int:
         return stats_book.value(THINGS[key], self.items(key, period, narrow))
@@ -157,6 +163,9 @@ _ASKED = {
     "notes": ("how many notes", "did I write", "do I have"), "words": ("how many words", "did I write", "have I written"),
     "days": ("how many days", "did I write on", "have I written on"),
     "edited": ("how many notes", "did I edit", "have I edited"), "words_added": ("how many words", "did I add to older notes", "did I add to older notes"),
+    "opened": ("how many notes", "did I open", "have I opened"), "used": ("how many notes", "did I consult", "have I consulted"),
+    "loose": ("how many notes with no link and no tag", "did I write", "do I have"), "to_check": ("how many notes with a filing to check", "did I write", "do I have"),
+    "cards": ("how many review cards", "do I have", "do I have"), "cards_due": ("how many review cards waiting", "do I have", "do I have"),
     "links": ("how many links", "did I make", "do I have"), "linked": ("how many linked notes", "did I write", "do I have"),
     "unlinked": ("how many notes with no link", "did I write", "do I have"), "untagged": ("how many notes with no tag", "did I write", "do I have"),
     **{key: (f"how many notes with {one}", "did I write", "do I have") for key, one in stats_book.HOLDING.items()},
@@ -182,7 +191,7 @@ _ASKED = {
 }
 #: A thing as the noun a grouping or a comparison is of ("Finished reminders by month"), where `bare` alone is not it.
 _NOUN = {
-    "edited": "edited notes", "linked": "notes with a link", "words_added": "words added to older notes", "people": "people mentioned", "places": "places mentioned",
+    "edited": "edited notes", "opened": "opened notes", "used": "consulted notes", "linked": "notes with a link", "words_added": "words added to older notes", "people": "people mentioned", "places": "places mentioned",
     "reminders_done": "finished reminders", "reminders_on_time": "reminders finished on time", "reminders_late": "reminders finished late",
     "reminders": "reminders made", "reminders_due": "reminders due", "reminders_waiting": "reminders due", "goals_done": "finished goals", "steps_done": "finished goal steps",
     "promises_kept": "promises kept", "days": "days written on",

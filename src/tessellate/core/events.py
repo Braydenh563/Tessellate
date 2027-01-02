@@ -33,7 +33,6 @@ from __future__ import annotations
 
 import contextlib
 import functools
-import json
 import re
 from contextvars import ContextVar
 from dataclasses import dataclass, field
@@ -43,17 +42,20 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.core.actor import ACTOR_USER, actor as _actor, current_actor
 from tessellate.core import event_words, private_turn, question_seal, sealed_tags
+from tessellate.core.actor import ACTOR_AGENT_PREFIX, ACTOR_USER, current_actor
+from tessellate.core.actor import actor as _actor
 from tessellate.core.database import (
     Entry,
     EntryRevision,
     WhiteboardNode,
     WhiteboardObject,
     WhiteboardSketch,
-    logged_thread, utcnow,
+    logged_thread,
+    utcnow,
 )
 from tessellate.core.database_models_more import AuditLog
+from tessellate.core.jsontext import json_list
 from tessellate.repo import memberships
 
 #: A person pressed something. The default, and the honest description of
@@ -93,7 +95,6 @@ def acting_as(actor: str):
 #: Atlas, and the activity panel's "who did this" matters most there. `agent:<what>@<who>`: the tool it
 #: called (or `api`) and the name it gave (MCP `clientInfo.name`, or the `X-MemoryMap-Agent` header).
 #: Self-declared, so attribution, not authentication: anyone able to write already holds the token.
-ACTOR_AGENT_PREFIX = "agent:"
 _AGENT_NAME = re.compile(r"[^A-Za-z0-9 ._-]+")
 _agent: ContextVar[str] = ContextVar("memorymap_event_agent", default="")
 
@@ -618,33 +619,13 @@ def compact(
     return {"entities": entities, "events": stripped}
 
 
-def payload_bytes(session: Session) -> int:
-    """How much of the database `audit_log`'s payloads are, in bytes.
-
-    The number compaction exists to move, so it is measurable from the app
-    rather than only from a script: `length()` on a JSON column is the length
-    of the text SQLite stores it as.
-    """
-    return int(
-        session.scalar(
-            select(func.coalesce(func.sum(func.length(AuditLog.payload)), 0))
-        )
-        or 0
-    )
-
-
 def tags_of(entry: Entry) -> list[str]:
     """An entry's tags as a list, whatever is in the column.
 
-    Duplicated from `manager.tags_from_json` on purpose: `core/` is the
-    bottom layer and cannot import `entry/` (see the module docstring), and
-    six lines here is cheaper than the import cycle that would buy.
+    Not `manager.tags_from_json`: `core/` is the bottom layer and cannot import
+    `entry/` (see the module docstring).
     """
-    try:
-        parsed = json.loads(entry.tags or "[]")
-    except (TypeError, ValueError):
-        return []
-    return [str(tag) for tag in parsed] if isinstance(parsed, list) else []
+    return [str(tag) for tag in json_list(entry.tags)]
 
 
 def entry_state(entry: Entry) -> dict[str, Any]:
@@ -711,6 +692,10 @@ def _item_data(item: WhiteboardSketch | WhiteboardObject) -> str:
 
     owner = object_session(item)
     board = owner.get(Entry, item.board_id) if owner is not None and item.board_id is not None else None
+    if board is not None:
+        #: Kept for the session: let go of, it is read again for the next item, and each read first writes the items
+        #: changed so far (500 topics moved at once held the one writer for over 12 seconds).
+        owner.info["logged_board"] = board
     data = item.data
     if board is None or not board.is_private or not isinstance(data, str) or crypto.is_encrypted(data):
         return data
@@ -942,7 +927,7 @@ def _restore_entry(session: Session, entry: Entry, target: dict[str, Any], live:
             "restored",
             "entry",
             entry.id,
-            detail=f"undid {len(live)} change(s) by {', '.join(actors)}"[:200],
+            detail=f"undid {len(live)} change{'' if len(live) == 1 else 's'} by {', '.join(actors)}"[:200],
             payload={**changed(was, state()), "undid": [row.id for row in live]},
         )
     if row is None:

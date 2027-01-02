@@ -138,7 +138,7 @@ def test_the_dots_are_the_category_swatch_picker_over_eight_of_its_twelve_keys()
     sync = _function_body(MORE, "syncCaptureExtras")
     assert "swatchPicker(" in sync and "CATEGORY_PALETTE[key]" in sync
     keys = re.search(r"CAPTURE_COLOURS = \[([^\]]+)\]", MORE).group(1)
-    from tessellate.api.schemas import NOTE_COLOURS
+    from tessellate.entry.schemas import NOTE_COLOURS
 
     for key in re.findall(r'"(\w+)"', keys):
         assert key in NOTE_COLOURS
@@ -164,7 +164,9 @@ def test_tags_take_hashes_spaces_and_commas():
 
 def test_a_note_card_is_tinted_by_its_colour_with_the_swatch_hex_from_the_one_palette():
     cards = ((JS / "note-cards.js").read_text(encoding="utf-8") + (JS / "entry-card.js").read_text(encoding="utf-8"))
-    assert "CATEGORY_PALETTE[entry.colour]" in cards and '"--swatch"' in cards
+    # A note may hold any colour now, not only a palette name (`noteSwatch`): the palette still answers first.
+    assert "noteSwatch = (colour) => CATEGORY_PALETTE[colour] ||" in cards
+    assert "noteSwatch(entry.colour)" in cards and '"--swatch"' in cards
     css = sheets("03-dashboard-widgets.css", "07-whiteboard-misc.css")
     assert '#entry-list li[data-colour]' in css and "color-mix(in srgb, var(--swatch) 10%" in css
 
@@ -219,7 +221,7 @@ def test_draw_opens_the_sketch_pad_with_a_host_that_adds_the_picture_to_the_card
     assert "saveLabel" in host and "addCaptureSketch" in host
     assert "openSketch({ host:" in _function_body(MORE, "openCaptureDraw")
     assert "window.SketchParts.host(options.host)" in (JS / "media.js").read_text(encoding="utf-8")
-    assert "{ ...APP, ...own }" in (JS / "sketch-host.js").read_text(encoding="utf-8"), "the card's parts go over the app's host"
+    assert "{ ...APP, hold: { ...APP.hold, take: null }, ...own }" in (JS / "sketch-host.js").read_text(encoding="utf-8"), "the card's parts go over the app's host"
     pad = (JS / "sketch-pad.js").read_text(encoding="utf-8")
     assert "S.host.saveLabel" in pad and 'saveLabel: "Save as note"' in pad
 

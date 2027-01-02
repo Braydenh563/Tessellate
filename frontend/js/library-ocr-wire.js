@@ -193,8 +193,8 @@
       revealFeature("extra-row", "rapidocr");
     });
     const said = () => ({
-      rapidocr: `RapidOCR will read the page, no AI model needed, and it marks where each block sits. It reads ${ocrRapidReads()}.`,
-      tesseract: "Tesseract will read the page, no model needed, and it marks where each block sits.",
+      rapidocr: `RapidOCR will read the page and mark where each block sits, with no AI model. It reads ${ocrRapidReads()}.`,
+      tesseract: "Tesseract will read the page and mark where each block sits, with no AI model.",
     });
     $("ocr-reader").addEventListener("change", () => {
       ocrSyncReaderButton();

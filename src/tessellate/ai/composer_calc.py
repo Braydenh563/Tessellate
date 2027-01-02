@@ -180,7 +180,7 @@ def _weekday_of(rest: str, target: date, today: date) -> Reply:
     said = f"That {'was' if target < today else 'is'} {_long(target)}."
     if _PLAIN_DATE.match(rest).group("year"):
         return Reply(said)
-    return Reply(realise.localised_days(f"{said}\n\n_Read as the {'last' if target < today else 'next'} {target.day} {target:%B}._"))
+    return Reply(realise.localised_days(f"{said}\n\n_Read as the {'last' if target < today else 'next'} {realise.say_day(target, today, weekday=False)}._"))
 
 
 #: "is 14 March 2027 a Sunday", "when is 14 March 2027": the calendar's, not what was written then (audit 1222 c1).
@@ -230,27 +230,8 @@ def _between(text: str, today: date) -> Reply | None:
     if a is None or b is None:
         return None
     low, high = sorted((a, b))
-    words = _gap_words(low, high, (found.group("unit") or "days").lower())
+    words = recognise_questions.gap_words(low, high, (found.group("unit") or "days").lower())
     return _computed(f"From {_long(low)} to {_long(high)} is {words}.", f"the days from {_long(low)} to {_long(high)}")
-
-
-def _gap_words(low: date, high: date, unit: str) -> str:
-    """The gap between two days in the unit asked: days with their weeks,
-    weeks to a decimal, or whole months and the days left over."""
-    days = (high - low).days
-    weeks, rest = divmod(days, 7)
-    if unit.startswith("week"):
-        return f"{days / 7:.1f} weeks ({days} days)"
-    if unit == "months":
-        months = (high.year - low.year) * 12 + high.month - low.month - (1 if high.day < low.day else 0)
-        return f"{months} month{'s' if months != 1 else ''} and {(high - recognise_questions.shift_day(low, months, 'month', 1)).days} days ({days} days)"
-    tail = f" ({weeks} week{'s' if weeks != 1 else ''}" + (f" and {rest} day{'s' if rest != 1 else ''}" if rest else "") + ")" if days >= 14 else ""
-    return f"{days} day{'s' if days != 1 else ''}{tail}"
-
-
-def _countdown_words(today: date, target: date, unit: str) -> str:
-    low, high = sorted((today, target))
-    return _gap_words(low, high, "days" if unit == "sleeps" else unit)
 
 
 def _countdown(text: str, today: date, mood: compose.Mood) -> Reply | None:
@@ -265,9 +246,25 @@ def _countdown(text: str, today: date, mood: compose.Mood) -> Reply | None:
     if target is None:
         return None
     key = "today" if target == today else "until" if target > today else "until_past"
-    words = _countdown_words(today, target, unit)
+    words = recognise_questions.gap_words(*sorted((today, target)), unit)
     line = compose.frame(key, mood, when=_long(target), words=words)
     return _computed(line, f"the days from today to {found.group('d').strip()}")
+
+
+#: "When is Christmas", "what day is Easter this year": the holiday's own day, not a note to be asked for.
+_WHEN_DAY = lazy_compile(rf"{_LEAD}(?:when(?:'s|’s|\s+is)|what\s+(?:day|date)\s+is)\s+(?P<d>[a-z' ’]{{4,24}}?)(?:\s+(?:this|next)\s+year)?\W*$", re.I)
+
+
+def _holiday(text: str, today: date) -> Reply | None:
+    found = _WHEN_DAY.match(text)
+    if not found:
+        return None
+    said = found["d"].strip()
+    days = (recognise.holiday_day(said.lower(), year) for year in (today.year, today.year + 1))
+    day = next((d for d in days if d and d >= today), None)
+    if day is None:
+        return None
+    return _computed(f"{said[0].upper()}{said[1:]} is on {_long(day)}.", f"the day of {said}")
 
 
 def _since(text: str, today: date, mood: compose.Mood) -> Reply | None:
@@ -279,7 +276,7 @@ def _since(text: str, today: date, mood: compose.Mood) -> Reply | None:
     if ago is None:
         return None
     target = date.fromordinal(today.toordinal() - ago)
-    words = _countdown_words(today, target, unit)
+    words = recognise_questions.gap_words(*sorted((today, target)), unit)
     line = compose.frame("since", mood, when=_long(target), words=words)
     return _computed(line, f"the days from {phrase} to today")
 
@@ -444,4 +441,4 @@ def answer(ctx: Ctx) -> Reply | None:
     if found:
         return _priced(found, up=True)
     return (_word_count(ctx, text) or _day_question(text, today) or _between(text, today) or _countdown(text, today, ctx.mood)
-            or _since(text, today, ctx.mood) or _offset_question(text, today) or _define(ctx, text))
+            or _since(text, today, ctx.mood) or _holiday(text, today) or _offset_question(text, today) or _define(ctx, text))

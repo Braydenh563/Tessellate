@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import first_line
 from tessellate.entry import people_names
+from tessellate.search import query
 
 EXTRA_KINDS = ("space", "view", "template", "study", "meeting", "contact")
 
@@ -25,7 +26,10 @@ _WORD = re.compile(r"[^\W_]+", re.UNICODE)
 
 
 def _terms(q: str) -> list[str]:
-    """The plain words of a query: an operator (`tag:x`, `-word`) is the engine's, not a name to look for."""
+    """The plain words of a query: an operator (`tag:x`, `-word`) is the engine's, not a name to look for.
+    Signs are looked for as typed, as the engine does: "c++" read as "c" listed every space with a c in its name."""
+    if letters := query.typed(q).letters:
+        return [letters.lower()]
     return [word.lower() for token in q.split() if ":" not in token and not token.startswith("-") for word in _WORD.findall(token)]
 
 
@@ -37,8 +41,11 @@ def _score(terms: list[str], title: str, body: str) -> float:
     return 0.5 + 0.4 * (sum(term in head for term in terms) / len(terms))
 
 
-def _hit(kind: str, source: str, ref: Any, title: str, snippet: str, score: float, *, why: str, space: str = "default", where: str = "", type_word: str = "") -> dict:
-    facts = {"where": where, "type": type_word}
+def _hit(
+    kind: str, source: str, ref: Any, title: str, snippet: str, score: float, *, why: str,
+    space: str = "default", where: str = "", type_word: str = "", held: str = "",
+) -> dict:
+    facts = {"where": where, "type": type_word, "held": held}
     return {
         "kind": kind, "id": ref, "source": source, "title": title, "snippet": snippet[:160],
         "scores": {"bm25": round(score, 4), "cosine": 0.0, "graph": 0.0}, "score": round(score, 4),
@@ -114,13 +121,13 @@ def _templates(config, terms: list[str]) -> list[dict]:  # noqa: ANN001
 
 
 def _study(session: Session, terms: list[str], space: str) -> list[dict]:
-    from tessellate.api import study_sets
+    from tessellate.entry import study_sets
     from tessellate.repo import study as study_repo
 
-    out = []
+    out, shown = [], study_repo.open_sources(session)
     for doc in study_repo.marked_rows(session):
         record = study_sets.marked(doc)
-        if record is None or doc.is_private or (space and (doc.workspace_id or "default") != space):
+        if record is None or doc.is_private or (space and (doc.workspace_id or "default") != space) or not shown(doc):
             continue
         score = _score(terms, doc.title or "", doc.content or "")
         if score:
@@ -143,6 +150,7 @@ def meetings(session: Session, terms: list[str], space: str) -> list[dict]:
     """Notes typed Meeting, found by their text and tags."""
     from tessellate.core.database import EntryProperty
     from tessellate.core import database as db
+    from tessellate.entry import meetings as shape
     from tessellate.search import index as search_index
 
     typed = select(EntryProperty.entry_id).where(EntryProperty.key == "type", func.lower(EntryProperty.value) == "meeting")
@@ -153,7 +161,15 @@ def meetings(session: Session, terms: list[str], space: str) -> list[dict]:
         title = search_index._first_line(entry.content)  # noqa: SLF001
         score = _score(terms, title, f"{entry.content or ''} {search_index._tagstext(entry.tags)}")  # noqa: SLF001
         if score:
-            out.append(_hit("meeting", "meetings", entry.id, title, _first_other(entry.content, title), score, why="matched the title" if _score(terms, title, "") else "matched the text", space=entry.workspace_id or "default", where="In Notes", type_word="Meeting"))
+            #: Its day, and its first line of words rather than the word "Agenda" (L-general-12004: a meeting and the next
+            #: one, same name and people, read as one row printed twice).
+            words = "\n".join(line for line in (entry.content or "").splitlines() if not line.lstrip().startswith("## "))
+            out.append(_hit(
+                "meeting", "meetings", entry.id, title, _first_other(words, title), score,
+                why="matched the title" if _score(terms, title, "") else "matched the text",
+                space=entry.workspace_id or "default", where="In Notes", type_word="Meeting",
+                held=shape.meeting_day(entry.content),
+            ))
     return out
 
 

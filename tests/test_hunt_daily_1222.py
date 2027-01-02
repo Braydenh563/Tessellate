@@ -56,7 +56,8 @@ def test_the_add_line_keeps_what_was_typed():
 
 
 def test_n_is_a_new_task_only_while_tasks_is_on_screen():
-    assert '!$("tasks").offsetParent' in TASKS
+    #: `checkVisibility`, not `offsetParent`: a page waiting laid out has boxes and is not on screen (L-general-13000).
+    assert '!$("tasks").checkVisibility()' in TASKS
 
 
 def test_a_task_changes_project_whole_and_today_is_never_a_time_gone_by():
@@ -100,7 +101,7 @@ def test_a_question_with_no_timer_still_steps_aside_for_a_rows_button():
     assert out.stdout.strip() == "true"
 
 
-@pytest.mark.parametrize("script", ["doc-view.js", "settings-panes.js"])
+@pytest.mark.parametrize("script", ["doc-view.js", "typing-boxes.js"])
 def test_a_cancelled_drag_lets_go(script):
     """A pointer the browser takes back (touch scroll, a system gesture) sends pointercancel and no pointerup:
     the page-width drag kept following the pointer, and the chat box counted every later size change as chosen."""

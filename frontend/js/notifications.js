@@ -1,6 +1,6 @@
 // notifications.js: the bell's panel (WORLD_CLASS_PLAN 36E): drawing the
 // rows, their read / unread / remove controls, and what a row's action does.
-// Loaded on first use by `LAZY_MODULES.notifications` (app.js), whose
+// Loaded on first use by `LAZY_MODULES.notifications` (lazy-entries.js), whose
 // stand-in for `openNotifications` fetches this file and calls the real one.
 // The store, the badge, the toasts that record into it and `closeNotifications`
 // stay in status.js: they run before the panel is ever opened.
@@ -138,6 +138,8 @@
       if (!row) return;
       Object.assign(row, { reminderDone: true, waiting: item.detail, detail });
       prefs.set(NOTIFICATIONS_KEY, JSON.stringify(items));
+      //: Answered is read: the badge stayed at its count after every Done.
+      setNotificationUnread(item.id, false);
     };
     //: After Done the row re-renders without its button, so focus goes to the row's next
     //: control (or the next row's, or Close), never to the plain text line, and the live
@@ -190,10 +192,11 @@
           back,
           put({ due_at: rolled.due_at, done: rolled.done }));
         //: The same act as the Reminders tab's tick: a toast with Undo, not only Ctrl+Z (L-ui-modernisation-355).
-        toastAction(`${said}.`, "Undo", async () => {
+        //: It names the reminder, and is not logged: the row it answers says so already (a second, nameless "Done." stood above it).
+        toastAction(`${said}: ${item.title}.`, "Undo", async () => {
           settleUndoFromToast(action);
           await back();
-        });
+        }, { record: false });
       }
       loadReminders().catch(() => {});
       land(said);
@@ -336,7 +339,7 @@
       readToggle.title = unread ? "Mark as read" : "Mark as unread";
       readToggle.setAttribute("aria-label", readToggle.title);
       //: What the press does: the dot and the weight already say what the row is.
-      setLabel(readToggle, unread ? "ph:check" : "ph:envelope-simple");
+      setLabel(readToggle, unread ? "ph:envelope-open" : "ph:envelope-simple");
       readToggle.addEventListener("click", (event) => {
         event.stopPropagation();
         // Reported: "the individual mark as complete buttons don't work". A

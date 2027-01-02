@@ -1,10 +1,11 @@
 // screensaver-pond.js: two light scenes out of the animated backgrounds (owner, 2026-12-22). Koi pond is meant to feel like
 // leaning over a rail at noon: the water is the background's own wave equation, and everything that touches it leaves its
-// ring. Pen strokes is meant to feel like a good pen on good paper, with nothing that has to be written.
+// ring. Pen strokes is meant to feel like a good pen on good paper, with nothing that has to be written. Marbled paper
+// (owner, 2026-12-26: "some of all types") is meant to feel like bending over the tray while somebody else combs the ink.
 (() => {
   const P = screensaverPaint;
   const L = screensaverPaint.life;
-  const { art, css, ease } = P;
+  const { art, css, ease, tone } = P;
   const DAY = { amb: [1, 1, 1], key: [0, 0, 0], air: [1, 1, 1], rim: [0, 1, 0], rimC: [0, 0, 0], season: [0, 0, 0, 0] };
   const flat = (kit, more) => ({ world: false, line: 700, wide: 0, ink: "dark", camera: () => {}, light: () => DAY, ...more });
 
@@ -85,7 +86,7 @@
 
   screensaverPlaces.pond = (kit) => {
     const { roll, cells } = kit;
-    const water = art(kit, "ripples", { hue: kit.rec.colours === "theme" ? hueOf(kit.tint([90, 150, 150])) : 172, dark: false, density: 0.35, fine: 0.24 });
+    const water = art(kit, "ripples", { hue: kit.rec.colours === "theme" ? hueOf(kit.tint([90, 150, 150])) : 172, dark: false, density: 0.35, fine: 0.24, begun: true });
     const wide = () => kit.size[0];
     const fish = L.list(9, (i) => ({ x: roll() * 1.6, y: roll.of(0.1, 0.9), a: roll() * P.TAU, v: roll.of(26, 52), s: roll.of(1.15, 2), coat: i % COATS.length, beat: roll() * 9, up: roll() * 9, turn: 0, want: 0, wait: 0 }));
     const pads = L.list(11, (i) => { const [side, r] = [i % 2, roll.of(90, 190)]; return { x: side ? roll.of(0.72, 1.02) : roll.of(-0.02, 0.24), y: side ? 0.32 + 0.68 * (i + roll()) / 11 : (i + roll()) / 11, r, turn: roll() * P.TAU, bloom: r > 100 && roll() < 0.7, p: roll() * 9, n: i % 4 }; });
@@ -197,10 +198,10 @@
   };
   const INKS = [214, 164, 18, 338, 252]; // blue-black, green, sepia, madder, indigo
   const SHEET_S = 260;
-  function page(ctx, roll, w, h) {
-    ctx.fillStyle = css([249, 244, 232]);
+  function page(ctx, roll, w, h, paper = [249, 244, 232]) {
+    ctx.fillStyle = css(paper);
     ctx.fillRect(0, 0, w, h);
-    for (let i = 0; i < 2600; i += 1) { const [x, y, a, d] = [roll() * w, roll() * h, roll() * P.TAU, roll.of(3, 20)]; P.line(ctx, [[x, y], [x + Math.cos(a) * d, y + Math.sin(a) * d]], roll.of(0.4, 1.2), css(roll() < 0.6 ? [206, 192, 164] : [255, 255, 250], roll.of(0.1, 0.34))); }
+    for (let i = 0; i < 2600; i += 1) { const [x, y, a, d] = [roll() * w, roll() * h, roll() * P.TAU, roll.of(3, 20)]; P.line(ctx, [[x, y], [x + Math.cos(a) * d, y + Math.sin(a) * d]], roll.of(0.4, 1.2), css(tone(paper, roll() < 0.6 ? 0.8 : 1.05), roll.of(0.1, 0.34))); }
   }
   //: A branch by the window, painted a tenth of its size: drawn up, its edge is as soft as a shadow's.
   function bough(ctx, roll) {
@@ -220,8 +221,8 @@
   }
   screensaverPlaces.pen = (kit) => {
     const { roll } = kit;
-    const S = { from: 0, ink: Math.floor(roll() * INKS.length) };
-    const sheet = () => art(kit, "wander", { hue: kit.rec.colours === "theme" ? hueOf(kit.tint([60, 80, 130])) + S.ink * 9 : INKS[S.ink], dark: false, density: 1, fine: 0.9 });
+    const S = { from: 0, ink: Math.floor(roll() * INKS.length), turn: 0 };
+    const sheet = () => art(kit, "wander", { hue: kit.rec.colours === "theme" ? hueOf(kit.tint([60, 80, 130])) + S.ink * 9 : INKS[S.ink], dark: false, density: 1, fine: 0.9, turn: S.turn });
     let nib = sheet();
     return flat(kit, {
       S,
@@ -236,6 +237,7 @@
         if (age > SHEET_S) {
           S.ink = (S.ink + 1 + Math.floor(roll() * (INKS.length - 1))) % INKS.length;
           S.from = t;
+          S.turn += 1; // another page, not the same one in another ink
           nib = sheet();
           nib.again();
         }
@@ -249,6 +251,53 @@
         const sway = Math.sin(t * 0.43) * 9 + Math.sin(t * 0.17) * 16;
         stage.copy(pic.bough, [-60 + sway, -430 + Math.sin(t * 0.23) * 8, w * 1.044, 1500], { tone: [1, 1, 1, 0.13 + 0.05 * Math.sin(t * 0.027)], skew: sway * 1.4 });
         stage.copy(pic.bough, [w + 90 - sway, -2, -w * 0.87, 1385], { tone: [1, 1, 1, 0.08 + 0.04 * Math.sin(t * 0.019 + 2)], skew: -sway });
+      },
+    });
+  };
+
+  // --- marbled paper ------------------------------------------------------------------------------------------------
+  const TRAY_S = 280;
+  //: By the app's theme, as the background of the same name is: white paper in a dark room was a lamp left on.
+  //: The inks are indigo, ochre, verdigris, madder, violet and saffron; ochre and saffron go to mud in the dark.
+  const TRAY = {
+    light: { inks: [214, 28, 166, 338, 262, 44], paper: [249, 244, 232], ink: "dark", window: 1, glow: [0.985, 0.965, 0.915, 0.82] },
+    dark: { inks: [214, 190, 166, 322, 262, 236], paper: [30, 32, 40], ink: "light", window: 0.35, glow: [0.05, 0.055, 0.08, 0.7] },
+  };
+  screensaverPlaces.marble = (kit) => {
+    const { roll } = kit;
+    const dark = screensaverPaint.darkly(kit);
+    const look = TRAY[dark ? "dark" : "light"];
+    const S = { from: 0, ink: Math.floor(roll() * look.inks.length), turn: 0 };
+    const lay = () => art(kit, "marble", { hue: kit.rec.colours === "theme" ? hueOf(kit.tint([60, 80, 130])) + S.ink * 7 : look.inks[S.ink], dark, density: 1, fine: 0.8, turn: S.turn });
+    let sheet = lay();
+    return flat(kit, {
+      S, ink: look.ink,
+      paint: () => {
+        sheet.again();
+        return [["page", 1800, 1000, (ctx, own, w, h) => page(ctx, own, w, h, look.paper)]];
+      },
+      frame(k, t, dt) {
+        const { back: stage, pictures: pic } = k;
+        const [wide, w] = [k.size[0], Math.max(k.size[0], 1200)];
+        const age = t - S.from;
+        if (age > TRAY_S) {
+          S.ink = (S.ink + 1 + Math.floor(roll() * (look.inks.length - 1))) % look.inks.length;
+          S.from = t;
+          S.turn += 1;
+          sheet = lay();
+          sheet.again();
+        }
+        sheet.step(dt);
+        stage.copy(pic.page, [0, 0, w, 1000]);
+        //: A sheet is finished, taken off the water, and the next one is floated on.
+        const here = ease(0, 5, t < TRAY_S ? 5 : age) * (1 - ease(TRAY_S - 7, TRAY_S - 1, age));
+        sheet.draw(stage, [0, 0, wide, 1000], { tone: [1, 1, 1, 0.94 * here] });
+        //: The window on the water: two bands of light that slide over it and swell as the tray is touched.
+        const lap = 1 + 0.07 * Math.sin(t * 0.9) + 0.04 * Math.sin(t * 1.7);
+        stage.sprite(k.sheet, k.cells.glow, wide * (0.3 + 0.1 * Math.sin(t * 0.05)), 260, 900 * lap, 1700, 0.5, [1, 0.98, 0.92], 0.13 * look.window, 1);
+        stage.sprite(k.sheet, k.cells.glow, wide * (0.78 + 0.08 * Math.sin(t * 0.037 + 2)), 780, 620 / lap, 1500, 0.5, [0.94, 0.97, 1], 0.1 * look.window, 1);
+        //: The paper's own light under the time, as over the pen's page.
+        stage.sprite(k.sheet, k.cells.glow, wide - 250, 200, 820, 460, 0, look.glow.slice(0, 3), look.glow[3]);
       },
     });
   };

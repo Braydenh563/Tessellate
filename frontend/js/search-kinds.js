@@ -66,7 +66,7 @@
     return refreshNoteSearchWhy();
   }
 
-  //: The empty-results offer to drop the kind chip and search every kind (moved from search.js, the line bar).
+  //: The empty-results offer to drop the kind chip and search every kind.
   function kindOffer() {
     if (!finderKind) return null;
     return {
@@ -95,9 +95,18 @@
   //: The row's two-line preview, or null when it has nothing beyond the title. Opens without the row's own title,
   //: printed twice otherwise (L-chat-959). Moved here whole from `finderRender` (search.js), which calls it.
   function snippetLine(hit) {
-    let own = hit.snippet || "";
+    //: A first line written as a heading ("# Harbor launch plan") is the title too, so its marks go before the two are compared.
+    let own = (hit.snippet || "").replace(/^#{1,6}\s+/, "");
+    //: A long title cut inside a word leaves its last letters ("r)."), which quote nothing; "He purrs." is a line.
+    const cut = hit.title && own.startsWith(hit.title) && /^[\s.:]*[a-z\W][^\n]{0,10}$/.test(own.slice(hit.title.length)) && !own.includes("\n");
+    //: A one-line note is its own title: nothing is quoted again.
     while (hit.title && own.startsWith(hit.title)) own = own.slice(hit.title.length).replace(/^[\s.:\-\u2013\u2014]+/, "");
-    if (!own || hit.snippet === hit.title) return null;
+    //: A note with no words of its own says what it holds (`holds`, on the list's row).
+    const held = ["note", "meeting"].includes(hit.kind) && !noteSays(own, hit.title || "") && allEntries.find((e) => e.id === hit.id)?.holds;
+    if (held) own = held;
+    else if (!own || hit.snippet === hit.title || cut) return null;
+    //: A table is on one line by now, which `previewBlocks` reads by the row: its cells, as every other preview has them.
+    if (/\|\s*:?-{2,}:?\s*\|/.test(own)) own = own.replace(/\|\s*:?-{2,}:?\s*(?=\|)/g, "").split("|").map((cell) => cell.trim()).filter(Boolean).join(" · ");
     const snippet = document.createElement("span");
     snippet.className = "finder-row-snippet muted";
     //: **Rendered, not printed** (reported: "in the universal search, inline md isnt rendered or handled"): `textContent`
@@ -110,7 +119,7 @@
         .replace(wikiLinks.shown, "$1")
         .replace(/(^|\s)#{1,6}\s+/g, "$1")
         .replace(/(^|\s)>\s+/g, "$1"),
-      null,
+      hit.matched || null,
       true
     );
     return snippet;
@@ -144,8 +153,6 @@
     //: Past the first page the route counts every kind the search reaches (`found`), so a kind's chip is not capped at one page (L-chat-1605).
     const found = hits.length && !body.more ? {} : { ...(body.found || {}) };
     if (!body.more) for (const hit of hits) found[hit.kind] = (found[hit.kind] || 0) + 1;
-    //: Actions are matched here, so their count is exact: the row ranks and shows it like any other kind's.
-    found.action = finderActions(query).length;
     for (const [kind, total] of Object.entries(body.counts || {})) {
       if (!total) found[kind] = 0;
     }
@@ -181,6 +188,8 @@
   const EMPTY_SHOWN = 5;
   let moreWrap = null;
   let moreSig = "";
+  //: A count from a ranking that filled its pool is a floor (L-search-10650).
+  const atLeast = (count) => (finderState.capped && count ? `${count}+` : count);
 
   function kindUse() {
     return prefs.json(USE_KEY, {});
@@ -203,13 +212,14 @@
   //: order), then those without; with none, by how often each was chosen.
   function ranked(query) {
     const spot = (kind) => FINDER_KINDS.indexOf(kind);
+    const kinds = FINDER_KINDS.filter((kind) => kind.key !== "action");
     if (!query) {
       const use = kindUse();
-      return { matched: [...FINDER_KINDS].sort((a, b) => (use[b.key] || 0) - (use[a.key] || 0) || spot(a) - spot(b)), none: [] };
+      return { matched: kinds.sort((a, b) => (use[b.key] || 0) - (use[a.key] || 0) || spot(a) - spot(b)), none: [] };
     }
     const count = (kind) => finderCounts[kind.key] ?? 0;
-    const matched = FINDER_KINDS.filter((kind) => count(kind) > 0).sort((a, b) => count(b) - count(a) || spot(a) - spot(b));
-    return { matched, none: FINDER_KINDS.filter((kind) => count(kind) === 0) };
+    const matched = kinds.filter((kind) => count(kind) > 0).sort((a, b) => count(b) - count(a) || spot(a) - spot(b));
+    return { matched, none: kinds.filter((kind) => count(kind) === 0) };
   }
 
   function chipFor(bar, key) {
@@ -227,11 +237,11 @@
 
   //: A chip's words: the kind and, once there is a query, how many it found. Kept quiet at zero (a fact, not a filter).
   function paintChip(chip, kind, query) {
-    const label = kind ? kind.many.charAt(0).toUpperCase() + kind.many.slice(1) : "Everything";
+    const label = kind ? kind.many.charAt(0).toUpperCase() + kind.many.slice(1) : "All";
     const count = kind ? finderCounts[kind.key] ?? 0 : null;
-    chip.textContent = kind && query ? `${label} ${count}` : label;
+    chip.textContent = kind && query && kind.key !== "action" ? `${label} ${atLeast(count)}` : label;
     const key = kind ? kind.key : "";
-    chip.classList.toggle("is-zero", Boolean(kind && query && count === 0 && finderKind !== key));
+    chip.classList.toggle("is-zero", Boolean(kind && kind.key !== "action" && query && count === 0 && finderKind !== key));
     //: `aria-pressed` for a screen reader; `.active` paints from the same fact.
     chip.setAttribute("aria-pressed", String(finderKind === key));
     chip.classList.toggle("active", finderKind === key);
@@ -272,8 +282,8 @@
       const none = Boolean(query && count === 0);
       const word = kind.many.charAt(0).toUpperCase() + kind.many.slice(1);
       return {
-        label: `${kind.icon} ${query ? `${word} ${count}` : word}`,
-        title: query ? `${nounCount(count, kind.one)} for this search` : `Only ${kind.many}`,
+        label: `${kind.icon} ${query ? `${word} ${atLeast(count)}` : word}`,
+        title: query ? `${finderState.capped ? "At least " : ""}${nounCount(count, kind.one)} for this search` : `Only ${kind.many}`,
         run: () => pick(key),
         //: Kinds with nothing found sit after the others, set off by a hairline, and are muted (`run` still answers "No x hold ...").
         group: none ? "none" : "found",
@@ -305,12 +315,15 @@
     const everything = chipFor(bar, "");
     paintChip(everything, null, query);
     const chips = new Map();
-    for (const kind of FINDER_KINDS) {
+    for (const kind of FINDER_KINDS.filter((k) => k.key !== "action")) {
       const chip = chipFor(bar, kind.key);
       paintChip(chip, kind, query);
       chips.set(kind.key, chip);
     }
     const order = [...matched, ...none].map((kind) => kind.key);
+    //: Commands stands last, after More, whatever was found.
+    const commands = chipFor(bar, "action");
+    paintChip(commands, FINDER_KINDS.at(-1), query);
     fit(bar, everything, order, matched.length, chips, query);
     if (!bar.dataset.watched) {
       bar.dataset.watched = "1";
@@ -337,7 +350,7 @@
       const room = {
         gap: parseFloat(pad.columnGap) || 0,
         avail,
-        everything: everything.offsetWidth,
+        everything: everything.offsetWidth + (parseFloat(pad.columnGap) || 0) + bar.querySelector(':scope > [data-kind="action"]').offsetWidth,
         more: moreWrap.offsetWidth,
         all: order.length,
       };
@@ -354,6 +367,8 @@
     }
     if (hidden.length) paintMore(bar, hidden, query);
     moreWrap.classList.toggle("hidden", !hidden.length);
+    const commands = bar.querySelector(':scope > [data-kind="action"]');
+    if (bar.lastElementChild !== commands) bar.appendChild(commands);
   }
 
   finderState.filters = { render };

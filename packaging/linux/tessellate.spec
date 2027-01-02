@@ -53,6 +53,11 @@ import bundled_engine  # noqa: E402
 
 ENGINE = bundled_engine.collect(REPO_ROOT)
 
+# The public holidays' names (see the Windows spec's HOLIDAY_FILES).
+from PyInstaller.utils.hooks import collect_data_files  # noqa: E402
+
+HOLIDAY_FILES = collect_data_files("holidays")
+
 
 def _app_modules():
     found = []
@@ -150,7 +155,7 @@ a = Analysis(
         (str(REPO_ROOT / "LICENSE"), "."),
         (str(REPO_ROOT / "docs" / "THIRD_PARTY.md"), "."),
         # Same reason, same extraction-root convention:
-        # core/database.py's _migrations_root() looks for these two right
+        # core/paths.py's bundle_root() looks for these two right
         # beside "frontend" once sys.frozen is true. Without them, a frozen
         # build silently falls back to "Alembic config not found" (logged,
         # never fatal — see _ensure_alembic_baseline's own docstring) and
@@ -186,6 +191,7 @@ a = Analysis(
         # reads them at import from beside the module).
         (str(REPO_ROOT / "src" / "tessellate" / "api" / "run_sandbox_assets"), "tessellate/api/run_sandbox_assets"),
         *ENGINE.datas,
+        *HOLIDAY_FILES,
     ],
     hiddenimports=[
         # uvicorn picks its event loop / protocol implementations at

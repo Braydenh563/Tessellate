@@ -38,7 +38,7 @@ from urllib.parse import urljoin, urlparse
 
 import requests
 
-from tessellate.core import egress, fetch_deadline
+from tessellate.core import egress, fetch_deadline, html_markdown
 from tessellate.core.privacy_http import PRIVACY_HEADERS, PinnedAdapter, pin_url, strip_tracking
 from tessellate.core.security import UnsafeUrl, public_addresses
 
@@ -82,7 +82,7 @@ def clean_url(url: str) -> str:
     return strip_tracking((url or "").strip())
 
 
-def _clip_hop(session, url: str, timeout: float = CLIP_SOCKET_TIMEOUT):  # noqa: ANN001
+def _clip_hop(session, url: str, timeout: float = CLIP_SOCKET_TIMEOUT, accept: str = ""):  # noqa: ANN001
     """One request of the walk: the address checked, the connection pinned to it."""
     try:
         addresses = public_addresses(url)
@@ -99,7 +99,7 @@ def _clip_hop(session, url: str, timeout: float = CLIP_SOCKET_TIMEOUT):  # noqa:
     try:
         return session.get(
             pinned,
-            headers={"Host": host_header},
+            headers={"Host": host_header, **({"Accept": accept} if accept else {})},
             timeout=timeout,
             stream=True,
             allow_redirects=False,
@@ -128,11 +128,11 @@ def check_status(response, url: str) -> None:  # noqa: ANN001
         ) from exc
 
 
-def _check_clippable(response, url: str) -> None:  # noqa: ANN001
+def _check_clippable(response, url: str, kinds: tuple[str, ...] = ("html", "text/plain")) -> None:  # noqa: ANN001
     """Refuse an error status, a non-page or a page declared too large."""
     check_status(response, url)
     content_type = response.headers.get("content-type", "").lower()
-    if "html" not in content_type and "text/plain" not in content_type:
+    if not any(kind in content_type for kind in kinds):
         response.close()
         raise ClipRefused("That link isn't a web page, so it can't be clipped as text.")
     declared = response.headers.get("content-length", "")
@@ -156,16 +156,26 @@ def _read_clip_body(response, limit: fetch_deadline.Limit) -> bytes:  # noqa: AN
 def fetch_page(url: str) -> dict:
     """GET one public page, checking every hop. Returns
     `{"url": final_url, "html": text}` or raises `ClipRefused`."""
+    return _walk(url)
+
+
+@egress.labelled(lambda url, *a, **k: f"Looking up a source: {egress.short(url, 80)}")
+def fetch_record(url: str, accept: str) -> str:
+    """The text of one record a public address keeps in the media type `accept` (a DOI's, `core/source_lookup.py`)."""
+    return _walk(url, accept, ("json",))["html"]
+
+
+def _walk(url: str, accept: str = "", kinds: tuple[str, ...] = ("html", "text/plain")) -> dict:
     url = clean_url(url)
     session = _new_session()
     try:
         with fetch_deadline.within(CLIP_DEADLINE_SECONDS) as limit:
             for _ in range(CLIP_MAX_REDIRECTS + 1):
-                response = _clip_hop(session, url)
+                response = _clip_hop(session, url, accept=accept)
                 if response.is_redirect or getattr(response, "is_permanent_redirect", False):
                     url = _redirect_url(response, url)
                     continue
-                _check_clippable(response, url)
+                _check_clippable(response, url, kinds)
                 body = _read_clip_body(response, limit)
                 encoding = response.encoding or "utf-8"
                 return {"url": url, "html": body.decode(encoding, errors="replace")}
@@ -273,8 +283,6 @@ _DROP = {
     "svg", "canvas", "form", "button", "select", "textarea", "input", "head",
     "nav", "header", "footer", "aside", "dialog", "menu",
 }
-_VOID = {"br", "hr", "img", "meta", "link", "input", "source", "wbr", "area", "base", "col", "embed", "param", "track"}
-_BLOCKS = {"p", "h1", "h2", "h3", "h4", "h5", "h6", "li", "blockquote", "pre", "td", "th", "dt", "dd", "figcaption"}
 #: class/id words that mark a container as furniture rather than content.
 #: **Containers a class name never drops.** Reported with a screenshot: a
 #: Squarespace blog read as one word. Its `<body>` carries dozens of theme
@@ -304,18 +312,27 @@ _META_FACTS = {
     "datepublished": "published",
     "date": "published",
     "pubdate": "published",
+    #: What a journal's page says of its article (Highwire tags, which the scholarly indexes read; Dublin Core).
+    "citation_author": "author",
+    "dc.creator": "author",
+    "citation_publication_date": "published",
+    "citation_date": "published",
+    "dc.date": "published",
+    "citation_journal_title": "journal",
+    "citation_volume": "volume",
+    "citation_issue": "issue",
+    "citation_firstpage": "first",
+    "citation_lastpage": "last",
 }
-_ISO_DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
+#: The longest list of authors kept.
+_FACT_LONGEST = 600
+_DAY = re.compile(r"(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?!\d)")
 
 
-class _Node:
-    __slots__ = ("tag", "attrs", "children", "parent")
-
-    def __init__(self, tag: str, attrs: dict, parent: "_Node | None"):
-        self.tag = tag
-        self.attrs = attrs
-        self.children: list = []
-        self.parent = parent
+def _day(said: str) -> str:
+    """The day a page names, as 2015-05-27, or nothing."""
+    found = _DAY.match(said)
+    return f"{found[1]}-{int(found[2]):02d}-{int(found[3]):02d}" if found else ""
 
 
 class _Tree(HTMLParser):
@@ -327,14 +344,17 @@ class _Tree(HTMLParser):
         super().__init__(convert_charrefs=True)
         #: Whether class and id names can drop an element (see `extract`).
         self.junk = junk
-        self.root = _Node("root", {}, None)
+        self.root = html_markdown.Node("root", {}, None)
         self.cur = self.root
-        self.skip = 0
+        #: The element being left out, while reading is inside it. It is read as a tree of its own, so
+        #: tags left open in it end as they would anywhere and cannot take the rest of the page along.
+        self.dropped: html_markdown.Node | None = None
         self.title = ""
         self._in_title = False
         self.og_title = ""
         #: What the page says about itself, for the note's properties.
         self.facts: dict[str, str] = {}
+        self.author_key = ""
 
     def handle_starttag(self, tag, attrs):
         tag = tag.lower()
@@ -345,115 +365,118 @@ class _Tree(HTMLParser):
             if attrs.get("property", "").lower() == "og:title":
                 self.og_title = attrs.get("content", "").strip()
             self._meta_fact(attrs)
-        if self.skip:
-            if tag not in _VOID:
-                self.skip += 1
-            return
-        if tag in _DROP or (
-            self.junk
-            and tag not in _NEVER_JUNK
-            and _JUNK.search(f"{attrs.get('class', '')} {attrs.get('id', '')} {attrs.get('role', '')}")
+        self._go(self.cur.opening(tag))
+        if self.dropped is None and (
+            tag in _DROP
+            or (
+                self.junk
+                and tag not in _NEVER_JUNK
+                and _JUNK.search(f"{attrs.get('class', '')} {attrs.get('id', '')} {attrs.get('role', '')}")
+            )
         ):
-            if tag not in _VOID:
-                self.skip = 1
+            if tag not in html_markdown.VOID:
+                self.dropped = self.cur = html_markdown.Node(tag, attrs, self.cur)
+                self.dropped.holds = True  # what is in it is not a block of the page's
             return
-        node = _Node(tag, attrs, self.cur)
-        self.cur.children.append(node)
-        if tag not in _VOID:
-            self.cur = node
+        self.cur = self.cur.add(tag, attrs)
+
+    def _go(self, node: html_markdown.Node) -> None:
+        """Read on in `node`; above the element being left out, it is over."""
+        self.cur = node
+        if self.dropped is not None and node.depth < self.dropped.depth:
+            self.dropped = None
 
     def _meta_fact(self, attrs: dict) -> None:
         """Keep the first site, author and publish date a `<meta>` names."""
         key = (attrs.get("property") or attrs.get("name") or attrs.get("itemprop") or "").lower()
         field = _META_FACTS.get(key)
         value = " ".join(attrs.get("content", "").split())
-        if not field or not value or field in self.facts:
+        if not field or not value:
+            return
+        if field in self.facts:
+            if field == "author" and key == self.author_key:
+                self._one_more_author(value)
             return
         if field == "published":
-            found = _ISO_DAY.match(value)
-            value = found.group(0) if found else ""
+            value = _day(value)
         elif field == "author" and value.lower().startswith(("http://", "https://")):
             value = ""  # article:author is often a profile address, not a name
         if value:
-            self.facts[field] = value[:120]
+            self._keep_fact(field, key, value)
+
+    def _keep_fact(self, field: str, key: str, value: str) -> None:
+        """The first of its kind; an author's kind of tag is remembered, for the ones after it."""
+        if field == "author":
+            self.author_key = key
+        self.facts[field] = value[:_FACT_LONGEST if field == "author" else 120]
+
+    def _one_more_author(self, name: str) -> None:
+        """A page with one tag an author names them all; a second kind of author tag only says them again."""
+        if name not in self.facts["author"].split("; "):
+            self.facts["author"] = f"{self.facts['author']}; {name}"[:_FACT_LONGEST]
 
     def handle_endtag(self, tag):
         tag = tag.lower()
         if tag == "title":
             self._in_title = False
-        if self.skip:
-            if tag not in _VOID:
-                self.skip -= 1
-            return
-        node = self.cur
-        while node is not self.root and node.tag != tag:
-            node = node.parent
-        if node is not self.root:
-            self.cur = node.parent
+        self._go(self.cur.close(tag))
 
     def handle_data(self, data):
         if self._in_title:
             self.title += data
-        if self.skip:
-            return
         self.cur.children.append(data)
 
 
-def _text(node) -> str:
-    if isinstance(node, str):
-        return node
-    return "".join(_text(child) for child in node.children)
-
-
-def _link_text(node) -> int:
-    if isinstance(node, str):
-        return 0
-    if node.tag == "a":
-        return len(_text(node))
-    return sum(_link_text(child) for child in node.children)
-
-
-def _score(node: _Node) -> float:
-    """How much reading a container holds: the text of its own paragraph-like
+def _scores(root: html_markdown.Node) -> dict[html_markdown.Node, float]:
+    """How much reading each element holds: the text of its own paragraph-like
     children, less what of it is links (a menu is all links). Readability's
-    idea, in its smallest form."""
-    total = 0.0
-    for child in node.children:
-        if isinstance(child, _Node) and child.tag in ("p", "pre", "blockquote", "li"):
-            words = len(_text(child).split())
-            if words >= 4:
-                total += words
-    text_len = len(_text(node)) or 1
-    return total * (1 - min(0.9, _link_text(node) / text_len))
+    idea, in its smallest form. One pass from the leaves up: measuring each
+    element's whole text on its own took 23 seconds on 500 KB of nested tags."""
+    scores: dict[html_markdown.Node, float] = {}
 
-
-def _main(tree: _Tree) -> _Node:
-    """`<article>`, else `<main>`, else the container with the most prose."""
-    found: dict[str, _Node] = {}
-    best, best_score = tree.root, 0.0
-
-    def walk(node: _Node) -> None:
-        nonlocal best, best_score
+    def measure(node: html_markdown.Node) -> tuple[int, int]:
+        prose, length, linked = 0, 0, 0
         for child in node.children:
-            if not isinstance(child, _Node):
+            if isinstance(child, str):
+                length += len(child)
                 continue
-            if child.tag in ("article", "main") and child.tag not in found:
-                found[child.tag] = child
-            score = _score(child)
-            if score > best_score:
-                best, best_score = child, score
-            walk(child)
+            inside, links = measure(child)
+            length += inside
+            linked += links
+            if child.tag in ("p", "pre", "blockquote", "li"):
+                words = len(html_markdown.text_of(child).split())
+                prose += words if words >= 4 else 0
+        if node.tag == "a":
+            linked = length
+        scores[node] = prose * (1 - min(0.9, linked / (length or 1)))
+        return length, linked
 
-    walk(tree.root)
-    if "article" in found and _score_deep(found["article"]) > 0:
-        return found["article"]
-    if "main" in found and _score_deep(found["main"]) > 0:
-        return found["main"]
+    measure(root)
+    return scores
+
+
+def _elements(node: html_markdown.Node):  # noqa: ANN202
+    """Everything in `node`, in the page's order."""
+    for child in node.children:
+        if isinstance(child, html_markdown.Node):
+            yield child
+            yield from _elements(child)
+
+
+def _main(tree: _Tree) -> html_markdown.Node:
+    """`<article>`, else `<main>`, else the container with the most prose."""
+    scores = _scores(tree.root)
+    best, best_score = tree.root, 0.0
+    found: dict[str, html_markdown.Node] = {}
+    for node in _elements(tree.root):
+        if node.tag in ("article", "main"):
+            found.setdefault(node.tag, node)
+        if scores[node] > best_score:
+            best, best_score = node, scores[node]
+    for tag in ("article", "main"):
+        if tag in found and any(scores[node] > 0 for node in (found[tag], *_elements(found[tag]))):
+            return found[tag]
     return best
-
-
-def _score_deep(node: _Node) -> float:
-    return _score(node) + sum(_score_deep(c) for c in node.children if isinstance(c, _Node))
 
 
 def _safe_href(href: str, base: str) -> str:
@@ -464,159 +487,72 @@ def _safe_href(href: str, base: str) -> str:
     return clean_url(absolute)
 
 
-#: Walked into as blocks, never read as one inline run. `html` and `body`
-#: are here because a page with no paragraph tags anywhere scores nothing,
-#: `_main` then falls back to the document root, and inlining that ran every
-#: div's text together ("wordmore") into one block.
-_CONTAINERS = {"ul", "ol", "table", "tr", "div", "section", "article", "main", "figure", "dl", "tbody", "thead", "html", "body"}
+def _writer(base: str) -> html_markdown.Writer:
+    """A clipped page's links are made whole and safe; its pictures stay on its site."""
 
-
-#: The inline tags that wrap their text in a markdown mark.
-_INLINE_MARKS = {"strong": "**", "b": "**", "em": "*", "i": "*", "code": "`"}
-
-
-class _Markdown:
-    def __init__(self, base: str):
-        self.base = base
-        self.blocks: list[str] = []
-
-    def inline(self, node) -> str:
-        if isinstance(node, str):
-            return re.sub(r"\s+", " ", node)
-        inner = "".join(self.inline(child) for child in node.children)
-        tag = node.tag
-        mark = _INLINE_MARKS.get(tag)
-        if mark and inner.strip():
-            return f"{mark}{inner.strip()}{mark}"
-        if tag == "br":
-            return "\n"
-        if tag == "a":
-            return self._link(node, inner.strip())
-        if tag == "img":
-            return ""
-        return inner
-
-    def _link(self, node, label: str) -> str:
-        href = _safe_href(node.attrs.get("href", ""), self.base)
+    def link(href: str) -> str:
+        address = _safe_href(href, base)
         # A link to a place on the same page means nothing in a note.
-        same_page = "#" in href and href.split("#", 1)[0] == self.base.split("#", 1)[0]
-        if href and label and not same_page:
-            return f"[{label}]({href})"
-        return label
+        return "" if "#" in address and address.split("#", 1)[0] == base.split("#", 1)[0] else address
 
-    def flush_inline(self, parts: list[str]) -> None:
-        text = re.sub(r"[ \t]+", " ", "".join(parts)).strip()
-        if text:
-            self.blocks.append(text)
-        parts.clear()
-
-    def _heading(self, child: _Node) -> str:
-        text = self.inline(child).strip()
-        return f"{'#' * int(child.tag[1])} {text}" if text else ""
-
-    def _quote(self, child: _Node) -> str:
-        text = " ".join(self.inline(child).split())
-        return f"> {text}" if text else ""
-
-    def _pre(self, child: _Node) -> str:
-        code = _text(child).strip("\n")
-        return f"```\n{code}\n```" if code.strip() else ""
-
-    def _list(self, child: _Node, depth: int) -> str:
-        items = [c for c in child.children if isinstance(c, _Node) and c.tag == "li"]
-        lines = []
-        for n, item in enumerate(items, 1):
-            text = " ".join(self.inline(item).split())
-            if text:
-                marker = f"{n}." if child.tag == "ol" else "-"
-                lines.append(f"{'  ' * depth}{marker} {text}")
-        return "\n".join(lines)
-
-    def _table(self, child: _Node) -> str:
-        rows = []
-        for tr in _descendants(child, "tr"):
-            cells = [" ".join(self.inline(c).split()) for c in tr.children if isinstance(c, _Node) and c.tag in ("td", "th")]
-            if any(cells):
-                rows.append("| " + " | ".join(cells) + " |")
-        if not rows:
-            return ""
-        rows.insert(1, "|" + " --- |" * (rows[0].count("|") - 1))
-        return "\n".join(rows)
-
-    def _own_block(self, child: _Node, depth: int) -> str | None:
-        """The markdown block a heading, quote, code, list or table makes ("" when it
-        is empty); None for any other tag."""
-        tag = child.tag
-        if tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
-            return self._heading(child)
-        if tag == "blockquote":
-            return self._quote(child)
-        if tag == "pre":
-            return self._pre(child)
-        if tag in ("ul", "ol"):
-            return self._list(child, depth)
-        if tag == "table":
-            return self._table(child)
-        return None
-
-    def block(self, node: _Node, depth: int = 0) -> None:
-        loose: list[str] = []
-        for child in node.children:
-            if isinstance(child, str) or child.tag not in _BLOCKS | _CONTAINERS:
-                loose.append(self.inline(child))
-                continue
-            self.flush_inline(loose)
-            made = self._own_block(child, depth)
-            if made is not None:
-                if made:
-                    self.blocks.append(made)
-            elif child.tag in ("p", "dt", "dd", "figcaption", "li", "td", "th"):
-                self.flush_inline([self.inline(child)])
-            else:
-                self.block(child, depth)
-        self.flush_inline(loose)
+    return html_markdown.Writer(link, lambda attrs: "")
 
 
-def _descendants(node: _Node, tag: str):
+def _descendants(node: html_markdown.Node, tag: str):
     for child in node.children:
-        if isinstance(child, _Node):
+        if isinstance(child, html_markdown.Node):
             if child.tag == tag:
                 yield child
             else:
                 yield from _descendants(child, tag)
 
 
-def _read(page: str, url: str, junk: bool) -> tuple[_Tree, str]:
-    """The parsed page and its main content as markdown."""
+def _read(page: str, url: str, junk: bool) -> tuple[_Tree, html_markdown.Node, str]:
+    """The parsed page, its main content, and that as markdown."""
     tree = _Tree(junk=junk)
     try:
         tree.feed(page)
         tree.close()
     except Exception:  # noqa: BLE001  # a malformed page is still a page
         logger.debug("_read: a malformed page is still a page", exc_info=True)
-    md = _Markdown(url)
-    md.block(_main(tree))
-    return tree, "\n\n".join(md.blocks).strip()
+    main = _main(tree)
+    return tree, main, _writer(url).write(main)
+
+
+#: What a page can say of itself, which is what a clipped note's properties, a saved link and a citation are filled from.
+FACTS = ("site", "author", "published", "journal", "volume")
+
+
+def place_in(volume: str, issue: str, first: str, last: str = "") -> str:
+    """Where in a journal: `12(3), 44-59`, with whatever of it is known."""
+    number = f"{volume}({issue})" if volume and issue else volume or issue
+    pages = f"{first}-{last}" if first and last and last != first else first
+    return ", ".join(part for part in (number, pages) if part)
+
+
+def _told(facts: dict[str, str]) -> dict[str, str]:
+    """`FACTS` from the page's tags: an article's volume, issue and pages are one place."""
+    place = place_in(*(facts.get(k, "") for k in ("volume", "issue", "first", "last"))) if facts.get("journal") else ""
+    return {k: v for k in FACTS if (v := place if k == "volume" else facts.get(k, ""))}
 
 
 def extract(page: str, url: str) -> dict:
     """`{"title", "markdown", "words", "facts"}` for a page's main content;
-    `facts` holds the `site`, `author` and `published` day the page names."""
-    tree, markdown = _read(page, url, junk=True)
+    `facts` holds what the page names of `FACTS`."""
+    tree, main, markdown = _read(page, url, junk=True)
     #: A theme can hang a "junk" word on the one wrapper everything sits in
     #: (a `div.site-header-wrapper` around the whole page is common), and the
     #: exemptions above only cover the standard tags. A reading that thin is
     #: taken again without the class filter; the tag filter (nav, header,
     #: footer, aside) still keeps the real chrome out.
     if len(markdown.split()) < _THIN_WORDS:
-        loose_tree, loose = _read(page, url, junk=False)
+        loose_tree, loose_main, loose = _read(page, url, junk=False)
         if len(loose.split()) > len(markdown.split()):
-            tree, markdown = loose_tree, loose
-    main = _main(tree)
+            tree, main, markdown = loose_tree, loose_main, loose
     title = " ".join((tree.og_title or tree.title or "").split())
     if not title:
         first = next(_descendants(main, "h1"), None)
-        title = " ".join(_text(first).split()) if first else ""
+        title = " ".join(html_markdown.text_of(first).split()) if first else ""
     if not title:
         title = urlparse(url).hostname or "Clipped page"
     # A page's own h1 repeating the title is the title twice in the note.
@@ -624,11 +560,11 @@ def extract(page: str, url: str) -> dict:
     names = {title.lower(), tree.og_title.lower()} - {""}
     if blocks and blocks[0].startswith("# ") and blocks[0][2:].strip().lower() in names:
         markdown = "\n\n".join(blocks[1:])
-    return {"title": title[:300], "markdown": markdown, "words": len(markdown.split()), "facts": dict(tree.facts)}
+    return {"title": title[:300], "markdown": markdown, "words": len(markdown.split()), "facts": _told(tree.facts)}
 
 
 def page_facts(page: str) -> dict[str, str]:
-    """Only the `site`, `author` and `published` a page names, for a clip
+    """Only the `FACTS` a page names, for a clip
     whose text was selected by hand (the selection is the body, the page
     still says who wrote it)."""
     tree = _Tree()
@@ -637,7 +573,7 @@ def page_facts(page: str) -> dict[str, str]:
         tree.close()
     except Exception:  # noqa: BLE001  # a malformed page is still a page
         logger.debug("page facts: the page did not parse to the end; keeping what it named so far", exc_info=True)
-    return dict(tree.facts)
+    return _told(tree.facts)
 
 
 def note_properties(extracted: dict, url: str, clipped: str) -> dict[str, str]:
@@ -647,9 +583,7 @@ def note_properties(extracted: dict, url: str, clipped: str) -> dict[str, str]:
     facts = extracted.get("facts") or {}
     props = {
         "source": url,
-        "site": facts.get("site") or "",
-        "author": facts.get("author") or "",
-        "published": facts.get("published") or "",
+        **{k: facts.get(k) or "" for k in FACTS},
         "clipped": clipped,
     }
     return {k: v for k, v in props.items() if v}

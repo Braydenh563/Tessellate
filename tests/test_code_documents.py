@@ -514,9 +514,9 @@ const log = [];
 const timers = [];
 const docIde = { chordAt: 0, chordTimer: 0 };
 const input = { value: "", dispatchEvent: () => log.push("input:" + input.value) };
-const $ = (id) => (id === "palette-input" ? input : null);
+const $ = (id) => (id === "finder-input" ? input : null);
 const openPalette = () => { log.push("palette"); };
-const window = { closePalette: () => log.push("close") };
+const window = { closeFinder: () => log.push("close") };
 const docIdeOpenKeys = () => log.push("sheet");
 const setTimeout = (fn) => { timers.push(fn); return timers.length; };
 const clearTimeout = (n) => { if (n) timers[n - 1] = null; };
@@ -761,7 +761,8 @@ def test_a_word_file_with_tracked_changes_is_seen_before_mammoth_reads_it(tmp_pa
 const vm = require("vm"), fs = require("fs");
 global.window = global; global.self = global;
 vm.runInThisContext(fs.readFileSync({json.dumps(str(vendor / "docx/docx.min.js"))}, "utf8"));
-async {_fn(word, "docWordHasRevisions")}
+for (const name of ["cite-engine", "documents-word-fields", "documents-styles", "documents-word-read"]) vm.runInThisContext(fs.readFileSync({json.dumps(str(JS))} + `/${{name}}.js`, "utf8"));
+const docWordHasRevisions = async (file) => Boolean((await docWordRead({{ name: "a.docx", type: "", ...file }}))?.tracked);
 const D = global.docx;
 (async () => {{
   const make = async (run) => {{
@@ -783,7 +784,9 @@ const D = global.docx;
     assert done.returncode == 0, done.stderr[-2000:]
     assert json.loads(done.stdout) == {"ins": True, "del": True, "plain": False, "junk": False}
     lib = frontend_text("library.js")
-    assert '!(await docWordHasRevisions(file))' in lib
+    #: Such a file is handed back to be sent (`upload`); any other is read here.
+    assert "if (opened.tracked) return { upload: opened.file };" in word
+    assert 'form.append("file", word?.upload || file);' in lib and "word && !word.upload" in lib
 
 
 # Row 1073: the Evidence checks switch was stored and shown and gated nothing.
@@ -793,19 +796,19 @@ def test_the_evidence_checks_switch_hides_the_answers_evidence_view():
         [
             "let evidenceSwitchLoad = null; let evidenceChecksKnown = null; let calls = 0; let reply = { evidence_checks: false };",
             "const apiJson = async () => { calls += 1; return reply; };",
-            _fn(ask, "evidenceChecksOn"),
+            _fn(ask, "drawChecks"),
             _fn(ask, "evidenceSwitchReset"),
         ]
     )
     script = prelude + (
-        "\n(async () => { const off = await evidenceChecksOn(); const known = evidenceChecksKnown; await evidenceChecksOn();"
-        " const once = calls; reply = { evidence_checks: true }; evidenceSwitchReset(); const on = await evidenceChecksOn();"
+        "\n(async () => { const off = await drawChecks(); const known = evidenceChecksKnown; await drawChecks();"
+        " const once = calls; reply = { evidence_checks: true }; evidenceSwitchReset(); const on = await drawChecks();"
         " process.stdout.write(JSON.stringify({ off, known, once, on, calls })); })();"
     )
     done = subprocess.run([shutil.which("node") or "node", "-e", script], capture_output=True, text=True, timeout=60, check=False)
     assert done.returncode == 0, done.stderr
     assert json.loads(done.stdout) == {"off": False, "known": False, "once": 1, "on": True, "calls": 2}
-    assert 'foot.classList.toggle("hidden", evidenceChecksKnown === false);' in ask
+    assert 'state.section.classList.toggle("hidden", evidenceChecksKnown === false);' in with_pieces("answer-sources.js")
     settings = with_pieces("settings.js")
     assert 'if (typeof evidenceSwitchReset === "function") evidenceSwitchReset();' in settings
 

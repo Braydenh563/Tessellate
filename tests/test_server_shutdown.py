@@ -122,12 +122,19 @@ def _leftover_worker() -> threading.Thread:
     import asyncio
     from collections import deque
 
-    from anyio._backends._asyncio import WorkerThread
+    from anyio._backends import _asyncio as backend
 
     #: Built inside a running loop (its constructor reads the loop's clock),
     #: then the loop is closed with nothing ever calling `stop()`.
     async def build() -> threading.Thread:
-        worker = WorkerThread(asyncio.current_task(), set(), deque())
+        #: anyio 4.17 keeps its workers in a pool, and they are daemons.
+        if hasattr(backend, "WorkerThreadPool"):
+            pool = backend.WorkerThreadPool(0.2)
+            worker = backend.WorkerThread(pool)
+            pool.workers.add(worker)
+            pool.idle_workers[worker] = None
+        else:
+            worker = backend.WorkerThread(asyncio.current_task(), set(), deque())
         worker.start()
         return worker
 
@@ -142,7 +149,6 @@ def _leftover_worker() -> threading.Thread:
 def joins_offered(monkeypatch):
     """Every `Thread.join` timeout asked for while the fixture is live (L-general-70):
     a shutdown's budget is the waits it allows itself, not a loaded runner's clock."""
-    import threading
 
     offered: list = []
     real = threading.Thread.join
@@ -170,11 +176,18 @@ def test_a_leftover_non_daemon_worker_thread_is_cleared_by_the_fix(app_state, jo
             break
 
     worker = _leftover_worker()
-    assert worker.is_alive() and not worker.daemon, "the built leftover should match the race's state"
+    if worker.daemon:
+        #: Python never waits for a daemon on its way out, so this anyio cannot hold the app open: what is left to
+        #: prove is that no worker of its own does (below), and that one goes by itself.
+        worker.join(5)
+    else:
+        assert worker.is_alive(), "the built leftover should match the race's state"
 
     _stop_lingering_worker_threads(timeout=1.0)
 
-    assert not _anyio_worker_threads(), "a worker thread is still alive after being asked to stop"
+    assert not worker.is_alive(), "the built leftover is still alive after being asked to stop"
+    held = [t for t in _anyio_worker_threads() if not t.daemon]
+    assert not held, "a worker thread that holds the app open is still alive after being asked to stop"
 
 
 def test_stop_lingering_worker_threads_is_a_quiet_no_op_with_nothing_to_stop(joins_offered) -> None:

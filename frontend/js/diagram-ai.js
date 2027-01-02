@@ -405,7 +405,7 @@
     const { S } = A;
     setBusy(A.send, true);
     try {
-      if (!(await ensureModule("diagramAiKinds"))) return A.h.say(S, "The ask for this kind did not load.");
+      if (!(await ensureModule("diagramAiKinds"))) return A.h.say(S, "Ask for a change did not load for this kind. Try again.");
       const got = await diagramModel.aiKinds.ask(S, words);
       if (got.say) return A.h.say(S, got.say);
       showKind(A, got.next, got.lines, got.said, `AI: ${got.lines[0]}`.slice(0, 120));
@@ -561,7 +561,7 @@
     }
     const [a, b] = texts.map((t) => diagramModel.parse(t));
     view.classList.remove("hidden");
-    if (!a || !b) return view.replaceChildren(el("p", "muted", "Compare draws flowcharts; one of these is another kind or cannot be read."));
+    if (!a || !b) return view.replaceChildren(el("p", "muted", "Compare only works on flowcharts. One of these is another kind or cannot be read."));
     const marked = diagramAiPure.marked(a, b, diagramModel.print, hues());
     const legend = el("p", "dgm-versions-legend text-sm");
     legend.append(el("span", "dgm-mark-add", "Added"), el("span", "dgm-mark-del", "Removed"), el("span", "dgm-mark-chg", "Changed"));

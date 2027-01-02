@@ -73,9 +73,11 @@ def test_a_dated_answer_offers_the_day_not_a_repeat(client, session):
 
 def test_a_person_answer_offers_what_the_notes_hold_of_them(client, session):
     seed.seed(session)
-    chips = _ask(client, "who is anna")["chips"]
-    assert "What does Anna like?" in chips, chips
-    assert "When is Anna's birthday?" not in chips  # the answer already says it
+    out = _ask(client, "who is anna")
+    chips = out["chips"]
+    assert "What is the latest on Anna?" in chips and "Open “Anna”" in chips, chips
+    #: The answer already says all three (what she likes and her number since L-chat-8503).
+    assert not {"When is Anna's birthday?", "What does Anna like?", "What is Anna's number?"} & set(chips), chips
 
 
 def test_a_list_answer_offers_a_row_beyond_the_first(client, session):
@@ -102,8 +104,10 @@ def test_a_clarifying_question_offers_its_answers(client, session):
 
 
 def test_the_generic_three_stay_on_a_first_turn_with_no_subject(client, session):
+    """An answer off the notebook's tables offers its own next questions (L-chat-3660), so this asks one that is not."""
     seed.seed(session)
-    assert {c.lower() for c in _ask(client, "how many notes do I have")["chips"]} & GENERIC
+    assert {c.lower() for c in _ask(client, "how do I make a board")["chips"]} & GENERIC
+    assert "List them" in _ask(client, "how many notes do I have")["chips"]
 
 
 @pytest.mark.parametrize("opening", ["what is the latest on the japan trip", "what's the latest on Harbor", "when is the exam", "who is anna", "what do I know about the dentist"])
@@ -253,6 +257,7 @@ def test_a_summary_of_several_notes_is_one_shape(client, session, question):
     """F13 i: a subject several notes are about (by tag as by title) is the short version of each, never one note and 'Say more'."""
     seed.seed(session)
     text = _ask(client, question)["text"]
-    assert text.startswith("Here are your 4 matching notes") or text.startswith("4 notes match"), text
+    #: L-chat-7404: a set asked for by name is headed by that name, not by "matching notes".
+    assert text.startswith(("Here are your 4 matching notes", "4 notes match", "You have four notes tagged")), text
     assert "Say “more”" not in text
     assert not re.search(r"\]\(#/notes/\d+\): [.:;,]", text), text  # no stranded full stop where a title was cut

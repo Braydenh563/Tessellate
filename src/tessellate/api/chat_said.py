@@ -17,7 +17,7 @@ from collections.abc import Iterator
 from datetime import datetime
 from sqlalchemy.orm import Session
 
-from tessellate.ai import capability, composer, composer_aware, composer_lists, composer_open, composer_plan, composer_social, fact_check, filed_name, intent, phrasing, realise
+from tessellate.ai import capability, composer, composer_aware, composer_lists, composer_open, composer_plan, composer_social, fact_check, filed_name, intent, phrasing, realise, think_limit
 from tessellate.ai import composer_digest_sentences
 from tessellate.ai import acts, composer_dialogue, task_acts
 from tessellate.ai import composer_read, reading
@@ -259,6 +259,7 @@ def _asks_capability(req: _StreamRequest, prepared: dict) -> bool:
 
 
 def _capability_answer(req: _StreamRequest, ollama_running: bool, voice: str, speaker: str = "") -> str:
+    req.drew.add("app")  # said outright or handed to the model as a fact: the turn drew on the app either way
     try:
         web = bool(deps.get_config().get_preference("web_search_enabled", False))
     except Exception:  # noqa: BLE001  # an unreadable preference is off
@@ -270,6 +271,12 @@ def _capability_answer(req: _StreamRequest, ollama_running: bool, voice: str, sp
         subject = ""
     return capability.answer(req.question, prefs={"web_search_enabled": web}, model_running=ollama_running,
                              voice=voice, recent=recent, seed=seed, subject=subject, speaker=speaker)
+
+
+def _tells_itself(req: _StreamRequest, prepared: dict) -> bool:
+    """Whether the app gives this turn's answer with a model up too: what it can do, from its own list (a small model said
+    once that it cannot read private notes and once that it can)."""
+    return prepared["intent"] == intent.ABOUT_APP and capability.asks_overview(req.question or "")
 
 
 def _app_answers(req: _StreamRequest, ollama_running: bool) -> bool:
@@ -496,8 +503,9 @@ def _held_reply(req: _StreamRequest, messages: list) -> dict:
     thinking (shown only with words that are kept), its token counts. A model
     that fails leaves no words."""
     held: dict = {"prose": "", "thinking": [], "stats": None}
+    model = req.model_manager.chat_model()
     try:
-        for piece in req.ollama.chat_stream(req.model_manager.chat_model(), messages, req.mode):
+        for piece in think_limit.enough(lambda how: req.ollama.chat_stream(model, messages, how), req.mode, model):
             if "thinking_delta" in piece:
                 held["thinking"].append({"type": "thinking", "delta": piece["thinking_delta"]})
             elif "stats" in piece:
@@ -582,7 +590,7 @@ def _help_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> l
     ):
         return None
     helped = composer.compose(req.question, [], voice="help")
-    return [{"type": "answer", "delta": helped["text"]}] if helped["shape"] == "help" else None
+    return [{"type": "answer", "delta": helped["text"], "from": "app"}] if helped["shape"] == "help" else None
 
 
 def _asks_only_a_time(question: str) -> bool:
@@ -638,7 +646,7 @@ def _asked_before(req: _StreamRequest) -> list[str]:
     the question it leans on, once each."""
     asked: list[str] = []
     for turn in composer_dialogue._standing([t for t in (req.history or [])[-3:] if str(t.get("question") or "").strip()]):
-        if turn["question"] not in asked and not composer_dialogue._MORE.match(turn["question"]):
+        if turn["question"] not in asked and not composer_dialogue.asks_more(turn["question"]):
             asked.append(turn["question"])
     return asked
 
@@ -748,14 +756,12 @@ def _awareness(req: _StreamRequest) -> composer_aware.Awareness:
 
 
 def _search_footer(prepared: dict, result: dict) -> str:
-    """How a miss was searched (words only, meaning off or loading). An app-tool
-    answer ("undo") never read the notes, so it carries none (Z64)."""
-    if result.get("shape") == "help":
+    """A miss while the search by meaning still loads is worth asking again. Search by meaning off is the person's own
+    choice, said in the Why trail and not under every miss (L-chat-8503). An app-tool answer ("undo") never read the
+    notes, so it carries none (Z64)."""
+    if result.get("shape") == "help" or not prepared.get("meaning_loading"):
         return ""
-    for key in ("meaning_loading", "meaning_off"):
-        if prepared.get(key):
-            return "\n\n" + composer_digest_sentences.PHRASES[key]
-    return ""
+    return "\n\n" + composer_digest_sentences.PHRASES["meaning_loading"]
 
 
 def _more_diagram_events(req: _StreamRequest) -> list | None:

@@ -7,16 +7,14 @@ way: `chat_said` and the service read from here, never back.
 
 from __future__ import annotations
 
-import re
 
 from sqlalchemy.orm import Session
 
+from tessellate.core import task_line
 from tessellate.ai import composer_frame, composer_read, realise
 from tessellate.api import chat_related
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import visible_notes
-
-_RELATED_LIMIT = 4
 
 
 def _closing_name(content: str) -> str:
@@ -84,28 +82,34 @@ def _name_documents(session: Session, rows: list[dict]) -> None:
             row["title"] = (doc_title or "Untitled") if doc_title is not None else ""
 
 
-def _linked_unless_walk(req, result) -> list:
+def _linked_unless_walk(req, result, shown) -> list:
     """The related row, except under a walk along a traced path (it names only
-    the path's notes) or a date or count list (L-chat-494)."""
+    the path's notes) or a date or count list (L-chat-494). `shown` are the
+    answer's matching records: they are on the page already, in their own list."""
     if req.body.path_steps is not None or chat_related.no_panel(result):
         return []
-    return _linked_notes(req.session, result)
+    seen = frozenset(row.id for row in shown if getattr(row, "kind", None) in (None, "", "note"))
+    return _linked_notes(req.session, result, req.question, seen)
 
 
-def _linked_notes(session: Session, result: dict) -> list[dict]:
+def _linked_notes(session: Session, result: dict, asked: str, shown: frozenset[int]) -> list[dict]:
     """The notes linked to the ones an answer cited, not cited themselves (INBOX
     1466), each with why it is there (L-chat-494): the related row under a
     composed answer, which a model's answer has no use for."""
-    return linked_to(session, {nid for kind, nid in _cited_ids(result) if kind == "entry"})
+    return linked_to(session, {nid for kind, nid in _cited_ids(result) if kind == "entry"}, asked, shown)
 
 
-def linked_to(session: Session, cited: set[int]) -> list[dict]:
+def note_name(content: str) -> str:
+    """What a row of the related notes calls one."""
+    return _closing_name(content) or "Untitled note"
+
+
+def linked_to(session: Session, cited: set[int], asked: str = "", shown: frozenset[int] = frozenset()) -> list[dict]:
     """The same row for a set of notes, asked by the panel beside a chat (`GET /chat/related`)."""
-    name = lambda nid: _closing_name(visible_notes.content_of(session, nid) or "") or "Untitled note"  # noqa: E731
-    return chat_related.items(session, cited, name, _RELATED_LIMIT) if cited else []
+    return chat_related.items(session, cited, note_name, asked, shown) if cited else []
 
 
-_CHECKLIST = re.compile(r"^[^\S\n]*[-*+] \[[ xX]\]", re.M)
+_CHECKLIST = task_line.TASK
 
 
 def _first_cited_has_list(session: Session, result: dict) -> bool:

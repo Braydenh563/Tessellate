@@ -6,7 +6,7 @@ from fastapi import HTTPException, Response
 from sqlalchemy.orm import Session
 
 from tessellate.api import entry_out, paging
-from tessellate.api.schemas import EntryOut
+from tessellate.entry.schemas import EntryOut
 from tessellate.entry import listing
 
 ENTRIES_BY_IDS_MAX = 200

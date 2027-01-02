@@ -1,4 +1,4 @@
-"""The dates a reply's facts carry, and the spans between them (moved out of `fact_check`): a date with no year is
+"""The dates a reply's facts carry, and the spans between them: a date with no year is
 the year that puts it nearest now, and the spans a fact's dates make let a model's "in 2 days" be checked."""
 
 from __future__ import annotations

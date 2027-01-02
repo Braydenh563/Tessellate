@@ -14,6 +14,7 @@ import sqlite3
 import pytest
 
 from tessellate.core import crypto, deps, sealed_files, vault
+from tests.test_private_note_files_643 import _db_rows
 
 PASSWORD = "first-pass"
 #: Plain bytes that must never reach the disk in clear: canaries, not credentials.
@@ -49,14 +50,6 @@ def _privacy(client, entry_id: int, private: bool) -> None:
     made = client.post(f"/entries/{entry_id}/privacy", json={"private": private})
     assert made.status_code == 200, made.text
     assert made.json()["is_private"] is private
-
-
-def _db_rows() -> str:
-    conn = sqlite3.connect(deps.get_config().db_path)
-    try:
-        return "\n".join(conn.iterdump())
-    finally:
-        conn.close()
 
 
 def _media_hits() -> list[str]:

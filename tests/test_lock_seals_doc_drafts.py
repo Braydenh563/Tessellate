@@ -16,6 +16,8 @@ from pathlib import Path
 
 import pytest
 
+from tests._js_run import function, run
+
 ROOT = Path(__file__).resolve().parents[1] / "frontend" / "js"
 needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 
@@ -32,6 +34,7 @@ const prefs = {
   has: (k) => store.has(k),
   set: (k, v) => store.set(k, String(v)),
   remove: (k) => store.delete(k),
+  json: (k, f = null) => (store.has(k) ? JSON.parse(store.get(k)) : f),
 };
 const window = globalThis;
 const document = { getElementById: () => null, dispatchEvent: () => {} };
@@ -236,26 +239,51 @@ await flight;
     assert got == {"sent": ["Plan text typed"], "toasts": [], "kept": []}
 
 
+@needs_node
 def test_the_lock_marks_the_editor_purged_and_unlock_reopens_the_document():
     """The purge sets the flag and remembers the open document; the unlock's restore (after the
     sealed copies are back) reopens it from the server, only while its address still shows."""
-    cm = (ROOT / "documents-cm-load.js").read_text(encoding="utf-8")
-    watch = cm[cm.index("function docWatchLock()"):]
-    #: The unlock also clears the once-per-lock flag (L-documents-262), so the call is the second of a comma pair.
-    assert 'if (overlay.classList.contains("hidden")) return (docWatchLock.locked = false, docLockPurged(false));' in watch
-    purged = cm[cm.index("function docLockPurged(locked)"):]
-    purged = purged[: purged.index("\n  }\n")]
-    assert purged.index("docSaveQueue.purged = locked;") < purged.index("currentDoc = null;")
-    assert purged.index("docWatchLock.reopen = currentDoc?.id ?? docWatchLock.reopen;") < purged.index("currentDoc = null;")
-    reopen = cm[cm.index("function docReopenAfterLock()"):]
-    reopen = reopen[: reopen.index("\n  }\n")]
-    assert "docSaveQueue.purged = false;" in reopen and 'location.hash !== `#/docs/${id}`' in reopen
-    unlock = (ROOT / "vault-unlock.js").read_text(encoding="utf-8")
-    restore = unlock[unlock.index("async function restoreTypedWords()"):]
-    restore = restore[: restore.index("\n  }\n")]
-    assert restore.index("prefs.set(id.slice(1), value)") < restore.index('new CustomEvent("typed-words-back")')
-    assert 'document.addEventListener("typed-words-back", docReopenAfterLock);' in cm
+    wiring = 'document.addEventListener("typed-words-back", docReopenAfterLock);'
+    watched = "\n".join(function("documents-cm-load.js", name) for name in ("docWatchLock", "docLockPurged", "docReopenAfterLock"))
+    #: The file's own line that hangs the reopen on the event: without it, the event below finds no listener.
+    watched += "\n" + "\n".join(line for line in (ROOT / "documents-cm-load.js").read_text(encoding="utf-8").split("\n") if line.strip() == wiring)
+    seen = run(watched, """
+    let hidden = true, changed, docDirty = true, docSaveTimer = 0, currentDoc = { id: 7 };
+    const on = {}, opened = [], overlay = { dataset: {}, classList: { contains: () => hidden } };
+    const document = { getElementById: () => overlay, addEventListener: (type, fn) => { on[type] = fn; } };
+    class MutationObserver { constructor(fn) { changed = fn; } observe() {} disconnect() {} }
+    const window = globalThis, location = { hash: "#/docs/7" }, docCmView = null, docSaveQueue = (window.docSaveQueue = { purged: false });
+    const loadDocuments = (id) => opened.push(id);
+    """, """
+    const turn = (locked) => { hidden = !locked; changed(); };
+    docWatchLock();
+    turn(true);
+    const at = [docSaveQueue.purged, currentDoc, docDirty];
+    turn(false);
+    const after = docSaveQueue.purged;
+    on["typed-words-back"]?.();
+    currentDoc = { id: 7 };
+    turn(true);
+    turn(false);
+    location.hash = "#/notes";
+    on["typed-words-back"]?.();
+    return [at, after, opened];
+    """)
+    assert seen == [[True, None, False], False, [7]]
 
+    #: The unlock says "typed-words-back" only once the kept copy is back in its store, so the reopen can offer it.
+    draft = json.dumps({"7": {"id": 7, "title": "T", "content": PROBE, "at": 1}})
+    got = _run(
+        f"""
+let there = "no event";
+document.dispatchEvent = (event) => {{ if (event.type === "typed-words-back") there = prefs.get("doc-edit-drafts", "not yet back"); }};
+prefs.set("doc-edit-drafts", {json.dumps(draft)});
+await typedWords("keep");
+await typedWords("restore");
+prefs.set("seen-at-the-event", there);
+"""
+    )
+    assert PROBE in got["store"]["seen-at-the-event"]
 
 def test_the_kept_copy_records_whether_its_document_is_private():
     """The lock's discard (L-documents-179) reads this flag; without it every copy counts as private."""
@@ -279,7 +307,7 @@ globalThis.Event = class {{}};
 const boxes = {{}};
 for (const id of ["draft-text", "draft-thoughts"]) boxes[id] = {{ id, value: "", dispatchEvent: () => saveDraftLocally() }};
 boxes["draft-thoughts"].value = {json.dumps(already)};
-document.getElementById = (id) => boxes[id] || null;
+document.getElementById = globalThis.$ = (id) => boxes[id] || null;
 sealed = {{ "draft-text": "{PROBE}", "@desk-from": JSON.stringify({{ from: 7, note: 7, label: "A private note" }}) }};
 await typedWords("restore");
 if (draftFromNote !== 7) throw new Error("source lost: " + draftFromNote);

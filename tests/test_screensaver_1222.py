@@ -23,6 +23,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
+from tests._browsers import browser_run
+
 
 ROOT = Path(__file__).resolve().parents[1]
 #: The one list of scenes, which every way in reads (JSON between its brackets).
@@ -56,7 +58,7 @@ def live(tmp_path_factory: pytest.TempPathFactory) -> dict:
         node_env["NODE_PATH"] = os.pathsep.join(filter(None, [node_env.get("NODE_PATH", ""), "/opt/node22/lib/node_modules"]))
         script = ["node", str(ROOT / "tests" / "_screensaver_live.js")]
         def run(part: str) -> tuple[str, subprocess.CompletedProcess]:
-            return part, subprocess.run(script, capture_output=True, text=True, env={**node_env, "PART": part}, timeout=600)
+            return part, browser_run(script, capture_output=True, text=True, env={**node_env, "PART": part}, timeout=600)
 
         #: The first part sets the notebook up (its password); the rest share it, four browsers at a time: all of them at
         #: once on four cores made a preview miss its eight seconds.
@@ -190,6 +192,7 @@ def test_a_scene_left_on_all_night_stops_when_unseen_and_comes_back(live):
     assert rest["runs"] > 0 and rest["back"] > 0 and rest["hidden"] == rest["lost"] == 0, rest
     assert rest["drawn"] > 20 and rest["found"] > 20, "the picture is painted again after a lost context"
     assert rest["canvases"] == 0
+    assert rest["errors"] == [], "a frame drawn before the pictures were painted again threw"
 
 
 def test_without_webgl_every_scene_still_draws(live):
@@ -250,6 +253,12 @@ def test_nothing_stands_behind_the_time_or_in_the_fire(live: dict) -> None:
     assert got["crossed"] == [0, True]
 
 
+def test_no_frame_is_drawn_from_pictures_that_are_not_back_yet(live: dict) -> None:
+    """When a lost context came back the scene went on drawing while its pictures were painted again one by one."""
+    assert live["rest"]["errors"] == []
+    assert live["rest"]["both"] in (None, [0, 0, True]), "frames with one context back, while pictures are remade, and after"
+
+
 def test_a_start_leaves_nothing_behind(live: dict) -> None:
     """Every figure a scene had drawn stayed in memory by its waker (atlas-morph.js): 988 nodes and 33 listeners a start."""
     nodes, listeners = live["rest"]["left"]
@@ -282,14 +291,16 @@ def test_a_start_that_shows_another_scene_is_said(live: dict) -> None:
 
 
 def test_a_scene_out_of_a_background_uses_the_backgrounds_own_drawing() -> None:
-    """The rain, the pond and the pen: one builder each, fetched before the scene that runs it. (Dusk hills and the meadow
+    """The rain, the pond, the pen and the marbled paper: one builder each, fetched before the scene that runs it. (Dusk hills and the meadow
     were two more until 2026-12-23: a picture the size of the view cannot go on, so they are roads of their own now.)"""
     js = ROOT / "frontend" / "js"
-    builders = (js / "bg-art-nature.js").read_text(encoding="utf-8")
     grown = [scene for scene in SCENES.values() if "from" in scene]
-    assert {scene["id"] for scene in grown} == {"rain", "pond", "pen"}
+    assert {scene["id"] for scene in grown} == {"rain", "pond", "pen", "marble"}
     used = "".join((js / f"screensaver-{name}.js").read_text(encoding="utf-8") for name in ("nature", "pond"))
-    for name in ("rain", "ripples", "wander"):
+    #: The file the list names, as a scene in a thread of its own is sent that one and no other.
+    drawn = {"rain": "rain", "pond": "ripples", "pen": "wander", "marble": "marble"}
+    for scene in grown:
+        name, builders = drawn[scene["id"]], (js / f"{scene['builder']}.js").read_text(encoding="utf-8")
         assert f'art(kit, "{name}"' in used
         assert f"BG_ART_BUILDERS.{name} =" in builders or f"{name}(p, ctx)" in builders, name
     assert all(scene["from"] == "bgArt" and scene["files"][0] == "art" for scene in grown)

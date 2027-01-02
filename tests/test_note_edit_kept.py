@@ -10,6 +10,7 @@ in localStorage until Save or Cancel, and the next start offers it back once.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -38,7 +39,7 @@ def test_every_change_is_kept_and_save_or_cancel_forgets_it():
     assert "return closeNoteForm();" in _function(source, "renderEditForm.saved = (id, answer) => {")
     assert "forgetNoteEditLocally()" in _function(source, "function closeNoteForm() {")
     # Opening another note's form drops the other note's kept edit.
-    opener = _function(frontend_text("notes-list.js"), "async function openNoteEditor(")
+    opener = _function(frontend_text("notes-lazy.js"), "async function openNoteEditor(")
     assert "forgetNoteEditLocally" in opener
     # And the offer runs when the file arrives.
     assert "\nofferKeptNoteEdit();" in source
@@ -49,6 +50,8 @@ def _offer(kept: dict | None, note_content: str, api_error: str | None = None) -
     parts = [
         _function(source, "function keepNoteEditLocally(draft, now = false) {"),
         _function(source, "function forgetNoteEditLocally() {"),
+        re.search(r"(?m)^ *const keptName = .+$", source).group(0),
+        re.search(r"(?m)^ *const keptLabel = .+$", source).group(0),
         _function(source, "async function offerKeptNoteEdit() {"),
     ]
     script = (
@@ -71,6 +74,7 @@ async function apiJson() {
 }
 function withTitle(content, title) { return title ? `# ${title}\\n\\n${content}` : content; }
 function clipText(t) { return t; }
+function noteNamePlain(t) { return t; }
 function notePreviewText(t) { return t; }
 """
         + f"const NOTE_CONTENT = {json.dumps(note_content)};\n"
@@ -117,14 +121,21 @@ def test_an_unreachable_server_keeps_the_edit_too():
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
-def test_a_note_that_is_gone_lets_the_edit_go():
-    out = _offer(KEPT, "x", api_error=json.dumps({"status": 404}))
+def test_a_note_that_is_gone_still_offers_its_words():
+    # Purged for good, the typed words are the only copy: they were dropped, and are now offered as a new note.
+    out = _offer({"id": 4, "title": "Bike", "content": "the lock code is 2210"}, "x", api_error=json.dumps({"status": 404}))
+    assert out == {"toasts": [["Your unsaved changes to “Bike” were kept.", "Save as a new note"]], "kept": True, "waiting": False}, out
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_note_that_is_gone_with_no_words_kept_lets_the_edit_go():
+    out = _offer({"id": 4, "title": "", "content": ""}, "x", api_error=json.dumps({"status": 404}))
     assert out == {"toasts": [], "kept": False, "waiting": False}, out
 
 
 def test_opening_the_note_restores_its_kept_edit_instead_of_wiping_it():
     """L-general-461: the offer toast lasts seconds; Edit afterwards wiped the kept copy."""
-    opener = _function(frontend_text("notes-list.js"), "async function openNoteEditor(")
+    opener = _function(frontend_text("notes-lazy.js"), "async function openNoteEditor(")
     # Only a form that was open (and confirmed away) drops the kept copy.
     assert "formWasOpen && typeof forgetNoteEditLocally" in opener
     form = frontend_text("note-edit-panels.js")
@@ -204,3 +215,24 @@ def test_the_document_the_page_was_opened_on_puts_its_own_back():
     # put back and no Undo to offer.
     assert _send(KEPT, opening=7)["sent"] == []
     assert len(_send(KEPT, opening=8)["sent"]) == 1
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_refused_save_says_why_and_keeps_the_form():
+    """A note binned (or a server error) under an open form: Save changes did nothing and said nothing."""
+    source = frontend_text("note-edit-panels.js")
+    start = source.index("renderEditForm.once = (run) => {")
+    once = source[start : source.index("\n};\n", start) + 4]
+    script = (
+        "const said = []; const renderEditForm = {};\n"
+        "const toast = (m, err) => said.push([m, err]); const voiceLine = () => 'fallback';\n"
+        + once
+        + """
+let ran = 0;
+const save = renderEditForm.once(async () => { ran++; throw new Error("This note is in the bin. Restore it first."); });
+save().then(() => save()).then(() => console.log(JSON.stringify({ ran, said })));
+"""
+    )
+    done = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    assert done["ran"] == 2, "a refused save must leave the button usable"
+    assert done["said"][0] == ["This note is in the bin. Restore it first.", True]

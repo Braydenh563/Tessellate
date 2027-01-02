@@ -9,7 +9,6 @@ side is `test_js_link_regex_redos.py`.
 
 from __future__ import annotations
 
-import time
 
 import pytest
 
@@ -23,6 +22,7 @@ from tessellate.ai import (
     task_acts,
 )
 from tessellate.entry import link_offers
+from tests._clock import least_cpu
 
 N = 30_000
 BOUND_S = 2.0
@@ -64,9 +64,8 @@ SCANNERS = {
 def test_scanner_is_linear_on_an_unclosed_run(name):
     scan = SCANNERS[name]
     for shape, text in SHAPES.items():
-        started = time.thread_time()  # CPU, not wall: a busy runner must not fail it (L-general-70)
-        scan(text)
-        assert time.thread_time() - started < BOUND_S, f"{name} on a run of {shape!r}"
+        cpu, _ = least_cpu(lambda: scan(text), under=BOUND_S)  # CPU, not wall: a busy runner must not fail it (L-general-70)
+        assert cpu.took < BOUND_S, f"{name} on a run of {shape!r}: {cpu.took:.3f}s; {cpu.why}"
 
 
 def test_normal_links_still_read_the_same():

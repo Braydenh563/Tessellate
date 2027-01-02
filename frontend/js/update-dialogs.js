@@ -39,7 +39,7 @@ async function checkForUpdate(silent = false) {
       //: which it was, and had nothing to update to.
       status.textContent =
         result && result.reason === "disabled"
-          ? "Enable the checkbox above, then try again."
+          ? "Turn on “Check GitHub for a newer version” above, then try again."
           : (result && result.message) || "Couldn't reach GitHub to check for updates.";
     }
     applyBtn?.classList.add("hidden");
@@ -74,41 +74,69 @@ async function checkForUpdate(silent = false) {
 //: Closing the question is "no", the answer that touches nothing; Settings,
 //: About holds the switch and the Check for updates button either way.
 //: start.sh may already have asked in the terminal, and then this never runs.
-//: Resolves once no dialog or overlay is open: the question took clicks
-//: inside a voice note 5 s after boot (audit 1030 Y17).
-function untilNoDialogOpen() {
-  const open = () => document.querySelector("dialog[open], .modal-overlay:not(.hidden)");
-  if (!open()) return Promise.resolve();
-  return new Promise((done) => {
-    //: The body's one watch (status-bar.js `bodyNodesAdded.watch`), left when the last dialog closes.
-    const watch = () => {
-      if (open()) return;
-      bodyNodesAdded.watch.splice(bodyNodesAdded.watch.indexOf(watch), 1);
-      done();
+//: A notice under the top bar, not a dialog: the dialog sat over a draft a reload
+//: had brought back, and stopped the second start until it was answered (a
+//: tester, 2026-12-27). True or false as pressed; undefined when hidden or
+//: already answered, which stores nothing.
+const UPDATE_ASK_HIDDEN_KEY = "update-ask-hidden";
+
+async function updateChoiceNotice() {
+  try {
+    if (sessionStorage.getItem(UPDATE_ASK_HIDDEN_KEY)) return undefined;
+  } catch {}
+  await lazyScript("/css/update-bar-lazy.css");
+  //: Locked and unlocked with it unanswered: the one already up is the question.
+  if (updateChoiceNotice.up?.isConnected) return undefined;
+  return new Promise((resolve) => {
+    const bar = document.createElement("div");
+    bar.id = "update-ask";
+    updateChoiceNotice.up = bar;
+    bar.className = "notice update-bar";
+    bar.setAttribute("role", "region");
+    bar.setAttribute("aria-label", "Check for updates automatically?");
+    const icon = document.createElement("span");
+    setLabel(icon, "ph:arrow-circle-up");
+    const text = document.createElement("span");
+    text.className = "update-bar-text";
+    text.textContent = "Check for updates automatically? Nothing about your notes is sent. You can change this in Settings, About.";
+    const done = (answer) => {
+      bar.remove();
+      //: Answered in Settings while it was up: that answer stands.
+      resolve(prefsCache?.update_choice_made !== false ? undefined : answer);
     };
-    bodyNodesAdded.watch.push(watch);
+    const yes = smallButton("Check automatically", "Look for a newer version each time Tessellate starts", () => done(true), false);
+    const no = smallButton("Don't check", "Do not look by itself", () => done(false));
+    const hide = document.createElement("button");
+    hide.type = "button";
+    hide.className = "ghost small icon-only";
+    hide.setAttribute("data-dismiss", "notice");
+    hide.title = "Ask next time";
+    hide.setAttribute("aria-label", "Ask next time");
+    setLabel(hide, "ph:x");
+    hide.addEventListener("click", () => {
+      try {
+        sessionStorage.setItem(UPDATE_ASK_HIDDEN_KEY, "1");
+      } catch {}
+      done(undefined);
+    });
+    bar.append(icon, text, yes, no, hide);
+    document.querySelector("#top-bar").after(bar);
   });
 }
 
 async function askUpdateChoiceOnce() {
-  //: Never over the welcome, the tour it hands on to, the recovery-key offer
-  //: or the desktop's console question: the first-run queue holds its slot,
-  //: last in `FIRST_RUN_ORDER` (onboarding.js). Measured before: on a first
-  //: start it took the welcome's Skip from under the pointer, and it opened
-  //: with the tour's first card in the same 0.4 s.
-  //: Answered while it waited its turn in the first-run queue (another tab, or
-  //: Settings, About): never asked twice; `undefined` stores nothing below.
-  const ask = () => prefsCache?.update_choice_made !== false ? Promise.resolve(undefined) : confirmDialog(
-    "Check for updates automatically?\n\nTessellate can look for a newer version each time it starts. " +
-      "Nothing about your notes is sent. You can change this in Settings, About.",
-    { confirmLabel: "Check automatically", cancelLabel: "Don't check", danger: false }
-  );
+  //: Never beside the welcome or the tour it hands on to: it waits for its turn,
+  //: last in `FIRST_RUN_ORDER` (onboarding.js), and gives the turn straight
+  //: back, so a question nobody answers holds nothing else up.
+  //: Answered while it waited (another tab, or Settings, About): never asked
+  //: twice; `undefined` stores nothing below.
+  const ask = () => prefsCache?.update_choice_made !== false ? Promise.resolve(undefined) : updateChoiceNotice();
   await ensureModule("onboarding").catch(() => {});
   if (typeof firstRun !== "undefined" && firstRun.fresh) return;
-  await untilNoDialogOpen();
-  const yes = typeof firstRunTurn === "function" ? await firstRunTurn(ask, "updates") : await ask();
-  //: Escape or the backdrop answers undefined (not a "no"): nothing stored,
-  //: asked again next start (X12).
+  if (typeof firstRunTurn === "function") await firstRunTurn(async () => {}, "updates");
+  const yes = await ask();
+  //: Hidden answers undefined (not a "no"): nothing stored, asked again next
+  //: start (X12).
   if (yes === undefined) return;
   try {
     const saved = await apiJson("/update/choice", { method: "POST", body: JSON.stringify({ check: Boolean(yes) }) });
@@ -137,8 +165,9 @@ const UPDATE_SEEN_KEY = "update-seen-version";
 // never rejects, since a failed apply is exactly the case both callers have
 // to handle gracefully (offline, GitHub unreachable, no asset), not an
 // exception to propagate.
-async function applyUpdateNow(onProgress, tag = null) {
-  const url = tag ? `/update/apply?tag=${encodeURIComponent(tag)}` : "/update/apply";
+//: `older` is only ever sent by Settings' list, for a release the person picked by its number.
+async function applyUpdateNow(onProgress, tag = null, older = false) {
+  const url = tag ? `/update/apply?tag=${encodeURIComponent(tag)}${older ? "&older=true" : ""}` : "/update/apply";
   const start = await apiJson(url, { method: "POST" }).catch((error) => {
     onProgress?.({ step: error.message, failed: true });
     return null;
@@ -164,8 +193,7 @@ async function applyUpdateNow(onProgress, tag = null) {
 }
 
 async function showUpdateBar(result) {
-  //: Its own sheet, loaded here and not named in `LAZY_MODULES.updates`: app.js
-  //: is at its gzip cap. Awaited, so the bar never paints unstyled.
+  //: Its own sheet, loaded here and awaited, so the bar never paints unstyled.
   await lazyScript("/css/update-bar-lazy.css");
   document.querySelector(".update-bar")?.remove();
   const bar = document.createElement("div");
@@ -197,7 +225,7 @@ async function showUpdateBar(result) {
       text.textContent = state.total_bytes
         ? `${state.step} (${Math.round((state.done_bytes / state.total_bytes) * 100)}%)`
         : state.step;
-    });
+    }, result.apply_tag);
     // A failed apply keeps the bar and re-enables the button to retry. On
     // success the app exits itself shortly after (routes_update.py).
     if (!ok) {

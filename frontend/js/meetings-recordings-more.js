@@ -16,6 +16,36 @@
     return list;
   }
 
+  //: One line of a transcript, pressed to play or to pick: its time, who says it and the words.
+  function recordingLineButton(seg) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "recording-line";
+    button.dataset.start = String(seg.start);
+    button.setAttribute("aria-pressed", "false");
+    const at = document.createElement("span");
+    at.className = "muted recording-line-at";
+    at.textContent = meetingClockText(seg.start);
+    const said = document.createElement("span");
+    said.textContent = seg.text;
+    //: A speaker only when the model named the turns (row 11).
+    if (seg.speaker) {
+      const who = document.createElement("span");
+      who.className = "recording-line-who";
+      who.textContent = seg.speaker;
+      button.append(at, who, said);
+    } else button.append(at, said);
+    return button;
+  }
+
+  //: What the row above the lines says: how many are picked, or how to pick them here.
+  function pickedLinesNote(count, picking) {
+    if (count) return `${nounCount(count, "line")} picked`;
+    if (picking) return "Press each line to pick it";
+    if (matchMedia("(pointer: coarse)").matches) return "Copy lines or say who speaks them";
+    return "Shift-click picks a run of lines to copy or give to a speaker";
+  }
+
   async function recordingTranscriptFill(rec, audio, list) {
     let body = null;
     try {
@@ -38,6 +68,7 @@
     const segs = body.segments;
     const picked = new Set();
     let anchor = -1;
+    let picking = false; // a press picks instead of playing: how a phone, with no Shift, picks lines
     const lineText = (seg, times) =>
       `${times ? `[${meetingClockText(seg.start)}] ` : ""}${seg.speaker ? `${seg.speaker}: ` : ""}${seg.text}`;
     const copyLines = (indexes, times, button) => copyToClipboard(indexes.map((i) => lineText(segs[i], times)).join("\n"), button);
@@ -47,51 +78,39 @@
     note.className = "muted";
     const buttons = [];
     const sync = () => {
-      note.textContent = picked.size
-        ? `${nounCount(picked.size, "line")} picked`
-        : "Shift-click picks a run of lines to copy";
+      note.textContent = pickedLinesNote(picked.size, picking);
       buttons.forEach((button, i) => {
         const on = picked.has(i);
         button.classList.toggle("is-picked", on);
         button.setAttribute("aria-pressed", String(on));
       });
     };
+    const pickFirst = () => {
+      picking = true;
+      sync();
+      toast("Press the lines you want, then choose that again.", "info");
+    };
     const chosen = () => [...picked].sort((a, b) => a - b);
-    const copyPicked = (times) => (picked.size ? copyLines(chosen(), times) : toast("Pick lines first: Shift-click a line, then another."));
+    const copyPicked = (times) => (picked.size ? copyLines(chosen(), times) : pickFirst());
     const all = segs.map((_, i) => i);
     const menu = kebabMenu(
       [
         makeMenuItem("ph:copy Copy picked lines", "Copy the lines you picked, text only", () => copyPicked(false)),
         makeMenuItem("ph:clock Copy picked lines with times", "Copy the lines you picked, each starting with its time", () => copyPicked(true)),
+        makeMenuItem("ph:user-switch Say who speaks the picked lines", "Give the lines you picked to a speaker", () => (picked.size ? nameRecordingLines(rec, segs, chosen()) : pickFirst())),
         makeMenuItem("ph:copy Copy all", "Copy the whole transcript, text only", () => copyLines(all, false)),
         makeMenuItem("ph:clock Copy all with times", "Copy the whole transcript, each line starting with its time", () => copyLines(all, true)),
-        makeMenuItem("ph:x Clear the picked lines", "Let go of the lines you picked", () => (picked.clear(), sync())),
+        makeMenuItem("ph:x Clear the picked lines", "Let go of the lines you picked", () => (picked.clear(), (picking = false), sync())),
       ],
-      "Copy the transcript"
+      "The transcript's lines"
     );
     tools.append(note, menu);
     const lines = segs.map((seg, i) => {
       const li = document.createElement("li");
       li.className = "recording-line-row";
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "recording-line";
-      button.dataset.start = String(seg.start);
-      button.setAttribute("aria-pressed", "false");
-      const at = document.createElement("span");
-      at.className = "muted recording-line-at";
-      at.textContent = meetingClockText(seg.start);
-      const said = document.createElement("span");
-      said.textContent = seg.text;
-      //: A speaker only when the model named the turns (row 11).
-      if (seg.speaker) {
-        const who = document.createElement("span");
-        who.className = "recording-line-who";
-        who.textContent = seg.speaker;
-        button.append(at, who, said);
-      } else button.append(at, said);
+      const button = recordingLineButton(seg);
       button.addEventListener("click", async (event) => {
-        if (event.shiftKey || event.ctrlKey || event.metaKey) {
+        if (picking || event.shiftKey || event.ctrlKey || event.metaKey) {
           if (event.shiftKey && anchor >= 0) {
             for (let n = Math.min(anchor, i); n <= Math.max(anchor, i); n += 1) picked.add(n);
           } else if (picked.has(i)) picked.delete(i);
@@ -113,7 +132,8 @@
     });
     list.replaceChildren(tools, ...lines);
     sync();
-    audio.addEventListener("timeupdate", () => recordingTranscriptNow(list, body.segments, audio.currentTime * 1000));
+    if (!list.recordingLines) audio.addEventListener("timeupdate", () => recordingTranscriptNow(list, list.recordingLines, audio.currentTime * 1000));
+    list.recordingLines = segs;
   }
 
   function recordingTranscriptNow(list, segments, ms) {
@@ -131,7 +151,7 @@
 
   async function askTranscribe(rec) {
     if (voiceStatus === null) voiceStatus = await apiJson("/voice/status").catch(() => ({ available: false }));
-    if (!voiceStatus.available) return toast(voiceStatus.hint || "Transcribing needs the Voice notes add-on, in Settings, Packages.", "info");
+    if (!voiceStatus.available) return toast(voiceStatus.hint || "Transcribing needs the Voice notes package, in Settings, Packages.", "info");
     transcribeRecording(rec);
   }
 
@@ -158,14 +178,14 @@
         try {
           voiceStatus = await apiJson("/voice/status").catch(() => voiceStatus || { available: false });
           if (!voiceStatus.speakers_by_voice) {
-            toast("Telling voices apart needs “Speaker labels” in Settings, Packages. Install the Speakers bundle, then try again.", "info");
+            toast(appName.fill("Telling voices apart needs “Speaker labels” in Settings, Packages. Install the {name:speakersPackage|low}, then try again."), "info");
             extraNoticeMount($("xn-speakers"), "speakers", { fresh: true });
             return;
           }
           const body = await apiJson(`/recordings/${rec.id}/transcript`);
-          if (body.speakers && !(await confirmDialog("This replaces the speaker names in this transcript, including any you renamed.", { confirmLabel: "Label by voice" }))) return;
+          if (body.speakers && !(await confirmDialog(REPLACES_NAMES, { confirmLabel: "Label by voice" }))) return;
           const started = await apiJson(`/recordings/${rec.id}/speakers/voice`, { method: "POST" });
-          watchRecordingTranscription(rec, {});
+          watchRecordingTranscription(rec, { was: body.segments.map((seg) => seg.speaker) });
           recordingCardsRun(rec.id, started.transcription);
         } catch (error) {
           toast(error.message || voiceLine("failed", "label the speakers"), true);
@@ -179,49 +199,107 @@
         makeMenuItem("ph:closed-captioning Subtitles (VTT)", "Download the transcript with its times as a WebVTT file", () => downloadFromApi(`/recordings/${rec.id}/transcript.vtt`, `${name}.vtt`))
       );
     }
-    items.push(makeMenuItem("ph:trash Delete", "Put it in the bin", () => binRecording(rec)));
+    items.push(makeMenuItem("ph:trash Move to bin", "Put it in the bin", () => binRecording(rec)));
     return items;
   }
 
-  //: Ledger 1514: speaker names are the person's to correct. Which speaker
-  //: first (only asked when there are several), then the new name; blank drops
-  //: the label. Undo puts the old name back.
+  //: The transcript on this recording's page drawn again, if it is open.
+  function speakersShown(rec) {
+    for (const li of document.querySelectorAll(`#recordings-list [data-recording-id="${Number(rec.id)}"]`)) {
+      const { words, audio } = li.recording || {};
+      if (words) words.recordingRead = recordingTranscriptFill(rec, audio, words);
+    }
+  }
+
+  const putSpeakers = async (rec, was, now) => {
+    const kept = await apiJson(`/recordings/${rec.id}/speakers/lines`, { method: "PUT", body: JSON.stringify({ was, now }) });
+    speakersShown(rec);
+    return kept;
+  };
+
+  //: **Every change of who speaks has one Undo**: each line's speaker as it was, put back only while the lines still say
+  //: what this change wrote. By name it could not be: "Sam" renamed to a "Priya" already there came back as Sam throughout.
+  function undoSpeakers(rec, { was, now }, label, message) {
+    const lines = now.filter((who, i) => who !== was[i]).length;
+    if (!lines) return toast("Every line already says that.", "info");
+    offerUndo(label, `${message} on ${nounCount(lines, "line")}.`, () => putSpeakers(rec, now, was), () => putSpeakers(rec, was, now));
+  }
+
+  //: The speakers of a transcript, each with how much they say and how they begin.
+  async function pickSpeaker(segs, title, extra = []) {
+    const lines = new Map();
+    for (const seg of segs) if (seg.speaker) lines.set(seg.speaker, [...(lines.get(seg.speaker) || []), seg.text]);
+    const people = [...lines].map(([name, said]) => ({ icon: "ph:user", label: name, about: `${nounCount(said.length, "line")} · ${said[0].slice(0, 80)}`, value: name }));
+    if (people.length + extra.length < 2) return people[0]?.value ?? extra[0]?.value;
+    const shell = pickerDialog({ title, placeholder: "Find a speaker", searchLabel: "Find a speaker" });
+    const box = pickerListbox(shell, "Speakers");
+    const paint = () => {
+      const term = shell.search.value.trim().toLowerCase();
+      box.fill([...people.filter((one) => one.label.toLowerCase().includes(term)), ...extra], term, pickerEmpty("speakers", term, "ph:user", ""));
+    };
+    shell.search.addEventListener("input", paint);
+    paint();
+    return new Promise((resolve) => shell.open(resolve));
+  }
+
+  //: Ledger 1514: speaker names are the person's to correct: which speaker (only asked when there are several), then the
+  //: new name. Blank takes the name off.
   async function renameRecordingSpeaker(rec) {
     try {
-      const body = await apiJson(`/recordings/${rec.id}/transcript`);
-      const names = [...new Set(body.segments.map((seg) => seg.speaker).filter(Boolean))];
-      if (!names.length) {
+      const { segments } = await apiJson(`/recordings/${rec.id}/transcript`);
+      if (!segments.some((seg) => seg.speaker)) {
         toast("This transcript has no speaker labels yet. Label the speakers first.", "info");
         return;
       }
-      let from = names[0];
-      if (names.length > 1) {
-        const picked = await promptDialog(`Which speaker? ${names.join(", ")}`, names[0], { confirmLabel: "Next" });
-        if (picked === null || picked === undefined || !names.includes(picked.trim())) return;
-        from = picked.trim();
-      }
-      const to = await promptDialog(`New name for ${from}`, from, { confirmLabel: "Rename", required: true });
-      if (to === null || to === undefined || to.trim() === from) return;
-      const put = (a, b) => apiJson(`/recordings/${rec.id}/speakers`, { method: "PUT", body: JSON.stringify({ from_name: a, to_name: b }) }).then(renderRecordings);
-      await put(from, to.trim());
-      pushUndo("Renamed a speaker", () => put(to.trim() || from, from), () => put(from, to.trim()));
+      const from = await pickSpeaker(segments, "Rename which speaker?");
+      if (!from) return;
+      const typed = await promptDialog(`New name for ${from}`, from, { confirmLabel: "Save", leave: null, note: "Leave it blank to take the name off." });
+      const to = typed?.trim();
+      if (to === undefined || to === from) return;
+      const kept = await apiJson(`/recordings/${rec.id}/speakers`, { method: "PUT", body: JSON.stringify({ from_name: from, to_name: to }) });
+      speakersShown(rec);
+      undoSpeakers(rec, kept, "Renamed a speaker", to ? `“${from}” is now “${to}”` : `Took “${from}” off`);
     } catch (error) {
       toast(error.message || voiceLine("failed", "rename that speaker"), true);
     }
   }
 
+  //: One line heard as the wrong person, or a run of them: the picked lines, and nobody else's.
+  async function nameRecordingLines(rec, segs, picked) {
+    try {
+      let who = await pickSpeaker(segs, `Who says ${picked.length === 1 ? "this line" : `these ${picked.length} lines`}?`, [
+        { icon: "ph:user-plus", label: "Somebody else…", about: "Type their name", value: { fresh: true } },
+        { icon: "ph:user-minus", label: "Nobody", about: "Take the name off", value: { none: true } },
+      ]);
+      if (who?.fresh) who = await promptDialog("Who says it?", "", { confirmLabel: "Name them", required: true, leave: null });
+      if (!who) return;
+      const was = segs.map((seg) => seg.speaker);
+      const now = [...was];
+      for (const i of picked) now[i] = who.none ? null : who;
+      const kept = await putSpeakers(rec, was, now);
+      undoSpeakers(rec, kept, "Named who speaks", who.none ? "Took the name off" : `“${who}”`);
+    } catch (error) {
+      toast(error.message || voiceLine("failed", "name those lines"), true);
+    }
+  }
+
+  const REPLACES_NAMES = "This replaces the speaker names in this transcript, including any you renamed.";
+
   async function nameRecordingSpeakers(rec) {
     try {
-      const body = await apiJson(`/recordings/${rec.id}/speakers`, { method: "POST" });
-      await renderRecordings();
-      toast(body.speakers ? "Named the speakers in the transcript." : "The local AI could not tell the speakers apart.", "info");
+      const { speakers } = await apiJson(`/recordings/${rec.id}/transcript`);
+      if (speakers && !(await confirmDialog(REPLACES_NAMES, { confirmLabel: "Name the speakers" }))) return;
+      const kept = await apiJson(`/recordings/${rec.id}/speakers`, { method: "POST" });
+      speakersShown(rec);
+      if (!kept.speakers) return void toast("The local AI could not tell the speakers apart.", "info");
+      undoSpeakers(rec, kept, "Named the speakers", "Speakers named");
     } catch (error) {
       toast(error.message || voiceLine("failed", "name the speakers"), true);
     }
   }
 
   async function renameRecording(rec) {
-    const title = await promptDialog("Name this recording", rec.title || "", { confirmLabel: "Rename", required: true });
+    const title = await promptDialog("Name this recording", rec.title || "", { confirmLabel: "Rename", required: true, leave: null });
     if (title === null || title === undefined || title.trim() === (rec.title || "")) return;
     const before = rec.title || "";
     const put = (value) => apiJson(`/recordings/${rec.id}`, { method: "PATCH", body: JSON.stringify({ title: value }) }).then(renderRecordings);
@@ -324,6 +402,9 @@
     const here = hooks.here?.() || false;
     if (run.task === "voices") {
       if (run.state === "done" && run.speakers) {
+        speakersShown(rec);
+        const now = hooks.was && (await apiJson(`/recordings/${rec.id}/transcript`).catch(() => null))?.segments.map((seg) => seg.speaker);
+        if (now) pushUndo("Labelled the speakers by voice", () => putSpeakers(rec, now, hooks.was), () => putSpeakers(rec, hooks.was, now));
         recordNotification({ kind: "task", title: `Speakers labelled: “${name}”`, detail: nounCount(run.speakers, "speaker"), key: `voices:${rec.id}:${Date.now()}`, action: { open: "recording", id: rec.id } });
         toastAction(`Speakers labelled: “${name}”.`, "Open it", () => openRecordings(rec.id));
       } else if (run.state === "done") toast(`“${name}” sounds like one voice, so nothing was labelled.`, "info");

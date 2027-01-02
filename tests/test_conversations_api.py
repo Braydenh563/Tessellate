@@ -224,6 +224,48 @@ def test_delete_turn_removes_one_exchange(client):
     assert client.get("/conversations").json() == []
 
 
+def _three(client):
+    cid = client.post("/conversations", json={"question": "q0", "answer": "a0"}).json()["id"]
+    for n in (1, 2):
+        client.post(f"/conversations/{cid}/turns", json={"question": f"q{n}", "answer": f"a{n}"})
+    return cid
+
+
+def _said(client, cid):
+    return [m["content"] for m in client.get(f"/conversations/{cid}").json()["messages"]]
+
+
+def test_a_window_behind_deletes_the_turn_it_names(client):
+    """L-general-10101: another window deleted q0, and Delete on q1 here (turn 1 as drawn) took out q2."""
+    cid = _three(client)
+    client.delete(f"/conversations/{cid}/turns/0")
+    gone = client.request("DELETE", f"/conversations/{cid}/turns/1", json={"question": "q1"}).json()
+    assert gone["turn"] == 0 and [m["content"] for m in gone["removed"]] == ["q1", "a1"]
+    assert _said(client, cid) == ["q2", "a2"]
+
+
+def test_a_turn_that_is_not_there_any_more_is_refused(client):
+    cid = _three(client)
+    client.delete(f"/conversations/{cid}/turns/1")
+    base = f"/conversations/{cid}"
+    delete = client.request("DELETE", f"{base}/turns/1", json={"question": "q1"})
+    answer = client.put(f"{base}/turns/1/answer", json={"content": "mine", "question": "q1"})
+    cut = client.post(f"{base}/truncate", json={"from_turn": 1, "question": "q1"})
+    assert [r.status_code for r in (delete, answer, cut)] == [409, 409, 409]
+    assert _said(client, cid) == ["q0", "a0", "q2", "a2"]
+
+
+def test_an_edit_and_a_cut_find_their_turn_where_it_now_stands(client):
+    cid = _three(client)
+    client.delete(f"/conversations/{cid}/turns/0")
+    base = f"/conversations/{cid}"
+    edit = client.put(f"{base}/turns/1/answer", json={"content": "mine", "question": "q1"}).json()
+    assert edit["edited_turn"] == 0
+    # Regenerate on q1 keeps q1 and cuts what follows it.
+    cut = client.post(f"{base}/truncate", json={"from_turn": 2, "turn": 1, "question": "q1"}).json()
+    assert cut["from_turn"] == 1 and _said(client, cid) == ["q1", "mine"]
+
+
 def test_deleted_turn_comes_back_in_place(client):
     """Undo for a deleted message (CHAT_PLAN 8 row 5): the DELETE answers with
     the pair it removed, and the restore route puts it back at its index."""
@@ -578,11 +620,12 @@ def test_a_persona_name_is_bounded_and_trimmed(client):
 
 def test_a_stray_trailing_backslash_never_reaches_a_chat_title():
     from tessellate.api import routes_conversations as rc
+    from tessellate.core import first_line
 
-    assert rc._question_title("what is there about a gaming mouse?\\") == "what is there about a gaming mouse?"
-    assert rc._question_title("  two\n lines  ") == "two lines"
+    assert first_line.question_title("what is there about a gaming mouse?\\") == "what is there about a gaming mouse?"
+    assert first_line.question_title("  two\n lines  ") == "two lines"
     assert rc._clean_title("Gaming mouse\\") == "Gaming mouse"
-    assert len(rc._question_title("word " * 40)) <= 60
+    assert len(first_line.question_title("word " * 40)) <= 60
 
 
 def test_a_reply_keeps_who_wrote_it_and_why_for_a_reload(client):
@@ -636,3 +679,13 @@ def test_chat_reload_and_live_path_draw_the_chart_with_one_recipe():
     assert "drawAnswerPanels(handles.timeline.holder, message.panels)" in js
     assert "t.chart = event.chart" in js and "chart: t.chart || null" in js
     assert "if (message.chart) ensureModule(\"askHistory\").then(() => drawAskChart.inChat(handles.timeline.holder, message.chart))" in js
+
+
+def test_regenerating_in_a_window_behind_keeps_the_turns_asked_since(client):
+    """Two windows on one chat: A asks a second question, B (still showing one) asks the first again.
+    B's `turns/last` wrote its new answer over A's turn, which was then nowhere."""
+    made = client.post("/conversations", json={"question": "first question", "answer": "v1"}).json()
+    client.post(f"/conversations/{made['id']}/turns", json={"question": "asked in the other window", "answer": "theirs"})
+    client.put(f"/conversations/{made['id']}/turns/last", json={"question": "first question", "answer": "v2"})
+    said = [m["content"] for m in client.get(f"/conversations/{made['id']}").json()["messages"]]
+    assert said == ["first question", "v2", "asked in the other window", "theirs"]

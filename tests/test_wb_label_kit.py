@@ -151,3 +151,21 @@ def test_the_file_adds_no_name_to_the_shared_scope():
 
     assert _js_scope.is_wrapped(script_file_text("whiteboard-label.js"))
     assert _js_scope.global_names(script_file_text("whiteboard-label.js")) == set()
+
+
+def test_a_see_through_fill_takes_the_ink_that_reads_on_the_board_behind_it():
+    """A canvas card at 15% red on the dark board had black words: the ink was chosen for the solid red."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    source = frontend_text("whiteboard-map-node.js")
+    script = (
+        "const WB_CORE_INK_DARK = 'dark', WB_CORE_INK_LIGHT = 'light'; let board = ''; const wbBoardBg = () => board;"
+        "const hexRgb = (h) => (/^#[0-9a-f]{6}$/i.test(h) ? [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) : null);"
+        + "".join(_function(source, name) for name in ("wbColourChannels", "wbRelativeLuminance", "wbCoreInkFor"))
+        + "const on = (b, ...a) => { board = b; return wbCoreInkFor(...a); };"
+        "console.log(JSON.stringify([on('rgb(30, 30, 28)', '#e03131', 0.15), on('rgb(255, 255, 255)', '#1c3d8f', 0.15),"
+        " on('rgb(30, 30, 28)', '#ffe08a'), on('', '#1c3d8f', 0.15), on('rgb(30, 30, 28)', 'transparent', 0)]));"
+    )
+    out = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30, check=True)
+    assert json.loads(out.stdout) == ["light", "dark", "dark", "light", None]

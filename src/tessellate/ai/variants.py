@@ -262,8 +262,7 @@ def forms(word: str) -> tuple[str, ...]:
     return (low, *_others().get(low, ()))
 
 
-#: Past forms no suffix rule folds (moved here from the composer's stemmer so the
-#: search finds "Ran" for "run", audit 1031 C15). Only forms that are rarely
+#: Past forms no suffix rule folds. Only forms that are rarely
 #: another word: not "saw", "left", "found", "felt".
 IRREGULAR_PAST = {
     "ran": "run", "wrote": "write", "written": "write", "ate": "eat", "eaten": "eat", "swam": "swim", "swum": "swim",
@@ -276,6 +275,19 @@ IRREGULAR_PAST = {
     "brought": "bring", "drank": "drink", "drunk": "drink", "sang": "sing", "sung": "sing", "wore": "wear", "worn": "wear",
     "woke": "wake", "grew": "grow", "grown": "grow", "fed": "feed",
 }
+
+
+#: "How have I been sleeping", "am I eating enough": the "-ing" word is what somebody does. In "the latest on running" it
+#: is a subject, and the run notes are not every note that says "ran".
+_STILL_GOING = lazy_compile(r"(?i)\b(?:been|(?:am|was|were|are) (?:i|we)|(?:i|we)(?:'m|'re| am| are| was| were)) (?P<v>[a-z]+ing)\b")
+_DOUBLED = frozenset({"run", "swim", "win", "sit", "begin", "forget"})
+
+
+def _still_going(lemma: str) -> str:
+    """The "-ing" form of an irregular verb: "write" is "writing", "swim" is "swimming"."""
+    if lemma in _DOUBLED:
+        return f"{lemma}{lemma[-1]}ing"
+    return f"{lemma.removesuffix('e')}ing"
 
 
 @lru_cache(maxsize=1)
@@ -291,7 +303,14 @@ def _irregular_siblings() -> dict[str, tuple[str, ...]]:
     return out
 
 
-#: For one search: other names of the people it says, by word ("genevieve": "gen"). `search/name_terms.py` sets it.
+def verbs_going(text: str) -> dict[str, tuple[str, ...]]:
+    """The other written forms of each irregular verb a question says is still going: "been sleeping" is "sleep", "slept"."""
+    said = {m["v"].lower() for m in _STILL_GOING.finditer(text.replace("\u2019", "'"))}
+    return {_still_going(lemma): (lemma, *_irregular_siblings()[lemma]) for lemma in set(IRREGULAR_PAST.values()) if _still_going(lemma) in said}
+
+
+#: For one search: other names of the people it says, by word ("genevieve": "gen"), and other forms of what they do
+#: ("sleeping": "slept"). `search/name_terms.py` sets it.
 NAMES: ContextVar[dict[str, tuple[str, ...]]] = ContextVar("other_names", default={})
 
 

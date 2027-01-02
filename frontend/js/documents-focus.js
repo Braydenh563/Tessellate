@@ -278,7 +278,7 @@
     try {
       dim = prefs.get(DOC_DIM_KEY, null) === "1";
       typewriter = prefs.get(DOC_TYPEWRITER_KEY, null) === "1";
-      serif = (prefs.get(DOC_SERIF_KEY, null) ?? (prefsCache?.writing_style === "documents" ? "1" : "")) === "1";
+      serif = (prefs.get(DOC_SERIF_KEY, null) ?? (prefsCache?.writing_style === "documents" || document.documentElement.dataset.design === "blend" ? "1" : "")) === "1";
     } catch {
       // Nothing stored, nothing remembered: the defaults below are all off.
     }
@@ -674,6 +674,7 @@
       setDocToolbarCollapsed(!docToolbarCollapsed())
     );
     $("doc-format-show")?.addEventListener("click", () => toggleDocToolbar());
+    $("doc-cite")?.addEventListener("click", () => docCite.atCursor());
     // The capture box gets its gutter here, once, with the strip that toggles it.
     //: The Notes strips are wired when that page is built, not before: a bare `$` here built it (1,092 elements) in a Documents open.
     onSurface("notes", () => {

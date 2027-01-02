@@ -15,6 +15,8 @@
   //: key (`held`, /kept-words), at a pause in the typing, or at once (`now`) when the page goes or the app locks.
   //: Answers null when the server refuses for want of the key: private words, and private notes locked.
   async function holdDraft(key, text) {
+    //: The session is gone and this tab with it: vault-unlock.js seals what lands here (`leaveTyped`).
+    if (api.heldAway) return { held: (api.heldAway[key] = text) !== null };
     const body = JSON.stringify({ held: { [key]: text } });
     //: `keepalive` outlives the page, for a body under the browser's 64 KB.
     const init = { method: "PUT", body, silent: true, readOnly: true, ownsAuthErrors: true, keepalive: new Blob([body]).size < 6e4 };
@@ -66,15 +68,52 @@
   });
   document.addEventListener("server-back", () => sendKeptDocuments());
 
+  //: Out of the bin, undoably: the edit form's refused save and a kept edit both use it.
+  keepNoteEditLocally.restore = async (id) => {
+    const restore = () => api(`/entries/${id}/restore`, { method: "POST" });
+    await restore();
+    pushUndo("Restored a note", () => api(`/entries/${id}`, { method: "DELETE" }), restore);
+  };
+
+  //: The note a kept edit belongs to may be binned since (restored first, or its form cannot open), or gone for
+  //: good (the words become a new note). Answers whether there is a note to open.
+  async function bringBackKept(kept, note, binned) {
+    if (!note) {
+      const words = { content: withTitle(kept.content, kept.title), is_private: Boolean(kept.private) };
+      const saved = await apiJson("/entries", { method: "POST", body: JSON.stringify({ ...words, defer_filing: true }) });
+      forgetNoteEditLocally();
+      pushEntryCreateUndo(saved, "Saved your kept words");
+      await refreshEntries([saved.id]);
+      flashEntry(saved.id);
+      return false;
+    }
+    if (binned) {
+      await keepNoteEditLocally.restore(kept.id);
+      await refreshEntries([kept.id]);
+    }
+    return true;
+  }
+
+  const keptName = (kept, note) => (kept.private ? "a private note" : kept.title || noteNamePlain(note?.content || "", 40) || "a note");
+  const keptLabel = (note, binned) => (!note ? "Save as a new note" : binned ? "Restore and open" : "Open them");
+
   async function offerKeptNoteEdit() {
     let kept = prefs.json(NOTE_EDIT_KEPT, {});
     if (!Number.isInteger(kept.id) || appState.get("note") !== null) return;
     let note = null;
+    let binned = false;
     try {
       note = await apiJson(`/entries/${kept.id}`, { silent: true });
     } catch (error) {
       if (error.isLockout) keptEdit.awaitsUnlock = true;
       if (error.isLockout || error.status !== 404) return;
+      try {
+        note = await apiJson(`/entries/${kept.id}?deleted=true`, { silent: true });
+        binned = true;
+      } catch (gone) {
+        //: Only a plain "not there" says the note is gone for good; any other failure asks again later.
+        if (gone.status !== 404) return;
+      }
     }
     if (kept.sealed) {
       const held = await heldDraft(`note:${kept.id}`);
@@ -89,12 +128,15 @@
     const keptText = withTitle(String(kept.content || "").trim(), kept.title);
     //: The form holds a typed note's block aside, so a kept body is the note's
     //: text after its block.
-    if (!note || keptText === note.content || (note.content.startsWith("---") && note.content.endsWith(`\n${keptText}`))) {
+    const saved = note && (keptText === note.content || (note.content.startsWith("---") && note.content.endsWith(`\n${keptText}`)));
+    if (saved || (!note && !keptText)) {
       forgetNoteEditLocally();
       return;
     }
-    const name = kept.private ? "a private note" : kept.title || noteNamePlain(note.content, 40) || "a note";
-    toastAction(`Your unsaved changes to “${name}” were kept.`, "Open them", async () => {
+    const name = keptName(kept, note);
+    const label = keptLabel(note, binned);
+    toastAction(`Your unsaved changes to “${name}” were kept.`, label, async () => {
+      if (!(await bringBackKept(kept, note, binned))) return;
       await switchTab("notes");
       showNotesSection("browse");
       if (!(await openNoteEditor(kept.id))) return;
@@ -150,7 +192,7 @@
     }
     const all = prefs.json("doc-edit-drafts", {}) || {};
     //: Typed on in another window meanwhile: that newer copy stays.
-    if (all[kept.id]?.at === kept.at) delete all[kept.id];
+    for (const place of Object.keys(all)) if (all[place].id === kept.id && all[place].at === kept.at) delete all[place];
     if (Object.keys(all).length) prefs.setJSON("doc-edit-drafts", all);
     else prefs.remove("doc-edit-drafts");
     offerUndo(`Saved kept changes to “${name}”`, `Your unsaved changes to “${name}” are in your notebook now.`, () => back(was.title, was.content), () => back(kept.title, content));

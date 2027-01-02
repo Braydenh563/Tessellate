@@ -10,6 +10,7 @@ from datetime import date
 import pytest
 
 from tessellate.ai import composer, variants
+from tessellate.core import deps
 from tessellate.core.database import Entry
 from tessellate.search import engine, search_manager
 
@@ -96,3 +97,27 @@ def test_the_composer_answers_across_spellings_in_the_notes_own(question, keeps)
     result = composer.compose(question, NOTEBOOK, today=date(2026, 10, 11))
     assert result["grounding"], result["text"]
     assert keeps in result["text"], result["text"]
+
+
+@pytest.mark.parametrize("asked, going, found", [
+    ("how have I been sleeping", "sleeping", "slept"), ("am I eating enough", "eating", "ate"), ("what have I been writing", "writing", "wrote"),
+    ("I\u2019ve been swimming where", "swimming", "swam"), ("what was I paying", "paying", "paid"),
+])
+def test_a_verb_still_going_finds_the_note_that_says_it_done(asked, going, found):
+    """"How have I been sleeping" matched nothing beside "Slept badly", so the newest notes were read instead."""
+    assert found in variants.verbs_going(asked)[going]
+
+
+@pytest.mark.parametrize("asked", ["the latest on running", "notes about eating", "when is the meeting", "my writing group"])
+def test_the_same_word_as_a_subject_stays_itself(asked):
+    assert variants.verbs_going(asked) == {}
+
+
+def test_how_have_i_been_sleeping_finds_the_notes_that_say_slept(session):
+    """Model or none reads what the search finds: with a model the answer was that no note mentions sleep."""
+    from tessellate.entry import manager
+
+    for text in ("Slept badly, skipped the run", "Oat milk and bread", "Slept well after the long walk", "Call the plumber"):
+        manager.create_entry(session, text, "Life", [])
+    found = search_manager.retrieve_detailed(session, "How have I been sleeping", deps.get_embeddings(), limit=5)
+    assert {e.content.split()[0] for e in found.entries} == {"Slept"} and len(found.entries) == 2

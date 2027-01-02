@@ -16,15 +16,16 @@ any other, and a clipped page is found by search by its words.
 from __future__ import annotations
 
 import io
+from typing import Annotated
 from urllib.parse import urlparse, urlunparse
 
-from fastapi import APIRouter, Depends, HTTPException, Response, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.api import entry_out, routes_entries, routes_files
-from tessellate.api.schemas import EntryCreate, EntryOut, EntryUpdate
-from tessellate.core import deps, webclip, webimage
+from tessellate.entry.schemas import EntryCreate, EntryOut, EntryUpdate
+from tessellate.core import deps, source_lookup, webclip, webimage
 from tessellate.core.config import user_now
 from tessellate.core.deps import get_session
 from tessellate.entry import manager, properties as note_properties
@@ -56,6 +57,20 @@ def _note_text(extracted: dict, url: str) -> str:
 
 class ClipIn(BaseModel):
     url: str = Field(min_length=1, max_length=2000)
+
+
+@router.get("/source")
+def source(url: Annotated[str, Query(min_length=1, max_length=2000)]) -> dict:
+    """Who wrote a page or a DOI's work, when and where, to fill in a citation. Nothing is kept here."""
+    if not deps.get_config().get_preference("web_search_enabled", False):
+        raise HTTPException(
+            status_code=403,
+            detail="Filling in a source needs the web, and the web is turned off. Allow it in Settings, Web search, then look it up again.",
+        )
+    try:
+        return source_lookup.look_up(url)
+    except webclip.ClipRefused as exc:
+        raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
 
 
 @router.post("/clip", response_model=EntryOut, status_code=201)

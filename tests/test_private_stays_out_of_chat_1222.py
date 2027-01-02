@@ -9,22 +9,15 @@ import pytest
 from sqlalchemy import select, update
 
 from tessellate.ai import private_asks
-from tessellate.core import ai_reads, deps, vault
+from tessellate.core import ai_reads, deps
 from tessellate.core.database import Attachment, Document, Entry, MediaUpload
 from tests.test_private_spaces_round2 import _in, _signed_in, _space, _unlock
+
+pytestmark = pytest.mark.usefixtures("open_vault")
 
 SECRET = "Quokkatown station locker 88"
 OTHER = "Sourdough wants a long proof"
 STAYS = "stay out of chat"
-
-
-@pytest.fixture(autouse=True)
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 def _note(client, text, private=False) -> int:

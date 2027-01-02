@@ -5,6 +5,7 @@ imported here rather than copied."""
 
 from __future__ import annotations
 
+import re
 import time
 from contextlib import contextmanager
 
@@ -80,8 +81,17 @@ def _why_of(scope) -> str:  # noqa: ANN001
     return {"you": "Your request needed the model.", "outside": "An outside program asked for it."}.get(_origin_of(scope), "")
 
 
+def _short(model: str) -> str:
+    """A llama.cpp server names its model by the whole path of its file: the status bar says the model, as the page's own
+    `shortModelName` does, not the folder it sits in."""
+    text = str(model or "")
+    if not text.lower().endswith(".gguf"):
+        return text
+    return re.sub(r"[-_.](?:i?q\d\w*|b?f16|f32)$", "", re.split(r"[\\/]", text)[-1][: -len(".gguf")], flags=re.IGNORECASE)
+
+
 def _open_call(model: str, tools: bool) -> tuple["Run", "Run | None", str]:
-    name = _clip(model) or "the model"
+    name = _clip(_short(model)) or "the model"
     parent = active()
     own = None
     if parent is None:
@@ -91,6 +101,18 @@ def _open_call(model: str, tools: bool) -> tuple["Run", "Run | None", str]:
     run = parent or own
     run.say(f"Asked {name}{' with tools' if tools else ''}.")
     return run, own, name
+
+
+def _unanswered(run, own, name: str, t0: float, exc: BaseException) -> None:  # noqa: ANN001
+    run.say(f"{name} did not answer ({_seconds(t0)}).")
+    if own is not None:
+        own.fail(failure_reason(exc))
+
+
+def _answered(run, own, name: str, t0: float) -> None:  # noqa: ANN001
+    run.say(f"{name} answered in {_seconds(t0)}.")
+    if own is not None:
+        own.result = f"answered in {_seconds(t0)}"
 
 
 def model_call(method):  # noqa: ANN001, ANN201
@@ -109,14 +131,10 @@ def model_call(method):  # noqa: ANN001, ANN201
             with _calling(), bound(own or run):
                 reply = method(self, model, *args, **kwargs)
         except BaseException as exc:
-            run.say(f"{name} did not answer ({_seconds(t0)}).")
-            if own is not None:
-                own.fail(failure_reason(exc))
+            _unanswered(run, own, name, t0, exc)
             raise
         else:
-            run.say(f"{name} answered in {_seconds(t0)}.")
-            if own is not None:
-                own.result = f"answered in {_seconds(t0)}"
+            _answered(run, own, name, t0)
         finally:
             if own is not None:
                 own.finish()
@@ -159,14 +177,10 @@ def model_stream(method):  # noqa: ANN001, ANN201
                 own.cancel("closed before it finished")
             raise
         except BaseException as exc:
-            run.say(f"{name} did not answer ({_seconds(t0)}).")
-            if own is not None:
-                own.fail(failure_reason(exc))
+            _unanswered(run, own, name, t0, exc)
             raise
         else:
-            run.say(f"{name} answered in {_seconds(t0)}.")
-            if own is not None:
-                own.result = f"answered in {_seconds(t0)}"
+            _answered(run, own, name, t0)
         finally:
             close = getattr(source, "close", None)
             if close is not None:

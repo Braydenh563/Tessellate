@@ -60,38 +60,23 @@
 
   // --- elsewhere in your notebook ----------------------------------------------
 
-  // The related row: notes linked to the cited ones (`_linked_notes`), or on the
-  // empty path documents, chats and reminders holding the question's words
-  // (`_related_elsewhere`), instead of a dead-end "I couldn't find any notes".
-  // Chips, as every "here is something to open" row, landing on the thing itself.
-  function mutedSpan(cls, text) {
-    const span = document.createElement("span");
-    span.className = `muted ${cls}`;
-    span.textContent = text;
-    return span;
-  }
-
+  // Notes linked to the cited ones (`api/chat_related.py`), or on the empty path the documents, chats and reminders that
+  // hold the question's words (`_related_elsewhere`): the app's one connection row, the thing first and why it is worth
+  // opening whole under it (L-chat-8506). The box is there at once, its rows when connections.js is in.
   function renderRelatedElsewhere(target, items) {
     if (!target || !items || !items.length) return;
-    const row = Object.assign(document.createElement("div"), { className: "answer-related", items });
-    row.appendChild(mutedSpan("answer-grounding-label", "Elsewhere in your notebook:"));
-    const groups = new Map(); //: L-chat-1656: notes sharing a reason sit under it, said once.
-    for (const item of items) groups.set(item.reason || "", [...(groups.get(item.reason || "") || []), item]);
-    for (const [reason, group] of groups) {
-      const block = Object.assign(document.createElement("div"), { className: "answer-related-group" });
-      block.setAttribute("role", "group");
-      if (reason) block.appendChild(mutedSpan("answer-related-why", reason));
-      const chips = Object.assign(document.createElement("div"), { className: "answer-related-chips" });
-      for (const item of group) {
-        const button = Object.assign(document.createElement("button"), { type: "button", className: "chip chip-interactive answer-related-chip" });
-        setNoteLabel(button, thingKind(item.kind) ? thingIcon(item.kind) : "ph:link", item.label || item.kind, 120);
-        button.title = `Open this ${item.kind}${item.reason ? `: ${item.reason}` : ""}`;
-        button.addEventListener("click", () => openThing(item.kind, item.id));
-        chips.appendChild(button);
+    const box = Object.assign(document.createElement("div"), { className: "answer-related", items });
+    const head = Object.assign(document.createElement("span"), { className: "muted answer-grounding-label", textContent: "Elsewhere in your notebook" });
+    const rows = Object.assign(document.createElement("div"), { className: "connection-rows" });
+    rows.setAttribute("role", "group");
+    rows.setAttribute("aria-label", head.textContent);
+    box.append(head, rows);
+    target.appendChild(box);
+    return ensureModule("connections").then(() => {
+      for (const { kind, id, label, reason } of items) {
+        rows.appendChild(connectionRowEl(thingIcon(thingKind(kind) ? kind : "note"), label || kind, `Open this ${kind}`, { why: reason }, () => openThing(kind, id)));
       }
-      row.appendChild(block).appendChild(chips);
-    }
-    target.appendChild(row);
+    }).catch(() => box.remove());
   }
 
   // --- the notebook in cards ---------------------------------------------------
@@ -772,8 +757,12 @@
       const line = Object.assign(document.createElement("p"), { className: "notice notice-warn history-trimmed-notice" });
       line.setAttribute("role", "note");
       const many = dropped !== 1;
-      const lost = dropped > 0 ? `The oldest ${many ? `${dropped} exchanges` : "exchange"} no longer fit the model's window, so this answer was written without ${many ? "them" : "it"}. Compress in the header keeps the gist.` : "";
-      setLabel(line, `ph:warning ${lost}${clipped > 0 ? `${lost ? " " : ""}Your message was too long for the model's window, so its middle was left out.` : ""}`);
+      const lost = dropped > 0
+        ? `The oldest ${many ? `${dropped} exchanges` : "exchange"} no longer fit in what the model can read at once, ` +
+          `so this answer was written without ${many ? "them" : "it"}. Compress in the header keeps the gist.`
+        : "";
+      const cut = clipped > 0 ? "Your message was too long for the model to read at once, so its middle was left out." : "";
+      setLabel(line, `ph:warning ${[lost, cut].filter(Boolean).join(" ")}`);
       container.insertBefore(line, container.querySelector(":scope > .msg-meta"));
     }
     //: Nested, not a global: the shared scope is capped (test_global_scope_ratchet).
@@ -967,13 +956,19 @@
   //: The same chip on Chat, the popup agent and the Guide; Ask's
   //: `#answered-by` is the same chip in its own head (`.answer-model`, the
   //: shrinking one: a long model id ends in an ellipsis).
-  function replyBylineFacts({ composed, model, engine, help }) {
+  //: **What it drew on is said in the same place** (L-general-3110): the server's own words for it (`source.label`,
+  //: `api/onebox.py`) after "Composer", or as a second chip beside a model's name (`replyByline`).
+  function replyBylineFacts({ composed, model, engine, help, source }) {
+    if (source?.label && (composed || (engine && !model))) {
+      const kind = source.used === "app" ? "help" : composed && source.used !== "neither" ? "notes" : "engine";
+      return [`Composer, ${source.label[0].toLowerCase()}${source.label.slice(1)}`, `${source.label}. No model answered: the app wrote this itself`, kind];
+    }
     if (composed) {
       return help
         ? ["From the help", "No model answered: this is the app's own help for what you asked", "help"]
         : ["Composer, from your notes", "The composer answered from your notes with no model: every sentence comes from a note", "notes"];
     }
-    if (model) return [`Atlas, ${model}`, `Atlas answered with ${model}`];
+    if (model) return [`Atlas, ${shortModelName(model)}`, `Atlas answered with ${model}`];
     if (engine) return ["Composer", "The app answered this itself, with no model", "engine"];
     return null;
   }
@@ -1007,9 +1002,13 @@
       timer = setTimeout(() => {
         if (badge.getAttribute("aria-expanded") === "true") return;
         openedAt = Date.now();
+        const typing = document.activeElement;
         badge.click();
+        if (typing?.matches?.("input, textarea, [contenteditable]")) typing.focus({ preventScroll: true }); //: looked at, not asked for: the words being typed keep the keyboard
       }, 350);
     };
+    //: An answer that arrives scrolls its badge under a mouse at rest, which is no look at it: only a mouse that moves asks.
+    const moved = (event) => (event.movementX || event.movementY) && !openedAt && open();
     const leave = () => {
       clearTimeout(timer);
       timer = setTimeout(() => {
@@ -1024,7 +1023,7 @@
       }
       if (event.isTrusted) openedAt = 0;
     }, true);
-    badge.addEventListener("mouseenter", open);
+    badge.addEventListener("mousemove", moved);
     badge.addEventListener("mouseleave", leave);
     panel.addEventListener("mouseenter", () => clearTimeout(timer));
     panel.addEventListener("mouseleave", leave);
@@ -1033,7 +1032,7 @@
   function replyByline(head, facts) {
     const said = head && replyBylineFacts(facts);
     if (!said) return;
-    head.querySelector(":scope > .reply-by")?.remove();
+    for (const old of head.querySelectorAll(":scope > .reply-by, :scope > .reply-from")) old.remove();
     const kind = said[2];
     const chip = document.createElement(kind ? "button" : "span");
     chip.className = "chip item-label answer-model reply-by";
@@ -1043,6 +1042,11 @@
     const name = head.querySelector(":scope > .msg-role-name"); //: not "Atlas  Atlas, qwen" (chatpass)
     if (name) name.hidden = said[0].startsWith(`${name.textContent},`);
     if (kind) replyByBadge(chip, kind, said[0]);
+    else if (facts.source?.label) chip.after(replyFrom(facts.source));
+  }
+
+  function replyFrom(source) {
+    return Object.assign(document.createElement("span"), { className: "chip item-label reply-from", textContent: source.label });
   }
 
   //: **The badge that explains itself, built once** (the owner, 2026-12-13:
@@ -1111,7 +1115,8 @@
   //: shut, whose summary is its gist: the first sentence cut to a line, and how
   //: long the whole is. Open, it reads in an inset panel capped and scrolling,
   //: as the web reader does. The words are all still there, for copy and for
-  //: find; nothing is rewritten. **Text the composer wrote, never a model's
+  //: find; nothing is rewritten. Never the reply's first block, which is what
+  //: was asked for. **Text the composer wrote, never a model's
   //: answer** (CHAT_PLAN B1, the owner: "the whole response from my ai model
   //: just got placed in a dropdown collapsed box": one 145-word paragraph).
   const REPLY_FOLD_CHARS = 600;
@@ -1123,7 +1128,8 @@
 
   function replyFoldLong(answer) {
     for (const block of [...answer.children]) {
-      if (!block.matches("p, pre, blockquote")) continue;
+      //: The opening block is the answer: folding it left only its ending open.
+      if (block === answer.firstElementChild || !block.matches("p, pre, blockquote")) continue;
       const text = block.textContent.trim();
       if (text.length < REPLY_FOLD_CHARS) continue;
       const words = wordCount(text);
@@ -1236,7 +1242,7 @@
     const [head, ...rest] = content.trim().split("\n");
     const title = content ? noteLabel({ content: head }, 60) : name || "A note";
     //: The server's count is over the whole note; a clipped list row holds its first 300 characters.
-    const words = entry?.word_count ?? (content ? wordCount(plainText(content)) : 0);
+    const words = entry?.word_count ?? wordCount(content, true);
     //: A one-line note cut short in the title is read in full under it.
     const opening = (rest.length ? plainText(rest.join("\n")) : title.endsWith("…") ? plainText(content) : "").trim();
     return replyCard({
@@ -1296,6 +1302,6 @@
       })
     );
   };
-  Object.assign(Kit, { replyByBadge, replyCard, REPLY_CALC_KEYS, REPLY_CALC_NAMES, REPLY_CALC_PAIRS, calcFigure, replyCalc, replyCalcResult, replyCalcShow, replyCalcWork, replyPanelShell, replyMeter, replyFillMeters });
+  Object.assign(Kit, { replyByBadge, replyBylineFacts, replyFrom, replyCard, REPLY_CALC_KEYS, REPLY_CALC_NAMES, REPLY_CALC_PAIRS, calcFigure, replyCalc, replyCalcResult, replyCalcShow, replyCalcWork, replyPanelShell, replyMeter, replyFillMeters });
   Object.assign(window, { openCalculator, renderRelatedElsewhere, replyDrawAll, replyFinish, replyRecordCards });
 })();

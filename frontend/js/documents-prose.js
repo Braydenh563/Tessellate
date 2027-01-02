@@ -714,7 +714,7 @@
       ]);
       toast(picked ? "Selection copied with its formatting." : "Document copied with its formatting.", "info");
     } catch {
-      toast("The browser would not let the app write to the clipboard.", "info");
+      toast("The browser would not let the app copy. Select the text and copy it yourself.", "info");
     }
   }
 
@@ -1352,7 +1352,7 @@
         if (mode === "new") {
           const entry = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: block, defer_filing: true }) });
           await refreshEntries([entry.id]);
-          const action = pushEntryCreateUndo(entry, "Made a note from a selection");
+          const action = await pushEntryCreateUndo(entry, "Made a note from a selection"); // the undo kit may still be loading
           toastAction("Made a note from the selection.", "Undo", async () => {
             settleUndoFromToast(action);
             await action.undo();
@@ -1362,16 +1362,8 @@
         if (typeof pickLibraryItemDialog !== "function") return;
         const chosen = await pickLibraryItemDialog("Add to which note?", { sources: ["note"] });
         if (!chosen) return;
-        const whole = await fullEntry(chosen.id);
-        const before = { content: whole.content };
-        const after = { content: `${whole.content.replace(/\s+$/, "")}\n\n${block}` };
-        await apiJson(`/entries/${chosen.id}`, { method: "PUT", body: JSON.stringify(after) });
-        const put = (body) => async () => {
-          await api(`/entries/${chosen.id}`, { method: "PUT", body: JSON.stringify(body) });
-          await refreshEntries([chosen.id]);
-        };
-        const action = pushUndo("Added a selection to a note", put(before), put(after));
-        await refreshEntries([chosen.id]);
+        await appendToNote(chosen.id, block, "Added a selection to a note");
+        const action = appendToNote.step;
         toastAction(`Added to \u201c${chosen.label}\u201d.`, "Undo", async () => {
           settleUndoFromToast(action);
           await action.undo();

@@ -14,15 +14,21 @@ void main(){ vec3 c = vec3(0.0);
   for (int i = 0; i < 3; i++) { float s = float(i) * 1.7 + turn; float x = uv.x * 1.5 * wide + s;
     float fold = texture(noise, vec2(x * 0.1 + time * 0.0021, s * 0.37 + time * 0.0012)).r;
     float foot = 0.4 + (fold - 0.5) * 0.8 + float(i) * 0.06; float up = foot - uv.y;
-    float ray = smoothstep(0.32, 0.72, texture(noise, vec2(x * 0.8 + fold * 1.4 + time * 0.004, s + time * 0.003)).g);
+    //: Most of it is dark, and costs nothing more.
     float there = smoothstep(0.4, 0.68, texture(noise, vec2(x * 0.06 - time * 0.0019, s * 0.7 + 0.3)).r);
+    if (there < 0.01 || up < -0.01 || uv.y > 0.72) continue;
+    //: Rays lean, and have no hard side: a broad light with a soft edge and fine streaks in it, spaced evenly whatever the fold.
+    float along = x * 0.8 + up * sin(s * 2.7 + time * 0.006) * 0.3 + time * 0.004, broad = 0.0;
+    for (int j = -1; j < 2; j++) broad += texture(noise, vec2(along + float(j) * 0.045, s + time * 0.003)).g / 3.0;
+    float fine = texture(noise, vec2(along * 2.3, s + 0.4 + time * 0.005)).g;
+    float ray = smoothstep(0.3, 0.72, broad) * (0.5 + 0.6 * smoothstep(0.25, 0.75, fine));
     float b = smoothstep(-0.01, 0.075, up) * exp(-max(up, 0.0) * mix(8.5, 3.4, ray)) * (0.3 + ray) * there;
     c += b * mix(vec3(0.16, 0.72, 0.42), vec3(0.46, 0.2, 0.44), smoothstep(0.08, 0.42, up)); }
   c *= power * smoothstep(0.72, 0.5, uv.y); o = vec4(c, 0.0); }`;
 
   // --- what is painted ----------------------------------------------------------
   //: The river of stars: dust along a slant, dark lanes through it.
-  function milky(ctx, roll, w, h) {
+  function* milky(ctx, roll, w, h) {
     ctx.translate(w / 2, h / 2);
     ctx.rotate(-0.62);
     const line = P.wave(roll, 0.006, 4);
@@ -31,11 +37,13 @@ void main(){ vec3 c = vec3(0.0);
       const k = Math.exp(-((x / (w * 0.42)) ** 2));
       P.glow(ctx, x, line(x) * 30 + roll.near(46) * roll(), roll.of(24, 96), roll.pick([[150, 164, 210], [196, 178, 186], [122, 142, 196]]), 0.055 * k);
     }
+    yield;
     for (let i = 0; i < 5200; i += 1) {
       const x = roll.near(w * 0.8);
       const y = line(x) * 30 + roll.near(130) * roll() ** 1.7;
       P.disc(ctx, x, y, roll.of(0.3, roll() < 0.05 ? 1.5 : 0.9), css(roll.pick([[255, 255, 255], [206, 220, 255], [255, 232, 206]]), roll.of(0.15, 0.75)));
     }
+    yield;
     ctx.globalCompositeOperation = "destination-out";
     for (let i = 0; i < 420; i += 1) { const x = roll.near(w * 0.55); P.glow(ctx, x, line(x + 300) * 34 + 8 + roll.near(12), roll.of(8, 24), [0, 0, 0], 0.13); }
   }
@@ -45,8 +53,9 @@ void main(){ vec3 c = vec3(0.0);
     P.feather(ctx, w, h);
   }
   //: The valley: fields, a river, a village about a church (`houses`) or a lake, woods.
-  const valley = (houses, lake) => (ctx, roll, w, h) => {
+  const valley = (houses, lake) => function* (ctx, roll, w, h) {
     P.land(ctx, w, h, (x) => 40 + P.inner(x, w) * Math.sin(x * 0.0016 + (lake ? 2 : 0)) * 14, { colour: [86, 104, 92], foot: [58, 74, 66], roll, strokes: 1.6 });
+    yield;
     for (let i = 0; i < 46; i += 1) {
       const [x, y] = [roll() * w, roll.of(62, h - 10)];
       const colour = roll.pick([[96, 112, 84], [112, 116, 84], [78, 98, 86]]);
@@ -61,6 +70,7 @@ void main(){ vec3 c = vec3(0.0);
     ctx.stroke();
     if (lake) P.disc(ctx, lake, 134, 330, css([146, 172, 200]), 21);
     P.wood(ctx, w, (x) => 60 + P.inner(x, w) * Math.sin(x * 0.0016) * 14 + 12, { colour: [60, 78, 74], roll, tall: 22, gap: 11 });
+    yield;
     if (lake) for (let i = 0; i < 90; i += 1) { const x = lake + roll.near(520); P.pine(ctx, x, 160 + roll.of(0, 26), roll.of(14, 26), { roll, colour: [54, 74, 68] }); }
     for (const { x, y, s } of houses) {
       P.shape(ctx, css([74, 76, 88]), () => { ctx.rect(x - s, y - s * 0.9, s * 2, s * 0.95); });
@@ -71,22 +81,26 @@ void main(){ vec3 c = vec3(0.0);
     P.feather(ctx, w, h);
   };
   //: The nearer ridge, wooded as `trees` says.
-  const ridge = (trees) => (ctx, roll, w, h) => {
+  const ridge = (trees) => function* (ctx, roll, w, h) {
     const line = P.wave(roll, 0.0017, 4);
     const top = (x) => h - 62 - P.inner(x, w) * (30 + 60 * line(x));
     const many = { pines: 1, mixed: 0.55, bare: 0.13 }[trees];
+    let planted = 0;
     for (let x = 100; x < w - 100; x += roll.of(9, 24)) if (roll() < many) {
       if (trees === "mixed" && roll() < 0.6) P.broadleaf(ctx, x, top(x) + 8, roll.of(60, 120), { roll, colour: [58, 76, 62], many: 0.7 });
       else P.pine(ctx, x, top(x) + 10, roll.of(58, 156), { roll, colour: [46, 66, 64] });
+      if (++planted % 5 === 0) yield;
     }
     P.land(ctx, w, h, top, { colour: [54, 70, 60], roll, strokes: 1.2 });
     if (trees === "bare") for (let i = 0; i < 9; i += 1) { const x = roll.of(180, w - 180); P.stone(ctx, x, top(x) + 12, roll.of(40, 110), roll.of(24, 60), { roll, colour: [96, 100, 106], moss: 0.3 }); }
     P.feather(ctx, w, h);
   };
-  const hill = (rise, grass, flowers, thick) => (ctx, roll, w, h) => {
+  const hill = (rise, grass, flowers, thick) => function* (ctx, roll, w, h) {
     const top = (x) => HILL - 760 + rise(x);
     P.land(ctx, w, h, top, { colour: tone(grass, 1.07), foot: [58, 60, 48], roll, strokes: 2.4 });
+    yield;
     P.blades(ctx, w, (x) => top(x) + 3, { colour: grass, roll, tall: 17, many: 1.8 });
+    yield;
     P.blades(ctx, w, (x) => top(x) + roll.of(26, 120), { colour: tone(grass, 0.92), roll, tall: 25, many: 2.4, heads: thick, head: P.bloom(flowers, 3) });
     P.feather(ctx, w, h);
   };

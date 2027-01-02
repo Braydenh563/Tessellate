@@ -451,7 +451,12 @@ async function initWhiteboard() {
   const undoBtn = document.getElementById("wb-undo");
 
   function updateWbCursor() {
-    boardEl()?.setAttribute("data-current-tool", window.currentTool);
+    const tool = String(window.currentTool);
+    //: Two classes beside the attribute: a rule that asks the attribute about every object styles them all at every
+    //: pick, so those rules ask a class that changes only as a drawing or link tool starts or ends (L-whiteboard-180).
+    boardEl()?.classList.toggle("wb-tool-makes", tool !== "select" && tool !== "pan");
+    boardEl()?.classList.toggle("wb-tool-links", tool.startsWith("link-"));
+    boardEl()?.setAttribute("data-current-tool", tool);
     boardEl()?.style.setProperty("cursor", wbCursorForTool(window.currentTool, window.currentStrokeColor, wbPen.width));
   }
 
@@ -465,6 +470,7 @@ async function initWhiteboard() {
     window.currentTool = tool; wbInkWarm(tool); //: the ink bundle, for the tools that draw with it
     //: A link tool's anchor dots belong to that tool (INBOX 573).
     if (!String(tool).startsWith("link-") && !wbLinkDragActive) wbClearAnchorHints();
+    wbLinkForget(); //: a first end tapped for one tool is not waiting under the next
     // The zoom behaviour stays attached for every tool. It used to be
     // detached for all but Pan so a drag could not fight drawing, but
     // `wbZoomFilter` (top of file) now makes that decision per event, and
@@ -559,10 +565,13 @@ async function initWhiteboard() {
     wbPlaceNote(entryId, at);
   });
 
-
-  
-  await fetchWhiteboardState();
-  wbScheduleRender();
+  //: The first look at the canvas, unless a board made or opened meanwhile is being read already.
+  const firstLook = async () => {
+    if (fetchWhiteboardState.begun) return;
+    await fetchWhiteboardState();
+    wbScheduleRender();
+  };
+  await firstLook();
 }
 
 //: Create a board: or a map, which is the same thing with a `type` on it
@@ -662,7 +671,7 @@ function renderWhiteboardNow() {
 //: once per pan frame, in the frame's own rAF.
 const WB_CULL_MARGIN = 0.5;
 
-function wbScheduleCull() {
+function wbScheduleCull(zooming = false) {
   if (wbCullFrame) return;
   wbCullFrame = requestAnimationFrame(() => {
     wbCullFrame = 0;
@@ -675,7 +684,7 @@ function wbScheduleCull() {
     //: measured once per gesture, and the canvas cannot change size while a
     //: pointer is down on it.
     const rect = wbCanvasOriginRect();
-    if (rect) wbCullNow(undefined, { width: rect.width, height: rect.height });
+    if (rect) wbCullNow(undefined, { width: rect.width, height: rect.height }, zooming === true);
   });
 }
 
@@ -689,7 +698,7 @@ function wbZoomSettle() {
 wbZoomSettle.ms = 250;
 
 //: `unlessDrawn`: nothing to do when the window, at this transform, is inside
-//: the ground the last cull drew (`wbCullNow.drawn`, board units).
+//: the ground the last cull drew (`wbCullNow.drawn`, board units) and all of that ground is on (`owed`).
 function wbCullNow(transform, size, unlessDrawn = false) {
   if (wbCullHeld) return;
   const container = wbInstances.container();
@@ -705,14 +714,15 @@ function wbCullNow(transform, size, unlessDrawn = false) {
   const t = transform || d3.zoomTransform(container);
   const k = t.k || 1;
   const drawn = wbCullNow.drawn;
-  if (unlessDrawn && drawn && -t.x / k >= drawn.x0 && (w - t.x) / k <= drawn.x1 && -t.y / k >= drawn.y0 && (h - t.y) / k <= drawn.y1) return;
-  const mx = w * WB_CULL_MARGIN;
-  const my = h * WB_CULL_MARGIN;
-  const x0 = (-mx - t.x) / k;
-  const x1 = (w + mx - t.x) / k;
-  const y0 = (-my - t.y) / k;
-  const y1 = (h + my - t.y) / k;
-  wbCullNow.drawn = { x0, x1, y0, y1 };
+  const view = { x0: -t.x / k, x1: (w - t.x) / k, y0: -t.y / k, y1: (h - t.y) / k };
+  const mx = (w * WB_CULL_MARGIN) / k;
+  const my = (h * WB_CULL_MARGIN) / k;
+  //: Half the margin left is when a zoom starts on the next ground: begun only once the window had reached the edge, one
+  //: step had a whole ring of topics to draw at once.
+  const near = { x0: view.x0 - mx / 2, x1: view.x1 + mx / 2, y0: view.y0 - my / 2, y1: view.y1 + my / 2 };
+  if (unlessDrawn && !wbCullNow.more && drawn && !wbCullNow.owed && wbCullNow.covers(drawn, near)) return;
+  wbCullNow.drawn = { x0: view.x0 - mx, x1: view.x1 + mx, y0: view.y0 - my, y1: view.y1 + my };
+  const coming = [];
   //: A box from what the datum says rather than from the element: reading
   //: a box would flush layout on every pan frame. Padded by half its larger
   //: side, so a rotated item's corners and a card taller than its stored
@@ -754,16 +764,48 @@ function wbCullNow(transform, size, unlessDrawn = false) {
     const bh = d.height || WB_CARD_DEFAULT_SIZE.h;
     const cull = !keep && outside(d.x, d.y, bw, bh);
     if (el.classList.contains("wb-culled") === cull) continue;
+    if (cull) el.classList.add("wb-culled");
+    else coming.push({ el, d, rank: keep ? 0 : 1 + [view, near].filter((ground) => wbCullNow.outside(ground, d.x, d.y, bw, bh)).length });
+  }
+  wbCullNow.bring(coming, unlessDrawn);
+  //: On a zoom step the lines come on after their topics, once the window has all of its own, and only the window's lines.
+  wbCullNow.lines(outside, unlessDrawn && ((...box) => wbCullNow.more || wbCullNow.outside(view, ...box)));
+  if (wbCullNow.more) wbScheduleCull(unlessDrawn);
+}
+
+//: **What comes on is drawn a few items a frame** (L-whiteboard-180). A zoom out brought every item of its new ground on
+//: in one frame: up to 94ms of styling and painting at 4x CPU on a 250-topic map. What is held (rank 0) and, on a pan,
+//: what the window shows (1) are drawn at once; the margin (2, and 3 further out) is only there for the next step. A zoom step draws the
+//: window's own in halves, so a big one is whole in three or four frames. `more` says some wait for the next frame.
+//:
+//: **A zoom's margin asks for no frame of its own** (mapperf 500, CI 172 to 190ms a step). Any change to the board costs a
+//: frame about 12ms of painting and layering whatever it brings, so a margin of 100 topics at 12 a frame was eight frames
+//: of 18ms on end in the middle of the gesture. It rides on the zoom's own steps, a step's worth each, and the rest comes
+//: when the zoom settles.
+wbCullNow.step = 12;
+wbCullNow.more = false;
+wbCullNow.owed = false;
+wbCullNow.bring = (coming, zooming) => {
+  coming.sort((a, b) => a.rank - b.rank);
+  const held = coming.filter((c) => c.rank === 0).length;
+  const seen = coming.filter((c) => c.rank === 1).length;
+  const now = held + Math.max(wbCullNow.step, zooming ? Math.ceil(seen / 2) : seen);
+  for (const { el, d } of coming.slice(0, now)) {
     //: A topic a drop left where it was, off screen (`wbMapDragLayer.close`), is placed as it comes on.
-    if (!cull && el._wbPlaceLater) {
+    if (el._wbPlaceLater) {
       el._wbPlaceLater = false;
       el.style.transform = wbItemTransform(d);
     }
-    el.classList.toggle("wb-culled", cull);
+    el.classList.remove("wb-culled");
   }
-  //: A map's tree lines, by the box of their two ends: a line with one end on
-  //: screen is on screen. `display: none` is right for these: nothing ever
-  //: measures a line's element, only its ends.
+  wbCullNow.owed = coming.length > now;
+  wbCullNow.more = wbCullNow.owed && (!zooming || now < held + seen);
+};
+
+//: A map's tree lines, by the box of their two ends: a line with one end on
+//: screen is on screen. `display: none` is right for these: nothing ever
+//: measures a line's element, only its ends.
+wbCullNow.lines = (outside, waits) => {
   const edges = wbInstances.query("#wb-zoom-group .wb-map-edges");
   const cache = edges?._wbMapEdges;
   if (cache instanceof Map && cache.size) {
@@ -779,12 +821,16 @@ function wbCullNow(transform, size, unlessDrawn = false) {
       const bottom = Math.max(a.y + (a.height || 0), b.y + (b.height || 0));
       const cull = outside(left, top, right - left, bottom - top);
       if (held.wrap.classList.contains("wb-culled") === cull) continue;
+      //: The zoom's settle draws what waits here.
+      if (!cull && waits && waits(left, top, right - left, bottom - top)) { wbCullNow.owed = true; continue; }
       //: A line a drop left undrawn off screen is drawn as it comes on (`wbUpdateMapEdges`, `onScreen`).
       if (!cull && held.path._wbMoved) wbUpdateMapEdges.drawHeld([held.path]);
       held.wrap.classList.toggle("wb-culled", cull);
     }
   }
-}
+};
+
+wbCullNow.covers = (drawn, view) => view.x0 >= drawn.x0 && view.x1 <= drawn.x1 && view.y0 >= drawn.y0 && view.y1 <= drawn.y1;
 
 //: Whether a box lies outside the ground a cull drew (`wbCullNow.drawn`, board
 //: units), padded by half its larger side, so a rotated item's corners and a

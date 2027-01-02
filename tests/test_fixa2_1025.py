@@ -20,7 +20,9 @@ def test_capture_box_scrolls_inside_so_save_stays_in_view():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     capture = html[html.index('id="capture"') :]
     assert 'class="note-composer"' in capture[: capture.index("</section>")]
-    assert "#capture .capture-commit-row {\n  position: sticky;" in LAZY_CSS
+    #: In the first sheet since 2026-12-26: with the lazy one the row moved after the page was up.
+    first = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+    assert "#capture .capture-commit-row {\n  position: sticky;" in first
 
 
 DOCS_JS = documents_text()

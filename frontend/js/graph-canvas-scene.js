@@ -247,10 +247,17 @@
   }
 
   //: One band of the warm; true once both layers are whole and the scene is in place.
+  //: The rest layer's names are seated in a step of their own: with the first band they were a 100 ms task.
   function gcWarmStep(s, w) {
+    if (w.mode === "rest" && !w.b.i && !w.named) {
+      w.named = true;
+      w.b.canvas = gcSeatOnly(s, () => gcPaintLayer(s, "rest", w.b.canvas ? { canvas: w.b.canvas } : null)).canvas;
+      return false;
+    }
     if (!gcLayerBand(s, w.b, w.mode)) return false;
     if (w.mode === "rest") {
       w.rest = { canvas: w.b.canvas, pad: w.b.pad };
+      if (s.lightHold) gcLightLift(s, w);
       w.mode = "dim";
       w.b = { i: 0, n: w.b.n, canvas: null, pad: null };
       return false;
@@ -288,10 +295,15 @@
     const next = () => {
       const began = performance.now();
       if (!gcWarmCurrent(s, w) || gcWarmStep(s, w)) return;
-      gcWarmFiner(s, w.b, performance.now() - began);
-      setTimeout(next, 32);
+      if (w.b.i) gcWarmFiner(s, w.b, performance.now() - began);
+      setTimeout(next, s.lightHold ? 4 : 32);
     };
-    setTimeout(next, 200);
+    setTimeout(next, s.lightHold ? 0 : 200);
+  }
+
+  //: The warm's rest layer is the scene from here on; its dimmed copy joins it when the bands reach it.
+  function gcWarmScene(s, w) {
+    w.scene = s.scene = { t: w.t, w: w.w, h: w.h, dpr: w.dpr, tokens: w.tokens, rest: w.rest, dim: null, spare: null };
   }
 
   //: `upTo` "rest": a frame that needs the map, not its dimmed copy, finishes the rest layer alone and
@@ -303,7 +315,7 @@
     if (upTo === "rest" && w.mode === "rest") {
       while (!gcLayerBand(s, w.b, "rest"));
       w.rest = { canvas: w.b.canvas, pad: w.b.pad };
-      w.scene = s.scene = { t: w.t, w: w.w, h: w.h, dpr: w.dpr, tokens: w.tokens, rest: w.rest, dim: null, spare: null };
+      gcWarmScene(s, w);
       w.mode = "dim";
       w.b = { i: 0, canvas: null, pad: null };
       return true;
@@ -520,7 +532,7 @@
     let scene = s.scene;
     const settle = (ms) => {
       clearTimeout(s.sceneSettle);
-      s.sceneSettle = setTimeout(() => gcRequestDraw(s, true), ms);
+      s.sceneSettle = setTimeout(() => gcRequestDraw.own(s), ms);
     };
     if (scene && (scene.w !== s.dims.w || scene.h !== s.dims.h || scene.dpr !== s.dpr || scene.tokens !== GC.s.gcTokens)) scene = null;
     if (scene && (t.k !== scene.t.k || t.x !== scene.t.x || t.y !== scene.t.y)) {
@@ -602,17 +614,15 @@
     if (!kept) gcComposeBase(s, scene, t, layered ? 0 : shown);
     if (layered) gcDimLayer(s, scene, t, shown, [scene, scene.dim, s.layerPaints, t.k, t.x, t.y, W, H]);
     //: The hover's labels fade on their own, apart from the scene's.
-    const labels = [s.labelLit, s.labelGhosts];
+    const labels = s.labelLit;
     s.labelLit = s.overLabelLit;
-    s.labelGhosts = s.overLabelGhosts;
     s.paintMode = "over";
     s.paintFade = layered ? 1 : step;
     try {
       if (!layered || !gcHoverLayerPaint(s, t, scene, shown)) GC.gcDraw(s);
     } finally {
       s.overLabelLit = s.labelLit;
-      s.overLabelGhosts = s.labelGhosts;
-      [s.labelLit, s.labelGhosts] = labels;
+      s.labelLit = labels;
       s.paintMode = null;
     }
     GC.gcDrawLassoOver(s, t);
@@ -620,14 +630,8 @@
     s.shownCamera = { k: t.k, x: t.x, y: t.y };
     //: A composed frame that is still moving asks for itself like any other:
     //: it counts toward the same bound (INBOX 1643).
-    if (moving && (s.selfFrames = (s.selfFrames || 0) + 1) <= gcRequestDraw.selfCap) {
-      s.drawAsking = true;
-      try {
-        gcRequestDraw(s, true);
-      } finally {
-        s.drawAsking = false;
-      }
-    } else if (!moving) {
+    if (moving) gcRequestDraw.own(s);
+    else {
       //: Not while the hover's own frame asked for its next (L-graph-54): the drift's spark counted
       //: itself in `gcFrameEnd`, and this zero wiped that count every frame, so the cap never came and a
       //: note under a resting pointer drew 39 to 59 frames a second for as long as it rested there.
@@ -650,8 +654,11 @@
 
   let gcLightLens = new Float32Array(0);
 
-  function gcLightFrame(s) {
-    if (!s.layoutRunning || s.size !== "full" || s.tree || s.dragNode || s.hoveredId != null || s.paintMode) return false;
+  //: Painting into a file (`gcExportPng`): whole, with its names, whatever the screen is waiting for.
+  const gcElsewhere = (s) => Boolean(s.ctx && s.canvas) && s.ctx.canvas !== s.canvas;
+
+  function gcLightFrame(s, held = false) {
+    if (!(held || s.layoutRunning) || s.size !== "full" || s.tree || s.dragNode || s.hoveredId != null || s.paintMode || gcElsewhere(s)) return false;
     //: The fit's balance needs the names a whole frame places, and the map is
     //: hidden until it has it (`gcRevealAfterBalance`). Once shown, a later
     //: balance (a second pass, a refit as the cloud grows) waits for the frame
@@ -662,7 +669,60 @@
     return !(graphTrace || graphHighlightIds || (box && box.value.trim()));
   }
 
+  //: **The plain picture stays up until the finished one is ready** (L-graph-2601). When 2,000 notes came to
+  //: rest, four whole frames followed each other: one without names, one moved by the fit the names asked for,
+  //: one at the dots' new size, one with the names in place, 200 to 350 ms each at 4x CPU, most of it raster,
+  //: and then the same map again in bands for the scene. Now the names are seated and the fit made behind the
+  //: plain picture (`seatOnly`, a frame that paints nothing), the scene is painted once in its bands, and
+  //: one `drawImage` shows it. `lightHold` counts the seatings waited for, so a map that keeps
+  //: changing gets its whole frame. Whatever `gcLightFrame` refuses (a hover, a search, a drag) ends the wait.
+  const GC_LIGHT_SEATINGS = 4;
+
+  function gcLightHold(s) {
+    if (!s.lightHold || s.paintMode || s.seatOnly || gcElsewhere(s)) return false;
+    if (!gcLightFrame(s, true)) return gcLightRelease(s);
+    if (!s.sceneStale) return (s.sceneWarm?.mode === "rest" && gcWarmCurrent(s, s.sceneWarm)) || gcLightRelease(s);
+    if (!s.seatJob && --s.lightHold <= 0) return gcLightRelease(s);
+    const t = s.transform || d3.zoomIdentity;
+    const at = [t.k, t.x, t.y, s.dims.w, s.dims.h, s.dpr, s.nodes, s.edges, s.timeCutoff, GC.s.gcTokens];
+    const left = s.lightHold;
+    if (!s.lightAt || at.some((v, i) => v !== s.lightAt[i])) gcDrawLight(s);
+    [s.lightHold, s.lightAt] = [left, at];
+    s.lightDrawn = true;
+    gcSeatOnly(s, () => GC.gcDraw(s));
+    if (s.seatJob) return true;
+    //: The names are in place for this camera: the scene, in bands, and `gcLightLift` when it is whole.
+    s.sceneStale = false;
+    s.scene = s.sceneWarm = null;
+    s.sparksDrawn = s.edges.length; //: No frame has counted them: the first band dresses its links as the rest will.
+    gcSceneWarm(s);
+    return Boolean(s.sceneWarm) || gcLightRelease(s);
+  }
+
+  function gcLightRelease(s) {
+    if (!s.sceneWarm) s.sceneStale = true;
+    s.lightHold = 0;
+    return false;
+  }
+
+  function gcLightLift(s, w) {
+    s.lightHold = 0;
+    gcWarmScene(s, w);
+    gcRequestDraw(s, true);
+  }
+
+  //: A frame's reading without its painting: where the names sit, and the fit that waits for them.
+  function gcSeatOnly(s, draw) {
+    s.seatOnly = true;
+    try {
+      return draw();
+    } finally {
+      s.seatOnly = false;
+    }
+  }
+
   function gcDrawLight(s) {
+    [s.lightHold, s.lightAt] = [GC_LIGHT_SEATINGS, null];
     gcGlideStep(s);
     s.lightDrawn = true;
     s.scene = null;
@@ -742,5 +802,6 @@
   }
 
   Object.assign(GC, { gcDragBlit, gcDragStill, gcDrawComposed, gcHoverLayerHide, gcSceneWarm, gcDrawLight, gcEl, gcExportPng, gcHighlight, gcLightFrame, gcVisibleAtTime });
+  Object.assign(GC, { gcLightHold });
   Object.assign(window, { gcExportPng, gcVisibleAtTime });
 })();

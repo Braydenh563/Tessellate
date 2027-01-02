@@ -291,6 +291,9 @@ ctx.window = ctx;
 vm.createContext(ctx);
 vm.runInContext(read("vendor/codemirror/codemirror.min.js") + ";globalThis.CM6 = CM6;", ctx);
 vm.runInContext(read("js/documents-tables.js"), ctx);
+// What Live hides where the parser has not been (L-documents-3255).
+const tools = read("js/documents-code-tools.js"), heights = tools.indexOf("function docMeasureNextFrame(");
+vm.runInContext(tools.slice(heights, tools.indexOf("\\n}};\\n", tools.indexOf("docMeasureNextFrame.hidden = ")) + 3), ctx);
 """
 
 
@@ -350,12 +353,15 @@ _PATCH_DOCS = [
     "After the table.\n\n```js\nconst a = 1;\n```\n\nLast paragraph ==mark== end.\n"),
     ("---\ntitle: x\n---\nfront para words\n\npara above table\n| a | b |\n|---|---|\n| 1 | 2 |\nafter table text\n\n"
     "before fence\n```\ncode\n```\nafter fence\n\nmath para\n$$\nx^2\n$$\nmore words\n\nA para\n===\n\n> quote para\n> more\n\n"
-    "- item one\nlazy continuation\n- item two\n\n   indented para\n\n* a\n\n  b para in item\n"),
+    "- item one\nlazy continuation\n- item two\n\n   indented para\n\n* a\n\n  b para in item\n\nno words [](https://x.y) in a link\n"),
+    ("---\ncitations: apa\n---\n" + "Plain words come first here.\n\n" * 9 + "One claim [@a, 4][@b] and more.\n\nPlain words.\n\n"
+     "[@a]: Smith, Jane (2020). \"On tiling\". Penguin.\n[@b]: Smith, Jane (2020). \"Another\". Penguin.\n"),
+    ("Plain words come first here.\n\n" * 9 + "One claim [@a, 4][-@b] and more.\n\nPlain words.\n\n[@a]: Smith, Jane (2020). \"On tiling\". Penguin.\n[@b]: typed by hand\n"),
 ]
 
 
 @needs_node
-@pytest.mark.parametrize("text", _PATCH_DOCS, ids=["rich", "edges"])
+@pytest.mark.parametrize("text", _PATCH_DOCS, ids=["rich", "edges", "cited", "noted"])
 def test_a_patched_live_set_is_the_set_a_full_rebuild_draws(text):
     """Keys typed and deleted at every few offsets: after each, the plugin's set
     (patched where `patchRegion` allows) equals a fresh plugin's on the new state."""
@@ -369,6 +375,9 @@ def test_a_patched_live_set_is_the_set_a_full_rebuild_draws(text):
         _LOAD
         + 'vm.runInContext(read("js/documents-props.js"), ctx);\n'
         + f"vm.runInContext({json.dumps(helpers + chr(10) + anchor + _STUBS)}, ctx);\n"
+        # A numbered citation takes its raised numbers from the footnotes' own run.
+        + 'const md = read("js/markdown.js");\nvm.runInContext(md.slice(md.indexOf("// MD-FOOTNOTE-BEGIN"), md.indexOf("// MD-FOOTNOTE-END")), ctx);\n'
+        + 'vm.runInContext(read("js/cite-engine.js") + read("js/documents-cite.js") + read("js/documents-refs.js") + read("js/documents-refs-view.js"), ctx);\n'
         + 'vm.runInContext(read("js/documents-cm.js"), ctx);\n'
         + 'vm.runInContext(read("js/documents-cm-widgets.js"), ctx);\n'
         + f"ctx.DOC = {json.dumps(text)};\n"
@@ -424,8 +433,8 @@ def test_a_widget_moved_by_a_key_reads_its_place_when_pressed():
 @needs_node
 def test_a_fresh_frame_closure_is_known_by_its_source():
     lag = unwrapped((JS / "lag-watch.js").read_text(encoding="utf-8"))
-    fns = "\n".join(_function(lag, h) for h in ("function lagStackOwner(", "function lagRafOwner("))
-    const = re.search(r"^const LAG_RAF = .*$", lag, re.M).group(0)
+    fns = "\n".join(_function(lag, h) for h in ("function lagStackOwner(", "function lagRafOwner(", "function lagAsked("))
+    const = re.search(r"^const LAG_RAF = .*?;$", lag, re.M | re.S).group(0)
     got = _node(
         const
         + "\n"
@@ -456,8 +465,8 @@ def test_a_long_fresh_frame_closure_is_known_by_its_source():
     took a stack (`lagRafOwner`, 46 ms self of the 2,000-note hover profile at
     4x CPU). A long source is known by its length, head and tail."""
     lag = unwrapped((JS / "lag-watch.js").read_text(encoding="utf-8"))
-    fns = "\n".join(_function(lag, h) for h in ("function lagStackOwner(", "function lagRafOwner("))
-    const = re.search(r"^const LAG_RAF = .*$", lag, re.M).group(0)
+    fns = "\n".join(_function(lag, h) for h in ("function lagStackOwner(", "function lagRafOwner(", "function lagAsked("))
+    const = re.search(r"^const LAG_RAF = .*?;$", lag, re.M | re.S).group(0)
     got = _node(
         const
         + "\n"

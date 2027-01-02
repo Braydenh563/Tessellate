@@ -87,6 +87,10 @@ REACHES_THE_NETWORK = {
     # Configured: the model engine the app starts itself (L-chat-873): `/health` over a direct connection to 127.0.0.1
     # at the port the app gave it, no proxy and no redirect. Its download goes through `core/extra_downloads.py`.
     "ai/llama_server.py": "configured",
+    # Configured: the built-in model (L-chat-8450), the app's own child process at the 127.0.0.1 port it printed,
+    # with a secret made at each start, no proxy and no redirect.
+    "ai/llama_client.py": "configured",
+    "ai/llama_process.py": "configured",
     # The other computer the person paired: the address they typed in Settings, on their own network, and from
     # the second press on only to the certificate they checked (sync_link.pair).
     "entry/sync_link.py": "configured",

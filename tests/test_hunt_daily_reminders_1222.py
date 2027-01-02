@@ -18,7 +18,7 @@ EDIT = frontend_text("reminder-edit.js")
 
 def test_the_row_being_edited_is_not_rebuilt_by_the_clock():
     """Its signature held `relativeWhen`, so the form was made again every minute with the saved words."""
-    assert 'const sig = editingReminderId === reminder.id ? "edit" : `${label}|${relativeWhen(' in SHELL
+    assert 'const sig = editingReminderId === reminder.id ? "edit" : `${label}|${relativeWhen(' in EDIT
 
 
 def test_an_open_form_is_given_back_until_save_or_cancel():
@@ -29,8 +29,22 @@ def test_an_open_form_is_given_back_until_save_or_cancel():
     assert body.index("await reminderPutUndoably(") < body.index("forms.delete(reminder.id)")
 
 
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
 def test_the_focus_returns_to_the_very_field():
-    assert "if (held.el.isConnected) return held.el.focus({ preventScroll: true });" in SHELL
+    """The field itself while it is in the page; the row now in its place when it has gone or is only its fading copy."""
+    start = SHELL.index("function reminderFocusBack(")
+    script = SHELL[start : SHELL.index("\n}\n", start) + 3] + """
+      const out = [];
+      const field = (name, isConnected, leaving) => ({ isConnected, closest: () => leaving || null, focus: () => out.push(name) });
+      const row = { dataset: { id: "7" }, querySelector: () => field("row", true, false) };
+      const document = { activeElement: null, body: {} }, $ = () => field("add", true, false);
+      const box = { contains: () => true, querySelectorAll: () => [row] };
+      for (const el of [field("field", true, false), field("field", false, false), field("field", true, true)])
+        reminderFocusBack(box, { el, id: "7", index: 0, tick: false });
+      console.log(JSON.stringify(out));
+    """
+    ran = subprocess.run(["node", "-e", script], capture_output=True, text=True, encoding="utf-8", timeout=30, check=True)
+    assert json.loads(ran.stdout) == ["field", "row", "row"]
 
 
 def test_a_tick_that_fails_puts_the_box_back_and_says_so():

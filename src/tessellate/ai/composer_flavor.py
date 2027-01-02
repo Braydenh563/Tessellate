@@ -31,9 +31,9 @@ _LINES: dict[str, dict[str, tuple[str, ...]]] = {
         "open_date": ("Here is the date you jotted down: ", "The date you tucked away: ", "Marked in your notes: "),
         "open_figure": ("Here is the number you jotted down: ", "The figure you tucked away: ", "Marked in your notes: "),
         "nothing": (
-            "Hmm, I searched the notes found and came up empty. Which note might hold it, or how else might you have put it?",
+            "Hmm, I searched the notes I found and came up empty. Which note might hold it, or how else might you have put it?",
             "That one got away from me. Could you try another word for it?",
-            "I looked high and low in the notes found and nothing answers that. Which note might it be hiding in?",
+            "I looked high and low in the notes I found and nothing answers that. Which note might it be hiding in?",
         ),
         "nothing_ask": ("Which note might it be hiding in?", "Could you try another word for it?", "Any other word you might have used?"),
         "none_found": ("I looked and found nothing on ", "Nothing turned up on ", "Your notes keep quiet about "),

@@ -168,6 +168,9 @@ ROOT_CUSTOM_PROPERTIES = {
     # docked to a side, written when it docks, undocks, closes or the window
     # resizes (debounced 120ms), never per frame.
     "--dock-push-left", "--dock-push-right",
+    # 2026-12-26, the blend design (blend.js): its docks and rail line read it from several corners; written on a
+    # resize or a change of place, never per frame.
+    "--line-end",
 }
 
 
@@ -404,6 +407,23 @@ def _hidden_before_featureless(selector: str) -> bool:
     return any(comb in (" ", ">") and _HIDDEN.search(c) for c, comb in compounds[:-1])
 
 
+def _arguments(selector: str):
+    """Every selector written inside a `:not()`, `:is()`, `:where()` or `:has()`, at any depth."""
+    for m in re.finditer(r":(?:not|is|where|has)\(", selector):
+        depth, end = 1, m.end()
+        while depth and end < len(selector):
+            depth += {"(": 1, ")": -1}.get(selector[end], 0)
+            end += 1
+        yield from _split_top(selector[m.end() : end - 1], ",")
+
+
+def test_the_hidden_detector_reads_inside_a_not():
+    """2026-12-26: four board rules held `:where(:not(.overlay.hidden > *))` in the Library's sheet, so once the Library had
+    been opened every `hidden` toggle in the app restyled a whole subtree again: a press on Chat, 543 elements for 300."""
+    inner = list(_arguments(".wb-grip:where(:not(:where(.a, .b).hidden > *, .c))"))
+    assert any(_hidden_before_featureless(s) for s in inner)
+
+
 def test_the_hidden_detector_knows_the_shape():
     assert _hidden_before_featureless(".action-menu:not(.hidden) > :nth-child(2)")
     assert _hidden_before_featureless(":where(.modal-overlay, #palette-overlay).hidden > *")
@@ -420,10 +440,120 @@ def test_no_hidden_class_before_a_featureless_subject():
     offenders = []
     for path in sorted((FRONTEND_DIR / "css").glob("*.css")):
         for line, selector in _nested_selectors(path.read_text(encoding="utf-8")):
-            if _hidden_before_featureless(selector):
+            if any(map(_hidden_before_featureless, (selector, *_arguments(selector)))):
                 offenders.append(f"{path.name}:{line}: {selector}")
     assert not offenders, (
         "`.hidden` in an ancestor compound, with a subject that names no class, id, attribute or tag, "
         "makes every `hidden` toggle in the app restyle a whole subtree (see above). Name the subject's "
         "class, or have the hidden element set a custom property its children read:\n" + "\n".join(offenders)
+    )
+
+
+def _rules(pattern: str):
+    for path in sorted((FRONTEND_DIR / "css").glob("*.css")):
+        for m in re.finditer(r"([^{};]+)\{([^{}]*)\}", _strip_comments(path.read_text(encoding="utf-8"))):
+            if re.search(pattern, m.group(2)):
+                yield path.name, " ".join(m.group(1).split()), m.group(2)
+
+
+def test_an_inherited_colour_is_not_mixed_again_on_every_element():
+    """L-general-6454: `scrollbar-color` inherits, so `*` set it 1,960 times a restyle; the root and the lock screen do now.
+
+    A setting's press at 1x: 92ms of style with it on `*`, 80ms without.
+    """
+    everywhere = [f"{name}: {sel}" for name, sel, _ in _rules(r"scrollbar-color\s*:") if "*" in sel.split(",")]
+    assert not everywhere, everywhere
+    assert any(":root" in sel and "#lock-overlay" in sel for _, sel, _ in _rules(r"scrollbar-color\s*:"))
+
+
+def test_a_fold_of_appearance_off_screen_is_not_restyled():
+    """L-general-6454: with its folds open Appearance is 1,450 of the window's 1,960 elements (85ms of style to 25ms)."""
+    held = [body for _, sel, body in _rules("content-visibility") if sel == "#settings-appearance .settings-group[open]::details-content"]
+    assert len(held) == 1 and "auto" in held[0]
+    #: Without a size to stand in for the body, the page's own height jumps as folds come near.
+    assert re.search(r"contain-intrinsic-size:\s*auto \d+px", held[0])
+
+
+def test_the_same_custom_css_again_does_not_swap_the_sheet():
+    """`applyAppearance` comes through `applyCustomCss` on every press, and an equal sheet swapped in restyles the page."""
+    body = _function_body(_js("settings.js"), "function applyCustomCss(")
+    assert body.index("applyCustomCss.now ===") < body.index("userCssSheet.replaceSync(")
+
+
+def test_settings_keeps_the_theme_s_quiet_text_over_a_picture():
+    """Source text: what a write restyles is timing. L-general-6459: the background's switch deepened `--muted` on <body>, so
+    every row of Settings was styled again (55 ms at 1x, 19 with the window keeping the theme's own)."""
+    body = _function_body(_js("bg-art-scenes.js"), "function quietText(")
+    assert "document.body, up && DEEPER_TEXT" in body and '$("settings-modal"), up && "var(--muted-theme)"' in body
+
+
+def test_the_deeper_quiet_text_follows_a_theme_by_itself():
+    """Source text: what a write restyles is timing. L-general-6850: written as a colour worked out from the theme's, it had to be
+    written again a frame after each new theme, and the whole page was styled a second time (106 to 143 ms at 4x)."""
+    js = _js("bg-art-scenes.js")
+    assert "const DEEPER_TEXT = `color-mix(in srgb, var(--muted-theme), var(--ink) ${DEEPER * 100}%)`" in js
+    assert "rgb(" not in _function_body(js, "function deeper(")
+    assert [sel for _, sel, _ in _rules(r"--muted-theme\s*:\s*var\(--muted\)")] == [":root"]
+
+
+# --- A child's place before, or on, a featureless subject (2026-12-26) ---------
+#
+# The browser keeps one shared list for every `:nth-*()` in the app and one for
+# every `:first-child` and `:last-child` in an ancestor: what to restyle when a
+# child comes or goes. A subject that names nothing it can look for makes that
+# shared list say "everything below", for every such insert on every surface.
+# `.thinking-fold > :last-child > :last-child` and the menus' `> :nth-child(2)`
+# did: one element added at the end of the Notes page restyled 1,643 elements
+# (20 ms at 1x), 184 (3.7 ms) with the 30 such rules naming what they style.
+
+_PLACE_BEFORE = re.compile(r":(?:first|last|only)-(?:child|of-type)")
+_PLACE_COUNTED = re.compile(r":nth-[a-z-]+\(")
+
+
+def _compounds(selector: str) -> list[str]:
+    norm = re.sub(r"\s*([>+~])\s*", r" \1 ", selector.strip())
+    return [t for t in _split_top(norm, " ") if t and t not in (">", "+", "~")]
+
+
+def _names_something(compound: str) -> bool:
+    """True when every element the compound can match has a class, id, attribute or tag it names."""
+    rest = compound
+    while m := re.search(r":(is|where)\(", rest):
+        depth, end = 1, m.end()
+        while depth and end < len(rest):
+            depth += {"(": 1, ")": -1}.get(rest[end], 0)
+            end += 1
+        if all(_names_something(_compounds(s)[-1]) for s in _split_top(rest[m.end() : end - 1], ",")):
+            return True
+        rest = rest[: m.start()] + rest[end:]
+    return not _featureless(rest)
+
+
+def _place_with_featureless(selector: str) -> bool:
+    parts = _compounds(selector)
+    if _names_something(parts[-1]):
+        return False
+    return any(map(_PLACE_COUNTED.search, parts)) or any(map(_PLACE_BEFORE.search, parts[:-1]))
+
+
+def test_the_place_detector_knows_the_shape():
+    assert _place_with_featureless(".thinking-fold > :last-child > :last-child")
+    assert _place_with_featureless(".action-menu > :nth-child(2)")
+    assert _place_with_featureless(".a > :is(.b, :nth-child(3)):nth-child(2)")
+    assert _place_with_featureless(".switch-table tr:last-child > *")
+    assert not _place_with_featureless(".action-menu > :is(.menu-item, .menu-sep):nth-child(2)")
+    assert not _place_with_featureless(".record-meta > :not(:first-child)::before")
+    assert not _place_with_featureless(".a > li:last-child > :is(td, th)")
+
+
+def test_no_place_among_children_with_a_featureless_subject():
+    offenders = []
+    for path in sorted((FRONTEND_DIR / "css").glob("*.css")):
+        for line, selector in _nested_selectors(path.read_text(encoding="utf-8")):
+            if _place_with_featureless(selector):
+                offenders.append(f"{path.name}:{line}: {selector}")
+    assert not offenders, (
+        "A child's place (`:nth-*()` anywhere, `:first-child` or `:last-child` in an ancestor) with a subject that names "
+        "no class, id, attribute or tag makes every insert in the app restyle its whole page (see above). Name what "
+        "the rule styles:\n" + "\n".join(offenders)
     )

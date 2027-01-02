@@ -7,6 +7,7 @@ age, so one start in 2037 emptied the bin for good.
 
 from __future__ import annotations
 
+import importlib
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -83,3 +84,14 @@ def test_a_daily_reminder_keeps_its_hour_when_the_clocks_change(client, clock, d
     offset = 0 if due.month == 3 else 60
     after = client.post(f"/reminders/{made.json()['id']}/complete?tz_offset_minutes={offset}")
     assert after.json()["due_at"].startswith(following.isoformat())
+
+
+def test_a_clock_is_pinned_while_another_thread_is_still_importing(monkeypatch):
+    """`soak_server.py` pins a running app: a module half imported has no clock to replace yet."""
+    module = importlib.import_module("tessellate.ai.composer")
+    monkeypatch.delattr(module, "user_now")
+    with pytest.raises(AttributeError):  # whole and without it: the list of holders is wrong, and that is said
+        pin_clock(monkeypatch, DAY)
+    monkeypatch.setattr(module.__spec__, "_initializing", True, raising=False)
+    pin_clock(monkeypatch, DAY)
+    assert not hasattr(module, "user_now")

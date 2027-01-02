@@ -33,19 +33,20 @@ def record(row, spaces: dict) -> dict:  # noqa: ANN001
 
 
 def transcript(title: str, messages: str) -> str:
-    turns = "".join(f"\n**{t.get('question') or ''}**\n\n{t.get('answer') or ''}\n" for t in _turns(messages))
+    turns = "".join(f"\n**{t.get('question') or ''}**\n\n{t.get('answer') or ''}\n" for t in dict_list(messages))
     return f"# {title}\n{turns}"
 
 
-def _turns(messages: str) -> list[dict]:
+def dict_list(stored: str | None) -> list[dict]:
+    """A stored JSON column's objects; anything else in it, or bad JSON, is left out."""
     try:
-        turns = json.loads(messages or "[]")
+        rows = json.loads(stored or "[]")
     except ValueError:
         return []
-    return [t for t in turns if isinstance(t, dict)] if isinstance(turns, list) else []
+    return [row for row in rows if isinstance(row, dict)] if isinstance(rows, list) else []
 
 
-def export(session, archive: zipfile.ZipFile, spaces: dict, kept, missing: list[str]) -> dict:  # noqa: ANN001
+def export(session, archive: zipfile.ZipFile, spaces: dict, kept, missing: list[str], media_names: dict[str, str]) -> dict:  # noqa: ANN001, PLR0913
     """Write them into `archive`; the manifest's counts. `kept` is what the Library holds (`folder_files.kept`)."""
     loose = select(Reminder).where(Reminder.entry_id.is_(None), Reminder.document_id.is_(None)).order_by(Reminder.id)
     reminders = [record(r, spaces) for r in session.scalars(loose)]
@@ -57,7 +58,7 @@ def export(session, archive: zipfile.ZipFile, spaces: dict, kept, missing: list[
         archive.writestr(f"{base}.json", json.dumps(kept_chat, ensure_ascii=False, indent=1))
         archive.writestr(f"{base}.md", transcript(chat.title, chat.messages))
         chats += 1
-    return {"reminders": len(reminders), "chats": chats, **folder_files.export(session, archive, spaces, kept, missing)}
+    return {"reminders": len(reminders), "chats": chats, **folder_files.export(session, archive, spaces, kept, missing, media_names)}
 
 
 def place(rel: str, base: str, ext: str, data: bytes, groups: dict) -> bool:
@@ -122,7 +123,7 @@ def _remap_lists(out: dict, idmap: dict) -> None:
 
 def _messages(messages: str, idmap: dict, docmap: dict) -> str:
     turns = []
-    for turn in _turns(messages):
+    for turn in dict_list(messages):
         turn = _remapped(turn, idmap)
         if turn is None:
             continue
@@ -146,11 +147,13 @@ def write(session, extra: dict, idmap: dict, docmap: dict, spaces: dict, said: l
         _restore(row, record, _LEFT_OUT | {"space"})
         if place_in(session, row, record, spaces, said):
             session.add(row)
-    chats = {(day_of(c.created_at), c.title): c for c in session.scalars(select(Conversation))}
+    #: Held titles all read alike, so what is sealed tells their chats apart.
+    chats = {(day_of(c.created_at), c.title, c.sealed_title): c for c in session.scalars(select(Conversation))}
     new_ids: dict = {}
     forks: list = []
     for record in extra.get("chats") or []:
-        here = chats.get((day_of(_parsed("created_at", record.get("created_at"))), record.get("title")))
+        day = day_of(_parsed("created_at", record.get("created_at")))
+        here = chats.get((day, record.get("title"), record.get("sealed_title") or ""))
         if here is not None:
             new_ids[record.get("id")] = here.id
             continue

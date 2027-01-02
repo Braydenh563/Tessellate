@@ -64,7 +64,7 @@ def test_the_budget_stops_the_loop_and_says_so(app_state, session, progress):
     _notes(session, 3)
     out = facts.run(session, budget=facts.TOKENS_PER_NOTE)
     assert out["scanned"] == 1 and out["stopped_reason"] == "budget"
-    assert progress.said[-1] == "Reached the token budget, so it stopped reading."
+    assert progress.said[-1] == "Reached its reading limit, so it stopped."
     assert not any(line.startswith("Read 1 note, found") for line in progress.said)
 
 

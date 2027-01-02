@@ -64,10 +64,8 @@ function setLabel() {}
 function nounCount(n, w) { return `${n} ${w}s`; }
 let libraryItems = [], libraryKind = "all", libraryTruncated = {};
 let librarySemanticIds = null, libraryPageSize = "all", libraryCurrentPage = 1;
-let libraryColumnsShown = 1, librarySelection = new Set();
+let librarySelection = new Set();
 const LIBRARY_KINDS = [], LIBRARY_EMPTY_SAYS = {};
-function watchLibraryColumns() {}
-function libraryColumnCount() { return 1; }
 function libraryView() { return "cards"; }
 function librarySorted(items) { return items; }
 function renderLibraryContextBars() {}
@@ -75,7 +73,10 @@ function toggleLibrarySelection() {}
 toggleLibrarySelection.keep = () => false;
 function libraryDockCount() {}
 function ensureLibraryGridStop() {}
-function libraryCard(item) { return item.id; }
+function libraryCard(item) { return { toJSON: () => item.id, classList: { toggle() {} } }; }
+libraryCard.age = () => "";
+const rowActions = { sameOnEvery() {} };
+const windowRows = {}; // `lead` comes with a later file, and the draw does without it
 function renderIncrementally(grid, items, make) { drawn.push(items.map(make)); }
 """
         + declarations
@@ -84,6 +85,7 @@ function renderIncrementally(grid, items, make) { drawn.push(items.map(make)); }
         + """
 // The keyed fade (L462) passes each card through; it is not what is tested.
 renderLibrary.log = (items) => items;
+renderLibrary.matching = () => libraryItems;
 renderLibrary.empty = () => {};
 renderLibrary.rows = { begin() {}, row(key, side, make) { return make(); }, end() {} };
 function libraryKeyOf(item) { return `${item.kind}:${item.id}`; }

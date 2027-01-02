@@ -29,12 +29,14 @@ and a third in a question was worse than one that understood none.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from calendar import monthrange
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 
 from tessellate.ai import recognise
 from tessellate.ai import recognise_questions
 from tessellate.core import clock
+from tessellate.core.calendar_words import MONTH_ALT_LOWER
 from tessellate.core.lazyre import lazy_compile
 from tessellate.search.query_habits import IS_DERIVED, names_a_number, private_notice, read_shouted
 
@@ -117,10 +119,42 @@ class Understood:
     groups: list[str] = field(default_factory=list)  # `group:"Trip plan"`: in every group named (L-world-class-693)
     only: frozenset[int] | None = None  # the index rows its categories and properties leave, and
     drop: frozenset[int] = frozenset()  # rule out: filled in by the engine (`filed_rows.narrowed`)
+    kind_said: str = ""  # "reminders" of "reminders about the boiler" typed in a box: what `filters["kind"]` was read from
+    unsure: bool = False  # a bare month that may be a name or a verb ("theresa may"): a date only if no thing says the words
+    inside: tuple[str, ...] = ()  # letters each title must hold, words or not: "flow" of "Workflow", when no word was found
+    rest: str = ""  # what is left of the query as typed, once its operators and its days are read
+    texts: bool = True  # False when only which rows match is asked, so none brings its text (`engine.matches`)
+
+    def of_any_kind(self) -> Understood:
+        """The same query without the kind its first words named."""
+        tags = [tag for tag in self.filters["tag"] if not (self.kind_said.startswith("meeting") and tag == "meeting")]
+        return replace(self, kind_said="", filters={**self.filters, "kind": [], "tag": tags})
 
     @property
     def has_range(self) -> bool:
         return self.since is not None or self.until is not None
+
+    def names(self, kind: str, tags: str | None) -> bool:
+        """Whether a thing is of the kind its first words named: a meeting is a note tagged so."""
+        if not self.kind_said or kind not in self.filters["kind"]:
+            return False
+        return not self.kind_said.startswith("meeting") or "meeting" in (tags or "").lower()
+
+    @property
+    def letters(self) -> str:
+        """What was typed, where it holds no word the index keeps ("c++", "5", "the"): looked for as it stands. Beside
+        a filter or a day, words that say nothing ("notes from last week") are only the way it was put."""
+        if not self.rest or search_terms(self.rest, numbers=True):
+            return ""
+        alone = not (self.phrases or any(self.filters.values()) or self.categories or self.groups or self.has_range or self.tag_count)
+        return self.rest if alone or any(word not in STOPWORDS for word in self.rest.lower().split()) else ""
+
+    @property
+    def only_leaves_out(self) -> bool:
+        """Whether there are words to leave out and nothing to look for: "-boiler", "-tag:work"."""
+        out = bool(self.excluded or any(self.without.values()) or self.without_categories)
+        wanted = self.subject or self.letters or self.phrases or any(self.filters.values()) or self.categories or self.groups
+        return out and not (wanted or self.has_range or self.tag_count is not None)
 
     @property
     def has_operators(self) -> bool:
@@ -335,6 +369,8 @@ _OPERATOR = lazy_compile(
 #: An operator with no value yet (`tag:` or `tag:#` as the box is being typed)
 #: narrows nothing, as the Notes filter reads it; left in, it was searched as
 #: the word "tag" (L-ui-modernisation-433).
+#: A date filter with its value, for `undated`.
+_DATED = lazy_compile(r'(?<!\S)(?:' + "|".join(_DATE_OPERATORS) + r'):(?:"[^"]*"|\S+)', re.IGNORECASE)
 _BARE_OPERATOR = lazy_compile(r"(?<!\S)(?:" + "|".join(_OPERATOR_NAMES) + r"):#?(?!\S)", re.IGNORECASE)
 
 #: A quoted run. Non-greedy would be wrong here: `"a" and "b"` is two phrases,
@@ -418,7 +454,7 @@ def _take_negated(text: str) -> tuple[str, dict[str, list[str]]]:
 def _date_operator_span(value: str, today: date, locale: str | None) -> tuple[date, date] | None:
     """The first and last day a `before:` or `after:` value names.
 
-    An ISO date is one day; anything else goes to the same reader the rest of
+    An ISO date is one day, and `2026-09` or `2026` all of it; anything else goes to the same reader the rest of
     the search box uses (`recognise.span`: `tuesday`, `yesterday`, `march`,
     `"last week"`), so a spoken bound means what the phrase means anywhere
     else (owner decision Q25). What neither reads is None, and stays in the
@@ -426,9 +462,17 @@ def _date_operator_span(value: str, today: date, locale: str | None) -> tuple[da
     """
     when = _parse_date_operator(value)
     if when is not None:
-        return when, when
+        return when, _end_of(value, when)
     got = recognise.span(value, today, locale=locale)
     return (got[0], got[1]) if got else None
+
+
+def _end_of(value: str, first: date) -> date:
+    """The last day of what `_parse_date_operator` read: a day, a month (`2026-09`) or a year (`2026`)."""
+    parts = value.strip().count("-") + 1
+    if parts == 1:
+        return date(first.year, 12, 31)
+    return first.replace(day=monthrange(first.year, first.month)[1]) if parts == 2 else first
 
 
 def _parse_date_operator(value: str) -> date | None:
@@ -487,7 +531,8 @@ def _parse_operators(
             elif name in _ON:
                 since, until = first, last
             else:
-                since = last + timedelta(days=1) if name == "after" else first
+                #: `after:2026-01` is from the second of January, as it always was; `after:march` is past March.
+                since = (_parse_date_operator(value) or last) + timedelta(days=1) if name == "after" else first
             return " "
         key = _OPERATOR_NAMES[name]
         for value_part in _split_values(value):
@@ -506,6 +551,32 @@ def _parse_operators(
     remainder = _EXCLUDED.sub(" ", remainder)
 
     return remainder, filters, phrases, excluded, since, until
+
+
+_GAP = lazy_compile(r"\s{3,}")
+
+
+def _closed_up(text: str) -> str:
+    """`text` without its long gaps: a space, or a blank line where the gap held one. Three dozen patterns below and in
+    `ai/recognise.py` start with an optional word and `\\s*`, and each looked again from every space of a gap: 9,000 of
+    them took 15 seconds."""
+    return _GAP.sub(lambda gap: "\n\n" if "\n" in gap[0] else " ", text).strip()
+
+
+def date_operators(question: str) -> list[str]:
+    """The date operators typed in the query, as they stand (`after:2026-03-01`)."""
+    return _DATED.findall(question or "")
+
+
+def undated(question: str, asked: Understood) -> str:
+    """The query with its dates taken out, or "" when it named none or nothing else: what an empty dated search offers."""
+    if asked.since is None and asked.until is None:
+        return ""
+    text = _DATED.sub(" ", _closed_up(question or ""))
+    if asked.when_phrase:
+        text = re.sub(r"(?<!\w)" + re.escape(asked.when_phrase) + r"(?!\w)", " ", text, flags=re.IGNORECASE)
+    text = " ".join(text.split())
+    return text if text and _has_content(_strip_scaffolding(text)) else ""
 
 
 def operator_notices(remainder: str, filters: dict[str, list[str]]) -> list[str]:
@@ -575,16 +646,71 @@ def _is_the_topic(text: str, phrase: str, quoted: list[str]) -> bool:
     return recognise.a_topic_phrase(text, phrase) or any(phrase.lower() in said.lower() for said in quoted)
 
 
-def understand(question: str, now: datetime | date | None = None, locale: str | None = None, dates: bool = True) -> Understood:
+#: What a kind is called at the front of a search box, by the name the index or `search/extras.py` gives it.
+_KIND_CALLED = {
+    "note": "notes?", "document": "documents?|docs?", "board": "(?:white)?boards?", "map": "(?:mind ?)?maps?", "file": "files?|attachments?|pdfs?",
+    "bookmark": "bookmarks?|saved links?", "reminder": "reminders?", "chat": "chats?|conversations?", "recording": "recordings?|voice (?:notes?|memos?)",
+    "image": "images?|pictures?|photos?", "diagram": "diagrams?", "code": "code files?", "goal": "goals?", "meeting": "meetings?",
+}
+_KIND_LED = lazy_compile(
+    r"^\s*(?:(?:show me|find(?: me)?|list|all|any|my|the)\s+)*(?P<said>" + "|".join(f"(?P<{kind}>{called})" for kind, called in _KIND_CALLED.items())
+    + r")\s+(?:about|on|for|with|of|mentioning|called|named)\s+(?=\S)", re.I)
+#: A month by name beside other words, and the ones that are as often a verb or a person.
+_BARE_MONTH = lazy_compile(r"\b(?:" + MONTH_ALT_LOWER + r"|sept|oct|nov|dec|feb)\b", re.I)
+_SURE_AT_END = lazy_compile(r"\b(?!march|may)(?:" + MONTH_ALT_LOWER + r"|sept|oct|nov|dec|feb)\W*$", re.I)
+
+
+def kind_lead(text: str) -> str:
+    """The words at the front that only name a kind: "reminders about " of "reminders about the boiler"."""
+    led = _KIND_LED.match(text)
+    return led[0] if led and "kind:" not in text.lower() else ""
+
+
+def typed(question: str, now: datetime | date | None = None, locale: str | None = None, dates: bool = True) -> Understood:
+    """What a search box's words ask for: `understand`, and two readings only a box makes, where nobody writes a
+    sentence. A kind at the front narrows to it ("reminders about the boiler", L-general-10650), and a bare month beside
+    other words is that month ("lisbon september" is "lisbon in september", L-general-10651)."""
+    text, kind, said = _closed_up(question or ""), "", ""
+    if lead := kind_lead(text):
+        led = _KIND_LED.match(text)
+        kind, said = next(name for name in _KIND_CALLED if led[name]), led["said"].lower()
+        text = text[len(lead):]
+    asked = understand(text, now, locale, dates)
+    if dates and not asked.has_range and (month := _BARE_MONTH.search(asked.subject)) and '"' not in text:
+        in_month = understand(text[: (at := text.lower().find(month[0].lower()))] + "in " + text[at:], now, locale)
+        if in_month.has_range and in_month.subject:
+            asked = replace(in_month, unsure=not _SURE_AT_END.search(text))
+    if kind:
+        asked = _to_its_kind(asked, kind, said)
+    if asked.only_leaves_out:
+        asked = replace(asked, notices=[*asked.notices, "Add a word to look for: a minus sign only leaves things out."])
+    return asked
+
+
+def _to_its_kind(asked: Understood, kind: str, said: str) -> Understood:
+    """The reading narrowed to the kind said at the front, where more than the kind is asked for."""
+    if asked.time_only or not _asks_beyond_kind(asked):
+        return asked
+    #: A meeting is a note tagged so, as the Library's Meetings chip reads it.
+    narrowed = {"kind": ["note"], "tag": [*asked.filters["tag"], "meeting"]} if kind == "meeting" else {"kind": [kind]}
+    return replace(asked, kind_said=said, filters={**asked.filters, **narrowed})
+
+
+def _asks_beyond_kind(asked: Understood) -> bool:
+    return bool(asked.subject or asked.phrases or asked.has_operators)
+
+
+def understand(question: str, now: datetime | date | None = None, locale: str | None = None, dates: bool = True, ahead: bool = False) -> Understood:
     """Read a question for a time range and a subject.
 
     Never raises and never returns nothing: a question it cannot read comes
     back as its own subject with no range, which is exactly what searching did
     before this existed. `locale` (a browser tag such as "en-US") orders a
     numeric date: "3/4" is 3 April, or 4 March where the month is written first.
-    `dates=False` leaves a day or month in the text as the word it is.
+    `dates=False` leaves a day or month in the text as the word it is. `ahead`: what is asked has days to come (the
+    Timeline), so a window that has not happened yet is kept.
     """
-    text = (question or "").strip()
+    text = _closed_up(question or "")
     if not text:
         return Understood(subject="")
     today = _day_of(now)
@@ -607,7 +733,7 @@ def understand(question: str, now: datetime | date | None = None, locale: str | 
     subject = _strip_scaffolding(_OWN_THOUGHT.sub(" ", remainder))
     #: **A window that has not happened yet filters nothing** (1324): no note was written next month, so "my running
     #: plan for next month" searches for its subject; the date stays in the question for the composer to read.
-    if since is not None and since > today and not operator_dates and _has_content(subject):
+    if not ahead and since is not None and since > today and not operator_dates and _has_content(subject):
         since = until = None
         phrase = ""
     # Only filler left once the date came out: the question was *only* about time ("what did I save last week"),
@@ -630,6 +756,7 @@ def understand(question: str, now: datetime | date | None = None, locale: str | 
         without_categories=without_categories,
         tag_count=tag_count,
         groups=groups,
+        rest=" ".join(remainder.split()),
     )
 
 
@@ -770,12 +897,29 @@ _OWN_THOUGHT = lazy_compile(
 )
 
 
-def search_terms(text: str, *, numbers: bool = False) -> list[str]:
+_PARTICLES = frozenset({"up", "out"})
+#: "Back up", "check up", "set up": the two words are one thing's name.
+_KEEPS_UP = frozenset({"back", "backed", "backing", "check", "set", "setting", "sign", "log"})
+
+
+def _without_introducers(terms: list[str], plain: str) -> list[str]:
+    """The words that are of the subject.
+
+    "what do I know about Lisbon": "about" introduces the subject and is not
+    part of it, so it matched every note that merely says "about" (audit
+    1030 Z41). Alone, it is still a word to look for.
+    "Where do I pick up the bib": "up" is the verb's, and matched every "check-up" and "set up" in the notebook. The "up" of a "check-up" is the check-up's, and of "back up" the backup's.
+    """
+    return [w for at, w in enumerate(terms) if w != "about" and not (w in _PARTICLES and at and terms[at - 1] not in _KEEPS_UP)]
+
+
+def search_terms(text: str, *, numbers: bool = False, prose: bool = False) -> list[str]:
     """The words worth matching on, in the order they were typed.
 
     Single characters and stopwords are dropped, and an empty list is never a
     match against everything. `numbers` keeps the digit of "week 2": only the
-    search asks, since the composer scores and picks sentences by these words.
+    search asks, since the composer scores and picks sentences by these words. `prose` is an answer or a note read
+    against another, not a question: "the trip up Snowdon" keeps its "up".
     """
     #: "pull up my uni notes": the command is not a word to find ("up" is in a
     #: dozen notes); only at the start, so "look up" inside a subject stays.
@@ -794,7 +938,4 @@ def search_terms(text: str, *, numbers: bool = False) -> list[str]:
         if (len(w) > 1 or names_a_number(said, at, STOPWORDS, numbers))
         and (w not in STOPWORDS or (prefix and w in CONTRACTION_PIECES))
     ]
-    #: "what do I know about Lisbon": "about" introduces the subject and is not
-    #: part of it, so it matched every note that merely says "about" (audit
-    #: 1030 Z41). Alone, it is still a word to look for.
-    return [w for w in terms if w != "about"] if len(terms) > 1 and "about" in terms else terms
+    return terms if prose else _without_introducers(terms, plain) or terms

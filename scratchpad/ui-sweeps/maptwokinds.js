@@ -281,6 +281,8 @@ const show = (o) => console.log("    " + JSON.stringify(o));
   // next time this needs re-checking): crossFill and the source branch's own
   // edge fill were both `rgb(78, 121, 167)`, neither dashed, and the cross
   // link's own stroke was `none` because a ribbon fills rather than strokes.
+  // **A link that goes round a topic is a line, not a ribbon** (decision 49, `wbMapCrossLinkLook.round`):
+  // stroked in the same ink with no fill, so either drawing passes and the ink is what is held.
   const inks = await page.evaluate((childId) => {
     const cross = document.querySelector(".sketch-group.wb-map-crosslink .sketch-path");
     const ownBranchEdge = document.querySelector(`.wb-map-edge[data-child="${childId}"]`);
@@ -303,9 +305,10 @@ const show = (o) => console.log("    " + JSON.stringify(o));
     };
   }, made.aId);
   show(inks);
-  check("a cross-link is drawn like a branch: filled in its own branch's ink, not dashed",
-    inks.crossStroke === "none" && inks.crossDash === "none"
-      && inks.crossFill === inks.ownBranchFill && inks.anyBranchDash === "none",
+  check("a cross-link is drawn like a branch: in its own branch's ink, not dashed",
+    inks.crossDash === "none" && inks.anyBranchDash === "none"
+      && [inks.crossFill, inks.crossStroke].sort().join() === [inks.ownBranchFill, "none"].sort().join()
+      && inks.ownBranchFill !== "none",
     `cross fill ${inks.crossFill} vs branch fill ${inks.ownBranchFill} (accent ${inks.accentRgb}), stroke ${inks.crossStroke}, dash ${inks.crossDash}`);
 
   // The rail's two Connect tools say which kind they make, on each surface.

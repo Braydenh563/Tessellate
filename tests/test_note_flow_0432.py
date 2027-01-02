@@ -23,6 +23,7 @@ from tests._app_js import documents_text, with_pieces
 from tests import _js_scope
 from tests._app_js import frontend_text
 from tests._css_paths import sheets
+from tests._js_run import function, run
 from tests._wait import Patience
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -74,29 +75,71 @@ def test_a_note_filed_by_the_person_says_user(client):
     assert client.get(f"/entries/{created['id']}/filing").json()["filed_by"] == "user"
 
 
+#: A page whose unknown names answer to any read or call, and elements that keep their listeners.
+PAGE_STANDS = r"""
+const anything = new Proxy(function () {}, {
+  get: (_, key) => (key === Symbol.toPrimitive ? () => ""
+    : key === Symbol.iterator ? () => [][Symbol.iterator]() : key === "then" ? undefined : anything),
+  apply: () => anything, construct: () => anything,
+});
+const element = () => {
+  const on = {};
+  const own = {
+    addEventListener: (type, fn) => (on[type] ||= []).push(fn),
+    dispatchEvent: (event) => (on[event.type] || []).forEach((fn) => fn(event)),
+    [Symbol.toPrimitive]: () => "",
+  };
+  return new Proxy(own, { get: (t, key) => (key in t ? t[key] : anything), set: (t, key, value) => ((t[key] = value), true) });
+};
+const own = {};
+const scope = new Proxy(own, {
+  has: () => true,
+  get: (_, key) => (key === Symbol.unscopables ? undefined : key in own ? own[key] : key in globalThis ? globalThis[key] : anything),
+});
+own.KeyboardEvent = class {
+  constructor(type, init) { Object.assign(this, { type, defaultPrevented: false }, init); }
+  preventDefault() { this.defaultPrevented = true; }
+};
+"""
+
+
 def test_ctrl_enter_reaches_the_box_under_the_editor():
-    keymap = _function(documents_text(), "noteSurfaceKeymap")
-    assert '"Mod-Enter"' in keymap
-    assert "host.dispatchEvent" in keymap and "defaultPrevented" in keymap
-    # The capture listener claims the chord (or the editor inserts a line too)
-    # and answers Cmd on a Mac.
-    wiring = _read("settings-wiring.js")
-    #: One listener on each of the form's fields since L-ui-modernisation-329.
-    capture = wiring[wiring.index('for (const id of ["entry-title", "entry-content", "entry-tags"])'):][:400]
-    assert "preventDefault" in capture and "metaKey" in capture
-    # The edit form has the same chord.
-    form = _function(_read("note-edit-panels.js"), "renderEditForm")
-    assert 'event.key === "Enter"' in form and "saveButton.click()" in form
-
-
-def test_saving_puts_the_caret_back_in_the_box():
-    capture = _read("capture-save.js")
-    #: Every way a note leaves the box goes through the one step (what it does is run in
-    #: test_capture_typed_while_saving_1222.py), which empties the form, then focuses it.
-    for name in ("saveEntry", "saveEntryAsDraft", "heldOffline"):
-        assert "nextCapture(sent, " in _function(capture, name), name
-    step = _function(capture, "nextCapture")
-    assert step.index("resetCaptureForm(") < step.index("focusCaptureBox()")
+    #: The editor's own keymap forwards the chord to the box under it, where the real wiring hears it: the capture
+    #: form's fields, and the textarea of an edit form drawn by `renderEditForm`. All in node.
+    wiring = (FRONTEND / "js" / "settings-wiring.js").read_text(encoding="utf-8")
+    source = "\n".join([wiring, function("documents-wiring.js", "noteSurfaceKeymap"), function("note-edit-panels.js", "renderEditForm")])
+    #: What `renderEditForm` keeps on itself, outside its body.
+    kept = "once: (fn) => fn, current: () => {}, categorySelect: () => element(), chipsHost: () => element()"
+    kept += ", margin: () => ({ marginBtn: element(), marginHost: element() })"
+    loaded = f"Object.assign(renderEditForm, {{ {kept} }}); globalThis.page = {{ noteSurfaceKeymap, renderEditForm }};"
+    seen = run(f"with (scope) {{\n{source}\n{loaded} }}", PAGE_STANDS + r"""
+    const ids = {}, made = [], saved = [];
+    own.$ = (id) => (ids[id] ||= Object.assign(element(), { value: "" }));
+    own.document = element();
+    own.document.createElement = () => (made.push(element()), made.at(-1));
+    own.onSurface = (_, wire) => wire();
+    own.HTMLElement = class {};
+    own.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+    own.saveEntry = () => saved.push("capture");
+    own.smallButton = (label) => Object.assign(element(), { click: () => saved.push(label) });
+    own.restoreKeptNoteEdit = () => null;
+    own.noteFormParts = (content) => ({ title: "", body: content });
+    """, """
+    const chord = (host, platform) => {
+      own.navigator = { platform };
+      saved.length = 0;
+      const taken = page.noteSurfaceKeymap(host).find((k) => k.key === "Mod-Enter").run();
+      return [taken, [...saved]];
+    };
+    const plain = (host) => { saved.length = 0; host.dispatchEvent(new own.KeyboardEvent("keydown", { key: "Enter" })); return [...saved]; };
+    const capture = ["entry-title", "entry-content", "entry-tags"].map((id) => chord(own.$(id), "Linux x86_64"));
+    const mac = chord(own.$("entry-content"), "MacIntel");
+    page.renderEditForm(element(), { id: 1, content: "Body", tags: [] });
+    const edit = made.find((el) => el.id === "entry-edit-content");
+    return { capture, mac, edit: chord(edit, "Linux x86_64"), editMac: chord(edit, "MacIntel"), plain: [plain(own.$("entry-content")), plain(edit)] };
+    """)
+    captured, edited = [True, ["capture"]], [True, ["Save changes"]]
+    assert seen == {"capture": [captured] * 3, "mac": captured, "edit": edited, "editMac": edited, "plain": [[], []]}
 
 
 def test_the_filing_outcome_is_said_once_and_never_as_zero_percent():
@@ -151,11 +194,10 @@ def test_an_open_edit_keeps_its_text_through_a_redraw():
 
 
 def test_leaving_a_changed_form_asks_and_an_empty_one_is_refused():
-    notes = frontend_text("notes-list.js")
     form = _function(_read("note-edit-panels.js"), "renderEditForm")
     assert 'event.key !== "Escape"' in form and "noteFormMayClose()" in form
     assert "A note needs some text" in form
-    assert "noteFormMayClose(" in _function(notes, "openNoteEditor")
+    assert "noteFormMayClose(" in _function(frontend_text("notes-lazy.js"), "openNoteEditor")
     # Every edit entry point goes through the guard.
     for name in ("entry-card.js", "entry-menu.js", "answer-tools.js"):
         source = _read(name)
@@ -170,13 +212,49 @@ def test_a_selection_is_of_what_is_on_screen():
 
 
 def test_batch_tag_splits_on_commas_and_can_be_undone():
-    # INBOX 447 (4): the bar's Tags button opens the bulk dialog (tag-manager.js,
-    # lazy), whose one action is one `POST /tags/bulk` with one Undo.
-    assert "openBulkTags(ids)" in _function(_read("skills.js"), "batchTag")
-    bulk = _function(_read("tag-manager.js"), "openBulkTags")
-    assert '.split(",")' in bulk and '"/tags/bulk"' in bulk
-    edit = _function(_read("tag-manager.js"), "runTagEdit")
-    assert "pushUndo(" in edit and "settleUndoFromToast" in edit and '"/tags/restore"' in edit
+    #: INBOX 447 (4): the bar's Tags button opens the bulk dialog, whose one action is one `POST /tags/bulk` with one
+    #: Undo. The bar's action, the dialog's submit and both ways back run in node; the route is test_tag_manager_routes.
+    source = "\n".join(
+        [function("skills.js", "batchTag")]
+        + [function("tag-manager.js", name) for name in ("openBulkTags", "tagChangeSheet", "runTagEdit")]
+    )
+    stands = r"""
+    const made = [], posted = [], undos = [], settled = [];
+    let toastUndo, closed = 0;
+    const node = (tag) => ({
+      tag, value: "", checked: false, dataset: {}, on: {}, append() {}, appendChild() {},
+      addEventListener(type, fn) { this.on[type] = fn; },
+    });
+    const document = { createElement: (tag) => (made.push(node(tag)), made.at(-1)) };
+    const openSheet = ({ build }) => build(node("card"), () => closed++);
+    const smallButton = () => node("button"), setBusy = () => {}, setTimeout = () => 0, selectMode = false, exitSelectMode = () => {};
+    const batchSelection = () => [4, 7], allEntries = [{ id: 4, tags: ["old"] }, { id: 7, tags: [] }];
+    const compareCategoryNames = (a, b) => a.localeCompare(b), tagNotesWord = (n) => `${n} notes`, nounCount = tagNotesWord;
+    const tagNamesWords = (tags) => tags.join(" and ");
+    const answer = { changed: 2, before: ["as it was"], library: ["files"] };
+    const apiJson = async (path, options) => (posted.push([path, JSON.parse(options.body)]), answer);
+    const lazyScript = async () => {}, savedWords = { line: () => "", read: async () => {} };
+    const refreshAfterTagEdit = async () => {}, retargetTagFilter = () => {};
+    const pushUndo = (label, undo, redo) => { undos.push({ label, undo, redo }); return label; };
+    const toast = () => {}, toastAction = (words, label, press) => (toastUndo = { words, label, press }), settleUndoFromToast = (a) => settled.push(a);
+    """
+    seen = run(source, stands, """
+    batchTag();
+    made.find((el) => el.type === "text").value = " work, #home ,work, ";
+    made.find((el) => el.type === "checkbox").checked = true;
+    await made.find((el) => el.tag === "form").on.submit({ preventDefault() {} });
+    const sent = posted.splice(0);
+    await undos[0].undo();
+    const fromKeys = posted.splice(0);
+    await toastUndo.press();
+    return { sent, undos: undos.map((u) => u.label), toast: [toastUndo.words, toastUndo.label], fromKeys, fromToast: posted, settled, closed };
+    """)
+    restore = [["/tags/restore", {"notes": ["as it was"], "library": ["files"]}]]
+    said = "Added work and home; removed old"
+    assert seen == {
+        "sent": [["/tags/bulk", {"ids": [4, 7], "add": ["work", "home"], "remove": ["old"]}]],
+        "undos": [said], "toast": [f"{said} (2 notes).", "Undo"], "fromKeys": restore, "fromToast": restore, "settled": [said], "closed": 1,
+    }
 
 
 def test_a_to_z_sorts_by_the_name_a_card_shows():
@@ -273,7 +351,9 @@ def test_the_notes_chrome_says_less():
     # login (INBOX 653).
     for kind in ("embeddings", "embedding-model", "reindex", "job-caption"):
         assert f'"{kind}"' in status.split("const QUIET_TASK_KINDS", 1)[1].split("]);", 1)[0], kind
-    assert "if (!QUIET_TASK_KINDS.has(task.kind)) openPanelForRun(run);" in _read("status-tasks.js")  # moved (L-world-class-571)
+    # No background job opens it any more, quiet or not: the status bar names a running one.
+    assert "openPanelForRun" not in _read("status-tasks.js")
+    assert 'if (run.kind === "job") return false;' in _read("agent-activity.js")
     # The sidebar fold is remembered and its peek icon is a pin.
     sheets = frontend_text("sheets-selects.js")
     assert "sidebarCollapsed:${aside.id}" in sheets and "ph-push-pin icon-peek" in sheets
@@ -433,14 +513,16 @@ def test_the_category_menu_leads_with_why_the_note_is_there() -> None:
     code = helper + """
 const t = (e) => categoryWhyHere(e);
 process.stdout.write(JSON.stringify([t({ user_filed: true, ai_confidence: 80 }), t({ ai_confidence: 59, filing_state: "words" }),
-  t({ ai_confidence: 70 }), t({ category: "Uncategorised", ai_confidence: 0 }), t({ category: "Work" })]));
+  t({ ai_confidence: 70 }), t({ category: "Uncategorised", ai_confidence: 0 }), t({ category: "Work" }), t({ category: "Uncategorised", filing_state: "pending" })]));
 """
     import json
     import subprocess
 
     out = subprocess.run(["node", "-e", code], capture_output=True, text=True)
     assert out.returncode == 0, out.stderr[-800:]
-    assert json.loads(out.stdout) == ["You filed it here", "Filed from your words, 59% sure", "Filed by Atlas, 70% sure", "Waiting for a category", "Filed without a score"]
+    assert json.loads(out.stdout) == ["You filed it here", "Filed from your words, 59% sure", "Filed by Atlas, 70% sure", "Nothing could file it yet", "Filed without a score", "Waiting for a category"]
+    #: A note with no category is not offered "another" one, nor asked whether it is right (a tester).
+    assert 'name === "Uncategorised" ? "ph:folder-open Move to a category…"' in src and '"Choose one" : "Not right? Move it"' in src
     assert re.search(r"\[\n\s+\{ label: `ph:info \$\{categoryWhyHere\(entry\)\}`", src), "the why row leads the menu"
 
 

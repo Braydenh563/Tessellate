@@ -33,6 +33,18 @@
   }
 
   //: Out of Arrange, so every kind of item has them in the same place, as the Arrange menu itself does.
+  function wbCtxOrderRows(sub) {
+    for (const id of ["order-forward", "order-backward", "order-front", "order-back"]) {
+      const row = wbCommandMenuRow(id);
+      if (row) sub(...row);
+    }
+  }
+
+  //: A board and a free map's several topics keep Order as its own group; a topic's is in Branch.
+  function wbCtxOrderStands(topic) {
+    return !wbIsMap() || (wbMapLayout() === "free" && !topic);
+  }
+
   function wbCtxHoldRows(item) {
     const more = matchMedia("(pointer: coarse)").matches && wbCommandMenuRow("select-more");
     if (more) item("ph:selection-plus Select more", "Then tap each item to add", more[2]);
@@ -71,6 +83,50 @@
     sep.className = "menu-sep";
     sep.setAttribute("role", "separator");
     menu.appendChild(sep);
+  }
+
+  //: **A topic's Cut, Copy, Duplicate and Copy link are one row of icons** at the head of its menu (L-mindmap-6403:
+  //: fifteen rows, about 735px on a phone). `rows` is one of the builders above; each row it makes keeps its
+  //: words as the accessible name and, with its key, as the tooltip.
+  function wbCtxIconRow(menu, item, rows) {
+    const bar = document.createElement("div");
+    bar.className = "menu-icon-row";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", "Cut, copy and link");
+    menu.appendChild(bar);
+    rows((label, title, fn, keys = "") => {
+      const [icon, ...words] = label.split(" ");
+      //: Duplicate's two sheets read as Copy's with no word beside them.
+      const button = item(words[0] === "Duplicate" ? "ph:stack-plus" : icon, keys ? `${words.join(" ")} (${chordLabel(keys)})` : words.join(" "), fn);
+      button.setAttribute("aria-label", words.join(" "));
+      bar.append(button);
+    });
+  }
+
+  //: A topic's stamps (Miro; MINDMAP_PLAN 14.4), one row in Add that opens them: each a toggle for you
+  //: (INBOX 1493), the chip's own menu takes a count down.
+  function wbStampPickTopic(mapNode) {
+    const rows = WB_MAP_STAMPS.map(([name, , said]) => {
+      const count = mapNode.data?.stamps?.[name] || 0;
+      const yours = Array.isArray(mapNode.data?.stamped) && mapNode.data.stamped.includes(name);
+      return makeMenuItem(count ? `${said} (${count}${yours ? ", yours" : ""})` : said,
+        yours ? "Takes yours back; or press it on the topic" : "Adds yours; or press it on the topic", () => wbMapStampSet(mapNode, name, "toggle"));
+    });
+    if (Object.keys(mapNode.data?.stamps || {}).length) {
+      rows.push(makeMenuItem("Clear the stamps", `Every count on this topic; ${keysOr("undo", "Undo")} brings them back`,
+        () => wbMapSetExtra(mapNode, { stamps: null, stamped: null }, "Stamps cleared.")));
+    }
+    const box = wbMapNodeScreenBox(mapNode) || { left: window.innerWidth / 2, bottom: window.innerHeight / 2 };
+    openMenuAtPoint(rows, "Stamps", box.left, box.bottom, wbInstances.container());
+  }
+
+  //: The menu's head: words on a board, the icon row on a topic (its one hold row, Select more, is touch only).
+  function wbCtxHead(menu, item, kind, topic) {
+    if (!topic) return wbCtxEditRows(item, kind);
+    wbCtxIconRow(menu, item, (row) => {
+      wbCtxEditRows(row, kind);
+      wbCtxHoldRows(row);
+    });
   }
 
   function wbStickyRows(item) {
@@ -115,14 +171,13 @@
     //: short already and keeps its hairline groups.
     const WB_MAP_GROUP_LABELS = {
       Add: "ph:plus Add",
-      Content: "ph:note On this topic",
       Look: "ph:paint-brush Look",
+      Content: "ph:note On this topic",
       Topics: "ph:tree-structure Topics",
       Lines: "ph:path Line",
       Branch: "ph:git-branch Branch",
       Order: "ph:stack Order",
       Structure: "ph:tree-view Structure",
-      Stamps: "ph:thumbs-up Stamps",
       //: The board's own long menu is grouped the same way (1031 BD10: seventeen
       //: flat rows, 629 px): export, save to the library, arrange and order.
       Library: "ph:books Save to the library",
@@ -155,7 +210,7 @@
     };
     const way = wbFmtState.pdf?.opener();
     if (way) item(`ph:arrow-square-out ${way.label}`, way.about, way.run);
-    wbCtxEditRows(item, kind);
+    wbCtxHead(menu, item, kind, mapNodeForMenu);
     rule();
     //: **The whole of what a topic can do, in words** (MINDMAP_PLAN §12.5, INBOX
     //: 200: "how the item radials are used is confusing and doesnt feel clean").
@@ -194,6 +249,7 @@
             wbMapExpandFromNote(mapNode)
           );
         }
+        sub("A stamp…", "A vote, a heart, a star and the rest, on this topic", () => wbStampPickTopic(mapNode));
       });
 
       subItem("Content", sub => {
@@ -257,7 +313,7 @@
         if (!WB_MAP_REFERENCE_KINDS.has(mapNode.kind)) {
           sub(mapNode.data?.image ? "Change this topic's picture…" : "Put a picture in this topic…",
             "An image from this computer", () => wbMapEditPicture(mapNode));
-          sub("Put a picture from a link…", "An address; fetched here and kept with the board", () => wbMapLazy.imageFromLink(mapNode));
+          sub("Put a picture from a link…", "A web address. The picture is downloaded and kept with the board", () => wbMapLazy.imageFromLink(mapNode));
           if (mapNode.data?.image) {
             sub("Take the picture out of this topic", "The upload stays in the library", () =>
               wbMapRemovePicture(mapNode)
@@ -278,8 +334,7 @@
         //: (§12.5, above) had quietly stopped being true the moment the strip
         //: grew a colour well of its own with no row here to match it).
         //: Opens the exact same picker the strip's swatch does
-        //: (`showPicker()`, the `.click()` fallback documents-code.js's own
-        //: colour swatch already uses for a browser that lacks it), never a
+        //: (a press on it, which the board's popover answers), never a
         //: second colour control: the strip is already showing (this menu only
         //: exists for the node that is selected, which is the strip's own
         //: condition), so there is always a live well to open.
@@ -355,6 +410,7 @@
             wbMapAskStructureWords(mapNode, "boundary_label", "What should the boundary say?", "Label it"));
           wbMapLazy.boundaryTailItems(sub, mapNode);
         }
+        if (wbMapLayout() === "free") wbCtxOrderRows(sub); //: a free map's topics can overlap (audit FEAT-17)
         //: A summary beside a run of siblings (decision 20); a root takes none.
         if (!rooted && mapNode.data?.summary) {
           sub("Change the summary…", "The words beside the brace", () =>
@@ -364,19 +420,6 @@
         } else if (!rooted) {
           sub("Summarise this topic…", "A brace beside it with your words; select several side by side to summarise them together", () =>
             wbMapSummarise([mapNode]));
-        }
-      });
-      //: Reaction stamps and votes (Miro; MINDMAP_PLAN 14.4): each a toggle for
-      //: you (INBOX 1493), the chip's own menu takes a count down.
-      subItem("Stamps", sub => {
-        for (const [name, , said] of WB_MAP_STAMPS) {
-          const count = mapNode.data?.stamps?.[name] || 0;
-          const yours = Array.isArray(mapNode.data?.stamped) && mapNode.data.stamped.includes(name);
-          sub(count ? `${said} (${count}${yours ? ", yours" : ""})` : said, yours ? "Takes yours back; or press it on the topic" : "Adds yours; or press it on the topic", () => wbMapStampSet(mapNode, name, "toggle"));
-        }
-        if (Object.keys(mapNode.data?.stamps || {}).length) {
-          sub("Clear the stamps", `Every count on this topic; ${keysOr("undo", "Undo")} brings them back`, () =>
-            wbMapSetExtra(mapNode, { stamps: null, stamped: null }, "Stamps cleared."));
         }
       });
       //: A structure for this branch alone (XMind; canvasdepth2).
@@ -498,17 +541,10 @@
         }
       });
     }
-    wbCtxHoldRows(item);
+    if (!mapNodeForMenu) wbCtxHoldRows(item); //: a topic's is in its icon row
     //: A Free map can overlap, so it keeps Order; a tidied tree cannot
     //: (audit FEAT-17).
-    if (!wbIsMap() || wbMapLayout() === "free") {
-      subItem("Order", (sub) => {
-        for (const id of ["order-forward", "order-backward", "order-front", "order-back"]) {
-          const row = wbCommandMenuRow(id);
-          if (row) sub(...row);
-        }
-      });
-    }
+    if (wbCtxOrderStands(mapNodeForMenu)) subItem("Order", wbCtxOrderRows);
     rule();
     item("ph:trash Delete", "", () => {
       wbCloseMapRadial();
@@ -555,7 +591,8 @@
 
   //: Focus that was inside goes back to the canvas, so the next key is the board's and not the page's (WCAG 2.4.3).
   function wbCloseContextMenu() {
-    if (!wbCtxMenuEl || wbCtxMenuEl.classList.contains("hidden")) return;
+    //: In a phone's sheet the sheet closes it (`openKebabSheet`): hidden here, the card would stay up, empty.
+    if (!wbCtxMenuEl || wbCtxMenuEl.classList.contains("hidden") || wbCtxMenuEl._inSheet) return;
     const inside = wbCtxMenuEl.contains(document.activeElement);
     wbCtxMenuEl.classList.add("hidden");
     if (inside) $("whiteboard-container")?.focus({ preventScroll: true });
@@ -630,16 +667,15 @@
     //: keyboard carries and what a zero-sized ring reads once hidden; it is not
     //: a place anyone pointed at. With no box and no point left, the menu does
     //: not open at all rather than open in the corner, and says why.
-    if (!(clientX > 0 || clientY > 0)) {
-      clientX = 0;
-      clientY = 0;
-      if (!anchor) anchor = wbMapNodeScreenBox(node);
-      if (!anchor) {
-        console.warn("[whiteboard] refused to open a topic's menu at (0,0): no anchor to place it by", { node: node.id });
-        return;
-      }
+    //: **Beside the topic, never on it** (tester, 2026-12-26): a right-click's point
+    //: is inside the box, so a menu opened at it covered the topic it was about.
+    anchor ||= wbMapNodeScreenBox(node);
+    if (!anchor && !(clientX > 0 || clientY > 0)) {
+      console.warn("[whiteboard] refused to open a topic's menu at (0,0): no anchor to place it by", { node: node.id });
+      return;
     }
     const menu = wbBuildContextMenu("object");
+    if (window.matchMedia(PHONE_ACTION_SHEET).matches) return wbOpenTopicSheet(menu, node);
     menu.classList.remove("hidden");
     //: A height cap left by the last open that had to scroll is not this
     //: open's: measured with it the menu reads short and is placed as if it fit.
@@ -669,6 +705,19 @@
     wbSetMenuSpot(menu, spot, "topic menu");
     menu.querySelector(".menu-item")?.focus({ preventScroll: true });
     wbGuardMenuCorner(menu, "topic menu", () => anchor || wbMapNodeScreenBox(node));
+  }
+
+  //: **On a phone the topic's menu is the sheet every other phone menu is** (L-mindmap-6403), headed with the
+  //: topic's words; a topic the sheet would cover is slid up to stay in sight above it.
+  function wbOpenTopicSheet(menu, node) {
+    const container = wbInstances.container();
+    menu.style.maxHeight = "";
+    openKebabSheet(menu, container, wbMapLabel(node) || "Topic");
+    menu.querySelector(".menu-item")?.focus({ preventScroll: true });
+    const topic = wbInstances.query(`.wb-object[data-id="${node.id}"]`);
+    const card = menu.closest(".action-menu-card");
+    const under = topic && card ? topic.getBoundingClientRect().bottom - (window.innerHeight - card.offsetHeight - 12) : 0;
+    if (under > 0) d3.select(container).call(wbZoom.translateBy, 0, -under / d3.zoomTransform(container).k);
   }
 
   //: **Where a menu goes beside a box, when a side can be too small** (INBOX
@@ -835,7 +884,8 @@
   //: selection (the board's own Escape ran next) and focus fell to the app's first button. In the capture phase, so
   //: the board's cascade never sees it; focus goes back to the canvas, the selection stays.
   document.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape" || !wbCtxMenuEl || wbCtxMenuEl.classList.contains("hidden") || !wbCtxMenuEl.contains(document.activeElement)) return;
+    if (e.key !== "Escape" || !wbCtxMenuEl || wbCtxMenuEl.classList.contains("hidden") || wbCtxMenuEl._inSheet) return;
+    if (!wbCtxMenuEl.contains(document.activeElement)) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     wbCloseContextMenu();
@@ -882,5 +932,6 @@
 
   //: The file's surface: what other files call (L286).
   wbOpenContextMenuFor.sweep = { wbBuildContextMenu };
-  Object.assign(window, { wbKeepMenuBesideBar, wbCloseContextMenu, wbMenuAnchorOk, wbMapNodeScreenBox, wbOpenMapNodeMenu, wbOpenContextMenuFor });
+  Object.assign(window, { wbKeepMenuBesideBar, wbCloseContextMenu, wbMenuAnchorOk, wbMapNodeScreenBox, wbOpenMapNodeMenu, wbOpenContextMenuFor,
+    wbStampPickTopic });
 })();

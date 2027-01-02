@@ -1,5 +1,5 @@
 // The undo kit (INBOX 898, undo everywhere), loaded on the first act that
-// needs it (`LAZY_MODULES.undoKit`, app.js) so the boot scripts stay inside
+// needs it (`LAZY_MODULES.undoKit`, lazy-entries.js) so the boot scripts stay inside
 // their gzip budget. Each helper puts one step on the stack through
 // `pushUndo` (status.js), the one contract (tests/test_undo_contract.py); the
 // writes it covers are held to it by tests/test_undo_coverage.py. A caller
@@ -67,13 +67,57 @@ function pushRequestUndo(label, path, method, before, after, refresh) {
 //: **Several notes written at once** (a bulk tag, a bulk move, a bulk flag):
 //: one step on the stack that puts each note's own fields back. `changes` is
 //: `[{ id, before, after }]` with the PUT bodies; `after(key)` is told which way it went.
+//: **A text is put back only over the text the step left** (L-general-9200):
+//: read as it is now, refused when it is neither that text nor already the one
+//: going back, and sent with that reading's `base_hash` so the server refuses a
+//: change that lands between; a body carrying its own hash is sent as it is. A
+//: refused step is said so and leaves the stack (`refused`, status.js).
+//: `document: true` on a change is a document's text, held to the same rule.
+//: Redone last first: a task moved to another note is put there before it leaves this one.
 function pushEntriesPutUndo(label, changes, after) {
-  const putEach = async (key) => {
-    for (const change of changes) await api(`/entries/${change.id}`, { method: "PUT", body: JSON.stringify(change[key]) });
-    await refreshEntries(changes.map((change) => change.id)).catch(() => {});
+  const restoreAll = async (key) => {
+    const other = key === "before" ? "after" : "before";
+    try {
+      for (const change of key === "after" ? [...changes].reverse() : changes) {
+        const path = change.document ? `/documents/${change.id}` : `/entries/${change.id}`;
+        let body = change[key];
+        if (body.content !== undefined && body.base_hash === undefined) {
+          const now = await apiJson(path);
+          if (now.content !== change[other].content && now.content !== body.content) throw Object.assign(new Error(), { detail: { code: "edit_conflict" } });
+          body = { ...body, base_hash: now.content_hash };
+        }
+        await apiJson(path, { method: "PUT", body: JSON.stringify(body) });
+      }
+    } catch (error) {
+      if (error.detail?.code !== "edit_conflict") throw error;
+      const said = `Not ${key === "before" ? "undone" : "redone"}: the ${changes.some((change) => change.document) ? "document" : "note"} was edited since.`;
+      //: A refusal by design, so its notice offers no log or report (status.js).
+      toast.refused.add(said);
+      throw Object.assign(new Error(said), { refused: true });
+    }
+    const ids = changes.filter((change) => !change.document).map((change) => change.id);
+    if (ids.length) await refreshEntries([...ids]).catch(() => {});
     await after?.(key);
   };
-  return pushUndo(label, () => putEach("before"), () => putEach("after"));
+  return pushUndo(label, () => restoreAll("before"), () => restoreAll("after"));
+}
+
+//: **Words added to the end of a note, the one way** (a selection, a picture, a draft): the note is read as it is
+//: now, never from the list's copy, and sent with that reading's hash. A line written to it in between is read again
+//: and kept, so two windows adding to one note both land. Answers the note as saved; its Undo is on the stack.
+async function appendToNote(id, words, label = "Added text to a note") {
+  for (let tries = 3; ; tries -= 1) {
+    const now = await apiJson(`/entries/${id}`);
+    const content = [now.content.trimEnd(), words].filter(Boolean).join("\n\n");
+    try {
+      const saved = await apiJson(`/entries/${id}`, { method: "PUT", body: JSON.stringify({ content, base_hash: now.content_hash }) });
+      appendToNote.step = pushEntryPutUndo(id, label, { content: now.content }, { content });
+      await refreshEntries([id]);
+      return saved;
+    } catch (error) {
+      if (tries <= 1 || !isEditConflict(error)) throw error;
+    }
+  }
 }
 
 //: **A bin and its restore** (INBOX 898): `restored` says which way the act

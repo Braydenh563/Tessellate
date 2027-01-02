@@ -42,20 +42,21 @@ def _function(name: str) -> str:
     return PALETTE[start : PALETTE.index("\n}\n", start) + 3]
 
 
-def _ranked(query: str, rows: list[dict]) -> list[str]:
+def _ranked(query: str, rows: list[dict], *, whole: bool = False) -> list:
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
     script = (
+        r"const escapeForFind = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');" "\n"
         "const PALETTE_ALIASES = {}; const PALETTE_FILLER = new Set();\n"
         "const paletteUsage = new Map(); const PALETTE_WHY = [];\n"
         "const meaningAlts = () => null, meaningHolds = () => false, meaningCloseness = () => 0,"
         " meaningMissing = () => 0, meaningWords = (t) => String(t).split(/\\s+/).filter(Boolean);\n"
         "const palettePrefixPicks = () => ({}); const paletteFeature = (r) => r.label;\n"
-        + "".join(_function(f) for f in ("paletteText", "paletteName", "paletteTarget", "paletteWords", "paletteScore", "paletteVocab",
+        + "".join(_function(f) for f in ("paletteText", "paletteName", "paletteTarget", "paletteWords", "paletteHolds", "paletteStarts", "paletteNamed", "paletteScore", "paletteVocab",
                                           "paletteTier", "paletteWhy", "paletteRanked"))
         + f"\nconst rows = {json.dumps(rows)};\n"
-        f"console.log(JSON.stringify(paletteRanked(rows, {json.dumps(query)}).map((r) => r.label)));\n"
+        f"console.log(JSON.stringify(paletteRanked(rows, {json.dumps(query)}).map((r) => {json.dumps(whole)} ? ({{ label: r.label, named: r.named }}) : r.label)));\n"
     )
     out = subprocess.run([node, "-"], input=script, capture_output=True, text=True)
     assert out.returncode == 0, out.stderr[-600:]
@@ -97,3 +98,12 @@ def test_settings_help_rows_are_marked_as_guide_topics() -> None:
     assert "help: settingRowIsTopic(row)" in body
     settings_find = unwrapped((JS / "settings-find.js").read_text(encoding="utf-8"))
     assert 'row.section === "help"' in settings_find[settings_find.index("function settingRowIsTopic(") :][:200]
+
+
+def test_a_short_word_is_read_from_its_first_letter():
+    """Find anything, "mum" listed Minimum similarity under Actions: a word of three letters or fewer matched
+    inside others. From four letters a word may still sit inside a longer one."""
+    rows = [{"label": "Minimum similarity"}, {"label": "Mum's page"}, {"label": "Tidy", "about": "Use the maximum room"}, {"label": "Go fullscreen"}]
+    assert _ranked("mum", rows) == ["Mum's page"]
+    assert "Go fullscreen" in _ranked("screen", rows)
+    assert _ranked("考え", [{"label": "私の考え"}]) == ["私の考え"]

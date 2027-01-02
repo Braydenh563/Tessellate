@@ -3,6 +3,7 @@
 L-world-class-899: the task box (17px) and the note mark (16px) carry a 24px hit area on `::after`.
 L-ui-modernisation-442: the area holds its floor on screen at any zoom (the sweep measured 12px at a 48% fit,
 9px at a phone's 33%), so the reach reads the board's inverse zoom, which the zoom sheet must write on the marks.
+L-mindmap-6600: the link mark (16px, the one mark with no area) joins the same three rules.
 """
 
 import re
@@ -19,7 +20,7 @@ def _rule(selector: str) -> str:
 
 
 def test_task_and_note_marks_hold_a_24px_centred_hit_area_inside_the_gap_to_the_text():
-    rule = _rule(".wb-map-task::after,\n.wb-map-note::after")
+    rule = _rule(".wb-map-task::after,\n.wb-map-link::after,\n.wb-map-note::after")
     assert "content: \"\"" in rule and "position: absolute" in rule
     # 4px past every side: 17px and 16px marks become 25px and 24px targets, reach under the 6px cap.
     # The one `inset` is the zoom-aware rule's, whose floor is that 4px.
@@ -34,8 +35,8 @@ def test_task_and_note_marks_hold_a_24px_centred_hit_area_inside_the_gap_to_the_
 
 def _reach_rules() -> tuple[str, str]:
     """The zoom-aware reach after the 4px rule, and its coarse twin."""
-    fine = LAZY[LAZY.index(".wb-map-task::after,\n.wb-map-note::after {\n  inset: min(") :]
-    coarse = LAZY[LAZY.index("@media (pointer: coarse) {\n  .wb-map-task::after,\n  .wb-map-note::after {") :]
+    fine = LAZY[LAZY.index(".wb-map-task::after,\n.wb-map-link::after,\n.wb-map-note::after {\n  inset: min(") :]
+    coarse = LAZY[LAZY.index("@media (pointer: coarse) {\n  .wb-map-task::after,\n  .wb-map-link::after,\n  .wb-map-note::after {") :]
     return fine[: fine.index("}")], coarse[: coarse.index("}")]
 
 
@@ -50,7 +51,7 @@ def test_task_and_note_reach_holds_its_floor_on_screen_at_fit_zoom():
     fine, coarse = _reach_rules()
     # The zoom sheet writes `--wb-inv-zoom` only on the selectors it names; unnamed, the marks keep the root's 1.
     grips = re.search(r"const WB_INV_ZOOM_GRIPS = \[(.*?)\];", VIEW_JS, re.S).group(1)
-    assert '".wb-map-task::after"' in grips and '".wb-map-note::after"' in grips
+    assert '".wb-map-task::after"' in grips and '".wb-map-note::after"' in grips and '".wb-map-link::after"' in grips
     # An embed's rule names a pseudo-element outside `:is()`, which would drop it.
     assert 'sel.includes("::")' in VIEW_JS
     # The floor on screen at the fits measured (64% the audit, 48% at 1440, 33% at 390) and at 100% and 200%.

@@ -14,6 +14,13 @@
 
 // Wrapped whole (L-documents-62): only `docLivePlugin` goes on `window`.
 (() => {
+  //: What an empty callout body says until something is written in it.
+  function calloutHint(kind) {
+    const own = { "todo": "Write the task", toggle: "Write what folds away", success: "Write what worked", failure: "Write what failed" };
+    const meta = CALLOUT_KINDS[kind];
+    return own[kind] || `Write the ${meta ? meta.label.toLowerCase() : "note"}`;
+  }
+
   window.DocsCmKit = window.DocsCmKit || {};
   const Kit = window.DocsCmKit;
 
@@ -33,6 +40,38 @@
     run: "widget", math: "widget", comment: "widget", wikilink: "scan",
   });
 
+
+  //: **A line written right to left is laid out that way** (L-documents-7840): `dir="auto"` on the lines holding such a
+  //: letter, so every other line's DOM is untouched, and CodeMirror told to read each line's direction for the caret.
+  const RTL_LETTER = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC\u{10800}-\u{10FFF}\u{1E800}-\u{1EFFF}]/u;
+  let docDirectionCache = null;
+  function docLineDirections(CM) {
+    if (docDirectionCache) return docDirectionCache;
+    const { Decoration, EditorView, ViewPlugin } = CM.view;
+    const auto = Decoration.line({ attributes: { dir: "auto" } });
+    const build = (view) => {
+      const ranges = [];
+      for (const { from, to } of view.visibleRanges) {
+        for (let pos = from; pos <= to; ) {
+          const line = view.state.doc.lineAt(pos);
+          if (RTL_LETTER.test(line.text)) ranges.push(auto.range(line.from));
+          pos = line.to + 1;
+        }
+      }
+      return Decoration.set(ranges);
+    };
+    return (docDirectionCache = [
+      EditorView.perLineTextDirection.of(true),
+      ViewPlugin.fromClass(
+        class {
+          constructor(view) { this.decorations = build(view); }
+          update(update) { if (update.docChanged || update.viewportChanged) this.decorations = build(update.view); }
+        },
+        { decorations: (plugin) => plugin.decorations }
+      ),
+    ]);
+  }
+  Kit.lineDirections = docLineDirections;
 
   const sameOrigin = (url) => {
     const clean = String(url || "").trim();
@@ -131,7 +170,7 @@
         if (name === "Link") {
           const text = doc.sliceString(node.from, node.to);
           const close = text.lastIndexOf("](");
-          if (close <= 0) return false;
+          if (close <= 1) return false; // `[](address)` has no words to draw, and an empty mark stops the whole view
           const url = text.slice(close + 2, text.length - 1);
           ranges.push(
             Decoration.mark({
@@ -233,7 +272,7 @@
           if (lineTouched(node.from)) return false;
           ranges.push(
             Decoration.replace({
-              widget: new DocTaskWidget(/[xX]/.test(marker), node.from, node.to),
+              widget: new DocTaskWidget(/[xX]/.test(marker), node.from, node.to, doc.sliceString(node.to, doc.lineAt(node.to).to)),
             }).range(node.from, node.to)
           );
           //: The space after `]` goes with the dash's: a space's width is the
@@ -391,7 +430,7 @@
             if (first.to < node.to) {
               const second = doc.lineAt(first.to + 1);
               const rest = doc.sliceString(second.from, node.to);
-              if (!rest.replace(/^[ \t]*>[ \t]?/gm, "").trim() && typeof calloutHint === "function") {
+              if (!rest.replace(/^[ \t]*>[ \t]?/gm, "").trim()) {
                 ranges.push(
                   Decoration.widget({ widget: new DocCalloutHintWidget(calloutHint(kind)), side: 1 }).range(second.to)
                 );
@@ -583,7 +622,7 @@
       //: again: the underline is what says "there is something to read about
       //: these words". The lookahead is the model's own rule (at most one
       //: space, one line) rather than a second opinion about it.
-      if (/^ ?%%[^\n]*?[^%\n]%%/.test(text.slice(match.index + match[0].length))) {
+      if (/^ ?%%(?!index:)[^\n]*?[^%\n]%%/.test(text.slice(match.index + match[0].length))) {
         ranges.push(Decoration.mark({ class: "cm-md-commented" }).range(from, to));
       }
       if (rangeRevealed(from, to)) return;
@@ -608,7 +647,7 @@
     }
     scan(/%%([^\n]*?)%%/g, (match, from, to) => {
       const note = match[1].trim();
-      if (!note) return;
+      if (!note || match[1].startsWith("index:")) return;
       if (widgetRevealed(from, to)) return;
       ranges.push(
         Decoration.replace({ widget: new DocCommentWidget(note, from) }).range(from, to)
@@ -693,11 +732,8 @@
     //: Scanned rather than taken from the tree because the lezer markdown
     //: grammar here has no footnote extension: `[^1]` parses as ordinary
     //: text, which is also why nothing was drawing it before this.
-    //: A citation `[@key]` is the same shape, drawn as its key when the document defines it (`docPairInput.citeKeys`).
-    let citeKeys = null;
-    scan(/\[([\^@])([^\][\s]{1,40})\](:?)/g, (match, from, to) => {
-      if (match[1] === "@" && !(citeKeys ||= docPairInput.citeKeys(docStr(doc))).includes(match[2])) return;
-      match = [match[0], match[2], match[3]];
+    //: A citation `[@key]` is drawn by `docCite.live`.
+    scan(/\[\^([^\][\s]{1,40})\](:?)/g, (match, from, to) => {
       const line = doc.lineAt(from);
       const definition = match[2] === ":" && line.from === from;
       const idFrom = from + 2;
@@ -739,6 +775,9 @@
       //: A link is its whole text; an embed's is `name|300|center|caption`,
       //: and only the part before the first pipe names the thing.
       const name = spec;
+      //: `[[#^id]]` with no words of its own reads what it points at (`docRefs.live`).
+      if (name.startsWith("#^") && !name.includes("|") && doc.sliceString(from - 1, from) !== "!" &&
+        docRefs.planOf(doc)?.found.ids.get(name.slice(2))?.reads !== null) return;
       //: `![[name]]` is the embed form, and the `!` is one character to the
       //: left of what this pattern matched.
       const embed = from > 0 && doc.sliceString(from - 1, from) === "!";
@@ -1157,6 +1196,8 @@
   for (const visible of view.visibleRanges) {
     docLiveTreePass(c, d, visible);
     docLiveScanPass(c, d, visible);
+    docCite.live(c, d, visible);
+    docRefs.live(c, d, visible);
   }
   docLiveTablesPass(c, d);
   docLiveRhythmPass(c, d);
@@ -1246,7 +1287,9 @@
     const inside = (sel, r) => sel.ranges.every((range) => range.from >= r.from && range.to <= r.to);
     if (!inside(startState.selection, old) || !inside(state.selection, region)) return null;
     for (let n = first; n <= last; n += 1) if (docTableRowLike(doc.line(n).text)) return null;
-    if (doc.sliceString(region.from, region.to).includes("$$")) return null;
+    //: Drawn from more than their own lines: display maths, and a citation, whose words come from every source (`docCite`).
+    const around = doc.sliceString(region.from, region.to) + startState.doc.sliceString(old.from, old.to);
+    if (docRefs.redraws(around, heading, view)) return null;
     if (doc.length > 3 && doc.sliceString(0, 4) === "---\n") {
       const fm = docFrontmatterParse(doc.sliceString(0, region.from));
       if (!fm || fm.to >= region.from) return null;
@@ -1260,6 +1303,15 @@
     }
     return { region, old };
   }
+  //: What Live builds from: the lines in view, and the caret's own line when it is scrolled away, because
+  //: the engine draws that one too (`viewports`) and measures it. Left raw, a link with a long address was
+  //: 45 rows there and one row in view, and the page's length changed with every pass (L-documents-3255).
+  const docLiveSeen = (view) => {
+    const away = (view.viewState?.viewports || []).filter((r) => r.to < view.viewport.from || r.from > view.viewport.to);
+    if (!away.length) return view;
+    const visibleRanges = [...view.visibleRanges, ...away].sort((a, b) => a.from - b.from);
+    return { state: view.state, hasFocus: view.hasFocus, dom: view.dom, contentDOM: view.contentDOM, visibleRanges, viewport: view.viewport };
+  };
   const docLiveVisibleOf = (view) => [...view.visibleRanges, view.viewport].flatMap((r) => [r.from, r.to]);
 
   //: A click on a wiki chip, a callout's kind button or fold, a footnote mark, or a link with the open key held.
@@ -1299,6 +1351,13 @@
       docGoToFootnote(note.dataset.docFootnote);
       return true;
     }
+    const cited = target.closest("[data-doc-cite]");
+    if (cited) {
+      event.preventDefault();
+      event.stopPropagation();
+      docCite.edit(cited.dataset.docCite);
+      return true;
+    }
     const link = target.closest("[data-doc-href]");
     if (link && (event.ctrlKey || event.metaKey)) {
       event.preventDefault();
@@ -1320,7 +1379,7 @@
     const { Decoration, ViewPlugin, EditorView, WidgetType } = CM.view;
     const { syntaxTree } = CM.language;
     const hidden = Decoration.replace({});
-    const W = { ...Kit.docLiveWidgets(CM), DocRunWidget: docRunWidget(CM.view) };
+    const W = { ...Kit.docLiveWidgets(CM), ...docCite.widgets(CM), ...docRefs.widgets(CM), DocRunWidget: docRunWidget(CM.view) };
     const d = { Decoration, EditorView, syntaxTree, hidden, ...W };
 
 
@@ -1350,10 +1409,11 @@
           this.modHeld({ type: "blur" });
         }
         rebuild(view) {
-          this.record = { probes: [], cells: [], selFree: true };
-          this.decorations = docLiveBuild(d, view, this.record);
-          this.cells = Decoration.set(this.record.cells, true);
           this.visible = docLiveVisibleOf(view);
+          view = docLiveSeen(view);
+          this.record = { probes: [], cells: [], selFree: true };
+          this.decorations = docMeasureNextFrame.hidden.ahead(docLiveBuild(d, view, this.record), view, syntaxTree(view.state).length);
+          this.cells = Decoration.set(this.record.cells, true);
         }
         //: The paragraph's decorations built again from a view that sees only its lines, laid
         //: into the old set mapped through the edit (`docLivePatchRegion` says when that is exact).
@@ -1581,7 +1641,7 @@
       return text.slice(0, cut) + text.slice(cut).replace(LOOK, "$1- ");
     };
     const MENUS = {
-      ul: ["Dot point styles", [["disc", "ph:dot-outline Dots", "- item"], ["circle", "ph:circle Circles", "* item"], ["square", "ph:square Squares", "+ item"], ["dash", "ph:minus Dashes", "-  item (two spaces)"]]],
+      ul: ["{name:bulletStyles}", [["disc", "ph:dot-outline Dots", "- item"], ["circle", "ph:circle Circles", "* item"], ["square", "ph:square Squares", "+ item"], ["dash", "ph:minus Dashes", "-  item (two spaces)"]]],
       ol: ["Numbering styles", [["decimal", "1. Numbers", "1. item"], ["paren", "1) Numbers with a bracket", "1) item"], ["alpha", "a. Letters", "a. item"], ["roman", "i. Roman numerals", "i. item"]]],
     };
     //: The selected lines (or the caret's) restyled through the editor's own box, one undo step.
@@ -1606,7 +1666,8 @@
       for (const [md, [label, rows]] of Object.entries(MENUS)) {
         const button = document.querySelector(`#doc-toolbar [data-md="${md}"]`);
         if (!button || button.nextElementSibling?.classList.contains("doc-list-styles")) continue;
-        const wrap = kebabMenu(rows.map(([style, words, example]) => ({ label: words, title: example, run: () => apply(style) })), label);
+        const wrap = kebabMenu(rows.map(([style, words, example]) => ({ label: words, title: example, run: () => apply(style) })), appName.fill(label));
+        for (const el of wrap.querySelectorAll("[aria-label]")) { el.dataset.sayLabel = label; if (el.title) el.dataset.sayTitle = label; }
         wrap.classList.add("doc-list-styles"); wrap.querySelector?.(".ph-dots-three")?.classList.replace("ph-dots-three", "ph-caret-down");
         button.after(wrap);
       }

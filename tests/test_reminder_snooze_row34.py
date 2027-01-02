@@ -6,6 +6,7 @@ from __future__ import annotations
 from pathlib import Path
 import pytest
 from tests._clock import SUITE_NOW, pin_clock
+from tests._js_run import function, run
 
 
 @pytest.fixture(autouse=True)
@@ -24,7 +25,8 @@ def test_a_reminder_snoozes_ten_minutes_an_hour_and_to_tomorrow():
 
 
 def test_the_reminder_row_is_the_notes_row_recipe():
-    groups = JS[JS.index('const groupsBox = $("reminder-groups");') :]
+    edit = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "reminder-edit.js").read_text(encoding="utf-8")
+    groups = edit[edit.index("loadReminders.draw = ") :]
     assert 'ul.className = "entry-list";' in groups
     row = JS[JS.index("function reminderItem(") :]
     assert 'row.className = "entry-meta";' in row
@@ -45,8 +47,28 @@ def test_a_snooze_has_an_undo_that_may_restore_a_past_time(client):
 
 
 def test_the_snooze_function_pushes_an_undo():
-    # Moved to the lazy reminder-edit.js (the boot gzip budget, INBOX 1578); the rule is the same.
-    lazy = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "reminder-edit.js").read_text(encoding="utf-8")
-    assert 'lazyScript("/js/reminder-edit.js").then(() => snoozeReminderTo(' in JS
-    body = lazy.split("async function snoozeReminderTo(", 1)[1].split("\n}\n", 1)[0]
-    assert "pushUndo(" in body and "restore: true" in body and '"Undo"' in body
+    """A snooze picked on a row, run through the row's own two lines into the lazy file's function: the PUT, the step on
+    the undo stack, and the toast's Undo putting the old time and state back."""
+    source = "\n".join([function("shell-reminders.js", "late"), function("shell-reminders.js", "snooze"),
+                        function("reminder-edit.js", "snoozeReminderTo")])
+    seen = run(source, """
+    const puts = [], steps = [], toasts = [], scripts = [];
+    const reminder = { id: 4, due_at: "2026-01-02T09:00:00.000Z", done: false };
+    const lazyScript = async (path) => scripts.push(path);
+    const apiJson = async (url, init) => puts.push([url.split("?")[0], JSON.parse(init.body)]);
+    const loadReminders = () => {}, reminderDueText = () => "then", settleUndoFromToast = () => {};
+    const pushUndo = (label, undo, redo) => { steps.push(label); return { undo, redo }; };
+    const toast = () => {}, toastAction = (text, label, press) => toasts.push([text, label, press]);
+    """, """
+    await snooze(() => new Date("2026-01-03T09:00:00.000Z"));
+    await toasts[0][2]();
+    return [scripts, puts, steps, toasts.map(([text, label]) => [text, label])];
+    """)
+    scripts, puts, steps, toasts = seen
+    assert scripts == ["/js/reminder-edit.js"]
+    assert puts == [
+        ["/reminders/4", {"due_at": "2026-01-03T09:00:00.000Z", "done": False, "snoozed": True, "restore": True}],
+        ["/reminders/4", {"due_at": "2026-01-02T09:00:00.000Z", "done": False, "restore": True}],
+    ]
+    assert steps == ["Snoozed a reminder"]
+    assert toasts == [["Snoozed to then.", "Undo"]]

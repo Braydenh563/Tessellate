@@ -187,7 +187,9 @@
       event.preventDefault();
       event.stopPropagation();
       const child = wbMapIndex().byId.get(childId);
-      if (!child?.data?.[field]) return;
+      //: Already Auto: the double-click is the line's own, its label. On a 56px line (the calm level gap) the
+      //: two grips cover most of it, and the label could not be asked for.
+      if (!child?.data?.[field]) return wbMapLabelEdge(childId);
       await wbMapSetNodeStyle(child, { [field]: null });
       renderWhiteboardNow();
     });
@@ -220,6 +222,16 @@
     //: for itself, plus the one thing the hand-rolled version could not do,
     //: swallowing the click the lift synthesises.
     wireLongPress(hit, (event, point) => wbOpenMapLinkOrMenu(childId, point.x, point.y));
+    //: **A press on a line selects the topic it leads to**, which lifts its grips over every topic
+    //: (L-mindmap-8503): a bend grip left behind a topic could not be pressed from the line itself.
+    //: On the release, not a `click`: the canvas takes the pointer on the press, so a click never reached the line.
+    hit.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0 || window.currentTool !== "select" || event.target.closest?.(".wb-map-edge-handle, .wb-map-edge-end, .wb-map-edge-label")) return;
+      const { clientX: x, clientY: y } = event;
+      document.addEventListener("pointerup", (up) => {
+        if (Math.hypot(up.clientX - x, up.clientY - y) < 5) wbMapCache.defer(() => selectWbItem("object", childId));
+      }, { capture: true, once: true });
+    });
     //: **Double-click a line to say what it means** (the conventions pass:
     //: Miro, tldraw and XMind all label a connector this way). The label
     //: itself already answered a double-click; a line with no label yet had
@@ -437,6 +449,34 @@
 //: walked every handle on the map twice per add and toggled each one (12ms
 //: at 301 topics). The one to show is found by its line's end, and the ones
 //: to hide are the ones showing now.
+//: **A grip never covers the selected topic's + and link** (L-mindmap-8501): they hang on the side its line comes in
+//: from, so on a short line the grips lay over them and a tap on the + took hold of the line instead.
+wbSyncMapEdgeHandles.under = (id) => {
+  const host = wbInstances.query("#wb-overlay-zoom-group > .wb-map-edge-grips");
+  const column = host ? wbInstances.query(`.wb-map-node[data-id="${id}"] .wb-map-actions`) : null;
+  if (!column) return;
+  wbSyncMapEdgeHandles.stepAside(column, host._wbHandle?.getBoundingClientRect());
+  const taken = Array.from(column.children, (button) => button.getBoundingClientRect());
+  const grips = Array.from(host.children, (grip) => [grip, grip.getBoundingClientRect()]);
+  for (const [grip, g] of grips) {
+    grip.classList.toggle("is-under", taken.some((r) => g.left < r.right && g.right > r.left && g.top < r.bottom && g.bottom > r.top));
+  }
+};
+//: **The bend grip keeps its place and the buttons step aside for it** (L-mindmap-8503): up or down, whichever is
+//: nearer, at most a button and a half.
+wbSyncMapEdgeHandles.stepAside = (column, grip) => {
+  const box = column.getBoundingClientRect();
+  const zoom = d3.zoomTransform(wbInstances.container()).k || 1;
+  const was = (parseFloat(column.style.marginTop) || 0) * zoom;
+  const top = box.top - was, bottom = box.bottom - was;
+  let to = 0;
+  if (grip?.width && column.parentElement.dataset.flow !== "down" && grip.left < box.right && grip.right > box.left && grip.top < bottom && grip.bottom > top) {
+    const up = grip.top - 2 - bottom, down = grip.bottom + 2 - top;
+    const near = -up <= down ? up : down;
+    if (Math.abs(near) <= box.height * 0.75) to = near;
+  }
+  if (Math.abs(to - was) >= 0.5) column.style.marginTop = to ? `${to / zoom}px` : "";
+};
 function wbSyncMapEdgeHandles() {
   const group = wbInstances.query("#wb-zoom-group .wb-map-edges");
   if (!group) return;
@@ -447,30 +487,15 @@ function wbSyncMapEdgeHandles() {
   if (id && cache instanceof Map) {
     for (const [key, held] of cache) {
       if (key.slice(key.indexOf(":") + 1) !== id) continue;
-      const handle = held.wrap.querySelector(".wb-map-edge-handle") || wbRenderMapEdges.grips(held.wrap);
+      const handle = wbRenderMapEdges.grips(held.wrap);
       if (handle) want.add(handle);
     }
   }
-  //: The line's own `<g>` carries the class too: the two end grips are shown by
-  //: it, where a `:has()` on the handle made every class write on the board
-  //: re-match two hundred lines (OPEN 813).
-  for (const handle of group.querySelectorAll(".wb-map-edge-handle.is-shown")) {
-    if (!want.has(handle)) wbMapEdgeShown(handle, false);
+  for (const host of wbInstances.layer("wb-overlay-zoom-group")?.querySelectorAll(":scope > .wb-map-edge-grips") || []) {
+    if (!want.has(host._wbHandle)) wbMapEdgeShown(host._wbHandle, false);
   }
   for (const handle of want) if (!handle.classList.contains("is-shown")) wbMapEdgeShown(handle, true);
-  //: **The selected topic's lines are drawn last** (K31): SVG takes the
-  //: pointer in paint order, and a sibling line sharing a leg (an elbow's
-  //: trunk, a stack of topics under one another) lay over this line's end
-  //: grips, so they could be seen and not pressed. Moved only when not
-  //: already at the end; the next render puts the tree order back first.
-  const wraps = new Set([...want].map((handle) => handle.parentNode).filter(Boolean));
-  let at = group.lastElementChild;
-  let last = 0;
-  while (at && wraps.has(at)) {
-    last += 1;
-    at = at.previousElementSibling;
-  }
-  if (last < wraps.size) for (const wrap of wraps) group.appendChild(wrap);
+  if (want.size) wbSyncMapEdgeHandles.under(id);
   //: **The selected topic's own lines lend their middle to its grips**
   //: (MINDMAP_PLAN 15, row 3): their mid-line `+` sat under the add row and
   //: the waypoint handle (`deepen72a.js`, 4 overlaps at 1440, 8 at 390), so a

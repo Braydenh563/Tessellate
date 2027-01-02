@@ -14,7 +14,7 @@ import subprocess
 import pytest
 
 from tests import _js_scope
-from tests._app_js import JS_DIR
+from tests._app_js import JS_DIR, day_words_js
 
 node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -127,6 +127,7 @@ def test_a_whole_day_says_so_in_the_list_and_rings_in_the_morning():
     said = _run(f"""
 const reminderDueText = (d) => new Date(d).toISOString().slice(0, 16);
 const clockOptions = Object.assign(() => ({{}}), {{ formatter: (o) => new Intl.DateTimeFormat("en-US", {{ ...o }}) }});
+{day_words_js()}
 {body}
 const at = (d, h, m = 0) => new Date(Date.UTC(2026, 11, d, h, m));
 const row = {{ kind: "event", due_at: at(22, 0).toISOString(), end_at: at(22, 23, 59).toISOString() }};
@@ -186,7 +187,7 @@ def test_the_phones_calendar_list_runs_forward_and_opens_at_today_or_the_day_ask
     # begins with it and is not scrolled to it.
     body = _fn(BLOCKS, "agenda")
     assert "a.when - b.when" in body and "const picked = timelineCal.focus;" in body
-    assert "rows.filter((row) => on(row) >= picked), picked)" in body
+    assert "const ahead = rows.filter((row) => on(row) >= picked);" in body and "paintTimelineFeed(ahead, picked);" in body
     assert "timelineCal.focus = key;" in _fn(CALENDAR, "timelineCalendarOn"), "the day asked for is the day picked"
 
 

@@ -52,6 +52,18 @@ def test_something_beside_the_toast_is_not_in_its_way():
     assert _top([[[348, 58, 828, 207], [TITLE], [56, 390], 8]]) == [None]
 
 
+def test_what_stands_on_a_page_waiting_unseen_is_not_in_its_way():
+    """A page waits laid out until its first press (page-park.js), so its bars have boxes: on a phone's board every notice
+    stood 160px up, over the topic, clear of Chat's composer and Notes' Save row (wbphone sweep, 2026-12-27)."""
+    rect = script_file_text("toast-place.js").split("const rect = (el) => {", 1)[1].split("};", 1)[0]
+    assert '!el.closest?.(".tab-page.hidden")' in rect
+    lift = script_file_text("status.js").split("function toastLift(", 1)[1].split("\n}\n", 1)[0]
+    assert "!foot?.checkVisibility()" in lift
+    assert '!composer.closest(".tab-page.hidden")' in script_file_text("clock-panel.js")
+    assert '".tab-page:not(.hidden) .chat-dock"' in script_file_text("panel-movable.js")
+    assert "const typed = (el) => el.checkVisibility()" in script_file_text("screensaver-control.js")
+
+
 def test_the_page_toast_box_asks_for_it():
     assert 'lazyScript?.("/js/toast-place.js")' in script_file_text("status.js")
 
@@ -77,8 +89,15 @@ const document = {{
   querySelectorAll: (sel) => (sel.includes(".note-edit-foot") ? [foot] : []),
 }};
 const addEventListener = () => {{}};
-const afterFrames = (fn) => fn();
+//: The frame, then the task after it: both run at once here.
+const afterFrames = (fn) => {{
+  const real = globalThis.setTimeout;
+  globalThis.setTimeout = (run, ms) => (ms === undefined ? run() : real(run, ms));
+  fn();
+  globalThis.setTimeout = real;
+}};
 const innerHeight = 900;
+const innerWidth = 1440;
 {script_file_text("toast-place.js")}
 window.toastPlace();
 console.log(JSON.stringify(box.style.top ?? null));
@@ -114,10 +133,47 @@ const document = {{
 const window = {{}};
 const innerWidth = 1920, innerHeight = 1080;
 const addEventListener = () => {{}};
-const afterFrames = (fn) => fn();
+//: The frame, then the task after it: both run at once here.
+const afterFrames = (fn) => {{
+  const real = globalThis.setTimeout;
+  globalThis.setTimeout = (run, ms) => (ms === undefined ? run() : real(run, ms));
+  fn();
+  globalThis.setTimeout = real;
+}};
 {script_file_text("toast-place.js")}
 window.toastPlace();
 console.log(JSON.stringify(asked));
 """
     asked = json.loads(subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30, check=True).stdout)
     assert "shown" in asked and "skipped" not in asked
+
+
+def _waiting(width: int, searching: bool, typing_in: str = "") -> list[bool]:
+    """Which of a plain notice, an Undo and an error `toastPlace.wait` holds back."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    script = f"""
+const window = {{}}, innerWidth = {width}, addEventListener = () => {{}};
+const has = (...names) => {{
+  const set = new Set(names);
+  return {{ contains: (n) => set.has(n), toggle: (n, on) => (on ? set.add(n) : set.delete(n)) }};
+}};
+const document = {{ activeElement: {{ type: "{typing_in}" }}, addEventListener() {{}}, getElementById: () => ({{ classList: has({'' if searching else '"hidden"'}) }}) }};
+{script_file_text("toast-place.js")}
+const notes = [{{ classList: has() }}, {{ classList: has(), toastUndo: true }}, {{ classList: has("error") }}];
+window.toastPlace.wait({{ children: notes }});
+console.log(JSON.stringify(notes.map((n) => n.classList.contains("is-waiting"))));
+"""
+    return json.loads(subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30, check=True).stdout)
+
+
+def test_a_notice_waits_while_a_phone_is_searching():
+    """ "3 reminders are due" stood on the first two results for as long as the search was open (L-ui-modernisation-12050)."""
+    assert _waiting(390, searching=True) == [True, False, False]
+    assert _waiting(390, searching=False) == [False, False, False]
+    assert _waiting(390, searching=False, typing_in="search") == [True, False, False], "the constellation's own field"
+    assert _waiting(390, searching=False, typing_in="text") == [False, False, False]
+    assert _waiting(1440, searching=True) == [False, False, False]
+    js = script_file_text("toast-place.js")
+    assert "wait(box);" in js.split("function place()")[1], "asked every time a notice is placed"

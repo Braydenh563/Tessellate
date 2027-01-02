@@ -8,13 +8,12 @@ away from coming back, and nothing else in the suite draws Atlas.
 """
 
 import re
-import os
-import tempfile
 from pathlib import Path
 from tests._app_js import with_pieces, frontend_text
 from tests._js_scope import unwrapped
 from tests._js_scope import raw_whole, unwrapped_whole
 from tests._css_paths import css08_text
+from tests.test_atlas_draw_rows import _atlas_joined
 
 ROOT = Path(__file__).resolve().parent.parent
 #: atlas.js and its lazy halves, atlas-motion.js (the blink clock and the arm
@@ -24,15 +23,6 @@ CSS = css08_text()
 AVATARS = frontend_text("avatars.js")
 #: The large view's visit and home moved to companion-menu.js (boot budget).
 MENU = unwrapped((ROOT / "frontend" / "js" / "companion-menu.js").read_text(encoding="utf-8"))
-
-
-def _atlas_joined() -> Path:
-    """atlas.js and its geometry, look and drawing pieces as one file, for the
-    node harnesses that load the character source from a path."""
-    handle, name = tempfile.mkstemp(suffix=".js")
-    with os.fdopen(handle, "w", encoding="utf-8") as out:
-        out.write(with_pieces("atlas.js"))
-    return Path(name)
 
 
 def _look(name: str) -> str:
@@ -1471,7 +1461,10 @@ def test_an_act_is_eased_into_as_well_as_out_of():
     assert "const change = joined ? () => (leave(), into()) : into;" in AVATARS
     assert 'if (lidsOnly || (was === "peekdown" && act === "peekback")) change();' in AVATARS
     assert "else nameMarkBuddyBlend(buddy, change, NMB_CURVE.blend);" in AVATARS
-    assert "const leave = () => {\n    if (easeOut) nameMarkBuddyEase(buddy, 1800);\n    buddy.classList.remove(`nmb-act-${was}`);" in AVATARS
+    # (L-general-8500: the slow way out goes on between the two, in the same style pass as the act's class comes off.)
+    leave = AVATARS[AVATARS.index("const leave = () => {\n    if (easeOut) nameMarkBuddyEase(buddy, 1800);\n") :]
+    leave = leave[: leave.index("\n  };")]
+    assert leave.index('buddy.classList.add("nmb-unwind");') < leave.index("buddy.classList.remove(`nmb-act-${was}`);")
     ms = int(re.search(r"NMB_CURVE = \{\s*blend: (\d+),", AVATARS).group(1))
     assert 250 <= ms <= 500
 
@@ -1514,3 +1507,13 @@ def test_the_living_tail_varies_each_behaviour_and_is_never_held_still():
     assert "tail.ph3 +=" in frame and "/ 1.73" in frame
     bend = life[life.index("function atlasTailBend"):life.index("function atlasTailShape")]
     assert "ph3" in bend
+
+
+def test_a_live_head_on_a_page_moves_as_one_box_and_blinks_once_a_sway():
+    """L-general-11600: loops on groups inside the head's svg restyled it every frame (9.9 s a minute idle)."""
+    sway = _keyframes("atl-head-sway") + _keyframes("atl-head-breathe")
+    assert set(re.findall(r"([a-z-]+)\s*:", sway.replace("@keyframes", ""))) <= {"rotate", "scale"}
+    assert ".nm-live.nm-head-box:not(#nm-buddy *) {\n    animation: atl-head-sway" in CSS
+    for inner in (".atl-rig", ".atl-sway", ".atl-blink .atl-lid", ".atl-blink > .atl-lashes"):
+        assert f".nm-atlas.atl-head {inner},\n" in CSS, inner
+    assert 'if (e.animationName !== "atl-head-sway") return;' in ATLAS

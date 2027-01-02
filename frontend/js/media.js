@@ -1,6 +1,5 @@
 // media.js: the sketch pad, image annotation, voice capture, meeting notes,
-// read-aloud. Moved out of app.js on 2026-09-26 as one contiguous range (INBOX
-// 426 cc, docs/roadmap/agent-remaining/appjs-split.md). A classic script
+// read-aloud. A classic script
 // sharing app.js's globals, loaded in app.js's old order; nothing in an earlier
 // file calls into it while the page loads (scratchpad/appjs-map.js --check).
 
@@ -40,18 +39,6 @@ const HIGHLIGHTER_STYLE = {
   blendOnLight: "multiply",
   blendOnDark: "screen",
 };
-
-// The one width both renderers ask for. Takes the pen width rather than
-// reading one: the board's `WB_STROKE_WIDTH` is a `let` inside
-// `initWhiteboard`, and a module-level function that read it threw on the
-// first stroke.
-function highlighterWidth(penWidth) {
-  return Math.min(
-    HIGHLIGHTER_STYLE.maxWidth,
-    Math.max(HIGHLIGHTER_STYLE.minWidth, (penWidth || 3) * HIGHLIGHTER_STYLE.widthMultiplier),
-  );
-}
-
 
 // --- Quick sketch: its door ------------------------------------------------------------
 //

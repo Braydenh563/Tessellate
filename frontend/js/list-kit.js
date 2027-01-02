@@ -1,7 +1,7 @@
 // list-kit.js: the parts a checklist shares, Goals steps and Tasks alike
 // (L-general-2782, the owner 2026-12-21): the drawn check, the thin bar, the
 // empty state and the collapsed add line. Lazy, loaded by both views
-// (app.js `LAZY_MODULES.goalsView` and `tasksView`, with goals-lazy.css).
+// (lazy-entries.js `LAZY_MODULES.goalsView` and `tasksView`, with goals-lazy.css).
 //
 // The add line rests as one quiet "+ Add a step" button; pressing it (or
 // Enter on it, or `listAddOpen`) opens the field in place: one drawn field,
@@ -40,7 +40,7 @@
 
   //: A card's head, a goal's and a project's alike: its mark, its name over one line of facts and
   //: the bar those facts add up to, and its menu.
-  //: `title` is words, or the link that opens what the group is of (`thingLink`).
+  //: `title` is words, or the link that opens what the group is of (`thingKind.link`).
   //: `bar` is the thin bar's [max, value, spoken name].
   function listHead({ lead, title, facts = [], bar = null, menu = null }) {
     const head = el("div", "goal-head");
@@ -80,6 +80,13 @@
   //: the field with it, so a half-typed line was lost. A save that fails puts its words back here (`field.keepDraft`).
   const drafts = new Map();
 
+  //: The box stops at its limit without a word, so a long paste says what it lost.
+  function sayPasteCut(event) {
+    const field = event.currentTarget;
+    const held = field.value.length - (field.selectionEnd - field.selectionStart);
+    if (held + event.clipboardData.getData("text").length > field.maxLength) toast(`One line holds ${field.maxLength} characters: the rest was left out.`, "info");
+  }
+
   //: The add line. `onSubmit(field)` takes the words (and clears the field); `decorate(form, field)` runs once on the first use, for what the caller adds beside the field (chips, a preview).
   function listAddLine({ label, ariaLabel, onSubmit, onLines, decorate, key = "", always = false }) {
     const root = el("div", "list-add");
@@ -94,6 +101,7 @@
     field.placeholder = label;
     field.setAttribute("aria-label", ariaLabel);
     field.autocomplete = "off";
+    field.dataset.mention = "";
     const go = el("button", "small list-add-go", "Add");
     go.type = "submit";
     form.append(glyph("plus"), field, go);
@@ -103,6 +111,7 @@
       field.keepDraft(field.value);
       form.classList.toggle("has-words", !!field.value.trim());
     });
+    field.addEventListener("paste", sayPasteCut);
     let decorated = false;
     const use = () => {
       form.classList.add("is-active");
@@ -183,7 +192,7 @@
   //: An Undo pressed on a notice takes the focused button with it, so what it brought back takes the keys (L-general-2908); focus held anywhere else stays.
   function listRefocus(target) {
     const held = document.activeElement;
-    if (!held || held === document.body || held.closest(".toast")) target?.focus();
+    if (!held || held === document.body || held.matches(".tab-page") || held.closest(".toast")) target?.focus();
   }
 
   Object.assign(window, { listAddLine, listAddOpen, listCheck, listEmpty, listHead, listRefocus });

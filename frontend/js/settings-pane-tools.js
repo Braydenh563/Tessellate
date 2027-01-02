@@ -164,7 +164,7 @@
     if (!section) return "";
     const cached = settingsTextCache.get(section);
     if (cached !== undefined) return cached;
-    const text = (section.textContent || "").toLowerCase();
+    const text = `${section.textContent || ""} ${appName.bothIn(section)}`.toLowerCase();
     settingsTextCache.set(section, text);
     return text;
   }
@@ -195,6 +195,19 @@
     for (const button of buttons) button.tabIndex = button === stop ? 0 : -1;
   }
 
+  //: After the typing pauses, not on every key: building the matched pane (Appearance reads the page's styles) was
+  //: 100 to 190 ms of the key that changed the match at 4x CPU, and a fast "dark mode" switched panes twice on the way
+  //: (scratchpad/ui-sweeps/handlerlag.js). The result list and the nav filter above are already on screen.
+  function settingsMatchSoon(query, first, row) {
+    clearTimeout(filterSettings.showTimer);
+    if (!first || (first === currentSettingsSection && !row)) return;
+    filterSettings.showTimer = setTimeout(function showFirstSettingsMatch() {
+      if ($("settings-search").value.trim().toLowerCase() !== query) return;
+      if (first !== currentSettingsSection) showSettingsSection(first, true);
+      window.settingRowPeek?.(row);
+    }, 160);
+  }
+
   function filterSettings(term) {
     const query = term.trim().toLowerCase();
     const count = $("settings-search-count");
@@ -208,6 +221,8 @@
       oneTabStop(buttons);
       count.classList.add("hidden");
       if (typeof renderSettingResults === "function") renderSettingResults("");
+      clearTimeout(filterSettings.showTimer);
+      window.settingRowPeek?.(null);
       return;
     }
 
@@ -259,15 +274,7 @@
     // The first match is shown rather than leaving the pane on what it was
     // (dog2 item 18: "phone" listed results over the Models pane).
     const first = settingsFound ? renderSettingResults.found[0]?.section : buttons.find((b) => !b.classList.contains("hidden"))?.dataset.section;
-    //: After the typing pauses, not on every key: building the matched pane (Appearance reads the page's styles) was
-    //: 100 to 190 ms of the key that changed the match at 4x CPU, and a fast "dark mode" switched panes twice on the way
-    //: (scratchpad/ui-sweeps/handlerlag.js). The result list and the nav filter above are already on screen.
-    clearTimeout(filterSettings.showTimer);
-    if (first && first !== currentSettingsSection) {
-      filterSettings.showTimer = setTimeout(function showFirstSettingsMatch() {
-        if (first !== currentSettingsSection && $("settings-search").value.trim().toLowerCase() === query) showSettingsSection(first, true);
-      }, 160);
-    }
+    settingsMatchSoon(query, first, settingsFound ? renderSettingResults.found[0] : null);
   }
 
 
@@ -524,6 +531,7 @@
     nav.before(bar);
     bar.append(nav);
     nav.classList.add("edge-fade", "scroll-row");
+    nav.classList.add("scroll-rail");
     edgeFadeWire(nav);
     //: A wheel over the row moves the row, and the page again once the row is at its end.
     nav.addEventListener("wheel", (event) => {
@@ -533,10 +541,43 @@
       event.preventDefault();
       nav.scrollBy({ left: event.deltaY * (event.deltaMode ? 16 : 1) });
     }, { passive: false });
+    const middle = (tab) => tab.offsetLeft - nav.offsetLeft - nav.clientLeft - (nav.clientWidth - tab.offsetWidth) / 2;
+    //: The chosen tab is whole whenever the row changes size: a narrower window, a reset arriving beside it, the page
+    //: shown again. Not once the person has moved it out of sight: an arrow coming or going is a change of size too,
+    //: and it threw the row back from where they had got to.
+    const whole = () => {
+      const tab = nav.querySelector("button.active");
+      const at = tab ? tab.offsetLeft - nav.offsetLeft - nav.clientLeft - nav.scrollLeft : 0;
+      return !tab || (at >= 0 && at + tab.offsetWidth <= nav.clientWidth);
+    };
+    let kept = true;
+    nav.addEventListener("scroll", () => (kept = whole()), { passive: true });
+    observeSize(nav, {
+      read: () => {
+        if (!nav.clientWidth) kept = true;
+        return kept && nav.clientWidth && !whole() ? middle(nav.querySelector("button.active")) : null;
+      },
+      write: (left) => { if (left !== null) nav.scrollTo({ left, behavior: "auto" }); },
+    });
+    //: One Tab stop, the section you are in; the arrows, Home and End walk the names, as on every other row of tabs.
+    const stop = (tab) => nav.querySelectorAll("button").forEach((one) => (one.tabIndex = one === tab ? 0 : -1));
+    stop(nav.querySelector("button.active:not([hidden]), button:not([hidden])"));
+    nav.addEventListener("focusin", (event) => event.target.matches("button") && stop(event.target));
+    nav.addEventListener("keydown", (event) => {
+      const names = [...nav.querySelectorAll("button")].filter((one) => one.getClientRects().length);
+      const at = names.indexOf(event.target);
+      const next = names[{ ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: names.length - 1 }[event.key]];
+      if (at < 0 || !["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      next?.focus();
+    });
     return (tab) => {
+      //: The page's own place moving on does not take the row from under the keyboard.
+      const walked = nav.querySelector("button:focus-visible");
+      if (walked && walked !== tab) return;
+      if (tab) stop(tab);
       if (!tab || nav.scrollWidth <= nav.clientWidth + 1) return;
-      const left = tab.offsetLeft - nav.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
-      nav.scrollTo({ left, behavior: reducedMotionWanted() ? "auto" : "smooth" });
+      nav.scrollTo({ left: middle(tab), behavior: reducedMotionWanted() ? "auto" : "smooth" });
     };
   }
 

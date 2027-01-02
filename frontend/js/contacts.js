@@ -10,8 +10,10 @@
 // there and reads as its placeholder while the key is not loaded.
 
 (() => {
-  const { CONTACT_DETAIL_KINDS, contactIcon, contactWhen, contactSection, contactNoteLink, contactPageActs, contactFacts, contactPageBody } = ContactPage;
+  const { CONTACT_DETAIL_KINDS, contactIcon, contactWhen, contactSection, contactNoteLink, contactFacts, contactAbout, contactPageBody } = ContactPage;
   let contactClose = null;
+  //: The open sheet, drawn again where it stands: `{ id, draw }`.
+  let contactSheet = null;
 
   // ---- the Library tab ----------------------------------------------------------------------------------
 
@@ -33,7 +35,7 @@
     actions.className = "row empty-actions";
     const make = document.createElement("button");
     make.type = "button";
-    make.className = "small";
+    make.className = "ghost small";
     make.append(contactIcon("ph-plus"), " New contact");
     make.dataset.emptyAction = "new-contact";
     actions.appendChild(make);
@@ -99,7 +101,8 @@
       }
     }
     if (!found.has(contactsFilter)) contactsFilter = "";
-    const refocus = nounCount.keepChip(box);
+    //: The Library.s own helper: not there when a contact was opened before the Library ever was.
+    const refocus = nounCount.keepChip?.(box);
     box.classList.toggle("hidden", !found.size);
     const byCount = [...found].sort((a, b) => b[1].n - a[1].n || a[1].words.localeCompare(b[1].words));
     box.replaceChildren(
@@ -161,7 +164,7 @@
     mark.setAttribute("aria-hidden", "true");
     const who = cell("contacts-row-who", cell("contacts-row-name", c.name));
     const also = c.also_called?.length ? `Also called ${c.also_called.join(", ")}` : "";
-    const about = [also, c.description || (c.locked ? "Unlock to read it" : "")].filter(Boolean).join(" · ");
+    const about = [also, c.description?.trim().replace(/\s*\n\s*/g, " · ") || (c.locked ? "Unlock to read it" : "")].filter(Boolean).join(" · ");
     //: Every row is a name over one line, in the order it is missed: when you last spoke, who they are, how to reach them.
     const says = [contactSortSays(c), c.interactions ? `Last contact ${contactWhen(c.last_at)}` : "", c.company, about, c.first_detail?.value].filter(Boolean).join(" · ");
     if (says) who.append(cell("muted contacts-row-sub", says));
@@ -212,8 +215,8 @@
     const all = body.contacts || [];
     const rows = contactFilters(all);
     nounCount.dock?.("library-contacts", rows.length, "contact", undefined, body.total || all.length);
-    //: With none, the empty state's New contact is the one button (as on Documents and Images).
-    if (!q) for (const id of ["contacts-new", "contacts-web"]) $(id)?.classList.toggle("hidden", !(body.total || all.length));
+    //: No web to see until someone is in it.
+    if (!q) $("contacts-web")?.classList.toggle("hidden", !(body.total || all.length));
     const { nodes, order } = contactItems(rows);
     list.replaceChildren(...(rows.length ? nodes : [q && body.total ? contactsNoMatch(q) : contactsEmpty()]));
     renderContacts.drawn?.(order, body.total || all.length, q);
@@ -237,6 +240,8 @@
   function contactMenuItems(page) {
     return [
       !page.locked && { label: "ph:pencil-simple Edit", title: "Name, description, details and fields", run: () => openContactEditor(page) },
+      //: A private contact is never drawn on the map.
+      !page.is_private && { label: "ph:graph See the web", title: "How they are linked to others", run: () => (contactClose?.(), ensureModule("graph").then(() => graphPeople.show(page.id))) },
       !page.is_private && { label: "ph:arrows-merge Join with another contact", title: "Bring the other card into this one", run: () => joinContact(page) },
       //: The entity page lists only a name a visible note carries (sweep 1004), so no page to open before one does.
       page.entity_id && page.named_in?.length > 0 && {
@@ -254,7 +259,7 @@
         },
       },
       { label: "ph:stack Move to space…", title: "Move this contact to another space", run: () => moveThingsToSpace("contact", [page.id], () => (contactClose?.(), renderContacts())) },
-      { label: "ph:trash Delete", title: "To the bin with its log; notes stay", danger: true, run: () => deleteContact(page) },
+      { label: "ph:trash Move to bin", title: "To the bin with its log; notes stay", danger: true, run: () => deleteContact(page) },
     ].filter(Boolean);
   }
 
@@ -266,40 +271,87 @@
     offerUndo("Deleted a contact", `Moved ${page.locked ? "the locked contact" : toastName(page.name, "the contact")} to the bin.`, () => contactCall(`/bin/contact/${page.id}/restore`, "POST", null, null), gone, { also: GO_TO_BIN });
   }
 
-  /** A contact's page: beside the list when that is what is on screen, else a sheet. */
-  async function openContact(id) {
-    const page = await apiJson(`/contacts/${id}`).catch((e) => {
-      toast(e.message, true);
-      return null;
-    });
-    if (!page) return;
-    await ensureModule("things"); // `referencedBy.row`
+  /** The page as the server has it now, with what drawing it needs; null when it is gone. */
+  async function readContact(id, options) {
+    const page = await apiJson(`/contacts/${id}`, options).catch((e) => (options?.silent ? null : void toast(e.message, true)));
+    if (!page) return null;
+    await ensureModule("things"); // `openThing`
     if (page.birthday) await lazyScript("/js/birthdays.js");
-    contactClose?.();
+    return page;
+  }
+
+  /** Drawn again wherever it is on screen, and opened nowhere else: an Undo pressed on another page opens nothing. */
+  async function redrawContact(id) {
+    if (document.getElementById("contacts-list")?.offsetParent) renderContacts();
+    const page = await readContact(id);
+    if (page && contactSheet?.id === id) contactSheet.draw(page);
+    if (page) contactPane.again(page);
+    return page;
+  }
+
+  /** The mark beside a name: their letters, or a lock. */
+  function contactMark(row) {
+    const mark = document.createElement("span");
+    mark.className = "contacts-avatar";
+    mark.setAttribute("aria-hidden", "true");
+    mark.append(row.is_private ? contactIcon("ph-lock-simple") : initials(row.name));
+    return mark;
+  }
+
+  /** Name, who they are, the menu: the top of the page, beside the list and in the sheet alike. */
+  function contactHead(row, page, name) {
+    const head = document.createElement("div");
+    head.className = "file-pane-head contact-pane-head";
+    head.append(contactMark(row), name);
+    const facts = page ? contactFacts(page) : row.is_private ? "Private" : "";
+    const about = page && contactAbout(page);
+    if (about) head.append(about);
+    if (facts) head.append(Object.assign(document.createElement("p"), { className: "muted contact-pane-facts", textContent: facts }));
+    return head;
+  }
+
+  /** A contact's page: beside the list when that is what is on screen, else a sheet, the open one where there is one. */
+  //: `how` "before" is the page to read before you meet them (contact-brief.js).
+  async function openContact(id, how = "") {
+    if (how === "before") return ContactPage.brief.open(id);
+    const page = await readContact(id);
+    if (!page) return;
+    if (contactSheet) return contactSheet.draw(page);
     if (contactPane.showing()) return contactPane.put(page);
     contactClose = openSheet({
       label: page.name,
-      sub: contactFacts(page),
       name: "contact",
       onClose: () => {
         contactClose = null;
+        contactSheet = null;
       },
       build: (card) => {
         card.classList.add("inbox-card", "entity-card", "contact-card");
         const head = card.querySelector(".sheet-head");
+        const title = head.querySelector(".sheet-title");
         const actions = document.createElement("span");
         actions.className = "dialog-head-actions";
-        const menu = kebabMenu(contactMenuItems(page), `Actions for ${page.name}`);
-        menu.querySelector("button")?.classList.add("dialog-head-btn");
         const closeButton = head.querySelector(".sheet-close");
-        actions.append(menu, ...(closeButton ? [closeButton] : []));
         head.appendChild(actions);
         const body = document.createElement("div");
         body.className = "inbox-body";
         body.setAttribute("data-holds-notebook", "");
-        const acts = contactPageActs(page);
-        body.append(...(acts ? [acts] : []), contactPageBody(page));
         card.appendChild(body);
+        const draw = (now) => {
+          const other = contactSheet.id !== now.id;
+          contactSheet.id = now.id;
+          title.textContent = now.name;
+          const menu = kebabMenu(contactMenuItems(now), `Actions for ${now.name}`);
+          menu.querySelector("button")?.classList.add("dialog-head-btn");
+          actions.replaceChildren(menu, ...(closeButton ? [closeButton] : []));
+          const at = other ? 0 : body.scrollTop;
+          //: The sheet's own title is the name; the mark stands beside what the page says of them, where it says something.
+          const top = contactHead(now, now, "");
+          body.replaceChildren(...(top.children.length > 1 ? [top] : []), contactPageBody(now));
+          body.scrollTop = at;
+        };
+        contactSheet = { id: page.id, draw };
+        draw(page);
       },
     });
   }
@@ -315,24 +367,14 @@
 
     function draw(row) {
       const page = held && held.id === row.id && held.locked === Boolean(row.locked) ? held : null;
-      const head = document.createElement("div");
-      head.className = "file-pane-head contact-pane-head";
-      const mark = document.createElement("span");
-      mark.className = "contacts-avatar";
-      mark.setAttribute("aria-hidden", "true");
-      mark.append(row.is_private ? contactIcon("ph-lock-simple") : initials(row.name));
-      const name = document.createElement("h3");
-      name.textContent = page ? page.name : row.name;
-      const facts = document.createElement("p");
-      facts.className = "muted contact-pane-facts";
-      facts.textContent = page ? contactFacts(page) : row.is_private ? "Private" : "Contact";
-      head.append(mark, name, facts);
+      const head = contactHead(row, page, Object.assign(document.createElement("h3"), { textContent: page ? page.name : row.name }));
       if (!page) return [head];
-      const acts = contactPageActs(page) || Object.assign(document.createElement("div"), { className: "file-pane-acts" });
-      acts.append(kebabMenu(contactMenuItems(page), `Actions for ${page.name}`));
-      head.append(acts);
+      head.append(kebabMenu(contactMenuItems(page), `Actions for ${page.name}`));
       return [head, contactPageBody(page)];
     }
+
+    //: Words being typed on the page stay: nothing draws over them. An empty "What happened?" is no work.
+    const typing = () => [...pane.root.querySelectorAll("input:focus, textarea:focus")].some((field) => field.value || !field.closest(".contact-quick"));
 
     const pane = sidePane({
       after: list.parentElement,
@@ -345,16 +387,13 @@
       rowOf: (ref) => list.querySelector(`.contacts-row[data-contact-id="${ref}"]`),
       sig: (row) => row,
       draw: (row) => (ask(row), draw(row)),
-      //: A name being typed into "Also called" stays.
-      hold: () => Boolean(pane.root.querySelector("input:focus")),
+      hold: () => typing(),
     });
 
     function ask(row) {
       clearTimeout(resting);
       resting = setTimeout(async () => {
-        const page = await apiJson(`/contacts/${row.id}`, { silent: true }).catch(() => null);
-        await ensureModule("things");
-        if (page?.birthday) await lazyScript("/js/birthdays.js");
+        const page = await readContact(row.id, { silent: true });
         if (!page || pane.root.dataset.shows !== String(row.id) || JSON.stringify(page) === JSON.stringify(held)) return;
         held = page;
         pane.show(row, draw);
@@ -366,7 +405,7 @@
         pane.drawn(rows);
         //: A note written since names them: the list's row is the same, so the page itself is read again.
         const shown = rows.find((row) => String(row.id) === pane.root.dataset.shows);
-        if (shown && !pane.root.querySelector("input:focus")) ask(shown);
+        if (shown && !typing()) ask(shown);
       },
       showing: () => pane.isOpen() && pane.root.offsetParent !== null && !document.querySelector(".sheet-overlay:not(.sheet-leaving)"),
       //: A page just read: a contact made or changed a moment ago may not be in the list yet.
@@ -376,6 +415,10 @@
         pane.show(pane.find(String(page.id)) || page, draw);
         //: A form that closed gave the focus back to a button this drawing replaced.
         if (document.activeElement === document.body) pane.root.querySelector("button")?.focus({ preventScroll: true });
+      },
+      /** The same page read again, while it is the one shown. */
+      again(page) {
+        if (pane.root.dataset.shows === String(page.id) && pane.isOpen()) this.put(page);
       },
       /** A row pressed: true when its page is beside the list; the keyboard goes on into it. */
       choose(row, byKey) {
@@ -436,7 +479,7 @@
       const sheet = card.closest(".sheet-overlay:not(.sheet-leaving)");
       if (!sheet) return window.removeEventListener("keydown", onKey, true);
       if (event.key !== "Escape" || !dirty() || document.querySelector(".confirm-overlay, .action-menu:not(.hidden)")) return;
-      if ([...document.querySelectorAll(".sheet-overlay:not(.sheet-leaving)")].pop() !== sheet) return;
+      if ([...document.querySelectorAll(".sheet-overlay:not(.sheet-leaving):not(.hidden)")].pop() !== sheet) return;
       event.preventDefault();
       event.stopPropagation();
       leave();
@@ -549,9 +592,8 @@
     return { list, add, read: () => rows.map((r) => r.read()) };
   }
 
-  /** A new contact (`seed` may carry `name` and the entity it records) or a change to one (`page`);
-      `adding` ("field" or "detail") opens it with an empty one already added and focused. */
-  async function openContactEditor(page = null, adding = "") {
+  /** A new contact (`seed` may carry `name` and the entity it records) or a change to one (`page`). */
+  async function openContactEditor(page = null) {
     if (!(await lazyScript("/js/birthdays.js"))) return;
     const editing = Boolean(page && page.id);
     const seed = page || { name: listFilter.words($("contacts-search")) };
@@ -632,6 +674,11 @@
             fields: fields.read().filter((f) => f.label || f.value),
             birthday: born.read(),
           };
+          if (payload.birthday === null) {
+            toast(birthdays.UNREAD, "info");
+            born.row.querySelector("input").focus();
+            return;
+          }
           if (!payload.name) {
             toast("A contact needs a name.", "info");
             name.setAttribute("aria-invalid", "true");
@@ -645,45 +692,56 @@
             if (payload.is_private && !(await ensureVaultOpen())) return;
           }
           if (!(await same.mayKeep())) return;
-          const done = await contactCall(editing ? `/contacts/${seed.id}` : "/contacts", editing ? "PATCH" : "POST", payload, null);
+          //: A change sends only what this form changed (edit-merge.js): Chat or another window may have written since it opened.
+          const saved = editing ? await saveContact(seed, payload) : null;
+          if (editing && !saved) return;
+          const done = saved ? saved.made : await contactCall("/contacts", "POST", payload, null);
           if (!done) return;
           dirty = false;
           close();
+          if (saved) await renderContacts();
           openContact(done.id);
-          offerContactUndo(editing, seed, payload, done.id);
+          if (saved && !Object.keys(saved.after).length) return;
+          offerContactUndo(editing, saved?.before, saved?.after || payload, done.id);
           offerWikiRename(null, done, `/contacts/${done.id}`);
         };
         body.append(
           nameRow,
           same.line,
           descRow,
-          ...born.rows,
+          born.row,
           contactSection("Contact details", [details.list, addDetail], ""),
           contactSection("Fields", [fields.list, addField], ""),
           ...extra,
         );
         //: The buttons stand under the scroller, never in it (the owner, 2026-12-22: Keep contact opened cut in half).
         card.append(body, contactFormActions(leave, save, keepWords));
-        const first = adding === "field" ? fields.add() : adding === "detail" ? details.add() : name;
-        setTimeout(() => first.focus(), 0);
+        setTimeout(() => name.focus(), 0);
       },
     });
   }
 
-  /** Undo and redo for the editor's save: a change puts the old words back, a new one is unmade. */
-  function offerContactUndo(editing, seed, payload, id) {
-    const send = async (path, method, body) => {
-      const made = await apiJson(path, { method, ...(body ? { body: JSON.stringify(body) } : {}) });
-      renderContacts();
-      return made;
+  /** `payload`'s changes to `seed`, kept: `editMerge.save`'s answer, or null with the reason said. */
+  const saveContact = (seed, payload) => editMerge.save(`/contacts/${seed.id}`, "PATCH", seed, payload, ContactPage.fieldNames).then((saved) => {
+    if (saved) window.mentionStale?.();
+    return saved;
+  }, (error) => void toast(error.message, true));
+
+  /** Undo and redo for the editor's save: a change puts back the words it changed and no others, a new one is unmade. */
+  function offerContactUndo(editing, before, after, id) {
+    const turn = async (from, to) => {
+      await editMerge.turn(`/contacts/${id}`, "PATCH", from, to);
+      await redrawContact(id);
     };
-    const before = { name: seed.name, description: seed.description, details: seed.details, fields: seed.fields, birthday: seed.birthday };
     offerUndo(editing ? "Changed contact" : "Kept contact", editing ? "Contact saved." : "Contact kept.", async () => {
-      await send(`/contacts/${id}${editing ? "" : "?unmade=true"}`, editing ? "PATCH" : "DELETE", editing ? before : null);
-      if (!editing) contactClose?.();
+      if (editing) return turn(after, before);
+      await apiJson(`/contacts/${id}?unmade=true`, { method: "DELETE" });
+      renderContacts();
+      contactClose?.();
     }, async () => {
-      const made = await send(editing ? `/contacts/${id}` : "/contacts", editing ? "PATCH" : "POST", payload);
-      id = made.id;
+      if (editing) return turn(before, after);
+      id = (await apiJson("/contacts", { method: "POST", body: JSON.stringify(after) })).id;
+      renderContacts();
     });
   }
 
@@ -693,8 +751,8 @@
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   }
 
-  /** Log a line (`item` null) or change one: the day, what happened, the notes it links. */
-  function openInteractionEditor(page, item) {
+  /** Log a line (`item` null, `typed` the words so far) or change one: the day, what happened, the notes it links. */
+  function openInteractionEditor(page, item, typed = "") {
     let dirty = false;
     const notes = [...(item?.notes || [])];
     openSheet({
@@ -724,7 +782,7 @@
         text.id = "contact-log-text";
         text.className = "contact-form-about";
         text.rows = 4;
-        text.value = item?.text || "";
+        text.value = item?.text || typed;
         text.placeholder = "What happened";
         text.setAttribute("aria-label", "What happened");
         const linked = document.createElement("div");
@@ -758,7 +816,7 @@
           if (!done) return;
           dirty = false;
           close();
-          openContact(page.id);
+          redrawContact(page.id);
         };
         body.append(dayRow, text, contactSection("Linked notes", [linked], "", link));
         card.append(body, contactFormActions(leave, save, item ? "Save" : "Log it"));
@@ -767,7 +825,49 @@
     });
   }
 
-  Object.assign(ContactPage.on, { call: contactCall, log: openInteractionEditor, leave: () => contactClose?.() });
+  //: A link between two contacts (L-general-6352), made and taken off with Undo. A link made again has a new number.
+  async function relateContact(page, kind) {
+    const other = await joinContact.pick({ title: "Link a contact", about: `Who they are to “${page.name}”.`, but: page.id, none: "A second contact shows up here." });
+    if (!other) return;
+    const base = `/contacts/${page.id}/relations`;
+    let id = null;
+    const add = async () => {
+      id = (await apiJson(base, { method: "POST", body: JSON.stringify({ other_id: other.id, kind }) })).relation_id;
+      await redrawContact(page.id);
+    };
+    const drop = async () => {
+      await apiJson(`${base}/${id}`, { method: "DELETE" });
+      await redrawContact(page.id);
+    };
+    try {
+      await add();
+    } catch (error) {
+      return toast(error.message, true);
+    }
+    offerUndo(`Linked “${other.name}” and “${page.name}”`, "Linked.", drop, add);
+  }
+
+  async function unrelateContact(page, relation) {
+    const base = `/contacts/${page.id}/relations`;
+    let id = relation.relation_id;
+    const add = async () => {
+      id = (await apiJson(base, { method: "POST", body: JSON.stringify({ other_id: relation.id, kind: relation.kind }) })).relation_id;
+      await redrawContact(page.id);
+    };
+    const drop = async () => {
+      await apiJson(`${base}/${id}`, { method: "DELETE" });
+      await redrawContact(page.id);
+    };
+    try {
+      await drop();
+    } catch (error) {
+      return toast(error.message, true);
+    }
+    offerUndo(`Took off the link with “${relation.name}”`, "Link taken off.", add, drop);
+  }
+
+  Object.assign(ContactPage.on, { call: contactCall, log: openInteractionEditor, redraw: redrawContact, leave: () => contactClose?.() });
+  Object.assign(ContactPage.on, { relate: relateContact, unlink: unrelateContact });
 
   //: The file's whole surface: what other files and the stand-ins call.
   SURFACES.wire("contacts-sort", "change", (event) => {

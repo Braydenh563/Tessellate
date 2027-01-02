@@ -344,7 +344,7 @@ def _fetch_source(src: Path, state: dict) -> None:
         searxng_manager._check_tree(src)
         _install_log(f"Unpacked into {src.name}")
         if skipped:
-            _install_log(f"Skipped {len(skipped)} file(s) this filesystem can't hold")
+            _install_log(f"Skipped {len(skipped)} file{'' if len(skipped) == 1 else 's'} this filesystem can't hold")
             logging.getLogger("tessellate.searxng").info(
                 "Skipped %d file(s) this filesystem can't hold: %s",
                 len(skipped),
@@ -380,12 +380,12 @@ def _install_steps(python: str, src: Path) -> list[tuple[int, str, list[str]]]:
     return [
         (
             4,
-            "Installing dependencies (the long one: a few minutes)…",
+            "Installing what it needs (this takes a few minutes)…",
             [python, "-m", "pip", "install", "-U", "pip", "setuptools", "wheel", "tzdata"],
         ),
         (
             4,
-            "Installing dependencies (the long one: a few minutes)…",
+            "Installing what it needs (this takes a few minutes)…",
             [python, "-m", "pip", "install", "-r", str(src / "requirements.txt")],
         ),
         (
@@ -466,7 +466,7 @@ def install_source(data_dir: Path, on_ready=None) -> None:
             }
         )
     _forget_old_report(data_dir)
-    _install_stage(1, "Creating a virtualenv…")
+    _install_stage(1, "Setting up its own copy of Python…")
     install_started = time.monotonic()
 
     def work() -> None:

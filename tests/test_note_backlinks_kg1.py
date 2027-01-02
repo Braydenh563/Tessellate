@@ -157,6 +157,24 @@ def test_one_function_draws_a_backlink_sentence():
     text = "".join(path.read_text(encoding="utf-8") for path in sorted(js.glob("*.js")))
     assert text.count("function docBacklinkContext(") == 1
     assert text.count('"doc-backlink-context"') == 1
-    #: Connections moved from menus.js to the lazy connections.js (INBOX 784).
     menus = (js / "connections.js").read_text(encoding="utf-8")
     assert "/backlinks`" in menus and "mentions/link`" in menus
+
+
+def _note_id(client, content):
+    return _note(client, content)["id"]
+
+
+def test_a_note_already_joined_is_not_offered_as_unlinked(client):
+    """Connected either way, linked by this note's own [[words]], or attached: the panel lists it as joined."""
+    target = _note_id(client, "# Sourdough starter\n\n[[Proofing]] is next door.")
+    out = _note_id(client, "# Shopping\n\nFlour for the sourdough starter.")
+    into = _note_id(client, "# Kitchen\n\nThe sourdough starter lives by the window.")
+    wiki = _note_id(client, "# Proofing\n\nThe sourdough starter goes in the warm cupboard.")
+    loose = _note_id(client, "# Weekend bake\n\nTake the sourdough starter out first.")
+    attached = _document(client, "Method", "Wake the sourdough starter.")["id"]
+    client.post(f"/entries/{target}/links", json={"target_id": out}).raise_for_status()
+    client.post(f"/entries/{into}/links", json={"target_id": target}).raise_for_status()
+    client.post(f"/documents/{attached}/notes", json={"entry_id": target}).raise_for_status()
+    assert [(row["kind"], row["id"]) for row in _backlinks(client, target)["mentions"]] == [("note", loose)]
+    assert wiki != loose

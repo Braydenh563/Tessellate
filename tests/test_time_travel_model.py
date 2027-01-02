@@ -14,7 +14,6 @@ import os
 import re
 import shutil
 import subprocess
-import time
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -23,6 +22,7 @@ from tessellate.ai import timetravel
 from tessellate.core.database import EntryRevision
 from tessellate.entry import manager
 from tests._app_js import frontend_text
+from tests._clock import least_cpu
 
 T0 = datetime(2026, 3, 1, 9, 0, tzinfo=timezone.utc)
 
@@ -194,14 +194,17 @@ def test_an_as_of_question_finds_a_note_by_what_it_said_then(ai_client, fake_emb
 
 
 def test_the_gate_as_of_retrieval_by_meaning_over_200_candidates_is_under_a_second(session, fake_embeddings):
-    timetravel.forget_past_vectors()
     entries = [_note_with_history(session, [f"Groceries {k}: milk and eggs.", f"Race {k} at the carnival."], [0, 30]) for k in range(200)]
-    #: CPU time, not wall time: a busy runner must not fail it (L-general-70).
-    started = time.thread_time()
-    picked = timetravel.rewind(session, "shopping", T0 + timedelta(days=10), entries, limit=5, embeddings=fake_embeddings)
-    elapsed = time.thread_time() - started
+
+    def from_nothing():
+        timetravel.forget_past_vectors()
+        return timetravel.rewind(session, "shopping", T0 + timedelta(days=10), entries, limit=5, embeddings=fake_embeddings)
+
+    #: CPU time, not wall time: a busy runner must not fail it (L-general-70). The cheapest of three: one full collection
+    #: late in a CI leg (16 million objects) billed 3.4 s to these 6 ms.
+    cpu, picked = least_cpu(from_nothing, under=1.0)
     assert len(picked) == 5 and all("milk" in p.text for p in picked)
-    assert elapsed < 1.0, f"{elapsed:.3f}s"
+    assert cpu.took < 1.0, f"{cpu.took:.3f}s; {cpu.why}"
 
 
 # --- an as-of answer's cards by month (H8) ---------------------------------------------

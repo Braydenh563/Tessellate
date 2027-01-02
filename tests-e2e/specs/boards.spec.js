@@ -90,8 +90,12 @@ test.describe("with no service worker", () => {
     let release;
     const held = new Promise((done) => (release = done));
     // A shelf of a hundred and more: the count in the title is as long as it usually gets.
+    let asked = 0;
     await page.route(/\/whiteboard\/boards(\?|$)/, async (route) => {
+      //: The cards' pictures ask again on their own: that answer comes a while after the cards do.
+      const late = asked++ > 0;
       await held;
+      if (late) await new Promise((done) => setTimeout(done, 250));
       const answer = await route.fetch();
       const body = await answer.json();
       const rows = Array.isArray(body) ? body : body.boards || body.items;

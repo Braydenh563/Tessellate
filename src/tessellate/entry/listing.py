@@ -63,7 +63,7 @@ def semantic(session: Session, q: str, *, deleted: bool, archived: bool, boards:
     results = search_manager.semantic_search(session, q, deps.get_embeddings(), limit=SEMANTIC_LIST_LIMIT)
     if results is None:
         # Saying so beats silently handing back the entire notebook as though it were the search result.
-        raise SemanticNotReady("Semantic search isn't ready yet: the embedding model is still loading.")
+        raise SemanticNotReady("Search by meaning isn't ready yet. The search model is still loading.")
     # `semantic_search` already drops anything under MIN_SIMILARITY; a
     # second threshold here was a different number for the same job.
     return [e for e, _score in results if e.id in scope_ids]

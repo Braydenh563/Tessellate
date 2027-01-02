@@ -460,7 +460,7 @@
     //: With no page to draw, its pane was an empty grey half: the notice and the text have the room.
     $("ocr-page-pane").parentElement.classList.toggle("is-words", undrawn);
     if (!undrawn || message.querySelector("button")) return;
-    message.append(" ", smallButton("ph:package Open Settings, Packages", "Install the PDF pages package", () => openSettingsModal("extras")));
+    message.append(" ", smallButton("ph:package Open Settings, Packages", "Install “Read scanned PDFs”", () => openSettingsModal("extras")));
   }
 
   //: One rail item per page of a document, built from the page count the region
@@ -654,28 +654,6 @@
     return ocrSiblingCache;
   }
 
-  //: A file the workspace can actually open. Images always; otherwise only what
-  //: `ocrIsPdf` recognises: the rail is a list of things to read, and a row
-  //: that opens to an empty stage is worse than a shorter rail.
-  //: Files whose text the app can read without a model: everything
-  //: `GET /files/{id}/text` already handles (plain text, markdown, code, CSV,
-  //: and a converted .docx), plus any text-ish upload. Asked for: "make sure
-  //: all files are handled and viewable". A spreadsheet workbook (.xlsx) and
-  //: other binary formats still cannot be shown, there is no parser for them
-  //: in this app, and inventing one is not a UI change.
-  const OCR_TEXT_SUFFIXES = /\.(txt|md|markdown|csv|tsv|json|ya?ml|log|py|js|ts|html?|css|sql|sh|ini|toml|docx|rtf)$/i;
-
-  function ocrIsTextFile(row) {
-    if (!row || row._isImage || ocrIsPdf(row)) return false;
-    const name = row.original_name || row.filename || "";
-    if (OCR_TEXT_SUFFIXES.test(name)) return true;
-    return (row.mime || "").startsWith("text/");
-  }
-
-  function ocrCanOpen(row) {
-    return Boolean(row && (row._isImage || ocrIsPdf(row) || ocrIsTextFile(row)));
-  }
-
   //: Fetch a readable file's text. Attachments go through the endpoint that
   //: already converts (`/files/{id}/text`); an upload is fetched raw, which
   //: is right for the plain-text kinds `ocrIsTextFile` lets through.
@@ -690,5 +668,5 @@
     return { text: await res.text(), kind: "plain", source: "file" };
   }
 
-  Object.assign(window, { closeOcrWorkspace, ocrCanOpen, ocrFirstLook, ocrIsTextFile, ocrLoadPage, ocrLoadSiblings, ocrPageCounts, ocrPageLeft, openPageReader });
+  Object.assign(window, { closeOcrWorkspace, ocrFirstLook, ocrLoadPage, ocrLoadSiblings, ocrPageCounts, ocrPageLeft, openPageReader });
 })();

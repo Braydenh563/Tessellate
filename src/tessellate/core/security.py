@@ -22,11 +22,12 @@ import logging
 from pathlib import Path
 from urllib.parse import urlparse, urlsplit
 
+from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import JSONResponse
 
-from tessellate.core import egress, netbind
+from tessellate.core import egress, names, netbind
 from tessellate.core.json_body_routes import parses_json
 
 # Loopback spellings that all mean this machine. A person who typed
@@ -231,7 +232,10 @@ class BodyCapMiddleware:
             # need not pay for the session lookup below.
             await self.app(scope, receive, send)
             return
-        limit = _body_limit(scope.get("path") or "", headers, scope.get("app"), scope.get("method", "POST"))
+        asked = (scope.get("path") or "", headers, scope.get("app"), scope.get("method", "POST"))
+        # An upload's cap depends on its route, whose module may still have to be
+        # imported (seconds, just after a start): in a thread, so no other request waits.
+        limit = await run_in_threadpool(_body_limit, *asked) if _is_upload(headers) else _body_limit(*asked)
         if declared is not None:
             try:
                 too_big = int(declared) > limit
@@ -286,9 +290,12 @@ def _body_limit(path: str, headers: Headers, app=None, method: str = "POST") -> 
     return SMALL_BODY_BYTES if _notebook_has_password() else _signed_in_limit(path, headers, app, method)
 
 
+def _is_upload(headers: Headers) -> bool:
+    return (headers.get("content-type") or "").lower().startswith(_UPLOAD_TYPES)
+
+
 def _signed_in_limit(path: str, headers: Headers, app=None, method: str = "POST") -> int:  # noqa: ANN001
-    kind = (headers.get("content-type") or "").lower()
-    if path.startswith(_FILE_TEXT_PATHS) or (kind.startswith(_UPLOAD_TYPES) and not parses_json(app, method, path)):
+    if path.startswith(_FILE_TEXT_PATHS) or (_is_upload(headers) and not parses_json(app, method, path)):
         return LARGE_BODY_BYTES
     return JSON_BODY_BYTES
 
@@ -344,6 +351,14 @@ def _sandbox_runtime_read(scope) -> bool:  # noqa: ANN001  # an ASGI scope
     )
 
 
+async def _refuse_other_site(scope, receive, send) -> None:  # noqa: ANN001
+    refusal = JSONResponse(
+        status_code=403,
+        content={"detail": "This request came from another site. Tessellate only answers its own pages."},
+    )
+    await refusal(scope, receive, send)
+
+
 class OriginCheckMiddleware:
     """Refuse requests a *different* site's page caused a browser to send.
 
@@ -378,16 +393,7 @@ class OriginCheckMiddleware:
             #: The one caller that sends it on purpose is the Python run sandbox,
             #: an opaque origin by design, reading its runtime files.
             if stated == "null" and not _sandbox_runtime_read(scope):
-                refusal = JSONResponse(
-                    status_code=403,
-                    content={
-                        "detail": (
-                            "This request came from another site. Tessellate "
-                            "only answers its own pages."
-                        )
-                    },
-                )
-                await refusal(scope, receive, send)
+                await _refuse_other_site(scope, receive, send)
                 return
             # Referer is the fallback, not an equal: it is absent under a
             # strict referrer policy, so it can only ever be used to reject
@@ -398,16 +404,7 @@ class OriginCheckMiddleware:
                 host = headers.get("host")
                 scheme = scope.get("scheme") or "http"
                 if not _is_same_site(stated, host, scheme):
-                    refusal = JSONResponse(
-                        status_code=403,
-                        content={
-                            "detail": (
-                                "This request came from another site. Tessellate "
-                                "only answers its own pages."
-                            )
-                        },
-                    )
-                    await refusal(scope, receive, send)
+                    await _refuse_other_site(scope, receive, send)
                     return
         await self.app(scope, receive, send)
 
@@ -846,7 +843,7 @@ def check_backend_url(url: str, local_only: bool = False) -> tuple[bool, str, bo
         # and without it the honest warning is the one that shows.
         unresolved_local = host in LOOPBACK_HOSTS
         if local_only and not unresolved_local:
-            return False, _LOCKED_REASON.format(host=host), False
+            return False, names.fill(_LOCKED_REASON).format(host=host), False
         return True, "", unresolved_local
 
     is_local = all(
@@ -855,7 +852,7 @@ def check_backend_url(url: str, local_only: bool = False) -> tuple[bool, str, bo
     if is_local:
         return True, "", True
     if local_only:
-        return False, _LOCKED_REASON.format(host=host), False
+        return False, names.fill(_LOCKED_REASON).format(host=host), False
     return (
         True,
         "This AI server is not on your computer or your own network. Your "
@@ -867,7 +864,7 @@ def check_backend_url(url: str, local_only: bool = False) -> tuple[bool, str, bo
 _LOCKED_REASON = (
     "“{host}” is not on this computer or your own network, and Tessellate is "
     "set to keep the AI local, so your notes are never sent anywhere. To use "
-    "an online AI service anyway, turn off “Keep the AI on this machine” in "
+    "an online AI service anyway, turn off “{name:keepAtlas}” in "
     "Settings, Models first."
 )
 

@@ -124,10 +124,24 @@
       graphPopupId = null;
       gcTopicSummaries.clear();
       window.gcStop?.();
+      graphNodesRef = null;
+      //: The drawing's own copy: every list it holds, and the answer a second visit is compared with. `renderSeq`: a
+      //: draw on its way stops.
+      if (typeof gcTab === "undefined") return;
+      gcTab.renderSeq += 1;
+      for (const [name, held] of Object.entries(gcTab)) {
+        if (Array.isArray(held)) gcTab[name] = [];
+        else if (held instanceof Map || held instanceof Set) gcTab[name] = new held.constructor();
+      }
+      gcTab.visitKey = gcTab.cutPrefixes = gcTab.wholeFit = null;
+      window.GraphCanvasKit.gcLabelWidth?.forget();
+      if (typeof graphSearch !== "undefined") Object.assign(graphSearch, { nodes: null, size: 0, ids: null, list: [], at: -1, current: null, hiddenKey: null });
+      if (typeof graphLate !== "undefined") graphLate.fullNodes = graphLate.fullEdges = null;
     },
     library() {
       if (typeof libraryItems === "undefined") return;
-      libraryItems = [];
+      libraryItems = libraryBaseItems = [];
+      librarySignature = "";
       libraryCounts = {};
       libraryOverview = {};
       libraryTruncated = {};
@@ -159,10 +173,11 @@
   //: data; the Dashboard rebuilds when its grid has no widget in it.
   const SPACE_PANES = ["dash-grid", "library-grid", "doc-list", "reminder-groups", "timeline-feed"];
 
-  //: What is open in the old space is saved and put away, with the header still on it.
-  async function spaceLeave() {
-    if (typeof docDirty !== "undefined" && docDirty) await saveDocument({ silent: true }).catch(() => {});
-    if (typeof wbFlushNudge === "function") await wbFlushNudge().catch(() => {});
+  //: The Notes sub-tabs' own lists: a visit to the tab does not read them, so the switch does, on screen or not.
+  const NOTES_PANES = ["questions-list", "goals-list", "tasks-list", "promises-sides"];
+
+  //: The open document and board, off the page.
+  function spacePutAway() {
     if (typeof docLastTranslateLanguage !== "undefined") docLastTranslateLanguage = "";
     if (typeof currentDoc !== "undefined" && currentDoc) {
       docDirty = false;
@@ -172,6 +187,41 @@
       window.currentBoardId = null;
       wbShowBoardsLanding();
     }
+  }
+
+  //: Every surface's memory of what it last read. Reads still in flight are dropped when they land (`api()`).
+  function spaceForget() {
+    api.epoch += 1;
+    clearApiCache();
+    for (const [surface, forget] of Object.entries(SPACE_SCOPED)) {
+      try {
+        forget();
+      } catch (error) {
+        console.error(`Forgetting ${surface} failed:`, error);
+      }
+    }
+  }
+
+  //: For a lock that could not load the page afresh (settings-wiring.js `lockNow.gone`): what every surface read goes from its caches and
+  //: from the page, and the unlock reads it all again. Second best: a listener's own reference to a row it drew can
+  //: outlive this until the browser collects it, which only a fresh page ends (0 words in the heap there, measured).
+  function lockForget() {
+    try {
+      spacePutAway();
+    } finally {
+      spaceForget();
+      _entriesLoadGeneration += 1; // a load still paging in stops here
+      publishNotes(allEntries);
+      for (const pane of [...SPACE_PANES, ...NOTES_PANES]) document.getElementById(pane)?.replaceChildren();
+      document.querySelectorAll("[data-holds-notebook]:not(input, textarea)").forEach((el) => el.replaceChildren());
+    }
+  }
+
+  //: What is open in the old space is saved and put away, with the header still on it.
+  async function spaceLeave() {
+    if (typeof docDirty !== "undefined" && docDirty) await saveDocument({ silent: true }).catch(() => {});
+    if (typeof wbFlushNudge === "function") await wbFlushNudge().catch(() => {});
+    spacePutAway();
     for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
     //: What was typed for a private note is sealed under the lock of the space it was typed in.
     document.dispatchEvent(new CustomEvent("spaceleave"));
@@ -248,7 +298,7 @@
     await spaceReload();
     if (id !== activeSpaceId()) return;
     try {
-      await refreshActiveTab();
+      await Promise.all([refreshActiveTab(), showLazyNotesSection.again()]);
     } catch (error) {
       toast(voiceLine("failed", "load this tab", error.message), true, { retry: refreshActiveTab });
     }
@@ -259,23 +309,16 @@
     //: This window's own space first, then the pref other windows and new ones read.
     api.space = id;
     if (!heard) prefs.set("spaceId", id);
-    //: Reads still in flight under the old space are dropped when they land (`api()`).
-    api.epoch += 1;
-    clearApiCache();
-    for (const [surface, forget] of Object.entries(SPACE_SCOPED)) {
-      try {
-        forget();
-      } catch (error) {
-        console.error(`Forgetting ${surface} for the space switch failed:`, error);
-      }
-    }
+    spaceForget();
     const active = document.body.dataset.tab || "dashboard";
     for (const pane of SPACE_PANES) {
       const node = $(pane);
       if (node && !node.closest(`#tab-${active}`)) node.replaceChildren();
     }
+    for (const pane of NOTES_PANES) document.getElementById(pane)?.replaceChildren();
     //: A page drawn in the old space arrives again as a first visit does (`pageArrives`), whole, not filling itself in view.
-    pageArrives.anew();
+    //: What was drawn for the space before arrives again as a first visit does.
+    for (const page of document.querySelectorAll("[data-arrived]")) delete page.dataset.arrived;
     const arrival = seen && pageArrives($(`tab-${active}`), null, { shown: seen });
     renderSpaceMenu();
     updateCaptureSpaceLabel();
@@ -301,5 +344,6 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
+  swapSpace.forget = lockForget;
   Object.assign(window, { swapSpace, spaceEnterFor });
 })();

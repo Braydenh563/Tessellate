@@ -39,7 +39,7 @@
     const composer = $("chat-input")?.closest(".chat-composer");
     const overlay = document.querySelector('[data-sheet="clock"]');
     const top = composer?.getBoundingClientRect().top;
-    if (overlay && top && composer.offsetParent && matchMedia("(min-width: 600px)").matches) {
+    if (overlay && top && !composer.closest(".tab-page.hidden") && composer.checkVisibility() && matchMedia("(min-width: 600px)").matches) {
       overlay.style.paddingBottom = `${Math.round(window.innerHeight - top)}px`;
       overlay.querySelector(".sheet-card").style.maxHeight = `min(36rem, ${Math.round(top - 24)}px)`;
     }
@@ -219,6 +219,7 @@
       utilityOps.dismiss(done.id);
       const made = startUtilityTimer(seconds / 60);
       made.name = done.name;
+      made.from = done.from; //: the step it is timing (follow-along.js)
       utilityOps.changed();
       say(`${done.name} timer started`);
     };

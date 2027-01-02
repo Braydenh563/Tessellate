@@ -355,7 +355,7 @@ def test_the_edged_chips_are_still_drawn_with_an_edge():
 # ---------------------------------------------------------------------------
 
 _MENU_ITEM = re.compile(
-    r"(?<![\w-])\.(?:menu-item|doc-dock-menu-item|wb-menu-item|library-image-menu-item|action-menu-item)(?![\w-])"
+    r"(?<![\w-])\.(?:menu-item|doc-dock-menu-item|wb-menu-item|library-image-menu-item)(?![\w-])"
 )
 #: Anything that is not the item at rest: pointed at, focused, chosen, off.
 _NOT_REST = re.compile(
@@ -415,6 +415,7 @@ CONTEXTUAL_CHORDS = {
     "attachNote": "clips the note in front to the next question",
     "whiteboard": "opens the Boards sub-tab; Go to Library and New whiteboard board are its palette doors",
     "toast": "goes to a notice that lasts seconds and back to the field in use; Open notifications is its palette row",
+    "takeOffer": "answers the offer under the caret, which the palette opening would put away",
 }
 
 

@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session as DbSession
 from tessellate.core import clock
 from tessellate.ai import captions
 from tessellate.api import routes_entries
-from tessellate.api.schemas import EntryCreate
+from tessellate.entry.schemas import EntryCreate
 from tessellate.core import recordings, sealed_files, transcript
 from tessellate.core.database import Recording
 from tessellate.core.deps import get_session
@@ -155,7 +155,9 @@ def stop(session_id: str, body: StopBody | None = None, db: DbSession = Depends(
     session = captions.end(session_id)
     if session is None:
         raise HTTPException(status_code=404, detail="Live captions already ended.")
+    session.flush()
+    why = {"error": session.unread} if session.unread else {}
     if body is not None and not body.save:
         session.discard_audio()
-        return {"entry_id": None, "text": session.transcript().strip()}
-    return _save(session, db)
+        return {"entry_id": None, "text": session.transcript().strip(), **why}
+    return _save(session, db) | why

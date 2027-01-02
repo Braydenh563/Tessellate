@@ -11,16 +11,20 @@
  of nine controls at two heights, a labelled View select, Today,
  Options (a panel of three more selects under the strip), a labelled
  Highlight field, a count and help. Now the four zones: identity
- (Timeline, the count as the Graph's `.dock-chip`), find (the highlight field),
+ (the count as the title, then the `?`), find (the highlight field),
  arrange (the view as an icon segment, the app's one control for
  "how am I looking at this", and one Options menu holding bucket,
- bands and range), actions (Today, help, Add as the one filled control).
+ bands and range), actions (Today, Add as the one filled control).
  `#timeline-view` stays as the hidden native select every handler
  reads, driven by the segment. -->
       <div class="dock" data-dock-name="timeline" role="toolbar" aria-label="Timeline controls">
         <div class="dock-identity">
-          <h2 class="visually-hidden">Timeline</h2>
-          <span id="timeline-count" class="dock-chip"></span>
+          <h2 id="timeline-count" class="dock-chip"><strong>Timeline</strong></h2>
+          <button type="button" id="timeline-help" data-help-for="timeline-intro" class="icon-only ghost small graph-help-toggle"
+            title="About the timeline" aria-label="About the timeline"
+            aria-controls="timeline-intro" aria-expanded="false">
+            <i class="ph ph-question" aria-hidden="true"></i>
+          </button>
         </div>
         <div class="dock-group dock-find">
           <!-- "Find", not "highlight": it filters the rows now rather than
@@ -42,11 +46,6 @@
               title="Which kinds of thing the journal shows"><i class="ph ph-funnel ph-lead" aria-hidden="true"></i> <span id="timeline-kinds-label">Kinds</span> <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
             <div class="doc-dock-menu-list dock-menu-list" id="timeline-kinds" role="group" aria-label="Kinds of thing to show"></div>
           </details>
-          <!-- The one filter here that *is* removable, and therefore the one
- chip: the band ("show only Work"). It read as a ghost button
- sitting among four chips before, which is the other half of the
- same report. -->
-          <button id="timeline-filter-clear" class="library-chip active hidden" type="button" title="Show everything again"><i class="ph ph-x" aria-hidden="true"></i> <span>Show: all</span></button>
         </div>
         <div class="dock-group dock-arrange">
           <!-- Two views of one array (TIMELINE_PLAN decision 2): the feed for
@@ -145,11 +144,6 @@
         </div>
         <div class="dock-actions">
           <button id="timeline-jump-today" class="ghost small" type="button" title="Jump to today">Today</button>
-          <button type="button" id="timeline-help" data-help-for="timeline-intro" class="icon-only ghost small graph-help-toggle"
-            title="About the timeline" aria-label="About the timeline"
-            aria-controls="timeline-intro" aria-expanded="false">
-            <i class="ph ph-question" aria-hidden="true"></i>
-          </button>
           <!-- The tab's one filled button in all three views (TIMELINE_PLAN decision 33): the calendar's own add sheet. -->
           <button id="timeline-add" class="small" type="button" title="Add a reminder or an event"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> Add</button>
         </div>
@@ -169,10 +163,8 @@
  spanning the rest, a dot under a day with a page, today's number
  filled. Built by `renderTimelineDayStrip`; outside the dock on
  purpose, the dock is at its control ceiling. -->
-      <div class="timeline-daystrip" id="timeline-daystrip" role="group" aria-label="Day pages">
+      <div class="timeline-daystrip" id="timeline-daystrip" role="group" aria-label="Go to a day">
         <div class="timeline-daystrip-head">
-          <!-- What the strip is: its days open day pages, they do not move the list. -->
-          <span class="timeline-daystrip-name">Day pages</span>
           <button type="button" id="timeline-days-earlier" class="ghost small icon-only" title="Earlier days" aria-label="Earlier days"><i class="ph ph-caret-left" aria-hidden="true"></i></button>
           <!-- The month: a button, because it is the way past the seven days.
  It opens `#timeline-month-pop` (`renderTimelineMonthPop`) on the
@@ -185,11 +177,14 @@
  by `renderTimelineRecall` with a year and its count each. It was
  a chip per year on a row of its own under the strip. Hidden
  while the notebook has no dated notes. -->
-          <select id="timeline-year" class="small-select timeline-year hidden" aria-label="Show one year"
-            title="Narrow the timeline to one year"></select>
+          <select id="timeline-year" class="small-select timeline-year hidden" aria-label="How far back to show, or one year"
+            title="How far back to show, or one year"></select>
           <!-- The journal streak (D6, L495): quiet text, not a control; hidden
  under two days. Filled by `renderTimelineDayStrip`. -->
           <span id="timeline-streak" class="timeline-streak muted hidden"></span>
+          <!-- The page of the day pressed, or today's: a day in the strip shows that day in the list. On a phone it is
+ there once a day is pressed, on a line of its own. -->
+          <button type="button" id="timeline-day-page" class="ghost small timeline-day-page"><i class="ph ph-note-pencil" aria-hidden="true"></i> <span>Open today's page</span></button>
         </div>
         <div class="timeline-days" id="timeline-daystrip-days"></div>
       </div>
@@ -201,6 +196,12 @@
  `#timeline-year` select in the strip's head, not a row of its own.
  Built by `renderTimelineRecall`; hidden while it has nothing to say. -->
       <div class="library-filters timeline-recall hidden" id="timeline-recall" role="group" aria-label="On this day and the years"></div>
+      <!-- What the list is narrowed to, each a chip with the way out of it. A row of its own above the list: in the dock
+ they took the search box from 409px to 92 the moment a range was said in it. No chip, no row. -->
+      <div class="library-filters timeline-shown" role="group" aria-label="What is shown">
+        <button id="timeline-when-clear" class="library-chip active hidden" type="button"><i class="ph ph-x" aria-hidden="true"></i> <span>These days</span></button>
+        <button id="timeline-filter-clear" class="library-chip active hidden" type="button" title="Show everything again"><i class="ph ph-x" aria-hidden="true"></i> <span>Show: all</span></button>
+      </div>
       <div class="timeline-monthpop hidden" id="timeline-month-pop" role="dialog" aria-label="Pick a day">
         <div class="timeline-monthpop-head">
           <button type="button" id="timeline-month-prev" class="ghost small icon-only" title="Earlier month" aria-label="Earlier month"><i class="ph ph-caret-left" aria-hidden="true"></i></button>
@@ -293,6 +294,7 @@
         <span class="empty-icon" aria-hidden="true"><i class="ph ph-clock" aria-hidden="true"></i></span>
         <p class="empty-title">Nothing here yet</p>
         <p class="muted">Notes with a date, written or mentioned, will appear here.</p>
+        <button class="ghost small hidden" type="button" data-timeline-all title="Show every day">Show everything</button>
         <button class="ghost small" type="button" data-empty-action="capture"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New note</button>
       </div>
       <!-- A filter that matched nothing is a different state from a notebook
@@ -300,7 +302,7 @@
  undoes the filter. -->
       <div id="timeline-no-match" class="empty-state hidden">
         <span class="empty-icon" aria-hidden="true"><i class="ph ph-magnifying-glass" aria-hidden="true"></i></span>
-        <p class="empty-title">No notes match</p>
+        <p class="empty-title">Nothing matches</p>
         <p class="muted">Nothing in this range matches what you are looking for.</p>
         <button class="ghost small" type="button" id="timeline-clear-search"><i class="ph ph-x ph-lead" aria-hidden="true"></i> Clear the search</button>
       </div>

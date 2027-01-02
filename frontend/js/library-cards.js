@@ -63,7 +63,8 @@ libraryCard.footDetail = function libraryFootDetail(item, isNoteKind) {
   //: in the category's colour, then its name in ink), so a note reads the
   //: same in the Library as in the list.
   const detail = document.createElement("span");
-  if (item.detail === "Uncategorised") {
+  //: Nor is the kind's own word: the icon beside the name says a picture is a picture.
+  if (item.detail === "Uncategorised" || (item.kind === "image" && item.detail === "Image")) {
     detail.classList.add("library-card-detail-none");
   } else {
     setLabel(detail, item.detail);
@@ -132,7 +133,7 @@ function libraryCard(item) {
   // A note's title is its first line, markup and all, so block markdown comes off before inline
   // rendering: `# Title` showed the raw `# `. Everything else has a real title, which it leaves alone.
   const said = libraryCard.called(item);
-  let cleanTitle = said.replace(/^#{1,6}\s+/gm, "").replace(/^>\s?/gm, "");
+  let cleanTitle = libraryCard.words(said);
   const { title: shownTitle, preview: shownPreview } = libraryTitleAndPreview(
     cleanTitle,
     item.preview,
@@ -176,7 +177,7 @@ function libraryCard(item) {
     if (item.kind === "activity") {
       preview.textContent = activityDetailText(shownPreview);
     } else if (!libraryCard.codePreview(preview, item)) {
-      const cleanPreview = shownPreview.replace(/^#{1,6}\s+/gm, "").replace(/^>\s?/gm, "");
+      const cleanPreview = libraryCard.words(shownPreview);
       renderInlineMarkdown(preview, cleanPreview, []);
     }
     card.appendChild(preview);
@@ -189,6 +190,7 @@ function libraryCard(item) {
   const when = document.createElement("span");
   when.className = "library-card-when";
   libraryCard.when(when, item);
+  detail.classList.add("library-card-fact");
   foot.append(detail, when);
   card.appendChild(foot);
 
@@ -205,7 +207,8 @@ function libraryCard(item) {
   //: ⋯ is the stub opener (`kebabMenu(null)`), filled in place on the first press (`kebabMenu.fill`) (the `onSurface` wire below); `rowMenu` keeps the rows for a right-click and F2 before that.
   const label = `Actions for ${item.title}`;
   if (actions.length) {
-    const stub = kebabMenu(null, label);
+    //: One action is its own button, not a ⋯ that opens one row (a search's link, recording or contact: Copy title).
+    const stub = actions.length === 1 ? libraryCard.single(actions[0], item.title) : kebabMenu(null, label);
     stub.rowMenu = { items: actions, ariaLabel: label };
     stub.classList.add("library-card-menu");
     card.appendChild(stub);
@@ -215,12 +218,22 @@ function libraryCard(item) {
   setLibraryCardStop(card, false);
   return card;
 }
-//: A chat shows when it was last spoken in (`last_at`), not when its row last changed (a pin or a rename moves that).
-libraryCard.when = (when, item) => {
-  const shownAt = item.last_at || item.updated_at;
-  when.textContent = item.clock || relativeTime(shownAt);
-  when.title = whenText(shownAt);
+libraryCard.single = (action, title) => {
+  const [icon, ...words] = action.label.split(" ");
+  const wrap = document.createElement("span");
+  wrap.className = "menu-wrap";
+  wrap.dataset.rowMenu = ""; // a right-click still opens its row (navigation.js)
+  wrap.append(smallButton(icon, `${words.join(" ")}: ${title}`, (event) => action.run(event.currentTarget)));
+  return wrap;
 };
+//: A chat shows when it was last spoken in (`last_at`), not when its row last changed (a pin or a rename moves that).
+libraryCard.age = (item) => item.clock || relativeTime(item.last_at || item.updated_at);
+libraryCard.when = (when, item) => {
+  when.textContent = libraryCard.age(item);
+  when.title = whenText(item.last_at || item.updated_at);
+};
+//: Words without their block marks, or a flattened list's empty items ("Trip · - [ ] · x").
+libraryCard.words = (text) => text.replace(/^(?:#{1,6}\s+|>\s?)/gm, "").replace(/ · (?:- )?(?:-|\[.?\])(?= ·|\s*$)/g, "");
 //: A picture goes by one name here and on Images: "harbour-dawn.jpg" there read "harbour dawn".
 libraryCard.called = (item) => (item.kind === "image" && pictureName({ original_name: item.title })) || item.title;
 //: A card's picture, split from `libraryCard`.
@@ -294,7 +307,7 @@ onSurface("library", () => {
     if (menu || event.target.closest(".library-card-tick")) {
       event.stopPropagation();
       //: Built once: an open menu leaves its wrap for the page (`wireEscapedActionMenu`), so the wrap is no test of it.
-      if (menu && !rec.built) {
+      if (menu && !rec.built && rec.actions.length > 1) {
         rec.built = true;
         kebabMenu.fill(menu, rec.actions, rec.label).press();
       }
@@ -420,6 +433,7 @@ async function openBinnedNote(entryId) {
   // binned note is still a note, and showing it as flat text here would make
   // it look like a different, lesser thing than the one you deleted.
   renderMarkdown(body, entry.content || "");
+  if (await lazyScript("/js/notes-list-late.js")) wikiLinks.layer(body);
 }
 
 function closeBinnedReader() {
@@ -454,7 +468,8 @@ onSurface("library", () => {
     // The note is on screen and has just been read, so the dialog does not have
     // to quote it back the way the old bin row's did: "this cannot be undone"
     // is the whole of what is left to say.
-    if (!(await confirmDialog("Permanently delete this note?\n\nThis cannot be undone."))) return;
+    await lazyScript("/js/status-late.js");
+    if (!(await confirmDialog(`Permanently delete this note?\n\nThis cannot be undone.${await remindersStay([id], true)}`))) return;
     try {
       await apiJson(`/entries/${id}/purge`, { method: "DELETE" });
       undoStoreClear.purged("note", id);
@@ -529,17 +544,16 @@ onSurface("library", () => $("skills-add-new")?.addEventListener("click", async 
 // The Library (§4, §36F). Filter and sort are first-class here rather than an
 // afterthought, so they are wired like controls: every change re-renders from
 // the list already in memory, with no round trip.
-//: A search in a notebook bigger than one page asks the server, which
-//: matches before it cuts; the kinds it did not cut stay filtered here, as
-//: they always were. Each match is flagged so the local word filter, which
-//: sees only a clipped preview, does not drop it again.
+//: **What the words find is the server's answer**, for every kind: Find's own reading of them, so the same words find
+//: the same things here and there (L-general-10653). Each match is flagged for `renderLibrary.matching`; the rest stay
+//: behind them, for a phrase ("pinned") or the meaning search, which keep notes that do not hold the words.
+//: `said`: the rest of the answer, its counts and what it has to say of the words.
 async function refreshLibraryServerSearch() {
   const query = ($("library-search")?.value || "").trim();
-  //: The kinds the box's own text cannot read are asked of the server too (L-general-178).
-  const kinds = [...new Set([...Object.keys(libraryTruncated), "board", "map", "file", "image", "recording", "link", "contact"])];
   if (!query) {
     if (libraryServerQuery) libraryItems = libraryBaseItems;
     libraryServerQuery = "";
+    refreshLibraryServerSearch.said = null;
     return;
   }
   if (query === libraryServerQuery) return;
@@ -547,11 +561,12 @@ async function refreshLibraryServerSearch() {
   refreshLibraryServerSearch.failed = body ? "" : query;
   // A later keystroke has already moved on; its own call will land.
   if (!body || ($("library-search")?.value || "").trim() !== query) return;
-  const matches = (body.items || [])
-    .filter((i) => kinds.includes(i.kind))
-    .map((i) => ({ ...i, serverMatch: query.toLowerCase() }));
-  libraryItems = libraryBaseItems.filter((i) => !kinds.includes(i.kind)).concat(matches);
+  const { items, ...said } = body;
+  const matches = items.map((i) => ({ ...i, serverMatch: query.toLowerCase() }));
+  const found = new Set(matches.map(libraryKeyOf));
+  libraryItems = matches.concat(libraryBaseItems.filter((i) => !found.has(libraryKeyOf(i))));
   libraryServerQuery = query;
+  refreshLibraryServerSearch.said = said;
 }
 
 //: **A phrase in the search is a filter** (CHAT_PLAN section 2, the
@@ -563,7 +578,7 @@ async function refreshLibraryServerSearch() {
 //: words dropped, a slip folded), which match beside the literal words.
 const libraryPhrase = { q: "", ids: null, rest: "", words: null };
 
-async function refreshLibraryPhrase() {
+libraryPhrase.read = async () => {
   const query = ($("library-search")?.value || "").trim().toLowerCase();
   if (query === libraryPhrase.q) return;
   Object.assign(libraryPhrase, { q: query, ids: null, rest: "", words: null });
@@ -576,11 +591,12 @@ async function refreshLibraryPhrase() {
   } catch {
     // No reading: the words search as before.
   }
-}
+};
 
 async function runLibrarySearch() {
-  await Promise.all([refreshLibrarySemantic(), refreshLibraryServerSearch(), refreshLibraryPhrase()]);
+  await Promise.all([refreshLibrarySemantic(), refreshLibraryServerSearch(), libraryPhrase.read()]);
   libraryCurrentPage = 1; // a new search can move an item off whatever page it was on
+  renderLibraryFilters();
   renderLibrary();
 }
 onSurface("library", () => {
@@ -638,18 +654,27 @@ onSurface("library", () => {
     });
   }
 });
-// The bin's own control, on the bin's own screen.
+//: Every binned thing, of any kind, as the Library lists them.
+const binnedItems = async () => (await apiJson("/library").catch(() => null))?.items?.filter((item) => item.kind === "archived") || [];
+
+// The bin's own controls, on the bin's own screen.
 onSurface("library", () => {
+  $("library-bin-restore").addEventListener("click", async () => {
+    const restored = await bringBack(await binnedItems(), binnedItems);
+    if (restored) toast(`Restored ${nounCount(restored, "item")}.`);
+  });
   $("library-bin-empty").addEventListener("click", async () => {
     const count = libraryCounts.archived || 0;
+    //: The binned ids, asked for before they are gone: for their reminders, and so what this device kept of
+    //: each goes with it (`undoStoreClear.purged`).
+    const binned = await binnedItems();
+    await lazyScript("/js/status-late.js");
+    const stays = await remindersStay(binned.filter((item) => binRoutes(item).noun === "note").map((item) => item.id), true);
     const ok = await confirmDialog(
       `Permanently delete ${nounCount(count, "item")} in the bin?\n\n` +
-        "This cannot be undone."
+        `This cannot be undone.${stays}`
     );
     if (!ok) return;
-    //: The binned ids, asked for before they are gone, so what this device kept of
-    //: each goes with it (`undoStoreClear.purged`).
-    const binned = (await apiJson("/library").catch(() => null))?.items?.filter((item) => item.kind === "archived") || [];
     try {
       await apiJson("/recycle-bin/empty", { method: "POST" });
       for (const item of binned) undoStoreClear.purged(binRoutes(item).noun, item.id);

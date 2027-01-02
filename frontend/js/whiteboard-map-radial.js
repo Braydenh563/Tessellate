@@ -69,13 +69,15 @@ const WB_CONNECT_WORDS = {
 function wbMapCrossLinkLook(parsed) {
   const ends = wbMapCrossLinkLook.ends(parsed);
   if (!ends) return null;
-  const { source, target } = ends;
   if (!wbMapCrossLinkMemo) {
     const index = wbMapIndex();
     wbMapCrossLinkMemo = { index, colors: wbMapNodeColors(index), layout: wbMapLayout(), looks: new Map() };
     queueMicrotask(() => { wbMapCrossLinkMemo = null; });
   }
   const { index, colors, layout } = wbMapCrossLinkMemo;
+  const source = wbMapCrossLinkLook.shown(ends.source, index);
+  const target = wbMapCrossLinkLook.shown(ends.target, index);
+  if (!source || !target || source === target) return wbMapCrossLinkLook.inside;
   //: **Found once per link per pass** (W30 D26). One render asked for the same link's look three times
   //: (the path, the hand-drawn check, the label), 300 links at 4x CPU were about 640 ms of it. Keyed on
   //: everything the drawing reads from its two ends, so a node moved between two asks in one task is
@@ -93,6 +95,18 @@ function wbMapCrossLinkLook(parsed) {
   if (stamp) wbMapCrossLinkMemo.looks.set(stamp, found);
   return found;
 }
+
+//: **A link into a folded branch runs to the topic that holds it** (L-mindmap-6600): it hung from the empty place the
+//: hidden topic had. The topic a link's end is drawn at: itself, else the nearest one above it on show.
+wbMapCrossLinkLook.shown = function (node, index) {
+  const memo = wbMapCrossLinkMemo;
+  memo.hidden ||= wbMapConcealed(index);
+  let at = node;
+  for (let hops = 0; at && memo.hidden.has(at.id) && hops < 64; hops++) at = index.byId.get(at.parent_id);
+  return at && !memo.hidden.has(at.id) ? at : null;
+};
+//: Both ends inside one fold, or out of the view: a link with no line.
+wbMapCrossLinkLook.inside = Object.freeze({ line: "", d: "", ribbon: false, colour: "", width: 0 });
 
 //: Whether a link is drawn by the map (both ends topics on a map), without drawing it.
 wbMapCrossLinkLook.ends = function (parsed) {
@@ -131,9 +145,14 @@ wbMapCrossLinkLook.built = function (parsed, source, target, index, colors, layo
   const sideOf = (f) => (!f ? null : f.y <= 0 ? "top" : f.y >= 1 ? "bottom" : f.x <= 0 ? "left" : f.x >= 1 ? "right" : null);
   const ghost = {
     ...target,
-    data: { edge_style: style, edge_from: sideOf(parsed.sourceAnchor), edge_to: sideOf(parsed.targetAnchor) },
+    _cross: true,
+    data: { edge_style: style, edge_line: style === "curve" ? "tapered" : "even", edge_from: sideOf(parsed.sourceAnchor), edge_to: sideOf(parsed.targetAnchor) },
   };
   const line = wbMapEdgePathD(source, ghost, layout);
+  const free = !ghost.data.edge_from && !ghost.data.edge_to;
+  const round = free && (wbMapLevelLooks.calm() && wbMapCrossLinkLook.round(source, target, index, layout, line)
+    || wbMapCrossLinkLook.overCentre(source, target, index, line));
+  if (round) return { line: round, d: round, ribbon: false, colour, width: 2 * wbMapEdgeWeight(ghost) };
   const ribbon = wbMapEdgeIsRibbon(ghost);
   return {
     line,
@@ -142,6 +161,149 @@ wbMapCrossLinkLook.built = function (parsed, source, target, index, colors, layo
     colour,
     width: 3 * wbMapEdgeWeight(ghost),
   };
+};
+
+//: **A cross-link goes round the topics between its ends** (decision 49; 98 of them ran through a topic's words on a
+//: map of 250). The line it would draw is kept when it is clear. Otherwise it leaves one topic sideways, runs down a
+//: gap between two columns and comes back in, by the shortest gap that touches nothing. Null when no gap is clear,
+//: or none is better than the plain line. A tree that grows down is the same walk with the axes swapped. A radial
+//: or free map has no columns, so there the line bows instead (`wbMapCrossLinkLook.bow`).
+wbMapCrossLinkLook.round = function (source, target, index, layout, line) {
+  const down = layout === "tree-down" || layout === "org";
+  const columns = layout !== "radial" && layout !== "free";
+  const memo = wbMapCrossLinkMemo;
+  if (!memo.boxes) {
+    memo.hidden ||= wbMapConcealed(index);
+    memo.boxes = index.nodes.filter((o) => !memo.hidden.has(o.id)).map((o) => {
+      const { w, h } = wbMapNodeSize(o);
+      return down ? { id: o.id, l: o.y, r: o.y + h, t: o.x, b: o.x + w } : { id: o.id, l: o.x, r: o.x + w, t: o.y, b: o.y + h };
+    });
+  }
+  if (columns && !memo.lanes) {
+    const half = Math.max(12, wbMapGapDepth() / 2);
+    const seen = new Set();
+    memo.lanes = [];
+    for (const lane of memo.boxes.flatMap((b) => [b.l - half, b.r + half])) {
+      const slot = Math.round(lane / 12);
+      if (!seen.has(slot)) memo.lanes.push(lane);
+      seen.add(slot);
+    }
+  }
+  const from = memo.boxes.find((b) => b.id === source.id);
+  const to = memo.boxes.find((b) => b.id === target.id);
+  if (!from || !to) return null;
+  const others = memo.boxes.filter((b) => b !== from && b !== to);
+  const hits = (x1, y1, x2, y2, most) => {
+    const l = Math.min(x1, x2) - 2, r = Math.max(x1, x2) + 2, t = Math.min(y1, y2) - 2, b = Math.max(y1, y2) + 2;
+    let n = 0;
+    for (const o of others) if (o.l < r && o.r > l && o.t < b && o.b > t && ++n >= most) break;
+    return n;
+  };
+  const plain = wbMapCrossLinkLook.through(line, others, down);
+  if (!plain) return null;
+  if (!columns) return wbMapCrossLinkLook.bow(from, to, others, plain, memo.boxes.find((b) => b.id === index.roots[0]?.id) || from);
+  const sy = (from.t + from.b) / 2;
+  const ty = (to.t + to.b) / 2;
+  //: Two links down one gap are two lines, not one.
+  const beside = (((source.id * 7 + target.id * 3) % 5) - 2) * 4;
+  let best = null;
+  const side = (box, x) => (x > box.r ? box.r : x < box.l ? box.l : null);
+  //: In on a side no branch uses where one is as good: on the side its own line comes in, the link reads as a branch.
+  const busy = (box, end) => {
+    const up = memo.boxes.find((b) => b.id === index.byId.get(box.id)?.parent_id);
+    return up && (end === box.l) === (up.l < box.l) ? 240 : 0;
+  };
+  const ways = memo.lanes
+    .map((lane) => ({ x: lane + beside, sx: side(from, lane + beside), tx: side(to, lane + beside) }))
+    .filter((way) => way.sx != null && way.tx != null)
+    .map((way) => ({ ...way, cost: Math.abs(way.x - way.sx) + Math.abs(way.x - way.tx) + busy(from, way.sx) + busy(to, way.tx) }))
+    .sort((a, b) => a.cost - b.cost);
+  let least = plain;
+  for (const way of ways) {
+    const n = hits(way.sx, sy, way.x, sy, least) + hits(way.x, sy, way.x, ty, least) + hits(way.x, ty, way.tx, ty, least);
+    if (n >= least) continue;
+    least = n;
+    best = way;
+    if (!n) break;
+  }
+  if (!best) return null;
+  const { x, sx, tx } = best;
+  const turn = Math.sign(ty - sy) || 1;
+  const bend = Math.min(20, Math.abs(ty - sy) / 2, Math.abs(x - sx), Math.abs(x - tx));
+  const tenth = (v) => Math.round(v * 10) / 10;
+  const at = (a, b) => (down ? `${tenth(b)} ${tenth(a)}` : `${tenth(a)} ${tenth(b)}`);
+  return `M${at(sx, sy)}L${at(x - Math.sign(x - sx) * bend, sy)}Q${at(x, sy)} ${at(x, sy + turn * bend)}`
+    + `L${at(x, ty - turn * bend)}Q${at(x, ty)} ${at(x - Math.sign(x - tx) * bend, ty)}L${at(tx, ty)}`;
+};
+
+//: **A radial or free map's way round is one bow**: the column walk ran right round a branch there (2.25 times the
+//: distance, L-mindmap-6651). The smallest of five bows that clears the most topics, the centre's side first; the
+//: widest is under 1.4 times the distance. Null when none beats the plain line.
+wbMapCrossLinkLook.bow = function (from, to, others, plain, centre) {
+  const mid = (box) => ({ x: (box.l + box.r) / 2, y: (box.t + box.b) / 2 });
+  const a = mid(from), b = mid(to), c = mid(centre);
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const nx = -dy, ny = dx;
+  const inward = Math.sign((c.x - (a.x + b.x) / 2) * nx + (c.y - (a.y + b.y) / 2) * ny) || 1;
+  //: Where the way to `q` leaves a box.
+  const leave = (box, q) => {
+    const m = mid(box), vx = q.x - m.x, vy = q.y - m.y;
+    const f = Math.min(1, (box.r - box.l) / 2 / Math.abs(vx || 1e-9), (box.b - box.t) / 2 / Math.abs(vy || 1e-9));
+    return { x: m.x + vx * f, y: m.y + vy * f };
+  };
+  const steps = Math.max(24, Math.ceil(Math.hypot(dx, dy) / 12));
+  const tenth = (v) => Math.round(v * 10) / 10;
+  const at = (p) => `${tenth(p.x)} ${tenth(p.y)}`;
+  let best = null;
+  let least = plain;
+  for (const bow of [0, 0.2, 0.4, 0.6, 0.8]) {
+    for (const way of bow ? [inward, -inward] : [1]) {
+      const q = { x: (a.x + b.x) / 2 + nx * bow * way, y: (a.y + b.y) / 2 + ny * bow * way };
+      const p = leave(from, q), r = leave(to, q);
+      const third = (end) => ({ x: end.x + (q.x - end.x) * (2 / 3), y: end.y + (q.y - end.y) * (2 / 3) });
+      const line = `M${at(p)}C${at(third(p))} ${at(third(r))} ${at(r)}`;
+      const n = wbMapCrossLinkLook.through(line, others, false, steps);
+      if (n >= least) continue;
+      least = n;
+      best = line;
+      if (!n) return best;
+    }
+  }
+  return best;
+};
+
+//: How many of these boxes a drawn line passes through, read at `steps` points of its own path (one cubic, or a run
+//: of straight pieces).
+//: **A link between the two main branches ran behind the centre box**, so it could not be seen: it bows over it.
+wbMapCrossLinkLook.overCentre = function (source, target, index, line) {
+  const root = index.roots[0];
+  if (!root || root === source || root === target) return null;
+  const box = (o) => {
+    const { w, h } = wbMapNodeSize(o);
+    return { l: o.x, r: o.x + w, t: o.y, b: o.y + h };
+  };
+  const centre = box(root);
+  if (!wbMapCrossLinkLook.through(line, [centre], false, 48)) return null;
+  return wbMapCrossLinkLook.bow(box(source), box(target), [centre], 1, centre);
+};
+
+wbMapCrossLinkLook.through = function (line, boxes, down, steps = 24) {
+  const nums = String(line).match(/-?\d*\.?\d+(?:e-?\d+)?/gi)?.map(Number) || [];
+  const pts = [];
+  for (let i = 0; i + 1 < nums.length; i += 2) pts.push(down ? { x: nums[i + 1], y: nums[i] } : { x: nums[i], y: nums[i + 1] });
+  const cubic = /C/i.test(line) && pts.length === 4;
+  const on = [];
+  for (let i = 0; i <= steps; i++) {
+    if (cubic) on.push(wbMapCubicAt(i / steps, ...pts));
+    else {
+      const along = (i / steps) * (pts.length - 1), k = Math.min(pts.length - 2, Math.floor(along)), f = along - k;
+      on.push({ x: pts[k].x + (pts[k + 1].x - pts[k].x) * f, y: pts[k].y + (pts[k + 1].y - pts[k].y) * f });
+    }
+  }
+  const xs = on.map((q) => q.x), ys = on.map((q) => q.y);
+  const l = Math.min(...xs), r = Math.max(...xs), t = Math.min(...ys), u = Math.max(...ys);
+  //: Only a box the line's own frame reaches is read point by point: 250 topics, most nowhere near.
+  return boxes.filter((b) => b.l < r && b.r > l && b.t < u && b.b > t && on.some((q) => q.x > b.l && q.x < b.r && q.y > b.t && q.y < b.b)).length;
 };
 
 //: Where a drawn line starts and ends, read off its own path: the first
@@ -305,7 +467,7 @@ function wbMapRadialNode() {
 const WB_MAP_STYLE_KEYS = [
   "color", "bold", "italic", "font_size", "align", "icon", "link", "edge_label",
   "edge_label_dx", "edge_label_dy", "edge_label_size", "edge_label_bold", "edge_label_color", "edge_label_chip",
-  "shape", "core", "spine", "fill", "effect", "edge_style", "edge_dashed", "edge_width", "edge_arrow",
+  "shape", "core", "spine", "fill", "effect", "edge_style", "edge_line", "branch_line", "edge_dashed", "edge_width", "edge_arrow",
   //: The waypoint on the line (§12.1 item 5's third) belongs with the other
   //: four for the same reason: it is written from the line itself onto the
   //: node, and a branch copied without it comes out drawn differently from the
@@ -363,6 +525,44 @@ async function wbMapStampSet(node, name, how) {
   if (patch) await wbMapSetExtra(node, { stamps: patch.stamps, stamped: patch.stamped }, patch.said);
 }
 
+//: One stamp's chip, on a topic or on a board item: a press toggles yours, and its options open from the chip itself
+//: (right-click, a touch hold, or Shift+F10 on it), so no second button stands beside each one.
+function wbStampChip(name, glyph, said, count, yours, press) {
+  const chip = document.createElement("button");
+  chip.type = "button";
+  chip.className = "wb-map-stamp";
+  chip.dataset.stamp = name;
+  chip.setAttribute("aria-pressed", String(yours));
+  chip.setAttribute("aria-keyshortcuts", "Shift+F10");
+  const act = yours ? "press to take yours back" : "press to add yours";
+  chip.title = `${said}: ${act}; right-click or hold to remove`;
+  chip.setAttribute("aria-label", `${said}, ${count}${yours ? ", yours included" : ""}. ${act[0].toUpperCase()}${act.slice(1)}; Shift+F10 for more.`);
+  const icon = document.createElement("i");
+  icon.className = `ph ph-${glyph}`;
+  icon.setAttribute("aria-hidden", "true");
+  chip.append(icon, String(count));
+  const options = () => {
+    const box = chip.getBoundingClientRect();
+    openMenuAtPoint([
+      makeMenuItem("Remove one", "Takes one off the count", () => press("one")),
+      { ...makeMenuItem("Clear all", `Every count of this stamp; ${keysOr("undo", "Undo")} brings them back`, () => press("all")), danger: true },
+    ], `${said} stamp options`, box.left, box.bottom, chip);
+  };
+  chip.addEventListener("contextmenu", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    options();
+  });
+  chip.addEventListener("keydown", (event) => {
+    if (event.key !== "ContextMenu" && !(event.key === "F10" && event.shiftKey)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    options();
+  });
+  wireLongPress(chip, options);
+  return chip;
+}
+
 //: A topic's callout (canvasdepth2), read off its own data: content. The
 //: card wraps (`data-extras`) only while it carries one, so every other topic
 //: keeps the one row it has always been.
@@ -388,28 +588,8 @@ function wbMapPaintExtras(node, data) {
         chip.className = "wb-map-tag";
         chip.textContent = label;
         return chip;
-      }), ...stamps.map(([name, glyph, said]) => {
-        const yours = mine.includes(name);
-        const wrap = document.createElement("span");
-        wrap.className = "wb-map-stamp-wrap";
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "wb-map-stamp";
-        chip.dataset.stamp = name;
-        chip.setAttribute("aria-pressed", String(yours));
-        chip.title = `${said}: ${yours ? "press to take yours back" : "press to add yours"}`;
-        chip.setAttribute("aria-label", `${said}, ${data.stamps[name]}${yours ? ", yours included" : ""}. ${yours ? "Press to take yours back." : "Press to add yours."}`);
-        const icon = document.createElement("i");
-        icon.className = `ph ph-${glyph}`;
-        icon.setAttribute("aria-hidden", "true");
-        chip.append(icon, String(data.stamps[name]));
-        const live = () => wbMapLiveDatum({ id: Number(node.dataset.id) });
-        wrap.append(chip, kebabMenu([
-          { label: "Remove one", title: "Takes one off the count", run: () => wbMapStampSet(live(), name, "one") },
-          { label: "Clear all", title: `Every count; ${keysOr("undo", "Undo")} restores them`, description: `Every count of this stamp; ${keysOr("undo", "Undo")} brings them back`, danger: true, run: () => wbMapStampSet(live(), name, "all") },
-        ], `${said} stamp options`));
-        return wrap;
-      }));
+      }), ...stamps.map(([name, glyph, said]) => wbStampChip(name, glyph, said, data.stamps[name], mine.includes(name),
+        (how) => wbMapStampSet(wbMapLiveDatum({ id: Number(node.dataset.id) }), name, how))));
     }
     tags.title = labels.length ? "Labels: double-click to change them" : "";
   }
@@ -486,9 +666,10 @@ async function wbMapLabelEdge(id) {
 async function wbMapResetToBranch(id) {
   const node = (wbState.objects || []).find((o) => o.id === id);
   if (!node) return;
-  const patch = {};
-  for (const key of WB_MAP_STYLE_KEYS) patch[key] = null;
-  await wbMapSetNodeStyle(node, patch);
+  const own = WB_MAP_STYLE_KEYS.filter((key) => node.data?.[key] != null);
+  const may = await wbResetSelectedStyle.ask(own);
+  if (!may) return;
+  await wbMapSetNodeStyle(node, Object.fromEntries(own.filter(may).map((key) => [key, null])));
   renderWhiteboardNow();
   //: What it goes back to depends on whether the map says anything (§13e):
   //: on a themed map a reset topic follows the map, and a toast that said
@@ -506,7 +687,7 @@ async function wbMapResetToBranch(id) {
 //: icon or bent its line would be pasting content.
 const WB_MAP_PASTE_STYLE_KEYS = [
   "color", "bold", "italic", "font_size", "align", "shape", "spine", "fill", "effect",
-  "edge_style", "edge_dashed", "edge_width", "edge_arrow",
+  "edge_style", "edge_line", "branch_line", "edge_dashed", "edge_width", "edge_arrow",
 ];
 
 //: A topic's look as a patch: every key, `null` where it says nothing, so a
@@ -555,7 +736,16 @@ function wbMapCrossLinkInfo(sketchId) {
 //: A waypoint handle shown or hidden, with the line's `<g>` that shows its ends.
 function wbMapEdgeShown(handle, on) {
   handle.classList.toggle("is-shown", on);
-  handle.parentNode.classList.toggle("is-shown", on);
+  const path = handle._wbPath;
+  const grips = [handle, ...path._wbEnds];
+  if (on) {
+    path._wbHost.append(...grips);
+    wbInstances.layer("wb-overlay-zoom-group").appendChild(path._wbHost);
+    return;
+  }
+  const label = path.parentNode.querySelector(".wb-map-edge-label");
+  for (const grip of grips) path.parentNode.insertBefore(grip, label);
+  path._wbHost.remove();
 }
 
 //: A branch's own structure, by the words its menu uses (XMind's list).
@@ -600,8 +790,6 @@ async function wbMapPinOnDrag(d, origin = null) {
   for (const entry of origin?.values?.() || []) if (entry.kind === "object") moved.add(entry.item.id);
   wbRenderMapEdges({ only: moved, plusesOnly: true });
 }
-
-const WB_MAP_BOUNDARY_PAD = 12;
 
 const WB_MAP_BRACE_GAP = 10;
 

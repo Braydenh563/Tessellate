@@ -51,6 +51,7 @@ from tessellate.ai import provider_http as requests
 from tessellate.ai import cloud_models, forced_call, ollama_client, sampling
 from tessellate.ai.fallback import fallback_urls, send_with_fallback
 from tessellate.ai.provider import (
+    SaidError,
     Provider,
     ProviderError,
     ToolsUnsupportedError,
@@ -65,7 +66,7 @@ from tessellate.ai.provider import (
     offered_tool_names,
     split_thinking,
 )
-from tessellate.core import activity
+from tessellate.core import activity, names
 
 
 def _label(value: object) -> str | None:
@@ -83,6 +84,15 @@ def _fill_null_content(payload: dict) -> bool:
             message["content"] = ""
             changed = True
     return changed
+
+
+#: The line for a tool call the server itself could not parse: the server is up, the model wrote broken JSON.
+GARBLED_CALL_LINE = "The model wrote a tool call that could not be read. Try again; a larger model does this less often."
+
+
+def _garbled_call(body: str) -> bool:
+    """llama-server's refusal of the model's own broken tool-call JSON, as a 500 or an error frame."""
+    return "failed to parse tool call" in (body or "").lower()
 
 
 def _looks_like_tools_rejection(status: int, body: str) -> bool:
@@ -168,6 +178,10 @@ class OpenAICompatClient(Provider):
         # error rather than hanging forever.
         self.timeout = timeout
         self.api_key = (api_key or "").strip()
+        #: Set once a server has refused the forced round's call schema (`forced_call.is_prose`).
+        self.schema_refused = False
+        #: Set once a server has refused `chat_template_kwargs` and taken the same request without it.
+        self._template_kwargs_refused = False
         # model id -> context length. Asked once per model per process, the
         # same as Ollama's: a restarted llama.cpp with a different `-c` is a
         # restarted app in practice, and re-probing per turn costs a round trip
@@ -732,8 +746,26 @@ class OpenAICompatClient(Provider):
             del payload["tools"]
         return payload
 
+    def request_extras(self, mode: str | None = None, model: str = "") -> dict:
+        """Thinking off, as llama-server, vLLM and SGLang read it: a switch for the model's own chat template.
+
+        The dialect has no field for it, so a mode that turns thinking off (`presets`) turned nothing off here and
+        a small reasoning model thought for 2,000 tokens over "how are you" (INBOX 1997, L-chat-3656). A template
+        without the switch ignores it; a server that refuses the field is asked again without it, once (`_post`).
+        `thinking_allowance` still adds its room, since a server may ignore the field and say nothing."""
+        from tessellate.ai import presets
+
+        if presets.resolve(mode).think is not False or self._template_kwargs_refused:
+            return {}
+        return {"chat_template_kwargs": {"enable_thinking": False}}
+
     def _post(self, payload: dict, stream: bool):
         response = self._send(payload, stream)
+        if response.status_code in (400, 422) and "chat_template_kwargs" in payload:
+            response.close()
+            del payload["chat_template_kwargs"]
+            response = self._send(payload, stream)
+            self._template_kwargs_refused = response.status_code < 400
         if response.status_code >= 400 and _fill_null_content(payload):
             # A null `content` beside `tool_calls` is the spec, and the first
             # ask keeps it because some servers 400 on an empty string. The
@@ -893,6 +925,11 @@ class OpenAICompatClient(Provider):
             if response.status_code >= 400 and _looks_like_tools_rejection(response.status_code, response.text):
                 response.close()
                 raise ToolsUnsupportedError(f"'{model}' can't use tools")
+            if response.status_code >= 500 and _garbled_call(response.text):
+                response.close()
+                if attempt == 0:
+                    continue
+                raise SaidError(GARBLED_CALL_LINE)
             try:
                 response.raise_for_status()
             except requests.HTTPError as exc:
@@ -905,7 +942,9 @@ class OpenAICompatClient(Provider):
 
     @staticmethod
     def _stream_delta(payload: dict) -> dict:
-        """The first choice's delta of one streamed frame; empty when it has none."""
+        """The first choice's delta of one streamed frame; empty when it has none. An error frame for a broken call raises."""
+        if "error" in payload and _garbled_call(str(payload["error"])):
+            raise SaidError(GARBLED_CALL_LINE)
         choices = payload.get("choices") or []
         return ((choices[0] or {}).get("delta") if choices else None) or {}
 
@@ -938,7 +977,7 @@ class OpenAICompatClient(Provider):
         buckets: dict[int, dict] = {}
         started = time.monotonic()
         last: dict = {}
-        frames = 0
+        frames, cut = 0, False
         try:
             with self._open_tools_stream(model, messages, tools, mode, tool_choice) as response:
 
@@ -967,9 +1006,10 @@ class OpenAICompatClient(Provider):
                         thinking += reasoning
                         yield {"thinking_delta": reasoning}
                     self._accumulate_tool_calls(delta, buckets)
-                    if text:
-                        for piece in splitter.feed(text):
-                            yield from emit(piece)
+                    for piece in splitter.feed(text):
+                        yield from emit(piece)
+                    if cut := forced_call.is_prose(self, unshown, buckets):
+                        break
                 for piece in splitter.flush():
                     yield from emit(piece)
         except ToolsUnsupportedError:
@@ -977,7 +1017,7 @@ class OpenAICompatClient(Provider):
         except (requests.RequestException, KeyError, IndexError, TypeError, ValueError) as exc:
             raise ProviderError(f"Tool chat with '{model}' failed: {exc}") from exc
 
-        if tool_choice and tools and not frames:
+        if forced and not frames:
             # A server that opens the stream and ends it with no frame at all
             # (llama-cpp-python's function-calling handler, which cannot take
             # `tool_choice="required"`, B69) refused the field the quiet way:
@@ -985,9 +1025,14 @@ class OpenAICompatClient(Provider):
             yield from self.chat_tools_stream(model, messages, tools, mode)
             return
 
-        calls, raw_calls, clean = forced_call.settle_round(
-            self, self._buckets_to_raw_calls(buckets), content, tools, forced, model, messages, mode
+        settled = forced_call.settle_round(
+            self, self._buckets_to_raw_calls(buckets), content, tools, forced, model, messages, mode, cut
         )
+        if not settled:
+            # The reply was stopped short for a call that never came: the whole answer, unforced, is what is left.
+            yield from self.chat_tools_stream(model, messages, tools, mode)
+            return
+        calls, raw_calls, clean = settled
         # An unparsed `<tool_call>` block in the held text is markup, not prose (L-general-65).
         held = unshown + drop_tool_call_blocks(gate.flush())
         if held and not calls:
@@ -1030,6 +1075,8 @@ class OpenAICompatClient(Provider):
             )
             if _looks_like_tools_rejection(response.status_code, response.text):
                 raise ToolsUnsupportedError(f"'{model}' can't use tools")
+            if response.status_code >= 500 and _garbled_call(response.text):
+                raise SaidError(GARBLED_CALL_LINE)
             response.raise_for_status()
             payload = response.json()
             message = (payload["choices"][0] or {}).get("message") or {}
@@ -1089,9 +1136,8 @@ class OpenAICompatClient(Provider):
             # them nothing about which setting is wrong.
             if status in (400, 404, 501) or "does not support" in body.lower():
                 raise ProviderError(
-                    f"'{model}' can't create embeddings: it looks like a chat "
-                    "model, not an embedding model. Load a dedicated embedding "
-                    "model on this server and select it as the search engine."
+                    f"'{model}' can't create embeddings: it looks like a chat model. "
+                    + names.fill("Load one of the {name:searchModels|low} on this server and select it as the search engine.")
                 ) from exc
             raise ProviderError(f"Embedding with '{model}' failed: {exc}") from exc
         except (

@@ -67,3 +67,29 @@ def test_an_attached_document_or_file_is_read_the_same_way(either):
 ])
 def test_which_questions_are_about_the_attached_note(question, only):
     assert attached_ask.only(question, composer_ask.subject_terms(question), [SOURDOUGH]) is only
+
+
+@pytest.mark.parametrize("question", ["when is she coming", "when is she coming?", "where is she coming from"])
+def test_a_pronoun_is_the_attached_notes_person(client, question):
+    june = client.post("/entries", json={"content": "June is visiting on the 14th of March from Leeds."}).json()["id"]
+    client.post("/entries", json={"content": "Lunch with Rosa on Friday. She is coming from Leeds."})
+    said, read, _trail = _ask(client, question, note_ids=[june])
+    assert read == [june] and "Rosa" not in said, said
+
+
+JUNE = "June is visiting on the 14th of March. Bringing Ray."
+DANA = "Mum is coming on 14 March to see the garden with her friend Dana."
+
+
+@pytest.mark.parametrize("note, question, wanted", [
+    (JUNE, "when is she coming", "14th of March"),
+    (JUNE, "who with", "Ray"),
+    (DANA, "when is she coming", "14 March"),
+    (DANA, "who with", "Dana"),
+])
+def test_an_elliptical_question_reads_the_attached_note(client, note, question, wanted):
+    ident = client.post("/entries", json={"content": note}).json()["id"]
+    said, _read, _trail = _ask(client, question, note_ids=[ident])
+    assert wanted in said, said
+    assert "nothing in these notes" not in said.lower() and "seem to be in the notes" not in said.lower(), said
+    assert "about “she”" not in said and "(today)" not in said, said

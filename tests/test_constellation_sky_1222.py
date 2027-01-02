@@ -5,7 +5,7 @@ private one, by the title every other list gives it.
 """
 
 from collections import Counter
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select
 
@@ -79,6 +79,21 @@ def test_a_star_carries_its_links_to_the_other_stars_and_no_others(session):
     assert links == {a.id: [b.id, work.id], b.id: [a.id], c.id: [], work.id: [a.id]}
 
 
+def test_what_two_categories_share_is_every_link_between_them_that_may_be_said(session):
+    """L-ui-modernisation-6400: place meant nothing. Each two once, whichever way a link was written, and no private,
+    binned, draft or in-category link."""
+    _write(session, "Work", 2)
+    _write(session, "Home", 2)
+    _write(session, "Garden", 1)
+    _write(session, "Secret", 1, is_private=True)
+    _write(session, "Binned", 1, is_deleted=True)
+    w0, w1, h0, h1, garden, secret, binned = session.scalars(select(Entry).order_by(Entry.id))
+    for source, target in ((w0, h0), (h1, w1), (w0, w1), (garden, h0), (w0, secret), (binned, h0)):
+        session.add(EntryLink(source_entry_id=source.id, target_entry_id=target.id))
+    session.flush()
+    assert routes_insights_sky.sky_between(session) == [("Garden", "Home", 1), ("Home", "Work", 2)]
+
+
 def test_the_larger_view_asks_for_more_of_each_and_never_for_the_whole_notebook(client):
     for i in range(30):
         client.post("/entries", json={"content": f"# Note {i}", "category": "Home"})
@@ -97,3 +112,14 @@ def test_the_larger_view_asks_for_more_categories_than_the_card_draws(client):
     assert client.get("/insights/sky?categories=25").status_code == 422
     view = frontend_text("dash-art-view.js")
     assert "categories=${groups.length}" in view and "...kit.rest" in view
+
+
+def test_when_each_categorys_notes_were_written_is_counted_by_the_quarter_hour(session):
+    """The larger view's past days counted the drawn stars alone: 1,005 of 2,000 notes (L-ui-modernisation-6600)."""
+    _write(session, "Garden", 3)
+    _write(session, "Garden bin", 2, is_deleted=True)
+    garden = session.scalars(select(Category).where(Category.name == "Garden")).one()
+    session.add(Entry(content="same quarter", category_id=garden.id, created_at=START + timedelta(minutes=14)))
+    session.flush()
+    first = int(START.replace(tzinfo=UTC).timestamp()) // insights_repo.SKY_MADE_SECONDS
+    assert routes_insights_sky.sky_made(session) == {"Garden": [[first, 2], [first + 4, 1], [first + 8, 1]]}

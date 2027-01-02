@@ -20,15 +20,28 @@
 //
 // Split on 2026-11-30 (L-world-class-914): seven wrapped siblings share `window.SettingsControlsKit` (`SC`)
 // and load after this file in the `settingsControls` bundle (lazy-entries.js).
-//: The marker `openSettingsModal` looks for, so it only waits for this file once.
 (() => {
   window.SettingsControlsKit ||= {};
   const SC = window.SettingsControlsKit;
-  const SETTINGS_CONTROLS_READY = true;
   //: Built here if nothing asked for a control first (settings-body.js; INBOX 1501), so every `$` finds its element.
   surfaceBuild("settings");
   //: The panes are surfaces of their own (L675): a control's listener waits for its pane to be built.
   const wire = (id) => ({ addEventListener: (...args) => SURFACES.wire(id, ...args) });
+  //: **A press is never lost to a file still arriving.** A control marked `data-late` is wired by a file fetched after
+  //: the window shows (`settingsUi`, settings-rows.js): seen on Windows, Export settings pressed in the first second did
+  //: nothing and said nothing. Such a press waits for those files here and is made again (tests/test_settings_late_press.py).
+  const settingsWindow = $("settings-modal");
+  const lateFiles = async () => (await ensureModule("settingsUi")) && lazyScript("/js/settings-rows.js");
+  const holdLatePress = (event) => {
+    const control = event.target.closest?.("[data-late]");
+    if (!control) return;
+    event.stopPropagation();
+    lateFiles().then((ok) => {
+      settingsWindow.removeEventListener("click", holdLatePress, true);
+      if (ok) control.click();
+    });
+  };
+  settingsWindow.addEventListener("click", holdLatePress, true);
   //: Moving an ask-once question's switch here is its answer, said as one (L-world-class-943).
   const firstRunAnswered = (question) => {
     if (prefsCache?.[`${question}_choice_made`] !== false) return;
@@ -225,9 +238,9 @@
       status.textContent = "The two new passwords don't match.";
       return;
     }
-    if (next.length < 8) {
+    if (next.length < prefs.limits.password_min) {
       status.classList.add("error");
-      status.textContent = "A new password needs at least 8 characters.";
+      status.textContent = `A new password needs at least ${prefs.limits.password_min} characters.`;
       return;
     }
 
@@ -251,7 +264,7 @@
       if (result.hello_cleared) status.textContent += " Windows Hello was turned off; turn it on again if you want it.";
       toast(
         result.other_sessions_ended
-          ? `Password changed. ${result.other_sessions_ended} other session(s) were signed out.`
+          ? `Password changed. Signed out ${nounCount(result.other_sessions_ended, "other session")}.`
           : "Password changed."
       );
       renderAccount().catch(() => {});
@@ -439,7 +452,7 @@
     // central promise stops being enforced at exactly that click.
     toast(
       on
-        ? "Atlas is locked to this machine."
+        ? "Atlas is locked to this computer."
         : "Off: Tessellate will now let you point Atlas at a server on the internet."
     );
     refreshModelStatus();
@@ -493,7 +506,7 @@
           ? `${state.step} (${Math.round((state.done_bytes / state.total_bytes) * 100)}%)`
           : state.step;
       }
-    });
+    }, checkForUpdate.last?.apply_tag);
     if (!ok) {
       // Failed (offline, GitHub unreachable, no asset), never leave the
       // button stuck disabled over a real network error someone can just
@@ -539,17 +552,20 @@
           : result?.reason === "not_supported"
             ? "Only available for the packaged Windows app."
             : result?.reason === "disabled"
-              ? "Enable 'Check GitHub for a newer version' first."
+              ? "Turn on “Check GitHub for a newer version” first."
               : "Couldn't reach GitHub to list releases.";
       return;
     }
     select.innerHTML = "";
+    select.dataset.current = result.current;
     for (const release of result.releases) {
       const option = document.createElement("option");
       option.value = release.tag;
-      option.textContent = release.tag === `v${result.current}` || release.version === result.current
-        ? `${release.name} (current)`
-        : release.name;
+      option.dataset.older = release.older ? "1" : "";
+      option.dataset.cannotOpen = release.cannot_open;
+      const mark = release.older ? (release.cannot_open ? " (older, cannot open this notebook)" : " (older)") : release.version === result.current ? " (current)" : "";
+      //: The tag first: it is what installs, and a release's name can say anything.
+      option.textContent = `${release.tag}${release.name === release.tag ? "" : `, ${release.name}`}${mark}`;
       select.appendChild(option);
     }
     select.classList.toggle("hidden", result.releases.length === 0);
@@ -563,10 +579,21 @@
     const status = $("update-version-status");
     const tag = select.value;
     if (!tag) return;
+    const { cannotOpen } = select.selectedOptions[0].dataset;
+    const older = Boolean(select.selectedOptions[0].dataset.older);
+    //: Not newer, the running version again included: only this press may ask for it.
+    const notNewer = older || tag === `v${select.dataset.current}`;
+    if (notNewer && cannotOpen) {
+      status.textContent = cannotOpen;
+      return;
+    }
     if (
       !(await confirmDialog(
-        `Download and install ${tag} now? Tessellate will close once the installer starts.`,
-        { confirmLabel: "Install" }
+        older
+          ? `Install the older ${tag}?\n\nYou have ${select.dataset.current}. Your notes stay, and features added since then will be missing. ` +
+              "Tessellate will close once the installer starts."
+          : `Download and install ${tag} now? Tessellate will close once the installer starts.`,
+        { confirmLabel: older ? "Install older version" : "Install" }
       ))
     ) {
       return;
@@ -577,7 +604,7 @@
       status.textContent = state.total_bytes
         ? `${state.step} (${Math.round((state.done_bytes / state.total_bytes) * 100)}%)`
         : state.step;
-    }, tag);
+    }, tag, notNewer);
     if (!ok) {
       button.disabled = false;
       select.disabled = false;
@@ -614,7 +641,7 @@
   wire("clear-app-cache").addEventListener("click", async (event) => {
     event.currentTarget.disabled = true;
     await clearAppCache();
-    toast("App cache cleared. Reloading.");
+    toast("The app has fresh files. Reloading.");
     setTimeout(() => location.reload(), 900);
   });
 
@@ -903,8 +930,8 @@
         const body = await response.json().catch(() => ({}));
         toast(
           body.started === false
-            ? "A pass is already running, the results will appear below."
-            : "Optimization started. Its changes will be listed below when it finishes."
+            ? "A pass is already running. Its results will appear below."
+            : "Tidying started. Its changes will be listed below when it finishes."
         );
         // The pass runs on a worker thread, so there is nothing to await. Look
         // again shortly rather than leaving the panel showing the previous run.
@@ -1055,18 +1082,29 @@
 
   wire("prefs-save").addEventListener("click", () => savePrefs());
 
-  wire("pref-search-reset").addEventListener("click", () => {
-    $("pref-search-min-sim").value = 0.25;
-    $("pref-search-z-margin").value = 0.5;
-    savePrefs();
-  });
+  async function resetSearchRelevance() {
+    const rows = [["pref-search-min-sim", "Minimum similarity", "0.25"], ["pref-search-z-margin", "Above-average margin", "0.5"]];
+    const items = rows
+      .filter(([id, , usual]) => Number($(id).value) !== Number(usual))
+      .map(([id, label, usual]) => ({ key: id, label, detail: `${$(id).value || "Empty"}, back to ${usual}` }));
+    const picked = await askReset("Reset the search settings", items, { same: "Both are already on their defaults." });
+    if (!picked) return;
+    const was = picked.map((id) => [id, $(id).value]);
+    const put = (values) => {
+      for (const [id, value] of values) $(id).value = value;
+      savePrefs();
+    };
+    put(rows.filter(([id]) => picked.includes(id)).map(([id, , usual]) => [id, usual]));
+    toast("Search settings reset.", false, { action: ["Undo", () => put(was)] });
+  }
+  wire("pref-search-reset").addEventListener("click", resetSearchRelevance);
 
   wire("searxng-reinstall").addEventListener("click", async () => {
     if (
       !(await confirmDialog(
         "Delete the SearXNG install and set it up again from scratch?\n\n" +
           "Your settings file is kept, only the downloaded copy and its " +
-          "virtualenv are removed. Reinstalling takes a few minutes."
+          "Python files are removed. Reinstalling takes a few minutes."
       ))
     )
       return;
@@ -1168,9 +1206,7 @@
     backendFieldsDirty = true;
     // Switching the dropdown should re-suggest that backend's usual address
     // rather than leave the other one's sitting there looking authoritative.
-    const defaults = (modelStatus && modelStatus.provider_default_base_urls) || {};
-    $("llm-base-url").value = "";
-    $("llm-base-url").placeholder = defaults[$("llm-provider-select").value] || "Default address";
+    renderBackendPicker({ ...modelStatus, provider: $("llm-provider-select").value, base_url: "" }, true);
   });
 
   wire("utility-model-apply").addEventListener("click", applyUtilityModel);
@@ -1233,6 +1269,7 @@
   //: The whole notebook as a folder (WORLD_CLASS 25b): notes, attachments,
   //: documents and boards, which From a Tessellate folder reads back whole.
   wire("export-folder").addEventListener("click", () => downloadExport("folder"));
+  wire("export-web").addEventListener("click", () => saveWebCopy());
 
   //: One step (INBOX 464 (18)): the button opens its picker and choosing
   //: starts the import. The folder picker posts through the same function,
@@ -1312,6 +1349,9 @@
       const asking = tries < 4 && badge.isConnected && badge.checkVisibility?.() !== false;
       badge.textContent = asking ? "Checking" : "Unknown";
       if (asking) setTimeout(() => refreshSearxngHost(tries + 1).catch(() => {}), 1000);
+      //: Both buttons are off in the markup until the first answer says whether Start means
+      //: Install. With no answer to come they are given back, so neither is stuck off.
+      else start.disabled = stop.disabled = false;
       return;
     }
     // No usable backend: nothing we can drive, so say so plainly. "Docker is
@@ -1403,12 +1443,14 @@
     const view = { running, badge: running ? "Running" : badges[info.state] || "Not installed", backend: "", port: "", portError: false, status: "" };
     if (running) {
       const port = new URL(info.url).port;
-      view.status = `Running${port ? ` on port ${port}` : ""}, ${info.backend === "docker" ? "in Docker" : "from its own virtualenv"}.`;
+      view.status = `Running${port ? ` on port ${port}` : ""}, ${info.backend === "docker" ? "in Docker" : "from its own Python setup"}.`;
       return view;
     }
     //: The server's own detail already says how it will run; this line only stands in for it (2026-12-22).
     const docker = "Docker is installed, so it runs as a container.";
-    view.backend = info.detail ? "" : info.backend === "docker" ? docker : `Docker ${info.docker_installed ? "isn't running" : "isn't installed"}, so it runs from its own virtualenv instead. The first start takes a few minutes to download and install.`;
+    const missing = info.docker_installed ? "isn't running" : "isn't installed";
+    view.backend = info.detail ? "" : info.backend === "docker" ? docker : `Docker ${missing}, so it runs from its own Python setup instead. ` +
+      `The first start takes a few minutes to download and install.`;
     const port = info.port;
     view.port = port ? port.detail : "";
     view.portError = Boolean(port && !port.free && !port.held_by_searxng);
@@ -1422,6 +1464,23 @@
   //: A backend switch is a step (L-ui-modernisation-320): Undo sets the
   //: provider and address before it, Redo this one; the form follows both.
   //: `to` is that undo or redo, which is not a step of its own.
+  //: What Connect found, as a labelled line. Built-in has no address, so its line is the server's own reason.
+  function backendAnswer(body) {
+    if (body.reachable) {
+      const where = body.provider === "builtin" ? "the built-in model" : `${body.base_url}: ${nounCount(body.installed_models.length, "model")} available`;
+      return `ph:plugs-connected Connected to ${where}.`;
+    }
+    if (body.provider === "builtin") return `ph:plugs Saved. ${body.unreachable_hint}`;
+    return `ph:plugs Saved, but nothing is answering at ${body.base_url} yet. Start the model server, then press Connect.`;
+  }
+
+  //: The undo line, in the picker's own words rather than the setting's stored value.
+  function backendChanged(provider, baseUrl) {
+    const name = $("llm-provider-select").querySelector(`option[value="${provider}"]`).textContent.split(" (")[0];
+    const where = provider === "builtin" ? "" : ` at ${baseUrl || "its default address"}`;
+    return `The model server is now ${name}${where}.`;
+  }
+
   async function applyBackendChoice(to = null) {
     if (to) [$("llm-provider-select").value, $("llm-base-url").value] = [to.provider, to.base_url];
     const provider = $("llm-provider-select").value, baseUrl = $("llm-base-url").value.trim();
@@ -1438,12 +1497,7 @@
       // The setting is saved either way, you set the address, then you start
       // the server: so this reports what was found rather than treating an
       // unreachable server as a rejected setting.
-      setLabel(
-        note,
-        body.reachable
-          ? `ph:plugs-connected Connected to ${body.base_url}: ${body.installed_models.length} model(s) available.`
-          : `ph:plugs Saved, but nothing is answering at ${body.base_url} yet. Start the server and this will light up.`
-      );
+      setLabel(note, backendAnswer(body));
       // This app's headline promise is that notes stay on the machine. A backend
       // somewhere else is allowed, someone may want it, but never quietly, so
       // the warning is loud and stays until the address changes.
@@ -1457,7 +1511,7 @@
     }
     if (to || !was || (before.provider === provider && before.base_url === baseUrl)) return;
     const now = { provider, base_url: baseUrl };
-    offerUndo("Changed the model backend", `The model backend is now ${provider} at ${baseUrl || "its default address"}.`, () => applyBackendChoice(before), () => applyBackendChoice(now));
+    offerUndo("Changed the model server", backendChanged(provider, baseUrl), () => applyBackendChoice(before), () => applyBackendChoice(now));
   }
 
   // ---- from chat.js (search-boot-1005): saveModelContextWindow ----
@@ -1550,12 +1604,12 @@
           );
         }
       }
-      setStatus("Switching search engine and re-indexing…");
+      setStatus("Switching search engine and reading your notes again…");
       await api("/models/embedding-backend", {
         method: "POST",
         body: JSON.stringify({ backend: "ollama", model: EMBEDDING_FALLBACK_MODEL }),
       });
-      toast(voiceLine("done", `Switched to ${EMBEDDING_FALLBACK_MODEL}: re-indexing your notes now`));
+      toast(voiceLine("done", `Switched to ${EMBEDDING_FALLBACK_MODEL}: reading your notes again now`));
       setStatus("");
     } catch (error) {
       toast(error.message || voiceLine("failed", `switch to ${EMBEDDING_FALLBACK_MODEL}`), true);
@@ -1568,21 +1622,25 @@
   }
 
   async function resetAllFeatureModels() {
+    const overridden = featureModelRows.filter((row) => row.override_kind);
+    const items = overridden.map((row) => ({ key: row.key, label: row.label, detail: `Now ${featureModelChoiceLabel(featureModels.chosen(row))}` }));
+    const picked = await askReset("Reset the feature models", items, { same: "Every feature is already on its default model." });
+    if (!picked) return;
     try {
-      //: Undo sets each overridden row's choice back (L-ui-modernisation-320).
-      const was = featureModelRows.filter((row) => row.override_kind).map((row) => [row.key, row.override_kind === "model" ? row.override_value : featureModelFollow[row.override_kind]]);
+      //: Undo sets each reset row's choice back (L-ui-modernisation-320).
+      const was = overridden.filter((row) => picked.includes(row.key)).map((row) => [row.key, featureModels.chosen(row)]);
+      //: All of them at once by the route made for it; a part of them one row at a time.
       const reset = async () => {
-        const body = await apiJson("/models/feature-models/reset", { method: "POST" });
+        if (picked.length === items.length) await apiJson("/models/feature-models/reset", { method: "POST" });
+        else for (const feature of picked) await api("/models/feature-model", { method: "POST", body: JSON.stringify({ feature, name: "" }) });
         refreshModelStatus();
-        return Number(body.cleared || 0);
       };
-      const cleared = await reset();
-      const line = cleared === 0 ? "Nothing to reset: every feature was already on its default model." : cleared === 1 ? "One feature is back on its default model." : `${cleared} features are back on their default models.`;
-      if (!cleared || !was.length) return toast(line);
       const back = async () => {
         for (const [feature, name] of was) await api("/models/feature-model", { method: "POST", body: JSON.stringify({ feature, name }) });
         refreshModelStatus();
       };
+      await reset();
+      const line = was.length === 1 ? "One feature is back on its default model." : `${was.length} features are back on their default models.`;
       offerUndo("Reset the feature models", line, back, reset);
     } catch (error) {
       toast(error.message || voiceLine("failed", "reset those models"), true);
@@ -1612,7 +1670,8 @@
 
   async function applyChatModel() {
     const note = $("chat-model-note");
-    await applyModelPick("chat", (name) => `${aiNameNow()}, running ${name}: switched instantly, no re-index needed.`, (line) => (note.textContent = line)).catch((error) => (note.textContent = error.message));
+    await applyModelPick("chat", (name) => `${aiNameNow()}, running ${name}: switched instantly.`, (line) => (note.textContent = line))
+      .catch((error) => (note.textContent = error.message));
   }
 
   async function applyOcrModel() {
@@ -1715,7 +1774,7 @@
         toast("Restarting…");
         waitForRestart();
       } else {
-        toast("Restart isn't available in this build, close and reopen Tessellate by hand.", "info");
+        toast("Restart isn't available in this version. Close and reopen Tessellate yourself.", "info");
       }
     } catch (error) {
       toast(error.message || voiceLine("failed", "restart"), true);
@@ -1761,7 +1820,7 @@
       SC.renderDuplicateGroups(body.groups);
       status.textContent = body.groups.length
         ? `${nounCount(body.groups.length, "group")} of similar notes.`
-        : "No duplicates at that similarity, try lowering the slider.";
+        : "No duplicates found. Lower How alike and try again.";
     } catch (error) {
       status.classList.add("error");
       status.textContent = error.message;
@@ -1825,5 +1884,5 @@
   }
 
   Object.assign(SC, { restartMemoryMap, wire });
-  Object.assign(window, { SETTINGS_CONTROLS_READY, lanSwitch, refreshSearxngHost });
+  Object.assign(window, { lanSwitch, refreshSearxngHost });
 })();

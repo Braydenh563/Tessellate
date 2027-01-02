@@ -42,7 +42,7 @@ def test_first_run_refuses_a_password_of_only_spaces(client: TestClient):
 def test_reminder_add_ignores_a_second_click_while_the_first_runs():
     text = (JS / "quickadd.js").read_text(encoding="utf-8")
     start = text.index("  let reminderComposeBusy")
-    end = text.index("  //: The timeline's search: Enter")
+    end = text.index("  //: The palette's first row when the reading is an act")
     body = text[start:end]
     script = (
         "const calls=[];const reminderComposeSheetClose=null;"
@@ -63,7 +63,7 @@ def test_reminder_add_ignores_a_second_click_while_the_first_runs():
 def test_notification_done_and_clear_all_offer_undo_and_place_focus():
     notif = (JS / "notifications.js").read_text(encoding="utf-8")
     done = notif[notif.index("function reminderDoneButton"):]
-    assert 'toastAction(`${said}.`, "Undo"' in done and "settleUndoFromToast(action)" in done
+    assert 'toastAction(`${said}: ${item.title}.`, "Undo"' in done and "settleUndoFromToast(action)" in done
     assert "meta.focus()" not in done
     clear = frontend_text("gesture-kit.js")
     clear = clear[clear.index("function clearNotifications"):][:1500]
@@ -76,14 +76,16 @@ def test_library_count_says_n_of_m_while_a_search_filters():
     assert "libraryDockCount(items.length, query);" in (JS / "library-render.js").read_text(encoding="utf-8")
     types = (JS / "library-doc-types.js").read_text(encoding="utf-8")
     # Moved 2026-12-22: the chosen chip is named too, and every Library tab counts through the one writer.
-    assert "n < of ? `${n} of ${nounCount(of, one, many)}`" in types
-    assert 'nounCount.dock("library", query ? shown : whole, one, many, whole);' in types
-    assert "libraryEverything = everything;" in types
+    # Since L-ui-modernisation-10650 the two numbers are drawn and the noun is for a reader.
+    assert "if (n >= of) return;\n  title.textContent = `${now} of ${whole}`;" in types
+    # Moved 2026-12-27 (L-general-10653): N is the search's own count, not the newest page of it that the cards are.
+    assert "query ? Math.max(shown, libraryDockCount.of(kind.key, renderLibrary.found(query))) : whole, one, many, whole);" in types
+    assert 'const whole = libraryDockCount.of(kind.key);' in types
 
 
 def test_finder_names_the_chosen_row_in_aria_activedescendant():
-    text = (JS / "search.js").read_text(encoding="utf-8")
-    assert "row.id = `finder-option-${index}`" in text
+    text = (JS / "find-box.js").read_text(encoding="utf-8")
+    assert "el.id = `finder-option-${index}`" in text
     assert 'setAttribute("aria-activedescendant", row.id)' in text
     assert 'removeAttribute("aria-activedescendant")' in text
 
@@ -107,6 +109,27 @@ def test_focus_is_kept_by_row_key_after_a_reminder_redraw_and_edit_layout():
     assert _node(script) == "2 true"
     focus = (JS / "dashboard-focus.js").read_text(encoding="utf-8")
     assert '$("dash-edit")?.focus({ preventScroll: true });' in focus
+
+
+def test_focus_never_lands_on_a_reminder_that_is_leaving_the_list():
+    # A deleted row stays 200ms as a fading copy; focus restored to it fell to <body> when it went.
+    text = (JS / "shell-reminders.js").read_text(encoding="utf-8")
+    start = text.index("function reminderFocusHeld")
+    end = text.index("\n}\n", text.index("function reminderFocusBack")) + 3
+    script = (
+        "const mk=(id,gone)=>{const r={dataset:{id},gone,focused:false};r.focus=()=>{r.focused=true;};"
+        "r.querySelector=()=>r;r.closest=(s)=>s==='.row-leave'?(r.gone?r:null):r;r.matches=()=>false;r.isConnected=true;return r;};"
+        "const rows=[mk('1'),mk('2')];let all=rows;"
+        "const box={contains:(n)=>all.includes(n),querySelectorAll:(s)=>all.filter(r=>!(s.includes('row-leave')&&r.gone))};"
+        "const add={focused:false,focus(){add.focused=true;}};const $=()=>add;"
+        "const document={body:{},activeElement:rows[1]};"
+        + text[start:end]
+        + "const held=reminderFocusHeld(box);rows[1].gone=true;document.activeElement=document.body;"
+        "reminderFocusBack(box,held);console.log(rows[0].focused,rows[1].focused);"
+        "rows[0].focused=false;rows[0].gone=true;reminderFocusBack(box,held);console.log(add.focused,rows[0].focused);"
+    )
+    assert _node(script) == "true false\ntrue false"
+    assert "e.node.inert = true;" in (JS / "row-window.js").read_text(encoding="utf-8")
 
 
 def test_backup_retention_out_of_range_is_said_and_never_sent():
@@ -166,8 +189,7 @@ def test_packages_unavailable_cards_are_not_dimmed_by_opacity_and_small_text_is_
 def test_palette_bare_prompt_lists_commands_chord_toggles_and_midword_hits_yield():
     # L-ui-modernisation-364 (source-level: the palette was not driven in a browser).
     text = (JS / "app-palette.js").read_text()
-    assert "async function openPalette(opts)" in text
-    assert re.search(r"opts\?\.toggle && !window\.paletteEarly && !\$\(\"palette-overlay\"\)\.classList\.contains\(\"hidden\"\)\) return closePalette\(\)", text)
-    assert 'if (!rows.length && !needle) return paletteBase("");' in text
+    assert "if (open && opts.toggle) return closeFinder();" in (JS / "search.js").read_text()
+    assert 'if (!needle) return paletteBase("");' in text
     assert "const wordStart = scored.some((s) => s.score >= 4);" in text
     assert "s.score !== 3" in text

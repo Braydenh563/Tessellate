@@ -2,11 +2,16 @@
 // Carved out of avatars.js (L-world-class-914): one wrapped closure that shares `window.AvatarKit` with its siblings.
 (() => {
   const K = window.AvatarKit;
-  const { NAME_MARK_BUDDY_ACTS, NAME_MARK_BUDDY_KINDS, NAME_MARK_BUDDY_MOODS, NAME_MARK_FACES, NMB_BOARD_WANDER, NMB_CURVE, NMB_DROWSY_MS, NMB_LOUD_ACTS, NMB_LOUD_GAP_MS, NMB_QUIET_ACTS, NMB_RESTING_ACTS, NMB_SLEEP_MS, NMB_STANCES, NMB_W, NMB_YAWN_MS, characterRendererFor, isAtlasSeed, nameCharacterFigure, nameMarkBuddyAct, nameMarkBuddyActOff, nameMarkBuddyActions, nameMarkBuddyActivitiesOff, nameMarkBuddyAim, nameMarkBuddyBehindCover, nameMarkBuddyCurlUp, nameMarkBuddyEmote, nameMarkBuddyHasAtlas, nameMarkBuddyLieRoom, nameMarkBuddyMenuOpen, nameMarkBuddyMind, nameMarkBuddyNoTravel, nameMarkBuddyOnBoard, nameMarkBuddyPickVariant, nameMarkBuddyRelease, nameMarkBuddySchedule, nameMarkBuddySpellFactor, nameMarkBuddyState, nameMarkBuddyStill, nameMarkBuddyToBed, nameMarkBuddyTraits, nameMarkSay, nameMood, nmb, nmbTempo, placeNameMarkBuddy, queueNameMarkBuddyCheck } = K;
+  const { NAME_MARK_BUDDY_ACTS, NAME_MARK_BUDDY_COSTUMES, NAME_MARK_BUDDY_KINDS, NAME_MARK_BUDDY_MOODS, NAME_MARK_FACES, NMB_BOARD_WANDER, NMB_CURVE, NMB_DROWSY_MS, NMB_LOUD_ACTS, NMB_LOUD_GAP_MS, NMB_QUIET_ACTS, NMB_RESTING_ACTS, NMB_SLEEP_MS, NMB_STANCES, NMB_W, NMB_YAWN_MS, characterRendererFor, isAtlasSeed, nameCharacterFigure, nameMarkBuddyAct, nameMarkBuddyActOff, nameMarkBuddyActions, nameMarkBuddyActivitiesOff, nameMarkBuddyAim, nameMarkBuddyBehindCover, nameMarkBuddyCurlUp, nameMarkBuddyEmote, nameMarkBuddyHasAtlas, nameMarkBuddyLieRoom, nameMarkBuddyMenuOpen, nameMarkBuddyMind, nameMarkBuddyNoTravel, nameMarkBuddyOnBoard, nameMarkBuddyPickVariant, nameMarkBuddyRelease, nameMarkBuddySchedule, nameMarkBuddySpellFactor, nameMarkBuddyState, nameMarkBuddyStill, nameMarkBuddyToBed, nameMarkBuddyTraits, nameMarkSay, nameMood, nmb, nmbTempo, placeNameMarkBuddy, queueNameMarkBuddyCheck } = K;
   //: A nap's weight: wanted after 90s of quiet; at night after a quiet half minute, and none just after it was woken (it nodded off again at once).
   function nameMarkBuddyNapWeight(idle, night, now) {
     if (idle > 90 * 1000) return 3;
     return night && idle > 30 * 1000 && now >= (nmb.awakeUntil || 0) ? 1 : 0;
+  }
+  //: What you are doing, as the mind's multipliers; each pick also asks which of its own doings the figure that is out can do.
+  function nameMarkBuddyDrive(now, idle) {
+    nmb.doingsWake?.();
+    return nmb.mind?.drive(now, idle) || {};
   }
   //: The weighted pick: every behaviour that suits where it is and is off
   //: its cooldown, weighted by the moment. No layout is read here: the pose,
@@ -15,8 +20,7 @@
     const idle = now - nmb.lastInput;
     const night = hour >= 22 || hour < 6;
     const reading = nmb.reading || {};
-    const byMood = NAME_MARK_BUDDY_MOODS[reading.mood] || {};
-    const byKind = NAME_MARK_BUDDY_KINDS[reading.animal] || {};
+    const leans = [NAME_MARK_BUDDY_MOODS[reading.mood], NAME_MARK_BUDDY_KINDS[reading.animal], NAME_MARK_BUDDY_COSTUMES?.[reading.costume]].filter(Boolean);
     const actions = nameMarkBuddyActions();
     const off = nameMarkBuddyActivitiesOff();
     //: The calm budget (below): a sudden or large act at most once a minute
@@ -27,7 +31,7 @@
     //: Which Atlas it is, for its stances (none for any other companion).
     nmb.atlasLook = document.querySelector("#nm-buddy svg.atl-layer")?.dataset.atlasLook || "";
     //: What you are doing (`NMB_MIND.drive`, companion-menu.js), once loaded.
-    const drive = nmb.mind?.drive(now, idle) || {};
+    const drive = nameMarkBuddyDrive(now, idle);
     const { loud } = nameMarkBuddyTraits();
     const pool = [];
     let total = 0;
@@ -50,7 +54,7 @@
       if (act === "glance" && !nmb.pointer) w = 0;
       //: The wave is the pointer-idle trigger's alone (`nmb.waveRest`); the card nap needs a card under it (INBOX 1711).
       if (act === "wavepointer" || (act === "cardnap" && !nmb.cardEdge())) w = 0;
-      w *= (byMood[act] || 1) * (byKind[act] || 1);
+      w *= leans.reduce((by, lean) => by * (lean[act] ?? 1), 1);
       //: Its own slow mood: energy, curiosity and sociability (0 to 1).
       const { energy, curiosity, sociability } = nmb.mood;
       if (["hop", "kick", "dangle", "wave", "stretch", "swing", "onehand", "feet"].includes(act)) w *= 0.4 + energy;
@@ -127,6 +131,10 @@
     return false;
   }
 
+  function nameMarkBuddySmallLife(buddy) {
+    if (nmb.micro) nmb.micro.wake();
+    else if (!nameMarkBuddyHasAtlas(buddy)) ensureModule("companionMicro").then((ok) => ok && nmb.micro?.wake());
+  }
   function nameMarkBuddyTick(clean = false) {
     nmb.timer = 0;
     //: **On a page a frame has drawn** (INBOX 1667: `avatars.js TimerHandler:setTimeout 336ms (forced
@@ -229,6 +237,8 @@
     }
     //: Its mind is fetched at the first tick; once here it may lead into a big act on a beat (`NMB_MIND.lead`).
     if (!nmb.mind) ensureModule("companionMenu");
+    //: A generated one's small moves between acts, and its trick (avatars-micro.js); Atlas has its own clock.
+    nameMarkBuddySmallLife(buddy);
     const act = nameMarkBuddyDecide();
     if (!nmb.mind?.lead(buddy, act)) nameMarkBuddyAct(act);
   }
@@ -259,6 +269,35 @@
     "": ["happy", "calm", "cute"],
   };
   const NMB_ATLAS_NEAR = ["curious", "happy", "proud", "shy"];
+  //: The face it now wears; a running doing's props go onto the new figure with it.
+  function nameMarkBuddyWears(buddy, face, old, next) {
+    buddy.dataset.expr = face;
+    nmb.doings?.dress(buddy);
+    if (old) nameMarkBuddyGoesOn(old, next);
+  }
+  //: **A new face does not start the move over** (L-general-8500): the figure is drawn again for each face, so a wave, a
+  //: beat or a step the sheet was playing began again from its first frame whenever the face changed under it (an arm
+  //: 20px in one frame). Each of the new figure's moves takes up the time and the rate of the same one on the old.
+  function nameMarkBuddyGoesOn(old, next) {
+    const moves = (figure) => {
+      const nth = {};
+      return figure.getAnimations({ subtree: true }).filter((anim) => anim.animationName).map((anim) => {
+        const key = `${anim.animationName} ${anim.effect.pseudoElement || ""}`;
+        nth[key] = (nth[key] || 0) + 1;
+        return [`${key} ${nth[key]}`, anim];
+      });
+    };
+    if (typeof old.getAnimations !== "function") return;
+    const was = new Map(moves(old));
+    if (!was.size) return;
+    for (const [key, anim] of moves(next)) {
+      const from = was.get(key);
+      if (!from) continue;
+      anim.playbackRate = from.playbackRate;
+      anim.currentTime = from.currentTime;
+    }
+  }
+
   function nameMarkBuddyExpress(expr, ms = 0, { drift = false } = {}) {
     const buddy = document.getElementById("nm-buddy");
     if (!buddy || nameMarkBuddyStill()) return;
@@ -300,7 +339,7 @@
       next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: NMB_CURVE.inOut }).finished.then(() => old.remove(), () => old.remove());
     } else if (old) old.replaceWith(next);
     else char.prepend(next);
-    buddy.dataset.expr = want;
+    nameMarkBuddyWears(buddy, want, old, next);
     //: The mood its arms take (the CSS's `data-feel`): this face, or its own.
     buddy.dataset.feel = want || nmb.reading?.mood || "";
     nmbTempo.seen = 0;
@@ -338,11 +377,12 @@
   function nameMarkBuddyPrewarm(seed) {
     if (!seed || isAtlasSeed(seed) || characterRendererFor(seed)) return;
     const near = NMB_EXPR_NEAR[nameMood(seed).mood || ""] || NMB_EXPR_NEAR[""];
-    const queue = [...new Set([...NMB_EXPR_EVENTS, ...near])];
+    //: A face is two short tasks, drawn and then cut up (L-general-6460): as one, eleven in a row blocked 130 ms each at 4x CPU.
+    const queue = [...new Set([...NMB_EXPR_EVENTS, ...near])].flatMap((expr) => [[expr, "draw"], [expr, "cut"]]);
     const idle = typeof requestIdleCallback === "function" ? (fn) => requestIdleCallback(fn, { timeout: 4000 }) : (fn) => setTimeout(fn, 200);
     const next = () => {
       if (!queue.length || document.getElementById("nm-buddy")?.dataset.seed !== seed) return;
-      nameCharacterFigure(seed, queue.shift());
+      nameCharacterFigure(seed, ...queue.shift());
       idle(next);
     };
     idle(next);

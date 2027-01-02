@@ -66,7 +66,7 @@ def test_the_priority_chip_is_what_is_saved():
 def test_the_add_row_is_one_field_with_the_shared_chips_and_add():
     kit = frontend_text("list-kit.js")
     assert "list-add-go" in kit and "always" in kit
-    assert 'adds: ["date", "time", "priority"]' in TASKS and "always: isInbox(project)" in TASKS
+    assert 'adds: ["date", "time", "priority"]' in TASKS and "always: isInbox" not in TASKS  # a quiet row (6962)
     assert "Tasks with no project land here." in TASKS
     assert "list-add-priority" not in TASKS
 

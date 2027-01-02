@@ -324,11 +324,16 @@ function fitChatEmpty() {
   //: at 534 to 578 past the pane edge 532 and the dock top 540). The first stays. Layout offsets, not rects: the
   //: starters slide in with a transform and a rect read mid-slide hid one too many.
   //: The offer under them ("What can you change?") goes first, whole: on a phone its top edge showed over the dock.
-  //: The fact over them went last of all but whole too: a 134px pane (200% zoom) cut it through its words.
-  const chips = [...empty.querySelectorAll(":scope > .chat-empty-fact, #chat-suggest > .chip-interactive, :scope > .help-atlas")];
+  //: Then the starters from the last, then the fact over them, whole: a 134px pane (200% zoom) cut it through its words.
+  //: The first starter stays, and the fact goes before it does: 390x780 with a fact had no starter at all (2026-12-27).
+  const [first, ...rest] = empty.querySelectorAll("#chat-suggest > .chip-interactive");
+  const fact = empty.querySelector(":scope > .chat-empty-fact");
+  const goes = [empty.querySelector(":scope > .help-atlas"), ...rest.reverse(), first && fact].filter(Boolean);
   const top = (el) => (el ? el.offsetTop + top(el.offsetParent) : 0);
-  for (const chip of chips) chip.classList.remove("hidden");
-  for (let i = chips.length - 1; (i > 0 || chips[i]?.matches(".chat-empty-fact")) && top(chips[i]) - top(pane) + chips[i].offsetHeight > room; i--) chips[i].classList.add("hidden");
+  const over = (el) => el && top(el) - top(pane) + el.offsetHeight > room;
+  for (const chip of [...goes, first, fact]) chip?.classList.remove("hidden");
+  for (const chip of goes) if (over(chip) || (chip === fact && over(first))) chip.classList.add("hidden");
+  if (!first && over(fact)) fact.classList.add("hidden");
 }
 
 //: `ring-held` holds `.chat-dock:focus-within`'s accent ring off while the
@@ -372,113 +377,15 @@ function chatDockReleaseRing() {
   if (dock?.classList.contains("ring-held")) dock.classList.remove("ring-held");
 }
 
-// The chat composer can be dragged taller, and remembers it.
-//
-// Asked for directly: *"there should be a max height that the chat text bar
-// can grow to before it gets a scrollbar. the height should also be manually
-// adjustable."* Both halves: the cap above, and this.
-//
-// The native resize grabber does the dragging; all this has to do is notice
-// the result and stop `autoGrow` from immediately undoing it on the next
-// keystroke. A drag is told from a grow by comparing against the height
-// autoGrow last set: anything else was a hand on the corner.
-function initComposerResize() {
-  const box = document.getElementById("chat-input");
-  if (!box || box.dataset.resizeReady) return;
-  box.dataset.resizeReady = "1";
-
-  //: A saved drag is no longer applied on load: the box starts at its
-  //: automatic size and a drag is remembered only until the box is emptied
-  //: (see autoGrow). The key is still cleared here for profiles that have
-  //: one from before.
-  try { prefs.remove(COMPOSER_HEIGHT_KEY); } catch { /* storage may be unavailable */ }
-
-  //: **Double-tap the grabber to put it back.** Asked for directly: "allow
-  //: double tapping the bottom expansion corner of the chat text box to reset
-  //: it to the regular height." A dragged height is sticky by design (it
-  //: survives reloads, see above), so without this the only way back to the
-  //: automatic height was to drag it to *exactly* the right size by hand, 
-  //: which is not a thing anyone can do.
-  //:
-  //: Scoped to the corner rather than the whole box: a double-click in the
-  //: text is how you select a word, and stealing that would trade one small
-  //: annoyance for a much larger one. The grabber is ~16px square at the
-  //: bottom-right, and a little slack around it costs nothing because the
-  //: only thing in that corner *is* the grabber.
-  const GRABBER = 22;
-  box.addEventListener("dblclick", (event) => {
-    const rect = box.getBoundingClientRect();
-    const inCorner =
-      event.clientX >= rect.right - GRABBER && event.clientY >= rect.bottom - GRABBER;
-    if (!inCorner) return;
-    event.preventDefault();
-    delete box.dataset.maxPx;
-    try {
-      prefs.remove(COMPOSER_HEIGHT_KEY);
-    } catch {
-      /* private mode: there was nothing stored to remove */
-    }
-    // The inline height a drag left behind has to go too, or `autoGrow`'s own
-    // reset measures against it and the box never shrinks back.
-    box.style.height = "auto";
-    autoGrow(box);
-    toast("Composer height reset.");
-  });
-
-  // The observer used to re-run autoGrow on every size change, including
-  // the ones the grabber drag itself was making: autoGrow reset the height,
-  // the drag set it again, the observer fired again (reported: "it just
-  // spasms and fails"). While the pointer is down on the grabber nothing
-  // fights the drag; the final height is recorded once on release. The
-  // delayed frame stays: a synchronous autoGrow inside the callback is
-  // the "ResizeObserver loop" console error.
-  //: `pressed` is a pointer down on the box. Only a pointer resizes a textarea
-  //: by hand, so a size change without one (the app's Ctrl +/- zoom, the
-  //: window, autoGrow) is never a height the person chose: it was recorded as
-  //: one, and its measure was a forced layout of 75 to 118 ms a zoom step at
-  //: 4x CPU (INBOX 1508).
-  const held = { pressed: false };
-  let dragging = false;
-  const record = () => {
-    const height = Math.round(box.getBoundingClientRect().height);
-    const automatic = Number(box.dataset.autoHeight || 0);
-    if (!height || Math.abs(height - automatic) <= 2) return;
-    box.dataset.maxPx = String(height);
-    try { prefs.set(COMPOSER_HEIGHT_KEY, String(height)); } catch { /* private mode */ }
-    requestAnimationFrame(() => autoGrow(box));
-  };
-  box.addEventListener("pointerdown", (event) => {
-    held.pressed = true;
-    const rect = box.getBoundingClientRect();
-    dragging = event.clientX >= rect.right - GRABBER && event.clientY >= rect.bottom - GRABBER;
-    if (dragging) box.dataset.resizing = "1";
-  });
-  const release = () => {
-    held.pressed = false;
-    if (!dragging) return;
-    dragging = false;
-    delete box.dataset.resizing;
-    record();
-  };
-  window.addEventListener("pointerup", release);
-  window.addEventListener("pointercancel", release);
-  const observer = new ResizeObserver(() => {
-    if (dragging || !held.pressed) return;
-    record();
-  });
-  observer.observe(box);
-}
-
 function initAutoGrow() {
   for (const el of document.querySelectorAll("textarea.autogrow")) {
     if (el.dataset.autogrowReady) continue;
     el.dataset.autogrowReady = "1";
-    el.addEventListener("input", () => autoGrow(el));
-    // Also on programmatic changes, templates, the Remind button, a cleared form.
-    el.addEventListener("focus", () => autoGrow(el));
+    // On focus too: programmatic changes, templates, the Remind button, a cleared form.
+    for (const on of ["input", "focus"]) el.addEventListener(on, () => autoGrow(el));
     autoGrow(el);
   }
-  initComposerResize();
+  window.initComposerResize?.(); // typing-boxes.js, once it is here: a chat page that lands after it
 }
 
 function watchOverlays() {
@@ -573,11 +480,9 @@ async function reportTimezone() {
   //: then the server's Monday stands. Reported with the zone, only on change.
   let weekDay = null;
   try {
-    const info = new Intl.Locale(navigator.language).weekInfo;
-    if (info && Number.isInteger(info.firstDay)) weekDay = (info.firstDay - 1) % 7;
-  } catch {
-    weekDay = null;
-  }
+    const first = new Intl.Locale(navigator.language).weekInfo?.firstDay;
+    if (Number.isInteger(first)) weekDay = (first - 1) % 7;
+  } catch {} // no locale: the server's Monday stands
   const body = {};
   if (zone && prefsCache?.timezone !== zone) body.timezone = zone;
   if (weekDay !== null && prefsCache?.week_start_locale !== weekDay) {
@@ -634,10 +539,14 @@ function loadPreferences({ refresh = false } = {}) {
 //: A setting that is a list or a map is saved whole, from the copy `prefsCache` holds. Before the settings were ever read
 //: that copy is empty, and one new persona, theme or saved search would be written over all the others: refused, and read.
 loadPreferences.known = (body) => {
+  loadPreferences.kept = null;
   if (!Object.entries(JSON.parse(body)).some(([key, value]) => value && typeof value === "object" && !(key in (prefsCache || {})))) return;
   loadPreferences().catch(() => {});
   throw new Error("Your saved settings have not been read yet, so nothing was changed. Try again in a moment.");
 };
+
+//: Asked before a Settings section that shows them is pressed (settings-sections.js); any save makes the answer an old one.
+loadPreferences.ahead = () => (loadPreferences.kept = setPreference.read().then((prefs) => (prefsCache = prefs)));
 
 // A source checkout (start.sh/start.bat) auto-updates via `git pull` before
 // the server even starts, asked for directly, the same "popup after
@@ -835,10 +744,6 @@ const ZOOM_MIN = 70;
 const ZOOM_MAX = 130;
 const ZOOM_STEP = 5;
 
-function currentZoom() {
-  return prefs.number("zoom", 100, { min: ZOOM_MIN, max: ZOOM_MAX }) || 100;
-}
-
 function setZoom(percent) {
   const next = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.round(percent / ZOOM_STEP) * ZOOM_STEP));
   prefs.set("zoom", String(next));
@@ -903,7 +808,7 @@ function hud(text) {
 window.hud = hud;
 
 function nudgeZoom(direction) {
-  const next = setZoom(currentZoom() + direction * ZOOM_STEP);
+  const next = setZoom((prefs.number("zoom", 100, { min: ZOOM_MIN, max: ZOOM_MAX }) || 100) + direction * ZOOM_STEP);
   hud(`Zoom ${next}%`);
 }
 
@@ -942,7 +847,7 @@ const POPUP_TOOLS = [
   {
     id: "calculator", name: "Calculator and equations", icon: "ph:calculator", group: "Ask & chat", widget: "calculator",
     keywords: "calculator calc sum maths math work out percent convert units currency keypad equation formula symbol fraction greek matrix integral latex alt word",
-    about: "Sums, conversions and equations in one dialog, with no model; Alt+= opens the equation tab in a text box, /calc the calculator in Chat.",
+    about: "Sums, conversions and equations, with no model; Alt+= opens equations in a text box, /calc in Chat.",
     keys: "Alt+= or /calc", where: "Equation in text boxes, Calculator in Chat",
     //: `t`: the box a slash row was typed in, which outranks the palette's last box (a stale one sent "/calc" in a note to the Ask box).
     guide: "calculator", open: (t) => ensureModule("appPalette").then(() => popupToolMaths({ target: t || null })),
@@ -980,7 +885,7 @@ const POPUP_TOOLS = [
   {
     id: "diagram", name: "Diagram builder", icon: "ph:flow-arrow", group: "Documents", widgetExempt: "It needs a full dialog or a document, too big for a card.",
     keywords: "flowchart mind map timeline sequence mermaid mmd draw process boxes arrows",
-    about: "Build a flowchart, mind map, timeline or sequence diagram from blocks, into what you write, a board or a new .mmd file.",
+    about: "Build a flowchart, mind map, timeline or sequence diagram in blocks, into your writing, a board or a .mmd file.",
     keys: "/diagram", where: "Diagram builder, from Insert or the command palette",
     guide: "diagram-builder", open: (t) => (t ? ensureModule("library") : lazyScript("/js/documents-mermaid.js")).then(() => diagramModel.door({ target: t || null })),
   },

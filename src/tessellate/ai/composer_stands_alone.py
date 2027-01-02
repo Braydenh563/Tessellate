@@ -1,8 +1,9 @@
 """Sentences that stand alone, so the turn before never lends them a subject (L-chat-736).
 
-Two kinds the follow-on readers (`composer_dialogue.refers_back`, `_follow_pronoun`) must leave alone:
+Three kinds the follow-on readers (`composer_dialogue.refers_back`, `_follow_pronoun`) must leave alone:
 a demonstrative that opens its own noun phrase ("that uni friend of a friend"), and an ask about the
-assistant itself ("what do you do", "who are you"). Both read the same alone and after any other turn.
+assistant itself ("what do you do", "who are you"), and an ask for
+all there is to do ("what do I have to do"). Each reads the same alone and after any other turn.
 """
 
 from __future__ import annotations
@@ -24,6 +25,8 @@ _NOT_NOUN = (
 _WORD = rf"(?!(?:{'|'.join(_NOT_NOUN)})\b)[a-z][a-z'-]+"
 #: "that uni friend", "this gym thing": a demonstrative and two plain words.
 _OWN_PHRASE = lazy_compile(rf"\b(?:that|this|those|these)\s+{_WORD}\s+{_WORD}", re.I)
+#: "when does my car need its MOT", "does Biscuit need her jabs": the pronoun's subject is said before it.
+_OWN_SUBJECT = lazy_compile(r"\b(?:(?:my|the|our)\s+\w+|(?-i:[A-Z][a-z]+))\s+(?:needs?|has|have|gets?|wants?|takes?)\s+(?:its|her|his|their)\s+\w", re.I)
 #: "what do you do", "what can't you do", "who are you": the assistant is the subject, whatever the last answer was about.
 _ABOUT_ME = lazy_compile(
     r"^(?:and |so |ok |okay )*(?:what|who|how)\s+(?:do|can|could|can't|cannot|don't|are|will|won't)\s+you\b"
@@ -32,9 +35,18 @@ _ABOUT_ME = lazy_compile(
 )
 
 
+#: "what do I have to do", "what should I do next", "what's due today", "what have I promised": everything to do, not what the last note leaves to do.
+_ALL_TO_DO = lazy_compile(
+    r"^(?:and |so |ok |okay )*what\s+(?:else\s+)?(?:do|should|must|can|shall)\s+(?:i|we)\s+(?:(?:still\s+)?(?:have|need|got)\s+to\s+)?(?:do|get done)(?:\s+(?:next|now|first))?\W*$"
+    r"|^(?:and |so |ok |okay )*what(?:['’]s|\s+is)\s+(?:due|overdue|on)\s+(?:today|tonight|tomorrow|now|soon|this week|next week|this month)\W*$"
+    r"|^(?:and |so |ok |okay )*what\s+(?:have\s+(?:i|we)\s+promised|(?:do|did)\s+(?:i|we)\s+(?:owe|promise))(?:\s+(?:people|anyone|anybody|to do))?\W*$",
+    re.I,
+)
+
+
 def own_phrase(text: str) -> bool:
-    return bool(_OWN_PHRASE.search(text))
+    return bool(_OWN_PHRASE.search(text) or _OWN_SUBJECT.search(text))
 
 
 def stands_alone(text: str) -> bool:
-    return own_phrase(text) or bool(_ABOUT_ME.search(text))
+    return own_phrase(text) or bool(_ABOUT_ME.search(text)) or bool(_ALL_TO_DO.match(text))

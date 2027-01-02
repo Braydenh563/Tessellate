@@ -26,18 +26,11 @@ import pytest
 from tessellate.core import crypto, vault
 from tessellate.core.database import Entry
 
+pytestmark = pytest.mark.usefixtures("open_vault")
+
 PLAIN_A = "alpha note kept in the default space"
 PLAIN_B = "beta note kept in the work space"
 SECRET = "the safe code is 4715 in the work space"
-
-
-@pytest.fixture(autouse=True)
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 @pytest.fixture()

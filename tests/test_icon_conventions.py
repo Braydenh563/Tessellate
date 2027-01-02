@@ -4,10 +4,10 @@ The owner, 2026-10-06: "we have been using majority of meatball icons but I
 think meatball, kebab, bento box icons and more etc are better for use in
 various situations and uses". The platform conventions, taken:
 
-- `⋯` (`ph-dots-three`, meatball) is an item's overflow in a horizontal row, a
-  card or a bar of controls;
-- `⋮` (`ph-dots-three-vertical`, kebab) is the overflow at the end of a row in
-  a vertical list and in a narrow column (a rail's rows, a settings list);
+- `⋯` (`ph-dots-three`, meatball) is an item's overflow, in a row, a card, a
+  bar, a rail alike. The rule moved on 2026-12-26 (DESIGN.md, Row actions:
+  "never ⋮"): the `⋮` that ended a vertical list's rows stood beside `⋯` on
+  the same screen and read as two controls doing one job;
 - `⊞` (`ph-dots-nine`, bento) only switches between apps or spaces;
 - `☰` (`ph-list`, hamburger) only opens navigation.
 
@@ -34,27 +34,6 @@ CSS = {p.name: p.read_text(encoding="utf-8") for p in sorted((FRONT / "css").glo
 #: vertical-outlined variants were one-off third styles for the same job.
 STRAY_OVERFLOW = ("dots-three-circle", "dots-three-outline", "dots-three-circle-vertical", "dots-three-outline-vertical")
 
-#: Where a kebab is vertical: `kebabMenu(..., { vertical: true })` call sites by
-#: file (rows of a vertical list), and the one narrow-column button in the
-#: markup. A new vertical one is a decision, so it is a line here.
-VERTICAL_KEBABS = {
-    "categories-panel.js": 1,  # Manage categories, one row per category
-    "documents-surface.js": 1,  # the documents rail's rows
-    "documents-codekit.js": 1,  # a saved snippet's row in the code panel's narrow column (INBOX 788)
-    "documents-history.js": 1,  # a history version's row (Brief 76)
-    "link-types.js": 1,  # the relation types list
-    "entry-card.js": 1,  # a note's connection rows (moved out of note-cards.js, boot diet 3)
-    "note-properties.js": 1,  # the note types list
-    "notes-sidebar.js": 1,  # the Notes categories rail
-    "search.js": 1,  # the saved searches under the Notes categories rail (Brief 47)
-    "settings-packages.js": 2,  # a package row, a bundle row
-    "chat-list.js": 1,  # the Chats rail (moved out of sheets-selects.js, the gzip budget)
-    "chat-folders.js": 1,  # a folder head row in the same Chats rail (L-chat-300)
-    "shell-reminders.js": 1,  # a reminder row
-    "tag-manager.js": 1,  # Manage tags, one row per tag
-}
-VERTICAL_IN_MARKUP = {"wb-lib-more"}  # the board sidebar's narrow head
-
 
 def _all_sources() -> dict[str, str]:
     return {"index.html": HTML, **JS, **CSS}
@@ -67,7 +46,7 @@ def test_no_third_style_of_overflow_glyph() -> None:
         for glyph in STRAY_OVERFLOW
         if re.search(rf"\bph[-:]{glyph}\b", text)
     ]
-    assert not offenders, "one overflow glyph is the meatball or the kebab, never a variant:\n  " + "\n  ".join(offenders)
+    assert not offenders, "the one overflow glyph is the meatball, never a variant:\n  " + "\n  ".join(offenders)
 
 
 def test_the_bento_grid_and_the_hamburger_are_not_drawn_for_anything_else() -> None:
@@ -109,19 +88,14 @@ def test_in_script_the_overflow_glyph_belongs_to_the_menu_builders_alone() -> No
     assert 'icon: "ph:dots-three", label: "Section break"' not in JS["editor.js"]
 
 
-def test_the_vertical_kebab_is_only_at_the_end_of_a_vertical_list_row_or_in_a_narrow_column() -> None:
-    counts = {name: len(re.findall(r"\{ vertical: true \}", text)) for name, text in JS.items() if "{ vertical: true }" in text}
-    assert counts == VERTICAL_KEBABS, f"vertical kebabs by file {counts}; allowed {VERTICAL_KEBABS}"
-    vertical_in_markup = set(re.findall(r'id="([\w-]+)"[^>]*>\s*<i class="ph ph-dots-three-vertical', HTML))
-    assert vertical_in_markup == VERTICAL_IN_MARKUP, vertical_in_markup
-
-
-def test_kebab_menu_draws_the_vertical_glyph_only_when_asked() -> None:
+def test_nothing_draws_the_vertical_glyph() -> None:
+    """The rule moved on 2026-12-26 (docstring): these two tests held the list of places `⋮` was allowed in; it is empty now."""
+    markup = {p.name: p.read_text(encoding="utf-8") for p in sorted((FRONT / "surfaces").glob("*.html"))}
+    drawn = [name for name, text in {**_all_sources(), **markup}.items() if re.search(r"\bph[-:]dots-three-vertical\b", text)]
+    assert not drawn, f"a second overflow glyph in {drawn}"
     source = JS["sheets-selects.js"]
-    start = source.index("function kebabMenu(")
-    body = source[start : start + 900]
-    assert "{ vertical = false, anchor = null } = {}" in body
-    assert 'vertical ? "ph:dots-three-vertical" : "ph:dots-three"' in body
+    body = source[source.index("function kebabMenu(") :][:900]
+    assert "{ anchor = null } = {}" in body and 'smallButton("ph:dots-three", ariaLabel, null)' in body
 
 
 def test_the_list_view_toggle_is_not_a_hamburger() -> None:

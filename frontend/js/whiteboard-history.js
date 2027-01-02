@@ -437,6 +437,17 @@
     wbElsewhere.channel?.postMessage({ tab: wbElsewhere.tab, boardId });
   });
 
+  //: **A board left open is read afresh when it is looked at again.** The channel below reaches only this browser's
+  //: own tabs: after words typed on a phone or in the app's own window, moving a card here saved its old words back.
+  function wbLookedAtAgain() {
+    const view = $("wb-canvas-view");
+    //: Not mid-drag, and not under a box being typed in: the read redraws the board.
+    if (document.hidden || !view?.getClientRects().length || wbGesture?.move || view.contains(document.activeElement?.closest?.("textarea, input, [contenteditable]"))) return;
+    wbChangeFromElsewhereSoon(window.currentBoardId ?? null, "Another window");
+  }
+  window.addEventListener("focus", wbLookedAtAgain);
+  document.addEventListener("visibilitychange", wbLookedAtAgain);
+
   //: This tab's writes to a board, told to the other tabs. The wrapper sits
   //: under History's guard (`wbHistGuard` keeps whatever `apiJson` it finds),
   //: and says nothing for a write that failed.
@@ -526,7 +537,7 @@
       close();
       try {
         await wbRestoreToEvent(boardId, snap.event_id);
-        const said = `Board put back as it was at "${snap.name}". ${keysOr("undo", "Undo")} takes it back.`;
+        const said = `Board put back as it was at “${snap.name}”. ${keysOr("undo", "Undo")} takes it back.`;
         wbAnnounce(said);
         toast(said);
       } catch (err) {
@@ -556,7 +567,7 @@
         card.classList.add("wb-snapshots-card");
         const save = smallButton("ph:camera Save a snapshot…", "Name the board as it is now, to come back to", async () => {
           const at = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", ...clockOptions() });
-          const name = await promptDialog("Name this snapshot", `Snapshot ${at}`, { confirmLabel: "Save" });
+          const name = await promptDialog("Name this snapshot", `Snapshot ${at}`, { confirmLabel: "Save", leave: null });
           if (name === null || name === undefined) return;
           try {
             await apiJson("/whiteboard/history/snapshots", { method: "POST", body: JSON.stringify({ board_id: boardId, name: String(name).trim() || `Snapshot ${at}` }) });
@@ -640,11 +651,11 @@
       try {
         checked = await apiJson("/whiteboard/config/check", { method: "POST", body: JSON.stringify({ content: text }) });
       } catch (err) {
-        toast(err?.message || "That is not a board configuration file.", "info");
+        toast(err?.message || appName.fill("That is not a {name:boardSettings|low} file."), "info");
         return;
       }
       await cfgApply(checked);
-      toast("Board configuration applied.");
+      toast(appName.fill("{name:boardSettings} applied."));
     }
 
     function cfgImport() {

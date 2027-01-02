@@ -117,7 +117,7 @@ docViewState.tableFilter = {
   async ask(context) {
     const column = (context.table.rows[0].cells[context.cell.col] || "").trim() || `column ${this.letters(context.cell.col)}`;
     const was = this.of(context.table);
-    const needle = await promptDialog(`Show rows where ${column} contains`, was ? was.needle : "", { confirmLabel: "Filter" });
+    const needle = await promptDialog(`Show rows where ${column} contains`, was ? was.needle : "", { confirmLabel: "Filter", leave: null });
     if (needle !== null && needle !== undefined) {
       this.set(context.surface.view, context.table, { col: context.cell.col, needle: needle.trim() });
     }
@@ -416,14 +416,14 @@ function docCmExtensions(CM) {
     //: line numbers, where every code editor the owner compares this with
     //: puts it.
     docCmParts.code.of(docCodeTools(CM)),
-    docCmExtensions.keepCaret(CM),
+    docMeasureNextFrame.plugin(CM), docCmExtensions.keepCaret(CM),
     CM.view.keymap.of([docCmKeymap.home]),
     //: Live's decorations, off until `setDocView` turns them on. Findings are
     //: a separate plugin because they are drawn in *every* view: an underline
     //: under a misspelling is not a rendering of the markdown, it is the
     //: checker saying something, and switching to Source to see the raw text
     //: is not a reason to stop being told.
-    docCmParts.live.of(docView === "live" ? docLiveExtensions(CM) : []),
+    docCmParts.live.of(docView === "live" ? [docLiveExtensions.properties(CM), docLiveExtensions(CM)] : []),
     CM.state.Prec.high(docFindingsPlugin(CM)),
     //: Whole-line copy and cut with an empty selection (INBOX 652).
     CM.state.Prec.high(docLineClipboardExtension(CM)),
@@ -443,7 +443,7 @@ function docCmExtensions(CM) {
     CM.view.keymap.of(CM.language.foldKeymap),
     docHeadingFold(CM),
     docCalloutFold(CM),
-    CM.view.highlightSpecialChars(),
+    CM.view.highlightSpecialChars(), window.DocsCmKit.lineDirections(CM),
     CM.commands.history(),
     ...docCmParts.drawSelectionWhenNeeded(CM, docCmParts.select),
     CM.view.dropCursor(),
@@ -767,8 +767,14 @@ async function ensureDocEditor() {
   if (docCmBroken) return null;
   const CM = await loadCodeMirror();
   if (!CM) return null;
+  //: Reading the library's code, building the editor and filling it are a frame each, or the first document opens in one long
+  //: one. A timer, not `scheduler.yield`, which goes on ahead of the frame; the page shows the same empty sheet throughout.
+  const frame = () => new Promise((resolve) => setTimeout(resolve, 0));
+  await frame();
   try {
-    return mountDocEditor(CM);
+    const view = docCmView || mountDocEditor(CM);
+    await frame();
+    return view;
   } catch (error) {
     docCmBroken = true;
     console.warn(
@@ -860,6 +866,7 @@ function docToggleCodeDraw(name, on) {
   return true;
 }
 
+$("doc-line-numbers")?.addEventListener("change", () => docToggleLineNumbers());
 $("doc-code-wrap")?.addEventListener("change", (event) => docToggleCodeDraw("codeWrap", event.target.checked));
 $("doc-whitespace")?.addEventListener("change", (event) => docToggleCodeDraw("whitespace", event.target.checked));
 

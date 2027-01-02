@@ -107,7 +107,8 @@
   //: The spans are what let the panel jump to a comment and resolve it without
   //: searching for its text again, which would find the wrong occurrence in a
   //: document that says the same thing twice.
-  function docCommentsParse(text) {
+  //: An index mark (`%%index: owls%%`, documents-refs.js) is not a remark: only `docCommentStrip` asks for those too.
+  function docCommentsParse(text, marks = false) {
     const body = typeof text === "string" ? text : "";
     if (!body) return [];
     const skip = docCommentSkipMask(body);
@@ -123,7 +124,7 @@
       const note = match[1].trim();
       //: `%%%%` is a typo, not an empty remark, and a comment with nothing in it
       //: would draw a row in the panel that says nothing at all.
-      if (!note) continue;
+      if (!note || (!marks && match[1].startsWith("index:"))) continue;
       //: Lines counted forward from where the last match left off rather than by
       //: splitting the document per comment: a 20,000-word document with forty
       //: comments in it would otherwise walk the whole text forty times.
@@ -189,7 +190,7 @@
   function docCommentStrip(text, gone = []) {
     const body = typeof text === "string" ? text : "";
     if (!body) return "";
-    const comments = docCommentsParse(body);
+    const comments = docCommentsParse(body, true);
     let out = body;
     //: Backwards, so every span is still at the offset it was parsed at.
     for (let index = comments.length - 1; index >= 0; index -= 1) {
@@ -385,10 +386,10 @@
     const editing = index >= 0;
     const form = document.createElement("form");
     form.className = "doc-comment-reply-form";
-    const input = document.createElement("input");
-    input.type = "text";
-    input.className = "doc-comment-reply-input";
-    input.dataset.mention = "";
+    const input = Object.assign(document.createElement("textarea"), { rows: 1, className: "doc-comment-reply-input sentence" });
+    input.dataset.lines = "";
+    //: A reply is drawn as markdown, so a name in it is a link like anywhere else.
+    input.dataset.mention = "links";
     input.maxLength = 2000;
     input.placeholder = "Write a reply";
     input.setAttribute("aria-label", editing ? "Edit this reply" : "Reply to this comment");
@@ -428,6 +429,7 @@
     const item = document.createElement("li");
     item.className = "doc-comment-item";
     item.dataset.comment = comment.id;
+    item.dataset.at = comment.anchorFrom ?? comment.from; //: where in the text it stands, for a page that shows it beside its words
     if (comment.id === docCommentCurrent) item.setAttribute("aria-current", "location");
 
     const open = document.createElement("button");
@@ -658,7 +660,7 @@
     renderDocCounts();
     //: Says where it went rather than only that it happened: the remark is gone
     //: from the text and the undo that brings it back is the ordinary one.
-    toast(voiceLine("done", "Resolved. Ctrl+Z puts it back, or Show resolved lists it"));
+    toast(voiceLine("done", `Resolved. ${chordLabel("Ctrl+Z")} puts it back, or Show resolved lists it`));
   }
 
   //: The remark goes back into the text and the thread with it; the
@@ -673,7 +675,7 @@
     renderDocComments();
     scheduleDocPreview();
     renderDocCounts();
-    toast(voiceLine("done", "Reopened. Ctrl+Z puts it back"));
+    toast(voiceLine("done", `Reopened. ${chordLabel("Ctrl+Z")} puts it back`));
   }
 
   function docEditReply(thread, index, text) {

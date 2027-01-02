@@ -1,23 +1,160 @@
-/* Glass controls (Settings, Appearance; INBOX 1409). Fetched only while the
-   switch is on (`glassControls` in lazy-entries.js), so the boot CSS does not
-   pay for it. The image tile's chip look, the one recipe: 80% panel, the clear
-   glass filter, a hairline, an ink glyph. Every rule needs the glass look on
-   (`data-glass` is "off" with the setting off and in Performance mode), so
-   with glass off nothing here matches. One selector per rule with chained
-   :not(): the glass lint splits a selector on commas. A menu's opener is left
-   to a component file (08-consistency.css until UI plan 13b), which dresses it once, and a button the person has
-   chosen (active, pressed, open) keeps its own fill. */
-:root:not([data-glass="off"])[data-glass-controls="on"] button.ghost.icon-only:not(.dialog-head-btn):not(.active):not([aria-pressed="true"]):not([aria-expanded="true"]):not([aria-haspopup="menu"]) {
-  backdrop-filter: var(--glass-filter-clear);
-  -webkit-backdrop-filter: var(--glass-filter-clear);
-  border-color: var(--divider);
-  color: var(--ink);
+/* Glass controls (Settings, Appearance; INBOX 1409). Fetched only while the switch is on (`glassControls` in
+   lazy-entries.js), so the boot CSS does not pay for it. Every control is one material: a translucent fill from the
+   card, light along the top, a hairline and a small contact shadow; no blur of its own, it sits on glass that has
+   already (DESIGN.md, Glass). Six states, each told from the others: rest, under the pointer or the keyboard (lights
+   up, and the light follows the pointer: glass-controls.js), pressed (sinks, the light goes to the lower edge),
+   chosen (tinted by the accent, never a flat slab), disabled (no light), and the app's focus ring. Everything is
+   inside the one guard, so with glass off, Performance mode or high contrast nothing here matches. */
+:root:not([data-glass="off"])[data-glass-controls="on"]:not([data-contrast="on"]) {
+  /* A control floats over a bar. One that repeats down a list lies on its card: the light on its edges, no shadow of its
+     own (175 of them floated on Notes, one over another). */
+  & :where(li, article, tr, .entry, [role="listitem"], [role="row"]) :where(button),
+  & :where(li, article, tr, .entry, [role="listitem"], [role="row"]) :where(.select-opener),
+  & :where(li, article, tr, .entry, [role="listitem"], [role="row"]) :where(.chip-interactive) {
+    --shadow-sm: 0 0 transparent;
+  }
+
+  /* The neutral controls: a ghost button with words or a glyph, a drop-down, a search box. */
+  & :where(button.ghost:not(.quiet, .place-link, .disclosure-row, .status-item, .dialog-head button, [aria-haspopup="menu"])),
+  & :where(.select-opener),
+  & :where(.chip-interactive),
+  & :where(button.chip),
+  & :where(.search-field) {
+    border: 1px solid var(--divider);
+    background: color-mix(in srgb, var(--card) 80%, transparent);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      inset 0 -1px 0 color-mix(in srgb, var(--ink) 9%, transparent),
+      var(--shadow-sm);
+  }
+  /* The icon buttons' chip is spelled out: the app's flat rest for them (`background: none`, 01-forms-settings.css)
+     carries a long chain of `:not()`s that a `:where()` list loses to. */
+  & button.ghost.icon-only:not(.dialog-head button):not(.active):not(.is-on):not([aria-pressed="true"]):not([aria-expanded="true"]):not([aria-haspopup="menu"]):not(:disabled) {
+    border: 1px solid var(--divider);
+    color: var(--ink);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      inset 0 -1px 0 color-mix(in srgb, var(--ink) 9%, transparent),
+      var(--shadow-sm);
+  }
+  /* The fill only at rest: under the pointer or the keyboard the app's one icon hover fills it (DESIGN.md). */
+  & button.ghost.icon-only:not(.dialog-head button):not(.active):not(.is-on):not([aria-pressed="true"]):not([aria-expanded="true"]):not([aria-haspopup="menu"]):not(:disabled):not(:hover):not(:focus-visible) {
+    background: color-mix(in srgb, var(--card) 80%, transparent);
+  }
+  & button.ghost.icon-only:not(.dialog-head button):not(.active):not(.is-on):not([aria-pressed="true"]):not([aria-expanded="true"]):not([aria-haspopup="menu"]):not(:disabled):not(:active):is(:hover, :focus-visible) {
+    border-color: color-mix(in srgb, var(--ink) 26%, transparent);
+  }
+
+  /* Lights up: a brighter pane with a pool of light where the pointer is. */
+  & :where(button.ghost:not(.quiet, .place-link, .disclosure-row, .status-item, .dialog-head button, [aria-haspopup="menu"])):is(:hover:enabled, :focus-visible),
+  & :where(.select-opener):is(:hover:enabled, :focus-visible),
+  & :where(.chip-interactive):is(:hover:enabled, :focus-visible),
+  & :where(button.chip):is(:hover:enabled, :focus-visible) {
+    border-color: color-mix(in srgb, var(--ink) 26%, transparent);
+    color: var(--ink);
+    background-color: light-dark(color-mix(in srgb, white 62%, var(--card)), color-mix(in srgb, var(--ink) 5%, var(--card)));
+  }
+
+  /* Pressed: it sinks (01-forms-settings.css scales it 0.97) and the light moves to the lower edge. */
+  & :where(button.ghost:not(.quiet, .place-link, .disclosure-row, .status-item, .dialog-head button)):active:not(:disabled),
+  & :where(.select-opener):active:not(:disabled),
+  & :where(.chip-interactive):active:not(:disabled),
+  & :where(button.chip):active:not(:disabled) {
+    box-shadow:
+      inset 0 2px 4px color-mix(in srgb, var(--ink) 24%, transparent),
+      inset 0 -1px 0 var(--glass-highlight);
+  }
+
+  /* Chosen, or holding its panel open: the accent seen through the glass, under full ink (the accent's own words read
+     3.4:1 on it in the dark). A fold that is merely unfolded is not chosen. */
+  & button.ghost:is(.active, .is-on, [aria-pressed="true"], [aria-haspopup][aria-expanded="true"]):not([aria-haspopup="menu"]):not(.status-item, .dialog-head button, .disclosure-row) {
+    border-color: color-mix(in srgb, var(--accent) 62%, transparent);
+    color: var(--ink);
+    background: color-mix(in srgb, var(--accent) 24%, color-mix(in srgb, var(--card) 80%, transparent));
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      inset 0 -1px 0 color-mix(in srgb, var(--accent) 30%, transparent),
+      var(--shadow-sm);
+  }
+
+  & :where(button):disabled,
+  & :where(.select-opener):disabled,
+  & :where(.chip-interactive):disabled {
+    box-shadow: none;
+    border-color: var(--divider);
+  }
+
+  /* The filled button stays the clearest thing: the accent itself, lit from above. */
+  & button:where(:not([class], [role], [aria-haspopup], .seg > *, [role="tablist"] > *, [role="group"] > *, nav *)):not(:active) {
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, white 38%, transparent),
+      inset 0 -1px 0 color-mix(in srgb, black 18%, transparent),
+      var(--shadow-accent-glow);
+  }
+
+  /* A segmented control and the app's tabs: a well of glass, and the chosen one a lens that slides in it
+     (shell-reminders.js `glideStrip`). The page's underline tabs keep their line. */
+  & :where(.seg),
+  & :where(.segmented-control) {
+    background-color: color-mix(in srgb, var(--card) 60%, transparent);
+    box-shadow:
+      inset 0 1px 3px color-mix(in srgb, var(--ink) 12%, transparent),
+      inset 0 -1px 0 var(--glass-highlight);
+  }
+  /* The lens under the chosen one is the accent itself, lit from above and rimmed: its words are `--on-accent`
+     (00-tokens-shell.css), so a pale tint left them near white on white, and it has to be the clearest thing in the
+     bar. The flat looks keep their soft fill and dark words; Settings' own list keeps its soft ground too. */
+  &:not([data-flat]) :where(.seg),
+  &:not([data-flat]) :where(.segmented-control),
+  &:not([data-flat]) #tab-bar {
+    --glide-fill: linear-gradient(color-mix(in srgb, white 10%, transparent), transparent 55%), color-mix(in srgb, var(--accent-surface) 94%, transparent);
+    --glide-ring: inset 0 1px 0 var(--glass-highlight), inset 0 -1px 0 color-mix(in srgb, black 20%, transparent), var(--shadow-sm);
+  }
+
+  /* Words on glass take the full ink: the muted grey fell under 4.5:1 once the pane lit (painted sweep). The
+     chosen one keeps its accent ground clean of the press veil. */
+  & :where(.seg, .segmented-control) > :where(button):not(.active),
+  & :where(.seg, .segmented-control) > :where(label):not(.active) {
+    color: var(--ink);
+  }
+  & :where(.seg, .segmented-control) > button:not(.active):is(:hover:enabled, :focus-visible) {
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+  }
+  &:not([data-flat]) #tab-bar button.active,
+  &:not([data-flat]) :where(.seg, .segmented-control) > button.active {
+    background-image: none;
+  }
+
+  /* A switch: a track you can see into, and a bead of a knob (`::after`; `::before` is only its touch area). */
+  & :where(.checkbox-label > input[type="checkbox"]:not(.sr-only)),
+  & :where(.setting-check input[type="checkbox"]),
+  & :where(.check-row input[type="checkbox"]),
+  & :where(.semantic-toggle input[type="checkbox"]) {
+    box-shadow: inset 0 1px 3px color-mix(in srgb, var(--ink) 30%, transparent);
+  }
+  & :where(.checkbox-label > input[type="checkbox"]:not(.sr-only))::after,
+  & :where(.setting-check input[type="checkbox"])::after,
+  & :where(.check-row input[type="checkbox"])::after,
+  & :where(.semantic-toggle input[type="checkbox"])::after {
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, white 70%, transparent),
+      var(--shadow-sm);
+  }
+
+  /* A menu keeps its solid ground and its "more below" shade (07-whiteboard-misc.css); the glass is its shadow. */
+  & :where(.action-menu),
+  & :where(.select-menu),
+  & :where(.context-menu) {
+    box-shadow: var(--glass-shadow);
+  }
 }
-/* The chip's fill only at rest: under the pointer or keyboard focus the
-   ghost button's own hover-and-focus rule (01-forms-settings.css) fills it,
-   so hover and focus stay one state without a comma here. */
-:root:not([data-glass="off"])[data-glass-controls="on"] button.ghost.icon-only:not(.dialog-head-btn):not(.active):not([aria-pressed="true"]):not([aria-expanded="true"]):not([aria-haspopup="menu"]):not(:hover:enabled):not(:focus-visible) {
-  background: color-mix(in srgb, var(--card) 80%, transparent);
-  backdrop-filter: var(--glass-filter-clear);
-  -webkit-backdrop-filter: var(--glass-filter-clear);
+
+/* The pool of light follows a mouse, never a finger, and nothing moves for anyone who asked for no motion. */
+@media (hover: hover) and (pointer: fine) {
+  :root:not([data-glass="off"])[data-glass-controls="on"]:not([data-contrast="on"]) {
+    /* Neutral controls only: over a filled one the pool washed its words out (2.49:1, painted sweep). */
+    & :where(button.ghost, .select-opener, .chip-interactive)[data-glass-lit]:is(:hover:enabled, :focus-visible) {
+      background-image: radial-gradient(7rem circle at var(--lit-x) var(--lit-y), light-dark(color-mix(in srgb, white 55%, transparent), color-mix(in srgb, white 5%, transparent)), transparent 68%);
+    }
+  }
 }

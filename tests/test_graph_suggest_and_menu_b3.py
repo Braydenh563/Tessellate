@@ -1,7 +1,7 @@
 """Source text: DOM builders inside sheets and menus, with no DOM here to run them.
 
 Audit b3 and c3, the graph's small ones: suggested links name notes by their
-title, "Link N above 70%" shows only when a pair qualifies, "Link to one" does
+title, "Link N at 70% or more" shows only when a pair qualifies, "Link to one" does
 not offer the picked notes themselves, and the node menu puts the hover card
 away."""
 
@@ -20,7 +20,7 @@ def test_a_suggested_pair_is_named_by_its_titles() -> None:
 
 def test_link_all_counts_and_hides() -> None:
     src = frontend_text("suggestions-inbox.js")
-    assert "`ph:link Link ${sureCount} above 70%`" in src
+    assert "`ph:link Link ${sureCount} at ${Math.round(LINK_ALL_AT * 100)}% or more`" in src
     assert "linkSure.hidden = !sureCount;" in src
 
 

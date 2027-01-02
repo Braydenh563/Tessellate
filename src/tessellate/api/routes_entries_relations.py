@@ -11,22 +11,24 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import event
 from sqlalchemy.orm import Session
 
 from tessellate.ai import adapt_feeds, backend_hint, learning, librarian, links, model_errors, ollama_client, relations
 from tessellate.ai import tensions as tensions_module
 from tessellate.api.entry_out import to_out
 from tessellate.api.routes_entries import _existing_entry
-from tessellate.api.schemas import (
+from tessellate.core.session_events import on_session
+from tessellate.entry.schemas import (
     EntryOut,
 )
-from tessellate.core import deps, jobruns
+from tessellate.core import deps, jobruns, text_memo
+from tessellate.core.database import Entry
 from tessellate.core.deps import get_session
+from tessellate.core.jsontext import json_list
 from tessellate.core.read_scope import scope
 from tessellate.entry import duplicates, link_facts, manager
 from tessellate.entry import manager_links
-from tessellate.entry import manager_text
+from tessellate.entry import manager_text, manager_wiki
 from tessellate.repo import audit as audit_repo
 from tessellate.repo import bookmarks as bookmark_repo
 from tessellate.repo import entities as entities_repo
@@ -34,6 +36,7 @@ from tessellate.repo import notes as notes_repo
 from tessellate.repo import relations as relations_repo
 from tessellate.repo.content import NOTES
 from tessellate.search import engine as search_engine
+from tessellate.search import kindred
 
 logger = logging.getLogger("tessellate.api.entries")
 
@@ -82,12 +85,12 @@ _LINK_CACHE_SECONDS = 300.0
 _link_cache: dict = {"key": None, "at": 0.0, "value": None}
 
 
-@event.listens_for(Session, "after_flush")
+@on_session("after_flush")
 def _count_flush(_session: Session, _context) -> None:  # noqa: ANN001
     _writes[0] += 1
 
 
-@event.listens_for(Session, "do_orm_execute")
+@on_session("do_orm_execute")
 def _count_statement(state) -> None:  # noqa: ANN001
     if not state.is_select:
         _writes[0] += 1
@@ -124,6 +127,12 @@ def _already_linked(session: Session, entries: list) -> set[frozenset[int]]:
     return already_linked
 
 
+@text_memo.lru(4096)
+def _tags_of(stored: str | None) -> frozenset[str]:
+    """The tags of a note's stored list, in small letters: most notes share a list with many others."""
+    return frozenset(t.lower() for t in manager.tags_from_json(stored))
+
+
 def _recognised_pairs(session: Session, entries: list, candidates: dict, already_linked: set) -> list:
     """`relations.recognise` over the notebook's meaning, links, entities, tags and time."""
     # **Structure as well as wording** (GRAPH_PLAN KG2): shared entities,
@@ -143,7 +152,7 @@ def _recognised_pairs(session: Session, entries: list, candidates: dict, already
     edges += [(e.parent_id, e.id) for e in entries if e.parent_id is not None]
     mentions = entities_repo.mention_names(session)
     notes = {
-        i: _LazyNoteFacts(e.content, frozenset(t.lower() for t in manager.entry_tags(e)), e.created_at)
+        i: _LazyNoteFacts(e.content, _tags_of(e.tags), e.created_at)
         for i, e in candidates.items()
     }
     return relations.recognise(
@@ -193,7 +202,7 @@ def _link_suggestions(session: Session) -> list[dict]:
     already-correct shape: fetch every stored vector once, compare all
     pairs in memory: which turns O(n) queries plus O(n) re-embeddings into
     one query and zero re-embedding calls."""
-    entries = manager.list_entries(session)
+    entries = manager.list_rows(session, Entry.id, Entry.content, Entry.tags, Entry.created_at, Entry.parent_id, Entry.is_private, Entry.is_board)
     candidates = {e.id: e for e in entries if not e.is_private and not e.is_board}
     already_linked = _already_linked(session, entries)
     found = _recognised_pairs(session, entries, candidates, already_linked)
@@ -631,6 +640,7 @@ def _backfill_reasons(session: Session, options: "BackfillReasonsBody") -> dict:
 #: `MIN_SIMILARITY` are visibly two different decisions rather than one
 #: number copied twice.
 RELATED_MIN_SIMILARITY = 0.3
+RELATED_SHOWN = 3
 
 
 @router.get("/{entry_id}/related", response_model=list[EntryOut])
@@ -648,8 +658,6 @@ def related_entries(entry_id: int, session: Session = Depends(get_session)) -> l
     except Exception:  # noqa: BLE001  # a "see also" panel never fails a note
         neighbours = []
     wanted = [other_id for other_id, score in neighbours if score >= RELATED_MIN_SIMILARITY]
-    if not wanted:
-        return []
     #: Each row is a press that links the two notes, so a note already linked
     #: (either way round) is left out, and so is a draft against a committed
     #: note (`manager.create_link` refuses both with a 400).
@@ -663,8 +671,51 @@ def related_entries(entry_id: int, session: Session = Depends(get_session)) -> l
         for other in entities_repo.notes_by_ids(session, list(wanted)).values()
         if not other.is_deleted and not other.is_private and other.id not in linked and bool(other.is_draft) == bool(entry.is_draft)
     }
-    ordered = [found[other_id] for other_id in wanted if other_id in found]
-    return _with_reasons(session, entry.id, [to_out(session, e) for e in ordered[:3]])
+    ordered = [found[other_id] for other_id in wanted if other_id in found][:RELATED_SHOWN]
+    rows = _with_reasons(session, entry.id, [to_out(session, e) for e in ordered])
+    return rows + _by_words(session, entry, {entry.id, *linked, *(e.id for e in ordered)}, RELATED_SHOWN - len(rows))
+
+
+def _by_words(session: Session, entry: Entry, besides: set[int], room: int) -> list[EntryOut]:
+    """The rest of the "see also" places, from the words alone: all of them while no search model is on the computer."""
+    if room <= 0 or entry.is_private or entry.is_deleted:
+        return []
+    kin = kindred.close_to(session, entry.content, tags=json_list(entry.tags), note_id=entry.id, besides=besides, drafts=bool(entry.is_draft), limit=room)
+    found = entities_repo.notes_by_ids(session, [k.id for k in kin]) if kin else {}
+    rows = []
+    for k in kin:
+        other = found.get(k.id)
+        if other is not None:
+            row = to_out(session, other)
+            row.link_reason = k.reason
+            rows.append(row)
+    return rows
+
+
+#: The [[links]] looked up at each pause in the writing: a longer list of links is no subject.
+LINKS_READ = 50
+
+
+class WritingBody(BaseModel):
+    content: str = Field(max_length=200_000)
+    #: The note being edited, so it is not offered to itself.
+    note_id: int | None = Field(default=None, ge=1)
+
+
+@router.post("/close")
+def close_to_writing(body: WritingBody, session: Session = Depends(get_session)) -> list[dict]:
+    """The saved notes that say the same things as words still being written. Nothing is kept."""
+    linked = manager_wiki.find_linked(session, manager_wiki.wiki_link_targets(body.content)[:LINKS_READ])
+    #: The words of a [[link]] name what is linked already: they would pull the list toward it.
+    words = manager_text.WIKI_LINK.sub(" ", body.content)
+    kin = kindred.close_to(session, words, note_id=body.note_id, besides=linked)
+    return [
+        {
+            "id": k.id, "title": k.title, "written": k.written, "reason": k.reason, "words": k.words,
+            "snippet": kindred.passage(k), "link": manager_wiki.name_to_link(session, k.id, k.content),
+        }
+        for k in kin
+    ]
 
 
 def _with_reasons(session: Session, entry_id: int, rows: list[EntryOut]) -> list[EntryOut]:

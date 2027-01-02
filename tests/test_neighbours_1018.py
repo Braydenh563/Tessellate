@@ -19,6 +19,7 @@ import pytest
 from tessellate.ai import neighbours
 from tessellate.entry import manager
 from tests._clock import pin_clock
+from tests.test_due_in_ask_1018 import _ask
 
 
 def test_a_rare_shared_tag_makes_a_neighbour_and_a_crowded_one_does_not():
@@ -52,18 +53,6 @@ def test_only_the_kinds_that_read_a_topic_whole_widen():
         assert neighbours.reads_whole(question), question
     for question in ("when are my uni days?", "who is Sam?", "how much did I spend on groceries?", "do I like golf?"):
         assert not neighbours.reads_whole(question), question
-
-
-def _ask(client, question: str) -> str:
-    text = ""
-    with client.stream("POST", "/chat/stream", json={"question": question, "notes_only": True, "use_tools": False}) as response:
-        assert response.status_code == 200
-        for line in response.iter_lines():
-            if line.strip():
-                event = json.loads(line)
-                if event["type"] == "answer":
-                    text += event.get("delta", "")
-    return text
 
 
 @pytest.fixture()

@@ -14,53 +14,9 @@ function savedSearches() {
   return prefsCache?.saved_searches || [];
 }
 
-function renderSavedSearches() {
-  const box = document.getElementById("saved-searches");
-  if (!box) return;
-  const saved = savedSearches();
-  box.replaceChildren();
-  box.classList.toggle("hidden", !saved.length);
-  for (const item of saved) {
-    const chipEl = document.createElement("span");
-    chipEl.className = "chip saved-search";
-    const apply = document.createElement("button");
-    apply.type = "button";
-    apply.className = "saved-search-apply";
-    setLabel(apply, `ph:star ${item.name}`);
-    apply.title = `Filter: ${item.query}`;
-    apply.addEventListener("click", () => {
-      $("note-search").value = item.query;
-      noteSearch = item.query;
-      renderEntries();
-      refreshNoteSearchWhy();
-      announce(`Applied the saved filter "${item.name}".`);
-    });
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "saved-search-remove";
-    setLabel(remove, "ph:x");
-    remove.title = `Forget “${item.name}”`;
-    remove.setAttribute("aria-label", remove.title);
-    remove.addEventListener("click", async () => {
-      const next = savedSearches().filter((s) => s.name !== item.name);
-      await persistSavedSearches(next);
-      toast(`Forgot “${item.name}”.`);
-    });
-    chipEl.append(apply, remove);
-    box.appendChild(chipEl);
-  }
-}
-
-async function persistSavedSearches(next) {
-  prefsCache = await apiJson("/preferences", {
-    method: "PUT",
-    body: JSON.stringify({ saved_searches: next }),
-  });
-  renderSavedSearches();
-}
-
 onSurface("notes", () => {
   $("save-search").addEventListener("click", () => saveCurrentSearch());
+  if (savedSearches().length) renderSavedSearches(); //: the preferences are read before this page is built
 });
 
 $("history-close").addEventListener("click", () => {
@@ -237,6 +193,29 @@ new MutationObserver(() => {
 }).observe($("lock-overlay"), { attributes: true, attributeFilter: ["class", "data-mode"] });
 paintTitle();
 
+// The per-tab data loads switchTab performs, without the tab-switching itself.
+// Beside the settings that ask for it; `startApp`, space-swap.js and settings-panes.js call it.
+async function refreshActiveTab() {
+  //: The tab on screen, not the stored name. Every load opens on the Dashboard (`revealTab("dashboard")`, phone-shell.js) and `looksReady` has just restored the notebook's mirrored `activeTab` over it, so the stored name could say "notes" under a Dashboard that nothing drew (blind test 1031: blank after unlock, no /statistics). The stored name is set back to what is shown, so the readers of `activeTab` agree with the screen.
+  const name = document.body.dataset.tab || "dashboard";
+  prefs.set("activeTab", name);
+  //: The tab on screen may be one whose code arrives on demand (A1), and this
+  //: is the boot-time call that loads its data: `renderGraph`, `loadDocuments`
+  //: and `loadLibrary` below are all defined in a file that is fetched here.
+  if (TAB_MODULES[name]) await ensureModule(TAB_MODULES[name]);
+
+  if (name === "dashboard") return whenScriptsLoaded().then(() => renderDashboard());
+  if (name === "graph") return renderGraph();
+  if (name === "documents") return loadDocuments();
+  if (name === "library") return loadLibrary();
+  if (name === "timeline") return openTimelineTab();
+  if (name === "reminders") {
+    refreshReminderDefaults();
+    return loadReminders();
+  }
+  if (name === "chat") return loadChatSuggestions(); // the notes tab is covered by loadEntries above
+}
+
 // **Locking has to reach every open tab, not just the one you clicked in.**
 // Locking in tab A cleared tab A and dropped the shared token, so the API
 // refused tab B, but tab B kept showing every note with no lock screen
@@ -249,12 +228,37 @@ window.addEventListener("storage", (event) => {
   if (event.storageArea !== localStorage) return;
   if (event.key !== null && event.key !== "token") return;
   if (prefs.get("token", null)) return; // a sign-in elsewhere, not a lock
-  // Already locked, unless the overlay is only asking for a password.
-  if (!$("lock-overlay").classList.contains("hidden") && $("lock-overlay").dataset.mode !== "prompt") return;
-  lockedByHand = true; // a lock elsewhere is a lock here: no quiet new session
-  purgeLockedContent();
-  showLockScreen(false);
+  lockNow.gone(); // nothing to do where the lock screen is up already
 });
+//: The lock this tab did not press: made in another tab, or a session the server no longer knows (L-general-3171).
+//: The words typed are sealed in this browser, the cover is up in the same turn, everything readable goes, and the page
+//: is loaded afresh. What could not be sealed stays in this window's memory and the lock screen says so (`waits`).
+//: What is kept and what is not: vault-unlock.js, `leaveTyped`.
+lockNow.gone = async function () {
+  //: Up already: locked, or this very call made twice (a burst of 401s), for nothing waits before the cover is up.
+  const cover = $("lock-overlay");
+  if (lockNow.restoring || (!cover.classList.contains("hidden") && cover.dataset.mode !== "prompt")) return;
+  prefs.remove("token"); // dead for every tab of this browser: they hear it and do the same
+  lockedByHand = true; // no loader starts again, no quiet new session
+  vaultOpen = false;
+  const sealing = typedWords("leave").catch(() => false); // reads the boxes before the cover empties them
+  showLockScreen(false);
+  //: A script or a seal that never answers does not hold the page readable.
+  const sealed = await Promise.race([sealing, new Promise((done) => setTimeout(done, 4000))]);
+  if (!lockedByHand) return; // unlocked meanwhile
+  purgeLockedContent();
+  lockNow.waits = !sealed;
+  lockFieldForPin();
+  if (sealed && !recordingLive()) return typedWords("afresh");
+  //: The page stays, so what its surfaces hold in memory is let go one by one (space-swap.js has the list).
+  if ((await ensureModule("spaceSwap")) && lockedByHand) swapSpace.forget();
+};
+//: The lock screen's word on what was being typed (app.js, `showLockScreen`'s line).
+lockNow.kept = () => {
+  if (lockNow.waits) return " What you typed is only in this window: unlock here first.";
+  if (sessionStorage.getItem("sealed-typed")) return " What you typed is sealed, and comes back when you unlock.";
+};
+
 //: The lock form's submit (moved from app.js, whose only caller is here).
 //: The one failure helper (sweep 1028b W9, audit 1029 X23): the message is said under the field, the field is marked and described by it, and focus goes back to it selected. The recovery card uses it with its own field and line.
 //: The wrong-password line names the way out (audit H-6); the server says the same words.
@@ -309,10 +313,10 @@ async function submitLockForm() {
     const errorLine = $("lock-error");
     errorLine.textContent = "";
     const mode = $("lock-overlay").dataset.mode;
-    //: A new password needs 8 (SEC-17); one set before that still unlocks, so
+    //: A new password has a floor (SEC-17); one set before that still unlocks, so
     //: a shorter one cannot be right. The length rule is setup's words only: an
     //: unlock with nothing typed asks for the password (L529).
-    if (mode === "setup" && password.length < 8) return void lockFail("Use at least 8 characters.");
+    if (mode === "setup" && password.length < prefs.limits.password_min) return void lockFail(`Use at least ${prefs.limits.password_min} characters.`);
     if (mode === "setup" && $("lock-password-confirm").value !== password) return void lockFail("The two passwords don't match.", $("lock-password-confirm"));
     if (!password) return void lockFail("Type your password.");
     if (password.length < 4) return void lockFail("That password is wrong.");
@@ -418,7 +422,7 @@ async function lockRequest(mode, password, errorLine) {
         setBusy($("lock-submit"), false);
         throw error;
       }
-      errorLine.textContent = "Waiting for the computer to allow this device. Choose Allow in the notice there.";
+      errorLine.textContent = error.message; // the server's own line: where to allow it, or what marked this page
       setBusy($("lock-submit"), true, "Waiting…");
       //: A full wait queue answers at once; a pause keeps that from spinning.
       await new Promise((resolve) => setTimeout(resolve, 3000));
@@ -498,6 +502,7 @@ onSurface("notes", () => {
   }
   //: The `[[` list is the editor menu's (editor.js), as in every other surface.
   $("capture").addEventListener("focusin", () => lazyScript("/js/capture-guess.js"), { once: true }); //: the Guessed chips
+  $("entry-content").addEventListener("input", () => ensureModule("captureClose"), { once: true }); //: earlier notes like this one
   $("entry-content").addEventListener("input", () => {
     scheduleCaptureTagSuggestions();
   });
@@ -551,8 +556,7 @@ typingBurst.skips = (id, e) => {
   //: Ctrl+F likewise: a note's edit box opens its own find (L-world-class-127).
   if (id === "find" && e.defaultPrevented) return true;
   //: Ctrl+Shift+O inside a code editor is VS Code's go to symbol, answered at the target (L-documents-299).
-  if (id === "newChat" && e.defaultPrevented) return true;
-  return false;
+  return id === "newChat" && e.defaultPrevented;
 };
 
 //: **Caps Lock never changes a chord** (L-documents-3254): under it a shifted letter comes in lower case, and the
@@ -595,8 +599,8 @@ document.addEventListener("keydown", (e) => {
   //: (`boardHistoryActive`), one owner for one shortcut.
   if (chorded && !(typeof wbOwnsChord === "function" && wbOwnsChord(e))) {
     //: A confirm or a picker in front is a pause, not a step: Ctrl+Z reached past "Switch to mind map?" and undid the last edit behind it (dgmlive2 1108). Read only for undo and redo.
-    //: Settings and the OCR workspace are not a pause: their acts are steps on the stack, so Ctrl+Z reaches them from inside (L694, L543).
-    const behindModal = () => [...document.querySelectorAll(".modal-overlay:not(#settings-modal):not(#ocr-workspace), dialog[open]")].some((m) => m.getClientRects().length);
+    //: Settings, the OCR workspace and a phone's open note are not a pause: their acts are steps on the stack, so Ctrl+Z reaches them from inside (L694, L543).
+    const behindModal = () => [...document.querySelectorAll(".modal-overlay:not(#settings-modal):not(#ocr-workspace):not(#sheet-note), dialog[open]")].some((m) => m.getClientRects().length);
     //: A focused switch, radio or slider has no text to undo, so Ctrl+Z reaches the stack from it (L694).
     const inTextField = inEditable(document.activeElement) && !document.activeElement.matches("input[type=checkbox],input[type=radio],input[type=range]");
     //: **Ctrl+Y is redo too** (the Windows habit; the board's Redo prints it): a text field keeps its own.
@@ -605,7 +609,8 @@ document.addEventListener("keydown", (e) => {
       runShortcut("redo");
       return;
     }
-    for (const [id, def] of Object.entries(shortcuts)) {
+    //: An offer answers its own key (name-offer.js, `takeOffer`); with none up, it belongs to whoever else reads it.
+    for (const [id, def] of Object.entries(shortcuts).filter(([name]) => name !== "takeOffer")) {
       if ((id === "undo" || id === "redo" || id === "pasteNote") && inTextField) continue;
       if (typingBurst.skips(id, e)) continue;
       if (matchesShortcut(e, def.keys)) {
@@ -619,10 +624,10 @@ document.addEventListener("keydown", (e) => {
       }
     }
   }
-  if (e.key === "Escape" && !$("palette-overlay").classList.contains("hidden")) {
-    //: Asked first: it opens over every layer below. A '?' open on its foot
-    //: takes this press for itself (`menus.js` marks it spent).
-    if (!e.helpPopoverSpent) closePalette();
+  if (e.key === "Escape" && !$("finder-overlay").classList.contains("hidden")) {
+    //: Asked first: it opens over every layer below. Once search.js is in, its own capture handler answers. A '?' open
+    //: on the box takes this press for itself (`menus.js` marks it spent).
+    if (!e.helpPopoverSpent) closeFinder();
     return;
   }
   if (e.key === "Escape" && !$("notif-panel").classList.contains("hidden")) {
@@ -787,7 +792,7 @@ document.addEventListener("keydown", (e) => {
       // Not a recognised second key, fall through and let this keypress do
       // whatever it would have done anyway.
     } else if (
-      singleKeys && (e.key === "m" || e.key === "t") && !e.ctrlKey && !e.metaKey && !e.altKey
+      singleKeys && (e.key === "m" || e.key === "t") && !e.ctrlKey && chordKeyFree(e)
       //: An open board's M is its highlighter and its T the text tool
       //: (`wbOwnsChord`, whiteboard.js).
       && !boardOwns
@@ -874,7 +879,7 @@ function activeOverlay() {
 
 const DEFAULT_SHORTCUTS = {
   palette: { keys: "Ctrl+K", label: "Open the command palette" },
-  search: { keys: "/", label: "Jump to search (on Graph and Chat, their own box)" },
+  search: { keys: "/", label: "Jump to search (on Graph, Timeline and Chat, their own box)" },
   // Asked for directly: "add a ctrl+f or equivalent text search... make
   // the find feature available on all tabs." Rebindable like every other
   // chorded shortcut here, which also means it is discoverable in the
@@ -901,7 +906,7 @@ const DEFAULT_SHORTCUTS = {
   // view". A plain F5 keeps the service worker's cache and, in the desktop
   // webview, sometimes the old app.js with it, which is how a fixed button
   // gets reported broken again. This drops every cache first.
-  forceReload: { keys: "Ctrl+Alt+R", label: "Reload the app (clearing cached files)" },
+  forceReload: { keys: "Ctrl+Alt+R", label: "Reload the app (with fresh files)" },
   toggleTheme: { keys: "Ctrl+Shift+L", label: "Switch light / dark" },
   undo: { keys: "Ctrl+Z", label: "Undo the last change" },
   redo: { keys: "Ctrl+Shift+Z", label: "Redo" },
@@ -973,6 +978,10 @@ const DEFAULT_SHORTCUTS = {
   lanPanel: { keys: "Alt+L", label: "Other devices on this network: open the switch and the trusted networks" },
   //: Tab types a tab in an editor, so Undo on a notice could not be reached from one (L-general-3300).
   toast: { keys: "Alt+T", label: "Go to the newest notice's buttons, and back" },
+  //: The notes beside what is being written are pressed, or reached from the words by this (margin-reader.js).
+  marginNote: { keys: "Alt+M", label: "Go to the earlier note beside your writing, and back" },
+  //: The offer under the words just typed. Alt+Enter is the app's "at the caret" key (the editor's quick fixes).
+  takeOffer: { keys: "Alt+Enter", label: "Go to the offer under the caret, and back" },
   navigateBack: { keys: "Alt+ArrowLeft", label: "Go back to the previous page or view" },
   navigateForward: { keys: "Alt+ArrowRight", label: "Go forward again" },
   renameRow: { keys: "F2", label: "Rename the list item you are on" },
@@ -1051,25 +1060,6 @@ document.addEventListener("click", (event) => {
   openShortcutRow(chip.dataset.keys, chip);
 });
 
-//: Words that name a *fixed* chord (Bold, Italic, the board's own keys), not
-//: one from the table, are written "Ctrl+B" in the markup; on a Mac they read
-//: with the Command symbol, in a title, a help sentence and a menu's key. The static
-//: ones only (this runs on markup, before any note is drawn): words a script sets
-//: later are written through `shortcutTitle` or `chordLabel` where they are set.
-function localizeStaticChords(root = document) {
-  if (!SHORTCUT_MAC) return;
-  const mac = (text) => text.replace(/\b(?:(?:Ctrl|Alt|Shift)\+)+[^\s)(,;:.]+/g, (match) => chordLabel(match));
-  for (const name of ["title", "aria-label", "aria-description", "placeholder"]) {
-    for (const el of root.querySelectorAll(`[${name}*="Ctrl+"], [${name}*="Alt+"], [${name}*="Shift+"]`)) el.setAttribute(name, mac(el.getAttribute(name)));
-  }
-  const texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  while (texts.nextNode()) {
-    const text = texts.currentNode;
-    if (text.parentNode.localName === "kbd") text.data = SHORTCUT_MAC_SYMBOLS[text.data] || mac(text.data);
-    else if (text.data.includes("+") && !/^(script|style|template)$/.test(text.parentNode.localName)) text.data = mac(text.data);
-  }
-}
-
 //: A binding changed or reset: the table-driven titles, and the bars that
 //: paint their own, are redone from the new table.
 function restampShortcutHints() {
@@ -1078,7 +1068,6 @@ function restampShortcutHints() {
   renderUndoBar();
   paintTabHistory();
 }
-localizeStaticChords();
 restampShortcutHints();
 // Sets the status-bar Undo/Redo buttons' icons and "nothing to undo yet"
 // tooltips on load: both stacks are empty at this point, so this only
@@ -1149,8 +1138,7 @@ let tabJumpArmedAt = 0;
 //: because the tab switch that follows does not depend on the save landing.
 function closeOverlaysForChord() {
   if (settingsModalOpen()) closeSettingsModal();
-  const palette = $("palette-overlay");
-  if (palette && !palette.classList.contains("hidden")) closePalette();
+  if (!$("finder-overlay").classList.contains("hidden")) closeFinder();
   const sketch = $("sketch-overlay");
   if (sketch && !sketch.classList.contains("hidden")) closeSketch();
   //: Atlas's sheet, when it is open (settings.js owns the closer).
@@ -1169,17 +1157,6 @@ function hideChordGuide() {
   const guide = document.getElementById("chord-guide");
   if (!guide) return;
   guide.classList.add("hidden");
-}
-
-function saveShortcutOverrides() {
-  // Only store what differs from the defaults, so improving a default later
-  // reaches everyone who never changed it.
-  const overrides = {};
-  for (const [id, def] of Object.entries(DEFAULT_SHORTCUTS)) {
-    if (shortcuts[id].keys !== def.keys) overrides[id] = shortcuts[id].keys;
-  }
-  prefs.set(SHORTCUT_STORE, JSON.stringify(overrides));
-  restampShortcutHints();
 }
 
 // A keyboard event -> the canonical string we compare against, e.g. "Ctrl+K".
@@ -1240,46 +1217,28 @@ document.addEventListener("keydown", (e) => {
   if (e.key !== "Tab") return;
   const overlay = activeOverlay();
   if (!overlay) return;
-  // `[tabindex]` and `[contenteditable]` were missing, and both are real
-  // omissions rather than tidiness: an element made focusable with
-  // `tabIndex = 0` is focusable to the browser and invisible to this filter,
-  // so Tab would step onto it and the trap would not know where it was, the
-  // graph canvas (`graph.js` sets `tabIndex = 0` on `#graph-box`) is exactly
-  // that shape. `tabindex="-1"` is excluded on purpose: it means
-  // programmatically focusable but *not* in the tab order, so including it
-  // would invent stops the user never asked for.
-  //: Shown is `getClientRects().length`, not `offsetParent`: an SVG has no
-  //: `offsetParent`, so a hidden one passed the old test, and when it was
-  //: the first stop the wrap's `focus()` landed nowhere and Tab from the last
-  //: button stayed on it (audit 1031 Z15, the welcome's hidden emblem). A
-  //: fixed-position control had the opposite fault: it was always dropped.
-  //: Only the two ends are needed, so the shown test runs from each end until it finds one, not on every control:
-  //: it was 602 reads per Tab with Settings open, the first laying the page out inside the key (INBOX 1716,
-  //: `settings-wiring.js #document.onkeydown 183ms (forced layout 179ms)`).
-  const stops = overlay.querySelectorAll(
+  //: `[tabindex]` and `[contenteditable]` count (the graph canvas); `tabindex="-1"` is not a Tab stop.
+  //: Shown is by boxes or `checkVisibility`, not `offsetParent`, which an SVG and a fixed control lack (audit 1031 Z15).
+  //: Only the two ends are tested: every control was 602 layout reads a Tab (INBOX 1716).
+  const stops = [...overlay.querySelectorAll(
     'button, [href], input, select, textarea, [contenteditable=""], ' +
       '[contenteditable="true"], [tabindex]:not([tabindex="-1"])'
-  );
+  )];
   //: `checkVisibility` needs style, not layout; `getClientRects` is the fallback for an older engine.
-  const shown = (el) => !el.disabled && (el.checkVisibility ? el.checkVisibility() : el.getClientRects().length > 0);
-  let first = null;
-  for (let i = 0; i < stops.length && !first; i += 1) if (shown(stops[i])) first = stops[i];
+  const shown = (el) => !el.disabled && (el.checkVisibility?.() ?? el.getClientRects().length > 0);
+  const first = stops.find(shown);
   if (!first) return;
-  let last = first;
-  for (let i = stops.length - 1; i >= 0; i -= 1) {
-    if (shown(stops[i])) {
-      last = stops[i];
-      break;
-    }
-  }
-  const outside = !overlay.contains(document.activeElement);
-  if (e.shiftKey && (document.activeElement === first || outside)) {
-    e.preventDefault();
-    last.focus();
-  } else if (!e.shiftKey && (document.activeElement === last || outside)) {
-    e.preventDefault();
-    first.focus();
-  }
+  const last = stops.findLast(shown);
+  //: A notice's buttons, outside the window, are the ring's last stops: the wrap left Undo to the pointer.
+  const notes = [...document.querySelectorAll("#toast-box button")].filter(shown);
+  const at = document.activeElement;
+  const out = !notes.includes(at) && !overlay.contains(at);
+  const to = e.shiftKey
+    ? (at === first || out ? notes.at(-1) || last : at === notes[0] && last)
+    : at === last ? notes[0] || first : (out || at === notes.at(-1)) && first;
+  if (!to) return;
+  e.preventDefault();
+  to.focus();
 });
 
 // --- Wave F wiring ------------------------------------------------------------------
@@ -1319,7 +1278,7 @@ async function loadForgottenOrder() {
   try {
     const body = await apiJson("/resurface/all?limit=500", { silent: true, cacheMs: 60000 });
     forgottenOrder = new Map((body.items || []).map((item, index) => [item.id, index]));
-  } catch (error) {
+  } catch {
     forgottenOrder = new Map();
   }
 }
@@ -1453,8 +1412,11 @@ const TEXT_READING_WPM = 220;
 //: One word count for every surface (notes audit 1031 N15): a Han or kana character is a word of its own
 //: (`core/cjk.py` word_count is the server's twin), everything else is counted by its spaces.
 const WORD_PER_CHARACTER = /[\u2e80-\u2fdf\u3040-\u30ff\u31f0-\u31ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff66-\uff9f]/g;
-function wordCount(text) {
-  const value = String(text || "").replace(/[ー・\u3000-\u303f\uff01-\uff0f\uff1a-\uff20\uff3b-\uff40\uff5b-\uff65]/g, " ");
+//: `ofNote`: as `core/note_words.py`.
+function wordCount(text, ofNote) {
+  let value = String(text || "");
+  if (ofNote === true) value = value.replace(/^\s*#{1,6}\s.*/, "").replace(/^\s*\d+[.)](?=\s)|(?<!\S)(?:\[x\]|[^\p{L}\p{N}\s]+)(?!\S)/gimu, "");
+  value = value.replace(/[ー・\u3000-\u303f\uff01-\uff0f\uff1a-\uff20\uff3b-\uff40\uff5b-\uff65]/g, " ");
   return (value.match(WORD_PER_CHARACTER) || []).length + (value.replace(WORD_PER_CHARACTER, " ").match(/\S+/g) || []).length;
 }
 
@@ -1490,7 +1452,7 @@ function noteBoxPrivate(button, kept) {
   return prefs.has(kept) ? prefs.get(kept) === "true" : Boolean(prefsCache?.new_notes_private);
 }
 
-noteBoxPrivate.keep = function keepCaptureWords(...ids) {
+noteBoxPrivate.keep = function (...ids) {
   const shut = noteBoxPrivate($("entry-private"), "captureDraftPrivate");
   for (const [id, key] of noteBoxPrivate.draft) if (!ids.length || ids.includes(id)) prefs.words(key, $(id).value, shut);
 };
@@ -1756,17 +1718,6 @@ function stagedImageUrl(key) {
   return `${STAGED_URL_PREFIX}${key}`;
 }
 
-//: Swap every `staged:<key>` for the url its upload produced. A pure string
-//: function on purpose: it is the step that decides what gets *saved*, so it
-//: is the step worth being able to test on its own.
-function rewriteStagedUrls(content, urlByKey) {
-  let out = content;
-  for (const [key, url] of Object.entries(urlByKey)) {
-    out = out.split(stagedImageUrl(key)).join(url);
-  }
-  return out;
-}
-
 // ROADMAP.md Tier 2 §16c: a file-picker button for Capture; paste and drop already worked. Same `handleFileUpload`, so all three paths insert alike.
 onSurface("notes", () => {
   $("entry-attach-file").addEventListener("click", () => $("entry-attach-file-input").click());
@@ -1789,6 +1740,10 @@ onSurface("notes", () => {
   });
 });
 
+//: Not held with another key, and not answered already by what has the focus: T on a calendar day is "today", and it
+//: opened the chord's guide over the calendar as well.
+const chordKeyFree = (e) => !e.metaKey && !e.altKey && !e.defaultPrevented;
+
 //: Off when the reader turned single-key shortcuts off (stored in this
 //: browser, like the other keyboard preferences); on by default.
 function singleKeysOn() {
@@ -1799,43 +1754,46 @@ function singleKeysOn() {
   }
 }
 
-//: Ctrl+K types ahead while the lazy palette loads (CI, 2026-10-06): the overlay opens at once, inside the keydown
-//: (`{ toggle }` from the chord: lazy `runShortcut` lost the words, PR 333); app-palette.js keeps them and runs an Enter.
+//: One box, two doors (L-general-8506). Words typed while its files load are kept: the overlay opens at once, inside
+//: the keydown (CI, 2026-10-06; lazy `runShortcut` lost the words, PR 333), and search.js reads `findEarly`.
 {
-  const load = window.openPalette;
-  window.openPalette = (...args) => {
-    if (args[0]?.toggle && !$("palette-overlay").classList.contains("hidden")) return closePalette();
-    const input = $("palette-input");
-    if (!window.paletteEarly) {
-      //: What was selected, before the palette's box takes the focus (Count
-      //: words and Insert template act on it, app-palette.js `paletteCaught`).
+  const load = window.openFinder;
+  const asked = {};
+  let coming = null;
+  window.openPalette = (opts) => window.openFinder("", opts);
+  window.openFinder = (words = "", opts = {}) => {
+    surfaceBuild("finder");
+    const overlay = $("finder-overlay");
+    const input = $("finder-input");
+    if (!overlay.classList.contains("hidden")) {
+      if (opts.toggle) return closeFinder();
+      if (words) input.value = words;
+    } else {
+      //: What was selected, before the box takes the focus (app-palette.js `paletteCaught`).
       const held = window.getSelection();
       const range = held?.rangeCount ? held.getRangeAt(0).cloneRange() : null;
-      const early = (window.paletteEarly = { returnFocus: document.activeElement, selection: String(held || ""), range });
-      early.onKey = (e) => e.key === "Enter" && (e.preventDefault(), (early.enter = true));
-      input.value = "";
-      input.addEventListener("keydown", early.onKey);
-      $("palette-overlay").classList.remove("hidden");
+      const early = window.findEarly = { returnFocus: document.activeElement, selection: String(held || ""), range };
+      input.onkeydown = (e) => { if (e.key === "Enter") e.preventDefault(), (early.enter = true); }; //: braces: a handler's false drops the key
+      input.value = words;
+      overlay.classList.remove("hidden");
       input.focus();
     }
-    // Still set after the load: the file never came, so close it here.
-    //: Escape before the file arrives: close at once; `cancelled` stops the late open (app-palette.js).
-    window.closePalette ||= () => {
-      const early = window.paletteEarly;
-      if (early) early.cancelled = true;
-      input.removeEventListener("keydown", early?.onKey);
-      $("palette-overlay").classList.add("hidden");
-      early?.returnFocus?.focus?.();
+    //: Escape before search.js arrives: closed at once, and a box found closed is not opened again (search.js).
+    const shut = () => {
+      overlay.classList.add("hidden");
+      window.findEarly?.returnFocus?.focus();
     };
-    return load(...args).finally(() => {
-      const early = window.paletteEarly;
-      if (!early) return;
-      window.paletteEarly = null;
-      input.removeEventListener("keydown", early.onKey);
-      $("palette-overlay").classList.add("hidden");
-      early.returnFocus?.focus?.();
-    });
+    window.closeFinder ||= shut;
+    //: One opening waits for the files, for the last way it was asked for: a second one would find the box open and close it.
+    Object.assign(asked, { kind: undefined }, opts);
+    return (coming ||= load(words, asked).finally(() => {
+      coming = input.onkeydown = null;
+      //: Still set after the load: the files never came, so close it here.
+      if (window.findEarly) shut(), (window.findEarly = null);
+    }));
   };
+  //: The door until every file of the bundle is in (`ensureModule.hold`, lazy-entries.js).
+  installStandIns.doors.get("openFinder")?.push(window.openFinder);
 }
 
 onSurface("graph", () => {

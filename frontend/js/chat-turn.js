@@ -27,6 +27,9 @@
     ...((opts.skill || opts.displayText) && { skipPlanMode: true }),
   });
   const followsAPage = (opts) => !opts.modelText && chatWeb.lastUrl;
+  //: A message that opens with thanks: Atlas's grateful moment (`atlasOn`).
+  const CHAT_THANKS = /^\W*(?:many thanks|thanks|thank (?:you|u)|thx|cheers)\b/i;
+
   async function chatSendTurn(preset, opts = {}) {
     const input = $("chat-input");
     const status = $("chat-status");
@@ -58,6 +61,7 @@
     }
     await chatSendTurn.stage.persist(t);
     chatSendTurn.stage.afterAnswer(t);
+    if (CHAT_THANKS.test(question)) window.atlasOn?.("thanked");
   }
 
 
@@ -127,6 +131,7 @@
       // just above. Only meaningful alongside raw_results (renderAnswerGrounding
       // looks note content up in it), so there's nothing to persist without it.
       sentence_grounding: groundingToSave(t),
+      related: t.related,
       support: t.meta?.composed ? t.groundingSupport : null,
       acts: t.actCards?.length ? t.actCards : null,
       chart: t.chart || null, panels: t.panels || null,
@@ -154,7 +159,7 @@
       ...streamChatEvents.heldBody(sentBoards),
       followup_of: followupOf,
       //: Who wrote it and why, so a reload draws the badge, note card and Why trail (INBOX 1693).
-      by: t.meta && { composed: t.meta.composed, model },
+      by: t.meta && { composed: t.meta.composed, model, source: t.source },
       why: t.whyLines,
       //: The thumbnails' words, so a reopened chat keeps them (INBOX 502).
       picture_alts: t.meta?.picture_alts && Object.keys(t.meta.picture_alts).length ? t.meta.picture_alts : null,
@@ -310,6 +315,7 @@
       t.ranOutOfRounds = false;
       t.stoppedAtStep = null;
       t.pausedForManual = false;
+      t.waiting = false;
       const startedAt = performance.now();
       const toolEvents = []; // {label, ok}: persisted so chips survive a reload
       //: Everything this turn opened, deduped on kind+id, for the Sources panel.
@@ -416,6 +422,8 @@
       //
       // The user's own words go in the bubble; the planning instruction is appended
       // for the model only. `displayText` already exists for exactly this.
+      //: Whatever is sent while a skill waits for an answer is that answer, and the run goes on (L-chat-10100).
+      opts = withSkillAnswer(opts, typed);
       const planned = opts.plan || opts.skipPlanMode ? null : applyPlanMode(typed);
       let question = planned || typed;
       const base = question;
@@ -450,7 +458,7 @@
       }
       ({ question, opts } = Kit.withAppended(question, base, opts, typed));
       // Over the server's limit: say so, keep the draft (audit 1028 E8).
-      if (question.length > 2e4) return { done: true, value: lazyScript("/js/chat-edit.js").then(() => chatTooLong(typed, !preset)) };
+      if (question.length > prefs.limits.question_max) return { done: true, value: lazyScript("/js/chat-edit.js").then(() => chatTooLong(typed, !preset)) };
       lastChatQuestion = question;
       if (!opts.replaceLast && !opts.again) regenerateLastAnswer.retries = 0; // a new question is a first ask
 
@@ -806,7 +814,7 @@
     await apiJson(`/conversations/${conversationId}/turns/${index}/followups`, {
       method: "PUT",
       silent: true,
-      body: JSON.stringify({ followups: picks }),
+      body: JSON.stringify({ followups: picks, question: chatConv.turns[index]?.question }),
     }).catch(() => {});
   }
 
@@ -945,7 +953,7 @@
           badge.className = "chip msg-attachment-read-badge";
           setLabel(badge, `ph:scan Read · ${words.toLocaleString()} words`);
           badge.title = "Text found in this picture";
-          badge.setAttribute("aria-description", "Text was found in this picture, click it to see the page");
+          badge.setAttribute("aria-description", "Text was found in this picture. Press it to see the page");
           //: Same lightbox call the thumbnail itself uses, so "click the
           //: picture" and "click the badge that says there is text on it" land
           //: on the same place rather than becoming two different doors.
@@ -1078,20 +1086,7 @@
         })
       );
     } else if (!stopped && stoppedAtStep !== null && spec.skill && pausedForManual) {
-      bubble.appendChild(
-        manualPauseControls({
-          onContinue: (note) =>
-            sendChatMessage(`${spec.skill}: from step ${stoppedAtStep + 1}`, {
-              skill: spec.skill,
-              skillInputs: spec.skillInputs || {},
-              skillCleanSig: spec.cleanSig,
-              skillFromStep: stoppedAtStep,
-              skillManual: true,
-              skillManualNote: note,
-              skipPlanMode: true,
-            }),
-        })
-      );
+      bubble.appendChild(pausedControls(spec, stoppedAtStep));
     } else if (!stopped && stoppedAtStep !== null && spec.skill) {
       bubble.appendChild(
         continueRunControls({
@@ -1246,11 +1241,6 @@
   //: flow (CHAT_PLAN B2: "actions in the head"): hung under the bubble or
   //: floated over its corner, a row lay over text (B2's review); a question's
   //: row stays under its bubble.
-  assistantMessageActions.models = [];
-  apiJson("/models/status", { cacheMs: 600, silent: true })
-    .then((s) => Object.assign(assistantMessageActions.models, answeringNames(s), { current: s.chat_model }))
-    .catch(() => {});
-
   //: L165: every version of an answer is kept; the pager (answer-versions.js) shows past one.
   assistantMessageActions.versionsOf = function (bubble) {
     if (bubble?.versions?.length) return bubble.versions;
@@ -1299,7 +1289,7 @@
   //: after a second mark), composed and model answers alike, since the search is shared.
   //: The undo is the corrections' own Delete; the redo marks again.
   async function markAnswerNotRight(bubble, question) {
-    const ids = [...new Set([...bubble.querySelectorAll(".chat-source-card[data-note-id]")].map((card) => Number(card.dataset.noteId)).filter(Number.isInteger))].slice(0, 12);
+    const ids = [...new Set([...bubble.querySelectorAll(".answer-source[data-note-id], .chat-source-card[data-note-id]")].map((card) => Number(card.dataset.noteId)).filter(Number.isInteger))].slice(0, 12);
     if (!ids.length) return;
     const post = () => apiJson("/learned/answer-verdict", { method: "POST", body: JSON.stringify({ question, entry_ids: ids }) });
     try {
@@ -1345,15 +1335,20 @@
   //: Regenerate with (L165): this answer only, on the same model, another, or none.
   function regenerateWithItems(bubble) {
     const run = (oneModel) => () => regenerateFromBubble(bubble, { oneModel });
-    const known = assistantMessageActions.models;
-    const others = known.filter((name) => name !== known.current);
+    //: What the Chat tab is on, its own model or the composer included, read at the press: the choice can move after the row is built.
+    const now = () => featureModelRow("chat");
+    const others = featureModelNames.filter((name) => ![name, name.replace(/:latest$/, "")].includes(now()?.model));
     return {
       label: "ph:cpu",
       title: "Regenerate with…",
       items: [
-        { label: "ph:arrow-clockwise Same model", title: "Answer again with the same model", run: run(known.current || "") },
+        {
+          label: "ph:arrow-clockwise Same model",
+          title: "Answer again with the same model",
+          run: () => run(now()?.override_kind === "composer" ? "composer" : now()?.model || "")(),
+        },
         ...others.map((name) => ({ label: `ph:cpu ${name}`, title: `Answer this once with ${name}`, run: run(name) })),
-        { label: "ph:notebook Without a model", title: "Answer from your notes alone, no model", run: run("composer") },
+        { label: "ph:notebook {name:withoutModel}", title: "Answer from your notes alone, no model", run: run("composer") },
       ],
     };
   }
@@ -1435,7 +1430,7 @@
       String(text || "").trim().split(/\s+/).length < 4 ? null : { label: "ph:tree-structure", title: "Mind map this", onClick: () => chatKeep("map", fullText()) },
       { label: "ph:alarm", title: "Set a reminder from this answer", onClick: () => reminderFromChatAnswer(fullText()) },
       //: **This answer is wrong, on the whole answer** (audit 1028 E59; not worded "Not right", that pair is status.js's): only where it cites a note, and never in a private chat (nothing is learned there).
-      !chatConv?.private && question && bubble.querySelector(".chat-source-card[data-note-id]")
+      !chatConv?.private && question && bubble.querySelector(".answer-source[data-note-id], .chat-source-card[data-note-id]")
         ? { label: "ph:thumbs-down", title: "This answer is wrong", onClick: () => markAnswerNotRight(bubble, question) }
         : null,
       ...(onEdit ? [{ label: "ph:pencil-simple", title: "Edit this answer", onClick: onEdit }] : []),
@@ -1514,14 +1509,20 @@
         const id = chatConv.id;
         result = await apiJson(`/conversations/${id}/turns/${index}`, {
           method: "DELETE",
+          body: JSON.stringify({ question: chatConv.turns[index]?.question }),
         });
-        chatWriteRecord("chatTurnUndo", id, index, result);
+        chatWriteRecord("chatTurnUndo", id, result.turn ?? index, result);
         if (result.conversation_deleted) {
           newChatConversation();
           loadConversationList();
           return restoreFocusTo($("chat-input"));
         }
-      } catch {
+        if (result.turn !== index) return openConversation(id); // another window changed it: what is on screen is behind
+      } catch (error) {
+        if (error.status === 409) {
+          toast(error.message, true);
+          return openConversation(chatConv.id);
+        }
         toast(voiceLine("failed", "delete that message"), true, { action: ["Try again", () => deleteChatTurn(assistantBubble)] });
         return;
       }
@@ -1645,8 +1646,8 @@
   function manualPauseControls({ onContinue }) {
     const row = document.createElement("div");
     row.className = "run-continue run-continue-manual";
-    const note = document.createElement("input");
-    note.type = "text";
+    const note = Object.assign(document.createElement("textarea"), { rows: 1, className: "sentence" });
+    note.dataset.lines = "";
     note.placeholder = "Add anything before the next step (optional)";
     note.maxLength = 500;
     const button = document.createElement("button");
@@ -1666,6 +1667,52 @@
     why.textContent = "Paused: step by step mode.";
     row.append(why, note, button);
     return row;
+  }
+
+  //: A paused run: waiting on a question, or stopped between steps in step by step mode.
+  function pausedControls(spec, step) {
+    if (spec.waiting) return skillWaitControls(spec, step);
+    return manualPauseControls({
+      onContinue: (note) =>
+        sendChatMessage(`${spec.skill}: from step ${step + 1}`, {
+          skill: spec.skill,
+          skillInputs: spec.skillInputs || {},
+          skillCleanSig: spec.cleanSig,
+          skillFromStep: step,
+          skillManual: true,
+          skillManualNote: note,
+          skipPlanMode: true,
+        }),
+    });
+  }
+
+  //: A run that asked something (L-chat-10100): the next message answers it, by
+  //: the composer or the question card, and the button carries on without one.
+  function skillWaitControls(spec, step) {
+    const row = document.createElement("div");
+    row.className = "run-continue run-continue-waiting";
+    row.skillWait = { skill: spec.skill, skillInputs: spec.skillInputs || {}, skillCleanSig: spec.cleanSig, skillFromStep: step };
+    const why = document.createElement("span");
+    why.className = "muted";
+    why.textContent = "Waiting for your answer. Reply below.";
+    const skip = document.createElement("button");
+    skip.type = "button";
+    skip.className = "small ghost";
+    setLabel(skip, "ph:skip-forward Carry on without answering");
+    skip.addEventListener("click", () => {
+      skip.disabled = true;
+      sendChatMessage(`${spec.skill}: from step ${step + 1}`, { ...row.skillWait, skipPlanMode: true });
+    });
+    row.append(why, skip);
+    return row;
+  }
+
+  //: Only the newest answer can be waiting: a question somebody has talked past is over.
+  function withSkillAnswer(opts, typed) {
+    if (opts.skill || typed.startsWith("/")) return opts;
+    const bubbles = document.querySelectorAll("#chat-messages .msg.assistant");
+    const wait = bubbles[bubbles.length - 1]?.querySelector(".run-continue-waiting")?.skillWait;
+    return wait ? { ...opts, ...wait, skillManualNote: typed, skipPlanMode: true } : opts;
   }
 
   function markFollowup(userBubble, ref) {

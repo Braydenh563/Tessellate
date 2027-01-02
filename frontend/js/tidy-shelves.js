@@ -1,6 +1,6 @@
 // tidy-shelves.js: "Sort into categories", the unfiled pile proposed as groups.
 //
-// Lazy, in the tidy bundle (app.js `LAZY_MODULES.tidy`), entered through
+// Lazy, in the tidy bundle (lazy-entries.js `LAZY_MODULES.tidy`), entered through
 // `openTidySheet("shelves")`. With no model and no categories yet, nothing can file a
 // note, so a new notebook stayed wholly Uncategorised. The server groups the
 // pile by rule (`entry/shelves.py`, `/tidy/shelves`); this file shows the
@@ -108,12 +108,11 @@
       name.type = "text";
       name.className = "shelf-name";
       name.value = group.name;
-      name.maxLength = 80;
       name.autocomplete = "off";
       name.setAttribute("aria-label", `Name for the ${group.name} category`);
       name.addEventListener("input", () => {
         group.name = name.value;
-        name.setAttribute("aria-invalid", String(name.value.trim().toLowerCase() === "uncategorised"));
+        name.setAttribute("aria-invalid", String(name.value.trim().toLowerCase() === "uncategorised" || !!categoryNameProblem(name.value)));
         shelvesFoot(state);
       });
     }
@@ -221,12 +220,14 @@
     const stay = document.createElement("span");
     stay.className = "muted tidy-count";
     stay.setAttribute("role", "status");
-    stay.textContent = state.unfiled > filing ? `${notesWord(state.unfiled - filing)} ${state.unfiled - filing === 1 ? "stays" : "stay"} unfiled` : "";
+    //: A name over the cap is said here, not cut by the server.
+    const long = chosen.filter((g) => !g.existing).map((g) => categoryNameProblem(g.name)).find(Boolean);
+    stay.textContent = long || (state.unfiled > filing ? `${notesWord(state.unfiled - filing)} ${state.unfiled - filing === 1 ? "stays" : "stay"} unfiled` : "");
     const end = document.createElement("span");
     end.className = "tidy-foot-end";
     const apply = smallButton(`ph:check ${applyWords(chosen)}`, "Make the categories and file the ticked notes", () => shelvesApply(state, apply), false);
     apply.id = "shelves-apply";
-    apply.disabled = !filing;
+    apply.disabled = !filing || !!long;
     end.appendChild(apply);
     state.foot.replaceChildren(stay, end);
     state.foot.hidden = false;
@@ -280,15 +281,34 @@
     }
   }
 
+  //: The offer is a row above the list, so it comes and goes only while the list is off screen (L-general-6362: a late
+  //: `/tidy` answer pushed every row down under the pointer). True when it now waits for that.
+  function waitsForList(list) {
+    //: The class first: on another page, reading `offsetParent` laid that page out as it opened (160 ms in a 500 topic map).
+    if (list.closest(".hidden") || !list.offsetParent || !list.querySelector(":scope > li[data-id]")) return false;
+    waitsForList.watch ||= new IntersectionObserver(([seen]) => {
+      if (seen.isIntersecting) return;
+      waitsForList.watch.disconnect();
+      waitsForList.watch = null;
+      shelvesOffer(openTidySheet.unfiled || 0);
+    });
+    waitsForList.watch.observe(list);
+    return true;
+  }
+
   //: The Notes tab's offer, from the count `tidyBadge` already reads: shown
   //: while enough notes have no category, closed for the session by its cross.
   function shelvesOffer(unfiled) {
+    openTidySheet.unfiled = unfiled;
     const list = document.getElementById("entry-list");
     let notice = document.getElementById("shelves-offer");
     if (!list || unfiled < OFFER_AT || dismissed()) {
-      notice?.remove();
+      //: None left at all is the person's own filing: it goes at once, rather than saying "0 notes".
+      if (notice && !(unfiled && !dismissed() && waitsForList(list))) notice.remove();
+      else if (notice) notice.querySelector(":scope > span").textContent = `${notesWord(unfiled)} have no category.`;
       return;
     }
+    if (!notice && waitsForList(list)) return;
     if (!notice) {
       notice = document.createElement("div");
       notice.id = "shelves-offer";

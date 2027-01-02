@@ -21,7 +21,7 @@ def tighten(text: str) -> str:
 
 
 #: The pass ran and the text came back as it was: never the pass's own line, which says it did something.
-NOTHING_TO_CHANGE = "Atlas found nothing to change for that, with no model."
+NOTHING_TO_CHANGE = "Without a model, Atlas found nothing to change."
 
 
 def improved_by_rule(text: str, asked: str = "") -> dict | None:

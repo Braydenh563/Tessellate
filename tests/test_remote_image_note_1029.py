@@ -78,11 +78,12 @@ def test_no_other_thumbnail_asks_the_web_either() -> None:
 
 
 def test_the_picker_preview_and_the_board_card_skip_a_remote_picture_too() -> None:
-    """Review of the round: `notePickThumb` (the picker's pane) took any https
+    """Review of the round: the picker's picture (the picker's pane) took any https
     address, and a board's note card took the Library's `thumb_url`, which the
     route returns as written. Both ask the web, and the page refuses, so each
     logged a CSP error; both now fall through (an attachment, or no picture)."""
-    pick = _decl("note-pick-preview.js", "notePickThumb")
-    assert "isRenderableUrl(inline[1]) && !isRemoteImage(inline[1])" in pick
+    #: The picker draws `noteThumb`, which picks through `noteRowImage` (the test above).
+    pick = _decl("dashboard-cards.js", "noteThumb")
+    assert "noteRowImage(entry)" in pick
     board = frontend_text("whiteboard.js")
     assert "entry.thumb_url && !isRemoteImage(entry.thumb_url)" in board

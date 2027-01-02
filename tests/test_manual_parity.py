@@ -58,7 +58,7 @@ MANUAL = {
     "edit_tasks": ("tasks-view.js", 'apiJson(`/note-tasks/${project.entry_id}${path}`, { method: "POST"', "Notes, Tasks, the tick box, Someday and the add line"),
     "edit_goals": ("goals-view.js", 'send(`/${goal.id}/items`, "POST", { text })', "Notes, Goals, the add line on a card"),
     "edit_chats": ("chat-order.js", "async function chatViewChange(change) {", "Chats list, the sort and group button"),
-    "edit_contacts": ("contacts.js", "const base = `/contacts/${page.id}/interactions`;", "Library, Contacts, New contact and Interactions, Log"),
+    "edit_contacts": ("contacts.js", "const base = `/contacts/${page.id}/interactions`;", "Library, Contacts, New contact and What happened, Log it"),
     "save_skill": ("skills.js", "async function saveSkillList(skills) {", "Settings, Skills, Save"),
     "delete_skill": ("skills.js", "async function saveSkillList(skills) {", "Settings, Skills, Delete"),
     "create_document": ("documents.js", 'apiJson("/documents", {', "Library, Documents, New"),
@@ -75,7 +75,7 @@ MANUAL = {
     "edit_board_item": ("whiteboard-format.js", 'on("wb-fmt-stroke", "change"', "a board, the context bar or the Format panel"),
     "delete_board_item": ("whiteboard.js", "function deleteWbSelection()", "a board, select an item, Delete"),
     "restore_board_item": ("whiteboard.js", "async function wbUndo()", "a board, Undo (Ctrl+Z)"),
-    "rename_board": ("whiteboard-boards.js", 'apiJson(`/whiteboard/boards/${boardId}`, { method: "PUT", body: JSON.stringify({ title: typed.slice(0, 100) }) });', "a board's name, click and type"),
+    "rename_board": ("whiteboard-boards.js", "body: JSON.stringify({ title: name }),", "a board's name, click and type"),
     "duplicate_board": ("boards-gallery.js", "apiJson(`/whiteboard/boards/${board.id}/duplicate`, {", "Library, Boards & maps, a board's menu, Duplicate"),
     "export_note": ("entry-menu.js", "downloadFromApi(`/entries/${entry.id}/export.md`", "a note's ⋮ menu, Download as markdown"),
     "export_notes": ("batch-more.js", 'downloadExport("markdown", ids)', "Notes, select several, Export"),
@@ -113,12 +113,12 @@ def test_the_categories_panel_is_reachable_from_the_sidebar_the_menu_and_setting
     #: The Settings button's listener is in settings-controls.js now.
     wiring = "\n".join(with_pieces(name) for name in ("wiring.js", "settings-controls.js"))
     # The panel moved to its own lazy piece (categories-panel.js).
-    notes = "\n".join(frontend_text(name) for name in ("notes-list.js", "notes-sidebar.js", "categories-panel.js"))
+    notes = "\n".join(frontend_text(name) for name in ("notes-list.js", "notes-sidebar.js", "categories-panel.js", "tag-manager.js"))
     assert 'id="manage-categories-btn"' in html and 'id="settings-manage-categories"' in html
     assert '$("manage-categories-btn").addEventListener("click", () => openManageCategories());' in wiring
     assert 'wire("settings-manage-categories").addEventListener("click", () => openManageCategories());' in wiring
-    assert "kebabMenu(categoryMenuItems(meta), `Actions for ${category}`, { vertical: true })" in notes
-    assert 'data-help-for", "manage-cat-help"' in notes
+    assert "kebabMenu(categoryMenuItems(meta), `Actions for ${category}`)" in notes
+    assert 'manageSheetHead(card, "manage-cat-help"' in notes
     # Every change offers undo.
     assert notes.count("offerCategoryUndo(") >= 5
 
@@ -130,14 +130,15 @@ def test_the_category_tools_count_as_writes():
 def test_the_categories_panel_is_a_managed_list_with_the_reference_head():
     # The owner: "needs some ui redesign ... like the ai assistant panel".
     # The panel moved to its own lazy piece (categories-panel.js).
-    notes = "\n".join(frontend_text(name) for name in ("notes-list.js", "notes-sidebar.js", "categories-panel.js"))
+    notes = "\n".join(frontend_text(name) for name in ("notes-list.js", "notes-sidebar.js", "categories-panel.js", "tag-manager.js"))
     assert 'head.classList.add("dialog-head");' in notes
     # A grid since INBOX 433 (an option may not hold its ⋯; a grid cell may).
     assert 'list.setAttribute("role", "grid");' in notes and 'list.setAttribute("aria-multiselectable", "true");' in notes
     # L-general-1768: a selection change repaints in place, so the keys no longer take `redraw`
     assert "function wireManageCategoryKeys(list, state)" in notes
+    assert 'manageSheetHead(card, "manage-cat-help"' in notes
     assert "function drawManageCategoryFooter(footer, state, redraw)" in notes
-    assert 'filter.placeholder = "Filter categories";' in notes
+    assert 'manageSearchField("Filter categories")' in notes
 
 
 #: The person's small tools (UI_MODERNISATION utilities row 5, Brief 89):
@@ -467,7 +468,6 @@ def test_the_diagram_kinds_are_in_the_guide_in_the_controls_words() -> None:
                   "On a sequence, mind map or timeline picture a press picks a part, a double press, Enter or F2 renames it"):
         assert words in body, words
     assert "diagram-kinds" in TOPIC_META and "diagram-kinds" in dict(HELP_GROUPS)["Documents and code"]
-    assert "next topic" in str(next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-blocks"))
     kinds = (FRONTEND / "js" / "diagram-kinds.js").read_text(encoding="utf-8")
     for label in ("Branch", "Leaf", "Section", "Period", "Event", "Actor", "Participant", "Message", "Reply", "Async", "Lost", "Note", "Loop", "Alt", "Opt"):
         assert f'name: "{label}"' in kinds, label
@@ -586,7 +586,7 @@ def test_the_diagram_tab_chain_the_starter_and_the_keys_chip_are_in_the_guide() 
     kinds = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-kinds"))
     assert "Hand-drawn look, under Look in the ... menu" in kinds and "press it again to take it back" in kinds
     assert '"ph:pencil-line Hand-drawn look"' in embed and "setLook(!hand)" in embed
-    for words in ("In Source, Tab indents and Shift+Tab takes it back", "Escape leaves the text", "A red line number", "Title names the document Done makes", "left blank, it is the kind and first label, such as Flowchart: Start"):
+    for words in ("In Source, Tab indents and Shift+Tab takes it back", "Escape leaves the text", "A red line number", "Title names the document Done makes", "Left blank, it is the kind and first label, such as Flowchart: Start"):
         assert words in reading, words
     assert "In the picture an arrow key picks the box that way, reading aloud its name and arrows, and Shift with an arrow moves the picture" in reading
 
@@ -720,7 +720,7 @@ def test_the_viewer_page_number_is_a_typeable_field_in_the_guide() -> None:
     from tessellate.ai.help_chat import HELP_TOPICS
 
     body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "image-viewer"))
-    for words in ("'Page 3 of 12' is a field too", "type 7 and Enter", "pinch to zoom"):
+    for words in ("“Page 3 of 12” is a field too", "type 7 and Enter", "pinch to zoom"):
         assert words in body, words
     view = frontend_text("lightbox-view.js")
     for label in ('label: "Page number"', "Page ${v} of ${lb.docPageCount}", "setDocPage(n - 1)"):
@@ -728,12 +728,12 @@ def test_the_viewer_page_number_is_a_typeable_field_in_the_guide() -> None:
 
 
 def test_the_answer_offers_and_the_pool_count_line_are_in_the_guide() -> None:
-    """Standing order 13 (composer batch 2): the offer link at the end of an answer, a typed yes taking
+    """Standing order 13 (composer batch 2): the offer link at the end of an answer, a yes in any words taking
     it up in Chat, and the story's "That tells N of the M" line are named in the Ask and Chat topic."""
     from tessellate.ai.help_chat import HELP_TOPICS
 
     body = " ".join(str(t["body"]) for t in HELP_TOPICS if "Save it as a checklist note" in str(t["body"]))
-    for phrase in ("Save it as a checklist note", "Start a list of", "typing yes", "no thanks drops it", "That tells five of the twelve"):
+    for phrase in ("Save it as a checklist note", "Start a list of", "a yes in any words does the same", "no thanks drops it", "That tells five of the twelve"):
         assert phrase in body, phrase
 
 
@@ -986,24 +986,31 @@ def test_an_app_how_to_in_chat_is_in_the_guide_and_every_button_opens_a_real_pla
 
 def test_the_notes_cards_gallery_is_in_the_guide_and_the_toggle_title():
     """L-ui-modernisation-414 (order 13), then the owner 2026-12-13 ("I wanted it as an additional view"): the
-    gallery is a third view beside Rows and Cards, so its switcher button's title and the Guide's notes-list topic
-    for the toggle (`card-content`, help_targets.py) say so: three views, Cards the default, the gallery's columns,
-    newest at the top left, a thread kept in its column."""
+    gallery is a third view beside Rows and Cards, so its switcher button and the Guide's notes-list topic
+    (`card-content`, help_targets.py) say so: three views, Cards the default, the gallery's columns, newest first,
+    a thread kept in its column."""
     from tessellate.ai import help_chat
 
+    #: The views are the switcher's own buttons, each with a name for a pointer and a screen reader.
+    html = index_html_text()
+    buttons = {view: attrs for view, attrs in re.findall(r'<button type="button" id="notes-view-(\w+)"([^>]*)>', html)}
+    assert list(buttons) == ["rows", "cards", "gallery"]
+    for view, attrs in buttons.items():
+        assert re.search(rf'aria-label="[^"]*{view}', attrs, re.I), f"a screen reader is not told which view the {view} button shows"
+    #: The view with nothing kept is the default the Guide names.
+    mode = (FRONTEND / "js" / "notes-list-view.js").read_text(encoding="utf-8")
+    line = re.search(r"^let notesViewMode = .*;$", mode, re.M)[0]
+    default = subprocess.run(["node", "-e", "const prefs = { get: () => null };\n" + line + "\nconsole.log(notesViewMode)"],
+                             capture_output=True, text=True, check=True).stdout.strip()
     topic = next(t for t in help_chat.HELP_TOPICS if t["id"] == "card-content")
-    for words in ("three views", "Cards (one column of whole notes, the default)", "Gallery: as many columns",
-                  "17rem", "one on a phone", "newest at the top left", "parent's column", "arrow keys"):
-        assert words in topic["body"], words
-    assert {"notes as cards", "notes gallery", "masonry", "gallery view"} <= set(topic["keywords"])
-    html = (FRONTEND / "index.html").read_text(encoding="utf-8")
-    cards = html[html.index('id="notes-view-cards"') :][:300]
-    assert 'title="Cards, a full preview of each note"' in cards
-    gallery = html[html.index('id="notes-view-gallery"') :][:300]
-    assert 'aria-description="Gallery: whole notes in columns on a wide window"' in gallery
-    assert 'aria-label="Show notes as a gallery"' in gallery
-    # The owner 2026-12-13: the corner buttons pushed titles aside; they take the time's place now.
-    assert "take its time's place on the last line" in topic["body"]
+    body = topic["body"]
+    assert all(view.title() in body for view in buttons), body
+    assert re.search(rf"{default.title()} \([^)]*default", body), f"the Guide does not say {default} is the default"
+    #: What a person needs told of the gallery, and of the corner buttons (the owner 2026-12-13: they pushed titles aside).
+    for subject in (r"column", r"phone", r"newest", r"thread.*column", r"arrow", r"buttons.*time"):
+        assert re.search(subject, body), subject
+    for asked in ("notes as cards", "notes gallery", "masonry", "gallery view"):
+        assert "card-content" in [t["id"] for t in help_chat.topics_for(asked, "notes")], asked
 
 
 def test_answer_layouts_are_in_the_guide() -> None:

@@ -44,7 +44,7 @@ function wireSidebarRowKeys(li) {
 
 function categoryMenuItems(meta, { inPanel = false } = {}) {
   const inIt = (e) => noteListed(e) && (e.category === meta.name || (e.also_in || []).includes(meta.name));
-  const out = (how) => ensureModule("skills").then(() => downloadBlob.rows(how, allEntries.filter(inIt)));
+  const out = (how) => ensureModule("skills").then(() => downloadBlob.rows(how, allEntries.filter(inIt), meta.name));
   const items = [
     { label: "ph:pencil-simple Rename…", title: `Rename ${meta.name}`, run: () => renameCategory(meta, meta.name) },
     { label: "ph:palette Colour and icon…", title: `Choose how ${meta.name} looks`, run: () => openCategoryLook([meta]) },
@@ -52,6 +52,7 @@ function categoryMenuItems(meta, { inPanel = false } = {}) {
     { label: "ph:arrows-split Split…", title: `Split ${meta.name} in two`, run: () => splitCategoryFromPanel(meta) },
     { label: "ph:download-simple Download .md", title: "Save its notes as markdown files", group: "out", run: () => out("md") },
     { label: "ph:printer Print or save as PDF", title: "Print its notes, or save a PDF", group: "out", run: () => out("print") },
+    { label: "ph:globe Save as a web page", title: "One page that opens in any browser", group: "out", run: () => out("web") },
     { label: "ph:trash Delete…", title: `Delete ${meta.name}; its notes are kept`, danger: true, group: "danger", run: () => deleteCategoryFromPanel(meta) },
     { label: "ph:sliders-horizontal Manage categories", title: "Open the panel with every category", group: "all", run: () => openManageCategories(meta.name) },
   ];
@@ -83,11 +84,63 @@ function wireCategoryDropTarget(li, category) {
 
 //: A property's value as a filter (the owner, 2026-10-10: "is it possible to
 //: add and customise the metadata a little more??"): `prop:key=value`, the
-//: value quoted when it has a space (query.py's `_TOKEN`), a [[note]] by name.
+//: key and the value quoted when they have a space (query.py's `_TOKEN`), a [[note]] by name.
 function propQuery(key, value) {
   const v = wikiLinks.name(value).replace(/"/g, "");
-  return `prop:${key}=${/[\s=<>!]/.test(v) ? `"${v}"` : v}`;
+  return `prop:${/\s/.test(key) ? `"${key}"` : key}=${/[\s=<>!]/.test(v) ? `"${v}"` : v}`;
 }
+
+//: **A list comes back as the rows that were on screen** (L-general-553): hidden with every row the window had built, 15
+//: where 8 fit and 40 once it had been scrolled, its next arrival styled and laid out all of them before it could be shown.
+//: The rows off screen keep their place and height and skip their contents (`contain-intrinsic-height`,
+//: 01-forms-settings.css), and are let back two a frame once the list is seen. `grid` is a list no window keeps (the Library's
+//: cards, `renderLibrary`): it says here itself that it was hidden or came back.
+//: **Under the Settings window** they skip too, from the first press on a setting until it closes (`rest`, `back`;
+//: L-general-8555): a new text size styled and laid out a page of cards nobody could see.
+windowRows.lead = (info, stays, root, grid = null) => {
+  const under = () => document.body.classList.contains("settings-open");
+  const shown = () => (grid || root).checkVisibility();
+  const rows = new Set(); //: `grid`'s
+  const waiting = new Set();
+  const away = new WeakSet(); //: the rows last seen off screen; one not reported yet is shown
+  const show = (li) => (waiting.delete(li), li.style.removeProperty("content-visibility"));
+  const eye = new IntersectionObserver((seen) => {
+    if (!shown()) return grid && hide(rows);
+    if (grid) wake();
+    for (const { target, isIntersecting } of seen) {
+      away[isIntersecting ? "delete" : "add"](target);
+      if (isIntersecting) show(target);
+      if (!target.isConnected) eye.unobserve(target);
+    }
+  }, { root, rootMargin: "120px 0px" });
+  let built = rows; //: what `rest` hides: the window's own set, or `grid`'s
+  function see(live) {
+    if (!grid) built = live;
+    for (const li of live) eye.observe(li), grid && rows.add(li);
+  }
+  function hide(live) {
+    for (const li of live) {
+      if (!away.has(li) || li.tabIndex === 0 || stays(li)) continue;
+      li.style.contentVisibility = "hidden";
+      waiting.add(li);
+    }
+  }
+  let framed = false;
+  function wake() {
+    if (under()) return;
+    for (const li of [...waiting].slice(0, 2)) show(li);
+    if (framed || !waiting.size) return;
+    framed = true;
+    afterFrames(() => ((framed = false), shown() && wake()), 1);
+  }
+  const lead = { see, hide, show, wake, stop: () => (windowRows.lead.all.delete(lead), eye.disconnect()) };
+  lead.rest = () => shown() && hide(built);
+  windowRows.lead.all.add(lead);
+  return lead;
+};
+windowRows.lead.all = new Set();
+windowRows.lead.rest = () => document.body.classList.contains("settings-open") && windowRows.lead.all.forEach((lead) => lead.rest());
+windowRows.lead.back = () => windowRows.lead.all.forEach((lead) => lead.wake());
 
 //: **Cards is a gallery** (L-ui-modernisation-414, the owner 2026-12-12: "like the library view or smth ... a
 //: more gallery view instead of stacked vertically"). Where the list holds two `CARD_MIN_REM` cards it becomes a
@@ -138,7 +191,7 @@ Object.assign(noteWindow.masonry, (() => {
   //: The least card width (`CARD_MIN_REM`) in px, and the gap between cards (`--space-3`, the card's own margin in
   //: one column).
   function tokens(list) {
-    const min = CARD_MIN_REM * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
+    const min = CARD_MIN_REM * prefs.rootPx();
     if (!list.style.columnGap) list.style.columnGap = "var(--space-3)";
     return { min, gap: Math.round(parseFloat(getComputedStyle(list).columnGap) || 8) };
   }

@@ -3,7 +3,7 @@
 // note to a document"). Moved out of capture-ask.js on 2026-10-05 (the
 // boot-script gzip budget, ratchet in tests/test_static_compression.py): each
 // draws only after a person picks that action from a note's menu. Loaded on
-// first use by `LAZY_MODULES.attachTo` (app.js), whose stand-ins for
+// first use by `LAZY_MODULES.attachTo` (lazy-entries.js), whose stand-ins for
 // `renderAttachToBoard` and `renderAttachToDocument` fetch this file and then
 // call the real one. Their one caller (`renderInlineAction`, entry-card.js)
 // reads neither's result: both are `async` and fill the `wrap` element it
@@ -14,6 +14,47 @@
   // The picker's value for "one that doesn't exist yet". A string, so it can
   // never collide with a document id.
   const NEW_DOCUMENT = "new";
+
+  //: The Attach press: the note as a card on the board the list shows.
+  async function putNoteOnBoard(entry, picker) {
+    const id = Number(picker.value);
+    const title = picker.selectedOptions[0]?.dataset.title || "that board";
+    try {
+      const open = () => openWhiteboardBoard(id);
+      const opens = { go: { open: "board", id } };
+      //: One card a note a board: a second POST moves the first to the corner, and its Undo
+      //: deleted a card that was there before. So it is said, and nothing is written.
+      const { nodes } = await apiJson(`/whiteboard/?board_id=${id}`);
+      if (nodes.some((node) => node.entry_id === entry.id)) {
+        inlineAction = null;
+        renderEntries();
+        toastAction(`Already on \u201c${title}\u201d.`, "Open it", open, opens);
+        return;
+      }
+      const card = { entry_id: entry.id, board_id: id, x: 80, y: 80, z: 1 };
+      const made = await apiJson("/whiteboard/nodes", {
+        method: "POST",
+        //: Placed rather than dropped at the origin: every board already
+        //: has something at 0,0 sooner or later, and a card that lands
+        //: exactly under another one reads as "nothing happened". This is
+        //: the same offset the board's own "add a card" starts from, and
+        //: the card is draggable the moment it is there.
+        body: JSON.stringify(card),
+      });
+      //: Awaited: until the undo bundle is in, this name is a stand-in that answers with a promise.
+      const step = await pushMadeUndo(`Put a note on “${title}”`, ["/whiteboard/nodes", "POST", card], made, (node) => `/whiteboard/nodes/${node.id}`, () => refreshEntries([entry.id]));
+      inlineAction = null;
+      await refreshEntries([entry.id]);
+      //: Beside "Open it": the step's own Undo, taken off the stack when pressed, as `offerUndo` does.
+      const undo = async () => {
+        settleUndoFromToast(step);
+        await step.undo().catch((error) => toast(error.message, true));
+      };
+      toastAction(`Put on \u201c${title}\u201d.`, "Open it", open, { ...opens, also: { label: "Undo", run: undo } });
+    } catch (error) {
+      toast(error.message, true);
+    }
+  }
 
   //: **Put this note on a whiteboard or a mind map** (INBOX 246). The note goes
   //: on the board as a card: a `WhiteboardNode` row written from the note's
@@ -75,30 +116,7 @@
       smallButton(
         "Attach",
         "Put this note on the chosen board",
-        async () => {
-          const id = Number(picker.value);
-          const title = picker.selectedOptions[0]?.dataset.title || "that board";
-          try {
-            const card = { entry_id: entry.id, board_id: id, x: 80, y: 80, z: 1 };
-            const made = await apiJson("/whiteboard/nodes", {
-              method: "POST",
-              //: Placed rather than dropped at the origin: every board already
-              //: has something at 0,0 sooner or later, and a card that lands
-              //: exactly under another one reads as "nothing happened". This is
-              //: the same offset the board's own "add a card" starts from, and
-              //: the card is draggable the moment it is there.
-              body: JSON.stringify(card),
-            });
-            pushMadeUndo(`Put a note on “${title}”`, ["/whiteboard/nodes", "POST", card], made, (node) => `/whiteboard/nodes/${node.id}`, () => refreshEntries([entry.id]));
-            inlineAction = null;
-            await refreshEntries([entry.id]);
-            toastAction(`Put on \u201c${title}\u201d.`, "Open it", () => {
-              openWhiteboardBoard(id);
-            }, { go: { open: "board", id } });
-          } catch (error) {
-            toast(error.message, true);
-          }
-        },
+        () => putNoteOnBoard(entry, picker),
         false
       )
     );
@@ -166,7 +184,7 @@
           let id = picker.value;
           let title = picker.selectedOptions[0]?.textContent || "that document";
           if (id === NEW_DOCUMENT) {
-            const made = await createDocumentNamed(entry.is_private ? "" : entry.content.trim().slice(0, 60), entry.id);
+            const made = await createDocumentNamed(entry.is_private ? "" : noteNamePlain(entry.content, 60), entry.id);
             if (!made) return;
             id = String(made.id);
             title = made.title;

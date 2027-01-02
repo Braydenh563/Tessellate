@@ -195,6 +195,7 @@ function settleCaptureStatus(status, from = filedByText({ filing_state: "pending
   if (text.nodeValue !== from) return false;
   if (line.dataset.entryId && line.dataset.entryId !== String(status.id)) return false;
   text.nodeValue = filingOutcomeText(status);
+  queueMicrotask(() => saveEntry.seen(line)); // once the line has its buttons
   //: A pick the app is not sure of (`manager.needs_check`) keeps its "Go to it" and
   //: gets the same one-tap alternatives; a pick nothing could make is
   //: replaced by "Choose category".
@@ -280,7 +281,7 @@ function filedByText(saved) {
   }
   switch (saved.filed_by) {
     case "semantic-match":
-      return `Filed under “${saved.category}”: matched by meaning, no AI call needed`;
+      return `Filed under “${saved.category}”: matched by meaning, without a model`;
     case "llm":
       //: **"Atlas, running qwen2.5:7b"**, the form the owner's own decision
       //: names (INBOX 225): the librarian's name is what the app calls
@@ -306,7 +307,7 @@ async function heldOffline(error, body, contentBox, titleBox, sent) {
   if (!(error instanceof TypeError)) return false;
   const status = $("save-status");
   if (!(await noteOutboxAdd(body, { images: captureStagedImages, files: captureStagedFiles }))) {
-    status.textContent = "The server is not answering. Your note is kept here; save again when it is back.";
+    status.textContent = "Tessellate is not answering. Your note is kept here. Save again when it is back.";
     status.classList.add("error");
     return true;
   }
@@ -339,6 +340,18 @@ function nextCapture(sent, contentBox, titleBox) {
   if (!left.title && !left.tags) focusCaptureBox();
 }
 
+//: What a note takes with it when it is saved: its pictures, uploaded, and the reminders its own chips made.
+async function captureCarries(payload, content) {
+  payload.content = rewriteStagedUrls(content, await commitCaptureImages(content));
+  payload.reminder_ids = (await window.noteRings?.ids()) || [];
+}
+
+//: **A line under Save that nobody sees confirms nothing** (a tester, 390px: it was at y 848 of 844). Brought on
+//: screen whenever it says something; not while the next note is being typed, unless it is an error.
+saveEntry.seen = (line) => {
+  if (!line.textContent || (!line.classList.contains("error") && $("entry-content")?.value)) return;
+  line.scrollIntoView({ block: "nearest" });
+};
 async function saveEntry() {
   const contentBox = $("entry-content");
   const titleBox = $("entry-title");
@@ -356,9 +369,10 @@ async function saveEntry() {
     //: an empty box left an error sitting under the composer for the rest of
     //: the session, long after it had stopped being true.
     captureNeedsWords();
-    return;
+    return saveEntry.seen(status);
   }
-  if (captureNeedsWords.overLimit(content)) return;
+  if (captureNeedsWords.overLimit(content)) return lazyScript("/js/note-over-limit.js").then(
+    async (ok) => ok && (await captureNeedsWords.offerDocument(content, status), saveEntry.seen(status)));
   //: One save at a time, Save and Save as draft together (L-ui-modernisation-436):
   //: a double-click reached the POST twice because the button was only disabled after awaits.
   if (saveEntry.busy) return;
@@ -386,7 +400,10 @@ async function saveEntry() {
 
   const guessed = [...$("capture-defaults").children].filter((c) => c.offsetParent).map((c) => c.value);
 
-  const payload = { content, tags, category, guessed, document_ids: [...captureDocuments], defer_filing: deferFiling, inline_tags: true, ...(view.pinned && { pinned: true }), ...createNoteSafely.lock?.ask() };
+  //: Named from the first send: a resend of a lost answer is then the same note, not a second (L-world-class-960).
+  const payload = { content, tags, client_key: `n${Math.random()}`,
+    category, guessed, document_ids: [...captureDocuments], defer_filing: deferFiling,
+    inline_tags: true, ...(view.pinned && { pinned: true }), ...createNoteSafely.lock?.ask() };
   button.disabled = true;
   status.classList.remove("error");
   //: Saving settles at once, so it stays words; the model's wait has the ring.
@@ -396,7 +413,7 @@ async function saveEntry() {
     setLabel(
       status,
       modelStatus && !modelStatus.embedding_ready
-        ? "ph:spin Filing… (the search AI is still warming up, this first one can take longer)"
+        ? "ph:spin Filing… (search by meaning is still starting, so this first one can take longer)"
         : "ph:spin Filing… (Atlas is reading and categorising your note)",
     );
   }
@@ -408,8 +425,7 @@ async function saveEntry() {
     //: A failure throws out of here and the save stops with the reason, a note
     //: saved with a dead `staged:` url in it would be a broken picture forever,
     //: and dropping the picture silently would be worse.
-    const stagedUrls = await commitCaptureImages(content);
-    payload.content = rewriteStagedUrls(content, stagedUrls);
+    await captureCarries(payload, content);
     const saved = await apiJson("/entries", { method: "POST", body: JSON.stringify(payload) });
     status.textContent = filedByText(saved);
     //: Which note this line is about: three notes saved in a row each poll
@@ -462,6 +478,7 @@ async function saveEntry() {
   } finally {
     button.disabled = false;
     saveEntry.busy = false;
+    saveEntry.seen(status);
   }
 }
 
@@ -489,22 +506,23 @@ async function saveEntryAsDraft() {
     //: an empty box left an error sitting under the composer for the rest of
     //: the session, long after it had stopped being true.
     captureNeedsWords();
-    return;
+    return saveEntry.seen(status);
   }
-  if (captureNeedsWords.overLimit(content)) return;
+  if (captureNeedsWords.overLimit(content)) return lazyScript("/js/note-over-limit.js").then(
+    async (ok) => ok && (await captureNeedsWords.offerDocument(content, status), saveEntry.seen(status)));
   const tags = $("entry-tags").value.split(",").map((t) => t.trim()).filter(Boolean);
 
   if (saveEntry.busy) return;
   saveEntry.busy = true;
-  const payload = { content, tags, document_ids: [...captureDocuments], is_draft: true, inline_tags: true, defer_filing: true, ...createNoteSafely.lock?.ask() };
+  const payload = { content, tags, client_key: `n${Math.random()}`,
+    document_ids: [...captureDocuments], is_draft: true, inline_tags: true, defer_filing: true, ...createNoteSafely.lock?.ask() };
   button.disabled = true;
   status.classList.remove("error");
   status.textContent = "Saving as draft…";
   try {
     //: Same commit-then-write order as a full save, a draft is a note with
     //: an id, so its pictures are real from the same moment.
-    const stagedUrls = await commitCaptureImages(content);
-    payload.content = rewriteStagedUrls(content, stagedUrls);
+    await captureCarries(payload, content);
     const saved = await apiJson("/entries", { method: "POST", body: JSON.stringify(payload) });
     status.textContent = "Saved as a draft, find it later under Drafts in the sidebar.";
     nextCapture(sent, contentBox, titleBox);
@@ -522,5 +540,6 @@ async function saveEntryAsDraft() {
   } finally {
     button.disabled = false;
     saveEntry.busy = false;
+    saveEntry.seen(status);
   }
 }

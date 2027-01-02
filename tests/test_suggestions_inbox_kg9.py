@@ -12,12 +12,13 @@ from __future__ import annotations
 
 import random
 import sqlite3
-import time
 from pathlib import Path
 
 from tessellate.ai import learning
 from tessellate.ai.inbox import EntityFacts, LinkFacts, merge_candidates, type_candidates
 from tessellate.core import deps
+from tests.test_category_colour import _alembic_head
+from tests._clock import least_cpu
 
 
 def _ents(*rows):
@@ -67,13 +68,11 @@ def _reference_seconds() -> float:
     short names), so the budget can be read in this machine's units."""
     from difflib import SequenceMatcher
 
-    times = []
-    for _ in range(3):
-        started = time.thread_time()
+    def names():
         for i in range(4000):
             SequenceMatcher(None, f"kalomira suteva {i}", f"kalomiro sutevo {i * 7}").ratio()
-        times.append(time.thread_time() - started)
-    return min(times)
+
+    return least_cpu(names, under=0)[0].took  # never under 0: the least of all three, as the budget is scaled by it
 
 
 def test_merge_candidates_at_five_thousand_entities_is_quick():
@@ -89,14 +88,9 @@ def test_merge_candidates_at_five_thousand_entities_is_quick():
     surnames = [word() for _ in range(60)]
     rows = [(f"{word()} {rng.choice(surnames)}", {i}) for i in range(5000)]
     ents = _ents(*rows)
-    times = []
-    for _ in range(3):
-        started = time.thread_time()
-        merge_candidates(ents)
-        times.append(time.thread_time() - started)
-    took = min(times)
+    cpu, _ = least_cpu(lambda: merge_candidates(ents), under=1.0)  # 1.0: the least the budget can be
     budget = 1.0 * max(1.0, _reference_seconds() / REFERENCE_CPU_SECONDS)
-    assert took < budget, (took, budget)
+    assert cpu.took < budget, (cpu.took, budget, cpu.why)
 
 
 def test_a_cue_in_the_sentence_or_the_reason_suggests_a_type():
@@ -293,16 +287,6 @@ def test_the_migration_adds_the_entity_columns_over_the_auto_migrator(tmp_path):
         assert conn.execute("SELECT version_num FROM alembic_version").fetchall() == [(_alembic_head(),)]
     finally:
         conn.close()
-
-
-def _alembic_head() -> str:
-    from alembic.config import Config
-    from alembic.script import ScriptDirectory
-
-    root = Path(__file__).resolve().parents[1]
-    config = Config(str(root / "alembic.ini"))
-    config.set_main_option("script_location", str(root / "migrations"))
-    return ScriptDirectory.from_config(config).get_current_head()
 
 
 # Settings, Data: forgetting every dismissed suggestion, and taking the forgetting back

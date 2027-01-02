@@ -10,12 +10,11 @@ from __future__ import annotations
 import importlib
 import json
 import logging
-import re
 
 from sqlalchemy import delete, or_, select, text, update
 from sqlalchemy.orm import Session
 
-from tessellate.entry import provenance
+from tessellate.core import events, vault
 from tessellate.core.database import (
     Attachment,
     ChunkVector,
@@ -28,11 +27,30 @@ from tessellate.core.database import (
     EntryLink,
     EntryRevision,
 )
-from tessellate.core import events, vault
+from tessellate.entry import (
+    filing_record,
+    names_let_go,
+    private_answers,
+    private_board,
+    private_files,
+    private_log,
+    private_sets,
+    private_tags,
+    properties,
+    provenance,
+)
 from tessellate.entry.manager import log_action, record_dates, reindex_properties
 from tessellate.entry.manager_links import _redact_link_audit, _set_stored_props, _set_stored_reason
-from tessellate.entry import names_let_go, private_board, private_files, private_log, private_tags
 from tessellate.entry.private_files import scrub_private_leftovers
+
+#: On a note made private because its person was (`entry/points_kept.py`): what makes it ordinary again with them. Gone
+#: once the note is ordinary, whoever made it so: hidden again by hand, it stays hidden.
+WITH_THEM = "private with them"
+
+
+def _forget_with_whom(content: str) -> str:
+    found, body = properties.split(content)
+    return properties.write(body, {k: v for k, v in found.items() if k != WITH_THEM}) if WITH_THEM in found else content
 
 
 def _encrypt_history(session: Session, entry: Entry, key: bytes) -> None:
@@ -217,51 +235,8 @@ def rekey_private_extras(session: Session, old_key: bytes, new_key: bytes) -> No
             revision.content = swap(revision.content)
     _rekey_audit_payloads(session, swap)
     _rekey_link_columns(session, swap)
+    private_answers.rekey(session, swap)
     _rekey_sealed_columns(session, swap)
-
-
-#: What a stored answer says once a note it quoted has been made private
-#: (SEC-14, audit 2026-10-05).
-PRIVATE_ANSWER_REDACTED = (
-    "This answer quoted a note that is now private, so its words were removed. "
-    "Ask again to get an answer from what is still readable."
-)
-
-#: This many words of the note in a row, found in an answer, count as a
-#: quote: long enough that ordinary phrasing does not trip it, short enough
-#: that a clause lifted out of a longer sentence does.
-_QUOTE_WORDS = 6
-
-
-def _word_runs(text: str) -> set[tuple[str, ...]]:
-    words = re.findall(r"\w+", (text or "").lower())
-    return {tuple(words[i : i + _QUOTE_WORDS]) for i in range(len(words) - _QUOTE_WORDS + 1)}
-
-
-def _quotes(text: str, runs: set[tuple[str, ...]]) -> bool:
-    return bool(runs) and not runs.isdisjoint(_word_runs(text))
-
-
-def _ids_in(value) -> set[int]:  # noqa: ANN001
-    """Every note id a stored answer's bookkeeping names: plain ids, and the
-    `id` / `note_id` of each dict (raw results, grounding marks)."""
-    found: set[int] = set()
-    for item in value or []:
-        if isinstance(item, int) and not isinstance(item, bool):
-            found.add(item)
-        elif isinstance(item, dict):
-            for key in ("id", "note_id", "entry_id"):
-                if isinstance(item.get(key), int):
-                    found.add(item[key])
-    return found
-
-
-def _json_list(text: str | None) -> list:
-    try:
-        value = json.loads(text or "[]")
-    except (TypeError, ValueError):
-        return []
-    return value if isinstance(value, list) else []
 
 
 def scrub_excerpts(session: Session, entry_id: int) -> int:
@@ -301,77 +276,8 @@ def scrub_tool_details(session: Session, entry_id: int) -> int:
     return scrubbed
 
 
-def _redact_answers_quoting(session: Session, entry_id: int, plaintext: str) -> int:
-    """SEC-14: no stored answer goes on quoting a note that is now private.
-
-    An Ask turn or a saved chat reply is redacted when it named the note
-    (its results, its marks, its attached notes) or repeats one of the
-    note's sentences verbatim, however it got there (an agent's tool step, a
-    paraphrase that kept a line). The question, the person's own words,
-    stays; the answer, its thinking, its steps and its sources go, and the
-    reply says why. Returns how many answers were redacted.
-    """
-    from tessellate.core.database import AskTurn, Conversation
-
-    fragments = _word_runs(plaintext)
-    redacted = 0
-    for turn in session.scalars(select(AskTurn)):
-        redacted += _redact_turn(turn, entry_id, fragments)
-    for conversation in session.scalars(select(Conversation)):
-        redacted += _redact_conversation(conversation, entry_id, fragments)
-    return redacted
-
-
-def _redact_turn(turn, entry_id: int, fragments) -> int:  # noqa: ANN001
-    """1 when this Ask turn was redacted, else 0."""
-    named = entry_id in _ids_in(_json_list(turn.raw_result_ids)) | _ids_in(
-        _json_list(turn.connected_ids)
-    ) | _ids_in(_json_list(turn.grounding))
-    if not named and not _quotes(" ".join((turn.answer or "", turn.grounding or "", turn.match_info or "")), fragments):
-        return 0
-    if turn.answer == PRIVATE_ANSWER_REDACTED:
-        return 0
-    turn.answer = PRIVATE_ANSWER_REDACTED
-    turn.grounding = "[]"
-    turn.match_info = "{}"
-    turn.raw_result_ids = json.dumps([i for i in _json_list(turn.raw_result_ids) if i != entry_id])
-    turn.connected_ids = json.dumps([i for i in _json_list(turn.connected_ids) if i != entry_id])
-    return 1
-
-
-def _redact_conversation(conversation, entry_id: int, fragments) -> int:  # noqa: ANN001
-    """How many assistant replies in this conversation were redacted."""
-    redacted = 0
-    messages = _json_list(conversation.messages)
-    changed = False
-    asked_with_it = False
-    for message in messages:
-        if not isinstance(message, dict):
-            continue
-        if message.get("role") == "user":
-            asked_with_it = entry_id in _ids_in(message.get("note_ids"))
-            continue
-        if message.get("role") != "assistant" or message.get("redacted"):
-            continue
-        named = asked_with_it or entry_id in (
-            _ids_in(message.get("raw_results"))
-            | _ids_in(message.get("connected_ids"))
-            | _ids_in(message.get("sentence_grounding"))
-        )
-        if not named and not _quotes(json.dumps(message, ensure_ascii=False), fragments):
-            continue
-        keep = {k: message[k] for k in ("role", "persona", "elapsed_ms", "tokens") if k in message}
-        message.clear()
-        message.update(keep, content=PRIVATE_ANSWER_REDACTED, redacted=True)
-        changed = True
-        redacted += 1
-    if changed:
-        conversation.messages = json.dumps(messages)
-    return redacted
-
-
-def _reindex_reminders(session: Session, entry_id: int, private: bool) -> None:
-    """A note's reminders follow it: their words are sealed or written back, their search rows go or
+def reminders_follow(session: Session, owner_id: int, private: bool, column: str = "entry_id") -> None:
+    """A note's or document's (`column`) reminders follow it: their words are sealed or written back, their search rows go or
     come back, and sealing takes the words out of the activity log. A locked list or notification
     says "A private reminder", as in a private space.
     """
@@ -382,7 +288,7 @@ def _reindex_reminders(session: Session, entry_id: int, private: bool) -> None:
     from tessellate.entry.bin import including_binned
 
     with including_binned(session):  # a binned reminder still holds its words
-        rows = session.scalars(select(Reminder).where(Reminder.entry_id == entry_id)).all()
+        rows = session.scalars(select(Reminder).where(getattr(Reminder, column) == owner_id)).all()
     for row in rows:
         if private:
             seal_row(row, every_column=True)
@@ -420,7 +326,7 @@ def _scrub_derived(session: Session, entry_id: int) -> None:
         .values(reason="")
     )
     _scrub_pair_payloads(session, entry_id)
-    importlib.import_module("tessellate.entry.filing_offer").scrub(session, entry_id)
+    filing_record.scrub(session, entry_id)
 
 
 def _scrub_pair_payloads(session: Session, entry_id: int) -> None:
@@ -460,8 +366,8 @@ def set_private(session: Session, entry: Entry, private: bool, at: str = "") -> 
         private_files.owe_scrub(session)
         if not crypto.is_encrypted(entry.content):
             plain: str | None = entry.content
-            # Before the text is sealed: the redaction looks for its sentences.
-            _redact_answers_quoting(session, entry.id, entry.content)
+            # Before the text is sealed: it is found by its sentences.
+            private_answers.hold(session, private_answers.of_note(entry.id, entry.content))
             scrub_excerpts(session, entry.id)
             scrub_tool_details(session, entry.id)
             entry.content = crypto.encrypt(key, entry.content)
@@ -477,6 +383,7 @@ def set_private(session: Session, entry: Entry, private: bool, at: str = "") -> 
         if plain is not None:
             private_files.embed_media(session, plain)
         entry.is_private = True
+        private_sets.shut(session, entry.id, plain)
         private_log.hide_notes(session, entry.id)
         private_tags.seal(session, entry, key)  # L-general-779
         session.execute(delete(EmbeddingRecord).where(EmbeddingRecord.entry_id == entry.id))
@@ -520,8 +427,11 @@ def set_private(session: Session, entry: Entry, private: bool, at: str = "") -> 
         private_board.seal_card_threads(session, entry, key, seal=True)  # L-whiteboard-204
     else:
         if crypto.is_encrypted(entry.content):
-            entry.content = crypto.decrypt(key, entry.content)
+            entry.content = _forget_with_whom(crypto.decrypt(key, entry.content))
         entry.is_private = False
+        session.flush()
+        private_sets.reopen(session, entry.id, entry.content, key)
+        private_answers.release(session, "note", entry.id)
         private_tags.unseal(session, entry)  # L-general-779
         entry.source_path = provenance.opened_path(entry.source_path, key)
         record_dates(session, entry)  # readable again, so it can be read again
@@ -531,7 +441,7 @@ def set_private(session: Session, entry: Entry, private: bool, at: str = "") -> 
         if entry.is_board:
             private_board.unseal_board_items(session, entry, key)
         private_board.seal_card_threads(session, entry, key, seal=False)
-    _reindex_reminders(session, entry.id, private)  # L-general-638: the copies made from a reminder's words follow the note
+    reminders_follow(session, entry.id, private)  # L-general-638: the copies made from a reminder's words follow the note
     # SEC-A2: its files' search rows follow the note (a private note's files
     # are not indexed, `search/index._attachment_row`).
     search_index = importlib.import_module("tessellate.search.index")

@@ -1,6 +1,6 @@
 // tidy.js: Tidy, the notebook's housekeeping as rules (INBOX 691).
 //
-// Lazy (app.js `LAZY_MODULES.tidy`), fetched a few seconds after boot so the
+// Lazy (lazy-entries.js `LAZY_MODULES.tidy`), fetched a few seconds after boot so the
 // Notes dock's count is there without the boot scripts carrying it, and
 // entered through `openTidySheet`, a `LAZY_ENTRY_POINTS` stand-in. The owner:
 // "a way to better sort through links and tags without the ai ... needs to
@@ -51,6 +51,7 @@
     if (!count || !button) return;
     count.textContent = body.total > 99 ? "99+" : body.total ? String(body.total) : "";
     count.hidden = !body.total;
+    prefs.set("tidyCount", count.textContent); //: on the button from the next first frame (wiring.js)
     const words = body.total ? `Tidy, ${count.textContent} ${body.total === 1 ? "thing" : "things"} to look at` : "Tidy";
     button.setAttribute("aria-label", words);
     button.title = body.total
@@ -171,26 +172,14 @@
   //: `key` is the pattern's: after the redraw, focus goes to that row's
   //: first button, never to the page (the ux-auditor found it on BODY).
   function tidyPatternUndo(run, redraw, host, key) {
-    const button = document.createElement("button");
-    button.type = "button";
-    //: The verdict pair's own compact recipe, so the row keeps its height.
-    button.className = "insight-verdict";
-    button.title = "Take that answer back";
-    setLabel(button, "ph:arrow-counter-clockwise Undo");
-    button.addEventListener("click", () => {
-      button.disabled = true;
+    return insightDone.undoButton(() =>
       run()
         .then(redraw)
         .then(() => [...host.querySelectorAll(".insight-line")].find((line) => line.dataset.key === key)?.querySelector("button")?.focus())
-        .catch((error) => {
-          button.disabled = false;
-          toast(error.message, true);
-        });
-    });
-    return button;
+    );
   }
 
-  function tidyPatternSettled(pattern, result, undoButton) {
+  function tidyPatternSettled(pattern, verdict, result, undoButton) {
     const line = document.createElement("p");
     line.className = "insight-line";
     line.dataset.key = pattern.key || "";
@@ -199,9 +188,9 @@
     words.textContent = `Patterns: ${pattern.text}`;
     const said = line.appendChild(document.createElement("span"));
     said.className = "muted text-sm";
-    said.textContent = "Marked not right.";
-    const ids = result?.correction_ids || [];
-    if (ids.length) line.append(undoButton(() => Promise.all(ids.map((id) => apiJson(`/learned/corrections/${id}`, { method: "DELETE" }))), pattern.key));
+    said.textContent = verdict === "done" ? "Marked done everywhere it shows." : "Marked not right.";
+    const back = insightDone.back(pattern, verdict, result);
+    if (back) line.append(undoButton(back, pattern.key));
     return line;
   }
 
@@ -224,12 +213,11 @@
       ...body.patterns.map((pattern) => {
         if (!pattern.confirmed_id)
           return insightLine(pattern, `Patterns: ${pattern.text}`, (row, verdict, result) => {
-            if (verdict === "confirmed") {
+            if (verdict === "confirm") {
               if (result?.id != null) state.answered.add(result.id);
               return redraw();
             }
-            if (verdict === "dismissed") return row.replaceWith(tidyPatternSettled(pattern, result, undoButton));
-            row.hidden = true;
+            row.replaceWith(tidyPatternSettled(pattern, verdict, result, undoButton));
           });
         const line = document.createElement("p");
         line.className = "insight-line";
@@ -242,7 +230,7 @@
           description: item.description,
           run: () =>
             insightSend(pattern, item.verdict)
-              .then(redraw)
+              .then((result) => line.replaceWith(tidyPatternSettled(pattern, item.verdict, result, undoButton)))
               .catch((error) => toast(error.message, true)),
         }));
         const id = pattern.confirmed_id;
@@ -305,15 +293,36 @@
     state.title.textContent = review.count ? `${review.label} (${review.count})` : review.label;
   }
 
-  //: The overview: one row for each of the nine reviews, the ones with rows
-  //: first (the server's order among them), the ones with nothing to tidy last
-  //: and muted. `sort` is stable, so the order among equals is the server's.
-  function tidyOverviewDraw() {
+  //: The overview: one row for each review with something to tidy (the server's order), and the clear ones behind
+  //: one line, so "Nothing to tidy" is said once. A clear review stays reachable: the line opens its rows.
+  function tidyOverviewDraw(focusKey = "") {
     const state = TIDY.state;
     if (!state) return;
-    const held = document.activeElement?.closest?.(".tidy-overview-row")?.dataset.review;
-    const sorted = [...state.order].sort((a, b) => !state.reviews[a].count - !state.reviews[b].count);
-    state.overview.replaceChildren(...sorted.map((key) => tidyOverviewRow(state.reviews[key])));
+    const held = focusKey || document.activeElement?.closest?.(".tidy-overview-row")?.dataset.review;
+    const busy = state.order.filter((key) => state.reviews[key].count);
+    const clear = state.order.filter((key) => !state.reviews[key].count);
+    if (held && clear.includes(held)) state.showClear = true;
+    state.overview.replaceChildren(...busy.map((key) => tidyOverviewRow(state.reviews[key])));
+    if (clear.length) {
+      const li = document.createElement("li");
+      const head = document.createElement("button");
+      head.type = "button";
+      head.className = "ghost small disclosure-row tidy-clear-head";
+      head.setAttribute("aria-expanded", String(!!state.showClear));
+      const caret = document.createElement("i");
+      caret.className = "ph ph-caret-down contents-caret";
+      caret.setAttribute("aria-hidden", "true");
+      const all = busy.length ? "" : ", all clear";
+      head.append(caret, ` Nothing to tidy in ${clear.length} ${clear.length === 1 ? "review" : "reviews"}${all}`);
+      head.addEventListener("click", () => {
+        state.showClear = !state.showClear;
+        tidyOverviewDraw();
+        state.overview.querySelector(".tidy-clear-head")?.focus();
+      });
+      li.appendChild(head);
+      state.overview.appendChild(li);
+      if (state.showClear) state.overview.append(...clear.map((key) => tidyOverviewRow(state.reviews[key])));
+    }
     if (held) state.overview.querySelector(`[data-review="${held}"]`)?.focus();
   }
 
@@ -339,6 +348,7 @@
     lines.append(name, meta);
     const count = document.createElement("span");
     count.className = "tidy-overview-count";
+    count.hidden = !review.count;
     if (review.count) {
       const number = document.createElement("span");
       number.textContent = String(review.count);
@@ -346,8 +356,6 @@
       words.className = "visually-hidden";
       words.textContent = " to tidy";
       count.append(number, words);
-    } else {
-      count.textContent = "Nothing to tidy";
     }
     const caret = document.createElement("i");
     caret.className = "ph ph-caret-right tidy-overview-caret";
@@ -367,8 +375,7 @@
     state.overview.hidden = false;
     if (state.patterns.textContent) state.patterns.hidden = false;
     state.pane.hidden = true;
-    tidyOverviewDraw();
-    state.overview.querySelector(`[data-review="${focusKey}"]`)?.focus();
+    tidyOverviewDraw(focusKey);
   }
 
   async function tidyShow(key, level = "") {
@@ -545,7 +552,17 @@
     dismiss.addEventListener("click", () => tidyDismiss(row));
     li.className = "tidy-row-item";
     li.append(label, dismiss);
+    label.after(...tidyCompare(row));
     return li;
+  }
+
+  //: Two notes to merge can be read against each other first: the row's percentage does not say which words differ.
+  function tidyCompare(row) {
+    if (TIDY.state.key !== "duplicates" || row.entry_ids?.length !== 2) return [];
+    const compare = smallButton("ph:columns", "Compare these two notes", () => compareNotes(row.entry_ids));
+    compare.classList.add("icon-only", "tidy-dismiss");
+    compare.setAttribute("aria-label", `Compare ${row.title}`);
+    return [compare];
   }
 
   async function tidyDismiss(row) {
@@ -742,7 +759,7 @@
   }
 
   //: The count is on the Notes dock, so it is read when Notes is first shown (L-general-516).
-  onSurface("notes", () => { tidyWatchList(); revealTab.onFirst("notes", () => tidyBadge(true)); });
+  onSurface("notes", () => { tidyWatchList(); revealTab.onFirst("notes", () => pageArrives.soon($("notes-tidy"), tidyBadge(true))); });
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { openTidySheet });

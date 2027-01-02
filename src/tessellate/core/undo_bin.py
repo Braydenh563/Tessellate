@@ -33,15 +33,14 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import HTTPException
-from sqlalchemy import inspect
 
-from tessellate.core import clock, paths
+from tessellate.core import clock, limits, paths
 
 FOLDER = "undo-bin"
 #: How long a deleted thing can still be brought back. Long enough for a
 #: session kept open over a weekend, short enough that the bin never becomes a
 #: second copy of the notebook.
-KEEP_DAYS = 14
+KEEP_DAYS = limits.UNDO_KEEP_DAYS
 _TOKEN = re.compile(r"^[0-9a-f]{32}$")
 #: The kinds listed in the Library's bin, which keeps them (`core/file_bin.py`).
 FILE_KINDS = ("media", "attachment")
@@ -155,11 +154,11 @@ def take(data_dir: Path, kind: str, token: str) -> tuple[dict[str, Any], dict[st
     caller moves the files back, then calls `finish`.
     """
     folder = _folder(data_dir, token)
-    record = folder / "stash.json"
-    if not record.is_file():
-        raise HTTPException(status_code=404, detail="That can no longer be put back.")
-    data = json.loads(record.read_text(encoding="utf-8"))
-    if data.get("kind") != kind:
+    try:
+        data = json.loads((folder / "stash.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):  # gone, or damaged on the disk
+        data = None
+    if not isinstance(data, dict) or data.get("kind") != kind or "payload" not in data:
         raise HTTPException(status_code=404, detail="That can no longer be put back.")
     files = {name: folder / f"file-{i}" for i, name in enumerate(data.get("files", []))}
     return data["payload"], files
@@ -220,6 +219,8 @@ def row_dict(row: Any) -> dict[str, Any]:
     decrypted, so they are encrypted again here, and a restore writes them back as the ciphertext they are."""
     from tessellate.core import crypto, vault
 
+    from sqlalchemy import inspect  # here, not at the top: `core/limits.py` reads KEEP_DAYS on an answer with no database
+
     values = {c.key: _plain(getattr(row, c.key)) for c in inspect(type(row)).mapper.column_attrs}
     for name in _sealed_names(row):
         if isinstance(values.get(name), str) and values[name]:
@@ -242,6 +243,8 @@ def _sealed_names(row: Any) -> tuple[str, ...]:
 
 def row_from(model: type, data: dict[str, Any], *, keep_id: bool = True) -> Any:
     """A new `model` row from `row_dict` output; `keep_id=False` lets the table pick an id."""
+    from sqlalchemy import inspect
+
     columns = {c.key for c in inspect(model).mapper.column_attrs}
     values = {k: _back(v) for k, v in data.items() if k in columns}
     if not keep_id:

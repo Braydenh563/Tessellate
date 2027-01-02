@@ -31,20 +31,26 @@ def test_kept_at_unload_and_on_a_refused_save_and_dropped_by_a_landed_one():
     # The save body moved into docSaveOnce when saves were serialised.
     save = _function(source, "async function docSaveOnce(")
     landed = save[save.index("currentDoc = saved;") : save.index('$("doc-saved").textContent = "Saved";')]
-    assert "forgetDocEditLocally(saved.id)" in landed
+    assert "forgetDocEditLocally(saved.id, saved.content)" in landed
     refused = save[save.index('$("doc-saved").textContent = "Not saved";') :]
     assert "keepDocEditLocally()" in refused[:200]
     assert "offerKeptDocEdit(doc);" in _function(source, "async function openDocument(id) {")
+
+
+KEPT_PARTS = ("function dropKeptDocEdit(all, place) {", "function docKeptPlaces(all, id) {", "function offerKeptCopy(doc, kept, place) {")
 
 
 def _run(kept: dict | None, doc: dict, *, dirty: bool = True, extra: str = "") -> dict:
     source = documents_text()
     parts = [
         _function(source, "function docKeptDrafts() {"),
+        _function(source, "function docThisWindow() {"),
+        _function(source, "function adoptKeptDocEdit(place) {"),
         _function(source, "function docStoreDrafts(all, kept) {"),
         _function(source, "function keepDocEditLocally() {"),
-        _function(source, "function forgetDocEditLocally(id) {"),
+        _function(source, "function forgetDocEditLocally(id, landed) {"),
         _function(source, "function offerKeptDocEdit(doc) {"),
+        *(_function(source, head) for head in KEPT_PARTS),
     ]
     script = (
         """
@@ -132,3 +138,34 @@ def test_a_kept_copy_older_than_two_weeks_is_not_offered():
     got = _run(old, {"id": 7, "title": "Packing list", "content": "Passport."}, dirty=False)
     assert got["toasts"] == []
     assert got["all"] == {}
+
+
+@needs_node
+def test_a_save_that_lands_keeps_the_words_another_window_could_not_save():
+    """Window B's save is refused (changed elsewhere) and B is closed; window A's next save must not drop B's words."""
+    doc = {"id": 7, "title": "Packing list", "content": "Passport."}
+    theirs = {"id": 7, "title": "Packing list", "content": "from the other window", "by": "other"}
+    got = _run(theirs, doc, dirty=False, extra='forgetDocEditLocally(7, "Passport. More.");')
+    assert got["kept"]["content"] == "from the other window"
+    # the same words landing, or this window's own copy, are dropped
+    got = _run(theirs, doc, dirty=False, extra='forgetDocEditLocally(7, "from the other window");')
+    assert got["kept"] is None
+    got = _run(None, doc, extra='forgetDocEditLocally(7, "Passport. Charger. More.");')
+    assert got["kept"] is None
+
+
+@needs_node
+def test_two_windows_unsaved_words_in_one_document_are_both_kept_and_both_offered():
+    """L-general-10102: the second window to close wrote over the first one's words."""
+    doc = {"id": 7, "title": "Packing list", "content": "Passport."}
+    theirs = {"id": 7, "title": "Packing list", "content": "from the other window", "by": "other"}
+    got = _run(theirs, doc, extra="toasts.length = 0; docDirty = false; offerKeptDocEdit(currentDoc);")
+    assert sorted(one["content"] for one in got["all"].values()) == ["Passport. Charger.", "from the other window"]
+    assert [t[0] for t in got["toasts"]] == [
+        "Your unsaved changes to “Packing list” were kept.",
+        "Your unsaved changes to “Packing list” in another window were kept.",
+    ]
+    # This window's save drops its own copy alone; the same words in both are one copy.
+    got = _run(theirs, doc, extra='forgetDocEditLocally(7, "Passport. Charger.");')
+    assert [one["content"] for one in got["all"].values()] == ["from the other window"]
+    assert len(_run({**theirs, "content": "Passport. Charger."}, doc)["all"]) == 1

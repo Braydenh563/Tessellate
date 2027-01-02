@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from tessellate.core import runtable
 from tests._app_js import frontend_text
 from tests._js_run import function, run
 
@@ -48,10 +49,13 @@ def test_a_rejected_promise_is_formatted_by_the_console_shim():
 def test_a_preview_type_says_preview_and_a_prefix_is_what_completes():
     # L-documents-166: the button said "Run" for a stylesheet and a drawing; `tot` offered TimeoutError.
     tools = frontend_text("documents-code-tools.js")
-    shown = tools.split("docRunSyncAvailability.shown = {", 1)[1].split("};", 1)[0]
+    #: The words moved to core/runtable.py (L-general-4516): `preview` is the title, and the button says the one word.
+    shown = {ext: way.preview for ext, way in runtable.TABLE.items() if way.preview}
     # Intent kept (the design pass, 2026-12-22): a csv says Preview too, as "Table" beside "Grid" named one thing twice.
-    assert shown.count('word: "Preview"') == 3 and "Run" not in shown
-    assert "docRunSyncAvailability.shown[type.ext]" in tools
+    assert set(shown) == {"css", "svg", "csv"}
+    assert all(title.startswith("Preview ") and "Run" not in title for title in shown.values())
+    assert "const shown = way.preview;" in tools and 'const word = shown ? "Preview" : "Run";' in tools
+    assert "(shown ? `${shown} (Ctrl+Shift+Enter)`" in tools
     for name in ("documents-code.js", "documents-ide.js"):
         assert "maxRenderedOptions: 60, filterStrict: true" in frontend_text(name)
     theme = frontend_text("documents-cm-theme.js")

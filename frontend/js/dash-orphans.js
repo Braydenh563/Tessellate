@@ -1,24 +1,16 @@
 // dash-orphans.js: the dashboard's Loose ends widget, moved out of dashboard.js on 2026-10-12 for the boot gzip budget. `LAZY_ENTRY_POINTS.dashOrphans` (app.js) stands in for its render.
+// The Bookmarks widget came the same way on 2026-12-26.
 
 (() => {
   async function renderOrphanNotesWidget(body) {
-    const [entries, graph] = await Promise.all([
-      dashEntries(),
-      fetchDashGraph().catch(() => null),
-    ]);
-    // The same degree map `renderMostLinkedWidget` builds, read for its zeroes
-    // instead of its peaks.
-    const linked = new Set();
-    for (const edge of graph?.edges || []) {
-      if (typeof edge.source === "number") linked.add(edge.source);
-      if (typeof edge.target === "number") linked.add(edge.target);
+    const { notes, loose, connected, loose_oldest: oldest } = (await dashFigures()).all;
+    if (!notes) {
+      dashEmpty(body, "Write a few notes and this will show how well connected they are.", { label: "ph:plus New note", run: "capture" });
+      return;
     }
-    // A board is a note by construction here, and an empty canvas is not a
-    // stranded thought. Drafts have not been filed yet by definition.
-    const real = entries.filter((e) => !e.is_board && !e.is_draft && !e.map_topic);
-    // **Category is deliberately not part of this test, and that is a measured
+    // **Category is deliberately not part of "loose", and that is a measured
     // decision rather than an oversight.** The first cut of this widget counted
-    // a note as stranded only if it had no links, no tags *and* no category, 
+    // a note as stranded only if it had no links, no tags *and* no category,
     // and it could never fire, because this app files every note as it is
     // saved: on a real 116-note notebook, 116 had a category. A field the app
     // fills in for you says nothing about whether *you* connected anything.
@@ -29,19 +21,13 @@
     // notes has told you nothing and made you scroll; the number *is* the
     // finding, so the number leads, and only a handful of oldest offenders come
     // with it as somewhere to actually start.
-    const loose = real.filter((entry) => !linked.has(entry.id) && !(entry.tags || []).length);
-    if (!real.length) {
-      dashEmpty(body, "Write a few notes and this will show how well connected they are.", { label: "ph:plus New note", run: "capture" });
-      return;
-    }
-    const connected = real.length - loose.length;
-    const pct = Math.round((connected / real.length) * 100);
+    const pct = connected?.value || 0;
 
     const summary = document.createElement("p");
     summary.className = "dash-loose-summary";
-    summary.textContent = loose.length
-      ? `${loose.length} of ${real.length} notes have no link and no tag.`
-      : `All ${real.length} notes have a link or a tag.`;
+    summary.textContent = loose
+      ? `${loose.value.toLocaleString()} of ${nounCount(notes.value, "note")} ${loose.value === 1 ? "has" : "have"} no link and no tag.`
+      : `Every one of ${nounCount(notes.value, "note")} has a link or a tag.`;
     body.appendChild(summary);
 
     // A meter, not a decorative bar: it carries its own value for a screen
@@ -52,7 +38,7 @@
     meter.setAttribute("aria-valuemin", "0");
     meter.setAttribute("aria-valuemax", "100");
     meter.setAttribute("aria-valuenow", String(pct));
-    meter.setAttribute("aria-label", `${pct}% of notes are connected`);
+    meter.setAttribute("aria-label", `${pct}% of all notes have a link`);
     const fill = document.createElement("div");
     fill.className = "dash-loose-fill";
     // A width has to be a real number here, and CSP forbids a `style`
@@ -63,10 +49,10 @@
 
     const caption = document.createElement("p");
     caption.className = "muted dash-loose-caption";
-    caption.textContent = `${pct}% connected`;
+    caption.textContent = `${pct}% of all notes have a link`;
     body.appendChild(caption);
 
-    if (!loose.length) return;
+    if (!loose) return;
 
     // **The widget that names the problem offers the thing that fixes it.**
     // The auto-linker lives as "Suggest links" in the Graph tab's toolbar,
@@ -102,10 +88,40 @@
     body.appendChild(actions);
     // Oldest first: a note written this morning has not had a chance to be
     // filed yet, and nagging about it is how a hygiene widget becomes noise.
-    const oldest = [...loose].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
-    miniEntryList(body, oldest.slice(0, 3), "");
+    const byId = new Map((await dashEntries()).map((entry) => [entry.id, entry]));
+    miniEntryList(body, (oldest?.rows || []).slice(0, 3).map(({ id }) => byId.get(id)).filter(Boolean), "");
+  }
+
+  //: `GET /bookmarks` is already "pinned first, then newest first"
+  //: (routes_bookmarks.py), the same order the Library tab itself opens with,
+  //: so this widget and that tab can never disagree about which bookmarks
+  //: count as "recent". Opens the site directly, in a new tab, the same as
+  //: clicking a bookmark's own title in the Library does: a bookmark's one
+  //: job is the page behind it, not a detour through the tab that lists it.
+  //: `bookmarkAddress` (library.js) is not called here on purpose: this
+  //: widget can render before Library's own script has ever loaded (the
+  //: dashboard is usually the first tab open), and `bookmark.title ||
+  //: bookmark.url` is the same fallback the bookmark-attach pickers already
+  //: use (app.js, documents.js) for exactly that reason.
+  async function renderBookmarksWidget(body) {
+    const bookmarks = await apiJson("/bookmarks", { cacheMs: 4000, silent: true }).catch(() => null);
+    if (!bookmarks || !bookmarks.length) {
+      dashEmpty(body, "Save a link to a website you visit often and it will show up here.", { label: "ph:bookmark-simple Add a bookmark", run: "add-link", tab: "library", sub: "library-view-links" });
+      return;
+    }
+    const ul = document.createElement("ul");
+    ul.className = "dash-list";
+    for (const bookmark of bookmarks.slice(0, 6)) {
+      dashActionRow(ul, {
+        title: bookmark.title || bookmark.url,
+        meta: relativeTime(bookmark.created_at),
+        hint: `Open ${bookmark.url}`,
+        onOpen: () => window.open(safeHref(bookmark.url), "_blank", "noopener,noreferrer"),
+      });
+    }
+    body.appendChild(ul);
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { renderOrphanNotesWidget });
+  Object.assign(window, { renderOrphanNotesWidget, renderBookmarksWidget });
 })();

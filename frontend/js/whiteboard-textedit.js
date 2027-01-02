@@ -162,6 +162,22 @@
   };
   const WB_RUN_SIZES = [12, 16, 20, 28, 40];
 
+  const runRow = (words, buttons) => {
+    const box = document.createElement("div");
+    box.className = "wb-colour-actions";
+    box.setAttribute("role", "group");
+    box.setAttribute("aria-label", words);
+    box.append(...buttons);
+    return box;
+  };
+  //: A press on the menu must not take focus from the box: that ends the
+  //: edit (the blur saves and drops the editing surface) before the pick runs.
+  //: The selection bar's own buttons are `mousedown` for the same reason.
+  const keepFocus = (el) => {
+    el.addEventListener("mousedown", (event) => event.preventDefault());
+    return el;
+  };
+
   //: **The selection bar's Text style** (INBOX 1403): size, font, text colour
   //: and highlight colour for the selected words only, as a run in the text.
   //: The picks go through the editing surface (`wbSpliceEditable`, so the
@@ -192,21 +208,6 @@
     const head = document.createElement("p");
     head.className = "wb-colour-head";
     head.textContent = "Text style";
-    const row = (words, buttons) => {
-      const box = document.createElement("div");
-      box.className = "wb-colour-actions";
-      box.setAttribute("role", "group");
-      box.setAttribute("aria-label", words);
-      box.append(...buttons);
-      return box;
-    };
-    //: A press on the menu must not take focus from the box: that ends the
-    //: edit (the blur saves and drops the editing surface) before the pick runs.
-    //: The selection bar's own buttons are `mousedown` for the same reason.
-    const keepFocus = (el) => {
-      el.addEventListener("mousedown", (event) => event.preventDefault());
-      return el;
-    };
     const choice = (words, title, patch, face) => {
       const b = keepFocus(document.createElement("button"));
       b.type = "button";
@@ -223,7 +224,7 @@
       surface.el.focus({ preventScroll: true });
       const before = surface.text;
       const out = wbFmtState.textMore?.wrapScript(before, state.from, state.to, mark);
-      if (!out) return toast("Pick up to 20 characters with no spaces to lower or raise them.");
+      if (!out) return toast(`Pick up to ${wbFmtState.textMore?.SCRIPT_MAX} characters with no spaces to lower or raise them.`);
       surface.el.dataset.wbFormatted = "1";
       wbSpliceEditable(surface, before, out.text);
       surface.setSelectionRange(out.from, out.to);
@@ -234,8 +235,17 @@
     const fonts = Object.entries({ serif: "Serif", mono: "Mono", wide: "Wide", hand: "Hand" }).map(([key, words]) =>
       choice(words, `${words} for the selected words`, { font: key }, key));
     fonts.push(choice("Default", "The box's own font for the selected words", { font: null }));
-    const colours = (label, field, none) =>
-      keepFocus(swatchPicker({ label, value: undefined, palette: WB_RUN_SWATCHES, none, onChoose: (key) => apply({ [field]: key }) }));
+    //: An own colour is written as its six digits (`mdRunParse`). More colours takes the focus from the box: the
+    //: edit is held (`wbHoldEdit`), and leaving without a pick (`hex` is empty) puts the typing and selection back.
+    const back = (hex) => {
+      if (hex) return;
+      surface.el.focus({ preventScroll: true });
+      surface.setSelectionRange(state.from, state.to);
+    };
+    const colours = (label, field, none) => keepFocus(swatchPicker({
+      label, value: undefined, palette: WB_RUN_SWATCHES, none, custom: true, judge: { kind: "words", mode: "both" },
+      onChange: back, onChoose: (key) => apply({ [field]: key && key.replace("#", "") }),
+    }));
     const whole = keepFocus(document.createElement("button"));
     whole.type = "button";
     whole.className = "ghost small";
@@ -247,11 +257,11 @@
     });
     menu.replaceChildren(
       head,
-      wbColourHeading("Size"), row("Size", sizes),
-      wbColourHeading("Font"), row("Font", fonts),
+      wbColourHeading("Size"), runRow("Size", sizes),
+      wbColourHeading("Font"), runRow("Font", fonts),
       wbColourHeading("Text colour"), colours("Text colour", "ink", "Default"),
       wbColourHeading("Highlight"), colours("Highlight colour", "hl", "None"),
-      wbColourHeading("Script"), row("Script", scripts),
+      wbColourHeading("Script"), runRow("Script", scripts),
       whole
     );
     closeActionMenus();
@@ -380,6 +390,8 @@
   function wbDetachEditorMenu(el) {
     if (!el?.wbEditorSurface) return;
     if (typeof editorMenuState === "object" && editorMenuState.open && editorMenuState.textarea === el.wbEditorSurface) editorCloseMenu();
+    //: Its text stays selected and in the page, so no `selectionchange` ever takes the format bar down.
+    if (typeof selectionBarState === "object" && selectionBarState.textarea === el.wbEditorSurface) selectionBarHide();
     delete el.wbEditorSurface;
   }
 
@@ -702,6 +714,8 @@
     wbDetachEditorMenu(contentEl);
     contentEl.setAttribute("contenteditable", "false");
     contentEl.closest(".wb-object")?.classList.remove("wb-text-editing");
+    //: The bar that stood aside for the typing comes back (L-mindmap-8504).
+    wbQueueSelectionBar();
   }
 
   function wbItemTransform(d) {
@@ -728,7 +742,7 @@
     const rect = wbCanvasOriginRect();
     const screenCx = boardCx * transform.k + transform.x + rect.left;
     const screenCy = boardCy * transform.k + transform.y + rect.top;
-    return wbAngleFromCenterDeg(screenCx, screenCy, sourceEvent.clientX, sourceEvent.clientY, shiftSnap);
+    return wbAngleFromCenterDeg(screenCx, screenCy, wbEventPoint(sourceEvent).clientX, wbEventPoint(sourceEvent).clientY, shiftSnap);
   }
 
   //: A shape's drawn group, path and hit path, for a drag to write to.
@@ -755,6 +769,8 @@
   //: kind; INBOX 898): the step writes `before` or `after` and repaints the
   //: board list, and reopens the board when the change redraws it (a kind).
   function wbBoardPutStep(label, boardId, before, after, reopen = false) {
+    //: Every rename's history step comes through here, so the "created" notice follows it.
+    if (after.title) wbBoardPutStep.renamed(after.title);
     const put = (body) => async () => {
       const board = await apiJson(`/whiteboard/boards/${boardId}`, { method: "PUT", body: JSON.stringify(body) });
       await refreshBoardList(board);
@@ -762,6 +778,15 @@
     };
     return wbPushCall(label, put(before), put(after));
   }
+
+  //: The "created" notice (`about: "board-made"`) takes the board's new name (L-whiteboard-9602).
+  wbBoardPutStep.renamed = (name) => {
+    for (const note of document.querySelectorAll(".toast")) {
+      if (note.about !== "board-made") continue;
+      const words = note.querySelector(".toast-msg");
+      words.textContent = note.toastText = words.textContent.replace(/“.*”/, () => `“${name}”`);
+    }
+  };
 
   //: A step that is a pair of calls rather than a board edit (the library
   //: panel's acts, INBOX 898): the history swaps the two on every press.
@@ -1040,6 +1065,8 @@
     const step = wbStacks.undo.at(-1)?.label;
     try {
       if (!(await wbApplyHistoryEntry(wbStacks.undo, wbStacks.redo))) return;
+      //: The notice that offered it has nothing left to offer; pressed now, it would take back the step before.
+      for (const note of document.querySelectorAll(".toast")) if (note.toastUndo) dismissToast(note);
       wbUpdateUndoRedoButtons();
       wbInstances.changed();
       //: C32: no labels on a board's history, so the notice names the place. A live-region line, not a toast: the canvas change is the feedback (L-whiteboard-116).

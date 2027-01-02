@@ -1,7 +1,6 @@
 """The built-in skill helpers and the notebook audit set.
 
-Moved out of `skills.py` for its size cap (`_step`, `_READING_TOOLS` and `_AUDIT_SKILLS`);
-`skills` imports all three, so `BUILTIN_SKILLS` and the module attributes are unchanged.
+`skills` imports `_step`, `_READING_TOOLS` and `_AUDIT_SKILLS`, so `BUILTIN_SKILLS` and the module attributes are unchanged.
 Like `skills`, free of app imports.
 """
 

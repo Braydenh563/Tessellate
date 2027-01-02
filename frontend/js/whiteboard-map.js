@@ -186,6 +186,8 @@ document.addEventListener("paste", (event) => {
   if (target?.closest?.("input, textarea, select, [contenteditable='true'], [contenteditable='plaintext-only'], dialog, .modal-overlay")) return;
   const data = event.clipboardData;
   if (!data || [...(data.items || [])].some((item) => item.kind === "file")) return;
+  //: The board's own copy is the board's paste: read here as words too, one Ctrl+V made two topics (L-mindmap-8501).
+  if (wbClipboard?.stamp && (data.getData("text/html") || "").includes(`content="${wbClipboard.stamp}"`)) return;
   const text = data.getData("text/plain") || "";
   if (!text.trim()) return;
   event.preventDefault();
@@ -367,6 +369,7 @@ function wbMapStructureText(cls, x, y, anchor, words, colour) {
 function wbRenderMapStructure() {
   const zoomGroup = wbInstances.layer("wb-zoom-group");
   if (!zoomGroup) return;
+  wbMarkZoomFar.again();
   const marked = wbIsMap() && (wbState.objects || []).some((o) => o.data?.boundary || o.data?.summary || o.data?.topic_sticky);
   if (!marked) {
     zoomGroup.querySelector(":scope > .wb-map-boundaries")?.remove();
@@ -392,10 +395,13 @@ function wbRenderMapStructure() {
       //: A lasso'd set (`boundary_set`) is the union of those topics; else the branch.
       const box = Array.isArray(node.data?.boundary_set) ? wbMapLazy.setBox(index, hidden, node.data.boundary_set) : wbMapBranchBox(index, hidden, node.id);
       if (box) {
-        const x = box.minX - WB_MAP_BOUNDARY_PAD;
-        const y = box.minY - WB_MAP_BOUNDARY_PAD;
-        const w = box.maxX - box.minX + WB_MAP_BOUNDARY_PAD * 2;
-        const h = box.maxY - box.minY + WB_MAP_BOUNDARY_PAD * 2;
+        //: Room for what hangs off a topic's edge too (its resize grip, a folded branch's
+        //: count): at 12 both lay across the box (L-mindmap-8502).
+        const pad = 20;
+        const x = box.minX - pad;
+        const y = box.minY - pad;
+        const w = box.maxX - box.minX + pad * 2;
+        const h = box.maxY - box.minY + pad * 2;
         const path = document.createElementNS(NS, "path");
         path.setAttribute("class", `wb-map-boundary wb-map-boundary-${style}`);
         path.setAttribute("data-topic", String(node.id));
@@ -1106,8 +1112,13 @@ async function wbOutlineCommit(node, field) {
   }
   delete live._fresh;
   live.data = { ...live.data, content: edited };
+  const step = wbStacks.undo[wbStacks.undo.length - 1];
   await wbSaveObject(live);
+  wbBuildMapNode.nameMap(live);
   wbScheduleRender();
+  //: The canvas rename's own rule: a new name is a new size, so the layout makes room.
+  wbMapNodeSizeCache?.delete(live.id);
+  await wbMapTidy.makeRoom(live, step);
 }
 
 async function wbOutlineIndent(node, field) {
@@ -1464,11 +1475,20 @@ function wbMapBranchPicker(rows, { title, about, meta, node }) {
       layer.append(ghost);
       return ghost;
     });
+    //: **Add and Drop for a finger or a mouse**, the diagram ghosts' two (diagram-suggest.js) (L-mindmap-7250): Enter and Escape were the only ways in and out.
+    const acts = document.createElement("div");
+    acts.className = "wb-ghost-acts";
+    const picked = (from) => from.map((r) => ({ text: r.text, note_id: r.note_id }));
+    const add = smallButton("Add all", "Add the topics you took, or all of them (Enter)",
+      () => finish(picked(taken.size ? rows.filter((r) => taken.has(r.id)) : rows)), false);
+    acts.append(smallButton("Drop", "Drop the suggestions (Escape)", () => finish(null)), add);
+    layer.append(acts);
     const toggle = (ghost, row, on = !taken.has(row.id)) => {
       if (on) taken.add(row.id);
       else taken.delete(row.id);
       ghost.classList.toggle("is-taken", on);
       ghost.setAttribute("aria-pressed", String(on));
+      setLabel(add, taken.size ? `Add ${nounCount(taken.size, "topic")}` : "Add all");
     };
     let stopResize = () => {};
     const finish = (chosen) => {
@@ -1485,7 +1505,7 @@ function wbMapBranchPicker(rows, { title, about, meta, node }) {
     };
     layer.addEventListener("keydown", (event) => {
       const at = buttons.indexOf(document.activeElement);
-      if (at < 0) return;
+      if (at < 0 && event.key !== "Escape") return;
       //: Taken here, not passed on: the map's own Enter adds a sibling topic
       //: and Tab a child, and the layer is gone by the time they would run.
       if (["Escape", "Tab", "Enter", "ArrowDown", "ArrowUp"].includes(event.key)) event.stopPropagation();
@@ -1500,8 +1520,7 @@ function wbMapBranchPicker(rows, { title, about, meta, node }) {
         buttons[Math.min(at + (event.shiftKey ? 0 : 1), buttons.length - 1)].focus();
       } else if (event.key === "Enter") {
         event.preventDefault();
-        const chosen = (taken.size ? rows.filter((r) => taken.has(r.id)) : [rows[at]]).map((r) => ({ text: r.text, note_id: r.note_id }));
-        finish(chosen);
+        finish(picked(taken.size ? rows.filter((r) => taken.has(r.id)) : [rows[at]]));
       } else if ({ ArrowDown: 1, ArrowUp: -1 }[event.key]) {
         event.preventDefault();
         buttons[(at + { ArrowDown: 1, ArrowUp: -1 }[event.key] + buttons.length) % buttons.length].focus();

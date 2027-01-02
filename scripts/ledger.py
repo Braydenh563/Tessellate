@@ -204,7 +204,7 @@ def merged(base: str, ours: str, theirs: str) -> str:
             out.insert(at + 1, line)
             here.add(m.group(1))
         if m and m.group(1) in here:
-            before = line[: m.end()]
+            before = f"- [ ] **{m.group(1)}**"  # by id alone: its status may have changed here
         elif line.startswith("## "):
             before = line
     return recount("\n".join(out))

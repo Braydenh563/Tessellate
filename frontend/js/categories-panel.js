@@ -1,4 +1,4 @@
-// Lazily loaded (LAZY_MODULES.categories in app.js): the Manage categories
+// Lazily loaded (LAZY_MODULES.categories in lazy-entries.js): the Manage categories
 // panel and its merge, split, delete and new-category flows run only when
 // the panel or a category's menu is used, so they stay off the boot
 // scripts' gzip budget (tests/test_static_compression.py).
@@ -36,7 +36,7 @@
       onClose: () => { manageCategoriesRedraw = null; },
       build: (card) => {
         card.classList.add("manage-cat-card");
-        manageCatHead(card);
+        manageSheetHead(card, "manage-cat-help", "About managing categories");
         const sub = document.createElement("p");
         sub.className = "muted manage-cat-sub";
         sub.textContent = "Rename, merge, split or delete categories. Your notes are always kept.";
@@ -48,27 +48,7 @@
         ], "manage-categories#Change a category");
         const tools = document.createElement("div");
         tools.className = "manage-cat-tools";
-        const filter = document.createElement("input");
-        filter.type = "search";
-        filter.className = "search-field-input";
-        filter.placeholder = "Filter categories";
-        filter.setAttribute("aria-label", "Filter categories");
-        //: A search field says so: a leading magnifier, and a clear that shows
-        //: once there is something to clear (the owner: "the filter has no
-        //: search icon").
-        const search = document.createElement("span");
-        search.className = "search-field manage-cat-search";
-        const glass = document.createElement("i");
-        glass.className = "ph ph-magnifying-glass search-field-icon";
-        glass.setAttribute("aria-hidden", "true");
-        const clear = smallButton("ph:x", "Clear the filter", () => {
-          filter.value = "";
-          filter.dispatchEvent(new Event("input"));
-          filter.focus();
-        });
-        clear.classList.add("manage-cat-clear", "hidden");
-        clear.setAttribute("aria-label", "Clear the filter");
-        search.append(glass, filter, clear);
+        const { filter, search, clear } = manageSearchField("Filter categories");
         const create = smallButton("ph:plus New category", "Make an empty category to move notes into", () => openCategoryLook([], listFilter.words(filter)));
         const state = {
           selected: new Set(),
@@ -84,6 +64,8 @@
           all.forEach((n) => state.selected[every ? "delete" : "add"](n));
           syncManageSelection(list, footer, state);
         });
+        //: Quiet words, not two outlined blue buttons: the sheet has no main action of its own here.
+        [state.allButton, create].forEach((b) => b.classList.add("quiet"));
         tools.append(search, ...manageListControls({
           sortKey: "manage-categories-sort",
           state,
@@ -136,33 +118,6 @@
     });
   }
 
-  //: The doc-ai head built into the sheet's own head: the '?' goes beside the
-  //: title, and the Close moves into the icon group as a ghost icon.
-  function manageCatHead(card) {
-    const head = card.querySelector(".sheet-head");
-    if (!head) return;
-    head.classList.add("dialog-head");
-    const help = document.createElement("button");
-    help.type = "button";
-    help.className = "icon-only ghost small dialog-head-btn";
-    help.setAttribute("data-help-for", "manage-cat-help");
-    help.setAttribute("aria-controls", "manage-cat-help");
-    help.setAttribute("aria-expanded", "false");
-    help.title = "About managing categories";
-    help.setAttribute("aria-label", "About managing categories");
-    const helpIcon = document.createElement("i");
-    helpIcon.className = "ph ph-question";
-    helpIcon.setAttribute("aria-hidden", "true");
-    help.appendChild(helpIcon);
-    const closeButton = head.querySelector(".sheet-close");
-    closeButton?.classList.add("dialog-head-btn");
-    const actions = document.createElement("span");
-    actions.className = "dialog-head-actions";
-    if (closeButton) actions.appendChild(closeButton);
-    head.querySelector(".sheet-title")?.after(help);
-    head.appendChild(actions);
-  }
-
   function drawManageCategoryRows(list, footer, state) {
     //: The focus is on a row's first cell (or its ⋯); the row says which.
     const hadFocus = list.contains(document.activeElement)
@@ -211,29 +166,9 @@
       name.textContent = `${meta.name} `;
       name.title = meta.name;
       main.setAttribute("aria-label", `${meta.name}, ${nounCount(meta.count, "note")}`);
-      main.append(categoryMark(meta.name), name, manageCountButton(meta.count, () => showCategoryNotes(meta.name)));
-      li.appendChild(main);
-      if (meta.name !== "Uncategorised") {
-        const menu = kebabMenu(categoryMenuItems(meta, { inPanel: true }), `Actions for ${meta.name}`, { vertical: true });
-        menu.classList.add("manage-cat-menu");
-        menu.setAttribute("role", "gridcell");
-        menu.addEventListener("click", (event) => event.stopPropagation());
-        menu.addEventListener("keydown", (event) => {
-          event.stopPropagation();
-          //: Left from the ⋯ goes back to the row's first cell, as Right
-          //: came here (`wireManageCategoryKeys`).
-          if (event.key === "ArrowLeft" && event.target === menu.querySelector(":scope > button")) {
-            event.preventDefault();
-            main.focus();
-          }
-        });
-        li.appendChild(menu);
-      } else {
-        const spacer = document.createElement("span");
-        spacer.className = "manage-cat-spacer";
-        spacer.setAttribute("role", "gridcell");
-        li.appendChild(spacer);
-      }
+      main.append(categoryMark(meta.name), name);
+      const items = meta.name === "Uncategorised" ? null : categoryMenuItems(meta, { inPanel: true });
+      manageRowTail(li, main, meta.count, () => showCategoryNotes(meta.name), items, meta.name);
       //: A click selects (with Ctrl or Shift it adds to the selection); a
       //: double click shows the category's notes.
       li.addEventListener("click", (event) => {
@@ -299,7 +234,7 @@
       names.className = "manage-suggest-names";
       names.textContent = text;
       names.title = title;
-      const wrap = rowActions(actions, `Actions for ${text}`);
+      const wrap = rowActions(actions, `Actions for ${text}`, { answer: true });
       el.append(names, wrap);
       box.appendChild(el);
     };
@@ -357,37 +292,18 @@
   //: a row's first cell, `.manage-cat-main`, the one stop of the grid; the ⋯
   //: cell keeps its own keys (its menu stops them) bar Left, which comes back.
   function wireManageCategoryKeys(list, state) {
-    list.addEventListener("keydown", (event) => {
-      if (!event.target.matches?.(".manage-cat-main")) return;
-      const row = event.target.closest("[data-category]");
-      if (!row) return;
-      const rows = [...list.querySelectorAll(".manage-cat-row")];
-      const at = rows.indexOf(row);
-      const move = (to) => {
-        const next = rows[Math.max(0, Math.min(rows.length - 1, to))];
-        if (!next) return;
-        for (const r of rows) r.querySelector(":scope > .manage-cat-main").tabIndex = r === next ? 0 : -1;
-        state.active = next.dataset.category;
-        next.querySelector(":scope > .manage-cat-main").focus();
-        next.scrollIntoView({ block: "nearest" });
-      };
-      const meta = categoryMeta.get(row.dataset.category);
-      if (event.key === "ArrowDown") move(at + 1);
-      else if (event.key === "ArrowUp") move(at - 1);
-      else if (event.key === "Home") move(0);
-      else if (event.key === "End") move(rows.length - 1);
-      else if (event.key === "ArrowRight") row.querySelector(".manage-cat-menu > button")?.focus();
-      else if (event.key === " ") {
+    manageRowKeys(list, state, "category", (key, name) => {
+      const meta = categoryMeta.get(name);
+      if (key === " ") {
         if (meta) {
           state.selected[state.selected.has(meta.name) ? "delete" : "add"](meta.name);
           syncManageSelection(list, state.footer, state);
         }
-      } else if (event.key === "Enter") showCategoryNotes(row.dataset.category);
-      else if (event.key === "F2" && meta && meta.name !== "Uncategorised") renameCategory(meta, meta.name);
-      else if ((event.key === "Delete" || event.key === "Backspace") && meta && meta.name !== "Uncategorised") deleteCategoryFromPanel(meta);
-      else if (event.key === "ContextMenu" || (event.key === "F10" && event.shiftKey)) row.querySelector(".manage-cat-menu > button")?.click();
-      else return;
-      event.preventDefault();
+      } else if (key === "Enter") showCategoryNotes(name);
+      else if (key === "F2" && meta && meta.name !== "Uncategorised") renameCategory(meta, meta.name);
+      else if ((key === "Delete" || key === "Backspace") && meta && meta.name !== "Uncategorised") deleteCategoryFromPanel(meta);
+      else return false;
+      return true;
     });
   }
 
@@ -503,7 +419,7 @@
     }
     if (!done.length) return;
     offerCategoryUndo(
-      `Merged ${nounCount(done.length, "category", "categories")} into "${target.name}".${await queriesFollow(done)}`,
+      `Merged ${nounCount(done.length, "category", "categories")} into “${target.name}”.${await queriesFollow(done)}`,
       async () => {
         for (const result of done) {
           await refileCategory(result, result.from);
@@ -563,7 +479,7 @@
       const result = await apiJson(`/categories/${meta.id}/merge`, { method: "POST", body: JSON.stringify({ into: target.id }) });
       if (activeCategory === meta.name) activeCategory = result.into;
       offerCategoryUndo(
-        `Merged "${result.from}" into "${result.into}".${await queriesFollow([result])}`,
+        `Merged “${result.from}” into “${result.into}”.${await queriesFollow([result])}`,
         () => refileCategory(result, result.from),
         () => refileCategory(result, result.into)
       );
@@ -583,7 +499,7 @@
       const result = await apiJson(`/categories/${meta.id}${into}`, { method: "DELETE" });
       if (activeCategory === meta.name) activeCategory = null;
       offerCategoryUndo(
-        `Deleted "${result.name}". ${meta.count ? `Its notes are in ${result.into || "Uncategorised"}.` : "It held no notes."}${await queriesFollow([result])}`,
+        `Deleted “${result.name}”. ${meta.count ? `Its notes are in ${result.into || "Uncategorised"}.` : "It held no notes."}${await queriesFollow([result])}`,
         () => refileCategory(result, result.name),
         async () => {
           await loadCategories();
@@ -694,6 +610,7 @@
           const name = nameInput.value.trim();
           const ids = [...boxes].filter(([, box]) => box.checked).map(([id]) => id);
           if (!name) { toast("Name the new category first.", "info"); nameInput.focus(); return; }
+          if (categoryNameProblem(name)) { toast(categoryNameProblem(name), "info"); nameInput.focus(); return; }
           if (!ids.length) { toast("Tick the notes to move first.", "info"); return; }
           //: One split per press: a second Enter or click while the first is
           //: on its way asked the server to split notes already moved.
@@ -704,7 +621,7 @@
             close();
             const moved = result.moved_ids;
             offerCategoryUndo(
-              `Moved ${nounCount(moved.length, "note")} from "${result.from}" into "${result.name}".`,
+              `Moved ${nounCount(moved.length, "note")} from “${result.from}” into “${result.name}”.`,
               () => apiJson("/categories/move", { method: "POST", body: JSON.stringify({ entry_ids: moved, category: result.from }) }),
               () => apiJson("/categories/move", { method: "POST", body: JSON.stringify({ entry_ids: moved, category: result.name }) })
             );
@@ -726,7 +643,7 @@
   // reaches them through LAZY_ENTRY_POINTS (app.js).
 
   async function renameCategory(meta, currentName) {
-    const name = await promptDialog(`Rename “${currentName}”`, currentName, { confirmLabel: "Rename", required: true });
+    const name = await promptDialog(`Rename “${currentName}”`, currentName, { confirmLabel: "Rename", required: true, check: (typed) => (typed === currentName ? "" : categoryNameProblem(typed)) });
     if (!name || name === currentName) return;
 
     // Renaming onto a category that already exists merges them, which is
@@ -734,8 +651,8 @@
     const target = categoryMeta.get(name);
     if (target) {
       const ok = await confirmDialog(
-        `"${name}" already exists. Merge "${currentName}" into it?\n\n` +
-          `Its notes, documents and files move across, nothing is deleted. "${name}" would then ` +
+        `“${name}” already exists. Merge “${currentName}” into it?\n\n` +
+          `Its notes, documents and files move across and nothing is deleted. “${name}” would then ` +
           `hold ${target.count + meta.count} notes.`,
         { confirmLabel: "Merge", danger: false }
       );
@@ -760,7 +677,7 @@
       };
       const follow = await queriesFollow([result]);
       offerCategoryUndo(
-        (result.merged ? `Merged "${currentName}" into "${name}".` : `Renamed "${currentName}" to "${name}".`) + follow,
+        (result.merged ? `Merged “${currentName}” into “${name}”.` : `Renamed “${currentName}” to “${name}”.`) + follow,
         () => (result.merged
           ? refileCategory(Object.assign(result, { moved_ids: ids }), currentName)
           : renameTo(name, currentName)),
@@ -851,7 +768,7 @@
         const learned = result.learned || [];
         const taught = learned.length ? ` Learned: ${learned[0].topic} goes to ${learned[0].category}.` : "";
         offerCategoryUndo(
-          `Moved ${nounCount(previous.length, "note")} to "${category}".${taught}`,
+          `Moved ${nounCount(previous.length, "note")} to “${category}”.${taught}`,
           async () => {
             await restoreCategoryMoves(previous);
             for (const row of learned) await apiJson(`/learned/corrections/${row.id}`, { method: "DELETE" });
@@ -887,35 +804,81 @@
   //: "No highlight" as the worded choice (INBOX 589).
   const categoryColourName = (key, none = "Automatic") => (key ? key[0].toUpperCase() + key.slice(1) : none);
 
-  function swatchPicker({ label, value, onChange, onChoose, palette = CATEGORY_PALETTE, none = "Automatic" }) {
+  //: The last swatch of a row that can keep any hex.
+  function moreColoursButton() {
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "swatch-option swatch-more";
+    more.setAttribute("role", "radio");
+    more.setAttribute("aria-checked", "false");
+    more.setAttribute("aria-haspopup", "dialog");
+    more.setAttribute("aria-label", "More colours");
+    //: Set here, not in a stylesheet: the rows are drawn by a lazy file and start-up CSS must not grow for them.
+    Object.assign(more.style, { display: "grid", placeItems: "center", color: "var(--text)" });
+    more.style.setProperty("--swatch", "var(--input-bg)");
+    more.title = "More colours";
+    more.tabIndex = -1;
+    more.innerHTML = '<i class="ph ph-plus" aria-hidden="true"></i>';
+    return more;
+  }
+
+  //: **Previewed while choosing, chosen once, when the picker closes** (a caller saves and shuts its sheet on a choice, so
+  //: a choice per gesture shut it on the first arrow). Escape or no change: the row as it was (`held`).
+  async function openMoreColours(more, { title, judge, opening, preview, take, held }) {
+    if (!(await ensureModule("colourPicker"))) return;
+    let picked = opening;
+    ColourPicker.open(more, {
+      title,
+      value: opening,
+      judge,
+      onInput: (hex) => {
+        more.style.setProperty("--swatch", hex);
+        preview?.(hex);
+      },
+      onChange: (hex) => (picked = hex),
+      onClose: () => {
+        more.style.setProperty("--swatch", "var(--input-bg)");
+        if (picked !== opening) take(picked);
+        else preview?.(held);
+      },
+    });
+  }
+
+  //: `custom` (a place that can store any hex): a last "More colours" swatch opens the colour popover, and a hex the
+  //: swatches lack stands as its own checked one. `judge` is the popover's "would it read" line.
+  function swatchPicker({ label, value, onChange, onChoose, palette = CATEGORY_PALETTE, none = "Automatic", custom = false, judge }) {
     const group = document.createElement("div");
     group.className = "swatch-picker";
     group.setAttribute("role", "radiogroup");
     group.setAttribute("aria-label", label);
     //: `none: null` leaves the worded choice out: a row of colours only (the
     //: board's Recent row, which has nothing to clear).
-    const keys = none === null ? Object.keys(palette) : [...Object.keys(palette), null];
-    const radios = keys.map((key) => {
+    const own = custom && String(value).startsWith("#") && !Object.hasOwn(palette, value) ? value : null;
+    const shades = own ? { ...palette, [own]: own } : { ...palette };
+    const keys = none === null ? Object.keys(shades) : [...Object.keys(shades), null];
+    const swatch = (key) => {
       const radio = document.createElement("button");
       radio.type = "button";
       radio.className = key ? "swatch-option" : "swatch-option swatch-auto";
       radio.setAttribute("role", "radio");
       radio.setAttribute("aria-label", categoryColourName(key, none));
       radio.title = categoryColourName(key, none);
-      if (key) radio.style.setProperty("--swatch", palette[key]);
+      if (key) radio.style.setProperty("--swatch", shades[key]);
       else radio.textContent = none;
       radio.addEventListener("click", () => {
-        mark(key);
-        onChoose(key);
+        mark(radio.dataset.key || key);
+        onChoose(radio.dataset.key || key);
       });
       return radio;
-    });
+    };
+    const radios = keys.map(swatch);
     //: Only the checked swatch is a Tab stop; a stored hex the swatches do not
     //: include leaves none checked, so the first is the stop instead.
     const mark = (key) => {
       radios.forEach((radio, i) => {
-        radio.setAttribute("aria-checked", String(keys[i] === key));
-        radio.tabIndex = keys[i] === key ? 0 : -1;
+        const is = keys[i] === key && key !== undefined; // "More colours" is never the choice
+        radio.setAttribute("aria-checked", String(is));
+        radio.tabIndex = is ? 0 : -1;
       });
       if (!radios.some((radio) => radio.tabIndex === 0)) radios[0].tabIndex = 0;
       onChange?.(key);
@@ -927,9 +890,41 @@
       if (at < 0 || to === undefined) return;
       event.preventDefault();
       radios[to].focus();
-      mark(keys[to]);
+      //: Arriving on "More colours" chooses nothing.
+      if (keys[to] !== undefined) mark(keys[to]);
     });
     group.append(...radios);
+    if (custom) {
+      const more = moreColoursButton();
+      //: Among the swatches, ahead of the full-width Automatic pill; `keys` holds `undefined` in its place.
+      const end = none === null ? radios.length : radios.length - 1;
+      group.insertBefore(more, radios[end] || null);
+      radios.splice(end, 0, more);
+      keys.splice(end, 0, undefined);
+      //: The person's own colour takes a swatch of its own, one for all of them, just before "More colours".
+      let mine = own ? radios[keys.indexOf(own)] : null;
+      const take = (hex) => {
+        if (!mine) {
+          mine = swatch(hex);
+          const at = radios.indexOf(more);
+          radios.splice(at, 0, mine);
+          keys.splice(at, 0, hex);
+          more.before(mine);
+        }
+        keys[radios.indexOf(mine)] = hex;
+        mine.dataset.key = hex;
+        mine.title = hex;
+        mine.setAttribute("aria-label", hex);
+        mine.style.setProperty("--swatch", hex);
+        mark(hex);
+        onChoose(hex);
+      };
+      if (mine) mine.dataset.key = own;
+      more.addEventListener("click", () => {
+        const on = group.querySelector('[aria-checked="true"]');
+        openMoreColours(more, { title: label, judge, opening: on?.style.getPropertyValue("--swatch") || "#387fe3", preview: onChange, take, held: on ? keys[radios.indexOf(on)] : value });
+      });
+    }
     if (radios.length) mark(keys.includes(value) ? value : undefined);
     return group;
   }
@@ -1064,6 +1059,9 @@
     sidebarFoldsWire();
     sidebarTags.nest();
     sidebarEmptyRows();
+    //: The bin closes the list, under whatever the folds appended.
+    const bin = $("category-list").querySelector(".category-bin-row");
+    if (bin) $("category-list").append(bin);
     //: Where the ways of looking (All, Drafts, Tags) end and the notebook's own categories begin.
     $("category-list").querySelector("li:has(.category-row-dot)")?.classList.add("category-first");
   }

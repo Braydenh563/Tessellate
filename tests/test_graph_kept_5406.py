@@ -7,19 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from tessellate.core import vault
 from tessellate.core.database import Recording
 
 ALL = "goal,reminder,bookmark,recording"
-
-
-@pytest.fixture
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 def _note(client, content: str) -> int:

@@ -64,11 +64,11 @@ def ask_of(text_value: str) -> str:
     return sentences[-1]
 
 
-def _index_size(session: Session) -> int:
+def index_size(session: Session) -> int:
     return int(session.execute(text("SELECT count(*) FROM search_docs")).scalar() or 0)
 
 
-def _notes_with(session: Session, words: list[str]) -> list[int]:
+def notes_with(session: Session, words: list[str]) -> list[int]:
     """How many notes hold each word, in one statement (a statement apiece
     cost 35 ms for 250 words, mostly the ORM's overhead)."""
     parts = [f"(SELECT count(*) FROM search_index WHERE search_index MATCH :w{i})" for i in range(len(words))]
@@ -89,9 +89,9 @@ def distinctive_terms(session: Session, paste: str, skip: set[str], count: int =
     if not pool:
         return []
     try:
-        total = _index_size(session)
+        total = index_size(session)
         weighted = []
-        for word, holding in zip(pool, _notes_with(session, pool)):
+        for word, holding in zip(pool, notes_with(session, pool)):
             if holding:
                 idf = math.log((total - holding + 0.5) / (holding + 0.5))
                 weighted.append((idf * seen[word] * (_K1 + 1) / (seen[word] + _K1), word))

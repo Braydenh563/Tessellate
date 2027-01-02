@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 
+from tests._app_js import lazy_modules_source
 from tests._js_scope import unwrapped
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,15 +27,16 @@ def _region(path: Path, name: str) -> str:
     return text[text.index(begin) : text.index(f"// {name}-END")]
 
 
-def _run(path: Path, region: str, expr: str):
-    script = _region(path, region) + f"\nconsole.log(JSON.stringify({expr}));"
+def _run(path: Path, region: str, expr: str, before: str = ""):
+    script = before + _region(path, region) + f"\nconsole.log(JSON.stringify({expr}));"
     out = subprocess.run(["node", "-"], input=script, capture_output=True, text=True, timeout=30)
     assert out.returncode == 0, out.stderr[-600:]
     return json.loads(out.stdout.strip())
 
 
 def notes(expr: str):
-    return _run(NOTES, "DOC-NOTES", expr)
+    engine = "const window = {};\n" + (NOTES.parent / "cite-engine.js").read_text(encoding="utf-8") + "\nconst { CiteEngine } = window;\n"
+    return _run(NOTES, "DOC-NOTES", expr, engine)
 
 
 @node
@@ -106,6 +108,21 @@ def test_references_refresh_replaces_the_old_block_and_is_stable():
 
 
 @node
+def test_references_in_a_styled_document_is_the_styles_heading_over_the_sources():
+    """The list there is written from the sources each time it is read, so no copy of it goes into the text."""
+    text = "---\ncitations: harvard\n---\nNaps [@b, p. 4] and [@a].\n\n[@a]: Ito\n[@b]: Lee\n"
+    want = "---\ncitations: harvard\n---\nNaps [@b, p. 4] and [@a].\n\n## Reference list\n\n[@a]: Ito\n[@b]: Lee\n"
+    assert notes(f"docNotes.references({json.dumps(text)})") == want
+    assert notes(f"docNotes.references({json.dumps(want)})") == want
+
+
+@node
+def test_references_counts_a_citation_that_names_a_page():
+    text = "x[@b, p. 4] y[-@a]\n\n[@a]: Ito\n[@b]: Lee"
+    assert "1. Lee\n2. Ito" in notes(f"docNotes.references({json.dumps(text)})")
+
+
+@node
 def test_references_without_citations_or_definitions_changes_nothing():
     assert notes('docNotes.references("Plain text")') == "Plain text"
 
@@ -140,7 +157,8 @@ def test_signature_block_has_the_three_lines_and_the_caret_on_the_name():
 @node
 def test_the_page_number_formats():
     """The header, the footer, the first page and the mirrored pages are read off the drawn sheets (tests/test_print_pages_1222.py)."""
-    got = _run(PAGES, "PRINT-FORMATS", '["1", "i", "a", "of"].map((key) => [1, 4, 9, 26, 27, 1994].map((n) => FORMATS[key].text(n, 2000)))')
+    lists = _region(ROOT / "frontend" / "js" / "markdown.js", "MD-LISTS")  # the numbering is the lists' own
+    got = _run(PAGES, "PRINT-FORMATS", '["1", "i", "a", "of"].map((key) => [1, 4, 9, 26, 27, 1994].map((n) => FORMATS[key].text(n, 2000)))', before=lists + "\n")
     assert got[0] == ["1", "4", "9", "26", "27", "1994"]
     assert got[1] == ["i", "iv", "ix", "xxvi", "xxvii", "mcmxciv"]
     assert got[2][:5] == ["a", "d", "i", "z", "aa"]
@@ -148,8 +166,7 @@ def test_the_page_number_formats():
 
 
 def test_new_script_is_registered_with_its_siblings():
-    app = (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
-    assert '"/js/documents-notes.js"' in app
+    assert '"/js/documents-notes.js"' in lazy_modules_source()
     assert "documents-notes.js" in (ROOT / "tests" / "_app_js.py").read_text(encoding="utf-8")
 
 

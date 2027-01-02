@@ -16,26 +16,10 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from tessellate.core.database import Entity, EntityMention, Entry, EntryLink, Reminder
+from tessellate.core.database import Entity, EntryLink, Reminder
 from tests._app_js import app_js_text
-
-
-def _note(session, text, when, *, private=False):
-    entry = Entry(content=text, ai_confidence=0, is_private=private)
-    session.add(entry)
-    session.flush()
-    entry.created_at = entry.updated_at = when
-    return entry
-
-
-def _entity(session, name, *entries, kind=None, aliases=None):
-    entity = Entity(name=name, kind=kind, aliases=aliases)
-    session.add(entity)
-    session.flush()
-    for entry in entries:
-        session.add(EntityMention(entity_id=entity.id, entry_id=entry.id))
-    session.commit()
-    return entity.id
+from tests.test_char_entity_page import _entity
+from tests.test_char_entity_page import _note
 
 
 def test_a_project_page_lists_its_open_tasks_and_reminders(client, session):
@@ -68,7 +52,7 @@ def test_a_person_page_lists_only_the_tasks_that_name_them(client, session):
     sam = _entity(session, "Sam Lee", note, kind="person", aliases=["Sam"])
     page = client.get(f"/entities/{sam}").json()
     assert [i["text"] for i in page["open_items"]] == [
-        "Ask Sam Lee about wiring", "Send the rota @Sam", "Call Sam about the kiln",
+        "Call Sam about the kiln", "Ask Sam Lee about wiring", "Send the rota @Sam",  # a day first, as the page shows them
     ]
 
 
@@ -126,3 +110,13 @@ def test_the_page_draws_open_items_timeline_and_links_and_connections_open_it():
     connections = js[js.index("function buildConnectionGroups(") :]
     connections = connections[: connections.index("\n}\n")]
     assert "data.names" in connections and "openEntityPage(" in connections
+
+
+def test_the_page_draws_every_part_and_can_be_reached_from_a_name():
+    js = app_js_text()
+    page = js[js.index("function entityLayout(") :]
+    page = page[: page.index("function entitySection(")]
+    for part in ("promises", "questions", "documents", "boards", "recordings"):
+        assert f"parts.{part}" in page, part
+    assert "entityNew(page)" in page and "open: page.open_items" in page
+    assert "?look=true`" in js and "openRoom(text)" in js and "openRoom(name, close)" in js

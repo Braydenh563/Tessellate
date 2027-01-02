@@ -100,17 +100,18 @@ def test_f13_h_and_the_week_before_is_the_question_over_the_week_earlier(noteboo
     last, before = notebook("what did I write last week", "and the week before")
     assert "last week" in last.lower(), last
     # Intent moved (L-chat-229, 30095f5d9): the opener varies turn to turn (a second recent-notes line is not worded like the first); the span and the count are the question.
-    assert before.startswith(("You wrote", "Your notebook grew by")) and "five notes from 26 October to 1 November" in before, before
+    assert before.startswith(("You wrote", "Your notebook grew by")) and re.search("(?:five|5) notes from 26 October to 1 November", before), before
     assert "feeling pretty tired" not in before, "the mood note of 10 November is not in the week before"
 
 
 # --- F13 i -------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("question", ["summarise my japan notes", "summarise my harbor notes"])
-def test_f13_i_both_summaries_have_the_same_shape(notebook, question):
+@pytest.mark.parametrize(("question", "tag"), [("summarise my japan notes", "japan"), ("summarise my harbor notes", "harbor")])
+def test_f13_i_both_summaries_have_the_same_shape(notebook, question, tag):
     said = notebook(question)[0]
-    assert said.startswith("Here are your 4 matching notes, one short paragraph each:\n"), said
+    #: L-chat-7404: a set asked for by name is headed by that name, not by "matching notes".
+    assert said.startswith(f"You have four notes tagged {tag}:\n"), said
     assert said.count("\n- [**") == 4, said
 
 

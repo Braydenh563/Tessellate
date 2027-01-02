@@ -471,7 +471,7 @@
       .join("\n\n---\n\n");
     if (!text.trim()) {
       const hidden = allEntries.some((e) => e.is_private && entryIds.includes(e.id));
-      toast(hidden ? "A private note's words stay off the board." : voiceLine("failed", "read the selected notes' content: try reloading the Notes tab first"));
+      toast(hidden ? "A private note's words stay off the board." : voiceLine("failed", "read the selected notes. Reload the Notes tab and try again"));
       return;
     }
     openExtractPreview(text, { sourceEntryIds: entryIds });

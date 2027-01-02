@@ -46,10 +46,11 @@ def test_narrowest_labelled_band_closes_a_step():
     assert re.search(r"header#top-bar\s*\{\s*gap: var\(--space-1\)", narrow)
 
 
-def test_dark_tab_well_is_a_tint():
-    """`--field-inset` is black at 28% in dark; the strip uses the chip recess in both modes."""
+def test_the_tab_strip_is_no_dark_well():
+    """`--field-inset` was black at 28% in dark. The rule moved with L-ui-modernisation-6950: the strip has no ground
+    in either mode (DESIGN.md, "Page anatomy" 5), so there is no well to be too dark."""
     m = re.search(r"\n#tab-bar\s*\{([^}]*border-radius: var\(--radius-lg\)[^}]*)\}", SHELL)
-    assert m and "background: var(--chip-bg)" in m.group(1)
+    assert m and "background" not in m.group(1) and "box-shadow" not in m.group(1)
 
 
 def test_parked_sheet_rail_keeps_the_gutter():

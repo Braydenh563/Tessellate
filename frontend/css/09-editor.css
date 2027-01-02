@@ -816,6 +816,12 @@ sheet-host[hidden] {
   padding: var(--space-2) var(--space-3) var(--space-3);
 }
 
+/* The numbers are 0.8em of the column: Capture's words are the body size, so
+   the column is too, or the numbers sit 1.6px off their lines' baselines. */
+#capture .note-surface .cm-editor .cm-gutters {
+  font-size: var(--text-body);
+}
+
 .chat-dock-more-model > .select-shell > .select-opener {
   max-width: 100%;
 }
@@ -898,6 +904,16 @@ sheet-host[hidden] {
     );
   }
 }
+/* A finger's row is wider: at 1366 (a touch laptop) it was 16px short and dropped its last button to a second row. */
+@media (min-width: 820px) and (pointer: coarse) {
+  .whiteboard-floating-panel.bottom-center:not([data-dock="side"]) {
+    right: clamp(0px, calc(2 * (var(--wb-w-zoom) + 1.5rem) + 56rem - 100%), calc(var(--wb-w-zoom) + 1.5rem));
+    max-width: calc(
+      100% + clamp(0px, calc(2 * (var(--wb-w-zoom) + 1.5rem) + 56rem - 100%), calc(var(--wb-w-zoom) + 1.5rem)) -
+        2 * (var(--wb-w-zoom) + 1.5rem)
+    );
+  }
+}
 
 /* --- Phase 11 item 12: a dock's head is one row on a phone --------------------
    A phone's navigation bar is one row: the way back or the drawer at the
@@ -912,9 +928,6 @@ sheet-host[hidden] {
    the gap between them is the tighter `--space-4` the phone docks were
    measured at. */
 @media (max-width: 599.98px) {
-  .dock {
-    column-gap: var(--space-4);
-  }
   /* Never wider than the dock: a zone of many actions (the Writing room's,
      515px of them) takes a row of its own and wraps inside it, right
      aligned, rather than running off the window (errors.js at 390). */
@@ -933,8 +946,8 @@ sheet-host[hidden] {
      way a phone's navigation bar puts a subtitle under its title, so the two
      share the width the three actions leave rather than each wanting it. */
   .chat-toolbar .chat-headline {
-    flex-direction: column;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: minmax(0, auto) auto;
     row-gap: 0;
   }
   .chat-toolbar .chat-headline > :first-child,
@@ -943,7 +956,7 @@ sheet-host[hidden] {
     max-width: 100%;
   }
   .chat-toolbar .chat-subline {
-    flex: 0 1 auto;
+    grid-column: 1 / -1;
     max-width: 100%;
     /* The title's own inset, so the two lines start on one edge. */
     padding-inline-start: var(--space-1);
@@ -1050,7 +1063,7 @@ sheet-host[hidden] {
 .doc-toolbar button[data-md][aria-pressed="true"] {
   border-color: var(--accent);
   background: var(--accent-soft);
-  color: var(--ink);
+  color: var(--accent-text);
 }
 
 /* --- the block bar (INBOX 421 b) ----------------------------------------------
@@ -1064,25 +1077,6 @@ sheet-host[hidden] {
    the block's top edge it lay over the line above and the words below, so it
    now stands up the block's right side in the room
    `#doc-preview` keeps for it on a device that can hover (the bar is hover-only). */
-
-/* The margin reader (WORLD_CLASS_PLAN I2, margin-reader.js): a column to the
-   right of the editor, inside `.doc-source-wrap`'s flex row, holding at most
-   three cards pinned level with the paragraph they are about (the stack's
-   top margin is set from the paragraph's position). Each card is a quiet
-   `--surface-2` group with no border: it is a reading beside the text, never
-   a panel that competes with it. Below 60rem the column goes under the
-   editor and the offset is dropped. */
-.doc-margin {
-  flex: 0 0 16rem;
-  min-width: 0;
-  overflow-y: auto;
-  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-2);
-  border-left: 1px solid var(--divider);
-}
-
-.doc-margin.hidden {
-  display: none;
-}
 
 /* Three switches of one width over two rows of one shape (label, then its menu): they were 84, 79 and 78px wide, and
    the two menus 164 and 224. */
@@ -1103,6 +1097,13 @@ sheet-host[hidden] {
    answer is on screen (L-general-3102). A short window (a 200% zoom) has as little to spare (L-general-3132). */
 @media (max-width: 599.98px), (max-height: 499.98px) {
   #tab-chat:has(#chat-messages > .msg.assistant) #chat-offline {
+    display: none;
+  }
+}
+/* A phone under 500px tall: the empty chat needs the room too, and the header's AI dot still says there is no model.
+   A wide window keeps the notice: 1280x480 has it and all four starters. */
+@media (max-width: 599.98px) and (max-height: 499.98px) {
+  #tab-chat:has(#chat-messages > .chat-empty) #chat-offline {
     display: none;
   }
 }
@@ -1169,20 +1170,6 @@ sheet-host[hidden] {
     justify-content: flex-end;
     flex: 1 1 auto;
     min-width: 0;
-  }
-}
-
-@media (max-width: 1099.98px) {
-  
-  .doc-margin {
-    flex: 1 1 100%;
-    max-height: 14rem;
-    border-left: 0;
-    border-top: 1px solid var(--divider);
-  }
-
-  .doc-margin-cards {
-    margin-top: 0;
   }
 }
 
@@ -1402,7 +1389,7 @@ sheet-host[hidden] {
   @media (hover: hover) {
     #sidebar ul#category-list > li:hover,
     #sidebar ul#category-list > li:is(:focus-visible, :has(:focus-visible)) {
-      background: var(--accent-soft);
+      background: var(--row-hover-bg);
     }
   }
 }
@@ -1434,8 +1421,26 @@ sheet-host[hidden] {
 }
 
 .sheet-card-page > .note-page-list > li {
+  background: transparent; /* the page is the note's ground: a card's tone here ran to the words' own edge */
   border: 0;
   padding-inline: 0;
+}
+
+/* What the note is joined to, under it (`drawNotesRail.page`); nothing joined leaves the page as it was. */
+.sheet-card-page > .note-page-list > .note-page-joins:empty {
+  display: none;
+}
+.sheet-card-page > .note-page-list > .note-page-joins {
+  margin-top: var(--space-4);
+  border-top: 1px solid var(--divider);
+  border-radius: 0;
+}
+
+/* Its first words are its name and stand right below: the head keeps them for a screen reader alone. */
+.sheet-card-page.is-title-said > .sheet-head > .sheet-title {
+  max-block-size: var(--target-min);
+  overflow: hidden;
+  opacity: 0;
 }
 
 .sheet-card-page > .note-page-bar {

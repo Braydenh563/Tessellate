@@ -505,7 +505,9 @@ def test_counts_are_totals_and_a_search_reaches_past_the_page(client, session):
     assert found["counts"]["note"] == PER_KIND_LIMIT + 7  # totals, not matches
 
     wild = client.get("/library", params={"q": "100%"}).json()
-    assert _of_kind(wild, "note") == []  # % is literal, not a wildcard
+    #: % is no wildcard: the one note that says 100, as Find reads it (L-general-10653), and not every note.
+    assert [n["title"] for n in _of_kind(wild, "note")] == ["filler note 100"]
+    assert found["found"]["note"] == 1 and found["counts"]["note"] == PER_KIND_LIMIT + 7
 
 
 def test_a_link_says_its_site_and_an_untitled_one_its_address() -> None:

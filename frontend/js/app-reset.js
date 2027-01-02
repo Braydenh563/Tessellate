@@ -49,7 +49,7 @@ function showFarewell() {
   saved.textContent = "Your notes are saved.";
   const again = document.createElement("p");
   again.className = "muted";
-  again.textContent = "To start it again, open its shortcut, or run start-desktop or start from the install folder.";
+  again.textContent = "To start it again, open its shortcut, or run the start-desktop or start file in the install folder.";
   const hint = document.createElement("p");
   hint.className = "muted farewell-hint";
   hint.textContent = "You can close this tab.";

@@ -22,6 +22,11 @@ UNCONDITIONAL = {
     ".wb-shape-label-editor",
     "#wb-outline-tree .wb-outline-row.is-editing > .wb-outline-text",
     ".sp-text-editor",
+    # The new design: Find's one box (its window opens with the caret in it), a recording's words (the caret in running
+    # text) and its name, which is underlined under the caret.
+    ':root[data-design="blend"] .command-palette-bar > .command-palette-input:not(#glide)',
+    ':root[data-design="blend"] #meeting-transcript:not(#glide)',
+    ':root[data-design="blend"] #meeting-title:not(#glide)',
 }
 
 

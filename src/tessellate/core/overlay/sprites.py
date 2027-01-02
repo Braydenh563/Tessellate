@@ -23,6 +23,7 @@ import logging
 import math
 import re
 import threading
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -109,8 +110,14 @@ POSED_KEEP = 40
 POSE_IMAGES_KEPT = IDLE_COUNT + 8
 #: Plain frames kept at the size in use, the least recently used going first (the size handle's bound).
 FRAME_KEEP = 50
+#: Still upper bodies kept for the flow warp, a few columns each: a picture lasts about ten ticks, so the newest will do.
+LEANED_KEEP = 12
+#: Premultiplied pictures kept for it: the one on screen, the next, and a little over.
+SOFT_KEEP = 4
 #: Horizontal strips a pose is warped in.
 POSE_STRIPS = 24
+#: How far, in px of the picture, a corner of a flowing piece may sit from its true place before a row is kept for it.
+BEND_SLACK = 0.1
 #: The shipped frames are at twice the CSS pixel size.
 SOURCE_SCALE = 2.0
 
@@ -214,7 +221,7 @@ def cleared_bgra(image: Any) -> bytes:
 
 def premultiplied_bgra(image: Any) -> bytes:
     """An RGBA image as premultiplied BGRA bytes (Pillow's raw `BGRa`)."""
-    return image.convert("RGBA").tobytes("raw", "BGRa")
+    return (image if image.mode == "RGBA" else image.convert("RGBA")).tobytes("raw", "BGRa")
 
 
 #: INBOX 1724 (the feminine desk companion "very purple or pink compared to the in-app one"): the desk capture leaves out
@@ -250,6 +257,104 @@ def graded(image: Any, look: str) -> Any:
     return out
 
 
+class _FlowGrid(NamedTuple):
+    """Where a flow warp's pieces lie and what each is drawn from: one column per strand, a row per strip."""
+
+    left: int
+    top: int
+    right: int
+    feet: int
+    mid: float
+    edges: list[float]
+    rows: list[int]
+    #: How many rows from the top are one piece: nothing changes down them but the lean, a straight line.
+    upper: int
+    field: list[list[tuple[float, float]]]
+    shifts: list[float]
+    scale: tuple[float, float]
+
+    def source(self, b: int, i0: int, i1: int) -> tuple[float, ...]:
+        """Where the corners of column `b` from row `i0` to `i1` come from: top left, bottom left, bottom right, top right."""
+        _l, _t, _r, feet, mid, edges, rows, upper, field, shifts, (sx, sy) = self
+        src: tuple[float, ...] = ()
+        for side, i in ((0, i0), (0, i1), (1, i1), (1, i0)):
+            fdx, fdy = field[max(0, i - upper)][b + side]
+            src += (mid + (edges[b + side] - mid - shifts[i]) / sx - fdx, feet + (rows[i] - feet) / sy - fdy)
+        return src
+
+    def cell(self, b: int, i0: int, i1: int) -> tuple[int, int, int, int]:
+        return (int(self.edges[b]), self.rows[i0], int(self.edges[b + 1]), self.rows[i1])
+
+    def moves(self, b: int) -> bool:
+        """Whether a strand moves column `b` above the waist."""
+        return any(self.field[0][b]) or any(self.field[0][b + 1])
+
+
+def _bends(rows: list[int], moves: list[list[float]]) -> list[int]:
+    """Which rows a flow warp needs: the first, the last, and each where a straight line between the kept ones would put any
+    corner more than `BEND_SLACK` px off. Each piece is a Pillow call that gives the interpreter up and queues to get it
+    back, so a strip the eye cannot tell from its neighbour is a wait for nothing (L-general-12902)."""
+    kept, start, end = [0], 0, 1
+    while end < len(rows) - 1:
+        reach = end + 1
+        span = rows[reach] - rows[start]
+        if all(
+            abs(a + (b - a) * (rows[i] - rows[start]) / span - at) <= BEND_SLACK
+            for i in range(start + 1, reach)
+            for a, b, at in zip(moves[start], moves[reach], moves[i])
+        ):
+            end = reach
+        else:
+            kept.append(end)
+            start, end = end, end + 1
+    return [*kept, len(rows) - 1]
+
+
+def _flow_grid(
+    size: tuple[int, int], drawn: tuple[int, int, int, int], pose: tuple[float, float, float, float], flow: tuple[int, ...], scale: float
+) -> _FlowGrid:
+    w, h = size
+    sx, sy, lean, drag = pose
+    left, top, right, bottom = drawn if drawn[2] else (0, 0, w, h)
+    feet = bottom or h
+    bands = len(flow) // FLOW_FIELDS
+    edges = [0.0] + [float(round(left + (right - left) * j / bands)) for j in range(1, bands)] + [float(w)]  # whole px: the cut and the map agree
+    rows = [round(i * h / POSE_STRIPS) for i in range(POSE_STRIPS)] + [h]
+    # Above the waist nothing changes down a strand's column but the lean, a straight line: those rows are one quad a
+    # column (L-general-3604). A lag curves with the height, so a dragged body keeps every row.
+    waist = top + (feet - top) * FLOW_WAIST
+    upper = 0 if drag else max(0, sum(y <= waist for y in rows) - 1)
+    room = (max(0.0, left - 1.0), max(0.0, w - right - 1.0), max(0.0, h - feet - 1.0))
+    field = flow_offsets(flow, edges, rows[upper:], (left, top, right, feet), scale, room)
+    shifts = [lean * (feet - y) * 0.9 - drag * scale * (y / h) ** 2 for y in rows]  # at the rows' edges, so a lean is a slope with no steps
+    kept = _bends(rows[upper:], [[shift + dx for dx, _dy in line] + [dy for _dx, dy in line] for shift, line in zip(shifts[upper:], field)])
+    field = [field[i] for i in kept]
+    rows, shifts = ([*of[:upper], *(of[upper + i] for i in kept)] for of in (rows, shifts))
+    return _FlowGrid(left, top, right, feet, (left + right) / 2, edges, rows, upper, field, shifts, (sx, sy))
+
+
+def _flow_cells(bands: int, count: int, upper: int, lit: Callable[[int, int, int], bool]) -> tuple[list[tuple[int, int, int]], list[tuple[int, int, int]]]:
+    """What a flow warp draws, as (column, first row, row after the last): per column the rows above the waist as one piece,
+    trimmed to those `lit`, and below it every strip that is."""
+    whole, strips = [], []
+    for b in range(bands):
+        first, last = 0, upper if upper and lit(b, 0, upper) else 0
+        while first < last and not lit(b, first, first + 1):
+            first += 1
+        while first < last and not lit(b, last - 1, last):
+            last -= 1
+        if first < last:
+            whole.append((b, first, last))
+        strips += [(b, i, i + 1) for i in range(upper, count) if lit(b, i, i + 1)]
+    return whole, strips
+
+
+def _around(boxes: list[tuple[int, int, int, int]]) -> tuple[int, int, int, int]:
+    """The smallest box that holds them all."""
+    lefts, tops, rights, bottoms = zip(*boxes)
+    return min(lefts), min(tops), max(rights), max(bottoms)
+
+
 class SpriteSet:
     """One look's frames, scaled per dpi and cached."""
 
@@ -266,6 +371,8 @@ class SpriteSet:
         self._tail_kept: dict[tuple[str, int, bool], tuple[Any, Any]] = {}
         self._pose_kept: dict[tuple[str, int, bool], Any] = {}
         self._occ: dict[int, tuple[Any, Any]] = {}
+        self._soft_kept: dict[int, tuple[Any, Any]] = {}
+        self._leaned_kept: dict[tuple[Any, ...], tuple[Any, Any]] = {}
         self._spun_at: dict[tuple[int, int, bool], Frame] = {}
         self._canvas: dict[tuple[int, bool], tuple[Any, int, int]] = {}
         #: The quarter turn per dpi: {dpi: {step: (cropped premultiplied BGRA as an RGBA image, left, top)}}, built
@@ -507,38 +614,27 @@ class SpriteSet:
         from PIL import Image
 
         w, h = image.size
-        scale = self.flow_scale(w)
-        left, top, right, bottom = base.box if base.box[2] else (0, 0, w, h)
-        feet = bottom or h
-        mid = (left + right) / 2
-        bands = len(flow) // FLOW_FIELDS
-        edges = [0.0] + [float(round(left + (right - left) * j / bands)) for j in range(1, bands)] + [float(w)]  # whole px: the cut and the map agree
-        rows = [round(i * h / POSE_STRIPS) for i in range(POSE_STRIPS)] + [h]
-        field = flow_offsets(flow, edges, rows, (left, top, right, feet), scale, (max(0.0, left - 1.0), max(0.0, w - right - 1.0), max(0.0, h - feet - 1.0)))
-        occupied = self._occupancy(image)
-        mesh = []
-        cx0, cy0, cx1, cy1 = w, h, 0, 0  # the dest box the kept quads cover
-        for i in range(POSE_STRIPS):
-            y0, y1 = rows[i], rows[i + 1]
-            ym = (y0 + y1) / 2
-            shift = lean * (feet - ym) * 0.9 - drag * scale * (ym / h) ** 2
-            for b in range(bands):
-                src = []
-                for side, yi, yd in ((0, i, y0), (0, i + 1, y1), (1, i + 1, y1), (1, i, y0)):
-                    xd = edges[b + side]
-                    fdx, fdy = field[yi][b + side]
-                    src += [mid + (xd - mid - shift) / sx - fdx, feet + (yd - feet) / sy - fdy]
-                if not occupied(min(src[0::2]), min(src[1::2]), max(src[0::2]), max(src[1::2])):
-                    continue  # the quad samples only clear pixels: it draws nothing, so it is not transformed
-                x0, x1 = int(edges[b]), int(edges[b + 1])
-                mesh.append(((x0, y0, x1, y1), tuple(src)))
-                cx0, cy0, cx1, cy1 = min(cx0, x0), min(cy0, y0), max(cx1, x1), max(cy1, y1)
-        if not mesh:
+        grid = _flow_grid((w, h), base.box, (sx, sy, lean, drag), flow, self.flow_scale(w))
+        occupied, soft = self._occupancy(image), self._soft(image)
+
+        def lit(b: int, i0: int, i1: int) -> bool:
+            """False when the piece samples only clear pixels: it draws nothing, so it is not transformed."""
+            q = grid.source(b, i0, i1)
+            return bool(occupied(min(q[0::2]), min(q[1::2]), max(q[0::2]), max(q[1::2])))
+
+        whole, strips = _flow_cells(len(grid.edges) - 1, len(grid.rows) - 1, grid.upper, lit)
+        still = [grid.cell(*at) for at in whole if not grid.moves(at[0])]
+        mesh = [(grid.cell(*at), grid.source(*at)) for at in [at for at in whole if grid.moves(at[0])] + strips]
+        boxes = still + [box for box, _q in mesh]
+        if not boxes:
             return Frame(w, h, bytes(w * h * 4), box=(0, 0, w, h))
         # Only the kept quads' box is warped, lit and cleared (all pixelwise); the rest of the picture is clear.
+        cx0, cy0, cx1, cy1 = _around(boxes)
         mesh = [((a - cx0, b - cy0, c - cx0, d - cy0), q) for (a, b, c, d), q in mesh]
-        warped = image.transform((cx1 - cx0, cy1 - cy0), Image.Transform.MESH, mesh, Image.Resampling.BILINEAR)
-        warped = _glint(warped, flow, (left - cx0, top - cy0, right - cx0, feet - cy0))
+        warped = soft.transform((cx1 - cx0, cy1 - cy0), Image.Transform.MESH, mesh, Image.Resampling.BILINEAR)
+        for box in still:
+            warped.paste(self._leaned(soft, sx, sy, lean, grid.mid, grid.feet, box), (box[0] - cx0, box[1] - cy0))
+        warped = _glint(warped.convert("RGBA"), flow, (grid.left - cx0, grid.top - cy0, grid.right - cx0, grid.feet - cy0))
         alpha = warped.getchannel("A").point(_FAINT_LUT)  # the halo guard; the colour of a cleared pixel dies in the premultiply
         warped.putalpha(alpha)
         canvas = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -546,6 +642,36 @@ class SpriteSet:
         bbox = alpha.getbbox()
         box = (bbox[0] + cx0, bbox[1] + cy0, bbox[2] + cx0, bbox[3] + cy0) if bbox else (0, 0, w, h)
         return Frame(w, h, premultiplied_bgra(canvas), box=box)
+
+    def _leaned(self, image: Any, sx: float, sy: float, lean: float, mid: float, feet: int, box: tuple[int, int, int, int]) -> Any:
+        """`box` of the picture under a pose and no flow: the head and the torso's middle, which no strand moves, so the ticks
+        of one picture and one pose share it (the last `LEANED_KEEP`)."""
+        from PIL import Image
+
+        if (sx, sy, lean) == (1.0, 1.0, 0.0):
+            return image.crop(box)
+        key = (id(image), sx, sy, lean, box)
+        hit = self._leaned_kept.pop(key, None)
+        if hit is None or hit[0] is not image:
+            x0, y0, x1, y1 = box
+            slope = lean * 0.9 / sx  # px the source goes right for a row down
+            across = (1.0 / sx, slope, mid + (x0 - mid - lean * (feet - y0) * 0.9) / sx)
+            down = (0.0, 1.0 / sy, feet + (y0 - feet) / sy)
+            hit = (image, image.transform((x1 - x0, y1 - y0), Image.Transform.AFFINE, (*across, *down), Image.Resampling.BILINEAR))
+        self._leaned_kept[key] = hit  # most recent last
+        while len(self._leaned_kept) > LEANED_KEEP:
+            del self._leaned_kept[next(iter(self._leaned_kept))]
+        return hit[1]
+
+    def _soft(self, image: Any) -> Any:
+        """The picture premultiplied, kept: Pillow turns a straight one on every bilinear transform."""
+        hit = self._soft_kept.get(id(image))
+        if hit is None or hit[0] is not image:
+            hit = (image, image.convert("RGBa"))
+            self._soft_kept[id(image)] = hit
+            while len(self._soft_kept) > SOFT_KEEP:
+                del self._soft_kept[next(iter(self._soft_kept))]
+        return hit[1]
 
     def _occupancy(self, image: Any) -> Any:
         """A test `(x0, y0, x1, y1) -> bool` for "may any pixel of the picture at or above `ALPHA_FLOOR` lie within these source
@@ -766,7 +892,6 @@ class SpriteSet:
         """The picture turned by `step` of `SPIN_STEPS` turns on a square canvas big enough
         for any angle (the diagonal), so no corner is cut; the pad tells the window
         where the figure's own box sits in it."""
-        import math
 
         from PIL import Image
 
@@ -878,8 +1003,7 @@ def _glint(image: Any, flow: tuple[int, ...], box: tuple[int, int, int, int]) ->
     mask = Image.new("L", image.size, 0)
     mask.paste(grid.resize((right - left, feet - top), Image.Resampling.BICUBIC), (left, top))
     gate = ImageChops.multiply(mask, image.convert("L"))
-    r, g, b, a = image.split()
-    return Image.merge("RGBA", (ImageChops.screen(r, gate), ImageChops.screen(g, gate), ImageChops.screen(b, gate), a))
+    return ImageChops.screen(image, Image.merge("RGBA", (gate, gate, gate, Image.new("L", image.size, 0))))  # a screen by 0 leaves the alpha
 
 
 #: The tail as a layer (atlascat-1108 C1, `behaviour.TailLayer`): the tail's region of a body frame (shares of the picture,
@@ -1045,6 +1169,8 @@ def effect(frame: Frame, fx: tuple[str, float, int] | None, alpha: float) -> Fra
         return frame
     from PIL import Image, ImageDraw, ImageFilter
 
+    from . import life  # reads this module's folder, so it is imported on use
+
     w, h = frame.width, frame.height
     image = Image.frombytes("RGBA", (w, h), frame.bgra, "raw", "BGRa")
     share = 0.0 if alpha < FADE_CLEAR else max(0.0, min(1.0, alpha))
@@ -1054,10 +1180,15 @@ def effect(frame: Frame, fx: tuple[str, float, int] | None, alpha: float) -> Fra
     if fx is not None and fx[1] > 0.0:
         kind, strength, face = fx
         left, top, right, bottom = box if box[2] else (0, 0, w, h)
-        m = fx_margin(frame)
+        own = kind.partition(":")[2] if kind.startswith("ride:") else ""
+        m = max(fx_margin(frame), life.ride_room((left, top, right, bottom))) if own else fx_margin(frame)
         grown = Image.new("RGBA", (w + 2 * m, h + 2 * m), (0, 0, 0, 0))
         grown.paste(image, (m, m))
         image, box = grown, (box[0] + m, box[1] + m, box[2] + m, box[3] + m)
+        if own:
+            under = life.ride_layer(image.size, own, strength, (left + m, top + m, right + m, bottom + m), face)
+            under.alpha_composite(image)
+            return Frame(*image.size, cleared_bgra(under), frame.pad_x + m, frame.pad_y + m, box)
         layer = Image.new("RGBA", image.size, (0, 0, 0, 0))
         phase = strength  # a sparkle's turn and a bubble's rise follow the strength, so a step of it is a new picture
         _draw_fx(ImageDraw.Draw(layer), kind, strength, face, (left + right) / 2.0 + m, (top + bottom) / 2.0 + m, right - left, bottom - top, phase)

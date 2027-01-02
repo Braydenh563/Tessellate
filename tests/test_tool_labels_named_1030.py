@@ -21,7 +21,7 @@ def test_no_result_label_shows_a_note_id():
 def test_the_confirm_button_names_the_note(session):
     entry = manager.create_entry(session, "# Gym plan\n\nSquats on Monday.")
     session.commit()
-    assert tools.confirm_label("delete_note", {"note_id": entry.id}, session) == "Move “Gym plan” to the recycle bin"
+    assert tools.confirm_label("delete_note", {"note_id": entry.id}, session) == "Move “Gym plan” to the bin"
     assert tools.confirm_label("edit_note", {"note_id": entry.id}, session) == "Change “Gym plan”"
 
 

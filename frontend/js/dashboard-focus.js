@@ -240,17 +240,17 @@
   // --- weighted tag cloud ------------------------------------------------------
 
   async function renderTagCloudWidget(body) {
-    const tags = await loadSurface(body, "your tag cloud", () => apiJson("/insights/tag-cloud"));
+    const tags = await loadSurface(body, "your tag cloud", async () => (await dashFigures()).all.tags?.rows || []);
     if (!tags) return;
     if (!tags.length) {
       dashEmpty(body, "Tag some notes and your cloud grows here.", { label: "ph:tag Show untagged notes", run: "untagged" });
       return;
     }
-    const max = tags[0].count || 1;
+    const max = tags[0].value;
     const cloud = document.createElement("div");
     cloud.className = "tag-cloud";
     //: Size alone says how often: fading the rare ones as well took their words under the contrast floor.
-    for (const { tag, count } of tags) {
+    for (const { label: tag, value: count } of tags) {
       // Font size scales with frequency (0.8rem – 1.7rem).
       const weight = count / max;
       const item = chip(tag, "tag", () => filterNotesByTag(tag));
@@ -733,10 +733,26 @@
     items.push({
       label: "ph:arrow-counter-clockwise Reset quick access",
       title: "Reset the Quick access tiles", description: `Back to ${QUICK_START.map((l) => l.label).join(", ")}, the first highlighted`,
-      run: async () => { await saveQuickAccess([]); await saveQuickTints({}); renderQuickLinks(); },
+      run: async () => {
+        const items = [];
+        const tiles = prefsCache?.dashboard_quick_access;
+        if (tiles?.length) items.push({ key: "tiles", label: "Tiles", detail: `Back to ${QUICK_START.map((l) => l.label).join(", ")}` });
+        if (Object.keys(quickTints()).length) items.push({ key: "tints", label: "Highlights", detail: "The first tile is highlighted again" });
+        const picked = await askReset("Reset Quick access", items, { same: "Quick access is already on its defaults." });
+        if (!picked) return;
+        const was = { tiles, tints: quickTints() };
+        const put = async (ids, tints) => {
+          if (picked.includes("tiles")) await saveQuickAccess(ids);
+          if (picked.includes("tints")) await saveQuickTints(tints);
+          renderQuickLinks();
+        };
+        await put([], {});
+        toast("Quick access is reset.", false, { action: ["Undo", () => put(was.tiles || [], was.tints)] });
+      },
     });
     return items;
   }
 
-  Object.assign(window, { adaptPace, dashActionRow, dashQuickItems, focusChime, renderFocusTimerWidget, renderRandomNoteWidget, renderTagCloudWidget });
+  Object.assign(window, { adaptPace, dashActionRow, dashQuickItems, focusChime, focusTodaySeconds });
+  Object.assign(window, { renderFocusTimerWidget, renderRandomNoteWidget, renderTagCloudWidget });
 })();

@@ -21,4 +21,4 @@ def test_rows_land_in_chunks_and_the_ticks_are_not_read_off_the_boxes():
     assert "append(0, IMPORT_PREVIEW_FIRST);" in body
     assert "rows.forEach(" not in body, "every row at once was the long task"
     assert "!ticked[at]" in body and "boxes[at].checked" not in body, "Import reads rows not built yet"
-    assert "ticked.fill(on);" in body
+    assert "ticked[at] = on" in body, "Select all writes the ticks, not the boxes"

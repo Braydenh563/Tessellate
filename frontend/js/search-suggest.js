@@ -1,7 +1,7 @@
 // search-suggest.js: every search box suggests as you type (the owner,
 // 2026-10-11: "should searches suggest auto completions??"; SESSION_BRIEFS
 // Brief 86, CHAT_PLAN decision 69). Loaded on the first focus of a box that
-// carries `data-search-scope` (app.js `LAZY_MODULES.searchSuggest`).
+// carries `data-search-scope` (lazy-entries.js `LAZY_MODULES.searchSuggest`).
 //
 // What it offers, in this order: the searches the person ran in this family of
 // boxes (prefs.js `searchRecent`), then the titles, tags and categories of
@@ -39,7 +39,8 @@
     //: Newest first, no duplicates (case aside), two letters at least.
     push(scope, query) {
       const text = String(query || "").trim().replace(/\s+/g, " ");
-      if (text.length > 1) prefs.setJSON(searchRecent.key(scope), [text, ...searchRecent.load(scope).filter((q) => q.toLowerCase() !== text.toLowerCase())].slice(0, SEARCH_RECENT_MAX));
+      //: ">zoom" asks for commands, not for notes: it is not a search to offer again.
+      if (text.length > 1 && !text.startsWith(">")) prefs.setJSON(searchRecent.key(scope), [text, ...searchRecent.load(scope).filter((q) => q.toLowerCase() !== text.toLowerCase())].slice(0, SEARCH_RECENT_MAX));
     },
     remove(scope, query) {
       prefs.setJSON(searchRecent.key(scope), searchRecent.load(scope).filter((q) => q.toLowerCase() !== String(query).toLowerCase()));
@@ -179,7 +180,7 @@
   //: recent searches while the pane is empty.
   function searchSuggestCovers(input) {
     const pane = input?.dataset?.suggestPane;
-    return Boolean(pane && document.getElementById(pane)?.querySelector(".finder-row"));
+    return Boolean(pane && document.getElementById(pane)?.querySelector(".finder-row:not(.finder-offer)"));
   }
 
   function searchSuggestItems(input) {
@@ -332,7 +333,7 @@
     if (!state) return; // Find anything asks again when its rows are drawn, open or not
     const { input, list, foot } = state;
     //: Find anything draws its own results under the box: a list over them repeated its first rows and took an Escape of its own (L-chat-958).
-    const underResults = input.id === "finder-input" && Boolean($("finder-results")?.querySelector(".finder-row"));
+    const underResults = input.id === "finder-input" && Boolean($("finder-results")?.querySelector(".finder-row:not(.finder-offer)"));
     const items = state.quiet || underResults ? [] : searchSuggestItems(input);
     const rows = [];
     const nodes = [];
@@ -420,6 +421,9 @@
     if (!state.items?.length) return;
     for (const ms of [120, 400]) setTimeout(() => searchSuggest === state && state.items?.length && placeSearchSuggest(), ms);
   }
+
+  //: One job for every watched neighbour, so reopening a box adds none.
+  const searchSuggestMoved = { write: () => searchSuggest?.items.length && placeSearchSuggest() };
 
   //: Put a suggestion in the box. `commit` is a press: the box's own search
   //: runs by the `input` event, and the words are remembered as recent.
@@ -596,6 +600,9 @@
     input.addEventListener("keydown", onKey, true);
     input.addEventListener("blur", onBlur);
     const stopResize = onViewportResize({ write: onWindow }); // the one resize phase (prefs.js)
+    //: A neighbour that changes size later (the Library's count label, once the results land) slides the box
+    //: along without any event of its own: watch the boxes beside it and above it (L-ui-modernisation-10656).
+    for (let node = input, up = 0; node.parentElement && up < 3; node = node.parentElement, up++) for (const el of node.parentElement.children) observeSize(el, searchSuggestMoved);
     window.addEventListener("scroll", onScroll, true);
     searchSuggest = { stopResize, input, box, list, foot, ghost, items: [], rows: [], active: -1, moved: false, quiet: false, accepting: false, ghostItem: null, announced: 0, touched: performance.now(), onInput, onKey, onBlur, onWindow, onScroll };
     fillSearchSuggest();

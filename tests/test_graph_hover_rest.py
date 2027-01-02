@@ -5,14 +5,11 @@ Graph hover decision (GRAPH_PLAN, audit Rank 36): the hover card's refill was
 only once the pointer rests on a note; the dot's highlight stays instant and the
 keyboard's card is not delayed."""
 
-import json
 import re
-import shutil
-import subprocess
 from pathlib import Path
 
-import pytest
 from tests._js_scope import canvas_text
+from tests.test_graph_compose_1400 import _run
 
 ROOT = Path(__file__).resolve().parent.parent
 CANVAS = canvas_text()
@@ -21,15 +18,6 @@ CANVAS = canvas_text()
 def _function(name: str) -> str:
     start = re.search(rf"\nfunction {name}\(", CANVAS).start() + 1
     return CANVAS[start : CANVAS.index("\n}\n", start) + 2]
-
-
-def _run(script: str) -> object:
-    node = shutil.which("node")
-    if not node:
-        pytest.skip("node is not installed")
-    run = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=60)
-    assert run.returncode == 0, run.stderr
-    return json.loads(run.stdout)
 
 
 GATE = (

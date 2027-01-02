@@ -82,7 +82,11 @@ def test_a_moved_scrim_drops_the_blur_and_the_presses() -> None:
     lazy = (CSS / "panel-movable-lazy.css").read_text(encoding="utf-8")
     overlay = lazy[lazy.index('[data-panel-moved]:is(.modal-overlay, [id$="-overlay"]) {') :]
     assert "pointer-events: none" in overlay[: overlay.index("}")]
-    assert "backdrop-filter: none" in _rule("07-whiteboard-misc.css", "dialog[data-panel-moved]::backdrop")
+    # A dialog's scrim is a flat dim everywhere now (blur is spent once per place), so a moved one has none to drop.
+    for sheet in CSS.glob("*.css"):
+        for rule in re.findall(r"::backdrop[^{}]*\{([^}]*)\}", sheet.read_text(encoding="utf-8")):
+            assert "blur" not in rule and "--glass-filter" not in rule, sheet.name
+    assert "background: transparent" in _rule("panel-movable-lazy.css", "dialog[data-panel-moved]::backdrop")
     assert "backdrop-filter: none" in _rule("01-forms-settings.css", ".modal-overlay[data-panel-moved]")
 
 
@@ -103,3 +107,11 @@ def test_every_modal_overlay_closes_on_an_outside_press_or_says_why_not() -> Non
         assert re.search(r'<button[^>]*id="[^"]*-(close|cancel)"', body), oid
     app = app_js_text()
     assert "overlay._backdropWired = true;" in app and "o.querySelector(OVERLAY_CLOSE)?.click();" in app
+
+
+def test_a_word_on_a_dialog_heads_button_is_not_squeezed_into_the_icon_square() -> None:
+    """A person's Contact, 90px of icon and word, was held to the 32px square and ran over the menu beside it."""
+    css = (ROOT / "frontend/css/07-whiteboard-misc.css").read_text(encoding="utf-8")
+    square = css.index(".dialog-head-actions > .dialog-head-btn.ghost,\n.popover-head")
+    word = css.index(".dialog-head-actions > .dialog-head-btn.ghost:has(> .ph-text) {")
+    assert square < word and "width: auto" in css[word : word + 160]

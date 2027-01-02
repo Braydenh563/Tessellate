@@ -8,7 +8,7 @@ word search and its cap of 200, and the built-in sets file being unreadable.
 
 from __future__ import annotations
 
-from tessellate.api import routes_board_library as library
+from tessellate.entry import board_builtins as library
 
 
 def _element():

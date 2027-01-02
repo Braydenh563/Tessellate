@@ -22,6 +22,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any, BinaryIO, Callable, Coroutine, Iterable, Iterator
 
+import contextlib
 import json
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, Request, Response, UploadFile
@@ -31,13 +32,15 @@ from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.formparsers import MultiPartException
 
-from tessellate.core import activity, deps, jobruns
+from tessellate.api import import_undo, library_clip, vault_whole
+from tessellate.core import activity, deps, jobruns, limits
+from tessellate.core.atomic_io import atomic_write_text
 from tessellate.core.deps import get_session
-from tessellate.entry import app_import, export_folder, filing_background, import_report, importer, manager, provenance
+from tessellate.entry import app_import, dir_import, export_folder, filing_background, import_report, importer, manager, provenance
 from tessellate.entry.cleantext import import_path
 
 #: Files in one request: a vault picked as a folder is many files.
-MAX_FILES = 5000
+MAX_FILES = limits.IMPORT_FILES
 #: Notes embedded and committed per call after an import (was one commit per note, L508).
 EMBED_BATCH_NOTES = 100
 #: **Files sent in parts** (L-world-class-891): a 5,000-file vault was one
@@ -83,7 +86,7 @@ def _too_big(total: int, source: str) -> None:
     """200 MB for an export read whole. A Tessellate folder or a vault holds every picture, and only its
     words are held in memory (`app_import.expand`, which caps those), so the disk is its limit (`app_guards`)."""
     if source not in app_import.WAIT_ON_DISK and total > app_import.MAX_ARCHIVE_BYTES:
-        raise HTTPException(status_code=413, detail="That export is larger than 200 MB.")
+        raise HTTPException(status_code=413, detail=f"That export is larger than {app_import.MAX_ARCHIVE_BYTES // (1024 * 1024)} MB.")
 
 
 def _received(files: list[UploadFile], source: str = "") -> list[tuple[str, BinaryIO]]:
@@ -148,7 +151,7 @@ def add_to_batch(batch_id: str, files: list[UploadFile], source: str = "") -> di
             with open(folder / str(len(staged)), "wb") as out:
                 shutil.copyfileobj(upload.file, out)
             staged.append([upload.filename or "note", size])
-        (folder / "files.json").write_text(json.dumps(staged), encoding="utf-8")
+        atomic_write_text(folder / "files.json", json.dumps(staged))
     return {"files": len(staged)}
 
 
@@ -170,6 +173,11 @@ def _progress(run: jobruns.Run, job: activity.Job) -> export_folder.Progress:
     return export_folder.Progress(stopped=lambda: job.stopped, step=step)
 
 
+def _boards(made: list) -> list[int]:
+    """A notebook folder's boards, which come in with its notes and are counted in `imported` with them."""
+    return [entry.id for entry in made if entry.is_board]
+
+
 def _summary(written: dict, label: str) -> str:
     made = written["imported"]
     return f"imported {made} note{'' if made == 1 else 's'} from {label}" + (
@@ -181,29 +189,29 @@ def _excluded(text: str) -> set[str]:
     try:
         return importer.unticked(text)
     except ValueError as exc:
-        raise HTTPException(status_code=422, detail="The list of notes to leave out did not read.") from exc
+        raise HTTPException(status_code=422, detail="The list of notes to leave out could not be read.") from exc
 
 
 @router.post("/import/markdown/preview")
 def preview_markdown_zip(files: list[UploadFile], session: Session = Depends(get_session)) -> dict:
     """The notes in the picked zips, for the preview: the browser reads a loose .md itself, a zip it cannot."""
-    from tessellate.api import routes_settings_transfer as transfer
-
+    if importer.is_vault(files) or app_import.own_source("obsidian", [(f.filename or "", f.file) for f in files]) == "memorymap":
+        return {"vault": True, "notes": [], "more": 0, "skipped": []}
     rows, more, skipped = [], 0, []
-    known, kept_in = transfer._already_imported(session), importer.folders(files)
+    known, kept_in = dir_import.already_imported(session), importer.folders(files)
     try:
-        for name, text, refusal, key in importer.markdown_files(files, transfer.MAX_IMPORT_BYTES):
-            meta, body = ({}, "") if refusal else transfer._parse_frontmatter(text)
+        for name, text, refusal, key in importer.markdown_files(files, dir_import.MAX_IMPORT_BYTES):
+            meta, body = ({}, "") if refusal else dir_import.parse_frontmatter(text)
             if not body.strip():
                 skipped.append(f"{name}: {refusal or 'empty'}")
             elif len(rows) >= importer.PREVIEW_ROWS:
                 more += 1
             else:
-                already = transfer._already_in(session, known, meta, body, import_path(name, "imported.md"))
+                already = dir_import.already_in(session, known, meta, body, import_path(name, "imported.md"))
                 rows.append(importer.preview_row(key, name, body, already, "" if meta.get("category") else kept_in.get(name, "")))
     except importer.TooManyNotes as exc:
         raise HTTPException(status_code=422, detail=importer.too_many(exc.count)) from None
-    return {"notes": rows, "more": more, "skipped": skipped[:50]}
+    return _worded({"notes": rows, "more": more, "skipped": skipped[:50]})
 
 
 def _refuse_open_private_while_locked(source: str, notes: list) -> None:
@@ -229,11 +237,13 @@ DROPPED_LABEL = "dropped files"
 def import_app(
     response: Response,
     files: list[UploadFile] = File(default_factory=list),
-    source: str = Query(pattern="^(notion|obsidian|evernote|apple|memorymap|readwise|kindle|tasks)$"),
+    source: str = Query(pattern=f"^({'|'.join(app_import.SOURCES)})$"),
     dry_run: bool = Query(False),
     batch: str = Query(""),
     dropped: bool = Query(False),
     folders: bool = Query(True),
+    loose: bool = Query(True),
+    update: bool = Query(True),
     exclude: str = Form(""),
     session: Session = Depends(get_session),
 ) -> dict:
@@ -243,23 +253,44 @@ def import_app(
     and the embeddings are stored and committed in batches (L508). With
     `batch` the files are the ones its parts staged; the import (not the
     preview) clears them. `folders=0` leaves the folders the notes were kept in
-    out of it: they are filed by their words instead (L-general-4632)."""
+    out of it: they are filed by their words instead (L-general-4632).
+    `loose=0` leaves a vault's files no note points at where they are;
+    `update=0` brings an edited page of this notebook's own folder in beside its note."""
     left_out = _excluded(exclude)
+    #: One import writes at a time: two windows sending the same vault would each find nothing already here.
+    turn = contextlib.nullcontext() if dry_run else importer.WRITING
     label = DROPPED_LABEL if dropped else None
     if not batch:
+        source = app_import.own_source(source, ((upload.filename or "", upload.file) for upload in files))
         received = _received(files, source)
-        return _import(received, response, source, dry_run, left_out, session, count=len(received), label=label, folders=folders)
+        with turn:
+            return _import(received, response, source, dry_run, left_out, session, count=len(received), label=label, folders=folders, loose=loose and not dropped, update=update)
     if files:
         raise HTTPException(status_code=422, detail="Send the files in the batch or in this request, not both.")
     folder = _batch(batch)
     names = [name for name, _ in _batch_list(folder)]
+    peek = _staged_files(folder, names)
+    source = app_import.own_source(source, peek)
+    peek.close()
     staged = _staged_files(folder, names)
     try:
-        return _import(staged, response, source, dry_run, left_out, session, count=len(names), label=label, folders=folders)
+        with turn:
+            return _import(staged, response, source, dry_run, left_out, session, count=len(names), label=label, folders=folders, loose=loose and not dropped, update=update)
     finally:
         staged.close()  # closes the one file still open if the read stopped part way
         if not dry_run:
             shutil.rmtree(folder, ignore_errors=True)
+
+
+#: A preview row's opening words.
+SNIPPET_CHARS = 140
+
+
+def _worded(seen: dict) -> dict:
+    """A preview whose rows show their first words as the Library does: no marks, its blocks kept apart."""
+    for row in seen["notes"]:
+        row["snippet"] = library_clip._clip(row["snippet"], SNIPPET_CHARS)  # noqa: SLF001
+    return seen
 
 
 def _importing(label: str) -> str:
@@ -275,33 +306,39 @@ def _staged_files(folder: Path, names: list[str]) -> Iterator[tuple[str, BinaryI
 
 
 def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str, dry_run: bool, left_out: set[str],
-            session: Session, count: int, label: str | None = None, folders: bool = True) -> dict:
-    from tessellate.api.routes_settings_transfer import _parse_frontmatter
-
+            session: Session, count: int, label: str | None = None, folders: bool = True, loose: bool = True, update: bool = False) -> dict:
     label = label or provenance.APP_LABELS[source]
     t0 = time.perf_counter()
     try:
-        read = app_import.read(source, raw, parse_frontmatter=_parse_frontmatter)
+        read = app_import.read(source, raw, parse_frontmatter=dir_import.parse_frontmatter)
     except app_import.TooBig as exc:
         raise HTTPException(status_code=413, detail=str(exc)) from exc
     if dry_run:
         response.status_code = 200  # nothing was made
-        return {"source": source, "label": label, "found": len(read.notes), "skipped": read.skipped[:50],
-                **app_import.preview(session, source, read.notes)}
-    read.notes = [note if folders else replace(note, hint=None) for note in read.notes if note.key not in left_out]
+        plain = dir_import.by_markdown(session, source, read.notes)
+        seen = _worded(app_import.preview(session, source, read.notes, plain=plain)) | vault_whole.preview(session, source, read.extra)
+        seen["notes"] += seen.pop("rows")
+        return {"source": source, "label": label, "found": len(read.notes) + seen["boards"], "skipped": read.skipped[:50], **seen}
+    vault_whole.leave_out(read.extra, left_out)
+    read.notes = [note if folders else replace(note, hint=None, left_out_of_folders=False) for note in read.notes if note.key not in left_out]
     _refuse_open_private_while_locked(source, read.notes)
     with jobruns.job_run("import", title=_importing(label), origin="you") as run, activity.track(
         "import", _importing(label), ledger=False
     ) as job:
         job.update(0, len(read.notes), f"0 of {len(read.notes)} notes")
         progress = _progress(run, job)
+        categories_before = import_undo.category_ids(session)
         if source == "memorymap":
-            written = export_folder.write(session, read, deps.get_config().uploads_dir, progress)
+            written = export_folder.write(session, read, deps.get_config().uploads_dir, progress, update=update)
         else:
             written = app_import.write(
-                session, source, read.notes, progress, deps.get_config().uploads_dir, "dropped" if label == DROPPED_LABEL else ""
+                session, source, read.notes, progress, deps.get_config().uploads_dir, "dropped" if label == DROPPED_LABEL else "",
+                plain=dir_import.by_markdown(session, source, read.notes),
             )
         made = written.pop("entries")
+        vault_whole.write(session, source, read.extra, read.skipped, written, loose=loose, folders=folders)
+        written["boards"] = _boards(made) + (written.get("boards") or [])
+        dir_import.link_imported(session, made, source)
         for start in range(0, len(made), EMBED_BATCH_NOTES):
             if job.stopped:  # Stop is honoured between batches; the notes are already kept
                 break
@@ -311,6 +348,7 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
             run.cancel(f"stopped: {run.result}")
         report = import_report.build(source=source, label=label, files=count, read=read, written=written,
                                      seconds=time.perf_counter() - t0, stopped=bool(written.get("stopped")))
+        report["made"] = import_undo.made(written, categories_before, session)
         job.report = import_report.save(deps.get_config().data_dir, report)
         job.result = run.result
         job.label = f"Import from {label}"  # the finished line's name
@@ -322,17 +360,35 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
         deps.mark_index_stale(written["imported"])
     written.pop("idmap", None)
     written.pop("said", None)
+    written.pop("rewritten", None)
     return {**written, "skipped": read.skipped[:50], "source": source, "found": len(read.notes),
-            "report": job.report, "counts": report["counts"]}
+            "report": job.report, "counts": report["counts"] | report["beside"]}
 
 
 @router.get("/import/reports/{report_id}")
-def import_report_page(report_id: str) -> dict:
+def import_report_page(report_id: str, session: Session = Depends(get_session)) -> dict:
     """One import's report: the counts and every skipped item with its reason."""
     found = import_report.load(deps.get_config().data_dir, report_id)
     if found is None:
         raise HTTPException(status_code=404, detail="That import report is no longer kept.")
-    return found
+    return import_undo.standing(session, found)
+
+
+@router.get("/import/latest")
+def latest_import(session: Session = Depends(get_session)) -> dict:
+    """The newest report that can still be undone or brought back, for Settings after a reload."""
+    found = import_report.load(deps.get_config().data_dir, import_report.latest(deps.get_config().data_dir))
+    return import_undo.standing(session, found) if found and "made" in found and any(found["made"].values()) else {}
+
+
+@router.post("/import/reports/{report_id}/undo")
+def undo_import(report_id: str, session: Session = Depends(get_session)) -> dict:
+    return import_undo.undo(session, report_id)
+
+
+@router.post("/import/reports/{report_id}/redo")
+def redo_import(report_id: str, session: Session = Depends(get_session)) -> dict:
+    return import_undo.redo(session, report_id)
 
 
 @router.get("/export/folder")

@@ -24,15 +24,14 @@ def _pane(name: str) -> str:
 
 def test_account_opened_first_reads_the_saved_values():
     """Auto-lock said "5 minutes" and the private idle field was blank, whatever was saved, until General had been open."""
-    body = _js("settings-sections.js").split("function fillSettingsSection(name)", 1)[1]
-    panes = re.search(r"const read = \[([^\]]*)\]\.includes\(name\) && renderPrefs\(\)", body).group(1)
+    panes = re.search(r"const SECTIONS_OF_PREFS = \[([^\]]*)\]", _js("settings-sections.js")).group(1)
     assert '"account"' in panes
     assert 'id="account-idle-ttl"' in _pane("account")
 
 
 def test_long_hints_collapse_as_each_pane_is_shown():
     """The one pass ran on the window's open, before the first pane was built: About's long hints stood open."""
-    body = _js("settings-sections.js").split("function fillSettingsSection(name)", 1)[1].split("\n  }\n", 1)[0]
+    body = _js("settings-sections.js").split("function fillSettingsSection(name, filling = null)", 1)[1].split("\n  }\n", 1)[0]
     assert "const pane = $(`settings-${name}`);" in body and "collapseLongSettingHints(pane);" in body
     assert "collapseLongSettingHints" not in _js("settings.js")
 
@@ -150,11 +149,15 @@ def test_a_head_of_no_height_does_not_float_its_buttons_over_the_page():
     assert "position: static" in rule and "height: 0" in rule
 
 
-def test_packages_has_a_page_title_and_three_groups():
+def test_packages_has_a_page_title_and_its_groups():
     """Its one fold wore the page's name, so the page had no head, no jump row and no Collapse all."""
     pane = _pane("extras")
     assert pane.index('data-dock-name="settings-extras"') < pane.index('id="extras-tabs"') < pane.index('id="extras-bundles"')
-    assert re.findall(r'data-fold-key="extras-(\w+)"', pane.split("</nav>", 1)[1]) == ["bundles", "packages", "dictation"]
+    #: "Running code" joined with core/runtable.py's summary (L-general-4516): three groups became four.
+    groups = ["bundles", "packages", "dictation", "run"]
+    assert re.findall(r'data-fold-key="extras-(\w+)"', pane.split("</nav>", 1)[1]) == groups
+    #: The jump row names them in the order they stand on the page.
+    assert re.findall(r'data-fold-key="extras-(\w+)"', pane.split("</nav>", 1)[0]) == groups
 
 
 def test_the_three_longest_help_texts_stay_short():

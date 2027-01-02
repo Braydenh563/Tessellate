@@ -7,6 +7,7 @@ are the answer; a thing another note tells of is that note's, and an nth item th
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 from datetime import datetime
 from typing import NamedTuple
 
@@ -55,13 +56,20 @@ def _said(item: Item) -> str:
 
 def _told_elsewhere(item: Item, notes: list) -> tuple[int, str] | None:
     """Another note that names the thing: what is known of it is there."""
-    return next(((i, c) for i, c in notes if i != item.note_id and f" {_key(item.text)} " in f" {_flat(c)} "), None)
+    key = _key(item.text)
+    return next(((i, c) for i, c in _may_say(notes, key) if i != item.note_id and f" {key} " in f" {_flat(c)} "), None)
+
+
+def _may_say(notes: list[tuple[int, str]], key: str) -> Iterator[tuple[int, str]]:
+    """The notes that hold the longest word of `key` at all: the rest are not taken apart to find out they do not."""
+    longest = max(key.split(), key=len, default="")
+    return ((i, c) for i, c in notes if longest in c.casefold())
 
 
 def _notes(session: Session) -> list[tuple[int, str]]:
     from tessellate.repo import visible_notes
 
-    return [(row.id, row.content or "") for row in visible_notes.all_rows(session, boards=False)]
+    return [(row.id, row.content or "") for row in visible_notes.texts(session)]
 
 
 def followed(session: Session, question: str, history: list[dict] | None) -> str:
@@ -95,7 +103,7 @@ def said(session: Session, question: str, now: datetime, words: ask_claim.Words)
     if not thing:
         return None
     notes = _notes(session)
-    found = [i for note_id, content in notes for i in _items(note_id, content) if _key(i.text) == thing]
+    found = [i for note_id, content in _may_say(notes, thing) for i in _items(note_id, content) if _key(i.text) == thing]
     if len(found) != 1 or len(found[0].of) < 2 or _told_elsewhere(found[0], notes) or thing in _key(ask_focus._cited(found[0].note_id, found[0].content)):  # noqa: SLF001
         return None
     return _said(found[0]), found[0].note_id, found[0].text

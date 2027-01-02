@@ -5,7 +5,7 @@
 // runs here and not on the shared seeded one.
 const fs = require("fs");
 const { test, expect } = require("@playwright/test");
-const { openFoldOf, watchErrors, openApp, openTab, api, captureNote, waitFiled, noteExists, noteRow, menuItem, confirm, reloadApp } = require("../helpers");
+const { openPart, openFoldOf, watchErrors, openApp, openTab, api, captureNote, waitFiled, noteExists, noteRow, menuItem, confirm, reloadApp, newDesign } = require("../helpers");
 
 test.describe.configure({ mode: "serial" });
 
@@ -98,7 +98,7 @@ test("the empty notebook says what to do, and a first note is saved and says why
   const errors = watchErrors(page);
   await openApp(page);
   await openTab(page, "notes");
-  await page.click('#notes-subtabs [data-section="browse"]');
+  await openPart(page, "browse");
   // An empty list is a sentence with a next step, not a blank.
   await expect(page.getByText("Your notebook is empty")).toBeVisible();
   await expect(page.getByText("Type a thought and Atlas files it for you.")).toBeVisible();
@@ -143,7 +143,7 @@ test("a sealed full backup restores the notebook as it was", async ({ page }) =>
     mimeType: "application/octet-stream",
     buffer: sealed,
   });
-  // It says Restored, then reloads itself to the lock screen 1.2 s later
+  // It says Restored, then reloads itself to the lock screen 3 s later
   // (settings-controls.js); wait for that navigation, not for a guess at it,
   // so openApp cannot start signing in on the page that is about to go.
   const reloaded = page.waitForEvent("domcontentloaded", { timeout: 30_000 });
@@ -179,7 +179,10 @@ test("a private note is encrypted, kept out of search, and readable again after 
   expect(hits, "a private note was returned by search").not.toContain(id);
 
   // Lock the app and come back in with the password.
-  await page.click("#lock-btn");
+  if (await newDesign(page)) {
+    await page.locator(".blend-foot").getByRole("button", { name: "More", exact: true }).click();
+    await page.locator("#blend-more-menu").getByRole("menuitem", { name: "Lock" }).click();
+  } else await page.click("#lock-btn");
   await expect(page.locator("#lock-password")).toBeVisible();
   await openApp(page);
   const back = await api(page, `/entries/${id}`);

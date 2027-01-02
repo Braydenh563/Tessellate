@@ -86,16 +86,13 @@ def test_the_dock_is_one_row_at_a_tablet_and_the_drafts_actions_at_a_phone():
 # ---- a split button breaking apart ---------------------------------------------
 
 
-def test_the_side_panes_no_model_line_places_the_split_button_under_the_words():
-    """offline-split.js swaps the notice's `.ghost` action for
-    `.split-button.ai-offline-split`; the grid that put the action under the
-    words matched only `.ghost`, so the split took column 1 and the words
-    stood in 42px, one per line."""
+def test_the_side_panes_no_model_line_places_its_action_under_the_words():
+    """Source text: a grid's placement in a narrow side pane (measured 42px of words, one a line, when the action
+    took the icon's column). The action sits under the words and the notice's end has its own column."""
     css = _css("library-lazy.css")
-    body = _rule(css, "#doc-assist-model-line > :is(.ghost, .ai-offline-split)")
-    assert "grid-column: 2" in body and "margin-inline-start: 0" in body
-    js = (ROOT / "frontend" / "js" / "offline-split.js").read_text(encoding="utf-8")
-    assert 'split.className = "split-button ai-offline-split"' in js
+    action = _rule(css, "#doc-assist-model-line > .ghost")
+    assert "grid-column: 2" in action and "margin-inline-start: 0" in action
+    assert "grid-area: 2 / 3 / 3 / 4" in _rule(css, "#doc-assist-model-line > .notice-end")
 
 
 # ---- a narrow pane in a wide window -----------------------------------------------
@@ -185,7 +182,7 @@ def test_the_format_panel_leaves_the_selection_bar_and_the_zoom_cluster_clear():
     and under 820 the panel's foot clears the cluster."""
     css = _css("library-lazy.css")
     wide = "".join(_at_blocks(css, "@media (min-width: 600px)"))
-    assert "calc(100% - 18.5rem - 5rem)" in _rule(wide, "#wb-format:not(.hidden)) > #wb-context")
+    assert "calc(100% - 18.5rem - 5rem)" in _rule(wide, "#wb-canvas-view > #wb-context:has(~ #wb-format:not(.hidden))")
     mid = "".join(_at_blocks(css, "@media (min-width: 600px) and (max-width: 819.98px)"))
     # A cap taken off the board's height since 2026-12-22 (the panel is as tall as what it holds): the same clearance.
     assert "- var(--target-min) - 2 * var(--space-1)" in _rule(mid, ".wb-format")

@@ -1,4 +1,4 @@
-// Lazily loaded (LAZY_MODULES.attachments in app.js): what a click on an
+// Lazily loaded (LAZY_MODULES.attachments in lazy-entries.js): what a click on an
 // attachment card does. The card itself (`attachmentCard`, notes-list.js) is
 // drawn at boot because a note list needs it at once; everything behind its
 // button and its ⋯ menu waits for the first click, so it stays off the boot
@@ -251,6 +251,7 @@
       const next = ext && !attachmentExt(typed) ? `${typed}.${ext}` : typed;
       try {
         if (spec.attachment) {
+          await lazyScript("/js/picture-name.js"); //: media-acts.js names a file with it
           await lazyScript("/js/media-acts.js");
           if (!(await mediaActs.rename({ id: spec.attachment.id, original_name: label, _isAttachment: true }, next, () => spec.onChange?.()))) return;
           spec.onChange?.();
@@ -300,9 +301,8 @@
           ? (await apiPagedList("/files/gallery", 200)).find((row) => String(row.id) === id)
           : await attachmentUpload(spec.url);
         if (!current) return toast("That file is no longer in the Library; it may have been deleted.", "info");
-        const typed = await promptDialog(`Description of “${attachmentLabel(spec)}”`, current.caption || "", { confirmLabel: "Save" });
-        // "" is both "cancelled" and "cleared": harmless when there was nothing.
-        if (typed === "" && !current.caption) return;
+        const typed = await promptDialog(`Description of “${attachmentLabel(spec)}”`, current.caption || "", { confirmLabel: "Save", leave: null });
+        if (typed === null || typed === (current.caption || "")) return;
         const row = id
           ? await apiJson(`/files/${id}/analyse`, { method: "POST", body: JSON.stringify({ kind: "caption", text: typed }) })
           : await apiJson(`/media/${current.id}/caption`, { method: "POST", body: JSON.stringify({ text: typed }) });
@@ -329,7 +329,7 @@
       try {
         const form = new FormData();
         form.append("file", await attachmentBlob(spec), attachmentLabel(spec));
-        const made = await apiJson("/documents/import", { method: "POST", headers: authHeaders(), body: form });
+        const made = await toast.importFile("/documents/import", { method: "POST", headers: authHeaders(), body: form });
         const box = spec.textarea;
         pushUndo(
           `Saved “${made.title}” as a document`,

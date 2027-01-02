@@ -9,7 +9,7 @@
 // findable by search, on the timeline and on the graph. No model: the seeded
 // notebook (global-setup.js) is what the no-model filing path learns from.
 const { test, expect } = require("@playwright/test");
-const { watchErrors, openApp, openTab, api, captureNote, waitFiled, noteExists, reloadApp } = require("../helpers");
+const { everyNote, openNoteSearch, openPart, watchErrors, openApp, openTab, api, captureNote, clickNoteBox, waitFiled, noteExists, reloadApp } = require("../helpers");
 
 // One note per seeded category, each written the way a person writes one,
 // sharing words with that category's notes but copying none of them.
@@ -59,8 +59,7 @@ test.describe("capture and filing with no model", () => {
     }
 
     // The Notes list shows each one, under its category.
-    await openTab(page, "notes");
-    await page.click('#notes-subtabs [data-section="browse"]');
+    await everyNote(page);
     const list = page.locator("#entry-list");
     for (const note of NOTES) await expect(list).toContainText(note.text.replace(/ #\w+$/, ""));
     expect(errors).toEqual([]);
@@ -101,7 +100,8 @@ test.describe("capture and filing with no model", () => {
     const id = await captureNote(page, `Found a ${word} sample at the flea market, looks like a geode`);
     await waitFiled(page, id);
     await openTab(page, "notes");
-    await page.click('#notes-subtabs [data-section="browse"]');
+    await openPart(page, "browse");
+    await openNoteSearch(page);
     await page.fill("#note-search", word);
     await page.keyboard.press("Enter");
     const list = page.locator("#entry-list");
@@ -210,10 +210,10 @@ test.describe("other ways in", () => {
   test("pasted text saves exactly as pasted", async ({ page }) => {
     await openApp(page);
     await openTab(page, "notes");
-    await page.click('#notes-subtabs [data-section="capture"]');
+    await openPart(page, "capture");
     const pasted = "Shopping list\n\n- oat milk\n- rye bread\n- lemons";
     await page.evaluate((t) => navigator.clipboard.writeText(t), pasted);
-    await page.click("#entry-content");
+    await clickNoteBox(page);
     await page.keyboard.press("Control+v");
     await expect(page.locator("#entry-content")).toHaveValue(pasted);
     const status = page.locator("#save-status");
@@ -232,7 +232,7 @@ test("opening Capture puts the caret in the note, unless you are already in anot
   await openApp(page);
   await openTab(page, "notes");
   for (const field of ["entry-tags", null]) {
-    await page.click('#notes-subtabs [data-section="browse"]');
+    await openPart(page, "browse");
     await page.evaluate((id) => {
       document.querySelector('#notes-subtabs [data-section="capture"]').click();
       if (id) document.getElementById(id).focus();
@@ -247,5 +247,41 @@ test("opening Capture puts the caret in the note, unless you are already in anot
     await expect(page.locator("#entry-content")).toHaveValue("caret check");
     await page.keyboard.press("ControlOrMeta+a");
     await page.keyboard.press("Delete");
+  }
+});
+
+// The new design keeps the capture bar behind the page's menu; "Add a note here" opened nothing there (2027-01-02).
+test("the Notes menu's own ways to start a note open the card", async ({ page }) => {
+  await openApp(page);
+  for (const word of ["Add a note here", "Start a to-do list"]) {
+    await openTab(page, "notes");
+    await page.click("#notes-more-menu > summary");
+    // Open, the menu's list hangs off the page, not inside its button's box.
+    const menu = page.locator(".dock-menu-list.is-wall-menu:visible");
+    // The rows behind it stay open from the last time.
+    const row = menu.getByText(word, { exact: true });
+    if (!(await row.isVisible())) await menu.getByText("Start a note here").click();
+    await row.click();
+    await expect(page.locator("#capture-card")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#capture-card")).toBeHidden();
+  }
+});
+
+// The app's own window opens about 905 wide: the row over the list took every press meant for the list's menu and search,
+// and at 1100 the note's own menu lay under "Write, find or ask" (the Windows check, 2027-01-02).
+test("nothing lies over the Notes buttons at any width of window", async ({ page }) => {
+  await openApp(page);
+  await openTab(page, "notes");
+  const { id } = await api(page, "/entries", { method: "POST", body: JSON.stringify({ content: "A note with a long subject" }) });
+  await api(page, `/entries/${id}`, { method: "PUT", body: JSON.stringify({ category: "Home renovation and garden plans" }) });
+  for (const width of [820, 905, 1000, 1100, 1200, 1366]) {
+    await page.setViewportSize({ width, height: 609 });
+    await page.evaluate((note) => blend.note(note), id);
+    for (const button of ["#notes-more-menu > summary", ".blend-look", "#blend-note .blend-page-bar .blend-edit", "#blend-note .blend-page-bar .menu-wrap > button"]) {
+      await page.locator(button).click({ trial: true, timeout: 5000 });
+    }
+    const high = await page.locator("#blend-note .blend-page-bar .blend-where").evaluate((el) => el.scrollHeight);
+    expect(high, `the subject is on one line at ${width}`).toBeLessThan(40);
   }
 });

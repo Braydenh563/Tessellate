@@ -153,6 +153,7 @@ def test_walking_the_strip_never_asks_the_streak_again():
     keep = body[body.index("  if (fresh ||") : body.index("  }\n", body.index("  if (fresh ||")) + 4]
     script = """
 const timelineRenders = { streak: null };
+const timelineRecall = { day: "" }; // the same listener forgets the year menu's day
 const asked = [];
 function apiJson(url) { asked.push(url); return Promise.resolve({ streak: 3 }); }
 function strip(today, fresh) {
@@ -175,7 +176,7 @@ console.log(JSON.stringify({ walked, loaded, day, saved: asked.length }));
     #: Walk, save, walk: one more call, not one per step.
     assert json.loads(out.stdout) == {"walked": 1, "loaded": 2, "day": 3, "saved": 4}
     # Sent from the shared write path, so every note save reaches it (review of PR 222), not the composer alone.
-    assert 'document.dispatchEvent(new Event("notebook-written"))' in _function(frontend_text("app.js"), "async function api(")
+    assert 'document.dispatchEvent(new CustomEvent("notebook-written"' in _function(frontend_text("app.js"), "async function api(")
     assert "tessellate:note-saved" not in frontend_text("capture-ask.js")
     assert "if (journal === null) timelineRenders.streak = null;" in body
     assert "renderTimelineDayStrip({ fresh: true })" in _function(TIMELINE, "async function renderTimeline(")
@@ -205,7 +206,9 @@ def test_on_a_phone_the_month_gives_up_its_caret_so_the_year_menu_stays_in_the_r
     at = css.index("@media (max-width: 599.98px) {\n  .timeline-daystrip {")
     block = css[at : css.index("\n}\n", at)]
     label = re.search(r"\.timeline-daystrip-label\.ghost\.small\s*\{([^}]*)\}", block)
-    assert label and "min-width: 0" in label.group(1) and "padding-inline: var(--space-2)" in label.group(1)
+    # The month takes what the arrows and the year menu leave, on two lines if its name is long: a width of its own put
+    # the year menu on a row of its own in a wider font (skeletons.spec.js measures it drawn).
+    assert label and "flex: 1 1 0" in label.group(1) and "white-space: normal" in label.group(1)
     caret = re.search(r"\.timeline-daystrip-label \.ph\s*\{([^}]*)\}", block)
     assert caret and "display: none" in caret.group(1)
 

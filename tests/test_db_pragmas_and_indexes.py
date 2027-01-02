@@ -87,7 +87,7 @@ def test_the_new_indexes_exist_in_sqlite_master(db):
 
 
 def test_new_indexes_are_created_on_a_database_that_already_exists(tmp_path):
-    """Same trap `test_entry_indexes.py` guards against for the older four:
+    """The trap an index added later falls into:
     `create_all()` only builds indexes declared on a table it is creating, 
     an index added to `_INDEXES` after a user's database already has the
     `entries`/`attachments`/`media_uploads`/`documents` tables would silently

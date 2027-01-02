@@ -9,7 +9,7 @@ name on the incoming side.
 from __future__ import annotations
 
 import sqlite3
-from pathlib import Path
+from tests.test_category_colour import _alembic_head
 
 
 def _note(client, text):
@@ -129,16 +129,6 @@ def test_the_migration_adds_props_and_the_table_over_the_auto_migrator(tmp_path)
         assert {"key", "name", "inverse", "directed"} <= {r[1] for r in conn.execute('PRAGMA table_info("relation_types")')}
     finally:
         conn.close()
-
-
-def _alembic_head() -> str:
-    from alembic.config import Config
-    from alembic.script import ScriptDirectory
-
-    root = Path(__file__).resolve().parents[1]
-    config = Config(str(root / "alembic.ini"))
-    config.set_main_option("script_location", str(root / "migrations"))
-    return ScriptDirectory.from_config(config).get_current_head()
 
 
 # Undo for a deleted relation type: it comes back with its key and the links it was on

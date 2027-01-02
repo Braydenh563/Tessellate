@@ -95,9 +95,11 @@ def test_the_notes_dock_stays_one_row_down_to_600():
 
 
 def test_one_way_to_add_a_note_in_sight():
-    """ "Add a note" heads the list, so the phone's floating New note waits until it has scrolled away."""
+    """ "Add a note" heads the list, so the phone's floating New note waits until it has scrolled away.
+
+    Source text: only a scrolled browser reports it."""
     assert (
-        'classList.toggle("bar-in-sight", seen.isIntersecting)' in WIRE
+        'classList.toggle("bar-in-sight", told.at(-1).isIntersecting)' in WIRE
         and '.observe($("capture-bar"))' in WIRE
     )
     assert "visibility: hidden" in _rule(".dock-fab.bar-in-sight")
@@ -136,7 +138,7 @@ def test_a_rows_real_tags_come_before_the_offer_of_one():
     body = cards[cards.index("noteMetaFit.decide = ") :]
     assert body.index('matches(".tag-add"))') < body.index("line.fold.push(line.folds[i])")
     assert 'if (phone && line.meta.closest(".is-rows > li.row-expanded")) return line;' in body
-    assert "flex: 0 0 6.5rem" in CSS
+    assert "flex: 0 0 8.5rem" in CSS  # the category column holds "Needs a category" whole
     # A pointed-at row keeps room for its strip, so the "+N" is fitted to what is left.
     assert "noteMetaFit.room(meta, kept)" in cards
 
@@ -235,3 +237,27 @@ def test_the_bin_and_the_archive_open_without_a_menu_over_them():
     targets = (JS_DIR / "reveal-targets.js").read_text(encoding="utf-8")
     assert "library-filter-menu" not in targets
     assert targets.count("#library-filters [aria-pressed=\"true\"]") == 2
+
+
+def test_the_newest_change_is_folded_into_the_now_card():
+    """The function is cut from the script and run: the event that made the words on screen goes on the "Now" card
+    (1 taken); an older text, a filing or a compacted one stays a row (0)."""
+    history = (JS_DIR / "note-history.js").read_text(encoding="utf-8")
+    start = history.index("openEntryHistory.foldNewest = ")
+    fold = history[start : history.index("\n};\n", start) + 4]
+    run = subprocess.run(
+        ["node", "-e", """
+const openEntryHistory = {}; const HISTORY_ACTION_WORDS = { edited: 'Edited' };
+const relativeTime = () => 'just now', whenText = () => 'exact', historyActorLabel = (a) => a, chipWords = (c, w) => { c.textContent = w; };
+const document = { createElement: () => ({}) };
+""" + fold + """
+const card = () => ({ textContent: 'Now', added: [], append(...a) { this.added.push(...a); } });
+const run = (made) => { const head = card(); return [openEntryHistory.foldNewest(head, made, 'new'), head.textContent, head.added.length]; };
+console.log(JSON.stringify([
+  run({ action: 'edited', content: 'new', actor: 'You' }), run({ action: 'edited', content: 'old' }),
+  run({ action: 'filed', content: 'new' }), run({ action: 'edited', content: 'new', compacted: true }), run(undefined),
+]));
+"""], capture_output=True, text=True, check=True)
+    got = json.loads(run.stdout)
+    assert got[0] == [1, "Now \u00b7 edited just now", 2]
+    assert got[1:] == [[0, "Now", 0]] * 4

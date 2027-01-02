@@ -125,10 +125,14 @@ button.connection-row:is(:hover, :focus-visible) {
 
 /* A preview is a clip of another note's first line and can be long: it gives
    way with an ellipsis rather than wrapping, so the left edge stays one line. */
+/* Three lines: in the 241px Notes rail one line cut every row to its first words, two cut most. */
 .connection-row-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-weight: 500;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 /* The subline: the kind, the category or day, the reason. Whole where it fits,
@@ -141,3 +145,72 @@ button.connection-row:is(:hover, :focus-visible) {
   color: var(--muted);
 }
 
+/* Why the link is worth opening (`entry/link_worth.py`): whole, on as many lines as it takes, and so is the name over it.
+   A sentence to read, so at the name's size; the name leads by its weight. */
+.connection-row-why {
+  overflow-wrap: anywhere;
+  font-size: var(--text-lg);
+  line-height: 1.4;
+  color: var(--muted);
+}
+/* The glyph stands by the name, whatever is under it. */
+button.connection-row:has(.connection-row-cue, .connection-row-why) {
+  align-items: flex-start;
+}
+button.connection-row:has(.connection-row-cue, .connection-row-why) > .connection-row-icon {
+  line-height: 1.5;
+}
+.connection-row-title:has(~ .connection-row-why) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+
+/* Earlier notes like the one being written, under Save on the New note form (capture-close.js): the row and its Link
+   on one line, below everything that is typed in or pressed there. */
+.capture-close {
+  margin-top: var(--space-4);
+}
+
+.capture-close-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.capture-close-row > .connection-row {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.capture-close-row > .small {
+  flex: none;
+}
+
+/* How many earlier notes lie below the fold, beside Save (capture-close.js). */
+.capture-close-jump {
+  white-space: nowrap;
+}
+
+/* A phone's buttons fill their row, so the count sits at the end of the line above them, which keeps that much clear. */
+@media (max-width: 599.98px) {
+  .capture-commit-row > .capture-space-hint {
+    padding-inline-end: 7rem;
+  }
+
+  #capture .capture-commit-row > .capture-close-jump {
+    position: absolute;
+    inset-inline-end: 0;
+    top: 0;
+    min-height: 0;
+    height: var(--control-h-hit);
+    padding-block: 0;
+  }
+
+  /* A finger's worth of press, reaching up, away from Save. */
+  #capture .capture-commit-row > .capture-close-jump::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--space-5)) 0 0;
+  }
+}

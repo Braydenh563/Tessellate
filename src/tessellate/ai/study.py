@@ -25,6 +25,7 @@ import hashlib
 import re
 from dataclasses import dataclass, field
 
+from tessellate.core import task_line, text_memo
 from tessellate.ai import realise
 from tessellate.core.calendar_words import MONTH_ANY
 from tessellate.core.sentence_end import SENTENCE_END
@@ -34,8 +35,8 @@ from tessellate.entry import manager_text, properties
 _HEADING = re.compile(r"^(#{1,6})[ \t]++(\S.*+)$")
 _BULLET = re.compile(r"^\s*(?:[-*+]|\d{1,2}[.)])\s+(?!\[[ xX]\])(.+)$")
 #: Every ticked or open box of a text, whatever its list mark, for counting (`notebook_tasks`, `composer_checklist`).
-BOX = re.compile(r"^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+\[([ xX])\]", re.M)
-_CHECK = re.compile(r"^\s*[-*+]\s+\[([ xX])\]\s+(.+)$")
+BOX = task_line.TASK
+_CHECK = re.compile(task_line.named())
 #: One space after a stop: the prose is folded to single spaces before the split, so no `\s+` run is left for
 #: CodeQL to read as polynomial (it ignores the lookbehind; composer_brief has the same fix).
 _SENTENCE_END = re.compile(SENTENCE_END + r" (?=[A-Z0-9*\"“(\[])")
@@ -85,6 +86,7 @@ def clean(text: str) -> str:
     return " ".join(_MARKUP.sub("", text).split())
 
 
+@text_memo.lru(16384)
 def stem(word: str) -> str:
     """A crude stem, enough to match "processes" to "process" and "running" to "run"."""
     w = re.sub(r"[^a-z0-9]", "", word.lower())
@@ -192,13 +194,15 @@ def note_title(content: object, *, size: int = 80) -> str:
     return title_of(content.get("content") if isinstance(content, dict) else content, size=size).rstrip(":").rstrip()
 
 
+@text_memo.by_text(8192)
 def title_of(content: str, *, size: int = 80) -> str:
     """**The one reader of a note's name from its text** (second eye F13: eight
     readers named one note eight ways; `composer_frame.note_title` is its
     public door): its heading, else its first line with a list or checkbox
     marker, emphasis and links off, cut at a sentence when the line has two and
     at a word with an ellipsis past `size` (`realise.cut_title`, audit 1029 C9)."""
-    for line in manager_text.unpictured(properties.strip(str(content or ""))).splitlines():
+    #: Every picture written in, `![alt](url)` too: the alt read "!Fern|360|left" as a name (the Unfinished widget).
+    for line in manager_text.unpictured(properties.strip(str(content or "")), manager_text.PICTURE).splitlines():
         if not line.strip():
             continue
         heading = _HEADING.match(line)

@@ -286,16 +286,16 @@
    "id": "help-31",
    "question": "how do I add an action item to a meeting",
    "topic": "meetings",
-   "sentence_id": "meetings#5",
-   "cue": "Write an action item",
+   "sentence_id": "meetings#10",
+   "cue": "In the notes, start a line with []",
    "controls": []
   },
   {
    "id": "help-32",
    "question": "how do I search by tag",
    "topic": "search",
-   "sentence_id": "search#6",
-   "cue": "Operators such as tag:work, cat:work, -word",
+   "sentence_id": "search#8",
+   "cue": "Typed filters such as tag:work, cat:work, -word",
    "controls": [
     "finder-input"
    ]

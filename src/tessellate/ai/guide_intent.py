@@ -32,7 +32,6 @@ import hashlib
 import re
 
 from tessellate.core import shortcut_keys
-from tessellate.core.listing import listed
 
 IDEAS = "ideas"
 HELP = "help"
@@ -140,14 +139,14 @@ _HELP_LINES = (
 _BARE_HELP = "Ask me where a feature lives, what a setting does or how to do something here. Three to start with:"
 
 _ATLAS_LEADS = (
-    "In Chat, Atlas changes your notebook when you ask it to. It can {acts}.",
-    "Atlas can make these changes from Chat: {acts}.",
-    "Ask in Chat and Atlas will {acts}.",
-    "From Chat, Atlas can {acts}.",
-    "These are the changes Atlas makes when asked in Chat: it can {acts}.",
-    "Atlas acts on your notes from Chat: it can {acts}.",
-    "Say what you want in Chat and Atlas can {acts}.",
-    "Atlas's changes, all asked for in Chat: it can {acts}.",
+    "In Chat, Atlas changes your notebook when you ask it to. The kinds of change:",
+    "Atlas can make these changes from Chat:",
+    "Ask in Chat and Atlas makes changes of these kinds:",
+    "From Chat, Atlas can change these:",
+    "These are the changes Atlas makes when asked in Chat:",
+    "Atlas acts on your notebook from Chat, in these ways:",
+    "Say what you want in Chat and Atlas can do any of these:",
+    "Atlas's changes, all asked for in Chat:",
 )
 
 
@@ -183,19 +182,6 @@ def _pick(options: tuple[str, ...], seed: str) -> str:
     return options[digest[0] % len(options)]
 
 
-#: Undoing acts ("take a tag off") are the same change the other way: the
-#: list names the doing once.
-_UNDOING = frozenset({"untag", "unpin", "unlink", "meeting"})
-
-
-def _acts_said() -> str:
-    """The note acts, as one list: the registry's labels, in its order."""
-    from tessellate.ai import act_registry
-
-    labels = [a.label for a in act_registry.ACTS.values() if a.writes and a.intent not in _UNDOING]
-    return listed(labels, "or")
-
-
 _COUNTS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
 _TAB_LINE = re.compile(r"\b([A-Z][a-z]+): ([^.]+)\.")
 
@@ -221,14 +207,10 @@ def changes_line(question: str) -> str:
     """What Atlas can change, from the act registry: the Guide's answer, and Chat's to the same question."""
     from tessellate.ai import act_registry
 
-    lead = _pick(_ATLAS_LEADS, question).format(acts=_acts_said())
+    short, full = act_registry.changes_list()
     example = f"For example, “{act_registry.ACTS['tag'].example}” or “{act_registry.ACTS['reminder'].example}”."
-    guard = (
-        "Each change has Undo; reminders, new notes and pins happen at once, and tags, moves, renames, "
-        "links, added lines and deletes wait for you to confirm them."
-    )
     model = "With no model running the app does these itself from your words; a connected model adds writing and its other tools."
-    return f"{lead} {example}\n\n{guard} {model}"
+    return f"{_pick(_ATLAS_LEADS, question)}\n\n{short}\n\n{example} Every change waits for you to confirm it, and has Undo. {model}\n\n{full}"
 
 
 def reply(question: str, tab: str | None, by_id: dict[str, dict]) -> dict | None:

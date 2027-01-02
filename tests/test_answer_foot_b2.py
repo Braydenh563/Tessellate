@@ -45,11 +45,9 @@ def test_every_part_an_answer_draws_under_it_is_a_chip_in_the_row() -> None:
     found = dict(re.findall(r'key: "(\w+)",\s*find: "([^"]+)"', parts))
     assert found == {
         "sources": ".chat-sources",
-        "grounding": ".grounding-fold",
-        "evidence": ".answer-evidence-toggle",
         "notes": ".from-notes-fold",
         "patterns": ".insight-line",
-        "related": ".answer-related",
+        #: "Elsewhere in your notebook" is no part of how the answer was made: in the open, no chip (L-chat-8506).
         #: By its holders, so `renderAskWhy` stays its one builder (B30).
         "why": ".why-trail > details, #ask-why > details",
     }
@@ -108,7 +106,6 @@ def test_the_row_and_an_open_part_are_on_the_spacing_tokens() -> None:
     assert ".answer-foot-part > summary," in CSS
     # One selector per kept part, so each is filed under its class (L342).
     assert ".answer-foot-bar ~ * :is(.answer-foot-part:not([hidden]))," in CSS
-    assert ".answer-foot-bar ~ * :where(.answer-evidence):is(.answer-evidence, .answer-foot-part:not([hidden]))," in CSS
 
 
 def test_the_row_is_one_row() -> None:
@@ -145,16 +142,14 @@ def test_the_foot_is_the_sources_then_one_evidence_chip() -> None:
     """UI_MODERNISATION decision 22 (L-ui-modernisation-298): the answer, one
     foot (sources), everything else behind one Evidence toggle. Measured at
     1440 on one fake Ask answer: 4 chips to 2, the row 70 to 36 px."""
-    assert 'const FOOT_SOURCES = new Set(["sources", "grounding"]);' in KIT
-    assert 'FOOT_SOURCES.has(spec.key) ? "sources" : "evidence"' in KIT
-    assert "ph:list-checks Evidence" in KIT
+    #: The cited notes are listed beside the answer (L-chat-8500), so the Sources chip is the rest of what was read.
+    assert 'spec.key === "sources" ? "sources" : "evidence"' in KIT
+    assert "ph:list-checks How it was made" in KIT
     gather = _body(KIT, "function answerFootGather(scope) {")
     assert "const chips = groups.map(" in gather
     #: Several parts in one chip keep their own heads (and open or shut).
     assert 'part.classList.toggle("answer-foot-many", many)' in gather
     assert ".answer-foot-part.answer-foot-many > summary {\n  display: flex;" in CSS
-    toggle = _body(KIT, "function answerFootToggle(scope, key) {")
-    assert 'scope.dataset.footOpen === "evidence"' in toggle
 
 
 def test_a_pattern_answered_is_not_still_to_check() -> None:
@@ -162,7 +157,7 @@ def test_a_pattern_answered_is_not_still_to_check() -> None:
     chip still said "1 pattern to check". A line still to check carries its
     verdict pair."""
     parts = KIT[KIT.index("const ANSWER_FOOT_PARTS = [") :]
-    patterns = parts[parts.index('key: "patterns"') : parts.index('key: "related"')]
+    patterns = parts[parts.index('key: "patterns"') : parts.index('key: "why"')]
     assert 'line.querySelector(".insight-verdicts")' in patterns and "to check" in patterns
 
 

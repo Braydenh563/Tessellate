@@ -29,6 +29,11 @@
     singleKeys: () => singleKeysOn(),
     more: [{ label: "Open on a board", run: openOnBoard }],
     close: hideSketchOverlay,
+    //: The page while it is not saved, sealed on this device (held-files.js): a reload or a crash gives it back.
+    hold: {
+      keep: async (text) => (await ensureModule("heldFiles")) && heldFilesKeep.sketch.keep(text && new File([text], "Your sketch", { type: "application/json" })),
+      take: async () => (await ensureModule("heldFiles")) && (await heldFilesKeep.sketch.take())?.text(),
+    },
   };
 
   //: The app's host, or the app's host with a caller's own parts over it. One object for one caller: the pad builds
@@ -36,7 +41,8 @@
   const made = new WeakMap();
   parts.host = function sketchHost(own) {
     if (!own) return APP;
-    if (!made.has(own)) made.set(own, { ...APP, ...own });
+    //: A sketch for one place is kept like any other, but only the plain pad takes one back.
+    if (!made.has(own)) made.set(own, { ...APP, hold: { ...APP.hold, take: null }, ...own });
     return made.get(own);
   };
 
@@ -64,7 +70,7 @@
 
   //: The sketch as a file: under its caption's first line when it has one, on its own paper; the picture alone when not.
   async function downloadSketch(blob, caption) {
-    if (!(await ensureModule("pictureFrame"))) return toast("The picture writer could not be loaded.", true, { action: ["Try again", () => downloadSketch(blob, caption)] });
+    if (!(await ensureModule("pictureFrame"))) return toast("The part that saves files could not be loaded.", true, { action: ["Try again", () => downloadSketch(blob, caption)] });
     const title = noteNamePlain(caption || "", 100) || "";
     const { name, canvasPng } = saveFile.picture;
     return saveFile(name(title, "png", "Sketch"), title ? await canvasPng(await canvasOf(blob), { title }, 2) : blob);

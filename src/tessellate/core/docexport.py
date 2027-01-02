@@ -20,13 +20,16 @@ implementations of one rule honest.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import io
 import re
 import zipfile
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from tessellate.core import first_line, sealed_files
+from tessellate.core import citations, docrefs, first_line, sealed_files
 from tessellate.core.note_marks import HEADING_MARK
 
 #: Where a `%%…%%` is not a comment: inside a fence or inline code it is an
@@ -63,8 +66,8 @@ def _skip_mask(text: str) -> bytearray:
     return mask
 
 
-def parse_comments(text: str) -> list[Comment]:
-    """Every remark in the document, in document order."""
+def parse_comments(text: str, marks: bool = False) -> list[Comment]:
+    """Every remark in the document, in document order. An index mark is not a remark unless `marks`."""
     body = text or ""
     if not body:
         return []
@@ -76,7 +79,7 @@ def parse_comments(text: str) -> list[Comment]:
             continue
         note = match.group(1).strip()
         #: `%%%%` is a typo, not an empty remark.
-        if not note:
+        if not note or (not marks and match.group(1).startswith("index:")):
             continue
         head = re.sub(r"[ \t]$", "", body[:start])
         gap = start - len(head)
@@ -101,25 +104,47 @@ def without_comments(text: str) -> str:
     preview, which showed "water butt %%Check it still holds water%%"."""
     if "%%" not in text:
         return text
-    for remark in reversed(parse_comments(text)):
+    for remark in reversed(parse_comments(text, marks=True)):
         text = text[: remark.target_start] + remark.target + text[remark.end :]
     return text
 
 
-def with_title(content: str, title: str) -> str:
-    """The first line is already the title as an H1 (the editor's habit), so
-    an export does not put a second one above it."""
+def heading_of(content: str) -> str | None:
+    """The words of the heading `content` opens on, or None."""
     opening = first_line.of(content)
     # String steps, not a regex: `(.*?)\s*#*\s*` over a line of spaces is
     # polynomial backtracking on user text (CodeQL, PR 204).
-    heading = opening[1:].strip().rstrip("#").strip() if opening.startswith("#") and opening[1:2].isspace() else None
+    return opening[1:].strip().rstrip("#").strip() if opening.startswith("#") and opening[1:2].isspace() else None
+
+
+def title_prefix(content: str, title: str) -> str:
+    """The heading an export puts above `content`: "" when its first line is already the title
+    as an H1 (the editor's habit), so there is never a second one."""
+    heading = heading_of(content)
     if heading is not None and heading.casefold() == title.strip().casefold():
-        return content.lstrip("\n")
-    return f"# {title}\n\n{content}"
+        return ""
+    return f"# {title}\n\n"
+
+
+def with_title(content: str, title: str) -> str:
+    """`content` under its title, as a download carries it."""
+    prefix = title_prefix(content, title)
+    return prefix + content if prefix else content.lstrip("\n")
+
+
+def written_out(content: str | None) -> str:
+    """Comments as footnotes, then references and citations as words. References first: an index mark is not a comment."""
+    return citations.for_export(comments_to_footnotes(docrefs.written(content or "")))
+
+
+def bundle_markdown(source: str, title: str) -> str:
+    """The Markdown a bundle carries for a document (before its picture links move): what its import compares with."""
+    converted = written_out(source)
+    return title_prefix(converted, title) + converted
 
 
 def markdown_download(content: str | None, title: str) -> str:
-    """A markdown document as it leaves the app: titled, comments and citations as footnotes.
+    """A markdown document as it leaves the app: titled, comments as footnotes, citations in its own style.
 
     A comment leaves as a footnote (DOCUMENTS_PLAN Phase 5 item 1): the remarks
     in `==words== %%about them%%` are part of the work, and a download that
@@ -128,7 +153,7 @@ def markdown_download(content: str | None, title: str) -> str:
     preamble is markdown only: `%%` is not a comment in python, so in a code
     file it is text somebody typed.
     """
-    return with_title(citations_to_footnotes(comments_to_footnotes(content or "")), title)
+    return with_title(written_out(content), title)
 
 
 def comments_to_footnotes(text: str, prefix: str = "c") -> str:
@@ -152,32 +177,6 @@ def comments_to_footnotes(text: str, prefix: str = "c") -> str:
     return f"{out}{tail}\n" + "\n".join(notes) + "\n"
 
 
-_CITE_DEFINITION = re.compile(r"^\[@([^\]\s]{1,40})\]:", re.MULTILINE)
-_CITE_USE = re.compile(r"\[@([^\]\s]{1,40})\]")
-
-
-def citations_to_footnotes(text: str) -> str:
-    """`[@key]` and its `[@key]: source` line as footnotes, as the Read view draws them.
-
-    Port of `docPairInput.citeFootnotes` (documents-prose.js): only a key with a
-    definition changes, and fenced code is left alone. Without it an exported
-    file would carry the editor's own sigil, which no other reader knows.
-    """
-    body = text or ""
-    keys = set(_CITE_DEFINITION.findall(body))
-    if not keys:
-        return body
-    fenced = False
-    lines = []
-    for line in body.split("\n"):
-        if re.match(r"\s*(```|~~~)", line):
-            fenced = not fenced
-        if not fenced:
-            line = _CITE_USE.sub(lambda m: f"[^{m.group(1)}]" if m.group(1) in keys else m.group(0), line)
-        lines.append(line)
-    return "\n".join(lines)
-
-
 _FENCE = re.compile(r"\s{0,3}(`{3,}(?=[^`]*$)|~{3,})")
 _QUOTE = re.compile(r"^(\s{0,3}>)+\s?")
 _PICTURE = re.compile(r"!\[([^\]\n]{0,200})\]\([^)\n]{0,500}\)")
@@ -191,11 +190,13 @@ _STRONG = (
     re.compile(r"(?<![\w=_])(__|==)(?!\s|\1)([^\n]{1,400}?)(?<!\s)\1(?![\w=_])"),
 )
 _EMPHASIS = re.compile(r"(?<![\w*_])([*_])(?!\s)([^*_\n]{1,300})(?<!\s)\1(?![\w*_])")
+#: A note's mark in the line, or the start of the note itself.
+_NOTE = re.compile(r"^\[\^([^\]\s]{1,40})\](:)[ \t]*|\[\^([^\]\s]{1,40})\]")
 #: What no other mark applies to: a code span (any run of backticks) and an escaped character.
 _LITERAL = re.compile(r"(?<!`)(`{1,3})(?!`)([^\n]{1,300}?)(?<!`)\1(?!`)|\\([\\`*_{}\[\]()#+\-.!|>~=])")
 
 
-def _plain_line(line: str) -> str:
+def _plain_line(line: str, number: Callable[[re.Match[str]], str]) -> str:
     """One line outside a fence, without its marks. Literals are set aside first and put back."""
     kept: list[str] = []
 
@@ -204,6 +205,7 @@ def _plain_line(line: str) -> str:
         return f"\x00{len(kept) - 1}\x00"
 
     line = _LITERAL.sub(lift, line.replace("\x00", ""))
+    line = _NOTE.sub(number, line)
     line = HEADING_MARK.sub("", line)
     line = _QUOTE.sub("", line)
     line = _PICTURE.sub(r"\1", line)
@@ -226,6 +228,15 @@ def to_plain_text(markdown: str) -> str:
     """
     out: list[str] = []
     fence = ""
+    numbers: dict[str, int] = {}
+    defined = {found.group(1) for found in re.finditer(r"^\[\^([^\]\s]{1,40})\]:", markdown or "", re.M)}
+
+    def number(found: re.Match[str]) -> str:
+        """A note's mark and the note itself by one number, in the order they are met: `[^smith]: ` is `[1] `."""
+        if (found.group(1) or found.group(3)) not in defined:
+            return found.group(0)
+        return f"[{numbers.setdefault(found.group(1) or found.group(3), len(numbers) + 1)}]" + (" " if found.group(2) else "")
+
     for line in (markdown or "").split("\n"):
         found = _FENCE.match(line)
         if found and not fence:
@@ -233,7 +244,7 @@ def to_plain_text(markdown: str) -> str:
         elif found and found.group(1).startswith(fence) and not line[found.end():].strip():
             fence = ""
         else:
-            out.append(line if fence else _plain_line(line))
+            out.append(line if fence else _plain_line(line, number))
     return "\n".join(out)
 
 
@@ -241,8 +252,11 @@ def to_plain_text(markdown: str) -> str:
 #: markdown file is the first thing a person sees when they open the zip, and
 #: a name that says what is in it without being clever about it.
 ASSET_DIR = "assets"
+#: The document as written, carried when the Markdown had to say it differently (footnotes).
+BUNDLE_SOURCE = f"{ASSET_DIR}/.document.md"
 
-_IMAGE_LINK = re.compile(r"(!?\[[^\]]*\]\()(/media/([A-Za-z0-9._-]+))(\))")
+#: The address may be followed by a quoted caption, which stays.
+_IMAGE_LINK = re.compile(r"(!?\[[^\]]*\]\()(/media/([A-Za-z0-9._-]+))((?:[ \t]+(?:\"[^\"\n]*\"|'[^'\n]*'))?\))")
 
 
 def rewrite_media_links(text: str, names: set[str]) -> str:
@@ -265,7 +279,7 @@ def rewrite_media_links(text: str, names: set[str]) -> str:
     return _IMAGE_LINK.sub(swap, text)
 
 
-def bundle(title: str, text: str, media_dir: Path, names: set[str]) -> tuple[bytes, list[str]]:
+def bundle(title: str, text: str, media_dir: Path, names: set[str], shown: str | None = None) -> tuple[bytes, list[str]]:
     """The document and its pictures as one zip, and what went into it.
 
     Phase 7's "markdown with assets". The markdown a person gets out of this is
@@ -280,6 +294,9 @@ def bundle(title: str, text: str, media_dir: Path, names: set[str]) -> tuple[byt
     even candidates (the document's own `/media/` references, through
     `media_gc.referenced_names`, which is the same parse the collector uses to
     decide what is not an orphan).
+
+    `shown` is the text with an added citation style's wording put in (`citations.worded`); the document as written
+    still travels beside it.
 
     Returns the zip's bytes and the asset names it carries, in the order they
     were written, so a route or a test can say what travelled.
@@ -304,15 +321,24 @@ def bundle(title: str, text: str, media_dir: Path, names: set[str]) -> tuple[byt
         except (OSError, sealed_files.SealedError):
             continue
         carried.append(name)
-    body = with_title(citations_to_footnotes(comments_to_footnotes(text or "")), title)
-    body = rewrite_media_links(body, set(carried))
+    source = text or ""
+    converted = written_out(source if shown is None else shown)
+    prefix = title_prefix(converted, title)
+    body = prefix + rewrite_media_links(converted, set(carried))
+    #: What the import reads to take off only what was added here (`document_bundle`).
+    said = {"title": title, "added": len(prefix), "sha": hashlib.sha256(body.encode("utf-8")).hexdigest()}
     buffer = io.BytesIO()
     #: Deflate, and one archive written in memory: a document with its images
     #: is a handful of megabytes at the outside, and streaming a zip to disk
     #: first would need a temporary file whose cleanup is one more thing to get
     #: wrong on a crash.
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.comment = json.dumps(said).encode("utf-8")
         archive.writestr(f"{_stem(title)}.md", body)
+        #: The document as written, whenever the Markdown alone cannot say it: footnotes, a heading of its own that is
+        #: the title, leading blank lines. A re-zipped export loses the comment above, and this is what is left.
+        if converted != source or not prefix or source.startswith("\n"):
+            archive.writestr(BUNDLE_SOURCE, rewrite_media_links(source, set(carried)))
         for name, data in files:
             archive.writestr(f"{ASSET_DIR}/{name}", data)
     return buffer.getvalue(), carried

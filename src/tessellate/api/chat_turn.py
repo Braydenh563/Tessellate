@@ -13,25 +13,28 @@ from __future__ import annotations
 import logging
 import re
 import time
+from types import SimpleNamespace
 from collections.abc import Iterator
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
+from tessellate.ai import own_facts, validate
 from tessellate.ai import composer_digest, composer_lists, composer_slots, composer_talk, context, fence, intent, librarian, memory, question_noise, verdicts, why
-from tessellate.ai import cite_marks, composer_digest_sentences, drafting, fact_check
+from tessellate.ai import cite_marks, composer_digest_sentences, fact_check
 from tessellate.ai import composer_dialogue, persona_vary, realise, task_routing
 from tessellate.ai.answer_trim import fix_weekdays, to_last_sentence, trim_assistant_padding
 from tessellate.ai.grounding import SentenceGrounder, composed_support, support as grounding_support
 from tessellate.ai.ollama_client import OllamaError
+from tessellate.ai.provider import SaidError
 from tessellate.ai.tools._common import ONLINE_TOOLS
-from tessellate.api import chat_carry, chat_degrade, chat_named_links, chat_pool_linked, chat_ranking, chat_recent
+from tessellate.api import chat_carry, chat_degrade, chat_general, chat_named_links, chat_pool_linked, chat_ranking, chat_recent
 from tessellate.api.chat_agent import _starter_read
 from tessellate.api.chat_meta import lean_row
 from tessellate.api.chat_pool import _Found
 from tessellate.api.chat_turn_change import _asks_change
 from tessellate.api.chat_request import ChatRequest, _StreamRequest, _Turn, _event, _in_full, _meta_event
 from tessellate.api.chat_cited import _cited_titles, _first_cited_has_list
-from tessellate.api.chat_said import _app_answers, _asks_capability, _in_notes
+from tessellate.api.chat_said import _app_answers, _asks_capability, _in_notes, _tells_itself
 from tessellate.core import deps, private_turn, read_counts
 from tessellate.core.config import user_now
 from tessellate.entry import manager
@@ -96,7 +99,7 @@ def _chat_reply(  # noqa: ANN001
         #: with the model stopped depend on the model. So it is returned as it
         #: stands, instantly, whether or not anything is running.
         ai_response, ai_thinking = prepared["stats"]["text"], None
-    elif conversational and body.notes_only:
+    elif conversational and body.notes_only and prepared["intent"] != intent.GENERAL:
         # Same rule as the streaming route: this box interrogates the
         # notebook and does not chat (§35A).
         ai_response, ai_thinking = librarian.ASK_IS_FOR_NOTES, None
@@ -108,8 +111,7 @@ def _chat_reply(  # noqa: ANN001
             ollama,
             mode=mode,
             images=images,
-            image_context=image_context,
-            **shared,
+            image_context=image_context, **shared,
         )
     else:
         ai_response, ai_thinking = librarian.answer(
@@ -167,6 +169,17 @@ def save_power_events(t) -> Iterator[str]:  # noqa: ANN001
 def model_may_run() -> bool:
     """Whether a chat-side feature may call the model now: one runs and Save power is off."""
     return not save_power() and deps.get_ollama().is_running()
+
+
+def keep_composer_choice(body: ChatRequest) -> None:
+    """**The lasting "Composer, no model"** (L-chat-3651), put on the turn as it
+    arrives, so everything after it reads one flag. A model named for this answer
+    (Regenerate with) wins, and a skill or plan the person started runs on the
+    model it says it needs."""
+    if body.model or body.skill or body.plan:
+        return
+    if deps.get_model_manager().composes(chat_recent._feature_for(body)) or chat_general.is_own_example(body):
+        body.composer_only = True
 
 
 def one_turn_provider(body: ChatRequest):  # noqa: ANN201
@@ -258,8 +271,7 @@ def _cap_cut(stats: dict | None, said: list[str], cut: str | None = None) -> tup
 def _notes_prompt(req: _StreamRequest, prepared: dict) -> list:
     return librarian.build_messages(
         f"{_in_full(req)}\n\n{req.image_context}" if req.image_context else _in_full(req),
-        #: A draft reads only the notes that name whom it is to (L-chat-953).
-        drafting.draft_notes(req.question or "", prepared.get("model_notes", prepared["notes"])),
+        prepared.get("model_notes", prepared["notes"]),
         style=prepared["style"],
         profile=prepared["profile"],
         history=req.history,
@@ -320,7 +332,7 @@ def _model_stream_events(req: _StreamRequest, prepared: dict, messages: list) ->
                 yield {"type": "answer", "delta": piece["content_delta"]}
         said, cut = _cap_cut(stats, said, req.body.continue_from)
         yield from cut
-        if chat_degrade.falls_back("".join(said), prepared, req.question or "", messages):
+        if chat_degrade.falls_back("".join(said), prepared, req, messages):
             yield from chat_degrade.fallback_events(prepared, stats, composition_tokens, streamed_any, "".join(said))
         elif stats is not None:
             yield {"type": "stats", **stats, "composition": composition_tokens}
@@ -347,12 +359,14 @@ def _model_stream_events(req: _StreamRequest, prepared: dict, messages: list) ->
             #: already drew as a draft is sent as the answer, under one line
             #: saying the model stopped. After some words (L122) it replaces
             #: them (`answer_final`) rather than following half a sentence.
-            yield from chat_degrade.fallback_events(prepared, stats, composition_tokens, streamed_any)
+            yield from chat_degrade.fallback_events(prepared, stats, composition_tokens, streamed_any,
+                                                    why=exc.line if isinstance(exc, SaidError) else "")
             return
         prefix = "\n\n" if streamed_any else ""
         yield {
             "type": "answer",
             "delta": f"{prefix}{librarian.model_error_message(req.model_manager.chat_model(), exc)}",
+            "offline": True,  # the app's failure line, as the agent's is marked: no answer to put a source line under
         }
 
 
@@ -475,7 +489,7 @@ def _will_answer(req: _StreamRequest, prepared: dict, t: _Turn) -> bool:
     """Whether a model writes this turn's prose."""
     if t.composed or prepared.get("tool_read"):
         return False
-    if _asks_capability(req, prepared) and _app_answers(req, t.ollama_running):
+    if _tells_itself(req, prepared) or (_asks_capability(req, prepared) and _app_answers(req, t.ollama_running)):
         return False
     if prepared["intent"] in (intent.UTILITY, intent.ACT):
         return False
@@ -578,18 +592,23 @@ def _note_kind(t: _Turn, kind: str, payload: dict) -> None:
 
 
 def _fold_break(t: _Turn, kind: str, payload: dict) -> None:
-    """Ends the paragraph; keeps a tool's touched notes, and cuts the words of a skill step's refused try (1222)."""
+    """Ends the paragraph; keeps a tool's call and touched notes, and cuts the words of a skill step's refused try (1222)."""
     t.in_prose = False
     if kind == "step" and payload.get("state") in ("retrying", "replanned"):
         t.answer_text = t.answer_text[: t.try_from]
     elif kind == "step" and payload.get("state") in ("running", "done"):
         t.try_from = len(t.answer_text)
     if kind == "tool":
-        if payload.get("ok") is False and payload.get("tool") in ONLINE_TOOLS:
-            t.web_failed = t.web_failed or str(payload.get("error") or "the web could not be reached")
-        for item in payload.get("touched") or []:
-            if item.get("kind") == "note" and isinstance(item.get("id"), int):
-                t.touched_note_ids.append(item["id"])
+        _fold_tool(t, payload)
+
+
+def _fold_tool(t: _Turn, payload: dict) -> None:
+    if payload.get("ok") is False and payload.get("tool") in ONLINE_TOOLS:
+        t.web_failed = t.web_failed or str(payload.get("error") or "the web could not be reached")
+    t.tools_run.append((payload.get("tool"), payload.get("arguments") or {}, payload.get("seen") or []))
+    for item in payload.get("touched") or []:
+        if item.get("kind") == "note" and isinstance(item.get("id"), int):
+            t.touched_note_ids.append(item["id"])
 
 
 def _fold_event(t: _Turn, kind: str, payload: dict, live_grounder) -> list:  # noqa: ANN001
@@ -669,13 +688,18 @@ def _linked_records(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[s
         yield _event({**_meta_event(req, prepared, t), "raw_results": [lean_row(r.model_dump(mode="json")) for r in rows]})
 
 
+def _noted(prepared: dict, t: _Turn) -> frozenset | set:
+    """The numbers this turn's notes went out under; the app's own words cite none."""
+    return frozenset() if t.composing else chat_general.noted(prepared, t)
+
+
 def _relay_events(req: _StreamRequest, prepared: dict, t: _Turn, events) -> Iterator[str]:  # noqa: ANN001
     live_grounder = _live_grounder(req, prepared, t)
     #: The fence markers a small model echoes back are taken out of the answer
     #: before anything reads or saves it (`fence.AnswerScrubber`).
     scrubber = fence.AnswerScrubber()
     #: The brief's `[Sn]` sentence ids the model wrote back (L-chat-59).
-    marks = prepared["mark_scrubber"] = cite_marks.MarkScrubber(prepared.get("marks") or {})
+    marks = prepared["mark_scrubber"] = cite_marks.MarkScrubber(prepared.get("marks") or {}, _noted(prepared, t))
     #: A composed turn ends with Next chips (INBOX 1729 a).
     closing = composer_talk.Closing(req.session, req.body.question or "", user_now(deps.get_config()).date(), t.composing or t.composed or prepared["stats"] is not None, req.history, own=lambda: chat_recent.own_asks(req.session))
     try:
@@ -692,6 +716,8 @@ def _relay_events(req: _StreamRequest, prepared: dict, t: _Turn, events) -> Iter
             else:
                 yield from _flush_held(marks, scrubber, t)
             live_rows = _fold_event(t, kind, payload, live_grounder)
+            if kind == "tool":
+                marks.noted = _noted(prepared, t)
             yield _event(payload)
             if live_rows:
                 yield _event({"type": "grounding_live", "sentences": list(live_grounder.rows)})
@@ -716,7 +742,7 @@ def _relay_events(req: _StreamRequest, prepared: dict, t: _Turn, events) -> Iter
         yield _event({"type": "answer", "delta": "\n\nThat did not work. Nothing was changed."})
 
 
-def _trim_answer(t: _Turn, prepared: dict) -> Iterator[str]:
+def _trim_answer(req: _StreamRequest, t: _Turn, prepared: dict) -> Iterator[str]:
     """**The greeting and the sign-off come off before anything else reads it**
     (the owner, 2026-09-21). Here, not in the browser: grounding marks
     sentences by their offsets in this string, the saved turn stores it, and an
@@ -724,10 +750,13 @@ def _trim_answer(t: _Turn, prepared: dict) -> Iterator[str]:
     the answer disagreeing about where sentence two starts. Not a composed
     answer: its opening line is a fixed phrase, and its quotes are the
     person's words, which no trim may touch."""
-    trimmed = t.answer_text if t.composing else fix_weekdays(trim_assistant_padding(t.answer_text))
-    if not t.composing and not t.written_by_app:
+    of_the_model = not t.composing and not t.written_by_app
+    trimmed = chat_general.without_made_up_links(req, prepared, t) if of_the_model else t.answer_text
+    if not t.composing and prepared["intent"] != intent.SMALLTALK:
+        trimmed = fix_weekdays(trim_assistant_padding(trimmed))
+    if of_the_model:
         prepared["numbered_cites"] = why.numbered_cites(trimmed, prepared.get("notes") or [])
-        trimmed = cite_marks.without_numbers(trimmed)
+        trimmed = cite_marks.without_numbers(trimmed, chat_general.noted(prepared, t))
     if trimmed != t.answer_text:
         t.answer_text = trimmed
         #: The browser has already drawn the untrimmed text, so it is sent the
@@ -740,7 +769,34 @@ def _trim_answer(t: _Turn, prepared: dict) -> Iterator[str]:
 def _note_with_hint(note: dict) -> str:
     """A note's words plus the time words the prompt worked out for it ("in 5
     days"): the model is told those figures, so they are backed (Z69)."""
-    return f"{note.get('content') or ''}{librarian._dates_hint(note)}"
+    return f"{librarian.told_of_note(note)}{librarian._written_hint(note)}"
+
+
+def words_checked(req, prepared: dict, text: str) -> dict:  # noqa: ANN001
+    """What a model's answer says that is in nothing it was given."""
+    return validate.check_model_answer(
+        text,
+        [
+            req.question,
+            str(req.image_context or ""),
+            #: The date the prompt told the model, so "today is 10 October" is backed.
+            user_now(deps.get_config()).strftime("%A %d %B %Y %H:%M"),
+            *(_note_with_hint(n) for n in [*prepared["notes"], *(prepared.get("model_notes") or [])]),
+        ],
+        question=req.question or "",
+    )
+
+
+def checked_whole(asked: SimpleNamespace, prepared: dict, text: str, by_model: bool) -> str:
+    """An answer sent in one piece (`POST /chat`), held to what the streamed one is: a fact about the person that nothing
+    read holds is replaced, one in doubt has its line, and a page the model made up is taken out."""
+    if not by_model or prepared["stats"] is not None or not own_facts.is_asked_for(asked.question or ""):
+        return text
+    text = chat_general.without_made_up_links(asked, prepared, SimpleNamespace(answer_text=text, sent_kinds=()))
+    verdict = chat_general.own_verdict(asked, prepared, text)
+    if verdict.word == own_facts.MADE_UP:
+        return own_facts.instead(verdict)
+    return text + own_facts.notice(verdict, words_checked(asked, prepared, text)["unbacked"])
 
 
 def _read_by_the_model(prepared, tools_only) -> list[dict]:
@@ -756,7 +812,8 @@ def _why(req, prepared, grounding, composing, will_answer, tools_only, ollama_ru
     return why.lines(
         intent=prepared["intent"],
         mode=prepared.get("search_mode"),
-        matched=len(prepared.get("raw_results") or []),
+        #: A space or a template by that name is listed, and is no note that matched ("None of your notes mention work").
+        matched=sum(getattr(row, "kind", None) not in ("space", "template") for row in prepared.get("raw_results") or []),
         used=len({str(row.get("note_id")) for row in grounding if isinstance(row.get("note_id"), int)} | linked),
         when=prepared.get("when_phrase"),
         scoped=bool(req.body.attached_notes_only or req.body.note_ids),
@@ -765,6 +822,7 @@ def _why(req, prepared, grounding, composing, will_answer, tools_only, ollama_ru
         shape=shape,
         context=will_answer and ollama_running and _asks_capability(req, prepared),
         loading=bool(prepared.get("meaning_loading")),
+        meaning_off=bool(prepared.get("meaning_off")),
         read_by=str(prepared.get("read_by") or ""),
         told_none=bool(prepared.get("raw_results")) and not prepared.get("notes"),
         marks=marks,

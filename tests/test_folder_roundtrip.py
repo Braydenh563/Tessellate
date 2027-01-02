@@ -10,17 +10,17 @@ from __future__ import annotations
 
 import io
 import json
-import time
 import zipfile
 
 import pytest
 
-from tessellate.api.routes_settings_transfer import _parse_frontmatter
+from tessellate.entry.dir_import import parse_frontmatter
 from tessellate.core import deps
 from tessellate.core.database import Entry
 from tessellate.entry import app_import, export_folder
 from tests.fixtures import notebook500
 from tests._clock import SUITE_NOW, pin_clock
+from tests._clock import cpu_time
 
 
 @pytest.fixture(autouse=True)
@@ -120,19 +120,18 @@ def exported(client, tmp_path):
 
 def _import(data: bytes):
     session = deps.get_db().session()
-    result = app_import.read("memorymap", [("tessellate-notebook.zip", data)], parse_frontmatter=_parse_frontmatter)
+    result = app_import.read("memorymap", [("tessellate-notebook.zip", data)], parse_frontmatter=parse_frontmatter)
     written = export_folder.write(session, result, deps.get_config().uploads_dir)
     return session, result, written
 
 
 def test_the_500_note_notebook_comes_back_equal_on_every_field(exported):
     before, data = exported
-    t0 = time.process_time()
-    session, result, written = _import(data)
-    took = time.process_time() - t0
+    with cpu_time() as cpu:
+        session, result, written = _import(data)
     after = export_folder.snapshot(session, deps.get_config().uploads_dir)
     session.close()
-    print(f"\nimport of {len(result.notes)} notes and boards: {took:.2f} s; skipped {len(result.skipped)}")
+    print(f"\nimport of {len(result.notes)} notes and boards: {cpu.took:.2f} s; skipped {len(result.skipped)}")
     assert result.skipped == []
     assert written["said"] == []
     assert written["imported"] == 503 and written["already"] == 0

@@ -46,14 +46,13 @@ PHRASES: dict[str, str] = {
     "long_good": "That sounds like a good day.",
     "long_hard": "That sounds like a lot.",
     "long_plain": "Thanks for telling me.",
-    "long_save_a": " It reads like an entry rather than a question, so I have not searched your notes for it. Save it as a note?",
-    "long_save_b": " That reads like a journal entry, not a question. Want it kept as a note?",
-    "long_save_pro": " This reads as an entry rather than a question. Save it as a note?",
+    "long_save_a": " Save it as a note?",
+    "long_save_b": " Want it kept as a note?",
+    "long_save_pro": " Shall I save it as a note?",
     "long_left_one": "One more question was left out; ask it again on its own.",
     "long_left_two": "Two more questions were left out; ask them again on their own.",
     "long_left_three": "Three more questions were left out; ask them again on their own.",
     "long_left_many": "Several more questions were left out; ask them again a few at a time.",
-    "long_save_label": "Save as a note",
 }
 
 #: Words a period follows without ending a sentence ("Dr. Patel", "approx. 3").
@@ -378,13 +377,13 @@ def _widened(ask: str, context: list[str]) -> str:
 
 
 #: "I think I wrote something about the boiler": a search said as a statement, not an entry.
-_RECALLS = lazy_compile(r"\b(?:wrote|written|write|note|notes|noted|saved|jotted|notebook|remember|remind)\b", re.I)
+RECALLS = lazy_compile(r"\b(?:wrote|written|write|note|notes|noted|saved|jotted|notebook|remember|remind)\b", re.I)
 
 
 def _is_statement(text: str, sentences: list[str]) -> bool:
     """An entry about the writer's day, with nothing asked and no act ordered."""
     words = len(text.split())
-    if not sentences or words < 8 or (len(sentences) < 2 and words < 15) or _RECALLS.search(text):
+    if not sentences or words < 8 or (len(sentences) < 2 and words < 15) or RECALLS.search(text):
         return False
     if _lead_act_verb(sentences[0]) is not None or _ASK_VERB.match(unfilled(sentences[0])):
         return False
@@ -453,15 +452,13 @@ def _feeling(text: str) -> str:
     return max(found)[1] if found else "long_plain"
 
 
-def statement_parts(text: str, *, voice: str = "natural", seed: str = "") -> tuple[list[tuple], dict]:
-    """`(parts, offer)` for an entry: a line in kind, then the offer to keep it as a note."""
+def statement_parts(text: str, *, voice: str = "natural", seed: str = "") -> list[tuple]:
+    """The parts for an entry: a line in kind, then the offer to keep it as a note (`composer_offers` reads the reply)."""
     if voice == "professional":
         save = "long_save_pro"
     else:
         save = ("long_save_a", "long_save_b")[int(hashlib.sha256(f"{seed}:{text}".encode()).hexdigest(), 16) % 2]
-    parts = [("template", PHRASES[_feeling(text)]), ("template", PHRASES[save])]
-    offer = {"kind": "note", "label": PHRASES["long_save_label"], "text": text.strip()}
-    return parts, offer
+    return [("template", PHRASES[_feeling(text)]), ("template", PHRASES[save])]
 
 
 def left_line(count: int) -> str:
@@ -498,8 +495,9 @@ _LEADING = lazy_compile(r"^(?:and|also|plus|then|and then|and also)\b[ ,]*", re.
 #: A part that only points back at the one before ("and how?", "and what about it").
 _LEANS = lazy_compile(r"\b(?:it|them|that|those|this|these|one|ones)\b", re.I)
 #: "And how many words" after "when is the history essay due": a measure with nothing to measure leans on the ask
-#: before it (the essay's 2000 words), never the notebook's word count (E15).
-_BARE_MEASURE = lazy_compile(r"^how (?:many|much|long) (?:words?|characters?|letters?|sentences?|pages?)\W*$", re.I)
+#: before it (the essay's 2000 words), never the notebook's word count (E15). "And how hot" after "how long do I bake the
+#: focaccia" is the same: asked alone, a 1.5B model gave the temperature of the Sun (2026-12-26).
+_BARE_MEASURE = lazy_compile(r"^how (?:(?:many|much|long) (?:words?|characters?|letters?|sentences?|pages?)|\w+)\W*$", re.I)
 #: The most parts one message is answered in; past it, how many were left is said.
 MAX_PARTS = 5
 
@@ -514,9 +512,29 @@ def _own_ask(part: str) -> bool:
     return bool(subject_terms(part)) or (len(part.split()) >= 4 and not _LEANS.search(part))
 
 
+#: "When is my physio": the one thing the ask is about, which "and what do I pay" and "and when does it open" go on about.
+_ASKED_OF = lazy_compile(r"^(?:when|where|who|what|which)(?:'s|’s| is| are| was| were) (?P<x>(?:my|the|our) [\w'’-]+(?: (?!(?:on|at|in|for|with|to|of|from|like|called|about|due)\b)[\w'’-]+){0,3})\W*$", re.I)
+_OF_IT = lazy_compile(r"^(?P<a>(?:what|when|where|who|how(?: \w+)?) (?:is|was|does|did|will|can) )(?:it|he|she)\b", re.I)
+_OPEN_PAY = lazy_compile(r"^(?:what|how much) (?:do|did|will|should|am) i (?:have to )?(?:pay|paying)\W*$", re.I)
+
+
+def _carried_on(pieces: list[str]) -> list[str]:
+    """Each piece with the thing the piece before it is about, where it names none: apart, "what do I pay" is about nothing."""
+    thing, out = "", []
+    for piece in pieces:
+        if m := _ASKED_OF.match(piece):
+            thing = m["x"]
+        elif thing and _OPEN_PAY.match(piece):
+            piece = f"{piece.rstrip(' ?.!')} for {thing}"
+        elif thing and (m := _OF_IT.match(piece)):
+            piece = f"{m['a']}{thing}{piece[m.end():]}"
+        out.append(piece)
+    return out
+
+
 def asked_parts(question: str) -> list[str]:
-    """Every ask one message makes, each as typed less its leading "and" or
-    "also", in the order asked; or the one. A comparison is one question
+    """Every ask one message makes, each less its leading "and" or
+    "also" and with what it goes on about named, in the order asked; or the one. A comparison is one question
     however many "and"s it has."""
     from tessellate.ai.composer_ask import _SHAPE_RULES
 
@@ -527,7 +545,7 @@ def asked_parts(question: str) -> list[str]:
     #: Each piece opens with an ask of its own: "date distance and time" after "what runs have I done?" says how to answer it.
     if len(pieces) < 2 or not all(_OPENS_ASK.match(p) and _own_ask(p) for p in pieces):
         return [text]
-    return pieces
+    return _carried_on(pieces)
 
 
 def _pieces(text: str) -> list[str]:

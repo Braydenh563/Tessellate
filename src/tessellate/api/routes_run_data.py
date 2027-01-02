@@ -46,7 +46,7 @@ def csv_text(document_id: int, session: Session = Depends(get_session)) -> dict:
     if document is None:
         raise HTTPException(status_code=404, detail="That file can’t be used in a run: it is private, in the bin or gone.")
     if len(document.content or "") > MAX_CHARS:
-        raise HTTPException(status_code=413, detail="That file is too large for a run: the limit is 2 MB.")
+        raise HTTPException(status_code=413, detail=f"That file is too large for a run: the limit is {MAX_CHARS // 1_000_000} MB.")
     return {"title": document.title, "content": document.content or ""}
 
 

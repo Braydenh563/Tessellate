@@ -7,6 +7,31 @@
 //: three places, two of which hold a `kebabMenu` and one a `details.dock-menu`
 //: that cannot nest a second menu inside itself.
 (() => {
+  //: With no server answering, the sheet's names are the ones it last had (`featureModels.take`): said here, with both ways on.
+  function noServerWays(key, close) {
+    const why = document.createElement("p");
+    why.className = "muted";
+    why.textContent = modelStatus?.ollama_running !== false
+      ? "No models are installed."
+      : featureModelNames.length
+        ? "The model server isn't answering. These are the models it last had, and the composer answers until it is back."
+        : "The model server isn't answering, so the composer answers.";
+    const ways = document.createElement("div");
+    ways.className = "sheet-list";
+    ways.append(
+      sheetRow("ph ph-plugs", "Connect a model", () => {
+        close();
+        openSettingsModal("models");
+      }),
+      sheetRow("ph ph-arrow-clockwise", "Try again", async () => {
+        close();
+        await refreshModelStatus();
+        openFeatureModelSheet(key);
+      })
+    );
+    return [why, ways];
+  }
+
   function openFeatureModelSheet(key) {
     const row = featureModelRow(key);
     if (!row) {
@@ -34,6 +59,15 @@
             }
           )
         );
+        if (row.composer) {
+          const chosen = row.override_kind === "composer";
+          list.appendChild(
+            sheetRow(chosen ? "ph ph-check" : "ph ph-notebook", featureModels.composerLabel, () => {
+              close();
+              if (!chosen) applyFeatureModel(key, featureModels.follow.composer);
+            })
+          );
+        }
         //: The two "Same as ..." rows (INBOX 430): a feature that wants to
         //: follow a role other than its own, on purpose, rather than being
         //: pinned to one model that goes stale the moment that role changes.
@@ -46,7 +80,7 @@
               "Same as chat model",
               () => {
                 close();
-                if (row.override_kind !== "chat") applyFeatureModel(key, featureModelFollow.chat);
+                if (row.override_kind !== "chat") applyFeatureModel(key, featureModels.follow.chat);
               }
             )
           );
@@ -54,10 +88,10 @@
         list.appendChild(
           sheetRow(
             row.override_kind === "utility" ? "ph ph-check" : "ph ph-arrows-clockwise",
-            "Same as utility model",
+            "Same as {name:backgroundModel|low}",
             () => {
               close();
-              if (row.override_kind !== "utility") applyFeatureModel(key, featureModelFollow.utility);
+              if (row.override_kind !== "utility") applyFeatureModel(key, featureModels.follow.utility);
             }
           )
         );
@@ -71,23 +105,14 @@
           );
         }
         card.appendChild(list);
-        //: A backend that is not answering has no model list to offer, and the
-        //: sheet says so rather than showing one row and letting the reader
-        //: wonder where their models went.
-        if (!featureModelNames.length) {
-          const empty = document.createElement("p");
-          empty.className = "muted";
-          empty.textContent =
-            "No models are installed, or the model server isn't answering.";
-          card.appendChild(empty);
-        }
+        if (modelStatus?.ollama_running === false || !featureModelNames.length) card.append(...noServerWays(key, close));
       },
     });
   }
 
   //: The dock pills (the owner, 2026-11-12: "Yes, a dock pill"): the feature's resolved model (its own pick,
   //: else its role's) as the `#chat-active-model` recipe, hidden while no model server answers, as that pill is.
-  //: Moved here from ai-tools.js (L624): ai-tools.js fetches this file when the notes or documents surface is
+  //: ai-tools.js fetches this file when the notes or documents surface is
   //: built, and calls `syncFeatureModelSelects.pills?.()` on every poll. A property, not a global.
   function syncFeatureModelPills() {
     for (const pill of document.querySelectorAll("[data-feature-pill]")) {
@@ -96,7 +121,7 @@
       pill.hidden = off;
       if (off) continue;
       pill.textContent = shortModelName(row.model);
-      pill.title = `${row.label} runs on ${row.model}${row.overridden ? "" : ", inherited"}: click to change it`;
+      pill.title = `${row.label} runs on ${row.model}${row.overridden ? "" : ", inherited"}: press to change it`;
     }
   }
   syncFeatureModelSelects.pills = syncFeatureModelPills;

@@ -2,7 +2,7 @@
 // questions your notes ask, over `GET /questions`, with Open, Answered and
 // Dropped, the night pass's Read notes now, and "Ask about these".
 //
-// Lazy (app.js `LAZY_MODULES.questionsView`), moved out of capture-ask.js on
+// Lazy (lazy-entries.js `LAZY_MODULES.questionsView`), moved out of capture-ask.js on
 // 2026-10-06 (INBOX 688) to keep the boot scripts under their gzip total:
 // nothing here runs until the Questions sub-tab is shown, which calls
 // `initQuestionsView` and `loadQuestions` through their stand-ins
@@ -39,7 +39,9 @@
     //: is the group's heading above, so the line under says only when.
     text.append(evidenceSpan("dash-list-title night-fact-text", item.display || item.text), evidenceSpan("dash-list-preview", ["Asked", questionWhen(item.asked_at)].filter(Boolean).join(" ")));
     const by = item.answered_by;
-    if (item.state === "answered" && by) {
+    if (item.state === "answered" && by && !by.entry_id) {
+      text.append(evidenceSpan("dash-list-preview", ["You marked it answered", questionWhen(by.at)].filter(Boolean).join(" ")));
+    } else if (item.state === "answered" && by) {
       //: The answered-by link (I3, decided 2026-10-04): the answering sentence,
       //: opening its note; a title that starts the quote is not said twice.
       const stem = String(by.note_title || "").replace(/…$/, "");
@@ -85,9 +87,9 @@
   }
 
   //: Icon, title, sentence per state: the empty state recipe (`.empty-state`,
-  //: 02-chat-graph.css), as Recordings uses it. Open also gets the one action.
+  //: 02-chat-graph.css), as Recordings uses it. Read notes now is in the dock.
   const QUESTIONS_EMPTY = {
-    open: ["ph-question", "No open questions", "Read notes now finds lines that end in a question mark. A to-do is not a question."],
+    open: ["ph-question", "No open questions", "Lines in your notes that end in a question mark show here once they are read. A to-do is not a question."],
     answered: ["ph-check-circle", "Nothing answered yet", "When a later note answers a question, it moves here."],
     dropped: ["ph-minus-circle", "Nothing dropped", "A question you drop because it no longer matters is kept here."],
   };
@@ -108,17 +110,6 @@
     const line = document.createElement("p");
     line.textContent = sentence;
     li.append(icon, title, line);
-    if (state === "open") {
-      const read = document.createElement("button");
-      read.type = "button";
-      read.className = "ghost small";
-      const spin = document.createElement("i");
-      spin.className = "ph ph-arrow-clockwise ph-lead";
-      spin.setAttribute("aria-hidden", "true");
-      read.append(spin, " Read notes now");
-      read.addEventListener("click", () => $("questions-refresh").click());
-      li.appendChild(read);
-    }
     return li;
   }
 
@@ -140,7 +131,9 @@
     let reply;
     try {
       const one = questionsView.entry ? `&entry_id=${questionsView.entry.id}` : "";
-      reply = await apiJson(`/questions?state=${questionsView.state}&limit=30&offset=${questionsView.offset}${one}`, { silent: true });
+      const asked = apiJson(`/questions?state=${questionsView.state}&limit=30&offset=${questionsView.offset}${one}`, { silent: true });
+      if (!more) showSkeletons(list, 3, "li", asked);
+      reply = await asked;
     } catch {
       surfaceFailed(list, "your questions", () => loadQuestions());
       return;
@@ -186,8 +179,6 @@
     ask.title = counts.open ? "Ask about the open questions" : "No open questions to ask about";
     const lead = $("questions-lead");
     lead.replaceChildren();
-    //: I9: the questions Atlas found live in Learned from your notes, kept to questions.
-    lead.append(openSettingsModal.learnedLink("question"));
     if (!reply.total && !questionsView.entry) list.appendChild(questionsEmpty(questionsView.state));
     //: Kept to one note (its card's count): said, with the way back to all.
     if (questionsView.entry) {
@@ -196,7 +187,7 @@
       all.className = "ghost small";
       setLabel(all, "ph:x Show every note's");
       all.addEventListener("click", () => questionsForNote(null));
-      lead.replaceChildren(`Only the questions in “${questionsView.entry.title}”. ${reply.total ? "" : "None here. "}`, all, openSettingsModal.learnedLink("question"));
+      lead.replaceChildren(`Only the questions in “${questionsView.entry.title}”. ${reply.total ? "" : "None here. "}`, all);
     }
   }
 
@@ -218,21 +209,15 @@
       questionsView.state = state.value;
       loadQuestions();
     });
-    //: INBOX 551: the night pass, now (it runs unattended only with background
-    //: tasks on, which is off by default), then the list.
+    //: I9: the questions Atlas found live in Learned from your notes, kept to questions.
+    const learned = openSettingsModal.learnedLink("question");
+    $("questions-learned").addEventListener("click", () => learned.click());
     $("questions-refresh").addEventListener("click", async (event) => {
-      const button = event.currentTarget;
-      setBusy(button, true, "Reading\u2026");
       const before = questionsView.openCount || 0;
-      const reply = await apiJson("/night/run", { method: "POST", body: JSON.stringify({ budget: 20000 }) }).catch((error) => {
-        toast(voiceLine("failed", "read for questions", error.message), true);
-        return null;
-      });
-      setBusy(button, false);
-      if (reply?.paused) toast("Reading is paused in Settings, What it knows about you.", "info");
+      const reply = await readNotesNow(event.currentTarget, "questions");
       await loadQuestions();
       //: The result, said (blind test 2026-10-31: pressing it changed nothing on screen).
-      if (reply && !reply.paused) toast(questionsReadSummary(reply.scanned, (questionsView.openCount || 0) - before), "info");
+      if (reply) toast(questionsReadSummary(reply.scanned, (questionsView.openCount || 0) - before), "info");
     });
     $("questions-more").addEventListener("click", () => loadQuestions({ more: true }));
     $("questions-ask").addEventListener("click", () => {

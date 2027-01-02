@@ -70,7 +70,7 @@ def test_the_bracket_colours_count_only_new_text_and_the_space_width_is_not_read
 
 def test_a_code_documents_download_name_keeps_its_dot():
     """L-documents-149: "greet.py" downloaded as "greetpy.py"."""
-    from tessellate.api.downloads import safe_filename
+    from tessellate.core.safe_filename import safe_filename
 
     assert safe_filename("greet.py", "py", "document") == "greet.py"
     assert safe_filename("notes v1.2", "md") == "notes-v1.2.md"
@@ -222,6 +222,8 @@ def test_the_find_panel_says_which_match_it_is_on():
     text = frontend_text("documents-find-panel.js")
     at = text.index("function docSearchCountText")
     assert "`${at} of ${n}`" in text[at : at + 1100]
+    #: The text is walked once per query, not again for the selection's move to the match (142 ms of seven keys at 4x CPU).
+    assert "docFindSpots.doc === state.doc && docFindSpots.query.eq(query)" in text
     #: The rebuilt panel (57280ff9) redraws on a query, an edit or a selection move, which is the same rule stated positively.
     assert "asked || update.docChanged || update.selectionSet" in text
 

@@ -1,6 +1,5 @@
 // chat-agent.js: following a stream, the agent's run timeline, the writing
-// room. Moved out of app.js on 2026-09-26 as one contiguous range (INBOX 426
-// cc, docs/roadmap/agent-remaining/appjs-split.md). A classic script sharing
+// room. A classic script sharing
 // app.js's globals, loaded in app.js's old order; nothing in an earlier file
 // calls into it while the page loads (scratchpad/appjs-map.js --check).
 
@@ -32,7 +31,6 @@ function followReleased(element) {
 function nestedTakesWheelUp(target, pane) {
   for (let n = target; n && n !== pane && n.nodeType === 1; n = n.parentElement)
     if (n.scrollTop > 0 && nearestScrollParent.scrolls(n)) return true;
-  return false;
 }
 
 function followBottom(element) {
@@ -194,7 +192,7 @@ function syncChatJumpLatest() {
   //: Far from the bottom is "away" only once the reader left (`followBottom`);
   //: growth under a following pane is the pin's to close (INBOX 534).
   //: A held answer (`keepAtBottom.holdTop`) is away from the end too.
-  const scrolledAway = distance > SCROLL_STICK_SLACK && (pane.dataset.stuck === "0" || keepAtBottom.holdTop(pane) < distance + pane.scrollTop);
+  const scrolledAway = distance - (pane.slack | 0) > SCROLL_STICK_SLACK && (pane.dataset.stuck === "0" || keepAtBottom.holdTop(pane) < distance + pane.scrollTop);
   if (distance <= SCROLL_STICK_SLACK && !followReleased(pane)) pane.dataset.stuck = "1";
   const overflowing = pane.scrollHeight - pane.clientHeight > SCROLL_STICK_SLACK;
   //: And never on a transcript with no messages: the owner's screenshot of a
@@ -302,28 +300,6 @@ function dropChatBubble(node) {
   node.cards?.remove();
   node.remove();
 }
-//: **The one Thinking fold** (INBOX 457), on every surface that shows
-//: reasoning; `tests/test_ui_recipes.py` holds it to this builder.
-function thinkingFold(open = true) {
-  const el = document.createElement("details");
-  el.className = "agent-step thinking-fold";
-  el.open = open;
-  const summary = document.createElement("summary");
-  summary.className = "fold-summary";
-  setLabel(summary, "ph:sparkle Thinking");
-  const body = document.createElement("div");
-  body.className = "thinking";
-  el.append(summary, body);
-  return el;
-}
-
-//: Reasoning as Markdown, data fences out, newest line in view (INBOX 489).
-function thinkingPaint(fold, raw) {
-  const body = fold.querySelector(".thinking");
-  if (!body.paint) body.paint = liveMarkdownRenderer(body, () => keepAtBottom(body));
-  body.paint(String(raw || "").replace(/<<<(?:end )?data[^<>]{0,40}>>>/g, ""));
-}
-
 //: **Each reply wears the face of the persona that answered it** (the
 //: owner, 2026-09-27: "should we update the assistant chat bubble app logos
 //: to the persona avatars used for those specific chat messages??"; decided
@@ -440,44 +416,6 @@ const showWaiting = (holder, render, ...args) => render(holder, ...args);
 //: chat bar's own send settles it, and how a second answer cannot be sent.
 let pendingAgentQuestion = null;
 
-//: **One Sources panel, the way every serious answer surface has one.**
-//:
-//: Reported: *"semantic search and other used notes dont show up in the chat
-//: and are not accessible"*, and, of the retrieval line, *"if it says read
-//: 9 notes or smth, it should probably show as a better log."*
-//:
-//: The evidence was there and scattered. Retrieved notes went into a
-//: `<details>` whose summary was a sentence; files the agent opened went
-//: nowhere at all, because `search_files`/`read_file` are tools and tool rows
-//: are a log of *actions*, not a list of *sources*; web pages the same. So a
-//: turn that read four files and two notes showed two of the six, under a
-//: heading that did not say the word "sources".
-//:
-//: This is the one place that answers "what is this based on", grouped by
-//: kind with a count per group, every row openable. Perplexity's panel is the
-//: reference and the reason is not fashion: a reader checking an answer wants
-//: the *set* of things it drew on, and a chronological log of calls is the
-//: wrong shape for that question even when it contains the same facts.
-//:
-//: It is built from what already arrived, nothing here re-fetches, and
-//: nothing is invented: a source appears because an event named it.
-const CHAT_SOURCE_GROUPS = [
-  { key: "web", icon: "ph:globe", one: "web page", many: "web pages" },
-  //: Every kind a turn can read, map and board among them, and the items Matching records lists beside the notes (the
-  //: owner, 2026-12-13: "not just notes"): a kind missing here falls back to a note and calls itself one.
-  ...thingKind.rows("note", "document", "file", "map", "board", "diagram", "code", "image", "recording", "bookmark", "reminder", "goal"),
-];
-
-//: Which tools produce a *source* rather than a change, and what kind each
-//: one yields. Read off the tool name because that is the only thing the
-//: event carries that says what was consulted, the label is prose and the
-//: result is bounded (§R5 item 4), so neither can be parsed for this.
-const SOURCE_TOOLS = {
-  search_files: "file",
-  read_file: "file",
-  read_url: "web",
-  web_search: "web",
-};
 
 //: The address a card shows under its title, the host, not the whole URL.
 //: "arxiv.org" is what tells a reader whether to trust a source; the path is
@@ -527,6 +465,7 @@ function saveDraftLocally(peek) {
     versions: draftVersions,
     noteId: draftNoteId,
     noteLabel: draftNoteLabel,
+    noteHash: draftNoteHash,
     fromNote: draftFromNote,
   };
   if (peek > 0) return detail;
@@ -611,6 +550,8 @@ function renderDraftVersions() {
 //: difference between carrying a note on and rewriting it somewhere else.
 let draftNoteId = null;
 let draftNoteLabel = "";
+//: That note's text as the desk took it (`content_hash`): a save over a note written to since asks first.
+let draftNoteHash = null;
 //: The private note the desk's words were taken from (Translate): what is made from them says so.
 let draftFromNote = null;
 
@@ -619,18 +560,22 @@ function renderDraftTarget() {
   const save = $("draft-save");
   chip.classList.toggle("hidden", draftNoteId === null);
   chip.textContent = draftNoteId === null ? "" : `Carrying on: ${draftNoteLabel}`;
-  chip.title = draftNoteId === null ? "" : `Saving writes back to "${draftNoteLabel}"`;
+  chip.title = draftNoteId === null ? "" : `Saving writes back to “${draftNoteLabel}”`;
   setLabel(save, draftNoteId === null ? "ph:floppy-disk Save as note" : "ph:floppy-disk Save to note");
   $("draft-save-menu-slot")?.classList.toggle("hidden", draftNoteId !== null);
   save.title = draftNoteId === null
     ? ""
     : "Write back to the open note";
-  if (draftNoteId !== null) save.setAttribute("aria-description", `Write this back to "${draftNoteLabel}" rather than filing a second copy`);
+  if (draftNoteId !== null) save.setAttribute("aria-description", `Write this back to “${draftNoteLabel}” rather than filing a second copy`);
+  else save.removeAttribute("aria-description");
 }
 
 //: **The one place the desk's draft is replaced**: its words, earlier versions, sources, target and whose words
 //: they are go together (tests/test_desk_one_writer.py).
-function setDesk({ thoughts = "", draft = "", tags = "", kind, tone, length, sources = [], versions = [], noteId = null, noteLabel = "", fromNote = null } = {}) {
+function setDesk({
+  thoughts = "", draft = "", tags = "", kind, tone, length, sources = [], versions = [],
+  noteId = null, noteLabel = "", noteHash = null, fromNote = null,
+} = {}) {
   // A stored value that is no longer an option would leave the select showing its first option while sending the
   // old one, so each is only taken when the select actually holds it.
   for (const [id, value] of [["draft-kind", kind], ["draft-tone", tone], ["draft-length", length]]) {
@@ -644,6 +589,7 @@ function setDesk({ thoughts = "", draft = "", tags = "", kind, tone, length, sou
   draftVersions = versions;
   draftNoteId = noteId;
   draftNoteLabel = noteLabel;
+  draftNoteHash = noteHash;
   draftFromNote = fromNote || null;
   renderDraftSources();
   renderDraftVersions();
@@ -686,7 +632,7 @@ const draftUndoStack = [];
 //: are one history. The entry's redo puts back what the pass had written,
 //: read when the undo runs, because the pass is still arriving when the
 //: point is taken.
-function pushDraftUndo() {
+function pushDraftUndo(label = "the last AI pass") {
   const MAX_DRAFT_UNDO = 20;
   const point = {
     thoughts: $("draft-thoughts").value,
@@ -695,7 +641,7 @@ function pushDraftUndo() {
   };
   let after = null;
   point.action = pushUndo(
-    "Writing desk: the last AI pass",
+    `Writing desk: ${label}`,
     () => {
       after = { thoughts: $("draft-thoughts").value, draft: $("draft-text").value, from: draftFromNote };
       const at = draftUndoStack.indexOf(point);

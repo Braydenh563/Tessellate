@@ -117,10 +117,12 @@ def _most_used(entries: list[dict]) -> list[list[str]]:
         _fn(file, name)
         for file, name in (
             ("shell-reminders.js", "stripFrontmatter"),
+            ("shell-reminders.js", "stripBlockIds"),
             ("shell-reminders.js", "previewBlocks"),
             ("shell-reminders.js", "clipText"),
             ("chat-attach.js", "flattenNoteMarkdown"),
             ("chat-attach.js", "noteNamePlain"),
+            ("prefs.js", "nounCount"),
             ("status-quick.js", "loadMostUsed"),
         )
     )
@@ -183,7 +185,7 @@ def test_a_binned_note_takes_its_chip_off_the_notes_linked_to_it():
     def patched(before, server, ids):
         return _run(f"""
 {refresh}
-const REFRESH_ENTRIES_MAX = 200, server = {json.dumps(server)}, asked = [];
+const NOTE_CARD_WHOLE = "", REFRESH_ENTRIES_MAX = 200, server = {json.dumps(server)}, asked = [];
 let allEntries = {json.dumps(before)}, entriesComplete = true, _entriesLoadGeneration = 1, noteSearch = "";
 const noteEngine = {{ body: {{}} }}, notesRailCache = new Map(), referenceCountsCache = new Map(), reminderCountsCache = new Map();
 const appState = {{ get: () => null }}, $ = () => null, document = {{ getElementById: () => null }};

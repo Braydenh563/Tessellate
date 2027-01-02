@@ -27,7 +27,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.api import routes_documents, routes_entries
-from tessellate.api.schemas import EntryUpdate
+from tessellate.entry.schemas import EntryUpdate
 from tessellate.core.database import Entry, like_escape
 from tessellate.core.deps import get_session
 from tessellate.repo import documents as documents_repo, relations as relations_repo
@@ -129,6 +129,18 @@ def _sort_source(entry_id: int, kind: str, source_id: int, label: str, content: 
     return [], mentions
 
 
+def _joined(session: Session, entry: Entry) -> set[tuple[str, int]]:
+    """What this note already has a connection to, its own [[links]] and attachments included: Connections lists
+    each as joined, so none is also offered under Mentioned, not linked."""
+    joined = {("note", other) for link in relations_repo.touching(session, entry.id) for other in (link.source_entry_id, link.target_entry_id)}
+    joined |= {("document", doc.id) for doc in documents_repo.attached_to_entry(session, entry.id)}
+    for match in WIKI_LINK.finditer(entry.content or ""):
+        target = manager_wiki.find_by_wiki_name(session, re.split(r"[|#]", match.group(1), maxsplit=1)[0].strip())
+        if target is not None:
+            joined.add(("note", target.id))
+    return joined
+
+
 def _backlinks(session: Session, entry: Entry) -> dict:
     names = note_names(entry)
     if entry.is_private:
@@ -143,12 +155,14 @@ def _backlinks(session: Session, entry: Entry) -> dict:
         return resolved[name]
 
     sources, linked_ids = _backlink_sources(session, entry, names)
+    joined = _joined(session, entry)
     links: list[dict] = []
     mentions: list[dict] = []
     for kind, source_id, label, content in sources:
         source_links, source_mentions = _sort_source(entry.id, kind, source_id, label, content, names, points_here)
         links.extend(source_links)
-        mentions.extend(source_mentions)
+        if (kind, source_id) not in joined:
+            mentions.extend(source_mentions)
     links += _sealed_sources(session, linked_ids)
     return {"name": names[0] if names else "", "links": links[:BACKLINK_ROWS_MAX], "mentions": mentions[:BACKLINK_ROWS_MAX]}
 

@@ -16,7 +16,7 @@
   // - the subject card wears `.rail-subject`, a left accent hairline, so it is
   //   plain which note the column is about; the column cross-fades on a change.
   //
-  // A lazy piece (app.js `LAZY_MODULES.notesRail`), loaded by `renderNotesRail`
+  // A lazy piece (lazy-entries.js `LAZY_MODULES.notesRail`), loaded by `renderNotesRail`
   // at 1280px and wider, where the rail is drawn: the boot scripts are at their
   // gzip cap. Phones keep the note's Connections sheet; nothing here runs there.
 
@@ -92,7 +92,6 @@
   //: hairline goes on that card and off every other, and the column fades
   //: across when the note changes.
   function notesRailMark(entry) {
-    if (notesRail.handle) notesRail.handle.hidden = !entry; // the drag handle follows the rail
     if (entry && notesRail.restore) notesRail.restore();
     notesRailText(entry);
     const list = $("entry-list");
@@ -114,30 +113,49 @@
   // **The open note, whole, over its connections on a wide window** (L-general-5701), only where the list shows it cut:
   // a note the list shows in full is not said twice. A row that holds only a preview is read once the subject has rested,
   // and without `?open=1`: scrolled past is not opened.
-  let railTextTimer = 0;
+  // It lands in the same frame as the connections under it (`notesRailText.draw`, asked by `drawNotesRail`), so they
+  // never move after they are drawn; a column already drawn takes the text as soon as it is read.
+  let railText = null;
   function notesRailText(entry) {
-    clearTimeout(railTextTimer);
     $("notes-rail").parentElement.classList.toggle("has-aside", pageAside.wide.matches); // the wider column of the three pages
+    const mine = (railText = { entry });
     //: After the frame that measures the list's clamps (`noteClampFit`): what they cut is known, and the reads are free.
-    railTextTimer = setTimeout(() => afterFrames(() => drawRailText(entry), 1));
+    mine.read = new Promise((done) => setTimeout(() => afterFrames(() => done(railTextRead(mine))), 1));
+    mine.read.then((whole) => mine === railText && !$("notes-rail-body").hasAttribute("aria-busy") && drawRailText(entry, whole));
   }
-  //: `whole`: the note as read just now; whether the list shows it cut is asked again then, since Show more may have been pressed.
-  function drawRailText(entry, whole = null) {
-    if (entry && entry.id !== notesRailId) return;
+  notesRailText.draw = async () => {
+    let mine, whole;
+    do {
+      mine = railText;
+      whole = await mine?.read;
+    } while (mine !== railText);
+    if (mine) drawRailText(mine.entry, whole);
+  };
+
+  //: What the list shows of the note, asked at each use: Show more may have been pressed.
+  function railTextCut(entry) {
     const shown = noteRowFor(entry?.id)?.querySelector(".entry-content");
-    const cut = Boolean(entry) && !entry.is_private && pageAside.wide.matches && !(shown?.offsetParent && !shown.classList.contains("entry-clamped"));
+    return Boolean(entry) && !entry.is_private && pageAside.wide.matches && !(shown?.offsetParent && !shown.classList.contains("entry-clamped"));
+  }
+  const railTextSaid = (entry) => `${entry.id} ${entry.updated_at}`;
+
+  async function railTextRead(mine) {
+    const { entry } = mine;
+    if (!entry?.content_truncated || !railTextCut(entry) || document.getElementById("notes-rail-text")?.dataset.said === railTextSaid(entry)) return null;
+    await new Promise((rested) => setTimeout(rested, NOTES_SPY_SETTLE_MS));
+    if (mine !== railText || !notesSpyActive()) return null;
+    return apiJson(`/entries/${entry.id}`, { silent: true }).catch(() => null);
+  }
+
+  //: `whole`: the note as read just now, for a row that holds only a preview.
+  function drawRailText(entry, whole) {
+    if (entry && entry.id !== notesRailId) return;
+    const cut = railTextCut(entry);
     let box = document.getElementById("notes-rail-text");
-    const said = cut && `${entry.id} ${entry.updated_at}`;
+    const said = cut && railTextSaid(entry);
     const drawn = cut && box?.dataset.said === said;
     if (box) box.hidden = !drawn;
-    if (!cut || drawn) return;
-    if (!whole && entry.content_truncated) {
-      railTextTimer = setTimeout(async () => {
-        const note = await apiJson(`/entries/${entry.id}`, { silent: true }).catch(() => null);
-        if (note && notesSpyActive()) drawRailText(entry, note);
-      }, NOTES_SPY_SETTLE_MS);
-      return;
-    }
+    if (!cut || drawn || (!whole && entry.content_truncated)) return;
     if (!box) {
       box = Object.assign(document.createElement("div"), { id: "notes-rail-text", className: "notes-rail-text" });
       $("notes-rail-body").before(box);
@@ -206,6 +224,6 @@
 
   // The column's width and its grip are the side panel's (page-aside.js `resize`; INBOX 1443): the list keeps its reading width.
   const notesRail = pageAside.resize($("notes-rail"), { key: "notesRailWidth", page: () => $("entry-list"), reading: NOTES_RAIL_MIN_READING, name: "the connections column" });
+  notesRailMark.text = notesRailText.draw;
   Object.assign(window, { notesRailMark });
-  renderNotesRail.handle = notesRail.handle; // a cramped rail hides its grip too (notes-list-load.js)
 })();

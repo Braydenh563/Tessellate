@@ -30,6 +30,7 @@
         downloadFromApi(`/documents/${doc.id}/export.md`, diagram ? "document.mmd" : "document.md")),
       appLinkMenuItem("document", doc.id),
       makeMenuItem("ph:columns Open beside", "Read it beside the page you are on", () => openBeside("document", doc.id)),
+      makeMenuItem("ph:list-numbers Follow along", "Its steps one at a time, in large type", () => ensureModule.follow("document", doc.id)),
       //: The "act on this" rows (INBOX 393; WORLD_CLASS_PLAN 1.3, row 15).
       makeMenuItem("ph:graph Show in graph", "Open the graph centred on this document", () => showNoteInGraph(doc.id, { document: true })),
       ...(atlasMayRead(doc) ? [makeMenuItem("ph:chat-circle Ask Atlas about this", "Start a chat about this document", () => askAtlasAboutThing("document", doc.title))] : []),
@@ -44,8 +45,8 @@
           toast(error.message, true);
           return;
         }
-        pushRoutePairUndo("Linked a note to a document", [`/documents/${doc.id}/notes/${other.id}`, "DELETE"], [`/documents/${doc.id}/notes`, "POST", { entry_id: other.id }]);
-        toast(voiceLine("done", "Linked"));
+        const path = `/documents/${doc.id}/notes`;
+        offerUndo.shown(await pushRoutePairUndo("Linked a note to a document", [`${path}/${other.id}`, "DELETE"], [path, "POST", { entry_id: other.id }]), voiceLine("done", "Linked"));
       }),
       makeMenuItem("ph:archive Archive", "Keep it, but out of the way, not deleted", attempt(() => archiveDocumentWithUndo(doc))),
       makeMenuItem("ph:trash Move to bin", "Move this document to the bin", attempt(() => deleteDocumentWithUndo(doc))),

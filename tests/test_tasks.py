@@ -100,7 +100,7 @@ def test_the_embedding_warm_up_is_a_visible_job(client, monkeypatch):
 
     monkeypatch.setattr(embeddings_module, "warmup_running", lambda: True)
     task = next(t for t in client.get("/tasks").json()["tasks"] if t["kind"] == "embeddings")
-    assert "90 MB" in task["detail"]
+    assert "67 MB" in task["detail"]
     # Stoppable since L650 (a download stops after its file, nothing follows
     # the load); the detail says what Stop cannot do.
     assert task["cancellable"] is True

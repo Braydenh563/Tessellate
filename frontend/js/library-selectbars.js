@@ -51,6 +51,7 @@ onDomReady(() => onSurface("library", () => {
         const target = document.getElementById(targetId), arrival = pageArrives.part(target, sections);
         let drawing = null;
         for (const id of sections) document.getElementById(id)?.classList.toggle("hidden", id !== targetId);
+        scrollTopUpdate?.(); // the arrow answers for the section now showing, not the scrolled one just left
 
         //: **A sub-tab shown a moment ago is not fetched again** (the owner: "it can be a bit glitchy and
         //: flashy switching somewhat fast through the library subtabs"): every press re-fetched and rebuilt
@@ -90,7 +91,7 @@ onDomReady(() => onSurface("library", () => {
             //: replaces them with its own on its first paint either way.
             //: Not over the empty state: a space known to have no boards has nothing on its way.
             //: In the view the boards will be drawn in, so rows wait as rows.
-            $("library-boards-grid")?.classList.toggle("library-list", libraryView() === "list");
+            $("library-boards-grid")?.classList.toggle("library-list", libraryView("boards") === "list");
             if ($("library-boards-empty")?.classList.contains("hidden") !== false) showSkeletons($("library-boards-grid"), 4);
             //: The list and the miniature drawer are asked for now, beside the
             //: bundle, not after it: the gallery's own fetch used to leave only
@@ -528,7 +529,8 @@ async function bulkDeleteLibraryBoards() {
   };
   if (deleted) {
     const action = pushUndo(`Deleted ${nounCount(deleted, "board")}`, move(false), move(true));
-    toastAction(`Moved ${nounCount(deleted, "board")} to the bin.`, "Undo", async () => {
+    await lazyScript("/js/status-late.js");
+    toastAction(`Moved ${nounCount(deleted, "board")} to the bin.${await remindersStay(binned)}`, "Undo", async () => {
       settleUndoFromToast(action);
       await move(false)();
     }, { also: GO_TO_BIN });
@@ -635,8 +637,6 @@ async function renderBookmarks() {
   }
   surfaceRecovered(empty);
   empty.classList.toggle("hidden", bookmarksCache.length > 0);
-  //: The empty state's Add a bookmark is the action while there is nothing (unslop 1103, 18); the dock's steps aside.
-  $("bookmark-add")?.classList.toggle("hidden", !bookmarksCache.length);
   //: With nothing saved the empty state has the whole width; otherwise the page beside the list keeps its room.
   list.closest(".beside")?.classList.toggle("is-bare", !bookmarksCache.length);
   LinkShelf.applyView();
@@ -691,7 +691,7 @@ renderBookmarks.file = {
   async save() {
     try {
       const response = await api("/bookmarks/export");
-      if (!response.ok) throw new Error(`The server answered ${response.status}`);
+      if (!response.ok) throw new Error(`Tessellate answered with error ${response.status}`);
       await saveFile("tessellate-bookmarks.html", await response.blob());
     } catch (e) {
       toast(voiceLine("failed", "export your bookmarks", e.message), true, { action: ["Try again", () => renderBookmarks.file.save()] });

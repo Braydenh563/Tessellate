@@ -85,7 +85,9 @@ def test_a_stamped_asset_is_immutable_and_gzipped(client):
 #: The confirm and prompt dialogs and `wireBackdropClose` (237 lines, nothing
 #: run at load) moved to dialogs.js, loaded after store.js: app.js 12,670,
 #: dialogs.js 1,966, total 249,345. The cap is the measure plus 2%, the rule above.
-APP_JS_CAP = 12_950
+#: L-general-7881: `LAZY_MODULES` moved to lazy-entries.js (the next boot script; the
+#: bytes are still loaded at boot), app.js 12,947 to 10,940.
+APP_JS_CAP = 11_100
 PIECE_CAP = 32_000
 #: After claude/notes-flow-rebuild 143b240 merged: total 321,331 (the
 #: embedding models list into settings-packages.js), app.js unchanged.
@@ -188,6 +190,14 @@ PIECE_CAP = 32_000
 #: (picture-name.js), which its bundles load: 249,768.
 #: 2026-12-22, an event's span, end and whole day (`reminderDueText`, status.js): 250,678, 228 over. The insight verdicts
 #: (`insightVerdictItems`, `insightSend`) moved from status.js to the lazy status-late.js, which their callers load. The cap did not move.
+#: 2026-12-26, maths drawn in answers met the hub's own additions: 250,732, 282 over. `thinkingPaint` moved from
+#: chat-agent.js to the lazy chat-agent-late.js and `notePickerEmpty` from chat-attach.js to pick-row.js, each beside
+#: its callers. After the hub's next merge `promptTitle` followed, to chat-attach-late.js. The cap did not move.
+#: 2026-12-26, a lock made in another tab: 250,475, 25 over. `saveShortcutOverrides` moved from settings-wiring.js to the lazy shortcut-sheet.js, its one caller. The cap did not move.
+#: 2026-12-26, a meeting's page has an address: 250,501, 51 over. `notePickerUsedIn` moved from chat-attach.js to the lazy picture-name.js, which both of its callers load. The cap did not move.
+#: 2026-12-26, a lock and a switch read the Notes sub-tab again: 250,471, 21 over. `toggleSpaceHidden` moved from spaces-find.js to the lazy batch-space.js, as only a press in the space menu calls it. The cap did not move.
+#: 2026-12-27, the one search met the hub's additions: 250,516, 66 over. `noteFormMayClose` moved from notes-list.js to the lazy notes-list-late.js, which both
+#: of its callers' bundles load. The cap did not move.
 TOTAL_CAP = 250_450
 
 

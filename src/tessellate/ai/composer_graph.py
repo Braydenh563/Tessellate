@@ -168,8 +168,8 @@ def _fence(title: str, kind: str, rows: list[tuple[str, float]]) -> str:
 
 _KEEP = "Save as a note keeps it as a chart block; press it there to change the values or the kind."
 HOW = (
-    "Give me the values after a colon, a label and a number each (chart this: Mon 3, Tue 5, Wed 4), "
-    "or name the notes whose numbers to draw (chart my notes on running). The chart maker is also in a note's / menu."
+    "Give me the values after a colon, a label and a number each (“chart this: Mon 3, Tue 5, Wed 4”), "
+    "or name the notes whose numbers to draw (“chart my notes on running”). The chart maker is also in a note's / menu."
 )
 
 

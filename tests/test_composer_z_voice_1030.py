@@ -4,7 +4,6 @@ when it is true (docs/roadmap/agent-remaining/audit-1030-composer.md)."""
 
 from __future__ import annotations
 
-import re
 
 import pytest
 
@@ -45,7 +44,8 @@ def test_z2_an_imperative_is_quoted_with_its_capital(ask):
     said = _said(ask, "what do I know about sourdough")
     #: Quoted whole with its capital; the frame is no longer an unnamed
     #: "Your note says" (INBOX 1512: "Your note says" with no note named).
-    assert re.search(r"\bYou (?:wrote|noted down|put down) “Feed the starter", said), said
+    #: Told in one piece it stands after the name of its note (L-chat-8503).
+    assert "Sourdough starter: Feed the starter" in said, said
 
 
 @pytest.mark.parametrize("question", ["what do I know about books", "tell me about Tom", "what do I know about the Tokyo trip"])
@@ -67,8 +67,8 @@ def test_z6_a_gap_is_not_computed_between_unrelated_prices(ask):
 ])
 def test_z8_a_to_do_rides_only_on_an_answer_about_it(ask, question, kept, dropped):
     said = _said(ask, question)
-    assert dropped not in said, said
-    assert kept in said, said
+    assert dropped not in said.lower(), said
+    assert kept in said.lower(), said
 
 
 def test_z9_the_count_is_the_notes_listed_as_about_it(ask):
@@ -82,7 +82,7 @@ def test_z10_one_word_count_for_longest_and_longer(ask):
     longest = _said(ask, "what is my longest note")
     longer = _said(ask, "which is longer, the Lisbon trip or the Tokyo trip")
     count = composer_frame.note_words(next(c for c, _tags, _days in seed_1030.NOTES if c.startswith("# Lisbon trip")))
-    assert f"about {count} words" in longest and f"{count} words against" in longer, (count, longest, longer)
+    assert f", {count} words" in longest and f"{count} words against" in longer, (count, longest, longer)
 
 
 def test_z44_a_snippet_has_no_markup_and_is_cut_at_a_word():

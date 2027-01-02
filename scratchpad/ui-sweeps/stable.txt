@@ -2,67 +2,67 @@
 # 2026-11-21). scripts/ci_sweeps.sh runs them in CI; one name per line, then
 # its seconds on the second pass (per run), then any env for it; a `|` value runs once
 # per value (scripts/ci_sweeps.sh). A sweep that turns flaky comes off with its reason.
-errors 185s WIDTHS=1440,1024|820,390
-fontmatrix 190s SHARD=1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24
+errors 63s WIDTHS=1440,1024|820,390
+fontmatrix 100s SHARD=1|2|3|4|5|6|7|8|9|10|11|12
 contrast 32s
 leaks 28s
 keyboard 19s
-diskspace 12s
-vibecheck 41s
+diskspace 6s
+vibecheck 34s
 vibefail 67s
-graphminimap 23s
-wbgroupguides 23s
-phonehead 15s
-phoneswipe 21s
-phonenotepage 20s
+graphminimap 18s
+wbgroupguides 17s
+phonehead 10s
+phoneswipe 17s
+phonenotepage 15s
 phoneshare 20s
-phonedocs 25s
-phonereminders 18s
+phonedocs 19s
+phonereminders 13s
 wbphone 20s
-draftreadonly 12s
-hoveronly 31s
-wbtopbar820 17s
-docdaily 18s
-docfallback 20s
+draftreadonly 7s
+hoveronly 26s
+wbtopbar820 11s
+docdaily 13s
+docfallback 15s
 doctabs 33s
-mindmapcurve 27s
-tagoffer 10s
-imagecardfoot 14s
-maptwokinds 20s
+mindmapcurve 19s
+tagoffer 6s
+imagecardfoot 9s
+maptwokinds 14s
 mapmidpan 25s
 animcost 19s
-mapdoors 16s
+mapdoors 11s
 canvasconventions 66s
-wbshapetext 24s
-calheadalign 16s
+wbshapetext 16s
+calheadalign 12s
 maplayouts 26s
-maptheme 23s
-mapviewmenu 17s
-maplinkcue 41s
-wbexportimage 42s
-ctrlwheelzoom 41s
-graphphone 10s
-wbtopbar 87s
+maptheme 17s
+mapviewmenu 13s
+maplinkcue 12s
+wbexportimage 6s
+ctrlwheelzoom 7s
+graphphone 21s
+wbtopbar 52s
 noteobject 40s
-docks 44s
+docks 17s
 mapperf 57s
-libreadingfoot 21s
+libreadingfoot 16s
 libreader 14s
 doccodecopy 15s
 dockeyboard 25s
 doctoolbarstate 20s
 slashicons 10s
-uitrio 21s
+uitrio 17s
 spinners 12s
-asktab 22s
+asktab 16s
 touch 63s
 phonesidebar 16s
 phonecapture 12s
 tourdim 10s
 toursteps 84s
-companionscroll 30s
+companionscroll 25s
 companionbeats 40s
-companionsmooth 112s
+companionsmooth 69s
 companionmenu 111s
 companionlife 32s
 profilelook 9s
@@ -71,9 +71,9 @@ iconfloor 27s
 companionreact 15s
 companioninteract 25s
 deepflows 156s SHARD=1|2|3|4|5|6|7|8
-perchall 133s
+perchall 111s
 companionactease 18s
-companionblend 22s
+companionblend 18s
 companioncollapse 24s
 companionemotes 17s
 companionentry 41s
@@ -83,8 +83,8 @@ companionsay 41s
 companiontabs 29s
 noteeditrerender 15s
 wbpresentcursor 23s
-dashstay 36s
+dashstay 55s
 spacing 105s
 gaps 120s SHARD=1/8|2/8|3/8|4/8|5/8|6/8|7/8|8/8
 # Last: it puts 1,000 notes in the notebook its slice shares, and the graph's flows then found no link to press.
-libtlscroll 60s
+libtlscroll 47s

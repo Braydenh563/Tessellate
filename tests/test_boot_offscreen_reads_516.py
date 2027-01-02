@@ -48,7 +48,7 @@ def test_notes_and_chat_reads_wait_for_the_tab():
 
 def test_the_tidy_count_and_map_chips_wait_for_notes():
     tidy = _text("tidy.js")
-    assert 'revealTab.onFirst("notes", () => tidyBadge(true))' in tidy
+    assert 'revealTab.onFirst("notes", () => pageArrives.soon($("notes-tidy"), tidyBadge(true)))' in tidy
     assert "tidyWatchList();" in _line(tidy, 'onSurface("notes"')
     load = _text("notes-list-load.js")
     chips = load[load.index("function ensureMapChipsFor(") :][:900]

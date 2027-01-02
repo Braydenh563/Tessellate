@@ -12,7 +12,7 @@ from __future__ import annotations
 import hashlib
 import re
 
-from tessellate.ai import composer_compose, composer_lines, composer_parts, composer_replies, composer_tables, phrasing, question_noise
+from tessellate.ai import composer_compose, composer_lines, composer_long, composer_parts, composer_replies, composer_tables, phrasing, question_noise
 from tessellate.ai.composer_answer import _SESSION
 from tessellate.ai.composer_ask import subject_terms
 from tessellate.ai.composer_body import _asked_span
@@ -96,7 +96,7 @@ SOCIAL: dict[str, tuple[str, ...]] = {
         "I answer from your notes: ask when something is, who said what, what the latest is on a project, or what you know about a subject. Connecting a model adds writing, summaries in its own words and tools.",
         "Ask me about anything you wrote down: a date, a decision, a list, how a project is going. Two questions in one message work too. Connecting a model adds writing and tools.",
         "I'm built to read your notes and report back exactly what you recorded. Try asking about a specific event or task.",
-        "I help you comb through your notes without needing to summarize them. Ask me when something happened or who said what.",
+        "I help you comb through your notes without needing to summarise them. Ask me when something happened or who said what.",
     ),
     "joke": (
         "I have no jokes of my own: I only say what is in your notes. If you saved one, ask me for it.",
@@ -117,7 +117,7 @@ SOCIAL: dict[str, tuple[str, ...]] = {
         "My apologies. I will try to get it right next time.",
         "I am sorry if I let you down. How can I improve this search?",
         "Sorry about that. Could you try asking in a different way?",
-        "My bad. I'm limited to exact matches in your notes, so try a different wording.",
+        "My bad. I didn't find it that way, so try a different wording.",
         "Apologies for the frustration. What should we look for instead?",
     ),
     "emotion": (
@@ -177,8 +177,8 @@ SOCIAL_PROFESSIONAL["unsure"] = (
 SOCIAL["about_app"] = (
     "I'm Atlas, and I answer from your notes: when something is, who said what, what the latest is on a project. "
     "I also set reminders, tag, pin and move notes, and work out sums and conversions. Connecting a model adds writing in its own words.",
-    "This is Atlas: ask about anything you wrote down: a date, a decision, a list, how a project is going or what you did "
-    "last week. Say \"remind me to...\" and I set it. Connecting a model adds writing and tools.",
+    "This is Atlas. Ask about anything you wrote down: a date, a decision, a list, how a project is going or what you did "
+    "last week. Say “remind me to…” and I set it. Connecting a model adds writing and tools.",
     "I'm Atlas, and I read your notes for you: ask when something happened or who said what, or tell me to pin, tag or delete a note.",
 )
 
@@ -450,3 +450,23 @@ def call_asks(seed: str = "", count: int = 3) -> list[str]:
     asks = list(composer_replies.CALL_ASKS)
     start = int(hashlib.sha1(f"asks|{seed}".encode()).hexdigest(), 16) % len(asks)
     return [asks[(start + i) % len(asks)] for i in range(count)]
+
+
+# --- an entry about the writer's day ---------------------------------------------------
+
+#: "cycled to the lighthouse today, felt great": one short sentence about the day, its "I" often left out. The word
+#: after the verb keeps out a search for things of a day ("completed tasks today").
+_ENTRY = re.compile(
+    r"^(?:(?:so|well|and|just|finally|today|yesterday|this morning|last night|tonight)[,\s]+)*(?:(?:i|we)\s+(?:(?:just|finally|also)\s+)?)?"
+    r"(?:went|had|saw|met|ran|ate|made|got|took|spent|slept|felt|bought|swam|drove|rode|did|was|came|won|lost|read|[a-z]{2,}ed)\s+"
+    r"(?:to|the|a|an|my|our|with|for|at|in|on|up|out|off|down|back|home|so|really|very|about|over|round|around|some|\d+|(?-i:[A-Z])\w+)\b", re.I)
+_DAY_WORD = re.compile(r"\b(?:today|tonight|yesterday|this (?:morning|afternoon|evening)|last night|just now)\b", re.I)
+
+
+def entry(text: str) -> str | None:
+    """"long" or "short" when `text` is an entry about the writer's day, with nothing asked; else None."""
+    if composer_long.read(text).statement:
+        return "long"
+    if "?" in text or len(text.split()) < 4 or composer_long.RECALLS.search(text):
+        return None
+    return "short" if _ENTRY.match(text.strip()) and _DAY_WORD.search(text) else None

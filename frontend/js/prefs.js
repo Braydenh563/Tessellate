@@ -34,6 +34,10 @@ const PREFS_SCHEMA = {
   zoom: { default: "100", version: 1 },
   //: "on" hides the status bar until the pointer meets the foot, at any size (also hidden under 650px tall; syncStatusHide).
   "status-autohide": { default: "off", version: 1 },
+  //: "on" shows the technical name of a thing, the plain one in its tooltip (names.js).
+  "technical-names": { default: "off", version: 1 },
+  //: "blend" is the app's design, "now" the one it replaced; theme-boot.js reads it before anything is drawn.
+  design: { default: "blend", version: 1 },
   "graph-spread": { default: "50", version: 1 },
   "graph-gravity": { default: "50", version: 1 },
   //: Interface animations: "on" (the default) or "off". Its absence must
@@ -53,6 +57,20 @@ function prefsStore() {
 }
 
 const prefs = {
+  //: The server's limits, sizes and counts (`core/limits.py`, sent by `/auth/status`), for every
+  //: message that names one. Words in the page hold `{name}` in a `data-limit-*` template.
+  limits: {},
+  useLimits(status) {
+    prefs.limits = status?.limits ?? prefs.limits;
+    prefs.limitWords(document);
+    return status;
+  },
+  //: The words that name a limit, filled in under `root`: the page, then each part built later as it arrives (surfaceBuild).
+  limitWords(root) {
+    const say = (words) => words.replace(/\{([a-z_]+)\}/g, (m, name) => prefs.limits[name] ?? m);
+    for (const el of root.querySelectorAll("[data-limit-text]")) el.textContent = say(el.dataset.limitText);
+    for (const el of root.querySelectorAll("[data-limit-placeholder]")) el.placeholder = say(el.dataset.limitPlaceholder);
+  },
   //: Counts writes, so a reader may keep a value until it moves (docGutterPref).
   writes: 0,
   //: The stored string, the schema's default, or `fallback`, in that order.
@@ -168,6 +186,41 @@ clockOptions.choice = () => {
   }
 };
 
+//: The one way a day is written, with its time when `options` asks for one. The
+//: year is said when it is another one (L-general-8501: a reminder in 2030 read
+//: "Sun, Dec 1"); `tests/test_day_words.py` fails on a day written any other way.
+clockOptions.day = (when, options) => {
+  if (!when) return "";
+  //: Only beside a date: a weekday alone read "2026 Wednesday" in early January.
+  const far = (options.day || options.month) && when.getFullYear() !== new Date().getFullYear();
+  const said = { ...options, ...(far ? { year: "numeric" } : {}), ...(options.hour ? clockOptions() : {}) };
+  //: The formatter is kept: `toLocaleString` makes one a call, fifty times the cost of using it (37 ms of the 77
+  //: that drew 212 reminders went on it). By the day's own distance from UTC as well, so a laptop taken abroad still reads right.
+  const kept = (clockOptions.day.kept ??= new Map());
+  const key = `${when.getTimezoneOffset()}${JSON.stringify(said)}`;
+  if (!kept.has(key)) kept.set(key, new Intl.DateTimeFormat(undefined, said));
+  return Number.isNaN(when.getTime()) ? String(when) : kept.get(key).format(when);
+};
+//: One date a note names, as exact as its words were: a clock with its day, and a week, a month or a year as that and not as
+//: a day in it (audit 1031 N8: "month of Nov 30" read as a date).
+clockOptions.named = ({ at, precision, time }) => {
+  const day = new Date(`${at}T00:00:00`);
+  if (precision === "year") return String(day.getFullYear());
+  if (precision === "month") return clockOptions.day(day, { month: "short" });
+  const said = clockOptions.day(day, { day: "numeric", month: "short" });
+  if (precision === "week") return `week of ${said}`;
+  if (precision !== "minute" || !/^\d{2}:\d{2}$/.test(time || "")) return said;
+  return `${said}, ${new Date(`${at}T${time}:00`).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() })}`;
+};
+
+//: `clockOptions.day` for a list that writes hundreds of dates: the two
+//: formatters are built once.
+clockOptions.days = (options) => {
+  const here = new Intl.DateTimeFormat(undefined, options);
+  const far = options.day || options.month ? new Intl.DateTimeFormat(undefined, { ...options, year: "numeric" }) : here;
+  return { format: (date) => (new Date(date).getFullYear() === new Date().getFullYear() ? here : far).format(date) };
+};
+
 clockOptions.formatter = (options) => {
   let made;
   let madeFor;
@@ -219,8 +272,12 @@ const SHORTCUT_MAC = /mac|iphone|ipad/i.test(
   (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "",
 );
 
+//: Which names the server's words use (names.js); the companion's and the capture window's requests send it too.
+const namesHeader = () => prefs.get("technical-names") === "on" && { "X-Names": "technical" };
+
 //: What every request says: who asks, in which space (the server scopes each read to it), and the
-//: person's own shortcuts, so an answer names the keys they set (core/shortcut_keys.py). `api()`
+//: person's own shortcuts, so an answer names the keys they set (core/shortcut_keys.py), and calls
+//: things by the names they chose (core/names.py). `api()`
 //: sends it; a call that replaces `api()`'s headers (a FormData body must not carry its JSON
 //: Content-Type) starts from it: one with the token alone filed an import in the wrong space.
 function authHeaders() {
@@ -228,6 +285,7 @@ function authHeaders() {
     "X-Auth-Token": authToken(),
     "X-Workspace-ID": activeSpaceId(),
     "X-Shortcuts": (SHORTCUT_MAC ? "mac " : "") + encodeURIComponent(prefs.get("keyboardShortcuts", "")),
+    ...namesHeader(),
   };
 }
 const SHORTCUT_SOURCE = { table: () => ({}) };
@@ -301,6 +359,14 @@ const secondTick = {
       this.id = 0;
     }
   },
+};
+
+//: **The root text size in px**, read once for each text size and zoom: a read settles the style of the whole page, up
+//: to 54ms of a tab press at 4x CPU, for a number that changes only in Settings, Appearance.
+prefs.rootPx = () => {
+  const root = document.documentElement, at = `${root.dataset.fontsize}|${root.style.getPropertyValue("--zoom")}`, was = prefs.rootPx;
+  if (was.at !== at) [was.at, was.px] = [at, parseFloat(getComputedStyle(root).fontSize) || 16];
+  return was.px;
 };
 
 //: `fn` once `count` animation frames have passed: the first has painted what was just changed. The one frame loop for

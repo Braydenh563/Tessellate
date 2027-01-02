@@ -115,6 +115,7 @@ def test_the_cards_of_one_read_are_fitted_together():
     out = _node(f"""
 const fits = [];
 const fitNoteMetas = (metas) => fits.push(metas.length);
+const pageArrives = {{ soon: (_, work) => work }}, $ = () => null;
 const REFRESH_ENTRIES_MAX = 100;
 const noteWindow = {{ items: [] }};
 const document = {{ createDocumentFragment: () => ({{ childElementCount: 0 }}) }};

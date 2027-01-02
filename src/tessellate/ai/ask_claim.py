@@ -21,11 +21,12 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
+from tessellate.core import task_line, text_memo
 from tessellate.core import first_line
 from tessellate.ai import ask_focus, recognise
 
@@ -49,7 +50,7 @@ _LEANS = re.compile(r"\b(?:it|this|that|they|them)\b", re.I)
 Words = Callable[[str], list[str]]
 #: Doings with a giver and a taker, where who does it is the claim: "do I owe Tom" against "Tom owes me".
 _TWO_WAY = frozenset({"owe", "pay", "lend", "borrow", "give", "send", "tell", "call", "email", "text"})
-_BOX = re.compile(r"\s*[-*]\s*\[[ xX]\]")
+_BOX = task_line.TASK
 _ME = re.compile(r"\b(?:me|us)\b", re.I)
 #: "is the pricing page done": the state asked, and a line that gives it ("pricing page: done"), not one that plans it.
 _STATE_ASKED = re.compile(r"\b(?P<state>done|finished|complete|completed|ready|paid|booked|fixed|shipped|sorted)$", re.I)
@@ -223,9 +224,10 @@ def _verdict(words: Words, claim: Claim, sentence: str, title: tuple[str, ...], 
     about, slot = _held(words, claim, sentence, title)
     if len(about) < len(claim.about) or not (about or slot):
         return None
-    said_days = _days(sentence, now)
     if _state_given(claim, sentence):
         return not _NOT.search(sentence)
+    #: Read only for a claim a day can settle: it is most of what a sentence costs.
+    said_days = _days(sentence, now) if claim.days or claim.past else ()
     if not _judged(claim, bool(said_days)):
         return None
     if len(slot) == len(claim.slot) and len(claim.about) + len(claim.slot) + len(claim.days) >= 2:
@@ -233,19 +235,29 @@ def _verdict(words: Words, claim: Claim, sentence: str, title: tuple[str, ...], 
     return _filled_another_way(words, claim, slot, sentence, now)
 
 
-def notes(session: Session, words: Words) -> list[tuple[int, str, tuple[str, ...], list[str]]]:
-    """(id, content, the title's stems, the sentences) of every visible note: a note's title counts as said by each sentence."""
+#: Room for every note of a notebook of thousands: seven readers ask for all of them in one question.
+@text_memo.by_text(1 << 14)
+def _parts_of(content: str, words: Words) -> tuple[tuple[str, ...], tuple[str, ...], frozenset[str]]:
+    """The title's stems, the sentences, and every stem either holds."""
+    sentences = ask_focus._sentences(content)
+    heading = first_line.of(content)
+    #: A first line that is the whole note is no title: every sentence was credited with every word of it (audit 1222).
+    whole = heading.strip() == content.strip()
+    title = tuple(words(heading)) if heading.lstrip().startswith("#") or (len(sentences) > 1 and not whole) else ()
+    return title, tuple(sentences), frozenset(title).union(*map(words, sentences))
+
+
+def notes(session: Session, words: Words, about: Iterable[str] = ()) -> list[tuple[int, str, tuple[str, ...], tuple[str, ...]]]:
+    """(id, content, the title's stems, the sentences) of every visible note: a note's title counts as said by each
+    sentence. With `about`, only the notes that hold each of those stems somewhere."""
     from tessellate.repo import visible_notes
 
-    out = []
-    for row in visible_notes.all_rows(session, boards=False):
+    asked, out = tuple(about), []
+    for row in visible_notes.texts(session):
         content = row.content or ""
-        sentences = ask_focus._sentences(content)
-        heading = first_line.of(content)
-        #: A first line that is the whole note is no title: every sentence was credited with every word of it (audit 1222).
-        whole = heading.strip() == content.strip()
-        title = tuple(words(heading)) if heading.lstrip().startswith("#") or (len(sentences) > 1 and not whole) else ()
-        out.append((row.id, content, title, sentences))
+        title, sentences, held = _parts_of(content, words)
+        if all(same(w, held) for w in asked):
+            out.append((row.id, content, title, sentences))
     return out
 
 
@@ -255,7 +267,8 @@ def said(session: Session, question: str, now: datetime, words: Words) -> tuple[
     if claim is None:
         return None
     best = None
-    for note_id, content, title, sentences in notes(session, words):
+    #: No verdict is given on a sentence that lacks a word of what is asked about, nor on a note that does.
+    for note_id, content, title, sentences in notes(session, words, claim.about):
         for at, sentence in enumerate(sentences):
             before = tuple(words(sentences[at - 1])) if at and _LEANS.search(sentence) else ()
             verdict = None if _UNSETTLED.search(sentence) else _verdict(words, claim, sentence, (*title, *before), now)

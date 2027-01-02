@@ -14,7 +14,7 @@
 // boot opens after the unlock (`routerRestore`, app.js).
 
 (() => {
-  const ROUTE_TABS = { dashboard: "dashboard", notes: "notes", chat: "chat", docs: "documents", library: "library", graph: "graph", timeline: "timeline", reminders: "reminders", settings: "settings", Manual: "Manual", Statistics: "Statistics" };
+  const ROUTE_TABS = { dashboard: "dashboard", notes: "notes", chat: "chat", docs: "documents", library: "library", graph: "graph", timeline: "timeline", reminders: "reminders", settings: "settings", meetings: "Meeting", Manual: "Manual", Statistics: "Statistics" };
   const ROUTE_NOTES_SECTIONS = ["capture", "writing-room", "ask", "questions", "goals", "tasks", "promises"];
   //: The Library's sub-tabs by the word the address uses. Images and Files are
   //: one view (`library-view-media`) in two kinds, so their sections carry the
@@ -43,6 +43,7 @@
     contact: { tab: "library", prefix: "contact:", path: "library/contacts" },
     graph: { tab: "graph", prefix: "focus:", path: "graph/focus" },
     topic: { tab: "graph", prefix: "topic:", path: "graph/topic" },
+    meeting: { tab: "Meeting", prefix: "meeting:", path: "meetings" },
   };
   const ROUTE_OBJECT_LIST = Object.values(ROUTE_OBJECTS);
 
@@ -55,16 +56,14 @@
     switch (tab) {
       case "notes":
         return ROUTE_NOTES_SECTIONS.includes(section) ? `#/notes/${section}` : "#/notes";
-      case "chat":
-        return "#/chat";
       case "documents":
         return "#/docs";
       case "library": {
         const word = Object.keys(ROUTE_LIBRARY).find((key) => ROUTE_LIBRARY[key] === section);
         return word ? `#/library/${word}` : "#/library";
       }
-      case "graph":
-        return "#/graph";
+      case "reminders":
+        return section === "still-open" ? `#/reminders/${section}` : "#/reminders";
       case "settings":
         return section ? `#/settings/${section}` : "#/settings";
       default:
@@ -76,7 +75,7 @@
   //: a kind with no address or an id that is not a number. With a search index `source`, a picture or a file is
   //: addressed by the table its id is in (L-general-551): an attachment is a `file`, an upload an `image`,
   //: a PDF or a video among them.
-  const ROUTE_SOURCE_KINDS = { attachments: "file", attachment_images: "file", media_images: "image", media: "image" };
+  const ROUTE_SOURCE_KINDS = { attachment: "file", attachments: "file", attachment_images: "file", media_images: "image", media: "image" };
   function routeHashFor(kind, id, source) {
     const object = ROUTE_OBJECTS[Object.hasOwn(ROUTE_SOURCE_KINDS, source) ? ROUTE_SOURCE_KINDS[source] : kind];
     return object && /^\d+$/.test(String(id)) ? routeHash({ tab: object.tab, section: object.prefix + id }) : "";
@@ -125,6 +124,7 @@
     return title || `${kind.charAt(0).toUpperCase()}${kind.slice(1)} ${entry.section.slice(ROUTE_OBJECTS[kind].prefix.length)}`;
   }
 
+  const OVERLAY_TABS = ["Manual", "Statistics", "Meeting"];
   //: The entry a hash names, or null when the hash is not a route (an empty
   //: one, an in-page anchor, a tab that does not exist, an id that is not one).
   function routeEntry(hash) {
@@ -136,20 +136,20 @@
     const tab = ROUTE_TABS[match[1]];
     if (!tab) return null;
     const rest = match[2] || "";
-    if (!rest) return { tab, section: null };
+    if (!rest) return tab === "Meeting" ? null : { tab, section: null };
     //: One object's address (`reminders/7`, `notes/goals/7`, `graph/topic/3`): `routeHash` backwards, off the same table.
     //: A board's may go on to one thing on it (`library/board/12/object/34`): `at`, which `openHistoryEntry` shows once the board is open.
     const [, path, id, at] = /^(.+?)\/(\d+)(?:\/((?:node|object|sketch)\/\d+))?$/.exec(hash.slice(2)) || [];
     const row = ROUTE_OBJECT_LIST.find((item) => item.path === path);
     if (row && at) return row === ROUTE_OBJECTS.board ? { tab: row.tab, section: row.prefix + id, at } : null;
     if (row) return { tab: row.tab, section: row.prefix + id };
-    //: What is left names a list's section, not one object.
-    const section = tab === "notes" ? ROUTE_NOTES_SECTIONS.includes(rest) && rest : tab === "library" ? ROUTE_LIBRARY[rest] : tab === "settings" && /^[a-z-]+$/.test(rest) && rest;
+    const section = tab === "notes" ? ROUTE_NOTES_SECTIONS.includes(rest) && rest : tab === "library" ? ROUTE_LIBRARY[rest]
+      : /^(settings\/[a-z-]+|reminders\/still-open)$/.test(hash.slice(2)) && rest;
     return section ? { tab, section } : null;
   }
 
   //: What the window title calls a view.
-  const ROUTE_VIEW_NAMES = { dashboard: "Dashboard", notes: "Notes", chat: "Chat", documents: "Documents", library: "Library", graph: "Graph", timeline: "Timeline", reminders: "Reminders", settings: "Settings" };
+  const ROUTE_VIEW_NAMES = { dashboard: "Dashboard", notes: "Notes", chat: "Chat", documents: "Documents", library: "Library", graph: "Graph", timeline: "Timeline", reminders: "Reminders", settings: "Settings", Manual: "Manual", Statistics: "Statistics", Meeting: "Meeting" };
 
   //: The address the page was opened with, read before anything below rewrites
   //: it: the boot's own first visit (the Dashboard) replaces the address, and
@@ -159,7 +159,10 @@
   //: True while this file is opening an entry: the visits that opening makes
   //: are the same view, so they replace rather than push.
   let routerReplacing = false;
-  let routerNextId = 1;
+  //: Numbers this page alone gave out: the browser keeps the entries of the page before a reload, and theirs, counted from 1
+  //: as well, opened this page's (Back said `#/library` over a note). At or over the first, an entry is this page's.
+  const routerFirstId = Date.now();
+  let routerNextId = routerFirstId;
 
   //: The window's title for an entry: the open thing (a note, a document, a
   //: conversation, a board), the view, and the app's name (`setTitleView`,
@@ -187,11 +190,16 @@
     const hash = routeHash(entry);
     //: `depth`: how many of this app's entries sit under this one in the
     //: browser's history, so a step back never leaves the app (router-overlays.js).
-    const depth = (history.state && history.state.depth) || 0;
+    const { depth = 0, navId } = history.state || {};
     const url = `${location.pathname}${location.search}${hash}`;
     try {
-      if (pushed && !routerReplacing && history.state && history.state.navId) history.pushState({ navId: entry.navId, depth: depth + 1 }, "", url);
-      else history.replaceState({ navId: entry.navId, depth }, "", url);
+      //: The first visit after a reload takes the entry it was reloaded on: pushed over it, the first Back did nothing
+      //: (L-whiteboard-10650). `from`: what is under it, for the list a reload emptied (router-overlays.js).
+      const under = tabHistory.stack[tabHistory.index - 1];
+      const own = pushed && !routerReplacing && navId >= routerFirstId;
+      if (own) history.pushState({ navId: entry.navId, depth: depth + 1, from: { tab: under?.tab, section: under?.section } }, "", url);
+      else history.replaceState({ ...history.state, navId: entry.navId, depth }, "", url);
+      entry.depth = depth + own;
     } catch {
       // A sandboxed or file: page can refuse; the in-app stack still works.
     }
@@ -208,6 +216,8 @@
     //: `edited`: rows taken off the list (nav-history.js) put the stack and the
     //: browser's history out of step, so the stack walks on its own from then.
     if (!delta || tabHistory.edited || !here || !history.state || history.state.navId !== here.navId) return false;
+    //: Nothing of this app's under it (opened at an address): the browser's Back would leave, so the list walks on its own.
+    if (history.state.depth + delta < 0) return !(tabHistory.edited = true);
     history.go(delta);
     return true;
   }
@@ -217,6 +227,13 @@
   //: the same code the history walk uses, replacing the address it came from.
   async function routerOpen(entry, boot) {
     if (!entry) return false;
+    //: An overlay is a visit of its own, so closing it steps back off it. The quick-note bundle's file opens it, and an
+    //: address typed early (`#/statistics`) comes before that file has: it was read as a tab and threw.
+    if (OVERLAY_TABS.includes(entry.tab)) {
+      await ensureModule("quickNote");
+      await openHistoryEntry(entry);
+      return true;
+    }
     routerReplacing = true;
     try {
       //: One item (an image, a file, a recording, a reminder, a goal, a link, a contact) opens at its own card, by the peek's door.
@@ -248,7 +265,7 @@
       return;
     }
     const entry = routeEntry(location.hash);
-    if (entry) await routerOpen(entry);
+    if (entry && !globalThis.routerBackHook?.older(entry, event.state)) await routerOpen(entry);
   });
 
   //: The boot's half (app.js, once the notes are in): the view the page was
@@ -269,9 +286,9 @@
       //: A reload is a request to start the view over, not to land in a modal; a pasted or bookmarked `#/settings` still opens it
       //: (L-general-663, the owner's call: Settings does not persist across a reload).
       if (entry.tab === "settings" && performance.getEntriesByType?.("navigation")?.[0]?.type === "reload") return false;
-      //: An overlay opens over the tab the boot draws, as a visit of its own so closing steps back off it; the file that opens it is the quick-note bundle's.
-      if (entry.tab === "Manual" || entry.tab === "Statistics") {
-        ensureModule("quickNote").then(() => openHistoryEntry(entry));
+      //: An overlay opens over the tab the boot draws, as a visit of its own so closing steps back off it.
+      if (OVERLAY_TABS.includes(entry.tab)) {
+        void routerOpen(entry);
         return false;
       }
       return await routerOpen(entry, true);

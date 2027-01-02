@@ -2,7 +2,7 @@
 // the owner: "make the note filing and how the user can make notes the
 // fastest, most reliable and easiest thing to use the user has ever seen").
 //
-// A lazy piece (app.js `LAZY_MODULES.quickNote`), fetched a few seconds after
+// A lazy piece (lazy-entries.js `LAZY_MODULES.quickNote`), fetched a few seconds after
 // boot rather than on first use, and that timing is load-bearing: the outbox
 // is for the moment the server has gone away, which is exactly when a script
 // can no longer be fetched. Boot code reaches it through
@@ -252,7 +252,7 @@
     const edits = held.filter((item) => item.edit_id).length;
     const notes = count - edits;
     const parts = [notes && (notes === 1 ? "1 note" : `${notes} notes`), edits && (edits === 1 ? "1 edit" : `${edits} edits`)].filter(Boolean);
-    setLabel(text, `ph:cloud-slash ${parts.join(" and ")} ${count === 1 ? "is" : "are"} kept on this device until the server answers.`);
+    setLabel(text, `ph:cloud-slash ${parts.join(" and ")} ${count === 1 ? "is" : "are"} kept on this device until the app answers.`);
   }
 
   //: A held note is a pending row at the top of `#entry-list`, in the note
@@ -290,8 +290,8 @@
       const meta = document.createElement("div");
       meta.className = "entry-meta note-meta";
       const waiting = chip("ph:cloud-slash Waiting to save", "item-label");
-      waiting.title = "Kept here until the server answers";
-      waiting.setAttribute("aria-description", "Kept on this device until the server answers. It is sent on its own.");
+      waiting.title = "Kept here until the app answers";
+      waiting.setAttribute("aria-description", "Kept on this device until the app answers. It is sent on its own.");
       meta.appendChild(waiting);
       if (item.blobs) meta.appendChild(chip("ph:paperclip Files kept with it", "item-label"));
       for (const tag of item.tags || []) meta.appendChild(chip(tag, "tag hashtag"));
@@ -460,7 +460,8 @@
     quickNoteStatus("Saving…");
     try {
       const slots = await quickAddSlots(quickNoteBox());
-      const heldReminder = slots?.due ? { title: slots.title, due: slots.due.toISOString(), recurring: slots.recurring || "none" } : null;
+      const repeat = { recurring: slots?.recurring || "none" };
+      const heldReminder = slots?.due ? { title: slots.title, due: slots.due.toISOString(), ...repeat, ...quickNoteReminder.detail(slots) } : null;
       const result = await createNoteSafely({ content, tags: slots?.tags || [], ...createNoteSafely.lock.ask($("quick-note-private")) }, { heldReminder, held: staged.held });
       quickNoteFiles.remove(staged.items);
       const now = quickNoteBox().value;
@@ -471,7 +472,7 @@
       if (result.queued) {
         //: The reminder chip needs the saved note's id, which a held note does
         //: not have yet: it is held with the note and set when the note goes in.
-        toast(`Saved on this device. It goes into your notebook as soon as the server answers.${heldReminder ? " Its reminder is set then too." : ""}`);
+        toast(`Saved on this device. It goes into your notebook as soon as the app answers.${heldReminder ? " Its reminder is set then too." : ""}`);
         return;
       }
       const saved = result.saved;
@@ -490,10 +491,11 @@
   async function quickNoteReminder(entryId, slots, headers = {}) {
     try {
       const text = (slots.title.split("\n")[0] || "Quick note").slice(0, 100);
+      const said = { priority: "normal", recurring: slots.recurring || "none", ...quickNoteReminder.detail(slots) };
       const reminder = await apiJson("/reminders", {
         method: "POST",
         headers,
-        body: JSON.stringify({ text, due_at: slots.due.toISOString(), entry_id: entryId, priority: "normal", recurring: slots.recurring || "none" }),
+        body: JSON.stringify({ text, due_at: slots.due.toISOString(), entry_id: entryId, ...said }),
       });
       loadReminders();
       reminderMadeUndo(reminder);
@@ -502,6 +504,12 @@
       return ` The reminder was not set: ${error.message}`;
     }
   }
+  //: The reading cuts who and where out of the title ("Dinner with Sam at Nonna's on Friday" is "Dinner"), so the
+  //: reminder is given them: its row said only "Dinner". A note held offline carries them the same way.
+  quickNoteReminder.detail = (slots) => {
+    const { location = slots.location, people = slots.people } = slots.reading?.slots || {};
+    return { ...(location ? { location } : {}), ...(people?.length ? { people } : {}) };
+  };
 
   //: The full composer: the words move (after anything Capture already holds) and the popup's copy is cleared.
   function quickNoteToCapture() {
@@ -685,7 +693,7 @@
       return null;
     });
     if (!result) return;
-    if (result.queued) return toast(voiceLine("done", "Saved here; it is sent when the app's server is back"));
+    if (result.queued) return toast(voiceLine("done", "Saved here. It is sent when the app answers again"));
     const id = result.saved.id;
     refreshEntries([id]);
     const bin = async () => {

@@ -106,7 +106,7 @@ def _mm_run(code, emit, offset=0, stdin="", ask=None):
     out, err = _MMOut("log", emit), _MMOut("error", emit)
     saved = sys.stdout, sys.stderr, sys.stdin
     sys.stdout, sys.stderr, sys.stdin = out, err, io.StringIO(str(stdin or ""))
-    _MM_ASK[0] = ask
+    _MM_ASK[0] = ask if callable(ask) else None
     namespace = _mm_globals(__name__="__main__", input=_mm_input)
     _MM_NS["ns"] = namespace
     try:
@@ -522,12 +522,12 @@ def _mm_debug(code, emit, exchange, offset=0, stdin="", breaks="[]", watches="[]
             value = None
         return value.get("line") if isinstance(value, dict) else None
 
-    _MM_ASK[0] = ask
+    _MM_ASK[0] = ask if callable(ask) else None
     _MM_DEBUG_TESTS[0] = None
     debugger = _MMDebugger(exchange, json.loads(breaks or "[]"), json.loads(watches or "[]"))
     try:
         # `Bdb.run` swallows the BdbQuit that Stop raises, so it is asked.
-        if emit_test is not None:
+        if callable(emit_test):
             _MM_DEBUG_TESTS[0] = debugger.runcall(_mm_tests, code, emit, emit_test, offset, lambda: debugger.ended_by_stop)
         else:
             debugger.run(compile(source, "<document>", "exec"), _mm_globals(__name__="__main__", input=_mm_input))

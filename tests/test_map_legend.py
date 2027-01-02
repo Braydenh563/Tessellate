@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from tessellate.api.wb_board import _clean_theme
-from tessellate.api.wb_model import MAP_LEVEL_THEME_FIELDS
+from tessellate.entry.board_state import _clean_theme
+from tessellate.core.board_model import MAP_LEVEL_THEME_FIELDS
 
 ROOT = Path(__file__).resolve().parents[1]
 MAP = frontend_text("whiteboard-map.js")

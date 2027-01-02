@@ -180,7 +180,7 @@ function mapPaletteCommands() {
     //: The topic's grips by name (row 9): the library `+` and the corner.
     row("This topic", "ph:link-simple Add a child that points at anything you keep", () => wbMapAddReference(node.id));
     //: The fill and the canvas colour by name (INBOX 431(b)): both wells were wired but only a right-click or the View menu led to them, and a search for fill, colour or background found neither.
-    row("This topic", "ph:paint-bucket Topic fill colour", () => document.getElementById("wb-map-strip-color")?.click(), "", "Colours this topic's card; the branch colour is in the right-click menu. Also found by colour, color or background.");
+    row("This topic", "ph:paint-bucket Topic fill colour", () => document.getElementById("wb-map-strip-color")?.click(), "", "Colours this topic, and everything under it for a branch. Also found by topic colour, branch colour, color or background.");
     row("This topic", "ph:corners-in Resize this topic to the usual width", () => wbMapResetTopicSize(node.id));
     //: The line's mid `+` by name: a touch screen has no hover to find it.
     if (node.parent_id != null) row("This topic", "ph:arrow-elbow-left-up Put a topic between this and its parent", () => wbMapInsertBetween(node.parent_id, node.id));
@@ -203,6 +203,8 @@ function mapPaletteCommands() {
     row("This topic", "ph:eyedropper Copy this topic's style", () => wbCopySelectedStyle(), "Ctrl+Alt+C");
     row("This topic", "ph:paint-bucket Paste style onto this topic", () => wbPasteCopiedStyle(), "Ctrl+Alt+V");
     row("This topic", "ph:stack Use this look for its level", () => wbMapUseLookForLevel(node.id));
+    row("This topic", "ph:eraser Reset branch styling", () => wbMapResetToBranch(node.id), "", "Drop this topic's own colour, size, weight, shape, icon, link and line.");
+    row("This topic", "ph:thumbs-up Add a stamp to this topic…", () => wbStampPickTopic(node), "", "A vote, a heart, a star, agree, a question or hot.");
     //: Boundaries as frames and a sticky on a topic (L-mindmap-46).
     row("This topic", "ph:selection Box this branch", () => wbMapSetStructure(node, { boundary: node.data?.boundary || "rounded" }, "Branch boxed."));
     row("This topic", "ph:note Add a sticky note…", () => wbMapLazy.editSticky(node));
@@ -246,6 +248,8 @@ function mapPaletteCommands() {
     if (value !== wbMapLayout()) row("Map layout", `ph:tree-structure Layout: ${name}`, () => wbMapSetLayout(value));
   }
   row("This map", "ph:file-text Write as a document", () => wbMapWriteDocument());
+  //: A picture is what "export the map" means to most, and it was only under Board, Export.
+  row("Export the map", "ph:image Export as a picture…", () => wbExportBoard(), "", "PNG, SVG or PDF.");
   for (const [format, name] of [["markdown", "Markdown outline"], ["opml", "OPML"], ["freemind", "FreeMind (.mm)"], ["xmind", "XMind (.xmind)"], ["text", "plain text"], ["mermaid", "Mermaid mindmap"]]) {
     row("Export the map", `ph:export Export as ${name}`, () => wbExportMapText(format));
   }
@@ -388,35 +392,48 @@ async function wbMapInsertParent(id) {
   return created;
 }
 
-//: The arrows, in tree terms rather than screen terms: up/down are the
-//: siblings either side, left is the parent and right is the first child.
-//:
-//: Deliberately *not* "whatever box is nearest in that direction on screen".
-//: A tree already knows what is above and below a node, and a spatial search
-//: gives a different answer the moment two branches overlap, which is
-//: precisely when you most need the keys to be predictable.
+//: **Which box an arrow goes to: what is drawn that way** (tester, 2026-12-26:
+//: from the centre Left, Up and Down did nothing, and on a left-hand branch Left
+//: and Right were swapped, because the keys read the tree as if every map grew to
+//: the right). A box counts when its middle is past this one's edge. The nearest
+//: of `kin` (parent, children, siblings) wins, so a branch is walked in tree
+//: order; with no kin that way, the nearest of `others` not far off to one side.
+//: Pure: boxes in, one of them or null out (`tests/test_map_arrows_screen.py`).
+wbMapNavigate.target = function wbMapArrowTarget(from, kin, others, key) {
+  const [main, cross] = key === "ArrowLeft" || key === "ArrowRight" ? ["X", "Y"] : ["Y", "X"];
+  const sign = key === "ArrowRight" || key === "ArrowDown" ? 1 : -1;
+  const mid = (box, axis) => (box[`min${axis}`] + box[`max${axis}`]) / 2;
+  const edge = sign > 0 ? from[`max${main}`] : from[`min${main}`];
+  const nearest = (boxes, reach) => {
+    let best = null, bestScore = Infinity;
+    for (const box of boxes) {
+      if ((mid(box, main) - edge) * sign <= 0) continue;
+      const along = Math.abs(mid(box, main) - mid(from, main));
+      const aside = Math.max(0, box[`min${cross}`] - from[`max${cross}`], from[`min${cross}`] - box[`max${cross}`]);
+      if (aside > along * reach) continue;
+      //: The middles break a tie between two boxes equally far out and level.
+      const score = along + 2 * aside + Math.abs(mid(box, cross) - mid(from, cross)) / 1000;
+      if (score < bestScore) [best, bestScore] = [box, score];
+    }
+    return best;
+  };
+  return nearest(kin, Infinity) || nearest(others, 2);
+};
+
 function wbMapNavigate(id, key) {
   const index = wbMapIndex();
   const node = index.byId.get(id);
   if (!node) return false;
   const hidden = wbMapConcealed(index);
-  const siblings = node.parent_id != null && index.byId.has(node.parent_id)
-    ? index.childrenOf.get(node.parent_id) || []
-    : index.roots;
-  const at = siblings.findIndex((s) => s.id === id);
-  let target = null;
-  if (key === "ArrowUp") target = siblings[at - 1];
-  else if (key === "ArrowDown") target = siblings[at + 1];
-  else if (key === "ArrowLeft") target = index.byId.get(node.parent_id);
-  else if (key === "ArrowRight" && !node.data?.collapsed) {
-    target = (index.childrenOf.get(id) || [])[0];
-  }
-  if (!target || hidden.has(target.id)) return false;
+  const boxOf = (topic) => ({ ...wbItemBBox("object", topic), topic });
+  const parent = index.byId.get(node.parent_id);
+  const kin = new Set([parent, ...(index.childrenOf.get(id) || []), ...(parent ? index.childrenOf.get(parent.id) : index.roots)]);
+  const shown = index.nodes.filter((n) => n.id !== id && !hidden.has(n.id));
+  const target = wbMapNavigate.target(boxOf(node), shown.filter((n) => kin.has(n)).map(boxOf), shown.filter((n) => !kin.has(n)).map(boxOf), key)?.topic;
+  if (!target) return false;
   selectWbItem("object", target.id);
   //: Said aloud as well as drawn (INBOX 445): which topic, and where it sits.
-  const kids = (index.childrenOf.get(target.id) || []).length;
-  const fold = target.data?.collapsed ? `, folded, ${kids} under it` : kids ? `, ${kids} under it` : "";
-  wbAnnounce(`${wbItemSpokenName("object", target)}${fold}`);
+  wbAnnounce(`${wbItemSpokenName("object", target)}${wbMapLevelOf.words(target, index)}`);
   wbApplySelectionHighlight();
   wbUpdateSelectionBar();
   // Bring it on screen, but **only when it is actually off screen**.

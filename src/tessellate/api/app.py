@@ -10,6 +10,7 @@ core/security.py, which runs alongside the CSP from the same module.
 
 from __future__ import annotations
 
+import functools
 import gzip
 import hashlib
 import hmac
@@ -19,7 +20,7 @@ import os
 import re
 import sys
 import threading
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, nullcontext
 from pathlib import Path
 from typing import Callable, NamedTuple
 from urllib.parse import parse_qs
@@ -40,11 +41,12 @@ from tessellate.search import searxng_manager
 from tessellate.api import versioning
 from tessellate.api import asset_strip, locale_scope, paging, routes_auth, routes_diag, routes_update, shortcut_scope, vault_scope
 from tessellate.api.routes_auth import require_unlock
-from tessellate.api.this_computer import is_another_device
+from tessellate.api.this_computer import is_another_device, is_docker_host
 from tessellate.core import (
+    model_gate,
     afterunlock,
-    backup,
     clock_sight,
+    desk_remark,
     concurrency,
     daily_backup,
     deadline,
@@ -52,7 +54,7 @@ from tessellate.core import (
     diagring,
     egress,
     events,
-    filecheck,
+    gcpace,
     jobruns,
     jobs,
     logbuffer,
@@ -66,7 +68,7 @@ from tessellate.core import (
 )
 from tessellate.ai import wiring
 from tessellate.core.deps import init_app_state
-from tessellate.entry import manager_purge
+from tessellate.entry import manager_purge, session_hooks
 from tessellate.api.app_rows import LOCKED, MEDIA, OPEN, ROUTER_ROWS, Row  # noqa: F401  (the table lives in app_rows; the tests patch it here)
 from tessellate.api.app_guards import (  # noqa: F401  (re-exported: callers and tests read them here)
     RequestPulse,
@@ -90,6 +92,8 @@ wiring.register()
 #: used to bring in at import; with routes loaded lazily (L-world-class-230) the app
 #: loads them itself, about 5 ms, so the first question reads the app's own words.
 importlib.import_module("tessellate.ai.help_topics_core")
+
+session_hooks.keep()
 
 BUNDLE_ROOT = paths.bundle_root()
 FRONTEND_DIR = BUNDLE_ROOT / "frontend"
@@ -376,7 +380,7 @@ class RevalidatedStatic(StaticFiles):
                 **scope,
                 "headers": [(k, v) for k, v in scope.get("headers", []) if k.lower() != b"range"],
             }
-        response = await super().get_response(path, scope)
+        response = await self._found(path, scope)
         response = await self._precompressed(response, scope, strip)
         query = scope.get("query_string", b"")
         if isinstance(query, bytes):
@@ -387,6 +391,32 @@ class RevalidatedStatic(StaticFiles):
         else:
             response.headers.setdefault("Cache-Control", "no-cache")
         return response
+
+    async def _found(self, path: str, scope):
+        response = self._at_hand(path, scope)
+        if response is None:
+            response = await super().get_response(path, scope)
+            if isinstance(response, FileResponse):
+                self._where[path] = str(response.path)
+        return response
+
+    @functools.cached_property
+    def _where(self) -> dict[str, str]:
+        """The file each path was answered with, so one that is not in memory is not looked up twice."""
+        return {}
+
+    def _at_hand(self, path: str, scope):
+        """The answer for a file whose compressed bytes are in memory: looked up here, not on a worker thread, since each
+        hand-over waits for the interpreter behind whatever else is running (`core/gcpace.py`). None for any other."""
+        if scope["method"] not in ("GET", "HEAD") or self._where.get(path) not in self._gzip_cache:
+            return None
+        try:
+            full, stat = self.lookup_path(path)
+        except (OSError, ValueError):  # Starlette's own look says which refusal it is
+            return None
+        if stat is None or self._gzip_cache.get(str(full), (0, 0))[:2] != (stat.st_mtime_ns, stat.st_size):
+            return None
+        return self.file_response(full, stat, scope)
 
     #: **Each file is compressed once, not on every fetch** (INBOX 472).
     #: `GZipMiddleware` compressed a static file afresh on every request:
@@ -522,7 +552,7 @@ def _static_gzip(path: str, mtime_ns: int, size: int, strip: bool = False) -> by
     return body
 
 
-def warm_static() -> None:
+def warm_static(rest: Callable[[], None] | None = None) -> None:
     """Strip and compress every script and stylesheet once, behind the lock screen (PR 333).
 
     A file was stripped and gzipped on its first fetch, so the first board after an update or on a
@@ -534,6 +564,8 @@ def warm_static() -> None:
         stat = os.stat(key)
         held = cache.get(key)
         if not (held and held[:2] == (stat.st_mtime_ns, stat.st_size)):
+            if rest is not None:
+                rest()
             cache[key] = (stat.st_mtime_ns, stat.st_size, _static_gzip(key, stat.st_mtime_ns, stat.st_size, True))
 
 
@@ -644,6 +676,16 @@ passes.register_housekeeping("purge-bin", _purge_step)
 passes.register_housekeeping("compact-history", _compact_step)
 
 
+def _desk_remarks(session, now) -> list:  # noqa: ANN001
+    """The desk companion's remarks are the dashboard's (`remarks_warm`), brought in when it first asks."""
+    from tessellate.api import remarks_warm
+
+    return remarks_warm.found_for(session, now)
+
+
+desk_remark.register_remarks(_desk_remarks)
+
+
 #: A function, not an alias, so the start-up table's name resolves to a def here
 #: and `passes` can be stood in for in a test (as with the two steps above).
 def _clear_dangling_similar() -> None:
@@ -661,7 +703,7 @@ def _install_pending_extras() -> None:
     pending = Path(deps.get_config().data_dir) / "pending-extras.txt"
     if not pending.is_file():
         return
-    ids = [part.strip() for part in pending.read_text(encoding="utf-8").split(",") if part.strip()]
+    ids = [part.strip() for part in pending.read_text(encoding="utf-8", errors="replace").split(",") if part.strip()]
     #: A retired id (python-docx, `docx`, went in Brief 42) from a Setup older
     #: than this app would otherwise fail the whole list with "No such extra".
     ids = [extra_id for extra_id in ids if extra_id in extras.EXTRAS_BY_ID]
@@ -698,6 +740,9 @@ def _startup_maintenance() -> None:
     #: when it last ran beside its Run now (`core/passes.py`).
     with jobruns.started_by("start-up"), jobruns.job_run("maintenance") as run:
         steps = (
+            #: First: each step can wait `LONGEST_HOLD` for a calm moment in an app in use, so
+            #: a pick started in its turn began minutes late. It only starts a background job.
+            ("_install_pending_extras", "Install the packages picked in Setup"),
             ("_check_notebook_file", "Check the notebook file"),
             ("_check_data_folder", "Check the data folder"),
             ("_sweep_sealed_leftovers", "Clear temporary copies of private files"),
@@ -712,20 +757,54 @@ def _startup_maintenance() -> None:
             ("_clear_dangling_similar", "Clear near-duplicate marks to deleted notes"),
             ("_rewrite_old_pages", "Clear old copies of text from the database file"),
             ("_choose_chat_model_if_missing", "Choose a chat model you have"),
-            ("_install_pending_extras", "Install the packages picked in Setup"),
             ("_read_note_dates", "Queue reading the dates written in your notes"),
             ("_seed_companion_milestone", "Note how many notes there are"),
+            #: These three last: their length is the notebook's, and Stop ends any between two notes.
+            ("_join_waiting_links", "Join links written before their notes"),
+            ("_read_notes_for_filing", "Read your notes for filing"),
+            ("_join_contacts_to_notes", "Join contacts to the notes that name them"),
         )
         run.plan([words for _, words in steps])
         for index, (step, words) in enumerate(steps):
             run.say(f"{words}.")
             try:
-                getattr(module, step)()
+                #: The Setup pick takes no turn: it only starts a job of its own, and waiting for a calm
+                #: moment while the app is in use had it late or never (L-general-11804).
+                with nullcontext() if step == "_install_pending_extras" else afterunlock.turn():
+                    getattr(module, step)()
             except Exception:  # noqa: BLE001  # one step must not stop the next
                 logging.getLogger("tessellate.startup").warning("startup maintenance step %s failed", step, exc_info=True)
-                run.say(f"That step did not finish: {words.lower()}. The server log has the detail.")
+                run.say(f"That step did not finish: {words.lower()}. Settings, Logs has the detail.")
             run.step(index + 1)
         run.result = "at start"
+
+
+def _maintenance_stopped() -> bool:
+    from tessellate.core import jobs, passes
+
+    return jobs.stop_requested() or passes.stop_requested("maintenance")
+
+
+def _read_notes_for_filing() -> None:
+    """So the first note saved is not the one that waits for it (`ai/lexical_filing.warm`)."""
+    from tessellate.ai import lexical_filing
+
+    with deps.get_db().session() as session:
+        lexical_filing.warm(session, _maintenance_stopped)
+
+
+def _join_waiting_links() -> None:
+    """Links an older version left off the graph, once (`entry/relink.py`)."""
+    from tessellate.entry import relink
+
+    relink.run(_maintenance_stopped)
+
+
+def _join_contacts_to_notes() -> None:
+    """Contacts from before they were matched to notes, and any match a job was stopped in (`core/passes.py`)."""
+    from tessellate.core import passes
+
+    passes.join_contacts_to_notes(_maintenance_stopped)
 
 
 def _rewrite_old_pages() -> None:
@@ -795,9 +874,7 @@ def _check_notebook_file() -> None:
     (WORLD_CLASS 25e). The page shows the notice from `/backups/integrity`;
     a damaged file is never copied over a good backup, because the daily
     backup checks its own copy (`backup.verify_copy`) and refuses it."""
-    db_path = Path(deps.get_config().db_path)
-    if not backup.check_at_boot(db_path)["index_ok"]:
-        filecheck.mend_file(db_path)
+    deps.check_notebook_file()
 
 
 def _sweep_sealed_leftovers() -> None:
@@ -864,6 +941,15 @@ def _start_searxng_if_asked() -> None:
         )
 
 
+#: The path segments the first screen asks for (`frontend/js/page-ahead.js`'s replay and the dashboard's reads),
+#: so their routers are the ones built while the lock screen is up, before the rest of the table.
+FIRST_SCREEN = (
+    "/preferences /entries /categories /backups /models /tasks /reminders /adapt /insights /statistics "
+    "/goals /most-opened /graph /chat /spaces /update /privacy /power /ask-history /auth /kept-words "
+    "/contacts /read /tidy /conversations /desktop"
+)
+
+
 def _warm_routes(app) -> None:
     """Pay FastAPI's one-time route build at launch, not on the first request (INBOX 1591).
 
@@ -874,6 +960,11 @@ def _warm_routes(app) -> None:
     screen is still up. On the pool's thread Jobs, not the event loop; a
     failure only means the first real request pays as before. Skipped under
     pytest, where every test app would pay a second for nothing.
+
+    **It gives way to a request** (L-general-5706): importing the routers takes
+    seconds of the interpreter, and run beside the first burst it was what the
+    burst waited behind. It stops between modules while the app is `stirring`,
+    and what the page needs meanwhile the request imports for itself.
     """
     if os.environ.get("PYTEST_CURRENT_TEST"):
         return
@@ -907,13 +998,49 @@ def _warm_routes(app) -> None:
             # import them one by one; the `/health` after them builds their routes.
             lazy = getattr(app.state, "lazy_routes", None)
             if lazy is not None:
-                lazy.load_all()
+                lazy.load_all(rest=afterunlock.hold_for_calm, first=FIRST_SCREEN)
+            gcpace.settle()
             asyncio.run(app(scope, receive, send))
-            warm_static()
+            warm_static(rest=afterunlock.hold_for_calm)
+            _warm_code()
+            gcpace.settle()
         except Exception:  # noqa: BLE001  # a warm-up that fails changes nothing but the first request's time
             logging.getLogger("tessellate.startup").debug("route warm-up did not run", exc_info=True)
 
     jobs.thread("route warm", warm)
+
+
+def _prewarm_answers() -> None:
+    """The slow answers the first page asks for (the model list, the search engine's state, the text readers),
+    each found on a thread of its own. Their route modules are imported here, on the warm-up's thread: in the
+    lifespan they held the port shut for a third of a second (L-general-6366)."""
+
+    def ask() -> None:
+        from tessellate.api import routes_files_ocr, routes_models, routes_websearch
+
+        routes_models.prewarm_installed()
+        routes_websearch.prewarm_status()
+        routes_files_ocr.READERS_ANSWER.prewarm()
+
+    jobs.thread("first answers", ask)
+
+
+def _warm_code() -> None:
+    """The one-time costs that read no note: the word lists, the spelling pairs, the recognisers' patterns and the
+    topic words. The first dashboard paid them inside its own requests (about a second on the owner's PC), since
+    the work that filled them waited for the unlock; only the notes themselves have to (L-general-8551)."""
+    from tessellate.ai import promises_read, spelling, taxonomy, warm_reads
+    from tessellate.core import power
+
+    if not (deps.get_config().get_preference("warm_search_model_at_launch", True) and power.allowed("warmup")):
+        return
+    spelling.warm_in_background()
+    with afterunlock.turn():
+        warm_reads.warm_code()
+    with afterunlock.turn():
+        taxonomy.topic_hits("golf and a dentist")
+    with afterunlock.turn():
+        promises_read.make_ready(afterunlock.Turns().rest)
 
 
 def _start_autonomous_loop() -> None:
@@ -968,9 +1095,10 @@ def _start_services() -> Path:
     # (core/startup_status.py): the only reader, and a no-op for every
     # other way this app runs (the web build, tests, `python -m tessellate`
     # without `--desktop`), since nothing else ever calls get_phase().
-    startup_status.set_phase("Setting up your notebook…")
+    startup_status.set_phase(startup_status.OPENING)
     init_app_state()
     _finish_restore()
+    jobs.thread("search catch-up", _catch_up_search)
     # A job record still saying "running" belongs to the process that just
     # ended; say so before anything new can be mistaken for it.
     jobruns.mark_interrupted()
@@ -980,6 +1108,9 @@ def _start_services() -> Path:
     #: housekeeping and the queued jobs start after the unlock answer has
     #: gone (core/afterunlock.py), never beside it.
     afterunlock.arm(_has_password())
+    #: With no password there is no sign-in to start the quiet window.
+    if not _has_password():
+        model_gate.app_started()
     # The durable jobs (core/jobstore.py): the readings and filings a closed
     # or killed process left queued or half done are queued again, once.
     afterunlock.defer("resume-jobs", jobs.resume)
@@ -989,11 +1120,9 @@ def _start_services() -> Path:
     # `egress.FLUSH_DELAY` of what it saw.
     egress.configure(ledger_path)
     egress.set_offline_lock(bool(deps.get_config().get_preference("offline_lock", False)))
-    from tessellate.ai import mcp_tools
     from tessellate.core import bundled_extras
 
     bundled_extras.settle_earlier_answer(deps.get_config())
-    mcp_tools.sync()  # outside tools the person switched on (L-chat-2033); none under the Offline lock
     # The bin purge, the event-log compaction and the daily backup used to
     # run here, before the port opened: measured 4.45 s from launch to first
     # byte at 5,000 notes, the day's first launch copying the whole database
@@ -1004,11 +1133,11 @@ def _start_services() -> Path:
     # The terminal's answer to "check for updates automatically?" (start.sh
     # asks before there is a Python to write it down; routes_update).
     routes_update.apply_launcher_choice(deps.get_config())
-    startup_status.set_phase("Starting local services…")
+    startup_status.set_phase(startup_status.SERVICES)
     _start_searxng_if_asked()
     _start_autonomous_loop()
     briefing.configure(deps.get_config())  # the scheduled briefing's check, only when it is on (L-general-749)
-    startup_status.set_phase("Warming up search…")
+    startup_status.set_phase(startup_status.SEARCH)
     # The session factory is handed in so embeddings never has to import the
     # dependency container that imports it.
     # INBOX 509: off loads it on first use instead (a lighter start; the
@@ -1034,13 +1163,28 @@ def _start_services() -> Path:
     search_query.configure_before(deps.get_config().get_preference("before_includes_day", False))
     if deps.get_config().get_preference("warm_search_model_at_launch", True):
         afterunlock.defer("search-warmup", _warm_search_at_launch)
+        afterunlock.defer("reads-warmup", _warm_reads, gentle=True)
+        afterunlock.again("reads-again", _reads_emptied, _warm_reads, gentle=True)
+    #: Before the tidy warm-up, whose duplicate scan takes a minute in a big notebook: a first save waits for whatever
+    #: of the filing read is left, and contacts from before wait to be joined. With no lock screen, housekeeping does both.
+    if afterunlock.armed():
+        afterunlock.defer("filing-read", _read_notes_for_filing)
+        afterunlock.defer("contact-join", _join_contacts_to_notes)
     afterunlock.defer("tidy-warmup", _warm_tidy_at_launch)
     # The filing model's warm-up and the retry of stand-ins are *not* started
     # here: `create_app` runs for every test app too, and a model call at
     # construction was an extra round on every fake model in the suite. The
     # page asks for both once it is unlocked (`POST /models/warm-filing`).
-    startup_status.set_phase("Starting the server…")
+    startup_status.set_phase(startup_status.SERVING)
     return ledger_path
+
+
+def _catch_up_search() -> None:
+    """The index's catch-up with an older version's notebook, off the start path (L-general-7503)."""
+    try:
+        deps.get_db().catch_up_search_index()
+    except Exception:  # noqa: BLE001  # search still answers from the index as it was; the next start tries again
+        logging.getLogger("tessellate.startup").warning("The search index was not caught up this start", exc_info=True)
 
 
 def _has_password() -> bool:
@@ -1067,13 +1211,39 @@ def _warm_extras_footprints() -> None:
 
 def _warm_tidy_at_launch() -> None:
     """The Notes badge's first `GET /tidy`, paid after the boot reads settle
-    rather than queued behind them (L-general-1112)."""
+    rather than queued behind them (L-general-1112). On a thread: with no password this is called inside the
+    launch, where waiting for a turn was 450 of the 980 ms before the first page."""
+    from tessellate.core import power
+
+    def warm() -> None:
+        from tessellate.api import routes_tidy
+
+        with afterunlock.turn():
+            routes_tidy.warm_summary()
+
+    if power.allowed("warmup"):
+        jobs.thread("tidy-warmup", warm)
+
+
+def _warm_reads() -> None:
+    """What the answers read of every note, before anybody asks."""
+    from tessellate.ai import warm_reads
     from tessellate.core import power
 
     if power.allowed("warmup"):
-        from tessellate.api import routes_tidy
+        #: These put their own readings on `warm_reads.READERS` as they load. The routes load behind the lock screen, and a
+        #: quick unlock came before them: the first look at Still open and the first question then read every note.
+        from tessellate.api import chat_pool, routes_still_open  # noqa: F401
 
-        routes_tidy.warm_summary()
+        warm_reads.warm_in_background(deps.get_db().session)
+
+
+def _reads_emptied() -> bool:
+    """A lock lets go of all that was read of the notes, so the unlock after it reads them again behind the page, as the
+    first one did (L-general-8551)."""
+    from tessellate.ai import warm_reads
+
+    return warm_reads.emptied()
 
 
 def _warm_search_at_launch() -> None:
@@ -1089,9 +1259,6 @@ def _warm_search_at_launch() -> None:
     from tessellate.ai import spelling
 
     spelling.warm_in_background()
-    from tessellate.ai import warm_reads
-
-    warm_reads.warm_in_background(deps.get_db().session)
 
 
 class Layer(NamedTuple):
@@ -1222,6 +1389,14 @@ def _first_segment(path: str) -> str:
     return "/" + path.lstrip("/").split("/", 1)[0]
 
 
+def _runs_nothing(lifespan) -> bool:  # noqa: ANN001  # a FastAPI lifespan context
+    """Whether it is FastAPI's own empty one, or several of them merged (a router that includes others)."""
+    if type(lifespan).__name__ == "_DefaultLifespan":
+        return True
+    merged = getattr(lifespan, "__wrapped__", None)
+    return getattr(merged, "__name__", "") == "merged_lifespan" and all(_runs_nothing(cell.cell_contents) for cell in merged.__closure__ or ())
+
+
 class _LazyRouters(BaseRoute):
     """Includes each router of `ROUTER_ROWS` at the first request that could reach it
     (L-world-class-230). It sits in `app.routes` where the table's routers used to start
@@ -1240,6 +1415,8 @@ class _LazyRouters(BaseRoute):
         # Rows tried, whether or not they came in: a row that failed to import is logged
         # once and not retried at every request.
         self.settled = [False] * len(ROUTER_ROWS)
+        self._tools_ready = False
+        self._tools_lock = threading.Lock()
         self.by_segment: dict[str, list[int]] = {}
         for index, row in enumerate(ROUTER_ROWS):
             for segment in row.segments.split():
@@ -1270,7 +1447,26 @@ class _LazyRouters(BaseRoute):
 
         return load_then_route
 
+    def _load_tools(self) -> None:
+        """Once, before any route here can answer: the agent's tool table, what importing it registers (a goal's
+        reminder listener, the bin's restores) and the outside tools switched on (L-chat-2033, none under the
+        Offline lock). Half a second of the start, so it follows the port opening (L-general-6366): the launch
+        warm-up or the first request pays it, never the wait for the window."""
+        with self._tools_lock:
+            if self._tools_ready:
+                return
+            try:
+                from tessellate.ai import mcp_tools
+
+                mcp_tools.sync()
+                self._tools_ready = True
+            except Exception:  # noqa: BLE001  # the rows still come in; a row that needs it fails and is logged by name
+                logging.getLogger("tessellate.startup").error("the tool table failed to load", exc_info=True)  # tried again next request
+
     def load(self, indexes) -> None:
+        #: The open rows do not wait for it, so an unlock does not (`/mcp`, open too, loads it in its own route).
+        if any(ROUTER_ROWS[index].gate != OPEN for index in indexes):
+            self._load_tools()
         for index in indexes:
             if self.settled[index]:
                 continue
@@ -1286,11 +1482,16 @@ class _LazyRouters(BaseRoute):
                 if self.settled[index]:
                     continue
                 routes = self.app.router.routes
+                own = self.app.router.lifespan_context
                 try:
                     self.app.include_router(router, dependencies=self.gates[row.gate])
                 except Exception:  # noqa: BLE001
                     self._log_failure(index, row)
                     continue
+                #: FastAPI wraps the app's lifespan once per include, 146 deep at a start; a router with
+                #: nothing of its own to run adds only the depth (L-general-7504).
+                if _runs_nothing(router.lifespan_context) and not (router.on_startup or router.on_shutdown):
+                    self.app.router.lifespan_context = own
                 included = routes.pop()
                 # In place, not a new list: the request that called `matches` is
                 # iterating this very list and must see the router it just included.
@@ -1309,8 +1510,14 @@ class _LazyRouters(BaseRoute):
             exc_info=True,
         )
 
-    def load_all(self) -> None:
-        self.load(range(len(ROUTER_ROWS)))
+    def load_all(self, rest: Callable[[], None] | None = None, first: str = "") -> None:
+        """Every row. `rest` is called before each one still pending (the launch warm-up's back-off: a request's
+        own rows come in by `off_loop`, so nothing waits for this); the rows of the `first` segments go first."""
+        early = {i for segment in first.split() for i in self.by_segment.get(segment, ())}
+        for index in sorted(range(len(ROUTER_ROWS)), key=lambda i: i not in early):
+            if rest is not None and not self.settled[index]:
+                rest()
+            self.load([index])
 
     async def handle(self, scope, receive, send) -> None:  # never matched, see `matches`
         raise RuntimeError("the lazy router host never handles a request itself")
@@ -1337,6 +1544,15 @@ def _include_routers(app: FastAPI, locked: list, *, eager: bool) -> None:
         app.router.middleware_stack = host.off_loop(app.router.middleware_stack)
 
     routes_diag.BUILD["hash"] = lambda: asset_hash(FRONTEND_DIR / "js" / "app.js")
+
+
+def _own_token_only(given: str | None) -> None:
+    """403 unless `given` is the token in this copy's `instance.lock`, compared in constant time."""
+    from tessellate.core import instance_lock
+
+    expected = instance_lock.current_token()
+    if not expected or not given or not hmac.compare_digest(expected.encode(), given.encode()):
+        raise HTTPException(status_code=403, detail="Not this instance's token.")
 
 
 def _add_instance_routes(app: FastAPI) -> None:
@@ -1369,12 +1585,18 @@ def _add_instance_routes(app: FastAPI) -> None:
         """
         from tessellate.core import instance_lock
 
-        expected = instance_lock.current_token()
-        if not expected or not x_instance_token or not hmac.compare_digest(
-            expected.encode(), x_instance_token.encode()
-        ):
-            raise HTTPException(status_code=403, detail="Not this instance's token.")
+        _own_token_only(x_instance_token)
         return {"focused": instance_lock.focus()}
+
+    @app.post("/instance/tickets", include_in_schema=False)
+    def instance_tickets(x_instance_token: str | None = Header(default=None)) -> dict[str, list[str]]:
+        """A second launch about to open a page of this copy: the tickets that show the page is on this computer
+        (`core/launch_proof.py`). Guarded like `/instance/focus`. Two, for the carry-over page's two addresses. No header is asked about: the
+        filter this is for may mark the second launch's request too, and whoever reads the token reads the notebook."""
+        from tessellate.core import launch_proof
+
+        _own_token_only(x_instance_token)
+        return {"tickets": [launch_proof.ticket(), launch_proof.ticket()]}
 
     @app.post("/instance/shutdown", include_in_schema=False)
     def instance_shutdown(
@@ -1388,16 +1610,8 @@ def _add_instance_routes(app: FastAPI) -> None:
         but it can never read the token."""
         from tessellate.api import routes_tasks
         from tessellate.api.this_computer import is_another_device
-        from tessellate.core import instance_lock
 
-        expected = instance_lock.current_token()
-        if (
-            is_another_device(request)
-            or not expected
-            or not x_instance_token
-            or not hmac.compare_digest(expected.encode(), x_instance_token.encode())
-        ):
-            raise HTTPException(status_code=403, detail="Not this instance's token.")
+        _own_token_only(None if is_another_device(request) else x_instance_token)
         routes_tasks.stop_process_soon()
         return {"stopping": True}
 
@@ -1450,6 +1664,10 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
         from tessellate.core import build_stamp, database_manager, instance_lock, reminder_notifier, security
         from tessellate.core.config import resolved_data_dir
 
+        if instance_lock.closing():
+            # A launch that read this copy as running would open a window onto a server about to go.
+            raise HTTPException(status_code=503, detail="Closing.")
+
         #: The desktop shell and its notifier belong to this computer. A phone
         #: that read `desktop: true` saved its exports onto this disk and
         #: offered "Open folder", which opened Explorer here (the owner,
@@ -1473,6 +1691,8 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
             "notification_settings": here and sys.platform in ("win32", "darwin"),
             #: Whether controls that act on this computer apply to this page.
             "this_computer": here,
+            #: The Docker host's own browser: here for every control but those that run a program or open a window.
+            "container_host": is_docker_host(request),
             #: Which running copy this is (a hash of its private token, never
             #: the token): Settings, Running copies tells a copy that really
             #: holds its port from a leftover record of one that is gone.
@@ -1488,6 +1708,7 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
         if here or security._session_is_live(request.headers.get("x-auth-token") or ""):
             body.update(
                 source_commit=build_stamp.source_commit(),
+                source_date=build_stamp.source_date(),
                 started_at=build_stamp.STARTED_AT,
                 data_dir_id=instance_lock.data_dir_id(resolved_data_dir())[:12],
                 data_dir_writable=build_stamp.data_dir_writable(resolved_data_dir()),
@@ -1501,6 +1722,10 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
     # used to be defined inline here, but it feeds and is fed by the rest
     # of that module's update machinery, so it moved to sit next to it.
 
+    _add_changelog_route(app, locked)
+
+
+def _add_changelog_route(app: FastAPI, locked: list) -> None:
     @app.get("/changelog", tags=["system"], dependencies=locked)
     def changelog(offset: int = Query(default=0, ge=0), limit: int = Query(default=60, ge=0, le=2000), cursor: str | None = paging.cursor_param()) -> dict:
         """CHANGELOG.md, so "what changed?" is answerable inside the app.
@@ -1544,6 +1769,8 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
             end = min(len(lines), offset + limit)
             while end < len(lines) and not lines[end].startswith(("- ", "## ")):
                 end += 1
+                #: A window must not end on the loaded text's last line: the next month starts on it.
+                _changelog_reach(lines, older, end)
             nxt = end if end < len(lines) or older else None
             headers = {paging.NEXT_CURSOR: paging.offset_cursor(nxt)} if nxt is not None else None
             return JSONResponse({"markdown": "\n".join(lines[offset:end]), "next": nxt}, headers=headers)
@@ -1579,6 +1806,10 @@ def create_app(*, lazy_routes: bool | None = None) -> FastAPI:
     # started multi-worker: `python -m tessellate` hands uvicorn an app object
     # rather than an import string, and uvicorn cannot fork that.
     deps.refuse_multiple_workers()
+    #: Each registers its after-grant step on import, and an unlock can beat the lazy routes that would import it.
+    from tessellate.core import sealed_rekey  # noqa: F401
+    from tessellate.entry import manager_private, private_once, private_tags  # noqa: F401
+
     ledger_path = _start_services()
 
     # **Nothing stopped background work when the app quit, and that was the
@@ -1601,17 +1832,11 @@ def create_app(*, lazy_routes: bool | None = None) -> FastAPI:
         # tests/test_flaw_class_lints.py): it is the app's housekeeping, a
         # quiet kind, after the server is up (ARCH-19).
         concurrency.apply_worker_limit()
-        from tessellate.api import routes_models
-
-        routes_models.prewarm_installed()
+        gcpace.fine_clock(jobs.timer)
         if not os.environ.get("PYTEST_CURRENT_TEST"):
             _warm_extras_footprints()
+            _prewarm_answers()
         _warm_routes(_app)
-        if not os.environ.get("PYTEST_CURRENT_TEST"):
-            from tessellate.api import routes_files_ocr, routes_websearch
-
-            routes_websearch.prewarm_status()
-            routes_files_ocr.READERS_ANSWER.prewarm()
         wal_flush.start(lambda: deps.get_config().db_path)
         afterunlock.defer("maintenance", lambda: jobs.enqueue("maintenance", _startup_maintenance, name="startup maintenance"))
         afterunlock.defer("daily-backup", daily_backup.start)

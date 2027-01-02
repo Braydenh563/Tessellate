@@ -622,7 +622,7 @@ async function settingsSections(page, push) {
           await wait(page, 700);
           const shown = await page.evaluate((n) => { const b = document.querySelector(`#settings-${n} .settings-reset-section`); return !!(b && !b.hidden && b.getClientRects().length); }, name);
           push(st + ':reset', shown ? await measure(page, '#settings-modal') : [{ kind: 'error', sel: `reset bar not shown after moving ${moved.join(',')}` }]);
-          await page.evaluate((n) => { const b = document.querySelector(`#settings-${n} .settings-reset-section`); if (b && !b.hidden) b.click(); }, name);
+          await page.evaluate((n) => { const b = document.querySelector(`#settings-${n} .settings-reset-section`); if (b && !b.hidden) b.click(); document.querySelector('.confirm-overlay button.danger')?.click(); }, name);
           await wait(page, 1200);
           // Belt: anything still moved goes back by its row reset.
           await page.evaluate((ids) => ids.forEach((id) => { const el = document.getElementById(id); const b = el?.closest('.setting-modified')?.querySelector('.setting-reset'); b?.click(); }), moved);
@@ -655,7 +655,7 @@ const DIALOGS = [
   ['confirm-plain', `() => { window.__wz = confirmDialog('Delete this note?'); }`, '.confirm-overlay'],
   ['confirm-two-para', `() => { window.__wz = confirmDialog('Look for a new version once a day?\\n\\nTessellate can look for a new version once a day. Nothing about your notes is sent.', { confirmLabel: 'Look daily', cancelLabel: "Don't look", danger: false }); }`, '.confirm-overlay'],
   ['confirm-long-labels', `() => { window.__wz = confirmDialog('Make this space ordinary?\\n\\nIts notes will show in search, the graph and the dashboard again, and anyone who opens the notebook can read them.', { confirmLabel: 'Make it ordinary', cancelLabel: 'Keep it private', danger: false }); }`, '.confirm-overlay'],
-  ['confirm-checkbox', `() => { window.__wz = confirmDialog('Remove this picture?\\n\\nIt goes to the recycle bin for 30 days.', { checkbox: { label: 'Also take this picture out of the notes that show it', checked: true } }); }`, '.confirm-overlay'],
+  ['confirm-checkbox', `() => { window.__wz = confirmDialog('Remove this picture?\\n\\nIt goes to the bin for 30 days.', { checkbox: { label: 'Also take this picture out of the notes that show it', checked: true } }); }`, '.confirm-overlay'],
   ['confirm-reindex', `() => { window.__wz = confirmDialog('Switch the search model?\\n\\nEvery note is read again with the new model, which can take several minutes on a large notebook.', { confirmLabel: 'Switch and re-index', danger: false }); }`, '.confirm-overlay'],
   ['prompt-segment', `() => { window.__wz = promptDialog('Name the new board', 'Planning for the autumn term', { confirmLabel: 'Create', segment: { label: 'Kind', value: 'board', options: [{ value: 'board', label: 'Whiteboard' }, { value: 'map', label: 'Mind map' }, { value: 'diagram', label: 'Diagram' }] } }); }`, '.confirm-overlay, .modal-overlay:not(.hidden) .prompt-card'],
   ['shortcuts', `() => openShortcuts()`, '#shortcuts-overlay'],

@@ -18,7 +18,7 @@ def _body(signature: str) -> str:
 
 def test_flash_entry_takes_terms_and_records_them_for_that_note():
     head = _body("async function flashEntry(id")
-    assert "async function flashEntry(id, { terms = [] } = {})" in head
+    assert "async function flashEntry(id, { terms = [], from = 0, search = \"\" } = {})" in head
     assert "noteEngine.opened = { id, terms };" in head
 
 

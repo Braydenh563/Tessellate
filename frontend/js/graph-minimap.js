@@ -185,8 +185,10 @@ function graphMinimapQueuePaint() {
   }
   if (graphMinimapQueued) return;
   graphMinimapQueued = requestAnimationFrame(() => {
-    graphMinimapQueued = 0;
-    graphMinimapPaint();
+    //: While the dots settle the paint is a task of its own, after the frame: inside it, the map's draw and
+    //: the corner picture were one 207 ms task on 3,000 notes.
+    if (gcTab.layoutRunning) setTimeout(graphMinimapPaint);
+    else graphMinimapPaint();
   });
 }
 
@@ -256,7 +258,10 @@ graphMinimapPaint.links = (group, toMini, scale) => {
     else if (tree?.miniPath) ds.push(tree.miniPath(e, toMini));
     else ds.push(`M${mini(e.source)}${curved ? `Q${mini(gcBowPoint(e.source, e.target, null, e._side))} ` : "L"}${mini(e.target)}`);
   }
-  const drawn = whole ? [ds.join("")] : ds;
+  //: **One line element while the dots settle.** 600 of them rewritten each paint were restyled and
+  //: rastered one by one in the same task as the map's own frame (31 ms of minimap in an 89 ms task, 3,000
+  //: notes). Faint lines only stop darkening where they cross; the map at rest (`end`) has them back.
+  const drawn = whole || gcTab.layoutRunning ? [ds.join("")] : ds;
   const paths = graphMinimapChildren(group, drawn.length, "path", "graph-minimap-edge");
   for (let i = 0; i < paths.length; i++) graphMinimapSet(paths[i], "d", drawn[i]);
   graphMinimapSet(group, "transform", whole ? `translate(${toMini(0, 0).map((v) => v.toFixed(2)).join()}) scale(${scale.toFixed(5)})` : "");
@@ -488,6 +493,11 @@ const graphGlideKit = {
 //: Glide the view: `zoom[method](...args)` on a transition of `base` ms (on the
 //: motion token, 0 for less motion), entering at the speed of a glide it cut off.
 function graphGlide(svg, zoom, method, args, base) {
+  const solid = gcTab.svg === svg ? gcTab.tree?.solid : null;
+  if (solid) {
+    solid.glide(method, args);
+    return svg.transition().duration(0);
+  }
   const ms = graphGlideMs(base);
   const trans = svg.transition().duration(ms);
   if (ms <= 0) return trans.call(zoom[method], ...args);
@@ -603,7 +613,12 @@ function graphMinimapFrame() {
   if (box) {
     const [left, top, right, bottom] = notes;
     const covered = fx0 <= left + 1 && fy0 <= top + 1 && fx1 >= right - 1 && fy1 >= bottom - 1;
-    box.classList.toggle("graph-minimap-redundant", covered);
+    const spare = covered || Boolean(gcTab.tree?.solid);
+    if (spare !== box.classList.contains("graph-minimap-redundant")) {
+      box.classList.toggle("graph-minimap-redundant", spare);
+      gcTab._overlayRects = null; // the names under it are free again (`gcReadOverlays`)
+      gcRequestDraw(gcTab);
+    }
   }
 }
 
@@ -681,7 +696,7 @@ function initGraphRailToken() {
     card._railOffset = offset;
     //: The existing token plus the rail, so no second property is declared
     //: (the stylesheet's custom-property count only falls); cleared at 0.
-    if (offset) card.style.setProperty("--graph-chrome-top", `calc(var(--space-3) * 2 + var(--graph-dock-h) + ${offset}px)`);
+    if (offset) card.style.setProperty("--graph-chrome-top", `calc(var(--space-3) + var(--graph-dock-h) + ${offset}px)`);
     else card.style.removeProperty("--graph-chrome-top");
   };
   for (const el of strips) observeSize(el, card._chromeJob);

@@ -12,7 +12,6 @@ from __future__ import annotations
 import dataclasses
 import re
 from collections import Counter
-from dataclasses import replace
 from datetime import date
 
 from tessellate.ai import composer_frame, composer_tables
@@ -176,7 +175,7 @@ def _recall_quoted(out: _Answer, view: NoteView, units: list[Sentence]) -> None:
     content = str(view.note.get("content") or "")
     for i, unit in enumerate(units):
         out.t("space") if i else None
-        out.q(replace(unit, text=as_written(unit, content)), [])
+        out.q(dataclasses.replace(unit, text=as_written(unit, content)), [])
     out.verbatim = before
     out.t("close_quote")
 
@@ -205,7 +204,7 @@ def _recall(out: _Answer, p: Plan, views: list[NoteView], question: str) -> None
     for index, (first, last, phrase) in enumerate(p.windows):
         if index:
             out.t("para")
-        one = replace(p, window=(first, last), window_phrase=phrase, windows=[])
+        one = dataclasses.replace(p, window=(first, last), window_phrase=phrase, windows=[])
         _recall_window(out, one, views, question, said=None if index == 0 else _span_said(out, phrase, first, last))
 
 
@@ -468,13 +467,19 @@ def _overview_bullets(out: _Answer, views: list[NoteView], stems: set[str], text
         if i or not first:
             out.t("line")
         out.t("bullet")
+        colon = 0
         if view.written and asks_time(getattr(out, "question", "")):
             day = out.day(view.written)
             out.m(day[:1].upper() + day[1:]).t("colon")
+            colon = len(out.parts)
         elif view.titled or not view.written:
             #: The card carries the day (INBOX 1441): a titled note is named.
             out.name(view, cap=True).t("colon")
+            colon = len(out.parts)
         _overview_line(out, units, stems)
+        #: A note that is only its name has nothing to say after it: no "**Tax things**: " left hanging.
+        if colon and not "".join(str(part[1] if isinstance(part, tuple) else part) for part in out.parts[colon:]).strip(" ."):
+            del out.parts[colon - 1:]
     return len(views)
 
 

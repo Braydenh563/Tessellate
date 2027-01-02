@@ -34,12 +34,12 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
 }
-.web-fold[open] > .fold-summary:not(.icon-only):not(.icon-button) {
+.web-fold[open] > .fold-summary {
   border: 0;
   border-radius: var(--radius-md) var(--radius-md) 0 0;
   padding: var(--space-2) var(--space-3);
 }
-.web-fold[open] > .fold-summary:not(.icon-only):not(.icon-button):not(:hover, :focus-visible) {
+.web-fold[open] > .fold-summary:not(:hover, :focus-visible) {
   background: transparent;
 }
 .web-results-list,
@@ -235,36 +235,7 @@
   color: var(--accent-text);
 }
 
-/* The Ask answer's foot chips keep their hit area (UX review 1031, M12): the
-   related chip's `overflow: hidden` clipped the `.chip-interactive::after`
-   overhang (23px target), and wrapped rows stole it from each other. Its words
-   already ellipsise inside, so the chip itself need not clip. A finger's rows
-   keep `--target-min` apart, as the Notes list's links do. */
-.answer-related-chip {
-  overflow: visible;
-}
-/* Related notes grouped by why they are there (L-chat-1656): the reason once, then its notes in an even grid. */
-.answer-related-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-}
-.answer-related-chips {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
-  gap: var(--space-2);
-}
-.answer-related-chips > .answer-related-chip {
-  max-width: none;
-  justify-content: flex-start;
-}
-.answer-related-why {
-  font-size: var(--text-sm);
-}
-
 @media (pointer: coarse) {
-  .answer-related-chips,
   .ask-followups {
     row-gap: calc(var(--target-min) - 1.5rem);
   }
@@ -343,6 +314,12 @@
     order: 3;
     flex: 1 1 100%;
   }
+  .chat-half h3.answer-head:has(> .reply-from) > .answer-model {
+    flex: 0 1 auto;
+  }
+  .chat-half h3.answer-head > .reply-from {
+    order: 3;
+  }
   #ask .chat-half > h3.panel-head:not(.answer-head) {
     display: none;
   }
@@ -370,7 +347,7 @@
   padding: 0;
   list-style: none;
 }
-.act-picks li + li {
+.act-picks li:not(:first-child) {
   margin-top: var(--space-1);
 }
 .act-picks .note-picker-text {

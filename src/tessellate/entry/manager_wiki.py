@@ -18,6 +18,10 @@ from tessellate.entry.manager_links import create_link, delete_link
 from tessellate.entry.manager_text import WIKI_LINK, wiki_target
 
 
+#: A link names a long opening line by its first words.
+LINK_NAME_CHARS = 60
+
+
 def wiki_link_targets(content: str) -> list[str]:
     """The [[names]] mentioned in some text, de-duplicated, in order.
 
@@ -32,8 +36,21 @@ def wiki_link_targets(content: str) -> list[str]:
     return list(seen.values())
 
 
+#: The order the screen reads notes in (`GET /entries`, so `resolveWikiTarget`): pinned, then newest.
+SCREEN_ORDER = (Entry.pinned.desc(), Entry.created_at.desc(), Entry.id.desc())
+
+
+def screen_rank(entry: Entry, content: str | None) -> tuple:
+    """Which of two notes that only start with a name the screen opens: the greater. An opening line that starts
+    with the words as written beats one behind a heading marker, then `SCREEN_ORDER`."""
+    from tessellate.entry.properties import strip as strip_properties
+
+    plain = not strip_properties(content or "").lstrip().startswith("#")
+    return plain, bool(entry.pinned), entry.created_at, entry.id
+
+
 def vault_matches(session: Session, wanted: str, deleted: bool = False) -> list[Entry]:
-    """The imported notes whose file is called `wanted` (lower case), oldest first."""
+    """The imported notes whose file is called `wanted` (lower case), in `SCREEN_ORDER`."""
     #: **A vault's links name the file, not the first words.** An imported
     #: note carries the path it came from (`Entry.source_path`), and Obsidian
     #: writes `[[Roadmap]]` for `Projects/Roadmap.md`, so without this an
@@ -60,12 +77,15 @@ def vault_matches(session: Session, wanted: str, deleted: bool = False) -> list[
             Entry.is_private == False,  # noqa: E712
             or_(*vault_clauses),
         )
-        .order_by(Entry.id)
+        .order_by(*SCREEN_ORDER)
     ).all()
-    return [
-        entry for entry in found
-        if (entry.source_path or "").rsplit("/", 1)[-1].lower().removesuffix(".md").removesuffix(".markdown") == wanted
-    ]
+    return [entry for entry in found if _file_named(entry.source_path or "", wanted)]
+
+
+def _file_named(path: str, wanted: str) -> bool:
+    """By the file's name, or by its folder too: `[[Reading/Lighting]]`, as Obsidian writes when two files share one."""
+    stem = re.sub(r"^[a-z]+:|\.(?:md|markdown)$", "", path.lower())
+    return stem.rsplit("/", 1)[-1] == wanted or ("/" in wanted and f"/{stem}".endswith(f"/{wanted}"))
 
 
 #: `[[board:12|Plan]]` or `[[map:12|Plan]]`, what the board picker writes (`BOARD_REF_PATTERN`, notes-list.js): one
@@ -84,11 +104,12 @@ def find_by_wiki_name(session: Session, name: str, deleted: bool = False) -> Ent
     """The note a [[name]] refers to, or None (`deleted`: the one in the bin).
 
     Matched against the start of the note, because a note has no title, its
-    opening words are what a person would call it. An exact opening beats a
-    partial one, and among equals the oldest wins so a link doesn't silently
-    change meaning when a newer note happens to start the same way.
+    opening words are what a person would call it. Read as the screen reads it
+    (`resolveWikiTarget`, notes-list.js), so a stored link and a click agree: an
+    exact opening beats a partial one, a board answers its exact name only, and
+    among equals the first in `SCREEN_ORDER` wins.
     """
-    wanted = wiki_target(name).lower()
+    wanted = wiki_target(name).lower().removesuffix(".canvas")  # Obsidian names a canvas, a board here, by its file
     if not wanted:
         return None
     if board := _BOARD_REF.fullmatch(wanted):
@@ -114,17 +135,72 @@ def find_by_wiki_name(session: Session, name: str, deleted: bool = False) -> Ent
                 Entry.content.ilike(f"---%{escaped}%", escape=LIKE_ESCAPE),
             ),
         )
-        .order_by(Entry.id)
+        .order_by(*SCREEN_ORDER)
     ).all()
     candidates = [e for e in candidates if wiki_opening(e.content).startswith(wanted)]
     if not candidates:
         return _note_of_heading(session, wanted, deleted)
-    for entry in candidates:
-        if wiki_opening(entry.content) == wanted:
-            return entry  # its name, exactly: the whole opening line
-    #: `[[@Ada]]` is a person (`entry/people.py`), never the note that only starts "@Ada rang".
-    return None if wanted.startswith("@") else candidates[0]
+    return _the_one_read(candidates, wanted)
 
+
+def _the_one_read(candidates: list[Entry], wanted: str) -> Entry | None:
+    """Of the notes and boards starting with `wanted`, in `SCREEN_ORDER`, the one a click opens."""
+    exact = [e for e in candidates if wiki_opening(e.content) == wanted]
+    if exact:  # its name, exactly: the whole opening line
+        return next((e for e in exact if e.is_board), exact[0])
+    #: `[[@Ada]]` is a person (`entry/people.py`), never the note that only starts "@Ada rang".
+    notes = [] if wanted.startswith("@") else [e for e in candidates if not e.is_board]
+    return max(notes, key=lambda e: screen_rank(e, e.content), default=None)
+
+
+
+def find_linked(session: Session, names: list[str]) -> set[int]:
+    """The ids `find_by_wiki_name` would answer for each of `names`, from one read of the notes: it asks twice or more
+    per name, so ten links that name nothing cost 390 ms on 10,000 notes at every pause in the writing."""
+    boards: set[int] = set()
+    wanted: set[str] = set()
+    for name in names:
+        word = wiki_target(name).lower()
+        if _BOARD_REF.fullmatch(word):
+            found = find_by_wiki_name(session, word)
+            boards |= {found.id} if found else set()
+        elif word:
+            wanted.add(word)
+    return boards | _linked_among(session, wanted) if wanted else boards
+
+
+def _linked_among(session: Session, wanted: set[str]) -> set[int]:
+    """`find_linked`'s one read: a file of that name first, then the opening line, then the name before a `#`."""
+    bases = {word: word.partition("#")[0].rstrip() or word for word in wanted}
+    files, openings = _read_names(session, tuple(wanted | set(bases.values())))
+
+    def one(word: str) -> int | None:
+        if word in files:
+            return files[word]
+        found = _the_one_read(openings.get(word, []), word)
+        return found.id if found else None
+
+    return {found for word in wanted if (found := one(word) or one(bases[word]))}
+
+
+def _read_names(session: Session, starts: tuple[str, ...]) -> tuple[dict[str, int], dict[str, list]]:
+    """The imported files by name, and the notes opening with one of `starts`, each in `SCREEN_ORDER`."""
+    rows = session.execute(
+        select(Entry.id, Entry.pinned, Entry.created_at, Entry.is_board, Entry.content, Entry.source_path)
+        .where(Entry.is_deleted == False, Entry.is_private == False)  # noqa: E712
+        .order_by(*SCREEN_ORDER)
+    )
+    files: dict[str, int] = {}
+    openings: dict[str, list] = {}
+    for row in rows:
+        stem = (row.source_path or "").rsplit("/", 1)[-1].lower()
+        if stem.endswith((".md", ".markdown")):
+            files.setdefault(stem.removesuffix(".md").removesuffix(".markdown"), row.id)
+        opening = wiki_opening(row.content)
+        if opening.startswith(starts):
+            for start in filter(opening.startswith, starts):
+                openings.setdefault(start, []).append(row)
+    return files, openings
 
 
 def wiki_opening(content: str | None) -> str:
@@ -141,27 +217,63 @@ def opening_name(content: str | None) -> str:
     return HEADING_MARK.sub("", first).strip()
 
 
+def name_to_link(session: Session, entry_id: int, content: str) -> str | None:
+    """What to write between `[[` and `]]` to link this note: its opening words, or None when they name another note or cannot be
+    written there."""
+    name = opening_name(content)
+    if len(name) > LINK_NAME_CHARS:
+        name = name[:LINK_NAME_CHARS].rsplit(" ", 1)[0]
+    if not name or any(mark in name for mark in "[]|#"):
+        return None
+    found = find_by_wiki_name(session, name)
+    return name if found is not None and found.id == entry_id else None
+
+
+def _already_reads(session: Session, holder: Entry, wanted: str) -> bool:
+    """Whether a link `holder`'s text made already goes to a note `wanted` (lower case) is the start of."""
+    targets = session.scalars(
+        select(Entry)
+        .join(EntryLink, EntryLink.target_entry_id == Entry.id)
+        .where(EntryLink.source_entry_id == holder.id, EntryLink.origin == "wiki")
+    )
+    return any(wiki_opening(target.content).startswith(wanted) for target in targets)
+
+
 def resolve_links_to(session: Session, entry: Entry) -> int:
     """Link the notes that already wrote `[[this note's name]]` (INBOX 517).
 
     A link is often written before the note it names; `sync_wiki_links` runs
     only on the note that holds the link, so without this such a link stayed
-    unresolved until that other note happened to be saved again.
+    unresolved until that other note happened to be saved again. The text is
+    read as `sync_wiki_links` reads it: `[[Name|shown]]`, `[[Name#part]]` and
+    the first words of a longer name are this note too. A shortened name that
+    already goes to another note stays there until its own note is saved.
     """
-    name = wiki_opening(entry.content)
-    if not name or len(name) > 120:
+    opening = wiki_opening(entry.content)
+    if not opening:
         return 0
+    #: The database narrows by the first two letters after `[[`; the names read out of the text decide.
     holders = session.scalars(
         select(Entry).where(
             Entry.is_deleted == False,  # noqa: E712
             Entry.id != entry.id,
-            Entry.content.ilike(f"%[[{like_part(name)}]]%", escape=LIKE_ESCAPE),
+            Entry.content.ilike(f"%[[{like_part(opening[:2])}%", escape=LIKE_ESCAPE),
         )
     ).all()
+    goes_here: dict[str, bool] = {}
     made = 0
     for holder in holders:
-        if f"[[{name}]]" in (holder.content or "").lower() and find_by_wiki_name(session, name) is entry and create_link(session, holder, entry, origin="wiki"):
-            made += 1
+        for name in (n.lower() for n in wiki_link_targets(holder.content)):
+            words = name if opening.startswith(name) else name.partition("#")[0].rstrip()
+            if not words or not opening.startswith(words):
+                continue
+            if name not in goes_here:
+                goes_here[name] = find_by_wiki_name(session, name) is entry
+            if not goes_here[name] or (words != opening and _already_reads(session, holder, words)):
+                continue
+            if create_link(session, holder, entry, origin="wiki"):
+                made += 1
+            break
     return made
 
 
@@ -211,23 +323,23 @@ _EXAMPLE_NOTES = [
     (
         "About Tessellate",
         ["welcome"],
-        "Local-first, always: Tessellate keeps everything on this machine, "
+        "Local-first, always: Tessellate keeps everything on this computer, "
         "notes, search, even the AI, if you point it at a local model. "
-        "Nothing is sent anywhere unless you explicitly turn on web search.",
+        "Nothing is sent anywhere unless you turn on something online, such as web search.",
         9,
     ),
     (
         "About Tessellate",
         ["welcome", "graph"],
         "Linking notes together: type [[Local-first, always]] and it "
-        "becomes a real link, click it, or see it drawn on the Graph tab. "
+        "becomes a real link. Press it, or see it drawn on the Graph tab. "
         "That's how a notebook here becomes a map instead of a pile.",
         7,
     ),
     (
         "About Tessellate",
         ["welcome", "ai"],
-        "Try asking a question: open the Ask tab and try something like "
+        "Try asking a question: open Ask your notes and try something like "
         "\"what's in my notebook about being local-first?\" The answer will "
         "point back to [[Local-first, always]] and show its reasoning.",
         5,
@@ -235,7 +347,7 @@ _EXAMPLE_NOTES = [
     (
         "Personal",
         ["example"],
-        "A running shopping list: not every note has to be deep, jot down "
+        "A running shopping list: not every note has to be deep. Jot down "
         "a shopping list, a name you don't want to forget, a link to read "
         "later. This one just fills out a second category and a different "
         "day on the Timeline.",
@@ -247,7 +359,7 @@ _EXAMPLE_NOTES = [
         "Delete these whenever: these five notes are just here so the "
         "Graph, Timeline and Dashboard have something to show on a "
         "brand-new notebook. Filter the Library by the welcome tag and "
-        "delete them any time, nothing about them is special.",
+        "delete them any time. Nothing about them is special.",
         1,
     ),
 ]

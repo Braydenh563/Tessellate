@@ -722,8 +722,10 @@
   //: The stars: beside the figure in its band, not inside it, so they are
   //: not faded with it; eight of them flung out on transforms, gone with
   //: their element 240ms after they start.
+  //: Where they go: the holder is the band's (`nameMarkBuddyBuild`); a companion visiting a card has none there and uses the card.
+  nmb.fxHost = (buddy) => buddy.parentElement?.querySelector(":scope > .nmb-fx") || buddy.parentElement;
   function nameMarkBuddyBurst(buddy, dx, dy, delay) {
-    const host = buddy.parentElement;
+    const host = nmb.fxHost(buddy);
     if (!host) return;
     const burst = document.createElement("span");
     burst.className = "nmb-burst";

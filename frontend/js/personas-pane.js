@@ -28,16 +28,17 @@
   //: too so a mistake reads as one clear sentence beside the box.
   function wordsWrong(text) {
     const words = wordsOf(text);
-    if (words.length && (words.length < 8 || words.length > 40)) {
-      return `${nounCount(words.length, "word")}: use 8 to 40, or leave it empty for the default list.`;
+    const { words_min: min, words_max: max, word_chars: long } = prefs.limits;
+    if (words.length && (words.length < min || words.length > max)) {
+      return `${nounCount(words.length, "word")}: use ${min} to ${max}, or leave it empty for the default list.`;
     }
-    const tooLong = words.find((w) => w.length > 40);
-    if (tooLong) return `"${tooLong}" is longer than 40 characters.`;
+    const tooLong = words.find((w) => w.length > long);
+    if (tooLong) return `“${tooLong}” is longer than ${long} characters.`;
     //: Built from its code point, not typed literally: this file is
     //: itself swept for the character by `tests/test_no_em_dashes.py`.
     const emDash = String.fromCharCode(8212);
     const badWord = words.find((w) => w.includes("!") || w.includes(emDash));
-    return badWord ? `"${badWord}": no exclamation marks or em dashes.` : "";
+    return badWord ? `“${badWord}”: no exclamation marks or em dashes.` : "";
   }
 
   //: "Suggest with Atlas" under the thinking words: about sixteen, put in the box to be edited, never saved.
@@ -80,7 +81,7 @@
         { name: "prompt", label: "How this persona speaks and works", value: persona.prompt, rows: 5, max: 2000, required: "A persona needs its prompt." },
         {
           name: "words",
-          label: "Thinking words (one per line, 8 to 40)",
+          label: `Thinking words (one per line, ${prefs.limits.words_min} to ${prefs.limits.words_max})`,
           value: (persona.thinkingWords || []).join("\n"),
           rows: 6,
           hint: "Shown beside the thinking dots while this persona answers. Leave empty to use the default list.",
@@ -102,6 +103,14 @@
 
   //: `read`: the Settings section's GET of the preferences already on its way (renderPrefs), so the pane does not
   //: ask for the same document twice (INBOX 1696 f); without one (a save, an edit) it asks.
+  //: A built-in persona back to what it came as. The words the person wrote go, so it is asked first.
+  async function resetPersona(persona, custom) {
+    const items = [{ key: "edit", label: `Your changes to ${persona.name}`, detail: persona.prompt.slice(0, 90) }];
+    const picked = await askReset("Reset persona", items, { note: "Turn off to keep your version." });
+    if (!picked) return;
+    await savePersonaList(custom.filter((p) => p.name !== persona.name));
+  }
+
   async function renderPersonas(read) {
     //: The greeting picker is filled before the wait, not after it (the owner:
     //: "the dashboard greeting persona selection box is broken and there is no
@@ -165,9 +174,7 @@
       );
       if (persona.builtin && persona.overridden) {
         actions.appendChild(
-          smallButton("Reset", "Restore the default prompt", async () => {
-            await savePersonaList(custom.filter((p) => p.name !== persona.name));
-          })
+          smallButton("Reset", "Restore the default prompt", () => resetPersona(persona, custom))
         );
       }
       if (!persona.builtin) {

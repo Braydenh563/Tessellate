@@ -1,0 +1,1 @@
+cd /home/user/tessellate; PYTHONPATH=src:. .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_style_scale.py tests/test_css_braces.py tests/test_ui_recipes.py tests/test_dock_grammar.py tests/test_global_scope_ratchet.py "$@" 2>&1 | tail -15

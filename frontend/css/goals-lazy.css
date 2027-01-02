@@ -147,8 +147,8 @@
   opacity: 0.8;
 }
 
-/* The Inbox is across the list, so its add field takes the whole line and the first task does not move it. */
-.task-project.is-inbox {
+/* Every project card on one column, the Inbox and the rest alike (L-ui-modernisation-6962). */
+.task-project {
   grid-column: 1 / -1;
 }
 
@@ -191,7 +191,7 @@
 
 .task-line:hover,
 .task-line:focus-within {
-  background: var(--accent-soft);
+  background: var(--row-hover-bg);
 }
 
 /* The check is drawn (the picker's recipe, `.note-picker-check`): the real box stays, visually hidden, so Space ticks it. */
@@ -358,7 +358,6 @@
   padding: 0 calc((var(--target-min) - 1em) / 2);
   border: 0;
   box-shadow: none;
-  background: transparent;
 }
 
 /* One drawn field: the plus, the words, then the chips and Add. The words keep a sentence's room; on a narrow card
@@ -520,7 +519,25 @@
 
 .row-selectbar .library-contextbar-end { flex-wrap: wrap; }
 
+/* A step's reminder: the task's chip, pressed to change it, as tall as the row's first line. */
+.goal-step-due {
+  flex: none;
+  align-self: flex-start;
+  height: auto;
+  min-height: max(var(--control-h-lg), var(--target-min));
+  background: none;
+}
+
 /* A day the words name, offered as a chip-sized button. */
 .goal-day-offer {
   align-self: flex-start;
+}
+
+/* On a phone the day stands under the step's words, where a task's facts do. */
+@media (max-width: 599.98px) {
+  .goal-items .goal-step-due,
+  .goal-items .goal-day-offer {
+    order: 3;
+    margin: 0 0 var(--space-1) calc(var(--target-min) + var(--space-2));
+  }
 }

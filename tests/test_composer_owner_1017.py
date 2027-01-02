@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import re
 
-from datetime import date
+import datetime as dt
 import json
 
 from tessellate.ai import composer
@@ -141,8 +141,6 @@ def test_the_plain_chat_models_know_the_users_clock(app_state, monkeypatch):
     prompts did not, so a model answering "what day is it" or "is it too late
     to call" had to guess. Last in the system message, as the agent's is
     (`test_prompt_prefix_stability.py`)."""
-    import datetime as dt
-
     from tessellate.ai import librarian
 
     when = dt.datetime(2026, 10, 17, 21, 45, 30, tzinfo=dt.timezone.utc)
@@ -164,7 +162,7 @@ def test_a_category_named_for_the_app_is_not_renamed_to_a_generic_topic(session)
     from tessellate.entry import tidy
 
     for text in (
-        "Tessellate keeps everything on this machine, notes, search, even the AI.",
+        "Tessellate keeps everything on this computer, notes, search, even the AI.",
         "Linking notes together in Tessellate: type [[a note]] and it becomes a real link.",
         "Try the composer in Tessellate: ask a question about your notes.",
         "Tessellate delete these whenever, they only fill the graph.",
@@ -216,7 +214,8 @@ def test_a_time_with_no_note_in_it_is_said_as_that_with_where_the_notes_are(clie
     #: the wording varies where the notes are, so the window is given a first and a last day.
     assert composer_empty.empty_window("last month", None, None) == composer_empty.EMPTY_NOTEBOOK
     for voice in ("natural", "professional"):
-        lines = {composer_empty.empty_window("last month", date(2026, 10, 1), date(2026, 10, 9), voice=voice, seed=str(i), today=date(2026, 11, 10)) for i in range(60)}
+        start, end, today = dt.date(2026, 10, 1), dt.date(2026, 10, 9), dt.date(2026, 11, 10)
+        lines = {composer_empty.empty_window("last month", start, end, voice=voice, seed=str(i), today=today) for i in range(60)}
         assert len(lines) >= 8, (voice, lines)
         assert all("!" not in line and chr(0x2014) not in line and line[0].isupper() for line in lines), lines
 
@@ -279,7 +278,8 @@ def test_a_how_to_in_chat_leads_with_the_sentence_that_answers_it(client, sessio
         text = _ask(client, "how do I connect a model", **body)["text"]
         assert text.startswith("Connect a model in Settings, Models"), (body, text)
         text = _ask(client, "how do I learn python", **body)["text"]
-        assert "Settings" not in text and "python" in text.lower(), (body, text)
+        #: Never the app's help: it is named for what it is, whatever would answer it (web search, a model) after it.
+        assert text.startswith("How to learn python is general knowledge"), (body, text)
 
 
 def test_a_misspelt_what_can_you_do_gets_the_capability_reply(ai_client, session):

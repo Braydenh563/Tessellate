@@ -227,10 +227,11 @@
       }
       const answerEls = bubble.querySelectorAll(".bubble-answer");
       placeAnswerFigures(answerEls, t.meta, question);
+      renderAnswerGrounding.settle(bubble);
       //: Who wrote it (INBOX 1300 C14), as a badge beside the name in the head.
       const head = bubble.querySelector(".msg-role");
       const model = t.stats?.model || t.meta?.answered_by;
-      finishReply(answerEls, { composed: t.meta?.composed, head, model, engine: Boolean(t.meta), bubble, unsupported: t.toolsUnsupportedEvent, trimmed: t.stats?.composition?.history_dropped, clipped: t.stats?.composition?.question_clipped });
+      finishReply(answerEls, { composed: t.meta?.composed, source: t.source, head, model, engine: Boolean(t.meta), bubble, unsupported: t.toolsUnsupportedEvent, trimmed: t.stats?.composition?.history_dropped, clipped: t.stats?.composition?.question_clipped });
       //: An answer's one acting offer, the Ask box's (`digestOffer`): a place's link.
       if (t.chatOffer) ensureModule("askCompose").then(() => digestOffer([...bubble.querySelectorAll(".bubble-answer")].pop(), t.chatOffer)).catch(() => {});
       const answerRaw = timeline.text();
@@ -245,6 +246,7 @@
         toolEvents,
         touched: [...touchedItems.values()],
         sources: turnSources,
+        sentences: t.groundingSentences,
       });
       //: A stop before the first word cites nothing (L-chat-819).
       const citesNothing = t.stopped && !answerRaw && !toolEvents.length;
@@ -282,7 +284,8 @@
       if (answerRaw || toolEvents.length) {
         bubble.appendChild(
           messageMetaLine({
-            model,
+            //: Named once: not again under a head whose badge says it (L-chat-3657).
+            model: messageMetaLine.unnamed(bubble, model),
             elapsedMs,
             stats: t.stats,
             toolCount: toolEvents.length,
@@ -310,7 +313,7 @@
           detail:
             t.stoppedAtStep !== null
               ? `Got as far as step ${t.stoppedAtStep + 1}. Reopen the chat to resume.`
-              : "It ran out of rounds. Reopen the chat to continue.",
+              : "It reached its step limit. Reopen the chat to continue.",
           key: `run:${opts.skill || "answer"}:${Date.now()}`,
           action: { tab: "chat" },
         });
@@ -327,6 +330,7 @@
         stoppedAtStep: t.stoppedAtStep,
         cleanSig: t.cleanSig,
         pausedForManual: t.pausedForManual,
+        waiting: t.waiting,
         ranOutOfRounds: t.ranOutOfRounds,
         hasTools: toolEvents.length,
         cutWords: Boolean(answerRaw), // a plain stopped answer offers Continue (E60)
@@ -457,7 +461,11 @@
       return false;
     },
     // The turn as the open conversation keeps it, and as the next question's history sends it.
-    record: ({ turnSources, ...t }) => ({ question: t.question, answer: t.answerRaw || (t.askedQuestion ? `Asked: ${t.askedQuestion}` : ""), objects: chatTurnObjects(turnSources), ...(t.turnFrame ? { frame: t.turnFrame } : {}), ...(t.held ? { held: t.held } : {}) }),
+    record: ({ turnSources, ...t }) => ({ question: t.question, answer: t.answerRaw || (t.askedQuestion ? `Asked: ${t.askedQuestion}` : ""), objects: chatTurnObjects(turnSources), ...(t.turnFrame ? { frame: t.turnFrame } : {}), ...(t.held ? { held: t.held } : {}), ...(t.source ? { used: t.source.used } : {}) }),
+    //: A private chat is never stored: what Copy and Save need stays on the turn (chat-copy.js).
+    keepInMemory(t, turnRecord, payload) {
+      Object.assign(turnRecord, { kept: { ...payload, at: new Date().toISOString() }, cards: t.userBubble?.sent?.attachmentCards });
+    },
     //: Not on the server, so no saved turn is this one's: counted as one, a delete or an edit would land on another.
     saveFailed(t, turnRecord) {
       if (!t.opts.replaceLast && !t.checkpointed) {
@@ -498,6 +506,7 @@
       try {
         const payload = Kit.chatTurnPayload(t, turnRecord);
         if (convRef.private) {
+          Kit.chatSendTurn.stage.keepInMemory(t, turnRecord, payload);
         } else if (convRef.id === null) {
           const created = await apiJson("/conversations", {
             method: "POST",
@@ -551,7 +560,7 @@
       CLIP_LIMITS.afterAnswer(() => {
         loadRecentQuestions();
         loadMostUsed();
-        Kit.offerFollowups(bubble, question, answerRaw, followupsInHand(t));
+        if (!t.waiting) Kit.offerFollowups(bubble, question, answerRaw, followupsInHand(t)); // its question is what waits for you
         Kit.offerReminder(bubble, question);
       });
     },

@@ -1,89 +1,31 @@
 // library-doc-types.js: the document type table, its filter menu and size text, out of library.js (L-world-class-914 size cap).
 // Classic script, loaded right before library.js, so top-level order is unchanged.
 
-// library.js: the Library tab, split out of app.js and whiteboard.js
-// (§88.3 of the app.js split plan; documents.js was the first file, this
-// is the second).
-//
-// Loaded after app.js and after whiteboard.js, see index.html's <script>
-// ordering comment for why the whiteboard-relative order is load-bearing
-// here in a way documents.js's own split never had to care about: this
-// file's own bottom section (the sub-tab switcher) calls
-// wbShowBoardsLanding() when the Whiteboard sub-tab is chosen, and
-// whiteboard.js's own boards-gallery code (openWhiteboardBoard) clicks the
-// Library's #library-subtabs whiteboard button to jump back, both calls
-// are made from inside event-listener closures, never at parse time, so
-// neither direction is actually load-bearing; loading after whiteboard.js
-// simply keeps this file, like documents.js before it, as one of the later,
-// smaller scripts rather than forcing whiteboard.js to move.
-//
-// Every Library call site sits inside a function or listener body, so this split left no bare top-level call behind (the documents.js hazard).
-//
-// What moved, and from where:
-//
-//  - app.js:19272-20114: the Library's core module (§4, §36F): the item
-//    list, filters, sort, selection, cards, bulk actions' helpers, and
-//    "reading a binned note in full" (§36G, openBinnedNote/closeBinnedReader
-//    and the #binned-overlay reader). The binned-note reader is included
-//    deliberately, settling a question this split raised: it is called
-//    from nowhere but this file's own openLibraryItem(), and its overlay
-//    exists only to serve the Library's Bin filter chip, it is Library's
-//    own code that happened to get its own §-number and its own "---"
-//    comment banner, not a separate feature.
-//  - app.js:4866-4904: flashLibraryItem(), the "View in bin" deep link a
-//    skill's undo-row uses (BACKLOG §22). It lived far from the rest of the
-//    Library's code (next to changeRow(), an agent-result renderer) because
-//    its *caller* is a Notes/agent feature, but its *body* is nothing but
-//    Library internals (libraryKind, renderLibraryFilters, renderLibrary,
-//    #library-grid), the same shape documents.js's own split judged by:
-//    what a function's body touches, not where its caller happens to sit.
-//  - app.js:24022-24031 and 24391-24533: the Library's own wiring: the
-//    "+ New Skill" button on the AI Skills sub-tab, and the main view's
-//    search/sort/view-toggle/bulk-action/bin-empty/refresh controls.
-//  - app.js:26717-26899: the AI Skills sub-tab's dashboard
-//    (renderSkillsDashboard, renderSkillLogs) and the `switchTab` override
-//    that calls them whenever the Library tab is opened. That override is
-//    moved **verbatim, not folded into switchTab's own `if (name ===
-//    "library")` branch** in app.js (which already exists, and already
-//    calls loadLibrary()), merging the two would be a real behaviour
-//    change (one code path instead of two) riding along with a split, which
-//    the split's own rules forbid. The wrapper has since been removed: the
-//    AI Skills page renders from its own sub-tab handler (`librarySubtabs`).
-//  - whiteboard.js:82-91: two `Set()`s (the image gallery's expanded-caption
-//    set, since folded into `openRowReadings`, and libraryDocsSelection) that
-//    whiteboard.js declared alongside its own
-//    per-card state purely because nothing else existed yet; both are read
-//    and written only inside code that moved here too.
-//  - whiteboard.js:5515-5706: the Library's Documents sub-tab
-//    (renderLibraryDocuments, its selection bar, its bulk-delete).
-//  - whiteboard.js:5874-6191: the Library's Image Gallery sub-tab
-//    (renderLibraryImagesGallery, filterLibraryImagesGallery).
-//  - whiteboard.js:5710-5813 (of the original file), **the fix ROADMAP.md
-//    §88.3 called "an accident worth fixing while splitting"**: the
-//    `#library-subtabs` button switcher (deciding which library-view-*
-//    section is visible) and the library-docs-*/library-images-* refresh,
-//    search and upload listeners. These were never whiteboard's own code: 
-//    they switch between the Library's Documents/Skills/Whiteboard/Media
-//    sub-tabs and wire the Documents/Media sub-tabs' own controls: they
-//    just landed in whiteboard.js's DOMContentLoaded listener because the
-//    Whiteboard sub-tab's own two listeners (wb-boards-new,
-//    wb-back-to-boards) were written in the same block right after them.
-//    Those two *are* whiteboard's own code and stayed in whiteboard.js, in
-//    a DOMContentLoaded listener of their own, see that file's comment.
-//    This file's own copy of the switcher still calls wbShowBoardsLanding()
-//    (whiteboard.js) and renderLibraryImagesGallery()/renderLibraryDocuments()
-//    (this file) exactly as before; only the listener's *location* changed.
-
 //: A dock's title says what the tab above it cannot: how many (unslop 1103, 15).
 //: The sub-tab already names the thing, so "Documents" under "Documents" was an echo.
 //: A property of nounCount, not a global of its own (tests/test_global_scope_ratchet.py),
 //: and here, not in prefs.js: only the Library's docks call it (the boot scripts' gzip total).
-//: `of` is the whole when a search or a filter has narrowed it: "3 of 20 documents".
+//: `of` is the whole when a search or a filter has narrowed it: "3 of 20 documents". With none it is the plain name:
+//: the empty state under it says there are none (DESIGN.md, Page anatomy 5).
 nounCount.dock = function (dock, n, one, many = `${one}s`, of = n) {
-  const title = document.querySelector(`.dock[data-dock-name="${dock}"] .dock-identity h2`);
+  const title = document.querySelector(`:is(.dock[data-dock-name="${dock}"] .dock-identity, div > [data-of="${dock}"]) > h2`);
   if (!title) return;
-  title.textContent = n < of ? `${n} of ${nounCount(of, one, many)}` : n ? nounCount(n, one, many) : `No ${many}`;
-  if (n < of) announce(title.textContent, { settle: 600, once: true });
+  //: With nothing in the view, search, sort and filter have nothing to act on: they keep their place, dimmed. A control already holding
+  //: a value stays live, so it can be taken off; All stays live, since its Show binned finds what is not counted.
+  const bar = title.closest(".dock, [data-of]");
+  if (document.documentElement.dataset.design) blend.counted(title, n, of, nounCount(of, one, many));
+  const asked = [...bar.querySelectorAll('.dock-find :is(input[type="search"], select)')].some((el) => !["", "all"].includes(el.value));
+  const idle = !of && dock !== "library" && !asked;
+  for (const group of bar.querySelectorAll(".dock-find, .dock-arrange")) group.inert = idle;
+  title.textContent = n ? nounCount(n, one, many) : many[0].toUpperCase() + many.slice(1);
+  //: **The search box beside it stays where it is** (L-ui-modernisation-10650: 46px to the right on the first letter typed).
+  //: The title keeps room for the longest it can say, and a narrowed one shows its two numbers alone; the noun is for a reader.
+  const [now, whole] = [n, of].map((count) => count.toLocaleString());
+  title.style.minWidth = `${2 * whole.length + 3}ch`;
+  if (n >= of) return;
+  title.textContent = `${now} of ${whole}`;
+  title.append(Object.assign(document.createElement("span"), { className: "visually-hidden", textContent: nounCount(of, one, many).slice(whole.length) }));
+  announce(title.textContent, { settle: 600, once: true });
 };
 
 //: [{ext, label, line_comment, block_comment, indent, previewable}], server
@@ -315,7 +257,7 @@ function renderIncrementally(container, items, buildItem, options = {}) {
   };
   const observer = new IntersectionObserver(
     (entries) => {
-      near = entries.some((entry) => entry.isIntersecting);
+      near = entries.at(-1).isIntersecting; //: the last report is the current one
       if (!near) return;
       if (!budgetMs) {
         buildNext();
@@ -328,6 +270,7 @@ function renderIncrementally(container, items, buildItem, options = {}) {
     { root: null, rootMargin: "600px 0px" }
   );
   observer.observe(sentinel);
+  Object.assign(observer, { sentinel, buildNext }); //: for a page filled before its first press, where nothing is on screen to report (page-ahead.js)
   listWindows.set(container, observer);
 }
 
@@ -353,8 +296,6 @@ function renderIncrementally(container, items, buildItem, options = {}) {
 let libraryItems = [];
 let libraryCounts = {};
 let libraryOverview = {};
-//: What the Everything chip counts, kept so a search can say "12 of 238" (L-ui-modernisation-356).
-let libraryEverything = 0;
 let libraryKind = "all";
 
 //: The Library kinds stored as documents: renamed, deleted and restored by
@@ -456,10 +397,11 @@ const LIBRARY_VIEW_KEY = "libraryView";
 
 //: A phone with no saved choice takes rows on every tab (a card is one to a screen's width there, L-whiteboard-102).
 //: Every Rows/Cards switch is a `button[data-library-view]`; they share the one stored choice.
+//: The blend starts everything as cards (blend-library.js).
 function libraryView() {
   const saved = prefs.get(LIBRARY_VIEW_KEY, null);
-  if (saved == null && window.matchMedia("(max-width: 600px)").matches) return "list";
-  return saved === "list" ? "list" : "grid";
+  const rows = saved || (!document.documentElement.dataset.design && window.matchMedia("(max-width: 600px)").matches && "list");
+  return rows === "list" ? "list" : "grid";
 }
 
 function libraryKeyOf(item) {
@@ -495,7 +437,7 @@ async function loadLibrary() {
   //: (qa-1005: past 6s on a loaded machine; dockgrammar621.js read it as a
   //: second segment style).
   renderLibraryView();
-  showSkeletons(grid, libraryView() === "list" ? 8 : 3 * libraryColumnCount(grid));
+  showSkeletons(grid, libraryView() === "list" ? 8 : 12);
   //: Asked together with the list: a code file's card is drawn from the type table (L-documents-165).
   //: Kept a minute (L-general-506): any write here empties `apiJson`'s cache, a
   //: change from another window or device does too (notes-sync.js).
@@ -563,15 +505,19 @@ async function loadLibrary() {
 function libraryDockCount(shown, query) {
   const kind = LIBRARY_KINDS.find((k) => k.key === libraryKind);
   const whole = libraryDockCount.of(kind.key);
-  const many = kind.key === "all" ? "items" : kind.many || kind.label.toLowerCase();
+  //: An empty bin is headed by its name: "Items in the bin" read as though there were some.
+  const many = kind.key === "all" ? "items" : (whole || kind.key !== "archived") && kind.many || kind.label.toLowerCase();
   const one = kind.key === "all" ? "item" : kind.one || many.replace(/s$/, "");
-  nounCount.dock("library", query ? shown : whole, one, many, whole);
+  //: A search counts all it found, not the newest page of it that the cards are ("200 of 4,900" for 4,300).
+  nounCount.dock("library", query ? Math.max(shown, libraryDockCount.of(kind.key, renderLibrary.found(query))) : whole, one, many, whole);
 }
 
-libraryDockCount.of = function (key) {
-  if (key === "all") return libraryEverything;
-  if (key === "meeting") return libraryItems.filter((i) => i.kind === "note" && (i.tags || []).includes("meeting")).length;
-  return libraryCounts[key] || 0;
+libraryDockCount.of = function (key, counts = libraryCounts) {
+  if (key !== "all") return counts?.[key] || 0;
+  //: Not every item: what `renderLibrary` keeps out of the mixed list is not counted in it, or the chip disagrees with
+  //: what pressing it shows (activity alone would be 93% of a real notebook).
+  const out = ["meeting", "activity", "draft", "highlight", "shelved", ...($("library-show-binned")?.checked ? [] : ["archived"])];
+  return Object.entries(counts || {}).reduce((sum, [kind, n]) => sum + (out.includes(kind) ? 0 : n), 0);
 };
 
 function renderLibraryOverview() {
@@ -599,15 +545,12 @@ function renderLibraryFilters() {
   if (!box) return;
   const refocus = nounCount.keepChip(box);
   box.replaceChildren();
-  // Not `libraryItems.length`: activity is unconditionally excluded from
-  // the "Everything" view itself (see renderLibrary()'s own comment on
-  // why: it would be 93%+ log on a real notebook), so a count that
-  // included it disagreed with what pressing the chip actually shows.
-  const out = ["activity", "draft", "highlight", "shelved", ...($("library-show-binned")?.checked ? [] : ["archived"])];
-  const everything = Object.entries(libraryCounts).reduce((sum, [key, n]) => sum + (out.includes(key) ? 0 : n), 0);
-  libraryEverything = everything;
+  //: While something is searched for, the chips count what it found: "Notes 158", and a kind with none steps aside.
+  const query = ($("library-search")?.value || "").trim();
+  const counts = renderLibrary.found(query.toLowerCase()) || libraryCounts;
+  const everything = libraryDockCount.of("all", counts);
   for (const kind of LIBRARY_KINDS) {
-    const count = libraryDockCount.of(kind.key);
+    const count = libraryDockCount.of(kind.key, counts);
     const button = document.createElement("button");
     button.type = "button";
     button.className =
@@ -629,21 +572,17 @@ function renderLibraryFilters() {
     icon.setAttribute("aria-hidden", "true");
     const label = document.createElement("span");
     setLabel(label, kind.label);
-    // The count is on the chip, not discovered by pressing it. A filter you
-    // have to try before you learn it is empty is a filter that wastes a click
-    // every time: and with five of them that is most of the toolbar.
+    // The count is on the chip: a filter pressed to learn that it is empty wastes a click.
     const badge = document.createElement("span");
     badge.className = "library-chip-count";
-    badge.textContent = count;
+    badge.textContent = count.toLocaleString();
     //: A new notebook has nothing made but already has log lines, so "Everything 0"
     //: sat beside "Activity 2" (first-run walk row 14). The record's count says
     //: nothing until there is something it is a record of.
     badge.hidden = kind.key === "activity" && everything === 0;
     button.append(icon, label, badge);
     //: **An empty kind is not offered** (the owner's de-vibecoding pass:
-    //: thirteen chips over two rows at 1440, six of them reading 0). The
-    //: count above already says a filter is empty before it is pressed; the
-    //: next step is not drawing a filter that can only show nothing. Kept in
+    //: thirteen chips over two rows at 1440, six of them reading 0). Kept in
     //: the row (a class, not a removal) so the active chip, and a kind that
     //: fills while the tab is open, need no second code path; "Everything"
     //: and whichever chip is selected always show.
@@ -665,8 +604,11 @@ function renderLibraryFilters() {
     });
     box.appendChild(button);
   }
+  const beside = thingKind.beside(query, renderLibrary.failed(query) ? { retry: runLibrarySearch }
+    : libraryServerQuery === query ? { ...refreshLibraryServerSearch.said, notices: renderLibrary.reason(query) ? [] : refreshLibraryServerSearch.said?.notices } : null);
+  box.append(...beside);
   //: One chip is no choice: an empty notebook showed "Everything 0" alone over the empty state.
-  box.classList.toggle("hidden", !box.querySelector(".library-chip:not(.is-empty):not(.active)"));
+  box.classList.toggle("hidden", !beside.length && !box.querySelector(".library-chip:not(.is-empty):not(.active)"));
   refocus();
 }
 
@@ -767,41 +709,17 @@ async function refreshLibrarySemantic() {
 // tag card is two, so a row-aligned grid would leave a hole under every tag),
 // and the arrow keys can move by one card or by n.
 //
-// n comes from the grid's own width against the 17rem card the masonry used
-// (`CARD_MIN_REM`, notes-list-view.js: Notes' Cards gallery counts by it too, L-ui-modernisation-414),
-// so the count of columns at every width is what it was. One column in Rows,
-// and below 600, where the phone band has always drawn a single column.
-let libraryColumnsShown = 1, libraryColumnsObserver = null;
+const libraryColumnCount = {};
 
-function libraryColumnCount(grid) {
-  if (libraryView() === "list" || window.innerWidth < 600) return 1;
-  //: **A log is one column** (INBOX 426 z, image 89). An activity row is
-  //: laid out as a line (when, what, the detail), and the masonry dealt
-  //: those lines into 17rem columns: the time and the title took the width
-  //: and the detail was left 11px, one letter to a line down the page.
-  //: `grid-column: 1 / -1` was the old answer and means nothing to columns
-  //: dealt by script, so the Activity chip deals one.
-  if (libraryKind === "activity") return 1;
-  const width = grid.clientWidth;
-  if (!width) return 1;
-  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-  const gap = parseFloat(getComputedStyle(grid).columnGap) || rem * 1.5;
-  return Math.max(1, Math.floor((width + gap) / (CARD_MIN_REM * rem + gap)));
-}
-
-// Re-deals the cards when the width changes the column count (a resize, the
-// sidebar folding, the sub-tab becoming visible after measuring 0 wide), and
-// only then: a resize that keeps the count moves nothing.
-function watchLibraryColumns(grid) {
-  if (libraryColumnsObserver || typeof ResizeObserver !== "function") return;
-  // The re-deal waits a frame: rendering inside the callback resizes the
-  // grid it observes, which the browser reports as "ResizeObserver loop
-  // completed with undelivered notifications".
-  // The count is read here, where the page is laid out: read in the frame, it
-  // laid out the arriving page on every visit, to find the same count.
-  const moved = () => grid.clientWidth && libraryColumnCount(grid) !== libraryColumnsShown;
-  libraryColumnsObserver = new ResizeObserver(() => {
-    if (moved()) requestAnimationFrame(() => moved() && renderLibrary({ quiet: true }));
-  });
-  libraryColumnsObserver.observe(grid);
-}
+//: How many columns at least `min` px wide a grid holds: the count last measured at this window's width, kept, as the grid's own width,
+//: read while the page is drawn, laid the arriving page out (30 to 69ms at 4x CPU). A grid's observer passes the width it
+//: has and re-deals where the count kept is out of date (a sidebar folded meanwhile).
+libraryColumnCount.kept = (name, grid, width, min, space) => {
+  const at = `${window.innerWidth}|${prefs.rootPx()}`, [was, kept] = prefs.json(name, null) || [];
+  if (!width && was === at) return kept;
+  if (!(width ||= grid.clientWidth)) return 1;
+  const gap = parseFloat(getComputedStyle(grid).columnGap) || space;
+  const count = Math.max(1, Math.floor((width + gap) / (min + gap)));
+  if (was !== at || kept !== count) prefs.setJSON(name, [at, count]);
+  return count;
+};

@@ -124,3 +124,11 @@ def test_universal_key_check_sees_the_case():
     assert _universal_keys(".a > * { x: y } :is(input, a):focus-visible { x: y } :root[data-x] .b { x: y }") == []
     assert _universal_keys("#s li:is(:hover, :focus-within) .c { x: y } @media (x) { .o { x: y } }") == []
     assert Path(FRONTEND_DIR).is_dir()
+
+
+def test_a_quick_find_row_keeps_the_finger_floor():
+    """Source text: a one-line command row measured 36.9px at 390 under touch
+    (scratchpad/ui-sweeps/touch.js ONLY=palette); --target-min is 44px there."""
+    css = (Path(__file__).resolve().parents[1] / "frontend/css/search-lazy.css").read_text()
+    rules = re.findall(r"(?m)^\.finder-row \{([^}]*)\}", css)
+    assert any("min-height: var(--target-min)" in body for body in rules)

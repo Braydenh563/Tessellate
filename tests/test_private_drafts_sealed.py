@@ -14,6 +14,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests.test_doc_edit_kept import KEPT_PARTS
 from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
@@ -107,12 +108,14 @@ def _node(script: str) -> dict:
 
 def _function(source: str, head: str) -> str:
     start = source.index(head)
+    if head.startswith("const "):  # a one-line helper
+        return source[start : source.index("\n", start) + 1]
     return source[start : source.index("\n}\n", start) + 3]
 
 
 def _notes(steps: str, held: dict | None = None, note: dict | None = None) -> dict:
     source = frontend_text("note-edit-kept.js")
-    heads = ("function keepNoteEditLocally(draft, now", "function forgetNoteEditLocally() {", "async function offerKeptNoteEdit() {")
+    heads = ("function keepNoteEditLocally(draft, now", "function forgetNoteEditLocally() {", "const keptName = ", "const keptLabel = ", "async function offerKeptNoteEdit() {")
     return _node(
         PAGE.replace("HELD", json.dumps(held or {}))
         + 'const NOTE_EDIT_KEPT = "note-edit-draft", keptEdit = { awaitsUnlock: false, timer: 0 };\n'
@@ -159,7 +162,7 @@ def test_a_plain_copy_from_before_is_sealed_when_the_page_opens():
 
 def _docs(steps: str, held: dict | None = None, private: bool = True) -> dict:
     source = frontend_text("documents-kept.js")
-    heads = ("function docKeptDrafts() {", "function docStoreDrafts(", "function keepDocEditLocally() {", "function forgetDocEditLocally(id) {", "function offerKeptDocEdit(doc) {", "async function offerHeldDocEdit(doc) {")
+    heads = ("function docKeptDrafts() {", "function docThisWindow() {", "function adoptKeptDocEdit(place) {", "function docStoreDrafts(", "function keepDocEditLocally() {", "function forgetDocEditLocally(id, landed) {", "function offerKeptDocEdit(doc) {", "async function offerHeldDocEdit(doc, place) {", *KEPT_PARTS)
     doc = {"id": 7, "title": "Plan", "content": "old", "content_hash": "h", "is_private": private}
     return _node(
         PAGE.replace("HELD", json.dumps(held or {}))

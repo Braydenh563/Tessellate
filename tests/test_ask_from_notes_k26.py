@@ -8,22 +8,10 @@ card above the AI text, never in place of it.
 
 from __future__ import annotations
 
-import json
 
 from tessellate.entry import manager
 from tests._app_js import with_pieces
-
-
-def _ask(client, question: str, **body) -> dict:
-    events: dict[str, list] = {}
-    with client.stream("POST", "/chat/stream", json={"question": question, **body}) as response:
-        assert response.status_code == 200
-        for line in response.iter_lines():
-            if line.strip():
-                event = json.loads(line)
-                events.setdefault(event["type"], []).append(event)
-    events["text"] = "".join(e["delta"] for e in events.get("answer", []))
-    return events
+from tests.test_address_g7_1110 import _ask
 
 
 def _seed(session) -> None:

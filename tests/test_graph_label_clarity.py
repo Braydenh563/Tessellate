@@ -11,12 +11,10 @@ categories drew at 0.40 against 0.55 inside one; "Ice Breakers:" twice.
 
 import json
 import re
-import shutil
-import subprocess
 from pathlib import Path
 
-import pytest
 from tests._js_scope import canvas_text
+from tests.test_graph_compose_1400 import _run
 
 ROOT = Path(__file__).resolve().parent.parent
 CANVAS = canvas_text()
@@ -25,15 +23,6 @@ CANVAS = canvas_text()
 def _function(text: str, name: str) -> str:
     start = re.search(rf"\nfunction {name}\(", text).start() + 1
     return text[start : text.index("\n}\n", start) + 2]
-
-
-def _run(script: str) -> dict:
-    node = shutil.which("node")
-    if not node:
-        pytest.skip("node is not installed")
-    run = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=60)
-    assert run.returncode == 0, run.stderr
-    return json.loads(run.stdout)
 
 
 PLACE = "const GC = { gcDotGrid };\n" + _function(CANVAS, "gcDotGrid") + _function(CANVAS, "gcPlaceLabels") + _function(CANVAS, "gcClampBox") + _function(CANVAS, "gcLabelRing") + "const GC_RING_ANGLES = [90, 270, 0, 180, 45, 135, 315, 225];\n"
@@ -72,8 +61,9 @@ def test_names_stay_out_from_under_the_maps_overlays() -> None:
     assert "gcReadOverlays(s" in _function(CANVAS, "gcOverlayBoxes")
     body = _function(CANVAS, "gcReadOverlays")
     fit = CANVAS[CANVAS.index("const GC_FIT_OVERLAYS = [") :]
-    assert "#graph-zoom" in body and "GC_FIT_OVERLAYS" in body
-    assert "#graph-minimap" in fit[: fit.index("];")]
+    assert "GC_FIT_OVERLAYS" in body
+    #: The zoom buttons joined the fit's own list on 2026-12-26.
+    assert all(name in fit[: fit.index("];")] for name in ("#graph-minimap", "#graph-zoom"))
     assert "...gcOverlayBoxes(s" in CANVAS, "the label pass blocks the overlays"
 
 
@@ -81,9 +71,10 @@ def test_two_notes_with_one_title_are_told_apart() -> None:
     script = (
         "const GC_LABEL_FULL = 80; const gcKeyboardId = () => null;\n"
         "const clipText = (t, n) => (t.length > n ? t.slice(0, n - 1) + '…' : t);\n"
-        "const GC_LABEL_SMALL_WORDS = new Set();\n"
+        "const GC_LABEL_SMALL_WORDS = new Set(), GC_FILED = new Set(['tree', 'treemap']);\n"
         + _function(CANVAS, "gcLabelCut")
         + _function(CANVAS, "gcLabelTail")
+        + _function(CANVAS, "gcTreeReach")
         + _function(CANVAS, "gcLabelText")
         + """
 const s = { tree: null, hoveredId: null, adj: new Map(), dupTitles: new Set(["Ice Breakers:"]) };
@@ -147,6 +138,7 @@ def test_a_big_maps_overview_names_are_short_and_zooming_in_restores_them() -> N
         "const GC_LABEL_SMALL_WORDS = new Set();\n"
         + _function(CANVAS, "gcLabelCut")
         + _function(CANVAS, "gcLabelTail")
+        + _function(CANVAS, "gcTreeReach")
         + _function(CANVAS, "gcLabelText")
         + """
 const note = { id: 1, preview: "Quarterly planning with the whole team" };
@@ -189,4 +181,3 @@ def test_an_ordinary_name_does_not_use_the_ring() -> None:
     discs = [{"id": 1, "x": 0, "y": 0, "r": 5}]
     out = _run(PLACE + f"console.log(JSON.stringify(gcPlaceLabels({json.dumps([plain])}, {json.dumps(discs)}, null, {json.dumps(blocked)})))")
     assert out == []
-

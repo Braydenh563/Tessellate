@@ -43,6 +43,10 @@ from PyInstaller.utils.hooks import collect_data_files  # noqa: E402
 
 TZDATA_FILES = collect_data_files("tzdata")
 
+# The public holidays' names, one .mo per language: without them every calendar
+# raised FileNotFoundError in a packaged build and no holiday was ever drawn.
+HOLIDAY_FILES = collect_data_files("holidays")
+
 # **Every module of the app, by file, not by whatever the analysis can see.**
 # PyInstaller follows `import x` statements; it does not follow
 # `importlib.import_module("x")`, and this app reaches several of its own
@@ -165,7 +169,7 @@ a = Analysis(
         # The pre-window splash the exe starts itself (__main__._start_frozen_splash).
         (str(REPO_ROOT / "scripts" / "splash.ps1"), "scripts"),
         # Same reason, same extraction-root convention: core/database.py's
-        # _migrations_root() looks for these two right beside "frontend"
+        # bundle_root() looks for these two right beside "frontend"
         # once sys.frozen is true. Without them, a frozen build silently
         # falls back to "Alembic config not found" (logged, never fatal —
         # see _ensure_alembic_baseline's own docstring) and every install
@@ -203,6 +207,7 @@ a = Analysis(
         (str(REPO_ROOT / "src" / "tessellate" / "api" / "run_sandbox_assets"), "tessellate/api/run_sandbox_assets"),
         *ENGINE.datas,
         *TZDATA_FILES,
+        *HOLIDAY_FILES,
     ],
     hiddenimports=[
         # uvicorn picks its event loop / protocol implementations at

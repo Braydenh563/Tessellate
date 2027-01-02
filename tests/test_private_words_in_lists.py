@@ -13,7 +13,7 @@ import subprocess
 
 import pytest
 
-from tests._app_js import JS_DIR
+from tests._app_js import JS_DIR, md_lists_js
 
 NOTES = [
     {
@@ -45,7 +45,7 @@ def _run(script: str):
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    full = f"const NOTES = {json.dumps(NOTES)};\n{PAGE}\n{script}"
+    full = f"{md_lists_js()}\nconst NOTES = {json.dumps(NOTES)};\n{PAGE}\n{script}"
     return json.loads(subprocess.run([node, "-e", full], capture_output=True, text=True, check=True, timeout=60).stdout)
 
 
@@ -54,7 +54,8 @@ def test_a_document_is_not_offered_words_only_a_private_note_holds():
         """
 let docCompleteWords = null; const DOC_COMPLETE_MIN = 3; const docText = () => "a letter about bread"; const prefs = { json: (_k, d) => d, get: (_k, d) => d };
 """
-        + _lift("documents-complete.js", "function docBuildVocabulary(", "\n  }\n")
+        + _lift("documents-complete.js", "function* docVocabularyParts(", "\n  //: The same in the page's idle")
+        + "\nconst docCompleteIndexOf = () => {};"
         + "docBuildVocabulary(); console.log(JSON.stringify(docCompleteWords.map(([w]) => w)));"
     )
     assert "yeast" in " ".join(words).lower()
@@ -124,17 +125,14 @@ def test_no_picker_or_suggestion_list_answers_to_a_private_notes_words():
 
 
 def _summary(entries: list[dict], kind: str = "") -> str:
-    render = _lift("search.js", "function finderRender(")
-    render = render[: render.index("const sameSpace")] + "}\n"
+    said = _lift("find-box.js", "  function said(", "\n  }\n")
     source = (JS_DIR / "search.js").read_text(encoding="utf-8")
-    helper = source[source.index("const finderSealed =") : source.index("async function finderOffer(")] if "const finderSealed =" in source else ""
+    helper = source[source.index("const finderSealed =") : source.index("async function finderOffer(")]
     script = f"""
-const allEntries = {json.dumps(entries)}; const finderKind = {json.dumps(kind)};
-const nodes = {{ "finder-summary": {{ textContent: "" }}, "finder-results": {{ replaceChildren() {{}}, parentNode: {{ querySelector: () => null }} }} }};
-const document = {{ getElementById: (id) => nodes[id] }};
-const finderRenderFilters = () => {{}}; const finderSorted = () => [{{ id: 1 }}]; const finderResultsRole = () => {{}};
+const allEntries = {json.dumps(entries)}; const finderKind = {json.dumps(kind)}; const spacesCache = [];
 const nounCount = (n, word) => `${{n}} ${{word}}`; const finderState = {{ total: 1, corrected: "", notices: [] }};
-{helper}{render}finderRender(); console.log(JSON.stringify(nodes["finder-summary"].textContent));
+const finderHits = [{{ id: 1 }}];
+{helper}{said}console.log(JSON.stringify(said("q", [{{ section: "notebook", id: 1 }}], 1)));
 """
     node = shutil.which("node")
     if not node:

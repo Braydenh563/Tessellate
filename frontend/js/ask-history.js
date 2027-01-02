@@ -145,6 +145,31 @@
     ensureModule("askCompose").then(() => askQuestion.menu()).catch(() => {});
   }
 
+  //: When, and from where (L-chat-7910): the app's own help marks its turns "app"; a turn with notes under it read them.
+  function sayAskedWhen(turn) {
+    const from = turn.search_mode === "app" ? "From the app, " : turn.raw_results?.length ? "From your notes, " : "";
+    const when = relativeTime(turn.created_at);
+    setAnsweredBy(`${from}asked ${when}`, from ? `${from}asked ${when}` : `Asked ${when}`);
+  }
+
+  //: The records column's own words: how many, and why it is short or empty.
+  function askRecordsLeft(rawList, turn) {
+    //: The count beside the heading is this answer's, not the last one's.
+    $("ask-records-count").textContent = String(turn.raw_results.length || "");
+    if (!turn.raw_results.length && !turn.omitted_results) {
+      rawList.append(Object.assign(document.createElement("li"), { className: "muted", textContent: turn.shut ? "Hidden with the answer." : "No matching records." }));
+    }
+    if (turn.omitted_results) {
+      const li = document.createElement("li");
+      li.className = "muted";
+      li.textContent =
+        turn.omitted_results === 1
+          ? "1 note from this answer is no longer available (deleted or made private since)."
+          : `${turn.omitted_results} notes from this answer are no longer available (deleted or made private since).`;
+      rawList.appendChild(li);
+    }
+  }
+
   // Reopen a past turn exactly where a live answer renders, no re-asking the
   // model, which is the whole point of this being a browser and not a search
   // box that happens to remember your last five questions.
@@ -157,11 +182,13 @@
       toast("That question is no longer in your history.", "info");
       return;
     }
-    $("suggested-questions").classList.add("hidden");
     $("question").value = turn.question;
     lastQuestion = turn.question;
     const answerBox = $("ai-answer");
     renderMarkdown(answerBox, turn.answer);
+    if (turn.shut) answerBox.append(smallButton("ph:lock-open Unlock", "Show this answer again", () => privateSpaces("unlock")));
+    viewAskHistoryTurn.shown = turn;
+    renderAnswerGrounding.clear($("chat-results"));
     $("ai-answer-grounding").replaceChildren();
     $("ai-answer-grounding").classList.add("hidden");
     clearAskAnswerFoot();
@@ -219,15 +246,7 @@
       rawList.appendChild(row);
     }
     ensureModule("replyKit").then(() => replyRecordCards(rawList, turn.raw_results, matchInfo, scored)).catch(() => {});
-    if (turn.omitted_results) {
-      const li = document.createElement("li");
-      li.className = "muted";
-      li.textContent =
-        turn.omitted_results === 1
-          ? "1 note from this answer is no longer available (deleted or made private since)."
-          : `${turn.omitted_results} notes from this answer are no longer available (deleted or made private since).`;
-      rawList.appendChild(li);
-    }
+    askRecordsLeft(rawList, turn);
     const groundingRows = turn.grounding || [];
     const historyMeta = { raw_results: turn.raw_results || [] };
     //: Built first, for its `sources`: a reopened turn numbers its markers,
@@ -257,7 +276,7 @@
     //: A remembered turn says *when* rather than *what by*: the model that
     //: answered it may not even be installed any more. The tooltip carries the
     //: same fact spelled out, since the chip is ellipsised.
-    setAnsweredBy(`asked ${relativeTime(turn.created_at)}`, `Asked ${relativeTime(turn.created_at)}`);
+    sayAskedWhen(turn);
     $("search-mode").textContent = SEARCH_MODE_LABELS[turn.search_mode] || turn.search_mode;
     document.querySelector(".chat-half:last-child")?.classList.remove("hidden");
     $("chat-results").classList.remove("hidden");
@@ -265,6 +284,24 @@
     $("ask-status").textContent = "";
     askTurnInHand(turn);
   }
+
+  //: As private things lock or open, the answer in hand that quotes one is drawn again: hidden at once, or whole
+  //: (L-general-8440, as the open chat does in chat-list.js). What is half typed for the next question stays.
+  async function askHistoryLockMoved(event) {
+    const shown = viewAskHistoryTurn.shown;
+    if (event.type === "private-spaces-closed" && shown?.private && shown.question === lastQuestion) $("ai-answer").replaceChildren("Hidden while locked.");
+    if (askHistoryOpen) loadAskHistoryPage("again");
+    if (!lastQuestion || askController || !$("ai-answer").textContent) return;
+    //: One just asked was never opened from the history: found there by its question.
+    const id = shown?.question === lastQuestion ? shown.id : (await apiJson("/ask-history?limit=30", { silent: true }).catch(() => null))?.turns.find((t) => t.question === lastQuestion)?.id;
+    const mine = id && (await apiJson(`/ask-history/${id}`, { silent: true }).catch(() => null));
+    if (!mine?.private) return;
+    const typed = $("question").value;
+    if (conversation.at(-1)?.question === mine.question) conversation.pop();
+    await viewAskHistoryTurn(mine.id);
+    $("question").value = typed;
+  }
+  for (const moved of ["private-notes-open", "private-spaces-open", "private-spaces-closed"]) document.addEventListener(moved, askHistoryLockMoved);
 
   async function toggleAskHistoryPin(id, pinned) {
     //: A failure is said, not swallowed (audit 2026-10-05, FE-12).
@@ -300,21 +337,22 @@
     loadRecentQuestions();
   }
 
-  //: **The Ask again row's ⋯** (the owner, 2026-10-10: "There's no way to clear
+  //: **The Ask again list's ⋯** (the owner, 2026-10-10: "There's no way to clear
   //: your ask history"; "no way to ... delete individual records??"). One
   //: `kebabMenu` at the row's end: forget one question, or clear them all
   //: (the history's own Clear, which also ends the row: routes_chat
   //: `_recent_questions` reads the audit log, and nothing is deleted from it).
   function askAgainMenu(box, questions) {
     if (!box.isConnected || !questions.length) return;
-    box.querySelector(":scope > .menu-wrap")?.remove();
+    box.querySelector(".menu-wrap")?.remove();
     const items = questions.map((question) => ({
       label: `ph:x Forget "${question.length > 32 ? `${question.slice(0, 31)}…` : question}"`,
       title: "Take this question off Ask again",
       run: () => forgetRecentQuestion(question),
     }));
     items.push({ label: "ph:trash Clear question history", title: "Clear all but pinned questions", description: "Clear every question you asked here (pinned ones are kept)", run: clearAskHistory });
-    box.appendChild(kebabMenu(items, "Ask again options"));
+    //: On the list's own heading, so it never stands on a line of its own (L-ui-modernisation-6556).
+    box.querySelector("h3").append(kebabMenu(items, "Ask again options"));
   }
 
   async function forgetRecentQuestion(question) {

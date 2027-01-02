@@ -85,6 +85,7 @@ def test_every_command_that_lists_has_an_entrance_in_words(client, notebook):
         "idea": "create a note: a garden tagged idea", "template": "make a template called Weekly", "event": "add an event gym Friday at 3pm",
         "skill": "save a skill called Tidy that sorts my notes", "folder": "create a folder called Errands", "clip": "clip https://example.com",
         "journal": "open today's note", "daily": "open my journal", "dictate": "start dictation", "undo": "undo that", "sheet": "make a sheet called Budget",
+        "copy": "copy this chat", "save": "save this chat",
     }
     assert set(words) == set(slash.COMMANDS), "a command with no sentence here, or a sentence for no command"
     lost = {}

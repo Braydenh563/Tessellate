@@ -1,6 +1,6 @@
 // settings-find.js: finding your way about inside Settings (INBOX 444).
 //
-// Loaded on the first open of Settings (`LAZY_MODULES.settingsUi`, app.js), not
+// Loaded on the first open of Settings (`LAZY_MODULES.settingsUi`, lazy-entries.js), not
 // at boot, so none of this is in the gzip budget `test_static_compression.py`
 // counts. Everything here is called from settings.js behind a `typeof` guard,
 // so a page that never loaded this file still has the nav, the section filter
@@ -26,7 +26,9 @@
 //: a control. The outermost match wins (a `label.setting-check` contains its
 //: own `span`); a label inside a help popover, the nav or a hidden group is not one.
 (() => {
-  const SETTING_ROW_SELECTOR = "h3, h4, label, .setting-check, .check-row, .checkbox-label, legend, .setting-label, #help-topics summary";
+  const SETTING_ROW_SELECTOR = "h3, h4, label, .setting-check, .check-row, .checkbox-label, legend, .setting-label, #help-topics summary"
+    //: A button that says a thing with two names is found by either (names.js).
+    + ", button:not([data-target])[data-say*='{name:'], button:not([data-target]) > [data-say*='{name:']";
 
   //: A row's visible words: its text without the helper copy beside it.
   function settingRowText(el) {
@@ -51,11 +53,11 @@
   //: **Scanned once per open of the palette, not once per key** (audit 1031 PF3:
   //: it cloned every label on each letter, 49 ms of a key at 4x). While the palette
   //: is open nothing edits the panes, so its rows are kept under the open's own
-  //: stamp (`data-opened`, set by `openPalette`); every other asker still reads the live panes.
+  //: stamp (`data-opened`, set by `openFinder`); every other asker still reads the live panes.
   function settingRows() {
     //: Asked before the first query, so the first word typed is read by meaning.
     meaningAsk();
-    const palette = $("palette-overlay");
+    const palette = $("finder-overlay");
     if (!palette || palette.classList.contains("hidden") || !palette.dataset.opened) return settingRowsScan();
     if (settingRows.stamp !== palette.dataset.opened) {
       settingRows.stamp = palette.dataset.opened;
@@ -119,7 +121,7 @@
       //: found by what it does ("battery"), not only by its label.
       //: Then its row's small line and the choices of its list, below its own words: "24 hour" is a choice of Clock (L-general-4739).
       const beside = settingRowChoices(el);
-      const haystack = `${text} ${el.textContent || ""} ${el.getAttribute("title") || ""} ${el.querySelector("input, select, textarea")?.getAttribute("aria-label") || ""} ${el.dataset.keys || ""} ${el.dataset.find || ""} ${el.dataset.synonyms || ""} ${beside}`.toLowerCase();
+      const haystack = `${text} ${appName.bothIn(el)} ${el.textContent || ""} ${el.getAttribute("title") || ""} ${el.querySelector("input, select, textarea")?.getAttribute("aria-label") || ""} ${el.dataset.keys || ""} ${el.dataset.find || ""} ${el.dataset.synonyms || ""} ${beside}`.toLowerCase();
       rows.push({ section: name, sectionLabel, where, text, haystack, keys: el.dataset.keys || "", find: (el.dataset.find || "").toLowerCase(), synonyms: (el.dataset.synonyms || "").toLowerCase().split(/\s+/).filter(Boolean), el, isHead: el.matches("h3, h4") });
     }
     settingRowsScan.partial.delete(pane);
@@ -198,11 +200,22 @@
     return settingVocabCache;
   }
   settingVocab.seen = new WeakSet();
+  //: **One word typed as two is that word** when the settings say it as one: "back up" was read as "up" ("back" is a
+  //: request's word, as in "get it back") and found "Load the search model when the app starts".
+  settingVocab.joined = (query, vocab) => {
+    const words = String(query || "").trim().split(/\s+/);
+    for (let i = words.length - 2; i >= 0; i--) {
+      const one = (words[i] + words[i + 1]).toLowerCase();
+      if (vocab.has(one) || vocab.has(`${one}s`)) words.splice(i, 2, one);
+    }
+    return words.join(" ");
+  };
 
   //: What a query asks for, as one list of words-meaning-the-same per thing
   //: named (`meaningAlts`); filterSettings (settings.js) asks it for the nav.
   function settingQueryAlts(query) {
-    return meaningAlts(query, settingVocab());
+    const vocab = settingVocab();
+    return meaningAlts(settingVocab.joined(query, vocab), vocab);
   }
 
   //: A query typed before the meaning tables landed is read again with them.
@@ -220,11 +233,13 @@
     return Boolean(row.keys) || row.section === "help";
   }
 
-  function findSettings(query, limit = 8) {
-    const words = meaningNamed(query);
-    if (!words.length) return [];
+  function findSettings(typed, limit = 8) {
+    if (!meaningNamed(typed).length) return [];
     const rows = settingRows();
-    const alts = meaningAlts(query, settingVocab(rows));
+    const vocab = settingVocab(rows);
+    const query = settingVocab.joined(typed, vocab);
+    const words = meaningNamed(query);
+    const alts = meaningAlts(query, vocab);
     //: Every thing named, or, when no row holds them all, all but one of two
     //: or more ("what the ai remembers about me" is a memory question first).
     //: A help topic is held by meaning in its title and keywords only (its body
@@ -285,10 +300,34 @@
     return out.concat(topics.slice(0, limit - out.length));
   }
 
+  //: **The pane behind the results stands at the first of them** ("companion" showed Appearance at its Themes, with the
+  //: companion four folds further down). Its fold opens for the look and shuts again at the next search, unless something
+  //: in it was used: a search is not a choice of what stays open.
+  function settingRowPeek(row) {
+    if (row && settingRowPeek.at === row.el) return;
+    settingRowPeek.at = row?.el;
+    settingRowPeek.shut?.();
+    if (!row || settingRowIsTopic(row) || !row.el.isConnected) return;
+    const fold = row.el.closest("details:not([open])");
+    if (fold) {
+      fold.open = true;
+      const keep = () => { settingRowPeek.shut = null; };
+      settingRowPeek.shut = () => {
+        settingRowPeek.shut = null;
+        fold.open = false;
+      };
+      for (const type of ["pointerdown", "keydown", "change"]) fold.addEventListener(type, keep, { once: true });
+    }
+    //: Its section's head first, so the tab row marks that section, then the row itself if it is further down than a screen.
+    row.el.closest("details, .settings-group")?.scrollIntoView({ block: "start" });
+    (row.el.closest(".setting-row") || row.el).scrollIntoView({ block: "nearest" });
+  }
+
   //: Open the section and bring the setting into view. `flashRevealed` scrolls
   //: only when it is not already in the window and draws the same ring every
   //: catalogue deep link draws.
   function openSettingRow(row) {
+    settingRowPeek.shut = null;
     if (row.el.isConnected && window.openAppearancePanel?.reveal?.(row.el)) return;
     showSettingsSection(row.section);
     requestAnimationFrame(() => {
@@ -296,11 +335,14 @@
       if (!el.isConnected) return;
       for (let fold = el.closest("details"); fold; fold = fold.parentElement?.closest("details")) fold.open = true;
       window.toolGroupOpen?.(el);
-      if (!el.getClientRects().length) return;
+      //: A label whose row lays its parts out itself (`display: contents`: a switch or a button beside its words) has no box
+      //: of its own, and a search that picked it went nowhere: the row is what is shown and ringed.
+      const shown = el.getClientRects().length ? el : el.closest(".setting-row");
+      if (!shown?.getClientRects().length) return;
       const panel = el.closest(".appearance-panel-body");
       //: The panel scrolls inside the window, so "in the window" is not "in view" there.
-      if (panel) panel.scrollTop += el.getBoundingClientRect().top - panel.getBoundingClientRect().top - 12;
-      flashRevealed(el);
+      if (panel) panel.scrollTop += shown.getBoundingClientRect().top - panel.getBoundingClientRect().top - 12;
+      flashRevealed(shown);
       //: The row's control, not its words (OPEN, a11y: "Accent colour" landed on its
       //: DIV): a `.setting-label` stands beside its control inside `.setting-row`, and
       //: a control can be a button group (the swatches), whose chosen button is the
@@ -313,8 +355,8 @@
       if (control && control.getClientRects().length) {
         (typeof focusSelect === "function" && control.tagName === "SELECT" ? focusSelect : (c) => c.focus({ preventScroll: true }))(control);
       } else {
-        el.tabIndex = -1;
-        el.focus({ preventScroll: true });
+        shown.tabIndex = -1;
+        shown.focus({ preventScroll: true });
       }
     });
   }
@@ -427,7 +469,8 @@
       helpTopicsDrop(help);
     }
     //: Each row's changed marker and reset (WORLD_CLASS_PLAN 25f), a file of its own.
-    lazyScript("/js/settings-rows.js").then((ok) => ok && settingRowsWatch(name));
+    //: After the controls' bundle: its reset asks with a dialog that lives there.
+    ensureModule("settingsControls").then(() => lazyScript("/js/settings-rows.js")).then((ok) => ok && settingRowsWatch(name));
   }
 
   // --- the help topics (INBOX 448 (1)) ----------------------------------------------
@@ -436,6 +479,8 @@
   // `data-find`, so the search finds "percentage" as a row. Fetched once per page load; a failed fetch is tried again.
   //: The slim listing (no text or picture, 129 KB) serves the Settings search; Help asks for the whole, 454 KB (L-general-514).
   let helpTopicsLoad = null, helpTopicsFull = false, helpTopicsAsk = 0;
+  //: The server writes these with the names the person reads (names.js).
+  document.addEventListener("names-changed", () => { helpTopicsLoad = null; });
 
   //: Leaving Help empties its topics in one `replaceChildren`, in a timer after the next pane's first frame,
   //: so the drop never shares that frame's task: 1,722 hidden nodes are 8 to 22 ms at 4x CPU.
@@ -732,5 +777,7 @@
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   //: One property of the scan object, not a global of its own (the global-name cap).
   settingRowsScan.warmSoon = settingRowsWarmSoon;
-  Object.assign(window, { settingRowsDrop: (el) => settingRowsScan.panes.delete(el), findSettings, openSettingRow, renderHelpTopics, renderSettingResults, settingQueryAlts, settingResultsKey, settingRowIsTopic, settingRowText, settingRowsScan, settingsSectionOpened });
+  Object.assign(window, { settingRowsDrop: (el) => settingRowsScan.panes.delete(el), findSettings, openSettingRow,
+    renderHelpTopics, renderSettingResults, settingQueryAlts, settingResultsKey, settingRowIsTopic,
+    settingRowPeek, settingRowText, settingRowsScan, settingsSectionOpened });
 })();

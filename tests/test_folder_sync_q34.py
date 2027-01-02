@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 from datetime import datetime
 
 import pytest
@@ -23,6 +24,17 @@ from tessellate.entry.manager_private import set_private
 from tests.test_sync_segments import Link, Notebook
 
 PASS = "correct horse battery"
+
+
+def _written(number: str, raw: str) -> bool:
+    """`number` stands in `raw` as words do. Sealed text is random letters and digits, where four digits in a row turn up
+    by chance (seen in CI on 27 December 2026): a run of base64 around them is not the note."""
+    return bool(re.search(rf"(?<![A-Za-z0-9+/=]){number}(?![A-Za-z0-9+/=])", raw))
+
+
+def test_a_number_inside_sealed_text_is_not_the_note_and_one_in_words_is():
+    assert not _written("7731", '"box": "iwcdQF3Mb57731cgXxq1nas+Bgr6"')
+    assert _written("7731", '"content": "The gate code is 7731, then hash"') and _written("7731", '["7731"]')
 
 
 def _at(minute: int) -> datetime:
@@ -172,7 +184,7 @@ def test_private_notes_never_leave_and_are_never_overwritten(two):
     note(a, "A plain note", 2)
     assert sync(a, folder)["shared"] == 1
     raw = "".join(p.read_text("utf-8") for p in folder.glob("*.json"))
-    assert "4821" not in raw and "plain note" not in raw  # sealed, and the private one is not in it at all
+    assert not _written("4821", raw) and "plain note" not in raw  # sealed, and the private one is not in it at all
     sync(b, folder)
     assert texts(b) == ["A plain note"]
 
@@ -203,7 +215,7 @@ def test_a_note_made_private_after_it_was_shared_is_withdrawn_from_the_other_com
     _made_private(a, secret, 3)
     sync(a, folder)
     raw = "".join(p.read_text("utf-8") for p in folder.glob("*.json"))
-    assert "7731" not in raw
+    assert not _written("7731", raw)
     got = sync(b, folder)
     assert got["error"] == "" and texts(b) == []
     assert not [h for h in history(b) if "7731" in h]
@@ -480,7 +492,7 @@ def test_a_document_and_a_board_made_private_after_sharing_are_withdrawn_from_th
     _make_private(a, doc, board, 3)
     sync(a, folder)
     raw = "".join(p.read_text("utf-8") for p in folder.glob("*.json"))
-    assert "5520" not in raw
+    assert not _written("5520", raw)
     body = _body(folder, a)
     assert body["items"]["document"][f"{a.device}:{doc.id}"]["withheld"] is True
     got = sync(b, folder)

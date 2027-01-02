@@ -7,29 +7,22 @@ counted its own, three times over (the greeting line, the figures strip, the
 Streak widget), each a loop that stopped at the first empty day *including
 today*. Measured on a notebook with 22 notes written the evening before: the
 figures strip said "0 day streak" at one in the morning, the Streak widget
-said "No streak yet", and the journal's own number was 1. One helper, one
-rule, and the three call sites read it.
+said "No streak yet", and the journal's own number was 1. One count, one
+rule: the server's `run_now` (`ai/stats_widgets.py`), which the greeting, the
+widget and the Statistics page all read.
 """
 
 from __future__ import annotations
 
-import json
 import re
-import shutil
-import subprocess
-from pathlib import Path
+from datetime import timedelta
 
 import pytest
-from tests._app_js import frontend_text
+from tests import _stats_notebook as nb
+from tests._app_js import JS_DIR
 
-ROOT = Path(__file__).resolve().parents[1]
-
-
-def _function_source(text: str, name: str) -> str:
-    start = text.index(f"function {name}(")
-    end = text.index("\n}\n", start) + 3
-    return text[start:end]
-
+from tessellate.ai import stats_widgets
+from tessellate.core.database import Entry
 
 CASES = [
     # oldest to newest, the last is today
@@ -44,39 +37,19 @@ CASES = [
 ]
 
 
-def test_the_streak_allows_today_to_be_empty(tmp_path: Path) -> None:
-    node = shutil.which("node")
-    if not node:  # pragma: no cover - node is in the sandbox and in CI
-        pytest.skip("node is not available")
-    source = _function_source(frontend_text("dashboard.js"), "dashStreak")
-    script = tmp_path / "run.js"
-    script.write_text(
-        source
-        + "\nconst cases = JSON.parse(process.argv[2]);\n"
-        + "process.stdout.write(JSON.stringify(cases.map(([d]) => dashStreak(d))));\n",
-        encoding="utf-8",
-    )
-    out = subprocess.run(
-        [node, str(script), json.dumps(CASES)],
-        capture_output=True,
-        text=True,
-        timeout=60,
-        check=False,
-    )
-    assert out.returncode == 0, out.stderr
-    got = json.loads(out.stdout)
-    wrong = [(days, want, have) for (days, want), have in zip(CASES, got) if want != have]
-    assert not wrong, f"per_day, wanted, got: {wrong}"
+@pytest.mark.parametrize(("days", "want"), CASES)
+def test_the_streak_allows_today_to_be_empty(session, days, want) -> None:
+    for ago, many in enumerate(reversed(days)):
+        session.add_all(Entry(content=f"note {ago} {n}", tags="[]", created_at=nb._utc(nb.NOW - timedelta(days=ago))) for n in range(many))
+    session.commit()
+    figures = stats_widgets.widgets(session, nb.NOW)["all"]
+    assert figures.get("run_now", {}).get("value", 0) == want
 
 
 def test_no_call_site_counts_its_own_streak() -> None:
-    text = frontend_text("dashboard.js")
-    body = text.replace(_function_source(text, "dashStreak"), "")
-    loops = re.findall(r"for \(let i = [\w.]+\.length - 1; i >= 0", body)
-    assert not loops, (
-        "a streak counted by hand again; read dashStreak(perDay) so the three "
-        "figures and the journal agree"
-    )
+    text = "\n".join(path.read_text(encoding="utf-8") for path in sorted(JS_DIR.glob("dash*.js")))
+    loops = re.findall(r"for \(let i = [\w.]+\.length - 1; i >= 0", text)
+    assert not loops, "a streak counted by hand again; read `run_now` so the figures and the journal agree"
     # Two since INBOX 436 took the stat strip off the page: the greeting's
     # line (which now also carries the strip's cheer) and the widget.
-    assert body.count("dashStreak(") >= 2, "the greeting and the widget both read dashStreak"
+    assert text.count("all.run_now?.value") >= 2, "the greeting and the widget both read run_now"

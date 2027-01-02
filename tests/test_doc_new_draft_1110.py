@@ -12,6 +12,7 @@ import shutil
 import subprocess
 
 import pytest
+from tests.test_doc_edit_kept import KEPT_PARTS
 from tests._app_js import documents_text
 
 needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
@@ -26,11 +27,14 @@ def _run(steps: str) -> dict:
     source = documents_text()
     heads = (
         "function docKeptDrafts() {",
+        "function docThisWindow() {",
+        "function adoptKeptDocEdit(place) {",
         "function docStoreDrafts(all, kept) {",
         "function keepDocEditLocally() {",
-        "function forgetDocEditLocally(id) {",
+        "function forgetDocEditLocally(id, landed) {",
         "function markDocDirty() {",
         "function offerKeptDocEdit(doc) {",
+        *KEPT_PARTS,
     )
     body = "\n".join(_function(source, h) for h in heads)
     script = (

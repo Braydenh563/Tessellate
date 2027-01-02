@@ -25,7 +25,7 @@ def test_the_notification_lists_two_actions_are_words() -> None:
 
 def test_a_rows_toggle_draws_what_a_press_does() -> None:
     js = _read(JS / "notifications.js")
-    assert 'unread ? "ph:check" : "ph:envelope-simple"' in js
+    assert 'unread ? "ph:envelope-open" : "ph:envelope-simple"' in js
 
 
 def test_the_find_bar_spans_a_phone() -> None:
@@ -36,9 +36,9 @@ def test_the_find_bar_spans_a_phone() -> None:
 
 def test_the_palettes_field_is_the_search_field_recipe() -> None:
     html = _read(FRONTEND / "index.html")
-    before, after = html.split('id="palette-input"', 1)
+    before, after = html.split('id="finder-input"', 1)
     assert "search-field-icon" in before[-400:]
-    assert "search-field-input" in after[:120]
+    assert "search-field-input" in after[:200]
 
 
 def test_a_starters_heading_keeps_its_own_margins() -> None:

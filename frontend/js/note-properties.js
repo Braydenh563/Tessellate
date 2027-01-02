@@ -1,7 +1,7 @@
 // note-properties.js: a note's properties and the note types (GRAPH_PLAN
 // KG4, INBOX 528).
 //
-// Lazy, in the suggestions inbox's bundle (app.js, `LAZY_MODULES.inbox`):
+// Lazy, in the suggestions inbox's bundle (lazy-entries.js, `LAZY_MODULES.inbox`):
 // `openNotePropertiesSheet(entry)` from a note's ⋯ (Properties),
 // `openNoteTypesSheet()` from the command palette. The properties are the
 // `---` block at the top of the note's own text; this sheet is a table over
@@ -210,7 +210,8 @@
               flashEntry(made.id);
             } },
             { label: "ph:list-plus Fields", title: "Fields, as name: kind", description: "Its fields, as name: kind, separated by commas", run: async () => {
-              const text = await promptDialog(`Fields, as name: kind, separated by commas. Kinds: ${NOTE_FIELD_KINDS.join(", ")}`, t.fields.map((f) => `${f.name}: ${f.kind}`).join(", "));
+              const text = await promptDialog(`Fields, as name: kind, separated by commas. Kinds: ${NOTE_FIELD_KINDS.join(", ")}`,
+                t.fields.map((f) => `${f.name}: ${f.kind}`).join(", "), { leave: null });
               if (text === null || text === undefined) return;
               const ok = await apiJson(`/note-types/${t.id}`, { method: "PATCH", body: JSON.stringify({ fields: noteTypeFieldsParse(text) }) }).catch((e) => {
                 toast(e.message, true);
@@ -243,14 +244,15 @@
               openNoteTypesSheet();
               if (gone?.type) noteTypeDeleteUndo(gone.type);
             } },
-          ], `Actions for ${t.name}`, { vertical: true }));
+          ], `Actions for ${t.name}`));
           list.appendChild(row);
         }
         list.appendChild(sheetRow("ph ph-plus", "New note type…", async () => {
           close();
           const name = await promptDialog("Name the note type (for example: Meeting)", "", { confirmLabel: "Next" });
           if (!name || !name.trim()) return;
-          const text = await promptDialog(`Its fields, as name: kind, separated by commas (for example: attendees: list, date: date). Kinds: ${NOTE_FIELD_KINDS.join(", ")}`, "", { confirmLabel: "Create" });
+          const text = await promptDialog(`Its fields, as name: kind, separated by commas (for example: attendees: list, date: date).`
+            + ` Kinds: ${NOTE_FIELD_KINDS.join(", ")}`, "", { confirmLabel: "Create", leave: null });
           if (text === null || text === undefined) return;
           const made = await apiJson("/note-types", { method: "POST", body: JSON.stringify({ name: name.trim(), fields: noteTypeFieldsParse(text) }) }).catch((e) => {
             toast(e.message, true);
@@ -355,6 +357,8 @@
         const picker = swatchPicker({
           label: `Colour for ${t.name}`,
           value: before,
+          custom: true,
+          judge: { kind: "mark", mode: "both" },
           onChange: show,
           onChoose: async (key) => {
             close();

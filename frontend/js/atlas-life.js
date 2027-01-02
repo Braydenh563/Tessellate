@@ -3,7 +3,7 @@
 // atlas.js on 2026-10-05 (the boot-script gzip budget, tests/test_boot_budget.py):
 // the figure draws whole without either, its tail in its drawn shape and its
 // rings at rest, so nothing here is needed for the first frame. Loaded by
-// `LAZY_MODULES.atlasLife` (app.js) when a layered figure is first made
+// `LAZY_MODULES.atlasLife` (lazy-entries.js) when a layered figure is first made
 // (`atlasFigure`, which then calls `atlasRigLowerAttach`, `atlasRingLoops`,
 // `atlasPropLoops` (atlas-props.js) and `atlasTailAttach`); the lower body's pose for the
 // state (`atlasRigLower`) came with them the same day, for the same budget;
@@ -622,10 +622,10 @@
       //: **Resting, the beat ends** (L184: 17.6 to 42 ms a minute of beats that drew nothing). Input calls the waker; a
       //: class, a pose or a mood wakes it through the rig's observer (`atlasRigWake`, `atlasTailWake`).
       if (atlasTailCalm.resting(box, tail.state)) {
-        atlasTailCalm.rest.wake.add((tail.wake ||= () => {
+        atlasTailCalm.rest.wake.add((tail.wake ||= Object.assign(() => {
           atlasTailCalm.rest.wake.delete(tail.wake);
           atlasTailWake(box);
-        }));
+        }, { box })));
         return;
       }
       tail.raf = setTimeout(() => atlasTailFrame(tail, performance.now()), ATLAS_TAIL_REST_BEAT_MS);
@@ -716,7 +716,7 @@
   //: second, 20 to 27 restyles a second at rest, the dress morph alone 35 path writes a second). The CSS loops (sway,
   //: breath, glow) stay on the compositor; what stops is the script that rewrites SVG paths. `rest.at` is the last
   //: pointer, key, wheel or touch; the first input after a rest calls every waker, so a stopped loop starts within a frame.
-  atlasTailCalm.rest = { at: performance.now(), wake: new Set(), after: 2000, wakeMs: 300 };
+  atlasTailCalm.rest = { at: performance.now(), wake: new Set(), after: 2000, wakeMs: 300, pressAt: performance.now(), lightAfter: 30000, light: false };
   const ATLAS_REST_MOVE_MS = 100;
   //: **Whether the rest may hold now** (the owner, 2026-11-10, decision 55: a setting, the full animation on mains power only): Settings, Appearance,
   //: "Motion at rest" (`avatar-buddy-rest`): "still" (the default, L-general-47: alive at rest was +340 to +563 ms/s of main thread, resting
@@ -744,7 +744,25 @@
         }, () => {});
       }
     }
-    return r.mode === "still" || globalThis.Power?.allows("animations") === false || !!r.shed || (r.mode === "mains" && (!!r.battery || !!globalThis.document?.body?.classList.contains("desk-page")));
+    r.kept = r.mode === "still" || globalThis.Power?.allows("animations") === false || !!r.shed || (r.mode === "mains" && (!!r.battery || !!globalThis.document?.body?.classList.contains("desk-page")));
+    return r.kept || r.left();
+  };
+  //: **Left alone for thirty seconds, an "always" or "mains" figure moves in a lighter way** (L-general-3500, decided 2026-12-26):
+  //: its hundred loops are held as under "still", and the whole figure breathes and sways as one picture (`data-atlas-light`,
+  //: atlas-lazy.css), which the compositor moves with no restyle; it still blinks. A press, a key, a wheel or a touch anywhere
+  //: in the app is "in use", typing far from it too, so its clock is its own (`rest.at` counts only what is near the figure).
+  atlasTailCalm.rest.left = () => performance.now() - atlasTailCalm.rest.pressAt > atlasTailCalm.rest.lightAfter;
+  atlasTailCalm.rest.pressed = (type) => {
+    if (type === "pointermove") return;
+    const r = atlasTailCalm.rest;
+    r.pressAt = performance.now();
+    if (r.light) r.idle();
+  };
+  atlasTailCalm.rest.lighten = (box, on) => {
+    const r = atlasTailCalm.rest;
+    if (r.light === on) return;
+    r.light = on;
+    box.closest("#nm-buddy, #desk-pet")?.toggleAttribute?.("data-atlas-light", on);
   };
   //: At rest: a corner companion, in a calm lower-body state, not walking, no act (carried, `nmb-poofing`, is none), 2 s from the last input.
   //: **A board panned or zoomed under it is not its input** (`nameMarkBuddyCanvasZoom`): the pan's pointer moves woke the
@@ -805,9 +823,10 @@
     const r = atlasTailCalm.rest;
     //: The loops a rest holds: running and endless (or, under a board gesture, a look easing), never a spell's own `atl-ds-*` keyframes (L-general-438).
     const loops = (host, board) => host.getAnimations({ subtree: true }).filter((a) => a.playState === "running" && !/^atl-ds-/.test(a.animationName || "") && (a.effect?.getComputedTiming().iterations === Infinity || (board && !!a.transitionProperty)));
-    const acts = (host) => (String(host.className).match(/\bnmb-act-[\w-]+/g) || []).join(" ");
+    const acts = r.acts;
     const resting = atlasTailCalm.resting(box, state);
     r.on = resting;
+    r.lighten?.(box, resting && !r.kept);
     if (resting && !r.held) {
       const host = box.closest("#nm-buddy, #desk-pet");
       //: Under a board gesture the looks already easing are held too (a gaze's translate, a lean's rotate): each eased frame repainted the figure (zoom step 58 to 66ms, 15 to 34 with no companion).
@@ -818,11 +837,15 @@
       atlasTailCalm.flat?.soon(box.closest("#nm-buddy"));
     } else if (resting && r.held) {
       //: A spell begun or ended while resting replaced loops by its CSS: the ones its end brought back start running.
+      //: A figure redrawn during the rest (L-general-8556) is let go: its loops and wakers held the whole of it, and the new one's ran on.
+      const redrawn = r.held.some(r.gone);
+      if (redrawn) r.held = r.held.filter((a) => !r.gone(a));
+      r.wake?.forEach((wake) => wake.box?.isConnected === false && r.wake.delete(wake));
       const host = box.closest("#nm-buddy, #desk-pet");
       const now = acts(host);
       //: A gesture over, the eased looks it held play on (not frozen mid-crossfade, L-general-1780); the endless loops stay held.
       if (!host.hasAttribute?.("data-board-moving")) r.held = r.held.filter((a) => !a.transitionProperty || a.effect?.getComputedTiming().iterations === Infinity || (a.play(), false));
-      if (now !== r.heldActs) {
+      if (now !== r.heldActs || redrawn) {
         r.heldActs = now;
         const fresh = loops(host, host.hasAttribute?.("data-board-moving"));
         for (const a of fresh) a.pause();
@@ -836,6 +859,14 @@
     }
     return resting;
   };
+  atlasTailCalm.rest.gone = (a) => a.effect?.target?.isConnected === false;
+  atlasTailCalm.rest.acts = (host) => (String(host.className).match(/\bnmb-act-[\w-]+/g) || []).join(" ");
+  //: Whether `sync` would ask for or start animations now: each such question settles the page's style first.
+  atlasTailCalm.rest.asks = (box, state) => {
+    const r = atlasTailCalm.rest;
+    if (atlasTailCalm.resting(box, state) !== !!r.held) return true;
+    return !!r.held && (r.acts(box.closest("#nm-buddy, #desk-pet")) !== r.heldActs || r.held.some(r.gone));
+  };
   //: **The emblem holds its breath while a pointer passes the figure** (L-ui-modernisation-367): each frame of a pass restyled its
   //: two loops too (companionlag.js at 4x: pass 40 to 24 ms). Held as the Timeline's scroll holds it (`.is-held`) until the pointer
   //: has been still a second: after the figure's own wait (`ATLAS_REST_MOVE_MS`) it played mid-pass at 4x (pass still 40 ms).
@@ -848,8 +879,10 @@
   //: Typing in a field is not the companion's business (B54: 3.4 times the layouts), nor is a key elsewhere (`rest.mine`).
   for (const type of typeof document.addEventListener === "function" ? ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"] : []) {
     document.addEventListener(type, (event) => {
-      if (type === "keydown" && !atlasTailCalm.rest.mine(event)) return;
       const r = atlasTailCalm.rest;
+      //: Back at the app: the light motion ends, at the first idle moment after what the press does.
+      r.pressed(type);
+      if (type === "keydown" && !atlasTailCalm.rest.mine(event)) return;
       //: Nor is a board's own pan or zoom (`resting`): counted, it played the 103 loops after every gesture (mapperf zoom step 0, 39 to 145ms).
       if (globalThis.document?.querySelector?.("#nm-buddy")?.hasAttribute?.("data-board-moving")) return;
       if ((type === "pointermove" || type === "pointerdown") && atlasTailCalm.rest.far(event)) return;
@@ -882,7 +915,7 @@
   //: (companioncpu.js: 10 to 11 ms a wheel step more with Atlas shown). A wheel or a touch drag pauses every loop that
   //: never ends (`pause()`: each keeps its phase, so nothing jumps) and the morph draws nothing. After `quiet` ms
   //: with no scroll since the last `scrollend` (or input, where it never fires) it plays back the ones it paused and no other. A scroll with no wheel
-  //: or touch (the chat following a streamed answer) holds nothing. Collected a task after the input, so a loop the
+  //: or touch (the chat following a streamed answer) holds nothing. Collected a frame after the input, so a loop the
   //: rest's wake plays (`atlasTailCalm.rest.wake`) is held too. `atlasRigFrame.held` is the rig's copy (atlas-motion.js loads alone too).
   atlasTailCalm.scroll = { on: false, held: null, timer: 0, quiet: 200 };
   atlasTailCalm.scroll.start = () => {
@@ -907,7 +940,7 @@
     clearTimeout(s.timer);
     //: The live figure back first, in the pose the picture showed, then its loops.
     atlasTailCalm.flat?.release();
-    for (const a of s.held || []) if (a.playState === "paused") a.play();
+    for (const a of (s.held || []).filter((a) => a.playState === "paused")) a.play();
     s.on = false;
     s.held = null;
     //: The tail's and the rig's frames stopped where they stood (`atlasTailFrame`, `atlasRigFrame`); they take up from there.
@@ -927,8 +960,10 @@
         s.timer = setTimeout(s.end, s.quiet);
         return;
       }
-      if (type === "scroll") return s.on && s.start();
-      setTimeout(s.start, 0);
+      if (type === "scroll" || s.on) return s.on && s.start();
+      //: The loops are asked for once the wheel's own frame is drawn: `getAnimations` settles the page's style, and a task
+      //: after the input that was all the scroll had just written (97 of 100 ms on a timer in the owner's log).
+      if (!s.asked) (s.asked = true), afterFrames(() => setTimeout(() => ((s.asked = false), s.start()), 0), 1);
     }, { passive: true, capture: true });
   }
   //: End of the scroll hold.

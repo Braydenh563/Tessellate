@@ -141,6 +141,13 @@
     return Boolean(isCode);
   }
 
+  //: The open document's own answer, and the one switch its doors share: the strip, the ⋯ menu, the command list and the left edge.
+  const docGutterShown = () => docGutterWanted(!docFileType().previewable);
+  function docToggleLineNumbers() {
+    setDocGutter(!docGutterShown());
+    return true;
+  }
+
   function setDocGutter(on) {
     try {
       prefs.set(DOC_GUTTER_KEY, on ? "1" : "0");
@@ -199,6 +206,7 @@
       button.title = own ? "Hide line numbers" : "Show line numbers";
       button.setAttribute("aria-label", button.title);
     }
+    if ($("doc-line-numbers")) $("doc-line-numbers").checked = docGutterShown();
     renderDocGutter();
   }
 
@@ -445,8 +453,9 @@
     if (!bar.getClientRects().length) return;
     //: Memoised on the strip's width and what it holds, as `ocrFitDock` is (L-documents-309): a refit at the same
     //: width over the same tools lands where the last one did, and costs a style pass and layouts of the page.
+    //: The mode is in it: without that "several rows" was the same strip, and the button did nothing (2027-01-02).
     //: A late font changes tool widths and not the strip's: a late font clears the key (`fitDocToolbars`).
-    const fitKey = `${bar.clientWidth}|${bar.className.replace(/ ?(doc-toolbar-over|is-more-open|is-layout-folded|is-group-trimmed)/g, "")}|${docToolbarLayoutSignature(bar)}`;
+    const fitKey = `${bar.clientWidth}|${bar.dataset.toolbarMode || ""}|${bar.className.replace(/ ?(doc-toolbar-over|is-more-open|is-layout-folded|is-group-trimmed)/g, "")}|${docToolbarLayoutSignature(bar)}`;
     if (bar.dataset.fitKey === fitKey) return;
     bar.dataset.fitKey = fitKey;
     //: The group goes last before anything is measured: a note strip mounts it before the extras (pairs, menu), so
@@ -697,6 +706,7 @@
   //: The file's surface: what other files call.
   //: Sweeps set the gutter as the button does (scratchpad/ui-sweeps/gutter.js); no other file calls it.
   docGutterPref.sweep = { setDocGutter };
+  Object.assign(window, { docGutterShown, docToggleLineNumbers });
   Object.assign(window, { docGutterPref, docGutterWanted, applyDocGutter, docToolbarCollapsed, applyDocToolbarCollapsed, setDocToolbarCollapsed, docSyncFormatShow, toggleDocToolbar, mountDocToolbarControlsFor, applyDocToolbarLayoutButtons });
 
   //: Applied on load as well as on click: the toolbar exists before a document

@@ -139,9 +139,9 @@ function wbTidyFirstWalk(v, breadthOf, gap) {
 //: breadth plus the gap. The constant this replaces is the whole difference
 //: between a tidy tree of identical boxes and one of real, differently-sized
 //: nodes: with a constant, a tall node overlaps its neighbours and a short
-//: one leaves a hole.
+//: one leaves a hole. `gap` is asked of the two (`wbMapSpacing.between`).
 function wbTidyDistance(a, b, breadthOf, gap) {
-  return (breadthOf(a) + breadthOf(b)) / 2 + gap;
+  return (breadthOf(a) + breadthOf(b)) / 2 + gap(a, b);
 }
 
 function wbTidyNextLeft(v) {
@@ -249,7 +249,10 @@ const WB_MAP_LAYOUT_NAMES = Object.freeze([
 ]);
 
 function wbMapEdgeStyle(child) {
-  return wbMapThemedData(child).edge_style || WB_MAP_LAYOUT_EDGE[child._bl || wbMapLayout()] || "curve";
+  const layout = child._bl || wbMapLayout();
+  //: A calm timeline's branches are lists of plain words: a curve down the middle ran through every one of them.
+  const list = layout === "timeline" && wbMapLevelLooks.calm() ? "elbow" : "curve";
+  return wbMapThemedData(child).edge_style || WB_MAP_LAYOUT_EDGE[layout] || list;
 }
 
 function wbMapColumnPositions(index, layout) {
@@ -306,9 +309,11 @@ function wbMapColumnPositions(index, layout) {
   if (layout === "timeline") {
     const axis = rs.h / 2;
     let x = rs.w + gapD;
+    //: Calm, the list stands one step in, so its lines run down beside it (`wbMapEdgeAnchors`) as a tree table's do.
+    const step = wbMapLevelLooks.calm() ? 1 : 0;
     kids.forEach((kid, i) => {
       const ks = size(kid);
-      const rows = rowsUnder(kid);
+      const rows = rowsUnder(kid).map((r) => ({ o: r.o, depth: r.depth + step }));
       const ext = extent(rows);
       positions.set(kid.id, { x, y: axis - ks.h / 2 });
       if (i % 2 === 0) stack(rows, x, axis + ks.h / 2 + gapB, false);
@@ -597,7 +602,7 @@ function wbMapLayoutPositions(index, layout) {
     if (radial) return (wbMapRadialSpan(w.obj, s) + wbMapGapBreadth()) / Math.max(1, w.depth);
     return vertical ? s.w : s.h;
   };
-  const gap = radial ? 0 : wbMapGapBreadth();
+  const gap = radial ? () => 0 : wbMapSpacing.between();
 
   // One virtual root over the real ones, so a map with two top-level topics
   // is laid out as one tree rather than two overlapping ones. It is dropped
@@ -733,9 +738,33 @@ function wbMapLayoutPositions(index, layout) {
 //: never records one), then the view is framed again.
 //: `onlyStacked` (a board opening, L-mindmap-45): a map built through the nodes route stacks a deep or wide map on
 //: itself, so it is tidied only when two topics overlap; one the person laid out is left as it is.
+//: A map the server built and nobody has opened is that ladder too: it names both sides and has nothing on the left
+//: (`wbMapTidyFresh.unsided`), so it is laid out now, rightward when the first screen to show it is a phone's. Every topic still
+//: stands on the ladder's own grid then: a map laid out, then emptied on its left, is somebody's and stays as it is.
+
+//: **What a new map grows like** (L-mindmap-6654): both ways, or to the right on a phone, where 30 topics both ways
+//: put 6 in view and rightward put 30.
+wbMapTidyFresh.layout = function wbNewMapLayout() {
+  return window.innerWidth <= WB_MAP_PHONE_MAX_WIDTH ? "tree-right" : "tree-both";
+};
+
+wbMapTidyFresh.unsided = function wbMapUnsided() {
+  const topics = (wbState.objects || []).filter((o) => WB_MAP_KINDS.has(o.kind));
+  const byId = new Map(topics.map((o) => [o.id, o]));
+  const { col, row } = wbMapTidyFresh.ladder;
+  const onLadder = (o) => {
+    const parent = byId.get(o.parent_id);
+    return !parent || (o.x - parent.x === col && (o.y - parent.y) % row === 0 && !o.data?.pinned);
+  };
+  return topics.every(onLadder) && topics.some((root) => !byId.has(root.parent_id) && topics.filter((o) => o.parent_id === root.id).length > 1);
+};
+//: `MAP_COL` and `MAP_ROW` of entry/board_tree.py, held to them by test_map_new_layout_6654.py.
+wbMapTidyFresh.ladder = { col: 320, row: 170 };
+
 async function wbMapTidyFresh({ onlyStacked = false } = {}) {
   if (!wbIsMap() || wbMapLayout() === "free") return;
-  if (onlyStacked) {
+  const unsided = onlyStacked && wbMapLayout() === "tree-both" && wbMapTidyFresh.unsided();
+  if (onlyStacked && !unsided) {
     const boxes = (wbState.objects || []).filter((o) => WB_MAP_KINDS.has(o.kind)).map((o) => wbItemBBox("object", o)).filter(Boolean).sort((p, q) => p.minX - q.minX);
     const stacked = boxes.some((p, i) => boxes.slice(i + 1).some((q) => q.minX < p.maxX - 2 && q.minY < p.maxY - 2 && q.maxY > p.minY + 2));
     if (!stacked) return;
@@ -745,7 +774,8 @@ async function wbMapTidyFresh({ onlyStacked = false } = {}) {
   //: nobody took.
   wbStacks.depth += 1;
   try {
-    await wbMapTidy({ quiet: true });
+    if (unsided && wbMapTidyFresh.layout() === "tree-right") await wbMapSetLayout("tree-right", { quiet: true });
+    else await wbMapTidy({ quiet: true });
   } finally {
     wbStacks.depth -= 1;
   }

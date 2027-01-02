@@ -17,6 +17,7 @@
 //   BASE=http://127.0.0.1:8781 [THEME=dark] [W=1440,390] [TEXT=200] [SHARD=1/4] node scratchpad/ui-sweeps/gaps.js
 //   ONLY=settings narrows the views by name; STATES=rest,empty,error,busy picks the states; DEEP=0 presses no
 //   openers; JSON=<file> writes the findings with every place; TRACE=1 prints each opener pressed.
+//   PROBE=<module> hands every place opened to that module's `measure(page, name)` instead (samecss.js keeps the DOM).
 const fs = require('fs');
 const { boot, newBoard } = require('./lib.js');
 
@@ -26,15 +27,17 @@ const ONLY = (process.env.ONLY || '').split(',').filter(Boolean);
 const STATES = (process.env.STATES || 'rest,empty,error,busy').split(',');
 const DEEP = process.env.DEEP !== '0';
 const TRACE = !!process.env.TRACE;
+const PROBE = process.env.PROBE ? require(process.env.PROBE) : null;
 const [SHARD, SHARDS] = (process.env.SHARD || '1/1').split('/').map(Number);
 
 //: **Joined on purpose**, one line per recipe: a pair inside one of these, or a thing at the edge of one, may touch.
 const JOINED = {
   '.seg, .seg-multi, [role="radiogroup"], .doc-view-cluster, #improve-modes': 'a segmented control: one track, its cells side by side',
+  '.code-actions': "a code or table bar's buttons: the same grammar, one tinted pill with a 2px inset (05-sidebars-themes.css)",
   '[role="tablist"], .tab-bar, .tabs-line, #phone-tab-dock': 'a tab row: one strip',
   '[role="menu"], [role="listbox"], .action-menu, .doc-dock-menu-list, .sheet-list': 'menu rows: each row is a full-width hover target, the row pads the words',
   'table, [role="grid"], .timeline-days': 'table and calendar cells: the lines are the grid',
-  '.split-button, .value-field': 'a split button and a field with its unit: one shell, one hairline between',
+  '.split-button, .value-field, .code-actions': 'a split button and a field with its unit: one shell, one hairline between',
   '.chip, .link-connection, .log-source-tag, .log-live, .notif-unread-chip': 'a pill: one line in a set height, with its take and dismiss halves; the line box, not the ink, meets the edge',
   '.note-composer': 'a sheet of paper: title, words and tags are one writing surface with no box of their own',
   '.cm-editor': 'the text being edited',
@@ -141,12 +144,26 @@ const INSTALL = ([joinedList, rowList]) => {
     const range = document.createRange();
     range.selectNodeContents(node);
     let out = null;
-    for (const r of range.getClientRects()) {
+    const lines = [];
+    //: In pre-wrap the spaces at a line's end hang past the padding, drawing nothing: the words alone are the ink.
+    const texts = node.nodeType === 3 ? [node] : [...node.childNodes];
+    const words = cssOf(node.nodeType === 3 ? node.parentElement : node).whiteSpace === 'pre-wrap' && texts.every((t) => t.nodeType === 3);
+    const rects = words ? texts.flatMap((t) => [...t.data.matchAll(/\S+/g)].flatMap((m) => {
+      range.setStart(t, m.index);
+      range.setEnd(t, m.index + m[0].length);
+      return [...range.getClientRects()];
+    })) : range.getClientRects();
+    for (const r of rects) {
       if (r.width < 1 || r.height < 1) continue;
+      lines.push(r);
       out = out ? { left: Math.min(out.left, r.left), top: Math.min(out.top, r.top), right: Math.max(out.right, r.right), bottom: Math.max(out.bottom, r.bottom) } : { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
     }
+    if (lines.length > 1) out.lines = lines;
     return out;
   };
+  //: **A wrapped run is its lines**, not the rectangle round them: that rectangle overlaps the words the run shares a
+  //: line with (a sentence with links in it read as text on text). Two things are near only if some pair of lines is.
+  const linesNear = (a, b) => (a.lines || [a]).some((p) => (b.lines || [b]).some((q) => Math.max(q.left - p.right, p.left - q.right, q.top - p.bottom, p.top - q.bottom) < S1 - EPS));
   //: A tick with a bare frame is drawn by its `::before`, centred in a larger target: the mark is what is seen.
   const faceOf = (el) => {
     const r = el.getBoundingClientRect();
@@ -159,7 +176,7 @@ const INSTALL = ([joinedList, rowList]) => {
   const atom = (el, kind, rect) => {
     if (!rect || rect.right - rect.left < 2 || rect.bottom - rect.top < 2) return [];
     const c = cut(rect, el, kind === 'text');
-    return c ? [{ el, kind, ...c }] : [];
+    return c ? [{ el, kind, ...c, lines: rect.lines }] : [];
   };
   //: A quiet control draws nothing at rest and is still a box: its hover fill is its border box.
   const memo = new Map();
@@ -203,6 +220,11 @@ const INSTALL = ([joinedList, rowList]) => {
   const rowOf = (el) => rowList.findIndex((r) => (el.nodeType === 3 ? el.parentElement : el).closest(r));
   // A link among words in a sentence: the space between the words is its gap.
   const inSentence = (a, b) => (a.nodeType === 3 && b.nodeType === 1 && b.matches('.linklike, .link-button, a, kbd, code, strong, em, .reminder-form-word')) || (b.nodeType === 3 && a.nodeType === 1 && inSentence(b, a));
+  //: A comma or full stop closes up to the word, link or chip it follows: punctuation, not a neighbour.
+  const closesUp = (e) => e.nodeType === 3 && /^\s*[,.;:]/.test(e.data);
+  //: A note's words, or a card foot's line: a link or chip among them is part of the sentence, so its line is its spacing.
+  const sentence = (e) => { const el = e.nodeType === 3 ? e.parentElement : e; return (e.nodeType === 3 || cssOf(el).display.startsWith('inline')) && el.closest('p.entry-content, .entry-content p, .library-card-meta > span'); };
+  const oneSentence = (a, b) => !!sentence(a) && sentence(a) === sentence(b);
   const place = (el) => { let a = el; const out = []; while (a && a !== document.body && out.length < 2) { if (a.id || a.classList.length) out.unshift(sig(a)); a = a.parentElement; } return out.join(' > '); };
 
   window.__gaps = {
@@ -227,18 +249,25 @@ const INSTALL = ([joinedList, rowList]) => {
         if (box) for (let i = 0; i < seen.length; i++) for (let j = i + 1; j < Math.min(seen.length, i + 9); j++) for (const a of seen[i]) for (const b of seen[j]) {
           const dx = Math.max(b.left - a.right, a.left - b.right), dy = Math.max(b.top - a.bottom, a.top - b.bottom);
           if (Math.max(dx, dy) >= S1 - EPS) continue;
+          if (oneSentence(a.el, b.el) && dx > -EPS) continue;
+          if (oneSentence(a.el, b.el) && dy > -EPS) continue;
+          if (!linesNear(a, b)) continue;
           const tall = Math.min(a.bottom - a.top, b.bottom - b.top), wide = Math.min(a.right - a.left, b.right - b.left);
           if (dy > -0.3 * tall && dx < 0) {
             if (-dx < Math.min(2, 0.3 * wide)) continue;
             if (b.top >= a.top ? a.cuts.b || b.cuts.t : b.cuts.b || a.cuts.t) continue;
             if (rowOf(a.el) >= 0 && rowOf(a.el) === rowOf(b.el)) continue;
             if (stuck(a.el, el) !== stuck(b.el, el)) continue;
+            //: Two runs of one paragraph with a link between them: each run's box spans the lines it wraps over.
+            if (a.kind === 'text' && b.kind === 'text' && a.el.parentNode === b.el.parentNode && /^(block|list-item|inline)$/.test(cssOf(a.el.parentNode).display)) continue;
             add('touching', 'v', dy, a.el, b.el, el);
           } else if (dx > -0.3 * wide && dy < 0) {
             if (-dy < 0.3 * tall) continue;
             if (stuck(a.el, el) !== stuck(b.el, el)) continue;
             if (b.left >= a.left ? a.cuts.r || b.cuts.l : b.cuts.r || a.cuts.l) continue;
-            if (inSentence(a.el, b.el) || (a.kind === 'text' && b.kind === 'text' && a.el.parentNode === b.el.parentNode && [a.el, b.el].every((e) => e.nodeType === 3 || inline(e)))) continue;
+            //: A splitter's box fills the gap up to what it resizes; lying over it still counts.
+            if (dx > -EPS && [a.el, b.el].some((e) => e.nodeType === 1 && e.matches('[role="separator"]'))) continue;
+            if (inSentence(a.el, b.el) || closesUp(b.el) || (a.kind === 'text' && b.kind === 'text' && a.el.parentNode === b.el.parentNode && [a.el, b.el].every((e) => e.nodeType === 3 || inline(e)))) continue;
             add('touching', 'h', dx, a.el, b.el, el);
           }
         }
@@ -342,6 +371,15 @@ async function sweep(W) {
     await page.evaluate(INSTALL, [Object.keys(JOINED), Object.keys(ROWS)]);
   };
   const setText = () => TEXT !== 100 && page.evaluate((t) => { document.documentElement.style.fontSize = `${t}%`; }, TEXT);
+  //: A code block and a table in the notes, whatever the server already holds: the bar over each is only measured
+  //: when there is one, so a shard's result must not depend on what an earlier sweep left behind (L-general-11801).
+  await page.evaluate(async () => {
+    const have = await apiJson('/entries?limit=50');
+    if (!(have.items || have).some((e) => String(e.content || '').startsWith('Gaps code'))) {
+      await apiJson('/entries', { method: 'POST', body: JSON.stringify({ content: 'Gaps code\n\n```python\nprint(1)\n```\n\n| a | b |\n| --- | --- |\n| 1 | 2 |', defer_filing: true }) });
+      await refreshEntries();
+    }
+  });
   await setText();
   await page.keyboard.press('Shift');
   await ready();
@@ -358,6 +396,7 @@ async function sweep(W) {
   };
   //: A fault still there after a settle: a page mid-arrival is measured again.
   const measure = async (at, handle = null, rings = state === 'rest') => {
+    if (PROBE) { measured += 1; return PROBE.measure(page, `${W} ${state}/${at}`); }
     const t = Date.now();
     const run = () => page.evaluate(([root, too]) => { const r = root || document.body; return [...window.__gaps.audit(r), ...(too ? window.__gaps.rings(r) : [])]; }, [handle, rings]);
     let list = await run();
@@ -534,7 +573,7 @@ async function sweep(W) {
 
   // The other states: the same pages with every list empty, every answer failed, every answer still on its way.
   const emptied = (v) => Array.isArray(v) ? [] : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, typeof x === 'number' && /count|total/.test(k) ? 0 : Array.isArray(x) ? [] : x])) : v;
-  const KEEP = /\/(auth|preferences|static|js|css|vendor|fonts|icons|sw|health|settings|templates|surfaces|manifest|favicon)/;
+  const KEEP = /\/(bundle\.|auth|preferences|static|js|css|vendor|fonts|icons|sw|health|settings|templates|surfaces|manifest|favicon)/;
   for (const s of STATES.filter((x) => x !== 'rest')) {
     state = s;
     const p = page;

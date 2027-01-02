@@ -4,19 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from tessellate.core import vault
 from tessellate.core.database import DerivedFact, DerivedTension, stamp
 
+pytestmark = pytest.mark.usefixtures("open_vault")
+
 SECRET = "Quillfeather"
-
-
-@pytest.fixture(autouse=True)
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 def _fact(session, note_id, **kw):

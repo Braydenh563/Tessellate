@@ -316,7 +316,13 @@ def test_a_side_dock_pushes_the_app_aside_with_one_pref_and_two_controls() -> No
     assert 'ignore === (west ? "left" : "right")' in js
 
 
-def test_a_pinned_panel_minimises_to_a_pill_above_the_composer() -> None:
+def test_a_face_in_a_head_takes_its_own_press() -> None:
+    """The head took the pointer, so the Guide's face could not be enlarged (the owner, 2026-12-26)."""
+    skip = re.search(r'const PANEL_SKIP = "([^"]*)"', SRC.read_text(encoding="utf-8")).group(1)
+    assert {".name-mark", ".atlas-mark"} <= {part.strip() for part in skip.split(",")}
+
+
+def test_a_pinned_panel_minimises_to_a_pill_in_the_status_bar() -> None:
     js = SRC.read_text(encoding="utf-8")
     css = (ROOT / "frontend" / "css" / "panel-movable-lazy.css").read_text(encoding="utf-8")
     # the button sits before Close, named for the panel
@@ -330,11 +336,17 @@ def test_a_pinned_panel_minimises_to_a_pill_above_the_composer() -> None:
     assert 'host.setAttribute("data-panel-min", "")' in js and "innerHTML" not in js
     assert 'window.addEventListener("close", quiet, true)' in js
     assert 'e.key !== "Escape" || !e.shiftKey' in js
-    # above the composer, else the status bar
-    assert '".chat-dock"' in js and 'getElementById("status-bar")' in js
+    # in the status bar's state zone, where it covers nothing (the owner, 2026-12-26); floating only with no bar
+    place = js.split("function panelMinPlace() {", 1)[1].split("function panelChip(", 1)[0]
+    assert """shown(bar) ? bar.querySelector('[data-status-zone="state"]') : document.body""" in place
+    assert place.index("if (home !== document.body) return;") < place.index("showPopover()")
+    assert 'querySelector(".tab-page:not(.hidden) .chat-dock")' in place
+    in_bar = css.split("#status-bar .minimised-pill {", 1)[1].split("}", 1)[0]
+    assert "height: var(--status-h)" in in_bar
+    assert "position: static" in css.split("#status-bar #panel-min-tray {", 1)[1].split("}", 1)[0]
     # the recipe's look, from tokens
     assert "[data-panel-min] {\n  visibility: hidden;" in css and 'tray.setAttribute("popover", "manual")' in js
-    for token in ("--radius-pill", "--card", "--border", "--shadow-md"):
+    for token in ("--radius-pill", "--modal-bg", "--border", "--shadow-md"):
         assert f"var({token})" in css
     assert "min-height: calc(var(--control-h-lg) + var(--space-4))" in css
 

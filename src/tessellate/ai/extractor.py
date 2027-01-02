@@ -37,18 +37,18 @@ session it's given, the same way `janitor.categorise` and
 
 from __future__ import annotations
 
-import json
 import logging
 from dataclasses import dataclass
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import janitor, librarian, no_model_text, offline, tagging
+from tessellate.ai import janitor, librarian, no_model_text, offline, presets, tagging
 from tessellate.ai.embeddings import EmbeddingService
 from tessellate.ai.embeddings_pairs import cosine_similarity
 from tessellate.ai.links import _clean_reason, _is_vague_reason
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
+from tessellate.core.jsontext import wrapped_json_object
 from tessellate.entry import manager
 from tessellate.entry import manager_links
 from tessellate.entry import manager_text
@@ -125,23 +125,6 @@ class ExtractedNote:
     content: str
 
 
-def _extract_json_object(text: str) -> dict:
-    """Small models often wrap JSON in chatter, grab the {...} part.
-    Same approach as `janitor._extract_json`, duplicated rather than
-    imported since that helper is private to a module about a different
-    decision (categorising, not splitting)."""
-    start, end = text.find("{"), text.rfind("}")
-    if start == -1 or end <= start:
-        raise ValueError(f"no JSON object in reply: {text!r}")
-    try:
-        parsed = json.loads(text[start : end + 1])
-    except RecursionError as exc:
-        raise ValueError("reply JSON is nested too deeply") from exc
-    if not isinstance(parsed, dict):
-        raise ValueError("reply JSON is not an object")
-    return parsed
-
-
 def propose_split(
     text: str, model_manager: ModelManager, ollama: OllamaClient
 ) -> list[ExtractedNote]:
@@ -158,8 +141,9 @@ def propose_split(
             {"role": "system", "content": SPLIT_SYSTEM_PROMPT},
             {"role": "user", "content": text},
         ],
+        mode=presets.BACKGROUND_MODE,
     )
-    data = _extract_json_object(reply["content"])
+    data = wrapped_json_object(reply["content"])
     raw_notes = data.get("notes")
     if not isinstance(raw_notes, list) or not raw_notes:
         raise ValueError("reply had no notes")

@@ -22,6 +22,17 @@
   window.AnswerKit = window.AnswerKit || {};
   const Kit = window.AnswerKit;
 
+  //: Which tools produce a *source* rather than a change, and what kind each
+  //: one yields. Read off the tool name because that is the only thing the
+  //: event carries that says what was consulted, the label is prose and the
+  //: result is bounded (§R5 item 4), so neither can be parsed for this.
+  const SOURCE_TOOLS = {
+    search_files: "file",
+    read_file: "file",
+    read_url: "web",
+    web_search: "web",
+  };
+
 
   //: **The one place the phase vocabulary meets the stream** (INBOX 649). A
   //: caller that passes `progress` (a `progressLine`) gets its words and shape
@@ -131,7 +142,7 @@
     onFrame, onHeld,
     onUnsupported, onWebSources,
     onWhy, onWaiting,
-    onOffer, onTip,
+    onOffer = () => {}, onTip, onSource = () => {},
     peek,
     attempt, continueFrom,
     isPrivate,
@@ -225,8 +236,10 @@
         else if (event.type === "web_sources" && onWebSources) onWebSources(event);
         //: How the answer was made, as a job's lines (B30), just before `done`; and the "waiting" beat (L-chat-357).
         else if (event.type === "why" || event.type === "waiting") (event.type === "why" ? onWhy : onWaiting)?.(event);
+        //: What the answer drew on (L-general-3110).
+        else if (event.type === "source") onSource(event);
         //: A counted answer's one acting offer ("Open Statistics ..."), decision 70.
-        else if (event.type === "offer" && onOffer) onOffer(event);
+        else if (event.type === "offer") onOffer(event);
         //: The screen-aware next step, apart from the answer's text (audit 1028 E52).
         else if (event.type === "tip" && onTip) onTip(event);
         else if (event.type === "ask" && onAsk) onAsk(event);
@@ -285,7 +298,7 @@
     }, {
       idleMs: STREAM_IDLE_TIMEOUT_MS,
       label: "Chat stream",
-      idleMessage: "The model stopped responding. It may still be loading a large model, or Ollama may have stalled, try again, or check Settings, Models.",
+      idleMessage: "The model stopped responding. It may still be loading a large model, or the model server may have stalled. Try again, or check Settings, Models.",
     });
   }
   //: The held list as the server takes it: a map by its number, any other thing as "goal:3" (`chat_items.THINGS`).
@@ -523,6 +536,9 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
   //
   // Nothing was removed: every field is still here, and the ones that moved into
   // tooltips moved because they answer a question nobody asks mid-conversation.
+  //: "" where the badge in the head already names the model (L-chat-3657).
+  messageMetaLine.unnamed = (bubble, model) => (bubble.querySelector(".msg-role > .reply-by") ? "" : model);
+
   function messageMetaLine({ model, elapsedMs, stats, toolCount = 0, rounds = 0, usedTools = null, stopped }) {
     const row = document.createElement("div");
     row.className = "msg-meta muted";
@@ -558,19 +574,19 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
       const c = stats.composition;
       const compositionLines = c
         ? "\n\n" +
-          `System prompt: ~${compactTokens(c.system)} tok\n` +
-          `Tool schemas: ~${compactTokens(c.tool_schemas)} tok\n` +
-          `History: ~${compactTokens(c.history)} tok\n` +
-          `Notes + question: ~${compactTokens(c.notes)} tok`
+          `System prompt: ~${compactTokens(c.system)} tokens\n` +
+          `Tool descriptions: ~${compactTokens(c.tool_schemas)} tokens\n` +
+          `History: ~${compactTokens(c.history)} tokens\n` +
+          `Notes + question: ~${compactTokens(c.notes)} tokens`
         : "";
       const meter = metaItem(`${fill}%`, {
-        title: `${approx}${fill}% of the context window`,
+        title: `${approx}${fill}% of ${appName.low("readRoom")}`,
         detail:
-          `${approx}${compactTokens(inTok)} of this model's ${compactTokens(stats.context_tokens)} ` +
-          "context window was used by this turn." +
+          `${approx}${compactTokens(inTok)} of the ${compactTokens(stats.context_tokens)} tokens this model can read at once ` +
+          "went on this turn." +
           (fill >= 80
             ? "\n\nPast about 80%, the next turn is the one that starts dropping " +
-              "the oldest part of its own prompt, Compress in the header " +
+              "the oldest part of its own prompt. Compress in the header " +
               "summarises the conversation so far instead."
             : "") +
           compositionLines,
@@ -633,7 +649,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     }
     if (model) {
       row.appendChild(
-        metaItem(model, { title: `The model that answered: ${model}`, kind: "model" })
+        metaItem(shortModelName(model), { title: `The model that answered: ${model}`, kind: "model" })
       );
     }
     if (toolCount) {
@@ -662,7 +678,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     }
     if (rounds > 1) detail.push(`${rounds} rounds`);
     if (stats?.usage_source === "estimated") {
-      detail.push("~ means the server didn't report counts, so these are estimated");
+      detail.push("~ means the model server didn't report counts, so these are estimated");
     }
     if (detail.length) row.title = detail.join("\n");
 
@@ -1223,11 +1239,42 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     return strip;
   }
 
+  //: **One Sources panel, the way every serious answer surface has one.**
+  //:
+  //: Reported: *"semantic search and other used notes dont show up in the chat
+  //: and are not accessible"*, and, of the retrieval line, *"if it says read
+  //: 9 notes or smth, it should probably show as a better log."*
+  //:
+  //: The evidence was there and scattered. Retrieved notes went into a
+  //: `<details>` whose summary was a sentence; files the agent opened went
+  //: nowhere at all, because `search_files`/`read_file` are tools and tool rows
+  //: are a log of *actions*, not a list of *sources*; web pages the same. So a
+  //: turn that read four files and two notes showed two of the six, under a
+  //: heading that did not say the word "sources".
+  //:
+  //: This is the one place that answers "what is this based on", grouped by
+  //: kind with a count per group, every row openable. Perplexity's panel is the
+  //: reference and the reason is not fashion: a reader checking an answer wants
+  //: the *set* of things it drew on, and a chronological log of calls is the
+  //: wrong shape for that question even when it contains the same facts.
+  //:
+  //: It is built from what already arrived, nothing here re-fetches, and
+  //: nothing is invented: a source appears because an event named it.
+  const CHAT_SOURCE_GROUPS = [
+    { key: "web", icon: "ph:globe", one: "web page", many: "web pages" },
+    //: Every kind a turn can read, map and board among them, and the items Matching records lists beside the notes (the
+    //: owner, 2026-12-13: "not just notes"): a kind missing here falls back to a note and calls itself one.
+    ...thingKind.rows("note", "document", "file", "map", "board", "diagram", "code", "image", "recording", "bookmark", "reminder", "goal"),
+  ];
+
   function chatSourcesPanel(input) {
     //: `input.sources` when the caller has already built the list, so the
     //: numbers on these rows are the numbers the inline citations used (two
     //: derivations of "the same" order drift apart: INBOX 81's second half).
-    const sources = input.sources || chatSourcesFrom(input);
+    const all = input.sources || chatSourcesFrom(input);
+    //: A note a sentence came from is listed with its line beside the answer (answer-sources.js), not here again.
+    const cited = input.sentences && Kit.answerSources?.cited(input.sentences);
+    const sources = cited?.size ? all.filter((s) => s.url || !cited.has(Kit.citeKey(s.kind, s.id))) : all;
     if (!sources.length) return null;
     //: **The number on a card is the number in the answer**, which stops being
     //: the card's own position the moment this panel is handed a subset (the
@@ -1235,7 +1282,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     //: showing). `numberFrom` is the full list the citation markers were
     //: numbered against; without it a panel of two would call them 1 and 2 and
     //: disagree with the [4] and [5] printed in the answer above it.
-    const numbering = input.numberFrom || sources;
+    const numbering = input.numberFrom || all;
     //: `row`: one-line rows instead of cards (the popup agent's). Shut on
     //: every surface, its caret saying so (INBOX 1300 C29).
     const row = input.row;
@@ -1260,7 +1307,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     }).filter(Boolean);
     if (!counts.length) return null; // never a bare "Sources:" (it stood under a consent card)
     const how = sourcesFoundBy(input, sources);
-    setLabel(summary, `ph:books Sources: ${counts.join(" · ")}${how}`);
+    setLabel(summary, `ph:books ${sources.length < all.length ? "Also read" : "Sources"}: ${counts.join(" · ")}${how}`);
     summary.title = "What this answer drew on";
     summary.setAttribute("aria-description", "What this answer drew on, click to see each source");
     details.appendChild(summary);
@@ -1570,7 +1617,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
   }
 
   function noticeUnwatchedAnswer(panel, question, answerId, { failed = false } = {}) {
-    const who = ANSWER_PANEL_NAMES[panel];
+    const who = reopenAnswerPanel.names[panel];
     if (!who) return;
     const action = { panel, answer: answerId || "" };
     agentActivityNotice(
@@ -1695,8 +1742,8 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
       text: info.reason ? `ph:link Linked (${info.reason})` : "ph:link Linked to a match",
       title: "Linked to a match",
       detail: info.reason
-        ? `This note didn't match your question, it's here because it's linked to one that did: ${info.reason}.`
-        : "This note didn't match your question, it's here because it is linked to one that did.",
+        ? `This note didn't match your question. It's here because it's linked to one that did: ${info.reason}.`
+        : "This note didn't match your question. It's here because it is linked to one that did.",
     }),
     // ROADMAP.md item 33: an opt-in second hop, linked to something linked
     // to a match, not to the match itself. Real evidence, weaker evidence;
@@ -1707,27 +1754,29 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
       title: "Two steps from a match",
       detail: info.reason
         ? `This note is linked to a note that's linked to a match, not to the match itself: ${info.reason}.`
-        : "This note is linked to a note that's linked to a match, not to the match itself, weaker evidence than a direct connection.",
+        : "This note is linked to a note that's linked to a match, not to the match itself. That is weaker evidence than a direct link.",
     }),
     semantic: (info) => ({
       text: `ph:target ${Math.round(info.score * 100)}% similar`,
       title: `Matched by meaning, ${Math.round(info.score * 100)}%`,
-      detail: `Matched by meaning, not exact words, ${Math.round(info.score * 100)}% cosine similarity to your question.`,
+      detail: `Matched by meaning, not exact words, ${Math.round(info.score * 100)}% similar to your question.`,
     }),
     keyword: (info) => ({
       text: `ph:magnifying-glass Matched “${info.terms.join("”, “")}”`,
-      title: `Matched the word(s) “${info.terms.join(", ")}” in your question.`,
+      title: `Matched the ${info.terms.length === 1 ? "word" : "words"} “${info.terms.join(", ")}” in your question.`,
     }),
     hybrid: (info) => ({
       text: `ph:target ${Math.round(info.score * 100)}% similar · “${info.terms.join("”, “")}”`,
-      title: `Matched by meaning and words`,
-      detail: `Matched both by meaning (${Math.round(info.score * 100)}% similarity) and by the word(s) “${info.terms.join(", ")}”.`,
+      title: `Matched by meaning and words, ${Math.round(info.score * 100)}% similar`,
+      detail: `Matched both by meaning (${Math.round(info.score * 100)}% similarity) and by the ${info.terms.length === 1 ? "word" : "words"} “${info.terms.join(", ")}”.`,
     }),
   };
   //: The answer's foot row (CHAT_PLAN B2) is its own lazy file: a self-contained observer, fetched with the first answer.
   lazyScript("/js/answer-foot.js");
   //: An offer's asks with the next questions, one strip of four in Chat and Ask. The asks lead: "Show the whole answer" came fifth and was dropped.
   Kit.nextPicks = (asks, picks) => [...new Set([...(asks || []), ...(picks || [])])].slice(0, 4);
+  //: What a saved reply said it drew on, for the turns sent back with a next question (L-general-3110).
+  Kit.sourceUsed = (message) => message.by?.source?.used;
   Kit.askPicks = (offer) => [offer, ...(offer?.also || [])].find((o) => o?.kind === "ask" && o.asks?.length)?.asks || null;
   Object.assign(Kit, { MATCH_REASON_LABEL, followupStrip, askableQuotes, chatScrollToEnd, chatSourcesFrom, chatSourcesPanel });
   Object.assign(window, { addAssistantBubble, agentRunStep, agentRunTitle, agentRunTool, applyPendingChatTitle, applyPlanMode, assistantLabel, chatHistoryToSend, chatMessageActions, chatScrollToEnd, chatSourcesFrom, chatSourcesPanel, chatTurnObjects, followupChain, isStreamingConversation, messageMetaLine, noticeUnwatchedAnswer, paintPersonaAvatar, progressLine, reattachStreamingTurn, refreshFollowupVisibility, renderFollowups, restoreChatPosition, rewriteAnswerWith, savedPersona, startPlannedRun, streamChat, streamChatEvents, userMarkEl, verificationRow, webPageContextBlock });

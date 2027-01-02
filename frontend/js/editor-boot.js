@@ -72,6 +72,15 @@ const EDITOR_SURFACES = {
         const empty = !value.slice(here.from + here.mark[0].length, end < 0 ? value.length : end).trim();
         return empty ? { from: here.from, to: pos, text: "" } : { from: pos, to: pos, text: `\n${next(here.mark)}` };
       },
+      //: A second mark typed right after the one Enter gave ("- [ ] " then "- ") takes its place.
+      retyped(value, pos, from) {
+        const line = value.slice(from, pos);
+        const first = MARK.exec(line);
+        const rest = first ? line.slice(first[0].length) : "";
+        const second = MARK.exec(rest);
+        if (!second || second[0] !== rest || Boolean(first[4]) !== Boolean(second[4])) return null;
+        return { from, to: pos, text: first[1] + rest.trimStart() };
+      },
       paste(value, pos, text) {
         const here = at(value, pos);
         const lines = text.split(/\r?\n/).filter((line) => line.trim());
@@ -81,11 +90,17 @@ const EDITOR_SURFACES = {
       },
     };
   })();
+  //: Where Enter last put a mark, so only that mark can be typed over.
+  let given = null;
   const change = (event, box, make) => {
     if (event.defaultPrevented || EDITOR_SURFACES[box?.id] !== "note" || box.selectionStart !== box.selectionEnd) return;
     const made = make(box.value, box.selectionStart);
     if (!made) return;
     event.preventDefault();
+    given = made.text.startsWith("\n") ? { box, from: made.from + 1 } : null;
+    write(event, box, made);
+  };
+  const write = (event, box, made) => {
     if (box.kind === "codemirror") {
       event.stopPropagation();
       box.replaceRange(made.from, made.to, made.text);
@@ -102,6 +117,15 @@ const EDITOR_SURFACES = {
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Enter" || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
     change(event, event.target, noteListKeys.enter);
+  });
+  document.addEventListener("input", (event) => {
+    const box = given?.box;
+    if (event.target !== box || box.selectionStart !== box.selectionEnd) return;
+    const pos = box.selectionStart;
+    if (box.value.lastIndexOf("\n", pos - 1) + 1 !== given.from) return void (given = null);
+    const made = noteListKeys.retyped(box.value, pos, given.from);
+    //: After the input has landed: a box may not be written from inside its own input event.
+    if (made) queueMicrotask(() => write(event, box, made));
   });
   //: Capture: a box that has mounted the rendering editor handles its own paste before the event bubbles.
   document.addEventListener("paste", (event) => {
@@ -136,7 +160,7 @@ function editorSurfaceKind(box) {
 //: **That file is not always there, and the guard below used to say it always
 //: was.** Its own comment read "which cannot happen in the browser (the script
 //: order is fixed)", and that stopped being true the moment documents.js
-//: joined the Library's lazy bundle (`LAZY_MODULES`, app.js): index.html loads
+//: joined the Library's lazy bundle (`LAZY_MODULES`, lazy-entries.js): index.html loads
 //: app.js, editor.js, dashboard.js, settings.js and tour.js, and nothing else
 //: until a tab asks for it. So on every fresh load, until the person happened
 //: to open Library or Documents, `asSurface` was undefined, this returned
@@ -177,6 +201,10 @@ function editorSurfaceFor(box) {
 const drawMentions = (root, text = root.textContent) => /(?:^|[^\w.@/+%\\-])@\w/m.test(text) && mentionLayer(root);
 
 let editorSurfaceModulePending = null;
+//: The boxes whose text is drawn with its links: a surface by its kind, a plain field by `data-mention="links"`.
+//: Only these have "[[@Name]]" written into them and are offered a link; every other box keeps the name as words.
+editorSurfaceKind.drawsLinks = (surface) => /^(?:note|document|board|topic|comment)$/.test(editorSurfaceKind(surface)) || surface?.el?.dataset?.mention === "links";
+
 //: An "@" just typed in any box brings the menu's files; they say whether the box takes a mention (`asSurface.mentions`).
 function editorEnsureSurfaceModule(box) {
   const el = box && box.nodeType === 1 ? box : null;
@@ -419,18 +447,6 @@ function calloutKindOf(raw) {
   return null;
 }
 
-//: A callout's first line with its kind and fold flag changed and nothing
-//: else: the quote marker, the title and anything after them stay exactly as
-//: written. `fold` is "" (always open), "-" (folded) or "+" (foldable, open).
-//: A line with no `[!kind]` marker comes back unchanged.
-function calloutRewriteHead(line, kind, fold = "") {
-  const next = String(line).replace(/\[![\w-]+\][-+]?/, `[!${kind}]${fold}`);
-  //: The "/" menu titles a callout with its kind's own name: that title goes with the kind, one that was typed stays.
-  const [, was, title] = /\[!([\w-]+)\][-+]?\s*(.*?)\s*$/.exec(String(line)) || [];
-  const own = was && CALLOUT_KINDS[calloutKindOf(was)]?.label;
-  return own && title === own && CALLOUT_KINDS[kind] ? next.replace(/\S.*$/, (rest) => rest.slice(0, rest.lastIndexOf(own)) + CALLOUT_KINDS[kind].label) : next;
-}
-
 //: **Letters in order, anywhere** (the "/" menu's search). Returns the
 //: indexes of the label's characters that matched, for the highlight, or null.
 //: Greedy from the left, which is what a reader scanning the label expects to
@@ -448,44 +464,6 @@ function editorFuzzyMatch(label, query) {
     from = at + 1;
   }
   return hits;
-}
-
-//: Rank rows for a query, best first, stable within a tier: a label equal
-//: to it ("table" finds Table before Table of contents), a label that
-//: starts with it, a word in the label that does, a keyword that does, the
-//: label containing it, a keyword containing it, and last the letters in
-//: order anywhere in the label ("twc" finds Two columns; three letters at most). No query keeps the
-//: table's own order, which is the grouped menu.
-function editorFuzzyRank(rows, query) {
-  const needle = String(query || "").toLowerCase().trim();
-  if (!needle) return rows.slice();
-  const scored = [];
-  rows.forEach((row, index) => {
-    const label = String(row.label || "").toLowerCase();
-    const keywords = (row.keywords || []).map((k) => String(k).toLowerCase());
-    let score = -1;
-    if (label === needle) score = 0;
-    //: From three letters the closer label leads among prefixes: "/tab" took Table of contents, first in
-    //: menu order, over Table (L-documents-196, audit b2). Shorter keeps the menu order.
-    else if (label.startsWith(needle)) score = 0.5 + (needle.length >= 3 ? Math.min(label.length, 400) / 1000 : 0);
-    else if (label.split(/[\s-]+/).some((word) => word.startsWith(needle)) || ` ${label}`.includes(` ${needle}`)) score = 1;
-    else if (keywords.some((k) => k.startsWith(needle))) score = 2;
-    else if (label.includes(needle)) score = 3;
-    else if (keywords.some((k) => k.includes(needle))) score = 4;
-    //: Letters in order is for a short abbreviation ("tbc"). From four letters
-    //: a word that matched nothing else is a word, not an abbreviation: "/file"
-    //: ranked the Failure callout first and Enter inserted it (DX7, audit 1102).
-    else if (needle.length > 1 && needle.length < 4 && editorFuzzyMatch(label, needle)) score = 5;
-    if (score >= 0) scored.push({ row, score, index });
-  });
-  scored.sort((a, b) => a.score - b.score || a.index - b.index);
-  return scored.map((s) => s.row);
-}
-//: What an empty callout body says until something is written in it.
-function calloutHint(kind) {
-  const own = { "todo": "Write the task", toggle: "Write what folds away", success: "Write what worked", failure: "Write what failed" };
-  const meta = CALLOUT_KINDS[kind];
-  return own[kind] || `Write the ${meta ? meta.label.toLowerCase() : "note"}`;
 }
 
 //: A fold written as HTML, the way GitHub and most exports write one, as the lines of the toggle it is (L-documents-3280):
@@ -581,5 +559,7 @@ document.addEventListener("input", (event) => {
     if (surface) editorEnsureSurfaceModule(event.target);
     return;
   }
-  editorHandleInput(surface, event.inputType === "insertText");
+  //: Typed, not pasted or deleted. A phone's keyboard composes its words and swaps in its suggestions, so neither of
+  //: those is "insertText".
+  editorHandleInput(surface, /^insert(?:Text|CompositionText|ReplacementText)$/.test(event.inputType));
 });

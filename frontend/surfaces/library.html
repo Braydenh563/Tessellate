@@ -51,12 +51,12 @@
                   aria-label="Search the library">
               </div>
               <details class="doc-dock-menu dock-menu" id="library-filter-menu">
-                <summary class="ghost small doc-dock-menu-btn" title="Filter options" aria-description="Filter options: match by meaning, or include the bin"><i class="ph ph-funnel-simple ph-lead" aria-hidden="true"></i> <span class="dock-word">Filter</span> <span class="dock-filter-count hidden"></span> <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
+                <summary class="ghost small doc-dock-menu-btn" title="Filter options" data-say-about="Filter options: {name:matchMeaning|low}, or include the bin"><i class="ph ph-funnel-simple ph-lead" aria-hidden="true"></i> <span class="dock-word">Filter</span> <span class="dock-filter-count hidden"></span> <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
                 <div class="doc-dock-menu-list dock-menu-list">
                   <label class="dock-menu-check checkbox-label"
                     title="Match notes by meaning" aria-description="Also match notes by meaning, not just the words you typed. Documents, chats and images still match on their words.">
                     <input type="checkbox" id="library-semantic-toggle">
-                    <i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Semantic: match by meaning
+                    <i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> <span data-say="{name:matchMeaning}"></span>
                   </label>
                   <label class="dock-menu-check checkbox-label" title="Also show things you have thrown away.">
                     <input type="checkbox" id="library-show-binned" class="accent-check">
@@ -80,7 +80,7 @@
               </div>
             </div>
             <div class="dock-actions">
-              <div class="help-body hidden" id="library-help" role="dialog" aria-label="About the library" data-guide="library#Chips and search">
+              <div class="help-body hidden" id="library-help" role="dialog" data-names="matchMeaning copyNoteLink" aria-label="About the library" data-guide="library#Chips and search">
                 <p>Everything you have made, in one list.</p>
                 <ul>
                   <li><b>One kind</b> Press a chip to see only notes, documents, chats or files.</li>
@@ -118,6 +118,8 @@
   every control it *could* offer is a toolbar you have to read. -->
           <div id="library-binbar" class="library-kindline muted hidden">
             <span id="library-bin-note"></span>
+            <button id="library-bin-restore" class="ghost small" type="button"
+              title="Put everything in the bin back"><i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i> Restore all</button>
             <button id="library-bin-empty" class="ghost small" type="button"
               title="Permanently delete everything in the bin"><i class="ph ph-trash ph-lead" aria-hidden="true"></i> Empty the bin</button>
           </div>
@@ -159,7 +161,7 @@
           <!-- The next step, beside the sentence that names it (INBOX 266
   part 1): the dock's Create for this kind, relabelled to match
   it by `renderLibrary`. -->
-          <button id="library-empty-create" class="small hidden" type="button"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> Create</button>
+          <button id="library-empty-create" class="ghost small hidden" type="button"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> Create</button>
         </div>
         </section>
 
@@ -206,7 +208,7 @@
               <div class="doc-dock-menu-list dock-menu-list">
                 <div class="dock-menu-section">
                   <label class="muted dock-menu-label" for="library-docs-property">Property</label>
-                  <select id="library-docs-property" aria-label="Filter documents by a property" title="Filter by property" aria-description="Show only documents whose front matter carries this property">
+                  <select id="library-docs-property" aria-label="Filter documents by a property" title="Filter by property" aria-description="Show only documents that have this property">
                     <option value="">Any property</option>
                   </select>
                 </div>
@@ -310,7 +312,7 @@
           <span class="empty-icon" aria-hidden="true"><i class="ph ph-file-text ph-lead" aria-hidden="true"></i></span>
           <p class="empty-title">No documents yet</p>
           <p>A document is a longer piece of writing with its own editor, outline and history.</p>
-          <button class="small" type="button" data-empty-action="new-document"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New document</button>
+          <button class="ghost small" type="button" data-empty-action="new-document"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New document</button>
         </div>
         <div id="library-docs-no-match" class="empty-state hidden"></div>
       </section>
@@ -500,7 +502,7 @@
             </div>
           </div>
         </div>
-        <div class="help-body hidden" id="wb-boards-intro" role="dialog" aria-label="What is this?" data-guide="what-is-board#The board list">
+        <div class="help-body hidden" id="wb-boards-intro" role="dialog" data-names="boardSettings printResolution alignTo linkHere" aria-label="What is this?" data-guide="what-is-board#The board list">
           <p>Every board and mind map you have made.</p>
           <ul>
             <li><b>New</b> Starts a whiteboard or a mind map.</li>
@@ -626,8 +628,8 @@
   gives it the branch's own colour, so one marker serves the whole
   palette; `orient="auto"` turns it along the curve's own end. -->
         <defs>
-          <marker id="wb-map-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3"
-            orient="auto" markerUnits="strokeWidth">
+          <marker id="wb-map-arrow" viewBox="0 0 7 7" markerWidth="16" markerHeight="16" refX="6" refY="3"
+            orient="auto" markerUnits="userSpaceOnUse">
             <path d="M0,0.6 L6,3 L0,5.4 Z"></path>
           </marker>
         </defs>
@@ -930,8 +932,8 @@
                 <!-- The whole board into the library as a template (decision 25). -->
                 <button type="button" class="wb-menu-item" data-wb-cmd="save-template"><i class="ph ph-squares-four ph-lead" aria-hidden="true"></i><span>Save this board as a template…</span></button>
                 <button type="button" class="wb-menu-item" data-wb-cmd="export-plantuml" data-wb-surface="board"><i class="ph ph-file-code ph-lead" aria-hidden="true"></i><span>Export as PlantUML</span></button>
-                <button type="button" class="wb-menu-item" data-wb-cmd="export-board-config" data-wb-surface="board"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i><span>Export board configuration</span></button>
-                <button type="button" class="wb-menu-item" data-wb-cmd="import-board-config" data-wb-surface="board"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i><span>Import board configuration</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="export-board-config" data-wb-surface="board"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i><span data-say="Export {name:boardSettings|low}"></span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="import-board-config" data-wb-surface="board"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i><span data-say="Import {name:boardSettings|low}"></span></button>
               </div>
               <button type="button" class="wb-menu-item" data-wb-cmd="history"><i class="ph ph-clock-counter-clockwise ph-lead" aria-hidden="true"></i><span>History…</span></button>
               <button type="button" class="wb-menu-item" data-wb-cmd="snapshots"><i class="ph ph-camera ph-lead" aria-hidden="true"></i><span>Snapshots…</span></button>
@@ -1789,36 +1791,52 @@
   says which of its two kinds of connection it is talking about,
   everywhere it talks about one. This is the branch. -->
       <div class="wb-board-menu-wrap" data-wb-map-line>
-        <button type="button" class="ghost small wb-menu-toggle" data-wb-menu-toggle title="Branch line" aria-description="The branch line into this topic: how thick it is, whether it is dashed, its arrowhead, its shape and its label" aria-label="Branch line: the line into this topic" aria-haspopup="true" aria-expanded="false" aria-controls="wb-map-line-menu"><span class="wb-menu-label">Branch<span class="wb-word-rest"> line</span></span><i class="ph ph-caret-down wb-menu-caret" aria-hidden="true"></i></button>
+        <button type="button" class="ghost small wb-menu-toggle" data-wb-menu-toggle title="Branch line" aria-description="The lines of this topic, its branch or the whole map: style, shape, thickness, arrowhead and label" aria-label="Branch line: the line into this topic" aria-haspopup="true" aria-expanded="false" aria-controls="wb-map-line-menu"><span class="wb-menu-label">Branch<span class="wb-word-rest"> line</span></span><i class="ph ph-caret-down wb-menu-caret" aria-hidden="true"></i></button>
         <div id="wb-map-line-menu" class="wb-board-menu wb-map-strip-menu hidden" role="menu" aria-label="Branch line">
           <div class="wb-menu-section">
+            <div class="wb-menu-row wb-map-line-for">
+              <div class="seg seg-fill" role="group" aria-label="Which lines to change">
+                <button type="button" class="ghost small" data-line-for="line" aria-pressed="false">This line</button>
+                <button type="button" class="ghost small" data-line-for="branch" aria-pressed="false">Its branch</button>
+                <button type="button" class="ghost small" data-line-for="map" aria-pressed="false">Whole map</button>
+              </div>
+            </div>
             <div class="wb-menu-row">
-              <span>Thickness</span>
-              <select id="wb-map-edge-width" class="ghost small" aria-label="How thick the line into this topic is" title="How thick the line into this topic is">
-                <option value="thin" data-short="Thin">Thin line</option>
-                <option value="" data-short="Normal">Line</option>
-                <option value="thick" data-short="Thick">Thick line</option>
+              <span>Style</span>
+              <select id="wb-map-edge-line" class="ghost small" aria-label="Style of the line" title="Style of the line">
+                <option value="tapered">Tapered</option>
+                <option value="even">Even</option>
+                <option value="dotted">Dotted</option>
+                <option value="dashed">Dashed</option>
+                <option value="double">Double</option>
+                <option value="hand">Hand-drawn</option>
               </select>
             </div>
             <div class="wb-menu-row">
               <span>Shape</span>
-              <select id="wb-map-edge-shape" class="ghost small" aria-label="The shape of the line into this topic" title="The shape of the line into this topic">
-                <option value="" data-short="Curved">Curved line</option>
-                <option value="elbow" data-short="Elbow">Elbow line</option>
-                <option value="straight" data-short="Straight">Straight line</option>
+              <select id="wb-map-edge-shape" class="ghost small" aria-label="Shape of the line" title="Shape of the line">
+                <option value="curve">Curved</option>
+                <option value="elbow">Elbow</option>
+                <option value="straight">Straight</option>
               </select>
             </div>
             <div class="wb-menu-row">
-              <span>Dashed</span>
-              <span class="wb-menu-controls">
-                <button type="button" id="wb-map-edge-dashed" class="ghost small icon-only" title="Dash the line into this topic" aria-label="Dash the line into this topic" aria-pressed="false"><i class="ph ph-line-segment" aria-hidden="true"></i></button>
-              </span>
+              <span>Thickness</span>
+              <select id="wb-map-edge-width" class="ghost small" aria-label="Thickness of the line" title="Thickness of the line">
+                <option value="thin">Thin</option>
+                <option value="normal">Normal</option>
+                <option value="thick">Thick</option>
+              </select>
             </div>
             <div class="wb-menu-row">
               <span>Arrowhead</span>
-              <span class="wb-menu-controls">
-                <button type="button" id="wb-map-edge-arrow" class="ghost small icon-only" title="Arrowhead on the line" aria-label="Put an arrowhead on the line into this topic" aria-pressed="false"><i class="ph ph-minus" aria-hidden="true"></i></button>
-              </span>
+              <select id="wb-map-edge-arrow" class="ghost small" aria-label="Arrowhead of the line" title="Arrowhead of the line">
+                <option value="off">No arrowhead</option>
+                <option value="on">Arrowhead</option>
+              </select>
+            </div>
+            <div class="wb-menu-row wb-map-line-for">
+              <button type="button" id="wb-map-line-reset" class="ghost quiet small"><i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i><span>Reset its branch</span></button>
             </div>
             <div class="wb-menu-row">
               <span>Label size</span>
@@ -1932,7 +1950,7 @@
           <button type="button" class="ghost small icon-only dialog-head-btn graph-help-toggle" data-side-only="pages" data-help-for="wb-pages-keys" aria-controls="wb-pages-keys" aria-expanded="false" title="How pages work" aria-label="How pages work" hidden><i class="ph ph-question" aria-hidden="true"></i></button>
           <button type="button" class="ghost small icon-only dialog-head-btn graph-help-toggle" data-side-only="map" data-help-for="wb-side-map-help" aria-controls="wb-side-map-help" aria-expanded="false" title="How a map works" aria-label="How a map works" hidden><i class="ph ph-question" aria-hidden="true"></i></button>
           <button type="button" class="ghost small icon-only dialog-head-btn graph-help-toggle" data-side-only="outline" data-help-for="wb-outline-keys" aria-controls="wb-outline-keys" aria-expanded="false" title="How the outline works" aria-label="How the outline works" hidden><i class="ph ph-question" aria-hidden="true"></i></button>
-          <button type="button" id="wb-lib-more" class="ghost small icon-only dialog-head-btn" data-side-only="library" title="New library, import, export" aria-label="Library actions" aria-haspopup="menu"><i class="ph ph-dots-three-vertical" aria-hidden="true"></i></button>
+          <button type="button" id="wb-lib-more" class="ghost small icon-only dialog-head-btn" data-side-only="library" title="New library, import, export" aria-label="Library actions" aria-haspopup="menu"><i class="ph ph-dots-three" aria-hidden="true"></i></button>
           <button type="button" id="wb-sidebar-close" class="ghost small icon-only dialog-head-btn" title="Close the sidebar" aria-label="Close the sidebar"><i class="ph ph-x" aria-hidden="true"></i></button>
         </div>
         <section class="wb-side-section" data-side-panel="library" aria-label="Library">
@@ -2472,7 +2490,7 @@
         <span class="empty-icon" aria-hidden="true"><i id="library-media-empty-icon" class="ph ph-images-square ph-lead" aria-hidden="true"></i></span>
         <p class="empty-title" id="library-media-empty-title">No images yet</p>
         <p id="library-media-empty-body">Paste, drop, or attach one to a note and it shows up here.</p>
-        <button class="small" type="button" data-empty-action="upload"><i class="ph ph-upload-simple ph-lead" aria-hidden="true"></i> Upload</button>
+        <button class="ghost small" type="button" data-empty-action="upload"><i class="ph ph-upload-simple ph-lead" aria-hidden="true"></i> Upload</button>
       </div>
       <div id="library-images-no-match" class="empty-state hidden"></div>
     </section>
@@ -2561,12 +2579,12 @@
         <label class="bookmark-add-field"><span class="muted text-xs">Title</span>
           <input id="bookmark-title-input" data-autocorrect type="text" placeholder="Optional"></label>
         <label class="bookmark-add-field"><span class="muted text-xs">Folder</span>
-          <input id="bookmark-group-input" type="text" list="bookmark-group-options" placeholder="e.g. Work/Reading"></label>
+          <input id="bookmark-group-input" type="text" list="bookmark-group-options" placeholder="Such as Work/Reading"></label>
         <datalist id="bookmark-group-options"></datalist>
         <label class="bookmark-add-field"><span class="muted text-xs">Tags</span>
           <input id="bookmark-tags-input" type="text" placeholder="Separate with commas" maxlength="400"></label>
         <label class="bookmark-add-field"><span class="muted text-xs">Note</span>
-          <input id="bookmark-note-input" data-autocorrect type="text" placeholder="Optional" maxlength="2000"></label>
+          <textarea rows="1" id="bookmark-note-input" data-autocorrect data-mention placeholder="Optional" maxlength="2000" class="sentence" data-lines></textarea></label>
         <button type="submit" class="small"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> Add</button>
         <button type="button" id="bookmark-form-done" class="ghost small" title="Fold the form away (Esc)">Done</button>
       </form>
@@ -2578,7 +2596,7 @@
         <span class="empty-icon" aria-hidden="true"><i class="ph ph-link ph-lead" aria-hidden="true"></i></span>
         <p class="empty-title">No bookmarks saved yet</p>
         <p>A bookmark keeps a web page's address and title, ready to open again.</p>
-        <button class="small" type="button" data-empty-action="add-link"><i class="ph ph-bookmark-simple ph-lead" aria-hidden="true"></i> Add a bookmark</button>
+        <button class="ghost small" type="button" data-empty-action="add-link"><i class="ph ph-bookmark-simple ph-lead" aria-hidden="true"></i> Add a bookmark</button>
       </div>
       <div id="bookmark-no-match" class="empty-state hidden">
         <span class="empty-icon" aria-hidden="true"><i class="ph ph-magnifying-glass ph-lead" aria-hidden="true"></i></span>
@@ -2695,7 +2713,7 @@
           <button id="recordings-captions" class="small ghost" type="button" data-fold-narrow title="Live captions" aria-description="Live captions: what the microphone hears, written as it is said">
             <i class="ph ph-closed-captioning ph-lead" aria-hidden="true"></i> <span class="dock-word">Captions</span></button>
           <input type="file" id="recordings-import-file" accept="audio/*,.webm,.ogg,.mp4,.wav" multiple class="hidden" aria-label="Audio files to import">
-          <div class="help-body hidden" id="recordings-help" role="dialog" aria-label="About recordings" data-guide="recordings-library#Find and play">
+          <div class="help-body hidden" id="recordings-help" role="dialog" data-names="speakersPackage" aria-label="About recordings" data-guide="recordings-library#Find and play">
             <p>Your meetings, lectures and voice notes, kept on this computer.</p>
             <ul>
               <li><b>Find a moment</b> Search for what was said, then press the sentence to hear it.</li>

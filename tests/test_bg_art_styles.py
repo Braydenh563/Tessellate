@@ -48,10 +48,10 @@ def _styles_const() -> list[str]:
 
 def _builders_body() -> str:
     text = BG_ART.read_text(encoding="utf-8")
-    #: The styles carved into bg-art-microbes.js, bg-art-webs.js and bg-art-nature.js are `Object.assign(BG_ART_BUILDERS, {...})` after the object.
+    #: The styles carved into bg-art-microbes.js, bg-art-webs.js, bg-art-nature.js and bg-art-ground.js are `Object.assign(BG_ART_BUILDERS, {...})` after the object.
     #: Each sibling's block ends at its own close (`joined_file` takes the wrapper and its indent off): the next file's sprite makers belong to no style.
     siblings = re.findall(r"Object\.assign\(BG_ART_BUILDERS, \{.*?\n\}\);", text, flags=re.S)
-    assert len(siblings) == 3, "bg-art-microbes.js, bg-art-webs.js and bg-art-nature.js each add their styles once"
+    assert len(siblings) == 4, "bg-art-microbes.js, bg-art-webs.js, bg-art-nature.js and bg-art-ground.js each add their styles once"
     return text[text.index("const BG_ART_BUILDERS = {") : text.index("// --- the runtime")] + "\n".join(siblings)
 
 
@@ -206,6 +206,33 @@ def test_the_art_pauses_when_hidden_unfocused_or_covered():
     assert "noLoop()" in apply and "loop()" in apply and "is-paused" in apply
 
 
+def test_the_covered_check_asks_for_no_layout():
+    """Source text: a forced layout is only seen in a trace. L-general-6455: the middle of the window was hit tested every
+    two seconds, 154 to 266 ms of layout at 4x in Settings. The observer is handed the rects after the frame's own."""
+    text = BG_ART.read_text(encoding="utf-8")
+    watch = text[text.index("const BG_ART_COVERS") : text.index("const BG_CROSS_MS")]
+    for ask in ("elementFromPoint", "getBoundingClientRect", "offsetWidth", "clientWidth", "innerWidth", "afterFrames"):
+        assert ask not in watch, ask
+    assert "new IntersectionObserver(" in watch and "document.querySelectorAll(BG_ART_COVERS)" in watch
+
+
+def test_every_opaque_surface_that_fills_the_window_is_a_known_cover():
+    """The covered check looks at `BG_ART_COVERS` only: a new full-window surface has to be named there."""
+    covers = re.search(r'BG_ART_COVERS = "([^"]+)"', BG_ART.read_text(encoding="utf-8")).group(1).split(", ")
+    fills = set()
+    for path in sorted((FRONTEND / "css").glob("*.css")):
+        css = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
+        for selector, body in re.findall(r"(?:(?<=[{}])|\A)([^{}]+)\{([^{}]*)\}", css):
+            if re.search(r"position:\s*fixed", body) and re.search(r"inset:\s*0(px)?\s*;", body):
+                ground = re.search(r"background(?:-color)?:\s*(var\(--page\)|var\(--modal-bg-opaque\)|black)", body)
+                if ground:
+                    fills.add(" ".join(selector.split()))
+    assert len(fills) >= 5, fills
+    aliases = {".lock-overlay": "#lock-overlay"}
+    unknown = {f for f in fills if not any(aliases.get(f, f).startswith(c) for c in covers)}
+    assert not unknown, f"add to BG_ART_COVERS in bg-art.js: {unknown}"
+
+
 def test_bg_art_is_a_lazy_bundle_settings_fetches():
     """bg-art.js is 20 KB gzipped of boot code only a notebook with the art on
     needs: settings.js fetches the `bgArt` bundle in `startBgArt` and in the
@@ -213,7 +240,7 @@ def test_bg_art_is_a_lazy_bundle_settings_fetches():
     html = INDEX.read_text(encoding="utf-8")
     assert 'src="/js/bg-art.js' not in html
     entries = (FRONTEND / "js" / "lazy-entries.js").read_text(encoding="utf-8")
-    assert 'bgArt: ["/js/bg-art.js", "/js/bg-art-microbes.js", "/js/bg-art-webs.js", "/js/bg-art-nature.js", "/js/screensaver-list.js", "/js/bg-art-quiet.js", "/js/bg-art-scenes.js"]' in entries
+    assert 'bgArt: ["/js/bg-art.js", "/js/bg-art-microbes.js", "/js/bg-art-webs.js", "/js/bg-art-nature.js", "/js/bg-art-ground.js", "/js/screensaver-list.js", "/js/bg-art-quiet.js", "/js/bg-art-scenes.js"]' in entries
     settings = SETTINGS.read_text(encoding="utf-8") + (FRONTEND / "js" / "settings-appearance.js").read_text(encoding="utf-8")
     assert 'typeof bgArtRun !== "function"' in settings and 'ensureModule("bgArt")' in settings
     assert 'typeof BG_ART_COST === "undefined"' in settings
@@ -506,6 +533,8 @@ const g = {};
 for (const k of ["beginPath", "stroke", "fill", "drawImage", "save", "restore", "translate", "rotate", "rect", "fillRect", "clearRect", "setTransform"]) g[k] = noop;
 g.createRadialGradient = () => ({ addColorStop: noop });
 g.createLinearGradient = g.createRadialGradient;
+g.createImageData = (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) });
+g.putImageData = noop;
 let ends = 0, alphas = 0;
 let q = 1;
 const end = (x, y) => { ends++; x *= q; y *= q; if (!(x >= -10 && x <= 1450 && y >= -10 && y <= 910)) bad.push(["end", x, y]); };

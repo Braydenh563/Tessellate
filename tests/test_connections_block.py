@@ -27,7 +27,6 @@ import io
 
 import pytest
 
-from tessellate.core import vault
 
 
 def test_direction_is_not_merged(client):
@@ -131,19 +130,6 @@ def test_a_document_lists_its_notes_bookmarks_and_files(client):
     assert out["total"] == 3
 
 
-@pytest.fixture
-def open_vault(session):
-    """A note can only be made private once a vault exists, `POST
-    /entries/{id}/privacy` answers 409 otherwise. Opened by hand because
-    these tests do not go through setup/unlock, and closed again so the
-    state cannot leak into the next test."""
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
-
-
 def test_a_private_note_is_a_connection_without_its_words(ai_client, open_vault):
     """The connection is not the secret; the text is. A Connections block
     that named a private note's first line would leak it onto the *other*
@@ -213,3 +199,14 @@ def test_remarks_are_kept_until_a_write_lands(client, monkeypatch):
     client.post("/entries", json={"content": "A new note"})
     client.get("/insights/remarks")
     assert len(calls) == 2
+
+
+def test_a_note_linked_twice_from_one_note_is_one_connection(client):
+    """Two links to two parts of one note, written before it was: the second read the first's row as `None`, a 500."""
+    diary = client.post("/entries", json={"content": "Diary\n\n[[Site visit#Wiring]] and [[Site visit#Drain|the drain]]"}).json()
+    visit = client.post("/entries", json={"content": "# Site visit\n\n## Wiring\nA\n\n## Drain\nB"}).json()
+    reply = client.get(f"/entries/{diary['id']}/connections")
+    assert reply.status_code == 200
+    assert [(row["id"], row["reason"]) for row in reply.json()["outgoing"]] == [(visit["id"], "Links to it")]
+    back = client.get(f"/entries/{visit['id']}/connections").json()["incoming"]
+    assert [row["id"] for row in back] == [diary["id"]], "the note linked by its parts says so"

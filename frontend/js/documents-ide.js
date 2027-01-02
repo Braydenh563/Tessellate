@@ -216,7 +216,7 @@
     if (!currentDoc || currentDoc.id !== docId) return false;
     docIde.compare = { docId, label, text: String(full.content ?? "") };
     docIdeReconfigure();
-    toast(`Comparing with the version from ${label}. Reject puts a hunk back; Stop comparing ends it.`);
+    toast(`Comparing with the version from ${label}. Reject puts a change back. Stop comparing ends this.`);
     return true;
   }
 
@@ -240,7 +240,7 @@
           if (!currentDoc || currentDoc.id !== mine) return;
           docIde.compare = { docId: mine, label: `\u201c${d.title || "Untitled"}\u201d`, text: String(full.content ?? "") };
           docIdeReconfigure();
-          toast(`Comparing with \u201c${d.title || "Untitled"}\u201d. Reject puts a hunk back; Stop comparing ends it.`);
+          toast(`Comparing with \u201c${d.title || "Untitled"}\u201d. Reject puts a change back. Stop comparing ends this.`);
         },
       }))
       : [{ label: "ph:info No other documents yet", disabled: true, run: () => {} }];
@@ -265,7 +265,7 @@
     const chunk = docIdeChunks(CM, docIde.compare.text, view.state)
       .find((c) => head >= c.fromB && head <= Math.max(c.fromB, c.toB));
     if (!chunk) {
-      toast("The caret is not in a changed hunk.");
+      toast("The cursor is not on a changed line.");
       return false;
     }
     view.dispatch(docIdeRevertSpec(CM, docIde.compare.text, view.state, chunk));
@@ -431,7 +431,7 @@
       docIdeChordEnd();
       event.preventDefault();
       event.stopImmediatePropagation();
-      window.closePalette?.();
+      window.closeFinder?.();
       docIdeOpenKeys();
       return;
     }
@@ -444,7 +444,7 @@
   //: not a second one.
   async function docIdeOpenPalette() {
     await openPalette();
-    const input = $("palette-input");
+    const input = $("finder-input");
     if (!input) return false;
     input.value = "> ";
     input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -496,6 +496,7 @@
         CM.view.lineNumbers(),
         CM.view.highlightActiveLine(),
         CM.view.highlightActiveLineGutter(),
+        window.DocsCmKit.lineDirections(CM),
         //: The native caret unless several ranges or an unfocused selection (L342).
         ...docCmParts.drawSelectionWhenNeeded(CM, new CM.state.Compartment()),
         CM.language.bracketMatching(),
@@ -741,7 +742,7 @@
         icon.setAttribute("aria-hidden", "true");
         const label = document.createElement("span");
         label.className = "wb-help-row-label";
-        label.textContent = command.label;
+        appName.put(label, command.says);
         const keys = document.createElement("span");
         keys.className = "wb-help-row-keys";
         if (!command.keys || command.keys === "none") {

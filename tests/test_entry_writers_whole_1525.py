@@ -39,8 +39,7 @@ ALLOWED = {
     #: Library > Files: the PUT and its Undo carry a file's name, never a note's text.
     "media-acts.js:mediaRename": "the bodies are {filename} or {original_name} of one file",
     "whiteboard-commands.js:wbNoteFromStickies": _NEW,
-    "status.js:pushEntryPutUndo": "the undo store itself replays the bodies its callers gave it",
-    "undo-kit.js:putEach": "pushEntriesPutUndo replays the bodies its callers gave it",
+    "note-edit-kept.js:bringBackKept": _NEW + ": the note the kept words belonged to is gone for good",
     "quick-note.js:flushNoteOutbox": "sends edits the editor queued from the whole text while offline",
     "quick-note.js:createNoteSafely": "the create path every new note goes through; its callers pass fresh text",
     "documents-prose.js:docSelectionToNote": "its POST makes a new note from the selection (nothing to lose); the Add to note path reads the note whole first",
@@ -48,18 +47,20 @@ ALLOWED = {
     "graph-canvas-select.js:gcTagNodes": "the undo list holds tag bodies only, built just above it",
     #: Edits of text read whole somewhere this lint cannot follow.
     "connections.js:linkNoteMention": "reads the source whole by GET sourcePath before and after the link",
-    "selection-popup.js:appendSelectionToNote": "pickEntryDialog resolves the chosen note through fullEntry",
+    "writing-desk.js:saveDraftAsNote": _NEW + ": the desk's own words; a note carried on is written by writeBack, which reads it whole",
     "graph-popup-more.js:saveGraphPopup": "the popup text is loaded by GET /entries/{id}?open=1 in openGraphPopup",
     #: The Tasks list: the server changes one line of the note it reads whole under the save lock (`_rewrite`,
     #: routes_note_tasks.py) and answers both whole texts, which are the Undo's two bodies.
     "tasks-view.js:send": "the undo bodies are the whole before and after texts POST /note-tasks answered, read under the save lock",
     "tasks-view.js:addLines": "the undo bodies are the whole text before the first line and after the last, as POST /note-tasks answered them",
     "row-select.js:actTasks": "the undo bodies are the whole before and after texts /note-tasks answered for each picked line",
+    "meetings-before.js:put": "Undo and Redo send the whole texts POST /note-tasks answered, each over the other's hash, so a note edited since refuses them",
+    "status.js:pushEntryPutUndo": "hands its callers' two bodies to the one store (pushEntriesPutUndo), which writes only over the text they left",
+    "meetings-wrap.js:meetingWrapUndo": "Undo and Redo send the whole before and after texts POST /wrap answered, never a row's cut text",
     #: New notes: the text is the person's, not a clipped row's.
     "tasks-view.js:ensureNote": _NEW,
     "tasks-view.js:newProject": _NEW,
     "quickadd-lines.js:keepUndated": "the undo bodies are the whole before and after texts POST /note-tasks answered, or the note it made",
-    "meetings-wrap.js:turn": "Undo and Redo send the whole before and after texts POST /wrap answered, never a row's cut text",
     "tasks-acts.js:moveInto": _NEW,  # the Inbox note, made empty
     "ask-compose.js:digestOffer": _NEW,
     "capture-save.js:saveEntry": _NEW,
@@ -230,6 +231,8 @@ def test_the_list_asks_for_the_preview_and_the_screens_read_the_flag_and_the_ser
     assert "preview=300" in files["notes-lazy.js"]  # the Semantic list
     #: The clamp: a clipped row is long whatever its 300 characters look like.
     assert "entry.content_truncated" in files["entry-card.js"]
-    #: The dashboard counts words and open tasks on the server, over the whole text.
+    #: The dashboard counts words and open tasks on the server, over the whole text (`/statistics/widgets`).
     dash = frontend_text("dashboard.js")
-    assert "entry.word_count ??" in dash and "entry.tasks_open ??" in dash and "entry.tasks_done ??" in dash
+    for name in ("renderPaceWidget", "renderUnfinishedWidget"):
+        body = dash.split(f"function {name}(", 1)[1].split("\n}\n", 1)[0]
+        assert "dashFigures()" in body and ".content" not in body, name

@@ -6,17 +6,9 @@ from __future__ import annotations
 
 import pytest
 
-from tessellate.core import vault
 from tessellate.core.database import Entity, EntityMention, Entry
 
-
-@pytest.fixture(autouse=True)
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
+pytestmark = pytest.mark.usefixtures("open_vault")
 
 
 def test_making_a_note_private_drops_what_a_model_read_out_of_it(client, session):

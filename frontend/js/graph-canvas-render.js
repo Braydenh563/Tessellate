@@ -202,8 +202,8 @@ function gcKeepStraight(s, nodes) {
   //: picks its columns for the part of the map its fit frames it in (`frameTree`).
   function gcLayoutRoom(s, width, height) {
     if (s.layoutKind === "treemap" || s.layoutKind === "tessellation") return [GC.gcTreemapWidth(width, height, GC.gcFitInsets(s, false)), height];
-    if (s.layoutKind !== "tree") return [width, height];
-    const ins = GC.gcFitInsets(s, true);
+    if (s.layoutKind !== "tree" && s.layoutKind !== "matrix") return [width, height];
+    const ins = GC.gcFitInsets(s, false);
     return [Math.max(1, width - ins.left - ins.right), Math.max(1, height - ins.top - ins.bottom)];
   }
 
@@ -439,13 +439,17 @@ function gcKeepStraight(s, nodes) {
 
     const [width, height] = [s.dims.w, s.dims.h];
     s.layoutKind = graphLayout();
-    const room = gcLayoutRoom(s, width, height);
-    s.tree =
+    const build = (room) =>
       s.layoutKind === "force"
         ? null
         : layoutHierarchy(visibleNodes.map((n) => ({ ...n })), s.layoutKind, ...room, gcTess.info(visibleEdges, visibleNodes, graphSizeMode.share(s.layoutKind)), gcWorkerParams(s));
+    //: **Held aside and handed to `s` with its own nodes and lines** (L-graph-6551: a tree on `s` over the last map's
+    //: lines, for the two yields below, had the running force map's minimap write "MNaN,NaNCNaN,NaN").
+    const tree = build(gcLayoutRoom(s, width, height));
     //: The Map of meaning draws its links faintly, nearest by meaning under them; Matrix, Timeline and Subway (`useLinks`) the notebook's own, in their own shape.
-    if (s.tree?.map || s.tree?.useLinks) s.tree.links = s.tree.useLinks ? visibleEdges.map((e) => ({ ...e })) : graphLate.mapLinks(visibleEdges, new Set(visibleNodes.map((n) => n.id)));
+    if (tree?.map || tree?.useLinks) {
+      tree.links = tree.useLinks ? visibleEdges.map((e) => ({ ...e })) : graphLate.mapLinks(visibleEdges, new Set(visibleNodes.map((n) => n.id)));
+    }
 
     // A note already on screen keeps the spot it had settled into, so a legend
     // toggle or a slider change does not replay the whole "explode outward"
@@ -472,7 +476,7 @@ function gcKeepStraight(s, nodes) {
     }
     //: And coming back to Force from another layout or shape, the same way (`gcForceReturn`).
     const returning = gcForceReturn(s, prior);
-    const drawn = { kind: s.layoutKind, shape: s.tree ? null : gcShape(s) };
+    const drawn = { kind: s.layoutKind, shape: tree ? null : gcShape(s) };
     const back = !focusing && s.focusAt && prior.size ? s.focusAt : returning?.at || null;
     if (!focusing) s.focusAt = null;
     const viewPositions =
@@ -492,8 +496,8 @@ function gcKeepStraight(s, nodes) {
     // (`graph_pin_x`/`graph_pin_y`, notebook content) is never in this list:
     // its `fx`/`fy` below is permanent and owned by that block already.
     const seededUnpinnedIds = [];
-    const nodes = s.tree
-      ? s.tree.nodes
+    const nodes = tree
+      ? tree.nodes
       : visibleNodes.map((n) => {
           const was = returning ? null : prior.get(n.id);
           const built = was && Number.isFinite(was.x) ? { ...n, ...was } : { ...n };
@@ -510,16 +514,18 @@ function gcKeepStraight(s, nodes) {
           }
           return built;
         });
-    const edges = s.tree ? s.tree.links : visibleEdges.map((e) => ({ ...e }));
+    const edges = tree ? tree.links : visibleEdges.map((e) => ({ ...e }));
     await gcYield();
     if (sequence !== s.renderSeq) return;
     //: Built aside and handed to `s` with the nodes below, so a hover between the tasks reads one map.
-    const { byId, adj } = gcIndex(nodes, edges, s.tree?.tess?.near);
-    gcDressNodes(s, nodes, visibleEdges, adj);
+    const { byId, adj } = gcIndex(nodes, edges, tree?.tess?.near);
+    //: What the two below read of the map being made.
+    const next = { tree, size: s.size, layoutKind: s.layoutKind, colourOf: s.colourOf };
+    gcDressNodes(next, nodes, visibleEdges, adj);
     //: Seeded on the indexes built aside (`gcSeedBesideNeighbours` reads only `adj` and `byId`).
-    if (!s.tree) gcSeedSpiral({ adj, byId }, nodes, width, height);
+    if (!tree) gcSeedSpiral({ adj, byId }, nodes, width, height);
     //: The Force map is drawn, and pulled together, by its main lines; `adj`, a dot's size and the counts keep every link.
-    const lines = GC.gcDrawnLines(edges, byId, s);
+    const lines = GC.gcDrawnLines(edges, byId, next);
     await gcYield();
     if (sequence !== s.renderSeq) return;
     s.byId = byId;
@@ -532,9 +538,10 @@ function gcKeepStraight(s, nodes) {
     //: From the map that was there (`gcTweenFromPrior`): a computed layout
     //: glides across; on the force layout the worker carries the notes, and
     //: only a note new to the picture is marked to fade in.
-    if (!s.tree && prior.size) gcTweenFromPrior(s, nodes, prior, false);
+    if (!tree && prior.size) gcTweenFromPrior(s, nodes, prior, false);
     gcMarkLeaving(s, graphNodesRef, nodes);
     s.epoch += 1;
+    s.tree = tree;
     s.nodes = nodes;
     s.drawn = drawn;
     gcKeepStraight(s, nodes);
@@ -698,7 +705,12 @@ function gcKeepStraight(s, nodes) {
     const shape = `${prefs.get("graph-spread", "50")}/${prefs.get("graph-gravity", "50")}`;
     const was = s.treeShape;
     s.treeShape = shape;
-    return reframe || !gcAutoFitDone(s) || (!s.userZoomed && was !== undefined && was !== shape);
+    //: A Matrix that turns from categories to notes, or back, is another drawing: the camera of the one is nowhere in the other.
+    const grid = s.tree?.matrix?.mode;
+    const turned = grid !== s.gridMode;
+    s.gridMode = grid;
+    if (turned) s.userZoomed = s.fitWhole = false;
+    return reframe || !gcAutoFitDone(s) || turned || (!s.userZoomed && was !== undefined && was !== shape);
   }
 
   //: A folded or hidden box (no size) keeps the canvas it had, as `gcResize` does.

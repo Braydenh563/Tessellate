@@ -503,8 +503,9 @@ _THE_THING = lazy_compile(
     r"^(?P<ask>when|where|who|(?:what|which) \w+|how \w+)(?P<be>'s| is| are| was| were) (?P<x>the (?!(?:best|worst|most|least|first|last|next)\b)(?!(?:\w+ )*(?:of|in|on|at|for|from|to|with)\b)\w+(?: \w+){0,2})$")
 
 
-#: "when does Jo's passport expire": a named one's thing is the person's own record.
-_ONES_THING = lazy_compile(r"^(?P<ask>when|where) does (?P<x>\w+'s \w+(?: (?!(?:run|start|end|go|open|close|finish) )\w+)?) (?P<verb>\w+)(?P<out> out| up| off)?$")
+#: "when does Jo's passport expire", "when does my lease end": a thing with an owner is the person's own record, and
+#: "the warranty" is as likely theirs as the world's.
+_ONES_THING = lazy_compile(r"^(?P<ask>when|where) does (?P<x>(?:\w+'s|my|our|the) \w+(?: (?!(?:run|start|end|go|open|close|finish) )\w+)?) (?P<verb>\w+)(?P<out> out| up| off)?$")
 
 
 def _does(verb: str) -> str:
@@ -519,9 +520,22 @@ def the_thing(question: str) -> tuple[str, str] | None:
     asked = _clean(question).rstrip("?.! ")
     if m := _ONES_THING.match(asked):
         thing = re.search(re.escape(m["x"]), question.replace("’", "'"), re.I)
-        return f"{m['ask']} {thing[0] if thing else m['x']} {_does(m['verb'])}{m['out'] or ''}", m["x"]
+        named = re.sub(r"^(?:my|our)\b", "your", thing[0] if thing else m["x"], flags=re.I)
+        return f"{m['ask']} {named} {_does(m['verb'])}{m['out'] or ''}", m["x"]
     m = _THE_THING.match(asked)
     return (f"{m['ask']} {m['x']} {'is' if m['be'] == chr(39) + 's' else m['be'].strip()}", m["x"]) if m else None
+
+
+#: "When is Jo's birthday": a named one's day is as likely a friend's as a famous person's, so the notes are said first.
+_ONES_DAY = lazy_compile(r"^(?:when(?:'s| is| was)|what day(?:'s| is)) (?P<x>(?!(?:my|our|your|the)\b)[^\s?]+(?: [^\s?]+)?['’]s (?:birthday|anniversary|wedding|party|exam|appointment|funeral))[?.! ]*$", re.I)
+_TOLD_ABOUT = lazy_compile(r"^(?:(?:please|can you|could you) )*tell me (?:something |more |all |everything )?(?:about|of) (?P<x>[^?.!]{2,60}?)[?.! ]*$", re.I)
+
+
+def told_about(question: str) -> str:
+    """"quokkas" of "tell me about quokkas", "Jo's birthday" of "when is Jo's birthday"; "" for any other question."""
+    said = " ".join((question or "").split())
+    asked = _TOLD_ABOUT.match(said) or _ONES_DAY.match(said)
+    return asked["x"] if asked else ""
 
 
 def unsaid_reply(question: str, web_on: bool, *, web_pref: bool = False) -> str:
@@ -530,6 +544,8 @@ def unsaid_reply(question: str, web_on: bool, *, web_pref: bool = False) -> str:
     if not found:
         return ""
     lead = f"Your notes do not say {found[0]}"
+    if about_own_record(question):
+        return f"{lead}."
     if web_on:
         return f"{lead}, and the web search found nothing to go on."
     if web_pref:
@@ -537,7 +553,15 @@ def unsaid_reply(question: str, web_on: bool, *, web_pref: bool = False) -> str:
     return f"{lead}. If you meant it in general, turn on web search in [Settings](#/settings/websearch) to look it up."
 
 
-def general_reply(web_on: bool, *, web_pref: bool = False, by_choice: bool = False) -> str:
+WEATHER_REPLY = "The weather is not something this app knows by itself. Turn on web search in [Settings](#/settings/websearch) to look it up."
+
+
+MODEL_LINK = "[Connect a model](#/settings/models)"
+#: A poem, a translation, a sum of the message's own: nothing to look up, so no word of the web.
+MADE_REPLY = f"That is something to write or work out, which needs a model. {MODEL_LINK} and ask it here again."
+
+
+def general_reply(web_on: bool, *, web_pref: bool = False, by_choice: bool = False, no_model: bool = False) -> str:
     """A question about the world with nothing in the notes. `web_on`: the web
     could run this turn and found nothing. `web_pref`: Settings has web on but
     this mode cannot search (Ask, or Chat without Agent), so the reply names
@@ -550,6 +574,7 @@ def general_reply(web_on: bool, *, web_pref: bool = False, by_choice: bool = Fal
                 "not in Ask, so this answer comes from your notes only.")
     if not by_choice:
         return ("That's general knowledge rather than something in your notes. "
-                "Turn on web search in [Settings](#/settings/websearch) to look it up.")
+                "Turn on web search in [Settings](#/settings/websearch) to look it up."
+                + (f" {MODEL_LINK} and it can be asked here." if no_model else ""))
     return ("That's general knowledge, and you chose to answer from your notes only, and none of them covers it. "
             "Turn on web search in [Settings](#/settings/websearch) to look it up.")

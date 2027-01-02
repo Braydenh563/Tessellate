@@ -5,7 +5,7 @@ the commit, tag suggestions, the embedding, wiki links, documents, media. The
 route in `api/routes_entries.py` parses the request, calls `create`, shapes the
 answer, and then calls `start_background`: that is last on purpose, so the
 filing thread can never race the commit that makes the note visible to its
-own session. A body here is an `api.schemas.EntryCreate` (this module never
+own session. A body here is an `entry.schemas.EntryCreate` (this module never
 imports the API layer).
 """
 
@@ -22,7 +22,7 @@ from tessellate.ai import janitor, model_category
 from tessellate.ai import adapt, adapt_capture, filing_pace
 from tessellate.core import companion_events, deps, jobs
 from tessellate.core.config import user_now
-from tessellate.core.database import Category, Entry
+from tessellate.core.database import Category, Entry, Reminder
 from tessellate.entry import (
     filing_background,
     manager,
@@ -40,7 +40,7 @@ from tessellate.entry import properties as note_properties
 from tessellate.entry.tagnames import inline_tags, normalise_tags
 from tessellate.repo import documents as documents_repo
 
-logger = logging.getLogger("tessellate.api.entries")
+logger = logging.getLogger(__name__)
 
 
 @dataclasses.dataclass
@@ -190,6 +190,7 @@ def _finish_new_entry(session: Session, entry, body, defer: bool) -> None:  # no
     for document_id in dict.fromkeys(body.document_ids):
         if documents_repo.find(session, document_id) is not None:
             manager.link_document(session, document_id, entry.id)
+    _rings_join(session, body.reminder_ids, entry.id)
 
     # A note is one of the three "committed" moments core/media_process.py
     # waits for (asked for directly: OCR/captioning/vision-OCR must not run
@@ -205,6 +206,16 @@ def _finish_new_entry(session: Session, entry, body, defer: bool) -> None:  # no
     # rolled back the request's session and the save waited on every review.
     if not defer:
         jobs.future("tidy", _tidy_in_background, session.info.get("workspace_id") or "default")
+
+
+def _rings_join(session: Session, reminder_ids: list[int], entry_id: int) -> None:
+    """Reminders made from the note's words before it had an id. One already about something, or gone, is passed over."""
+    if not reminder_ids:
+        return
+    free = (Reminder.id.in_(reminder_ids), Reminder.entry_id.is_(None), Reminder.document_id.is_(None))
+    for reminder in session.scalars(select(Reminder).where(*free)):
+        reminder.entry_id = entry_id
+    session.commit()
 
 
 def _tidy_in_background(workspace_id: str) -> None:
@@ -364,6 +375,13 @@ def _hand_on_late(session: Session, entry: Entry, late, category: str, confidenc
     session.commit()
     if getattr(late, "is_deferred", False):
         filing_background.filing_retry.queue()
+
+
+def save(session: Session, body) -> Created:  # noqa: ANN001
+    """A note saved by an act rather than a request: `create` with filing started. A shut vault raises `private_space.NeedsKey`."""
+    made = create(session, body)
+    start_background(made)
+    return made
 
 
 def start_background(made: Created) -> None:

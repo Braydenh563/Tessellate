@@ -327,7 +327,9 @@
     const source = String(text == null ? "" : text);
     if (docFrontmatterParse(source)) return [];
     const name = String(key == null ? "" : key).trim() || "tags";
-    const body = String(value == null ? "" : value);
+    const said = String(value == null ? "" : value);
+    //: Quoted as `docFrontmatterAddEdits` quotes: a bare `#1f3a5f` after a space is a YAML comment.
+    const body = docFmNeedsQuote(said) && !/^\[.*\]$/.test(said) ? `"${said.split('"').join("")}"` : said;
     return [{ from: 0, to: 0, insert: `---\n${name}:${body ? ` ${body}` : ""}\n---\n${source.trim() ? "\n" : ""}` }];
   }
 
@@ -362,7 +364,7 @@
   //: cover and icon). Two ordinary properties, so the file stays plain text any
   //: other editor reads: `icon` is an emoji or `ph:name` (a Phosphor icon, from
   //: the one picker), `cover` is the name of one of the category palette's
-  //: colours (`red` ... `pink`, notes-list.js). Anything else in either key is
+  //: colours (`red` ... `pink`, notes-list.js) or a quoted `#rrggbb`. Anything else in either key is
   //: left alone and not drawn, rather than guessed at.
   function docCoverLook(fm) {
     const text = (key) => {
@@ -374,7 +376,7 @@
     const named = /^ph:[a-z0-9-]{1,40}$/.test(icon);
     return {
       icon: named ? { kind: "icon", value: icon.slice(3) } : icon && icon.length <= 16 && !/\s/.test(icon) ? { kind: "emoji", value: icon } : null,
-      cover: /^[a-z][a-z-]{1,15}$/.test(cover) ? cover : null,
+      cover: /^([a-z][a-z-]{1,15}|#[0-9a-f]{6})$/.test(cover) ? cover : null,
     };
   }
 
@@ -383,6 +385,16 @@
   function docCoverEdits(fm, key, value) {
     return value == null ? docFrontmatterRemoveEdits(fm, key) : docFrontmatterSetEdits(fm, key, value);
   }
+
+  //: The edits that set one property, or with "" take it out; the last one out takes the block with it, and the blank
+  //: line that stood under it. On the parse function, the one name of this region other files already hold.
+  docFrontmatterParse.writeEdits = (text, key, value) => {
+    const fm = docFrontmatterParse(text);
+    const only = fm && !value && fm.entries.length === 1 && fm.entries[0].key === key;
+    if (only) return [{ from: fm.from, to: fm.textFrom + /^\n*/.exec(text.slice(fm.textFrom))[0].length, insert: "" }];
+    if (fm) return value ? docFrontmatterSetEdits(fm, key, value) : docFrontmatterRemoveEdits(fm, key);
+    return value ? docFrontmatterCreateEdits(text, key, value) : [];
+  };
 
   // DOC-FRONTMATTER-END
 
@@ -683,7 +695,7 @@
   //: is one Undo step in the document.
   function docPropsLookRow(host, fm) {
     const look = docCoverLook(fm);
-    const colour = look.cover && Object.hasOwn(CATEGORY_PALETTE, look.cover) ? CATEGORY_PALETTE[look.cover] : null;
+    const colour = look.cover?.startsWith("#") ? look.cover : (Object.hasOwn(CATEGORY_PALETTE, look.cover || "") ? CATEGORY_PALETTE[look.cover] : null);
     const row = document.createElement("div");
     row.className = "doc-look";
     const write = (key, value) => {
@@ -743,6 +755,7 @@
         label: "Cover colour",
         value: look.cover,
         none: "No cover",
+        custom: true,
         onChange: () => {},
         onChoose: (key) => write("cover", key),
       }));
@@ -752,6 +765,10 @@
     row.prepend(bar);
     host.append(row);
   }
+
+  //: A citation style is chosen where one cites, so a document whose only property is that shows no panel, as Read view
+  //: shows none, until somebody asks for its properties.
+  const docPropsWanted = (fm) => fm.entries.length !== 1 || fm.entries[0].key !== docCite.KEY || docInsertProperties.asked === currentDoc?.id;
 
   //: Draw the panel from the document. Called on every document change, so it
   //: does as little as it can: if the frontmatter's own text has not moved, the
@@ -764,7 +781,8 @@
   function renderDocProperties(force = false) {
     const editor = $("doc-editor");
     if (!editor) return;
-    const fm = docPropsShowing() ? docFrontmatterParse(docText()) : null;
+    const held = docPropsShowing() ? docFrontmatterParse(docText()) : null;
+    const fm = held && docPropsWanted(held) ? held : null;
     const host = docPropsHost(Boolean(fm));
     if (!host) return;
     if (!fm) {
@@ -784,7 +802,8 @@
     docPropsLookRow(host, fm);
     for (const entry of fm.entries) {
       //: The look row owns these two keys: a second, plain text field for each would be two ways to say one thing.
-      if (entry.key === "icon" || entry.key === "cover" || entry.key === "columns" || entry.key.startsWith("heading-") || entry.key === "keep-with-next") continue;
+      if (entry.key === "icon" || entry.key === "cover" || entry.key === "columns" || entry.key === docCite.KEY ||
+        entry.key.startsWith("heading-") || entry.key.startsWith("style-") || entry.key === "keep-with-next") continue;
       const row = document.createElement("div");
       row.className = "doc-prop-row";
       const key = document.createElement("span");
@@ -809,8 +828,10 @@
       row.append(key, value, remove);
       host.appendChild(row);
     }
-    docColumnsField.propsRow(host, fm, { now: docPropsNow, dispatch: docPropsDispatch, icon: docPropsIconButton, entry: docFrontmatterEntry, set: docFrontmatterSetEdits, remove: docFrontmatterRemoveEdits, redraw: () => renderDocProperties(true) });
-    docColumnsField.headingsRow(host, fm, { now: docPropsNow, dispatch: docPropsDispatch, icon: docPropsIconButton, set: docFrontmatterSetEdits, remove: docFrontmatterRemoveEdits, redraw: () => renderDocProperties(true) });
+    const props = { now: docPropsNow, dispatch: docPropsDispatch, icon: docPropsIconButton, entry: docFrontmatterEntry, set: docFrontmatterSetEdits, remove: docFrontmatterRemoveEdits, redraw: () => renderDocProperties(true) };
+    docColumnsField.propsRow(host, fm, props);
+    docColumnsField.headingsRow(host, fm, props);
+    docCite.propsRow(host, fm, props);
     docPropsTypeRows(host, fm);
     docPropsAddRow(host);
   }
@@ -820,6 +841,7 @@
   //: to delete rather than a thing to fill in, and the panel's own "Add
   //: property" covers the rest.
   function docInsertProperties() {
+    docInsertProperties.asked = currentDoc?.id;
     const text = docText();
     const fm = docFrontmatterParse(text);
     if (fm) {
@@ -836,7 +858,13 @@
     const field = host && host.querySelector(".doc-prop-add");
     if (field) field.focus();
   }
-
+  //: One property written from elsewhere (the Citation style row), "" taking it out; `also` are edits of the same text.
+  docInsertProperties.apply = (edits) => docPropsDispatch(edits);
+  docInsertProperties.write = (key, value, also = []) => {
+    const own = docFrontmatterParse.writeEdits(docText(), key, value);
+    if (own.length + also.length) docPropsDispatch([...own, ...also]);
+    renderDocProperties(true);
+  };
 
   //: The file's whole surface: what documents.js and the other files call.
   Object.assign(window, { docFrontmatterParse, docFrontmatterStrip, renderDocProperties, docInsertProperties });

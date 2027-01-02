@@ -9,17 +9,14 @@ its dates, links, views, length, properties and tags; a click still opens the
 note's popup, whose info line carries the same dates.
 """
 
-import json
 import re
-import shutil
-import subprocess
 from pathlib import Path
 
-import pytest
 from tests._design import design_text
 from tests._js_scope import gc_frame, canvas_text
 from tests._guide import guide
 from tests._app_js import frontend_text, index_html_text, with_pieces
+from tests.test_graph_compose_1400 import _run
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
@@ -32,15 +29,6 @@ CSS = (ROOT / "frontend" / "css" / "graph-lazy.css").read_text(encoding="utf-8")
 def _function(text: str, name: str) -> str:
     start = re.search(rf"\nfunction {name}\(", text).start() + 1
     return text[start : text.index("\n}\n", start) + 2]
-
-
-def _run(script: str) -> object:
-    node = shutil.which("node")
-    if not node:
-        pytest.skip("node is not installed")
-    run = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=60)
-    assert run.returncode == 0, run.stderr
-    return json.loads(run.stdout)
 
 
 FACTS = (
@@ -214,3 +202,28 @@ def test_a_tag_on_the_card_lights_its_notes() -> None:
     chip_fn = _function(CANVAS, "gcCardTagChip")
     assert "graphHighlightIds = new Set(" in chip_fn and "applyGraphHighlight()" in chip_fn
     assert "tabIndex = -1" in chip_fn, "the card is a tooltip: nothing in it takes focus"
+
+
+def test_a_press_hides_the_keyboards_card_until_a_key_goes_down() -> None:
+    """A closed note gives the arrow keys its place, and its card then lay over the next note: on a phone every third tap hit
+    the card. The card for a keyboard's place is for a hand on the keys."""
+    source = (JS / "graph-canvas-card.js").read_text(encoding="utf-8")
+    start = source.index("  let pressed = false;")
+    listens = source[start : source.index("\n\n", start)]
+    frame = source[source.index("  function gcHoverCardFrame(s) {") :]
+    frame = frame[: frame.index("    const card = show ?")] + "    return Boolean(show);\n  }\n"
+    script = """
+const heard = {};
+globalThis.document = { addEventListener: (kind, run) => { heard[kind] = run; }, getElementById: () => null };
+const [gcCardWaits, gcHoverCardOn, gcCardHold, GC_CARD_LINGER_MS] = [() => false, () => true, () => false, 200];
+const gcKeyboardId = () => 7;
+""" + listens + "\n" + frame + """
+const s = { size: "full", hoveredId: null, byId: new Map([[7, { id: 7 }], [8, { id: 8 }]]) };
+const out = [gcHoverCardFrame(s)];
+heard.pointerdown({ type: "pointerdown" }); out.push(gcHoverCardFrame(s));
+heard.keydown({ type: "keydown", key: "Escape" }); out.push(gcHoverCardFrame(s)); // it closes what the press opened
+s.hoveredId = 8; out.push(gcHoverCardFrame(s));
+s.hoveredId = null; heard.keydown({ type: "keydown", key: "ArrowLeft" }); out.push(gcHoverCardFrame(s));
+console.log(JSON.stringify(out));
+"""
+    assert _run(script) == [True, False, False, True, True]

@@ -17,11 +17,21 @@ import functools
 import threading
 from collections import OrderedDict
 from collections.abc import Callable
-from typing import Any, TypeVar
+from typing import Any, NamedTuple, TypeVar
 
 _F = TypeVar("_F", bound=Callable[..., Any])
 
+
+class _Info(NamedTuple):
+    hits: int
+    misses: int
+    maxsize: int
+    currsize: int
+
+
 _clears: list[Callable[[], Any]] = []
+#: How many times everything here has been let go.
+_forgotten = [0]
 
 
 def register(clear: Callable[[], Any]) -> None:
@@ -73,7 +83,43 @@ class Rows:
         return len(self._rows)
 
 
+def by_text(maxsize: int) -> Callable[[_F], _F]:
+    """Keep a pure function's answer by its text's hash and length, so the text itself is not held in memory: for one
+    asked of every note after each save, when a single note has changed. The answer is shared: never change it."""
+
+    def kept(fn: _F) -> _F:
+        rows, missed, asked = Rows(maxsize), [0], [0]
+
+        def clear() -> None:
+            rows.clear()
+            missed[0] = asked[0] = 0
+
+        @functools.wraps(fn)
+        def read(text: str, *args: Any, **named: Any) -> Any:
+            key = (hash(text), len(text or ""), args, tuple(named.items()))
+            held = rows.get(key)
+            asked[0] += 1
+            if held is None:
+                missed[0] += 1
+                #: In a list, so an answer of None is kept too.
+                held = rows.put(key, [fn(text, *args, **named)])
+            return held[0]
+
+        #: The same two questions `functools.lru_cache` answers, so a cache is watched one way whichever it is.
+        read.cache_clear = clear  # type: ignore[attr-defined]
+        read.cache_info = lambda: _Info(asked[0] - missed[0], missed[0], maxsize, len(rows))  # type: ignore[attr-defined]
+        return read  # type: ignore[return-value]
+
+    return kept
+
+
+def times_forgotten() -> int:
+    """A count that moves with each `forget`: what was filled at another count is gone (`ai/warm_reads.py`)."""
+    return _forgotten[0]
+
+
 def forget() -> None:
     """Empty every cache registered here."""
+    _forgotten[0] += 1
     for clear in _clears.copy():
         clear()

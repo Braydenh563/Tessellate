@@ -23,4 +23,4 @@ def test_a_pictures_markup_is_never_the_rows_words():
     row = js[js.index("function miniEntryList") : js.index("async function renderPinnedWidget")]
     words = row[row.index("const raw = entry.is_private") : row.index("noteRowImage(entry)")]
     assert r'.replace(/!\[[^\]\n]{0,300}\]\([^)\n]{1,500}\)/g, "")' in words
-    assert "FIRST_MD_IMAGE.exec(entry.content" in row, "a note that is only a picture is named by it"
+    assert "firstNoteImage.mark.exec(entry.content" in row, "a note that is only a picture is named by it"

@@ -65,6 +65,34 @@
    descendants (113ms at 4x CPU) for the four elements that read them: the faces' `.nm-eyes` and
    `.nm-buddy-head`, Atlas's `.atl-layer-lids` and `.atl-iris`. avatars.js `nameMarkBuddyAim.set`
    writes them on those (0.6ms). A new reader is added to `nameMarkBuddyAim.readers` there. */
+/* **Where the pointer is, from -1 to 1 each way** (Faces follow the pointer), written by avatars-lines.js on a face and on
+   its `.nm-eyes` and `.nm-body`, the three that read them. Not inherited (L-general-13000): written on the svg alone and
+   inherited, each frame of a pointer crossing the dashboard restyled all 262 parts of its Atlas, 30ms at 4x CPU, and a
+   press on a tab paid it before its own work. */
+/* The Library sheet's keyframes: here they come at idle with a sheet that restyles the page once anyway (07-whiteboard-misc.css says why). */
+@keyframes doc-margin-in { from { opacity: 0; } }
+@keyframes wb-laser-pulse {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+@keyframes wb-laser-fade {
+  to {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+@keyframes doc-read-progress { to { transform: scaleX(1); } }
+@keyframes doc-bar-fade { from { mask-size: calc(100% - 28px) 100%, 28px 100%; } to { mask-size: 100% 100%, 28px 100%; } }
+@property --nm-lx { syntax: "<number>"; inherits: false; initial-value: 0; }
+
+@property --nm-ly { syntax: "<number>"; inherits: false; initial-value: 0; }
+
 @property --nmb-ex { syntax: "<number>"; inherits: false; initial-value: 0; }
 
 @property --nmb-ey { syntax: "<number>"; inherits: false; initial-value: 0; }
@@ -140,7 +168,7 @@
 }
 
 /* The mark wears Atlas's own face once atlas.js has drawn it (the host
-   carries `data-atlas-avatar`): the disc's tint goes, the drawing fills it.
+   carries `data-atlas-avatar`): the drawing fills the disc.
    The popup agent's head wears the same, a size down; Find anything's
    Atlas row wears it in line with its words. */
 .atlas-mark:has(> .nm-atlas) {
@@ -254,7 +282,10 @@
 
 /* The poof when it must jump (avatars.js, `nameMarkBuddyPoof`): a soft
    ring and eight four-point stars flung out from the figure's middle, on
-   transforms and opacity only, 240ms. */
+   transforms and opacity only, 240ms. They stand in the band's holder,
+   which has no box, so their place is the band's. */
+.nmb-fx { display: contents; }
+
 .nmb-burst {
   /* Set per burst and per star from avatars.js; these are the defaults. */
   --nmb-burst-delay: 0ms;
@@ -341,6 +372,40 @@
 
 /* Its origin is its shoulder (`data-pivot`, set by avatars.js). */
 .nm-figure .nmb-arm-r.nmc-raised { rotate: -115deg; }
+.nm-figure .nmb-arm-r.nmc-raised.nmc-ownswing { rotate: -16deg; }
+/* A plain drawing (the builder's pictures) has no composed parts, so the shoulder is given here. */
+svg.nm-figure .nmb-arm-r { transform-box: view-box; transform-origin: 50.5px 56px; }
+/* A claw bigger than its arm turns about itself (the crab's `arm.big`): swung from the shoulder it covered the face. */
+svg.nm-figure .nmb-arm-l.nmc-bigclaw { transform-origin: 0 52px; }
+svg.nm-figure .nmb-arm-r.nmc-bigclaw { transform-origin: 64px 52px; }
+svg.nm-figure .nmb-arm-r.nmc-tailarm { transform-origin: 46px 82px; }
+/* A tail stays where it is while other kinds raise paws: it has none to raise. */
+#nm-buddy:not([data-atlas-figure]) .nm-figure .nmb-arm-r.nmc-tailarm.nmk { opacity: 1; }
+/* While the tail is up at a ledge it is not also curled in front: one tail. */
+#nm-buddy:not([data-atlas-figure]):is([data-pose="hang"], .nm-buddy-dragging, .nmb-act-stretch, .nmb-act-yawn, .nmb-act-cheer)
+  .nm-figure .nmb-arm-r.nmc-tailarm.nmk { opacity: 0; }
+/* A claw, a tail, a tentacle and a sloth's long arm have their own way with every act a pair of arms is turned for: a share of the angle
+   (`swing`, avatars-kinds.js), about their own root, and a wag where a hand would wave. The whole turn laid them over the face. The
+   angle is read only while an act holds the arms (companion-doings-lazy.css), so nothing stays half raised after it.
+   The id twice, since some eighty rules turn an arm. */
+#nm-buddy#nm-buddy:not([data-atlas-figure]) .nm-figure .nmb-arm.nmc-ownswing {
+  animation: none;
+  transform: none;
+}
+:root:not([data-avatar-motion="off"]):is(:not([data-motion="reduced"]), [data-buddy-motion="full"])
+  #nm-buddy#nm-buddy:not([data-atlas-figure]):is(.nmb-act-wave, .nmb-act-wavepointer, .nmb-act-dance, .nmb-act-clap, .nmb-act-cheer) .nm-figure .nmb-arm.nmc-ownswing {
+  animation: nmc-own-wag 0.7s ease-in-out 4 alternate;
+}
+/* Eyes on stalks stay on them: the stalks are the body's, so a head that tilts, nods or turns (some forty rules) slid a crab's eyes off
+   into the air. It looks about with its eyes alone. */
+#nm-buddy#nm-buddy:not([data-atlas-figure]) .nm-figure .nm-char[data-nm-level] .nm-buddy-head,
+.nm-viewer-figure.nm-viewer-figure.nm-viewer-figure .nm-char[data-nm-level] .nm-buddy-head {
+  animation: none;
+  transform: none;
+  rotate: none;
+  translate: none;
+}
+@keyframes nmc-own-wag { from { rotate: -7deg; } to { rotate: 13deg; } }
 
 /* INBOX 591: under the system's reduced-motion hint the large view holds
    still but for its blink (the face's own reduce rules keep that), and the
@@ -530,7 +595,7 @@
   opacity: 0;
 }
 
-.nm-buddy-z i:nth-child(2) { font-size: var(--text-sm); }
+.nm-buddy-z i:not(:first-child) { font-size: var(--text-sm); }
 
 /* Its emotes (avatars.js, `nameMarkBuddyEmote`): by its head, hidden until
    one is played. */
@@ -644,15 +709,15 @@
 
     &.nmb-think .nm-buddy-think i { animation: nmb-dot 1.2s ease-in-out infinite; }
 
-    &.nmb-think .nm-buddy-think i:nth-child(2) { animation-delay: 0.2s; }
+    &.nmb-think .nm-buddy-think i:not(:first-child) { animation-delay: 0.2s; }
 
-    &.nmb-think .nm-buddy-think i:nth-child(3) { animation-delay: 0.4s; }
+    &.nmb-think .nm-buddy-think i:last-child { animation-delay: 0.4s; }
 
     &:is(.nmb-sleep, .nmb-act-nap, .nmb-act-lie) .nm-buddy-z i { animation: nmb-z 2.6s ease-out infinite; }
 
-    &:is(.nmb-sleep, .nmb-act-nap, .nmb-act-lie) .nm-buddy-z i:nth-child(2) { animation-delay: 0.87s; }
+    &:is(.nmb-sleep, .nmb-act-nap, .nmb-act-lie) .nm-buddy-z i:not(:first-child) { animation-delay: 0.87s; }
 
-    &:is(.nmb-sleep, .nmb-act-nap, .nmb-act-lie) .nm-buddy-z i:nth-child(3) { animation-delay: 1.73s; }
+    &:is(.nmb-sleep, .nmb-act-nap, .nmb-act-lie) .nm-buddy-z i:last-child { animation-delay: 1.73s; }
 
     &.nmb-act-dangle .nmb-leg-l { animation: nmb-dangle 1.5s ease-in-out 4 alternate; }
 
@@ -1164,21 +1229,16 @@ svg.atl-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
    arms. Each act's arms are here, after the poses, one rule a side. Each turn
    is outward from hanging (the left arm's positive, the right's negative); no
    act turns a hand past the body's middle (`test_atlas_acts_1589.py`). */
-#nm-buddy.nmb-act-hips .atl-figure .nmb-arm-r { transform: rotate(-26deg); }
-
-#nm-buddy.nmb-act-hips .atl-figure .nmb-arm-l { transform: rotate(24deg); }
-
 #nm-buddy.nmb-act-hip .atl-figure .nmb-arm-r { transform: rotate(-24deg); }
 
-/* The hands clasped low in front meet at the middle; at 46 degrees in they
-   crossed, and the rig's elbow folds an arm turned in further in (16 crossed
-   them by 2.8 floating). */
-#nm-buddy.nmb-act-clasp .atl-figure .nmb-arm-r { transform: rotate(10deg); }
-
-#nm-buddy.nmb-act-clasp .atl-figure .nmb-arm-l { transform: rotate(-10deg); }
-
-/* Her drawn arms hang closer in: at 10 degrees her hands overlapped by 2.5. */
-#nm-buddy.nmb-act-clasp .atl-figure[data-atlas-look="feminine"] .nmb-arm-r { transform: rotate(6deg); }
+/* The acts whose arms are a shape (`atlasRigFrame.actShapes`): the arm is not turned, so the outline is the gesture. */
+#nm-buddy.nmb-act-hips .atl-figure .nmb-arm-r { transform: rotate(0deg); }
+#nm-buddy.nmb-act-hips .atl-figure .nmb-arm-l { transform: rotate(0deg); }
+#nm-buddy.nmb-act-clasp .atl-figure .nmb-arm-r { transform: rotate(0deg); }
+#nm-buddy.nmb-act-clasp .atl-figure .nmb-arm-l { transform: rotate(0deg); }
+#nm-buddy:is(.nmb-act-bow, .nmb-act-bask) .atl-figure .nmb-arm-r,
+#nm-buddy:is(.nmb-act-bow, .nmb-act-bask) .atl-figure .nmb-arm-l,
+#nm-buddy.nmb-act-listen .atl-figure .nmb-arm-r { transform: rotate(0deg); }
 
 #nm-buddy.nmb-act-clasp .atl-figure[data-atlas-look="feminine"] .nmb-arm-l { transform: rotate(-6deg); }
 
@@ -1791,7 +1851,14 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
    handle follows the pointer. */
 #nm-buddy.nmb-fitting .nm-buddy-face { transition: scale calc(var(--motion-slow) * 3) var(--ease-in-out); }
 
-#nm-buddy[data-pose="hang"] .nm-buddy-face { transform-origin: 50% 5px; }
+#nm-buddy[data-pose="hang"] .nm-buddy-face { transform-origin: 50% 0; }
+
+/* Peeking over the bottom bar it is a strip of head: the ribbon reached 3 to 8px over Send on a phone, a yawn's arms 4px, the tail's tip
+   11px past the window's edge (L-general-8510). */
+#nm-buddy[data-legs="peek"] .atl-band,
+#nm-buddy[data-legs="peek"] .nmp-coil,
+#nm-buddy[data-legs="peek"] .atl-lw-tail,
+#nm-buddy[data-legs="peek"] .nmb-hold { display: none; }
 
 #nm-buddy[data-pose="float"] .nm-buddy-face { transform-origin: 50% 50%; }
 
@@ -2374,8 +2441,11 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
   top: calc(var(--nmb-edge) - 44px);
 }
 
+/* How far a peek tucks behind the bar so its head clears what is above (L-general-8510); the script writes it. */
+@property --nmb-sink { syntax: "<length>"; inherits: false; initial-value: 0px; }
+
 #nm-buddy[data-legs="peek"] .nm-buddy-char {
-  translate: 0 calc(var(--nmb-edge) - 34px);
+  translate: 0 calc(var(--nmb-edge) - 34px + var(--nmb-sink));
 }
 
 /* Hanging by one hand (or scratching its head while it hangs): the other
@@ -3016,7 +3086,11 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 .nm-atlas[data-atlas-look="masculine"][data-atlas-mood="delighted"] { --atl-ar0: -44deg; --atl-al0: 44deg; --atl-chin0: 0; --atl-ar1: -130deg; --atl-al1: 130deg; --atl-chin1: 0; --atl-ar2: -50deg; --atl-al2: 50deg; --atl-chin2: 0; }
 
-.nm-atlas[data-atlas-look="masculine"][data-atlas-mood="laughing"] { --atl-ar0: -38deg; --atl-al0: 38deg; --atl-chin0: 0; --atl-ar1: 0deg; --atl-al1: 16deg; --atl-chin1: 1; --atl-ar2: 14deg; --atl-al2: -14deg; --atl-chin2: 0; }
+.nm-atlas[data-atlas-look="masculine"][data-atlas-mood="laughing"] {
+  --atl-ar0: 0deg; --atl-al0: 0deg; --atl-chin0: 0;
+  --atl-ar1: 0deg; --atl-al1: 0deg; --atl-chin1: 0;
+  --atl-ar2: 0deg; --atl-al2: 0deg; --atl-chin2: 0;
+}
 
 /* Thinking's second way folded both arms across the chest for the whole
    turn, the stance INBOX 1402 read as a sulk: now a hand at the chest. */
@@ -3039,25 +3113,58 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 .nm-atlas[data-atlas-look="masculine"][data-atlas-mood="sad"] { --atl-ar0: 8deg; --atl-al0: -8deg; --atl-chin0: 0; --atl-ar1: 10deg; --atl-al1: -10deg; --atl-chin1: 0; --atl-ar2: 6deg; --atl-al2: -6deg; --atl-chin2: 0; }
 
-.nm-atlas[data-atlas-look="masculine"][data-atlas-mood="proud"] { --atl-ar0: -24deg; --atl-al0: 24deg; --atl-chin0: 0; --atl-ar1: -28deg; --atl-al1: 28deg; --atl-chin1: 0; --atl-ar2: -24deg; --atl-al2: 24deg; --atl-chin2: 0; }
+.nm-atlas[data-atlas-look="masculine"][data-atlas-mood="proud"] {
+  --atl-ar0: 0deg; --atl-al0: 0deg; --atl-chin0: 0;
+  --atl-ar1: 0deg; --atl-al1: 0deg; --atl-chin1: 0;
+  --atl-ar2: 0deg; --atl-al2: 0deg; --atl-chin2: 0;
+}
 
-.nm-atlas[data-atlas-look="masculine"][data-atlas-mood="shy"] { --atl-ar0: 16deg; --atl-al0: -16deg; --atl-chin0: 0; --atl-ar1: 16deg; --atl-al1: -16deg; --atl-chin1: 0; --atl-ar2: 14deg; --atl-al2: -14deg; --atl-chin2: 0; }
+.nm-atlas[data-atlas-look="masculine"][data-atlas-mood="shy"] {
+  --atl-ar0: 0deg; --atl-al0: 0deg; --atl-chin0: 0;
+  --atl-ar1: 0deg; --atl-al1: 0deg; --atl-chin1: 0;
+  --atl-ar2: 0deg; --atl-al2: 0deg; --atl-chin2: 0;
+}
 
-.nm-atlas[data-atlas-look="masculine"][data-atlas-mood="determined"] { --atl-ar0: -14deg; --atl-al0: 14deg; --atl-chin0: 0; --atl-ar1: -18deg; --atl-al1: 18deg; --atl-chin1: 0; --atl-ar2: -30deg; --atl-al2: 22deg; --atl-chin2: 0; --atl-low: 0.3; --atl-knit: 2deg; --atl-brow-y: 0.4px; }
+.nm-atlas[data-atlas-look="masculine"][data-atlas-mood="determined"] {
+  --atl-ar0: 0deg; --atl-al0: 0deg; --atl-chin0: 0;
+  --atl-ar1: 0deg; --atl-al1: 0deg; --atl-chin1: 0;
+  --atl-ar2: 0deg; --atl-al2: 0deg; --atl-chin2: 0;
+  --atl-low: 0.3; --atl-knit: 2deg; --atl-brow-y: 0.4px;
+}
 
-.nm-atlas[data-atlas-look="masculine"][data-atlas-mood="love"] { --atl-ar0: 16deg; --atl-al0: -16deg; --atl-chin0: 0; --atl-ar1: 16deg; --atl-al1: -16deg; --atl-chin1: 0; --atl-ar2: -120deg; --atl-al2: 0deg; --atl-chin2: 0; }
+.nm-atlas[data-atlas-look="masculine"][data-atlas-mood="love"] {
+  --atl-ar0: 0deg; --atl-al0: 0deg; --atl-chin0: 0;
+  --atl-ar1: 0deg; --atl-al1: 0deg; --atl-chin1: 0;
+  --atl-ar2: 0deg; --atl-al2: 0deg; --atl-chin2: 0;
+}
 
-.nm-atlas[data-atlas-look="masculine"][data-atlas-mood="worried"] { --atl-ar0: 16deg; --atl-al0: -16deg; --atl-chin0: 0; --atl-ar1: 16deg; --atl-al1: -16deg; --atl-chin1: 0; --atl-ar2: 16deg; --atl-al2: -12deg; --atl-chin2: 0; --atl-knit: -15deg; }
+.nm-atlas[data-atlas-look="masculine"][data-atlas-mood="worried"] {
+  --atl-ar0: 0deg; --atl-al0: 0deg; --atl-chin0: 0;
+  --atl-ar1: 0deg; --atl-al1: 0deg; --atl-chin1: 0;
+  --atl-ar2: 0deg; --atl-al2: 0deg; --atl-chin2: 0;
+}
 
-.nm-atlas[data-atlas-look="masculine"][data-atlas-mood="miffed"] { --atl-ar0: 6deg; --atl-al0: -6deg; --atl-chin0: 0; --atl-ar1: 10deg; --atl-al1: -10deg; --atl-chin1: 0; --atl-ar2: -26deg; --atl-al2: 26deg; --atl-chin2: 0; }
+.nm-atlas[data-atlas-look="masculine"][data-atlas-mood="miffed"] {
+  --atl-ar0: 0deg; --atl-al0: 0deg; --atl-chin0: 0;
+  --atl-ar1: 0deg; --atl-al1: 0deg; --atl-chin1: 0;
+  --atl-ar2: 0deg; --atl-al2: 0deg; --atl-chin2: 0;
+}
 
-.nm-atlas[data-atlas-look="masculine"][data-atlas-mood="smirk"] { --atl-ar0: -12deg; --atl-al0: 12deg; --atl-chin0: 0; --atl-ar1: -20deg; --atl-al1: 20deg; --atl-chin1: 0; --atl-ar2: -10deg; --atl-al2: 14deg; --atl-chin2: 1; }
+.nm-atlas[data-atlas-look="masculine"][data-atlas-mood="smirk"] {
+  --atl-ar0: 0deg; --atl-al0: 0deg; --atl-chin0: 0;
+  --atl-ar1: 0deg; --atl-al1: 0deg; --atl-chin1: 0;
+  --atl-ar2: 0deg; --atl-al2: 0deg; --atl-chin2: 1;
+}
 
 .nm-atlas[data-atlas-look="feminine"][data-atlas-mood="happy"] { --atl-ar0: -105deg; --atl-al0: 25deg; --atl-chin0: 0; --atl-ar1: -150deg; --atl-al1: 20deg; --atl-chin1: 0; --atl-ar2: -80deg; --atl-al2: 30deg; --atl-chin2: 0; }
 
 .nm-atlas[data-atlas-look="feminine"][data-atlas-mood="delighted"] { --atl-ar0: -130deg; --atl-al0: 70deg; --atl-chin0: 0; --atl-ar1: -160deg; --atl-al1: 110deg; --atl-chin1: 0; --atl-ar2: -110deg; --atl-al2: 30deg; --atl-chin2: 0; }
 
-.nm-atlas[data-atlas-look="feminine"][data-atlas-mood="laughing"] { --atl-ar0: -110deg; --atl-al0: 30deg; --atl-chin0: 0; --atl-ar1: 0deg; --atl-al1: 20deg; --atl-chin1: 1; --atl-ar2: -30deg; --atl-al2: -10deg; --atl-chin2: 0; }
+.nm-atlas[data-atlas-look="feminine"][data-atlas-mood="laughing"] {
+  --atl-ar0: 0deg; --atl-al0: 0deg; --atl-chin0: 0;
+  --atl-ar1: 0deg; --atl-al1: 0deg; --atl-chin1: 0;
+  --atl-ar2: 0deg; --atl-al2: 0deg; --atl-chin2: 0;
+}
 
 .nm-atlas[data-atlas-look="feminine"][data-atlas-mood="thinking"] { --atl-ar0: 0deg; --atl-al0: -12deg; --atl-chin0: 1; --atl-ar1: 10deg; --atl-al1: -12deg; --atl-chin1: 0; --atl-ar2: 0deg; --atl-al2: -12deg; --atl-chin2: 1; }
 
@@ -3071,19 +3178,107 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 .nm-atlas[data-atlas-look="feminine"][data-atlas-mood="sad"] { --atl-ar0: -15deg; --atl-al0: -8deg; --atl-chin0: 0; --atl-ar1: -20deg; --atl-al1: -10deg; --atl-chin1: 0; --atl-ar2: -10deg; --atl-al2: -4deg; --atl-chin2: 0; }
 
-.nm-atlas[data-atlas-look="feminine"][data-atlas-mood="proud"] { --atl-ar0: -28deg; --atl-al0: -10deg; --atl-chin0: 0; --atl-ar1: -32deg; --atl-al1: -12deg; --atl-chin1: 0; --atl-ar2: -24deg; --atl-al2: -6deg; --atl-chin2: 0; }
+.nm-atlas[data-atlas-look="feminine"][data-atlas-mood="proud"] {
+  --atl-ar0: 0deg; --atl-al0: 0deg; --atl-chin0: 0;
+  --atl-ar1: 0deg; --atl-al1: 0deg; --atl-chin1: 0;
+  --atl-ar2: 0deg; --atl-al2: 0deg; --atl-chin2: 0;
+}
 
-.nm-atlas[data-atlas-look="feminine"][data-atlas-mood="shy"] { --atl-ar0: 5deg; --atl-al0: -12deg; --atl-chin0: 0; --atl-ar1: 10deg; --atl-al1: -12deg; --atl-chin1: 0; --atl-ar2: 0deg; --atl-al2: -10deg; --atl-chin2: 0; }
+.nm-atlas[data-atlas-look="feminine"][data-atlas-mood="shy"] {
+  --atl-ar0: 0deg; --atl-al0: 0deg; --atl-chin0: 0;
+  --atl-ar1: 0deg; --atl-al1: 0deg; --atl-chin1: 0;
+  --atl-ar2: 0deg; --atl-al2: 0deg; --atl-chin2: 0;
+}
 
-.nm-atlas[data-atlas-look="feminine"][data-atlas-mood="determined"] { --atl-ar0: -50deg; --atl-al0: 10deg; --atl-chin0: 0; --atl-ar1: -70deg; --atl-al1: 15deg; --atl-chin1: 0; --atl-ar2: -35deg; --atl-al2: -12deg; --atl-chin2: 0; }
+.nm-atlas[data-atlas-look="feminine"][data-atlas-mood="determined"] {
+  --atl-ar0: 0deg; --atl-al0: 0deg; --atl-chin0: 0;
+  --atl-ar1: 0deg; --atl-al1: 0deg; --atl-chin1: 0;
+  --atl-ar2: 0deg; --atl-al2: 0deg; --atl-chin2: 0;
+}
 
-.nm-atlas[data-atlas-look="feminine"][data-atlas-mood="love"] { --atl-ar0: 12deg; --atl-al0: -12deg; --atl-chin0: 0; --atl-ar1: 10deg; --atl-al1: -12deg; --atl-chin1: 0; --atl-ar2: -150deg; --atl-al2: 20deg; --atl-chin2: 0; }
+.nm-atlas[data-atlas-look="feminine"][data-atlas-mood="love"] {
+  --atl-ar0: 0deg; --atl-al0: 0deg; --atl-chin0: 0;
+  --atl-ar1: 0deg; --atl-al1: 0deg; --atl-chin1: 0;
+  --atl-ar2: 0deg; --atl-al2: 0deg; --atl-chin2: 0;
+}
 
-.nm-atlas[data-atlas-look="feminine"][data-atlas-mood="worried"] { --atl-ar0: 12deg; --atl-al0: -12deg; --atl-chin0: 0; --atl-ar1: 12deg; --atl-al1: -12deg; --atl-chin1: 0; --atl-ar2: 10deg; --atl-al2: -10deg; --atl-chin2: 0; }
+.nm-atlas[data-atlas-look="feminine"][data-atlas-mood="worried"] {
+  --atl-ar0: 0deg; --atl-al0: 0deg; --atl-chin0: 0;
+  --atl-ar1: 0deg; --atl-al1: 0deg; --atl-chin1: 0;
+  --atl-ar2: 0deg; --atl-al2: 0deg; --atl-chin2: 0;
+}
 
-.nm-atlas[data-atlas-look="feminine"][data-atlas-mood="miffed"] { --atl-ar0: 8deg; --atl-al0: -8deg; --atl-chin0: 0; --atl-ar1: 12deg; --atl-al1: -12deg; --atl-chin1: 0; --atl-ar2: -20deg; --atl-al2: 20deg; --atl-chin2: 0; }
+.nm-atlas[data-atlas-look="feminine"][data-atlas-mood="miffed"] {
+  --atl-ar0: 0deg; --atl-al0: 0deg; --atl-chin0: 0;
+  --atl-ar1: 0deg; --atl-al1: 0deg; --atl-chin1: 0;
+  --atl-ar2: 0deg; --atl-al2: 0deg; --atl-chin2: 0;
+}
 
-.nm-atlas[data-atlas-look="feminine"][data-atlas-mood="smirk"] { --atl-ar0: -14deg; --atl-al0: -6deg; --atl-chin0: 0; --atl-ar1: -22deg; --atl-al1: -10deg; --atl-chin1: 0; --atl-ar2: -10deg; --atl-al2: -4deg; --atl-chin2: 1; }
+.nm-atlas[data-atlas-look="feminine"][data-atlas-mood="smirk"] {
+  --atl-ar0: 0deg; --atl-al0: 0deg; --atl-chin0: 0;
+  --atl-ar1: 0deg; --atl-al1: 0deg; --atl-chin1: 0;
+  --atl-ar2: 0deg; --atl-al2: 0deg; --atl-chin2: 1;
+}
+
+.nm-atlas[data-atlas-look="masculine"][data-atlas-mood="focused"] {
+  --atl-ar0: 0deg; --atl-al0: 0deg; --atl-chin0: 0;
+  --atl-ar1: 0deg; --atl-al1: 0deg; --atl-chin1: 0;
+  --atl-ar2: 0deg; --atl-al2: 0deg; --atl-chin2: 0;
+}
+
+.nm-atlas[data-atlas-look="masculine"][data-atlas-mood="grateful"] {
+  --atl-ar0: 0deg; --atl-al0: 0deg; --atl-chin0: 0;
+  --atl-ar1: 0deg; --atl-al1: 0deg; --atl-chin1: 0;
+  --atl-ar2: 0deg; --atl-al2: 0deg; --atl-chin2: 0;
+}
+
+.nm-atlas[data-atlas-look="masculine"][data-atlas-mood="awed"] {
+  --atl-ar0: 0deg; --atl-al0: 0deg; --atl-chin0: 0;
+  --atl-ar1: 0deg; --atl-al1: 0deg; --atl-chin1: 0;
+  --atl-ar2: 0deg; --atl-al2: 0deg; --atl-chin2: 0;
+}
+
+.nm-atlas[data-atlas-look="masculine"][data-atlas-mood="cosy"] {
+  --atl-ar0: 0deg; --atl-al0: 0deg; --atl-chin0: 0;
+  --atl-ar1: 0deg; --atl-al1: 0deg; --atl-chin1: 0;
+  --atl-ar2: 0deg; --atl-al2: 0deg; --atl-chin2: 0;
+}
+
+.nm-atlas[data-atlas-look="masculine"][data-atlas-mood="playful"] {
+  --atl-ar0: 0deg; --atl-al0: 0deg; --atl-chin0: 0;
+  --atl-ar1: 0deg; --atl-al1: 0deg; --atl-chin1: 0;
+  --atl-ar2: 0deg; --atl-al2: 0deg; --atl-chin2: 0;
+}
+
+.nm-atlas[data-atlas-look="feminine"][data-atlas-mood="focused"] {
+  --atl-ar0: 0deg; --atl-al0: 0deg; --atl-chin0: 0;
+  --atl-ar1: 0deg; --atl-al1: 0deg; --atl-chin1: 0;
+  --atl-ar2: 0deg; --atl-al2: 0deg; --atl-chin2: 0;
+}
+
+.nm-atlas[data-atlas-look="feminine"][data-atlas-mood="grateful"] {
+  --atl-ar0: 0deg; --atl-al0: 0deg; --atl-chin0: 0;
+  --atl-ar1: 0deg; --atl-al1: 0deg; --atl-chin1: 0;
+  --atl-ar2: 0deg; --atl-al2: 0deg; --atl-chin2: 0;
+}
+
+.nm-atlas[data-atlas-look="feminine"][data-atlas-mood="awed"] {
+  --atl-ar0: 0deg; --atl-al0: 0deg; --atl-chin0: 0;
+  --atl-ar1: 0deg; --atl-al1: 0deg; --atl-chin1: 0;
+  --atl-ar2: 0deg; --atl-al2: 0deg; --atl-chin2: 0;
+}
+
+.nm-atlas[data-atlas-look="feminine"][data-atlas-mood="cosy"] {
+  --atl-ar0: 0deg; --atl-al0: 0deg; --atl-chin0: 0;
+  --atl-ar1: 0deg; --atl-al1: 0deg; --atl-chin1: 0;
+  --atl-ar2: 0deg; --atl-al2: 0deg; --atl-chin2: 0;
+}
+
+.nm-atlas[data-atlas-look="feminine"][data-atlas-mood="playful"] {
+  --atl-ar0: 0deg; --atl-al0: 0deg; --atl-chin0: 0;
+  --atl-ar1: 0deg; --atl-al1: 0deg; --atl-chin1: 0;
+  --atl-ar2: 0deg; --atl-al2: 0deg; --atl-chin2: 0;
+}
 
 /* The companion turns limbs about its own generic joints; Atlas's are
    higher and narrower, so they are named here, one step more specific. */
@@ -3860,6 +4055,17 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 .nm-atlas .atl-m-set { opacity: var(--atl-m-set); }
 
+/* A mood's mouth grows or shrinks about its own middle, so moods differ by size too (the outline scales with it). */
+.nm-atlas .atl-m { transform-box: fill-box; transform-origin: 50% 50%; }
+.nm-atlas:is([data-atlas-mood="thinking"], [data-atlas-mood="shy"], [data-atlas-mood="worried"], [data-atlas-mood="focused"], [data-atlas-mood="awed"]) .atl-m { scale: 0.85; }
+.nm-atlas:is([data-atlas-mood="love"], [data-atlas-mood="miffed"]) .atl-m { scale: 0.9; }
+.nm-atlas:is([data-atlas-mood="delighted"], [data-atlas-mood="sad"], [data-atlas-mood="grateful"]) .atl-m { scale: 1.15; }
+.nm-atlas:is([data-atlas-mood="laughing"]) .atl-m { scale: 1.18; }
+.nm-atlas:is([data-atlas-mood="happy"], [data-atlas-mood="proud"], [data-atlas-mood="playful"]) .atl-m { scale: 1.2; }
+.nm-atlas:is([data-atlas-mood="smirk"]) .atl-m { scale: 1.3; }
+.nm-atlas:is([data-atlas-mood="confused"], [data-atlas-mood="determined"]) .atl-m { scale: 1.35; }
+.nm-atlas:is([data-atlas-mood="surprised"]) .atl-m { scale: 1.5; }
+
 .nm-atlas .atl-fx-sparkle { opacity: var(--atl-fx-sparkle); }
 
 .nm-atlas .atl-fx-hearts { opacity: var(--atl-fx-hearts); }
@@ -3948,9 +4154,9 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 .nm-atlas[data-atlas-mood="happy"] {
   --atl-tail: -8deg; --atl-star: 1.2;
   --atl-crest: -3deg;
-  --atl-brow-y: -1px; --atl-knit: -4deg; --atl-lid: 0; --atl-low: 0.22; --atl-ps: 1.04;
-  --atl-m-smile: 0; --atl-m-grin: 1; --atl-cheek: 0.72;
-  --atl-tilt: -3deg; --atl-sx: 1.02; --atl-sy: 0.98; --atl-glow: 1.15;
+  --atl-brow-y: -2px; --atl-knit: -4deg; --atl-lid: 0; --atl-low: 0.36; --atl-ps: 1.04;
+  --atl-m-smile: 0; --atl-m-grin: 1; --atl-cheek: 0.9;
+  --atl-tilt: 9deg; --atl-sx: 1.02; --atl-sy: 0.98; --atl-glow: 1.15;
 }
 
 .nm-atlas[data-atlas-mood="delighted"] {
@@ -3958,32 +4164,32 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
   --atl-crest: -8deg;
   --atl-brow-y: -2px; --atl-knit: -6deg; --atl-open: 0; --atl-happy: 1;
   --atl-m-smile: 0; --atl-m-big: 1; --atl-cheek: 0.85;
-  --atl-tilt: 4deg; --atl-sx: 1.04; --atl-sy: 0.97; --atl-glow: 1.3; --atl-fx-sparkle: 1;
+  --atl-tilt: 4deg; --atl-sx: 1.04; --atl-sy: 0.97; --atl-glow: 1.3; --atl-fx-sparkle: 1; --atl-head-y: -1px;
 }
 
 .nm-atlas[data-atlas-mood="laughing"] {
   --atl-tail: -10deg; --atl-star: 1.3;
-  --atl-crest: -5deg;
+  --atl-crest: -12deg;
   --atl-brow-y: -2px; --atl-knit: -7deg; --atl-open: 0; --atl-squeeze: 1;
   --atl-m-smile: 0; --atl-m-laugh: 1; --atl-cheek: 0.9;
-  --atl-tilt: -5deg; --atl-glow: 1.2;
+  --atl-tilt: -13deg; --atl-glow: 1.2; --atl-head-y: -1.6px; --atl-sy: 1.04; --atl-sx: 0.98;
 }
 
 .nm-atlas[data-atlas-mood="thinking"] {
   --atl-tail: -4deg; --atl-star: 1;
-  --atl-bl-y: -2.2px; --atl-br-y: -0.4px; --atl-bl-r: -8deg; --atl-br-r: 4deg; --atl-lid: 0;
-  --atl-px: -0.8px; --atl-py: -0.9px; --atl-ps: 0.92;
+  --atl-bl-y: -3.2px; --atl-br-y: 0.2px; --atl-bl-r: -8deg; --atl-br-r: 4deg; --atl-lid: 0.18;
+  --atl-px: -1px; --atl-py: -1px; --atl-ps: 0.92;
   --atl-m-smile: 0; --atl-m-hmm: 1; --atl-cheek: 0.2;
-  --atl-tilt: 6deg; --atl-fx-dots: 1;
+  --atl-tilt: 12deg; --atl-fx-dots: 1; --atl-crest: 2deg; --atl-head-y: -0.4px;
 }
 
 .nm-atlas[data-atlas-mood="curious"] {
   --atl-tail: -16deg; --atl-star: 1.1;
-  --atl-crest: -5deg;
-  --atl-bl-y: -2.4px; --atl-br-y: -0.6px; --atl-bl-r: -6deg; --atl-lid: 0; --atl-eye-s: 1.06;
+  --atl-crest: -10deg;
+  --atl-bl-y: -3.4px; --atl-br-y: -1.4px; --atl-bl-r: -6deg; --atl-lid: 0; --atl-eye-s: 1.12;
   --atl-px: -0.6px; --atl-ps: 1.1;
   --atl-m-smile: 1; --atl-m-tinyo: 0; --atl-cheek: 0.4; --atl-fx-sparkle: 1;
-  --atl-tilt: -10deg; --atl-sx: 0.98; --atl-sy: 1.02;
+  --atl-tilt: -13deg; --atl-sx: 0.98; --atl-sy: 1.02;
 }
 
 /* Curious keeps both eyes open (INBOX 1607, the owner: "only atlas's right
@@ -3992,18 +4198,18 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 .nm-atlas[data-atlas-mood="surprised"] {
   --atl-tail: -24deg; --atl-star: 1.2;
   --atl-crest: -10deg;
-  --atl-brow-y: -3.4px; --atl-lid: 0; --atl-eye-s: 1.12; --atl-ps: 0.7;
+  --atl-brow-y: -4.2px; --atl-lid: 0; --atl-eye-s: 1.18; --atl-ps: 0.7;
   --atl-m-smile: 0; --atl-m-o: 1; --atl-cheek: 0.15;
-  --atl-sx: 0.95; --atl-sy: 1.06; --atl-fx-bang: 1;
+  --atl-sx: 0.95; --atl-sy: 1.06; --atl-fx-bang: 1; --atl-head-y: -1px;
 }
 
 .nm-atlas[data-atlas-mood="confused"] {
   --atl-tail: 8deg; --atl-star: 0.9;
-  --atl-crest: 5deg;
-  --atl-bl-y: -2.6px; --atl-br-y: 1px; --atl-bl-r: -8deg; --atl-br-r: -10deg; --atl-lid: 0;
-  --atl-px: -1px; --atl-ps: 0.9;
+  --atl-crest: 14deg;
+  --atl-bl-y: -4px; --atl-br-y: 1.6px; --atl-bl-r: -8deg; --atl-br-r: -16deg; --atl-lid: 0;
+  --atl-px: 0px; --atl-ps: 0.7;
   --atl-m-smile: 0; --atl-m-wavy: 1; --atl-cheek: 0.2;
-  --atl-tilt: -8deg; --atl-fx-q: 1;
+  --atl-tilt: -17deg; --atl-fx-q: 1; --atl-eye-s: 1.1;
 }
 
 .nm-atlas[data-atlas-mood="sleepy"] {
@@ -4017,29 +4223,29 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 .nm-atlas[data-atlas-mood="sad"] {
   --atl-tail: 22deg; --atl-star: 0.5;
-  --atl-crest: 12deg;
-  --atl-brow-y: 0.6px; --atl-knit: -12deg; --atl-lid: 0; --atl-lid-r: -8deg;
-  --atl-py: 1.3px; --atl-ps: 1.1;
+  --atl-crest: 24deg;
+  --atl-brow-y: 1px; --atl-knit: -19deg; --atl-lid: 0; --atl-lid-r: -8deg;
+  --atl-py: 2px; --atl-ps: 1.1;
   --atl-m-smile: 0; --atl-m-frown: 1; --atl-cheek: 0.15;
-  --atl-tilt: 5deg; --atl-head-y: 1px; --atl-sx: 1.03; --atl-sy: 0.96;
+  --atl-tilt: 9deg; --atl-head-y: 2.6px; --atl-sx: 1.03; --atl-sy: 0.96;
   --atl-halo-o: 0.6; --atl-glow: 0.65; --atl-fx-tear: 1;
 }
 
 .nm-atlas[data-atlas-mood="proud"] {
   --atl-tail: -12deg; --atl-star: 1.35;
-  --atl-crest: -7deg;
+  --atl-crest: -11deg;
   --atl-brow-y: -1.2px; --atl-knit: -3deg; --atl-open: 0; --atl-happy: 1;
   --atl-m-smile: 0; --atl-m-smug: 1; --atl-cheek: 0.55;
-  --atl-tilt: -6deg; --atl-head-y: -1px; --atl-sx: 0.98; --atl-sy: 1.04;
+  --atl-tilt: -8deg; --atl-head-y: -2px; --atl-sx: 0.98; --atl-sy: 1.07;
   --atl-glow: 1.25; --atl-fx-sparkle: 1;
 }
 
 .nm-atlas[data-atlas-mood="shy"] {
   --atl-tail: 16deg; --atl-star: 0.9;
-  --atl-crest: 3deg;
-  --atl-brow-y: -0.6px; --atl-knit: -8deg; --atl-lid: 0; --atl-low: 0.12; --atl-px: -1.8px; --atl-py: 1.5px;
+  --atl-crest: 14deg;
+  --atl-brow-y: -0.6px; --atl-knit: -8deg; --atl-lid: 0; --atl-low: 0.12; --atl-px: -2.6px; --atl-py: 2px;
   --atl-m-smile: 0; --atl-m-cat: 1; --atl-cheek: 1;
-  --atl-tilt: 10deg; --atl-sx: 0.97; --atl-sy: 1.01;
+  --atl-tilt: 15deg; --atl-sx: 0.97; --atl-sy: 1.01; --atl-head-y: 2.2px;
 }
 
 /* Determined ("on it": a long chat turn, a focus while you type) is keen,
@@ -4050,28 +4256,28 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
    and the mouth is the small closed smile of the doze. */
 .nm-atlas[data-atlas-mood="determined"] {
   --atl-tail: -6deg; --atl-star: 1.25;
-  --atl-crest: -4deg;
-  --atl-brow-y: -0.6px; --atl-knit: -3deg; --atl-lid: 0; --atl-low: 0.16; --atl-eye-s: 0.98; --atl-ps: 0.94;
+  --atl-crest: -11deg;
+  --atl-brow-y: 0.2px; --atl-knit: 4deg; --atl-lid: 0; --atl-low: 0.32; --atl-eye-s: 0.94; --atl-ps: 1.12;
   --atl-m-smile: 0; --atl-m-rest: 1; --atl-cheek: 0.3;
-  --atl-sx: 1.03; --atl-sy: 0.99; --atl-glow: 1.2;
+  --atl-sx: 1.03; --atl-sy: 1.03; --atl-glow: 1.2; --atl-head-y: -0.6px;
 }
 
 .nm-atlas[data-atlas-mood="love"] {
   --atl-tail: -10deg; --atl-star: 1.3;
-  --atl-crest: -5deg;
+  --atl-crest: 8deg;
   --atl-brow-y: -1.5px; --atl-knit: -6deg; --atl-lid: 0; --atl-hearteye: 1;
   --atl-m-smile: 0; --atl-m-cat: 1; --atl-cheek: 0.95;
-  --atl-tilt: -6deg; --atl-glow: 1.3; --atl-fx-hearts: 1;
+  --atl-tilt: 12deg; --atl-glow: 1.3; --atl-fx-hearts: 1; --atl-head-y: 1.6px;
 }
 
 /* Miffed (the desk's `miffed`): brows knit and a little low, the lids half down, a flat mouth,
    the eyes off to one side, the tail low; brief and mild, for a shake, a pout or a grumble. */
 .nm-atlas[data-atlas-mood="miffed"] {
   --atl-tail: 18deg; --atl-star: 0.8;
-  --atl-crest: 4deg;
-  --atl-brow-y: 0.4px; --atl-knit: 9deg; --atl-lid: 0.18; --atl-px: 1.4px; --atl-py: 0.3px; --atl-ps: 0.9;
+  --atl-crest: 20deg;
+  --atl-brow-y: 1.3px; --atl-knit: 16deg; --atl-lid: 0.18; --atl-px: -2px; --atl-py: 0.3px; --atl-ps: 0.9;
   --atl-m-smile: 0; --atl-m-frown: 1; --atl-cheek: 0.1;
-  --atl-tilt: 3deg; --atl-sx: 1.02; --atl-sy: 0.98;
+  --atl-tilt: 7deg; --atl-sx: 1.02; --atl-sy: 0.98;
 }
 
 /* Smirk (the desk's `smirk`): the smug mouth, one brow up and the other level, the lids a little low,
@@ -4079,17 +4285,57 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 .nm-atlas[data-atlas-mood="smirk"] {
   --atl-tail: -8deg; --atl-star: 1.1;
   --atl-crest: -3deg;
-  --atl-bl-y: -2.2px; --atl-br-y: 0.2px; --atl-bl-r: -8deg; --atl-lid: 0.14; --atl-px: 1.2px; --atl-ps: 0.96;
+  --atl-bl-y: -3.8px; --atl-br-y: 0.8px; --atl-bl-r: -15deg; --atl-lid: 0.14; --atl-px: 2.2px; --atl-ps: 0.96;
   --atl-m-smile: 0; --atl-m-smug: 1; --atl-cheek: 0.4;
-  --atl-tilt: -5deg; --atl-glow: 1.1;
+  --atl-tilt: -12deg; --atl-glow: 1.1;
 }
 
 .nm-atlas[data-atlas-mood="worried"] {
   --atl-tail: 12deg; --atl-star: 0.7;
-  --atl-crest: 5deg;
-  --atl-brow-y: -1.4px; --atl-knit: -13deg; --atl-lid: 0; --atl-eye-s: 1.03; --atl-px: 0.8px; --atl-ps: 0.82;
+  --atl-crest: 17deg;
+  --atl-brow-y: -2.4px; --atl-knit: -20deg; --atl-lid: 0; --atl-eye-s: 1.12; --atl-px: 0.8px; --atl-ps: 0.72;
   --atl-m-smile: 0; --atl-m-wavy: 1; --atl-cheek: 0.1;
-  --atl-tilt: -3deg; --atl-sx: 0.98; --atl-sy: 1.01; --atl-halo-o: 0.8; --atl-fx-sweat: 1;
+  --atl-tilt: -3deg; --atl-sx: 0.98; --atl-sy: 1.01; --atl-halo-o: 0.8; --atl-fx-sweat: 1; --atl-head-y: 0.6px;
+}
+
+/* The moods for moments (L-general-8500): writing a while, thanked, amazed, a late evening, thrown and pleased about it. */
+.nm-atlas[data-atlas-mood="focused"] {
+  --atl-tail: -2deg; --atl-star: 1;
+  --atl-crest: -2deg;
+  --atl-brow-y: 0.2px; --atl-knit: 3deg; --atl-lid: 0.18; --atl-py: 1.6px; --atl-ps: 0.85;
+  --atl-m-smile: 0; --atl-m-rest: 1; --atl-cheek: 0.2;
+  --atl-tilt: -7deg; --atl-head-y: 1.4px;
+}
+
+.nm-atlas[data-atlas-mood="grateful"] {
+  --atl-tail: 18deg; --atl-star: 1.2;
+  --atl-crest: 15deg;
+  --atl-brow-y: -1.6px; --atl-knit: -9deg; --atl-open: 0; --atl-happy: 1; --atl-cheek: 0.85;
+  --atl-tilt: 13deg; --atl-head-y: 3px; --atl-glow: 1.2;
+}
+
+.nm-atlas[data-atlas-mood="awed"] {
+  --atl-tail: -18deg; --atl-star: 1.4;
+  --atl-crest: -12deg;
+  --atl-brow-y: -4px; --atl-knit: -5deg; --atl-lid: 0; --atl-eye-s: 1.22; --atl-ps: 0.82;
+  --atl-m-smile: 0; --atl-m-o: 1; --atl-cheek: 0.5;
+  --atl-tilt: 8deg; --atl-head-y: -1.6px; --atl-sy: 1.04; --atl-glow: 1.3; --atl-fx-sparkle: 1;
+}
+
+.nm-atlas[data-atlas-mood="cosy"] {
+  --atl-tail: 24deg; --atl-star: 0.6;
+  --atl-crest: 12deg;
+  --atl-brow-y: -0.6px; --atl-knit: -3deg; --atl-open: 0; --atl-doze: 1;
+  --atl-m-smile: 0; --atl-m-cat: 1; --atl-cheek: 0.8;
+  --atl-tilt: 11deg; --atl-head-y: 1.5px; --atl-sx: 1.02;
+}
+
+.nm-atlas[data-atlas-mood="playful"] {
+  --atl-tail: -18deg; --atl-star: 1.3;
+  --atl-crest: -9deg;
+  --atl-bl-y: -3px; --atl-br-y: -0.6px; --atl-bl-r: -8deg; --atl-lid: 0; --atl-eye-s: 1.06; --atl-ps: 1.2; --atl-px: 1.6px;
+  --atl-m-smile: 0; --atl-m-laugh: 1; --atl-cheek: 0.7;
+  --atl-tilt: -17deg; --atl-head-y: -0.6px;
 }
 
 /* What the companion is doing shows on Atlas's face too (avatars.js sets
@@ -4523,6 +4769,32 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
   &[data-atlas-mood="love"].atl-layer-fx-1, &[data-atlas-mood="love"].atl-layer-fx-2, &[data-atlas-mood="confused"].atl-layer-fx-1 { animation: none !important; }
 }
 
+/* **A live head on a page moves as one box** (L-general-11600: the First steps face kept the main thread
+   7.3 s a minute). A loop on a group inside an svg restyles the drawing every frame, so the head's breath and
+   sway are on its HTML holder (the compositor's), and its blink is one shot, started once a sway
+   (atlas.js). Same gates as the loops above; the companion draws in layers and keeps its own. */
+@media all {
+  :root:not([data-avatar-motion="off"]):not([data-motion="reduced"]) .nm-live.nm-head-box:not(#nm-buddy *) {
+    animation: atl-head-sway 9.6s ease-in-out infinite, atl-head-breathe 4.4s ease-in-out infinite;
+    transform-origin: 48% 84%;
+  }
+  .nm-live:not(#nm-buddy *, #nm-buddy#nm-buddy) > .nm-atlas.atl-head .atl-rig,
+  .nm-live:not(#nm-buddy *, #nm-buddy#nm-buddy) > .nm-atlas.atl-head .atl-sway,
+  .nm-live:not(#nm-buddy *, #nm-buddy#nm-buddy) > .nm-atlas.atl-head .atl-blink .atl-lid,
+  .nm-live:not(#nm-buddy *, #nm-buddy#nm-buddy) > .nm-atlas.atl-head .atl-blink > .atl-lashes,
+  .nm-live:not(#nm-buddy *, #nm-buddy#nm-buddy) > .nm-atlas.atl-head .atl-blink > .atl-liner:not(.atl-liner-low) { animation: none; }
+  .nm-live:not(#nm-buddy *, #nm-buddy#nm-buddy) > .nm-atlas.atl-head.atl-winking .atl-blink.nm-blinks .atl-lid { animation: atl-lid-shut 320ms linear; }
+  .nm-live:not(#nm-buddy *, #nm-buddy#nm-buddy) > .nm-atlas.atl-head.atl-winking .atl-blink.nm-blinks > .atl-lashes,
+  .nm-live:not(#nm-buddy *, #nm-buddy#nm-buddy) > .nm-atlas.atl-head.atl-winking .atl-blink.nm-blinks > .atl-liner:not(.atl-liner-low) {
+    animation: atl-liner-shut 320ms linear;
+  }
+}
+@keyframes atl-head-sway { 30% { rotate: 2.2deg; } 65% { rotate: -1.6deg; } }
+@keyframes atl-head-breathe { 50% { scale: 0.99 1.018; } }
+/* The blink of `atl-lid-blink` alone: 120ms down, 40 held, 160 up. */
+@keyframes atl-lid-shut { 37.5%, 50% { translate: 0 8px; } }
+@keyframes atl-liner-shut { 25%, 62% { stroke-opacity: 0; } }
+
 @keyframes atl-breathe { 50% { transform: scale(0.99, 1.018); } }
 
 @keyframes atl-breathe-rise { 50% { transform: translateY(-0.45px) scale(1.006, 1); } }
@@ -4697,13 +4969,12 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
   display: none;
 }
 
-/* A step smaller than the disc and dropped a little, so the ears' tips,
-   which reach the viewBox's top corners, land inside the round and the
-   shoulders run out of its foot, the way a portrait is framed. */
-.sheet-card-corner .sheet-title > .atlas-mark > .nm-atlas {
-  width: 86%;
-  height: 86%;
-  translate: 0 8%;
+/* A portrait is the head and shoulders: at 40px the rings were lines across the face and the ribbon a shape over it. */
+.atl-portrait .atl-ring,
+.atl-portrait .atl-band,
+.atl-portrait .atl-astral,
+.atl-portrait .atl-tail {
+  display: none;
 }
 
 /* While a modal dialog is up (Find anything, Settings, any sheet), the
@@ -4716,3 +4987,8 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
   opacity: 0;
   pointer-events: none;
 }
+
+/* A generated companion's own trick (avatars-micro.js): its glyphs live for one trick, over the figure, and are never in the way of the pointer. */
+#nm-buddy .nmb-trick { position: absolute; overflow: visible; pointer-events: none; opacity: 0; }
+/* Its small moves turn it at the feet, not about its middle. */
+#nm-buddy .nm-buddy-char > .nm-figure:not(.atl-figure-box) { transform-origin: 50% 94%; }

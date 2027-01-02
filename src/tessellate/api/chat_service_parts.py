@@ -29,9 +29,9 @@ from collections.abc import Callable, Iterator
 from contextvars import ContextVar
 from types import SimpleNamespace
 
-from tessellate.ai import acts, chat_directives, composer_dialogue
+from tessellate.ai import acts, chat_directives, composer_dialogue, shared_verb
 from tessellate.ai.composer import MAX_PARTS, asked_parts, composer_long
-from tessellate.api import bounds, chat_items
+from tessellate.api import bounds, chat_general, chat_items, chat_turn, onebox
 from tessellate.api.chat_request import ChatTurn, _in_full
 from tessellate.core import deps
 from tessellate.core.config import user_now
@@ -39,22 +39,27 @@ from tessellate.core.lazyre import lazy_compile
 
 #: The verb of a part that would open a view, said as a listing instead.
 _SHOW = lazy_compile(r"^(?:(?:can|could) you |please )?(?:show(?: me)?|open|go to|take me to|bring up|pull up) ", re.I)
-#: A part that names someone or something only by a pronoun leans on the part before.
-_POINTS_BACK = lazy_compile(r"\b(?:he|she|they|him|her|them|his|hers|their|it|its)\b", re.I)
+#: A part that names someone or something only by a pronoun leans on the part before ("how many people live there").
+_POINTS_BACK = lazy_compile(r"\b(?:he|she|they|him|her|them|his|hers|their|it|its|(?<!is )(?<!are )(?<!was )(?<!were )there)\b", re.I)
 #: Events said once for the whole reply, from the first part that has one.
 _ONCE = frozenset({"status", "offer", "held"})
 #: Events joined at the end, or dropped: a reply of several parts stays in Chat, so no part navigates
 #: away, and a part's live citations give way to the reply's one grounding.
-_HELD_BACK = frozenset({"meta", "answer", "answer_final", "grounding", "grounding_live", "why", "frame", "done", "navigate"})
+_HELD_BACK = frozenset({"meta", "answer", "answer_final", "grounding", "grounding_live", "why", "frame", "done", "navigate", "source"})
 #: The most characters of an earlier part's answer carried as history.
 _CARRIED = 2000
+
+
+def several(question: str) -> bool:
+    """Whether one message asks more than one question, each answered from its own source."""
+    return len(asked_parts(question or "")) > 1
 
 
 def parts(req) -> list[tuple[str, str]]:  # noqa: ANN001  # a _StreamRequest
     """`(said, asked)` for each ask of a turn of two or more, else []. `asked`
     is what that part's turn is given: the person's words, or "list my
     reminders" for a "show my reminders" that would open the view, since a
-    reply of several parts is read in Chat."""
+    reply of several parts is read in Chat. "What time on Scafell Pike" gets the first part's "do I start"."""
     if req.skill or req.body.peek:
         return []
     question = str(req.question or "")
@@ -63,11 +68,14 @@ def parts(req) -> list[tuple[str, str]]:  # noqa: ANN001  # a _StreamRequest
     found = asked_parts(question)
     if len(found) < 2:
         return []
+    if _POINTS_BACK.search(found[1]) and chat_general.is_one_lesson(req, found, chat_turn.model_may_run() and not req.body.composer_only):
+        return []  # "what is recursion and how does it work" is one lesson, not two
     now = user_now(deps.get_config())
     read = [acts.parse(part, now, req.history) for part in found]
     if any(_changes(act) for act in read):
         return []
-    return [(part, _SHOW.sub("list ", part, count=1) if act else part) for part, act in zip(found, read)]
+    asked = [found[0], *(shared_verb.completed(before, part) for before, part in zip(found, found[1:]))]
+    return [(part, _SHOW.sub("list ", part, count=1) if act else whole) for part, whole, act in zip(found, asked, read)]
 
 
 def _changes(act: dict | None) -> bool:
@@ -151,6 +159,7 @@ class _Reply:
         self.text = ""
         self.held: list[dict] = []
         self.once: set[str] = set()
+        self.stopped = False
 
     def _said(self, delta: str) -> dict:
         self.text += delta
@@ -171,6 +180,10 @@ class _Reply:
                 yield self._said(str(event["delta"]))
             elif kind == "answer_final":
                 yield self._final(start, event)
+            elif event.get("stopped"):  # Stop ends the reply, not this part alone (L-chat-3659)
+                self.stopped = True
+                yield event
+                return
             elif kind in _HELD_BACK:
                 self.held.append(event)
             elif kind not in self.once:
@@ -190,6 +203,8 @@ class _Reply:
         yield from of("frame")[-1:]
         if grounding := _grounding(of("grounding")):
             yield grounding
+        if used := onebox.merged([str(e.get("used")) for e in of("source")]):
+            yield onebox.event(used, "" if any(e.get("label") == "" for e in of("source")) else None)
         if whys := [line for e in of("why") for line in e.get("lines") or []]:
             yield {"type": "why", "lines": [{"at": 0, "text": f"Read the message as {self.count} asks, answered one by one."}, *whys]}
         yield {"type": "done"}
@@ -204,12 +219,15 @@ def stream(asked: list[tuple[str, str]], turn: Callable[[str, list[dict]], Itera
         carried = earlier[-1:] if _POINTS_BACK.search(part) or composer_dialogue.composer_carry.names_no_subject(part) else []
         start, held = len(reply.text), len(reply.held)
         yield from reply.part(i, said, _events(turn(part, carried)))
+        if reply.stopped:
+            return
         #: The first part's sources go out at once, so the page shows them while the rest are answered.
         if i == 0 and (metas := [e for e in reply.held if e.get("type") == "meta"]):
             yield metas[0]
         #: The part's frame goes with it: "what's the budget" is asked of what the part before was about (audit a1).
         frame = next((e.get("frame") for e in reversed(reply.held[held:]) if e.get("type") == "frame"), None)
-        earlier.append({**({"frame": frame} if frame else {}), "question": said, "answer": reply.text[start:].strip().split("\n", 1)[-1].strip()[:_CARRIED]})
+        used = next((e.get("used") for e in reply.held[held:] if e.get("type") == "source"), None)
+        earlier.append({**({"frame": frame} if frame else {}), **({"used": used} if used else {}), "question": said, "answer": reply.text[start:].strip().split("\n", 1)[-1].strip()[:_CARRIED]})
     yield from reply.close(min(len(asked), MAX_PARTS))
 
 

@@ -11,7 +11,6 @@ import json
 import logging
 import re
 import tempfile
-from datetime import datetime, time, timedelta
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -19,28 +18,32 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, UploadFi
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import StreamingResponse
 
-from tessellate.api import document_files, paging
+from tessellate.api import document_bundle, document_files, found_words, paging
 from tessellate.api.chat_agent import stop_when_gone
-from tessellate.api.downloads import attachment_headers, safe_filename
-from pydantic import BaseModel, Field, field_validator
+from tessellate.api.downloads import attachment_headers
+from tessellate.core.safe_filename import safe_filename
+from pydantic import BaseModel, Field, ValidationError, field_validator
 from sqlalchemy.orm import Session
 
-from tessellate.api.edit_conflicts import content_hash, one_save_at_a_time, refuse_if_stale
+from tessellate.api.edit_conflicts import refuse_if_stale
+from tessellate.core.save_lock import one_save_at_a_time
+from tessellate.core.content_hash import content_hash
 from tessellate.ai import drafter, utilities, vision_ocr, writing_guides
-from tessellate.core import activity, cjk, deps, docexport, docmeta, docthreads, docview, filetypes, syntaxcheck
-from tessellate.core.config import user_now
+from tessellate.core import activity, cited_sources, cjk, deps, docexport, docmeta, docthreads, docview, filetypes, runtable, syntaxcheck
 from tessellate.core.database import (
     utcnow,
     like_escape,
 )
 from tessellate.api import bounds
 from tessellate.core.deps import get_session
-from tessellate.entry import by_address, link_offers, manager_text, private_space
+from tessellate.entry import by_address, holds, link_offers, manager_text, private_space
+from tessellate.repo import uploads as uploads_repo
 from tessellate.repo import content as content_repo
 from tessellate.repo.content import DOCUMENTS, unshelved
 from tessellate.repo import bookmarks as bookmark_repo
 from tessellate.repo import goal_links, visible_notes
 from tessellate.repo import documents as document_repo, library_meta
+from tessellate.repo import study as study_repo
 from tessellate.repo.documents import Document
 from tessellate.entry.mentions import (
     BACKLINK_ROWS_MAX,
@@ -91,6 +94,7 @@ class DocumentBody(bounds.NulFree):
     parent_id: int | None = None
     from_note_id: int | None = None  #: expanded from: a private note is refused
     from_file: str | None = Field(default=None, max_length=2000)  #: text read from this picture or file
+    imported: bool = False  #: a file converted in the browser: say when it is already here
 
     @field_validator("file_type")
     @classmethod
@@ -112,7 +116,7 @@ class DocumentPatch(bounds.NulFree):
     #: "ai" (an accepted suggestion), "restore" (rolling back). The frontend
     #: says so because only it knows, by the time a PATCH arrives the text
     #: looks the same whoever wrote it.
-    revision_source: Literal["edit", "ai", "restore"] = "edit"
+    revision_source: Literal["edit", "ai", "restore", "conflict"] = "edit"
     #: The `content_hash` of the text this edit started from: a save over
     #: text another window has since changed is refused with 409 rather than
     #: silently overwriting it (api/edit_conflicts.py). None is unchecked.
@@ -245,7 +249,9 @@ def _cover(content: str) -> str:
     return ""
 
 
-def _summary(document: Document) -> dict:
+def _summary(document: Document, sketches: frozenset[str] | set[str] = frozenset()) -> dict:
+    #: A code file's card shows its first lines as written (L-documents-165).
+    preview = filetypes.code_preview(document.content, PREVIEW_CHARS) if filetypes.is_code(document.file_type) else _preview(document.content)
     return {
         "id": document.id,
         "title": document.title,
@@ -255,9 +261,10 @@ def _summary(document: Document) -> dict:
         #: words just now" for a script); the card says lines and type.
         #: A last newline ends a line, it does not start one: the status bar counts this way, so the two agree.
         "lines": filetypes.code_lines(document.content),
-        #: A code file's card shows its first lines as written (L-documents-165).
-        "preview": filetypes.code_preview(document.content, PREVIEW_CHARS) if filetypes.is_code(document.file_type) else _preview(document.content),
+        "preview": preview,
         "cover": _cover(document.content),
+        #: "A table", "2 pictures": what a row with no words of its own says instead (entry/holds.py).
+        **holds.of_document(document, preview, sketches),
         # Normalised on the way out as well as in: a row written before this
         # column existed, or by a restore from an older backup, can hold
         # anything at all, and the editor picks its whole mode from this.
@@ -396,7 +403,8 @@ def list_file_types() -> dict:
     parameter typed `int`, registered the other way round this would 422 on
     every call instead of answering.
     """
-    return {"default": filetypes.DEFAULT_FILE_TYPE, "types": filetypes.as_dicts()}
+    return {"default": filetypes.DEFAULT_FILE_TYPE, "types": filetypes.as_dicts(), "run_summary": runtable.summary(),
+            "code_max_chars": filetypes.MAX_CODE_CHARS}
 
 
 class SyntaxCheckBody(BaseModel):
@@ -457,7 +465,7 @@ DOCUMENTS_PAGE_SIZE_MAX = 1000
 @router.get("")
 def list_documents(
     response: Response,
-    q: bounds.SearchWords = Query(default=""),
+    q: str = Query(default=""),
     limit: int = Query(default=DOCUMENTS_PAGE_SIZE, ge=1, le=DOCUMENTS_PAGE_SIZE_MAX),
     offset: int = Query(default=0, ge=0),
     cursor: str | None = paging.cursor_param(),
@@ -482,43 +490,27 @@ def list_documents(
     be reached before is unreachable now; only the size of one response is
     bounded.
 
-    `q`, when given, is the gap that client-side filtering can't close on
-    its own: `_summary()` never sends document *content* to the browser (a
-    document can run to thousands of words, unlike a note), so there was no
-    way to search what a document actually says, only its title, despite
-    the AI already being able to (`ai/tools/documents.py`'s `_list_documents`
-    has searched title *and* content this way since it was written; this
-    mirrors that filter rather than inventing a second one). Plain
-    case-insensitive substring matching, not semantic search, whether
-    documents get embeddings at all is a separate, larger decision.
+    `q` is read as Find, the Library and the Timeline read it (`found_words`): the title and the whole text, which
+    `_summary()` never sends to the browser, and "harbor last week" is a stretch of days.
     """
     offset = paging.start(cursor, offset)
     # Archived documents are kept, but out of the way, reachable via the
     # Library's Shelved filter (routes_library._shelved), not this list.
-    term = q.strip()
-    since = until = None
-    #: **A window in the search is a window** (CHAT_PLAN section 2, the
-    #: documents row): "harbor last week" is the documents about the harbor
-    #: edited in the last week, read by the notes search's own reader
-    #: (`search.query.understand`, through the one recogniser), so a phrase
-    #: means one stretch of days in every search box.
-    if term:
-        from tessellate.search import query as search_query
-
-        understood = search_query.understand(term, user_now(deps.get_config()))
-        if understood.since is not None:
-            since = datetime.combine(understood.since, time.min)
-            if understood.until is not None:
-                until = datetime.combine(understood.until + timedelta(days=1), time.min)
-            term = understood.subject if not understood.time_only else ""
+    words = found_words.FoundWords(session, q)
+    #: A search for a mark alone ("%") holds no word to look up, so it is looked for as typed.
+    sign = q.strip() if not any(c.isalnum() for c in q) else ""
     # Counted over the same filters as the page, never over the whole table:
     # with `q` given, "how many are there" means how many match, or a caller
     # paging a search would loop past the end of its own results.
-    rows, total = document_repo.page(session, term=term, since=since, until=until, limit=limit, offset=offset)
+    rows, total = document_repo.page(session, narrowed=lambda rows: words.among(rows, Document), sign=sign, limit=limit, offset=offset)
     response.headers["X-Total-Count"] = str(total)
     paging.finish(response, offset, limit, total)
+    #: A saved set from a note now private shows none of its questions, and a search cannot probe them.
+    held = study_repo.held_ids(session, {d.id for d in rows})
+    rows = [d for d in rows if not (q.strip() and d.id in held)]
     filed = library_meta.shown(session, rows)
-    return [_summary(d) | docmeta.with_filed(d.content or "", filed[d.id]) for d in rows]
+    sketches = uploads_repo.sketches_shown(session, (d.content or "" for d in rows))
+    return [_summary(d, sketches) | docmeta.with_filed(d.content or "", filed[d.id]) | ({"preview": ""} if d.id in held else {}) for d in rows]
 
 
 #: How many documents and how many headings per document the Library's
@@ -563,15 +555,40 @@ def documents_outline(session: Session = Depends(get_session)) -> list[dict]:
     return out
 
 
+#: The most source lines `GET /documents/sources` answers with; `more` says some were left out.
+SOURCES_MAX = 2000
+
+
+@router.get("/sources")
+def documents_sources(session: Session = Depends(get_session)) -> dict:
+    """The sources every live document defines, newest document first, for the sources manager.
+
+    The documents are the ones the other lists read (`document_repo.live`), less
+    a saved set that may not be shown while a note is private.
+    """
+    rows = document_repo.live(session, limit=CONTENTS_READ_MAX)
+    held = study_repo.held_ids(session, {d.id for d in rows})
+    found = [
+        {"document_id": d.id, "title": d.title, **source}
+        for d in rows
+        if d.id not in held
+        for source in cited_sources.sources_in(d.content or "")
+    ]
+    return {"sources": found[:SOURCES_MAX], "more": len(found) > SOURCES_MAX or len(rows) >= CONTENTS_READ_MAX}
+
+
 @router.post("", status_code=201)
 def create_document(
     body: DocumentBody, session: Session = Depends(get_session)
 ) -> dict:
     parent_id = _parent_or_refuse(session, None, body.parent_id)
     _within_limit(body.file_type, body.content)
+    title = body.title.strip() or "Untitled"
+    if body.imported and (here := document_repo.already_here(session, deps.get_config().data_dir, title, body.content, private_space.is_private_space)):
+        return _kept(session, here)
     document = document_repo.create(
         session,
-        title=body.title.strip() or "Untitled",
+        title=title,
         content=body.content, from_note_id=body.from_note_id, from_file=body.from_file,
         file_type=filetypes.normalise(body.file_type),
     )
@@ -579,14 +596,14 @@ def create_document(
     log_action(session, "created", "document", document.id, private_space.audit_title(session, document))
     session.commit()
     _process_committed_media(session, document.content)
-    return _full(document, session)
+    return {**_full(document, session), "already_here": None}
 
 
 #: Same ceiling as every other upload in the app (routes_files.MAX_FILE_BYTES).
 #: Kept as its own name rather than imported, because these two limits answer
 #: different questions: how big a picture may be, and how big a document may
 #: be: and a future change to one should not silently move the other.
-MAX_IMPORT_BYTES = 50 * 1024 * 1024
+MAX_IMPORT_BYTES = bounds.FILE_TEXT_MAX
 
 
 class ContentItem(BaseModel):
@@ -677,8 +694,57 @@ def _refuse_unwritable(items: list[ContentItem], documents: dict[int, Document])
     if stale:
         raise HTTPException(
             status_code=409,
-            detail=f"{len(stale)} of these documents changed since; nothing was written.",
+            detail=f"{len(stale)} of these documents changed since, so nothing was written.",
         )
+
+
+#: A bundle's pictures are stored afresh on each import, so their addresses are not part of "the same".
+def _kept(session: Session, document: Document) -> dict:
+    return {**_full(document, session), "already_here": {"id": document.id, "title": document.title}}
+
+
+def _check_saveable(title: str, content: str) -> None:
+    """The limits saving a document holds: its length, and no NUL (`DocumentBody`)."""
+    _within_limit("md", content)
+    try:
+        DocumentBody(title=title, content=content)
+    except ValidationError as exc:
+        raise RequestValidationError(exc.errors(include_url=False, include_input=False, include_context=False)) from exc
+
+
+class _AlreadyHere(Exception):
+    """Leaves `document_bundle.opened` by its failure path."""
+
+
+def _import_bundle(session: Session, file: UploadFile, name: str) -> dict:
+    """The document's own zip with its pictures, back as a document (`document_bundle`)."""
+    data = file.file.read(MAX_IMPORT_BYTES + 1)
+    if len(data) > MAX_IMPORT_BYTES:
+        raise HTTPException(status_code=413, detail=f"That file is larger than {MAX_IMPORT_BYTES // (1024 * 1024)} MB.")
+    here = None
+    try:
+        with document_bundle.opened(data, name, session, MAX_IMPORT_BYTES, _check_saveable) as (title, content):
+            if here := document_repo.already_here(session, deps.get_config().data_dir, title, content, private_space.is_private_space):
+                raise _AlreadyHere  # inside the block, so the pictures just stored are taken back
+            document = document_repo.create(session, title=title, content=content, file_type="md")
+            log_action(session, "imported", "document", document.id, private_space.audit_title(session, document))
+            session.commit()
+    except _AlreadyHere:
+        session.refresh(here)
+        return {**_kept(session, here), "truncated": False, "encoding_note": "", "kept_chars": len(here.content)}
+    _process_committed_media(session, document.content)
+    return {**_full(document, session), "truncated": False, "encoding_note": "", "kept_chars": len(content),
+            "already_here": None}
+
+
+def _said_of_import(viewed: docview.ViewedFile, suffix: str) -> dict:
+    """What the person is told about how the file was read."""
+    return {
+        "truncated": viewed.truncated,
+        "encoding_note": "Read as Windows-1252, as older Windows apps save text. Check the accents."
+        if viewed.encoding == "windows-1252" else "",
+        "kept_chars": docview.MAX_VIEW_CHARS if viewed.source == "converted" else docview.view_limit(suffix),
+    }
 
 
 @router.post("/import", status_code=201)
@@ -704,6 +770,8 @@ def import_document(
     """
     name = (file.filename or "file").strip() or "file"
     suffix = docview.effective_suffix(name)
+    if suffix == ".zip":
+        return _import_bundle(session, file, name)
     stage_as = document_files.import_suffix(file, suffix)
 
     # Written to a scratch file rather than held in memory: docview reads a
@@ -717,7 +785,7 @@ def import_document(
                 size += len(chunk)
                 if size > MAX_IMPORT_BYTES:
                     raise HTTPException(
-                        status_code=413, detail="That file is larger than 50 MB."
+                        status_code=413, detail=f"That file is larger than {MAX_IMPORT_BYTES // (1024 * 1024)} MB."
                     )
                 out.write(chunk)
         # The scanned-PDF fallback, same as the file viewer's. Importing a
@@ -730,6 +798,7 @@ def import_document(
         #: a 50 MB PDF or a scan read by the vision model takes a while.
         with activity.track("import", f"Importing {name[:80]}", stoppable=False):
             viewed = docview.extract(staged, vision_reader=vision_ocr.pdf_reader_or_none())
+            words, pictures = document_files.reviewed_pictures(staged)
 
     #: **A saved web page becomes prose here, and only here** (Phase 7).
     #: `docview.extract` hands back an .html file's own markup, because the
@@ -751,9 +820,16 @@ def import_document(
             detail=viewed.message or "There was no readable text in that file.",
         )
 
+    title = document_files.import_title(name, suffix, viewed)
+    said = _said_of_import(viewed, suffix)
+    #: Stored uncommitted: a file already here rolls them back, bytes and all.
+    viewed = document_files.with_pictures(session, viewed, words, pictures)
+    if here := document_repo.already_here(session, deps.get_config().data_dir, title, viewed.text, private_space.is_private_space):
+        session.rollback()
+        return {**_kept(session, here), **said}
     document = document_repo.create(
         session,
-        title=document_files.import_title(name, suffix, viewed),
+        title=title,
         content=viewed.text,
         # The extracted text is markdown-ish prose whatever it came from, so
         # it opens in the editor that suits it. A code file keeps its own type
@@ -772,12 +848,11 @@ def import_document(
     )
     log_action(session, "imported", "document", document.id, private_space.audit_title(session, document))
     session.commit()
+    _process_committed_media(session, document.content)
     return {
         **_full(document, session),
-        "truncated": viewed.truncated,
-        "encoding_note": "Read as Windows-1252, as older Windows apps save text. Check the accents."
-        if viewed.encoding == "windows-1252" else "",
-        "kept_chars": docview.MAX_VIEW_CHARS if viewed.source == "converted" else docview.view_limit(suffix),
+        "already_here": None,
+        **said,
     }
 
 
@@ -1076,13 +1151,18 @@ def export_markdown(document_id: int, session: Session = Depends(get_session)) -
     it is a syntax error, and a download that will not parse is worse than one
     without a heading.
     """
-    document = _existing(session, document_id)
+    return markdown_file(_existing(session, document_id))
+
+
+def markdown_file(document: Document, content: str | None = None) -> Response:
+    """`export.md`'s file; `content` stands for the document's own where an added citation style has worded it."""
+    content = document.content if content is None else content
     kind = filetypes.get(document.file_type)
     if kind.ext == "md":
-        body = docexport.markdown_download(document.content, document.title)
+        body = docexport.markdown_download(content, document.title)
         media_type = "text/markdown; charset=utf-8"
     else:
-        body = document.content
+        body = content
         # text/plain for everything else: the browser is being asked to save
         # the file, not to run or render it, and a specific type here buys
         # nothing while inviting a helpful handler to open it.
@@ -1095,11 +1175,15 @@ def export_markdown(document_id: int, session: Session = Depends(get_session)) -
 @router.get("/{document_id}/export.txt")
 def export_text(document_id: int, session: Session = Depends(get_session)) -> Response:
     """The words without the markdown marks, as a download (L-documents-316). A code file is its own text."""
-    document = _existing(session, document_id)
+    return text_file(_existing(session, document_id))
+
+
+def text_file(document: Document, content: str | None = None) -> Response:
+    content = document.content if content is None else content
     if filetypes.get(document.file_type).ext == "md":
-        body = docexport.to_plain_text(docexport.markdown_download(document.content, document.title))
+        body = docexport.to_plain_text(docexport.markdown_download(content, document.title))
     else:
-        body = document.content
+        body = content
     headers = attachment_headers(document_files.export_name(document.title, "txt"))
     return Response(content=body, media_type="text/plain; charset=utf-8", headers=headers)
 
@@ -1120,9 +1204,12 @@ def export_bundle(
     Markdown only. A .py or .json document has no image links to carry and a
     zip of one file is a worse download than the file.
     """
+    return bundle_file(_existing(session, document_id))
+
+
+def bundle_file(document: Document, shown: str | None = None) -> Response:
     from tessellate.core.media_gc import referenced_names
 
-    document = _existing(session, document_id)
     kind = filetypes.get(document.file_type)
     if kind.ext != "md":
         raise HTTPException(
@@ -1132,7 +1219,8 @@ def export_bundle(
         )
     media_dir = deps.get_config().data_dir / "media"
     names = referenced_names(document.content or "")
-    data, carried = docexport.bundle(document.title, document.content or "", media_dir, names)
+    data, carried = docexport.bundle(document.title, document.content or "", media_dir, names, shown)
+    said = document_bundle.too_big_to_import(data, MAX_IMPORT_BYTES)
     return Response(
         content=data,
         media_type="application/zip",
@@ -1141,6 +1229,7 @@ def export_bundle(
             #: What travelled, for the frontend's own message and for a test
             #: that wants the answer without opening the archive.
             "X-Assets": str(len(carried)),
+            **({"X-Reimport": said} if said else {}),
         },
     )
 

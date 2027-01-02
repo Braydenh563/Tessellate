@@ -11,30 +11,31 @@ import sys
 from typing import Annotated, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response
 
 from pydantic import BaseModel, Field, field_validator
 
 from sqlalchemy.orm import Session
 
 from tessellate import __version__
+from tessellate.core import limits
 from tessellate.ai import budget as run_budget
-from tessellate.ai import librarian, persona_draft, presets, skill_composer, skills, writing_guides
+from tessellate.ai import librarian, persona_draft, presets, recognise, skill_composer, skills, writing_guides
 from tessellate.ai.writing_guides import MAX_GUIDES, GuideItem
-from tessellate.api.settings_apply import (  # the write path lives there
+from tessellate.entry.settings_apply import (  # the write path lives there
     _apply_preference,
     _heard,
     _validated_preference,
     _wake_autonomous,
     register_validator,
 )
-from tessellate.core import backup_bundle, deps, desktop_entry, hotkey, opening, ring_times
+from tessellate.core import backup_bundle, deps, desktop_entry, hotkey, launch_proof, opening, ring_times
 from tessellate.core.config import default_preferences
 from tessellate.core.database import utcnow
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
 from tessellate.search import websearch
-from tessellate.api.this_computer import REFUSAL, is_another_device, this_computer_only
+from tessellate.api.this_computer import REFUSAL, holds_proof, is_another_device, runs_on_this_computer, set_here_cookie, this_computer_only
 
 router = APIRouter(tags=["settings"])
 
@@ -64,15 +65,37 @@ class AvatarStyle(BaseModel):
     eyewear: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
     hand: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
     # The skin tone and the hair colour, by name ("fair", "chestnut").
-    skin: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
-    hairtone: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    # Either may be a colour of the person's own instead, `#rrggbb` and nothing looser.
+    skin: str = Field(default="", max_length=20, pattern=r"^([a-z]*|#[0-9a-f]{6})$")
+    hairtone: str = Field(default="", max_length=20, pattern=r"^([a-z]*|#[0-9a-f]{6})$")
     # "feminine" or "masculine" chooses the look your face is drawn with;
     # empty leaves it to the name and to Appearance, Face looks.
     look: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    # The wider wardrobe (L-general-8500): what it is, a whole costume, and a
+    # part or a colour each; "set" is "fresh" once Shuffle dresses the rest.
+    kind: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    coat: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    costume: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    build: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    eyes: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    eyetone: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    beard: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    marks: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    ears: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    neck: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    back: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    sleeves: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    bottoms: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    shoes: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    outfittone: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    bottomtone: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    hattone: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    extratone: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    set: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
 
-    @field_validator("hand", "mood", "hair", "outfit", "hat", "eyewear", "skin", "hairtone", "look")
+    @field_validator("*", mode="after")
     @classmethod
-    def _not_retired(cls, value: str, info) -> str:
+    def _not_retired(cls, value: str | int, info) -> str | int:
         """A part taken out of the drawing is left to the name, not kept."""
         return "" if value in RETIRED_AVATAR_PARTS.get(info.field_name, ()) else value
 
@@ -85,6 +108,10 @@ class AvatarStyle(BaseModel):
 #: what has been retired, and drops it both ways: on save (the validator
 #: above) and on read (`_clean_avatar_style`), for a style saved before.
 RETIRED_AVATAR_PARTS: dict[str, frozenset[str]] = {"hand": frozenset({"middlefinger"})}
+
+
+#: The parts of the wider wardrobe. A style names some twenty of them, nearly always one or two, so an empty one is not sent.
+_NEW_AVATAR_PARTS = frozenset(list(AvatarStyle.model_fields)[list(AvatarStyle.model_fields).index("kind") :])
 
 
 def _clean_avatar_style(raw: object) -> dict:
@@ -101,7 +128,7 @@ def _clean_avatar_style(raw: object) -> dict:
             value = getattr(AvatarStyle(**{name: raw[name]}), name)
         except ValueError:
             continue
-        if value == "" and raw[name] != "":
+        if value == "" and (raw[name] != "" or name in _NEW_AVATAR_PARTS):
             continue
         clean[name] = value
     return clean
@@ -113,6 +140,20 @@ class TemplateItem(BaseModel):
     # Optional one-liner shown in the Settings list and as the entry-template
     # option's tooltip: same shape as SkillItem.description below.
     description: str = Field(default="", max_length=200)
+
+
+class StyleSetItem(BaseModel):
+    """A saved set of document styles (documents-styles.js): the front matter's own keys and words, under a name."""
+
+    name: str = Field(min_length=1, max_length=40)
+    values: dict[str, str]
+
+    @field_validator("values")
+    @classmethod
+    def _small_values(cls, value: dict) -> dict:
+        if len(value) > 11 or any(not re.fullmatch(r"(style|heading)-[a-z0-9-]{1,20}", k) or len(v) > 120 for k, v in value.items()):
+            raise ValueError("That is not a set of document styles")
+        return value
 
 
 # The names BUILTIN_TEMPLATES in app.js ships (tests/test_notes_extras_api.py
@@ -153,14 +194,14 @@ class PersonaItem(BaseModel):
         cleaned = [w.strip() for w in words if w.strip()]
         if not cleaned:
             return []  # "use the default list", not "a list of nothing"
-        if not (8 <= len(cleaned) <= 40):
+        if not (limits.WORDS_MIN <= len(cleaned) <= limits.WORDS_MAX):
             raise ValueError(
-                f"thinking words: 8 to 40 items, got {len(cleaned)} (or leave it empty "
+                f"thinking words: {limits.WORDS_MIN} to {limits.WORDS_MAX} items, got {len(cleaned)} (or leave it empty "
                 "to use the default list)"
             )
         for word in cleaned:
-            if len(word) > 40:
-                raise ValueError(f'thinking word "{word}" is longer than 40 characters')
+            if len(word) > limits.WORD_CHARS:
+                raise ValueError(f'thinking word "{word}" is longer than {limits.WORD_CHARS} characters')
             if "!" in word:
                 raise ValueError(f'thinking word "{word}" must not use an exclamation mark')
             if _EM_DASH in word:
@@ -312,6 +353,10 @@ class SkillItem(BaseModel):
 #: Names a browser still reports (Chromium says "Asia/Calcutta" for Kolkata),
 #: stored as their current name; a tz database without the legacy links refuses them. Without this the
 #: whole startup PUT, week start and season included, was refused in India (L914).
+#: The longest one interface setting may be: a screen of custom CSS, or a character's every part. The browser's own
+#: `UI_VALUE_MAX` (ai-tools.js) leaves a longer one out of its copy.
+UI_VALUE_MAX = 4000
+
 _LEGACY_ZONES = {
     "Asia/Calcutta": "Asia/Kolkata", "Asia/Katmandu": "Asia/Kathmandu", "Asia/Saigon": "Asia/Ho_Chi_Minh",
     "Asia/Rangoon": "Asia/Yangon", "Asia/Dacca": "Asia/Dhaka", "Asia/Thimbu": "Asia/Thimphu",
@@ -374,7 +419,7 @@ class PreferencesBody(BaseModel):
     birthday: str | None = Field(default=None, max_length=10, pattern=r"^(\d{4}-\d{2}-\d{2})?$")
     season_locale: str | None = Field(default=None, max_length=35)
     #: Settings, General, State or region (L-timeline-20): "AU-QLD", or "" for most states.
-    holiday_region: str | None = Field(default=None, max_length=43, pattern=r"^([A-Z]{2}-[^<>\x00-\x1f]{1,40})?$")
+    holiday_region: str | None = Field(default=None, max_length=43, pattern=r"^([A-Z]{2}(-[^<>\x00-\x1f]{1,40})?)?$")
     #: Minutes of no use after which the search-by-meaning model is dropped from
     #: memory (decision 62; it loads again on the next search or save). 0 keeps it.
     embedder_idle_unload_minutes: int | None = Field(default=None, ge=0, le=1440)
@@ -437,6 +482,7 @@ class PreferencesBody(BaseModel):
     profile_enabled: bool | None = None
     # Capture templates: user-defined prefills for the note box.
     custom_templates: list[TemplateItem] | None = Field(default=None, max_length=20)
+    style_sets: list[StyleSetItem] | None = Field(default=None, max_length=20)
     # Personas: custom system prompts + which one is active.
     personas: list[PersonaItem] | None = Field(default=None, max_length=20)
     #: Writing guides, the person's own and edited built-ins (L-chat-842, `ai/writing_guides.py`).
@@ -726,7 +772,7 @@ class PreferencesBody(BaseModel):
         if len(value) > 80:
             raise ValueError("Too many interface settings")
         for key, item in value.items():
-            if len(str(key)) > 40 or len(str(item)) > 400:
+            if len(str(key)) > 40 or len(str(item)) > UI_VALUE_MAX:
                 raise ValueError(f"Interface setting {key!r} is too long")
         return value
 
@@ -872,6 +918,11 @@ def _prefs_notebook(config) -> dict:
         "writing_style": config.get_preference("writing_style", "notes"),
         "week_start": config.get_preference("week_start", "auto"),
         "week_start_locale": config.get_preference("week_start_locale", 0),
+        #: Read only: what each "automatic" comes to, so Settings can say it.
+        "locale_reads": {
+            "week_start": config.get_preference("week_start_locale", 0),
+            **recognise.locale_reads(str(config.get_preference("season_locale", "") or "")),
+        },
         "briefing_frequency": config.get_preference("briefing_frequency", "off"),
         "briefing_time": config.get_preference("briefing_time", "08:00"),
         "before_includes_day": config.get_preference("before_includes_day", False),
@@ -923,6 +974,7 @@ def _prefs_profile_and_ai(config) -> dict:
         "user_profile": config.get_preference("user_profile", ""),
         "profile_enabled": config.get_preference("profile_enabled", False),
         "custom_templates": config.get_preference("custom_templates", []),
+        "style_sets": config.get_preference("style_sets", []),
         "personas": config.get_preference("personas", []),
         "writing_guides": config.get_preference("writing_guides", []),
         "custom_themes": config.get_preference("custom_themes", []),
@@ -1264,7 +1316,7 @@ _NOT_EXPORTED = frozenset(
 #: Lists a settings file adds to rather than replaces (OPEN row 558): an
 #: item with the same name is the file's, every other one stays. Undo sends
 #: `replace_lists` so the list it puts back is the one that was there.
-_MERGED_LISTS = {"skills": 30, "personas": 20, "custom_templates": 20, "writing_guides": writing_guides.MAX_GUIDES}
+_MERGED_LISTS = {"skills": 30, "personas": 20, "style_sets": 20, "custom_templates": 20, "writing_guides": writing_guides.MAX_GUIDES}
 
 
 def _merged_list(current: object, incoming: list, cap: int) -> list:
@@ -1365,7 +1417,7 @@ def import_preferences(payload: dict, request: Request, session: Session = Depen
     }
 
 
-@router.post("/system/console-mode", dependencies=[Depends(this_computer_only)])
+@router.post("/system/console-mode", dependencies=[Depends(runs_on_this_computer)])
 def set_console_mode(
     body: dict, background_tasks: BackgroundTasks, session: Session = Depends(get_session)
 ) -> dict:
@@ -1419,8 +1471,14 @@ def _desktop_entry():
     return desktop_entry.current()
 
 
+def _restart_or_stay() -> None:
+    _desktop_entry().restart_app()
+    #: Back here only when no new copy could be started: this one keeps the page's proof.
+    launch_proof.take_carried()
+
+
 @router.post("/system/restart", dependencies=[Depends(this_computer_only)])
-def restart_app(background_tasks: BackgroundTasks) -> dict:
+def restart_app(background_tasks: BackgroundTasks, request: Request, response: Response) -> dict:
     """A plain restart, on request rather than tied to any one preference
     changing: ROADMAP item C, asked for directly. Several extras only take
     effect after a restart and the app said so without ever offering one;
@@ -1437,7 +1495,9 @@ def restart_app(background_tasks: BackgroundTasks) -> dict:
     #: `uvicorn --factory` or the tests have no launcher to start a new copy.
     if os.getenv("TESSELLATE_LAUNCHED") != "1" and os.getenv("TESSELLATE_DESKTOP") != "1":
         return {"restarting": False}
-    background_tasks.add_task(_desktop_entry().restart_app)  
+    if holds_proof(request):
+        set_here_cookie(request, response, launch_proof.for_next_launch())
+    background_tasks.add_task(_restart_or_stay)
     return {"restarting": True}
 
 

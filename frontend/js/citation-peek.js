@@ -4,7 +4,7 @@
 //
 // Every caller is a lazy file (answer-kit.js, ask-compose.js, reply-kit.js,
 // attachment-peek.js), and each bundle that carries one lists this file first
-// (LAZY_MODULES in app.js, lazy-entries.js, chat-agent.js's attachment load).
+// (LAZY_MODULES in lazy-entries.js, lazy-entries.js, chat-agent.js's attachment load).
 
 (() => {
   const citationPeekState = { panel: null, link: null, pinned: false, openTimer: 0, closeTimer: 0, restoring: false };
@@ -29,18 +29,24 @@
     return at > 0 && first && named && (first === named || named.startsWith(first) || first.startsWith(named)) ? at + 1 : 0;
   }
 
+  //: A cut the page chooses itself, moved back off the middle of an emoji.
+  function wholeCut(text, at) {
+    return at > 0 && at < text.length && text.codePointAt(at - 1) > 0xffff ? at - 1 : at;
+  }
+
   function citationPeekText(content, start, end, title = "") {
     const text = String(content || "");
     const lead = citationTitleEnd(text, title);
+    if (Number.isInteger(start) && Number.isInteger(end)) [start, end] = [textPlace(text, start), textPlace(text, end)];
     const hasPassage = Number.isInteger(start) && Number.isInteger(end) && end > start && end <= text.length;
     if (!hasPassage) {
       const opening = plainText(text.slice(lead));
-      return { before: "", passage: "", after: opening.length > 280 ? `${opening.slice(0, 279)}…` : opening };
+      return { before: "", passage: "", after: opening.length > 280 ? `${opening.slice(0, wholeCut(opening, 279))}…` : opening };
     }
     //: A passage that opens with the title line starts under it (L-ui-modernisation-3106): the card has said the title.
     if (start < lead && end > lead) start = lead;
-    const from = Math.max(start >= lead ? lead : 0, start - CITATION_PEEK_CONTEXT);
-    const to = Math.min(text.length, end + CITATION_PEEK_CONTEXT);
+    const from = wholeCut(text, Math.max(start >= lead ? lead : 0, start - CITATION_PEEK_CONTEXT));
+    const to = wholeCut(text, Math.min(text.length, end + CITATION_PEEK_CONTEXT));
     //: `plainText` trims, so the spacing at each join is put back from the
     //: note itself: a space where the note had one, none where the passage
     //: ends against its own full stop.
@@ -74,6 +80,32 @@
     meta.textContent = [category, ...citationPeekWhen(entry)].filter(Boolean).join(" · ");
     if (category && !source.what) paintCategoryDot(meta, category);
     return meta;
+  }
+
+  //: A goal's steps, one line each under the facts: the app's own tick box, named so a reader hears which are done.
+  const checkLines = (checks = []) =>
+    checks.flatMap((item) => [
+      document.createElement("br"),
+      Object.assign(document.createElement("i"), { className: `ph ${item.done ? "ph-check-square" : "ph-square"}`, role: "img", ariaLabel: item.done ? "Done:" : "To do:" }),
+      ` ${plainText(item.text)}`,
+    ]);
+
+  //: Whether the thing cited is a note, whose row says what it holds.
+  function citationPeekNote(source, entry) {
+    return (source.what ?? "note") === "note" ? entry : null;
+  }
+
+  //: A note with no words of its own (a sketch, a recording) says what it holds, under its first picture.
+  function citationPeekHeld(source, entry, content, title) {
+    const held = citationPeekNote(source, entry)?.holds;
+    return held && !noteSays(content, title) ? { before: "", passage: "", after: held } : null;
+  }
+
+  function citationPeekPicture(source, entry) {
+    if (source.thumb) return [Object.assign(document.createElement("img"), { className: "citation-peek-thumb", src: mediaSrc(source.thumb), alt: "", loading: "lazy" })];
+    const note = citationPeekNote(source, entry);
+    const picture = note && noteThumb(note);
+    return picture ? [Object.assign(picture, { className: "citation-peek-thumb" })] : [];
   }
 
   function openCitationPeek(link, source, { pinned }) {
@@ -124,11 +156,11 @@
     head.append(number, title);
     const body = document.createElement("span");
     body.className = "citation-peek-body";
-    const { before, passage, after } = citationPeekText(content, source.start, source.end, title.textContent);
+    const { before, passage, after } = citationPeekHeld(source, entry, content, title.textContent) || citationPeekText(content, source.start, source.end, title.textContent);
     const mark = document.createElement("mark");
     mark.textContent = passage;
-    body.append(before, ...(passage ? [mark] : []), after);
-    preview.append(head, ...(source.thumb ? [Object.assign(document.createElement("img"), { className: "citation-peek-thumb", src: mediaSrc(source.thumb), alt: "", loading: "lazy" })] : []), body);
+    body.append(before, ...(passage ? [mark] : []), after, ...checkLines(source.checks));
+    preview.append(head, ...citationPeekPicture(source, entry), body);
     //: The words the mark matched on (INBOX 76), so a number on the wrong
     //: note reads as the wrong words rather than looking as right as any other.
     if (Array.isArray(source.terms) && source.terms.length) {
@@ -342,6 +374,9 @@
   //: What pressing the card's Open does for an address in the Library.
   function itemDoor(word, id, label, item) {
     if (word === "image") return () => openUpload(id, label);
+    //: A note's own file opens in the viewer. Through `openLibraryItem` it came straight back here (`openThing`, this
+    //: card's door) and asked the Library for it without end, so nothing opened (L-general-10652).
+    if (word === "file" && item) return () => openLightbox([{ filename: item.title || label, getUrl: () => mediaSrc(`/files/${id}`) }], 0);
     return item ? () => ensureModule("libraryList").then(() => openLibraryItem(item)) : () => itemGone(word);
   }
 
@@ -369,8 +404,7 @@
       const row = (await apiJson("/goals?state=all")).goals.find((one) => one.id === id);
       const steps = row.progress?.total ? `${row.progress.done} of ${row.progress.total} done` : "";
       const end = row.done_at ? `Finished ${dayWords(row.done_at)}` : row.target_date ? `By ${dayWords(row.target_date)}` : "";
-      const items = (row.items || []).slice(0, 4).map((item) => `${item.done ? "☑" : "☐"} ${item.text}`);
-      return { title: row.title, content: joined("\n", joined(" · ", steps, end), ...items) || "No steps yet", made: row.created_at };
+      return { title: row.title, content: joined(" · ", steps, end) || "No steps yet", checks: (row.items || []).slice(0, 4), made: row.created_at };
     },
     async bookmark(id) {
       const row = (await apiJson("/bookmarks")).find((one) => one.id === id);
@@ -415,7 +449,7 @@
   //: A read address as the peek's own fields: its tile, title, words, facts and door.
   function kindPeekFields(said) {
     const [glyph, what, category] = KIND_PEEK[said.kind];
-    return { glyph, title: said.title, entry: { content: said.content || category, category, created_at: said.made || said.when, edited_at: said.edited }, label: said.title, what, thumb: said.thumb, open: said.open };
+    return { glyph, checks: said.checks, title: said.title, entry: { content: said.content || category, category, created_at: said.made || said.when, edited_at: said.edited }, label: said.title, what, thumb: said.thumb, open: said.open };
   }
 
   //: Wires one reply link. `open` is a note link's own door; without it the address picks the card.
@@ -490,5 +524,5 @@
   };
   //: On the peek's own name, not two more of the shared scope's (test_global_scope_ratchet).
   Object.assign(openCitationPeek, { forLink: linkPeek, openAddress: linkPeekOpen, restore: linkPeekRestore, kinds: KIND_PEEK, prose: PROSE_TYPES });
-  Object.assign(window, { citationPeekState, citationPeekText, closeCitationPeek, evidenceBlock, openCitationPeek, scheduleCitationPeekClose });
+  Object.assign(window, { citationPeekState, closeCitationPeek, openCitationPeek, scheduleCitationPeekClose });
 })();

@@ -19,16 +19,6 @@ renderDashboard.fresh = () => {
     && last.seen === renderDashboard.seen(dashGridShape(dashLayout())) && Date.now() - last.at < 60_000;
 };
 document.addEventListener("notebook-written", () => { renderDashboard.drawn = null; });
-//: **The grid's width is a sizing too** (L-ui-modernisation-477). The cards' own placements (`grid-column: 4 / span 1`, a
-//: row start) make implicit tracks, so a window resized from 1440 to 390 kept four columns of 28px widgets, and 2560 to
-//: 1440 kept five. The grid's box is on the sizing job with the cards; a new width lets the cards' placements go for
-//: the read (the write places them all again), and a report of the grid's height alone, the sizing's own doing, asks
-//: for nothing. The layout's saved `columns` are only read.
-sizeDashWidgets.letGo = (grid, cards) => {
-  if (grid.clientWidth !== sizeDashWidgets.width) for (const card of cards) card.style.gridArea = "";
-  sizeDashWidgets.width = grid.clientWidth;
-  return cards;
-};
 sizeDashWidgets.held = (entries, grid) =>
   Boolean(entries?.length) && entries.every((entry) => entry.target === grid) && grid.clientWidth === sizeDashWidgets.width;
 
@@ -38,6 +28,13 @@ sizeDashWidgets.held = (entries, grid) =>
 //: asks for a refresh) draws it whole.
 //: Home adapts (dash-home.js): the learned order, asked for before the first draw.
 renderDashboard.home = async () => (await lazyScript("/js/dash-home.js")) && dashLayout.home.load();
+//: A widget that paints category colours waits for them, though never past what the page itself waits.
+renderDashboard.coloured = async () => {
+  let late;
+  await Promise.race([loadCategories.first, new Promise((resolve) => { late = setTimeout(resolve, PAGE_LATE_MS); })]);
+  clearTimeout(late);
+  renderDashboard.coloured.painted = true;
+};
 renderDashboard.away = () => $("tab-dashboard")?.classList.contains("hidden") === true;
 
 async function renderDashboard({ refresh = false } = {}) {
@@ -89,6 +86,7 @@ async function renderDashboard({ refresh = false } = {}) {
   //: whole (`dashSettled` below; `.dash-filling`, 07-whiteboard-misc.css).
   grid.classList.add("dash-filling");
   $("dash-editbar").classList.toggle("hidden", !dashEditMode); // only while editing
+  $("dash-grid").classList.toggle("is-editing", dashEditMode);
   const drawing = [];
 
   // A brand-new notebook filled this grid with a dozen cards each politely
@@ -483,7 +481,7 @@ const DASH_WIDGET_GROUPS = {
   documents: "notes", bookmarks: "notes",
   categories: "sorted", mix: "sorted", "top-tags": "sorted", "tag-cloud": "sorted",
   capture: "doing", reminders: "doing", goals: "doing", questions: "doing", review: "doing", cards: "doing", today: "doing",
-  "most-used": "doing",
+  "still-open": "doing", "most-used": "doing",
   focus: "tools", clock: "tools", stopwatch: "tools", alarm: "tools", convert: "tools", calculator: "tools",
 };
 
@@ -499,23 +497,51 @@ const DASH_WIDGET_GROUP_LABELS = {
 //: The way back to the default, on the line of the group it resets: "reset" is the answer to the fear that stops
 //: people trying any of a list of toggles. The count beside it is the group's own.
 function dashWidgetsReset() {
-  return smallButton(
-    "ph:arrow-counter-clockwise Reset layout",
-    "Put every widget back to the order and visibility it started with",
-    async () => {
-      const sure = await confirmDialog(
-        "Reset the dashboard layout?\n\nEvery widget goes back to its original place, and the ones you removed come back. Nothing else changes.",
-      );
-      if (!sure) return;
-      //: An empty layout is what `dashLayout()` reads as "no preference", so
-      //: this is a reset rather than a second copy of the default order kept
-      //: in a place that could drift from the real one.
-      await saveDashLayout({ order: [], hidden: [], wide: [], sizes: {} });
-      renderDashboard();
-      renderDashWidgetsList($("dash-widgets-search")?.value || "");
-    },
-  );
+  return smallButton("ph:arrow-counter-clockwise Reset layout", "Put the widgets back as they started", dashWidgetsReset.ask);
 }
+
+//: An empty layout is what `dashLayout()` reads as "no preference", so everything ticked writes that rather than a
+//: second copy of the default order kept in a place that could drift from the real one.
+dashWidgetsReset.ask = async () => {
+  const now = dashLayout();
+  const first = dashLayout({});
+  const shown = now.order.filter((name) => !now.hidden.includes(name));
+  const same = (a, b) => [...a].sort().join() === [...b].sort().join();
+  const named = (names) => names.map((name) => DASH_WIDGETS[name].title.replace(PH_LABEL, "").trim()).join(", ");
+  const items = [];
+  const hidden = now.hidden.filter((name) => DASH_WIDGETS[name]);
+  if (!same(hidden, first.hidden)) {
+    items.push({ key: "shown", label: "Which widgets are shown", detail: `Back to ${named(DASH_DEFAULT_SHOWN)}` });
+  }
+  if (now.locked.length || shown.join() !== first.order.filter((name) => shown.includes(name)).join()) {
+    items.push({ key: "order", label: "Where widgets sit" });
+  }
+  if (now.narrow.length || !same(now.wide, first.wide)) items.push({ key: "width", label: "Widget widths" });
+  const picked = await askReset("Reset the dashboard", items, { same: "The dashboard is already on its default layout." });
+  if (!picked) return;
+  const saved = prefsCache?.dashboard_layout || { order: [], hidden: [], wide: [], sizes: {} };
+  let next = { order: [], hidden: [], wide: [], sizes: {} };
+  if (picked.length < items.length) {
+    const order = picked.includes("order");
+    const width = picked.includes("width");
+    next = {
+      order: order ? first.order : now.order,
+      hidden: picked.includes("shown") ? first.hidden : now.hidden,
+      wide: width ? [] : now.wide,
+      sizes: {},
+      narrow: width ? [] : now.narrow,
+      locked: order ? [] : now.locked,
+      columns: order ? {} : now.columns,
+    };
+  }
+  const put = async (layout) => {
+    await saveDashLayout(layout);
+    renderDashboard();
+    renderDashWidgetsList($("dash-widgets-search")?.value || "");
+  };
+  await put(next);
+  toast("The dashboard is reset.", false, { action: ["Undo", () => put(saved)] });
+};
 
 //: A press rebuilds the list and took its button away, so the focus fell to the page. It goes back to the same control of the
 //: same widget; one added or removed has changed shelf, so the focus stays in place, on the row that follows.
@@ -652,32 +678,13 @@ document.fonts?.addEventListener?.("loadingdone", ({ fontfaces = [] }) => {
 //: Not before the first draw (L603): categories load while the opening render is still
 //: on its way, and that render reads the colours as it draws, so a second one only
 //: threw the first away (every widget fetched and built twice, 80 ms apart at boot).
+//: Nor before a widget has painted one (`coloured`): an automatic colour is a place on a ring as long as the
+//: categories are many, so the sky and the pies drawn ahead of them were all drawn again, on every start.
 document.addEventListener("categorycolours", () => {
-  if (!window.dashSettled) return;
+  if (!window.dashSettled || !renderDashboard.coloured.painted) return;
   if (!$("tab-dashboard")?.classList.contains("hidden")) afterFrames(renderDashboard.recolour);
 });
 
-
-// Capture streak (Wave K): consecutive days up to today with at least
-// one note, read from the same per-day series the stats strip uses.
-//: **One streak rule for the whole dashboard, and it is the journal's.**
-//: `daily_journal` (api/routes_entries.py) counts back from today and allows
-//: today to be empty: nine days running and nothing yet this morning is a
-//: streak of nine, not zero, or the number drops at every midnight and
-//: comes back when you write, a counter that punishes the morning. The
-//: greeting, the figures strip and the Streak widget each counted their own
-//: and stopped at an empty today: measured at one in the morning after an
-//: evening of 22 notes, "0 day streak" and "No streak yet" beside a journal
-//: that said 1 (tests/test_dashboard_streak.py). `perDay` runs oldest to
-//: newest, the last entry being today.
-function dashStreak(perDay) {
-  const days = perDay || [];
-  let i = days.length - 1;
-  if (i >= 0 && !(days[i] > 0)) i -= 1;
-  let streak = 0;
-  for (; i >= 0 && days[i] > 0; i -= 1) streak += 1;
-  return streak;
-}
 
 //: Brief 89, and INBOX 1318 for Stats and Streak (the owner: "view the
 //: status popup from the stats widget and other related widgets as well like
@@ -688,35 +695,26 @@ function dashStatsButton(id) {
   return button;
 }
 
+//: One streak rule for the whole app, and it is the journal's: counted back from today, and today may still be empty,
+//: or the number would drop at every midnight. The greeting's line reads the same figure.
 async function renderStreakWidget(body) {
-  const stats = await fetchDashStats();
-  const perDay = stats.per_day || []; // oldest → newest, last = today
-
-  const current = dashStreak(perDay);
-  let longest = 0;
-  let run = 0;
-  for (const count of perDay) {
-    run = count > 0 ? run + 1 : 0;
-    longest = Math.max(longest, run);
-  }
+  const { as_of: now, all } = await dashFigures();
+  const current = all.run_now?.value || 0;
+  const longest = all.run?.value || 0;
 
   const big = document.createElement("p");
   big.className = "dash-big";
-  setLabel(big, current > 0 ? `ph:flame ${current}-day streak` : "No streak yet");
+  big.textContent = current ? `${current}-day streak` : "No streak yet";
   body.appendChild(big);
 
   const sub = document.createElement("p");
   sub.className = "muted";
-  if (current > 0) {
-    //: A streak kept alive by yesterday says what keeps it going.
-    const today = perDay.length ? perDay[perDay.length - 1] : 0;
-    sub.textContent =
-      `You've captured ${nounCount(current, "day")} running` +
-      (today ? "" : ". Save a note today to keep it") +
-      (longest > current ? ` · best in the last fortnight: ${longest}` : "");
-  } else {
-    sub.textContent = "Save a note today to start one.";
-  }
+  //: A streak kept alive by yesterday says what keeps it going.
+  const today = all.run_now?.opens.to === now.slice(0, 10);
+  sub.textContent = current
+    ? `You've written ${nounCount(current, "day")} running${today ? "" : ". Save a note today to keep it"}`
+    : "Save a note today to start one";
+  sub.textContent += longest > current ? `. Your longest is ${nounCount(longest, "day")}.` : ".";
   body.append(sub, dashStatsButton("streak-statistics"));
 }
 

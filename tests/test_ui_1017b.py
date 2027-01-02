@@ -12,6 +12,7 @@ from tests._js_scope import unwrapped
 
 from tests._app_js import frontend_text
 from tests._app_js import index_html_text
+from tests._js_run import function, run
 
 ROOT = Path(__file__).resolve().parent.parent
 INDEX = index_html_text()
@@ -33,20 +34,45 @@ def test_b01_first_steps_stay_reachable_from_customise_and_the_bell():
     assert "firstStepsBellRow" in notif
 
 
-def test_b05_connect_a_model_is_a_split_button_with_a_hide_row():
-    """The caret half holds Hide these popups, the Settings preference, so the
-    switch need not be found in Settings, Models."""
-    status = frontend_text("status.js")
-    body = status[status.index("function renderAiOfflineNotice(") :].split("\n}\n")[0]
-    assert "aiOfflineSplit(link)" in body
-    js = (ROOT / "frontend" / "js" / "offline-split.js").read_text(encoding="utf-8")
-    split = js[js.index("function aiOfflineSplit(") :]
-    assert "split-button-main" in split and "split-button-caret" in split
-    assert "kebabMenu(" in split and "Hide these popups" in split
-    hide = js[js.index("function hideAiOfflineNotices(") :].split("\n  }\n")[0]
-    assert '"hideOfflineNotice"' in hide and "Show them again" in hide
-    css = (ROOT / "frontend" / "css" / "offline-split-lazy.css").read_text(encoding="utf-8")
-    assert ".ai-offline-split" in css
+def test_b05_the_no_model_notice_has_its_own_hide_button():
+    """Hide these notices is the Settings preference, so the switch need not be found in Settings, Models. It was a menu of
+    one row on a caret (two menus of one item, L-general-6364): now a plain button at the notice's end. Run: the notice is
+    drawn, the button hides and the toast brings the notices back."""
+    source = function("status-banners.js", "renderAiOfflineNotice") + "\n" + function("status-banners.js", "hideAiOfflineNotices") + "\n" + function("app.js", "smallButton")
+    stands = """
+    const AI_OFFLINE_HINT = "Connect a model", aiIsOff = () => true, aiOfflineNoticeHidden = () => false, aiOfflineDismissed = () => false;
+    const element = () => {
+      const el = { kids: [], dataset: {}, attrs: {}, className: "", textContent: "", querySelector: () => null,
+        classList: { toggle() {}, add(name) { el.className += " " + name; }, contains: (name) => el.className.split(" ").includes(name) },
+        setAttribute(name, value) { el.attrs[name] = value; }, addEventListener(type, fn) { el["on" + type] = fn; },
+        append(...kids) { el.kids.push(...kids); }, replaceChildren() { el.kids.length = 0; } };
+      return el;
+    };
+    const document = { createElement: element }, openSettingsModal = () => {};
+    const setLabel = (el, label) => (el.textContent = label.startsWith("ph:") ? "" : label);
+    const stored = {}, prefs = { set: (k, v) => (stored[k] = v) };
+    const checkbox = {}, $ = () => checkbox, syncModelGatedControls = () => {}, toasts = [];
+    const toastAction = (said, label, run) => toasts.push({ label, run });
+    """
+    seen = run(source, stands, """
+    const read = (dismissible) => {
+      const notice = element();
+      renderAiOfflineNotice(notice, "No model connected.", { dismissible, detail: "The long half." });
+      const [words, connect, end] = notice.kids;
+      return { order: [words.className, end.className, end.kids.at(-1).dataset.dismiss || ""], classes: end.kids.map((b) => b.className), connect: [connect.textContent, connect.attrs["aria-description"]], end: end.kids.map((b) => b.attrs["aria-label"]), hide: end.kids[0] };
+    };
+    const plain = read(false), closable = read(true);
+    closable.hide.onclick();
+    const hidden = [stored.hideOfflineNotice, checkbox.checked, toasts[0].label];
+    toasts[0].run();
+    return [plain.connect, plain.end, closable.end, hidden, [stored.hideOfflineNotice, checkbox.checked], closable.order, closable.classes];
+    """)
+    assert seen[0] == ["Connect a model", "The long half."], "the detail is the button's description, not a second line"
+    assert seen[1] == ["Hide these notices"]
+    assert seen[2] == ["Hide these notices", "Hide this notice until you reopen the app"]
+    assert seen[3] == ["on", True, "Show them again"] and seen[4] == ["off", False]
+    assert seen[5] == ["ai-offline-text", "notice-end", "notice"], "words, button, then the end with the close last"
+    assert seen[6] == ["ghost small icon-only"] * 2, "both ends are square glyph buttons"
 
 
 def test_b76_the_drafting_spinner_is_on_the_atlas_side():
@@ -106,13 +132,22 @@ def test_the_new_chat_page_paints_at_once_with_skeleton_starters():
     assert "clearSkeletons(suggest)" in chat[chat.index("function clearChatEmptyState(") :].split("\n}\n")[0]
 
 
+def test_the_starters_width_is_the_panes_not_their_words():
+    """Shrunk to its words, the card made four starters 215 to 296px wide by what they said, and their placeholders jumped."""
+    css = (ROOT / "frontend" / "css" / "02-chat-graph.css").read_text(encoding="utf-8")
+    assert "\n  width: 100%;" in css.split("\n.chat-empty {", 1)[1].split("}", 1)[0]
+    room = re.search(r"\n\.chat-empty #chat-suggest \{[^}]*width: min\(100%, (\d+)rem\)", css)
+    guess = re.search(r'"chat-suggest": \[\{ h: \d+, w: (\d+)', frontend_text("page-outline.js"))
+    assert int(room[1]) * 16 == int(guess[1]), "the placeholders take the starters' own width"
+
+
 def test_the_ocr_workspace_base_rules_load_with_the_library_bundle():
     """Boot CSS was at its cap: sixteen pure `.ocr-*` rules moved from
     07-whiteboard-misc.css to library-lazy.css (the workspace opens from the
     Library bundle). A class that a boot or later rule still names stays behind
     (a boot override would lose to a rule that loads after it); the computed
     styles of the workspace's 139 elements were identical at 1440, 1024 and
-    390 (`scratchpad/ui-sweeps/computeddump.js`)."""
+    390 (`scratchpad/ui-sweeps/samecss.js`)."""
     boot = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
     # The rebuilt workspace (OCR brief, 2026-12-22) has one sheet of its own,
     # loaded with its scripts: no `.ocr-head` rule is left in either.

@@ -19,7 +19,7 @@
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](pyproject.toml)
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-green)](LICENSE)
 
-<img src="docs/screenshots/notes.png" alt="The Notes list with the Connections panel open beside a note, listing the notes it links to" width="850">
+<img src="docs/screenshots/notes.png" alt="Notes in the new design: the subjects at the left with Work open in its colour and holding its notes, the note Launch risks beside them, and what it links to at the right" width="850">
 
 </div>
 
@@ -52,23 +52,25 @@ sentence.
 
 ## Screenshots
 
+To go back to the design before this one, turn off "New design" in Settings, Appearance.
+
 <p align="center">
-  <img src="docs/screenshots/ask.png" alt="Ask your notes answering a question about a Portugal trip, with numbered citations in the answer and the matching notes beside it" width="850">
+  <img src="docs/screenshots/ask.png" alt="Ask answering what is still to book for a Portugal trip, with the words it rests on marked and numbered, and the notes they came from beside it" width="850">
   <br><sub><b>Ask</b>: questions answered from your notes, a citation per sentence</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/chat.png" alt="Chat with a conversation about the Harbor launch, an answer from the notes with evidence and next-question suggestions, and saved chats beside it" width="850">
+  <img src="docs/screenshots/chat.png" alt="Chat answering what to pack for the Portugal trip as a numbered list from the notes, with the notes it used beside it and the saved chats at the left" width="850">
   <br><sub><b>Chat</b>: saved conversations with skills, web search and Agent mode</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/graph.png" alt="The knowledge graph with labelled clusters for Work, Travel, Cooking and other categories: each cluster glows in its own colour, and a line between two categories runs from one colour to the other" width="850">
+  <img src="docs/screenshots/graph.png" alt="The graph as a map: one tile for every note, grouped into a coloured patch for each subject, with the subjects and the most joined notes listed beside it" width="850">
   <br><sub><b>Graph</b>: your notes as a map, coloured by category</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/documents.png" alt="The document editor open on a launch brief with headings, bullets and a table, and the document list beside it" width="850">
+  <img src="docs/screenshots/documents.png" alt="The document editor open on a launch brief with headings, bullets and a table, and its outline beside it" width="850">
   <br><sub><b>Documents</b>: a long-form editor with live preview</sub>
 </p>
 
@@ -83,17 +85,17 @@ sentence.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/dashboard.png" alt="The dashboard in the dark theme: a greeting with the day's digest, quick-access buttons, the notebook constellation, reminders and recently added notes" width="850">
+  <img src="docs/screenshots/dashboard.png" alt="The dashboard in the dark theme: what is next in one sentence, and every note as a tile on the patch of its subject" width="850">
   <br><sub><b>Dashboard</b>: reminders, recent notes and your widgets</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/library.png" alt="The Library showing every item as a card: chats, boards, documents and notes, with a filter row for each kind" width="850">
+  <img src="docs/screenshots/library.png" alt="The Library as shelves of documents, boards, images and notes, with every kind and its count at the left" width="850">
   <br><sub><b>Library</b>: everything you have made, in one grid</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/statistics.png" alt="The Statistics page: this month's notes, words, days and links against last month, a box to ask about them, a year of days as a heatmap and a ring of categories" width="850">
+  <img src="docs/screenshots/statistics.png" alt="The Statistics page: a sentence saying how many notes and words this month and how that compares, the counts beside a box to ask about them, then the words of each day as a tile, darker the more was written" width="850">
   <br><sub><b>Statistics</b>: your notebook counted, with a box to ask it</sub>
 </p>
 
@@ -102,12 +104,12 @@ sentence.
 <br>
 
 <p align="center">
-  <img src="docs/screenshots/chat-empty.png" alt="Chat with no model connected: an empty conversation with starter questions, saved chats beside it, and a line saying chat answers from your notes until a model is connected" width="850">
+  <img src="docs/screenshots/chat-empty.png" alt="A new chat asking What do you need, with starter questions about what is due and about each subject, and a line saying it answers from your notes until a model is connected" width="850">
   <br><sub><b>No model needed</b>: chat answers from your notes alone</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/theme-split.png" alt="The dashboard split down the middle, light theme on the left and dark theme on the right" width="850">
+  <img src="docs/screenshots/theme-split.png" alt="The dashboard split down the middle of its map, light theme on the left and dark theme on the right" width="850">
   <br><sub><b>Light and dark</b>: every theme comes in both</sub>
 </p>
 
@@ -117,7 +119,7 @@ sentence.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/reminders.png" alt="Reminders with a quick-add box, a reminder time picker and the open reminders grouped by day" width="850">
+  <img src="docs/screenshots/reminders.png" alt="Reminders grouped by day, each with the note it came from, and two months of the calendar beside them" width="850">
   <br><sub><b>Reminders</b>: plain-language dates, priorities and repeats</sub>
 </p>
 
@@ -127,7 +129,7 @@ sentence.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/contacts-web.png" alt="Seven contacts drawn as dots on the Graph, joined by coloured lines for a shared company, tag or email domain" width="850">
+  <img src="docs/screenshots/contacts-web.png" alt="Seven people on the graph joined by coloured lines for a shared company, tag or email domain, and listed beside it" width="850">
   <br><sub><b>Contacts</b>: how the people you know are connected</sub>
 </p>
 
@@ -137,12 +139,12 @@ sentence.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/reader.png" alt="The OCR workspace on a three-page scanned PDF: the pages in a rail, page one with its paragraphs outlined, and its text beside it" width="850">
+  <img src="docs/screenshots/reader.png" alt="The reading workspace on a three-page scanned PDF: the pages in a rail, page one with its paragraphs outlined, and its text beside it" width="850">
   <br><sub><b>Page reader</b>: a scanned PDF read page by page</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/ocr.png" alt="The OCR workspace on a whiteboard photo: the picture with what was read outlined, and its text beside it line for line" width="850">
+  <img src="docs/screenshots/ocr.png" alt="The reading workspace on a photo of a whiteboard: the picture with what was read outlined, and its text beside it line for line" width="850">
   <br><sub><b>OCR workspace</b>: text read from a picture, region by region</sub>
 </p>
 
@@ -152,7 +154,7 @@ sentence.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/palette.png" alt="The command palette open over Notes with the word "new" typed, listing the new-note, document, diagram and chat commands" width="850">
+  <img src="docs/screenshots/palette.png" alt="The command box open over Notes with the word &quot;new&quot; typed, listing matching notes, a document and commands" width="850">
   <br><sub><b>Command palette</b>: every command and place from the keyboard</sub>
 </p>
 
@@ -162,8 +164,8 @@ sentence.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/settings.png" alt="Settings open on Appearance, with a grid of themes to pick from" width="850">
-  <br><sub><b>Settings</b>: fifteen themes and your own accent</sub>
+  <img src="docs/screenshots/settings.png" alt="Settings open on Appearance, with looks to pick from and the switch for the new design" width="850">
+  <br><sub><b>Settings</b>: thirty-one themes and your own accent</sub>
 </p>
 
 <p align="center">
@@ -172,17 +174,17 @@ sentence.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/agent.png" alt="The popup agent over Notes, with its starter commands grouped as Capture, Find, Summarise and Remind" width="850">
+  <img src="docs/screenshots/agent.png" alt="The popup agent over Notes, asking What should I do?, with what fits the open note, starters under Capture, Find, Summarise, Remind and Do, and the box at its foot" width="850">
   <br><sub><b>Popup agent</b>: ask Atlas to act from any tab</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/companion.png" alt="Chat with the corner companion standing beside the message box" width="850">
+  <img src="docs/screenshots/companion.png" alt="Chat with the corner companion standing on the message box" width="850">
   <br><sub><b>Companion</b>: Atlas keeping you company on any page</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/screensaver.png" alt="The Companion home screensaver: a living room with a lit fire, a grandfather clock and Atlas on the window seat, with the time over it" width="850">
+  <img src="docs/screenshots/screensaver.png" alt="The Companion home screensaver: a living room at night with a lit fire, a grandfather clock and Atlas on the rug, with the time over it" width="850">
   <br><sub><b>Screensaver</b>: a scene for a locked notebook, or battery savers</sub>
 </p>
 
@@ -192,7 +194,7 @@ sentence.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/phone.png" alt="The Notes view on a phone, with the tab bar along the bottom and a New note button" width="390">
+  <img src="docs/screenshots/phone.png" alt="Notes on a phone: the subjects in one column with Work open, the box to write in, a New note button and the tab bar along the bottom" width="390">
   <br><sub><b>On a phone</b>: one column, the tabs at your thumb</sub>
 </p>
 
@@ -240,8 +242,8 @@ the renamed installer does not replace the old one in place.
 | **Write** | A long-form editor with Live, Source, Split and Read views, local spelling and grammar, version history, focus mode, Mermaid diagrams, equations, tables with formulas, and export to Markdown, HTML, PDF and Word. Print shows the real pages beside its options. |
 | **Code** | A document can be code: completions, snippets, problems underlined, and run, tests and a debugger in a sandbox with no network. JavaScript, TypeScript and SQL run at once, Python after one download. |
 | **Visualise** | A graph of your notes with the reason for each link, a web of how your contacts are connected, a Statistics page you can ask, a timeline, whiteboards with shapes, connectors and 1,530 icons, and mind maps with tasks, numbered branches and a style per level. |
-| **Navigate** | A command palette (`Ctrl`+`K`) for every command and place, Find anything (`Ctrl`+`P`) across notes and documents, by word or by meaning, tabs in the order you like, a note or document open beside the page, and reminders in plain language ("call Sam tomorrow evening"). |
-| **Personalise** | Fifteen themes in light and dark, your own accent, type, density and corners, drawn faces for people and personas, animated backgrounds and screensavers with battery savers among them, and an optional companion that can live on your desktop (Windows and Linux X11). |
+| **Navigate** | One Find box (`Ctrl`+`K`) for your notes and documents, by word or by meaning, with every command and place under them, tabs in the order you like, a note or document open beside the page, and reminders in plain language ("call Sam tomorrow evening"). |
+| **Personalise** | Twenty-seven themes in light and dark, your own accent, type, density and corners, drawn faces for people and personas, animated backgrounds and screensavers with battery savers among them, and an optional companion that can live on your desktop (Windows and Linux X11). |
 | **Accessibility** | Named controls, 4.5:1 contrast, a layout that holds at 400% zoom, reduced motion, and a switch for single-key shortcuts. |
 
 The [CHANGELOG](CHANGELOG.md) lists what is new in each release.
@@ -289,6 +291,8 @@ None is needed for the core app.
 | --- | --- |
 | Search by meaning (fastembed) | Matching ideas rather than words; comes with the installed app, about 130 MB from source |
 | Voice notes (faster-whisper) | Local dictation for the microphone buttons |
+| Built-in model runner (llama-cpp-python) | Runs a small model inside the app, for chat with no Ollama |
+| Built-in model (Qwen2.5 0.5B Instruct) | The 491 MB model it runs; the Built-in model bundle installs both |
 | Desktop window (pywebview) | The app in its own window, and a tray icon on Windows |
 | Import documents (markitdown) | PDF, Word and slide decks become notes |
 | Read scanned PDFs (pypdfium2) | Scanned pages become images a vision or OCR model can read |
@@ -380,7 +384,7 @@ Contributions are welcome; please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 The one rule is that every feature must work with no cloud service.
 
 ```
-pytest -n auto                  # 37,500+ tests, fully offline, every AI call faked
+pytest -n auto                  # 41,500+ tests, fully offline, every AI call faked
 bash scripts/gate.sh --changed  # lints, node --check, ruff, and the tests for your files
 ruff check .
 ```

@@ -66,6 +66,7 @@
     //: `skill_runner.MAX_REPLANS`). Worded as recovery rather than as an error,
     //: because that is what it is: the step is about to be tried again with a
     //: smaller instruction, and the line under it is the new one.
+    if (state === "waiting") return "waiting for your answer";
     if (state === "replanned") {
       const attempt = event.attempt || 1;
       const of = event.of || attempt;
@@ -306,7 +307,7 @@
     //: reader has asked for those. Background jobs are not included, they have
     //: announced their own ends since before this panel existed
     //: (`noticeTaskTransitions`), and doing it here as well would say it twice.
-    if (run.kind !== "job" && agentRunWantsPanel(run)) {
+    if (agentRunWantsPanel(run)) {
       const failed = state === "failed" || state === "stalled";
       agentActivityNotice(failed ? `Stopped: ${run.name}` : `Finished: ${run.name}`, {
         isError: state === "failed",
@@ -366,10 +367,11 @@
   //: The old rule was "any log line opens it", which is the reported complaint.
   //: The new one: a run the reader is already watching does not need a panel
   //: over the top of it, a skill run in the Chat tab is drawn step by step in
-  //: the transcript: but a background pass, or a run left behind on another
-  //: tab, has nowhere else to show itself.
+  //: the transcript: but one left behind on another tab has nowhere else to show
+  //: itself. A background job never opens it: the status bar names it and the
+  //: bell keeps it, and the panel covered a third of a map somebody was reading.
   function agentRunWantsPanel(run) {
-    if (run.kind === "job") return true;
+    if (run.kind === "job") return false;
     //: The tab the app is actually showing, read the way every other caller
     //: reads it: `switchTab` writes it, and there is no in-memory copy to go
     //: stale against a reload.
@@ -388,6 +390,17 @@
     nudgeAgentMonitorIdle();
   }
 
+  //: The agent's own button comes out of the bar's ⋯ while a run is going or a question in its window waits. palette.js calls
+  //: it (`ActivityKit.statusItem`) as an answer starts and ends there and as a question is settled.
+  function syncAgentDoor() {
+    const { dataset } = $("status-agent");
+    const live = document.querySelector("#command-palette-overlay .tool-confirm[data-pending-act]") ? "waiting" : ActivityKit.answering || agentRuns.some((run) => run.state === "running" && !run.quiet) ? "running" : "";
+    if ((dataset.live || "") === live) return;
+    dataset.live = live;
+    if (!live) delete dataset.live;
+    renderStatusBar();
+  }
+
   //: The way back in. See index.html for why it exists: log lines no longer open
   //: this panel, so without a control naming it, a finished run would be
   //: unreachable the moment the panel timed out.
@@ -395,6 +408,7 @@
     //: Every start and end of a run passes here: the app's mark lifts its
     //: cells while one is running (phone-shell.js).
     syncEmblemBusy();
+    syncAgentDoor();
     const button = $("status-activity");
     if (!button) return;
     const asked = agentRuns.filter((run) => !run.quiet);
@@ -602,46 +616,6 @@
     if (!agentMonitorLogs.classList.contains("hidden")) nudgeAgentMonitorIdle();
   }
 
-  let agentLogStreamStarted = false;
-  async function streamAgentLogs() {
-    if (agentLogStreamStarted) return;
-    agentLogStreamStarted = true;
-    let cursor = 0;
-    while (true) {
-      try {
-        // `api.stream` (F5), silent: a 401 or a refusal throws into the wait
-        // below without the lock screen, as the hand-rolled fetch did.
-        const response = await api.stream(`/logs/stream?after=${cursor}`, { silent: true });
-
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = "";
-      
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split("\n");
-          buffer = lines.pop(); // keep last incomplete line
-        
-          for (const line of lines) {
-            if (!line.trim()) continue;
-            const msg = JSON.parse(line);
-            if (msg.cursor) cursor = msg.cursor;
-          
-            if (msg.type === "open") {
-              cursor = msg.latest || cursor;
-            } else if (msg.type === "record") {
-              appendAgentLog(msg.record);
-            }
-          }
-        }
-      } catch (e) {
-        await new Promise(r => setTimeout(r, 5000));
-      }
-    }
-  }
-
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { ActivityKit, agentRuns, stepStateWords, renderAgentRunSummary, addAgentRun, agentRunAddStep, agentRunPaintStep, endAgentRun, openPanelForRun, setAgentMonitorLogVisible, openActivity, streamAgentLogs });
+  Object.assign(window, { ActivityKit, agentRuns, stepStateWords, renderAgentRunSummary, addAgentRun, agentRunAddStep, agentRunPaintStep, endAgentRun, openPanelForRun, setAgentMonitorLogVisible, openActivity, appendAgentLog });
 })();

@@ -29,9 +29,12 @@ from sqlalchemy.orm import Session
 
 from tessellate.core.calendar_words import WEEKDAYS
 from tessellate.repo import content as content_repo
-from tessellate.ai import composer_compose, consent, consent_store, composer_chips, composer_remark, composer_shift, follow_items, intent, realise, slash, slash_more
-from tessellate.ai import recognise_questions
+from tessellate.ai import composer_compose, composer_chips, composer_remark, composer_shift, follow_items, intent, realise, slash, slash_more
+from tessellate.ai import composer_offers, recognise_questions
 from tessellate.ai.realise import numbered
+
+#: What an answer offered: the chat reads it through this door (tests/test_composer_boundary.py).
+offers = composer_offers
 
 #: The charts the app can already draw from the notes, in the order offered.
 CHARTS = ("time", "tag", "category", "weekday")
@@ -62,6 +65,10 @@ class Prev:
     shown: set = field(default_factory=set)
     window: tuple[date, date] | None = None
     empty: bool = False
+    #: The first job of a list of what is to do.
+    job: str = ""
+    #: The name of the first note the answer links, when it has a short one.
+    note: str = ""
 
 
 def _clean(text: str) -> str:
@@ -86,14 +93,23 @@ _BY_ANSWER = (
     (re.compile(r"Your notes sit in |The categories with the most notes|Notes per category:|\b(?:leads?) with \d+ of \d+ notes"), "categories", {"category"}),
     (re.compile(r"Your \d+ documents?, newest first|You have no documents"), "documents", set()),
     (re.compile(r"^.{0,40} was your busiest month, with "), "month", set()),
+    (re.compile(r"\*\*(?:Open checklist items|Promises|From your notes)\*\*|\*\*Reminders\*\*\n- |^You owe |^Not yet, from what your notes say"), "jobs", set()),
+    (re.compile(r"^You are waiting on "), "owed", set()),
 )
+#: "- **Priya**: send the budget, by 1 January ([..](..))" and "- order cable ties ([Harbour jobs](..))": the job itself.
+_JOB_LINE = re.compile(r"^- (?:\*\*[^*\n]{1,60}\*\*: )?\[?(?P<job>[^\n(\[\]]{3,60}?)(?:\]\([^)\n]*\))?(?:, (?:likely by|by|from|was due) [^\n(]{1,60})? \(", re.M)
+
+
+#: A note linked by its name, not by a sentence of it.
+_NOTE_NAMED = re.compile(r"\[\**(?!your note\b)(?P<name>[^\]\[*“”…]{2,32}?)\**\]\(#/notes/\d+\)")
 
 
 def _kind_of_answer(answer: str) -> Prev | None:
     for pattern, kind, drew in _BY_ANSWER:
         found = pattern.search(answer)
         if found:
-            return Prev(kind, {_BY_WORD[found.group(1)]} if drew is None else set(drew))
+            job = _JOB_LINE.search(answer) if kind == "jobs" else None
+            return Prev(kind, {_BY_WORD[found.group(1)]} if drew is None else set(drew), job=job["job"].strip() if job else "")
     return None
 
 
@@ -111,7 +127,8 @@ def previous(question: str, answer: str, today: date) -> Prev:
     window = _window(question, today)
     if window and (name in ("today", "yesterday", "made") or not listed):
         return Prev("window", {"time"}, window, not listed)
-    return Prev("notes") if listed else Prev()
+    named = _NOTE_NAMED.search(answer)
+    return Prev("notes", note=named["name"] if named else "") if listed else Prev()
 
 
 # --- the charts ---------------------------------------------------------------
@@ -340,104 +357,7 @@ def _graph_pasted(question: str, history: list[dict]) -> list[dict] | None:
     return [{"type": "answer", "delta": made["text"]}] if made else None
 
 
-# --- an offer taken up (B23) ----------------------------------------------------
-
-def is_yes(question: str) -> bool:
-    """A bare yes in any of its forms (yeah, yep, sure, ok, go ahead, please do), the reader typed consent uses."""
-    return consent.says(_clean(question).strip()) == "yes"
-
-
-#: The offers an answer ends with that a sentence can carry out: a reminder, said as the prose asks it or as its button does.
-_REMIND_OFFER = re.compile(
-    r"^(?:shall i remind you|remind you|set a reminder|want a nudge|should i remind you|want me to remind you)(?: (?P<every>(?:each|every) \w+))? to (?P<action>.+?)\??$", re.I
-)
-
-
-def accepted_offer(question: str, history: list[dict] | None, now: datetime | None = None) -> str | None:
-    """The sentence a bare "yes" stands for when the answer before it ended with an offer
-    the composer can carry out ("Shall I remind you to call the plumber?" is "remind me to
-    call the plumber"), else None. An offer with no act behind it is not guessed at.
-    An instruction after a list or an act ("remove milk", "make it 6") is the act on
-    what that answer showed (`follow_items`)."""
-    if history and (said := follow_items.read(question, history, now, composer_shift.moves)[0]):
-        return said
-    if not history or not is_yes(question):
-        return None
-    lines = [ln.strip(" *_") for ln in str(history[-1].get("answer") or "").splitlines() if ln.strip()]
-    if studied := study_yes(question, history):
-        return studied
-    found = _REMIND_OFFER.match(lines[-1]) if lines else None
-    if not found:
-        return _note_offer_sentence(lines) or _next_step_offer(lines)
-    action = re.sub(r"\byour\b", "my", found.group("action").strip().rstrip("?."), flags=re.I) if found.group("every") else found.group("action").strip().rstrip("?.")
-    return f"remind me to {action}" + (f" {found.group('every').replace('each', 'every')}" if found.group("every") else "")
-
-
-def _next_step_offer(lines: list[str]) -> str | None:
-    """A yes after "Say “tell me more” for more on “X”." asks for that more (L-chat-739)."""
-    from tessellate.ai import composer_smalltalk
-
-    subject = composer_smalltalk.offered_subject(lines[-1]) if lines else ""
-    return f"tell me more about {subject}" if subject else None
-
-
-def study_yes(question: str, history: list[dict] | None) -> str | None:
-    """The quiz or deck a bare yes starts when the answer before ended with
-    "Say yes to ..." (L-chat-301): "sure" after "quiz me" was a search for "quiz"."""
-    from tessellate.ai import composer_study_base  # lazy: the study readers load on first use
-
-    if not history or not is_yes(question):
-        return None
-    lines = [ln for ln in str(history[-1].get("answer") or "").splitlines() if ln.strip()]
-    return composer_study_base.yes_taken(lines[-1]) if lines else None
-
-
-def held_offer(question: str, history: list[dict] | None) -> str | None:
-    """The text of the note a bare "yes" makes when the answer before it ended with an offer the server
-    holds (Gather them into one note, Track your lifts in a table): their words are the notes', which the turn
-    sent back no longer has. The id is spent by the yes; it is taken only while the offer is still the answer's
-    last line, so a yes to another question reaches nothing."""
-    last = (history or [{}])[-1] if history else {}
-    key = str(last.get("offer_id") or "")
-    if not key or not is_yes(question):
-        return None
-    held = (consent_store.peek(key) or {}).get("offer")
-    lines = [ln.strip(" *_") for ln in str(last.get("answer") or "").splitlines() if ln.strip()]
-    if not held or not lines or lines[-1] != str(held.get("line") or "").strip(" *_"):
-        return None
-    consent_store.take(key)
-    return str(held["text"])
-
-
-#: The offers that save a note, said as the button's label says them (`composer_digest.PHRASES`).
-_CHECKLIST_OFFER = re.compile(r"^save it as a checklist note\??$", re.I)
-_PICK_OFFER = re.compile(r"^note the (?P<side>.+?) as your pick\??$", re.I)
-_LIST_OFFER = re.compile(r"^start a list of (?P<what>.+?) to (?P<verb>[\w ]+?) next\??$", re.I)
-_OPENING_COUNT = re.compile(r"^(?:\w+) (?P<what>.+?), from ", re.I)
-
-
-def _note_offer_sentence(lines: list[str]) -> str | None:
-    """The sentence for a note offer taken up (B23): "Save it as a checklist note?" is the
-    list lines above it, "Note the first as your pick?" the pick, "Start a list of films to
-    watch next?" an empty list. Rebuilt from the answer's own text, since a turn sent back
-    holds no more; the yes is the consent, as for a reminder. Gathering and a table carry
-    notes' words the text no longer holds, so they stay the button's."""
-    last = lines[-1] if lines else ""
-    if _CHECKLIST_OFFER.match(last):
-        items = [m.group(1).strip() for ln in lines if (m := re.match(r"^-\s*\[ \]\s+(.+)$", ln))]
-        if not items:
-            return None
-        what = _OPENING_COUNT.match(lines[0])
-        title = (what.group("what") if what else "").strip()
-        called = f" called {title[:1].upper() + title[1:]}" if title and not re.search(r"\b(?:of|for|with|containing|including)\b", title, re.I) else ""
-        quoted = ", ".join(f'"{i}"' if re.search(r"\band\b|[,;&]", i) else i for i in items)
-        return f"make a checklist note{called} of {quoted}"
-    if pick := _PICK_OFFER.match(last):
-        return f"make a note: My pick: the {pick.group('side').strip()}"
-    if start := _LIST_OFFER.match(last):
-        return f"make a checklist for {start.group('what')} to {start.group('verb')} next"
-    return None
-
+# --- a follow-on to what was shown ------------------------------------------------
 
 def cited_question(question: str, history: list[dict] | None, now: datetime) -> str | None:
     """"Open it", "tell me more about the starter" (audit 1029 C44): the question with its referent
@@ -510,15 +430,30 @@ def _generic_acts(session: Session) -> list[str]:
     return ["What did I write this week?", "Notebook statistics", "What can you do?"] if kept else ["What can you do?"]
 
 
+def _plain_acts(prev: Prev) -> list[str] | None:
+    """The chips of a subject no chart belongs under, or None for the others."""
+    if prev.kind == "overview":
+        return ["Which tags do I use most?", "List my categories", "What documents do I have?", "Which was my busiest month?"]
+    if prev.kind == "jobs":
+        #: A chart of notes per week was offered under a to-do list; what comes next there is doing one.
+        return [*([f"Tick off {prev.job[:1].lower()}{prev.job[1:]}"] if prev.job else []), "What is due this week?", "What do people owe me?"]
+    if prev.kind == "owed":
+        return ["What do I need to do?", "What is due this week?"]
+    if prev.kind == "notes":
+        #: What a note says is no reason to chart the notebook ("Can Marcus eat the pasta" offered notes per week).
+        return [*([f"Open the {prev.note} note"] if prev.note else []), "What did I write this week?"]
+    return None
+
+
 def acts_for(session: Session, prev: Prev, today: date, *, generic: bool = True) -> list[str]:
     """What can be done with the subject of an answer: the chips under it."""
     others = [k for k in CHARTS if k not in prev.shown and drawing(session, k, today)]
     if prev.kind == "window" and prev.empty:
         return _empty_day_acts(session, prev, today)
+    if (plain := _plain_acts(prev)) is not None:
+        return plain
     if prev.kind in ("documents", "month"):
         return ["Notebook statistics", "List my categories", "Which tags do I use most?", *map(_chart_chip, others[:1])]
-    if prev.kind == "overview":
-        return ["Which tags do I use most?", "List my categories", "What documents do I have?", "Which was my busiest month?"]
     if prev.kind == "tags":
         return ["List my categories", *map(_chart_chip, others[:2])]
     if prev.kind == "categories":
@@ -526,7 +461,7 @@ def acts_for(session: Session, prev: Prev, today: date, *, generic: bool = True)
     if prev.kind == "window" and prev.window and prev.window[0] == prev.window[1]:
         #: A day's answer offers its week, made or changed (L-chat-310); "that week" reads as that day's week (`composer_shift`).
         return [*map(_chart_chip, others[:1]), "What did I make or change that week?", "What did I write this week?"]
-    if prev.kind in ("window", "notes", "chart"):
+    if prev.kind in ("window", "chart"):
         return [*map(_chart_chip, others[:2]), "What did I write this week?"]
     #: The generic trio is for a first turn or a stumped one, never while an answer has a subject (F5).
     return _generic_acts(session) if generic else []

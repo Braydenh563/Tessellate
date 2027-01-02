@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import kept_numbers, kept_numbers_ask, recognise_figure_days
 from tessellate.ai.kept_numbers import Series
-from tessellate.core import deps, jobs, read_scope, text_memo
+from tessellate.core import afterunlock, deps, jobs, read_scope, text_memo
 from tessellate.core.config import on_users_clock
 from tessellate.repo import visible_notes
 
@@ -37,6 +37,16 @@ _READING = threading.RLock()
 def everything(session: Session) -> list[Series]:
     """Every series, the ones put away too."""
     return _series_of(session, _rows(session))
+
+
+def read_ahead(session: Session, turns: afterunlock.Turns) -> None:
+    """`everything`, read a few notes at a time so a page asked for meanwhile is not kept waiting."""
+    rows = _rows(session)
+    for start in range(0, len(rows), 10):
+        with _READING:
+            kept_numbers.read(_dated(rows[start : start + 10]))
+        turns.rest()
+    _series_of(session, rows)
 
 
 def _rows(session: Session) -> list:
@@ -172,7 +182,7 @@ def _read_before(session: Session, rows: list) -> bool:
 def _read_behind(scoped: tuple) -> None:
     with deps.get_db().session() as session:
         read_scope.rescope(session, scoped)
-        everything(session)
+        read_ahead(session, afterunlock.Turns())
 
 
 def brief(kept: Series, today: date) -> dict:

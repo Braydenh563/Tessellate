@@ -5,36 +5,46 @@
    A one-line field 1,350px wide over a list whose dates stood 900px from
    their words was two things nobody's eye could cross. From 1100 the form is
    a rail at the list's left (the rail the Notes and Library tabs have) and
-   the list takes the rest, to a width a row is still one glance across. */
+   the list takes the rest. The two stand on the page's own four edges ("One
+   frame", 00-tokens-shell.css): the pair began at 203 where every page
+   begins at 60 (1920), and the rail ended at 704 of 855 (1440). */
 @media (min-width: 1100px) {
-  #tab-reminders:not(.hidden) {
+  #tab-reminders:not(.hidden:not(.page-ahead)) {
     display: grid;
-    grid-template-columns: 22rem minmax(0, 72rem);
-    align-content: start;
+    grid-template-columns: 22rem minmax(0, calc(var(--content-max) - 22rem - var(--space-3)));
+    align-content: stretch;
     justify-content: center;
-    gap: var(--space-4);
-  }
-  #tab-reminders .reminders-card {
-    align-self: start;
-    margin: 0;
+    gap: var(--space-3);
   }
   /* The add form, and the month under it. */
   .reminders-rail {
     position: sticky;
     top: 0;
-    display: grid;
-    align-content: start;
+    display: flex;
+    flex-direction: column;
     align-self: start;
-    gap: var(--space-4);
-    /* The tab's height less the bars round it; past that the rail scrolls
-       and the list stays where it was. */
-    max-height: calc(100dvh - 7rem);
+    gap: var(--space-3);
+    /* What the window shows of the page; past that the rail scrolls and the list stays where it was. */
+    height: calc(var(--page-viewport) - var(--page-top) - var(--page-bottom));
     overflow-y: auto;
   }
-  #reminders-new,
+  .reminders-rail > .card {
+    flex: none;
+    margin: 0;
+  }
+  #reminder-month,
+  #reminder-compose:has(+ .hidden) {
+    flex: 1 0 auto;
+  }
   .reminders-new-word {
     display: none;
   }
+}
+/* The list fills the page however few rows it has. In the grid above, the page's `align-self: center` is down, not
+   across: two reminders stood 267px under the top at 1440. */
+#reminder-list-card {
+  align-self: stretch;
+  flex: 1 0 auto;
 }
 
 /* Open, All, Done keep to one line; the search beside them gives the room. */
@@ -86,25 +96,13 @@
 .reminders-head > h2 {
   margin: 0;
 }
-/* The way to the Clock: two lines whose words end on the form's edge, the hover ground hanging outside them. */
+/* The way to the Clock: the time on the button's own ground, which ends on the form's edge. */
 #reminder-clock {
-  display: grid;
-  gap: 0;
-  height: auto;
-  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2)) 0 0;
-  padding: var(--space-1) var(--space-2);
+  margin: calc(-1 * var(--space-1)) 0 0;
   color: var(--ink);
-  font-weight: 400;
-  line-height: 1.3;
-  text-align: end;
-}
-#reminder-clock > .clock-time {
   font-size: var(--text-md);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-}
-#reminder-clock > .clock-date {
-  font-size: var(--text-sm);
 }
 
 #reminder-magic-row {
@@ -176,6 +174,18 @@
 :is(.reminder-form, .reminder-edit) :where(.select-opener):is(input:not([type="checkbox"]), .select-opener) {
   height: max(var(--control-h-body), var(--target-min));
   padding-block: 0;
+}
+/* One line here (`wrap="off"`), like the fields under it; it is a textarea because a list pasted into it is a reminder
+   a line. */
+.reminder-form .field > #reminder-text {
+  display: block;
+  height: max(var(--control-h-body), var(--target-min));
+  min-height: 0;
+  padding-block: 0;
+  overflow: hidden;
+  resize: none;
+  line-height: calc(max(var(--control-h-body), var(--target-min)) - 2px);
+  white-space-collapse: collapse;
 }
 /* The date's face starts after its icon, where every other field's value starts. */
 :is(.reminder-form, .reminder-edit) .date-field > .select-opener {
@@ -249,6 +259,12 @@
   border: 1.5px solid var(--warn);
   background: none;
 }
+/* A day only a note names: the dot's place, not yet filled. */
+.timeline-monthday.is-noted::after {
+  box-sizing: border-box;
+  border: 1.5px solid var(--accent);
+  background: none;
+}
 .reminder-day {
   display: grid;
   gap: var(--space-1);
@@ -263,6 +279,11 @@
 .reminder-day > h3 {
   font-size: var(--text-md);
 }
+.reminder-day-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
 .reminder-day-row.ghost.small {
   display: grid;
   grid-template-columns: 5rem minmax(0, 1fr);
@@ -275,9 +296,9 @@
   color: var(--ink);
   text-align: start;
 }
-.reminder-day-add.ghost.small {
-  margin-inline-start: calc(-1 * var(--space-2));
-  padding-inline: var(--space-2);
+/* A row of a list, not a button beside one: its fill is the pointer's. */
+.reminder-day-row.ghost.small:where(:not(:hover, :focus-visible)) {
+  background: none;
 }
 .reminder-day-row > .reminder-day-time {
   color: var(--muted);
@@ -327,13 +348,15 @@
 }
 .reminder-main {
   display: grid;
+  /* Without it the column is as wide as the longest note's name, and ran off a phone's card. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
   min-width: 0;
 }
 .reminder-text {
   position: relative;
   z-index: 1; /* over a fact's press reaching up: a press on the words is theirs (L-timeline-3165) */
-  font-size: var(--text-md);
+  font-size: var(--text-lg);
   font-weight: 500;
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -345,7 +368,26 @@ li.priority-low .reminder-text {
   color: var(--muted);
   text-decoration: line-through;
 }
-.reminder-flag {
+#dates-ahead > .reminder-group-head {
+  margin-top: var(--space-6);
+}
+/* On a phone the button left the words 135px of 350: it sits beside the title, and the facts have the row under both. */
+@media (max-width: 599.98px) {
+  #dates-ahead .reminder-main {
+    display: contents;
+  }
+  #dates-ahead .reminder-text {
+    align-self: center;
+  }
+  #reminder-groups #dates-ahead .entry-actions {
+    grid-area: 1 / 3;
+    margin-block-end: 0; /* the others' button hangs beside the facts; here they are under it */
+  }
+  #dates-ahead .reminder-facts {
+    grid-column: 2 / -1;
+  }
+}
+#reminder-groups li.priority-high .reminder-facts > .chip-priority {
   color: var(--error);
 }
 .reminder-facts {
@@ -389,6 +431,7 @@ li.priority-low .reminder-text {
 }
 #reminder-groups .reminder-facts > .chip > .ph-text {
   min-width: 0;
+  line-height: 1.4; /* the chip's own is 1, and hiding what overflows cut the tail off a g */
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -421,7 +464,7 @@ li.priority-low .reminder-text {
     border-color var(--ui-fast) var(--ease-out);
 }
 #reminder-groups .entry-meta > input[type="checkbox"]:is(:hover, :focus-visible)::before {
-  border-color: var(--accent);
+  border-color: var(--ghost-btn-border-hover);
 }
 #reminder-groups .entry-meta > input[type="checkbox"]:checked::before {
   background: var(--accent);
@@ -429,7 +472,7 @@ li.priority-low .reminder-text {
 }
 
 /* The ⋯ is always drawn; the snoozes and Edit come in beside it with the
-   pointer or the focus. Nothing lies over the date any more. */
+   pointer or the focus (`.row-quick`). Nothing lies over the date any more. */
 #reminder-groups .entry-actions {
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -447,26 +490,32 @@ li.priority-low .reminder-text {
 #reminder-groups .entry-actions > button:is(:hover, :focus-visible) > .ph {
   color: var(--ink);
 }
-#tab-reminders .entry-actions > button:not(:last-of-type) {
-  opacity: 0;
-  transition: opacity var(--ui-fast) var(--ease-out);
-}
-/* Named, not `*` (test_hover_invalidation_l367). */
-#tab-reminders li:hover .entry-actions > button,
-#tab-reminders li:focus-within .entry-actions > button {
-  opacity: 1;
-}
-/* A finger has no hover and a phone no room: the ⋯ alone, which lists all of them. */
-@media (hover: none), (max-width: 599.98px) {
-  #reminder-groups .entry-actions > button {
-    display: none;
-  }
-}
 
 /* Not `hidden`: that makes the row a scroller its form's foot would stick to instead of the page, and it cut the
    focus ring off the tick and off every field of the row's form (2026-12-22). */
 #reminder-groups .entry-list > li {
   overflow: visible;
+}
+/* A row off screen is not styled (DESIGN.md, "A long list"): every reminder is drawn, so showing the page restyled 6,600
+   elements for the dozen on screen. 3.75rem is a row's measured height (60 px), its padding apart. A skipping row clips what it paints and
+   what it can be pressed on to its own box, so the box is wider by the tick's reach, taken back by its margin, and the
+   hairline still starts where the words do. */
+#reminder-groups .entry-list > li {
+  margin-inline: calc((1.25rem - var(--target-min)) / 2);
+  padding-inline: calc((var(--target-min) - 1.25rem) / 2);
+  border-image:
+    linear-gradient(to right, transparent calc((var(--target-min) - 1.25rem) / 2),
+      var(--divider) 0 calc(100% - (var(--target-min) - 1.25rem) / 2), transparent 0) 1;
+}
+#reminder-groups .entry-list > li:not(:focus-within) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto calc(3.75rem - 2 * var(--space-3));
+}
+/* Narrower, the facts wrap and the acts take a line: 101 px measured, from a phone to 800. */
+@media (max-width: 819.98px) {
+  #reminder-groups .entry-list > li:not(:focus-within) {
+    contain-intrinsic-size: auto calc(6.325rem - 2 * var(--space-3));
+  }
 }
 /* A row being edited is the add form's own fields in the row's place. The row pads it: padding of its own
    left 24px under the heading and 48 before the next one. */
@@ -531,3 +580,35 @@ li.priority-low .reminder-text {
 #reminder-groups li.is-picked { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 
 .row-selectbar .library-contextbar-end { flex-wrap: wrap; }
+
+/* --- the page's two views (L-general-8507) --------------------------------
+   One strip over the page, over the rail and the list both from 1100. The rail measures what the window shows, so the
+   strip's height comes off it and off where it sticks. */
+.reminders-views {
+  min-height: max(var(--control-h-body), var(--target-min)); /* the same with its count and without */
+}
+
+#tab-reminders.is-still-open > :is(.reminders-rail, .dock-fab) {
+  display: none;
+}
+
+#still-open {
+  align-self: stretch;
+  flex: 1 0 auto;
+}
+
+@media (min-width: 1100px) {
+  #tab-reminders > .reminders-views,
+  #tab-reminders.is-still-open > #still-open {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+  #tab-reminders:not(.hidden) {
+    /* `auto` took the strip, which scrolls sideways, as 0 high once the list was taller than the window. */
+    grid-template-rows: max-content 1fr;
+  }
+  #tab-reminders > .reminders-rail {
+    top: calc(max(var(--control-h-body), var(--target-min)) + var(--space-3));
+    height: calc(var(--page-viewport) - var(--page-top) - var(--page-bottom) - max(var(--control-h-body), var(--target-min)) - var(--space-3));
+  }
+}

@@ -244,7 +244,7 @@ def test_a_closed_select_menu_is_not_rebuilt_for_an_option_that_changed() -> Non
     src = (ROOT / "frontend" / "js" / "sheets-selects.js").read_text(encoding="utf-8")
     assert "new MutationObserver(rebuild)" not in src
     assert 'menu.classList.contains("hidden") ? syncValue() : rebuild()' in src
-    assert "      rebuild();\n      openActionMenu(menu, opener);" in src
+    assert "      rebuild();\n      if (rich || !enhanceSelect.sheet?.(menu, opener, label)) openActionMenu(menu, opener);" in src
 
 
 def test_the_render_after_the_servers_answer_redraws_only_the_new_topics_lines() -> None:
@@ -293,9 +293,11 @@ def test_a_line_builds_its_grips_only_when_they_can_show() -> None:
     #: in whiteboard-map.js reaches the same builder through the shared `wbRenderMapEdges.grips` (no new global).
     assert "wbRenderMapEdges.grips = wbMapEdgeElement.grips;" in WB
     assert "wbRenderMapEdges.grips(held.wrap)" in _code("wbSyncMapEdgeHandles")
-    # Hover and focus, delegated once on the group rather than per line.
+    # Hover, delegated once on the group rather than per line. No focus listener (L-mindmap-8502): the browser
+    # makes a group that has one a Tab stop, and its focus ring was a box drawn across the outer topics. The
+    # keyboard reaches a line's grips by selecting its topic, as above.
     render = _code("wbRenderMapEdges")
-    assert '"pointerover"' in render and '"focusin"' in render
+    assert '"pointerover"' in render and '"focusin"' not in render
     # Not mid-pan or mid-drag, where a sweep over the lines built dozens.
     assert "if (event.buttons) return;" in render and '"pointermove"' in render
     # A grip built under the pointer still fades in, as one that was there did.
@@ -324,7 +326,8 @@ def test_the_open_asks_for_the_board_while_the_canvas_settles() -> None:
     assert ask < body.index("setTimeout(resolve, 60)")
     assert re.search(r"await fetchWhiteboardState\(\{[^}]*state", body), body
     fetch = _async_body("fetchWhiteboardState")
-    assert re.search(r"await \(state \|\| apiJson\(url\)\)", fetch), fetch
+    assert "await readBoard(url, state)" in fetch, fetch
+    assert "await (asked || apiJson(url))" in _async_body("readBoard")
 
 
 def test_the_open_draws_before_the_board_picker_is_rebuilt() -> None:
@@ -357,11 +360,14 @@ def test_a_prefetched_board_is_used_only_for_the_board_it_was_asked_for() -> Non
         pytest.skip("node is not installed")
     fetch = _async_body("fetchWhiteboardState")
     script = (
-        "const asked = []; let wbState = null; const window = { currentBoardId: 2 };\n"
+        "const asked = []; let wbState = null; let writesLanded = 0; const window = { currentBoardId: 2 };\n"
         "const apiJson = async (url) => { asked.push(url); return { board: url }; };\n"
         "const noop = () => {}; const toast = noop; const voiceLine = () => '';\n"
         "const handler = { get: (t, k) => (k in t ? t[k] : noop) };\n"
         "with (new Proxy({ window, apiJson, toast, voiceLine, asked }, handler)) {\n"
+        + "async function readBoard("
+        + _async_body("readBoard")
+        + "\n"
         + "async function fetchWhiteboardState("
         + fetch
         + "\n(async () => {\n"
@@ -376,3 +382,32 @@ def test_a_prefetched_board_is_used_only_for_the_board_it_was_asked_for() -> Non
     assert got["asked"] == ["/whiteboard/?board_id=2"], got
     assert got["first"] == {"board": "/whiteboard/?board_id=2"}, got
     assert got["second"] == {"board": "two"}, got
+
+
+def test_a_board_read_answered_before_a_write_landed_is_asked_again() -> None:
+    """A new board was read twice, and a shape drawn during the second read left the board when that older answer
+    came (1 on the server, 0 on screen). Run in node: a write lands while the first answer is on its way."""
+    import json
+    import shutil
+    import subprocess
+
+    import pytest
+
+    if not shutil.which("node"):
+        pytest.skip("node is not installed")
+    script = (
+        "let writesLanded = 0; let asked = 0;\n"
+        "const apiJson = async () => { asked += 1; if (asked === 1) writesLanded += 1; return { answer: asked }; };\n"
+        "async function readBoard("
+        + _async_body("readBoard")
+        + "\nreadBoard('/whiteboard/', null).then((got) => console.log(JSON.stringify({ asked, got })));\n"
+    )
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True).stdout
+    assert json.loads(out) == {"asked": 2, "got": {"answer": 2}}
+
+
+def test_the_canvas_reads_nothing_when_a_board_is_being_read_already() -> None:
+    """The first look at the canvas asked for the board a second time while New was already reading it."""
+    init = _async_body("initWhiteboard")
+    assert init.index("if (fetchWhiteboardState.begun) return;") < init.index("await fetchWhiteboardState();")
+    assert "fetchWhiteboardState.begun = true;" in _async_body("fetchWhiteboardState")

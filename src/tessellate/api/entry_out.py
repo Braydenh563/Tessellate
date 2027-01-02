@@ -12,10 +12,12 @@ import re
 
 from sqlalchemy.orm import Session
 
+from tessellate.core import task_line
 from tessellate.ai import adapt_feeds, composer_gist, filing_certainty
-from tessellate.core import cjk
-from tessellate.api.edit_conflicts import content_hash
-from tessellate.api.schemas import (
+from tessellate.core import note_words
+from tessellate.api import moved_out
+from tessellate.core.content_hash import content_hash
+from tessellate.entry.schemas import (
     AttachmentOut,
     DocumentRefOut,
     EntryDateOut,
@@ -25,8 +27,9 @@ from tessellate.api.schemas import (
 )
 from tessellate.entry import filing_offer, manager, manager_links, manager_purge, manager_text, provenance, tag_reasons, tag_suggestions
 from tessellate.entry import properties as note_properties
+from tessellate.entry.holds import holds
 from tessellate.entry import service as entry_service
-from tessellate.repo import memberships, relation_types
+from tessellate.repo import memberships, relation_types, uploads as uploads_repo
 
 
 def _paced_tags(offered: list[str]) -> list[str]:
@@ -48,6 +51,8 @@ def to_out(
     transcribed: bool | None = None,
     member: tuple[list[str], list[str]] | None = None,
     live_offers: set[int] | None = None,
+    sketches: set[str] | None = None,
+    moved: list[dict] | None = None,
 ) -> EntryOut:
     # Decrypted here if private and the vault is open, every read of a
     # note's text goes through this one helper.
@@ -130,10 +135,12 @@ def to_out(
         ],
         links=made_links,
         attachments=attachment_outs(resolved_attachments),
+        holds=_held(session, entry, content, resolved_attachments, sketches),
         filed_by=filed_by,
         filing_state=getattr(entry, "filing_state", "done") or "done",
         similar=similar,
         filing_offer=_offer(session, entry, made_links, live_offers),
+        moved=moved_out.of_note(session, entry.id, moved),
     )
 
 
@@ -180,6 +187,13 @@ def link_outs(session: Session, entry, links: list) -> list[LinkOut]:  # noqa: A
     ]
 
 
+def _held(session: Session, entry, content: str, attachments: list, sketches: set[str] | None) -> str:  # noqa: ANN001
+    """What the note holds besides words. Never a private note's: it is read from its text."""
+    if getattr(entry, "is_private", False):
+        return ""
+    return holds(content, attachments, uploads_repo.sketches_shown(session, [content]) if sketches is None else sketches)
+
+
 def attachment_outs(attachments: list) -> list[AttachmentOut]:
     return [
         AttachmentOut(
@@ -207,6 +221,9 @@ def to_out_bulk(session: Session, entries: list, light: bool = False) -> list[En
     heard = provenance.transcribed_ids(session, ids)
     also_in, in_groups = memberships.bulk(session, entries)
     live_offers = set() if light else filing_offer.live_ids(session, entries)
+    #: A private note's text is ciphertext here, so it names no picture.
+    sketches = uploads_repo.sketches_shown(session, (e.content for e in entries))
+    moved = moved_out.for_notes(session, ids)
     rows = [
         to_out(
             session,
@@ -219,6 +236,8 @@ def to_out_bulk(session: Session, entries: list, light: bool = False) -> list[En
             transcribed=e.id in heard,
             member=(also_in.get(e.id, []), in_groups.get(e.id, [])),
             live_offers=live_offers,
+            sketches=sketches,
+            moved=moved.get(e.id, []),
         )
         for e in entries
     ]
@@ -236,10 +255,10 @@ def _lighten(row: EntryOut, links: int, offer: bool) -> None:
         row.links_total, row.trimmed = links, True
 
 
-_TASK_OPEN = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+\[[ \t]\]", re.M)
+_TASK_OPEN = task_line.OPEN_TASK
 
 
-_TASK_DONE = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+\[[xX]\]", re.M)
+_TASK_DONE = task_line.DONE_TASK
 
 
 #: The list's own `[[wiki link]]` test (`matchesSearch`, `is:linked`), for the part of a note past the preview.
@@ -252,40 +271,60 @@ _FENCE = re.compile(r"^[ \t]*(?:```|~~~)")
 _ATX = re.compile(r"^#{1,6}[ \t]+\S")
 
 
-def _heading_count(text: str) -> int:
-    """`#` headings outside code fences, as the card's outline (`mdTocEntries`) counts them."""
-    fenced, count = False, 0
+#: A numbered line, as Follow along reads one (`noteIsMeeting.steps`, note-cards-late.js).
+#: A step's own line, not a numbered line inside one: Follow along reads those as part of their step.
+_STEP = re.compile(r"^ ?\d{1,3}[.)][ \t]+\S")
+
+
+def _line_counts(text: str) -> tuple[int, int]:
+    """`#` headings and numbered lines outside code fences, as the card's outline (`mdTocEntries`) and its steps chip
+    count them."""
+    fenced, headings, steps = False, 0, 0
     for line in text.split("\n"):
         if _FENCE.match(line):
             fenced = not fenced
-        elif not fenced and _ATX.match(line):
-            count += 1
-    return count
+        elif not fenced:
+            headings += bool(_ATX.match(line))
+            steps += bool(_STEP.match(line))
+    return headings, steps
 
 
-def previewed(rows: list[EntryOut], preview: int) -> list[EntryOut]:
+#: The longest half word a preview backs up over. Past it the "word" is a link or a line of code, and backing up
+#: dropped all of it: a note of one word and a long link previewed as that one word.
+_HALF_WORD = 40
+
+
+def _cut_at_a_word(cut: str) -> str:
+    """`cut` without the half word it ends in, when that half word is short."""
+    head = (cut.rsplit(None, 1) or [""])[0]
+    return (head if len(cut) - len(head) <= _HALF_WORD else cut).rstrip()
+
+
+def previewed(rows: list[EntryOut], preview: int, whole_upto: int = 0) -> list[EntryOut]:
     """`rows` with each note's text cut to `preview` characters (0 keeps it
-    whole), at the last space before the cut when there is one, and
+    whole), at the last space before the cut when that drops only a half word, and
     `content_truncated` set so a caller knows it holds a part. `content_hash`
     stays the whole text's, so a save is still checked against the note as it
-    is. A list that draws a row's first lines never needs the rest (BK10)."""
+    is. A list that draws a row's first lines never needs the rest (BK10). A
+    note of at most `whole_upto` characters is not cut: a card with room for it
+    would read it at once and change height under the pointer (L-general-6362)."""
     if not preview:
         return rows
     for row in rows:
         #: The numbers a list draws from the whole text (the dashboard's words and open tasks), counted before the cut.
-        row.word_count = cjk.word_count(row.content)
-        row.tasks_open = len(_TASK_OPEN.findall(row.content))
-        row.tasks_done = len(_TASK_DONE.findall(row.content))
+        row.word_count = note_words.count(row.content)
+        boxed = "]" in row.content  # most notes have no box, and the search for one is not free
+        row.tasks_open = len(_TASK_OPEN.findall(row.content)) if boxed else 0
+        row.tasks_done = len(_TASK_DONE.findall(row.content)) if boxed else 0
         row.wiki_linked = bool(_WIKI_LINK.search(row.content))
-        row.heading_count = _heading_count(row.content)
+        row.heading_count, row.step_count = _line_counts(row.content)
         row.gist = "" if row.is_private else composer_gist.gist(row.content)
         #: A meeting's card reads its sections from the whole text (`meetingGlance`), so a meeting is sent whole. So is
         #: a private note: the index never reads one, so the list's filter box matches it on the text the list holds
         #: (INBOX 1525 review). Locked, its text is the short placeholder anyway.
         whole = row.is_private or "meeting" in {v.lower() for v in row.properties.get("type", [])}
-        if len(row.content) > preview and not whole:
-            cut = row.content[:preview]
-            row.content = (cut.rsplit(None, 1)[0] if " " in cut or "\n" in cut else cut).rstrip()
+        if len(row.content) > max(preview, whole_upto) and not whole:
+            row.content = _cut_at_a_word(row.content[:preview])
             row.content_truncated = True
     return rows
 

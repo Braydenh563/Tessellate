@@ -420,11 +420,16 @@
     s.revealAfterFit = true;
     gcRequestDraw(s);
     clearTimeout(s.revealTimer);
-    s.revealTimer = setTimeout(() => {
+    let waits = 8;
+    const late = () => {
       if (!s.revealAfterFit) return;
+      //: Names being seated, or a draw on its way, end in a draw that reveals: shown before it, the map was
+      //: painted whole with the names of the first guess and whole again with its own (L-general-3214).
+      if ((s.seatJob || s.drawQueued) && waits-- > 0) return void (s.revealTimer = setTimeout(late, 250));
       s.revealAfterFit = false;
       gcReveal(s);
-    }, 250);
+    };
+    s.revealTimer = setTimeout(late, 250);
   }
 
   function gcReveal(s) {
@@ -463,6 +468,9 @@
     },
   };
 
+  //: The least share of its rise an arc may keep once the names are seated: none asked of a long row.
+  const gcArcLeast = (s) => s.arcClear.least ?? ARC_CLEAR_RISE;
+
   //: **An arc is balanced by moving, not zooming** (L-graph-91): its scale is solved with the height its
   //: arcs leave (`arcFrame`), so the dots, the names AND the tallest arc's apex are centred in the free
   //: part of the map at that zoom.
@@ -484,7 +492,8 @@
       cMinY = Math.min(cMinY, ny - r); cMaxY = Math.max(cMaxY, ny + r);
     }
     const down = Boolean(s.tree.vertical);
-    const apex = (l) => Math.max(down ? Math.abs(l.target.y - l.source.y) / 2 : (l.target.x - l.source.x) / 2, 1) * ARC_FIT.rise;
+    //: A link drawn right to left rises as high as any: unsigned, or the frame left its arc out (L-general-8552).
+    const apex = (l) => Math.max(Math.abs(down ? l.target.y - l.source.y : l.target.x - l.source.x) / 2, 1) * ARC_FIT.rise;
     for (const l of s.tree.links || []) {
       const rise = apex(l) * (l.riseBy ?? 1);
       if (down) cMinX = Math.min(cMinX, l.source.x - rise);
@@ -501,7 +510,7 @@
     const tall = Math.max(0, ...(s.tree.links || []).map((l) => apex(l) * (l.riseBy ?? 1)));
     if (over > 0.5 && tall > over) {
       const cut = (tall - over) / tall;
-      if (Math.min(...s.tree.links.map((l) => (l.riseBy ?? 1) * cut)) >= ARC_CLEAR_RISE) {
+      if (Math.min(...s.tree.links.map((l) => (l.riseBy ?? 1) * cut)) >= gcArcLeast(s)) {
         for (const l of s.tree.links) l.riseBy = (l.riseBy ?? 1) * cut;
         cMinY += over;
         graphMinimapQueuePaint();
@@ -536,17 +545,43 @@
     return out;
   }
 
+  //: A row too long to fit is panned, so it runs under a side corner however far it is inset (2,000 notes,
+  //: L-general-8552): it starts past the minimap across the row instead, and `gcBalanceArc` centres it there
+  //: (`arcClear`). One side only: with the corner's room on both, the names alone overshot what was left and
+  //: the longest arcs ran back under the minimap. A row that fits is inset as before (`arcBand`).
+  function gcArcBandInsets(a, ins, band, vertical, width, height, own) {
+    const long = vertical ? a.box.bottom - a.box.top > height : a.box.right - a.box.left > width;
+    //: `least`: a long row's arcs are already flat, so `gcBalanceArc` may flatten them further to make room for the names.
+    const room = { top: ins.top, bottom: ins.bottom, left: ins.left, right: ins.right, least: 0 };
+    if (long && vertical) room.left = Math.max(room.left, ins.corner.right);
+    else if (long) room.top = Math.max(room.top, ins.corner.bottom);
+    if (own) [gcTab.arcBand, gcTab.arcClear] = long ? [false, room] : [true, null];
+    return long ? room : band;
+  }
+
+  //: The widest name a tree draws, in screen px: its dot's gap plus the cut name at the label size (L-graph-1800).
+  //: Given the last dot's `far` and a zoom `k`: how far any name runs past that dot.
+  function gcTreeNameWidth(s, far = 0, k = 0) {
+    if (!s.tree || s.tree.map || s.tree.radial || s.tree.arc) return 0;
+    let widest = 0;
+    const at = { ...s, transform: { k: k || 1 } }; // the names as they are cut at that zoom
+    for (const n of s.nodes) widest = Math.max(widest, GC.gcLabelWidth(GC.gcLabelText(n, at) || "", 12) - (k ? (far - (n._toX ?? n.x)) * k : 0));
+    return widest > 0 ? widest + 14 : 0;
+  }
+
+  //: Says when a fit shows part of the map, once, and takes the words down when the next one shows it all.
+  function gcSayPart(part) {
+    if (part === Boolean(gcTab.fitPart)) return;
+    gcTab.fitPart = part;
+    if (!part) for (const said of document.querySelectorAll("#toast-box .toast")) if (said.about === "graph-part") dismissToast(said);
+    //: Said only while the Graph is on screen: a fit that finishes after a tab switch
+    //: put this toast over Notes (L-ui-modernisation-445). "info", so leaving the Graph takes it down (`infoOff`).
+    if (part && !document.getElementById("tab-graph")?.classList.contains("hidden")) toast("Showing part of the map. Press Fit to screen to see every note.", "info", { about: "graph-part" });
+  }
+
   //: **An arc is framed as if the minimap were not there, until the drawing would meet it** (L-graph-92:
   //: with the minimap open the row shifted 235 px right, 450 against 215). A side inset only when the
   //: unshifted drawing meets the minimap's corner: its real arcs there (`gcArcOver`), not the whole box. Moved here from `frameTree` for file size.
-  //: The widest name a tree draws, in screen px: its dot's gap plus the cut name at the label size (L-graph-1800).
-  function gcTreeNameWidth(s) {
-    if (!s.tree || s.tree.map || s.tree.radial || s.tree.arc) return 0;
-    let widest = 0;
-    for (const n of s.nodes) widest = Math.max(widest, GC.gcLabelWidth(GC.gcLabelText(n, s) || "", 12));
-    return widest ? widest + 14 : 0;
-  }
-
   function gcFrameArc(svg, zoomBehavior, nodes, width, height, instant, own) {
     const inside = (w, h, ins) => ({ w: Math.max(1, w - ins.left - ins.right), h: Math.max(1, h - ins.top - ins.bottom) });
     let ins = own ? gcFitInsets(gcTab, false) : null;
@@ -578,8 +613,7 @@
       if (cleared && own) gcTab.arcClear = room;
     }
     if (!cleared && over(a)) {
-      if (own) gcTab.arcBand = true;
-      ins = gcFitInsets(gcTab, true);
+      ins = gcArcBandInsets(a, ins, gcFitInsets(gcTab, true), vertical, width, height, own);
       const f = inside(fullSize.width, fullSize.height, ins);
       offX = ins.left;
       offY = ins.top;
@@ -603,6 +637,6 @@
     } else graphGlide(svg, zoomBehavior, "transform", [framed], 700).on("end", balance);
   }
 
-  Object.assign(GC, { gcBalanceArc, gcFrameArc, gcTreeNameWidth, gcArriving, gcReveal, gcRevealAfterBalance, graphWireTimePlay });
+  Object.assign(GC, { gcBalanceArc, gcFrameArc, gcSayPart, gcTreeNameWidth, gcArriving, gcReveal, gcRevealAfterBalance, graphWireTimePlay });
   Object.assign(window, { graphPaneRerender });
 })();

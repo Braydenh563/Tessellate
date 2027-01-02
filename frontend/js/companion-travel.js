@@ -7,7 +7,7 @@
 //: varied biological actions. the companion needs to be a companion, not
 //: something that distracts the user from their work").
 //: A lazy file with its own sheet, fetched by companion-menu.js (the
-//: companion's mind, `companionMenu` in app.js's LAZY_MODULES, at its first
+//: companion's mind, `companionMenu` in lazy-entries.js's LAZY_MODULES, at its first
 //: tick), so boot pays nothing for it. Until it is here a far move walks.
 //:
 //: `nameMarkBuddyGo` (avatars.js) asks `nmb.travelPlay` for a move past
@@ -23,6 +23,7 @@
 //:   bubble  it floats up in a bubble, drifts there and the bubble pops
 //:   wind    Atlas only (E5, the desk's wind-spirit ride): a gust of motes streams behind it, a spiral curls
 //:           round it as it sets off and a small eddy settles where it comes down; no blink of its own
+//:   ride    on something: a broom, a board, a wave (companion-rides.js draws it and says who takes what)
 //:   fade    reduced motion: a crossfade, and nothing else
 //: Every move is one animation of the host's `translate` and `opacity`, on the
 //: compositor, plus a few small elements for the rings and the puffs (the lazy
@@ -35,7 +36,7 @@
 //: `nmb.travelForce` names a move to play whatever the chooser would say (the
 //: sweep, scratchpad/ui-sweeps/companiontravel.js).
 (() => {
-  const COMPANION_TRAVEL_MOVES = ["walk", "portal", "smoke", "edge", "blink", "cloud", "bubble", "wind"];
+  const COMPANION_TRAVEL_MOVES = ["walk", "portal", "smoke", "edge", "blink", "cloud", "bubble", "wind", "ride"];
   //: A way on foot off the window and back in may not be longer than this many of its own widths.
   const COMPANION_TRAVEL_EDGE_SIZES = 14;
 
@@ -56,6 +57,7 @@
     Object.assign(w, { blink: d > s * 2 ? 1.5 : 0, cloud: d > s * 3 ? 1.5 : 0, bubble: d > s * 3 ? 1 : 0 });
     //: The wind is Atlas's own (`o.atlas`): a spirit's way, and the others keep their calmer ones.
     if (o.atlas && d > s * 2) w.wind = 2.5;
+    if (o.ride && d > s * 3) w.ride = 3.5;
     if (o.last in w) w[o.last] = 0;
     return w;
   }
@@ -82,7 +84,7 @@
   const COMPANION_TRAVEL_PACE = 3.4;
 
   function companionTravelFx(buddy, cls, dx, dy, delay, parts, life) {
-    const host = buddy.parentElement;
+    const host = nmb.fxHost(buddy);
     if (!host) return;
     const fx = document.createElement("span");
     fx.className = cls;
@@ -135,6 +137,7 @@
   }
 
   const COMPANION_TRAVEL_PLAYERS = {
+    ride: (buddy, dx, dy, ctx) => nmb.rides.play(buddy, dx, dy, ctx, { fx: companionTravelFx, at: companionTravelAt }),
     //: A puff over it, gone, a puff there, back. 900ms.
     smoke(buddy, dx, dy, ctx) {
       const T = 900;
@@ -278,6 +281,7 @@
         gust.classList.toggle("nmb-gust-left", dx < 0);
         //: A beat apart and a row apart, so six motes read as a stream and none is drawn per frame.
         [...gust.children].forEach((mote, i) => {
+          mote.classList.toggle("is-short", i % 2 === 1);
           mote.style.top = `${26 + i * 11}%`;
           mote.style.animationDelay = `${-i * 90}ms`;
         });
@@ -311,11 +315,13 @@
   //: Play a far move; false when it should be walked (the chooser's "walk", or no player for it).
   function companionTravelPlay(buddy, dx, dy, size, flies, was, force = "") {
     const o = { last: nmb.travelLast || "", dx, dy, size, flies, reduced: nameMarkBuddyNoTravel(), win: [innerWidth, innerHeight], x0: was.x, x1: nmb.x, atlas: isAtlasSeed(buddy.dataset.seed) };
+    if (nmb.rides && !nameMarkBuddyActOff("ride")) o.ride = nmb.rideForce || nmb.rides.rideFor({ reading: nmb.reading, atlas: o.atlas, dy, size, last: nmb.rideLast });
     const move = force || nmb.travelForce || companionTravelChoose(o, Math.random());
     nmb.travelLast = move;
     const player = COMPANION_TRAVEL_PLAYERS[move];
     if (!player) return false;
-    const ctx = { was, frames: [], body: null, ms: 0, turn: "", poseWas: nmb.poseWas };
+    const ctx = { was, frames: [], body: null, ms: 0, turn: "", poseWas: nmb.poseWas, ride: o.ride };
+    if (move === "ride") nmb.rideLast = o.ride;
     for (const t of nmb.travelTimers) clearTimeout(t);
     nmb.travelTimers = [];
     for (const fx of nmb.travelFx) fx.remove();

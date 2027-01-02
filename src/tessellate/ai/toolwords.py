@@ -306,9 +306,9 @@ def asks_for_plan(question: str) -> bool:
 
 def named_tools(question: str) -> set[str]:
     """The tools a forced first round is narrowed to: the web pair for a web ask, else the named move, else none."""
-    if asks_web(question):
-        return {"web_search", "read_url"}
     move = named_move(question)
+    if asks_web(question) and not (move or "").startswith("browser_"):  # "look for it on the web page I have open" is that page
+        return {"web_search", "read_url"}
     return {move} if move else set()
 
 
@@ -322,10 +322,44 @@ _SEVERAL_JOBS = lazy_compile(
 )
 
 
+#: "Open note 9999": the number is the call's whole argument.
+_NOTE_NUMBER = lazy_compile(r"^\s*(?:please\s+|can you\s+)?(?:open|read|get|fetch|show(?:\s+me)?|look at)\s+(?:my\s+)?note\s+(?:number\s+|no\.?\s*|id\s+)?#?\d+\b", re.IGNORECASE)
+#: "If it is not there, ..." and "otherwise, ...": what to do when the note asked for is missing.
+_OR_ELSE = lazy_compile(
+    r"\bif (?:it|that|that one|there|the note|this)\b(?:(?:\s+(?:is|does|can))?(?:n['’]?t|\s+not?)\b|(?:['’]s|\s+is) (?:not?|gone|missing)\b)[^,.;]{0,30}?(?:,\s*(?:then\s+)?|\s+then\s+|\s+(?=(?:tell|show|find|open|read|get|say|give|look)\b))(?P<rest>.+)"
+    r"|[,.;]\s*(?:otherwise|or else|failing that),?\s+(?P<other>.+)",
+    re.IGNORECASE | re.DOTALL,
+)
+#: A web address as it is typed, its trailing stop included.
+WEB_ADDRESS = r"(?:https?://|www\.)[^\s<>\"“”]+"
+#: "Open https://..." and "on the page you have open, find ...": a 7B said there was no page (L-general-720).
+OPENS_ADDRESS = lazy_compile(r"^\s*(?:please\s+|can you\s+|could you\s+)?(?:open(?: up)?|go to|visit|load|pull up|bring up)\s+" + WEB_ADDRESS, re.IGNORECASE)
+_ON_OPEN_PAGE = lazy_compile(
+    r"\b(?:on|in|within)\s+(?:the|this|that|my)\s+(?:open\s+(?:web ?)?page|(?:web ?)?page\s+(?:(?:that|which)(?:'s| is)\s+|(?:you|i)(?: have|'ve(?: got)?)\s+)?(?:open\b|in the (?:browser|web panel)))",
+    re.IGNORECASE,
+)
+_LOOKS_FOR = lazy_compile(r"\b(?:find|look for|search for|locate|where)\b", re.IGNORECASE)
+
+
+def _browser_move(text: str) -> str | None:
+    if OPENS_ADDRESS.search(text):
+        return "browser_open"
+    return "browser_find" if _ON_OPEN_PAGE.search(text) and _LOOKS_FOR.search(text) else None
+
+
+def or_else(question: str) -> str:
+    """What a request for a note by its number wants when that note is missing: "open note 9999. If it is not there, tell
+    me what the plumber note says" gives its second half; "" when it has none."""
+    text = (question or "").strip()
+    found = _OR_ELSE.search(text) if _NOTE_NUMBER.search(text) else None
+    return (found["rest"] or found["other"]).strip(" .!?") if found else ""
+
+
 def named_move(question: str) -> str | None:
     """The one tool a request calls for in so many words, or None: `ask_user` ("ask me which"), `make_plan` (several
-    jobs listed) or `calculate` (a sum, conversion or date count the app can work out). A 7B was offered all three and
-    reached for none (L-chat-1904), so the small-model turn offers the named one and requires it on its first round."""
+    jobs listed), `get_note` (a note by its number, which a 1.5B said it would open and did not) or `calculate` (a sum, conversion or date count the
+    app can work out). A 7B was offered all three and reached for none (L-chat-1904), so the small-model turn offers the
+    named one and requires it on its first round."""
     text = (question or "").strip()
     if not text:
         return None
@@ -335,6 +369,10 @@ def named_move(question: str) -> str | None:
         return "ask_user"
     if _SEVERAL_JOBS.search(text):
         return "make_plan"
+    if _NOTE_NUMBER.search(text):
+        return "get_note"
+    if browser := _browser_move(text):
+        return browser
     from tessellate.ai import utilities
     from tessellate.core import deps
     from tessellate.core.config import user_now
@@ -410,3 +448,7 @@ def attached_ask(question: str, notes: list[dict]) -> tuple[str, set[str]]:
     if not (any(n.get("attached") for n in notes) and re.search(r"\b(?:this|these|that|the attached) notes?\b", question, re.I)):
         return "", set()
     return ("\n\n(Shorter than the note: two or three sentences.)" if re.search(r"\bsummar", question, re.I) else ""), {"summarize_notes"}
+
+
+#: "What's in my paint costs note": the note shown, not a price in it nor the note a reminder of that name is on.
+ASKS_WHAT_IS_IN = lazy_compile(r"^\s*(?:(?:and|so|ok|okay) )*what(?:'s|\u2019s|s| is| does it say) (?:in|on|inside) (?:my|the|our|that) (?:[\w'&-]+ ){1,6}note[\s?.]*$", re.I)

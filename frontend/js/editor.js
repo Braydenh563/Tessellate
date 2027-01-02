@@ -30,6 +30,41 @@
 //    "your notes stay portable" is the whole premise of a local-first
 //    notebook that stores plain markdown.
 
+//: tests/test_md_blocks.py runs these lines.
+// EDITOR-RANK-BEGIN
+//: Rank rows for a query, best first, stable within a tier: a label equal
+//: to it ("table" finds Table before Table of contents), a label that
+//: starts with it, a word in the label that does, a keyword that does, the
+//: label containing it, a keyword containing it, and last the letters in
+//: order anywhere in the label ("twc" finds Two columns; three letters at most). No query keeps the
+//: table's own order, which is the grouped menu.
+function editorFuzzyRank(rows, query) {
+  const needle = String(query || "").toLowerCase().trim();
+  if (!needle) return rows.slice();
+  const scored = [];
+  rows.forEach((row, index) => {
+    const label = String(row.label || "").toLowerCase();
+    const keywords = (row.keywords || []).map((k) => String(k).toLowerCase());
+    let score = -1;
+    if (label === needle) score = 0;
+    //: From three letters the closer label leads among prefixes: "/tab" took Table of contents, first in
+    //: menu order, over Table (L-documents-196, audit b2). Shorter keeps the menu order.
+    else if (label.startsWith(needle)) score = 0.5 + (needle.length >= 3 ? Math.min(label.length, 400) / 1000 : 0);
+    else if (label.split(/[\s-]+/).some((word) => word.startsWith(needle)) || ` ${label}`.includes(` ${needle}`)) score = 1;
+    else if (keywords.some((k) => k.startsWith(needle))) score = 2;
+    else if (label.includes(needle)) score = 3;
+    else if (keywords.some((k) => k.includes(needle))) score = 4;
+    //: Letters in order is for a short abbreviation ("tbc"). From four letters
+    //: a word that matched nothing else is a word, not an abbreviation: "/file"
+    //: ranked the Failure callout first and Enter inserted it (DX7, audit 1102).
+    else if (needle.length > 1 && needle.length < 4 && editorFuzzyMatch(label, needle)) score = 5;
+    if (score >= 0) scored.push({ row, score, index });
+  });
+  scored.sort((a, b) => a.score - b.score || a.index - b.index);
+  return scored.map((s) => s.row);
+}
+// EDITOR-RANK-END
+
 //: The built-in note templates, out of capture-ask.js (the boot total): the "/" menu here and note-templates.js, whose
 //: bundle has this file first, are all that read them.
 const BUILTIN_TEMPLATES = [
@@ -105,6 +140,22 @@ function editorWebLink(t) {
   const close = alone ? ">)" : ")";
   const scheme = "https://";
   editorSplice(t, s, e, `[${label}]${open}${scheme}${close}`, { from: label.length + 2 + open.length, to: label.length + 10 + open.length });
+}
+
+//: The keys of a list of choice tiles (role radio), for the note and document templates and both diagram pickers:
+//: arrows, Home and End choose, Enter takes the chosen one. A tile the list's search has hidden is stepped over.
+function choiceListKeys(event, choose, use) {
+  const rows = [...event.currentTarget.querySelectorAll(".doc-template-choice")].filter((row) => row.checkVisibility());
+  if (!rows.length) return;
+  const at = rows.findIndex((row) => row.getAttribute("aria-checked") === "true");
+  const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+  const stepped = () => rows[at < 0 && step < 0 ? rows.length - 1 : (at + step + rows.length) % rows.length];
+  const next = step ? stepped() : event.key === "Home" ? rows[0] : event.key === "End" ? rows.at(-1) : null;
+  if (!next && event.key !== "Enter") return;
+  //: Enter on a focused tile would fire its click, which only chooses: on these lists Enter takes it, as on a form.
+  event.preventDefault();
+  if (next) choose(next);
+  else use();
 }
 
 // Replace [start, end) with `text`, then place the caret. `select` picks which
@@ -506,10 +557,10 @@ async function editorNoModelEdit(textarea, op) {
   const to = textarea.selectionEnd;
   const value = String(textarea.value || "");
   const source = op === "continue" ? value.slice(Math.max(0, from - 2000), from) : value.slice(from, to);
-  if (!source.trim()) return toast(op === "continue" ? "Put the caret at the end of a list first." : "Select some text first.", "info");
+  if (!source.trim()) return toast(op === "continue" ? "Put the cursor at the end of a list first." : "Select some text first.", "info");
   const got = await apiJson("/read/edit", { method: "POST", body: JSON.stringify({ op, text: source }) }).catch((e) => toast(e.message, true));
   if (!got) return;
-  const nothing = { tighten: "Nothing to tighten in that.", summarise: "There is no sentence there to summarise.", continue: "The caret is not at the end of a list." }[op];
+  const nothing = { tighten: "Nothing to tighten in that.", summarise: "There is no sentence there to summarise.", continue: "The cursor is not at the end of a list." }[op];
   if (got.same) return toast(nothing, "info");
   const text = op === "continue" ? `\n${got.text}` : got.text;
   const [label, said] = { tighten: ["Tighten", "Tightened the selection."], summarise: ["Summarise", "Summarised the selection."], continue: ["Continue the list", "Added the next line."] }[op];
@@ -565,7 +616,8 @@ function editorBlockRows(context) {
   add({ id: "callout-fold", group: "Structure", icon: "ph:folder-open", label: "Collapsible callout", about: "A coloured box, folded until clicked", keys: "> [!note]-", keywords: ["fold", "collapse", "collapsible", "callout", "section", "hide"], sample: "> [!note]+ A foldable note\n> Click the title to fold it.", run: (t) => editorBlock(t, "> [!note]- ", "Title", "\n> What is inside") });
   add({ id: "columns", group: "Structure", icon: "ph:columns", label: "Two columns", about: "Side by side, stacked on a phone", keys: ":::columns", keywords: ["columns", "column", "two", "side by side", "split", "layout", "grid"], sample: ":::columns\n**Before**\n\nThe old way.\n:::column\n**After**\n\nThe new way.\n:::", run: (t) => editorBlock(t, ":::columns\n", "Left column", "\n:::column\nRight column\n:::") });
   add({ id: "columns-3", group: "Structure", icon: "ph:squares-four", label: "Three columns", about: "Three side by side, stacked on a phone", keys: ":::columns", keywords: ["columns", "three", "3", "layout", "grid", "side by side"], sample: ":::columns\nOne\n:::column\nTwo\n:::column\nThree\n:::", run: (t) => editorBlock(t, ":::columns\n", "First column", "\n:::column\nSecond column\n:::column\nThird column\n:::") });
-  add({ id: "toc", group: "Structure", icon: "ph:list-dashes", label: "Table of contents", about: "Every heading, as links, kept up to date", keys: "[TOC]", keywords: ["toc", "contents", "outline", "index", "headings", "navigation"], sample: "[TOC]\n\n## Introduction\n## Method\n### Results", run: (t) => editorBlock(t, "[TOC]") });
+  add({ id: "toc", group: "Structure", icon: "ph:list-dashes", label: "Table of contents", about: "Every heading, as links, kept up to date", keys: "[TOC]", keywords: ["toc", "contents", "outline", "index", "headings", "navigation"], sample: "[TOC]\n\n## Introduction\n## Method\n### Results", run: (t) =>
+    (inDocument ? docRefs.run("toc") : editorBlock(t, "[TOC]")) });
   add({ id: "table", group: "Structure", icon: "ph:table", label: "Table", about: "Rows and columns you can sort and export", keys: "| |", keywords: ["table", "grid", "columns", "rows", "spreadsheet"], sample: "| Task | Owner |\n| --- | --- |\n| Draft | Sam |\n| Review | Ana |", run: (t) => editorApplyNamed(t, "table") });
   add({ id: "break-dots", group: "Structure", icon: "ph:asterisk", label: "Section break", about: "Three dots: a pause inside one topic", keys: "***", keywords: ["break", "section", "dots", "asterism", "divider", "pause"], sample: "End of one part.\n\n***\n\nStart of the next.", run: (t) => editorBlock(t, "***") });
   add({ id: "break-strong", group: "Structure", icon: "ph:equals", label: "Strong divider", about: "A heavy rule: one part ends here", keys: "___", keywords: ["divider", "rule", "thick", "strong", "heavy", "end"], sample: "Part one.\n\n___\n\nPart two.", run: (t) => editorBlock(t, "___") });
@@ -652,13 +704,17 @@ function editorBlockRows(context) {
 
   // --- Advanced --------------------------------------------------------------
   add({ id: "footnote", group: "Advanced", icon: "ph:push-pin", label: "Footnote", about: "A numbered mark here, its text at the foot; all renumbered", keys: "[^1]", keywords: ["footnote", "reference", "aside", "note"], run: (t) => editorApplyNamed(t, "footnote") });
-  if (inDocument) { add({ id: "cite", group: "Advanced", icon: "ph:quotes", label: "Citation", about: "A source, listed at the foot", keys: "[@]", keywords: ["cite", "source"], run: (t) => editorApplyNamed(t, "cite") }); docNotesRows().forEach((row) => add(row)); }
+  if (inDocument) {
+    add({ id: "cite", group: "Advanced", icon: "ph:quotes", label: "Cite a source", about: "A source, listed at the foot", keys: "[@]", keywords: ["cite", "source"], run: (t) => editorApplyNamed(t, "cite") });
+    docNotesRows().forEach((row) => add(row));
+    docRefs.slashRows().forEach((row) => add(row));
+  }
   add({ id: "comment", group: "Advanced", icon: "ph:eye-slash", label: "Hidden comment", about: "Hidden while reading, a footnote in exports", keys: "%% %%", keywords: ["comment", "private", "hidden", "note to self"], run: (t) => editorApplyNamed(t, "comment") });
   if (inDocument) {
     add({ id: "remind", group: "Advanced", icon: "ph:alarm", label: "Remind me about this", about: "Opens this document when due", keys: "", keywords: ["remind", "reminder", "follow up"], run: () => (currentDoc?.id ? ensureModule("library").then((ok) => ok && remindAbout({ title: currentDoc.title || "this document", documentId: currentDoc.id })) : toast("Save the document first.", "info")) });
     add({ id: "edit-tighten", group: "Edit", icon: "ph:scissors", label: "Tighten the selection", about: "Wordy phrases and fillers out, nothing added; Undo puts it back", keywords: ["tighten", "shorten", "concise", "wordy", "edit"], run: (t) => editorNoModelEdit(t, "tighten") });
   add({ id: "edit-summarise", group: "Edit", icon: "ph:text-align-left", label: "Summarise the selection", about: "Its first and last sentence in place of the whole; Undo puts it back", keywords: ["summarise", "summarize", "summary", "shorten", "edit"], run: (t) => editorNoModelEdit(t, "summarise") });
-  add({ id: "edit-continue", group: "Edit", icon: "ph:list-plus", label: "Continue the list", about: "The next line of the list the caret ends, with days, months and counting filled in", keywords: ["continue", "list", "next", "more", "edit"], run: (t) => editorNoModelEdit(t, "continue") });
+  add({ id: "edit-continue", group: "Edit", icon: "ph:list-plus", label: "Continue the list", about: "The next line of the list the cursor is at the end of, with days, months and counting filled in", keywords: ["continue", "list", "next", "more", "edit"], run: (t) => editorNoModelEdit(t, "continue") });
   add({ id: "annotate", group: "Advanced", icon: "ph:chat-teardrop-text", label: "Comment on this", about: "A remark on these words, listed in the sidebar", keys: "==text== %%", keywords: ["comment", "annotate", "remark", "review", "feedback", "margin"], run: (t) => editorApplyNamed(t, "annotate") });
   }
   const now = new Date();
@@ -1251,14 +1307,12 @@ function editorMenuNote() {
 //: renders is the row's `sample`, through `renderMarkdown`, the renderer the
 //: page itself uses, so the preview is the block and not a picture of it.
 //: Inert and hidden from assistive tech: the row already says what it is.
-const EDITOR_PREVIEW_MIN = 704;
-
 function editorRenderPreview(item) {
   const menu = $("editor-menu");
   const pane = $("editor-menu-preview");
   if (!menu || !pane) return;
   const says = editorMenuState.trigger === "/" || (editorMenuState.trigger === "[[" && Boolean(item?.entry));
-  const show = Boolean(item) && says && window.innerWidth >= EDITOR_PREVIEW_MIN;
+  const show = Boolean(item) && says && window.innerWidth >= 704; // narrower has no room beside the list
   menu.classList.toggle("editor-menu-wide", show);
   pane.classList.toggle("hidden", !show);
   //: A hidden pane keeps nothing: "No command matches" sat beside the last row's sample (audit 1212).
@@ -1444,6 +1498,7 @@ function editorRefreshMenu() {
   if (!textarea || !trigger) return editorCloseMenu();
   const token = editorTokenAt(textarea, trigger);
   if (!token) return editorCloseMenu();
+  if (textarea.id === "chat-input" && window.chatStepsOwns?.(textarea.value)) return editorCloseMenu("steps");
 
   const changed = editorMenuState.query !== token.fragment;
   if (changed) editorMenuState.walked = false;
@@ -1556,7 +1611,12 @@ function editorHandleInput(textarea, typed = false) {
     if (token && (trigger !== "@" || token.start !== editorMenuState.passed)) return editorOpenMenu(textarea, trigger);
     if (trigger === "@" && !token) editorMenuState.passed = null;
   }
-  if (kind && editorHandleInput.fenceOpens(textarea, typed)) editorOpenMenu(textarea, "```");
+  if (kind && editorHandleInput.fenceOpens(textarea, typed)) return editorOpenMenu(textarea, "```");
+  //: A contact named without "@" (name-offer.js, fetched by the first typing where a link is drawn).
+  if (typed && editorSurfaceKind.drawsLinks(textarea) && prefs.get("nameOffer", "on") !== "off") {
+    if (editorHandleInput.offerName) editorHandleInput.offerName(textarea);
+    else ensureModule("nameOffer").then((ok) => ok && editorHandleInput.offerName(textarea));
+  }
 }
 
 //: A typed "```" at a line start opens the language step (L-documents-236), unless it is a block's closing fence:

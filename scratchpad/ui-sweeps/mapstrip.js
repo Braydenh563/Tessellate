@@ -116,7 +116,8 @@ async function newBoard(page, name, type) {
     // than the room beside the node it belongs to has to do. Measured at 1440:
     // the strip is 959px and the node sits right of centre, so centring it
     // would put its right edge past the canvas and it stops 8px inside instead.
-    ((placed.above > 20 && placed.above < 90) || (placed.below >= 10 && placed.below < 40))
+    // The gap is one --space-3, 8px, since L-mindmap-6401.
+    ((placed.above >= 6 && placed.above < 90) || (placed.below >= 6 && placed.below < 40))
       && (Math.abs(placed.dx) <= 2 || placed.w >= placed.hostW - 16
         || placed.hostRight - placed.right <= 10 || placed.left - placed.hostLeft <= 10),
     JSON.stringify(placed));
@@ -577,6 +578,7 @@ async function newBoard(page, name, type) {
   await page.waitForTimeout(400);
   // The native select is the enhanced picker's hidden twin now; set it the way
   // its listener hears it (force skips the visibility wait on the hidden one).
+  await page.click('#wb-map-line-menu [data-line-for="line"]');
   await page.selectOption("#wb-map-edge-shape", "elbow", { force: true });
   await page.waitForTimeout(1100);
   await page.click('#wb-map-strip [aria-controls="wb-map-line-menu"]');
@@ -591,7 +593,7 @@ async function newBoard(page, name, type) {
 
   const dashed = await page.evaluate(async (id) => {
     const node = wbMapIndex().byId.get(id);
-    await wbMapSetNodeStyle(node, { edge_dashed: true });
+    await wbMapSetNodeStyle(node, { edge_line: "dashed" });
     renderWhiteboardNow();
     await new Promise((r) => setTimeout(r, 500));
     const line = document.querySelector(`.wb-map-edge[data-child="${id}"]`);

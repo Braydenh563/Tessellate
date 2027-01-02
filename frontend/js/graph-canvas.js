@@ -300,6 +300,7 @@
   //: See the label pass in `gcDraw` for what happens past it.
   const GC_LABEL_FORCE_MAX = 12;
   const GC_LABEL_ITEMS_MAX = 300; // names turned into items per frame; the rest of the ranked list cannot be seated
+  const GC_LABEL_LIST_MAX = 600; // a list's rows each have room for a name, so more of them are asked for
 
   //: **Landmarks** (`scratchpad/ui-sweeps/graphlabels.js`). Below the zoom gate
   //: on a map past GC_LABEL_ALL_MAX, the best-connected notes in view still get
@@ -344,13 +345,14 @@
     const get = (name, fallback) => (style.getPropertyValue(name) || "").trim() || fallback;
     Object.assign(GC.s.gcTokens, {
       muted: get("--muted", "#8b93a7"),
-      accent: get("--accent", "#4f7cff"),
+      accent: get(GC.look ? "--ink" : "--accent", "#4f7cff"),
       error: get("--error", "#d2453c"),
       ok: get("--ok", "#2f9e6b"),
       warn: get("--warn", "#c98a17"),
       ink: get("--ink", "#1b1f2a"),
       card: get("--card", "#ffffff"), skin: document.documentElement.dataset.graphSkin || "",
       font: get("--ui-font", "system-ui, sans-serif"),
+      names: get("--own-words", get("--ui-font", "system-ui, sans-serif")), // a note's name is its writer's words
       //: The hover's two durations are the stylesheet's motion tokens (Brief
       //: 100, DESIGN.md "Motion"), so the canvas eases with the rest of the
       //: app and is instant where the app's interface animations are off.
@@ -557,7 +559,8 @@
   //: says the slice's time is up and returns null; the next call with the same `slice` resumes at its
   //: `i`, its `placed` and counters kept, so a seating cut into any number of slices is the same seating.
   function gcPlaceLabels(items, discs, lineCount = null, blocked = [], bounds = null, candCap = Infinity, slice = null) {
-    const { own, coversDisc, nearerOther } = GC.gcDotGrid(items, discs);
+    //: Kept on the slice: built anew at each resume it was 8 to 11 ms of every 16 ms slice on 3,000 notes.
+    const { own, coversDisc, nearerOther } = slice ? (slice.grid ||= GC.gcDotGrid(items, discs)) : GC.gcDotGrid(items, discs);
     //: A place past the edge of the canvas is no place (INBOX 693: names "cut
     //: by the viewport"); `bounds` is the canvas in world units.
     const outside = (box) =>
@@ -1187,7 +1190,20 @@
     return ground && ground[0] * 0.299 + ground[1] * 0.587 + ground[2] * 0.114 > 160 ? 0.5 : 0.25;
   }
 
+  //: **The shape of a note's mark**, everywhere the map draws one: a disc, or the shape a design gives it (`GC.look`).
+  function gcDot(path, x, y, r) {
+    if (GC.look) return GC.look.dot(path, x, y, r);
+    path.moveTo(x + r, y);
+    path.arc(x, y, r, 0, Math.PI * 2);
+  }
+
   function gcPaintCore(c, half, r, colour) {
+    if (GC.look) {
+      c.fillStyle = colour;
+      c.beginPath();
+      gcDot(c, half, half, r);
+      return c.fill();
+    }
     const rgb = hexRgb(colour);
     c.beginPath();
     c.arc(half, half, r, 0, Math.PI * 2);
@@ -1246,9 +1262,10 @@
       c.arc(half, half, half, 0, Math.PI * 2);
       c.fill();
     }
+    if (GC.look) c.clearRect(0, 0, size, size); // a design's flat mark has no light round it
     c.fillStyle = GC.s.gcTokens.card || "#ffffff";
     c.beginPath();
-    c.arc(half, half, r + ring, 0, Math.PI * 2);
+    gcDot(c, half, half, r + ring);
     c.fill();
     gcPaintCore(c, half, r, GC.gcSkinColour(colour, skin));
     sprite = { canvas, half };
@@ -1335,16 +1352,24 @@
       const sprite = this.sprite(node.colour, node.r * pixelScale);
       const halfWorld = (sprite.half / pixelScale) * (rWorld / node.r);
       ctx.globalAlpha = alpha;
-      ctx.drawImage(sprite.canvas, node.x - halfWorld, node.y - halfWorld, halfWorld * 2, halfWorld * 2);
+      if (!GC.look) ctx.drawImage(sprite.canvas, node.x - halfWorld, node.y - halfWorld, halfWorld * 2, halfWorld * 2);
       if (node._marked) return;
       ctx.strokeStyle = sprite.line;
       ctx.lineWidth = this.lineW / k;
       ctx.beginPath();
-      ctx.arc(node.x, node.y, rWorld + (this.lineGap + this.lineW / 2) / k, 0, Math.PI * 2);
+      gcDot(ctx, node.x, node.y, rWorld + (this.lineGap + this.lineW / 2) / k);
       ctx.stroke();
     },
   };
 
-  Object.assign(GC, { GC_DIM_ALPHA, GC_DRAG_THRESHOLD_PX, GC_EDGE_TINTED, GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE, GC_LABEL_ITEMS_MAX, GC_LABEL_LANDMARKS, GC_LABEL_LANDMARK_HUBS, GC_LABEL_LANDMARK_SHARE, GC_LABEL_NARROW_CUT, GC_LABEL_NARROW_W, GC_LABEL_SPARE_FACTOR, GC_LABEL_ZOOM, GC_LOD_PX, GC_MAX_RADIUS, GC_MIN_DOT_PX, GC_SIMILAR_BANDS, GC_SIM_FLOOR, GC_SLOP_PX, gcArrows, gcAutoFitDone, gcBowPoint, gcBowScratch, gcBoxLineCount, gcCurvedLinks, gcEdgeLook, gcEdgeStyle, gcEnsureCanvas, gcHoverMark, gcHubSpokeMin, gcIsNote, gcKeyboardId, gcLabelPlates, gcLabelZoom, gcLineGrid, gcLinkWidth, gcMaxDegree, gcNodeSprite, gcPlaceLabels, gcPlacePill, gcPruneSimilarity, gcRadius, gcReadTokens, gcResize, gcSetAutoFitDone, gcSetHovered, gcSimilarityCutoff, gcStill, gcSurface, gcTab, gcThemeChanged });
+  Object.assign(GC, {
+    gcDot, GC_DIM_ALPHA, GC_DRAG_THRESHOLD_PX, GC_EDGE_TINTED, GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE,
+    GC_LABEL_ITEMS_MAX, GC_LABEL_LIST_MAX, GC_LABEL_LANDMARKS, GC_LABEL_LANDMARK_HUBS, GC_LABEL_LANDMARK_SHARE, GC_LABEL_NARROW_CUT,
+    GC_LABEL_NARROW_W, GC_LABEL_SPARE_FACTOR, GC_LABEL_ZOOM, GC_LOD_PX, GC_MAX_RADIUS, GC_MIN_DOT_PX, GC_SIMILAR_BANDS, GC_SIM_FLOOR, GC_SLOP_PX,
+    gcArrows, gcAutoFitDone, gcBowPoint, gcBowScratch, gcBoxLineCount, gcCurvedLinks, gcEdgeLook, gcEdgeStyle, gcEnsureCanvas, gcHoverMark,
+    gcHubSpokeMin, gcIsNote, gcKeyboardId, gcLabelPlates, gcLabelZoom, gcLineGrid, gcLinkWidth, gcMaxDegree, gcNodeSprite, gcPlaceLabels,
+    gcPlacePill, gcPruneSimilarity, gcRadius, gcReadTokens, gcResize, gcSetAutoFitDone, gcSetHovered, gcSimilarityCutoff, gcStill, gcSurface, gcTab,
+    gcThemeChanged,
+  });
   Object.assign(window, { gcStill, gcTab, gcThemeChanged });
 })();

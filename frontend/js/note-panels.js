@@ -3,7 +3,7 @@
 // Moved out of notes-list.js on 2026-10-05 (the boot-script gzip budget,
 // ratchet in tests/test_static_compression.py): each opens only from a menu
 // item or a chip a person presses, so none of it is needed to draw the list.
-// Loaded on first use by `LAZY_MODULES.notePanels` (app.js), whose stand-ins
+// Loaded on first use by `LAZY_MODULES.notePanels` (lazy-entries.js), whose stand-ins
 // for `toggleRelated`, `toggleReferences`, `toggleFaded` and
 // `toggleNoteReminders` fetch this file and then call the real one; all four
 // are `async` and nobody reads what they return.
@@ -37,6 +37,8 @@
   function toggleNotePanel(entry, kind) {
     const open = notePanel.id === entry.id && notePanel.kind === kind;
     Object.assign(notePanel, open ? { id: null, kind: null } : { id: entry.id, kind });
+    //: The panel is drawn on the list's row, which a phone's note page covers: from the page's menu nothing showed.
+    notePageClose?.();
     renderEntries();
     return !open;
   }
@@ -71,7 +73,7 @@
     row.appendChild(label);
     //: With no meaning engine the list is empty for a reason the person can fix.
     if (answer && !related.length && meaningEngineMissing()) {
-      label.textContent = "No similar notes found: the meaning engine is not ready.";
+      label.textContent = "No similar notes found: search by meaning is not ready.";
       const setup = document.createElement("button");
       setup.type = "button";
       setup.className = "ghost small";
@@ -295,8 +297,7 @@
           method: "POST",
           body: JSON.stringify({ target_id: other.id }),
         });
-        pushLinkCreateUndo(entry.id, other.id, made, { target_id: other.id });
-        toast(voiceLine("done", "Linked"));
+        offerUndo.shown(await pushLinkCreateUndo(entry.id, other.id, made, { target_id: other.id }), voiceLine("done", "Linked"));
         wrap.remove();
         onLinked?.();
       } catch (error) {
@@ -406,10 +407,10 @@
       body: JSON.stringify({ target_id: target }),
     })
       .then((updated) => {
-        toast(voiceLine("done", "Linked"));
         let liveLinkId = updated.links.find((l) => l.entry_id === target)?.link_id;
-        pushUndo(
+        offerUndo(
           "Linked two notes",
+          voiceLine("done", "Linked"),
           async () => {
             if (liveLinkId == null) return;
             await api(`/entries/${source}/links/${liveLinkId}`, { method: "DELETE" });

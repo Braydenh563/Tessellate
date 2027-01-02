@@ -145,7 +145,7 @@ def test_the_route_answers_in_one_call_with_the_usage_rows(client):
     client.post("/usage", json={"features": ["tab:chat", "tab:chat", "palette:undo"]})
     client.post("/entries", json={"content": "hello there"})
     body = client.get("/statistics").json()
-    assert set(body) == {"as_of", "period", "headline", "sections", "archived", "ask", "usage"}
+    assert set(body) == {"as_of", "period", "say", "headline", "sections", "archived", "ask", "usage"}
     assert body["headline"][0]["value"] == 1
     assert {f["name"]: f["count"] for f in body["usage"]["features"]}["tab:chat"] == 2
     assert (body["usage"]["uses"], body["usage"]["unused_days"]) == (3, 90)

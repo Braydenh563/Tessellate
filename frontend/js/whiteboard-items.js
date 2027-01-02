@@ -16,6 +16,16 @@
     });
   }
 
+  //: Here since L-ui-modernisation-8501 (the board is its one caller); `editorSurfaceGone` stays with the editor.
+  function editorCloseOrphans() {
+    if (editorSurfaceGone(selectionBarState.textarea)) selectionBarHide();
+    if (editorMenuState.open && editorSurfaceGone(editorMenuState.textarea)) editorCloseMenu();
+    if (typeof selectionPopupField !== "undefined" && selectionPopupField?.el && !selectionPopupField.el.isConnected) {
+      selectionPopupField = null;
+      hideSelectionPopup();
+    }
+  }
+
   function wbCloseOrphanedPopovers() {
     editorCloseOrphans();
     for (const popover of WB_ITEM_POPOVERS) {
@@ -971,7 +981,7 @@
         const rect = el.getBoundingClientRect();
         d.rotation = wbAngleFromCenterDeg(
           rect.left + rect.width / 2, rect.top + rect.height / 2,
-          event.sourceEvent.clientX, event.sourceEvent.clientY,
+          wbEventPoint(event).clientX, wbEventPoint(event).clientY,
           event.sourceEvent.shiftKey
         );
         el.style.transform = wbItemTransform(d);
@@ -1248,6 +1258,7 @@
     //: A name and a role for the accessibility tree (L-whiteboard-92): the same words the announcer speaks for it.
     this.setAttribute("role", "group");
     this.setAttribute("aria-label", wbItemSpokenName("object", d));
+    if (mapIndex && WB_MAP_KINDS.has(d.kind)) this.ariaLabel += wbMapLevelOf.words(d, mapIndex);
     this._wbPaintKey = key;
     //: Drawn live for this pass, so the measure below reads what the new
     //: content really needs rather than the size it was culled at. The next
@@ -1256,7 +1267,7 @@
     if (this.classList.contains("wb-culled")) this.classList.remove("wb-culled");
     const el = d3.select(this);
     this.style.transform = wbItemTransform(d);
-    this.style.width = `${(WB_MAP_KINDS.has(d.kind) && wbMapNodeSize.narrow(d)) || d.width}px`;
+    this.style.width = wbMapNodeSize.css(d);
     this.style.height = wbObjectHeight(d);
     if (!WB_MAP_KINDS.has(d.kind)) {
       this.style.opacity = d.data?.alpha != null && d.data.alpha < 1 ? String(d.data.alpha) : "";
@@ -1321,7 +1332,7 @@
       //: on that fill (`wbCoreInkFor`), not the theme's: a dark blue card in
       //: the light theme drew dark text on it (the owner at release, the
       //: README's board shot).
-      textEl.style("color", d.data.color || (d.data.bg && wbCoreInkFor(d.data.bg)) || "")
+      textEl.style("color", d.data.color || (d.data.bg && wbCoreInkFor(d.data.bg, d.data.bg_alpha)) || "")
         .style("font-size", sticker ? `${wbStickerSize(d)}px` : d.data.font_size ? `${d.data.font_size}px` : "")
         .style("text-align", d.data.align || "")
         .style("line-height", d.data.line_height || "")
@@ -1370,8 +1381,11 @@
         //: at 390: the "94px" row, 2 x 47). An element measured once keeps its
         //: own number; one never measured and not culled is read now below.
         const known = this._wbMeasuredH;
+        //: And the width of a topic as wide as its words, for the same reason.
+        if (known && this._wbMeasuredW && wbMapNodeSize.hugs(d)) d.width = this._wbMeasuredW;
         if (d.width && (known || (d.height && this.classList.contains("wb-culled")))) {
-          wbMapNodeSizeCache.set(d.id, { w: d.width, h: known || d.height });
+          //: The drawn width too: a topic given a picture keeps the stored width it hugged its words at (L-mindmap-6402).
+          wbMapNodeSizeCache.set(d.id, { w: (known && this._wbMeasuredW) || d.width, h: known || d.height });
           if (known) d.height = known;
           return;
         }
@@ -1379,10 +1393,32 @@
       }
       const h = this.offsetHeight;
       if (!h) return;
-      wbMapNodeSizeCache.set(d.id, { w: this.offsetWidth, h });
+      const w = this.offsetWidth;
+      wbMapNodeSizeCache.set(d.id, { w, h });
       this._wbMeasuredH = h;
       d.height = h;
+      this._wbMeasuredW = w;
+      if (wbMapNodeSize.hugs(d)) d.width = w;
     });
+  }
+
+  //: **A text box never cuts its words** (L-whiteboard-2507). Typing grows a box (`wbGrowBoxToWords`), but a
+  //: bigger size or another face from the Format panel, or a box made elsewhere, left the one line it held sliced
+  //: across. Drawn as tall as the words here; the height is saved with the box's next real write. A note folds
+  //: its long text on purpose, and a sticker is sized by its box. Reads first, then writes: one layout.
+  function wbFitTextBoxes(objectUpdate) {
+    const short = [];
+    objectUpdate.each(function (d) {
+      if (d.kind !== "text" || d.data.sticky || d.data.sticker) return;
+      const fit = wbTextFitHeight(this);
+      if (fit > (d.height || this.offsetHeight) + 1) short.push([this, d, fit]);
+    });
+    for (const [el, d, fit] of short) {
+      d.height = fit;
+      el.style.height = `${fit}px`;
+    }
+    //: A face still on its way (the bundled hand) is measured again once it is here.
+    if (document.fonts?.status === "loading") document.fonts.ready.then(() => wbFitTextBoxes(objectUpdate));
   }
 
   function renderWbObjects(canvas, stackRank = wbStackRanks()) {
@@ -1409,9 +1445,8 @@
     // this file read the DOM, a `display: none` node would still be found by
     // all four, so a folded branch would keep showing up in exports and keep
     // stretching the board's bounds while being invisible on screen.
-    const objectData = mapHidden?.size
-      ? (wbState.objects || []).filter((o) => !mapHidden.has(o.id))
-      : (wbState.objects || []).slice(0, renderWhiteboard.parts.phases.upTo);
+    const built = renderWhiteboard.parts.phases.drawn("object", wbState.objects || []);
+    const objectData = mapHidden?.size ? built.filter((o) => !mapHidden.has(o.id)) : built;
     const objectSelection = canvas.selectAll(".wb-object")
       .data(objectData, (d) => d.id);
 
@@ -1420,7 +1455,7 @@
       .attr("class", (d) => `wb-object wb-object-${d.kind}${wbInstances.outbox.pending(d) ? " wb-unsaved" : ""}`) // faded until sent (L-whiteboard-109)
       .attr("data-id", (d) => d.id)
       .style("transform", wbItemTransform)
-      .style("width", (d) => `${(WB_MAP_KINDS.has(d.kind) && wbMapNodeSize.narrow(d)) || d.width}px`)
+      .style("width", (d) => wbMapNodeSize.css(d))
       .style("height", wbObjectHeight)
       .style("z-index", (d) => stackRank.get(`object:${d.id}`))
       .call(objDrag)
@@ -1437,8 +1472,13 @@
         }
         if (window.currentTool === "delete" || window.currentTool === "eraser") wbDeleteObject(d);
       })
-      .on("pointerenter", (event, d) => {
+      .on("pointerenter", function (event, d) {
         if (window.currentTool === "eraser" && wbErasing) wbDeleteObject(d);
+        else wbMapCache.reach(this);
+      })
+      //: Before the next Tab: a focused topic's buttons are what it moves to.
+      .on("focusin", function () {
+        wbMapCache.reach(this);
       });
 
     objectEnter.each(function (d) { wbBuildObject.call(this, d, gripDrag); });
@@ -1505,6 +1545,7 @@
 
     renderWhiteboard.parts.phases.step(() => {
       if (mapIndex) wbMeasureMapNodes(objectUpdate, repainted);
+      wbFitTextBoxes(objectUpdate);
       if (wbAddGate.renderHold) wbAddGate.renderHold.moves.push(...movesLater);
       else for (const [el, place] of movesLater) el.style.transform = place;
     });

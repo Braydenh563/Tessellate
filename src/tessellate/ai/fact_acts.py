@@ -69,7 +69,7 @@ def _lines(session, words: list[str]) -> list[tuple]:  # noqa: ANN001
 
 def plan(session, parsed: dict, c: dict) -> dict:  # noqa: ANN001
     """The line and card for `fact_edit`. `c` is `commands`' lending."""
-    from tessellate.api.edit_conflicts import content_hash
+    from tessellate.core.content_hash import content_hash
 
     slot, value, clip = parsed["slot"], parsed["value"], c["clip"]
     found = _lines(session, slot.split())

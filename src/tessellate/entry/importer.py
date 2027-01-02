@@ -8,6 +8,7 @@ what makes it installable from inside the app.
 
 from __future__ import annotations
 
+import threading
 import importlib.util
 import json
 import re
@@ -18,11 +19,11 @@ from pathlib import Path
 from typing import BinaryIO, NamedTuple
 
 from tessellate.core import parse_guard, textdecode, zipread
-from tessellate.entry import manager_text
+from tessellate.entry import manager_text, properties, vault_import
 from tessellate.entry.import_folders import folders_of, kept_folder
 
 INSTALL_HINT = (
-    "Importing documents needs an add-on that isn't installed yet. Install "
+    "Importing documents needs a package that isn't installed yet. Install "
     "“Import documents” in Settings, Packages, then restart the app."
 )
 
@@ -32,6 +33,10 @@ INSTALL_HINT = (
 #: start of the whole document.
 _H1 = re.compile(r"^# .+$", re.MULTILINE)
 
+
+#: One import of files writes at a time, whichever route took them: two posts of the same files would each find
+#: nothing already here.
+WRITING = threading.Lock()
 
 def markitdown_available() -> bool:
     return importlib.util.find_spec("markitdown") is not None
@@ -97,7 +102,7 @@ def read_markdown_upload(file, limit: int) -> tuple[str, str, str]:  # noqa: ANN
     text = textdecode.decode(raw)[0]
     if "\x00" in text:
         return name, "", "not a text file"
-    from tessellate.api.schemas import MAX_NOTE_CONTENT  # lazy: api imports this module
+    from tessellate.entry.schemas import MAX_NOTE_CONTENT  # lazy: api imports this module
 
     # A note over the cap could be made here but never saved again (422 on every edit; deep audit N-2).
     if len(text) > MAX_NOTE_CONTENT:
@@ -151,6 +156,16 @@ def _members(archive: zipfile.ZipFile) -> tuple[list[zipfile.ZipInfo], int]:
     real = [info for info in archive.infolist() if not _is_junk(info.filename.replace("\\", "/"))]
     notes = [info for info in real if info.filename.lower().endswith(NOTE_SUFFIXES)]
     return notes, len(real) - len(notes)
+
+
+def is_vault(files: list) -> bool:
+    """A zip that is a vault (a canvas, `.obsidian/`, an attachments folder): read as one, so its boards and files come
+    in with the notes. A stray file among loose markdown does not make it one. (The route asks about our own export.)"""
+    for archive in _opened_zips(files).values():
+        names = [f"/{name.lower()}" for name in archive.namelist()] if archive is not None else []
+        if any(name.endswith(vault_import.CANVAS) or "/.obsidian/" in name or "/attachments/" in name for name in names):
+            return True
+    return False
 
 
 def _read_member(archive: zipfile.ZipFile, info: zipfile.ZipInfo, limit: int) -> tuple[str, str, str]:
@@ -229,7 +244,9 @@ PREVIEW_ROWS = 1000
 
 def preview_row(key: str, name: str, body: str, already: bool, folder: str = "") -> dict:
     """One note as the import preview draws it: named by its first heading, else by its file, else (this app's export
-    names a file `<id>-<its words>`) as the note is named in a list."""
+    names a file `<id>-<its words>`) as the note is named in a list. Its words come whole: the route clips them."""
+    #: As the note will read: a `title:` in the block is its heading, and the block itself is not its words.
+    body = properties.split(properties.lift_title(body))[1]
     first, _, rest = body.strip().partition("\n")
     title, words = Path(name).stem, body
     if first.startswith("#") and first.lstrip("#").strip():
@@ -237,7 +254,7 @@ def preview_row(key: str, name: str, body: str, already: bool, folder: str = "")
     elif re.match(r"\d+-", title):
         title = manager_text.display_title(body)
         words = rest if title == first.strip() else body
-    return {"key": key, "title": title, "snippet": " ".join(words.split())[:140], "already": already, "folder": kept_folder(folder)}
+    return {"key": key, "title": title, "snippet": words.strip(), "already": already, "folder": kept_folder(folder)}
 
 
 def unticked(text: str) -> set[str]:

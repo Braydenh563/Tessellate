@@ -13,6 +13,7 @@ import re
 from dataclasses import dataclass
 
 from tessellate.ai import act_synonyms, composer_calendar
+from tessellate.core.listing import listed
 from tessellate.core.lazyre import lazy_compile
 
 #: The act runner's `propose` (acts.py), set when acts.py is imported: the
@@ -56,6 +57,11 @@ SETTING_NAMES = (
 )
 #: `app_howto.standalone` ("how do I make a mind map" names its own process), set when app_howto is imported (Chat's
 #: route does), for the composer's lists, which then leave the question to the Guide (L-chat-1907).
+def numbered_ask(question):  # noqa: ANN001, ARG001
+    """Whether a numbered thing's number is asked ("the table number"); `composer_property` answers it."""
+    return False
+
+
 def standalone_howto(question):  # noqa: ANN001, ARG001
     """Replaced by `app_howto.standalone` when that module is imported."""
     return False
@@ -138,7 +144,7 @@ _ACTS = (
         "remind me to call mum on Friday at 9", ("text", "due_at"), "delete_reminder"),
     Act("event", "add", "add a calendar event", "Say what and when; it is added to the calendar after you confirm, and Undo bins it.",
         "add an event gym Friday 3pm", ("text", "due_at"), "delete_reminder"),
-    Act("complete", "complete", "tick off a task", "Names a reminder or a checklist line; it is ticked after you confirm, and asked about if more than one fits. After a list, tick the first one counts from that list.",
+    Act("complete", "complete", "tick off a task", "Names a reminder, a checklist line, a promise or a plan; it is ticked everywhere it shows after you confirm, and asked about if more than one fits. Say I called the vet and the open job is offered. After a list, tick the first one counts from that list.",
         "tick off buy milk", (), "complete_reminder", stem="Tick off "),
     Act("uncomplete", "complete", "untick a task", "Names a ticked reminder or checklist line; it is reopened after you confirm.",
         "untick buy milk", (), "complete_reminder", stem="Untick "),
@@ -148,7 +154,7 @@ _ACTS = (
         "snooze the dentist task until Friday", ("due_at",), "snooze_reminder", stem="Snooze the task "),
     Act("reschedule", "snooze", "move a reminder to a new time", "Names a reminder and the new time; it moves after you confirm, the card says the old time too, and Undo puts the old time back.",
         "move the dentist reminder to Friday at 9", ("due_at",), "snooze_reminder", stem="Move the reminder "),
-    Act("tag", "tag", "tag notes", "Name the notes and the tags; the change waits for Confirm.",
+    Act("tag", "tag", "tag notes", "Name the notes and the tags. The change waits for you to confirm.",
         "tag the knife note with kitchen", ("tags",), "edit_note", stem="Tag the note about "),
     Act("tag_many", "tag", "tag every note from a month", "Names a month, a week or a category and the tags; the card says how many notes it reaches before anything changes, and one Undo takes the tags off them all.",
         "tag everything from March with spring", ("tags",), "edit_note", stem="Tag everything from "),
@@ -156,9 +162,9 @@ _ACTS = (
         "archive the old trip notes", (), "archive_note", stem="Archive the note about "),
     Act("unarchive", "unarchive", "bring notes back from the archive", "Names notes that are in the Archive; they come back after you confirm, and Undo archives them again.",
         "unarchive the trip notes", (), "archive_note", stem="Unarchive the note about "),
-    Act("untag", "untag", "take a tag off", "Name the tag and the notes; waits for Confirm.",
+    Act("untag", "untag", "take a tag off", "Name the tag and the notes. It waits for you to confirm.",
         "remove the tag urgent from the boiler note", ("tags",), "edit_note"),
-    Act("move", "file", "move notes to a category", "Name the notes and the category; waits for Confirm.",
+    Act("move", "file", "move notes to a category", "Name the notes and the category. It waits for you to confirm.",
         "move the sourdough note to Cooking", ("category",), "edit_note", stem="Move the note about "),
     Act("new_note", "create", "make a new note", "Start with \"note:\" and the words; saved after you confirm, and Undo takes it back.",
         "note: buy milk and eggs", ("content",), "delete_note"),
@@ -168,19 +174,19 @@ _ACTS = (
         "pin the dentist note", (), "pin_note", stem="Pin the note about "),
     Act("unpin", "unpin", "unpin a note", "Takes one note's pin off after you confirm; Undo pins it again.",
         "unpin the dentist note", (), "pin_note", stem="Unpin the note about "),
-    Act("link", "link", "link two notes", "Names both notes; waits for Confirm, Undo unlinks them.",
+    Act("link", "link", "link two notes", "Names both notes. They are linked after you confirm, and Undo unlinks them.",
         "link the gym note to the running note", (), "unlink_notes", stem="Link the note about "),
-    Act("unlink", "unlink", "unlink two notes", "Names both notes; waits for Confirm, Undo links them again.",
+    Act("unlink", "unlink", "unlink two notes", "Names both notes. They are unlinked after you confirm, and Undo relinks them.",
         "unlink the gym note from the running note", (), "link_notes", stem="Unlink the note about "),
-    Act("rename", "rename", "rename a note", "Names the note and its new heading; waits for Confirm.",
+    Act("rename", "rename", "rename a note", "Names the note and its new heading. It is renamed after you confirm.",
         "rename the gym note to Strength plan", ("title",), "edit_note", stem="Rename the note about "),
-    Act("append", "add", "add a line to a note", "Names the words and the note; waits for Confirm.",
+    Act("append", "add", "add a line to a note", "Names the words and the note. The line is added after you confirm.",
         "add buy chalk to the gym note", ("content",), "edit_note", stem="Add "),
     Act("delete", "delete", "delete a note", "Always waits for Confirm; the note goes to the bin and Undo restores it.",
         "delete the boiler note", (), "restore_note", stem="Delete the note about "),
-    Act("rename_tag", "rename", "rename a tag", "Names the tag and its new name; waits for Confirm, Undo renames it back. A name that already exists is left to the Tag manager.",
+    Act("rename_tag", "rename", "rename a tag", "Names the tag and its new name. It is renamed after you confirm, and Undo renames it back. A name that already exists is left to the Tag manager.",
         "rename the tag gym to fitness", ("old", "new"), "rename_tag", stem="Rename the tag "),
-    Act("rename_category", "rename", "rename a category", "Names the category and its new name; waits for Confirm, Undo renames it back. A name that already exists is left to Manage categories.",
+    Act("rename_category", "rename", "rename a category", "Names the category and its new name. It is renamed after you confirm, and Undo renames it back. A name that already exists is left to Manage categories.",
         "rename the category Work to Job", ("old", "new"), "rename_category", stem="Rename the category "),
     Act("create_category", "create", "make a category", "Names the category; it is made after you confirm, and Undo takes it away again. A name that already exists is left as it is.",
         "make a category called Hobbies", ("name",), "delete_category", stem="Create a category called "),
@@ -194,7 +200,7 @@ _ACTS = (
         "edit the wifi note: use channel 6", ("content",), "edit_note", stem="Replace the text of "),
     Act("to_reminders", "remind", "make reminders from a list", "Names the note's list and a time; one reminder per open checklist line, after you confirm, and Undo bins them.",
         "turn the action items into reminders for Friday", ("due_at",), "delete_reminder", stem="Set reminders from "),
-    Act("restore", "restore", "restore a note from the bin", "Names a note in the bin; waits for Confirm, Undo puts it back in the bin.",
+    Act("restore", "restore", "restore a note from the bin", "Names a note in the bin. It is restored after you confirm, and Undo bins it again.",
         "restore the passport note", (), "delete_note", stem="Restore the note about "),
     Act("set_name", "call", "set your name", "Say what to call you; it is saved after you confirm, and Undo puts the old name back.",
         "call me Sam", ("name",), "set_display_name", stem="Call me "),
@@ -230,9 +236,9 @@ _ACTS = (
         "take the Launch shape off the whiteboard", ("name",), "restore_board_item"),
     Act("board_restore", "restore", "put a removed whiteboard item back", "Names a shape, sticky, text box, frame or card Chat took off the whiteboard; it comes back after you confirm, without its connectors, and Undo takes it off again.",
         "put the Launch shape back on the whiteboard", ("name",), "delete_board_item"),
-    Act("map_node", "add", "add a node to a mind map", "Names the node, optionally the node it hangs under, and the map; it is added after you confirm, and Undo takes it off.",
+    Act("map_node", "add", "add a topic to a mind map", "Names the topic, the map and, if you like, the parent topic; it is added after you confirm, and Undo takes it off.",
         "add the node Beach under Paris on the Trips mind map", ("text", "map"), "drop_map_node"),
-    Act("map_link", "link", "cross-link two mind map nodes", "Names two nodes of one mind map; a link is drawn between them after you confirm, and Undo removes the link.",
+    Act("map_link", "link", "cross-link two mind map topics", "Names two topics of one mind map; a link is drawn between them after you confirm, and Undo removes the link.",
         "link Paris to Rome on the Trips mind map", ("a", "b", "map"), "drop_board_link"),
     Act("make_diagram", "create", "draw a tree of new notes", "Names a root and what hangs under it; a note for each is made and laid out as a tree on the whiteboard after you confirm, and Undo takes the cards off and bins the notes.",
         "draw a diagram of Trips with Paris, Rome and Oslo", ("root", "children"), "delete_board_item"),
@@ -300,9 +306,9 @@ _ACTS = (
         "rename the Kitchen board to Kitchen renovation", ("name", "title"), "rename_board"),
     Act("board_copy", "create", "duplicate a board", "Names a whiteboard or mind map; a copy is made after you confirm, and Undo bins the copy.",
         "duplicate the Kitchen board", ("name",), "delete_note"),
-    Act("note_export", "open", "export a note", "Names a note or document; after you confirm it downloads as a markdown file. Nothing in the notebook changes.",
+    Act("note_export", "open", "export a note", "Names a note or document; after you confirm it downloads as a Markdown file. Nothing in the notebook changes.",
         "export the boiler note as markdown", ("name",), writes=False),
-    Act("notes_export", "open", "export several notes as a zip", "Names a tag, category or topic; after you confirm the notes in it download as one markdown zip. Private and binned notes stay out, and nothing changes.",
+    Act("notes_export", "open", "export several notes as a zip", "Names a tag, category or topic; after you confirm the notes in it download as one zip of Markdown files. Private and binned notes stay out, and nothing changes.",
         "export my notes tagged home as a zip", ("tag",), writes=False),
     Act("set_setting", "change", "change a setting", "Turn spell check, grammar check, the night run, the desktop or corner companion on or off, make the text bigger, or change your persona; the card names the setting, and Undo puts it back.",
         "turn off spell check", ("setting",), "set_setting"),
@@ -361,16 +367,52 @@ FEATURE_GAPS: dict[str, str] = {}
 # --- what the surfaces say, generated -------------------------------------------------------
 
 
+#: Undoing acts ("take a tag off") are the same change the other way: a list names the doing once.
+UNDOING = frozenset({"untag", "unpin", "unlink"})
+
+#: The changes by kind, the everyday ones first in each; an act under none is the last kind's.
+_CHANGE_HEADS = (
+    ("Reminders and events", ("reminder", "event", "complete", "snooze", "reschedule", "uncomplete", "cancel", "reminder_rename", "to_reminders")),
+    ("Notes", ("new_note", "append", "rename", "edit_text", "pin", "link", "meeting", "fact_edit")),
+    ("Filing", ("tag", "move", "archive", "delete", "restore", "tag_many", "unarchive")),
+    ("Tags and categories", ("create_category", "rename_tag", "merge_categories", "rename_category", "delete_category", "delete_tag", "topic_rename", "topic_merge")),
+    ("Boards and mind maps", ("board_card", "make_map", "board_shape", "make_board", "board_library", "board_link", "board_move", "board_words",
+                              "board_remove", "board_restore", "map_node", "map_link", "make_diagram", "board_rename", "board_copy")),
+    ("Documents and templates", ("make_document", "doc_append", "make_template", "doc_replace", "doc_rename", "delete_document", "template_section",
+                                 "delete_template")),
+    ("Goals and lists", ("make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_rename", "goal_link", "goal_set")),
+    ("Chats and contacts", ("contact_add", "contact_log", "chat_rename", "chat_sort", "chat_group", "chat_pin", "chat_folder", "contact_nickname",
+                            "contact_unnickname")),
+    ("The app", ()),
+)
+#: How many of a kind are named before the press.
+_SHOWN = 3
+
+
+def _changes_by_kind(writes: dict[str, str]) -> list[tuple[str, list[str]]]:
+    """Each heading with the labels of its acts; the heading with none named takes the rest."""
+    placed = {intent for _, intents in _CHANGE_HEADS for intent in intents}
+    rest = tuple(i for i in writes if i not in placed)
+    kinds = [(head, [writes[i] for i in intents or rest if i in writes]) for head, intents in _CHANGE_HEADS]
+    return [(head, said) for head, said in kinds if said]
+
+
+def changes_list() -> tuple[str, str]:
+    """Every change the registry makes: a short line a kind, and the whole list
+    as a fold to press (`[!toggle]`), so an answer is never one long wall."""
+    writes = {a.intent: a.label for a in _ACTS if a.writes and a.intent not in UNDOING}
+    kinds = _changes_by_kind(writes)
+    short = "\n".join(f"- **{head}**: {', '.join(said[:_SHOWN])}{' and more' if len(said) > _SHOWN else ''}." for head, said in kinds)
+    full = "\n".join(f"> - **{head}**: {listed(said)}." for head, said in kinds)
+    return short, f"> [!toggle]- All {len(writes)} changes\n{full}"
+
+
 def capability_line() -> str:
-    """Agent mode with no model, for a sentence that is not an act: every
-    write act the registry has, in order, and one example."""
-    said = [a.label for a in _ACTS if a.writes and a.intent not in ("untag", "unpin", "unlink", "append", "rename", "rename_tag", "rename_category", "create_category", "delete_category", "merge_categories", "delete_tag", "edit_text", "to_reminders", "restore", "delete", "link", "pin", "set_name", "delete_document", "delete_skill", "board_card", "make_map", "set_theme", "remember", "board_shape", "board_library", "board_link", "board_move", "board_words", "board_remove", "board_restore", "map_node", "map_link", "make_diagram", "make_document", "make_skill", "check_learned")]
-    single = "pin, link, rename or delete a note, rename a tag or category, make a category, merge or delete one, delete a tag, replace a note\'s text, turn its open lines into reminders, restore a note from the bin, delete a document or a saved skill, put a note on the whiteboard, draw, connect, move or take items off it, make a mind map and add or link its nodes, draw a tree of notes, write a document, save a skill, check what it learned, remember a preference, switch the theme (each after you confirm)"
-    reads = "find or open a note"
+    """Agent mode with no model, for a sentence that is not an act."""
+    short, full = changes_list()
     return (
-        "With no model running I can do these myself: "
-        + ", ".join([*said[:4], reads, *said[4:]])
-        + f", {single}. For example: {ACTS['reminder'].example}."
+        f"With no model running I can do these myself, each after you confirm:\n\n{short}\n\n"
+        f"I can also find or open a note. For example: {ACTS['reminder'].example}.\n\n{full}"
     )
 
 
@@ -623,6 +665,7 @@ TOOL_CUES: tuple[tuple[str, str], ...] = (
      r"|^(?:any |an? )?(?:updates?|news|status|rundown|roundup)(?: on| about| with| for| of)? (?:my |the |all my )?(?:reminders|alarms)\b"
      #: "what's my next reminder" reads the reminders, not notes that say "reminder" (L-chat-480).
      r"|^(?:what|when|which)(?:'s|s| is)? (?:my |the )?(?:next|upcoming|first|soonest|latest|last) (?:reminder|alarm)\b"
+     r"|^(?:what|which) (?:reminder|alarm) (?:is|comes(?: up)?) (?:the )?(?:next|first|soonest|last)\b"
      r"|^(?:what|which|list|show)(?: me)?(?: are)?(?: all)? (?:my |the )?(?:open |outstanding )?(?:tasks|to-?dos)\b(?! (?:on|for|in|from|about) )"
      rf"|^(?:what(?:'s|s| is| are)?|which \w+|is (?:there )?anything|anything) (?:(?:is |are )?(?:still )?)?(?:over)?due{_WHEN}"
      rf"|^what (?:do|have) i (?:got |have )?(?:over)?due{_WHEN}"

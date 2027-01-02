@@ -35,10 +35,12 @@ kind `tidy-link-reasons`), in chunks, stopped between chunks by
 
 from __future__ import annotations
 
+import functools
 import logging
 import re
 import threading
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import timedelta
 
@@ -145,7 +147,7 @@ REVIEWS: dict[str, Review] = {
         ),
         Review(
             "short-notes", "Empty or very short notes",
-            "Notes of a word or two, with no links, files or pin. Move to bin sends each ticked note to the recycle bin, where it can be restored.",
+            "Notes of a word or two, with no links, files or pin. Move to bin sends each ticked note to the bin, where it can be restored.",
             False, False, finds="Notes of a word or two with nothing attached.",
         ),
         Review(
@@ -218,7 +220,31 @@ def _title(entry: Entry | None) -> str:
     return link_wording.title(entry.content or "", limit=48) or "Untitled note"
 
 
+#: Where `_one_reading` keeps the notes, on the session.
+_READING = "tidy_live_entries"
+
+
+@contextmanager
+def _one_reading(session):  # noqa: ANN001, ANN202
+    """Read the live notes once for every review inside: five of them asked for all 2,000 apiece
+    (L-general-6366). Read-only callers only; dropped on the way out, so nothing outlives the request."""
+    session.info[_READING] = []
+    try:
+        yield
+    finally:
+        session.info.pop(_READING, None)
+
+
 def _live_entries(session):  # noqa: ANN001, ANN202
+    held = session.info.get(_READING)
+    if held is None:
+        return _query_live_entries(session)
+    if not held:
+        held.append(_query_live_entries(session))
+    return held[0]
+
+
+def _query_live_entries(session):  # noqa: ANN001, ANN202
     return session.scalars(
         select(Entry).where(
             Entry.is_deleted == False,  # noqa: E712
@@ -302,12 +328,12 @@ def _auto_added(session) -> dict[int, dict[str, str]]:  # noqa: ANN001
     """{entry id: {tag casefold: actor}} for tags another actor put on a note
     whose tags no person has changed since."""
     added: dict[int, dict[str, tuple[str, int]]] = {}
+    asked = (AuditLog.entity_type == "entry", AuditLog.action.in_(("created", "edited")), AuditLog.entity_id.is_not(None))
+    #: Only a note somebody else wrote to can hold such a tag: the rest of the history is not unpacked.
+    others = select(AuditLog.entity_id).where(*asked, AuditLog.actor.is_not(None), AuditLog.actor.not_in((ACTOR, "", *PERSON)))
     rows = session.execute(
-        select(AuditLog.id, AuditLog.entity_id, AuditLog.actor, AuditLog.payload, AuditLog.action).where(
-            AuditLog.entity_type == "entry",
-            AuditLog.action.in_(("created", "edited")),
-            AuditLog.entity_id.is_not(None),
-        ).order_by(AuditLog.id)
+        select(AuditLog.id, AuditLog.entity_id, AuditLog.actor, AuditLog.payload, AuditLog.action)
+        .where(*asked, AuditLog.entity_id.in_(others)).order_by(AuditLog.id)
     ).all()
     for row_id, entry_id, actor, payload, _action in rows:
         after, before = _tag_states(payload)
@@ -600,6 +626,7 @@ def _rows_own_titles(session, ids: dict[str, int], taken: set[str], offered: set
     from tessellate.ai import study
 
     rows = []
+    stems = functools.cache(study.content_stems)  # titles share their words: 28,000 asked for, a few hundred apart
     for name, (count, _profile, _own) in sorted(profiles.items(), key=lambda kv: kv[0].casefold()):
         if count < RENAME_MIN_NOTES or f"rename:{ids[name]}" in offered:
             continue
@@ -611,7 +638,7 @@ def _rows_own_titles(session, ids: dict[str, int], taken: set[str], offered: set
         for title in titles:
             seen = set()
             for word in re.findall(r"[A-Za-z][A-Za-z'’-]{2,}", title):
-                for stem in study.content_stems(word):
+                for stem in stems(word):
                     shown.setdefault(stem, Counter())[word.casefold()] += 1
                     seen.add(stem)
             held.update(seen)
@@ -648,7 +675,7 @@ def _rows_duplicates(session, _level: str) -> list[dict]:  # noqa: ANN001
     from tessellate.entry import duplicates
 
     rows = []
-    for group in duplicates.find_duplicates(session):
+    for group in duplicates.kept_duplicates(session):
         ids = [m["id"] for m in group["entries"]]
         others = len(ids) - 1
         titles = [link_wording.title(m["content"] or "", limit=40) or "Untitled note" for m in group["entries"]]
@@ -1243,17 +1270,23 @@ def set_auto(config, key: str, on: bool) -> dict[str, bool]:  # noqa: ANN001
     return auto_settings(config)
 
 
+def _count(session, config, key: str) -> int:  # noqa: ANN001
+    try:
+        counter = _COUNTERS.get(key) if not dismissed_ids(config, key) else None
+        return counter(session) if counter else len(rows(session, key))
+    except Exception:  # noqa: BLE001  # one rule failing never hides the others
+        logger.warning("tidy review %s failed", key, exc_info=True)
+        return 0
+
+
 def summary(session, config) -> dict:  # noqa: ANN001
     """Every review with how many rows it finds now, and the total."""
     autos = auto_settings(config)
+    with _one_reading(session):
+        counts = {key: _count(session, config, key) for key in REVIEWS}
     out = []
     for key, review in REVIEWS.items():
-        try:
-            counter = _COUNTERS.get(key) if not dismissed_ids(config, key) else None
-            count = counter(session) if counter else len(rows(session, key))
-        except Exception:  # noqa: BLE001  # one rule failing never hides the others
-            logger.warning("tidy review %s failed", key, exc_info=True)
-            count = 0
+        count = counts[key]
         out.append({
             "key": key, "label": review.label, "about": review.about, "finds": review.finds, "count": count,
             "auto": autos[key], "can_auto": review.can_auto, "levels": list(review.levels), "level": review.level,

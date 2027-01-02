@@ -1,8 +1,8 @@
 """Sh1 P32: a Settings pane's title that the phone's jump list repeats is hidden
 by the visually-hidden recipe, never `display: none`.
 
-`.jump-echo` (phone-shell.js `echoSettingsPaneTitle`) drops the pane's first h3
-because the jump list above it already says the name. `display: none` also took
+`.jump-echo` (settings-sections.js `echoSettingsPaneTitle`) drops the pane's first h3
+because the list beside it (the jump list on a phone) already says the name. `display: none` also took
 the heading out of the accessibility tree, so on a phone Memory, Logs and every
 other pane whose h3 matches the jump list had no heading for a screen reader's
 heading navigation. The recipe is `.visually-hidden` (04-chat-dock-appearance.css):
@@ -51,13 +51,11 @@ def test_the_boot_sheet_no_longer_hides_it_with_display_none():
     assert "h3.jump-echo" not in boot, "the rule moved to the Settings sheet, which loads with the pane"
 
 
-def test_the_title_rule_is_a_phone_rule():
+def test_the_title_rule_holds_at_every_width():
+    """It was a phone rule until the list beside a wide pane was found to say the name too (L-ui-modernisation-8250)."""
     css = _text(LAZY)
-    at = css.index("#settings-modal h3.jump-echo {")
-    head = css[:at]
-    last_media = head.rindex("@media")
-    assert "(max-width: 819.98px)" in head[last_media:]
-    assert head[last_media:].count("{") - head[last_media:].count("}") == 1, "still inside that media block"
+    head = css[: css.index("#settings-modal h3.jump-echo {")]
+    assert head.count("{") == head.count("}"), "inside no media block"
 
 
 def test_a_dock_left_with_only_the_title_is_clipped_too_and_keeps_the_heading():

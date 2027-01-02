@@ -135,6 +135,8 @@
       renderDashboardGreeting();
       //: Drawn first, then on to the next step: the field that held the focus is gone (audit 1222, it fell to the page).
       await renderFirstSteps(host);
+      //: Only a focus nobody has: Alt+N during the save had the quick note pulled from under the typing.
+      if (document.activeElement && document.activeElement !== document.body && !host.contains(document.activeElement)) return;
       (host.querySelector("button.start-step:not(.is-done)") || host.querySelector("button"))?.focus({ preventScroll: true });
     });
     return form;
@@ -269,9 +271,32 @@
     steps.hidden = !open;
     //: The name is typed in its own row; the rest, and a name already given, are doors.
     steps.append(...getStartedSteps(state).map((step, at) => (at || step.done ? firstStepButton(step) : firstStepName(host, step))));
+    const hello = firstStepsHello();
+    hello.hidden = !open;
     card.classList.toggle("is-folded", !open);
-    card.append(head, steps);
+    card.append(head, hello, steps);
+    if (open) firstStepsWelcome(card, hello);
     return card;
+  }
+
+  //: **The welcome is part of this card** (2026-12-26): it was a sheet over the page, with the name asked in both.
+  //: Atlas's place is kept from the first paint, so its picture arriving moves no step; the welcome's own doors (where
+  //: the notes are kept, a recovery key, a notebook to bring in) go under the steps once onboarding.js is here.
+  function firstStepsHello() {
+    const hello = document.createElement("div");
+    hello.className = "first-steps-hello";
+    const face = document.createElement("span");
+    face.className = "first-steps-face";
+    const say = document.createElement("p");
+    say.textContent = `Hi, I'm ${aiNameNow()}. Write notes and ask me about them. After a few, I file them by their words.`;
+    hello.append(face, say);
+    return hello;
+  }
+
+  async function firstStepsWelcome(card, hello) {
+    if (!(await ensureModule("onboarding"))) return;
+    hello.firstChild.append(firstRun.face(56));
+    card.append(await firstRun.foot());
   }
 
   async function renderFirstSteps(host) {

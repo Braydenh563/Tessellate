@@ -75,13 +75,11 @@ def test_the_palettes_enter_does_not_reach_the_box_it_opens():
     """New note from the palette began every note with a blank line ("\\n"
     in the box before the first keystroke); after: ""."""
     code = app_js_text()
-    # The palette's keys are one handler since the windowed list (perf 1031
-    # row 18); the Enter branch still stops the key before the row runs.
-    start = code.index("function paletteKeydown(event)")
-    at = code.index('event.key === "Enter") {', start)
-    branch = code[at : code.index("\n  }\n", at)]
-    assert "if (!match) return;" in branch
-    assert branch.index("event.preventDefault();") < branch.index("paletteEnter(match)")  # paletteEnter runs the row
+    #: The palette is the Find box (L-general-8506): its Enter branch stops the key before the row runs.
+    at = code.index('event.key === "Enter" && !event.isComposing')
+    branch = code[at : code.index("finderState.enter(", at) + 40]
+    assert "event.preventDefault();" in branch
+    assert branch.index("event.preventDefault();") < branch.index("finderState.enter(")
 
 
 def test_inline_tags_are_read_from_the_text():
@@ -113,3 +111,12 @@ def test_the_same_note_sent_twice_by_the_outbox_is_saved_once(client):
     assert again["id"] == first["id"]
     other = client.post("/entries", json={**body, "client_key": "k-434-b"}).json()
     assert other["id"] != first["id"]
+
+
+def test_the_first_send_of_a_capture_is_already_named():
+    """L-world-class-960: a server killed after its commit and before its answer left the note twice (2 of 6 kills),
+    because the key was only made when the words went to the outbox. Source text: the kill itself is a browser's run."""
+    capture = (JS / "capture-save.js").read_text(encoding="utf-8")
+    payloads = [line for line in capture.splitlines() if line.strip().startswith("const payload = {")]
+    assert len(payloads) == 2
+    assert all("client_key: `n${Math.random()}`" in line for line in payloads)

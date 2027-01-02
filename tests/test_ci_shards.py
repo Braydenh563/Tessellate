@@ -15,7 +15,7 @@ ROOT = TESTS.parent
 
 
 def _counts() -> dict[str, int]:
-    return {p.name: max(1, len(re.findall(r"^\s*(?:async\s+)?def test_", p.read_text(encoding="utf-8"), re.M))) for p in TESTS.glob("test_*.py")}
+    return _shard.on_disk(TESTS)
 
 
 @pytest.mark.parametrize("count", [1, 2, 3, 4])
@@ -44,19 +44,18 @@ def test_the_legs_are_within_a_fifth_of_each_other_by_estimated_seconds(count: i
     assert max(load) <= 1.2 * min(load), load
 
 
-class _Item:
-    def __init__(self, path: str) -> None:
-        self.path = Path(path)
-
-
-def test_split_keeps_each_item_in_one_leg_and_a_bad_spec_is_refused() -> None:
-    items = [_Item(f"tests/test_{c}.py") for c in "abcdefg" for _ in range(3)]
-    kept = [_shard.split(items, f"{i}/3")[0] for i in (1, 2, 3)]
-    assert sorted(id(x) for part in kept for x in part) == sorted(id(x) for x in items)
-    assert all(len({x.path for x in part} & {x.path for other in kept if other is not part for x in other}) == 0 for part in kept)
+def test_the_legs_files_make_up_the_whole_suite_and_a_bad_spec_is_refused() -> None:
+    legs = [_shard.files_of(TESTS, f"{i}/3") for i in (1, 2, 3)]
+    assert set().union(*legs) == {p.name for p in TESTS.rglob("test_*.py")}
+    assert sum(len(leg) for leg in legs) == len(set().union(*legs)), "a file is in two legs"
     for bad in ("0/2", "3/2", "x", "1-2"):
         with pytest.raises(ValueError):
-            _shard.split(items, bad)
+            _shard.files_of(TESTS, bad)
+
+
+def test_a_leg_is_told_apart_by_file_name_so_no_two_test_files_share_one() -> None:
+    names = [p.name for p in TESTS.rglob("test_*.py")]
+    assert len(names) == len(set(names))
 
 
 def test_the_ci_workflow_runs_every_leg_with_a_matching_count() -> None:
@@ -80,6 +79,28 @@ def test_the_ci_gate_job_runs_the_merge_gates_lint_set() -> None:
 def test_the_heavy_ci_jobs_wait_for_the_fast_lint_jobs() -> None:
     """The account's 20 concurrent jobs are shared across projects: a red lint must stop the run before the heavy jobs take slots."""
     text = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-    for job in ("test", "pdf", "e2e", "e2e-budgets", "ui-sweeps"):
+    for job in ("test", "pdf", "e2e", "e2e-budgets", "e2e-placeholders", "ui-sweeps"):
         body = re.search(rf"^  {re.escape(job)}:\n((?:    .*\n|\s*\n)*)", text, re.M)
         assert body and "needs: [lint, gate]" in body.group(1), job
+
+
+def test_a_browser_spec_the_flows_leave_out_runs_in_another_job() -> None:
+    """The flows' job skips the budgets and the placeholders: each file it skips is named by a job that runs it."""
+    text = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    config = (ROOT / "tests-e2e" / "playwright.config.js").read_text(encoding="utf-8")
+    skipped = re.search(r"BUDGETS_APART\s*\?\s*\[(.*?)\]", config, re.S).group(1)
+    patterns = [re.compile(p) for p in re.findall(r"/((?:\\.|[^/\\])+)/", skipped)]
+    apart = [f.name for f in (ROOT / "tests-e2e" / "specs").glob("*.spec.js")
+             if f.name != "first-run.spec.js" and any(p.search(f.name) for p in patterns)]
+    assert {"budgets.spec.js", "skeletons.spec.js"} <= set(apart)
+    assert not [name for name in apart if f"specs/{name}" not in text]
+
+
+def test_the_two_placeholder_jobs_run_every_test_in_the_file() -> None:
+    """One job picks the big test by its name, the other everything but it: a renamed test would leave the first empty."""
+    text = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    job = re.search(r"^  e2e-placeholders:\n((?:    .*\n|\s*\n)*)", text, re.M).group(1)
+    assert re.findall(r"pick: (\S+)", job) == ["--grep", "--grep-invert"]
+    name = re.search(r'matrix\.pick \}\} "([^"]+)"', job).group(1)
+    spec = (ROOT / "tests-e2e" / "specs" / "skeletons.spec.js").read_text(encoding="utf-8")
+    assert len(re.findall(rf'^test\("{re.escape(name)}', spec, re.M)) == 1

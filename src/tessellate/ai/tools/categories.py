@@ -59,12 +59,15 @@ def _find_category(session: Session, name: str) -> Category:
     return found
 
 
+NAME_MAX = 100
+
+
 def _create_category(session: Session, args: dict) -> dict:
     name = str(args.get("name") or "").strip()
     if not name:
         raise ToolError("A category needs a name.")
-    if len(name) > 100:
-        raise ToolError("That category name is too long. Keep it to 100 characters.")
+    if len(name) > NAME_MAX:
+        raise ToolError(f"That category name is too long. Keep it to {NAME_MAX} characters.")
     # Asked in the one space the new row would land in: from the "All
     # spaces" view a bare name lookup answered "already exists" for another
     # space's category, and the new one was never made where it was wanted.

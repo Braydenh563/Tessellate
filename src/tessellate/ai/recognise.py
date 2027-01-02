@@ -33,10 +33,11 @@ from tessellate.core.lazyre import lazy_compile
 from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta
 
-from tessellate.ai.recognise_units import COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN_TEXT, SUM_OF_MONEY, bare_prices, sum_of, counted_noun, SPACED_CAPITALS, CURRENCY_NAMES, UNITS, WRITTEN_SHAPES
+from tessellate.ai.recognise_units import COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN_TEXT, SUM_OF_MONEY, oven_figure, says_how_far, bare_prices, worded_money, sum_of, counted_noun, SPACED_CAPITALS, CURRENCY_NAMES, UNITS, WRITTEN_SHAPES
 from tessellate.ai.recognise_around import only_window_leftover
-from tessellate.ai.recognise_days import _SPOKEN_HOURS, _WORD_MINUTES, _hour24, _spoken_clock, _word_clock, _word_clock_ok, ahead, counted_days, dotted_clocks, in_part, parts_alone, said_half, small_hours, window_opens
-from tessellate.ai.recognise_holidays import with_holiday_year
+from tessellate.ai.recognise_days import _SPOKEN_HOURS, _WORD_MINUTES, _spoken_clock, _word_clock, _word_clock_ok, ahead, counted_days, dotted_clocks, in_part, parts_alone, said_half, small_hours, window_opens, with_weekday
+from tessellate.ai.recognise_holidays import holiday_day, with_holiday_year
+from tessellate.core.bare_hours import half_here, heard_in, hour24, still_to_come
 from tessellate.ai.recognise_repeats import repeat_cands
 from tessellate.ai.recognise_windows import (
     NUMBER_WORD_PATTERN,
@@ -95,7 +96,8 @@ from tessellate.ai.recognise_windows import (
     without_ahead_words,
     without_windows,
 )
-from tessellate.core.calendar_words import ISO_DATE, MONTHS, MONTH_ALT_LOWER, ORDINALS, WEEKDAYS, WEEKDAY_ALT, WEEKDAY_ALT_LOWER, WEEKDAY_NUMBERS, day_said, usual_clock, localised_days, reads_month_first
+from tessellate.core.calendar_words import (ISO_DATE, MONTHS, MONTH_ALT_LOWER, ORDINALS, WEEKDAYS, WEEKDAY_ALT,
+    WEEKDAY_ALT_LOWER, WEEKDAY_NUMBERS, day_said, usual_clock, localised_days, reads_month_first, without_link_names)
 
 #: Re-exported for callers that read these as `recognise.NAME`.
 __all__ = [
@@ -115,12 +117,15 @@ __all__ = [
     "configure_hemisphere",
     "count_of",
     "hemisphere_of",
+    "holiday_day",
     "looks_dated",
     "mid_sentence",
     "names_a_day",
     "note_locale",
+    "oven_figure",
     "proper_days",
     "says_a_recent_day",
+    "says_how_far",
     "window",
     "without_ahead_words",
     "without_windows",
@@ -258,11 +263,16 @@ def relative_months(text: str, now: datetime) -> tuple[datetime, str] | None:
     return datetime.combine(day, now.time(), now.tzinfo), found.group(0)
 
 
+#: What asks for a reminder rather than saying what it is: "can you remind me", "don't forget to", "todo:".
+_ASKS_FOR_IT = lazy_compile(
+    r"^\s*(?:to-?do\s*:|(?:(?:can|could|would|will) you\s+)?(?:please\s+)?(?:remind me|do(?:n['’]?t| not) forget(?=\s+to\b))\b)", re.I)
+
+
 def strip_lead(text: str) -> str:
     """A reminder's words without "remind me (to|about|that)" or a leading
     "to", which the time phrase left stranded ("remind me in 20 minutes to
     check the oven" is "Check the oven")."""
-    rest = re.sub(r"^\s*(?:please\s+)?remind me\b", " ", text, flags=re.IGNORECASE).strip(" ,.;:-")
+    rest = _ASKS_FOR_IT.sub(" ", text).strip(" ,.;:-")
     head, _, tail = rest.partition(" ")
     if head.lower() in {"to", "about", "that"} and tail:
         rest = tail
@@ -378,6 +388,12 @@ def _nearest_year(month: int, day: int, now: datetime) -> date | None:
 _RELATIVE_DAYS = (("day after tomorrow", 2), ("tomorrow", 1), ("today", 0), ("tonight", 0), ("yesterday", -1))
 
 
+def says_today(text: str) -> bool:
+    """Whether a text calls something today's ("today", "tonight")."""
+    low = (text or "").lower()
+    return any(word in low for word, offset in _RELATIVE_DAYS if offset == 0)
+
+
 def days_named(text: str, now: datetime) -> set[date]:
     """The days a text names: its stated dates (a year-less one in the year
     nearest `now`), "today", "tomorrow", "yesterday", and each weekday word
@@ -423,7 +439,9 @@ _NO_DATE = lazy_compile(
 
 
 def _without_no_date(text: str) -> str:
-    """`text` with each such day blanked to a word of the same length, so every offset stays."""
+    """`text` with each such day, and each link's name (`without_link_names`), blanked to a word of the same
+    length, so every offset stays."""
+    text = without_link_names(text)
     if not ("9999" in text or "000" in text):
         return text
     return _NO_DATE.sub(lambda m: "x" * len(m[0]), text)
@@ -661,7 +679,7 @@ def _part_hour(clock: tuple, part: str | None) -> int:
     hour, _minute, meridiem = clock
     if meridiem is None and (part == "morning" and hour < 12 or _small_hours(part, hour)):
         return hour
-    return _hour24(hour, meridiem, part in ("evening", "night", "tonight"))
+    return hour24(hour, meridiem, part in ("evening", "night", "tonight"))
 
 
 def _small_hours(part: str | None, hour: int) -> bool:
@@ -679,7 +697,8 @@ def _early_clock(day: date | None, clock: tuple, part: str | None, text: str, no
     if day is None and meridiem is None and 0 < hour < 12:
         # "at 9" with no day: the next 9 o'clock, morning or evening.
         #: "every morning at 7" is seven in the morning, never 19:00.
-        for candidate in (hour,) if part == "morning" or _small_hours(part, hour) else (hour, hour + 12):
+        half = half_here(hour)
+        for candidate in (hour,) if part == "morning" or half == "am" or _small_hours(part, hour) else (hour + 12,) if half else (hour, hour + 12):
             at = datetime.combine(now.date(), time(candidate, minute), now.tzinfo)
             if at > now:
                 return at
@@ -700,6 +719,8 @@ def _settled(day: date | None, clock: tuple | None, part: str | None, text: str,
     #: The day named is the one the night starts on; said in the small hours, "tonight" is the hours now running.
     if day is not None and clock is not None and _small_hours(part, hour) and not (day == now.date() and now.hour < 5):
         at += timedelta(days=1)
+    if clock is not None and clock[2] is None:
+        at = still_to_come(text, at, now)
     if at <= now and day is None:
         at += timedelta(days=1)
     elif at <= now and day == now.date() and _WEEKDAY.search(text):
@@ -707,9 +728,21 @@ def _settled(day: date | None, clock: tuple | None, part: str | None, text: str,
     return at
 
 
-def resolve(phrase: str, now: datetime, *, locale: str | None = None) -> datetime | None:
-    """The instant `phrase` means, on `now`'s clock, or None. `locale` orders
-    a numeric date ("2/11"): day first unless it is a month-first locale."""
+def spans_to_come(spans: list, now: datetime) -> list:
+    """The spans of a line about time to come, a day and clock of today that has gone moved as `resolve` moves it, so
+    what a field shows is what it saves: this evening for a bare hour, else that weekday next week."""
+    def moved(s: Span) -> Span:
+        if s.kind != "datetime" or s.value.tzinfo is None and now.tzinfo is not None:
+            return s
+        at = still_to_come(s.text, s.value, now)
+        if at <= now and at.date() == now.date() and _WEEKDAY.search(s.text.lower()):
+            at += timedelta(days=7)
+        return s if at == s.value else replace(s, value=at, read_as=_read_as("datetime", at, ""))
+    return [moved(s) for s in spans]
+
+
+def _resolve(phrase: str, now: datetime, *, locale: str | None = None) -> datetime | None:
+    """`resolve`, inside the sentence it is said in."""
     text = dotted_clocks(" ".join(_without_no_date(str(phrase or "")).lower().replace(",", " ").split()).strip(" ."))
     if not text:
         return None
@@ -725,6 +758,13 @@ def resolve(phrase: str, now: datetime, *, locale: str | None = None) -> datetim
     if early is not None:
         return early
     return small_hours(_settled(day, clock, part, text, now), part, text, day, now)
+
+
+def resolve(phrase: str, now: datetime, *, locale: str | None = None) -> datetime | None:
+    """The instant `phrase` means, on `now`'s clock, or None: a bare hour in it by what the phrase is about
+    ("dinner at 7"). `locale` orders a numeric date ("2/11"): day first unless it is a month-first locale."""
+    with heard_in(str(phrase or "")):
+        return _resolve(phrase, now, locale=locale)
 
 
 def _with_clock(target: datetime, said: str, text: str, now: datetime, day_sized: bool) -> datetime:
@@ -789,6 +829,21 @@ _NOW_SCOPE_SHORT = r"right now|now|today"
 def now_scope(short: bool = False) -> str:
     """The "now" scope words as regex source (`short`: only "right now", "now", "today")."""
     return _NOW_SCOPE_SHORT if short else _NOW_SCOPE
+#: How often something is to change, as the values of the background's own timer (background_asks).
+_TIMER_WORDS = {
+    "quarter": r"(?:every (?:15|fifteen) min(?:ute)?s|every quarter (?:of an )?hour)",
+    "hour": r"(?:every (?:1 |one )?hour|hourly|once an hour)",
+    "day": r"(?:every ?day|daily|once a day)",
+    "open": r"(?:(?:each|every) time (?:i open|the app opens|it opens)(?: (?:the app|it|up))?)",
+}
+
+
+def timer_words() -> str:
+    """Regex source naming how often, one named group per timer value, so the time words stay in this file
+    (tests/test_one_reader.py)."""
+    return "|".join(f"(?P<{how}>{words})" for how, words in _TIMER_WORDS.items())
+
+
 _EVENING_SAID = lazy_compile(r"\b(?:after work|in the evening|this evening|tonight|after dinner)\b", re.IGNORECASE)
 _MORNING_SAID = lazy_compile(r"\b(?:before work|in the morning|this morning|early morning|at dawn)\b", re.IGNORECASE)
 
@@ -917,8 +972,9 @@ _SOURCES: dict[str, object] = {
     "phone": r"(?<![\w+])(?:\+\d{8,15}(?![\w])|(?:\+\d{1,3}[ .-]?)?(?:\(\d{1,5}\)[ .-]?)?\d{2,8}(?:[ .-]\d{2,8}){0,4}(?![\w]))",
     "tag": r"(?<![\w&#/])#([a-z][\w-]{0,40})",
     "at_person": r"(?<![\w.@])@([a-z][\w-]{0,30})",
-    "person": r"\b(?:(?i:with|call|ring|meet|email|text|ask|tell|phone|message|thank)|(?:Dr|Mr|Mrs|Ms|Miss|Mx|Prof|Professor)\.?)\s+(?!(?:Dr|Mr|Mrs|Ms|Miss|Mx|Prof|Professor)\b)([A-Z][a-z]+(?: [A-Z][a-z]+)?)\b",
-    "place": r"\b(?i:in|to|at|from|near|visit|visiting)\s+(?:the\s+)?([A-Z][\w'-]+(?: [A-Z][\w'-]+){0,2})",
+    #: On one line: "# Site visit" above "Met Tom Hadley" is a heading and a sentence, never a visit to "Met Tom Hadley".
+    "person": r"\b(?:(?i:with|call|ring|meet|email|text|ask|tell|phone|message|thank)|(?:Dr|Mr|Mrs|Ms|Miss|Mx|Prof|Professor)\.?)[^\S\n]+(?!(?:Dr|Mr|Mrs|Ms|Miss|Mx|Prof|Professor)\b)([A-Z][a-z]+(?: [A-Z][a-z]+)?)\b",
+    "place": r"\b(?i:in|to|at|from|near|visit|visiting)[^\S\n]+(?:the[^\S\n]+)?([A-Z][\w'-]+(?: [A-Z][\w'-]+){0,2})",
     "nth_in_month": _NTH_IN_MONTH,
     #: An early alert: "1 day before", "an hour before", "the day before".
     "alert": (
@@ -936,7 +992,7 @@ _SOURCES: dict[str, object] = {
     "this_part": r"\bthis (morning|afternoon|evening)\b",
     "part_said": r"^ (?:in the (morning|afternoon|evening)|at (night))\b",
     "clock": r"\b(noon|midday|midnight)\b|(?<![\d:.])\b(\d{1,2}):(\d{2})(?:\s?(am|pm|a\.m\.|p\.m\.))?(?:-?ish)?(?![\w:])|"
-             r"(?<![\d:.])\b(\d{1,2})\s?(am|pm|a\.m\.|p\.m\.)(?:-?ish)?(?!\w)|\b(?:at|by|around|about)\s(\d{1,2})\b(?![:.,]\d)",
+             r"(?<![\d:.])\b(\d{1,2})\s?(am|pm|a\.m\.|p\.m\.)(?:-?ish)?(?!\w)|\b(?:at|by|around|about)\s(\d{1,2})\b(?![:.,]\d|\s?(?:am|pm|a\.m\.|p\.m\.)(?!\w))",
     #: "to" takes a word for its minutes ("the 5 to 7 train" is not a time) and
     #: never follows "from" or "between" ("open from ten to five" is a range).
     "spoken_clock": lambda: (
@@ -994,7 +1050,7 @@ _NAME_STOP = frozenset(
 def _hour_from(hour: int, minute: int, meridiem: str | None, evening: bool = False) -> time | None:
     if hour > 23 or minute > 59 or (meridiem and not 1 <= hour <= 12):
         return None
-    return time(_hour24(hour, meridiem, evening) % 24, minute)
+    return time(hour24(hour, meridiem, evening) % 24, minute)
 
 
 def _clock_match(found: re.Match, evening: bool = False, *, bare_ok: bool = False) -> time | None:
@@ -1031,6 +1087,11 @@ def _reads_month_first(locale: str | None) -> bool:
     if _DATE_ORDER["setting"] != "auto":
         return _DATE_ORDER["setting"] == "month"
     return (locale or _CALL_LOCALE.get() or _HEMISPHERE["reported"] or "").lower() in _MONTH_FIRST
+
+
+def locale_reads(locale: str) -> dict:
+    """What "From my language and region" comes to for this browser, for Settings to name (`locale_reads`)."""
+    return {"month_first": locale.lower() in _MONTH_FIRST, "south": hemisphere_of(locale) == "south"}
 
 
 #: Every sentence that says a day asks here for its order (L-general-5503).
@@ -1260,7 +1321,7 @@ def _date_cands(raw: str, low: str, now: datetime, locale: str | None, tense: st
     out += _pattern_cands(low, now)
     if bare_hours:
         out += [_part_cand(low, said) for said in parts_alone(low)]
-    return out + [_base_cand(base, low, now, bare_hours) for base in bases]
+    return out + [_base_cand(base, low, now, bare_hours) for base in with_weekday(low, bases)]
 
 
 def _spoken_cands(low: str) -> list[tuple]:
@@ -1730,7 +1791,7 @@ def recognise(
     season is read in; none means day first, Celsius and the reported locale."""
     said = str(text or "")
     read = _without_no_date(said)
-    with _in_locale(locale):
+    with _in_locale(locale), heard_in(said):
         spans = _recognise(read, now=now, locale=locale, tense=tense, known=known, bare_hours=bare_hours, counts=counts)
     return spans if read == said else [replace(s, text=said[s.start:s.end]) for s in spans]
 
@@ -1848,6 +1909,7 @@ def measures(text: str) -> list[Measure]:
     is (money, 86.0, "$", offset), "$1.5k" is 1500 and "£3m" three million."""
     raw = text or ""
     found = [Measure("money", sum_of(*m.groups()), m.group(1), m.start(), m.end()) for m in SUM_OF_MONEY.finditer(raw)]
+    found += [Measure("money", value, sign, start, end) for sign, value, start, end in worded_money(raw)]
     for m in _rx("quantity").finditer(raw.lower()):
         name, glued, written = m.group(3), not m.group(2), raw[m.start(3):m.end(3)]
         if name in NOT_IN_TEXT or name in CURRENCY_NAMES or (name in GLUED_ONLY and not glued and written not in SPACED_CAPITALS):
@@ -1881,6 +1943,14 @@ def amount_minutes(amount: str, unit: str) -> int:
     n = 0.5 if word.startswith("half") else 1.0 if word in ("a", "an", "one") else float(word)
     per = 1440 if unit.lower().startswith("d") else 60 if unit.lower().startswith("h") else 1
     return round(n * per)
+
+
+#: "2027", "this year", "today": which year is meant is said. "3 May" leaves it open.
+_WHICH_YEAR = lazy_compile(r"\b(?:19|20)\d\d\b|\b(?:this|last|next) year\b|\b(?:today|tomorrow|yesterday|tonight)\b", re.I)
+
+
+def says_which_year(text: str) -> bool:
+    return bool(_WHICH_YEAR.search(text))
 
 
 _NAMES_A_TIME = lazy_compile(r"\b(?:week|day|today|tomorrow|weekend|month|morning|afternoon|evening|tonight|" + WEEKDAY_ALT_LOWER + r")\b", re.I)

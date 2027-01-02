@@ -300,7 +300,7 @@
   }, true);
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && picked.size && !event.target.closest?.("input, textarea, [role='menu']")) return clear();
+    if (event.key === "Escape" && picked.size && !event.target.closest?.("input:not([type='checkbox']), textarea, [role='menu']")) return clear();
     if (event.key !== " " || !event.ctrlKey) return;
     const list = listOf(event.target);
     const row = list && event.target.closest(SCOPES[list.id].rows);

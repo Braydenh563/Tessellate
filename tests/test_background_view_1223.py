@@ -18,6 +18,7 @@ from pathlib import Path
 import pytest
 
 from tessellate.ai import screensaver_asks
+from tests._browsers import browser_run
 
 ROOT = Path(__file__).resolve().parents[1]
 node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -33,7 +34,7 @@ def live(tmp_path_factory: pytest.TempPathFactory) -> dict:
     server = subprocess.Popen([sys.executable, "-m", "uvicorn", "tessellate.api.app:create_app", "--factory", "--port", str(port)], env=env, stdout=(data / "server.log").open("w"), stderr=subprocess.STDOUT)
 
     def run(part: str) -> dict:
-        got = subprocess.run(["node", str(ROOT / "tests/_background_view_live.js")], env={**env, "BASE": f"http://127.0.0.1:{port}", "SWEEPS": str(ROOT / "scratchpad/ui-sweeps"), "PART": part}, capture_output=True, text=True, timeout=240)
+        got = browser_run(["node", str(ROOT / "tests/_background_view_live.js")], env={**env, "BASE": f"http://127.0.0.1:{port}", "SWEEPS": str(ROOT / "scratchpad/ui-sweeps"), "PART": part}, capture_output=True, text=True, timeout=240)
         if "Executable doesn't exist" in got.stderr or "Cannot find module" in got.stderr:
             pytest.skip("needs playwright and its browser")
         assert got.returncode == 0, f"{part}: {got.stderr[-1500:]}"
@@ -92,7 +93,8 @@ def test_the_background_is_seen_alone_at_full_strength(live):
 @node
 def test_everything_comes_back_as_it_was(live):
     got = live["view"]
-    assert got["back"] == [False, True, True], "[still up, focus, caret, scroll and dialog the same, the toast said meanwhile is seen now]"
+    assert got["start"] == ["probe-box", 3, 6, "half a thought", 130, True], "the page really is scrolled, the caret in its box"
+    assert got["back"] == [False, True, True], f"{got.get('changed')} [still up, focus, caret, scroll and dialog the same, the toast said meanwhile is seen now]"
     assert got["toastGoes"], "and it leaves after its usual time"
     assert got["ends"] == {name: [True, False, 0] for name in ("key", "press", "back")}
     assert got["settingsStays"] == "bg-view"

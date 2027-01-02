@@ -1,5 +1,5 @@
 // note-history.js: one note's History, everything that ever happened to it
-// with a way back to any of it. A lazy piece (app.js LAZY_MODULES), moved out
+// with a way back to any of it. A lazy piece (lazy-entries.js LAZY_MODULES), moved out
 // of menus.js on 2026-10-03 (INBOX 432) to bring the boot scripts back under
 // their gzip total: it runs only when History is chosen from a note's menu,
 // and boot code reaches it through LAZY_ENTRY_POINTS. The words and the actor
@@ -11,6 +11,22 @@ openEntryHistory.says = (then, now) => {
   if (then === now) return "This is the note as it is now.";
   const words = notePreviewText(then);
   return words === notePreviewText(now) ? "The same words, with other properties." : words;
+};
+
+//: The newest change that made the words on screen is said on the "Now" card, not as a row that only repeats it.
+//: Returns how many events it took.
+openEntryHistory.foldNewest = (head, made, content) => {
+  if (!made || made.compacted || made.action === "filed" || made.content !== content) return 0;
+  head.textContent = `Now \u00b7 ${(HISTORY_ACTION_WORDS[made.action] || made.action).toLowerCase()} ${relativeTime(made.created_at)}`;
+  head.title = whenText(made.created_at);
+  const by = historyActorLabel(made.actor);
+  if (by) {
+    const chip = document.createElement("span");
+    chip.className = "chip";
+    chipWords(chip, by);
+    head.append(" ", chip);
+  }
+  return 1;
 };
 
 //: The focus goes back to the note's button when the dialog shuts (Escape and Back press Close too).
@@ -246,7 +262,9 @@ async function openEntryHistory(entry) {
   };
 
   list.appendChild(more);
-  addEvents(events);
+  const folded = openEntryHistory.foldNewest(currentHead, events[0], entry.content);
+  shown += folded;
+  addEvents(events.slice(folded));
   renderMore();
 
   // The snapshots are the same versions the events already show, one row
@@ -347,6 +365,8 @@ async function toggleThenAndNow(entry, thenText, row, button) {
     note.textContent = "Older edits to this note are no longer kept, so the version then may be later than that day.";
     block.append(note);
   }
+  //: The oldest row's comparison opened under the fold: bring it into the sheet's view.
+  block.scrollIntoView({ block: "nearest" });
 }
 
 //: **A skill run's own Undo** (AGENT_SKILLS_REFORM, placed 2026-10-05 from

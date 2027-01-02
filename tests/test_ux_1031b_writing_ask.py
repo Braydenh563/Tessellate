@@ -5,10 +5,9 @@ the source shape so a later edit cannot undo them quietly."""
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 from tests._js_scope import unwrapped
-from tests._app_js import with_pieces
+from tests._app_js import with_pieces, lazy_modules_source
 from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -59,8 +58,8 @@ def test_a_diagram_pass_is_drawn_under_the_draft_with_the_shared_mermaid_recipe(
     assert 'ensureModule("mermaid")' in drawn and "mermaidDrawIn(host)" in drawn
     assert "drawDraftDiagram();\n  saveDraftLocally();" in desk
     assert 'id="draft-diagram"' in (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    app = _js("app.js")
-    assert 'writingDesk: ["/css/writing-desk-lazy.css", "/js/chat-agent-late.js", "/js/writing-desk.js"]' in app
+
+    assert 'writingDesk: ["/css/writing-desk-lazy.css", "/js/chat-agent-late.js", "/js/writing-desk.js"]' in lazy_modules_source()
 
 
 def test_the_ask_answer_and_its_foot_are_announced_with_counts():
@@ -69,14 +68,13 @@ def test_the_ask_answer_and_its_foot_are_announced_with_counts():
     # The chain runs after the answer frame (warm12-1101, audit 1031 AI9); the foot is still announced after the chips.
     assert 'CLIP_LIMITS.afterAnswer(() => ensureModule("askCompose").then(followups).catch(() => {}).then(announceAskFoot));' in ask
     body = ask[ask.index("function announceAskFoot"):].split("\n}\n")[0]
-    for part in ("#ask-answer-related .answer-related-chip", "#ask-answer-sources .chat-source-card", "#ask-followups .chip-interactive", "Answer ready."):
+    for part in ("#ask-answer-related .answer-related", "#ask-answer-sources .chat-source-card", "#ask-followups .chip-interactive", "Answer ready."):
         assert part in body
 
 
 def test_the_ask_foot_chips_keep_their_hit_area_in_a_lazy_sheet_not_the_boot_ones():
     lazy = (CSS / "ask-compose-lazy.css").read_text(encoding="utf-8")
-    assert re.search(r"\.answer-related-chip \{\s*overflow: visible;", lazy)
     coarse = lazy[lazy.index("@media (pointer: coarse)"):]
-    #: L-chat-1656 grouped the related chips by reason: the row gap moved from `.answer-related` to each group's `.answer-related-chips`.
-    assert ".answer-related-chips," in coarse and ".ask-followups" in coarse and "row-gap: calc(var(--target-min) - 1.5rem)" in coarse
+    #: The related notes are connection rows since L-chat-8506, whose own height is the target: only the follow-ups are chips.
+    assert ".ask-followups" in coarse and "row-gap: calc(var(--target-min) - 1.5rem)" in coarse
     assert (CSS / "writing-desk-lazy.css").exists()

@@ -502,7 +502,7 @@ EXEMPT: dict[str, str] = {
     "extra-notice.js:extraNoticeInstall": "job: installs an optional package; the notice turns to Undo, which stops or removes it",
     "extra-notice.js:extraNoticeUndo": "inverse: the Undo of extraNoticeInstall, stops the download or removes the package it installed",
     "vault-unlock.js:keepTypedWords": "auth: seals the words typed and not saved at a lock; no note changes",
-    "vault-unlock.js:restoreTypedWords": "auth: puts the sealed typed words back at unlock and drops the seal; no note changes",
+    "vault-unlock.js:takeServers": "auth: puts the sealed typed words back at unlock and drops the seal; no note changes",
     "origin-bridge.js:(anonymous path)": "send: the one-time carry of saved settings from 127.0.0.1 to localhost (routes_origin_handoff); it writes nothing the person made and runs once before the app opens",
     "settings-health.js:renderRunningCopies": "send: asks another running copy to quit (Shut down); a quit cannot be undone, and the row names the copy and port",
     "capture-card-more.js:askCaptureSuggestions": "read: asks for tag suggestions for the capture card's words (/entries/suggest-tags); writes nothing",
@@ -514,8 +514,7 @@ EXEMPT: dict[str, str] = {
     "diagram-ai.js:ask": "read: asks /drafts/diagram-ask for a change to show as a preview; nothing is written until Apply",
     "diagram-ai-kinds.js:ask": "read: the same /drafts/diagram-ask preview for a mind map, timeline or sequence; Apply is the one write, with its Undo",
     "diagram-ai.js:applyPreview": "board: the change goes in through the builder's own history (h.commit, Ctrl+Z); the POST only names the saved version",
-    "private-spaces.js:unlock": "auth: sign-in, recovery or lock; no user data",
-    "private-spaces.js:report": "auth: sign-in, recovery or lock; no user data",
+    "private-spaces.js:tell": "auth: sign-in, recovery or lock; no user data",
     "hello-unlock.js:helloPost": "auth: Windows Hello's enrol, unlock and remove; no user data",
     "diagram-suggest.js:compose": "read: asks /drafts/compose for a diagram to show as ghosts; nothing is saved until a block is placed, which the builder's own Undo takes back",
     "account-recovery.js:onclick": "inverse: restoring a backup on the lock screen snapshots the empty notebook first (POST /backups/restore), and that snapshot is the way back; there is no session to hold an Undo",
@@ -577,7 +576,6 @@ EXEMPT: dict[str, str] = {
     "tidy.js:tidyRunLinkReasons": "job: starts a background pass",
     "library-links.js:refresh": "job: fetches the page again and refills its icon and excerpt; nothing the person wrote changes",
     "meetings-recordings-more.js:recordingMenu": "job: Label speakers by voice is a background run on the card, asked first when it would replace names",
-    "meetings-recordings-more.js:nameRecordingSpeakers": "read: asks the model to name speakers, shown for review",
     "library-ocr-actions.js:ocrDescribe": "read: asks the model to describe a page or a picture; the text read from it is not touched",
     "library-ocr-regions.js:ocrRunRegion": "read: reads a region of a picture, shows the text for review",
     "chat-edit.js:chatTooLong": "send: saves an over-long message as a note on the person's own click so it can be asked about; deleting it in Notes is the way back",
@@ -591,6 +589,7 @@ EXEMPT: dict[str, str] = {
     "capture-upload.js:uploadStagedFiles": "send: attaches the staged files to the note just saved; the save is the step (Undo bins the note with them)",
     "settings-rows.js:syncNow": "job: pulls the paired computer's changes (WORLD_CLASS_PLAN B6); an Undo would be pulled back by the next sync, each note keeps its own history",
     "library-links.js:opened": "telemetry: opening a saved link marks it read and says when, as visiting a page does; reading is not an edit",
+    "status-late.js:tellQuietly": "telemetry: says something was seen or opened (an answer's source, a guess that was asked about); looking is not an edit, so there is nothing to take back",
     "chat-undo.js:chatPut": "inverse: the chat undo helpers' own write",
     "batch-space.js:batchSpaceRequest": "inverse: the move request itself; batchMoveToSpace pushes the step with the answer's old places",
     "settings-controls-data.js:restoreFullBackup": "job: a confirmed restore that snapshots the current notebook first; the snapshot is the way back",
@@ -614,7 +613,7 @@ EXEMPT: dict[str, str] = {
     "chat-tasks.js:renderTasks": "job: starts or stops work or a model; deletes no user data",
     "improve-panel.js:improveRequest": "read: reads or asks the model; shows a result, writes nothing",
     "status-settings.js:startReindex": "job: starts or stops work or a model; deletes no user data",
-    "app-palette.js:openPalette": "telemetry: telemetry or a background warm-up; no user data",
+    "app-palette.js:paletteOpened": "telemetry: telemetry or a background warm-up; no user data",
     "app.js:lockNow": "auth: sign-in, recovery or lock; no user data",
     "lightbox.js:submit": "auth: a locked PDF's password, kept in memory for the run (askPdfPassword); no user data",
     "app.js:startApp": "telemetry: telemetry or a background warm-up; no user data",
@@ -625,7 +624,6 @@ EXEMPT: dict[str, str] = {
     "boot-guard.js:report": "telemetry: telemetry or a background warm-up; no user data",
     "captions.js:startLiveCaptions": "read: reads or asks the model; shows a result, writes nothing",
     "captions.js:stopLiveCaptions": "read: reads or asks the model; shows a result, writes nothing",
-    "answer-ground.js:renderAnswerGrounding": "telemetry: a click on a source records that the note was opened after the question, to rank later answers; there is nothing to take back",
     "ask-compose.js:renderAskFollowups": "read: reads or asks the model; shows a result, writes nothing",
     "capture-ask-more.js:scheduleCaptureTagSuggestions": "read: reads or asks the model; shows a result, writes nothing",
     "categories-panel.js:propose": "read: asks for a split proposal",
@@ -638,8 +636,8 @@ EXEMPT: dict[str, str] = {
     "web-results.js:setWebSearxngRunning": "job: starts or stops work or a model; deletes no user data",
     "web-results.js:startSearxng": "job: starts or stops work or a model; deletes no user data",
     "dash-night.js:renderNightCard": "job: starts or stops work or a model; deletes no user data",
-    "dashboard-cards.js:streamDigest": "read: reads or asks the model; shows a result, writes nothing",
-    "date-field.js:dateFieldTyped": "read: reads or asks the model; shows a result, writes nothing",
+    "dash-day.js:streamDigest": "read: reads or asks the model; shows a result, writes nothing",
+    "date-field.js:dateFieldRead": "read: reads or asks the model; shows a result, writes nothing",
     "documents-codekit.js:docAssistAsk": "read: reads or asks the model; shows a result, writes nothing",
     "documents-word.js:docWordUploadPicture": "job: a picture inside a Word file being imported goes to the media store; the imported document is the step (Undo bins it)",
     "fullscreen-soft.js:appDesktopFsToggle": "job: starts or stops work or a model; deletes no user data",
@@ -675,8 +673,7 @@ EXEMPT: dict[str, str] = {
     "app-reset.js:clearAppCache": "job: starts or stops work or a model; deletes no user data",
     "notifications.js:exportsFolder": "job: opens the exports folder in the computer's own file manager; writes nothing",
     "app-reset.js:quitApp": "auth: sign-in, recovery or lock; no user data",
-    "questions-view.js:initQuestionsView": "job: starts or stops work or a model; deletes no user data",
-    "quickadd.js:noteOffersFetch": "read: reads or asks the model; shows a result, writes nothing",
+    "capture-ask-late.js:readNotesNow": "job: starts or stops work or a model; deletes no user data",
     "reminder-notify.js:showReminderNotification": "telemetry: telemetry or a background warm-up; no user data",
     "reminder-notify.js:openSystemSettings": "settings: opens the system's own settings window; the app changes nothing",
     "settings-controls-data.js:exportFullBackup": "job: starts or stops work or a model; deletes no user data",
@@ -709,7 +706,7 @@ EXEMPT: dict[str, str] = {
     "suggestions-inbox.js:run": "read: reads or asks the model; shows a result, writes nothing",
     "tag-manager.js:drawTurnedDown": "settings: turned-down tag suggestions list, a preference",
     "tidy.js:tidyHistory": "inverse: undoes a past tidy run from the history list",
-    "tidy.js:tidyPatternSettled": "inverse: the row's Undo of Not right (INBOX 830, T3); the pattern comes back with its pair, so Not right again is the redo",
+    "status-late.js:insightBack": "inverse: is the undo, what takes an answered pattern back, behind the Undo button Tidy, the dashboard, Chat and Ask draw",
     "tidy.js:tidyPatterns": "inverse: the row's Undo of Confirm (INBOX 830, T3); the pattern comes back with its pair, so Confirm again is the redo",
     "tidy.js:tidyTools": "settings: a setting with its own Reset or the settings history",
     "update-dialogs.js:applyUpdateNow": "job: installs an update, with its own confirm",
@@ -729,7 +726,6 @@ EXEMPT: dict[str, str] = {
     "whiteboard-items.js:wbSaveObject": "board: low-level board save; its callers push wbPushUndo",
     "whiteboard-sketch-text.js:wbSaveSketchProps": "board: low-level board save; its callers push wbPushUndo",
     "contacts-vcf.js:importContactsFile": "read: sends the file to /contacts/vcf/preview; nothing is written until Import, which has its Undo",
-    "documents-languagetool.js:ask": "read: sends a document's paragraphs to the local grammar checker; shows matches, writes nothing",
     "answer-kit.js:applyPendingChatTitle": "send: names a chat as its first message creates it; renaming a chat afterwards has Undo",
 }
 
@@ -764,7 +760,7 @@ def test_exempt_only_shrinks():
 #: the owner 2026-12-06: "everything should be undo or redoable"). The counts
 #: as measured when the row was worked; each may only go down. A write whose
 #: undo is meaningless takes the place of one that gained an Undo.
-EXEMPT_CAPS = {"job": 71, "settings": 20, "board": 21, "purge": 4, "send": 22, "inverse": 17, "read": 55, "auth": 33, "telemetry": 14}
+EXEMPT_CAPS = {"job": 71, "settings": 20, "board": 21, "purge": 4, "send": 22, "inverse": 17, "read": 55, "auth": 32, "telemetry": 14}
 
 
 def test_exempt_does_not_grow():

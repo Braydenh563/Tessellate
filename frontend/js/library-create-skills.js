@@ -25,19 +25,25 @@ onSurface("library", () => {
 //: **Out of the bin, whatever the kinds** (one card's Restore, or the ticked ones'): how many came back, with one
 //: Undo for them all. What did not is counted and says why; a reading has no way back in, so it has no Undo. Notes
 //: come first, since a file of one goes back only to a note that is there.
-async function bringBack(items) {
+async function bringBack(items, more) {
   const send = (step) =>
     apiJson(step.bin.restore, { method: "POST", ...(step.bin.token ? { body: JSON.stringify({ token: step.bin.token }) } : {}) });
   const back = [];
-  const refused = [];
-  for (const item of [...items].sort((a, b) => (b.subtype === "note") - (a.subtype === "note"))) {
-    const step = { item, bin: binRoutes(item) };
-    try {
-      step.made = await send(step);
-      back.push(step);
-    } catch (error) {
-      refused.push(error);
+  let refused = [];
+  //: The bin is listed a page at a time: `more` reads the next, until a round brings nothing back.
+  for (let batch = items; batch.length; ) {
+    const before = back.length;
+    refused = [];
+    for (const item of [...batch].sort((a, b) => (b.subtype === "note") - (a.subtype === "note"))) {
+      const step = { item, bin: binRoutes(item) };
+      try {
+        step.made = await send(step);
+        back.push(step);
+      } catch (error) {
+        refused.push(error);
+      }
     }
+    batch = more && back.length > before ? await more() : [];
   }
   const redraw = () => Promise.all([loadLibrary(), loadEntries(), loadReminders(), ...(back.some((step) => step.bin.token) ? [renderLibraryImagesGallery()] : []), ...[...new Map(back.map(({ bin }) => [bin.noun, bin.redraw])).values()].map((draw) => draw?.())]);
   const undoable = back.filter((step) => step.bin.bin || step.bin.token);
@@ -82,11 +88,17 @@ onSurface("library", () => {
     // menu deletes it. Saying which is which in the confirmation matters, 
     // "delete" means recoverable for a note and permanent for one already binned.
     const permanent = chosen.filter((i) => i.kind === "archived").length;
+    //: Asked before anything goes: a purge unlinks a note's reminders, so none could be counted after it.
+    const forGood = chosen.filter((i) => i.kind === "archived" && binRoutes(i).noun === "note").map((i) => i.id);
+    await lazyScript("/js/status-late.js");
+    const unlinked = await remindersStay(forGood, true);
+    const stays = await remindersStay(chosen.filter((i) => i.kind === "note").map((i) => i.id));
     const ok = await confirmDialog(
       `Delete ${nounCount(chosen.length, "item")}?\n\n` +
         (permanent
-          ? `${permanent} of them ${permanent === 1 ? "is" : "are"} already in the bin and will be destroyed permanently.`
-          : "Notes, documents, pictures and files go to the bin. A chat leaves the Library, and Undo brings it back.")
+          ? `${permanent} of them ${permanent === 1 ? "is" : "are"} already in the bin and will be deleted for good.`
+          : "Notes, documents, pictures and files go to the bin. A chat leaves the Library, and Undo brings it back.") +
+        unlinked
     );
     if (!ok) return;
     // Same fix as library-bulk-restore just above: a per-item failure used to
@@ -144,7 +156,7 @@ onSurface("library", () => {
         }
       );
     }
-    if (deleted) toast(`Deleted ${nounCount(deleted, "item")}.`);
+    if (deleted) toast(`Deleted ${nounCount(deleted, "item")}.${stays}`);
     const failed = chosen.length - deleted;
     if (failed) toast(`${nounCount(failed, "item")} couldn't be deleted.`, true, { action: ["Reload the list", loadLibrary] });
     loadLibrary();
@@ -451,26 +463,9 @@ onSurface("library", updateLibraryCreateButton);
 
 // --- the AI Skills page ---------------------------------------------------------
 //
-// Asked for: "can you redesign the AI Skills tab in the library??", and an
-// audit of what was here first found five separate faults, four of which the
-// redesign removes rather than restyles:
-//
-// 1. **The grid was never used.** A `div.skills-grid` was created, appended,
-//    and then every card was appended to `container` instead: so the grid
-//    layout applied to an empty box and the cards stacked full-width below
-//    it. The "No skills found" message went *into* that empty box, which is
-//    why an empty library looked like nothing at all.
-// 2. **A dead control.** "Schedule" toasted "Scheduler functionality coming
-//    soon!". A button that does nothing is worse than a missing feature: it
-//    teaches people the app is unreliable. Gone; it is on the roadmap.
-// 3. **`innerHTML` templates**, against this file's own rule, including a
-//    `.switch`/`.slider` toggle that exists nowhere else in this app, so the
-//    one toggle on this page looked unlike every other toggle in it.
-// 4. **Nothing said what a skill would do.** A name and a description, with
-//    no indication of how many steps it runs, which tools it may use, or
-//    whether it has ever been run, which is exactly what you want to know
-//    before letting something edit your notebook.
-// 5. `window.switchTab` was monkey-patched to notice the Library opening.
+// Every control here does something (a "Schedule" that only said "coming soon" is on the roadmap instead), nothing
+// is an `innerHTML` template, and each card says what its skill would do: how many steps, which tools, whether it has
+// ever run. That is what you want to know before letting something edit your notebook.
 //
 // The shape now: one settings card for the background workers, then a search
 // box, then a real grid of cards that each say what the skill is, what it
@@ -506,68 +501,140 @@ function skillCard(skill, lastRun) {
   title.className = "skill-card-title";
   title.textContent = skill.name;
   const badge = document.createElement("span");
-  //: `.item-label` (DESIGN.md "a label"): one look everywhere; a skill another program saved names it (L-chat-510).
-  badge.className = `chip item-label skill-badge${skill.builtin ? "" : " is-yours"}`;
-  chipWords(badge, skill.builtin ? "Built-in" : skill.origin ? `From ${skill.origin}` : "Yours");
+  //: `.item-label` (DESIGN.md "a label"): one look everywhere; a skill another program saved names it (L-chat-510). Only what
+  //: differs is said: nearly every skill came with the app, and the filter over the list names that kind.
+  badge.className = `chip item-label skill-badge is-yours`;
+  chipWords(badge, skill.origin ? `From ${skill.origin}` : "Yours");
   if (skill.origin) { badge.title = `Saved by ${skill.origin}, not by you`; badge.setAttribute("aria-description", "Each change it makes asks first; edit it to make it yours."); }
-  header.append(title, badge);
+  title.title = skill.name;
+  header.append(title, ...(skill.builtin ? [] : [badge]));
 
   const desc = document.createElement("p");
   desc.className = "skill-card-desc muted";
   desc.textContent = skill.description || "No description.";
 
-  // **What running this will actually do.** The missing half of the old card:
-  // a skill is a thing you are about to let edit your notebook, and "how many
-  // steps" and "which tools" are the two facts that decide whether you want
-  // to. Only shown when there is something to say, a one-shot prompt skill
-  // has neither, and a row of zeroes is noise.
+  //: **At rest a card is its name, its line and the one fact that decides whether to press Run** (L-ui-modernisation-6966): does
+  //: it write to the notebook. `changes` comes from the server (the skill's tools against the write set). Steps, tools and inputs
+  //: are behind the opened card: the name is its opener and covers the card (`.card-open`).
   const facts = document.createElement("div");
   facts.className = "skill-card-facts";
-  const steps = (skill.steps || []).length;
-  const tools = (skill.tools || []).length;
-  const inputs = (skill.inputs || []).length;
-  //: **A toggle in the row, its list under the row** (INBOX 450). Steps and
-  //: tools were `<details>` inside the facts row, so the row mixed a 20px
-  //: chip with two 22px disclosures on two baselines, and an open one put its
-  //: list *inside* the row: "3 steps" opened and "4 tools" was pushed onto a
-  //: line of its own under it. Now every fact is one height on one line, a
-  //: toggle is a button carrying `aria-expanded`, and what it opens is a
-  //: panel after the row, the card's full width, so the row never moves.
-  //: Both may be open; they stack in the row's order.
-  const panels = [];
-  const expandableFact = (count, noun, items, ordered) => {
-    const toggle = document.createElement("button");
-    toggle.type = "button";
-    toggle.className = "ghost small skill-fact skill-fact-toggle";
-    //: The caret is its glyph: a list glyph as well made four facts too
-    //: wide for a card's one line (398px of facts in a 311px row).
-    setLabel(toggle, `${count} ${noun}${count === 1 ? "" : "s"} ph:caret-down`);
-    const panel = document.createElement("div");
-    panel.className = "skill-fact-panel";
-    panel.id = `skill-${noun}s-${skillPanelSeq++}`;
-    panel.hidden = true;
-    toggle.setAttribute("aria-controls", panel.id);
-    toggle.setAttribute("aria-expanded", "false");
-    toggle.addEventListener("click", () => {
-      const open = panel.hidden;
-      panel.hidden = !open;
-      toggle.setAttribute("aria-expanded", String(open));
+  if (skill.changes) {
+    const effect = document.createElement("span");
+    effect.className = "chip skill-fact skill-fact-writes";
+    effect.title = "Can change notes when it runs";
+    setLabel(effect, "ph:pencil-simple Changes notes");
+    facts.appendChild(effect);
+  }
+  const detail = skillCard.detail(skill);
+  if (detail) {
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "skill-card-open card-open";
+    open.textContent = skill.name;
+    open.setAttribute("aria-controls", detail.id);
+    open.setAttribute("aria-expanded", "false");
+    open.addEventListener("click", () => {
+      detail.hidden = !detail.hidden;
+      open.setAttribute("aria-expanded", String(!detail.hidden));
     });
-    // Steps run in order, so they're numbered; tools are a set the model may
-    // reach for, in no particular order.
-    const list = document.createElement(ordered ? "ol" : "ul");
-    // A step is a sentence and reads as numbered prose; a tool is an
-    // identifier, so it is a code chip.
-    list.className = ordered
-      ? "skill-fact-list skill-fact-list-steps"
-      : "skill-fact-list skill-fact-list-tools";
+    title.replaceChildren(open);
+  }
+
+  //: **At rest a card is its name, its line and its facts** (DESIGN.md, "At rest"): Run and Edit come at the end of the name
+  //: under the pointer or the keyboard, the name shortening for them so nothing moves, and both are in the ⋯ for a finger.
+  const quick = document.createElement("span");
+  quick.className = "skill-card-quick row-quick";
+  const run = document.createElement("button");
+  //: Ghost, not filled: a page of skills drew one filled Run per card, four
+  //: to twelve filled buttons on one screen, where the ramp allows one per
+  //: surface and this surface's is "New skill" (pass2.md finding 15).
+  run.className = "ghost small";
+  setLabel(run, "ph:play Run");
+  run.title = `Run “${skill.name}” in the chat`;
+  // runSkill, not startSkill: it prompts for the skill's inputs when it has
+  // any, then calls startSkill with a real values object, and switches to the
+  // chat itself. (startSkill(skill.name) was the earlier bug here, a name
+  // string where a skill object was expected, and no `values` at all.)
+  run.addEventListener("click", () => runSkill(skill));
+  quick.append(run);
+  //: With no model a skill the composer does not run says why on the press; the page says it once, above the list.
+  const offer = () => {
+    const opener = more.querySelector(".kebab-opener");
+    Object.assign(opener.dataset, { needsModel: "This skill needs a model", modelOffer: "" });
+    openModelOffer(opener);
+  };
+  const items = [{ ...makeMenuItem("ph:play Run", "Run it in the chat", () => (run.disabled ? offer() : run.click())), group: "run" }];
+
+  // Offering Edit on one that is not yours would open a form that cannot save.
+  if (skillIsYours(skill)) {
+    const edit = document.createElement("button");
+    edit.className = "ghost small";
+    setLabel(edit, "ph:pencil-simple Edit");
+    const change = async () => {
+      await openSettingsModal("skills");
+      await skillEditor("edit", skill);
+    };
+    edit.addEventListener("click", change);
+    quick.appendChild(edit);
+    items.push({ ...makeMenuItem("ph:pencil-simple Edit", "Change its words, steps and tools", change), group: "run" });
+  }
+
+  //: Duplicate for every skill, Delete for yours. A built-in cannot be edited,
+  //: so a copy is how it becomes yours to change; and a skill library with no
+  //: way to start from the one nearest to what you want is a blank form.
+  items.push({
+    ...makeMenuItem("ph:copy-simple Duplicate", skill.builtin ? "Make a copy of your own to change" : "Make a copy of this skill", () => duplicateSkill(skill)),
+    group: "copy",
+  });
+  if (!skill.builtin) {
+    items.push({ ...makeMenuItem("ph:trash Delete", "Delete this skill", () => deleteSavedSkill(skill)), danger: true, group: "danger" });
+  }
+  const more = kebabMenu(items, `Actions for ${skill.name}`);
+  more.classList.add("skill-card-more");
+  header.append(quick, more);
+
+  skillCard.gate(skill, run);
+  card.append(header, desc);
+  if (facts.children.length) card.append(facts);
+  if (detail) card.append(detail);
+  if (lastRun) card.append(skillCard.ran(lastRun));
+  return card;
+}
+
+//: **When it last ran and how that went**, in one line with a glyph that
+//: says the result without colour: a tick for a run that finished, a stop
+//: for one that stopped at a step, a pause for one waiting on you. The
+//: outcome is the audit row's own words ("completed · 3 step(s) · 2
+//: change(s)"); the time is relative, with the full stamp on the tooltip.
+//: A skill that never ran says nothing: it was on nearly every card.
+skillCard.ran = (lastRun) => {
+  const when = document.createElement("p");
+  when.className = "skill-card-when muted text-xs";
+  const outcome = (lastRun.detail || "").split(", ").slice(1).join(", ");
+  const glyph = /^completed/.test(outcome) ? "check-circle" : /^stopped/.test(outcome) ? "warning" : "pause-circle";
+  when.dataset.state = glyph === "check-circle" ? "ok" : glyph === "warning" ? "stopped" : "paused";
+  when.title = whenText(lastRun.created_at);
+  setLabel(when, `ph:${glyph} Ran ${relativeTime(lastRun.created_at)}${outcome ? `: ${outcome}` : ""}`);
+  return when;
+};
+//: What the opened card holds: the steps in order, the tools it may reach for, what it asks first. A one-shot prompt has none.
+skillCard.detail = function skillCardDetail(skill) {
+  const lists = [["step", skill.steps || [], "ol"], ["tool", skill.tools || [], "ul"]].filter(([, items]) => items.length);
+  const inputs = (skill.inputs || []).map((input) => input.name);
+  if (!lists.length && !inputs.length) return null;
+  const panel = document.createElement("div");
+  panel.className = "skill-fact-panel";
+  panel.id = `skill-detail-${skillPanelSeq++}`;
+  panel.hidden = true;
+  for (const [noun, items, tag] of lists) {
+    const list = document.createElement(tag);
+    // A step is a sentence and reads as numbered prose; a tool is an identifier, so it is a code chip.
+    list.className = `skill-fact-list skill-fact-list-${noun}s`;
     list.setAttribute("aria-label", `${skill.name}: ${noun}s`);
     for (const item of items) {
       const li = document.createElement("li");
-      if (ordered) {
-        // The number is a real element, not `::marker`: an `outside` marker
-        // hangs into the padding by an amount the page does not control, and
-        // a two-column grid keeps a long step under its own text.
+      if (tag === "ol") {
+        //: The number is a real element, not `::marker`, so a long step stays under its own text.
         const n = document.createElement("span");
         n.className = "skill-step-n";
         n.textContent = `${list.childElementCount + 1}.`;
@@ -583,111 +650,24 @@ function skillCard(skill, lastRun) {
       list.appendChild(li);
     }
     panel.appendChild(list);
-    panels.push(panel);
-    return toggle;
-  };
-  //: The fact that decides whether to press Run, first: does it write to the
-  //: notebook, or only read it. `changes` comes from the server (it checks the
-  //: skill's tools against the write set), and Settings shows the same chip.
-  const effect = document.createElement("span");
-  effect.className = `chip skill-fact ${skill.changes ? "skill-fact-writes" : "skill-fact-reads"}`;
-  effect.title = skill.changes ? "Can change notes when it runs" : "Reads your notebook and changes nothing";
-  setLabel(effect, skill.changes ? "ph:pencil-simple Changes notes" : "ph:eye Reads only");
-  facts.appendChild(effect);
-  if (steps) facts.appendChild(expandableFact(steps, "step", skill.steps, true));
-  if (tools) facts.appendChild(expandableFact(tools, "tool", skill.tools, false));
-  //: **When it last ran and how that went**, in one line with a glyph that
-  //: says the result without colour: a tick for a run that finished, a stop
-  //: for one that stopped at a step, a pause for one waiting on you. The
-  //: outcome is the audit row's own words ("completed · 3 step(s) · 2
-  //: change(s)"); the time is relative, with the full stamp on the tooltip.
-  const when = document.createElement("p");
-  when.className = "skill-card-when muted text-xs";
-  if (lastRun) {
-    const outcome = (lastRun.detail || "").split(", ").slice(1).join(", ");
-    const glyph = /^completed/.test(outcome) ? "check-circle" : /^stopped/.test(outcome) ? "warning" : "pause-circle";
-    when.dataset.state = glyph === "check-circle" ? "ok" : glyph === "warning" ? "stopped" : "paused";
-    when.title = whenText(lastRun.created_at);
-    setLabel(when, `ph:${glyph} Ran ${relativeTime(lastRun.created_at)}${outcome ? `: ${outcome}` : ""}`);
-  } else {
-    setLabel(when, "ph:clock-countdown Never run");
   }
-  //: What it will ask for before it runs is said on the line about running
-  //: (INBOX 450): as a fourth fact it took the facts row past a card's width
-  //: and onto a second line.
-  if (inputs) {
-    const asks = document.createElement("span");
-    asks.textContent = ` · asks for ${nounCount(inputs, "input")}`;
-    asks.title = "Asks you for these before it runs";
-    when.appendChild(asks);
+  if (inputs.length) {
+    const asks = document.createElement("p");
+    asks.className = "skill-card-asks muted text-sm";
+    asks.textContent = `Asks you for: ${inputs.join(", ")}.`;
+    panel.appendChild(asks);
   }
-
-  const footer = document.createElement("div");
-  footer.className = "skill-card-footer";
-  const run = document.createElement("button");
-  //: Ghost, not filled: a page of skills drew one filled Run per card, four
-  //: to twelve filled buttons on one screen, where the ramp allows one per
-  //: surface and this surface's is "New skill" (pass2.md finding 15).
-  run.className = "ghost small";
-  setLabel(run, "ph:play Run");
-  run.title = `Run “${skill.name}” in the chat`;
-  // runSkill, not startSkill: it prompts for the skill's inputs when it has
-  // any, then calls startSkill with a real values object, and switches to the
-  // chat itself. (startSkill(skill.name) was the earlier bug here, a name
-  // string where a skill object was expected, and no `values` at all.)
-  run.addEventListener("click", () => runSkill(skill));
-  footer.append(run, skillCard.gate(skill, run));
-
-  // Offering Edit on one that is not yours would open a form that cannot save.
-  if (skillIsYours(skill)) {
-    const edit = document.createElement("button");
-    edit.className = "ghost small";
-    setLabel(edit, "ph:pencil-simple Edit");
-    edit.addEventListener("click", async () => {
-      await openSettingsModal("skills");
-      await skillEditor("edit", skill);
-    });
-    footer.appendChild(edit);
-  }
-
-  //: Duplicate for every skill, Delete for yours. A built-in cannot be edited,
-  //: so a copy is how it becomes yours to change; and a skill library with no
-  //: way to start from the one nearest to what you want is a blank form.
-  const items = [
-    {
-      ...makeMenuItem("ph:copy-simple Duplicate", skill.builtin ? "Make a copy of your own to change" : "Make a copy of this skill", () => duplicateSkill(skill)),
-      group: "copy",
-    },
-  ];
-  if (!skill.builtin) {
-    items.push({ ...makeMenuItem("ph:trash Delete", "Delete this skill", () => deleteSavedSkill(skill)), danger: true, group: "danger" });
-  }
-  const more = kebabMenu(items, `Actions for ${skill.name}`);
-  more.classList.add("skill-card-more");
-  footer.appendChild(more);
-
-  card.append(header, desc);
-  if (facts.children.length) card.append(facts, ...panels);
-  card.append(when, footer);
-  return card;
-}
-//: The Run gate of a skill card, as a property so it is no new name in the shared scope (L-chat-294).
+  return panel;
+};
+//: With no model a skill the composer does not run cannot run: Run is withdrawn (L-chat-294), and the page's one notice says why.
 skillCard.gate = function skillCardGate(skill, run) {
-  //: With no model, a skill the composer does not run cannot run: the chat picker greys it
-  //: (`aiIsOff() && !skill.composer`), so Run does here, with the reason beside it and not
-  //: only in a tooltip (L-chat-294). Two words that open the offer, not a sentence repeated on every card.
-  const gate = smallButton("Needs a model", "Why, and where to connect one", () => openModelOffer(gate));
-  gate.classList.add("quiet", "skill-card-gate");
-  gate.setAttribute("aria-haspopup", "dialog");
-  gate.dataset.needsModel = "This skill needs a model";
-  gate.dataset.modelOffer = "";
   //: Re-read when the model status changes (`mm-model-gate`) for as long as the card is on the page; the
   //: closure keeps this a card-local rule, not another name in the shared scope.
   const syncGate = () => {
     const off = aiIsOff() && !skill.composer;
     run.disabled = off;
+    run.hidden = off;
     run.title = off ? SKILL_NEEDS_MODEL : `Run “${skill.name}” in the chat`;
-    gate.hidden = !off;
   };
   syncGate();
   let onPage = false;
@@ -697,7 +677,6 @@ skillCard.gate = function skillCardGate(skill, run) {
     syncGate();
   };
   document.addEventListener("mm-model-gate", onGate);
-  return gate;
 };
 
 //: Which kind of skill the segment shows, and the order. Both are the page's
@@ -769,12 +748,9 @@ async function deleteSavedSkill(skill) {
 
 //: How many 18.75rem columns the skills grid holds at its width (the card's
 //: old `minmax(300px, 1fr)`), one on a phone.
-function skillColumnCount(grid) {
-  const width = grid.clientWidth;
-  if (!width || window.innerWidth < 600) return 1;
-  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-  const gap = parseFloat(getComputedStyle(grid).columnGap) || rem;
-  return Math.max(1, Math.floor((width + gap) / (18.75 * rem + gap)));
+function skillColumnCount(grid, width = 0) {
+  //: One list to read down in the blended design.
+  return window.innerWidth < 600 || document.documentElement.dataset.design === "blend" ? 1 : libraryColumnCount.kept("skillColumns", grid, width, 18.75 * prefs.rootPx(), prefs.rootPx());
 }
 
 //: Re-deals when the width changes the count (a resize, the logs sidebar
@@ -788,7 +764,7 @@ function watchSkillColumns(grid) {
     //: Put away with its sub-tab it is 0 wide: that dealt one column nobody saw, and the next visit built every card again
     //: into three (the owner's lag log, 2026-12-22). `watchLibraryColumns` waits the same way.
     if (!grid.clientWidth) return;
-    if (String(skillColumnCount(grid)) !== grid.dataset.cols) renderSkillCards($("skills-search")?.value || "");
+    if (String(skillColumnCount(grid, grid.clientWidth)) !== grid.dataset.cols) renderSkillCards($("skills-search")?.value || "");
   });
   skillColumnsObserver.observe(grid);
 }

@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from tessellate.core import names
+
 from tessellate.core import ocr_packs
 from tessellate.core.extras_translate_data import _TRANSLATE_LANGUAGES
 
@@ -22,11 +24,14 @@ class Bundle:
     """
 
     id: str
-    label: str
+    label: str = names.Named()  # type: ignore[assignment]
     #: One sentence, said under the bundle's name.
     about: str
     extras: tuple[str, ...]
 
+
+#: The two rows the built-in model runner reads (`ai/llama_process.py`, L-chat-873).
+LOCALLLM_IDS = ("localllm", "localmodel")
 
 #: Defined once, here; `GET /extras` carries them and the Packages screen
 #: draws them. An entry may be in more than one (pdfpages reads scans for
@@ -53,15 +58,21 @@ BUNDLES: tuple[Bundle, ...] = (
     ),
     Bundle(
         id="tesseract",
-        label="Tesseract",
-        about="A second reader of pictures, for people who already use it.",
+        label="{name:pkgTextOther}",
+        about="Tesseract, a second reader of pictures, for people who already use it.",
         extras=("ocr",),
     ),
     Bundle(
         id="ai",
         label="AI",
-        about="Search by meaning, and tool calling and models without a separate runner.",
+        about="Search by meaning, plus tools and models that run without a model server.",
         extras=("semantic", "needle", "localllm"),
+    ),
+    Bundle(
+        id="builtinmodel",
+        label="Built-in model",
+        about="A small chat model the app runs itself, for computers without Ollama.",
+        extras=LOCALLLM_IDS,
     ),
     Bundle(
         id="voice",
@@ -90,7 +101,7 @@ BUNDLES: tuple[Bundle, ...] = (
     Bundle(
         id="vad",
         label="Speech detection",
-        about="Find where speech is in a recording, on this computer.",
+        about="Live captions end a line at a pause, even in a noisy room.",
         extras=("vad", "vad-model"),
     ),
     Bundle(

@@ -19,13 +19,11 @@ boot-guard.js reports a page that failed to start).
 from __future__ import annotations
 
 import re
-import shutil
-import subprocess
 from pathlib import Path
 
-import pytest
 
 from tests._app_js import app_js_files, with_pieces
+from tests.test_device_sizes import _node
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
@@ -103,14 +101,6 @@ def test_prefs_loads_right_after_app_js() -> None:
 def test_no_json_parse_of_raw_storage_is_left() -> None:
     for path in sorted(JS.glob("*.js")):
         assert "JSON.parse(localStorage" not in path.read_text(encoding="utf-8"), path.name
-
-
-def _node(script: str) -> str:
-    if shutil.which("node") is None:
-        pytest.skip("node is not installed")
-    result = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
-    assert result.returncode == 0, result.stderr
-    return result.stdout.strip()
 
 
 def test_prefs_never_throws_and_keeps_its_shapes() -> None:

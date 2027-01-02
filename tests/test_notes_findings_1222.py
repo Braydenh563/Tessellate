@@ -9,7 +9,7 @@ import subprocess
 
 import pytest
 
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, md_lists_js
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -154,7 +154,8 @@ let engine = ["has:zebra"];
 const parseNoteQuery = () => ({{ flags: [], words: [], phrases: [], engine }});
 {_function("notes-lazy.js", "noMatchHint")}
 const line = {{ dataset: {{}}, textContent: "No notes match your filter." }};
-const box = {{ querySelector: () => line, querySelectorAll: () => [] }};
+const title = {{ dataset: {{}}, textContent: "" }}, emptyTitle = () => "", emptyButtons = () => {{}};
+const box = {{ querySelector: (what) => (what === ".empty-title" ? title : line), querySelectorAll: () => [] }};
 noMatchHint(box);
 const first = line.textContent;
 engine = [];
@@ -184,7 +185,7 @@ def test_a_purged_notes_tag_leaves_the_learned_defaults(client):
 
 @needs_node
 def test_explaining_a_note_says_what_it_is_and_only_the_reasons_there_are():
-    got = _node(f"""
+    got = _node(md_lists_js() + f"""
 const nounCount = (n, word) => `${{n}} ${{word}}${{n === 1 ? "" : "s"}}`;
 const shortDate = () => "3 Jun 2026", noteNamePlain = (text) => text;
 {_function("gesture-kit.js", "noteAccount")}
@@ -229,7 +230,9 @@ def test_the_dashboard_rows_show_a_table_and_a_task_as_words(content, title, res
     got = _node(f"""
 {_DOM}const stripFrontmatter = (t) => t;
 {_links()}
+{_function("shell-reminders.js", "stripBlockIds")}
 {_function("shell-reminders.js", "previewBlocks")}
+const file = null, noteSays = {{ held: () => "" }};
 const entry = {{ content: {json.dumps(content)} }};
 {body}
 process.stdout.write(JSON.stringify([heading, rest]));
@@ -246,11 +249,13 @@ def test_most_used_shows_no_checkbox_or_table_marks(content, wanted):
     got = _node(f"""
 {_DOM}const stripFrontmatter = (t) => t;
 {_links()}
+{_function("shell-reminders.js", "stripBlockIds")}
 {_function("shell-reminders.js", "previewBlocks")}
 const apiJson = async () => [{{ id: 1, content: {json.dumps(content)}, access_count: 4 }}];
 {_function("chat-attach.js", "noteNamePlain")}
 {_function("chat-attach.js", "flattenNoteMarkdown")}
 const notePreviewText = (t) => t, clipText = (t) => t;
+{_function("prefs.js", "nounCount")}
 {_function("status-quick.js", "loadMostUsed")}
 const list = made();
 document.getElementById = () => list;

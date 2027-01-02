@@ -29,12 +29,12 @@
     const synced = mode === "copy";
     const title = (currentDoc?.title || "").trim();
     if (!title) {
-      toast("Give the document a title first, a block link is named by it.", "info");
+      toast("Give the document a title first. A block link is named after it.", "info");
       return;
     }
     const made = docBlockRefAtCaret();
     if (!made || !made.id) {
-      toast("Put the caret in a paragraph first.", "info");
+      toast("Put the cursor in a paragraph first.", "info");
       return;
     }
     //: A synced block is the same reference as an embed (decision 82: the block stays in this document, the other place is a window onto it).

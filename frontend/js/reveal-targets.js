@@ -4,7 +4,7 @@
   // tests/test_static_compression.py): a row in the palette, Tools and features
   // or Quick access reaches `revealFeature` only by a person's click, so none
   // of this is needed to draw the first screen. Loaded on first use by
-  // `LAZY_MODULES.reveal` (app.js), whose stand-in for `revealFeature` fetches
+  // `LAZY_MODULES.reveal` (lazy-entries.js), whose stand-in for `revealFeature` fetches
   // this file and then calls the real one. `catalogueRun` is in
   // app-features.js: its `run` closure only names `revealFeature` when a row is
   // clicked.
@@ -53,7 +53,7 @@
         } catch {
           el = null;
         }
-        if (el && el.getClientRects().length) return resolve(el);
+        if (el && el.checkVisibility()) return resolve(el); //: a page waiting laid out has boxes too (page-park.js)
         if (performance.now() - started > ms) return resolve(null);
         setTimeout(tick, 60);
       };
@@ -71,7 +71,7 @@
   //: The first visible element matching `sel`, or the first whose text
   //: carries `text` when a menu row is picked by its words.
   function revealQuery(sel, text) {
-    const all = [...document.querySelectorAll(sel)].filter((el) => el.getClientRects().length);
+    const all = [...document.querySelectorAll(sel)].filter((el) => el.checkVisibility());
     if (!text) return all[0] || null;
     const want = text.toLowerCase();
     return all.find((el) => (el.textContent || "").toLowerCase().includes(want)) || null;
@@ -502,6 +502,7 @@
     studio: { open: () => openStudio(), sel: '[data-sheet="studio"] .sheet-card', built: "openStudio", flash: false },
     "contact-new": { open: () => openContactEditor(), sel: '[data-sheet="contact-edit"] .sheet-card', built: "openContactEditor", flash: false },
     "meeting-new": { open: () => openNewMeeting(), sel: '[data-sheet="new-meeting"] .sheet-card', built: "openNewMeeting", flash: false },
+    "plan-today": { open: () => { switchTab("timeline"); return timelineCalendarCall("timelineCalendarPlan"); }, sel: "#timeline-calendar", built: "timelineCalendarPlan", flash: false },
     "meeting-wrap": { open: () => ensureModule("meetings").then(() => openLastMeeting()), sel: '[data-sheet="meeting"] .sheet-card', built: "openLastMeeting", flash: false },
     //: KG3: the kinds of link, the built-ins and a person's own.
     "relation-types": { open: () => openRelationTypesSheet(), sel: '[data-sheet="relation-types"] .sheet-card', built: "openRelationTypesSheet", flash: false },
@@ -517,8 +518,10 @@
     //: Print is the calendar's own, so the calendar is what opens.
     "timeline-print": { tab: "timeline", open: () => { $("timeline-view-calendar").click(); revealDetails("timeline-options-menu"); }, el: "timeline-print" },
     "tasks-print": { tab: "notes", open: async () => { await showNotesSection("tasks"); revealDetails("tasks-more-menu"); }, el: "tasks-print" },
+    "still-open": { tab: "reminders", open: () => loadReminders.view("open"), el: "still-open", flash: false },
     "reminders-import-ics": { tab: "reminders", open: () => revealDetails("reminders-more-menu"), el: "reminders-import-ics" },
     "reminders-export-ics": { tab: "reminders", open: () => revealDetails("reminders-more-menu"), el: "reminders-export-ics" },
+    "export-notes": { settings: "data", el: "export-md" },
     "restore-bundle": { settings: "data", el: "restore-bundle" },
     "start-with": { settings: "about", el: "start-with-computer", fallback: "settings-about" },
     "text-size": { settings: "appearance", el: "fontsize-seg" },
@@ -572,6 +575,8 @@
     "set-companion": { settings: "appearance", el: "avatar-buddy-row" },
     "set-screensaver": { open: () => openSettingsModal("appearance", "screensaver-group"), el: "screensaver-preview" },
     "set-contrast": { settings: "appearance", el: "contrast-toggle" },
+    "set-design": { settings: "appearance", el: "design-toggle" },
+    "set-names": { settings: "appearance", el: "technical-names-toggle" },
     "set-custom-css": { settings: "appearance", el: "custom-css" },
     "set-search-relevance": { settings: "searchindex", el: "search-relevance-group" },
     "set-export": { settings: "data", el: "export-json" },
@@ -592,7 +597,7 @@
     "board-layers": { open: async () => (await revealBoard(false)) && window.wbOpenSidebar("layers"), el: "wb-layers-tree", fallback: "wb-boards-new-menu" },
 
     // Data and control
-    palette: { open: () => openPalette(), el: "palette-overlay", flash: false },
+    palette: { open: () => openPalette(), el: "finder-overlay", flash: false },
     features: { open: () => openFeatures(), el: "features-card", flash: false },
     shortcuts: { open: () => openShortcuts(), el: "shortcuts-card", flash: false },
     onboarding: { open: () => openOnboarding(), el: "onboarding-card", flash: false },
@@ -619,13 +624,14 @@
   //: ("Forgotten first" at 1440, deeplinks 2026-11-29). The fold runs in a ResizeObserver report
   //: after the tab shows and again when a late count widens the dock, so the dock is settled
   //: first and the caller asks again after landing. True when it opened a menu.
+  const FOLDS = "details.settings-fold, details.blend-fold";
   function revealUnfold(el) {
     const dock = el?.closest(".dock[data-dock-name]");
     if (dock) fitDock(dock); // phone-shell.js loads with the page, before any reveal runs
     const folded = el?.closest("details.dock-menu:not([open])");
     if (folded) folded.open = true;
     //: A Settings group is opened too: a control in a closed one still has a box, and was ringed where nobody sees it.
-    for (let fold = el?.closest("details.settings-fold"); fold; fold = fold.parentElement?.closest("details.settings-fold")) fold.open = true;
+    for (let fold = el?.closest(FOLDS); fold; fold = fold.parentElement?.closest(FOLDS)) fold.open = true;
     const group = window.toolGroupOpen?.(el);
     return Boolean(folded || group);
   }
@@ -792,7 +798,7 @@
     return id ? revealFeature("extra-row", id) : revealFeature("settings:extras");
   }
 
-  //: Moved from settings-panes.js; the boot keeps a stand-in that loads this file.
+  //: The boot keeps a stand-in that loads this file.
   const revealTimers = new WeakMap();
 
   //: **Re-aimed once the scroll ends** (L447: at 390 the row sat at y 1527 of 900, and

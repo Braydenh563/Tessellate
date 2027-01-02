@@ -52,15 +52,15 @@ that a new dependency is a decision rather than a side effect.
 from __future__ import annotations
 
 import logging
+import posixpath
 import re
 import zipfile
 from dataclasses import dataclass
-from html.parser import HTMLParser
 from pathlib import Path
 from xml.etree.ElementTree import ParseError
 
 from tessellate.core.atomic_io import atomic_write_text
-from tessellate.core import filetypes, parse_guard, pdfpages, textdecode, zipread
+from tessellate.core import docrefs, filetypes, html_markdown, parse_guard, pdfpages, textdecode, zipread
 
 #: Files that are already text. Read straight off disk and decoded, no
 #: converter, no optional package, so these work on a bare install.
@@ -183,133 +183,18 @@ class ViewedFile:
 #: do not; what these guarantee is that the file opens *at all*.
 
 
-class _HtmlToMarkdown(HTMLParser):
-    """A saved web page as markdown, in the shapes a person actually reads.
+#: Only an address a markdown reader can follow. `javascript:` and `data:` in a link are exactly what
+#: this app's own `test_markdown_link_schemes.py` exists to keep out of its text.
+_PAGE_LINK = re.compile(r"^(https?:|mailto:|#)", re.IGNORECASE)
 
-    Headings, paragraphs, lists, quotes, links, emphasis and code. Everything
-    else becomes the text inside it, and `<script>`, `<style>`, `<head>` and
-    friends become nothing at all: their content is not prose and carrying it
-    through would put a page of minified JavaScript in somebody's notebook.
 
-    A parser rather than regular expressions, and the stdlib's rather than a
-    dependency: the input is somebody's downloaded web page, so it is
-    malformed as often as not, and `html.parser` is built to keep going.
-    Nothing here executes or fetches anything; the output is text.
-    """
-
-    #: Tags whose *contents* are not prose. Only ones that have a closing tag:
-    #: a void element like `<meta>` raises the counter and never lowers it, so
-    #: everything after a page's own `<meta charset>` would be dropped and the
-    #: page would come back as its own HTML. Measured exactly that way. They
-    #: carry no text in any case.
-    _DROP = {"script", "style", "head", "noscript", "svg", "iframe"}
-    _BLOCK = {"p", "div", "section", "article", "header", "footer", "main", "br", "tr"}
-    _MARKS = {"strong": "**", "b": "**", "em": "*", "i": "*", "code": "`"}
-    _HEADINGS = {"h1": 1, "h2": 2, "h3": 3, "h4": 4, "h5": 5, "h6": 6}
-
-    def __init__(self) -> None:
-        super().__init__(convert_charrefs=True)
-        self.out: list[str] = []
-        self._drop = 0
-        self._list: list[str] = []
-        self._href = ""
-        self._link_start = 0
-
-    def handle_starttag(self, tag: str, attrs) -> None:
-        if tag in self._DROP:
-            self._drop += 1
-            return
-        if self._drop:
-            return
-        if tag in self._HEADINGS:
-            self._break(2)
-            self.out.append("#" * self._HEADINGS[tag] + " ")
-        elif tag in {"ul", "ol"}:
-            self._break(2)
-            self._list.append("-" if tag == "ul" else "1.")
-        elif tag == "li":
-            self._break(1)
-            self.out.append(f"{self._list[-1] if self._list else '-'} ")
-        elif tag == "blockquote":
-            self._break(2)
-            self.out.append("> ")
-        elif tag in self._MARKS:
-            self.out.append(self._MARKS[tag])
-        elif tag == "a":
-            self._open_link(attrs)
-        elif tag == "img":
-            self._image(attrs)
-        elif tag in self._BLOCK:
-            self._break(2 if tag != "br" else 1)
-
-    def _image(self, attrs) -> None:
-        values = dict(attrs)
-        src = values.get("src") or ""
-        if src and not src.startswith("data:"):
-            self.out.append(f"![{values.get('alt') or 'image'}]({src})")
-
-    def _open_link(self, attrs) -> None:
-        href = dict(attrs).get("href") or ""
-        #: Only an address a markdown reader can follow. `javascript:` and
-        #: `data:` in a link are exactly what this app's own
-        #: `test_markdown_link_schemes.py` exists to keep out of its text.
-        self._href = href if href[:5] in {"http:", "https", "mailt", "/"} or href.startswith("#") else ""
-        if self._href:
-            self.out.append("[")
-            self._link_start = len(self.out)
-
-    def handle_endtag(self, tag: str) -> None:
-        if tag in self._DROP:
-            self._drop = max(0, self._drop - 1)
-            return
-        if self._drop:
-            return
-        if tag in self._HEADINGS or tag in self._BLOCK or tag == "blockquote":
-            self._break(2)
-        elif tag in {"ul", "ol"}:
-            if self._list:
-                self._list.pop()
-            self._break(2)
-        elif tag == "li":
-            self._break(1)
-        elif tag in self._MARKS:
-            self.out.append(self._MARKS[tag])
-        elif tag == "a" and self._href:
-            #: An empty link text would render as `[](url)`, which is a
-            #: markdown reader showing nothing you can click.
-            if len(self.out) == self._link_start:
-                self.out.append(self._href)
-            self.out.append(f"]({self._href})")
-            self._href = ""
-
-    def handle_data(self, data: str) -> None:
-        if self._drop:
-            return
-        text = re.sub(r"\s+", " ", data)
-        if not text.strip():
-            #: One space between words that were separated by a line break in
-            #: the source, and nothing at the start of a block.
-            if self.out and not self.out[-1].endswith((" ", "\n")):
-                self.out.append(" ")
-            return
-        self.out.append(text)
-
-    def _break(self, lines: int) -> None:
-        if not self.out:
-            return
-        tail = "".join(self.out[-3:])
-        have = len(tail) - len(tail.rstrip("\n"))
-        if have >= lines:
-            return
-        while self.out and self.out[-1].strip() == "" and not self.out[-1].startswith("\n"):
-            self.out.pop()
-        self.out.append("\n" * (lines - have))
-
-    def markdown(self) -> str:
-        text = "".join(self.out)
-        text = re.sub(r"[ \t]+\n", "\n", text)
-        text = re.sub(r"\n{3,}", "\n\n", text)
-        return text.strip() + "\n" if text.strip() else ""
+def _page_picture(attrs: dict) -> str:
+    src = attrs.get("src", "").strip()
+    if not src or src.lower().startswith("data:"):
+        return ""
+    # Brackets and line breaks in the words about a picture could close them early and open a link.
+    alt = " ".join(re.sub(r"[\[\]]", " ", attrs.get("alt", "")).split()) or "image"
+    return f"![{alt}]({html_markdown.safe_address(src)})"
 
 
 def html_to_markdown(html: str) -> str:
@@ -318,14 +203,9 @@ def html_to_markdown(html: str) -> str:
     a viewer and an import, and both would rather show something."""
     if not html:
         return ""
-    parser = _HtmlToMarkdown()
-    try:
-        parser.feed(html)
-        parser.close()
-    except Exception:  # noqa: BLE001
-        return html
-    out = parser.markdown()
-    return out or html.strip()
+    writer = html_markdown.Writer(lambda href: href if _PAGE_LINK.match(href) else "", _page_picture)
+    out = writer.write(html_markdown.tree(html))
+    return f"{out}\n" if out else html.strip()
 
 
 #: Word's own namespace. One constant because every tag below needs it.
@@ -340,6 +220,10 @@ _DOCX_SAFE_LINK = re.compile(r"^(https?://|mailto:)", re.IGNORECASE)
 #: Faces that mean "this is code": a run in one is inline code, a paragraph
 #: of nothing else is a line of a code block.
 _DOCX_MONO = {"consolas", "courier new", "courier", "menlo", "monaco", "cascadia code", "cascadia mono", "source code pro", "lucida console"}
+#: The styles that mean code whatever face they are set in: ours ("Code", "Code js"), Word's and pandoc's
+#: (`DOC_WORD_STYLE_MAP` in documents-word.js is the browser's half).
+_DOCX_CODE_BLOCK = re.compile(r"(?:Code|Source ?Code|HTML ?Preformatted)(?:[ _-]?(?!Char)([a-z]{1,8}))?")
+_DOCX_CODE_RUNS = {"CodeChar", "VerbatimChar", "HTMLCode"}
 
 
 def _docx_part(archive: zipfile.ZipFile, name: str, parse) -> object | None:
@@ -352,17 +236,22 @@ def _docx_part(archive: zipfile.ZipFile, name: str, parse) -> object | None:
         return None
 
 
+def _docx_level_kind(level) -> str:
+    """One `w:lvl` as `_docx_list_kinds` names it: its number format, and whether its text ends in a bracket."""
+    fmt, said = level.find(f"{_W}numFmt"), level.find(f"{_W}lvlText")
+    value = fmt.get(f"{_W}val") or "" if fmt is not None else "bullet"
+    decimal = "1)" if said is not None and (said.get(f"{_W}val") or "").endswith(")") else "number"
+    drawn = {"bullet": "bullet", "none": "bullet", "Letter": "a.", "Roman": "i."}
+    return drawn.get(value) or drawn.get(value[5:]) or decimal
+
+
 def _docx_list_kinds(numbering) -> dict[tuple[str, int], str]:
-    """(numId, level) to "bullet" or "number", from `word/numbering.xml`."""
+    """(numId, level) to "bullet", "number", or how the page writes it: "a." letters, "i." roman, "1)"; from `word/numbering.xml`."""
     if numbering is None:
         return {}
     abstract: dict[str, dict[int, str]] = {}
     for node in numbering.iter(f"{_W}abstractNum"):
-        levels = {}
-        for level in node.iter(f"{_W}lvl"):
-            fmt = level.find(f"{_W}numFmt")
-            value = fmt.get(f"{_W}val") if fmt is not None else "bullet"
-            levels[int(level.get(f"{_W}ilvl") or 0)] = "bullet" if value in ("bullet", "none") else "number"
+        levels = {int(level.get(f"{_W}ilvl") or 0): _docx_level_kind(level) for level in node.iter(f"{_W}lvl")}
         abstract[node.get(f"{_W}abstractNumId") or ""] = levels
     kinds: dict[tuple[str, int], str] = {}
     for node in numbering.iter(f"{_W}num"):
@@ -415,11 +304,32 @@ def _docx_links(rels) -> dict[str, str]:  # noqa: ANN001
     return links
 
 
+#: A picture's place in the words until it is stored: NUL, which XML cannot hold, so no document can write one.
+_PICTURE_AT = "\x00{}\x00"
+_DRAWING = "{http://schemas.openxmlformats.org/drawingml/2006/"
+_R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+
+
+def _docx_run_pictures(run, links: dict[str, str]) -> str:  # noqa: ANN001
+    """A marker for each picture in the run, when `links` names pictures (`docx_with_pictures`)."""
+    ids = [node.get(f"{_R}embed") for node in run.iter(f"{_DRAWING}main}}blip")]
+    ids += [node.get(f"{_R}id") for node in run.iter("{urn:schemas-microsoft-com:vml}imagedata")]
+    out = []
+    for rel_id in ids:
+        if at := links.get(f"picture:{rel_id}"):
+            alt = next((n.get("descr") or "" for n in run.iter(f"{_DRAWING}wordprocessingDrawing}}docPr")), "")
+            #: The words of a picture's address cannot close it early.
+            alt = re.sub(r"[\[\]|\s]+", " ", alt).strip()
+            out.append(f"![{alt}]({_PICTURE_AT.format(at)})")
+    return "".join(out)
+
+
 def _docx_is_mono(run) -> bool:  # noqa: ANN001
     props = run.find(f"{_W}rPr")
     fonts = props.find(f"{_W}rFonts") if props is not None else None
     face = (fonts.get(f"{_W}ascii") or fonts.get(f"{_W}hAnsi") or "") if fonts is not None else ""
-    return face.lower() in _DOCX_MONO
+    style = props.find(f"{_W}rStyle") if props is not None else None
+    return face.lower() in _DOCX_MONO or (style is not None and style.get(f"{_W}val") in _DOCX_CODE_RUNS)
 
 
 def _docx_flag(props, name: str) -> bool:  # noqa: ANN001
@@ -461,7 +371,7 @@ def _docx_hyperlink(node, links: dict[str, str], deleted: bool) -> str:  # noqa:
     words = _docx_inline(node, links, deleted)
     target = links.get(node.get(_R_ID) or "", "")
     if words.strip() and _DOCX_SAFE_LINK.match(target):
-        return f"[{words}]({target})"
+        return f"[{words}]({html_markdown.safe_address(target)})"
     return words
 
 
@@ -491,6 +401,7 @@ def _docx_inline(node, links: dict[str, str], deleted: bool = False) -> str:  # 
     for child in node:
         if child.tag == f"{_W}r":
             out.append(_docx_run_text(child, deleted))
+            out.append(_docx_run_pictures(child, links))
         elif child.tag == f"{_W}hyperlink":
             out.append(_docx_hyperlink(child, links, deleted))
         elif child.tag in (f"{_W}ins", f"{_W}del"):
@@ -519,10 +430,10 @@ def _docx_list_item(body: str, style: str, num, kinds: dict) -> str:  # noqa: AN
     else:
         trailing = re.search(r"(\d)$", style)
         level = int(trailing.group(1)) - 1 if trailing else 0
-    marker = "1." if kind == "number" else "-"
+    marker = {"number": "1.", "bullet": "-"}.get(kind, kind)
     #: The box characters the exporter writes for a task list.
     body = re.sub(r"^☑\s*", "[x] ", re.sub(r"^☐\s*", "[ ] ", body))
-    return f"{'   ' * level if kind == 'number' else '  ' * level}{marker} {body}"
+    return f"{'  ' * level if kind == 'bullet' else '   ' * level}{marker} {body}"
 
 
 def _docx_style_and_numbering(node):  # noqa: ANN001, ANN202
@@ -553,6 +464,9 @@ def _docx_paragraph(node, kinds: dict, links: dict[str, str]) -> tuple[str, str]
     #: Every run, empty ones too: a blank line inside a code block is a
     #: paragraph holding one empty run in the code face.
     runs = list(node.iter(f"{_W}r"))
+    coded = _DOCX_CODE_BLOCK.fullmatch(style)
+    if coded:
+        return "".join(_docx_run_text(run, False, raw=True) for run in runs), f"code {coded[1] or ''}".strip()
     if runs and all(_docx_is_mono(run) for run in runs) and num is None and not style.startswith(("Heading", "List")):
         #: Every run in a code face: a line of a code block, as it was.
         return "".join(_docx_run_text(run, False, raw=True) for run in runs), "code"
@@ -598,6 +512,7 @@ class _DocxLines:
     def __init__(self) -> None:
         self.lines: list[str] = []
         self.in_code = False
+        self.counts: dict[int, tuple[str, int]] = {}
 
     def _gap(self) -> None:
         if self.lines and self.lines[-1] != "":
@@ -612,10 +527,10 @@ class _DocxLines:
         self._gap()
         self.lines.extend(rows + [""])
 
-    def code(self, text: str) -> None:
+    def code(self, text: str, lang: str = "") -> None:
         if not self.in_code:
             self._gap()
-            self.lines.append("```")
+            self.lines.append(f"```{lang}")
             self.in_code = True
         self.lines.append(text)
 
@@ -625,10 +540,21 @@ class _DocxLines:
         self._gap()
 
     def list_item(self, text: str) -> None:
+        #: A letter is a list only as a run, so each says its own; an item further out starts those under it again.
+        indent = len(text) - len(text.lstrip())
+        if not self.lines or not re.match(r"\s*(-|\w+[.)]) ", self.lines[-1]):
+            self.counts = {}
+        kind = re.match(r"\s*([ai])\. ", text)
+        before = self.counts.get(indent, ("", 0))
+        name = kind.group(1) if kind else ""
+        count = before[1] + 1 if before[0] == name else 1
+        self.counts = {depth: at for depth, at in self.counts.items() if depth < indent} | {indent: (name, count)}
+        if kind:
+            text = f"{text[:indent]}{docrefs.nth(name, count)}. {text[kind.end():]}"
         self.lines.append(text)
 
     def prose(self, text: str) -> None:
-        if self.lines and self.lines[-1] != "" and re.match(r"\s*(-|1\.) ", self.lines[-1]):
+        if self.lines and self.lines[-1] != "" and re.match(r"\s*(-|1[.)]|[a-z]+\.) ", self.lines[-1]):
             self.lines.append("")
         self.lines.extend([text, ""])
 
@@ -660,10 +586,38 @@ def docx_to_markdown(path: Path) -> str:
     on its existing "no text found" path rather than a traceback.
     """
     parts = _docx_parts(path)
+    return "" if parts is None else _docx_markdown(parts, _docx_links(parts[1]))
+
+
+@parse_guard.isolated("document", timeout=60, on_stop=lambda: ("", []))
+def docx_with_pictures(path: Path) -> tuple[str, list[tuple[str, bytes]]]:
+    """`docx_to_markdown` for an import that keeps the pictures: the words, each picture's address a
+    marker, and `(suffix, bytes)` for marker 1, 2 and so on. A viewer uses `docx_to_markdown`, which
+    reads none. All of them together are held to the cap one part has."""
+    parts = _docx_parts(path)
     if parts is None:
-        return ""
-    root, rels, numbering = parts
-    links = _docx_links(rels)
+        return "", []
+    links = _docx_links(parts[1])
+    pictures: list[tuple[str, bytes]] = []
+    room = _DOCX_PART_CAP
+    with zipfile.ZipFile(path) as archive:
+        for rel in [] if parts[1] is None else parts[1].iter(_REL):
+            target = rel.get("Target") or ""
+            if rel.get("TargetMode") == "External" or not (rel.get("Type") or "").endswith("/image"):
+                continue
+            member = target.lstrip("/") if target.startswith("/") else posixpath.normpath(f"word/{target}")
+            try:
+                data = zipread.member_bytes(archive, archive.getinfo(member), room)
+            except (KeyError, OSError, ValueError, zipfile.BadZipFile):
+                continue  # not there, or over the cap: its words still arrive
+            room -= len(data)
+            pictures.append((posixpath.splitext(member)[1].lower(), data))
+            links[f"picture:{rel.get('Id')}"] = str(len(pictures))
+    return _docx_markdown(parts, links), pictures
+
+
+def _docx_markdown(parts, links: dict[str, str]) -> str:  # noqa: ANN001
+    root, _rels, numbering = parts
     kinds = _docx_list_kinds(numbering)
     body = root.find(f"{_W}body")
     blocks = list(body) if body is not None else list(root.iter(f"{_W}p"))
@@ -672,12 +626,12 @@ def docx_to_markdown(path: Path) -> str:
         if block.tag not in (f"{_W}tbl", f"{_W}p"):
             continue
         text, kind = _docx_paragraph(block, kinds, links) if block.tag == f"{_W}p" else ("", "table")
-        if kind != "code":
+        if not kind.startswith("code"):
             out.leave_code()
         if kind == "table":
             out.table(_docx_table(block, links))
-        elif kind == "code":
-            out.code(text)
+        elif kind.startswith("code"):
+            out.code(text, kind[5:])
         elif kind == "blank":
             out.blank()
         elif kind == "list":

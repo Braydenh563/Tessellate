@@ -157,7 +157,10 @@ def test_a_highlight_colour_is_picked_not_typed():
     source = app_js_text()
     items = source.split("function selectionMenuItems() {")[1].split("\n}\n")[0]
     assert "Colour: green, blue" not in items and "promptDialog(" not in items
-    assert 'openMenuAtPoint(["green", "blue", "pink", "purple", "orange"]' in items
+    #: Swatches of the colours as they paint since L-ui-modernisation-8501; the words written are the same.
+    assert "ColourPicker.open(" in items and "only: (c) => wrapFieldSelection(field, `==${c}|`" in items
+    for colour in ("green", "blue", "pink", "purple", "orange"):
+        assert f"{colour}: " in items
 
 
 def test_a_question_box_does_not_offer_the_writing_popup():
@@ -168,7 +171,7 @@ def test_a_question_box_does_not_offer_the_writing_popup():
     assert "[data-no-selection-popup]" in body
     html = (Path(__file__).resolve().parents[1] / "frontend" / "index.html").read_text(encoding="utf-8")
     for ident in ("question", "help-chat-input"):
-        tag = re.search(rf'<input[^>]*\bid="{ident}"[^>]*>', html, re.S).group(0)
+        tag = re.search(rf'<textarea[^>]*\bid="{ident}"[^>]*>', html, re.S).group(0)
         assert "data-no-selection-popup" in tag, ident
 
 

@@ -6,7 +6,7 @@ headed sections. Search, filing, links, the graph, the properties table and
 the notes filter (`type:meeting`) all work on it because it is a note; nothing
 here stores anything a note does not already hold. What this module adds is
 the one place that knows the shape: the writer every "New meeting" uses, and
-the readers the meeting sheet and the reminder button need.
+the readers the meeting page and the reminder button need.
 
 The audit that led here (docs/roadmap/archive/agent-remaining/meetings-644.md) found
 four meeting shapes that disagreed: a four-line Capture template, a document
@@ -39,10 +39,15 @@ the laptop is when the timeline is opened.
 from __future__ import annotations
 
 import re
+from datetime import datetime
 
-from tessellate.core import clock
-from tessellate.entry import meetings_cues
+from pydantic import BaseModel, Field
+
+from tessellate.core import clock, config, deps, task_line
+from tessellate.entry import meetings_cues, timewords
 from tessellate.entry import properties as note_properties
+from tessellate.entry.schemas import EntryCreate
+from tessellate.entry.task_lines import said, strip_cite
 
 MEETING_TYPE = "Meeting"
 #: The tag the Library's Meetings chip and the Notes sidebar's Meetings row
@@ -74,13 +79,14 @@ _SECTION_ALIASES = {
     "transcript": NOTES,
 }
 
-_HEADING = re.compile(r"^(#{1,6})[ \t]+(.+?(?<![ \t])|[ \t])[ \t]*(?:#{1,60}[ \t]*)?$")
+#: The gap and the closing hashes come off in `heading_words`, so no run is read two ways.
+_HEADING = re.compile(r"^(#{1,6})[ \t](.+)$")
 #: A markdown task: `- [ ]`, `* [x]`, `1. [ ]`, the shape the editor writes
 #: and the Dashboard's Outstanding widget reads (`dashboard.js`).
 #: Only the marker is a regex; the words after it are read by hand
 #: (`_rest`), so no pattern ends in a space run that a long line of
 #: tabs and no-break spaces can backtrack through (CodeQL polynomial regex).
-_TASK_HEAD = re.compile(r"(?:[-*+]|\d{1,3}[.)])[ \t]+\[([ xX])\]")
+_TASK_HEAD = re.compile(rf"{task_line.BULLET}[ \t]+\[([ xX])\](?=[ \t]|$)")
 _BULLET_HEAD = re.compile(r"(?:[-*+]|\d{1,3}[.)])[ \t]+")
 
 
@@ -110,12 +116,6 @@ def _bullet_words(line: str) -> str | None:
 #: The owner: the first `@Name` in the line. A word, as a mention is
 #: everywhere else in the app; "Sam Lee" is written `@Sam`.
 _OWNER = re.compile(r"(?<![\w@])@([A-Za-z][\w.'-]{0,39})")
-#: The citation the Summarise pass writes after a line it filled in:
-#: `, from “the words it came from”`. Read off before the line's due is
-#: parsed, so a quoted "by Friday" never sets a reminder's day.
-#: Read by hand, not one regex: a `[^”]*` tried from every "from “" in a
-#: long line is quadratic (CodeQL polynomial regex).
-_CITE_OPEN = re.compile(r"from[ \t]+“")
 
 #: How long a typed title or attendee name may be: a line of a list, not a
 #: paragraph.
@@ -127,6 +127,56 @@ MAX_ATTENDEES = 40
 def _clean(text: str, limit: int) -> str:
     return " ".join(str(text or "").split())[:limit]
 
+#: A part of the bracket after a point's words; anything else in it makes the bracket part of the words.
+_TOOK = re.compile(r"took (\d{1,4})")
+MAX_POINT = 300
+
+
+def one_line(text: str, limit: int = MAX_POINT) -> str:
+    return " ".join(str(text or "").split())[:limit]
+
+
+def _bracket(text: str, typed: bool) -> dict | None:
+    """The facts of a closing "(...)" and the words before it, or None where the bracket is part of the words."""
+    opened = text.rfind("(") if text.endswith(")") else -1
+    if opened <= 0 or text[opened - 1] != " ":
+        return None
+    parts = [part.strip() for part in text[opened + 1 : -1].split(",")]
+    found: dict = {}
+    for part in parts:
+        minutes, took = timewords.minutes(part), _TOOK.fullmatch(part)
+        if minutes is not None or (typed and len(parts) == 1 and part.isdigit() and len(part) <= 3):
+            found["minutes"] = int(part) if minutes is None else minutes
+        elif took:
+            found.update(took=int(took[1]), done=True)
+        elif part == "done":
+            found["done"] = True
+        else:
+            return None
+    return {**found, "text": text[:opened].rstrip()}
+
+
+def read_point(words: str, typed: bool = False) -> dict:
+    """`{"text", "minutes", "done", "took"}` from a point's words. `typed` also reads what a person types at the
+    end of a line ("Cabinet 10 min", "Cabinet 10m", "Cabinet (10)"); a stored line needs its unit."""
+    text = one_line(words)
+    point = {"text": text, "minutes": None, "done": False, "took": None}
+    closed = text.endswith(")")
+    found = _bracket(text, typed) if closed else timewords.closing_minutes(text) if typed else None
+    return {**point, **found} if found else point
+
+
+def write_point(point: dict) -> str:
+    """The words of an agenda line, with its bracket."""
+    facts = []
+    if point.get("minutes") is not None:
+        facts.append(f"{point['minutes']} min")
+    if point.get("took") is not None:
+        facts.append(f"took {point['took']}")
+    elif point.get("done"):
+        facts.append("done")
+    return one_line(point["text"]) + (f" ({', '.join(facts)})" if facts else "")
+
 
 def compose(
     title: str,
@@ -137,24 +187,49 @@ def compose(
 ) -> str:
     """The text of a new meeting note. `when` is `YYYY-MM-DD HH:MM` (or a
     date alone, or "") in the writer's own clock; the rest is what the New
-    meeting sheet asked for, any of it empty."""
+    meeting page asked for, any of it empty."""
     name = _clean(title, MAX_TITLE) or MEETING_TYPE
     people = []
     for person in attendees or []:
         cleaned = _clean(person, MAX_ATTENDEE).lstrip("@")
         if cleaned and cleaned.lower() not in {p.lower() for p in people}:
             people.append(cleaned)
-    items = [_clean(item, 300) for item in agenda or [] if _clean(item, 300)]
-    agenda_lines = "\n".join(f"{n}. {item}" for n, item in enumerate(items, 1)) or "1. "
-    body = (
-        f"# {name}\n\n"
-        f"## {AGENDA}\n\n{agenda_lines}\n\n"
-        f"## {NOTES}\n\n{str(notes or '').strip()}\n\n"
-        f"## {DECISIONS}\n\n- \n\n"
-        f"## {ACTIONS}\n\n- [ ] \n"
-    )
+    points = [write_point(read_point(item, typed=True)) for item in agenda or [] if _clean(item, 300)]
+    parts = {AGENDA: "\n".join(f"{n}. {point}" for n, point in enumerate(points, 1)), NOTES: str(notes or "").strip()}
+    #: Headings only, no empty bullets: a row with nothing in it showed on the card as a task nobody had written.
+    body = f"# {name}\n" + "".join(f"\n## {s}\n" + (f"\n{parts[s]}\n" if parts.get(s) else "") for s in SECTIONS)
     props: dict[str, object] = {"type": MEETING_TYPE, "date": _clean(when, 20), "attendees": people[:MAX_ATTENDEES]}
     return note_properties.write(body, props)
+
+
+class MeetingCreate(BaseModel):
+    title: str = Field(default="", max_length=MAX_TITLE)
+    #: `YYYY-MM-DDTHH:MM` from a datetime field, or a date, or nothing: the
+    #: writer's own clock, written into the note as they read it.
+    when: str = Field(default="", max_length=20, pattern=r"^$|^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2})?$")
+    attendees: list[str] = Field(default_factory=list, max_length=MAX_ATTENDEES)
+    agenda: list[str] = Field(default_factory=list, max_length=50)
+    notes: str = Field(default="", max_length=200_000)
+    #: A category picked by hand; none lets filing decide, as Capture does.
+    category: str | None = Field(default=None, max_length=120)
+
+
+def as_note(body: MeetingCreate) -> EntryCreate:
+    """A new meeting note in the one shape, tagged `meeting` and typed Meeting."""
+    when = body.when.replace("T", " ")
+    #: No title is named by its date, the writer's or today's (L-world-class-948): several plain "Meeting"s could
+    #: not be told apart, and the recorder already names a take "Recording <date>".
+    title = body.title.strip() or f"{MEETING_TYPE} {when or f'{config.user_now(deps.get_config()):%Y-%m-%d %H:%M}'}"
+    content = compose(title, when, body.attendees, body.agenda, body.notes)
+    return EntryCreate(
+        content=content,
+        tags=[MEETING_TAG],
+        #: Not `note_type`: that writes the type's other fields empty into
+        #: the block ("project –" on every card), and the Properties sheet
+        #: offers a type's fields as rows whether or not they are written.
+        category=body.category or None,
+        defer_filing=not body.category,
+    )
 
 
 def is_meeting(content: str, tags: list[str] | None = None) -> bool:
@@ -194,38 +269,47 @@ def _body_offset(content: str) -> tuple[int, list[str]]:
     return str(content)[:end].count("\n"), lines
 
 
+def talked_about(content: str) -> range:
+    """The line numbers of a meeting's agenda: points to talk about, not what anyone said they would do or a day
+    waiting for a reminder. The next meeting's agenda carries the last one's open jobs, and each was read a second
+    time, as a promise and as "no reminder yet" (L-general-12003)."""
+    span = _sections(content).get(AGENDA) if is_meeting(content) else None
+    return range(*span) if span else range(0)
+
+
+def heading_words(after: str) -> str:
+    """A heading's words, from what follows its hashes and first blank: less the blanks and the closing hashes (up to
+    sixty), never down to nothing."""
+    words = after.lstrip(" \t")
+    if not words:
+        return after[-1]
+    words = words.rstrip(" \t")
+    closing = min(len(words) - len(words.rstrip("#")), 60, len(words) - 1)
+    return words[: len(words) - closing].rstrip(" \t")
+
+
 def _sections(content: str) -> dict[str, tuple[int, int]]:
     """`{section: (first line after its heading, line its next heading is on)}`,
     in whole-text line numbers. The first heading of a name wins."""
     start, lines = _body_offset(content)
     found: dict[str, tuple[int, int]] = {}
     open_name: str | None = None
-    open_at = 0
+    open_at = open_level = 0
     for index in range(start, len(lines)):
         match = _HEADING.match(lines[index])
         if not match:
             continue
+        level, name = len(match.group(1)), _section_of(heading_words(match.group(2)))
+        #: A deeper heading is part of its section (a point's `### Cabinet` under Notes, where any name is one).
+        if open_name is not None and level > open_level and (name is None or open_name == NOTES):
+            continue
         if open_name is not None and open_name not in found:
             found[open_name] = (open_at, index)
-        open_name = _section_of(match.group(2))
+        open_name, open_level = name, level
         open_at = index + 1
     if open_name is not None and open_name not in found:
         found[open_name] = (open_at, len(lines))
     return found
-
-
-def strip_cite(text: str) -> str:
-    """The line without its `, from “...”` tail: the first "from “" after the
-    line's second-last closing quote, with the comma and spaces before it."""
-    text = text or ""
-    said = text.removesuffix("\n").rstrip(" \t")
-    if not said.endswith("”"):
-        return text.strip()
-    found = _CITE_OPEN.search(said, said.rfind("”", 0, len(said) - 1) + 1)
-    if not found:
-        return text.strip()
-    head = said[: found.start()].rstrip(" \t")
-    return head.removesuffix(",").strip()
 
 
 def action_items(content: str) -> list[dict]:
@@ -314,7 +398,7 @@ def section_text(content: str, section: str) -> str:
     return "\n".join(str(content or "").split("\n")[span[0] : span[1]]).strip()
 
 
-_EMPTY_BULLET = re.compile(r"[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]*")
+_EMPTY_BULLET = re.compile(r"^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]*")
 
 
 def _is_placeholder(line: str) -> bool:
@@ -324,6 +408,17 @@ def _is_placeholder(line: str) -> bool:
     if task is not None:
         return not task.strip()
     return bool(_EMPTY_BULLET.fullmatch(line))
+
+
+_NUMBERED = re.compile(r"^(\d{1,3})([.)])[ \t]+\S")
+
+
+def _numbered_on(kept: list[str], additions: list[str]) -> list[str]:
+    """Plain bullets as the next numbers of the numbered list they are added to; anything else as it is."""
+    last = next((found for line in reversed(kept) if (found := _NUMBERED.match(line))), None)
+    if not last or not all(line.startswith("- ") and not task_line.TASK.match(line) for line in additions):
+        return additions
+    return [f"{int(last[1]) + at}{last[2]} {line[2:]}" for at, line in enumerate(additions, 1)]
 
 
 def append_to_section(content: str, section: str, new_lines: list[str]) -> str:
@@ -340,12 +435,17 @@ def append_to_section(content: str, section: str, new_lines: list[str]) -> str:
     if span is None:
         return f"{text.rstrip()}\n\n## {section}\n\n" + "\n".join(additions) + "\n"
     first, stop = span
+    #: Under Notes, before the first point's own block: a transcript is the meeting's, not the last point's.
+    if section == NOTES:
+        stop = next((i for i in range(first, stop) if lines[i].startswith("### ")), stop)
     kept = [line for line in lines[first:stop] if not _is_placeholder(line)]
     while kept and not kept[-1].strip():
         kept.pop()
     if not kept:
         #: The blank line under the heading, as the shape writes it.
         kept = [""]
+    if section == AGENDA:
+        additions = _numbered_on(kept, additions)
     #: A blank line after, for the next heading's gap or the text's last
     #: newline.
     return "\n".join([*lines[:first], *kept, *additions, "", *lines[stop:]])
@@ -357,7 +457,36 @@ def meeting_date(content: str) -> str:
     return values[0] if values else ""
 
 
+def meeting_day(content: str) -> str:
+    """The date, where it reads as one: "next Tuesday" is words, not a day to show."""
+    said = meeting_date(content)
+    return said if starts(said) else ""
+
+
+#: The property Finish writes: when the meeting was over, on the writer's own clock.
+FINISHED = "finished"
+
+
+def finished_at(content: str) -> str:
+    """When Finish was pressed, "2026-10-07 14:40", or "" for a meeting still to finish."""
+    said = (note_properties.split(content or "")[0].get(FINISHED) or [""])[0]
+    return said if starts(said) else ""
+
+
+def finish(content: str, when: str) -> str:
+    found, _ = note_properties.split(content or "")
+    return note_properties.write(content, {**found, FINISHED: when})
+
+
 _ATTENDEE_LABELS = ("attendees", "present", "in attendance", "who was there")
+
+
+def starts(at: str) -> datetime | None:
+    """A meeting's date as written, as a time."""
+    try:
+        return datetime.fromisoformat(at.strip().replace(" ", "T")).replace(tzinfo=None)
+    except ValueError:
+        return None
 
 
 def attendees(content: str) -> list[str]:
@@ -377,7 +506,7 @@ def attendees(content: str) -> list[str]:
 def reminder_text(item: dict) -> str:
     """What the reminder an action item becomes says: the task, its owner
     kept as written so "@Sam" still says whose it is."""
-    return _clean(item["text"], 300)
+    return _clean(said(item["text"]), 300)
 
 
 # --- decisions and actions read with no model (WORLD_CLASS 28.5 row 2) ------
@@ -497,6 +626,15 @@ def _as_owned(text: str, owner: str | None) -> str:
     return f"{text} @{owner}"
 
 
+def named_first(text: str, people: list[str]) -> str:
+    """"Ines sends the invoice", of somebody who was there, is Ines's to do: the name it starts with is written as the
+    `@Name` an action's owner is read by."""
+    for name in sorted({n for person in people for n in (person.strip().lstrip("@"), person.strip().lstrip("@").split(" ")[0]) if n}, key=len, reverse=True):
+        if re.match(rf"{re.escape(name)} (?:to|will|can|should|must|has to|needs to|\w{{2,}}s)\b", text, re.I):
+            return f"@{text}"
+    return text
+
+
 def _is_decision(text: str) -> bool:
     said = _DECISION_WORDS.search(text) or meetings_cues.DECIDED.search(text)
     return bool(said and not (_UNDECIDED.search(text) or meetings_cues.UNDECIDED.search(text)))
@@ -510,7 +648,7 @@ def _named_commit(text: str, names: set[str]) -> bool:
 
 
 #: A transcript's own line ("[0:14] Priya: I will send it"): its "I" is that person.
-_SPOKEN = re.compile(r"^[ \t]*(?:\[[\d:]+\][ \t]*)?([A-Z][\w'-]{1,39}):[ \t]+(.+)$", re.M)
+_SPOKEN = re.compile(r"^[ \t]*(?:\[[\d:]+\][ \t]*)?([A-Z][\w'-]{1,39}):[ \t]+([^ \t\n].*|[ \t]$)", re.M)
 _I_WILL = re.compile(r"(?:I will|I'll|I\u2019ll|I am going to|I'm going to) ")
 
 

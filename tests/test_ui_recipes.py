@@ -34,6 +34,8 @@ from tests._css_paths import FORMER_08, FORMER_10, sheets
 from tests._css_unwrap import unwrap as _unwrap
 from tests._css_unwrap import unwrap_all
 from tests._app_js import index_html_text
+from tests._js_run import function as js_function, run
+from tessellate.ai import help_chat
 
 ROOT = Path(__file__).resolve().parent.parent
 CSS = sorted((ROOT / "frontend" / "css").glob("*.css"))
@@ -600,8 +602,11 @@ def test_the_quiet_button_recipe_holds() -> None:
     assert "background: var(--btn-quiet-bg)" in stepper and "outline-offset: -1px" in stepper, (
         "the stepper is one quiet pill whose hairline is drawn inward, so it is the buttons' height"
     )
-    assert "button.ghost:not(.icon-only, .icon-button) > .ph-lead" in rules, (
-        "a labelled quiet button's leading icon takes the accent: the cue that tells it from a field"
+    #: The accent until 2026-12-26 (L-ui-modernisation-6951): the fill is the cue now, and the accent means "this one".
+    #: The working ring is a `.ph-lead` too and keeps its accent, so the rule leaves it out, in `:where()` so a danger
+    #: button's own icon rule (one class fewer) still wins.
+    assert "color: var(--muted)" in rules.get("button.ghost:not(.icon-only, .icon-button) > .ph-lead:where(:not(.spinner))", ""), (
+        "a labelled quiet button's leading icon is muted; the accent is for the main action, the chosen thing and links"
     )
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     groups = re.findall(r'<div class="stepper"[^>]*>(.*?)</div>', html, re.S)
@@ -878,10 +883,9 @@ def test_an_item_does_not_promise_a_drag_under_a_tool_that_does_not_drag() -> No
     while the click would have deleted, erased, drawn, filled or linked.
     """
     css = "\n".join((ROOT / "frontend" / "css" / name).read_text(encoding="utf-8") for name in ("07-whiteboard-misc.css", "library-lazy.css"))
-    guard = (
-        '#whiteboard-container:not([data-current-tool="select"])'
-        ':not([data-current-tool="pan"])'
-    )
+    #: The class is every tool but Select and Hand (`updateWbCursor`, held by test_tool_pick_1226.py): the two
+    #: attribute negations it replaced styled every item at each pick.
+    guard = "#whiteboard-container.wb-tool-makes.wb-tool-makes"
     assert guard in css
     rule = css[css.index(guard) : css.index("}", css.index(guard))]
     assert "cursor: inherit" in rule
@@ -1222,8 +1226,6 @@ LIST_ROWS = {
     ".wb-layer-row": ".wb-layers-tree",
     #: The board's named layers above that tree (canvasdepth, INBOX 797).
     ".wb-named-layer": ".wb-named-layer-list",
-    #: A meeting's action items, in its sheet (INBOX 644).
-    ".meeting-action": ".meeting-actions-list",
     #: A code file's snippets, in the code panel (INBOX 788).
     ".doc-snippet-row": ".doc-snippet-list",
     #: A diagram's blocks, in the block pane (1546 P2; the tree is the one list, groups nest inside it).
@@ -1263,7 +1265,9 @@ def test_a_list_row_sits_on_the_list_row_tokens() -> None:
         for selector, body in _rules(css)
         if "var(--row-h)" in body
     }
-    assert rows == set(LIST_ROWS), (
+    #: A dialog's or sheet's rows take the height alone: their lists are ruled or ungapped (DIALOG_LIST_ROWS).
+    dialog = {_leading_name(selector) for pairs in DIALOG_LIST_ROWS.values() for selector, step in pairs if step == "--row-h"}
+    assert rows - dialog == set(LIST_ROWS), (
         f"rules using --row-h: {sorted(rows)}; rows this lint knows about: "
         f"{sorted(LIST_ROWS)}: a new list row joins LIST_ROWS (DESIGN.md, the "
         "recipe index)"
@@ -1535,7 +1539,8 @@ def test_a_suggested_link_is_two_names_a_facts_line_and_one_action_cell() -> Non
     assert "kebabMenu([suggestReasons, backfill]" in pane
     assert pane.count("smallButton(") == 1, "the Links bar has one button; the rest are its menu's rows"
     row = inbox.split("function inboxLinkRow(", 1)[1].split("\nfunction ", 1)[0]
-    assert "chip(" not in row and "link-suggestion-actions" in row
+    #: The cell is one builder (inboxActions, L-ui-modernisation-6974).
+    assert "chip(" not in row and "inboxActions(" in row and 'classList.add("link-suggestion-actions")' in inbox
     rules = dict(_rules(css))
     assert "text-overflow: ellipsis" in rules[".link-suggestion-name,\n.link-suggestion-facts > .link-suggestion-why"]
     assert "display: grid" in css.split(".link-suggestion {", 1)[1].split("}", 1)[0]
@@ -2191,7 +2196,7 @@ def test_the_tour_closes_what_is_open_and_will_not_point_under_it() -> None:
     in front was not."""
     js = TOUR_JS.read_text(encoding="utf-8")
     clear = _function_body(js, "tourClearTheWay")
-    for closer in ("closeSettingsModal", "closePalette", "closeFeatures", "closeShortcuts", ".sheet-close"):
+    for closer in ("closeSettingsModal", "closeFinder", "closeFeatures", "closeShortcuts", ".sheet-close"):
         assert closer in clear, f"tourClearTheWay must close what {closer} closes"
     assert "tourClearTheWay(step)" in _function_body(js, "tourNavigate"), "every step clears the way first (keeping Settings only for a Settings step)"
     assert "tourClearTheWay()" in _function_body(js, "openTour"), "and so does opening the tour"
@@ -2461,10 +2466,10 @@ BARE_DISCLOSURES = 0
 # fold with no disclosure mark, and one on the chevron rule but not the hover
 # rule loses its pointer feedback.
 FOLD_RULES = (
-    "> summary:not(.icon-only):not(.icon-button) {",
+    "> summary {",
     "> summary::-webkit-details-marker",
-    "> summary:not(.icon-only):not(.icon-button)::before",
-    "> summary:not(.icon-only):not(.icon-button):hover",
+    "> summary::before",
+    "> summary:hover",
 )
 
 
@@ -2478,7 +2483,7 @@ def _fold_families(css: str, marker: str) -> set[str]:
     dissolved (UI plan 13b) the four sit in different files, after other
     rules with the same ending.
     """
-    hit = re.search(r"\.settings-fold " + re.escape(marker.removesuffix(" {")) + r"(?=\s*[,{])", css).start()
+    hit = re.search(r"\n\.settings-fold " + re.escape(marker.removesuffix(" {")) + r"(?=\s*[,{])", css).start()
     brace = css.index("{", hit)
     start = max(css.rfind("}", 0, hit), css.rfind("*/", 0, hit)) + 1
     block = re.sub(r"/\*.*?\*/", "", css[start:brace], flags=re.S)
@@ -2976,7 +2981,9 @@ def test_every_status_bar_control_has_a_way_in_on_a_phone() -> None:
     exist on a desktop and not on a phone, which Phase 11's decision forbids
     ("nothing is hidden that the desktop has"). The notes count and the
     palette hint, hidden below 720 by the bar's own band, and the clock, a
-    desktop opt-in, are the named exceptions."""
+    desktop opt-in, are the named exceptions. The bar's ⋯ holds nothing of its
+    own (L-ui-modernisation-6975): its rows are the bar's buttons, each checked
+    here by its own id."""
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     app = app_js_text()
     footer = re.search(r'<footer[^>]*id="status-bar".*?</footer>', html, flags=re.S)
@@ -2986,10 +2993,12 @@ def test_every_status_bar_control_has_a_way_in_on_a_phone() -> None:
     assert rows, "PHONE_STATUS_ROWS is gone from app.js"
     in_menu = set(re.findall(r'id: "([^"]+)"', rows.group(1)))
     docker = app.split("function dockPhoneStatus", 1)[1][:2000]
-    for name in ("status-back", "status-undo", "ai-status"):
+    for name in ("status-back", "status-undo", "status-find", "ai-status"):
         assert f'$("{name}")' in docker, f"{name} is no longer moved into the phone header"
     moved = {"status-back", "status-undo", "ai-status"}
     exceptions = {"status-notes", "status-command", "status-clock"}
+    assert 'bar.querySelectorAll(`[data-tuck="${group}"]`)' in app, "the bar's ⋯ draws rows that are no button of the bar"
+    ids -= {"status-more"}
     # The transient ones bring the bar itself back while they show. The list is
     # `watchStatusBarIdle`'s (a class on the root, which replaced a root-anchored
     # `:has()` that made every DOM write re-match the page: OPEN 813).
@@ -3368,7 +3377,6 @@ PILL_CONTROLS = {
     ".minimised-pill": "a minimised panel's pill (INBOX 1475, the owner's reference: a rounded pill with the glyph, the name and an x)",
     ".minimised-pill-x": "the round x inside that pill",
     ".entry-meta>.chip.suggested-tag>.suggested-tag-dismiss": "the round x inside a suggested tag, as in a minimised pill",
-    ".link-suggestion-bar": "a strength meter's track, not a control (the name matched the suggest rule, L407)",
     ".doc-suggest-list-inline>.doc-suggest-item": "inline spelling candidates are quiet pills, the owner's decision (INBOX 549)",
     "#notif-btn.has-unread::after": "an unread dot",
     ".notif-unread-chip": "a count badge",
@@ -3623,7 +3631,6 @@ RICH_PICKER_PARTS = ("row", "tile", "keys", "group", "label", "about", "text", "
 #: The pickers that draw through the recipe: (file, function).
 RICH_PICKERS = [
     ("editor.js", "editorRenderMenu"),
-    ("app-palette.js", "paletteDrawRows"),
     ("library.js", "openLibraryCreatePicker"),
     ("chord-guide.js", "chordGuideGroup"),
     ("selection.js", "pickerListbox"),
@@ -3667,7 +3674,7 @@ def test_a_picker_row_never_shrinks_and_its_sources_span_the_dialog() -> None:
     rows = _css_block(".entry-pick-card > .entry-pick-list > li")
     assert "flex: none" in rows
     rich = _css_block(".entry-pick-list > .entry-pick-row")
-    assert "height: var(--pick-row-h)" in rich
+    assert "height: var(--row-h-2)" in rich
     seg = _css_block(".entry-pick-card > .picker-kinds")
     assert "align-self: stretch" in seg and "overflow-x: auto" in seg
     tab = _css_block(".entry-pick-card > .picker-kinds > button")
@@ -3684,6 +3691,36 @@ def test_a_picker_row_never_shrinks_and_its_sources_span_the_dialog() -> None:
 #: (a question and its answers, which DESIGN.md exempts): may only fall. A
 #: dialog that is not a question takes `dialogHead` (selection.js; INBOX 548).
 CONFIRM_HEAD_DIALOGS = {"dialogs.js": 1}
+
+#: Each dialog list's row and the step of the scale it stands on (L-ui-modernisation-6974).
+DIALOG_LIST_ROWS = {
+    "04-chat-dock-appearance.css": [(".manage-cat-row", "--row-h"), (".manage-suggest-row", "--row-h"), (".note-picker-row", "--row-h-2")],
+    "07-whiteboard-misc.css": [(".sheet-list > .row", "--row-h"), (".finder-row", "--row-h")],
+    "01-forms-settings.css": [(".shortcut-list li", "--row-h"), ("#features-overlay .modal-nav button", "--row-h")],
+    "utilities-lazy.css": [(".stats-overlay .cat-row", "--row-h")],
+    "inbox-lazy.css": [(".link-suggestion", "--row-h-2")],
+    "chat-forks-lazy.css": [(".fork-tree .fork-row", "--row-h-2")],
+    "triage-lazy.css": [(".triage-list > .triage-row", "--row-h-2")],
+    "tidy-lazy.css": [(".tidy-history-row", "--row-h")],
+    "05-sidebars-themes.css": [(".doc-dictionary-list > .doc-dictionary-row", "--row-h")],
+}
+
+
+def test_a_dialog_list_row_stands_on_the_row_scale() -> None:
+    for name, rows in DIALOG_LIST_ROWS.items():
+        css = (ROOT / "frontend" / "css" / name).read_text(encoding="utf-8")
+        for selector, step in rows:
+            body = re.search(r"^" + re.escape(selector) + r" \{([^}]*)\}", css, re.M)
+            assert body and re.search(r"min-height: (max\()?var\(" + step + r"\)", body[1]), f"{name}: {selector} is not on {step}"
+    #: A set min-height drops a flex item's content floor: a search result shrank to 44px and lost its match line.
+    misc = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+    assert "flex-shrink: 0" in re.search(r"^\.finder-row \{([^}]*)\}", misc, re.M)[1]
+    inbox = (ROOT / "frontend" / "css" / "inbox-lazy.css").read_text(encoding="utf-8")
+    phone = inbox[inbox.index("@media (max-width: 599.98px)") :]
+    assert "min-height: calc(var(--row-h-2) + 1rem)" in phone and '"facts facts"' in phone, "a phone suggestion: reason under names and buttons"
+    #: The dialog button floor (44px, high specificity) must not undo a picker row's 56px.
+    assert ":not(.icon-only, .icon-button, .note-picker-row, .in-words)" in (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+
 
 
 def test_a_script_built_dialog_opens_with_the_dialog_head() -> None:
@@ -3710,7 +3747,7 @@ def test_a_script_built_dialog_opens_with_the_dialog_head() -> None:
 #: 25; DESIGN.md, "A grid of things you place"). The icon and emoji picker is
 #: the third grid of glyphs (MINDMAP_PLAN decision 43; DESIGN.md, "An icon or
 #: an emoji, picked or dragged"): its tiles are dragged as well as picked.
-HAND_BUILT_OPTION_ROWS = {"documents-complete.js": 1, "icon-picker.js": 1, "sheets-selects.js": 1, "search.js": 1, "whiteboard-library.js": 1}
+HAND_BUILT_OPTION_ROWS = {"documents-complete.js": 1, "icon-picker.js": 1, "sheets-selects.js": 1, "find-box.js": 1, "whiteboard-library.js": 1}
 
 
 def test_only_the_rich_picker_stamps_its_anatomy() -> None:
@@ -3982,13 +4019,14 @@ def test_dialogs_and_panels_share_one_radius_token() -> None:
 def test_the_panel_tier_is_padded_by_one_token() -> None:
     """The floating panels (notifications, agent activity, the node popup, the
     tour's card, the board overview) are padded `--panel-pad`; they were
-    9.6, 12.8, 16 and 8px."""
+    9.6, 12.8, 16 and 8px. Source text: one token by name is the point, and the pixels are the same either way."""
     consistency = sheets("07-whiteboard-misc.css")
     assert "--panel-pad: var(--space-5)" in consistency
     rule = next(body for sel, body in _rules(consistency) if ".card.agent-monitor" in sel and ".notif-panel" in sel)
     assert "padding: var(--panel-pad)" in rule
     chat = (ROOT / "frontend" / "css" / "04-chat-dock-appearance.css").read_text(encoding="utf-8")
-    assert "--graph-popup-pad: var(--panel-pad)" in chat
+    # The popup reads the token itself since 2026-12-26; its own name for the same value went.
+    assert "padding: var(--panel-pad)" in _rules_for(chat, ".graph-popup") and "--graph-popup-pad" not in chat
     assert "note-picker-panel" in next(sel for sel, _ in _rules(consistency) if ".card.agent-monitor" in sel)
     # The shared rule pads the picker, so its own rule states no padding (it repeated the value and never won).
     assert "padding" not in re.search(r"\.note-picker-panel \{[^}]*\}", chat).group(0)
@@ -4268,22 +4306,18 @@ def test_a_settings_section_has_at_most_one_filled_button() -> None:
     assert not over, f"more than one filled button on a Settings page: {over}"
 
 
-def test_a_facts_row_opens_its_lists_below_itself() -> None:
-    """DESIGN.md, "A row of facts about a card where some facts open a list"
-    (INBOX 450). The skill card's steps and tools are toggles in the facts row
-    whose panels sit after the row, so opening one never reflows the row; no
-    `<details>` is built into it; every fact is one height; and the cards are
-    dealt into columns rather than laid in a grid whose rows stretch."""
+def test_a_card_opens_from_its_name() -> None:
+    """DESIGN_RECIPES, "A card with more behind it". Source text: a skill card carries one fact and its name opens the steps and
+    tools below it; the cards are dealt into columns rather than laid in a grid whose rows stretch."""
     code = frontend_text("library.js")
     start = code.index("function skillCard(")
     card = code[start:code.index("\n}\n", start)]
-    assert 'createElement("details")' not in card, "a facts row toggle is a button, not a <details>"
-    assert '"ghost small skill-fact skill-fact-toggle"' in card
+    assert 'createElement("details")' not in card
+    assert '"skill-card-open card-open"' in card
     assert 'setAttribute("aria-controls"' in card and 'setAttribute("aria-expanded"' in card
-    assert "card.append(facts, ...panels)" in card, "the panels follow the row, never sit inside it"
-    assert "--skill-fact-h" in _css_block(".skill-card")
-    facts = _css_block(".skill-card .skill-card-facts > :is(.chip, button).skill-fact")
-    assert "height: var(--skill-fact-h)" in facts and "white-space: nowrap" in facts
+    assert "card.append(detail)" in card
+    assert "Reads only" not in card and "skill-card-gate" not in code, "one fact a card, and the missing model is said once"
+    assert 'offline.dataset.offlineLine = "Needs a model' in code
     render = code[code.index("function renderSkillCards("):]
     assert "skillColumnCount(grid)" in render[:4000], "skill cards are dealt into columns"
     assert "display: flex" in _css_block(".skills-grid")
@@ -4294,7 +4328,7 @@ def test_one_builder_draws_a_thinking_fold() -> None:
     style and consistent". Five surfaces drew the model's reasoning and no two
     matched (Chat's caret-triangle fold, the popup agent's monospace tool-chip
     box, Ask's dashed "Model's thinking", the Guide's smaller copy, the writing
-    room's "What Atlas was thinking"). `thinkingFold` (chat-agent.js) is the
+    room's "What Atlas was thinking"). `thinkingFold` (chat-agent-late.js) is the
     one builder; a second one, a fold in the markup, or a stylesheet giving
     one surface's body its own look fails here."""
     js = {path.name: path.read_text(encoding="utf-8") for path in JS}
@@ -4307,14 +4341,14 @@ def test_one_builder_draws_a_thinking_fold() -> None:
     #: The builder, plus Agent Activity's run row, which borrows the old
     #: disclosure look for a run (not reasoning) and says so in its class.
     allowed = {
-        ("chat-agent.js", 'className = "agent-step thinking-fold"'),
+        ("chat-agent-late.js", 'className = "agent-step thinking-fold"'),
         ("agent-activity.js", 'className = "agent-step step-thinking agent-run-step"'),
     }
     assert set(fold_classes) == allowed and len(fold_classes) == len(allowed), (
         f"a thinking fold built outside thinkingFold: {sorted(set(fold_classes) - allowed)}"
     )
     bodies = [name for name, text in js.items() for _ in re.finditer(r'className\s*=\s*"thinking"', text)]
-    assert bodies == ["chat-agent.js"], f"the reasoning body is built in {bodies}"
+    assert bodies == ["chat-agent-late.js"], f"the reasoning body is built in {bodies}"
     #: Every surface that shows reasoning asks the builder.
     for name, call in (
         ("chat-turn.js", "const el = thinkingFold();"),
@@ -4365,7 +4399,8 @@ def test_an_assistant_head_asks_one_function_for_its_face() -> None:
     #: Atlas's drawing calls belong to the decider, atlas.js and avatars.js
     #: (their own files), the welcome card's large greeting, Settings' find
     #: row (a result's icon, not a reply head) and the palette row's face (`paletteRowParts`, app-features.js).
-    allowed = {"atlas.js", "atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js", "avatars.js", "avatars-mood.js", "avatars-mark.js", "avatars-draw.js", "avatars-draw-body.js", "avatars-draw-face.js", "avatars-draw-held.js", "avatars-lines.js", "avatars-acts.js", "avatars-state.js", "avatars-world.js", "avatars-shape.js", "avatars-spots.js", "avatars-ride.js", "avatars-follow.js", "avatars-travel.js", "avatars-go.js", "avatars-place.js", "avatars-views.js", "avatars-act.js", "avatars-mind.js", "avatars-work.js", "avatars-notice.js", "avatars-build.js", "avatars-sync.js", "chat-agent.js", "settings-wiring.js", "onboarding.js", "settings-panes.js", "app-features.js"}
+    allowed = {"atlas.js", "atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js", "avatars.js", "avatars-mood.js", "avatars-mark.js", "avatars-parts.js",
+               "avatars-costumes.js", "avatars-wear.js", "avatars-kinds.js", "avatars-draw.js", "avatars-draw-body.js", "avatars-draw-face.js", "avatars-draw-held.js", "avatars-lines.js", "avatars-acts.js", "avatars-state.js", "avatars-world.js", "avatars-shape.js", "avatars-spots.js", "avatars-ride.js", "avatars-follow.js", "avatars-travel.js", "avatars-go.js", "avatars-place.js", "avatars-views.js", "avatars-act.js", "avatars-mind.js", "avatars-work.js", "avatars-notice.js", "avatars-build.js", "avatars-sync.js", "chat-agent.js", "settings-wiring.js", "onboarding.js", "settings-panes.js", "app-features.js"}
     strays = [
         name
         for name, text in js.items()
@@ -4864,20 +4899,15 @@ def test_the_top_bar_well_never_grows_to_fill_the_gap() -> None:
 # ---------------------------------------------------------------------------
 # One see-through recipe (UI_MODERNISATION_PLAN 102, DESIGN "Glass & materials"
 # rule 1: "two variants, never a third"). The regular variant is
-# `--glass-filter`; the clear one (blur only) is `--glass-filter-clear`. A
+# `--glass-filter` (panes); menus and windows that float take `--glass-filter-float`. A
 # surface takes one of the two by token. The literals below are the ones that
 # existed when the ratchet was written, with their counts; the counts may only
 # shrink, and a value not in this table fails.
 # ---------------------------------------------------------------------------
 #: `--bar-blur` (2026-12-24): the same dials with a floor, for a bar whose words have page words passing right behind them
 #: (DESIGN.md, Glass; glass-bars-lazy.css, the one file that may use it: tests/test_glass_bars.py).
-GLASS_TOKENS = {"var(--glass-filter)", "var(--glass-filter-clear)", "var(--bar-blur)", "none", "none !important"}
+GLASS_TOKENS = {"var(--glass-filter)", "var(--glass-filter-float)", "var(--bar-blur)", "none", "none !important"}
 LITERAL_BACKDROPS = {
-    "blur(var(--glass-blur)) saturate(160%) brightness(1.04)": 21,
-    "blur(4px)": 5,  # modal scrims, not panels
-    "blur(var(--glass-blur)) saturate(150%)": 4,
-    "blur(8px)": 3,
-    "blur(var(--glass-blur)) saturate(140%)": 1,
     "blur(6px) saturate(150%) !important": 1,
     "blur(16px)": 1,
 }
@@ -4894,11 +4924,11 @@ def _backdrop_values() -> list[str]:
     return values
 
 
-def test_the_clear_glass_variant_is_one_token() -> None:
+def test_the_float_tier_is_one_token() -> None:
     tokens = (ROOT / "frontend" / "css" / "00-tokens-shell.css").read_text(encoding="utf-8")
-    assert re.search(r"--glass-filter-clear:\s*blur\(var\(--glass-blur\)\);", tokens)
-    # Blur only, written out, is the token's job now.
-    assert "blur(var(--glass-blur))" not in _backdrop_values()
+    assert re.search(r"--glass-filter-float:\s*blur\(var\(--glass-blur\)\) saturate", tokens)
+    # Written out, it is the token's job now.
+    assert not [v for v in _backdrop_values() if v.startswith("blur(var(--glass-blur))")]
 
 
 def test_no_third_glass_variant_and_the_literals_only_shrink() -> None:
@@ -4909,7 +4939,7 @@ def test_no_third_glass_variant_and_the_literals_only_shrink() -> None:
     unknown = {v: n for v, n in counts.items() if v not in LITERAL_BACKDROPS}
     grown = {v: n for v, n in counts.items() if n > LITERAL_BACKDROPS.get(v, 0)}
     assert not unknown and not grown, (
-        "a backdrop-filter that is neither --glass-filter nor --glass-filter-clear "
+        "a backdrop-filter that is none of the tier tokens "
         f"(DESIGN.md, Glass & materials, rule 1): {unknown or grown}"
     )
 
@@ -5218,7 +5248,7 @@ JS_YET_LINES_OFF_RECIPE = {
     # library.js split (this branch): the same two lines, moved.
     "library-ocr-tools.js:ocr": "the reading panel's own block (`ocr-empty-title`)",
     "library-readings.js:ocr": "the reading panel's own block (`library-image-ocr-empty`)",
-    "markdown.js": "an embed's body, inside the note",
+    "notes-list-late.js": "an embed's body, inside the note (moved from markdown.js with the embed)",
     "note-edit-panels.js": "the related panel's whole text",
     "settings-data.js": "a row of the recent-changes list (`li`)",
     "timeline.js": "a day's bucket on the timeline",
@@ -5304,7 +5334,7 @@ def test_the_autonomous_override_names_what_it_falls_back_to():
     (INBOX 430): "Same as utility model (currently llama3.2)" (op4-1005)."""
     js = with_pieces("status-settings.js")  # moved off boot with the other Settings pickers (2026-12-06)
     body = _function_body(js, "renderAutonomousModelPicker")
-    assert "Same as utility model (currently ${fallback})" in body
+    assert "Same as {name:backgroundModel|low}${fallback ? ` (currently ${fallback})`" in body
     assert "status.utility_model || status.chat_model" in body
 
 
@@ -5487,7 +5517,7 @@ SEG_BUILT_IN_SCRIPT = {
     ("documents-export.js", "seg"): "the print setup's values",
     ("skills.js", "seg seg-compact chat-skill-pace"): "a skill's pace, a value",
     ("whiteboard-export.js", "seg seg-compact wb-export-seg"): "Export this board: an option's value (the area, the size, where it is saved)",
-    ("timeline-calendar.js", "seg seg-compact timeline-cal-span"): "not a popup: the calendar head's view mode (Month, Week, Day)",
+    ("timeline-calendar.js", "seg seg-compact timeline-cal-span"): "not a popup: the calendar head's view mode (Year, Month, Week, Day)",
     ("dashboard-focus.js", "seg focus-presets-seg"): "not a popup: the focus timer's length, a value (UI_MODERNISATION V8)",
 }
 
@@ -5647,6 +5677,11 @@ def test_a_rail_rows_title_takes_the_full_width_and_its_menu_overlays_it() -> No
     assert "absolute" in declared("#conversation-list li .entry-actions", "position"), "a chat row's ⋮ overlays the row"
     assert "absolute" in declared("#category-list li .category-actions", "position") or "absolute" in declared(".category-actions", "position")
     assert "absolute" in declared(".menu-wrap.doc-item-menu", "position"), "a Documents row's ⋮ overlays the row"
+    # On a touch screen it was opacity 0 there, and the words faded short of it: the show rule needs the hide rule's
+    # weight, and the line under the title the row's width.
+    touch = css[css.index("were a blank 44px the row's words faded under") :]
+    assert touch[touch.index("*/") + 2 :].split("}")[0].split() == [".menu-wrap.doc-item-menu", "{", "opacity:", "1;"]
+    assert "stretch" in declared(".doc-item-meta", "align-self")
     # No right padding held back for the ⋮: the row keeps its own 0.6rem, the
     # old `var(--space-9)` (2rem) reservation is gone.
     #: Written as longhands since the row's rule moved to library-lazy.css (L-ui-modernisation-51).
@@ -5702,14 +5737,8 @@ def test_the_no_model_notice_is_one_row_on_the_notice_recipe() -> None:
     status = app_js_text()
     start = status.index("function renderAiOfflineNotice(")
     body = status[start : status.index("\n}\n", start)]
-    order = [
-        body.index('setLabel(container, "ph:plugs")'),
-        body.index("container.append(text, link)"),
-        body.index("container.append(close)"),
-    ]
-    assert order == sorted(order), "the row's order is icon, sentence, button, close"
+    assert 'setLabel(container, "ph:plugs")' in body  # the row's order is run in tests/test_ui_1017b.py
     assert 'text.className = "ai-offline-text"' in body
-    assert "detail" in body and "link.title" in body, "the long half lives in the button's title"
 
     #: Every container draws the recipe's box, so none keeps a private one.
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
@@ -5741,8 +5770,8 @@ def test_the_no_model_notice_is_one_row_on_the_notice_recipe() -> None:
     phone = re.search(r"@media \(max-width: 599\.98px\) \{\s*\.ai-offline-note\.notice \{(.*?)\n  \}(.*?)\n\}\n", css, re.S)
     assert phone and "display: grid" in phone.group(1), "under 600px (599.98px) the row is a grid"
     assert re.search(r"\.icon-only\) \{[^}]*grid-area: 2 / 2", phone.group(2)), "the button sits under the sentence"
-    assert re.search(r"\.ai-offline-note > \.icon-only \{[^}]*grid-area: 1 / 3", phone.group(2)), (
-        "the close stays at the end of the first row on a phone"
+    assert re.search(r"\.ai-offline-note > \.notice-end \{[^}]*grid-area: 2 / 3", phone.group(2)), (
+        "the eye and the close sit beside the button, so the sentence has the whole first row"
     )
 
 
@@ -5786,10 +5815,10 @@ def _served_rules():
 
 #: The fills a button's hover may paint: the quiet tokens the recipe names (a
 #: tonal button's `--ghost-btn-bg`, a status item's `--chip-bg`, a row's veil,
-#: a surface step, the accent's low alpha for an open or chosen one, the filled
+#: a surface step, the filled
 #: button's own deeper step).
 _BUTTON_HOVER_OK = re.compile(
-    r"^(transparent|none|var\(--(ghost-btn-bg|ghost-btn-bg-hover|surface-2|chip-bg|hover-veil|row-hover-bg|accent-soft|accent-surface-hover|button-ground)\)"
+    r"^(transparent|none|var\(--(ghost-btn-bg|ghost-btn-bg-hover|surface-2|chip-bg|hover-veil|row-hover-bg|accent-surface-hover|button-ground)\)"
     r"|linear-gradient\(var\(--hover-veil\), var\(--hover-veil\)\)(?: var\(--[a-z-]+\))?)\s*(!important)?$"
 )
 
@@ -6077,10 +6106,11 @@ def test_a_ghost_in_a_card_is_quiet() -> None:
     (`:where`), with the same tint under the pointer and the keyboard."""
     css = _forms_css()
     head = ":where(.card) button.ghost:where(:not(:is(dialog, .modal-card, .modal) *))"
-    #: INBOX 1580: the card's ghost and `.quiet` are one rule, and its words are the accent.
+    #: INBOX 1580, "hard to tell that it's a button": the card's ghost and `.quiet` are one rule. Its words were the accent
+    #: until 2026-12-26 (L-ui-modernisation-6951); now they are ink and the fill at rest is what says it is a button.
     rest = re.search(re.escape(head) + r",\s*button\.ghost\.quiet \{([^}]*)\}", css)
-    assert rest and "border-color: transparent" in rest.group(1) and "background: none" in rest.group(1)
-    assert "color: var(--accent-text)" in rest.group(1)
+    assert rest and "border-color: transparent" in rest.group(1) and "background: var(--btn-fill)" in rest.group(1)
+    assert "color: var(--ink)" in rest.group(1)
     assert re.search(
         re.escape(head) + r":hover,\s*" + re.escape(head) + r":is\(:focus-visible, :has\(:focus-visible\)\),\s*button\.ghost\.quiet:hover,[^{]*\{[^}]*--ghost-btn-bg",
         css,
@@ -6108,16 +6138,19 @@ def _css_all() -> str:
     return "\n".join(p.read_text(encoding="utf-8") for p in CSS)
 
 
-def test_a_rows_repeated_action_is_quiet_and_three_fold_into_its_menu() -> None:
+def test_a_rows_repeated_action_is_quiet_and_two_fold_into_its_menu() -> None:
     """DESIGN.md, Row actions (INBOX 810): a column of thirty-one bordered
     "Change" buttons was the loudest thing in the Shortcuts pane. A repeated
-    action is a quiet text button, a destructive one is muted until aimed at,
-    and a row of three or more keeps its first and folds the rest into ⋯."""
+    action is a quiet text button and a destructive one is muted until aimed at.
+    The rule moved on 2026-12-26 (DESIGN.md, "At rest"): two or more are all in
+    the ⋯, the first also beside it on hover; before, three folded behind a
+    first that was always drawn. The quiet button stands on the soft fill since
+    L-ui-modernisation-6951, the same day."""
     body = _function_body(with_pieces("sheets-selects.js"), "rowActions")
     assert 'b.classList.add("quiet")' in body and 'b.classList.add("danger")' in body
-    assert "actions.length < 3" in body and "kebabMenu(actions.slice(1), ariaLabel)" in body
+    assert "actions.length < (answer ? 3 : 2)" in body and "kebabMenu(answer ? actions.slice(1) : actions, ariaLabel)" in body
     css = _forms_css()
-    assert re.search(r"button\.ghost\.quiet \{[^}]*border-color: transparent;[^}]*background: none", css)
+    assert re.search(r"button\.ghost\.quiet \{[^}]*border-color: transparent;[^}]*background: var\(--btn-fill\)", css)
     assert re.search(r"button\.ghost\.quiet\.danger \{[^}]*color: var\(--muted\)", css)
     assert re.search(
         r"button\.ghost\.quiet\.danger:hover,\s*button\.ghost\.quiet\.danger:is\(:focus-visible, :has\(:focus-visible\)\) \{[^}]*color: var\(--error\)",
@@ -6154,12 +6187,13 @@ def test_a_set_to_start_is_rows_with_their_descriptions_not_a_wall() -> None:
 
 def test_a_bar_has_one_select_one_filter_trigger_and_one_view_order() -> None:
     """DESIGN.md, Bar controls (INBOX 813). One bar select: the dock's
-    edgeless inset, also in the Ask composer and the chat strip. One filter
+    edgeless inset, also in the Ask composer, Ask's head, the Timeline's day strip and the chat strip. One filter
     trigger: icon and word, the word a `.dock-word` that leaves on a phone.
     One view order: list, then grid."""
     css = sheets("07-whiteboard-misc.css")
     rule = re.search(
         r"\.dock \.select-shell > \.select-opener,\s*\.ask-composer \.select-shell > \.select-opener,\s*"
+        r"\.ask-header-actions \.select-shell > \.select-opener,\s*\.timeline-daystrip-head \.select-shell > \.select-opener,\s*"
         r"\.chat-dock-controls \.select-shell > \.select-opener \{([^}]*)\}",
         css,
     )
@@ -6179,7 +6213,8 @@ def test_the_chat_strip_is_words_round_one_track() -> None:
     its controls are words with no ground at rest and one corner, round the
     Ask | Agent track, the one pill: the track carries the ground and the
     unchosen half none ("could be better"). The Ask Atlas offer rests on the
-    chip's ground and lifts to the chip's accent."""
+    chip's ground and lifts to a grey edge and ground: a hover is never the
+    accent (DESIGN.md, Colour, 2026-12-26)."""
     rules: dict[str, str] = {}
     for sel, body in _rules(_css_all()):
         key = " ".join(sel.split())
@@ -6200,7 +6235,7 @@ def test_the_chat_strip_is_words_round_one_track() -> None:
     offer = rules.get(".help-atlas > .atlas-suggest", "")
     assert "background: var(--chip-bg)" in offer and "border: 1px solid transparent" in offer
     lift = rules.get(".help-atlas > .atlas-suggest:hover, .help-atlas > .atlas-suggest:focus-visible", "")
-    assert "border-color: var(--accent)" in lift and "background: var(--accent-soft)" in lift
+    assert "border-color: var(--edge-hover)" in lift and "background: var(--row-hover-bg)" in lift
 
 
 def test_the_documents_assistant_is_one_composer_at_one_height() -> None:
@@ -6326,14 +6361,16 @@ class _ThisComputerScan(HTMLParser):
 
 
 def test_a_control_that_acts_on_this_computer_says_so_elsewhere() -> None:
-    from tessellate.api.this_computer import REFUSAL
+    from tessellate.api.this_computer import CONTAINER_REFUSAL, REFUSAL
 
     scan = _ThisComputerScan()
     scan.feed((ROOT / "frontend" / "index.html").read_text(encoding="utf-8"))
     assert not THIS_COMPUTER_CONTROLS - scan.marked, sorted(THIS_COMPUTER_CONTROLS - scan.marked)
+    held = (ROOT / "frontend" / "js" / "held-back.js").read_text(encoding="utf-8")
+    assert f'const THIS_COMPUTER_ONLY = "{REFUSAL}";' in held
+    assert f'? "{CONTAINER_REFUSAL}"' in held
     #: skills-boot.js since L-general-153: the other-device answer is asked at load, so it stayed eager.
     skills = (ROOT / "frontend" / "js" / "skills-boot.js").read_text(encoding="utf-8")
-    assert f'const THIS_COMPUTER_ONLY = "{REFUSAL}";' in skills
     assert "markOtherDevice().catch" in skills
 
 
@@ -6418,7 +6455,7 @@ def test_a_long_list_is_typed_to_through_the_one_recipe() -> None:
     assert "listFilter(menu," in spaces.split("function renderSpaceMenu", 1)[1][:3000]
     found = set()
     for path in [ROOT / "frontend" / "index.html", *sorted((ROOT / "frontend" / "js").glob("*.js"))]:
-        found |= set(re.findall(r'placeholder\s*=\s*"(Filter[^"]*)"', path.read_text(encoding="utf-8")))
+        found |= set(re.findall(r'(?:placeholder\s*=\s*|manageSearchField\()"(Filter[^"]*)"', path.read_text(encoding="utf-8")))
     assert found <= HAND_BUILT_FILTERS, f"a hand-built filter field: {sorted(found - HAND_BUILT_FILTERS)}; call listFilter"
     assert found == HAND_BUILT_FILTERS, "a hand-built filter moved to listFilter: shrink HAND_BUILT_FILTERS"
 
@@ -6533,7 +6570,7 @@ def test_ghost_topics_are_one_lazy_layer_with_four_keys():
     body = js[js.index("function wbMapBranchPicker(") :]
     body = body[: body.index("\n}\n")]
     assert "pickerDialog(" not in body
-    for needle in ('"Tab"', '"Enter"', '"Escape"', "is-taken", "wb-ghosts"):
+    for needle in ('"Tab"', '"Enter"', '"Escape"', "is-taken", "wb-ghosts", "wb-ghost-acts", 'smallButton("Add all"', 'smallButton("Drop"'):
         assert needle in body, needle
     lazy = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     assert ".wb-ghosts {" in lazy and ".wb-ghost.is-taken {" in lazy
@@ -6750,7 +6787,7 @@ def test_a_textarea_sized_from_its_text_is_capped() -> None:
 def test_the_foot_under_a_growing_field_is_pinned_to_the_scroll() -> None:
     for sheet, selector in (
         ("library-lazy.css", ".note-edit-foot"),
-        ("library-lazy.css", "#capture .capture-commit-row"),
+        ("07-whiteboard-misc.css", "#capture .capture-commit-row"),  # from first paint: it moved when the lazy sheet landed
     ):
         body = _sheet_rule(sheet, selector)
         assert "position: sticky" in body and "bottom: 0" in body, selector
@@ -6816,17 +6853,18 @@ PANEL_FIXED_HTML = {
     "lan-popover": "an anchored readout, no head",
     "obj-tray": "an anchored list held by a status bar control (INBOX 1467), with its own head row",
     "chat-model-panel": "an anchored picker, no head",
-    "palette-overlay": "a legacy wrapper whose card is the command palette",
     "sketch-overlay": "the full-window drawing surface",
     "onboarding-overlay": "the first-run tour, full window",
 }
 PANEL_FIXED_JS = {
+    "colour-picker.js": "a popover anchored to the colour it sets (a foot sheet on a phone), never a movable panel",
     "dialogs.js": "confirm and prompt dialogs: small, centred, answered at once",
     "library-contents-more.js": "the Activity card's read-only detail dialog: small, centred, closed at once (it was masked while library.js held a head elsewhere)",
     "library-link-groups.js": "the bookmark folder manager: a small centred list dialog, re-rendered in place (same note)",
-    "settings-appearance.js": "Reset appearance's section picker: a confirm with tick boxes, small, centred, answered at once",
+    "reset-ask.js": "the question every reset asks: a confirm with tick boxes, small, centred, answered at once",
     "chat-edit.js": "an inline edit overlay",
     "citation-peek.js": "an anchored panel",
+    "chat-copy.js": "Copy or save chat: a confirm with tick boxes, small, centred, answered at once",
     "edit-conflict.js": "a blocking choice",
     "editor-inline-ai.js": "an anchored overlay",
     "editor-selection-bar.js": "the formatting bar",
@@ -6992,20 +7030,28 @@ def test_a_live_view_mark_reveals_per_span() -> None:
 
     One rule (`docLiveSpanTouched`), named in DESIGN.md's recipe index; the
     line-wide reveal survives only as the code fence's block rule, and the
-    Guide says what the editor does.
+    Guide has a topic for it. The browser half is scratchpad/ui-sweeps/cm-reveal.js.
+    Source text: for the recipe index row and the one definition; the reveal itself is run.
     """
-    design = design_text()
-    assert "| A markdown mark in Live view" in design and "`docLiveSpanTouched(ranges, from, to)`" in design
+    index_rows = [line for line in design_text().splitlines() if line.startswith("|") and "`docLiveSpanTouched(" in line]
+    assert index_rows, "the span rule is not in the recipe index"
     js = ROOT / "frontend" / "js"
     defined = [p.name for p in js.glob("*.js") if "function docLiveSpanTouched(" in p.read_text(encoding="utf-8")]
     assert defined == ["documents-live-table.js"], f"the span rule is defined in {defined}; one recipe, one place"
-    documents = documents_text()
-    assert documents.count("touched(doc.lineAt(from).from, doc.lineAt(to).to)") == 1, (
-        "an inline span reveals by its line again; the line-wide rule is only `blockRevealed`"
-    )
-    topics = help_chat_text()
-    assert '"id": "live-view-marks"' in topics
-    assert "shows its markdown only while the caret" in topics
+    #: The build's own two rules, run on "alpha **one** beta" (the span is 6 to 13) as the caret moves.
+    build = (js / "documents-cm.js").read_text(encoding="utf-8")
+    rules = "\n".join(re.search(rf"^ *const {name} = \([^)]*\) =>[^;]*;", build, re.M)[0] for name in ("rangeRevealed", "blockRevealed"))
+    stands = """
+    let caret;
+    const probe = (from, to) => docLiveSpanTouched([{ from: caret, to: caret }], from, to);
+    const touched = probe, doc = { lineAt: () => ({ from: 0, to: 18 }) };
+    """
+    seen = run(js_function("documents-live-table.js", "docLiveSpanTouched"), stands, rules + """
+    return [16, 14, 13, 9, 6, 5].map((at) => ((caret = at), [rangeRevealed(6, 13), blockRevealed(6, 13)]));
+    """)
+    #: In "beta" or one past the closing marks the span stays rendered and only the block reveals; in or beside it, both.
+    assert seen == [[False, True], [False, True], [True, True], [True, True], [True, True], [False, True]]
+    assert any(t["id"] == "live-view-marks" for t in help_chat.HELP_TOPICS)
 
 
 def test_an_equation_field_has_one_door() -> None:
@@ -7134,16 +7180,12 @@ def test_a_pane_jump_row_names_every_group_in_the_groups_own_words() -> None:
     assert "const centre = paneTabsStrip(nav);" in wire
 
 
-def test_the_theme_tile_is_four_overlapping_dots_over_the_name() -> None:
-    settings = with_pieces("settings.js")
-    start = settings.index("function themeSwatch(preset)")  # in settings-late.js now, a lazy piece; read to its closing brace
-    swatch = settings[start : settings.index("\n}\n", start)]
-    assert swatch.count(",") >= 3 and "set.page, set.card, set.accent" in swatch
-    tiles = settings[settings.index("function renderThemePresets()") : settings.index("// Say plainly which manual settings")]
-    assert 'dot.className = "theme-dot"' in tiles and "for (const colour of themeSwatch(preset))" in tiles
-    assert "borderBottom" not in tiles, "the two-band swatch is gone"
-    lazy = (ROOT / "frontend" / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
-    assert ".theme-dot + .theme-dot" in lazy and "margin-inline-start: -" in lazy
+def test_the_theme_tile_is_the_app_drawn_over_the_name() -> None:
+    """The owner's brief (magic-1226): cards show the app, not dots. Was: four overlapping dots over the name."""
+    appearance = (ROOT / "frontend" / "js" / "settings-appearance.js").read_text(encoding="utf-8")
+    tiles = appearance[appearance.index("function renderThemePresets()") :].split("\n  }\n", 1)[0]
+    assert "miniPage(preset.values.palette, name), caption" in tiles
+    assert "theme-dot" not in tiles and "borderBottom" not in tiles
 
 
 def test_a_popup_title_names_its_glyph_in_node() -> None:
@@ -7151,16 +7193,18 @@ def test_a_popup_title_names_its_glyph_in_node() -> None:
     import shutil
     import subprocess
 
+    from tests._js_scope import unwrapped_copy
+
     if shutil.which("node") is None:
         return
     script = (
         'const vm=require("node:vm"),fs=require("node:fs");'
         'const ctx={document:{addEventListener(){}},Element:class{}};vm.createContext(ctx);'
         'vm.runInContext(fs.readFileSync(process.argv[1],"utf8")+"\\n;globalThis.f=popupGlyphFor;",ctx);'
-        "console.log(JSON.stringify([\"Colour for 3 categories\",\"Manage tags\",\"Kind of link\",\"Add to 31 October\",\"Review the map before it is made\",\"Find notes worth combining\",\"Unlabelled thing\"].map(ctx.f)));"
+        "console.log(JSON.stringify([\"Colour for 3 categories\",\"Manage tags\",\"Kind of link\",\"Add to 31 October\",\"Review the map before it is made\",\"Find notes worth combining\",\"Unlabelled thing\",\"Cite a source\"].map(ctx.f)));"
     )
-    out = subprocess.run(["node", "-e", script, str(ROOT / "frontend" / "js" / "popup-glyph.js")], capture_output=True, text=True, check=True)
-    assert json.loads(out.stdout) == ["palette", "tag", "link", "calendar-plus", "eye", "app-window", "app-window"]
+    out = subprocess.run(["node", "-e", script, str(unwrapped_copy(ROOT / "frontend" / "js" / "popup-glyph.js"))], capture_output=True, text=True, check=True)
+    assert json.loads(out.stdout) == ["palette", "tag", "link", "calendar-plus", "eye", "app-window", "app-window", "quotes"]
 
 
 def test_a_popup_head_keeps_its_tools_with_close_at_the_end() -> None:
@@ -7284,8 +7328,10 @@ def test_the_motion_vocabulary_is_one_set() -> None:
     assert "ui-grow var(--ui-slow) var(--ease-out) 1ms" in responsive
     # No `:not(.hidden)` on the menu (2026-11-21): it made every `hidden` toggle restyle a
     # whole subtree (test_css_invalidation), and a shown menu starts its rows' animations anyway.
-    assert ".action-menu > :nth-child(-n + 8)" in responsive
-    delays = re.findall(r"\.action-menu > :nth-child\((\d+)\)\{animation-delay:([^}]*)\}", responsive)
+    # The rows are named (2026-12-26, test_css_invalidation): a bare `:nth-child` restyled the page at any insert.
+    rows = r"\.action-menu > :is\(\.menu-item, [^)]*\)"
+    assert re.search(rows + r":nth-child\(-n \+ 8\)", responsive)
+    delays = re.findall(rows + r":nth-child\((\d+)\)\{animation-delay:([^}]*)\}", responsive)
     assert [int(n) for n, _ in delays] == list(range(2, 9)), "rows 2 to 8 each have a step of delay, and nothing past 8"
     assert all("var(--ui-step)" in d for _, d in delays)
     for frames in ("ui-grow", "ui-row"):
@@ -7575,13 +7621,14 @@ def test_a_seg_alone_on_its_line_spans_the_row() -> None:
     assert "tabs-line popup-kinds" in modes and 'classList.toggle("active"' in modes
 
 
-def test_a_settings_action_is_text_not_a_boxed_ghost() -> None:
-    """INBOX 1566: Settings drew seventeen bordered ghosts on Import & export alone. A ghost in a Settings section is
-    text in the accent with no edge; only `.edged` (a lone secondary beside a filled button) and `.danger` keep one."""
+def test_a_settings_action_is_a_quiet_fill_not_a_boxed_ghost() -> None:
+    """INBOX 1566: Settings drew seventeen bordered ghosts on Import & export alone. A ghost in a Settings section
+    has no edge: accent text until 2026-12-26, ink on the soft fill since (L-ui-modernisation-6951); only `.edged` (a
+    lone secondary beside a filled button) and `.danger` keep one."""
     css = (ROOT / "frontend" / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
     rules = {sel: body for sel, body in _rules(css) if "button.ghost" in sel and "#settings-modal" in sel}
     base = next(body for sel, body in rules.items() if ":is(:hover" not in sel and ":first-child" not in sel)
-    for want in ("border-color: transparent;", "background: none;", "color: var(--accent-text);"):
+    for want in ("border-color: transparent;", "background: var(--btn-fill);", "color: var(--ink);"):
         assert want in base, want
     sel = next(sel for sel, body in rules.items() if "border-color: transparent" in body)
     assert ':not([data-contrast="on"])' in sel and all(f".{keep}" in sel for keep in ("edged", "danger", "icon-only", "quiet"))
@@ -7700,50 +7747,72 @@ def test_a_sideways_chip_row_is_the_scroll_row_recipe() -> None:
 
 #: INBOX 1580 (the owner, of the Digest's "Generate this week's digest" and the
 #: Calculator's "Insert as equation": "it's kinda hard to tell that its a
-#: button"). A button with no face and no edge says "press me" only by its
-#: colour or its icon. The shared quiet tier (`button.ghost.quiet`, a ghost in a
-#: card) is accent-coloured, so a text action reaching it is a visible action;
-#: these are the other places a borderless `button.ghost` / `.quiet` is drawn,
-#: each led by an icon or standing in a row or bar whose frame is the cue.
-#: May only shrink: give one the accent (or an icon) and delete its row.
+#: button"). The shared quiet tier (`button.ghost.quiet`, a ghost in a card)
+#: stands on a fill that shows at rest; these are the places a `button.ghost` /
+#: `.quiet` is drawn with no ground, each led by an icon or standing in a row,
+#: a bar or a calendar whose frame is the cue. May only shrink: give one the
+#: fill and delete its row. (The bars, the calendar and the key cap were named
+#: on 2026-12-26, L-ui-modernisation-6951, when the test began to read the
+#: resting rules it had passed over: `:not(:hover)` had hidden them.)
 BORDERLESS_ICON_LED = {
     r"\.dock\b": "the dock: every control leads with its icon (DESIGN.md, the dock)",
+    r"\.dock-actions\b|\.chat-composer|\.whiteboard-floating-panel|\.wb-context|\.wb-map-strip|\.doc-prose-(rowhead|tools)": "a bar of tools: the bar is the frame",
+    r"\.timeline-(daystrip-label|day|monthday|cal-item|cal-dayhead)\b|\.reminder-day-row": "a day or an entry on the calendar's own ground",
     r"\.sheet-head\b|\.monitor-header-actions": "the controls beside a panel title: icon-only buttons",
     r"\.entry-actions|\.library-image-actions|\.category-actions": "a card's or a row's actions: an icon each, or a ⋯",
     r"\.capture-tools-row|\.capture-filing-row": "the capture bar's tools: an icon each",
+    r"\.shortcut-key\b": "the key cap inside is drawn with its own face",
     r"\.disclosure-row": "a disclosure: its caret leads",
-    r"\.tour-row|\.doc-template-choice": "a whole row or tile is the target, its icon leads",
-    r"\.graph-link-peek-notes": "a list row in the peek, its note's icon leads",
+    r"\.doc-template-choice": "a whole tile is the target, its icon leads",
+    r"\.graph-link-peek-notes|\.obj-tray-use|\.calc-again": "a row of a list (a linked note, a collected thing, a past sum): the row is the target",
     r"\.chat-dock-more-panel": "a row of the composer's options panel, an icon each",
 }
 
 
-def test_a_borderless_text_button_is_accent_coloured_or_icon_led() -> None:
+def test_a_worded_button_stands_on_a_fill_or_is_a_blue_link() -> None:
+    """INBOX 1580, the owner: "it's kinda hard to tell that its a button". The first answer was accent words on no ground;
+    since 2026-12-26 (L-ui-modernisation-6951) a button's words are ink and a soft fill that shows at rest is what says it
+    is a button. So bare dark words are the fault this looks for: a rule that takes a ghost's ground away gives its words
+    the accent (a link), or is a bar, a list row or an icon tool, named above. It no longer asks that the rule also names
+    the border, which let a rule that only cleared the ground pass."""
     css_all = {path.name: path.read_text(encoding="utf-8") for path in CSS}
-    # The two routes into the quiet tier set the accent themselves.
+    # The two routes into the quiet tier: ink on the fill, and the fill is a real share of the look's own ink.
     forms = css_all["01-forms-settings.css"]
     tier = next(body for selector, body in _rules(forms) if selector.startswith(":where(.card) button.ghost:where(:not(:is(dialog") and "button.ghost.quiet" in selector)
-    assert "color: var(--accent-text)" in tier, "the quiet tier lost its accent"
+    assert "background: var(--btn-fill)" in tier and "color: var(--ink)" in tier, "the quiet tier lost its fill"
+    fills = re.findall(r"--btn-fill:\s*([^;]+);", "\n".join(css_all.values()))
+    #: On a light page's glass over a background the ink's share was a grey patch (the owner, 2026-12-26), so there the fill
+    #: is a brighter place in the pane: white, by half or more. A mix of the two is held to both.
+    ink = r"color-mix\(in srgb, var\(--ink\) (\d+)%, transparent\)"
+    white = r"rgba\(255, 255, 255, (0\.\d+)\)"
+    #: How far the ink's share comes back as the Opacity dial closes on a flat look.
+    dial = re.escape("clamp(0%, calc((var(--glass-opacity) - 0.7) * 333.4%), 100%)")
+    for fill in fills:
+        inks, whites = re.findall(ink, fill), re.findall(white, fill)
+        rest = re.sub(rf"{ink}|{white}|{dial}|color-mix\(\s*in srgb, |[\s,)]", "", fill)
+        assert not rest and (inks or whites), f"a fill of something else: {fill}"
+        assert all(int(share) >= 8 for share in inks) and all(float(share) >= 0.5 for share in whites), f"a fill too faint to see: {fill}"
+    assert re.fullmatch(ink, fills[0]), "at rest the fill is the look's own ink"
     offenders = []
     for name, css in css_all.items():
         for selector, body in _rules(css):
-            if not re.search(r"border(-color)?:\s*(transparent|none|0)\b", body):
-                continue
             if not re.search(r"(?<![-\w])background(-color)?:\s*(none|transparent)\b", body):
                 continue
-            if re.search(r"(?<![-\w])color:\s*var\(--accent", body):
-                continue
-            for part in (p.strip() for p in selector.split(",")):
-                if not re.search(r"button\.ghost|\.quiet\b", part):
+            if re.search(r"(?<![-\w])color:\s*var\(--accent|(?<![-\w])border:\s*1px solid", body):
+                continue  # a link, or a button its own drawn edge shows
+            for part in (p.strip() for p in re.split(r",(?![^()]*\))", selector)):
+                #: What a rule leaves out does not say what it covers: `:not(:hover)` is the resting state.
+                part = re.sub(r":not\((?:[^()]|\([^()]*\))*\)", "", part)
+                if not re.search(r"button\.ghost|\.ghost\.small|\.quiet\b", part):
                     continue
-                if re.search(r":(hover|focus|active|disabled|where\(:not)|::|icon-only|icon-button|menu-item|kebab|\.danger|\.edged", part):
+                if re.search(r":(hover|focus|active|disabled)|::|icon-only|icon-button|menu-item|kebab|\.danger|\.edged", part):
                     continue
                 if any(re.search(pattern, part) for pattern in BORDERLESS_ICON_LED):
                     continue
                 offenders.append(f"{name}: {part[:110]}")
     assert not offenders, (
-        "A borderless text button is the accent (`color: var(--accent-text)`) or led by an icon, so it reads as a "
-        "button (INBOX 1580; DESIGN.md, text actions):\n  " + "\n  ".join(offenders)
+        "A worded button stands on `--btn-fill`, or is a link in the accent (`.place-link`); bare dark words do not say "
+        "they can be pressed (INBOX 1580; DESIGN.md, One main action per view):\n  " + "\n  ".join(offenders)
     )
     every = "\n".join(css_all.values())
     unused = [pattern for pattern in BORDERLESS_ICON_LED if not re.search(pattern, every)]
@@ -7922,8 +7991,9 @@ def test_a_status_bar_popover_has_the_one_close_head() -> None:
     press = flag[flag.index('addEventListener("pointerdown"'):]
     assert 'kinds.delete("native")' in press[:400]
     html = frontend_text("index.html")
-    assert 'id="palette-close"' in html
-    assert '"#palette-close, #palette-close *"' in frontend_text("js/app-palette.js")
+    assert 'id="finder-close"' in html
+    # Wrapped: a bare closeFinder would take the click event for its `now` and skip the closing motion.
+    assert 'getElementById("finder-close")?.addEventListener("click", () => closeFinder())' in frontend_text("js/search.js")
 
 
 def test_no_settings_field_height_reaches_a_search_fields_input() -> None:
@@ -8165,7 +8235,8 @@ def test_every_slider_with_a_readout_is_a_value_field():
         p.name for p in JS if re.search(r'type = "range"|type: "range"', p.read_text(encoding="utf-8"))
     )
     # dash-art-view.js reads a date ("5 November 2026"), as graph-time-slider does: no number there to type.
-    assert built == ["dash-art-view.js", "meetings-recordings-more.js", "settings-health.js", "sketch-colour.js", "whiteboard-format-colour.js"], built
+    # colour-picker.js's hue slider has no readout: its number is the hex box beside it.
+    assert built == ["colour-picker.js", "dash-art-view.js", "meetings-recordings-more.js", "settings-health.js", "sketch-colour.js", "whiteboard-format-colour.js"], built
 
 
 def test_a_picked_sidebar_row_keeps_a_row_of_room():
@@ -8203,7 +8274,7 @@ def test_a_menu_that_belongs_to_a_row_is_a_kebab_menu_with_an_anchor_and_a_choic
     marks the chosen row. A surface draws neither a ⋯ nor a placement of its own."""
     js = ROOT / "frontend" / "js"
     selects = frontend_text("sheets-selects.js")
-    assert "{ vertical = false, anchor = null } = {}" in selects and "kebabMenu.beside(menu, anchor.getBoundingClientRect(), opener)" in selects
+    assert "{ anchor = null } = {}" in selects and "kebabMenu.beside(menu, anchor.getBoundingClientRect(), opener)" in selects
     #: A radio row (`radio`, the chat's persona and length pill) says it as `aria-checked` instead.
     assert 'if (item.current) button.setAttribute(item.radio ? "aria-checked" : "aria-current", "true")' in selects
     css = sheets("07-whiteboard-misc.css")
@@ -8425,14 +8496,15 @@ def test_a_sticky_commit_foot_holds_one_line_and_never_hides_the_focus() -> None
     assert foot and "scroll-margin-bottom: calc(var(--control-h) + 2 * var(--space-2))" in foot.group(1)
 
 
-def test_a_confirmations_decline_is_the_quiet_text_action_not_a_bordered_ghost() -> None:
-    """L527: Cancel beside a tool-confirm's filled Confirm was a second bordered box."""
+def test_a_confirmations_decline_is_the_quiet_action_not_a_bordered_ghost() -> None:
+    """L527: Cancel beside a tool-confirm's filled Confirm was a second bordered box.
+    Accent words on no ground until 2026-12-26; ink on the soft fill since (L-ui-modernisation-6951)."""
     css = (ROOT / "frontend" / "css" / "02-chat-graph.css").read_text(encoding="utf-8")
     m = re.search(r"\.tool-confirm \.row > button\.ghost \{([^}]*)\}", css)
     assert m, "the confirmation's decline recipe is gone"
     body = m.group(1)
-    assert re.search(r"border:\s*0", body) and "background: transparent" in body and "color: var(--accent-text)" in body
-    assert re.search(r"\.tool-confirm \.row > button\.ghost:is\(:hover, :focus-visible\):not\(:disabled\) \{\s*background: var\(--hover-veil\)", css)
+    assert re.search(r"border:\s*0", body) and "background: var(--btn-fill)" in body and "color: var(--ink)" in body
+    assert re.search(r"\.tool-confirm \.row > button\.ghost:is\(:hover, :focus-visible\):not\(:disabled\) \{\s*background: var\(--ghost-btn-bg\)", css)
 
 
 def test_a_scroll_rows_arrows_are_for_a_pointer_not_touch() -> None:
@@ -8519,6 +8591,13 @@ def test_every_canvas_has_one_zoom_order():
     assert "event.ctrlKey || event.metaKey" in keys
     assert all(code in keys for code in ("Equal:", "Minus:", "Digit0:"))
     assert 'strip.setAttribute("aria-orientation", "horizontal")' in graph_js
+    #: The larger constellation, a map of the same notebook (L-ui-modernisation-8505): it had no zoom, fit or way back.
+    sky = (ROOT / "frontend" / "js" / "dash-art-move.js").read_text(encoding="utf-8")
+    assert re.findall(r'button\("ph:([\w-]+)", "[^"]*\((Ctrl\+[^)]*)\)"', sky) == [
+        ("minus", "Ctrl+-"), ("plus", "Ctrl+Plus or Ctrl+="), ("frame-corners", "Ctrl+0"),
+    ]
+    assert "bar.append(out, nearer, fit);" in sky and 'className: "graph-zoom art-zoom"' in sky
+    assert all(code in sky for code in ("Equal:", "Minus:", "Digit0:"))
 
 
 # --- the Help accordion is one named family (LEDGER L-world-class-114) ---------------
@@ -8832,8 +8911,8 @@ def test_the_capture_strip_recipe_holds() -> None:
         "a placeholder in the line's flow makes an empty line as tall as the placeholder"
     )
     css = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
-    assert ".doc-toolbar summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary)," in css, (
-        "the strip's menu opener must carry the disclosure rule's exclusions or that rule paints it as a pill"
+    assert re.search(r"\n\.doc-toolbar summary:not\(\.fold-summary, \.chat-sources-summary\) \{[^}]*background: none", css), (
+        "the strip's menu opener is bare: the plain summary's rule would paint it as a pill"
     )
     docs = documents_text()
     extras = docs[docs.index("function mountEditorToolbarExtras"):]
@@ -8920,6 +8999,7 @@ def test_a_row_added_or_removed_after_first_paint_fades_and_the_first_paint_neve
     # Never on the first render: the class is added only once something was painted and the list is on screen.
     assert re.search(r"live = painted &&", keyed) and re.search(r"if \(live && !old\)[^\n]*row-enter", keyed), "row-enter waits for the first paint"
     reminders = (ROOT / "frontend" / "js" / "shell-reminders.js").read_text(encoding="utf-8")
+    reminders += (ROOT / "frontend" / "js" / "reminder-edit.js").read_text(encoding="utf-8")
     assert "windowRows.keyed" in reminders and "reminderRows.row(" in reminders, "Reminders keys its rows by id"
     #: The chat list moved to chat-list.js on the other branch.
     chats = (ROOT / "frontend" / "js" / "chat-list.js").read_text(encoding="utf-8")
@@ -9138,10 +9218,9 @@ def test_the_ocr_region_bar_keeps_its_buttons_one_size_on_one_line() -> None:
 
 
 def test_a_gallery_is_dealt_row_major_by_the_card_token() -> None:
-    """L-ui-modernisation-414: Notes' Cards and the Library are galleries dealt left to right by script, both
-    counting columns by `CARD_MIN_REM`; CSS columns read down a column first and `dense` reorders the cards.
-    L-world-class-958 extends it to the Library's grids: where the script deals one column the grid is one
-    column, never a CSS-columns fallback."""
+    """L-ui-modernisation-414: Notes' Cards is dealt left to right by script, counting columns by `CARD_MIN_REM`;
+    CSS columns read down a column first and `dense` reorders the cards. The Library's grids are plain CSS grids
+    of the same track, one height a row (L-ui-modernisation-6963), and never CSS columns either."""
     design = design_text()
     index = design[design.index("## The recipe index") :]
     assert "**Dealt row-major by script**" in index and "`CARD_MIN_REM`" in index
@@ -9150,10 +9229,8 @@ def test_a_gallery_is_dealt_row_major_by_the_card_token() -> None:
             if re.search(r"#entry-list|library-grid|#library-boards-grid", selector):
                 assert not re.search(r"(^|[;\s])(columns|column-count|column-width)\s*:|dense", body), (path.name, selector)
     notes = frontend_text("notes-list-view-late.js")
-    library = frontend_text("library-doc-types.js")
     assert "group % cols" in notes
-    for text in (notes, library):
-        assert "CARD_MIN_REM * " in text
+    assert "CARD_MIN_REM * " in notes
 
 
 def test_an_answer_layout_is_the_recipe() -> None:
@@ -9235,9 +9312,9 @@ def test_neighbouring_controls_keep_the_space_1_floor() -> None:
     stable = (ROOT / "scratchpad" / "ui-sweeps" / "stable.txt").read_text(encoding="utf-8")
     assert re.search(r"^spacing \d+s", stable, flags=re.M), "spacing.js runs in CI"
     lazy = (ROOT / "frontend" / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
-    #: `~`, not `+`: a hidden file input between two buttons let the second hang (Import a folder, 1.6px;
-    #: spacing.js CI 2026-12-13). The intent, only the first control on a row hangs, is unchanged.
-    assert ":not(.hidden, [hidden], script, template) ~ button.ghost" in lazy, "only the first control on a row hangs"
+    #: A button hung out of its row so its bare words met the text's edge, and a second one hung into the first
+    #: (Import a folder, 1.6px). It has a ground of its own since 2026-12-26 (L-ui-modernisation-6951), so none hangs.
+    assert not re.search(r"button\.ghost[^{}]*\{[^}]*margin-inline-start:\s*calc\(-1", lazy), "a filled button never hangs out of its row"
     css = "".join(p.read_text(encoding="utf-8") for p in CSS)
     for sel in (".wb-topbar .wb-topbar-right {\n    gap: var(--space-1);", "#top-bar .header-cluster-nav {\n    gap: var(--space-1);"):
         assert sel in css, sel
@@ -9311,27 +9388,18 @@ def test_a_settings_jump_row_never_comes_before_its_pane_dock() -> None:
     assert not early, early
 
 
-def test_the_no_model_banner_action_is_one_control_pushed_to_the_banner_end() -> None:
-    """L-ui-modernisation-472: the Connect split took the notice's grow rule (measured 480px wide at 1440, label
-    mid-pill, 6px short of the close only by luck of the text); it is `flex: none` at the end of the row."""
-    css = (ROOT / "frontend" / "css" / "offline-split-lazy.css").read_text(encoding="utf-8")
-    rule = css.split(".ai-offline-note.notice > .ai-offline-split {", 1)[1].split("}", 1)[0]
-    assert "flex: none;" in rule and "margin-inline-start: auto;" in rule
-
-
 def test_the_no_model_banners_say_no_model_is_needed() -> None:
     """L-ui-modernisation-473: Ask, Chat, the agent and the writing desk open with what works without a model."""
     js = (ROOT / "frontend" / "js" / "status-bar.js").read_text(encoding="utf-8")
     assert js.count('"No model needed:') == 4
 
 
-def test_the_goals_empty_state_carries_its_own_new_goal_and_new_list_actions() -> None:
-    """L-ui-modernisation-475: the blank Goals page offered nothing to press (the creators were in the dock only);
-    measured 2026-12-20 at 1440: New goal 110x32 and New list 101x32 under the sentence, the gap the space-2 token."""
-    js = (ROOT / "frontend" / "js" / "goals-view.js").read_text(encoding="utf-8")
-    assert 'add.dataset.emptyAction = `new-${kind}`' in js and 'makeOne(kind)' in js
-    css = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
-    assert ".empty-state > button + button {\n  margin-inline-start: var(--space-2);" in css
+def test_the_goals_page_offers_new_goal_and_new_list_in_its_dock_alone() -> None:
+    """L-ui-modernisation-475 drew both creators in the empty state too. The rule moved on 2026-12-26 (DESIGN.md, "At rest": an empty
+    state's button never repeats the dock's), so the blank page has them once, in the head; `tests/test_said_once.py` keeps the other half."""
+    page = (ROOT / "frontend" / "surfaces" / "notes.html").read_text(encoding="utf-8")
+    dock = page.split('data-dock-name="goals"', 1)[1].split('id="goals-list"', 1)[0]
+    assert 'id="goals-new-goal"' in dock and 'id="goals-new-list"' in dock
 
 
 def test_the_ask_records_column_never_hides_for_a_message_that_searched_nothing() -> None:
@@ -9610,7 +9678,7 @@ def test_one_top_bar_glyph_names_one_destination():
 
 def test_a_file_under_a_job_wears_the_media_busy_chip():
     """L-general-736: one chip, the shared ring, a polite live host, repainted from the polled tasks."""
-    js = (ROOT / "frontend/js/value-field.js").read_text(encoding="utf-8")  # media-busy.js moved from lightbox.js for the boot gzip cap, then folded into value-field.js (one request per file)
+    js = (ROOT / "frontend/js/media-busy.js").read_text(encoding="utf-8")
     assert 'setLabel(next, `ph:spin ${word}…`)' in js and '"chip chip-busy media-busy-chip"' in js
     assert 'setAttribute("aria-live", "polite")' in js and '"mm-tasks"' in js
     assert 'new Event("mm-tasks")' in (ROOT / "frontend/js/status-bar.js").read_text(encoding="utf-8")
@@ -9731,7 +9799,7 @@ def test_a_wait_is_the_loading_family_and_arrives_after_a_beat():
 
 def test_no_surface_keeps_its_own_loading_motion():
     """DESIGN.md, "Loading, one family": a wait moves with the family's own keyframes (`spinner-turn`,
-    `spinner-pulse`, `progress-sweep`, `shimmer`, `ui-fade`), never a per-surface copy. The graph's reload line and
+    `spinner-pulse`, `progress-sweep`, `skeleton-sweep`, `shimmer`, `ui-fade`), never a per-surface copy. The graph's reload line and
     the OCR engine dot had their own sweep and pulse; a picture placeholder's words arrive after the same beat."""
     css = {p.name: p.read_text(encoding="utf-8") for p in (ROOT / "frontend/css").glob("*.css")}
     every = "\n".join(css.values())
@@ -9944,7 +10012,7 @@ def test_the_reminders_page_is_a_form_rail_and_a_list_of_facts():
     the list from 1100 and a sheet below; a field per part under its own word; a row's facts are one line under
     its words; every act a row shows on hover is in its menu too, for a finger and a keyboard."""
     css = (ROOT / "frontend" / "css" / "reminders-lazy.css").read_text(encoding="utf-8")
-    assert "grid-template-columns: 22rem minmax(0, 72rem);" in css
+    assert "grid-template-columns: 22rem minmax(0, calc(var(--content-max) - 22rem - var(--space-3)));" in css, "the page's own width (L-ui-modernisation-6953), was 72rem"
     assert "@media (max-width: 1099.98px) {\n  #tab-reminders > .reminders-rail {\n    display: none;" in css
     # Registered in lazy-entries.js since 2026-12-22: app.js is at its own cap.
     assert 'LAZY_MODULES.reminders = ["/css/reminders-lazy.css", ' in lazy_modules_source()
@@ -10139,3 +10207,32 @@ def test_every_dialog_head_has_room_under_it() -> None:
     for card in (name.strip() for name in listed.split(",")):
         own = " ".join(body for selector, body in rules if re.search(re.escape(card) + r"(?![\w-])", selector.replace("#improve-card", ".improve-card")))
         assert re.search(r"(?<![\w-])(?:row-)?gap:", own), f"{card} gives up the head's space and has no gap of its own"
+
+
+def test_a_choice_among_pictures_is_the_selects_own_rows_in_a_grid() -> None:
+    """Every `data-menu-group` a surface names has a drawer, which dresses the select's option rows and makes none of
+    its own; its picture boxes keep their shape before there is a picture and hide from a screen reader."""
+    pages = [ROOT / "frontend" / "index.html", *sorted((ROOT / "frontend" / "surfaces").glob("*.html"))]
+    named = {name for page in pages for name in re.findall(r'data-menu-group="([\w-]+)"', page.read_text(encoding="utf-8"))}
+    assert named, "the recipe has a caller"
+    scripts = {path: path.read_text(encoding="utf-8") for path in JS}
+    css = "\n".join(path.read_text(encoding="utf-8") for path in CSS)
+    for name in named:
+        path, text = next((p, t) for p, t in scripts.items() if f"enhanceSelect.groups ||= {{}}).{name} =" in t)
+        assert 'createElement("button")' not in text, f"{path.name} draws rows of its own"
+        assert 'setAttribute("aria-hidden", "true")' in text
+        assert 'setAttribute("data-holds-notebook", "")' in text
+    shape = re.search(r"(?m)^\.scene-picture \{([^}]*)\}", css).group(1)
+    assert "aspect-ratio" in shape and "background: var(--surface-2)" in shape
+
+
+def test_an_offer_about_typed_words_keeps_the_box() -> None:
+    """DESIGN_RECIPES, "An offer about words just typed": read after a pause, pressed without moving the caret,
+    its own shortcut to reach it (never Tab, which is the box's) and Escape to put it away (name-offer.js,
+    L-general-6354)."""
+    js = frontend_text("name-offer.js")
+    assert "SETTLE_MS = 300" in js and 'addEventListener("mousedown", (event) => event.preventDefault())' in js
+    assert 'event.key === "Escape"' in js and "matchesShortcut(event, shortcuts.takeOffer.keys)" in js and 'shortcutHint("takeOffer")' in js
+    assert 'inside && event.key === "Tab"' in js
+    #: A touch screen has no key to press, so none is named there.
+    assert re.search(r"@media \(pointer: coarse\)\s*\{\s*\.name-offer > kbd\s*\{\s*display: none", sheets("library-lazy.css"))

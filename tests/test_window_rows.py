@@ -44,7 +44,7 @@ class Style {
 class El {
   constructor(tag) {
     this.tag = tag; this.dataset = {}; this.style = new Style(); this.attrs = {}; this.kids = []; this.parent = null;
-    this.top = 0; this.height = 100; this.tabIndex = -1; this.cls = new Set();
+    this.top = 0; this.height = 100; this.scrollTop = 0; this.tabIndex = -1; this.cls = new Set();
     const cls = this.cls;
     this.classList = { add: (n) => cls.add(n), contains: (n) => cls.has(n) };
   }
@@ -143,6 +143,71 @@ process.stdout.write(JSON.stringify({ afterCallback, order, frames_run }));
     assert out["order"] == [[10, 11], [13]] and out["frames_run"] == 2
 
 
+BATCH = """
+const { items, list, win } = make(100, { batch: 4 });
+win.add(list, items, (item, i) => i < 2);
+list.kids.forEach((k, i) => { k.top = i * 100; k.height = 90; });          // the window is 0..800
+const see = (...at) => io.cb(at.map((i) => ({ target: list.kids[i], isIntersecting: true, boundingClientRect: list.kids[i].getBoundingClientRect() })));
+const drawn = () => list.kids.filter((k) => !k.classList.contains('row-shell')).length;
+const log = [];
+const step = () => { const b = built.length, d = drawn(); runFrame(); log.push([built.length - b, drawn() - d]); };
+"""
+
+
+def test_a_batch_is_drawn_ahead_two_a_frame_and_lands_in_one_change():
+    """L-general-10950: a card a frame was a repaint of the whole page in every frame of a Notes scroll. The rows
+    wait off the page until a batch of them is near, and then the page changes once."""
+    out = _run(BATCH + """
+see(16, 17, 18);            // 800 to 1,000 px under the window: near, and in no hurry
+step(); step();             // two drawn, then the third; none on the page
+const waiting = frames.length;
+see(19);                    // the fourth makes the batch
+step();
+process.stdout.write(JSON.stringify({ log, waiting, ids: list.kids.slice(16, 20).map((k) => k.dataset.id), twice: built.length - new Set(built).size }));
+""")
+    assert out["log"] == [[2, 0], [1, 0], [1, 4]]
+    assert out["waiting"] == 0, "no frame runs while a drawn part batch waits"
+    assert out["ids"] == ["17", "18", "19", "20"] and out["twice"] == 0
+
+
+def test_a_part_batch_lands_once_rows_stop_arriving_or_one_is_close():
+    out = _run(BATCH + """
+see(16, 17);
+step();
+timers.splice(0).pop()();   // the rest timer: nothing more came
+step();
+see(10);                    // 200 px under the window: at once
+step();
+process.stdout.write(JSON.stringify(log));
+""")
+    assert out == [[2, 0], [0, 2], [1, 1]]
+
+
+def test_a_waiting_row_lands_when_the_scroll_has_come_near_it():
+    """A row is reported once, as it enters the margin. A flick was on it before a batch had come: 16 of 100 frames of a
+    300px-a-notch scroll had an empty row in view, none before the batches and none with the way travelled counted."""
+    out = _run(BATCH + """
+see(18);
+step();
+root.scrollTop = 700;       // nothing new but one more row, 700 px on
+see(19);
+step();
+process.stdout.write(JSON.stringify(log));
+""")
+    assert out == [[1, 0], [1, 2]]
+
+
+def test_a_row_asked_for_by_key_is_drawn_afresh_not_from_the_waiting_batch():
+    """A note changed while its card waited off the page is shown as it is now."""
+    out = _run(BATCH + """
+see(16);
+step();
+win.fill(win.rowFor(17));
+process.stdout.write(JSON.stringify([built.filter((id) => id === 17).length, drawn()]));
+""")
+    assert out == [2, 3]
+
+
 def test_a_scroll_that_leaves_a_queued_shell_far_behind_drops_it_and_a_stopped_window_builds_nothing():
     out = _run("""
 const { items, list, win } = make(100);
@@ -188,7 +253,7 @@ document.activeElement = list.kids[59];                                         
 list.kids[58].tabIndex = 0;                                                      // far, but the one Tab stop
 io.cb([]);                                                                       // a scroll event arms the settle timer
 const before = list.kids.filter((k) => !k.classList.contains('row-shell')).length;
-timers.splice(0).forEach((fn) => fn());
+timers.splice(0).forEach((fn) => fn()); frames.splice(0).forEach((fn) => fn());  // the timer waits for a frame, then folds
 const after = list.kids.map((k, i) => (k.classList.contains('row-shell') ? -1 : i)).filter((i) => i >= 0);
 process.stdout.write(JSON.stringify({
   before, after, height: heights.get(46), shellStyle: list.kids[45].style.cssText, hidden: list.kids[45].attrs['aria-hidden'],

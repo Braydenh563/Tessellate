@@ -862,16 +862,16 @@
       );
     } else if (n.type === "b") items.push(...(n.kw === "rect" ? [{ label: "ph:palette Colour…", group: "edit", run: () => openSheet({ label: "Colour of the highlight", sub: "Tints the steps inside. Pale blue is the default.", name: "diagram-colour", build: (card, close) => {
       card.classList.add("swatch-card");
-      card.append(swatchPicker({ label: "Colour", value: null, onChange: () => {}, onChoose: (key) => {
+      card.append(swatchPicker({ label: "Colour", value: null, custom: true, onChange: () => {}, onChoose: (key) => {
         close();
-        const [r, g, b] = key ? CATEGORY_PALETTE[key].slice(1).match(/\w\w/g).map((x) => parseInt(x, 16)) : [191, 223, 255];
+        const [r, g, b] = key ? (CATEGORY_PALETTE[key] || key).slice(1).match(/\w\w/g).map((x) => parseInt(x, 16)) : [191, 223, 255];
         n.text = `rgba(${r}, ${g}, ${b}, ${key ? 0.3 : 1})`;
         say(`Highlight is now ${key || "pale blue"}.`);
       }, none: "Pale blue" }));
     } }) }] : []), sub("Kind", SEQ_BLOCKS.map((b) => [b, b]), n.kw, (kw) => ((n.kw = kw), say(`Block is now a ${kw}.`))));
     else if (n.type === "d") items.push(sub("Word", [["else", "else"], ["and", "and"], ["option", "option"]], n.kw, (kw) => ((n.kw = kw), say(`Divider is now ${kw}.`))));
     else if (n.type === "a") items.push({ label: "ph:selection Box…", group: "edit", run: async () => {
-      const text = await promptDialog(`Box around ${n.label} (the words on its edge; blank takes it out)`, n.box || "", { confirmLabel: "Save" });
+      const text = await promptDialog(`Box around ${n.label} (the words on its edge; blank takes it out)`, n.box || "", { confirmLabel: "Save", leave: null });
       if (text == null) return;
       if (text.trim()) n.box = text.trim();
       else delete n.box;
@@ -976,11 +976,6 @@
     const at = all.indexOf(block);
     const go = (target) => target && pick(S, target.dataset.key, true);
     const mod = event.ctrlKey || event.metaKey;
-    if (mod && !event.altKey && /^[zy]$/i.test(event.key)) {
-      event.preventDefault();
-      event.stopPropagation();
-      return event.shiftKey || /y/i.test(event.key) ? S.io.redo() : S.io.undo();
-    }
     if (event.altKey && !mod) {
       const act = { ArrowUp: () => stepBlock(S, key, -1), ArrowDown: () => stepBlock(S, key, 1), ArrowRight: () => nestBlock(S, key, true), ArrowLeft: () => nestBlock(S, key, false) }[event.key];
       if (!act) return;

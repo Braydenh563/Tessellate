@@ -1,7 +1,7 @@
 // link-types.js: kinds of link, with the name each has from its other end
 // (GRAPH_PLAN KG3, INBOX 528).
 //
-// Lazy, in the suggestions inbox's bundle (app.js, `LAZY_MODULES.inbox`):
+// Lazy, in the suggestions inbox's bundle (lazy-entries.js, `LAZY_MODULES.inbox`):
 // `openLinkTypeSheet(entryId, link)` from a link's ⋯ (Kind and properties),
 // `openRelationTypesSheet()` from the command palette (the kinds a person
 // added: rename, the other end's name, delete). The six built-ins are the
@@ -59,7 +59,10 @@
   async function newRelationType() {
     const name = await promptDialog("Name the kind of link, as read from the note that links (for example: Part of)", "", { confirmLabel: "Next" });
     if (!name || !name.trim()) return null;
-    const inverse = await promptDialog(`What is “${name.trim()}” called from the other end? (for example: Has part; leave empty if the same)`, "", { confirmLabel: "Create" });
+    const inverse = await promptDialog(`What is “${name.trim()}” called from the other end? (for example: Has part; leave empty if the same)`, "", {
+      confirmLabel: "Create",
+      leave: null,
+    });
     if (inverse === null || inverse === undefined) return null;
     const body = { name: name.trim(), inverse: inverse.trim() || null };
     const made = await apiJson("/relation-types", { method: "POST", body: JSON.stringify(body) }).catch((e) => {
@@ -135,7 +138,7 @@
         }));
         list.appendChild(sheetRow("ph ph-list-bullets", link.props && Object.keys(link.props).length ? `Properties: ${linkPropsText(link.props)}` : "Properties…", async () => {
           close();
-          const text = await promptDialog("Properties, as name: value, separated by commas (for example: count: 4, since: 2026)", linkPropsText(link.props));
+          const text = await promptDialog("Properties, as name: value, separated by commas (for example: count: 4, since: 2026)", linkPropsText(link.props), { leave: null });
           if (text === null || text === undefined) return;
           await patch({ props: linkPropsParse(text) }, "Properties saved.");
         }));
@@ -185,7 +188,7 @@
                 if (next && next.trim()) edit({ name: next.trim() }, "Renamed.");
               } },
               { label: "ph:arrows-left-right Name from the other end", title: "Name seen from the other end", description: "What it is called from the note linked to", run: async () => {
-                const next = await promptDialog("Name from the other end (empty for the same)", t.inverse || "");
+                const next = await promptDialog("Name from the other end (empty for the same)", t.inverse || "", { leave: null });
                 if (next !== null && next !== undefined) edit({ inverse: next.trim() || null }, "Saved.");
               } },
               { label: "ph:trash Delete", title: "Delete this kind", description: "Delete this kind; its links stay, with no kind", group: "delete", run: async () => {
@@ -199,7 +202,7 @@
                 openRelationTypesSheet();
                 relationTypeDeleteUndo(gone);
               } },
-            ], `Actions for ${t.name}`, { vertical: true }));
+            ], `Actions for ${t.name}`));
           }
           list.appendChild(row);
         }

@@ -1,6 +1,6 @@
 """The audit log, the activity feed with undo and redo, the recycle bin, and the support bundle.
 
-Moved out of `routes_settings.py` whole (L-world-class-914, a pure move); mounted in app.py beside that module's router.
+Mounted in app.py beside that module's router.
 """
 
 

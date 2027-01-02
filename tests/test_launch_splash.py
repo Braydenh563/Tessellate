@@ -71,7 +71,7 @@ def test_the_launcher_opens_the_splash_before_any_slow_work():
     # The invocation, not the comment above it that also names the file.
     splash_at = text.index("start \"\" /b powershell")
     assert splash_at < text.index("git -c http.lowSpeedLimit")
-    assert splash_at < text.index("pip install -r requirements.txt")
+    assert splash_at < text.index("-m pip install -r ")
 
 
 def test_every_exit_path_takes_the_splash_down():
@@ -199,13 +199,14 @@ def test_notify_mode_needs_no_cleanup():
     assert "notify" not in done_body
 
 
-def test_the_bar_is_one_accent_panel_not_a_themed_progressbar():
+def test_the_progress_is_the_tiles_not_a_themed_progressbar():
     """Reported: a green bar and a white one. A stock ProgressBar takes the
-    system theme and ignores ForeColor once themed, so the bar is two panels
-    in the app accent (Brief 85)."""
+    system theme and ignores ForeColor once themed, so the bar was two panels
+    in the app accent (Brief 85). Since 2026-12-27 the picture is the progress:
+    its tiles are laid up to the share the bar would have filled."""
     ps1 = (REPO / "scripts" / "splash.ps1").read_text(encoding="utf-8")
     assert "System.Windows.Forms.ProgressBar" not in ps1
-    assert "$barFill.BackColor = $accent" in ps1
+    assert "Set-Laid $st.shown" in ps1 and "[Math]::Floor($share * $tiles.Count)" in ps1
     #: The saved look's own colour (owner, 2026-12-22); the values are held in test_opening.py.
     assert re.search(r"\$accent\s*= .*FromHtml\(\$tone\.bar\)", ps1)
 
@@ -385,7 +386,7 @@ def test_the_splash_wears_the_saved_looks_colour():
     ps1 = (REPO / "scripts" / "splash.ps1").read_text(encoding="utf-8")
     assert "opening.json" in ps1
     assert "FromArgb(30, 30, 28)" not in ps1 and "FromArgb(18, 20, 28)" not in ps1
-    for name in ("bg", "ink", "muted", "accent", "panel", "track", "good", "warn", "bad"):
+    for name in ("bg", "ink", "muted", "accent", "panel", "line", "good", "warn", "bad"):
         assert re.search(rf"\${name}\s*= .*FromHtml\(\$tone\.\w+\)", ps1), name
 
 
@@ -400,7 +401,7 @@ def test_the_handoff_holds_the_boot_splash_plain():
     assert launcher._handoff_url("http://localhost:8795") == "http://localhost:8795?from=loading"
     assert launcher._handoff_url("http://127.0.0.1:8795/origin-bridge.html?to=localhost").endswith("&from=loading")
     main = (REPO / "src" / "tessellate" / "__main__.py").read_text(encoding="utf-8")
-    assert "window.load_url(_handoff_url(_window_url(PORT)))" in main
+    assert "window.load_url(_entry_url(_handoff_url(_window_url(PORT))))" in main
     boot = (REPO / "frontend" / "js" / "theme-boot.js").read_text(encoding="utf-8")
     #: A pattern test, not URLSearchParams: the boot script also runs in tests' bare vm sandbox (test_motion_resolved).
     assert '/[?&]from=loading(?:&|$)/.test(location.search)' in boot and 'dataset.boot = "handoff"' in boot
@@ -409,3 +410,15 @@ def test_the_handoff_holds_the_boot_splash_plain():
     assert "[data-boot] .boot-splash-progress-fill {\n  animation: none;\n  transform: none;" in css
     guard = (REPO / "frontend" / "js" / "boot-guard.js").read_text(encoding="utf-8")
     assert "delete document.documentElement.dataset.boot" in guard  # a failure still shows
+
+
+def test_the_splash_hides_the_console_only_when_settings_says_so():
+    """`-WindowStyle Hidden` on a program that shares the console hides that console: "Show the console" came back hidden (Windows, 2026-12-26)."""
+    bat = (REPO / "start.bat").read_text(encoding="utf-8")
+    line = next(row for row in bat.splitlines() if "splash.ps1\" start" in row)
+    assert "-WindowStyle" not in line and "!MM_HIDE_CONSOLE!" in line
+    rule = next(row for row in bat.splitlines() if "MM_HIDE_CONSOLE=-WindowStyle Hidden" in row)
+    assert "if defined MM_DESKTOP" in rule
+    wanted = re.search(r'/C:"([^"]+)"', rule)[1]
+    for text, hides in (('{"show_console_on_startup": false}', True), ('{"close_to_tray": false, "show_console_on_startup": true}', False), ("{}", False)):
+        assert bool(re.search(wanted, text)) is hides, text

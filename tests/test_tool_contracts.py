@@ -61,7 +61,7 @@ def test_a_genuinely_new_category_is_still_allowed(ai_client, session):
 def test_restore_of_a_live_note_is_refused(ai_client, session):
     a = _note(session, "dentist on friday")
     out = tools.execute_tool(session, "restore_note", {"note_id": a["id"]})
-    assert "not in the recycle bin" in out["error"]
+    assert "not in the bin" in out["error"]
 
 
 def test_rename_tag_needs_a_tag_that_exists_and_allows_a_case_rename(ai_client, session):

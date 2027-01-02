@@ -61,11 +61,11 @@ def ollama_hint(base_url: str = "") -> str:
     where = f" on {base_url}" if base_url else ""
     if ollama_binary():
         return (
-            f"It is installed but not answering{where}: run 'ollama serve', or "
+            f"It is installed but not answering{where}: run “ollama serve”, or "
             "check the address in Settings, Models."
         )
     return (
-        "It does not look like Ollama is installed on this machine. It is a "
+        "It does not look like Ollama is installed on this computer. It is a "
         "free download from ollama.com, and everything here that is not AI "
         "keeps working without it."
     )

@@ -89,7 +89,7 @@
   //: that is not there would scatter the text rather than tidy it.
   function docFormatCodeText(text, ext, unit, range = null) {
     const scan = docCodeScan(text, ext);
-    if (!scan.profile) return { error: `Format has nothing for .${ext} files: the app has no formatter for this language. Your text is unchanged.` };
+    if (!scan.profile) return { error: `The app cannot format .${ext} files. Your text is unchanged.` };
     if (scan.problems.length) {
       //: The cause before its consequences: an open string or comment
       //: explains the brackets after it, not the other way round.
@@ -468,7 +468,7 @@
     const found = docTreeDiagnostics(CM, state);
     if (!found.length) return null;
     const line = state.doc.lineAt(found[0].from).number;
-    return `Not formatted: line ${line} does not parse (${found[0].message.toLowerCase()}).`;
+    return `Not formatted: line ${line} has a mistake (${found[0].message.toLowerCase()}).`;
   }
 
   //: The server's word on a Python, TOML or YAML file, or null when it has no
@@ -640,8 +640,8 @@
       if (beautify || ["json", "html", "xml"].includes(type.ext)) return "Already formatted.";
       return `${DOC_FORMAT_REINDENT.has(type.ext) ? "Braces and line ends are tidy" : "Line ends are tidy and the indentation is left as written"}.${none}`;
     }
-    if (full) return `${selection ? "Formatted the selection" : "Formatted the document"}. Ctrl+Z undoes it.`;
-    return `Trimmed line ends${selection ? " in the selection" : ""}.${none} Ctrl+Z undoes it.`;
+    if (full) return `${selection ? "Formatted the selection" : "Formatted the document"}. ${chordLabel("Ctrl+Z")} undoes it.`;
+    return `Trimmed line ends${selection ? " in the selection" : ""}.${none} ${chordLabel("Ctrl+Z")} undoes it.`;
   }
 
   //: What the stand-in in documents-code.js is replaced by.

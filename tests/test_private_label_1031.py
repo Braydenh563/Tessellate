@@ -10,19 +10,8 @@ out; the rail masks them. The rule is one constant, `manager.PRIVATE_LABEL`.
 
 from __future__ import annotations
 
-import pytest
 
-from tessellate.core import vault
 from tessellate.entry import manager
-
-
-@pytest.fixture
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 def _linked_pair(client):

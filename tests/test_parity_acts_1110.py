@@ -16,6 +16,7 @@ from tessellate.core.database import Category, Entry, Reminder
 from tessellate.entry import manager
 from tests._clock import pin_clock
 from tests._app_js import frontend_text
+from tests.test_parity_1110 import stream
 
 NOW = datetime(2026, 11, 10, 9, 0)
 
@@ -33,18 +34,6 @@ def notebook(session):
     manager.create_entry(session, "# Action items\n\n- [ ] book the venue\n- [ ] email the caterer\n- [x] pay the deposit\n", category_name="Work")
     session.commit()
     return session
-
-
-def stream(client, question: str, **body) -> dict:
-    out: dict = {}
-    with client.stream("POST", "/chat/stream", json={"question": question, **body}) as response:
-        assert response.status_code == 200
-        for line in response.iter_lines():
-            if line.strip():
-                event = json.loads(line)
-                out.setdefault(event["type"], []).append(event)
-    out["text"] = "".join(e["delta"] for e in out.get("answer", []))
-    return out
 
 
 def card_of(out: dict) -> dict:

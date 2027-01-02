@@ -40,7 +40,7 @@ def test_settle_lives_in_the_lazy_file_and_settings_loads_it():
 
 def test_every_closer_the_hook_calls_is_a_global_function():
     names = re.findall(r'\["[\w-]+", "(close\w+)"\]', LAZY)
-    assert len(names) >= 6
+    assert len(names) >= 5  # the palette and Find anything are one box (L-general-8506)
     everything = "\n".join(p.read_text(encoding="utf-8") for p in JS.glob("*.js"))
     for name in names:
         #: A wrapped file (W29 carve) defines it inside and exports it on window.
@@ -64,8 +64,8 @@ def test_settings_escape_never_steps_off_the_app():
     writes carries how many of its own sit under it, and Escape steps back only
     onto one of those."""
     router = unwrapped((JS / "router.js").read_text(encoding="utf-8"))
-    assert "history.pushState({ navId: entry.navId, depth: depth + 1 }" in router
-    assert "history.replaceState({ navId: entry.navId, depth }" in router
+    assert "history.pushState({ navId: entry.navId, depth: depth + 1," in router
+    assert "history.replaceState({ ...history.state, navId: entry.navId, depth }" in router
     settle = LAZY[LAZY.index("function routerSettle"):]
     #: Settings now steps off all its pane entries at once (L-world-class-356); the
     #: guard is the same, as many of the app's own entries under it as steps taken.

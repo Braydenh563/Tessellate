@@ -14,20 +14,15 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.core import deps, events
+from tessellate.core.board_model import DEFAULT_MAP_LAYOUT
 from tessellate.core.database import Entry
 from tessellate.entry import manager
 from tessellate.entry import manager_text
+from tessellate.entry.board_state import _board_filter
 from tessellate.entry.properties import strip as strip_properties
 
 from .undo_inverses import board_card_removed, board_note_binned
 from ._common import DEFAULT_LIST_LIMIT, PREVIEW_CHARS, ToolError, _clip, _limit_arg, _require_note, board_top_z, mark_outside
-
-def _whiteboard_board_filter(model, board_id: int | None):
-    """Same rule `routes_whiteboard.py`'s own `_board_filter` uses: `== None`
-    renders as SQL `= NULL`, never true for any row, so the default board
-    would read as empty however much was actually on it."""
-    return model.board_id.is_(None) if board_id is None else model.board_id == board_id
-
 
 # --- the event log for the AI's own board writes (Brief 7, item 4) ----------
 #
@@ -273,12 +268,12 @@ def _read_whiteboard(session: Session, args: dict) -> dict:
     raw_board_id = args.get("board_id")
     board_id = int(raw_board_id) if raw_board_id not in (None, "") else None
 
-    nodes = list(session.scalars(select(WhiteboardNode).where(_whiteboard_board_filter(WhiteboardNode, board_id))))
+    nodes = list(session.scalars(select(WhiteboardNode).where(_board_filter(WhiteboardNode, board_id))))
     sketches = list(
-        session.scalars(select(WhiteboardSketch).where(_whiteboard_board_filter(WhiteboardSketch, board_id)))
+        session.scalars(select(WhiteboardSketch).where(_board_filter(WhiteboardSketch, board_id)))
     )
     objects = list(
-        session.scalars(select(WhiteboardObject).where(_whiteboard_board_filter(WhiteboardObject, board_id)))
+        session.scalars(select(WhiteboardObject).where(_board_filter(WhiteboardObject, board_id)))
     )
 
     entry_ids = [n.entry_id for n in nodes]
@@ -415,7 +410,7 @@ def _add_whiteboard_card(session: Session, args: dict) -> dict:
     existing = session.scalar(
         select(WhiteboardNode).where(
             WhiteboardNode.entry_id == entry.id,
-            _whiteboard_board_filter(WhiteboardNode, board_id),
+            _board_filter(WhiteboardNode, board_id),
         )
     )
     if existing is not None:
@@ -628,7 +623,7 @@ def _diagram_positions(
         positions = {}
         for card_id in dict.fromkeys(attach.values()):
             anchor = session.scalar(
-                select(WhiteboardNode).where(WhiteboardNode.id == card_id, _whiteboard_board_filter(WhiteboardNode, board_id))
+                select(WhiteboardNode).where(WhiteboardNode.id == card_id, _board_filter(WhiteboardNode, board_id))
             )
             if anchor is None:
                 raise ToolError(f"There is no card {card_id} on that board. read_whiteboard lists the card ids.")
@@ -676,7 +671,7 @@ def _diagram_cards(session: Session, board_id: int | None, entries: dict[str, En
         existing = session.scalar(
             select(WhiteboardNode).where(
                 WhiteboardNode.entry_id == entry.id,
-                _whiteboard_board_filter(WhiteboardNode, board_id),
+                _board_filter(WhiteboardNode, board_id),
             )
         )
         cards[ref] = _place_card(session, entry, board_id, x, y, existing)
@@ -817,7 +812,8 @@ def _read_mindmap(session: Session, args: dict) -> dict:
     and a separate list of parent ids will reconstruct the tree wrongly, or
     not at all.
     """
-    from tessellate.api.routes_whiteboard import _board_settings, _build_tree, _map_objects
+    from tessellate.entry.board_state import _board_settings
+    from tessellate.entry.board_tree import _build_tree, _map_objects
 
     raw_board_id = args.get("board_id")
     if raw_board_id in (None, ""):
@@ -841,7 +837,7 @@ def _read_mindmap(session: Session, args: dict) -> dict:
     lines: list[str] = []
     _outline_lines(roots, 0, lines, budget)
     title = manager_text.extract_title(board.content) or _clip(board.content, 40)
-    outline = "\n".join([title, *lines]) if lines else f"{title}\n(empty: no nodes yet)"
+    outline = "\n".join([title, *lines]) if lines else f"{title}\n(empty: no topics yet)"
 
     result = {
         "board_id": board_id,
@@ -869,10 +865,8 @@ def _create_mindmap(session: Session, args: dict) -> dict:
     next node off, and a small model handed an empty map reliably stalls
     there.
     """
-    from tessellate.api.routes_whiteboard import (
-        MAP_TOPIC_KIND,
-        _store_board_settings,
-    )
+    from tessellate.core.board_model import MAP_TOPIC_KIND
+    from tessellate.entry.board_state import _store_board_settings
     from tessellate.core.database import WhiteboardObject
 
     title = str(args.get("title") or "").strip()
@@ -882,9 +876,9 @@ def _create_mindmap(session: Session, args: dict) -> dict:
     plain = args.get("kind") == "board"
 
     entry = Entry(content=f"# {title}", is_board=True)
-    # "tree-right", not the API's own "free" default: every position this
-    # module computes is a tree-right ladder (`_next_position`), so telling
-    # the client anything else would be describing a map it isn't.
+    # The map default, not the API's own "free": the positions this module
+    # computes are a ladder (`_next_position`), which the client lays out the
+    # first time the map is opened (`wbMapTidyFresh`).
     if plain:
         #: "make a board called Launch": an empty free board, nothing on it yet (L114).
         _store_board_settings(entry, "board", "free")
@@ -892,13 +886,13 @@ def _create_mindmap(session: Session, args: dict) -> dict:
         session.commit()
         session.refresh(entry)
         return {"board_id": entry.id, "title": title, "label": f"ph:chalkboard Created the board “{_clip(title, 40)}”", "undo": board_note_binned(entry.id)}
-    _store_board_settings(entry, "map", "tree-right")
+    _store_board_settings(entry, "map", DEFAULT_MAP_LAYOUT)
     # Two events, on two entities, the same pair a person creating this map
     # by hand records (`POST /boards` then `POST /boards/{id}/nodes`): the
     # board is one thing and the root topic on it is another, and folding
     # them into one would leave the root with no event of its own to replay
     # from.
-    _new_board(session, entry, title, "map", "tree-right")
+    _new_board(session, entry, title, "map", DEFAULT_MAP_LAYOUT)
     root = _place_object(
         session,
         WhiteboardObject(
@@ -932,7 +926,7 @@ def _map_from_note(session: Session, args: dict) -> dict:
     (WHITEBOARD_PLAN row 9). The same build as the note menu's Make a mind
     map (`routes_map_from_notes.map_from_note_entry`), so it is the same map
     with or without a model."""
-    from tessellate.api.routes_map_from_notes import map_from_note_entry
+    from tessellate.entry.map_from_note import map_from_note_entry
 
     if args.get("note_id") is None:
         raise ToolError("note_id is required: which note should the map be made from?")
@@ -954,7 +948,7 @@ def _map_from_note(session: Session, args: dict) -> dict:
 
 
 def _map_node_board_and_kind(session: Session, args: dict) -> tuple[int, str]:
-    from tessellate.api.routes_whiteboard import MAP_REFERENCE_KINDS, MAP_TOPIC_KIND
+    from tessellate.core.board_model import MAP_REFERENCE_KINDS, MAP_TOPIC_KIND
 
     raw_board_id = args.get("board_id")
     if raw_board_id in (None, ""):
@@ -973,7 +967,7 @@ def _map_node_board_and_kind(session: Session, args: dict) -> tuple[int, str]:
 
 
 def _map_node_text_and_ref(session: Session, args: dict, kind: str) -> tuple[str, int | None]:
-    from tessellate.api.routes_whiteboard import MAP_REFERENCE_KINDS
+    from tessellate.core.board_model import MAP_REFERENCE_KINDS
 
     text = str(args.get("text") or "").strip()
     ref_id = None
@@ -1018,7 +1012,7 @@ def _add_map_node(session: Session, args: dict) -> dict:
     coordinate at all, the server places the node beside its parent, so
     the only thing it has to get right is which node is the parent.
     """
-    from tessellate.api.routes_whiteboard import _next_position
+    from tessellate.entry.board_tree import _next_position
     from tessellate.core.database import WhiteboardObject
 
     board_id, kind = _map_node_board_and_kind(session, args)
@@ -1099,5 +1093,5 @@ def _link_map_nodes(session: Session, args: dict) -> dict:
         "from_id": source.id,
         "to_id": target.id,
         "label_text": label,
-        "label": "ph:link Linked two nodes on the map",
+        "label": "ph:link Linked two topics on the map",
     }

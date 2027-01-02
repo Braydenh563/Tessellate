@@ -184,65 +184,48 @@ function wbBuildMapNode(el, d) {
       wbMapOpenReference(wbMapLiveDatum(d));
     });
   }
-
-  const stopDrag = (event) => event.stopPropagation();
-  //: **Two ways to grow the map, in one row.** `+` makes a topic; the second
-  //: button makes a node that *points at* a real note, document, file or link
-  //: (§5 item 11: the half §10.4 recorded as missing: "a reference node was
-  //: never placed by hand", so the kind rendered and was unreachable outside
-  //: the AI tools).
-  //:
-  //: A second button rather than a mode on `+`: the two are different acts,
-  //: not two settings of one, and a `+` that sometimes opens a dialog is the
-  //: "a second modal that only appears after you commit the first" shape
-  //: CLAUDE.md records costing five reports on bookmark URLs. Both are also
-  //: in the node's context menu, because a right-click is where people look
-  //: for "what can I do with this" and these only appear on hover.
-  //:
-  //: A flex row rather than two absolutely-positioned buttons: two of them
-  //: hand-placed off the same corner is how they come to overlap by a few
-  //: pixels that a screenshot does not show, which this file has already had
-  //: to fix twice for the count badge.
-  //:
-  //: A board's reference card is built here too, and has no tree to add a child to.
-  if (!wbIsMap()) return;
-  const actions = el.append("div").attr("class", "wb-map-actions");
-  for (const [cls, title, label, icon, act] of [
-    ["wb-map-add", "Add a child (Tab)", "Add a child topic", "ph ph-plus", wbMapAddChild],
-    ["wb-map-ref", "Add a child from the library…", "Add a child that points at anything you keep", "ph ph-link-simple", wbMapAddReference],
-  ]) {
-    actions.append("button")
-      .attr("type", "button")
-      .attr("class", `ghost small icon-only ${cls}`)
-      .attr("title", title)
-      .attr("aria-label", label)
-      .on("pointerdown", stopDrag)
-      .on("click", (event) => {
-        event.stopPropagation();
-        act(d.id);
-      })
-      .append("i").attr("class", icon).attr("aria-hidden", "true");
-  }
 }
 
-//: A new name written and saved. One that makes the topic taller or shorter has
-//: it measured again and the map make room for it: after the press that ended
-//: the edit, never during it, or the topic being pressed would slide out from
-//: under the pointer.
+//: A new name written and saved. One that changes the topic's size has it
+//: measured again and the map make room for it: after the press that ended the
+//: edit, never during it, or the topic being pressed would slide out from under
+//: the pointer. **Width as well as height** (tester, 2026-12-26): a topic left
+//: of the centre hangs by its right edge, so a shorter or longer name of the
+//: same height left it standing apart from its siblings, saved that way.
 wbBuildMapNode.rename = function (text, live, edited) {
+  const box = text.closest(".wb-object");
+  const size = () => `${box.offsetWidth} ${box.offsetHeight}`;
   wbMapInlineText(text, live.data.content);
   wbTextLinks(text);
-  const tall = text.offsetHeight;
+  const before = size();
   live.data = { ...live.data, content: edited };
   wbSaveObject(live);
+  wbBuildMapNode.nameMap(live);
   wbMapInlineText(text, edited);
   wbTextLinks(text);
-  if (text.offsetHeight === tall) return;
+  if (size() === before) return;
   wbMapNodeSizeCache?.delete(live.id);
   const step = wbStacks.undo[wbStacks.undo.length - 1];
   const run = () => wbMapCache.defer(() => wbMapTidy.makeRoom(live, step), 1);
-  if (document.querySelector(":active")) window.addEventListener("pointerup", run, { once: true });
-  else run();
+  //: Looked at again rather than waited for: after a finger's tap `:active` outlives the pointerup (L-general-10301). Through `defer`, so a board switch drops it.
+  const settle = () => (document.querySelector(":active") ? wbMapCache.defer(settle, 12) : run());
+  settle();
+};
+
+//: **A map nobody has named takes its centre topic's words**, whenever they are typed (a new map's first
+//: words, or a rename later). A name a person gave stays.
+wbBuildMapNode.nameMap = async function (live) {
+  if (wbMapIndex().roots[0]?.id !== live.id) return;
+  const boardId = window.currentBoardId;
+  const was = wbBoardTitleForExport();
+  const title = String(live.data.content || "").replace(/\s+/g, " ").trim().slice(0, 100);
+  if (!/^Untitled map( \d+)?$/.test(was) || !title || title === was || title === WB_MAP_NEW_TOPIC) return;
+  try {
+    const board = await apiJson(`/whiteboard/boards/${boardId}`, { method: "PUT", body: JSON.stringify({ title }) });
+    await refreshBoardList(board);
+    wbBoardPutStep(`Named the map “${board.title}”`, boardId, { title: was }, { title: board.title });
+    offerWikiRename(boardId, { renamed_from: was });
+  } catch (err) { /* the map keeps its number; the topic kept its words */ }
 };
 
 //: A topic's branch keys while typing (Escape, Tab, Enter gestures), split from `wbBuildMapNode`; run with the text as `this`.
@@ -350,8 +333,12 @@ function wbMapAccentInk() {
   return wbMapCache.accentInk || null;
 }
 
-function wbCoreInkFor(colour) {
-  const channels = wbColourChannels(colour);
+//: A fill seen through (`share`, the Format panel's opacity) is read as it looks, over the board: a card at 15% on a
+//: dark board took black words for its solid colour (1.4:1).
+function wbCoreInkFor(colour, opacity) {
+  const share = opacity ?? 1;
+  const board = share < 1 ? wbColourChannels(wbBoardBg()) : null;
+  const channels = wbColourChannels(colour)?.map((c, at) => (board ? c * share + board[at] * (1 - share) : c));
   if (!channels) return null;
   const l = wbRelativeLuminance(channels);
   const onDark = (l + 0.05) / 0.05;
@@ -366,6 +353,26 @@ function wbReadableInk(ink, bg, min = 4.5) {
   const la = wbRelativeLuminance(a), lb = wbRelativeLuminance(b);
   const ratio = (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
   return ratio >= min ? ink : (wbCoreInkFor(bg) || ink);
+}
+
+//: **Where a topic sits, in words** (decision 49): its size and place say it to the eye alone. After the name, in the
+//: topic's `aria-label` and as the arrows walk (`wbMapNavigate`).
+wbMapLevelOf.words = (d, index) => {
+  const level = wbMapLevelOf(d);
+  const kids = (index?.childrenOf.get(d.id) || []).length;
+  const parent = level === 2 ? index?.byId.get(d.parent_id) : null;
+  const words = [level === 0 ? "the centre" : level === 1 ? "main branch" : parent ? `under ${noteNamePlain(wbMapLabel(parent), 40)}` : ""];
+  //: Folded, the number is the one its count shows: everything inside, not the first row of it.
+  if (kids) words.push(d.data?.collapsed ? `folded, ${wbMapSubtree(index, d.id).length - 1} inside` : `${kids} under it`);
+  return words.filter(Boolean).map((word) => `, ${word}`).join("");
+};
+
+//: Whether this topic's parent is to its right. Also the only thing about position in a topic's paint
+//: key: keyed on x, a move repainted all 500 topics of a two-sided map (112ms a zoom frame).
+function wbMapMirrored(d, layout, index) {
+  if (layout !== "tree-both") return layout === "tree-left";
+  const parent = index?.byId.get(d.parent_id);
+  return Boolean(parent) && d.x + (d.width || WB_MAP_NODE_W) / 2 < parent.x + (parent.width || WB_MAP_NODE_W) / 2;
 }
 
 //: The half that changes: label, branch colour, chevron, badge. Runs for
@@ -409,6 +416,7 @@ function wbPaintMapNode(el, d, index, colors, fills) {
     chevron.hidden = children.length === 0;
     chevron.title = collapsed ? "Expand this branch (C)" : "Collapse this branch (C)";
     chevron.setAttribute("aria-label", chevron.title);
+    chevron.ariaLabel += `: ${wbMapLabel(d)}`;
     chevron.setAttribute("aria-expanded", collapsed ? "false" : "true");
     const icon = chevron.querySelector("i");
     if (icon) icon.className = collapsed ? "ph ph-caret-right" : "ph ph-caret-down";
@@ -421,11 +429,13 @@ function wbPaintMapNode(el, d, index, colors, fills) {
   if (badge) {
     badge.hidden = buried <= 0;
     badge.textContent = String(buried);
-    const label = `Open the ${nounCount(buried, "topic")} folded in here`;
-    badge.title = label;
+    badge.title = `Open the ${nounCount(buried, "topic")} folded in here (C)`;
+    const label = `Open the ${nounCount(buried, "topic")} folded in ${wbMapLabel(d)}`;
     badge.setAttribute("aria-label", label);
+    badge.setAttribute("aria-expanded", "false");
   }
   el.classed("wb-map-collapsed", collapsed);
+  el.classed("wb-map-leaf", children.length === 0);
   el.classed("wb-map-pinned", Boolean(d.data?.pinned));
   //: The fill (`wbMapFills`): here rather than in `wbPaintMapNodeStyle`
   //: because it can come from an ancestor, which only the render's one walk
@@ -447,13 +457,7 @@ function wbPaintMapNode(el, d, index, colors, fills) {
   //: belongs to points at nothing, which is the reason the downward case
   //: exists at all. Per node rather than per view, because both-sides has
   //: topics of both kinds on one map.
-  const layout = d._bl || wbMapLayout();
-  let mirrored = layout === "tree-left";
-  if (layout === "tree-both" && index) {
-    const parent = index.byId.get(d.parent_id);
-    if (parent) mirrored = d.x + (d.width || WB_MAP_NODE_W) / 2 < parent.x + (parent.width || WB_MAP_NODE_W) / 2;
-  }
-  el.classed("wb-map-node-mirrored", Boolean(mirrored));
+  el.classed("wb-map-node-mirrored", wbMapMirrored(d, d._bl || wbMapLayout(), index));
   const place = wbMapNumberOf(index, d.id);
   const number = wbMapCache.part(node, "number", Boolean(place));
   if (number) {

@@ -88,21 +88,21 @@
     // Guard the #1 misconfiguration: a chat model chosen as the search engine.
     if (backend === "ollama") {
       if (!model) {
-        toast("Pick an embedding model first, e.g. nomic-embed-text.", "info");
+        toast("Pick a model for search by meaning first, for example nomic-embed-text.", "info");
         return;
       }
       if (!looksLikeEmbeddingModel(model)) {
         const proceed = (await confirmDialog(
-          `"${model}" doesn't look like an embedding model. Chat models can't create ` +
-            "embeddings, so semantic search will fail (Ollama returns 501). Download and " +
-            "pick a dedicated embedding model like nomic-embed-text instead.\n\nApply anyway?"
+          `"${model}" doesn't look like a model for search by meaning. With a chat ` +
+            "model, search by meaning will not work. Download and " +
+            "pick one such as nomic-embed-text instead.\n\nApply anyway?"
         ));
         if (!proceed) return;
       }
     }
     const ok = (await confirmDialog(
-      `Switching the search engine re-indexes all ${allEntries.length} of your ` +
-        "notes so search keeps making sense. Notes and keyword search stay " +
+      `Switching the search engine reads all ${allEntries.length} of your ` +
+        "notes again. Notes and keyword search stay " +
         "available while it runs. Continue?"
     ));
     if (!ok) {
@@ -248,18 +248,26 @@
   function aboutFacts(health) {
     const started = health?.started_at ? new Date(health.started_at) : null;
     const startedText = started && !Number.isNaN(started.getTime())
-      ? started.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", ...clockOptions() })
+      ? clockOptions.day(started, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", ...clockOptions() })
       : "Not available right now";
     const motion = aboutMotionText();
     return [
       ["Version", health?.version ? String(health.version) : "Not available right now"],
       ["Address", `${location.host}${location.port ? "" : " (the default port)"}`],
-      ["Build", health?.source_commit ? health.source_commit.slice(0, 7) : "Not available right now"],
+      ["Build", health?.source_commit ? aboutBuild(health) : "Not available right now"],
       ["Running since", startedText],
       ["Data folder", health ? `${health.data_dir_writable === false ? "Read-only, so nothing new can be saved" : "Writable"}${health.data_dir_id ? `, notebook ${health.data_dir_id.slice(0, 12)}` : ""}` : "Not available right now"],
-      ...(health?.update_failed ? [["Notebook update", "Did not finish at start. Restart Tessellate; the log has the detail (Settings, Logs)."]] : []),
+      ...(health?.update_failed ? [["Notebook update", "Did not finish at start. Restart Tessellate. The log has the detail (Settings, Logs)."]] : []),
       ["Companion motion", motion],
     ];
+  }
+
+  //: "26 Dec 2026, bdedd11": the day in words beside the commit, the commit alone where no day is known. Read as a
+  //: local date (the parts), so no zone moves it.
+  function aboutBuild({ source_commit: commit, source_date: day }) {
+    const [y, m, d] = String(day || "").split("-").map(Number);
+    const said = y ? clockOptions.day(new Date(y, m - 1, d), { day: "numeric", month: "short", year: "numeric" }) : "";
+    return [said, commit.slice(0, 7)].filter(Boolean).join(", ");
   }
 
   function aboutMotionText() {
@@ -282,7 +290,7 @@
       const facts = aboutFacts(aboutHealth);
       aboutFactsNow = facts;
       for (const [name, value] of facts) $(ABOUT_FACT_IDS[name]).textContent = value;
-      if (folder) $("about-data").textContent = `${folder}. ${$("about-data").textContent}`;
+      if (folder) $("about-data").textContent = `${folder}\n${$("about-data").textContent}`;
       //: One Try again for every "Not available right now" the one read left; inside `fill`, which rewrites the tiles.
       if (!aboutHealth) $("about-version").append(" ", smallButton("ph:arrow-clockwise Try again", "Read this copy's details again", () => refreshAboutPane()));
     };
@@ -436,6 +444,13 @@
     });
   }
 
+  //: The person's version of a shipped guide goes for good, so it is asked first.
+  async function resetGuide(guide, drop) {
+    const items = [{ key: "edit", label: `Your version of ${guide.name}`, detail: guide.when ? `Offered for: ${guide.when}` : "" }];
+    const picked = await askReset("Reset guide", items, { note: "Turn off to keep your version." });
+    if (picked) await drop();
+  }
+
   function guideRow(guide) {
     const li = rowEdit.row(document.createElement("li"), guide.name);
     const row = document.createElement("div");
@@ -452,10 +467,11 @@
     actions.appendChild(rowEdit.button(guide.name, () => editGuide(guide)));
     if (!guide.builtin) {
       const word = guidesNow.shipped.has(guide.name.toLowerCase()) ? "Reset" : "Delete";
-      actions.appendChild(smallButton(word, `${word} the ${guide.name} guide`, () =>
+      const drop = () =>
         saveGuides(ownGuides().filter((g) => !sameName(g.name, guide.name)))
           .then(() => ($("guide-status").textContent = `${guide.name}: ${word === "Reset" ? "back to the built-in" : "deleted"}.`))
-          .catch((error) => toast(error.message, true))));
+          .catch((error) => toast(error.message, true));
+      actions.appendChild(smallButton(word, `${word} the ${guide.name} guide`, word === "Reset" ? () => resetGuide(guide, drop) : drop));
     }
     li.append(row, actions);
     return li;

@@ -105,6 +105,9 @@ Type: filesandordirs; Name: "{app}\_internal"
 ; Everything PyInstaller's COLLECT step produced, recursively — the exe
 ; plus every DLL, the bundled frontend/ folder, and its own Python runtime.
 Source: "..\..\dist\Tessellate\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; The Tools package's files, carried for a PC with no network and laid down only
+; when its box is ticked (packaging/fetch_bundled.py writes them).
+Source: "..\..\setup-extras\*"; DestDir: "{app}\setup-extras"; Flags: ignoreversion; Check: NeedleChosen
 ; The post-install script for optional packages. Placed in {app} so it is
 ; available alongside the installed app, and uninstalled with it.
 
@@ -199,7 +202,7 @@ end;
 
 { Custom wizard page: optional package selection.
 
-  Two checkboxes, both unticked. Search by meaning is not one of them: it
+  Three checkboxes, all unticked. Search by meaning is not one of them: it
   comes with the app. The page appears between the Task selection
   page and the Ready to Install page, matching the Inno Setup wizard flow.
 
@@ -210,6 +213,7 @@ var
   ExtrasPage: TWizardPage;
   ChkVoice: TNewCheckBox;
   ChkDocuments: TNewCheckBox;
+  ChkNeedle: TNewCheckBox;
 
 function HasPythonCore(RootKey: Integer): Boolean;
 { PEP 514: every python.org and Microsoft Store Python registers itself
@@ -249,8 +253,8 @@ begin
   if HavePython then
     PageNote := 'Pick the extra features to download now.'
   else
-    PageNote := 'Python was not found, and these downloads need it. Install'
-      + ' it from python.org first, or add these later.';
+    PageNote := 'Python was not found, and the first two downloads need it.'
+      + ' Install it from python.org first, or add them later.';
   ExtrasPage := CreateCustomPage(
     wpSelectTasks,
     'Optional packages',
@@ -274,7 +278,7 @@ begin
   Lbl.WordWrap := True;
   Lbl.Caption := 'All of these are optional. The app works without them,'
     + ' and each can be installed or removed at any time from inside the app.'
-    + ' Downloading them needs Python from python.org on this computer.';
+    + ' The first two need Python from python.org on this computer.';
   Y := Lbl.Top + Lbl.Height + ScaleY(16);
 
   { Voice notes }
@@ -318,6 +322,29 @@ begin
   Lbl.WordWrap := True;
   Lbl.Caption := 'Import PDFs (scanned ones too), Word files and slides as'
     + ' notes, and export documents to Word.';
+  Y := Lbl.Top + Lbl.Height + ScaleY(12);
+
+  { Needle (L-general-740): Setup carries its files and the app installs them at
+    its first start, pinned and checked, with no Python and no network. }
+  ChkNeedle := TNewCheckBox.Create(ExtrasPage);
+  ChkNeedle.Parent := ExtrasPage.Surface;
+  ChkNeedle.Left := 0;
+  ChkNeedle.Top := Y;
+  ChkNeedle.Width := ExtrasPage.SurfaceWidth;
+  ChkNeedle.Height := ScaleY(17);
+  ChkNeedle.Caption := 'Needle, tools without Ollama (about 36 MB)';
+  ChkNeedle.Checked := False;
+  Y := Y + ScaleY(20);
+
+  Lbl := TNewStaticText.Create(ExtrasPage);
+  Lbl.Parent := ExtrasPage.Surface;
+  Lbl.Left := ScaleX(20);
+  Lbl.Top := Y;
+  Lbl.Width := ExtrasPage.SurfaceWidth - ScaleX(20);
+  Lbl.AutoSize := True;
+  Lbl.WordWrap := True;
+  Lbl.Caption := 'A small model that makes notes, sets reminders and searches'
+    + ' for you. It comes with this Setup, so no network is needed.';
 end;
 
 function GetSelectedExtras(Param: String): String;
@@ -343,10 +370,18 @@ begin
     owner, 2026-09-24). Word files are written in the browser now. }
   if ChkDocuments.Checked then
     Packages := Packages + 'documents,pdfpages,';
+  if ChkNeedle.Checked then
+    Packages := Packages + 'needle,';
   { Strip trailing comma }
   if Length(Packages) > 0 then
     Packages := Copy(Packages, 1, Length(Packages) - 1);
   Result := Packages;
+end;
+
+function NeedleChosen: Boolean;
+{ Check function for the carried files of the Tools package. }
+begin
+  Result := Pos('needle', GetSelectedExtras('')) > 0;
 end;
 
 function HasSelectedExtras: Boolean;

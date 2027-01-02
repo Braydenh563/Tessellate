@@ -164,9 +164,34 @@ def test_an_error_on_a_phone_is_moved_never_hidden():
     said = _node(body + run)
     assert said == {"phone": ["is-yielding"], "desk": ["is-yielding"]}
     css = (ROOT / "frontend" / "css" / "01-forms-settings.css").read_text(encoding="utf-8")
-    touch = css[css.index("#toast-box.is-yielding:has(> .error) {"):]
+    #: An Undo is moved with it since 2026-12-26: it too was gone where nothing hovers.
+    touch = css[css.index("#toast-box.is-yielding:has(> .error, .toast-action) {"):]
     assert "top: calc(" in touch[:200]
-    assert re.search(r"is-yielding:has\(> \.error\) > \.toast\.toast \{\s*opacity: 1;", touch)
+    assert re.search(r"is-yielding:has\(> \.error, \.toast-action\) > \.toast\.toast \{\s*opacity: 1;", touch)
+
+
+def test_a_button_the_app_focused_after_a_tap_does_not_hide_the_undo():
+    """Blind trial, 2026-12-26, 390: "Not a guess" moved the focus to the next row's menu, under the notice, and its
+    Undo could not be seen or pressed. The button that was itself tapped still sends the notice away."""
+    body = _function(_js("status.js"), "toastYield")
+    run = """
+    globalThis.innerWidth = 390; globalThis.innerHeight = 844;
+    const rect = (x, y, w, h) => ({ left: x, top: y, right: x + w, bottom: y + h, width: w, height: h });
+    const out = [];
+    for (const own of [false, true]) {
+      const on = new Set();
+      const box = { children: [{ getBoundingClientRect: () => rect(8, 700, 370, 110) }], contains: () => false, offsetHeight: 110,
+        classList: { remove: (...n) => n.forEach((x) => on.delete(x)), toggle: (n, yes) => (yes ? on.add(n) : on.delete(n)) } };
+      globalThis.$ = (id) => (id === "toast-box" ? box : null);
+      const target = { closest: () => null, matches: (s) => s === "button", contains: () => own, getBoundingClientRect: () => rect(330, 720, 44, 44) };
+      globalThis.document = { body: {}, activeElement: target, querySelectorAll: () => [], querySelector: () => null };
+      toastYield.pressed = {};
+      toastYield(target);
+      out.push([...on]);
+    }
+    console.log(JSON.stringify(out));
+    """
+    assert _node(body + run) == [[], ["is-yielding"]]
 
 
 def test_a_phone_has_the_row_menus_sheet_before_the_server_can_go():

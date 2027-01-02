@@ -21,11 +21,7 @@
   // one-word category names.
   const SIDEBAR_DEFAULTS = { "chat-sidebar": 300, sidebar: 260, "doc-sidebar": 260, "skills-sidebar": 300 };
   //: Unsized widths grow with the text (L-general-3132); a dragged one stays in pixels.
-  //: Read once a task: read again after a fold's own writes, it laid the folded page out inside the press (36ms at 4x).
-  const textScale = () => {
-    if (!textScale.now) queueMicrotask(() => { textScale.now = 0; });
-    return (textScale.now ||= Math.max(1, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16) || 1);
-  };
+  const textScale = () => Math.max(1, prefs.rootPx() / 16);
   const sidebarDefault = (id) => Math.round((SIDEBAR_DEFAULTS[id] || 260) * textScale());
 
   function sidebarWidth(id) {
@@ -236,6 +232,8 @@
   }
   function setSidebarSheet(aside, open) {
     aside.classList.toggle("sidebar-sheet-open", open);
+    //: The page's own button hides under the drawer by this class: a `body:has()` is matched again on every DOM change.
+    document.body.classList.toggle("sidebar-drawer-open", Boolean(document.querySelector(".sidebar-sheet-open")));
     syncSidebarInert();
     //: Over a phone's page it is a dialog: it says so, and the focus goes in, not left on the button it covers.
     const dialog = open && window.matchMedia(SIDEBAR_PHONE).matches;
@@ -494,6 +492,13 @@
       /* storage blocked */
     }
     if (foldedBefore && !layoutIsStacked() && !aside.classList.contains("sidebar-collapsed")) collapseBtn.click();
+    //: A panel with nothing in it yet rests folded (L-ui-modernisation-6966); the reader's own press is remembered and wins.
+    aside.restFolded = (folded) => {
+      const key = `sidebarCollapsed:${aside.id}`;
+      if (layoutIsStacked() || prefs.get(key, null) !== null || aside.classList.contains("sidebar-collapsed") === folded) return;
+      collapseBtn.click();
+      prefs.remove(key);
+    };
 
     //: What a folded sidebar shows (INBOX 425, the owner: the collapsed
     //: sidebars were "white plain"). A 48px column with one button in it read

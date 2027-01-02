@@ -1,0 +1,3 @@
+const {open}=require('./h.js');const [w,h,tab,sel]=process.argv.slice(2);
+(async()=>{const {b,p}=await open({vp:{width:+w,height:+h},phone:w<600});await p.evaluate(t=>switchTab(t),tab);await p.waitForTimeout(2500);
+console.log((await p.evaluate(s=>{let n=document.querySelector(s),o=[];while(n&&n!==document.body){const c=getComputedStyle(n),r=n.getBoundingClientRect();o.push([n.tagName,n.id,String(n.className.baseVal??n.className).slice(0,50),'x',r.x|0,'w',r.width|0,'y',r.y|0,'h',r.height|0,'pad',c.padding,'mar',c.margin].join(' '));n=n.parentElement}return o},sel)).join('\n'));await b.close()})()

@@ -8,6 +8,10 @@
 //: for twice running goes out at the start; the page then takes the answer already on its way (`apiJson`). One that changes
 //: with the minute is never asked twice, so it is never guessed; the greeting's part of the day and the line's draw are
 //: known here (`TODAY`), so those two are.
+//: And what guards the lazy code when the server goes away (offline-keep.js): fetched now, while it is still there, so
+//: a page cut off a moment after a load has it from the cache. From here, so boot carries no byte of it.
+globalThis.lazyScript?.("/js/offline-keep.js");
+
 (() => {
   const MOST = 60; //: remembered for a page, the latest
   const TWICE = 2;
@@ -36,6 +40,13 @@
   const counted = (now, before) => Object.fromEntries([...now].slice(-MOST).map(([key, limit]) => [key, [Math.min(TWICE, (before?.[key]?.[0] || 0) + 1), limit]]));
   const often = (before) => Object.entries(before || {}).filter(([, [times]]) => times >= TWICE);
 
+  //: A file on its own is fetched and not run: the page runs it in its place. Run from here, read-acts.js came before the
+  //: bundle it reads from in two reloads of four on a phone, and a document had no folds and no "Continue at".
+  function fetchAhead(file) {
+    if (lazyFileLoads.has(file)) return;
+    document.head.append(Object.assign(document.createElement("link"), { rel: "preload", as: "script", href: file + lazyAssetStamp(file) }));
+  }
+
   //: `tab` is arriving: ask and fetch what it always wants, and write down what it wanted once it is there.
   window.pageAhead = (tab) => {
     const known = prefs.json("pageAhead", {});
@@ -49,7 +60,7 @@
       started.got.set(path, early);
     }
     whenScriptsLoaded().then(() => {
-      for (const [name] of often(mine.code)) (LAZY_MODULES[name] ? ensureModule : lazyScript)(name);
+      for (const [name] of often(mine.code)) (LAZY_MODULES[name] ? ensureModule : fetchAhead)(name);
     });
     pageArrives.after(() => {
       if (run !== started) return;
@@ -61,4 +72,43 @@
       prefs.setJSON("pageAhead", known);
     });
   };
+
+  //: **A page is laid out while the pointer is on its way to the tab** (L-general-8150): `display: none` drops a page's style and
+  //: layout, so every press paid for all of it again, 830 elements and 170 to 230 ms at 4x on Chat. The pointer is on
+  //: the button 100 to 400 ms ahead of the press: the page is laid out then, unseen, where the page on screen stands
+  //: (`.page-ahead`), and the press only shows it. It keeps `hidden`, so whoever asks which page is up hears the right answer,
+  //: and it goes back to nothing if no press comes, or at a key (Tab would walk into it).
+  pageArrives.ahead = (name) => {
+    const to = document.getElementById(`tab-${name}`), from = document.querySelector(".tab-page:not(.hidden)");
+    if (!to || !from || to === from || pageArrives.ahead.of || to.classList.contains("page-ahead")) return void pageArrives.park?.near(name, to);
+    //: One still arriving (the first page, just after a start) goes first; then only if the pointer is still there.
+    if (pageArrives.live.size) return pageArrives.after(() => document.querySelector(`#tab-bar [data-tab="${name}"]:hover`) && pageArrives.ahead(name));
+    pageArrives.box(to, from.getBoundingClientRect());
+    to.setAttribute("aria-hidden", "true");
+    to.classList.add("page-ahead");
+    void to.offsetHeight; //: laid out now, not at a next frame the press may come before
+    pageArrives.ahead.of = to;
+    pageArrives.ahead.gone = setTimeout(pageArrives.ahead.end, 4000);
+  };
+  pageArrives.ahead.end = () => {
+    clearTimeout(pageArrives.ahead.gone);
+    pageArrives.ahead.of?.removeAttribute("aria-hidden");
+    pageArrives.ahead.of?.classList.remove("page-ahead");
+    pageArrives.ahead.of = null;
+    document.querySelector(".page-ahead:not(.hidden)")?.classList.remove("page-parked", "page-ahead");
+  };
+  const loadCharactersIdle = () => {
+    const load = () => ensureModule("characters").then((ok) => ok || charactersLost());
+    window.requestIdleCallback ? requestIdleCallback(load, { timeout: 3000 }) : setTimeout(load, 400);
+  };
+  //: Once the first page is up and still: the faces and the companion (lazy-entries.js), the notes' rail, then each other
+  //: tab's page laid out for its first press.
+  pageArrives.idle = () => (loadCharactersIdle(), notesListIdle()).then(renderNotesRail.warm).then(() => lazyScript("/js/page-park.js")).then(() => pageArrives.park.all());
+  document.addEventListener("keydown", pageArrives.ahead.end, true);
+  document.addEventListener("pointerover", (event) => {
+    const name = event.target?.closest?.("#tab-bar [data-tab]")?.dataset.tab;
+    if (!name || name === prefs.get("activeTab", null)) return;
+    if (pageArrives.ahead.of && pageArrives.ahead.of.id !== `tab-${name}`) pageArrives.ahead.end();
+    setTimeout(() => (surfaceBuild(name), setTimeout(pageArrives.ahead, 0, name)));
+  });
 })();

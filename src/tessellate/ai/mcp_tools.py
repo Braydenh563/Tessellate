@@ -20,7 +20,8 @@ from tessellate.core import deps, egress
 
 PREF = "mcp_servers"
 PREFIX = "mcp__"
-_NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,23}$")
+NAME_MAX = 24
+_NAME = re.compile(rf"^[a-z0-9][a-z0-9-]{{0,{NAME_MAX - 1}}}$")
 _EMPTY_SCHEMA = {"type": "object", "properties": {}}
 
 
@@ -51,7 +52,7 @@ MAX_SERVERS = 20
 def add(name: str, command: str) -> dict:
     name = (name or "").strip().lower()
     if not _NAME.match(name):
-        raise ToolError("Name it with letters, numbers and dashes, up to 24 characters.")
+        raise ToolError(f"Name it with letters, numbers and dashes, up to {NAME_MAX} characters.")
     try:
         argv = shlex.split(command or "")
     except ValueError:

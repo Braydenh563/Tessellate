@@ -43,6 +43,7 @@ class Result:
     groups: list[dict] = field(default_factory=list)
     sentence: str = ""
     text: str = ""
+    ranked: str = ""  # the number column the rows are sorted by ("my longest notes")
 
 
 def _day(value: object) -> date | None:
@@ -160,7 +161,7 @@ def _group_key(row: dict, group: str, src: Source) -> list[str]:
         d = _day(row.get(src.when))
         if d is None:
             return []
-        return [{"month": f"{d:%B %Y}", "year": str(d.year), "day": realise.say_day(d, weekday=False) + f" {d.year}",
+        return [{"month": f"{d:%B %Y}", "year": str(d.year), "day": realise.say_day(d, date.min, weekday=False),
                  "week": f"Week of {realise.say_day(d.fromordinal(d.toordinal() - d.weekday()), weekday=False)}"}[group]]
     value = row.get(group)
     return [str(v) for v in value] if isinstance(value, list) else [str(value)] if value not in (None, "") else []
@@ -356,6 +357,7 @@ def run(q: Query, sources: dict[str, Source], fetch: Fetch, today: date) -> Resu
     if q.only in src.flag_nouns:
         src = replace(src, noun=src.flag_nouns[q.only])
     res = Result(table=src.name, noun=src.noun, agg=q.agg, group=q.group)
+    res.ranked = q.sort if q.sort in src.columns and src.columns[q.sort].type == "number" else ""
     if src.say and not _general(q):
         res.text = src.say(q, fetch, today) or ""
         res.sentence = res.text.split("\n", 1)[0]
@@ -418,7 +420,7 @@ def published(res: Result) -> dict:
     """The result as plain JSON: what the chat event carries for the layouts (L-chat-633)."""
     return {
         "table": res.table, "noun": list(res.noun), "sentence": res.sentence, "total": res.total, "value": res.value, "agg": res.agg,
-        "group": res.group, "groups": res.groups,
+        "group": res.group, "groups": res.groups, "ranked": res.ranked,
         "columns": [{"key": k, "header": h, "type": t} for k, h, t in zip(res.columns, res.headers, res.types, strict=True)],
         "rows": [{k: _plain(r.get(k)) for k in (*res.columns, "_note", "_link")} for r in res.rows],
     }
@@ -438,9 +440,6 @@ def answer(question: str, today: date, sources: list[Source], fetch: Fetch, *, a
     return res if res.text else None  # a kind's own reader may decline a plain question it cannot settle
 
 
-#: Words that may stand before a source's noun and are the query's own ("my 2 latest notes", "every note").
-_BEFORE_NOUN = frozenset("""my the all every each your any which what how many latest newest oldest earliest first last recent most
-least few some these those of 's""".split()) | frozenset(composer_records._NUMBER_WORDS)
 #: "which notes have a table": the kind of note, not the answer's shape.
 _KIND_TABLE = re.compile(r"\b(?:have|has|with|contains?|containing)\s+(?:a\s+)?(?:table|spreadsheet|grid|checklist|check list)s?\b", re.I)
 
@@ -458,6 +457,13 @@ _CHARTED = re.compile(r"\b(?:chart|graph|plot|visuali[sz]e)\b", re.I)
 _ON_ONE = re.compile(r"\bwhat(?:'s|’s|s| is)? (?:on|in) (?:my|the|this) .*\b(?:board|map)\W*$", re.I)
 
 
+def _another_shape(question: str, q: Query) -> bool:
+    """What notes say, a kind of note, a count in each group, a value or a chart after a group, a bare table."""
+    if _SAYS.search(question) or _KIND_TABLE.search(question) or (_counted_by_group(q) and _EACH.search(question)):
+        return True
+    return bool(q.group and (_VALUED_GROUP.search(question) or _CHARTED.search(question))) or _bare_table(q)
+
+
 def _left_to_others(question: str, q: Query, src: Source, *, ask: bool, model_up: bool = False) -> bool:
     """A notes ask the reader would answer short of what it says, left to the composer's own readers. On either
     surface: what notes say, a count in each category or tag, a grouping with a value after it, and a chart. On Ask, whose composer readers answer a
@@ -470,22 +476,11 @@ def _left_to_others(question: str, q: Query, src: Source, *, ask: bool, model_up
         return bool(_SAYS.search(question) or _ON_ONE.search(question))
     if src.name != "notes":
         return False
-    if _SAYS.search(question) or _KIND_TABLE.search(question) or (_counted_by_group(q) and _EACH.search(question)):
+    if _another_shape(question, q):
         return True
-    if (q.group and _VALUED_GROUP.search(question)) or (q.group and _CHARTED.search(question)) or _bare_table(q):
-        return True
-    if _names_one_note(question):
+    if note_recency.names_one_note(question, q.agg == "sum" or re.search(r"\btotal\b", question, re.I) is not None):
         return True
     return ask and _left_on_ask(question, q, src, model_up=model_up)
-
-
-#: "From my shop prices note, what do the bicycle and the helmet cost": one note, named by what it is called, which is searched for;
-#: a money note elsewhere is not the answer (L-chat-1540). One singular "note" after the words a reader places does not count.
-_NAMED_NOTE = re.compile(r"\b(?:from|in|per|using|according to|check|read|see)\s+(?:my|the|this|that)\s+((?:[\w'&-]+\s+){1,4})notes?\b", re.I)
-
-
-def _names_one_note(question: str) -> bool:
-    return any(not (w.isdigit() or w.lower() in _BEFORE_NOUN) for found in _NAMED_NOTE.finditer(question) for w in found.group(1).split())
 
 
 def _left_on_ask(question: str, q: Query, src: Source, *, model_up: bool = False) -> bool:
@@ -526,4 +521,4 @@ def _nothing_added(q: Query) -> bool:
 def _unplaced(question: str, src: Source) -> bool:
     """A word before the source's noun the reader cannot place: "baking" in "my 2 latest baking notes"."""
     words = re.findall(r"[a-z0-9']+", question.lower())
-    return any(not (words[i - 1].isdigit() or words[i - 1] in _BEFORE_NOUN) for i, w in enumerate(words) if i and w in src.noun)
+    return any(not (words[i - 1].isdigit() or words[i - 1] in note_recency.BEFORE_NOUN) for i, w in enumerate(words) if i and w in src.noun)

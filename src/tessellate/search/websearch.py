@@ -300,7 +300,7 @@ PROVIDERS = {
     },
     "duckduckgo": {
         "label": "DuckDuckGo only",
-        "detail": "Always scrape DuckDuckGo, even if a SearXNG is configured.",
+        "detail": "Always use DuckDuckGo, even if you have set up SearXNG.",
     },
 }
 
@@ -323,7 +323,7 @@ DEFAULT_PROVIDER = "auto"
 ANSWERED_BY = {
     "searxng": {
         "label": "SearXNG",
-        "detail": "your own instance: the query stayed on your machine",
+        "detail": "your own instance: it asked the search engines for you",
     },
     "duckduckgo": {
         "label": "DuckDuckGo",
@@ -615,7 +615,7 @@ def _search_duckduckgo(query: str, limit: int) -> list[dict]:
             raise WebSearchError(
                 "DuckDuckGo answered with a check page instead of results, "
                 "which usually means it is rate-limiting this app, and no "
-                "SearXNG instance was found on this machine. "
+                "SearXNG instance was found on this computer. "
                 "Waiting a few minutes usually clears it; running your own "
                 "SearXNG avoids it entirely, and Settings, Web search has a "
                 "one-press install for it."

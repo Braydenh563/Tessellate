@@ -14,7 +14,7 @@
 // Dark at 1440x900, one device pixel a CSS pixel: the README shows them at
 // 850px, and two device pixels doubled every file past the 400 KB a README
 // image should stay under. ONLY=graph,map retakes some; SKIP=phone leaves
-// some. Three files are not a tab: `theme-split.png` (one view, both
+// some, and DESIGN=now takes them in the old design. Three files are not a tab: `theme-split.png` (one view, both
 // themes, joined down the middle), `atlas.png` (Atlas with a mood, from the
 // app's own renderer) and `phone.png` (390 wide, its own context).
 //
@@ -260,6 +260,9 @@ const tidy = (page) => page.evaluate(() => {
   //: The bell's count is a ::after on `.has-unread`; a count in a picture is noise.
   document.getElementById('notif-btn')?.classList.remove('has-unread');
   document.getElementById('toast-box')?.replaceChildren();
+  //: A headless browser refuses notifications, and the app says so: put away as a person puts it away.
+  const strip = document.getElementById('notif-x');
+  if (strip?.getBoundingClientRect().width) strip.click();
 });
 
 async function context(browser, opts = {}) {
@@ -273,6 +276,7 @@ async function context(browser, opts = {}) {
   });
   await ctx.addInitScript((graph) => {
     try {
+      if (graph.design) localStorage.setItem('design', graph.design);
       localStorage.setItem('onboardingDone', '1');
       localStorage.setItem('tourDone', '1');
       localStorage.setItem('nm-buddy-hint', 'done');
@@ -286,7 +290,7 @@ async function context(browser, opts = {}) {
       localStorage.setItem('graph-gravity', graph.gravity);
       localStorage.setItem('graph-group', graph.group);
     } catch (e) {}
-  }, { spread: process.env.GRAPH_SPREAD || '50', gravity: process.env.GRAPH_GRAVITY || '50', group: process.env.GRAPH_GROUP || '0' });
+  }, { spread: process.env.GRAPH_SPREAD || '50', gravity: process.env.GRAPH_GRAVITY || '50', group: process.env.GRAPH_GROUP || '0', design: process.env.DESIGN || '' });
   return ctx;
 }
 
@@ -523,7 +527,7 @@ async function stage(page, shot) {
       await page.waitForTimeout(700);
       //: Typed: the palette is commands and places (INBOX 666), so a word
       //: that reaches several commands, and the hand-off to Find anything.
-      await page.fill('#palette-input', 'new').catch(() => {});
+      await page.fill('#finder-input', 'new').catch(() => {});
       await page.waitForTimeout(1500);
       break;
     case 'features':
@@ -566,6 +570,7 @@ async function stage(page, shot) {
       await page.keyboard.press('Control+Shift+Enter');
       await page.waitForFunction(() => /18 km easy at/.test(document.getElementById('tab-documents')?.innerText.split('Race pace:').slice(-1)[0] || ''), null, { timeout: 15000 });
       await page.waitForTimeout(1500);
+      await page.evaluate(() => { document.querySelector('#doc-editor .cm-scroller').scrollLeft = 0; });
       break;
     }
     case 'contacts-web':
@@ -628,7 +633,14 @@ async function shoot(page, file, done, { keepFocus = false, clip, kind = 'shot' 
   TOKENS = await readTokens(page);
   console.log('tokens', JSON.stringify(TOKENS));
 
+  //: The companion has its own pictures; in the others it stands over what is shown.
+  await setBuddy(page, 'off');
+  await page.keyboard.press('Escape');
   for (const shot of SHOTS.filter((s) => wanted(s.file))) {
+    if (shot.sub === 'screensaver') {
+      await setBuddy(page, 'atlas');
+      await page.keyboard.press('Escape');
+    }
     await stage(page, shot);
     await shoot(page, shot.file, done, { keepFocus: shot.sub === 'palette' || shot.sub === 'agent' });
     await unstage(page, shot);
@@ -642,6 +654,7 @@ async function shoot(page, file, done, { keepFocus = false, clip, kind = 'shot' 
     await page.waitForTimeout(3000);
     await tidy(page);
     await page.mouse.move(1439, 899);
+    await page.evaluate(() => document.activeElement?.blur());
     const dark = await page.screenshot({ type: 'png' });
     await page.evaluate(() => applyThemeChoice('light', true));
     await page.waitForTimeout(2500);
@@ -651,16 +664,18 @@ async function shoot(page, file, done, { keepFocus = false, clip, kind = 'shot' 
     await page.waitForTimeout(900);
     const join = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 })).newPage();
     await join.setContent('<body style="margin:0;background:#000"><canvas id="c" width="2880" height="1800" style="width:1440px;height:900px"></canvas></body>');
-    await join.evaluate(async ({ a, b }) => {
+    await join.evaluate(async ({ a, b, seam }) => {
       const load = (src) => new Promise((ok) => { const img = new Image(); img.onload = () => ok(img); img.src = src; });
       const [left, right] = await Promise.all([load(a), load(b)]);
       const c = document.getElementById('c').getContext('2d');
-      c.drawImage(left, 0, 0, 1440, 1800, 0, 0, 1440, 1800);
-      c.drawImage(right, 1440, 0, 1440, 1800, 1440, 0, 1440, 1800);
+      //: The new design's map stands at the right, so the seam runs through it.
+      const at = seam * 2;
+      c.drawImage(left, 0, 0, at, 1800, 0, 0, at, 1800);
+      c.drawImage(right, at, 0, 2880 - at, 1800, at, 0, 2880 - at, 1800);
       //: A hairline where they meet, so the seam reads as intended.
       c.fillStyle = 'rgba(127,127,127,0.85)';
-      c.fillRect(1438, 0, 4, 1800);
-    }, { a: 'data:image/png;base64,' + light.toString('base64'), b: 'data:image/png;base64,' + dark.toString('base64') });
+      c.fillRect(at - 2, 0, 4, 1800);
+    }, { seam: process.env.DESIGN !== 'now' ? 1064 : 720, a: 'data:image/png;base64,' + light.toString('base64'), b: 'data:image/png;base64,' + dark.toString('base64') });
     const p = `${OUT}/theme-split.png`;
     await frame(browser, TOKENS, await join.screenshot(), p, 'shot');
     done.push({ file: 'theme-split' });
@@ -777,6 +792,8 @@ async function shoot(page, file, done, { keepFocus = false, clip, kind = 'shot' 
     const tab = await phone.newPage();
     await signIn(tab);
     await tab.evaluate(() => applyThemeChoice('dark', true));
+    await setBuddy(tab, 'off');
+    await tab.keyboard.press('Escape');
     await tab.evaluate(() => switchTab('notes'));
     await tab.waitForTimeout(3000);
     await shoot(tab, 'phone', done, { kind: 'phone' });

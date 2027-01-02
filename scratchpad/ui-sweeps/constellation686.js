@@ -71,7 +71,8 @@ async function record(page) {
       if (c) {
         // A 60x44 thumbnail is plenty for "how much of the picture changed".
         const t = document.createElement('canvas'); t.width = 60; t.height = 44;
-        const g = t.getContext('2d'); g.drawImage(c, 0, 0, 60, 44);
+        const g = t.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 60, 44); // the sky has no ground of its own
+        g.drawImage(c, 0, 0, 60, 44);
         px = Array.from(g.getImageData(0, 0, 60, 44).data.filter((_, i) => i % 4 !== 3));
       }
       const stars = typeof renderArtWidget.sweep.artInstance !== 'undefined' && renderArtWidget.sweep.artInstance && renderArtWidget.sweep.artInstance.artStars

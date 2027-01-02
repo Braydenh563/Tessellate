@@ -27,9 +27,17 @@ def revision(session: Session, revision_id: int) -> EntryRevision | None:
     return session.get(EntryRevision, revision_id)
 
 
+def latest_revision_id(session: Session, entry_id: int) -> int | None:
+    return session.scalar(select(func.max(EntryRevision.id)).where(EntryRevision.entry_id == entry_id))
+
+
 def by_ids(session: Session, ids: Iterable[int]) -> list[Entry]:
     """The notes with these ids, binned and private ones included."""
     return list(session.scalars(select(Entry).where(Entry.id.in_(list(ids)))).all())
+
+
+def archived_among(session: Session, ids: Iterable[int]) -> set[int]:
+    return set(session.scalars(select(Entry.id).where(Entry.id.in_(list(ids)), Entry.archived_at.is_not(None))))
 
 
 def live_by_ids(session: Session, ids: Iterable[int]) -> list[Entry]:

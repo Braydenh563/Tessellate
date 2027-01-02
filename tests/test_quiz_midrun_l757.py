@@ -10,6 +10,7 @@ from tessellate.ai import study
 from tessellate.entry import manager
 from tests._clock import pin_clock
 from tests.test_chat_quiz_route_l283 import _chat
+from tests.test_decks_on_request_l758 import _run
 
 DB = ("# Database design\n\n**Normalisation** is the process of organising tables: First, second and third normal form. "
       "A table is in 3NF when every column depends only on the key.\n\nA **primary key** is a column that uniquely identifies each row.\n\n"
@@ -22,16 +23,6 @@ def _seed(session, monkeypatch) -> None:
     manager.create_entry(session, DB, "Uni")
     manager.create_entry(session, DIARY, "Health")
     session.commit()
-
-
-def _run(client, *turns: str) -> list[str]:
-    history: list[dict] = []
-    said = []
-    for question in turns:
-        text = _chat(client, question, history)["text"]
-        history.append({"question": question, "answer": text})
-        said.append(text)
-    return said
 
 
 def test_a_gap_is_a_date_number_or_name_never_a_last_word():
@@ -67,7 +58,7 @@ def test_multiple_choice_lists_answers_of_its_sort_and_takes_a_number(client, se
         history.append({"question": question, "answer": text})
     options = re.findall(r"^(\d)\. (.+)$", text, re.M)
     assert "Pick one" in text and len(options) >= 2, text
-    asked = re.search(r"question 1 of \d+\n\n(.+)", text).group(1)
+    asked = re.search(r"question 1 of \d+[^\n]*\n\n(.+)", text).group(1)
     card = next(c for c in study.cards(DB, facts=True) if c.q == asked)
     number = next(n for n, words in options if words == card.a)
     graded = _chat(client, number, history)["text"]

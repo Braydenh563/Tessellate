@@ -107,7 +107,8 @@ nearestScrollParent.reveal = function revealRow(row, box = row && nearestScrollP
   if (box === document.documentElement) return row.scrollIntoView({ block: "nearest" }), 0;
   //: The edge seen: a sidebar taller than the window ends at the window.
   const rect = box.getBoundingClientRect();
-  const have = { top: Math.max(rect.top, 0), bottom: Math.min(rect.bottom, innerHeight) };
+  //: Nor under what stands over its top (`scroll-padding`: the Settings list's own search field).
+  const have = { top: Math.max(rect.top + (parseFloat(getComputedStyle(box).scrollPaddingTop) || 0), 0), bottom: Math.min(rect.bottom, innerHeight) };
   const at = row.getBoundingClientRect();
   if (have.bottom <= have.top || !at.height) return 0;
   const room = Math.min(at.height, Math.max(0, (have.bottom - have.top - at.height) / 2));
@@ -141,9 +142,30 @@ showSettingsSection.markNav = (name) => {
   }
 };
 
+//: Where the section being left stands, read before the switch writes anything.
+showSettingsSection.leaves = (name) => {
+  const [leaving, coming] = [currentSettingsSection, name].map((section) => document.getElementById(`settings-${section}`));
+  if (leaving && leaving !== coming && !leaving.classList.contains("hidden") && !coming?.dataset.arrived) pageArrives.stay(leaving, true);
+};
+//: A scroller never looked for has not been scrolled since: it is found after the frame, as its walk up reads the style
+//: of a window the press has just opened (67 ms at 4x).
+showSettingsSection.toTop = (name) => {
+  const scroller = $(`settings-${name}`)?.parentElement?._scroller;
+  if (!scroller) afterFrames(() => setTimeout(() => settingsScroller(name)), 1);
+  if (scroller?._top) {
+    scroller.scrollTop = 0;
+    scroller._top = 0;
+  }
+};
+//: The section Settings was closed on is not a page being left: it stood in the opening window until the one asked for
+//: had come, and holding it there laid the window out inside the press.
+showSettingsSection.closedOn = (section) => {
+  if (section !== currentSettingsSection) document.getElementById(`settings-${currentSettingsSection}`)?.classList.add("hidden");
+};
 //: `settle`: the first match of a settings search (`showFirstSettingsMatch`) paints the pane first; what is not on its face (the back/forward
 //: entry, the job-run lines) runs two frames on, if that pane is still the one shown; the pane's selects are enhanced before its first frame, so none shows native (L-ui-modernisation-455).
 function showSettingsSection(name, settle = false) {
+  showSettingsSection.leaves(name);
   showSettingsSection.markNav(name);
   //: Each pane is a surface of its own, built on its first visit (L675).
   surfaceBuild(`settings-${name}`);
@@ -163,19 +185,10 @@ function showSettingsSection(name, settle = false) {
   //: Reported: reopening Settings lands on Models "but the scroll doesn't
   //: reset", so the first section opened halfway down. The section's own
   //: scrolling ancestor goes back to the top whenever the section changes.
-  const scroller = settingsScroller(name);
-  if (scroller?._top) {
-    scroller.scrollTop = 0;
-    scroller._top = 0;
-  }
+  showSettingsSection.toTop(name);
   document.dispatchEvent(new Event("settings-section-shown")); // the jump row marks the top again (`paneTabsFollow`)
   currentSettingsSection = name;
   if (name === "about") window.loadChangelog?.(); // the 1 MB changelog is fetched with About, not every open (L-general-161)
-  //: After the jump list has followed the nav (phone-shell.js), say the pane's name once.
-  setTimeout(() => {
-    const jump = document.getElementById("settings-jump");
-    if (jump) window.echoSettingsPaneTitle?.(jump);
-  }, 0);
   // Part of the same back/forward stack every tab and sub-tab already lives
   // in (app.js's tabHistory): asked for directly. Safe to call on every
   // section switch, restores included: recordTabVisit no-ops both when
@@ -189,6 +202,8 @@ function showSettingsSection(name, settle = false) {
   enhanceAllSelects($(`settings-${name}`));
   ensureSettingsPaneTitle($(`settings-${name}`), name);
   ensureSettingsFoldAll($(`settings-${name}`));
+  window.echoSettingsPaneTitle?.(name);
+  window.watchPaneHead?.($(`settings-${name}`));
   //: Loaded on the first open of Settings (settings-find.js).
   if (typeof settingsSectionOpened === "function") settingsSectionOpened(name);
   //: The chosen pane's row keeps a row of room in the sidebar (INBOX 1696 e).
@@ -196,6 +211,8 @@ function showSettingsSection(name, settle = false) {
   //: rects laid the window out inside the press (54ms style and 14 layout at 4x, INBOX 1111).
   if (!$("settings-search").value) afterFrames(() => nearestScrollParent.reveal(document.querySelector(`#settings-nav button[data-section="${name}"]`)), 1);
   updatePeekAvailability(name);
+  //: The pane already in front has no arrival, and is filled all the same: an Undo there left the old value in its field.
+  if (!arrival) fillSettingsSection(name);
   arrival?.ready(fillSettingsSection(name));
   //: The "Last run" lines on this section's controls, and the Background jobs
   //: overview (INBOX 438): one fetch fills every line on the page.
@@ -244,6 +261,15 @@ function settingsLanding(section, scrollToId) {
   return scrollToId || (named?.matches("details") ? named.id : null);
 }
 
+//: **Popped out, Appearance answers its own links** (L-ui-modernisation-19): a help
+//: badge or the companion's menu landed on the window's "open in its own panel" note,
+//: not on the control. The panel holds the control, so the panel is where it lands.
+async function answerFromAppearancePanel(scrollToId) {
+  const found = scrollToId && $(scrollToId);
+  if (found && (await ensureModule("settingsUi"))) openSettingRow({ el: found, section: "appearance" });
+  else document.querySelector(".appearance-panel button[aria-current]")?.focus();
+}
+
 // `scrollToId`: a quick-access link into one setting buried in a long
 // section (e.g. "Search relevance" in Search and index, from the Dashboard, the Ask
 // sub-tab, or Chat) needs to land on that control, not just the top of
@@ -269,25 +295,16 @@ async function openSettingsModal(section = "general", scrollToId = null) {
     const holder = $(scrollToId)?.closest(".settings-section");
     if (holder?.id.startsWith("settings-")) section = holder.id.slice("settings-".length);
   }
-  //: **Popped out, Appearance answers its own links** (L-ui-modernisation-19): a help
-  //: badge or the companion's menu landed on the window's "open in its own panel" note,
-  //: not on the control. The panel holds the control, so the panel is where it lands.
+  if (!SETTINGS_SECTIONS.includes(section)) section = "general"; // a name no pane has opened an empty window
   const popped = document.body.classList.contains("appearance-open");
-  if (popped && section === "appearance") {
-    const found = scrollToId && $(scrollToId);
-    if (found && (await ensureModule("settingsUi"))) openSettingRow({ el: found, section });
-    else document.querySelector(".appearance-panel button[aria-current]")?.focus();
-    return;
-  }
+  if (popped && section === "appearance") return answerFromAppearancePanel(scrollToId);
   surfaceBuild("settings");
-  //: **The window's own listeners arrive before the window does** (the gzip
-  //: budget, settings-controls.js). Only the first open waits, and only for
-  //: that file: once its marker constant exists this stays synchronous, so a
-  //: caller that reads the window straight after the call still finds it open.
-  if (typeof SETTINGS_CONTROLS_READY === "undefined") {
-    await ensureModule("settingsControls");
-  }
+  //: **The window's own listeners arrive before the window does** (the gzip budget, settings-controls.js). Only the
+  //: first open waits, so a later caller still finds the window open straight after the call. The wait is for the whole
+  //: module: a constant from its first file let an open during the load call `.refresh`, which its last file sets.
+  if (!ensureModule.ready.has("settingsControls") && !(await ensureModule("settingsControls"))) return lazyLoadFailed("Settings");
   window.uiSettlingUntil = performance.now() + 400; // again: a first open's files outlast the first mark, and the companion's reaction read the window half built (60 to 90ms at 4x)
+  showSettingsSection.closedOn(section);
   const arrival = pageArrives($("settings-modal").querySelector(".modal-card, .card"));
   $("settings-modal").classList.remove("hidden");
   $("settings-modal").dispatchEvent(new Event("panel-open", { bubbles: true })); // minimised: the pill gives it back (panel-movable.js)
@@ -303,46 +320,56 @@ async function openSettingsModal(section = "general", scrollToId = null) {
   afterFrames(() => $("settings-close").focus(), 1);
   //: What a pane shows that can change while the window is closed is read per pane, now for a built pane and
   //: at its build for the rest (settings-controls.js; L675: reading it here built About, Data and Appearance).
-  openSettingsModal.refresh();
+  openSettingsModal.refresh?.();
   //: The setting search's results, each long section's index and the model
-  //: cards arrive with the first open (app.js `LAZY_MODULES.settingsUi`);
+  //: cards arrive with the first open (lazy-entries.js `LAZY_MODULES.settingsUi`);
   //: every call into them is behind a `typeof` guard.
   await ensureModule("settingsUi");
   //: The search rows are read in idle slots from here, so the first key finds them (settings-find.js).
   window.settingRowsScan?.warmSoon?.(1500);
-  if (window.helpPage) onSurface("settings-help", helpPage.credits);
+  onSurface("settings-help", () => window.helpPage?.credits());
   showSettingsSection(section);
   arrival?.ready();
-  await openSettingsModal.models();
+  const models = openSettingsModal.models();
   if (scrollToId) {
-    requestAnimationFrame(() => {
-      const found = $(scrollToId);
-      if (!found) return;
-      //: A deep link into a folded group opens the fold first (a closed
-      //: `details.settings-fold` has no box, so the jump below would be
-      //: skipped and the link would land on the section's top).
-      for (let fold = found.closest("details"); fold; fold = fold.parentElement?.closest("details")) fold.open = true;
-      window.toolGroupOpen?.(found);
-      // **Scroll to what the user can see.** `enhanceSelect` replaces every
-      // `<select>` with an opener button and keeps the native one as a 1x1
-      // transparent box, so a deep link scrolled to nothing visible and flashed
-      // an invisible element. `.select-shell` wraps both: it is the target; a
-      // select never enhanced has no shell and is its own target.
-      const target = found.closest(".select-shell") || found;
-      // No layout box (a setting gated on a missing backend is hidden outright):
-      // the section still opens, where the explanation lives; scroll and flash are skipped.
-      if (!target.getClientRects().length) return;
-      //: **The ring is `flashRevealed`'s now** (app.js), the one every
-      //: catalogue row lands with. This used to add `flash` alone, which
-      //: draws only on an element that already carries `flash-target`: the
-      //: one caller whose group did (Search relevance) got a ring, and a deep
-      //: link to anything else scrolled and drew nothing. Measured while
-      //: making the Tools and features rows land on their settings.
-      flashRevealed(target);
-      // The helper takes the ring off again (a static outline under reduced motion would stay).
-    });
+    //: **The landing waits for what its own section draws, not for the models**: it scrolled once `/models/suggested`
+    //: had answered, so on a slow computer the page moved under a press already begun and the press was lost
+    //: (Account, Forget PIN on a Mac; 1.5 s late here with that answer held 1.5 s).
+    await openSettingsModal.drawnFor(section, models);
+    requestAnimationFrame(() => settingLandOn(scrollToId));
   }
+  await models;
 }
+//: The jump of a deep link, once its section is on screen.
+function settingLandOn(id) {
+  const found = $(id);
+  if (!found) return;
+  //: A deep link into a folded group opens the fold first (a closed
+  //: `details.settings-fold` has no box, so the jump below would be
+  //: skipped and the link would land on the section's top).
+  for (let fold = found.closest("details"); fold; fold = fold.parentElement?.closest("details")) fold.open = true;
+  window.toolGroupOpen?.(found);
+  // **Scroll to what the user can see.** `enhanceSelect` replaces every
+  // `<select>` with an opener button and keeps the native one as a 1x1
+  // transparent box, so a deep link scrolled to nothing visible and flashed
+  // an invisible element. `.select-shell` wraps both: it is the target; a
+  // select never enhanced has no shell and is its own target.
+  const target = found.closest(".select-shell") || found;
+  // No layout box (a setting gated on a missing backend is hidden outright):
+  // the section still opens, where the explanation lives; scroll and flash are skipped.
+  if (!target.getClientRects().length) return;
+  //: **The ring is `flashRevealed`'s now** (app.js), the one every
+  //: catalogue row lands with. This used to add `flash` alone, which
+  //: draws only on an element that already carries `flash-target`: the
+  //: one caller whose group did (Search relevance) got a ring, and a deep
+  //: link to anything else scrolled and drew nothing. Measured while
+  //: making the Tools and features rows land on their settings.
+  flashRevealed(target);
+  // The helper takes the ring off again (a static outline under reduced motion would stay).
+}
+
+//: What a link's landing waits for: the Models pane is drawn by the models' answer, any other by its own reads.
+openSettingsModal.drawnFor = (section, models) => (section === "models" ? models : openSettingsModal.drawn);
 openSettingsModal.models = async () => {
   if (!suggestedCatalog) {
     suggestedCatalog = await apiJson("/models/suggested").catch(() => null);
@@ -483,7 +510,7 @@ function renderLogErrorBadge() {
     link.appendChild(badge);
   }
   badge.textContent = logErrorsSinceOpened > 99 ? "99+" : String(logErrorsSinceOpened);
-  badge.title = `${nounCount(logErrorsSinceOpened, "error")} since last look: click`;
+  badge.title = `${nounCount(logErrorsSinceOpened, "error")} since last look: press`;
 }
 
 // --- theme ----------------------------------------------------------------------
@@ -513,7 +540,7 @@ function renderLogErrorBadge() {
 //: frame after the new colours have painted. Both rebuilds are coalesced, so
 //: pressing the toggle five times rebuilds the art once rather than five
 //: times.
-let themeArtTimer = 0;
+const themeArtWait = { frame: 0, timer: 0 };
 
 function repaintThemeAtOnce(apply) {
   apply(), document.dispatchEvent(new Event("appearance-changed")); // boards re-render on it (whiteboard-clipboard.js)
@@ -524,8 +551,10 @@ function repaintThemeAtOnce(apply) {
   //: class on the root (`* { transition: none }`) whose removal two frames later restyled every
   //: element a second time (1,645 elements, 92 ms at 4x); finishing touches only the few that
   //: transition.
+  //: Not what moves: the switch that was pressed still slides.
+  const MOVES = /^(transform|translate|rotate|scale|opacity)$/;
   const job = {
-    read: () => document.getAnimations().filter((a) => a instanceof CSSTransition),
+    read: () => document.getAnimations().filter((a) => a instanceof CSSTransition && !MOVES.test(a.transitionProperty)),
     write(started) {
       observeSize.stop(document.documentElement, job);
       for (const a of started) a.finish();
@@ -535,14 +564,17 @@ function repaintThemeAtOnce(apply) {
 }
 
 function scheduleThemeArt() {
-  if (themeArtTimer) cancelAnimationFrame(themeArtTimer);
-  themeArtTimer = requestAnimationFrame(() => {
-    themeArtTimer = 0;
-    if (bgArtOn()) startBgArt();
-    //: The dashboard constellation reads light-or-dark when it is built, so
-    //: it is rebuilt too; it returns immediately when the dashboard is not on
-    //: screen.
-    refreshArtForTheme();
+  cancelAnimationFrame(themeArtWait.frame);
+  clearTimeout(themeArtWait.timer);
+  //: The task after that frame: a frame's own callbacks run before it is painted, so the art held the new colours back.
+  themeArtWait.frame = requestAnimationFrame(() => {
+    themeArtWait.timer = setTimeout(() => {
+      if (bgArtOn()) startBgArt();
+      //: The dashboard constellation reads light-or-dark when it is built, so
+      //: it is rebuilt too; it returns immediately when the dashboard is not on
+      //: screen.
+      refreshArtForTheme();
+    });
   });
 }
 
@@ -567,6 +599,8 @@ function toggleTheme() {
     applyResolvedMode();
   });
   scheduleThemeArt();
+  //: An open Appearance page says the mode too: left alone it showed the one before the press (L-ui-modernisation-6553).
+  if (document.getElementById("theme-seg")?.checkVisibility() && typeof renderAppearance === "function") renderAppearance();
 }
 
 // --- Wave J: accent themes + generative background --------------------------------
@@ -633,6 +667,7 @@ currentAccentHex.worn = (...more) => {
     ...["--accent", ...more].map((one) => root.style.getPropertyValue(one)),
     prefs.get("custom-css", ""),
     currentAccentHex.system.matches,
+    LOOK.turn,
   ].join("|");
 };
 function currentAccentHex() {
@@ -681,7 +716,7 @@ function applyEffectiveAccent() {
   //: notebook's accent and goes through the same contrast-safe `accentTone` as a custom one.
   const tab = prefs.get("activeTab", null);
   const own = prefs.json("accent-tabs", {})[tab === "documents" ? "library" : tab];
-  const custom = (typeof own === "string" && hexRgb(own) ? own : null) || prefs.get("accent-custom", null);
+  const custom = [own, prefs.get("accent-custom", null)].find((v) => v && hexRgb(v));
   // Only a *stored* accent is a deliberate choice; a theme never sets one.
   const chosen = prefs.get("accent", null);
   //: "indigo" is the stored name of Default, which is no accent: the palette's
@@ -703,6 +738,9 @@ const APPEARANCE_DEFAULTS = {
   fontsize: "normal",
   font: "system", // system | serif | mono
   density: "comfortable", // comfortable | compact | spacious
+  "palette-dark": "", // another palette in dark mode; "" is the same one
+  "palette-follow": "", // "day" or "season": the palette changes by itself (theme-boot.js `FOLLOWS`)
+  "palette-own": "", // "#rrggbb/kind[/depth]": the colour your own palette is made from (own-palette.js)
   "note-font": "app", // app | serif | literata | readable | lexend | opendyslexic | mono: a note's own face (L-ui-modernisation-507)
   "code-font": "mono", // mono | courier: code's face, through `--mono`
   "read-leading": "normal", // tight | normal | roomy: a note's and a document's line height
@@ -803,12 +841,14 @@ const APPEARANCE_DEFAULTS = {
   "glass-controls": "off",
   // The flat looks' soft ground light (owner: "maybe it can be togglable").
   "page-wash": "on",
+  //: A faint tile on the page ground (look-reach.js).
+  "page-material": "none",
   // 0-100, how strong the sheen reads when it's on: its own dial, separate
   // from whether it's on at all.
   "glass-sheen-strength": "100",
   zoom: "100", // §37E: interface-wide scale, percent: multiplies the root font-size
-  "bg-turn": "never", "bg-mix": "", "bg-hour": "look", "bg-pace": "calm", "bg-colours": "look", "bg-sky": "any", "bg-year": "now", "bg-face": "any",
-  "bg-style": "aurora", // aurora | constellation | waves | bubbles | mesh | microbes | mycelium | dusk | ripples | fireflies | rain | wander | drift
+  "bg-turn": "never", "bg-mix": "", "bg-hour": "look", "bg-pace": "calm", "bg-colours": "look", "bg-sky": "any", "bg-year": "now", "bg-face": "any", "bg-lean": "on",
+  "bg-style": "aurora", // aurora | constellation | waves | bubbles | mesh | microbes | mycelium | dusk | ripples | fireflies | rain | wander | drift | contours | sand | marble
   palette: "default", // which curated colour set; themes select one
   // No accent by default: the palette supplies the colour until you pick one
   // yourself. Named here so appearancePref("accent") has a defined answer
@@ -943,6 +983,40 @@ const THEME_PRESETS = {
     label: "Rosewood",
     values: { palette: "rosewood", font: "serif", glass: "on", radius: "16" },
   },
+  //: The twelve flat ones; what each sets is in theme-boot.js, which paints it first.
+  fjord: {
+    label: "Fjord", values: LOOK.themes.fjord },
+  moss: {
+    label: "Moss Garden", values: LOOK.themes.moss },
+  pine: {
+    label: "Pine Forest", values: LOOK.themes.pine },
+  dusk: {
+    label: "Dusk", values: LOOK.themes.dusk },
+  cocoa: {
+    label: "Cocoa", values: LOOK.themes.cocoa },
+  onyx: {
+    label: "Onyx", values: LOOK.themes.onyx },
+  blossom: {
+    label: "Blossom", values: LOOK.themes.blossom },
+  heather: {
+    label: "Heather", values: LOOK.themes.heather },
+  clay: {
+    label: "Clay", values: LOOK.themes.clay },
+  newsprint: {
+    label: "Newsprint", values: LOOK.themes.newsprint },
+  seaglass: {
+    label: "Seaglass", values: LOOK.themes.seaglass },
+  aurora: {
+    label: "Aurora", values: LOOK.themes.aurora },
+  //: One look per kind of glass; the Settings note on each kind is in css/glass-material-lazy.css.
+  ice: {
+    label: "Ice", values: LOOK.themes.ice },
+  smoke: {
+    label: "Smoke", values: LOOK.themes.smoke },
+  dew: {
+    label: "Dew", values: LOOK.themes.dew },
+  opal: {
+    label: "Opal", values: LOOK.themes.opal },
 };
 
 //: A theme under the pointer in Settings (settings-controls.js previewTheme):
@@ -951,6 +1025,8 @@ const settingsLook = {
   quiet: 0,
   quietWords: "",
   themePreview: "",
+  //: What a slider under the thumb says, before its release stores it (settings-controls-appearance.js).
+  held: {},
   logFilterFromRun: false,
 };
 function activeThemePreset() {
@@ -982,6 +1058,7 @@ function appearancePref(key, fallback) {
   // means forgetting it degrades to the caller's intent rather than to
   // "undefined".
   return (
+    settingsLook.held[key] ??
     (settingsLook.themePreview ? THEME_PRESETS[settingsLook.themePreview].values[key] : undefined) ??
     prefs.get(key, null) ?? themeValue(key) ?? APPEARANCE_DEFAULTS[key] ?? fallback
   );
@@ -1062,22 +1139,38 @@ function accentInk(dark) {
   return dark ? "#0d1017" : "#ffffff";
 }
 
-function accentTone(hex, dark) {
-  const ink = accentInk(dark);
-  if (hexRatio(hex, ink) >= ACCENT_MIN_RATIO) return hex;
-  const hsl = hexToHsl(hex);
+//: The nearest shade of `hex` (same hue and saturation, least lightness change) that clears `min` against every ground;
+//: `hex` itself when it already does, or when no shade can. The colour picker's judge asks it too.
+function readableTone(hex, grounds, min = ACCENT_MIN_RATIO) {
+  const reads = (tone) => grounds.every((ground) => hexRatio(tone, ground) >= min);
+  const hsl = !reads(hex) && hexToHsl(hex);
   if (!hsl) return hex;
   const [h, s, l] = hsl;
-  // Binary search on lightness between the pick and the end that passes
-  // (black's side in light, white's in dark): twelve halvings is under a
-  // hundredth of a percent, once per pick, never per frame.
-  let pass = dark ? 100 : 0, fail = l;
-  for (let i = 0; i < 12; i++) {
-    const mid = (pass + fail) / 2;
-    if (hexRatio(hslToHex(h, s, mid), ink) >= ACCENT_MIN_RATIO) pass = mid;
-    else fail = mid;
+  const at = (x) => reads(hslToHex(h, s, x));
+  let best = hex, moved = 101;
+  for (const end of [0, 100]) {
+    // An end that reads is searched straight to (black's side in light, white's in dark); between two grounds neither
+    // does, so the first step on the way that reads is found first. Then twelve halvings.
+    let pass = end, fail = l;
+    for (let i = 1; !at(pass) && i <= 100; i++) pass = l + ((end - l) * i) / 100;
+    if (!at(pass)) continue;
+    for (let i = 0; i < 12; i++) {
+      const mid = (pass + fail) / 2;
+      if (at(mid)) pass = mid;
+      else fail = mid;
+    }
+    const far = Math.abs(pass - l);
+    if (far < moved) [best, moved] = [hslToHex(h, s, pass), far];
   }
-  return hslToHex(h, s, pass);
+  return best;
+}
+
+//: **A person's own hex, drawn in either mode**: the nearest shade that reads on each mode's card (3:1 as a mark, 4.5
+//: for words), chosen by `color-scheme`, so a change of mode repaints nothing. Stored values are never touched.
+readableTone.both = (hex, min = 3) => `light-dark(${readableTone(hex, ["#ffffff"], min)}, ${readableTone(hex, ["#1d212e"], min)})`;
+
+function accentTone(hex, dark) {
+  return readableTone(hex, [accentInk(dark)]);
 }
 
 // A user-chosen accent overrides the preset palette via inline custom
@@ -1105,7 +1198,7 @@ function applyCustomAccent(hex) {
 
 function applyPageBackground(hex) {
   const root = document.documentElement;
-  if (hex) root.style.setProperty("--page", hex);
+  if (hex && CSS.supports("background", hex)) root.style.setProperty("--page", hex);
   else root.style.removeProperty("--page");
 }
 
@@ -1137,6 +1230,10 @@ function applyCustomCss(css) {
     "adoptedStyleSheets" in Document.prototype;
   if (!supported) return applyCustomCssLegacy(css);
 
+  //: The same words again restyle nothing: swapping a sheet's rules restyles the page even when they are equal, and
+  //: `applyAppearance` comes through here on every press.
+  if (applyCustomCss.now === (css || "")) return;
+  applyCustomCss.now = css || "";
   if (!userCssSheet) {
     userCssSheet = new CSSStyleSheet();
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, userCssSheet];
@@ -1302,6 +1399,7 @@ function applyZoomVar() {
 
 function applyAppearance() {
   const root = document.documentElement;
+  appName.refresh();
   root.dataset.fontsize = appearancePref("fontsize");
   root.dataset.font = appearancePref("font");
   measureLabelOptics();
@@ -1343,11 +1441,14 @@ function applyAppearance() {
   // Cards thin out slightly while the art is on, so it reads through the page
   // rather than only in the margins.
   root.dataset.bgArt = bgArtOn() ? "on" : "off";
+  if (LOOK.material || appearancePref("page-material") !== "none") ensureModule("lookReach").then((ok) => ok && LOOK.material());
   root.style.setProperty("--radius", `${appearancePref("radius")}px`);
   root.style.setProperty("--glass-blur", `${appearancePref("glass-blur")}px`);
   root.style.setProperty("--glass-opacity", Number(appearancePref("glass-opacity")) / 100);
   //: Glass this clear leaves words straight on the picture: they get a soft edge (00-tokens-shell.css).
   root.dataset.glassClear = root.dataset.glass === "on" && Number(appearancePref("glass-opacity")) <= 30 ? "on" : "off";
+  //: Much blur on a thinned pane is ground glass, which the dark draws paler (glass-bars-lazy.css).
+  root.dataset.glassFrost = Number(appearancePref("glass-blur")) >= 16 && Number(appearancePref("glass-opacity")) < 90 ? "on" : "off";
   applyZoomVar();
   root.style.setProperty("--border-style", appearancePref("border-style", "solid"));
   // Belt and braces over the two fixes above. A custom property will happily
@@ -1369,6 +1470,7 @@ function applyAppearance() {
   // A theme may set the page colour; your own pick overrides it.
   applyPageBackground(currentPageBackground());
   applyCustomCss(prefs.get("custom-css", null));
+  followTurn();
 }
 
 function effectiveTheme() {
@@ -1409,8 +1511,18 @@ function renderThemeToggle() {
   button.setAttribute("aria-label", swap);
 }
 
+//: The hour or the season turning while the app is open: the new palette is worn, and the next one waited for.
+function followTurn() {
+  if (!appearancePref("palette-follow")) return clearTimeout(LOOK.clock);
+  if (activePalette() !== (document.documentElement.dataset.palette || "default")) repaintThemeAtOnce(applyResolvedMode), scheduleThemeArt();
+  LOOK.wait(followTurn);
+}
+//: A sleeping machine misses timers.
+document.addEventListener("visibilitychange", () => document.hidden || followTurn());
+
 function applyResolvedMode() {
   document.documentElement.dataset.mode = resolvedTheme();
+  if (appearancePref("palette-dark") || appearancePref("palette-follow")) applyPalette(activePalette(), false);
   renderThemeToggle();
   //: A picked accent is toned per mode (`accentTone`), so it is re-toned here.
   applyEffectiveAccent();
@@ -1418,6 +1530,8 @@ function applyResolvedMode() {
   // is written inline: so it has to be re-picked here rather than left to the
   // stylesheet, which cannot outrank it.
   applyPageBackground(currentPageBackground());
+  //: The emblem and an open Appearance page are drawn from the mode's own accent.
+  renderBrandLogo(), LOOK.drawn?.();
 }
 
 // Follow the OS while the choice is "System", without a reload.
@@ -1454,7 +1568,6 @@ function applyThemeChoice(choice, remember = true) {
       if ($("page-bg-custom")) $("page-bg-custom").value = "#f5f7fb";
     }
     applyResolvedMode();
-    renderBrandLogo();
   });
   // The dashboard constellation reads light-or-dark when it is built, so it
   // has to be rebuilt too, the background art already was, which is why only
@@ -1502,16 +1615,16 @@ const PALETTES = [
   {
     id: "parchment",
     name: "Parchment",
-    note: "Paper, ink and a little gold. Made for long writing.",
-    light: { page: "linear-gradient(135deg,#f6efe2,#f3e9d8 45%,#efe4d2)", card: "rgba(255,252,245,0.85)", accent: "#9a6b1f", border: "rgba(63,51,30,0.16)" },
-    dark: { page: "linear-gradient(135deg,#1b1710,#221c13 45%,#1a1611)", card: "rgba(43,36,25,0.85)", accent: "#e0b458", border: "rgba(238,224,196,0.16)" },
+    note: "Paper and walnut ink. Made for long writing.",
+    light: { page: "linear-gradient(135deg,#f6efe2,#f3e9d8 45%,#efe4d2)", card: "rgba(255,252,245,0.85)", accent: "#7d4a32", border: "rgba(63,51,30,0.16)" },
+    dark: { page: "linear-gradient(135deg,#1b1710,#221c13 45%,#1a1611)", card: "rgba(43,36,25,0.85)", accent: "#d9a58a", border: "rgba(238,224,196,0.16)" },
   },
   {
     id: "sage",
     name: "Sage",
     note: "Quiet greens. The calmest of the set.",
     light: { page: "linear-gradient(135deg,#eaf1e9,#f2f5ee 45%,#e4eeea)", card: "rgba(253,255,252,0.85)", accent: "#2f7d54", border: "rgba(30,43,35,0.14)" },
-    dark: { page: "linear-gradient(135deg,#0d1512,#121d17 45%,#0e1a16)", card: "rgba(25,38,31,0.85)", accent: "#5fd39a", border: "rgba(210,240,224,0.15)" },
+    dark: { page: "linear-gradient(135deg,#0d1512,#121d17 45%,#0e1a16)", card: "rgba(25,38,31,0.85)", accent: "#6edaa6", border: "rgba(210,240,224,0.15)" },
   },
   {
     id: "ocean",
@@ -1524,8 +1637,8 @@ const PALETTES = [
     id: "lagoon",
     name: "Lagoon",
     note: "Indigo ground with a teal accent, both colours, not blended.",
-    light: { page: "linear-gradient(135deg,#eef1fa,#eaf4f6 45%,#e6edf8)", card: "rgba(253,254,255,0.85)", accent: "#0b6b7d", border: "rgba(26,34,62,0.15)" },
-    dark: { page: "linear-gradient(135deg,#10142a,#141b38 45%,#0e1626)", card: "rgba(28,35,62,0.85)", accent: "#5fd8d0", border: "rgba(200,218,255,0.16)" },
+    light: { page: "linear-gradient(135deg,#e6f4f4,#e9f6f7 45%,#dfeff3)", card: "rgba(253,254,255,0.85)", accent: "#0a7f8c", border: "rgba(16,46,56,0.15)" },
+    dark: { page: "linear-gradient(135deg,#0d1226,#131c3a 45%,#0b1a22)", card: "rgba(26,34,60,0.85)", accent: "#55dcd2", border: "rgba(186,216,236,0.16)" },
   },
   {
     id: "ember",
@@ -1544,9 +1657,9 @@ const PALETTES = [
   {
     id: "midnight",
     name: "Midnight",
-    note: "Deep navy and lamplight gold.",
-    light: { page: "linear-gradient(135deg,#eef1f8,#f4f2ec 45%,#eceff6)", card: "rgba(255,255,255,0.85)", accent: "#9a6a00", border: "rgba(20,28,51,0.15)" },
-    dark: { page: "linear-gradient(135deg,#0a0f1f,#0f1630 45%,#0b1226)", card: "rgba(22,30,56,0.85)", accent: "#f2c14e", border: "rgba(200,215,255,0.16)" },
+    note: "Deep navy under a pale moon.",
+    light: { page: "linear-gradient(135deg,#eef1f8,#f2f3f8 45%,#eceff6)", card: "rgba(255,255,255,0.85)", accent: "#3f4f8c", border: "rgba(20,28,51,0.15)" },
+    dark: { page: "linear-gradient(135deg,#0a0f1f,#0f1630 45%,#0b1226)", card: "rgba(22,30,56,0.85)", accent: "#b9c8f5", border: "rgba(200,215,255,0.16)" },
   },
   {
     id: "rosewood",
@@ -1562,13 +1675,99 @@ const PALETTES = [
     light: { page: "linear-gradient(135deg,#f2f3f5,#eceef1 45%,#e7e9ed)", card: "rgba(255,255,255,0.9)", accent: "#2b3441", border: "rgba(20,24,31,0.18)" },
     dark: { page: "linear-gradient(135deg,#0a0b0d,#101216 45%,#0c0e11)", card: "rgba(24,27,33,0.9)", accent: "#cdd5e0", border: "rgba(255,255,255,0.14)" },
   },
+  {
+    id: "fjord",
+    name: "Fjord",
+    note: "Slate water and low cloud.",
+    light: { page: "#c8dde9", card: "#f8fafb", accent: "#35627c", border: "rgba(23,34,43,0.14)" },
+    dark: { page: "#151b21", card: "#1d252d", accent: "#8fbdd6", border: "rgba(228,235,240,0.13)" },
+  },
+  {
+    id: "moss",
+    name: "Moss",
+    note: "Lichen on a north wall.",
+    light: { page: "#e4e7cd", card: "#f9faf5", accent: "#55691c", border: "rgba(32,36,26,0.14)" },
+    dark: { page: "#161911", card: "#1f2318", accent: "#b5c96a", border: "rgba(233,236,223,0.13)" },
+  },
+  {
+    id: "pine",
+    name: "Pine",
+    note: "Deep woods, one coral.",
+    light: { page: "#cfe3d2", card: "#f9fbf9", accent: "#a9412b", border: "rgba(22,36,28,0.14)" },
+    dark: { page: "#0b1b15", card: "#11271e", accent: "#ff9d84", border: "rgba(227,239,232,0.13)" },
+  },
+  {
+    id: "dusk",
+    name: "Dusk",
+    note: "The blue hour and a rose.",
+    light: { page: "#d2d8f8", card: "#fafafd", accent: "#a0416a", border: "rgba(30,33,48,0.14)" },
+    dark: { page: "#161823", card: "#1f222f", accent: "#f29bb8", border: "rgba(232,233,242,0.13)" },
+  },
+  {
+    id: "cocoa",
+    name: "Cocoa",
+    note: "Warm brown, cool mint.",
+    light: { page: "#e1d7ca", card: "#fbf9f7", accent: "#14695a", border: "rgba(42,34,29,0.14)" },
+    dark: { page: "#201611", card: "#2d201a", accent: "#74d6bf", border: "rgba(239,233,228,0.13)" },
+  },
+  {
+    id: "onyx",
+    name: "Onyx",
+    note: "White by day, black at night.",
+    light: { page: "#ffffff", card: "#ffffff", accent: "#1d4ed8", border: "rgba(11,11,12,0.16)" },
+    dark: { page: "#000000", card: "#000000", accent: "#8ab4ff", border: "rgba(242,242,244,0.2)" },
+  },
+  {
+    id: "blossom",
+    name: "Blossom",
+    note: "Petals on a plum branch.",
+    light: { page: "#f8edf0", card: "#fffbfc", accent: "#b3265e", border: "rgba(43,26,34,0.14)" },
+    dark: { page: "#1c1117", card: "#291a22", accent: "#ff9cc0", border: "rgba(243,230,236,0.13)" },
+  },
+  {
+    id: "heather",
+    name: "Heather",
+    note: "Moor under a grey sky.",
+    light: { page: "#e5d5ed", card: "#f9f8fb", accent: "#4c6b2f", border: "rgba(34,31,42,0.14)" },
+    dark: { page: "#1a1820", card: "#24212c", accent: "#aecf86", border: "rgba(234,231,241,0.13)" },
+  },
+  {
+    id: "clay",
+    name: "Clay",
+    note: "Unglazed pot, deep glaze.",
+    light: { page: "#f1d4ca", card: "#fbf4f1", accent: "#1f6070", border: "rgba(45,30,25,0.14)" },
+    dark: { page: "#241713", card: "#30201b", accent: "#86c9d8", border: "rgba(242,229,223,0.13)" },
+  },
+  {
+    id: "newsprint",
+    name: "Newsprint",
+    note: "Black type, one red.",
+    light: { page: "#dcdddf", card: "#efeff0", accent: "#a8182d", border: "rgba(8,8,10,0.14)" },
+    dark: { page: "#1a1c1f", card: "#23262a", accent: "#ff8a8f", border: "rgba(239,239,240,0.13)" },
+  },
+  {
+    id: "seaglass",
+    name: "Seaglass",
+    note: "Tumbled glass and sea plum.",
+    light: { page: "#cfefeb", card: "#f6fcfa", accent: "#7a3a72", border: "rgba(19,38,35,0.14)" },
+    dark: { page: "#0e1f1e", card: "#152a28", accent: "#e2a6d8", border: "rgba(226,240,236,0.13)" },
+  },
+  {
+    id: "aurora",
+    name: "Aurora",
+    note: "Frost by day, green sky by night.",
+    light: { page: "#e7fcf1", card: "#fbfdff", accent: "#0f6b57", border: "rgba(20,32,43,0.14)" },
+    dark: { page: "#050d0b", card: "#0c1815", accent: "#6fe8c0", border: "rgba(228,242,238,0.13)" },
+  },
 ];
 
 function activePalette() {
   // Through appearancePref, so a theme supplies the palette until you pick one
   // yourself: at which point yours wins and stays won.
-  const saved = appearancePref("palette");
-  return PALETTES.some((p) => p.id === saved) ? saved : "default";
+  const followed = LOOK.follow(appearancePref("palette-follow"));
+  const saved = followed || (resolvedTheme() === "dark" && appearancePref("palette-dark")) || appearancePref("palette");
+  //: "own" is the palette made from one colour or a picture (own-palette.js): there once a seed is kept.
+  return PALETTES.some((p) => p.id === saved) || (saved === "own" && prefs.get("palette-own", null)) ? saved : "default";
 }
 
 
@@ -1604,7 +1803,9 @@ function stopBgArt() {
 }
 
 // Which generative background to paint, persisted like the other appearance prefs (more variety of art).
-const BG_ART_STYLES = ["aurora", "constellation", "waves", "bubbles", "mesh", "microbes", "mycelium", "dusk", "ripples", "fireflies", "rain", "wander", "drift", "home", "lake", "night", "sky", "deep", "tiles", "meadow", "paper", "wash", "relief", "pond", "turning", "moon", "faces", "leaf", "windows", "year"];
+const BG_ART_STYLES = ["aurora", "constellation", "waves", "bubbles", "mesh", "microbes", "mycelium", "dusk", "ripples", "fireflies", "rain", "wander", "drift", "contours", "sand", "marble", "home", "lake", "night", "sky", "deep", "atlantis", "tiles", "meadow", "lanterns", "cave", "isles", "balloons", "library", "paper", "wash", "relief", "pond", "turning", "moon", "faces", "leaf", "windows", "year"];
+//: The scenes with no edge in them: glass over one has nothing to blur (css/glass-material-lazy.css).
+bgArtStyle.soft = ["aurora", "drift", "dusk", "fireflies", "mesh", "waves"];
 // One source of truth for the chosen style: it once read a "bgArtStyle" key nothing writes (the picker saves "bg-style").
 function bgArtStyle() {
   const saved = appearancePref("bg-style");
@@ -1621,6 +1822,7 @@ function startBgArt() {
     stopBgArt();
     return;
   }
+  document.documentElement.dataset.bgSoft = bgArtStyle.soft.includes(bgArtStyle());
   // Wanting a calm background isn't the same as wanting a calm interface, so
   // the art has its own setting. "Moving" is an explicit request and wins over
   // the reduced-motion hint: the hint exists to protect people from motion
@@ -1707,10 +1909,17 @@ document.addEventListener("motionchange", () => {
 
 // Settings modal (Wave A).
 $("settings-btn").addEventListener("click", () => openSettingsModal());
-//: The first sign Settings is about to open (the gear under the pointer, in focus or touched) starts the fetch of its
-//: body (L-world-class-760), which then parses ahead in idle slots while the click lands. Settings opened any
-//: other way (the palette, a link, a key) fetches in `openSettingsModal` before it builds.
-for (const type of ["pointerover", "focusin", "touchstart"]) $("settings-btn").addEventListener(type, () => SURFACES.load("settings"), { passive: true });
+//: The first sign Settings is about to open (the gear under the pointer, in focus or touched) fetches its body
+//: (L-world-class-760), then builds it and brings the window's files, each in a task of its own, so the press finds them
+//: done (L-ui-modernisation-6800). Opened any other way (the palette, a link, a key), `openSettingsModal` does each itself.
+openSettingsModal.ahead = async () => {
+  await SURFACES.load("settings");
+  for (const step of [() => surfaceBuild("settings"), () => ensureModule("settingsControls"), () => openSettingsModal.section?.("general"), () => ensureModule("settingsUi")]) {
+    await new Promise((next) => setTimeout(next));
+    await step();
+  }
+};
+for (const type of ["pointerover", "focusin", "touchstart"]) $("settings-btn").addEventListener(type, openSettingsModal.ahead, { passive: true, once: true });
 $("settings-close").addEventListener("click", () => closeSettingsModal());
 $("settings-peek").addEventListener("click", () => setSettingsPeek(!$("settings-modal").classList.contains("peeking")));
 
@@ -1831,7 +2040,7 @@ function noticePerfMode() {
   if (typeof toastAction !== "function") return;
   prefs.set("perf-noticed", "yes");
   toastAction(
-    "Performance mode is on for this machine: flat panels, no animations.",
+    "Performance mode is on for this computer: flat panels, no animations.",
     "Change",
     () => openSettingsModal("appearance", "perf-mode"),
     { go: { settings: "appearance", focus: "perf-mode" } }
@@ -1876,8 +2085,6 @@ $("settings-profile-btn")?.addEventListener("click", () => showSettingsSection("
 // once the job has had time to finish), and every two seconds while any line
 // on screen says "Running…". It stops by itself: no visible line, no timer.
 
-const JOB_STATUS_WORDS = { ok: "succeeded", failed: "failed", cancelled: "stopped" };
-
 let jobRunsList = null;
 let jobRunsTimer = 0;
 let jobRunsInFlight = false;
@@ -1915,7 +2122,7 @@ function jobRunLine(run, bare) {
   if (run.status === "failed") {
     return { text: `${head} · failed: ${run.error || "no reason was recorded"}`, title, failed: true, running: false };
   }
-  const word = JOB_STATUS_WORDS[run.status] || run.status;
+  const word = { ok: "succeeded", cancelled: "stopped" }[run.status] || run.status;
   return {
     text: `${head} · ${word}${run.result ? ` · ${run.result}` : ""}`,
     title,

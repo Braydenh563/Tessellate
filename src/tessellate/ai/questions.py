@@ -26,17 +26,17 @@ the graph unasked, as it never writes to a note (I1).
 
 from __future__ import annotations
 
-import re
-
 import json
+import re
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import facts, learning
-from tessellate.ai.composer_frame import note_title
+from tessellate.ai.study import note_title
 from tessellate.core.database import DerivedFact, Entry, utcnow
+from tessellate.core.jsontext import json_dict
 
 STATES = ("open", "answered", "dropped")
 
@@ -46,11 +46,7 @@ ASK_SCOPE_NOTES = 20
 
 
 def _payload(row: DerivedFact) -> dict[str, Any]:
-    try:
-        value = json.loads(row.payload or "{}")
-    except ValueError:
-        return {}
-    return value if isinstance(value, dict) else {}
+    return json_dict(row.payload)
 
 
 def _answers_by_question(session: Session, question_ids: list[int] | None = None) -> dict[int, DerivedFact]:
@@ -68,11 +64,16 @@ def _answers_by_question(session: Session, question_ids: list[int] | None = None
     return found
 
 
+def _by_hand(payload: dict[str, Any]) -> bool:
+    """Marked answered by the person, with the note that answers it or without one."""
+    return bool(payload.get("answered_at") or payload.get("answered_by_entry"))
+
+
 def state_of(question: DerivedFact, answer: DerivedFact | None) -> str:
     payload = _payload(question)
     if payload.get("dropped"):
         return "dropped"
-    if answer is not None or payload.get("answered_by_entry"):
+    if answer is not None or _by_hand(payload):
         return "answered"
     return "open"
 
@@ -112,11 +113,13 @@ def _as_json(question: DerivedFact, answer: DerivedFact | None, notes: dict[int,
             "reason": _payload(answer).get("reason") or "",
             "by_hand": False,
         }
-    elif payload.get("answered_by_entry"):
-        by = notes.get(int(payload["answered_by_entry"]))
+    elif _by_hand(payload):
+        #: By hand: with the note that answers it, or on the person's word alone (`entry_id` None).
+        named = payload.get("answered_by_entry")
+        by = notes.get(int(named)) if named else None
         out["answered_by"] = {
             "fact_id": None,
-            "entry_id": int(payload["answered_by_entry"]),
+            "entry_id": int(named) if named else None,
             "text": "",
             "span": None,
             "at": payload.get("answered_at"),
@@ -216,8 +219,9 @@ def set_state(session: Session, question: DerivedFact, state: str, entry_id: int
     - `dropped`: kept, with `dropped` on its payload; reversible.
     - `open`: clears dropped and a by-hand answer, and tombstones the pass's
       answer, so the next night does not answer it again with the same note.
-    - `answered`: by hand, `entry_id` names the note that answers it; a
-      `context` link from that note to the question's is written.
+    - `answered`: by hand. `entry_id` names the note that answers it, and a
+      `context` link from that note to the question's is written; without one
+      it is settled on the person's word (a tick in Still open, L-general-8507).
     """
     if state not in STATES:
         raise ValueError(f"state must be one of {', '.join(STATES)}")
@@ -233,9 +237,12 @@ def set_state(session: Session, question: DerivedFact, state: str, entry_id: int
         if answer is not None:
             facts.remove(session, answer)
         learning.record(session, kind="reopen_question", subject={"fact_id": question.id}, excerpt=question.text[:200])
+    elif entry_id is None:
+        payload.pop("dropped", None)
+        payload.pop("answered_by_entry", None)
+        payload["answered_at"] = utcnow().isoformat()
+        learning.record(session, kind="answer_question", subject={"fact_id": question.id}, excerpt=question.text[:200])
     else:
-        if entry_id is None:
-            raise ValueError("say which note answers it")
         answering = session.get(Entry, entry_id)
         if answering is None or answering.is_deleted or answering.is_private:
             raise LookupError("That note could not be found.")

@@ -30,9 +30,8 @@
     const since = stats.oldest_kept
       ? ` The oldest record still kept is from ${new Date(stats.oldest_kept).toLocaleTimeString(undefined, clockOptions())}.`
       : "";
-    note.textContent =
-      `${stats.dropped.toLocaleString()} earlier record${stats.dropped === 1 ? "" : "s"} ` +
-      `dropped: this log keeps the most recent ${stats.capacity.toLocaleString()}.${since}`;
+    setLabel(note, `ph:warning ${stats.dropped.toLocaleString()} earlier record${stats.dropped === 1 ? "" : "s"} ` +
+      `dropped: this log keeps the most recent ${stats.capacity.toLocaleString()}.${since}`);
     note.classList.remove("hidden");
   }
 
@@ -424,6 +423,7 @@
     logStreamAbort = controller;
     setLogLive("connecting", "connecting…");
     try {
+      await ensureModule("ndjson"); // before the request (ndjson-read.js)
       // `api.stream` (F5), silent: a refusal throws into the reconnect below.
       const response = await api.stream(`/logs/stream?after=${logStreamCursor}`, {
         silent: true,
@@ -431,38 +431,20 @@
       });
       if (!response.body) throw new Error("stream failed");
       setLogLive("live", "ph:broadcast live");
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffered = "";
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffered += decoder.decode(value, { stream: true });
-        const lines = buffered.split("\n");
-        buffered = lines.pop();
-        for (const line of lines) {
-          if (!line.trim()) continue;
-          let event;
-          try {
-            event = JSON.parse(line);
-          } catch {
-            continue; // a torn line is not worth dropping the stream over
-          }
-          if (event.type === "open") {
-            logStreamCursor = Math.max(logStreamCursor, event.cursor || 0);
-          } else if (event.type === "record") {
-            logStreamCursor = event.record.seq || logStreamCursor;
-            logRecords.push(serverLogRecord(event.record));
-            bumpLogErrorBadge(event.record);
-            sortLogRecords();
-            if (logScreenOpen) renderActiveLogView.soon();
-          } else if (event.type === "ping") {
-            logStreamCursor = event.cursor || logStreamCursor;
-          } else if (event.type === "reconnect") {
-            break; // the server handed back; reconnect below picks up the cursor
-          }
+      //: The server's `reconnect` line needs no branch: it closes the stream after it, and the retry below picks up the cursor.
+      await api.ndjson(response, (event) => {
+        if (event.type === "open") {
+          logStreamCursor = Math.max(logStreamCursor, event.cursor || 0);
+        } else if (event.type === "record") {
+          logStreamCursor = event.record.seq || logStreamCursor;
+          logRecords.push(serverLogRecord(event.record));
+          bumpLogErrorBadge(event.record);
+          sortLogRecords();
+          if (logScreenOpen) renderActiveLogView.soon();
+        } else if (event.type === "ping") {
+          logStreamCursor = event.cursor || logStreamCursor;
         }
-      }
+      }, { label: "Log stream" });
     } catch (error) {
       if (controller.signal.aborted) return; // we closed it on purpose
       setLogLive("offline", "reconnecting…");
@@ -503,7 +485,7 @@
     clearSkeletons($("log-list"));
     if (!records) {
       const note = $("logs-dropped");
-      note.textContent = "Couldn't load the server log. The records from this browser are shown.";
+      setLabel(note, "ph:warning Couldn't load the server log. The records from this browser are shown.");
       note.classList.remove("hidden");
     }
     const served = records || [];

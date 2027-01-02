@@ -18,7 +18,7 @@ from tests._clock import SUITE_NOW, pin_clock
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 TRIAGE = (JS / "reminder-triage.js").read_text(encoding="utf-8")
-REMINDERS = (JS / "shell-reminders.js").read_text(encoding="utf-8")
+REMINDERS = "".join((JS / name).read_text(encoding="utf-8") for name in ("shell-reminders.js", "reminder-edit.js"))
 
 
 def test_the_outcome_reaches_the_source_note_and_undo_puts_it_back(client, monkeypatch) -> None:
@@ -58,9 +58,9 @@ def test_the_client_asks_only_for_a_reminder_with_a_note_and_empty_does_nothing(
 
 def test_overdue_has_a_triage_with_keep_drop_move_and_bulk() -> None:
     assert 'if (label === "Overdue")' in REMINDERS and 'loadReminders.act("triage", items)' in REMINDERS
-    for word in ("Still matters", '"Drop"', '"Reschedule"', "Reschedule all", "Drop all"):
+    for word in ("Still matters", '"{name:toBin}"', '"Reschedule"', "Reschedule all", "{name:allToBin}"):
         assert word in TRIAGE, word
-    #: drop is the bin (restorable), never a purge; a move keeps the due time inside the future
+    #: Move to bin is restorable, as before: drop is the bin (restorable), never a purge; a move keeps the due time inside the future
     assert 'method: "DELETE"' in TRIAGE and "/restore" in TRIAGE and "purge" not in TRIAGE
     assert "triageDueFor" in TRIAGE
 

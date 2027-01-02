@@ -26,6 +26,7 @@ import re
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core import task_line
 from tessellate.ai import activity, realise
 
 KINDS = ("table", "image", "file", "figure", "checklist")
@@ -44,7 +45,7 @@ _IMAGE = re.compile(rf"!\[([^\]\n]{{0,200}})\]\(({_OWN})\)")
 _FILE = re.compile(rf"(?<!!)\[([^\]\n]{{1,200}})\]\(({_OWN})\)")
 _FENCE = re.compile(r"^\s*(```|~~~)\s*([\w-]*)")
 _SEP = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)*\|?\s*$")
-_CHECK = re.compile(r"^\s*[-*+] \[([ xX])\]\s+(.+)$")
+_CHECK = re.compile(task_line.named())
 _HEADING = re.compile(r"^\s*#{1,6}\s+(.+?(?<!\s)|\s)\s*(?:#{1,60}\s*)?$")
 _FIGURE_KIND = re.compile(r"^\s*(flowchart|graph|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|gantt|pie|mindmap|timeline|journey|quadrantChart|gitGraph|xychart-beta)\b")
 
@@ -436,14 +437,20 @@ def _quote_items(kind: str, items: list[dict], link: str) -> str:
 
 # Any answer's citations -------------------------------------------------------
 
+def _listed_whole(item: dict, low: str) -> bool:
+    still = [c["text"].lower() in low for c in item["checks"] if not c["done"]]
+    return len(still) > 1 and all(still)
+
+
 def _quoted(item: dict, answer: str) -> bool:
-    """The answer quotes the item: two of a table's cells, a checklist's line, a file's name, a picture's words."""
+    """The answer quotes the item: two of a table's cells, a checklist's line, a file's name, a picture's words. A
+    checklist it lists to the last open line is not carded: the card said the same list again."""
     low = answer.lower()
     if item["kind"] == "table":
         cells = {c.lower() for row in item["rows"] for c in row if len(c) >= 3}
         return sum(1 for c in cells if c in low) >= 2
     if item["kind"] == "checklist":
-        return any(len(c["text"]) >= 6 and c["text"].lower() in low for c in item["checks"])
+        return any(len(c["text"]) >= 6 and c["text"].lower() in low for c in item["checks"]) and not _listed_whole(item, low)
     title = (item.get("title") or "").lower()
     return len(title) >= 4 and title in low
 

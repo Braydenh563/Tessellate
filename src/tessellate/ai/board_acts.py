@@ -345,17 +345,17 @@ def run_step(session: Session, name: str, args: dict) -> dict:
     if refused:
         return {"error": refused}
     if not link:
-        from tessellate.api.wb_board import _forget_links_to
+        from tessellate.entry.board_state import _forget_links_to
 
         _forget_links_to(session, row.board_id, "object", row.id)
     session.delete(row)
     session.commit()
-    return {"label": "Took the link off the board" if link else "Took the node off the map"}
+    return {"label": "Took the link off the board" if link else "Took the topic off the map"}
 
 
 def _refuse_drop(session: Session, row, link: bool) -> str:  # noqa: ANN001
     """Why `row` is not one `drop_board_link` or `drop_map_node` may take, or ""."""
-    from tessellate.api.wb_model import MAP_REFERENCE_KINDS, MAP_TOPIC_KIND
+    from tessellate.core.board_model import MAP_REFERENCE_KINDS, MAP_TOPIC_KIND
     from tessellate.core.database import Entry, WhiteboardObject
 
     board = session.get(Entry, row.board_id) if row.board_id is not None else None
@@ -364,7 +364,7 @@ def _refuse_drop(session: Session, row, link: bool) -> str:  # noqa: ANN001
     if link:
         return "" if str(_data(row).get("type", "")).startswith("link-") else "That is not a link."
     if row.board_id is None or (row.kind != MAP_TOPIC_KIND and row.kind not in MAP_REFERENCE_KINDS):
-        return "That is not a map node."
+        return "That is not a mind map topic."
     if session.scalars(select(WhiteboardObject.id).where(WhiteboardObject.parent_id == row.id).limit(1)).first() is not None:
-        return "That node has nodes under it."
+        return "That topic has topics under it."
     return ""

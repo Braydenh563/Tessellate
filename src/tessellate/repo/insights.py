@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 
-from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy import Integer, cast, func, select
+from sqlalchemy.orm import Session, aliased
 
 from tessellate.core.database import Category, Entry, EntryLink
 
@@ -22,11 +22,6 @@ def _notes():  # noqa: ANN202
 def total_and_oldest(session: Session):  # noqa: ANN201
     """(the note count, the oldest note's day) in one statement (L-world-class-352)."""
     return session.execute(select(func.count(Entry.id), func.min(Entry.created_at)).where(*_notes())).one()
-
-
-def created_since(session: Session, since: datetime) -> list[datetime]:
-    """Only the day is read, so only the column is (a note loaded whole was 204 ms on 5,000)."""
-    return list(session.scalars(select(Entry.created_at).where(*_notes(), Entry.created_at >= since)))
 
 
 #: How much of a note is read to name it: its heading or first line, never the whole text.
@@ -67,6 +62,55 @@ def sky(session: Session, categories: int, each: int) -> list:
             .order_by(ranked.c.place)
         )
     )
+
+
+#: `sky_made` counts notes by this much time, in seconds: every time zone is a whole number of them from UTC, so a day
+#: is that day wherever the notebook is read.
+SKY_MADE_SECONDS = 900
+
+
+def sky_made(session: Session) -> dict[str, list[list[int]]]:
+    """When each category's notes were written: `[quarter of an hour since 1970, how many]`, the oldest first.
+    The constellation draws the newest of a big category, so its past days are counted from this."""
+    quarter = (cast(func.strftime("%s", Entry.created_at), Integer) // SKY_MADE_SECONDS).label("quarter")
+    rows = session.execute(
+        select(Category.name, quarter, func.count(Entry.id))
+        .join(Category, Category.id == Entry.category_id)
+        .where(*_notes())
+        .group_by(Category.name, quarter)
+        .order_by(Category.name, quarter)
+    )
+    said: dict[str, list[list[int]]] = {}
+    for name, at, count in rows:
+        said.setdefault(name, []).append([at, count])
+    return said
+
+
+def sky_between(session: Session) -> list[tuple[str, str, int]]:
+    """`(category, category, how many links join their notes)` for each two that share any, by name. Every link counts,
+    not only those of the notes drawn, so the card and its larger view place the categories alike. As the stars do, it
+    leaves out private notes."""
+    one, other = aliased(Entry), aliased(Entry)
+    near, far = aliased(Category), aliased(Category)
+    kept = [
+        rule
+        for note in (one, other)
+        for rule in (note.is_deleted == False, note.is_draft == False, note.is_board == False, note.is_private == False)  # noqa: E712
+    ]
+    rows = session.execute(
+        select(near.name, far.name, func.count(EntryLink.id))
+        .join(one, one.id == EntryLink.source_entry_id)
+        .join(other, other.id == EntryLink.target_entry_id)
+        .join(near, near.id == one.category_id)
+        .join(far, far.id == other.category_id)
+        .where(near.id != far.id, *kept)
+        .group_by(near.name, far.name)
+    )
+    shared: dict[tuple[str, str], int] = {}
+    for a, b, count in rows:
+        pair = (min(a, b), max(a, b))
+        shared[pair] = shared.get(pair, 0) + count
+    return [(a, b, count) for (a, b), count in sorted(shared.items())]
 
 
 def sky_links(session: Session, ids: list[int]) -> dict[int, list[int]]:

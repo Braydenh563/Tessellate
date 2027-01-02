@@ -77,9 +77,14 @@ def test_capture_from_anywhere_opens_the_running_app(monkeypatch):
     """`memorymap --capture` opens capture.html on the running copy, and says
     so plainly when nothing is running."""
     import tessellate.__main__ as entry
+    from tessellate.core import instance_lock
 
     class Lock:
         port = 8123
+        token = "t"
+
+    #: A copy too old to hand out tickets: the plain address (tests/test_launch_proof.py has the ticketed one).
+    monkeypatch.setattr(instance_lock, "request_tickets", lambda _lock: [])
 
     opened = []
     monkeypatch.setattr(entry, "_existing_instance", lambda: ("live", Lock()))
@@ -140,7 +145,7 @@ def _labels(commands: list[dict]) -> list[str]:
         " paletteCommands: () => commands }; ctx.window = ctx; vm.createContext(ctx);"
         "const nav = fs.readFileSync('frontend/js/navigation-late.js', 'utf8');"
         "const from = nav.indexOf('function usageFeatureName');"
-        "vm.runInContext(nav.slice(from, nav.indexOf('\\n}\\n', from) + 3), ctx);"
+        "vm.runInContext(nav.slice(from, nav.indexOf('\\n  }\\n', from) + 5), ctx);"
         "vm.runInContext(fs.readFileSync('frontend/js/usage-ledger.js', 'utf8'), ctx);"
         "ctx.usageLabels().then((labels) => console.log(JSON.stringify(Object.keys(labels))));"
     )

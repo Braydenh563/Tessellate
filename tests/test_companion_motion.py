@@ -32,6 +32,7 @@ import pytest
 from tests._app_js import MOVED_OUT, app_js_text, frontend_text, index_html_text, with_pieces
 from tests._css_paths import FORMER_08, css08_text, sheets
 from tests._js_scope import unwrapped_whole
+from tests._js_run import function, run
 
 ROOT = Path(__file__).resolve().parents[1]
 #: avatars.js and its lazy half, companion-menu.js (the menu and the enlarged
@@ -109,7 +110,8 @@ def test_pinned_on_every_page_means_it_never_moves_on_its_own() -> None:
 
 def test_it_can_always_be_called_back() -> None:
     callback = _fn("nameMarkBuddyCallBack")
-    assert "nameMarkBuddyKeepSpots({})" in callback and 'revealFeature("set-companion")' in callback
+    #: It forgets the places ticked in the question every reset asks (L-ui-modernisation-6553), all of them unless unticked.
+    assert "nameMarkBuddyKeepSpots(" in callback and 'revealFeature("set-companion")' in callback
     assert "run: nameMarkBuddyCallBack" in _fn("nameMarkBuddyMenu")
     assert "act: () => nameMarkBuddyCallBack()" in APP
     assert 'id="avatar-buddy-recall"' in HTML
@@ -545,6 +547,8 @@ def test_the_companion_shows_and_hides_from_anywhere() -> None:
     panes = (ROOT / "frontend" / "js" / "settings-panes.js").read_text(encoding="utf-8") + (ROOT / "frontend" / "js" / "app-features.js").read_text(encoding="utf-8")
     # The row names which it will do (tests/test_companion_toggle.py).
     assert "Show companion\", chord: \"toggleCompanion\", act: () => nameMarkBuddyToggle()" in panes
+    #: L-general-11602: without its own words the row lost the tie to settings rows and fell past the eighth.
+    assert 'nameMarkBuddyToggle(), keywords: "companion' in panes
     toggle = _fn("nameMarkBuddyToggle")
     assert 'prefs.get("nm-buddy-last", null)' in toggle
     assert 'prefs.set("nm-buddy-last", was)' in _fn("nameMarkBuddyHide")
@@ -828,7 +832,7 @@ def test_emotes_night_cap_and_faces_that_crossfade_and_come_down_gradually() -> 
     # coming down through a smile.
     build = _fn("nameMarkBuddyBuild") + _fn("nameMarkBuddyEmoteBox")  # the emote box moved out of the build (the size cap)
     assert 'emote.className = "nmb-emote";' in build and "for (let i = 0; i < 3; i += 1) {" in build
-    assert ".nm-buddy-z i:nth-child(3) { animation-delay: 1.73s; }" in CSS08
+    assert ".nm-buddy-z i:last-child { animation-delay: 1.73s; }" in CSS08
     # Only lying or curled (sitting), never upright.
     assert '#nm-buddy:is(.nmb-act-lie, :is([data-pose="sit"], [data-pose^="curl"]):is(.nmb-sleep, .nmb-act-nap)):not(.nmb-cap-off) .nmp-nightcap { opacity: 1; }' in CSS08
     express = _fn("nameMarkBuddyExpress")
@@ -1142,7 +1146,8 @@ def test_it_never_perches_in_a_run_of_words() -> None:
     assert 'child.closest("p, blockquote, pre, h1, h2, h3, h4, h5, h6")' in walk
     assert '!cs.display.startsWith("inline")' in walk
     choose = _fn("nameMarkBuddyChoose")
-    assert "if (!soiled || perch.score > soiled.score) soiled = perch;" in choose and "nameMarkBuddyFewest(tab, rest)" in choose  # the last resorts compete on words (L-ui-modernisation-1360), not by order
+    assert "if (!soiled || perch.score > soiled.score) soiled = perch;" in choose and "nameMarkBuddyOverWords(tab, obstacles, rest," in choose
+    assert "nameMarkBuddyFewest(tab, rest)" in _fn("nameMarkBuddyOverWords")  # the last resorts compete on words (L-ui-modernisation-1360), not by order
 
 
 def test_the_lab_keeps_what_you_pick_and_no_cap_is_worn_upright() -> None:
@@ -1209,6 +1214,7 @@ def test_the_calm_budget_caps_sudden_acts() -> None:
         assert "nameMarkBuddyCalmAllows(" in _fn(name), name
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_sleep_holds_through_input_moves_and_tab_switches() -> None:
     # The owner: a click near it "startles for about a second then goes
     # instantly back to sleep"; clicking a tab, "I saw it shoot back up look
@@ -1219,26 +1225,79 @@ def test_sleep_holds_through_input_moves_and_tab_switches() -> None:
     # atlassleepinput.js COMPANION_ONLY=1: 0 awake frames for a held Ctrl,
     # a click 150px off, three at 80px and a tab click; a direct poke opens
     # its eyes over 1.25s (was 122ms) and it is awake 20s later.
-    stir = _fn("nameMarkBuddyStir")
-    assert "nameMarkBuddyWake" not in stir and 'buddy.classList.add("nmb-stir");' in stir
-    go = _fn("nameMarkBuddyGo")
-    # L-chat-1642 renamed the awake path's act ending to nameMarkBuddyEndAct; the intent (asleep branch first) is unchanged.
-    assert go.index("if (nameMarkBuddyAsleep(buddy)) {") < go.index("nameMarkBuddyEndAct();\n  const char")
-    enter = _fn("nameMarkBuddyEnter")
-    assert 'return "asleep";' in enter and enter.index("nameMarkBuddyAsleep(buddy)") < enter.index("nameMarkBuddyNoTravel()")
-    cue = _fn("nameMarkBuddyCue")
-    assert "if (nameMarkBuddyAsleep(buddy)) {" in cue and 'if (cue === "bell") nameMarkBuddyWake(true);' in cue
-    assert 'buddy.classList.remove("nmb-sleep", "nmb-drowsy");\n    const face' not in cue
-    wake = _fn("nameMarkBuddyWake")
-    assert "if (slept) nameMarkBuddyEase(buddy, 7000);" in wake and "nmb.wokeAt = Date.now();" in wake
-    #: In a step of its own since it goes to a ledge first (2026-12-24).
-    assert "nameMarkBuddyDropOff(buddy)" in _fn("nameMarkBuddyTick")
-    assert "nameMarkBuddyEase(buddy, 3200)" in _fn("nameMarkBuddyDropOff")
-    css = CSS08
-    assert ":is(.nm-atlas.atl-easing, #nm-buddy.nmb-easing .nm-atlas) .atl-eye-open," in css
-    assert "#nm-buddy.nmb-pout .nm-atlas {" in css and "#nm-buddy.nmb-grumpy .nm-atlas {" in css
-    # Grumpy comes down through a short pout (INBOX 1402: a sulk is brief).
-    assert "nameMarkBuddyPout(buddy, 2000);" in AV
+    source = "\n".join(
+        function(file, name)
+        for file, name in (
+            ("avatars-work.js", "nameMarkBuddyAsleep"), ("avatars-work.js", "NMB_AWAKE_MS"), ("avatars-work.js", "nameMarkBuddyWake"),
+            ("avatars-work.js", "nameMarkBuddyStir"), ("avatars-go.js", "nameMarkBuddyGo"), ("avatars-views.js", "nameMarkBuddyEnter"),
+            ("avatars-mind.js", "nameMarkBuddyCue"), ("avatars-mind.js", "nameMarkBuddyDropOff"), ("avatars-mind.js", "nameMarkBuddyTick"),
+        )
+    )
+    stands = """
+    let did = [];
+    const nmb = { scale: 1, act: "", pose: "sit", x: 0, y: 0, lastInput: 0, stirAt: 0, mood: {}, pointer: null };
+    const classes = new Set();
+    const buddy = { classList: { add: (...c) => c.forEach((n) => classes.add(n)), remove: (...c) => c.forEach((n) => classes.delete(n)),
+      contains: (c) => classes.has(c), toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) },
+      isConnected: true, dataset: {}, querySelector: () => null, animate: () => (did.push("animate"), {}) };
+    const document = { getElementById: (id) => (id === "nm-buddy" ? buddy : null), hidden: false };
+    let later = [];
+    const setTimeout = (fn) => (later.push(fn), 1), clearTimeout = () => {};
+    const note = (name) => () => did.push(name);
+    const NMB_W = 80, NMB_FAR_SIZES = 3, NMB_CURVE = {}, NAME_MARK_BUDDY_ACTS = {}, NMB_LOUD_ACTS = [], NMB_SLEEP_MS = 1000, NMB_DROWSY_MS = 500;
+    const NMB_RESTING_ACTS = new Set();
+    const K = { nameMarkBuddyEase: (b, ms) => did.push("ease " + ms), nameMarkBuddyContext: () => {}, NMB_PROPS_DRAWN: true };
+    const nameMarkBuddyEase = K.nameMarkBuddyEase;
+    const nameMarkBuddyLimbs = () => {}, nameMarkBuddyTravel = () => {}, nameMarkBuddyTilt = note("tilt"), nameMarkBuddyNoTravel = () => true;
+    const nameMarkBuddyCrossfade = (b, dx, dy, ms) => did.push("fade " + ms), nameMarkBuddyAct = (act) => did.push("act " + act);
+    const nameMarkBuddyEndAct = note("end act"), nameMarkBuddyGetUp = () => {}, nameMarkBuddyHasAtlas = () => false;
+    const nameMarkBuddyExpress = () => {}, nameMarkBuddyHold = () => {}, nameMarkBuddyStill = () => false;
+    const nameMarkBuddyBehindCover = () => false, nameMarkBuddyMenuOpen = () => false, nameMarkBuddyRests = () => false;
+    const queueNameMarkBuddyCheck = () => {}, nameMarkBuddyState = () => "", nameMarkBuddyOnBoard = () => false;
+    const nameMarkBuddySchedule = () => {}, nameMarkBuddyToBed = () => false, nameMarkBuddyActOff = () => true;
+    const nameMarkBuddyCurlUp = () => {}, nameMarkBuddyRelease = () => {}, nameMarkBuddyScrollAgo = () => Infinity;
+    """
+    body = """
+    const out = {}, start = (...names) => { did = []; later = []; classes.clear(); names.forEach((n) => classes.add(n)); };
+    const end = (key) => (out[key] = { did, classes: [...classes] });
+    start("nmb-sleep"); nameMarkBuddyStir(); end("stir");
+    start("nmb-sleep"); nameMarkBuddyGo(buddy, 500, 0); end("go");
+    start("nmb-sleep"); out.entered = nameMarkBuddyEnter(buddy, {}); end("enter");
+    for (const cue of ["cheer", "bell"]) { start("nmb-sleep"); nameMarkBuddyCue(cue); later.splice(0).forEach((fn) => fn()); end(cue); }
+    start(); nmb.wokeAt = 0; nameMarkBuddyWake(); out.awake = { did, woke: nmb.wokeAt };
+    start("nmb-drowsy"); nmb.awakeUntil = 0; nmb.lastInput = 0; nameMarkBuddyTick(true); end("tick");
+    return out;
+    """
+    got = run(source, stands, body)
+    #: A twitch in its sleep: stirred, never woken.
+    assert got["stir"]["classes"] == ["nmb-sleep", "nmb-stir"]
+    #: Carried across and in, asleep: a fade, no walk, no act ended.
+    assert got["go"]["did"] == ["fade 900"] and got["entered"] == "asleep"
+    #: The app's news keeps; only a reminder's bell wakes it, gently (eyes over seconds).
+    assert "nmb-sleep" in got["cheer"]["classes"] and got["cheer"]["did"] == []
+    assert "nmb-sleep" not in got["bell"]["classes"] and "ease 7000" in got["bell"]["did"]
+    assert got["awake"] == {"did": [], "woke": 0}, "one that was not asleep is not eased or groggy"
+    #: Dropping off is slow, and a later tick is the one that sleeps (to a ledge first, 2026-12-24).
+    assert "ease 3200" in got["tick"]["did"]
+    #: Grumpy comes down through a short pout (INBOX 1402: a sulk is brief).
+    poked = run(
+        function("avatars-build.js", "react"),
+        """
+        const did = [], later = [], setTimeout = (fn) => later.push(fn), NMB_GRUMPY_MS = 8000, NMB_W = 80;
+        const nmb = { pokes: [], x: 0, mood: { sociability: 1 } }, sinceLast = 0, now = Date.now(), wasAsleep = false;
+        const buddy = { isConnected: true, dataset: {}, classList: { add: () => {}, remove: () => {}, contains: () => false } };
+        const face = { querySelector: () => null }, nameMarkReact = () => {}, nameMarkBuddyFeel = () => {}, nameMarkBuddyRelease = () => {};
+        const nameMarkBuddyEase = () => {}, nameMarkBuddyExpress = () => {}, nameMarkSay = () => {};
+        const nameMarkBuddyClickReaction = () => "grumpy", nameMarkBuddyPout = (b, ms) => did.push(ms);
+        """,
+        "react(); later.forEach((fn) => fn()); return did;",
+    )
+    assert poked == [2000]
+    rules = re.findall(r"(?:(?<=[{}])|\A)([^{}]+)\{([^{}]*)\}", re.sub(r"/\*.*?\*/", "", CSS08, flags=re.S))
+    eased = [body for names, body in rules if "nmb-easing" in names and ".atl-eye-open" in names]
+    assert any("transition" in body for body in eased), "the eyes cross over, not snap"
+    for face_class in ("nmb-pout", "nmb-grumpy"):
+        assert any(f"#nm-buddy.{face_class} .nm-atlas" in names for names, _ in rules), face_class
 
 
 def test_out_of_sight_never_cancels_the_tab_follow() -> None:
@@ -1268,7 +1327,7 @@ def test_perches_are_top_edges_outside_card_content_and_measured_for_words() -> 
     choose = _fn("nameMarkBuddyChoose")
     # The samples and every line of the page, the larger of the two, since eca29b7710 (L-ui-modernisation-2029).
     assert "const words = Math.max(nameMarkBuddyWordsUnder(perch.x, perch.y, perch.pose, perch.legs), nameMarkBuddyDenseWords(tab, perch.x, perch.y, perch.pose, perch.legs));" in choose
-    assert choose.index('legs: "peek"') < choose.index("nameMarkBuddyFewest(tab, rest)")
+    assert choose.index('legs: "peek"') < choose.index("nameMarkBuddyOverWords(tab, obstacles, rest,")
     words = _fn("nameMarkBuddyWordsUnder") + AV[AV.index("  rootWords(root) {") : AV.index("\n  },", AV.index("  rootWords(root) {"))]  # the walk moved to its helper (INBOX 1575)
     assert "seen < 400" in words and "nameMarkBuddyScroller(root)" in words
 
@@ -1356,11 +1415,11 @@ def test_the_chat_tab_is_a_perch_that_keeps_its_controls_clear() -> None:
     shape = _fn("nameMarkBuddyShapeAt1")
     assert 'legs !== "tuck" && document.querySelector("#nm-buddy .atl-figure-box")' not in shape
     assert 'document.querySelector("#nm-buddy .atl-figure-box")) shape.push(' in shape
-    # The latest message is never covered, and the chat's dock is its first
+    # No message is ever covered (L-general-8510), and the chat's dock is its first
     # perch: as a card it was past the dozen card edges looked at (the
     # sidebar's saved chats came first) and was never considered.
     obstacles = _fn("nameMarkBuddyObstacles")
-    assert '#chat-messages .msg' in obstacles
+    assert "nameMarkBuddyMessages()" in obstacles and '#chat-messages .msg' in _fn("nameMarkBuddyMessages")
     surfaces = AV[AV.index("const NAME_MARK_BUDDY_SURFACES = [") : AV.index("].join", AV.index("const NAME_MARK_BUDDY_SURFACES = ["))]
     assert '".chat-dock"' in surfaces
     assert '.dash-toolbar, .chat-dock, .wb-topbar") ? "dock" : "card"' in AV
@@ -1617,7 +1676,9 @@ def test_an_act_or_a_walk_is_let_go_not_dropped():
     # (INBOX 1589: the hand-over also takes `nmb-arms` off with the last act that moves the arms.)
     # (INBOX 1634: the leave is written inside the enter's change, one hand-over for both.)
     act_fn = _fn("nameMarkBuddyAct")
-    assert "const leave = () => {\n    if (easeOut) nameMarkBuddyEase(buddy, 1800);\n    buddy.classList.remove(`nmb-act-${was}`);" in act_fn
+    # (L-general-8500: the slow way out goes on inside the leave too, ahead of the act's class coming off.)
+    leave = act_fn[act_fn.index("const leave = () => {\n    if (easeOut) nameMarkBuddyEase(buddy, 1800);") :]
+    assert leave.index('classList.add("nmb-unwind")') < leave.index("buddy.classList.remove(`nmb-act-${was}`);") < leave.index("\n  };")
     assert "joined ? () => (leave(), into()) : into" in act_fn and "nameMarkBuddyBlend(buddy, leave)" in act_fn
     assert 'nameMarkBuddyBlend(buddy, () => buddy.classList.remove("nmb-walking"));' in AV
     assert 'a.id !== "nmb-blend"' in _fn("nameMarkBuddyTempo")

@@ -56,13 +56,15 @@
   function foldZoneIntoMenu(dock, menu, fold) {
     const inRow = dock.querySelector(":scope > .dock-arrange");
     const inMenu = menu.querySelector(":scope > .dock-arrange");
-    nameFoldedButton(menu, fold && Boolean(inRow || inMenu));
+    //: `data-fold-word`: a zone that sorts nothing says what it holds (Ask's model).
+    const own = (inRow || inMenu)?.dataset.foldWord;
+    nameFoldedButton(menu, fold && !own && Boolean(inRow || inMenu));
     if (fold && inRow) {
       inRow.replaceWith(dockArrangeSlot(dock));
       inRow.classList.add("dock-arrange-folded");
       const label = dockArrangeLabel(menu);
       //: Only what is in it: a dock whose zone is a view switch alone sorts nothing.
-      label.textContent = inRow.querySelector("select") ? "Sort and view" : "View";
+      label.textContent = own || (inRow.querySelector("select") ? "Sort and view" : "View");
       label.after(inRow);
     } else if (!fold && inMenu) {
       inMenu.classList.remove("dock-arrange-folded");
@@ -164,7 +166,7 @@
       const list = document.createElement("div");
       list.className = "doc-dock-menu-list dock-menu-list";
       more.append(summary, list);
-      actions.lastElementChild.before(more);
+      actions.insertBefore(more, actions.lastElementChild); //: an empty actions zone takes it too
     }
     const menu = dock.querySelector(":scope > .dock-actions > .dock-more > .dock-menu-list");
     if (menu) {
@@ -198,11 +200,19 @@
   //: In the menu it is a menu row (`.doc-dock-menu-item`), and an icon-only
   //: control gets its accessible name written beside its icon, since a row of
   //: bare icons in a list is a row of guesses.
+  //: In the menu's classes, or its row's own again. `hidden` is the page's to say, whichever it wears: kept with the
+  //: rest, "Clear done" came back to a wide bar with nothing done, and pushed Open, All and Done into the ⋯.
+  function dressAction(control, menuClass) {
+    const hidden = control.classList.contains("hidden");
+    [control.className, control.dataset.rowClass] = [menuClass || control.dataset.rowClass, control.className];
+    control.classList.toggle("hidden", hidden);
+  }
+
   function foldDockActions(dock, fold) {
     const menu = dock.querySelector(":scope > .dock-actions > .dock-more > .dock-menu-list");
     if (!menu) return;
     if (fold) {
-      const moving = [...dock.querySelectorAll(":scope > .dock-actions > [data-fold-narrow]")];
+      const moving = [...dock.querySelectorAll(":scope > :is(.dock-actions, .dock-identity) > [data-fold-narrow]")];
       let after = null;
       for (const control of moving) {
         const slot = document.createElement("span");
@@ -210,8 +220,7 @@
         slot.hidden = true;
         slot.dataset.for = control.id;
         control.replaceWith(slot);
-        control.dataset.rowClass = control.className;
-        control.className = "doc-dock-menu-item dock-folded-action";
+        dressAction(control, "doc-dock-menu-item dock-folded-action");
         //: A worded control (Select) shows its own short word in the menu, not
         //: its title as a second one: the title ran 437px wide on a phone and
         //: pushed the menu off the window (audit 1028 S21).
@@ -231,10 +240,9 @@
       }
     } else {
       for (const control of menu.querySelectorAll(":scope > .dock-folded-action")) {
-        const slot = dock.querySelector(`:scope > .dock-actions > .dock-action-slot[data-for="${control.id}"]`);
+        const slot = dock.querySelector(`:scope > * > .dock-action-slot[data-for="${control.id}"]`);
         if (!slot) continue;
-        control.className = control.dataset.rowClass || "";
-        delete control.dataset.rowClass;
+        dressAction(control, null);
         const kept = control.querySelector(":scope > .dock-folded-word[data-folded]");
         if (kept) {
           kept.classList.replace("dock-folded-word", "dock-word");
@@ -334,7 +342,7 @@
   //: Everything shown first, then the least that makes the row fit, so the
   //: answer depends on the width alone and not on what was folded before.
   function fitDock(dock) {
-    if (!dock.offsetParent) return; // not on screen: nothing to measure; the observer fires when it shows
+    if (dock.dataset?.bar || !dock.offsetParent) return; // held by blend.js, or not on screen: nothing to measure; the observer fires when it shows
     const width = dock.clientWidth;
     //: Nothing folded and the row fits: no write, so the read after it settles
     //: nothing (36ms of style on a Notes press at 4x, INBOX 1534). This runs in
@@ -356,6 +364,8 @@
     record.at = width;
   }
 
+  fitDock.parts = [foldDockArrange, foldDockActions, dockFits]; // for blend.js `unfold`
+
   function initDockFolding() {
     //: The dock and its title, search and action zones: a count that arrives
     //: late ("12 reminders") or a window dragged wider re-decides. Width only,
@@ -367,6 +377,9 @@
     const widths = new WeakMap();
     const fits = new WeakMap();
     const settling = new WeakSet();
+    //: A zone's resize dropped as an echo of this dock's own fold may have been real content (a font, a count):
+    //: kept here and looked at once the settle is over (L-ui-modernisation-8253).
+    const missed = new WeakMap();
     const contentKey = (owner) => [...owner.querySelectorAll(":scope > .dock-identity, :scope > .dock-actions")].map((z) => widths.get(z)).join();
     const fitJob = (owner) => {
       if (!fits.has(owner)) fits.set(owner, {
@@ -389,7 +402,10 @@
           //: Only a zone moved, the dock's own width the same: the content changed, so what was learnt is dropped,
           //: unless it is the echo of this dock's own fold a moment ago (a fold moves its zones).
           if (moved && !own) {
-            if (settling.has(owner)) return false;
+            if (settling.has(owner)) {
+              missed.set(owner, missed.get(owner) ?? from);
+              return false;
+            }
             dockFits.swap(owner, from, contentKey(owner));
           }
           return due && dockFits.plan(owner, owner.clientWidth);
@@ -398,7 +414,16 @@
           if (!plan || plan === "none") return;
           dockFits.apply(owner, plan);
           settling.add(owner);
-          afterFrames(() => settling.delete(owner), 2);
+          afterFrames(() => {
+            settling.delete(owner);
+            if (!missed.has(owner)) return;
+            const from = missed.get(owner);
+            missed.delete(owner);
+            if (!owner.offsetParent || !dockTight(owner)) return;
+            dockFits.swap(owner, from, contentKey(owner));
+            const again = dockFits.plan(owner, owner.clientWidth);
+            if (again && again !== "none") dockFits.apply(owner, again);
+          }, 2);
         },
       });
       return fits.get(owner);

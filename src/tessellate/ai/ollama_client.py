@@ -21,6 +21,7 @@ import time
 from collections.abc import Iterator
 
 # `requests` with redirects held to the configured address (§12, S6).
+from tessellate.core import limits
 from tessellate.ai import provider_http as requests
 
 from tessellate.ai import cloud_models, ollama_pull, sampling
@@ -41,7 +42,7 @@ from tessellate.ai.provider import (
     offered_tool_names,
     split_thinking,
 )
-from tessellate.core import activity
+from tessellate.core import activity, names
 
 # `OllamaError` is not a subclass of the neutral error, it *is* the neutral
 # error. Every `except OllamaError` in the routes was written to mean "the AI
@@ -127,9 +128,9 @@ def describe_http_error(exc: requests.HTTPError, model: str) -> str:
     lowered = detail.lower()
     if "memory" in lowered:
         advice = (
-            " This machine does not have enough free memory to run the model. "
+            " This computer does not have enough free memory to run the model. "
             "Close something large, or pick a smaller model or a smaller "
-            "quantisation (a q4 build of the same model needs roughly half "
+            "version (a q4 build of the same model needs roughly half "
             "what a q8 does)."
         )
     elif "runner process has terminated" in lowered or "unable to load model" in lowered:
@@ -140,7 +141,7 @@ def describe_http_error(exc: requests.HTTPError, model: str) -> str:
         )
     elif status == 404 or "not found" in lowered:
         advice = (
-            f" Ollama does not have '{model}'. Pull it first, or choose a "
+            f" Ollama does not have '{model}'. Download it first, or choose a "
             "different model in Settings."
         )
     else:
@@ -644,7 +645,7 @@ class OllamaClient(Provider):
         except requests.RequestException:
             return False, "Ollama did not answer, so the model could not be stopped. Is Ollama running?"
         self.forget_context_decision(model)
-        return True, f"Stopped {model}: it is out of memory until the next question."
+        return True, f"Stopped {model}: it stays unloaded until your next question."
 
     def list_models(self) -> list[dict]:
         """Installed models (name, size, modified date, ...)."""
@@ -655,6 +656,8 @@ class OllamaClient(Provider):
             cloud_models.learn(self.base_url, rows)
             return rows
         except (requests.RequestException, ValueError) as exc:
+            if _is_refusal(exc):  # closed since it last answered: `is_running` must not say up on its memory
+                _mark_down(self.base_url)
             raise OllamaError(f"Could not list Ollama models: {exc}") from exc
 
     def pull(self, name: str) -> Iterator[dict]:
@@ -1165,10 +1168,8 @@ class OllamaClient(Provider):
             status = resp.status_code if resp is not None else None
             if status in (400, 501) or "does not support" in body.lower():
                 raise OllamaError(
-                    f"'{model}' can't create embeddings: it looks like a chat "
-                    "model, not an embedding model. Download and select a "
-                    "dedicated embedding model such as 'nomic-embed-text' as the "
-                    "search engine."
+                    f"'{model}' can't create embeddings: it looks like a chat model. "
+                    + names.fill("Download one of the {name:searchModels|low}, such as 'nomic-embed-text', and select it as the search engine.")
                 ) from exc
             #: **The model is chosen but not downloaded**, which is the other
             #: way this is routinely misconfigured and the one the message
@@ -1182,15 +1183,15 @@ class OllamaClient(Provider):
             #: button is, since this app pulls models for you.
             if status == 404 or "not found" in body.lower():
                 raise OllamaError(
-                    f"The embedding model '{model}' is selected but not "
+                    names.fill("The {name:searchModel|low}") + f" '{model}' is selected but not "
                     "downloaded. Settings, Models has a download button for "
                     f"it, or run 'ollama pull {model}'. If you are not sure "
                     "which to use, 'nomic-embed-text' is the recommended one "
-                    "and is about 274 MB."
+                    f"and is about {limits.values()['ollama_embed_size']}."
                 ) from exc
             raise OllamaError(
-                f"Embedding with '{model}' failed: {exc}. You can change or "
-                "re-download the embedding model in Settings, Models."
+                f"Search by meaning with “{model}” failed: {exc}. You can change or "
+                + names.fill("re-download the {name:searchModel|low} in Settings, Models.")
             ) from exc
         except (
             requests.RequestException,

@@ -99,6 +99,7 @@
       }
       box.append(block(one, stop));
     }
+    if (key === timelineBucketKey(new Date(), "day")) box.prepend(nowLine(key)); // under the blocks: across one it read as struck out
     for (const rest of hidden.values()) {
       const more = timelineCal.parts.more(key, rest.length, stop);
       more.classList.add("timeline-cal-block", "is-short");
@@ -106,6 +107,36 @@
       box.append(more);
     }
     return box;
+  }
+
+  // --- Now ---------------------------------------------------------------------
+
+  //: Where the day has got to: a line over today's hours, moved on at each minute while it is on the page. For the eye
+  //: only; the clock is in the bar and today's heading is marked.
+  function nowLine(key) {
+    const line = document.createElement("div");
+    line.className = "timeline-cal-now";
+    line.setAttribute("aria-hidden", "true");
+    const move = () => line.style.setProperty("--at", (minutesOf(new Date()) / 60).toFixed(3));
+    const next = () => setTimeout(() => {
+      if (!line.isConnected) return;
+      if (timelineBucketKey(new Date(), "day") !== key) return line.remove(); // past midnight it is another day's
+      move();
+      next();
+    }, MINUTE - (Date.now() % MINUTE) + 50);
+    move();
+    next();
+    return line;
+  }
+
+  //: Hours open where the day is: on the working day's first hour or an earlier thing in it, and down to now, half way up the
+  //: pane, once that is past. They opened at eight all day long, so an evening's two reminders stood under the fold.
+  function openAt(pane, first) {
+    const blocks = [...pane.querySelectorAll(".timeline-cal-block")].map((el) => Number(el.style.getPropertyValue("--at")));
+    const row = pane.querySelector('[data-cal-hour="1"]').offsetTop - pane.querySelector('[data-cal-hour="0"]').offsetTop;
+    const now = pane.querySelector(".timeline-cal-now");
+    const start = Math.floor(Math.min(first, ...blocks)) * row;
+    pane.scrollTop = Math.max(start, now ? Number(now.style.getPropertyValue("--at")) * row - pane.clientHeight / 2 : 0);
   }
 
   // --- The hours, and the phone's list ------------------------------------------
@@ -144,7 +175,9 @@
       for (const key of keys) hours.appendChild(timelineCal.parts.cell(key, days.get(key), key === focus, hour));
     }
     keys.forEach((key, i) => hours.appendChild(layer(key, days.get(key), key === focus, span, i + 2)));
-    wrap.append(top, hours);
+    const fit = span === "day" ? window.timelineFit?.column(first) : null;
+    wrap.classList.toggle("has-fit", Boolean(fit));
+    wrap.append(top, hours, ...[fit].filter(Boolean));
     return wrap;
   }
 
@@ -154,6 +187,7 @@
     const label = `${date.toLocaleDateString(undefined, { weekday: "short" })} ${date.getDate()}`;
     const head = smallButton(label, `${timelineCal.parts.label(key, day)}: show this day`, () => {
       timelineCal.focus = key;
+      timelineCal.stepped = false;
       timelineCal.parts.span("day");
     });
     head.classList.add("timeline-cal-dayhead");
@@ -168,21 +202,47 @@
   function agenda(box, all, days, same) {
     const picked = timelineCal.focus;
     const on = (row) => timelineBucketKey(row.when, "day");
-    const later = [...days.values()].flatMap((day) => day.rows.filter((row) => row.also && row.event));
-    const rows = [...all, ...later].sort((a, b) => a.when - b.when);
+    //: With the rows a later day shows of a note that starts elsewhere: an event running on, a written range, a day named.
+    const also = [...days.values()].flatMap((day) => day.rows.filter((row) => row.also));
+    const rows = [...all, ...also].sort((a, b) => a.when - b.when);
     const counts = new Map();
     for (const row of rows) counts.set(on(row), (counts.get(on(row)) || 0) + 1);
-    box.append(phoneMonth(picked, counts), ...[window.timelineHolidays?.list(picked)].filter(Boolean));
-    paintTimelineFeed(rows.filter((row) => on(row) >= picked), picked);
+    box.append(phoneMonth(picked, counts), ...[window.timelineHolidays?.list(picked), window.timelineFit?.fold(picked)].filter(Boolean));
+    const ahead = rows.filter((row) => on(row) >= picked);
+    paintTimelineFeed(ahead, picked);
+    //: With nothing from here on, the empty day says where the month's count is (L-timeline-13105).
+    const earlier = ahead.length ? 0 : rows.filter((row) => on(row).slice(0, 7) === picked.slice(0, 7)).length;
+    const line = earlier && $("timeline-feed").querySelector(".timeline-bucket-empty");
+    if (line) line.textContent += ` ${nounCount(earlier, "item")} earlier this month.`;
     const pane = $("timeline-scroll");
     if (timelineCal.keep !== undefined) pane.scrollTop = timelineCal.keep;
     else if (!same) pane.scrollTop = 0;
+  }
+
+  //: **A phone's week** (L-timeline-11156): its seven days one under another, the empty ones a heading alone.
+  function weekList(box, all, days, first, same) {
+    const last = timelineDayShift(first, 6);
+    const also = [...days.values()].flatMap((day) => day.rows.filter((row) => row.also));
+    const rows = [...all, ...also].filter((row) => {
+      const key = timelineBucketKey(row.when, "day");
+      return key >= first && key <= last;
+    });
+    box.append(...[window.timelineHolidays?.list(first, last)].filter(Boolean));
+    paintTimelineFeed(rows.sort((a, b) => a.when - b.when), first, Array.from({ length: 7 }, (_, n) => timelineDayShift(first, n)));
+    const pane = $("timeline-scroll");
+    if (timelineCal.keep !== undefined) pane.scrollTop = timelineCal.keep;
+    else if (!same) {
+      pane.scrollTop = 0;
+      //: Opened on the day it was asked for (today, most often: 2,600px down on a Sunday); stepped to, on its Monday.
+      timelineCal.toDay = !timelineCal.stepped && timelineCal.focus !== first;
+    }
   }
 
   //: The app's one month grid (date-field.js), its days 44px for a finger; the head above it holds the steps and the name.
   function phoneMonth(picked, counts) {
     const go = (key) => {
       timelineCal.focus = key;
+      timelineCal.stepped = false;
       $("timeline-calendar").dataset.refocus = "1";
       paintTimelineCalendar();
     };
@@ -194,6 +254,8 @@
         day.dataset.calDay = key;
         const n = counts.get(key);
         day.classList.toggle("is-written", Boolean(n));
+        //: One dot, two from two items, three from five: a full day reads apart from a day with one thing on it.
+        if (n > 1) day.dataset.dots = n < 5 ? "2" : "3";
         day.setAttribute("aria-label", timelineCal.parts.label(key) + (n ? `, ${nounCount(n, "item")}` : ""));
       },
     });
@@ -292,7 +354,7 @@
     const early = Number(reminder.alert_minutes) > 0 ? reminder.alert_words || `${nounCount(reminder.alert_minutes, "minute")} before` : "";
     const facts = [
       row.event ? reminderDueText.span(row.from || row.when, row.end) : reminderDueText(row.when),
-      row.repeat ? "A coming time of a repeat. What you change here is its next one and every one after." : "",
+      row.repeat ? "A later repeat. What you change here is its next one and every one after." : "",
       reminder.recurring !== "none" && `Repeats ${reminder.repeat_words || reminder.recurring}`,
       early && `Alert ${early}`,
       reminder.location && `At ${reminder.location}`,
@@ -318,6 +380,7 @@
       act("ph:alarm Open in Reminders", "Show it in the Reminders list", () => flashReminder(row.id)),
     );
     panel.append(popoverHead(reminder.text, [], panel), ...facts, ...(row.people.length ? [timelineEvent.people(row.people)] : []), acts);
+    timelineEvent.meet(row, acts);
     opener.after(panel);
     panel._afterOpen = () => acts.firstElementChild.focus({ preventScroll: true });
     //: Wired as the block's own popover, so this press and every later one opens and shuts it.
@@ -346,21 +409,30 @@
     timelineCal.url = "";
     timelineCal.keep = $("timeline-scroll").scrollTop;
     if (timelineViewMode() === "calendar") paintTimeline();
-    else renderTimeline();
+    else renderTimeline().then(() => shown($("timeline-calendar")));
     loadReminders();
     seen = remindersDone.token; // drawn above already
   }
 
   //: What was just added is scrolled to once it is drawn, and only if it is not in sight already (L-general-4717).
   function reveal(made) {
-    if (made?.id) timelineCal.reveal = `reminder:${made.id}`;
+    if (!made?.id) return;
+    timelineCal.reveal = `reminder:${made.id}`;
+    //: Put on a day the calendar is not showing: it turns there.
+    const day = made.due_at && timelineBucketKey(parseServerTime(made.due_at), "day");
+    const span = paintTimelineCalendar.sweep.timelineCalSpan();
+    const { first, last } = paintTimelineCalendar.paper(span.replace("agenda", "month").replace("weeklist", "week"));
+    if (day && (day < (span === "agenda" ? timelineCal.focus : first) || day > last)) Object.assign(timelineCal, { focus: day, stepped: false });
   }
 
   function shown(box) {
     const key = timelineCal.reveal;
     timelineCal.reveal = null;
     const found = key && (box.querySelector(`[data-cal-key="${key}"]`) || $("timeline-feed").querySelector(`[data-key="${key}"]`));
-    found?.scrollIntoView({ block: "nearest" });
+    if (!found) return;
+    //: To the middle: at the nearest edge it stood under the day's own heading, which stays at the top.
+    const [pane, at] = [$("timeline-scroll").getBoundingClientRect(), found.getBoundingClientRect()];
+    if (at.top < pane.top + at.height || at.bottom > pane.bottom) found.scrollIntoView({ block: "center" });
   }
 
   //: The period's name opens the app's date picker: a month grid, and words ("march 2027", "next friday") (L-general-4716).
@@ -377,6 +449,7 @@
     input.addEventListener("change", () => {
       if (!input.value) return;
       timelineCal.focus = input.value;
+      timelineCal.stepped = false;
       $("timeline-calendar").dataset.refocus = "1";
       paintTimelineCalendar();
     });
@@ -392,5 +465,5 @@
     if (timelineViewMode() === "calendar" && $("timeline-calendar").offsetParent) paintTimelineCalendar();
   });
 
-  Object.assign(window, { timelineBlocks: { lay, weekGrid, agenda, card, keyLength, refresh, reveal, shown, jump } });
+  Object.assign(window, { timelineBlocks: { lay, openAt, weekGrid, weekList, agenda, card, keyLength, refresh, reveal, shown, jump } });
 })();

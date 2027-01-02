@@ -90,7 +90,7 @@
     [button.title, button.dataset.why] = placed
       ? ["Draw a box around each block", ""]
       : ["This reading has no page positions",
-        `This reading has no page positions. Only ${ocrLocalName()} returns where each block sits: a vision model gives back the words and not the places.`];
+        `This reading has no page positions. Only ${ocrLocalName()} returns where each block sits. A vision model gives back the words and not the places.`];
     $("ocr-boxes").classList.toggle("is-hidden", placed && button.getAttribute("aria-pressed") !== "true");
   }
 

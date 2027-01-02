@@ -10,6 +10,12 @@ older one cannot be altered in place, so `make_ids_permanent` does the
 standard rebuild once per table: make the table with the right shape, copy the
 rows, swap the names, and seed the sequence above every id the history still
 names, so an id purged before this ran is not handed out either.
+
+The same rebuild moves `categories.name`'s UNIQUE from the column to (space,
+name): v0.1.0's made a second space unusable, a 500 on the first note there that
+wanted a category name another space had. It had a rebuild of its own with the
+columns typed out, which dropped each column the model gained later: every list
+of a v0.1.0 notebook's notes answered 500 (L-general-6552).
 """
 
 from __future__ import annotations
@@ -19,7 +25,7 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
-from sqlalchemy import MetaData
+from sqlalchemy import DateTime, MetaData, literal
 from sqlalchemy.engine import Engine
 from sqlalchemy.schema import CreateTable
 
@@ -53,6 +59,7 @@ HISTORY: dict[str, tuple[str, ...]] = {
     "goals": (),
     "bookmarks": (),
     "recordings": (),
+    "contact_relations": (),
 }
 
 
@@ -67,6 +74,26 @@ def _highest_remembered(conn, table: str, tables: set[str]) -> int:  # noqa: ANN
     return int(top)
 
 
+def _filled(column, dialect) -> str:  # noqa: ANN001
+    """The column as the copy reads it: a column added to an old table is NULL in the rows that were
+    there where its default is worked out in Python, and the model's table takes no NULL."""
+    name = f'"{column.name}"'
+    if column.nullable or column.primary_key:
+        return name
+    if isinstance(column.type, DateTime):
+        return f"COALESCE({name}, CURRENT_TIMESTAMP)"
+    default = column.default.arg if column.default is not None and column.default.is_scalar else None
+    if default is None:
+        return name
+    return f"COALESCE({name}, {literal(default, column.type).compile(dialect=dialect, compile_kwargs={'literal_binds': True})})"
+
+
+def _one_name_everywhere(conn, table: str) -> bool:  # noqa: ANN001
+    """Whether `name` alone is unique in this table, so two spaces cannot both have it."""
+    unique = [row[1] for row in conn.exec_driver_sql(f'PRAGMA index_list("{table}")').fetchall() if row[2]]
+    return any([r[2] for r in conn.exec_driver_sql(f'PRAGMA index_info("{i}")').fetchall()] == ["name"] for i in unique)
+
+
 def _rebuild(conn, table, tables: set[str]) -> None:  # noqa: ANN001
     name = table.name
     temp = f"{name}__ids"
@@ -79,8 +106,10 @@ def _rebuild(conn, table, tables: set[str]) -> None:  # noqa: ANN001
     conn.exec_driver_sql(f'DROP TABLE IF EXISTS "{temp}"')
     conn.exec_driver_sql(f'CREATE TABLE "{temp}" (' + create[len(head) :])
     old = {row[1] for row in conn.exec_driver_sql(f'PRAGMA table_info("{name}")')}
-    columns = ", ".join(f'"{c.name}"' for c in table.columns if c.name in old)
-    conn.exec_driver_sql(f'INSERT INTO "{temp}" ({columns}) SELECT {columns} FROM "{name}"')
+    held = [c for c in table.columns if c.name in old]
+    columns = ", ".join(f'"{c.name}"' for c in held)
+    values = ", ".join(_filled(c, conn.dialect) for c in held)
+    conn.exec_driver_sql(f'INSERT INTO "{temp}" ({columns}) SELECT {values} FROM "{name}"')
     # Its own row is there when `keep_ahead` put it, for a backup from before AUTOINCREMENT.
     kept = conn.exec_driver_sql("SELECT MAX(seq) FROM sqlite_sequence WHERE name = ?", (name,)).scalar() or 0
     seed = max(_highest_remembered(conn, name, tables), kept)
@@ -99,7 +128,8 @@ def _create_index(index, dialect):  # noqa: ANN001, ANN202
 
 
 def make_ids_permanent(engine: Engine, metadata: MetaData) -> list[str]:
-    """Rebuild every table in `HISTORY` that lacks AUTOINCREMENT; the names rebuilt.
+    """Rebuild every table in `HISTORY` that lacks AUTOINCREMENT, and `categories` where a name is still
+    unique across spaces; the names rebuilt.
 
     All in one transaction (SQLite DDL rolls back), so a failure leaves the
     database as it was, with the old limitation, rather than half rebuilt: it
@@ -113,7 +143,10 @@ def make_ids_permanent(engine: Engine, metadata: MetaData) -> list[str]:
             metadata.tables[t]
             for t in HISTORY
             if t in tables
-            and "AUTOINCREMENT" not in (conn.exec_driver_sql("SELECT sql FROM sqlite_master WHERE name = ?", (t,)).scalar() or "").upper()
+            and (
+                "AUTOINCREMENT" not in (conn.exec_driver_sql("SELECT sql FROM sqlite_master WHERE name = ?", (t,)).scalar() or "").upper()
+                or (t == "categories" and _one_name_everywhere(conn, t))
+            )
         ]
         if not due:
             return rebuilt
@@ -126,7 +159,7 @@ def make_ids_permanent(engine: Engine, metadata: MetaData) -> list[str]:
             conn.exec_driver_sql("BEGIN IMMEDIATE")
             try:
                 for table in due:
-                    _logger.info("rebuilding %s so its ids are never reused", table.name)
+                    _logger.info("rebuilding %s to the shape a new notebook has", table.name)
                     _rebuild(conn, table, tables)
                     rebuilt.append(table.name)
                 conn.exec_driver_sql("COMMIT")
@@ -135,7 +168,7 @@ def make_ids_permanent(engine: Engine, metadata: MetaData) -> list[str]:
                 rebuilt.clear()
                 raise
         except Exception:
-            _logger.warning("couldn't make ids permanent; purged ids may be reused on this database", exc_info=True)
+            _logger.warning("couldn't rebuild the old tables; purged ids may be reused, and spaces may share category names", exc_info=True)
         finally:
             conn.exec_driver_sql("PRAGMA legacy_alter_table=OFF")
             conn.exec_driver_sql("PRAGMA foreign_keys=ON")

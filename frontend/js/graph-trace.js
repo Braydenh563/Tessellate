@@ -47,7 +47,7 @@ function setTraceEnd(which, noteId) {
   setTracePanelOpen(true);
   const node = (graphNodesRef || []).find((n) => String(n.id) === String(noteId));
   if (!node) {
-    showTraceMessage("That note isn't on the map right now, clear filters and try again.");
+    showTraceMessage("That note isn't on the map right now. Clear the filters and try again.");
     return;
   }
   if (which === "from") traceFromNode = node;
@@ -124,7 +124,7 @@ async function runTrace() {
   const from = traceFromNode.id;
   const to = traceToNode.id;
   if (from === to) {
-    showTraceMessage("Those are the same note, pick two different ones.");
+    showTraceMessage("Those are the same note. Pick two different ones.");
     return;
   }
   showTraceMessage("Tracing…");
@@ -132,7 +132,7 @@ async function runTrace() {
     `/graph/path?source=${encodeURIComponent(from)}&target=${encodeURIComponent(to)}${graphPathLayerQuery()}`
   ).catch(() => null);
   if (!result) {
-    showTraceMessage("Couldn't trace that: the server didn't answer.");
+    showTraceMessage("Couldn't trace that: Tessellate didn't answer. Try again.");
     return;
   }
   if (!result.found) {
@@ -172,6 +172,9 @@ function fitTraceToView() {
   if (!s?.svg || !s.zoom || !s.byId || !s.dims) return;
   const seen = new Set(graphTraceRoutes.flatMap((route) => (route.nodes || []).map((n) => n.id)));
   const framed = [...seen].map((id) => s.byId.get(id)).filter((n) => n && Number.isFinite(n.x) && Number.isFinite(n.y));
+  //: Where the panel stands beside the map instead of over it, opening it made the map smaller this very frame, before
+  //: the observer has said so: a route framed for the old size ran out under the panel.
+  if (framed.length) GraphCanvasKit.gcResize(s);
   if (framed.length) fitGraphToView(s.svg, s.zoom, framed, s.dims.w, s.dims.h);
 }
 
@@ -382,10 +385,10 @@ function renderTraceReadout(result) {
       const hops = route.steps.length;
       label.textContent = `Route ${index + 1} · ${nounCount(hops, "step")}`;
       chip.append(swatch, label);
-      chip.title =
-        index === 0
-          ? "The shortest route, drawn solid"
-          : "Another way these two notes connect";
+      //: The first is the closest by what joins it (a link counts for more than a shared tag), which can take more steps.
+      const fewest = graphTraceRoutes.every((other) => other.steps.length >= hops);
+      const first = index === 0 ? "The strongest route, drawn solid: links count for more than shared tags" : "Another way these two notes connect";
+      chip.title = `${first}${fewest ? ". No other route here has fewer steps" : ""}`;
       chip.addEventListener("click", () => selectTraceRoute(index));
       switcher.appendChild(chip);
     });
@@ -665,7 +668,7 @@ async function linkByDrop(from, to) {
     renderGraph
   );
   toastAction(
-    `Linked "${from.preview}" to "${to.preview}".`,
+    `Linked “${from.preview}” to “${to.preview}”.`,
     "Undo",
     async () => {
       settleUndoFromToast(action);

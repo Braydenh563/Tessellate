@@ -51,6 +51,7 @@ def build(*, source: str, label: str, files: int, read, written: dict, seconds: 
             "merged": written.get("already", 0),
             "documents": written.get("documents", 0),
         },
+        "beside": {"attached": written.get("attachments", 0), "library": written.get("library", 0), "boards": len(written.get("boards") or [])},
         "skipped": skipped,
         "notes": [_item(line) for line in (written.get("said") or [])[:MAX_ITEMS]],
     }
@@ -63,10 +64,15 @@ def save(data_dir: Path, report: dict) -> str:
     stamp = clock.utc().strftime("%Y%m%d-%H%M%S%f")
     report_id = f"{stamp}-{re.sub('[^a-z]', '', report['source'])[:12] or 'import'}"
     report["id"] = report_id
-    _inside(where, report_id).write_text(json.dumps(report, ensure_ascii=False), encoding="utf-8")
+    keep(data_dir, report)
     for old in sorted(where.glob("*.json"))[:-KEEP]:
         old.unlink(missing_ok=True)
     return report_id
+
+
+def keep(data_dir: Path, report: dict) -> None:
+    """Write one report in its place."""
+    _inside(folder(data_dir), report["id"]).write_text(json.dumps(report, ensure_ascii=False), encoding="utf-8")
 
 
 def latest(data_dir: Path) -> str:

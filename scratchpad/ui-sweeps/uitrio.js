@@ -170,7 +170,7 @@ async function hero(page, density) {
 //
 // The drift complaint, as a list: every drawn item in the bar in DOM order,
 // with its left edge, so "pushed further to the left" is a coordinate. The
-// items right of `.status-spacer` are the run the report is about.
+// zones after `state`, which takes the free room, are the run the report is about.
 async function statusBar(page) {
   return page.evaluate(() => {
     const r = (n) => Math.round(n * 10) / 10;
@@ -183,13 +183,12 @@ async function statusBar(page) {
     const contentRight = barBox.right - parseFloat(cs.paddingRight);
     const items = [];
     const zones = [];
-    let side = 'left';
     for (const el of bar.children) {
       const box = el.getBoundingClientRect();
       const shown = box.width > 0 && getComputedStyle(el).display !== 'none';
-      if (el.classList.contains('status-spacer')) { side = 'right'; continue; }
       if (!shown) continue;
       const zone = el.dataset.statusZone || null;
+      const side = zone === 'state' ? 'left' : 'right';
       if (zone) {
         zones.push({
           zone,

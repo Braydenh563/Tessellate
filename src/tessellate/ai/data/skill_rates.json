@@ -2,6 +2,235 @@
  "about": "AGENT_SKILLS_REFORM Phase E: each shipped skill's measured success rate per model class, from pytest -m evals over tests/fixtures/skills. A skill below the threshold on the small class is labelled needs a larger model while small model mode is on. Empty until a run on the eval model is recorded here; an unmeasured skill is never labelled.",
  "threshold": 0.8,
  "classes": {
-  "small": {"model": "", "measured": "", "skills": {}}
+  "small": {
+   "model": "Qwen2.5-3B-Instruct Q4_K_M (llama.cpp, 4 CPU cores)",
+   "measured": "2026-12-27",
+   "skills": {
+    "Archive stale notes": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Audit link reasons": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Auto-tag my notes": {
+     "pass": 1,
+     "partial": 0,
+     "fail": 2,
+     "rate": 0.33,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Brainstorm ideas": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Build a skill": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Catch up on a topic": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Check what it learned": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Clean up my tags": {
+     "pass": 1,
+     "partial": 0,
+     "fail": 2,
+     "rate": 0.33,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Create a study plan": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Daily review": {
+     "pass": 2,
+     "partial": 0,
+     "fail": 1,
+     "rate": 0.67,
+     "failed_step": 1,
+     "reason": "ran out of rounds before finishing. Resume continues from here, or you can split this step into two smaller ones"
+    },
+    "Draft an email": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Everything about a person": {
+     "pass": 2,
+     "partial": 1,
+     "fail": 0,
+     "rate": 0.67,
+     "failed_step": 3,
+     "reason": "ran out of rounds before finishing. Resume continues from here, or you can split this step into two smaller ones"
+    },
+    "Explain a concept": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Find loose ends": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Find notes worth combining": {
+     "pass": 1,
+     "partial": 2,
+     "fail": 0,
+     "rate": 0.33,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Find where I disagreed with myself": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Fix my links": {
+     "pass": 0,
+     "partial": 1,
+     "fail": 2,
+     "rate": 0.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Interview me about an idea": {
+     "pass": 1,
+     "partial": 2,
+     "fail": 0,
+     "rate": 0.33,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Link related notes": {
+     "pass": 1,
+     "partial": 0,
+     "fail": 2,
+     "rate": 0.33,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Monthly look back": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Notebook health check": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Pin the chats I return to": {
+     "pass": 1,
+     "partial": 2,
+     "fail": 0,
+     "rate": 0.33,
+     "failed_step": 4,
+     "reason": "The model said it did this but ran no tool, so nothing changed."
+    },
+    "Prepare for a meeting": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Reorganise my categories": {
+     "pass": 0,
+     "partial": 3,
+     "fail": 0,
+     "rate": 0.0,
+     "failed_step": 3,
+     "reason": "The model said it did this but ran no tool, so nothing changed."
+    },
+    "Summarise my week": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Tidy my chat list": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Tidy suggestions": {
+     "pass": 2,
+     "partial": 1,
+     "fail": 0,
+     "rate": 0.67,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Write a document from a tag": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    }
+   }
+  }
  }
 }

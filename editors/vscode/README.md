@@ -26,6 +26,6 @@ Copy this folder to your extensions folder, or run `npx @vscode/vsce package` an
 
 ## Tests
 
-`node --test test/client.test.js` runs the API client against a fake server. `tests/test_vscode_extension.py` in the app checks that every route the client calls exists in Tessellate, so a renamed route fails CI. The extension itself has not been run inside VS Code in this repository's environment.
+`node --test test/client.test.js` runs the API client against a fake server. `tests/test_vscode_extension_routes.py` in the app checks that every route the client calls exists in Tessellate, so a renamed route fails CI. The extension itself has not been run inside VS Code in this repository's environment.
 
 Licence: AGPL-3.0.

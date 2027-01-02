@@ -43,7 +43,7 @@
     const fail = (message) => {
       throw new Error(message);
     };
-    const expect = (symbol) => (op(symbol) ? at++ : fail(`Missing "${symbol}".`));
+    const expect = (symbol) => (op(symbol) ? at++ : fail(`Missing “${symbol}”.`));
 
     function sum() {
       let left = product();
@@ -110,7 +110,7 @@
         expect(")");
         return inner;
       }
-      if (token.id === undefined) return fail(`Unexpected "${token.op}".`);
+      if (token.id === undefined) return fail(`Unexpected “${token.op}”.`);
       const id = token.id;
       if (Object.hasOwn(FUNCS, id) && !names.has(id)) {
         const f = FUNCS[id];
@@ -134,10 +134,10 @@
         const parts = [...id].map((c) => (names.has(c) ? (v) => v[c] : () => CONSTS[c]));
         return (v) => parts.reduce((total, part) => total * part(v), 1);
       }
-      return fail(`"${id}" is not a function or a slider here.`);
+      return fail(`“${id}” is not a function or a slider here.`);
     }
     const made = sum();
-    if (at < tokens.length) fail(`Unexpected "${tokens[at].op ?? tokens[at].id ?? tokens[at].n}".`);
+    if (at < tokens.length) fail(`Unexpected “${tokens[at].op ?? tokens[at].id ?? tokens[at].n}”.`);
     return made;
   }
 
@@ -177,7 +177,7 @@
         else out.errors.push(`${view[1]}: the first number must be the smaller.`);
       } else if (param && !/^(?:y|x|e|pi|tau)$/i.test(param[1]) && !Object.hasOwn(FUNCS, param[1].toLowerCase())) {
         if (out.params.length >= MAX_PARAMS || out.params.some((p) => p.name === param[1])) {
-          out.errors.push(out.params.length >= MAX_PARAMS ? `At most ${MAX_PARAMS} sliders.` : `"${param[1]}" is set twice.`);
+          out.errors.push(out.params.length >= MAX_PARAMS ? `At most ${MAX_PARAMS} sliders.` : `“${param[1]}” is set twice.`);
           continue;
         }
         const value = Number(param[2]);

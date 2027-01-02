@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import model_errors
+from tessellate.ai import model_errors, presets
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient
 
@@ -137,11 +137,17 @@ def _free(name: str, taken: list[str]) -> str:
     return f"{name[: MAX_NAME - 4]} {number}"
 
 
-def from_words(words: str, taken: list[str] = ()) -> dict:
-    """A name and a voice from the words alone. `thin`: nothing in them said how to answer, so only they are in it."""
+def _asked(words: str) -> str:
+    """The words with the asking taken off: "I want someone who swears by lists" is "swears by lists"."""
     asked = _clean(words)
     for lead in (_ASKING, _SOMEONE):
         asked = lead.sub("", asked, count=1).strip() or asked
+    return asked
+
+
+def from_words(words: str, taken: list[str] = ()) -> dict:
+    """A name and a voice from the words alone. `thin`: nothing in them said how to answer, so only they are in it."""
+    asked = _asked(words)
     first, _, rest = asked.partition(". ")
     known = traits(asked)
     lines = [_said_as(first.rstrip(". ")), *(_told(one) for one in rest.split(". ") if one.strip(" .")), *known, CLOSING]
@@ -166,9 +172,10 @@ def from_model(words: str, name: str, current: str, taken: list[str], models: Mo
         ask += f"\nIt is already called {name}: keep that name."
     if current.strip():
         ask += f"\nWrite a different voice from this one: {_clean(current)[:1200]}"
-    reply = ollama.chat(models.utility_model(), [{"role": "system", "content": system}, {"role": "user", "content": ask}])
+    reply = ollama.chat(models.utility_model(), [{"role": "system", "content": system}, {"role": "user", "content": ask}], mode=presets.BACKGROUND_MODE)
     text = str(reply.get("content") or "")
-    voice = re.search(r"\bVoice\W*:\W*(.+)", text, re.I | re.S)
+    #: A real 7B left the "Voice:" label off half its drafts and wrote the voice itself.
+    voice = re.search(r"\bVoice\W*:\W*(.+)", text, re.I | re.S) or re.search(r"^\W*(You are\b.+)", text, re.I | re.S | re.M)
     called = re.search(r"\bName\W*:[ \t]*(.+)", text, re.I)
     prompt = _clean(voice.group(1) if voice else "")
     #: A reply with no voice, or a few words of one, is worse than the draft from the words.
@@ -177,7 +184,7 @@ def from_model(words: str, name: str, current: str, taken: list[str], models: Mo
     if not re.match(r"you are\b", prompt, re.I):
         prompt = f"You are {{ai_name}}. {prompt}"
     made = _clean(called.group(1))[:MAX_NAME].rstrip(".") if called else ""
-    return {"name": name or _free(made or _name(_clean(words)), taken), "prompt": prompt[:MAX_VOICE]}
+    return {"name": name or _free(made or _name(_asked(words)), taken), "prompt": prompt[:MAX_VOICE]}
 
 
 def draft(words: str, name: str, current: str, taken: list[str], models: ModelManager, ollama: OllamaClient) -> dict:

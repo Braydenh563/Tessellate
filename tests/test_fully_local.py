@@ -46,14 +46,20 @@ ALLOWED = {
     ("library-bookmark-page.js", "https://example.com"),
     # A typed address with no scheme, normalised before `new URL`.
     ("library-docs-images.js", "https://${raw}"),
-    # The same normalisation in `bookmarkKind`, moved to selection.js (572).
-    ("selection.js", "https://${raw}"),
+    # The same normalisation in `bookmarkKind` (picture-name.js).
+    ("picture-name.js", "https://${raw}"),
     # The same, for the duplicate finder's comparison key (library-links.js sameKey).
     ("library-links.js", "https://${raw}"),
     # The same, for a contact's link typed without a scheme (L-general-747).
     ("contact-page.js", "https://${raw}"),
     # The same, for an address typed into the link picker (L-general-3321).
     ("pick-things.js", "https://${value}"),
+    # A pasted DOI written as the link a source carries; the look-up itself is the server's, behind the web switch.
+    ("documents-cite-form.js", "https://doi.org/${DOI.exec(text"),
+    # The same, for a source in a Word file that says only its DOI.
+    ("documents-word-read.js", "https://doi.org/${doi}"),
+    # The names Word's own file format gives its parts: identifiers, like the XML namespaces above.
+    *(("documents-word-fields.js", f"http://schemas.openxmlformats.org/{name}") for name in ("officeDocument/2006/bibliography", "package/2006/relationships", "officeDocument/2006")),
 }
 
 #: Requests built into a vendored library, and why each never fires.

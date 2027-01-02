@@ -64,13 +64,14 @@ def test_441_documents_dock_today_is_an_icon_on_phones():
 
 def test_443_reminder_removal_says_bin_like_the_toast():
     shell = read("frontend/js/shell-reminders.js")
-    assert '{ label: "ph:trash Move to bin", run: deleteReminder' in shell
-    assert 'label: "ph:trash Delete", run: deleteReminder' not in shell
+    assert '{ label: "ph:trash Move to bin", run: late(() => loadReminders.binOne(reminder))' in shell
+    assert 'label: "ph:trash Delete"' not in shell
     assert "to the bin?`" in read("frontend/js/reminder-triage.js")
 
 
 def test_445_partial_map_toast_only_on_the_graph_tab():
-    src = read("frontend/js/graph-render.js")
+    """Source text: the toast is one line behind a tab check; it lives with the drawing that finds the map cut short."""
+    src = read("frontend/js/graph-canvas-pane.js")
     assert 'if (part && !document.getElementById("tab-graph")?.classList.contains("hidden")) toast("Showing part' in src
 
 

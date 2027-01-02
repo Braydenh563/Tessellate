@@ -7,13 +7,10 @@ its carried group and their neighbours is frozen for the drag, so the rest is
 painted once (`gcDragStill`, paint mode "still") and each frame copies it.
 """
 
-import json
 import re
-import shutil
-import subprocess
 
-import pytest
 from tests._js_scope import canvas_text
+from tests.test_graph_compose_1400 import _run
 
 CANVAS = canvas_text()
 
@@ -23,15 +20,6 @@ def _function(name: str) -> str:
     assert found, f"{name} is not in the canvas renderer"
     start = found.start() + 1
     return CANVAS[start : CANVAS.index("\n}\n", start) + 2]
-
-
-def _run(script: str):
-    node = shutil.which("node")
-    if not node:
-        pytest.skip("node is not installed")
-    run = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=60)
-    assert run.returncode == 0, run.stderr
-    return json.loads(run.stdout)
 
 
 def test_a_drag_paints_the_still_layer_once_and_leaves_out_what_moves() -> None:

@@ -23,14 +23,16 @@
     //: so the server answers 401 and the browser renders that error *in place of
     //: the app*: it navigates away instead of downloading.
     try {
+      //: An added citation style is run by the page, so its wording goes with the request, for the saved text.
+      const added = await window.docCite?.wording();
+      if (added && docDirty) await saveDocument({ silent: true });
       // `api()` (F5) throws the server's own sentence on a refusal.
-      const response = await api(`/documents/${currentDoc.id}/${path}`);
-      const disposition = response.headers.get("content-disposition") || "";
-      await saveFile(dispositionName(disposition) || fallbackName, await response.blob());
+      const request = added ? { method: "POST", body: JSON.stringify(added), readOnly: true } : {};
+      const response = await saveFromApi(`/documents/${currentDoc.id}/${path}`, fallbackName, request);
       const assets = Number(response.headers.get("X-Assets") || 0);
-      if (assets > 0) {
-        toast(`Saved with ${nounCount(assets, "image")} beside it`);
-      }
+      const note = response.headers.get("X-Reimport"); // why this zip would be turned away here (`document_bundle`)
+      if (note) toast(`Saved. ${note}`);
+      else if (assets > 0) toast(`Saved with ${nounCount(assets, "image")} beside it`);
     } catch (error) {
       $("doc-status").classList.add("error");
       $("doc-status").textContent = error.message;
@@ -135,7 +137,8 @@
       const tag = DOC_EXPORT_HEADINGS[node.tagName];
       if (!tag) continue;
       const swap = document.createElement(tag);
-      for (const attribute of [...node.attributes]) swap.setAttribute(attribute.name, attribute.value);
+      //: Not `style`: CSP refuses the attribute being written, and the clean below takes it out anyway.
+      for (const attribute of [...node.attributes]) if (attribute.name !== "style") swap.setAttribute(attribute.name, attribute.value);
       while (node.firstChild) swap.appendChild(node.firstChild);
       node.replaceWith(swap);
     }
@@ -194,6 +197,8 @@
     //: document says. Disabled, because ticking it in an exported file would
     //: change nothing anywhere and a control that does nothing is a lie.
     for (const box of root.querySelectorAll('input[type="checkbox"]')) {
+      //: The file is written from the markup, where only the attribute says a box is ticked.
+      box.toggleAttribute("checked", box.checked);
       box.setAttribute("disabled", "disabled");
       box.removeAttribute("onclick");
     }
@@ -231,6 +236,13 @@
   async function exportDocumentSlides() {
     if (!(await lazyScript("/js/documents-export.js"))) return toast("The export could not be loaded.", true, { action: ["Try again", exportDocumentSlides] });
     return docExportHtmlRun(true);
+  }
+
+  //: Word in one press, as .md and .txt are; the dialog of Print or export makes the same file with a page of its own.
+  async function exportDocumentWord() {
+    if (!(await lazyScript("/js/documents-export.js"))) return toast("The export could not be loaded.", true, { action: ["Try again", exportDocumentWord] });
+    await docExportHtmlRun.word();
+    document.dispatchEvent(new Event("doc-menu-done"));
   }
 
   async function exportDocumentPdf() {
@@ -539,8 +551,10 @@
   });
 
   $("doc-export-md").addEventListener("click", exportDocumentMarkdown);
+  $("doc-export-txt").addEventListener("click", () => downloadDocumentExport("export.txt", "document.txt"));
 
 
+  $("doc-export-word").addEventListener("click", exportDocumentWord);
   $("doc-export-slides").addEventListener("click", exportDocumentSlides);
 
   //: A diagram's picture from the open page (R10): the editor's own text, so an unsaved change is in it.

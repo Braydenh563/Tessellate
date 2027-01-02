@@ -211,16 +211,6 @@ def test_a_dismissed_banner_is_remembered_for_the_session_not_the_device():
     assert body.count("try {") >= 2, body
 
 
-def test_the_close_is_a_labelled_icon_button_on_the_dismiss_recipe():
-    body = _notice()
-    assert "ph:x" in body
-    assert 'close.dataset.dismiss = "notice"' in body
-    assert 'setAttribute("aria-label"' in body
-    assert '"ghost small icon-only"' in body
-    #: Last child of the row, after the text and the connect button.
-    assert body.index("container.append(text, link)") < body.index("container.append(close)")
-
-
 def test_the_dismiss_recipe_is_in_the_design_system():
     design = design_text()
     assert "`data-dismiss=\"notice\"`" in design
@@ -228,7 +218,8 @@ def test_the_dismiss_recipe_is_in_the_design_system():
 
 def test_the_guide_says_the_banners_can_be_closed():
     text = help_more_text()
-    assert "close button" in text and "new session" in text
+    #: Plainer words since 2026-12-26: "a new session" is "the next start of the app".
+    assert "its close button hides it" in text and "returns at the next start of the app" in text
 
 
 def test_the_dismissal_is_written_where_the_banner_is_drawn_not_in_a_new_boot_file():

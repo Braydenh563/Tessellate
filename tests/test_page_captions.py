@@ -35,6 +35,7 @@ from tessellate.api import routes_files
 from tessellate.api import routes_files_ocr as files_service  # the OCR read moved there (K24)
 from tessellate.core import deps, pdfpages
 from tessellate.core.database import PageRead
+from tests.test_ocr_page import _attach
 
 #: The same hand-written one-page PDF `test_ocr_page.py` uses: 
 #: pdfium repairs the missing xref table, so this is a real, openable document
@@ -50,16 +51,6 @@ ONE_PAGE_PDF = (
     b"5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\n"
     b"trailer<</Root 1 0 R>>"
 )
-
-
-def _attach(client, name: str, data: bytes) -> int:
-    created = client.post("/entries", json={"content": "host note"}).json()
-    upload = client.post(
-        f"/entries/{created['id']}/files",
-        files={"file": (name, io.BytesIO(data), "application/octet-stream")},
-    )
-    assert upload.status_code == 201, upload.text
-    return upload.json()["attachments"][-1]["id"]
 
 
 # --- the prompt ---------------------------------------------------------------
@@ -101,7 +92,7 @@ def test_page_caption_text_sends_the_page_prompt_with_the_image(tmp_path, fake_o
 
 def test_page_caption_text_never_raises_when_the_backend_errors(tmp_path):
     class _BrokenOllama:
-        def chat(self, model, messages):
+        def chat(self, model, messages, mode=None):
             raise RuntimeError("boom")
 
     page = tmp_path / "page-1.png"

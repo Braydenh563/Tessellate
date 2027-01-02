@@ -10,8 +10,10 @@ from sqlalchemy import select
 
 from tests._app_js import all_js_text
 from sqlalchemy import text as sql
-from tessellate.core import crypto, vault
+from tessellate.core import crypto
 from tessellate.core.database import AuditLog, Contact, Entity, Reminder
+
+pytestmark = pytest.mark.usefixtures("open_vault")
 
 NOTE = "Call the vet Friday about Quillfeather and pick up the kids from school. Mum is ill, ring her tonight."
 OWN = [
@@ -24,15 +26,6 @@ OWN = [
     "pick up the kids from school",
     "Follow up: mum",
 ]
-
-
-@pytest.fixture(autouse=True)
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 def _note(client, content=NOTE, private=False):
@@ -170,7 +163,7 @@ def test_extract_commit_refuses_a_private_source(client, session):
         "from_note_id: draftFromNote",  # the desk's translation
         "sourceEntryIds: [draftFromNote, ...draftSources.map((s) => s.id)].filter(Boolean)",
         "source_entry_ids: extractProposal.source_entry_ids",
-        "createDocumentNamed(entry.is_private ? \"\" : entry.content.trim().slice(0, 60), entry.id)",
+        "createDocumentNamed(entry.is_private ? \"\" : noteNamePlain(entry.content, 60), entry.id)",
         "from_note_id: fromNoteId",
         "appendSelectionToNote(text, { from: noteId })",
         "appendSelectionToNote(text, { jump: false, from: [draftFromNote, draftNoteId,",

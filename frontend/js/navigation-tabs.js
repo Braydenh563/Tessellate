@@ -32,7 +32,19 @@ pageArrives.waiting = [];
 pageArrives.after = (run) => (pageArrives.live.size ? pageArrives.waiting.push(run) : (window.requestIdleCallback || setTimeout)(run));
 //: A line that lands while its page's outline is up is written as the page comes, not under the eyes of someone reading it.
 pageArrives.with = (el, run) => { const a = pageArrives.over(el); if (a) a.last.push(run); else run(); };
+//: Capture takes the caret as it is shown: its editor's 25 files, run then, kept the page back 100 ms and more.
+pageArrives.module = async (el, bundle) => {
+  if (pageArrives.over(el)) await new Promise((go) => pageArrives.after(go));
+  return ensureModule(bundle);
+};
 pageArrives.over = (el) => { for (const a of pageArrives.live) if (a.to.contains(el)) return a; };
+//: **What a page is whole without, but moves for** (a card's counts, a filing's offer, a dock's number): the page waits for it
+//: while the one being left is still up, and never lets it bring the outline on.
+pageArrives.soon = (el, work) => {
+  const a = pageArrives.over(el);
+  if (a?.held) a.wait(Promise.race([work, new Promise((late) => setTimeout(late, a.until - performance.now() - 60))]));
+  return work;
+};
 //: A page that is one thing (the graph: `wait`'s `sole`) has nothing else to show: its outline stays, four times as long at most.
 pageArrives.late = (a, timers, whole) => (a.sole && a.owed && performance.now() < a.until + 4 * PAGE_LATE_MS ? timers.push(setTimeout(pageArrives.late, PAGE_HOLD_MS, a, timers, whole)) : whole());
 //: A window comes with the dim behind it: the dim alone was a grey screen for a third of a second.
@@ -44,18 +56,38 @@ pageArrives.fade = (to) => {
   clearTimeout(to.pageIn);
   to.pageIn = setTimeout(() => to.classList.remove("page-in"), 400);
 };
-//: The page being left is held where it stands (a section: cut to what its page was showing of it).
-pageArrives.stay = (from) => {
+pageArrives.ahead = { end() {} }; //: page-ahead.js brings the rule
+//: The page being left is held where it stands (a section: cut to what its page was showing of it). `ahead`: only read, by a
+//: press that writes before it leaves. Read after its writes, the box laid the page out again (157 of 207 ms in the owner's log).
+pageArrives.box = (page, box) => { for (const side of ["top", "left", "width", "height"]) page.style.setProperty(`--stay-${side}`, `${box[side]}px`); };
+pageArrives.stay = (from, ahead = false) => {
   if (from.classList.contains("page-staying")) return;
-  const box = from.getBoundingClientRect(), page = from.closest(".tab-page, .modal-content")?.getBoundingClientRect() || box;
-  for (const side of ["top", "left", "width", "height"]) from.style.setProperty(`--stay-${side}`, `${box[side]}px`);
+  const [box, page = box] = from.stands || [from.getBoundingClientRect(), from.closest(".tab-page, .modal-content")?.getBoundingClientRect()];
+  if (ahead) {
+    from.stands = [box, page];
+    queueMicrotask(() => delete from.stands);
+    return;
+  }
+  pageArrives.box(from, box);
   from.style.setProperty("--stay-cut", `${Math.max(0, page.top - box.top)}px -100vw ${Math.max(0, box.bottom - page.bottom)}px`);
   from.classList.add("page-staying");
 };
+//: What stands beside a section being left (the Notes column) is held with it, and goes with it.
+pageArrives.beside = (from, el) => { for (const a of pageArrives.live) if (a.held && a.from === from) (a.also ||= new Set()).add(el), pageArrives.stay(el); };
+//: The page being left stands where it is. `data-beside` names what stands by it for good (the note beside the list):
+//: both read where they are, then both held.
+pageArrives.hold = ({ from }) => {
+  if (!from) return;
+  const by = from.dataset.beside, beside = by && document.getElementById(by);
+  if (beside) pageArrives.stay(beside, true);
+  pageArrives.stay(from);
+  if (beside) pageArrives.beside(from, beside);
+};
+//: The press reveals a page and the next task draws it: with the code and the data already in, both ran as one (a first
+//: Graph was 113ms of script in the press at 4x CPU). A window out of sight has no frames to wait for.
+pageArrives.seen = (a) => (a?.from && !document.hidden ? new Promise((go) => afterFrames(() => setTimeout(go), 1)) : null);
 //: Whether `el` is in a page being left that is still on screen: it is not to change.
 pageArrives.holds = (el) => [...pageArrives.live].some((a) => a.held && a.from?.contains(el));
-//: What was drawn for another space arrives again as a first visit does (space-swap.js).
-pageArrives.anew = () => { for (const page of document.querySelectorAll("[data-arrived]")) delete page.dataset.arrived; };
 function pageArrives(to, from = null, { hold = PAGE_HOLD_MS, shown = null } = {}) {
   const around = pageArrives.over(to);
   if (around) return around.keep(), around; //: a section of a page that is itself arriving comes with it
@@ -74,7 +106,7 @@ function pageArrives(to, from = null, { hold = PAGE_HOLD_MS, shown = null } = {}
   const parts = new Set([to]);
   const a = { to, from, held: true, shown, until: began + hold, owed: 1, lists: new Set(), works: [], last: [] };
   pageArrives.live.add(a);
-  if (a.from) pageArrives.stay(a.from);
+  pageArrives.hold(a);
   //: The caller hides it after this, in the same task; it goes when the new page comes (`leave`).
   a.keep = () => queueMicrotask(() => a.held && a.from?.classList.remove("hidden"));
   a.keep();
@@ -84,6 +116,7 @@ function pageArrives(to, from = null, { hold = PAGE_HOLD_MS, shown = null } = {}
     if (!a.held) return;
     a.held = false;
     a.from?.classList.replace("page-staying", "hidden");
+    for (const el of a.also || []) el.classList.remove("page-staying");
     veil.classList.remove("page-arriving");
     a.shown?.();
     a.shown = null;
@@ -111,11 +144,13 @@ function pageArrives(to, from = null, { hold = PAGE_HOLD_MS, shown = null } = {}
     if (held && a.from) pageArrives.fade(to);
   };
   const timers = [setTimeout(outline, hold), setTimeout(() => pageArrives.late(a, timers, whole), Math.max(hold, 0) + PAGE_LATE_MS - PAGE_HOLD_MS)];
-  const drawn = () => !a.owed && ![...a.lists].some((el) => el.isConnected && !el.closest(".hidden") && el.querySelector(":scope > .skeleton")) && !pageArrives.pictures?.(to, a.held ? a.until : a.until + 3 * PAGE_HOLD_MS);
+  const drawn = () => !a.owed && ![...a.lists].some((el) => el.isConnected && !el.closest(".hidden") && el.querySelector(":scope > .skeleton"));
+  //: Asked after the frame, where the page is laid out already: asked as its loader ended, it laid the page out once more.
+  const pictured = () => !pageArrives.pictures?.(to, a.held ? a.until : a.until + 3 * PAGE_HOLD_MS);
   //: Looked at a frame on and again after it: a loader that goes from one list to the next is still loading.
   a.look = () => {
     if (a.owed || !pageArrives.live.has(a)) return;
-    if (drawn()) afterFrames(() => setTimeout(() => (drawn() ? whole() : a.look())), 1);
+    if (drawn()) afterFrames(() => setTimeout(() => (drawn() && pictured() ? whole() : a.look())), 1);
     else timers.push(setTimeout(a.look, 50)); //: a list that filled itself without `clearSkeletons`
   };
   a.wait = (work, sole) => {
@@ -142,7 +177,7 @@ pageArrives.part = (to, ids) => (!to || to.closest(".tab-page.hidden") ? null : 
 //: focused meanwhile keeps it and a tab left meanwhile is not pulled back.
 function focusArrivingPage(name) {
   afterFrames(() => setTimeout(() => {
-    if (prefs.get("activeTab", null) !== name || (document.activeElement && document.activeElement !== document.body)) return;
+    if (prefs.get("activeTab") !== name || (document.activeElement && document.activeElement !== document.body)) return;
     document.getElementById(`tab-${name}`)?.focus({ preventScroll: true });
   }), 1);
 }
@@ -167,6 +202,8 @@ async function switchTab(name) {
   if (!(await confirmLeavingUnsavedWork(name))) return;
   //: Boards are a page of the Library, with no tab of their own: "Open the whiteboard" still says the old name.
   if (name === "whiteboard") return switchTab("library").then(() => document.querySelector('#library-subtabs [data-target="library-view-whiteboard"]')?.click());
+  //: What lies over the tab goes, or the page asked for opens behind it (L-general-12000).
+  document.dispatchEvent(new Event("tab-leave"));
   surfaceBuild(name);
   SURFACES.idleArm();
   infoOff(); refreshAiGreeting.closeLook(name); //: the hero's look panel previews the dashboard
@@ -175,7 +212,7 @@ async function switchTab(name) {
   // tick handler cost main-thread time on every other tab until alpha decayed. Under 6x CPU throttling on a 120-note
   // graph, Dashboard busy time measured 21% before opening Graph, 58% right after leaving it, back to ~20% only ~12s
   // later: easily misread as "the app feels slow". Stopping on leave is safe: `renderGraph()` makes a fresh simulation.
-  const leavingGraph = prefs.get("activeTab", null) === "graph" && name !== "graph";
+  const leavingGraph = prefs.get("activeTab") === "graph" && name !== "graph";
   //: Leaving Notes forgets the last card clicked (L709): it is the open note only while you are there.
   //: `getElementById`, not `$`: an unbuilt Notes surface has no card to forget, and `$` would build it (1,092 elements) on a Documents open.
   if (name !== "notes") delete document.getElementById("entry-list")?.dataset.lastCard;
@@ -187,6 +224,7 @@ async function switchTab(name) {
   else if (from === "documents") window.docParked = typeof docIsOpen === "function" && docIsOpen();
   if (from === "documents" && name !== "documents") window.docViewSize?.release(); //: the full screen the editor took is given back on leaving it (L-documents-258)
   recordTabVisit(name, switchTab.sectionOnScreen(name));
+  setTimeout(switchTab.nameNotesStep);
   //: The next 400ms belong to the page arriving (INBOX 580): the companion's
   //: paced animations hold still through them (`nameMarkBuddyTempo`), so the
   //: main thread's frames go to the new page.
@@ -245,6 +283,7 @@ async function switchTab(name) {
     if (lazyPage) lazyPage.inert = false;
   }
   if (lazy) lazyTabsReady.add(lazy);
+  await pageArrives.seen(arrival);
   let drawing = null;
   if (name === "chat") {
     //: The composer paints first (CHAT_PLAN 8 row 6): the welcome and the
@@ -252,7 +291,7 @@ async function switchTab(name) {
     //: before the frame that showed the box you came to type in.
     //: The focus too (INBOX 1534: in the press it forced 100 to 140ms of style at 4x).
     drawing = new Promise((drawn) => requestAnimationFrame(() => setTimeout(() => {
-      if (prefs.get("activeTab", null) !== "chat") return drawn();
+      if (prefs.get("activeTab") !== "chat") return drawn();
       //: **The composer takes the caret, but not the focus ring, on arrival.**
       //: Reported as "chat panel shadow". Measured on a freshly loaded Chat tab
       //: (`scratchpad/ui-sweeps/chatshadow.js`): `.chat-dock` computed
@@ -272,12 +311,15 @@ async function switchTab(name) {
       //: composer rings exactly as it did.
       chatDockSuppressRing();
       $("chat-input").focus({ preventScroll: true });
-      // Nothing in a hidden tab can be measured, so the composer's fit is done
-      // here rather than at startup, the window may well have changed size
-      // since the last time this tab was visible.
-      refitComposer();
-      renderChatEmptyState(); // welcome placeholder when the thread is empty
-      drawn(loadChatSuggestions());
+      //: A task of its own: with the focus it was one of 77 to 146 ms at 4x.
+      setTimeout(() => {
+        // Nothing in a hidden tab can be measured, so the composer's fit is done
+        // here rather than at startup, the window may well have changed size
+        // since the last time this tab was visible.
+        refitComposer();
+        renderChatEmptyState(); // welcome placeholder when the thread is empty
+        drawn(loadChatSuggestions());
+      });
     })));
   }
   //: A return to the tab refreshes what is drawn in place (INBOX 602).
@@ -292,6 +334,7 @@ async function switchTab(name) {
   if (name === "library") drawing = loadLibrary();
   if (name === "reminders") {
     refreshReminderDefaults();
+    loadReminders.view("list");
     drawing = loadReminders();
   }
   arrival?.ready(drawing);
@@ -321,11 +364,29 @@ switchTab.sectionOnScreen = (name) => {
   return name === "library" && window.currentBoardId && shown("wb-canvas-view") && shown("library-view-whiteboard") ? `board:${window.currentBoardId}` : null;
 };
 
-//: One skeleton piece, for a page's outline (page-outline.js) and the dashboard's own grid.
-function tabSkeletonPiece(style, bars = true) {
-  const el = document.createElement("div");
+//: A Notes arrival is recorded with no sub-tab, so that `switchTab(..); showNotesSection(..)` is one step. Left so, a
+//: note opened from the form replaced it (`refine`), and Back went past the draft to the Dashboard. Once both have run,
+//: the step is named for the sub-tab on screen.
+switchTab.nameNotesStep = () => {
+  const step = tabHistory.stack[tabHistory.index];
+  if (tabHistory.navigating || step?.tab !== "notes" || step.section != null) return;
+  step.section = activeNotesSection();
+  paintTabHistory();
+  routerOnVisit(step, false);
+};
+
+//: Every skeleton box, with the sheen that crosses it (`.skeleton-sheen`, 02-chat-graph.css).
+function skeletonBox(tag) {
+  const el = document.createElement(tag);
   el.className = "skeleton";
   el.setAttribute("aria-hidden", "true");
+  el.appendChild(document.createElement("span")).className = "skeleton-sheen";
+  return el;
+}
+
+//: One skeleton piece, for a page's outline (page-outline.js) and the dashboard's own grid.
+function tabSkeletonPiece(style, bars = true) {
+  const el = skeletonBox("div");
   Object.assign(el.style, { margin: "0", height: "auto", minHeight: "0" }, style);
   //: The title and text bars `.skeleton` draws are right on a tile or a row
   //: and wrong on a canvas, a dock or a wrapper: there they are the "line".
@@ -350,7 +411,7 @@ function tabSkeletonPiece(style, bars = true) {
 // outright rather than matching opening/closing pairs, which handles a
 // truncated run the same way as a complete one.
 function stripMarkdownPreview(text) {
-  return previewBlocks(text)
+  return previewBlocks(wikiLinks.said(text))
     //: A task's priority mark is its chip on the list, not words to read back (L-general-4703).
     .replace(/(?<=^|[ \t])!(high|low)\b[ \t]*/gi, "")
     .replace(/^#{1,6}\s+/gm, "")
@@ -448,10 +509,9 @@ function activeNotesSection() {
   return NOTES_SECTIONS.includes(saved) ? saved : "browse";
 }
 
-//: **The pressed tab button's stop** (L-general-541; `revealTab`): its write while it held focus settled the
-//: press's style inside the click (2 to 7ms of every press at 4x). Two frames on, at the companion's clean point: by then a pointer press has handed the focus to the page
-//: (`focusTabPage`, queued first), and a write on a button without focus settles nothing. Read when it runs,
-//: so a second press in between keeps the stop that press gave.
+//: **The pressed tab button's stop** (L-general-541; `revealTab`): a write while it held focus settled the
+//: press's style inside the click (2 to 7ms at 4x). Two frames on the page has the focus (`focusTabPage`, queued first).
+//: Read when it runs, so a second press in between keeps its own stop.
 revealTab.tabStop = (button) => {
   afterFrames(() => {
     const write = () => { button.tabIndex = button.classList.contains("active") ? 0 : -1; };
@@ -463,6 +523,9 @@ revealTab.tabStop = (button) => {
 //: The sub-tabs whose code loads when they are first shown: each hears its own event, every time.
 function showLazyNotesSection(name) {
   let drawn = null;
+  //: The picker lists documents that may have been made since the page loaded: a stale list offers nothing. It and the
+  //: filing options are a row of their own at 390 (44px), so Capture arrives with them.
+  if (name === "capture") drawn = loadCaptureDocuments();
   //: Questions (row 7) re-reads its list each time it is shown.
   if (name === "questions") {
     initQuestionsView();
@@ -474,11 +537,20 @@ function showLazyNotesSection(name) {
     const show = new Event(`${name}:show`); //: its listener answers with the read it began, as `drawn`
     drawn = ensureModule(`${name}View`).then((ok) => ok && document.dispatchEvent(show) && show.drawn);
   }
-  //: A phone's strip holds four of the eight: one opened by a link or the palette comes into sight.
+  //: A phone's strip holds four of the eight: one opened by a link or the palette comes into sight. One already in
+  //: sight stays under the finger that pressed it: the strip slid up to 254px on every press.
   const tab = document.querySelector(`#notes-subtabs [data-section="${name}"]`);
-  if (tab) afterFrames(() => { tab.parentNode.scrollLeft = tab.offsetLeft - 40; });
+  if (tab) afterFrames(() => {
+    const strip = tab.parentNode, from = tab.offsetLeft - strip.scrollLeft;
+    //: An arrow at the end stands over the strip: what is under it is not in sight. On touch it has no width.
+    const under = strip.nextElementSibling?.nextElementSibling?.offsetWidth || 0;
+    if (from < 0 || from + tab.offsetWidth > strip.clientWidth - under) strip.scrollLeft = tab.offsetLeft - Math.max(40, under + 8);
+  });
   return drawn;
 }
+
+//: The section last shown, read again: the space or its lock changed what it may show (space-swap.js, private-spaces.js).
+showLazyNotesSection.again = () => showLazyNotesSection(prefs.get(NOTES_SECTION_STORE, null));
 
 showLazyNotesSection.arrives = (section, drawing) => {
   const arrival = drawing && pageArrives.part(section, NOTES_SECTIONS);
@@ -502,15 +574,10 @@ function showNotesSection(name, { focus = false } = {}) {
   }
   //: Focus after every write (L-general-440): inside the loop it styled the page once per button.
   focusing?.focus();
-  // The picker lists documents that may have been created since this page
-  // loaded: a stale list is how "add to document" ends up offering nothing.
-  if (name === "capture") {
-    loadCaptureDocuments();
-    //: The strip's More, line numbers and fold buttons are mounted by the Library bundle, which
-    //: waited for the box's first focus, so they were missing until the owner clicked in
-    //: (L-ui-modernisation-305). Fetched on showing Capture, they are there at rest.
-    ensureModule("library");
-  }
+  //: The strip's More, line numbers and fold buttons are mounted by the Library bundle, which waited for the box's first
+  //: focus (L-ui-modernisation-305). Fetched on showing Capture, they are there at rest; after its page (`after`), as running
+  //: it beside the page's own pickers kept them from coming in time.
+  if (name === "capture") afterFrames(() => pageArrives.after(() => ensureModule("library")), 1);
   if (name === "writing-room") {
     draftSaveMenuInit();
     //: The split button's sheet is the Library's: without it Save and its caret stood apart until a box was clicked.

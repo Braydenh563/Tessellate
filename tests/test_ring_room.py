@@ -86,6 +86,14 @@ RING_ROOM: list[tuple[str, str, str]] = [
     ("the activity panel's disclosures fill their list", ".activity-scroll summary", "inset"),
     ("the document status bar's buttons fill its height", ".doc-statusbar-button", "inset"),
     ("board menu rows", ".wb-menu-item", "inset"),
+    # The 2026-12-26 sweep (clip685.js with links and notes to list).
+    ("Writing's starting points, a row that scrolls across", ".draft-quickstarts", "room"),
+    ("Bookmarks' group chips", ".bookmark-group-chips", "room"),
+    ("the Contents jump rail's rows fill it", ".contents-rail-jump", "inset"),
+    ("the sidebar's storage line fills its width", ".doc-storage-toggle", "inset"),
+    # The 2026-12-27 sweep by Tab (focusring.js ALL=1: every widget shown, a chat folder made; 1440 and 390).
+    ("a clock widget's list, Start on its right and foot", ".clock-inline .clock-list", "room"),
+    ("the chat list's first row", "#conversation-list", "room"),
 ]
 
 #: A pill track with an edge: its segments fill its inside, never the
@@ -217,3 +225,18 @@ def test_board_sidebar_lists_keep_all_four_sides_of_the_ring():
     body = next(b for s, b in rules if ".wb-lib-list" in s and ".wb-outline-tree" in s and ".wb-layers-tree" in s)
     assert re.search(r"(?<!-)padding:\s*var\(--ring-room\)", body)
     assert "margin: calc(-1 * var(--ring-room))" in body
+
+
+def test_a_clip_margin_is_never_a_space_token():
+    """Every `--space-*` is `calc(... * var(--density))`, and Chromium refuses a calc in `overflow-clip-margin`: the
+    folds of Settings, Appearance held `var(--space-5)`, which computed to 0px and cut both sides of every full-width
+    field's ring (measured 2026-12-26). `--ring-room` is a plain length."""
+    found = [f"{path.name}: {line.strip()}" for path in sorted(CSS_DIR.glob("*.css"))
+             for line in path.read_text(encoding="utf-8").splitlines()
+             if re.match(r"\s*overflow-clip-margin:[^;]*var\(--space-", line)]
+    assert not found, found
+
+
+def test_a_chip_that_tab_scrolls_in_stops_short_of_the_edge():
+    # Padding alone leaves the ring of a chip scrolled in from the side cut by 4.1px on a phone (focusring.js W=390).
+    assert any(".library-filters" in sel and "scroll-padding-inline: var(--ring-room)" in body for sel, body in _rules(_section()))

@@ -16,8 +16,11 @@ from __future__ import annotations
 import re
 from datetime import date, timedelta
 
-from tessellate.ai import composer, composer_body, composer_done, composer_named_days, composer_opening, composer_versus, filed_name, note_recency, realise, recognise, utilities
+from tessellate.core import task_line
+from tessellate.ai import composer, composer_body, composer_done, composer_named_days, composer_opening, composer_versus, composer_which_day
+from tessellate.ai import filed_name, note_recency, realise, recognise, recognise_questions, utilities
 from tessellate.ai.composer_metadata import is_metadata
+from tessellate.core.calendar_words import WEEKDAY_ALT_LOWER
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai.realise import numbered
 
@@ -28,11 +31,6 @@ SHOWN = 8
 #: is a floor, and is said so.
 POOL_LIMIT = 300
 
-_ORDER = lazy_compile(
-    #: Word by word, so a run of blanks cannot be split every way (CodeQL).
-    r"^(?:is|was|does|will)\s+(?:the\s+|my\s+)?(?P<a>[\w'-]+(?:\s[\w'-]+){0,7}?)\s+(?P<rel>before|after|earlier than|later than|sooner than)\s+(?:the\s+|my\s+)?(?P<b>[\w'-]+(?:\s[\w'-]+){0,7})$",
-    re.I,
-)
 _MENTION = lazy_compile(
     r"^how (?:many times|often) (?:did|do|have|had) i (?:mention(?:ed)?|(?:write|wrote|written|talk|talked|say|said|jot|jotted down) about)\s+(?:the\s+|my\s+)?(?P<what>[\w' -]{1,40})$",
     re.I,
@@ -366,10 +364,32 @@ def _dated(view, today: date, tense: str) -> list[tuple[date, int]]:  # noqa: AN
     return composer_named_days._days_named(view, today, tense)
 
 
+def _days_for(view, wanted: set, today: date, tense: str) -> list[tuple[date, int]]:  # noqa: ANN001
+    """`(day, place)` of a note's days on the side asked. Of several, those in a sentence that names the thing: "MOT runs
+    out on 14 March" for the MOT."""
+    days = _dated(view, today, "future") + _dated(view, today, "past") if tense == "any" else _dated(view, today, tense)
+    said = [(d, at) for d, at in days
+            if (s := _sentence_at(view, at)) is not None and wanted & {composer._stem(w) for w in composer._words(s.text)}]  # noqa: SLF001
+    return said or days
+
+
+def _named_stems(subject: str) -> set[str]:
+    return {composer._stem(w) for w in composer._words(subject) if len(w) > 2} - {composer._stem(w) for w in composer_body._NOTE_NOUNS}  # noqa: SLF001
+
+
+def _find_only(views: list, subject: str, today: date, tense: str):  # noqa: ANN202
+    """`_find`, or None where the note gives the thing more than one day: which is meant is not the app's to guess when a
+    yes or a no hangs on it ("signed 1 March 2025, ends 31 May 2027")."""
+    found = _find(views, subject, today, tense)
+    if found is None or len({at for _, at in _days_for(found[0], _named_stems(subject), today, "any")}) > 1:
+        return None
+    return found
+
+
 def _find(views: list, subject: str, today: date, tense: str):  # noqa: ANN202
     """`(view, day, sentence)` of the note that names `subject` with a day
     nearest today on the side `tense` asks ("future", "past" or "any")."""
-    wanted = {composer._stem(w) for w in composer._words(subject) if len(w) > 2} - {composer._stem(w) for w in composer_body._NOTE_NOUNS}
+    wanted = _named_stems(subject)
     if not wanted:
         return None
     #: The note titled as the subject first, then one whose title holds it
@@ -380,13 +400,9 @@ def _find(views: list, subject: str, today: date, tense: str):  # noqa: ANN202
     for view in note_rank.lead_by(sorted(views, key=lambda v: v.rank), subject, lambda v: v.note):
         if not wanted <= {composer._stem(w) for w in composer._words(str(view.note.get("content") or ""))}:
             continue
-        days = _dated(view, today, "future") + _dated(view, today, "past") if tense == "any" else _dated(view, today, tense)
-        if not days:
-            continue
-        day, at = min(days, key=lambda d: abs((d[0] - today).days))
-        sentence = _sentence_at(view, at)
-        if sentence is not None:
-            return view, day, sentence
+        found = min(_days_for(view, wanted, today, tense), key=lambda d: abs((d[0] - today).days), default=None)
+        if found and (sentence := _sentence_at(view, found[1])) is not None:
+            return view, found[0], sentence
     return None
 
 
@@ -398,6 +414,9 @@ def _the(subject: str) -> str:
 #: "my passport expires" in "how many days until my passport expires": the
 #: verb is the sentence's own ("The passport expires 1586 days from today").
 _ENDING_VERB = lazy_compile(r"^(?P<noun>.+?) (?P<verb>expires|ends|starts|begins|arrives|happens|renews|finishes)$", re.I)
+
+
+_DID = lazy_compile(r"^(?:i|we|you)\b", re.I)
 
 
 def _the_and_verb(subject: str) -> tuple[str, str]:
@@ -412,8 +431,9 @@ def _until(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
         return False
     view, day, sentence = found
     the, verb = _the_and_verb(subject)
-    the = the[:1].upper() + the[1:]
-    n = abs((day - today).days)
+    #: "How long since I started the job": what they did is no noun to put before "was".
+    the = "That" if _DID.match(subject) else the[:1].upper() + the[1:]
+    n, gap = abs((day - today).days), recognise_questions.asked_gap(asked, day, today, realise.count_word)
     if n == 0:
         line = f"{the} {verb} today." if tense == "future" else f"{the} was today."
     elif n == 1:
@@ -423,36 +443,21 @@ def _until(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
     #: November" (the words "how many days until" is answered in); the count asked
     #: for stays exact.
     elif tense == "future":
-        line = f"{the} {verb} {realise.count_word(n)} days from today, on {_day(day, today)}."
+        line = f"{the} {verb} {gap} from today, on {_day(day, today)}."
     else:
-        line = f"{the} was {realise.count_word(n)} days ago, on {_day(day, today)}."
+        line = f"{the} was {gap} ago, on {_day(day, today)}."
     out.lines.append(line)
     _cite(out, view, sentence, line)
     return True
 
 
 def _order(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
-    m = _ORDER.match(_q(asked))
-    a, b = _find(views, m.group("a"), today, "any"), _find(views, m.group("b"), today, "any")
-    if not (a and b):
+    found = composer_which_day.said(composer_which_day.read(_q(asked)), views, today, _find_only, _day)
+    if found is None:
         return False
-    (va, da, sa), (vb, db, sb) = a, b
-    ta, tb = _the(m.group("a")), _the(m.group("b"))
-    gap = abs((da - db).days)
-    if gap == 0:
-        line = f"They are on the same day, {_day(da, today)}: {ta} and {tb}."
-    else:
-        before = m.group("rel").lower() in ("before", "earlier than", "sooner than")
-        holds = (da < db) == before
-        first, later = (ta, tb) if da < db else (tb, ta)
-        d_first, d_later = (da, db) if da < db else (db, da)
-        if holds:
-            word = "before" if before else "after"
-            line = f"Yes, {ta} is on {_day(da, today)}, {numbered(gap, 'day')} {word} {tb} on {_day(db, today)}."
-        else:
-            line = f"No, {first} comes first: {_day(d_first, today)}, {numbered(gap, 'day')} before {later} on {_day(d_later, today)}."
+    line, rows = found
     out.lines.append(line)
-    for view, sentence in ((va, sa), (vb, sb)):
+    for view, sentence in rows:
         _cite(out, view, sentence, line)
     return True
 
@@ -692,6 +697,10 @@ def _due_window(asked: str, window: tuple[str, int] | None, today: date) -> tupl
     return today, today + timedelta(days=3650), "ahead in your notes"
 
 
+#: A day said with no month: "on the 1st", "every Friday", "monthly".
+_LOOSE_DAY = lazy_compile(rf"\b(?:\d{{1,2}}(?:st|nd|rd|th)|every|each|daily|weekly|monthly|yearly|{WEEKDAY_ALT_LOWER})\b", re.IGNORECASE)
+
+
 def _filed_words(view) -> set[str]:  # noqa: ANN001
     """The words the person filed a note under or named it by: its category,
     tags and heading, as stems."""
@@ -727,12 +736,20 @@ def _due_for(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
     inside = [i for i in items if start <= i[0] <= end] or _due_said(views, wanted, (start, end), today)
     label = " ".join([*(w for w in asked.lower().split() if composer._stem(w) in wanted)]) or " ".join(kinds)
     if not inside:
-        if not named or not (subject or kinds) or not _DUE_WORD.search(asked):
+        if not (wanted or kinds) or not _is_due_miss(asked, named, wanted):
             return False
         out.lines.append(f"Nothing in your {label or 'notes'} notes has a day {said}.")
         return True
     _say_due(out, inside, label, said, today)
     return True
+
+
+def _is_due_miss(asked: str, named: list, wanted: set) -> bool:
+    """Whether a due question no dated line answers is a miss to say. It is not when a note names the subject with a day
+    and no month ("Rent is 1150 on the 1st"): there is no date to list, and the note still answers it."""
+    if not named or not _DUE_WORD.search(asked):
+        return False
+    return not any(wanted & {composer._stem(w) for w in s.words} and _LOOSE_DAY.search(s.text) for v in named for s in v.sentences)
 
 
 def _due_said(views: list, wanted: set, span: tuple, today: date) -> list:
@@ -889,7 +906,7 @@ def _line_of_item(view, sentence) -> str:  # noqa: ANN001
     return "numbered" if _NUMBERED.match(line) else ""
 
 
-_TICK = lazy_compile(r"^\s*[-*+]\s*\[[ xX]\]\s*")
+_TICK = task_line.LEAD
 
 
 def _holding_detail(view, got: list, kind: str, today: date) -> str:  # noqa: ANN001
@@ -1050,7 +1067,7 @@ _ASKED_IN_ORDER = (
     ("without", without_ask),
     ("until", utilities.until_subject),
     ("ordered", list_order),
-    ("counted", counted_order), ("order", _ORDER.match),
+    ("counted", counted_order), ("order", composer_which_day.read),
     ("opening", composer_opening.asked),
     ("mentions", _MENTION.match), ("which", composer_versus.asks), ("holding", holding_ask),
 )

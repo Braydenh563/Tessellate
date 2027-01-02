@@ -11,7 +11,6 @@ from __future__ import annotations
 import os
 import sys
 import types
-from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -244,7 +243,6 @@ _NOT_SWEPT = ("/mermaid-frame", "/changelog", "/openapi.json")
 
 
 def _roots():
-    import sys
     from pathlib import Path
 
     from tessellate.core import deps
@@ -318,7 +316,7 @@ def test_a_windows_path_is_named_however_it_is_written(phone, monkeypatch):
 
     from tessellate.api import this_computer
 
-    monkeypatch.setattr(this_computer.deps, "get_config", lambda: SimpleNamespace(data_dir="/Users/Bob/Notes"))
+    monkeypatch.setattr(this_computer.deps, "get_config", lambda: types.SimpleNamespace(data_dir="/Users/Bob/Notes"))
     far = Request({"type": "http", "headers": [], "client": ("192.168.1.50", 1)})
     for said in ("/users/bob/notes/a", "\\Users\\Bob\\Notes/a", "\\\\Users\\\\Bob\\\\Notes/a"):
         assert this_computer.without_folders(far, {"x": [said]}) == {"x": ["Notes/a"]}

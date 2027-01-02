@@ -32,7 +32,8 @@ def _lines(stop_after: int, event: activity.StopEvent, last_done: bool = False):
 def test_a_stopped_stream_ends_with_a_stopped_done_line():
     event = activity.StopEvent()
     out = list(activity.tracked_stream("generation", "t", _lines(1, event), stop_event=event, stopped_line=activity.STOPPED_DONE))
-    assert [json.loads(line)["type"] for line in out] == ["answer", "answer", "done"]
+    #: The step Stop arrived in sends no words: they may be an answer written in the model's place (L-chat-3659).
+    assert [json.loads(line)["type"] for line in out] == ["answer", "done"]
     assert json.loads(out[-1]) == {"type": "done", "stopped": True}
 
 

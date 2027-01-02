@@ -1,6 +1,5 @@
 // skills.js: skills, the composer's nudges, agent tools, sharing, saving a
-// file, batch operations. Moved out of app.js on 2026-09-26 as one contiguous
-// range (INBOX 426 cc, docs/roadmap/agent-remaining/appjs-split.md). A classic
+// file, batch operations. A classic
 // script sharing app.js's globals. Lazy since L-general-153 (bundle `skills`,
 // lazy-entries.js): what boot reads synchronously is in skills-boot.js.
 
@@ -30,6 +29,51 @@ loadSkills.saidFailed = (list, tag, again) => {
 //: Settings, Skills is open by then.
 function skillEditor(step, arg) {
   return lazyScript("/js/skill-editor.js").then(() => skillEditor[step](arg));
+}
+
+function noteSkillRun(name) {
+  // **Refuse a nameless run rather than storing it.** This guard exists
+  // because the absence of it cost the whole dashboard, and the failure is
+  // worth recording in full because nothing about it is visible at this line.
+  //
+  // §88.0 fixed a call site that read `startSkill(skill.name)` where an object
+  // was expected. While that bug was live, `skill` was a *string*, so
+  // `skill.name` was `undefined`, and this function was called with it. That
+  // alone would have been harmless, but `JSON.stringify` converts `undefined`
+  // inside an array to **`null`**, so what landed in localStorage was a real
+  // `null` element, not a missing one. Fixing the call site stopped new poison
+  // and did nothing about the `null` already written, which persists across
+  // every reload, forever, in any profile that ran a skill during that window.
+  //
+  // The damage then surfaced nowhere near here: `recentSkillLinks` (dashboard.js)
+  // reads that array on every dashboard render, and `withoutLeadingEmoji`
+  // calls `.replace()` on the `null`. That throw propagated out of
+  // the quick links -> `renderDashboard` -> `refreshActiveTab`, i.e. it
+  // escaped *before* `grid.replaceChildren()` and the widget loop had run, so
+  // the reported symptoms were "the dashboard widgets are completely broken"
+  // and a toast reading "Couldn't load this tab: Cannot read properties of
+  // null (reading 'replace')", two reports, one cause, neither of them
+  // pointing at the skills feature that actually caused it.
+  //
+  // The shape CLAUDE.md names: a value that is invalid where it is *used*,
+  // not where it is *set*, does its damage nowhere near the code at fault.
+  if (typeof name !== "string" || !name) return;
+  let recent = [];
+  try {
+    recent = prefs.json(RECENT_SKILLS_KEY, []);
+  } catch {
+    recent = [];
+  }
+  recent = [name, ...recent.filter((n) => n !== name)].slice(0, 8);
+  prefs.set(RECENT_SKILLS_KEY, JSON.stringify(recent));
+  // The time goes in beside it, pruned to the names still on the list so the
+  // map cannot grow forever in a profile that tries a lot of skills.
+  const times = skillRunTimes();
+  times[name] = new Date().toISOString();
+  for (const key of Object.keys(times)) {
+    if (!recent.includes(key)) delete times[key];
+  }
+  prefs.set(SKILL_RUN_TIMES_KEY, JSON.stringify(times));
 }
 
 // Run a skill. The server owns what a skill is, so this sends its name and
@@ -431,6 +475,28 @@ function blobToBase64(blob) {
   });
 }
 
+//: The name a response gives its file: the UTF-8 `filename*` when there is one (the ASCII `filename=`
+//: has lost every accented or non-Latin letter), else `filename=`, else "".
+function dispositionName(disposition) {
+  const star = /filename\*\s*=\s*UTF-8''([^;]+)/i.exec(disposition || "");
+  if (star) {
+    try {
+      return decodeURIComponent(star[1].trim());
+    } catch {
+      /* a broken escape: fall back to the plain name */
+    }
+  }
+  return /filename="([^"]+)"/i.exec(disposition || "")?.[1] || "";
+}
+
+//: The three steps of every download: ask, read the name off the header, save the blob. Refusals are thrown to the caller,
+//: which says them where it stands; the response goes back for its other headers.
+async function saveFromApi(path, fallbackName, request) {
+  const response = await api(path, request);
+  await saveFile(dispositionName(response.headers.get("Content-Disposition")) || fallbackName, await response.blob());
+  return response;
+}
+
 //: A download from a locked route. `window.open(path)` is a navigation and
 //: sends no `X-Auth-Token` (only `fetch` can), so on any notebook with a
 //: password it opened a tab reading "Locked: unlock first" instead of the
@@ -439,9 +505,7 @@ function blobToBase64(blob) {
 //: real extension; `fallbackName` covers a route that does not.
 async function downloadFromApi(path, fallbackName, unlocked = false) {
   try {
-    const response = await api(path);
-    const disposition = response.headers.get("Content-Disposition") || "";
-    await saveFile(dispositionName(disposition) || fallbackName, await response.blob());
+    await saveFromApi(path, fallbackName);
   } catch (error) {
     //: A locked private note answers 409 "Unlock first." (INBOX 1437): ask for
     //: the password through the usual prompt, then download once.
@@ -537,10 +601,11 @@ downloadBlob.printText = async (title, markdown) => {
 };
 downloadBlob.print = async (ids) => downloadBlob.printText(...(await downloadBlob.notes(ids)));
 
-//: One category, tag or search taken out, as files or on paper (L-general-4635).
-downloadBlob.rows = (how, rows) => {
+//: One category, tag or search taken out, as files, on paper or as a web page called `name` (L-general-4635).
+downloadBlob.rows = (how, rows, name = "") => {
   const ids = rows.map((note) => note.id);
   if (!ids.length) return toast("There are no notes there.", "info");
+  if (how === "web") return saveWebCopy(ids, name);
   return how === "print" ? downloadBlob.print(ids) : downloadExport("markdown", ids);
 };
 
@@ -777,6 +842,8 @@ async function batchDelete() {
   for (const id of ids) await api(`/entries/${id}`, { method: "DELETE" });
   exitSelectMode();
   await refreshEntries(ids);
+  //: The row that had focus when select mode ended may be one of the deleted: the first left takes it.
+  restoreFocusTo(() => document.querySelector("#entry-list > li[data-id]") || $("note-search"));
   const restoreAll = async () => {
     for (const id of ids) await api(`/entries/${id}/restore`, { method: "POST" });
     await refreshEntries(ids);
@@ -786,9 +853,11 @@ async function batchDelete() {
     await refreshEntries(ids);
   };
   const action = pushUndo(`Moved ${nounCount(ids.length, "note")} to the bin`, restoreAll, binAll);
-  toastAction(`Moved ${ids.length} to the bin.`, "Undo", async () => {
+  await lazyScript("/js/status-late.js");
+  toastAction(`Moved ${ids.length} to the bin.${await remindersStay(ids)}`, "Undo", async () => {
     settleUndoFromToast(action);
     await restoreAll();
     toast("Notes restored.");
   }, { also: GO_TO_BIN });
 }
+

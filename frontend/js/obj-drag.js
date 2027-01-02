@@ -181,6 +181,16 @@
     document.addEventListener("selectstart", objDragNoNative, true);
     g.ghost = objGhostMake(g.ref);
     document.body.append(g.ghost);
+    //: The grabbing cursor over everything comes from pointer capture, not a `body *` rule: `cursor` inherits, so
+    //: that rule restyled the whole page at pick-up and again at drop (L-general-3501). The ghost holds it and
+    //: takes it away with it; the wheel and the drop's hit test are not captured. A finger has no cursor.
+    if (!g.touch) {
+      try {
+        g.ghost.setPointerCapture(g.id);
+      } catch {
+        //: The button is already up, or the pointer is not one the browser knows.
+      }
+    }
     OBJ_MODES[g.mode].begin(g);
     objDragSchedule(g);
   }
@@ -309,6 +319,14 @@
     return node;
   }
 
+  //: Half out of the card's left edge, level with a short card's middle or a tall one's first line. A Find row is in a
+  //: scrolling card: inside, in its gutter. A Timeline table row begins with its date: the narrow grip ends where that starts.
+  function objGripLeft(grip, next, box) {
+    const cell = next.matches(".timeline-trow");
+    if (grip.classList.toggle("is-inside", next.matches(".finder-row") || cell)) return box.left + (cell ? 8 - grip.offsetWidth : 2);
+    return Math.max(2, box.left - grip.offsetWidth / 2);
+  }
+
   //: The grip (INBOX 1595): one handle that floats on the left edge of the card the pointer is
   //: over or that has the keyboard focus, and takes the card at once, with no hold. It is not part
   //: of any card's markup (a card renderer never changes) and names its card in `objCard`, which
@@ -354,8 +372,7 @@
       if (next === card || !next.isConnected) return;
       makeGrip();
       const box = next.getBoundingClientRect();
-      //: Half out of the card's left edge, level with the middle of a short card or the first line of a tall one.
-      let left = Math.max(2, box.left - grip.offsetWidth / 2);
+      let left = objGripLeft(grip, next, box);
       let top = Math.max(2, box.top + Math.min(box.height, 56) / 2 - grip.offsetHeight / 2);
       //: A card with its own tick in that corner (INBOX 1605, the owner: "the drag popup and the
       //: selection boxes clash"): the tick keeps the corner and the grip goes under it, half out of its card (owner,

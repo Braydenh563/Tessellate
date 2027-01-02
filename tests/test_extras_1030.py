@@ -105,12 +105,13 @@ def test_a_failed_space_name_is_marked_on_its_field():
     assert "error.textContent = err.message" not in SPACES_JS
 
 
-def test_the_update_question_waits_for_open_dialogs():
-    """Y17: it opened over a recording 5 s after boot and took its clicks."""
+def test_the_update_question_takes_no_click_from_an_open_dialog():
+    """Y17: it opened over a recording 5 s after boot and took its clicks. It
+    waited for dialogs to close; now it is a notice in the page's flow, which
+    can take none (tests/test_update_question_is_a_notice.py)."""
     js = (ROOT / "frontend" / "js" / "update-dialogs.js").read_text(encoding="utf-8")
-    ask = js.split("async function askUpdateChoiceOnce", 1)[1]
-    assert ask.index("await untilNoDialogOpen();") < ask.index("firstRunTurn(ask")
-    assert 'document.querySelector("dialog[open], .modal-overlay:not(.hidden)")' in js
+    ask = js.split("async function updateChoiceNotice", 1)[1].split("\nfunction showSourceUpdatedDialog", 1)[0]
+    assert "confirmDialog" not in ask and "modal-overlay" not in ask.split("async function applyUpdateNow", 1)[0]
 
 
 @pytest.mark.parametrize(("typed", "kept"), [
@@ -190,7 +191,6 @@ def test_y7_upkeep_jobs_stay_out_of_the_bell_unless_they_fail():
     from tessellate.core import jobs
 
     assert jobs.LABELS["warm"] == "Warming up"
-    # QUIET_TASK_KINDS stays in status.js; the task notices that read it moved to status-tasks.js (L-world-class-571)
     status = "".join((ROOT / f"frontend/js/{n}").read_text(encoding="utf-8") for n in ("status.js", "status-tasks.js", "status-bar.js"))
     quiet = status.split("const QUIET_TASK_KINDS", 1)[1].split("]);", 1)[0]
     for kind in ("job-warm", "maintenance", "job-maintenance", "redate", "job-redate", "backup"):

@@ -12,7 +12,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Attachment, Entry, EntryLink, NoteScore, Reminder, Space, impersonate_workspace
-from tessellate.entry import manager
+from tessellate.entry import manager, moving_pictures
 
 
 def to_category(
@@ -99,8 +99,8 @@ def to_space(session: Session, space_id: str, ids: list[int]) -> dict:
     """Move these notes into one space and return `{"moved": n, "from": {id: old
     space}}`. Only notes the session can see move (the ambient space filter
     reads them), a note keeps its category's name (made in the target when it
-    has none), and what hangs off a note comes with it: its files, reminders
-    and fade score, and links whose both ends moved. A link to a note left
+    has none), and what hangs off a note comes with it: its files, the pictures
+    only it shows, reminders and fade score, and links whose both ends moved. A link to a note left
     behind is never dropped (L-world-class-22): the row stays, and the
     ambient filter reads it from either end's space (`core/database`), so both
     notes list it and its chip names the other space; `linked` names those notes."""
@@ -120,6 +120,8 @@ def to_space(session: Session, space_id: str, ids: list[int]) -> dict:
     linked = _left_linked(session, moved_ids, space_id)
     _move_entries(session, entries, space_id)
     _move_dependents(session, moved_ids, space_id)
-    log_placed(session, f"{len(entries)} note(s) to the space {space_id}", entry=moved_ids)
+    session.flush()
+    moving_pictures.bring_pictures(session, moved_ids, space_id)
+    log_placed(session, f"{len(entries)} note{'' if len(entries) == 1 else 's'} to the space {space_id}", entry=moved_ids)
     session.commit()
     return {"moved": len(entries), "from": before, "linked": linked}

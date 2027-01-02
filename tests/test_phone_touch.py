@@ -48,7 +48,7 @@ def test_no_model_notice_steps_aside_for_the_keyboard_and_aligns_its_action():
     block = css[css.index("/* A phone: the words and the close"):]
     block = block[:block.index("/* The Ask tab's answer foot")]
     assert "html.keyboard-open .chat-dock .ai-offline-note" in block
-    assert "grid-area: 1 / 3 / 3 / 4" in block
+    assert "grid-area: 2 / 3 / 3 / 4" in block  # the end sits beside the action, so the words have the whole first row
     assert "margin-inline-start" in block
 
 

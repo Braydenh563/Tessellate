@@ -23,4 +23,4 @@ def test_every_add_field_wears_its_label():
     html = frontend_text("surfaces/library.html")
     form = html.split('<form id="bookmark-form"')[1].split("</form>")[0]
     for name in ("url", "title", "group", "tags", "note"):
-        assert re.search(rf'<label[^>]*>\s*<span[^>]*>[^<]+</span>\s*<input id="bookmark-{name}-input"', form), name
+        assert re.search(rf'<label[^>]*>\s*<span[^>]*>[^<]+</span>\s*<(?:input|textarea)(?: [^>]*)? id="bookmark-{name}-input"', form), name

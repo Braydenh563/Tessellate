@@ -6,6 +6,42 @@
 // (`notesLazy`, lazy-entries.js) fetch this file on first use. The empty-filter hint and the
 // engine query's bar moved here (audit 1031, gzip budget): both draw after a render.
 
+//: Every "edit this note" goes through here, so a form with changes is
+//: never swapped for another note's without asking.
+async function openNoteEditor(id, { focusTags = false } = {}) {
+  const prevEditing = appState.get("note");
+  const formWasOpen = prevEditing !== null;
+  if (prevEditing !== id) {
+    if (formWasOpen && !(await noteFormMayClose({ opening: true }))) return false;
+    noteFormDirty = false;
+    noteFormDraft = null;
+    //: The copy kept on this device goes with a form the person closed over (note-edit-panels.js); a kept copy
+    //: nobody has opened yet stays, and its note's form restores it (L-general-461).
+    if (formWasOpen && typeof forgetNoteEditLocally === "function") forgetNoteEditLocally();
+  }
+  //: From another tab, Notes comes first: a form drawn while its tab is hidden cannot take the caret (it stayed on <body>).
+  if ($("tab-notes").classList.contains("hidden")) {
+    switchTab("notes");
+    showNotesSection("browse");
+  }
+  setEditingNote(id);
+  //: On a phone the note page (`openNotePage`, phone-shell.js) covers the list the form is drawn into: it closes first.
+  notePageClose?.();
+  //: The caret goes into the form (WCAG 2.4.3); it was left on <body>.
+  if (focusTags) focusTagsAfterRender = id;
+  else focusBodyAfterRender = id;
+  //: The swap (notes-list-late.js) comes with the cards it swaps.
+  if (!globalThis.entryItem || !swapNoteRows(prevEditing, id)) await renderEntries();
+  //: Filtered out, on another tab or not in this list yet: brought here as a link to it is, or the form is where nobody sees it.
+  //: Asked by class, not by `offsetParent`: that laid the redrawn list out at once (83 of a 285ms step at 4x, L-general-3212).
+  if (noteRowFor(id)?.closest(".hidden, details:not([open])") !== null) {
+    await refreshEntries([id]);
+    await flashEntry(id);
+  }
+  requestAnimationFrame(() => scrollEditingEntryIntoView(id));
+  return true;
+}
+
 //: **The whole note behind a list row** (INBOX 1525, audit 1031 BK10). The list holds each note's first 300 characters
 //: (`content_truncated`), so an open, an edit or a save reads the text here first. Callers use the object this returns,
 //: never the row they held: a list refresh can replace that row with a clipped one while this is asked. The row in
@@ -46,6 +82,52 @@ fullEntry.send = async () => {
     }
   }));
 };
+
+//: The saved filters' chips, and the one write both they and "Save search" make (settings-wiring.js keeps the reader).
+function renderSavedSearches() {
+  const box = document.getElementById("saved-searches");
+  if (!box) return;
+  const saved = savedSearches();
+  box.replaceChildren();
+  box.classList.toggle("hidden", !saved.length);
+  for (const item of saved) {
+    const chipEl = document.createElement("span");
+    chipEl.className = "chip saved-search";
+    const apply = document.createElement("button");
+    apply.type = "button";
+    apply.className = "saved-search-apply";
+    setLabel(apply, `ph:star ${item.name}`);
+    apply.title = `Filter: ${item.query}`;
+    apply.addEventListener("click", () => {
+      $("note-search").value = item.query;
+      noteSearch = item.query;
+      renderEntries();
+      refreshNoteSearchWhy();
+      announce(`Applied the saved filter "${item.name}".`);
+    });
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "saved-search-remove";
+    setLabel(remove, "ph:x");
+    remove.title = `Forget “${item.name}”`;
+    remove.setAttribute("aria-label", remove.title);
+    remove.addEventListener("click", async () => {
+      const next = savedSearches().filter((s) => s.name !== item.name);
+      await persistSavedSearches(next);
+      toast(`Forgot “${item.name}”.`);
+    });
+    chipEl.append(apply, remove);
+    box.appendChild(chipEl);
+  }
+}
+
+async function persistSavedSearches(next) {
+  prefsCache = await apiJson("/preferences", {
+    method: "PUT",
+    body: JSON.stringify({ saved_searches: next }),
+  });
+  renderSavedSearches();
+}
 
 //: "Save filter" in the search bar's menu (`saved_searches`, settings-wiring.js draws them).
 async function saveCurrentSearch() {
@@ -260,19 +342,42 @@ function paintSearchWhy() {
   }
 }
 
+function emptyTitle(place, failed, was) {
+  if (place === "Meetings") return "No meetings yet";
+  if (place) return `Nothing in ${place} yet`;
+  return failed ? "The search did not finish" : was;
+}
+
+//: An empty meetings list says how to fill it (L-general-12202).
+function emptyMeetings(box) {
+  box.querySelector(".muted").textContent = "Start one for an agenda and action items, or tag a note meeting.";
+}
+
+//: Which of the empty list's buttons stand: a meetings list offers one, a named place a note, a filter the way out.
+function emptyButtons(box, meetings, place) {
+  for (const button of box.querySelectorAll("button")) {
+    const { emptyAction } = button.dataset;
+    const show = meetings ? emptyAction === "meeting" || emptyAction === "clear-filter" : emptyAction !== "meeting" && (emptyAction === "capture") === Boolean(place);
+    button.classList.toggle("hidden", !show);
+  }
+}
+
 function noMatchHint(box) {
   const line = box.querySelector(".muted");
   //: A category or Favourites with nothing in it is not a filter that missed (L-general-4657).
-  const place = !noteSearch.trim() && (activeCategory || (favouritesOnly && "Favourites"));
+  //: The sidebar's Meetings is a tag filter, and an empty one is not a filter that missed (L-general-12202).
+  const meetings = noteSearch === "tag:meeting" && !activeCategory;
+  const place = meetings ? "Meetings" : !noteSearch.trim() && (activeCategory || (favouritesOnly && "Favourites"));
   const title = box.querySelector(".empty-title");
   title.dataset.was ??= title.textContent;
+  line.dataset.was ??= line.textContent;
   const parsed = noteSearch ? parseNoteQuery(noteSearch) : null;
   //: A search the server did not answer is not a search that found nothing.
   const failed = parsed && [noteEngine.body, parsed.engine.length ? noteEngine : null].some((slot) => slot?.failed && slot.q);
-  title.textContent = place ? `Nothing in ${place} yet` : failed ? "The search did not finish" : title.dataset.was;
-  for (const button of box.querySelectorAll("button")) button.classList.toggle("hidden", (button.dataset.emptyAction === "capture") !== Boolean(place));
+  title.textContent = emptyTitle(place, failed, title.dataset.was);
+  emptyButtons(box, meetings, place);
+  if (meetings) return emptyMeetings(box);
   const bad = parsed?.flags.find((flag) => !NOTE_FLAGS.includes(flag));
-  line.dataset.was ??= line.textContent;
   //: Private notes are not searched by their words, so a words filter that finds nothing says how many were left out (L-general-473).
   const hidden = parsed && (parsed.words.length || parsed.phrases.length) ? allEntries.filter((e) => e.is_private).length : 0;
   const odd = parsed?.words.find((w) => /^[a-z][a-z-]{1,24}:[a-z0-9"]/.test(w) && !/^(https?|mailto|ftp|file|www|tel|sms|re|fwd):/.test(w));
@@ -283,7 +388,8 @@ function noMatchHint(box) {
     : odd
     ? `No filter reads ${odd}. Try tag:, cat:, title:, on:, before:, after:, has:, kind: or is:.`
     : bad
-    ? `No filter named is:${bad}. Try is:favourite, is:private, is:linked, is:draft, is:untagged, is:untitled or is:review.`
+    ? `No filter named is:${bad}. Try ${new Intl.ListFormat("en-GB", { type: "disjunction" })
+        .format(NOTE_FLAGS.filter((f) => !/^(pinned|favou?rites|favorite|starred|drafts)$/.test(f)).map((f) => `is:${f}`))}.`
     : parsed?.engine.length && noteEngine.notice ? noteEngine.notice
     : hidden ? `${line.dataset.was} Private notes are not searched (${hidden}). Try is:private.` : line.dataset.was;
 }
@@ -310,8 +416,8 @@ function liveQueryBar(visible) {
   //: Up to ten pages of 50 are read; past that it says so rather than
   //: letting the count pass for the whole of a larger answer.
   count.textContent = parsed.engine.length > 0 && noteEngine.capped
-    ? `The first ${ids.length} notes that match this query, add words to narrow it`
-    : `${nounCount(ids.length, "note")} match this query`;
+    ? `The first ${ids.length} notes that match this search. Add words to narrow it.`
+    : `${nounCount(ids.length, "note")} match this search`;
   bar.replaceChildren(
     count,
     smallButton("ph:table Table", "These notes as a table, their properties as columns", () => openQueryTable(ids)),
@@ -335,13 +441,13 @@ async function loadSemanticEntries(asked, generation) {
   } catch (error) {
     if (generation !== _entriesLoadGeneration) return;
     noteEngine.semanticDown = true;
-    toast("Meaning search is not ready yet, so this list matches your words.", "info");
+    toast("Search by meaning is not ready yet, so this list matches your words.", "info");
     return _loadEntries();
   }
   //: The notebook's size before the list became the engine's answer, for "N of M".
   if (!noteSemanticLoaded()) noteEngine.fullTotal = allEntries.length;
   const order = (found.hits || []).map((hit) => hit.id);
-  const rows = order.length ? await apiJson(`/entries?ids=${order.join(",")}&preview=300`) : [];
+  const rows = order.length ? await apiJson(`/entries?ids=${order.join(",")}&preview=300${NOTE_CARD_WHOLE}`) : [];
   if (generation !== _entriesLoadGeneration) return; // a newer load took over
   const byId = new Map(rows.map((row) => [row.id, row]));
   const results = order.filter((id) => byId.has(id)).map((id) => byId.get(id));
@@ -370,7 +476,7 @@ function undoDraft() {
   } else putDraftBack(previous);
   $("draft-status").classList.remove("error");
   $("draft-status").textContent = "Went back to the previous version.";
-  announce("Restored the draft from before the last AI pass.");
+  announce("Restored the draft from before the last AI change.");
 }
 
 //: The writing room's buttons (moved from wiring.js, gzip budget): wired when the Notes pane is built, which loads this file.
@@ -420,7 +526,7 @@ onSurface("notes", () => {
   });
   $("draft-add-source").addEventListener("click", async () => {
     if (draftSources.length >= DRAFT_MAX_SOURCES) {
-      setDraftStatus(`Six notes is the most one draft can be written from.`, true);
+      setDraftStatus(`One draft can be written from up to ${DRAFT_MAX_SOURCES} notes.`, true);
       return;
     }
     const entry = await pickEntryDialog("Which note should Atlas write from?");
@@ -433,6 +539,7 @@ onSurface("notes", () => {
     if ($("draft-text").value.trim()) pushDraftUndo();
     $("draft-text").value = entry.content || "";
     draftNoteId = entry.id;
+    draftNoteHash = entry.content_hash;
     if (entry.is_private) draftFromNote = entry.id;
     draftNoteLabel = clipText(entry.title || notePreviewText(entry.content) || "a note", 40);
     $("draft-kind").value = "continue";

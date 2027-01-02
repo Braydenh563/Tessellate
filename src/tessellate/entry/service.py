@@ -23,10 +23,21 @@ from sqlalchemy.orm import Session
 from tessellate.ai import filing_certainty, janitor, lexical_filing, lexical_hold, model_category, sensitive_rules
 from tessellate.core import deps
 from tessellate.core.database import LIKE_ESCAPE, Entry, MediaUpload, Space, WhiteboardNode, impersonate_workspace, like_escape
-from tessellate.entry import app_import, manager, manager_links, manager_private, manager_text, manager_wiki, named_in_text
+from tessellate.entry import (
+    app_import,
+    link_worth,
+    manager,
+    manager_links,
+    manager_private,
+    manager_text,
+    manager_wiki,
+    named_in_text,
+    same_person,
+)
 from tessellate.entry.filing_check import RECENT_WHY, check_why, runner_up
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import relation_types
+from tessellate.search.snippet import clip_words
 
 #: How many candidate sources a references scan will read. The same cap
 #: `routes_documents._backlinks` uses, and for the same reason: the scan is a
@@ -35,7 +46,7 @@ from tessellate.repo import relation_types
 REFERENCE_SOURCES_MAX = 400
 
 #: The entries routes' logger, kept so a log line reads the same as before.
-logger = logging.getLogger("tessellate.api.entries")
+logger = logging.getLogger(__name__)
 
 
 # --- D6: the journal's daily note (WORLD_CLASS_PLAN section 13, D6) ----------
@@ -200,6 +211,8 @@ def _stored_connections(session: Session, entry: Entry) -> tuple[list[dict], lis
             **_connection_cue(session, other),
             "reason": link.reason,
             "reason_confidence": link.reason_confidence,
+            #: The reason as a line to read under the name, "" when it says nothing (L-chat-8506).
+            "why": "" if other.is_private or entry.is_private else link_worth.said(link.reason, connection_label(other)),
             #: KG3: the kind, named from this end, and the link's properties.
             "link_type": link.link_type,
             "link_label": manager_links.relation_label(
@@ -271,7 +284,8 @@ def _add_wiki_outgoing(session: Session, entry: Entry, outgoing: list[dict]) -> 
         if other.id in known_out:
             #: Stored now that [[links]] resolve (INBOX 517); a link with no
             #: reason of its own still says why it exists.
-            if not known_out[other.id]["reason"]:
+            #: `None` is a note already added below: two links to it (`[[Visit#Wiring]]`, `[[Visit#Drain]]`) are one row.
+            if known_out[other.id] and not known_out[other.id]["reason"]:
                 known_out[other.id]["reason"] = "Links to it"
             continue
         known_out[other.id] = None
@@ -334,7 +348,7 @@ def _wiki_link_targets_of(session: Session, entry: Entry) -> list[Entry]:
                     Entry.is_private.is_(False),
                     Entry.content.ilike(pattern, escape=LIKE_ESCAPE),
                 )
-                .order_by(Entry.id)
+                .order_by(*manager_wiki.SCREEN_ORDER)
                 .limit(REFERENCE_SOURCES_MAX)
             ):
                 if plain_label(other.content, 60).strip().casefold() == wanted:
@@ -360,7 +374,8 @@ def connection_label(entry, length: int = 80) -> str:  # noqa: ANN001
         return manager.PRIVATE_SPACE_NOTE
     if entry.is_private:
         return manager.PRIVATE_LABEL
-    return manager_text.plain_label(manager_text.readable_content(entry), length)
+    #: Cut at a word: "and wants hel" stood at the end of a row with nothing to say it went on.
+    return clip_words(manager_text.plain_label(manager_text.readable_content(entry), 4 * length), length)
 
 
 def connected_files(session: Session, text: str) -> list[dict]:
@@ -385,6 +400,25 @@ def connected_files(session: Session, text: str) -> list[dict]:
             "caption": media.caption or "",
         }
         for media in rows
+    ]
+
+
+def same_person_rows(session: Session, entry: Entry, stored: list[dict], found: dict) -> list[dict]:
+    """The Connections rows for other notes naming a person this note names (`same_person`)."""
+    joined = {row["id"] for key in ("outgoing", "incoming") for row in found[key]}
+    people = [n["name"] for n in stored if n["kind"] in (None, "person")]
+    return [
+        {
+            "link_id": None,
+            "id": other.id,
+            "preview": connection_label(other),
+            "is_private": False,
+            **_connection_cue(session, other),
+            "name": name,
+            "reason": f"Also names {name}",
+            "reason_confidence": None,
+        }
+        for other, name in same_person.rows(session, entry, people, joined)
     ]
 
 

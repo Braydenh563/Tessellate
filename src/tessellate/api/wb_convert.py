@@ -9,7 +9,7 @@ flowchart, so one placer draws all of them), `{"kind": "sequence", "sequence": {
 Mermaid sequence reader returns), or `{"kind": "emf", ...}` (see `inspect_emf`).
 
 **Hostile input.** A size cap is checked before a byte is parsed (`MAX_CONVERT_CHARS`, `MAX_EMF_BYTES`), and
-XML goes through `wb_import._parse_xml_document`, the one door that refuses a document type declaration
+XML goes through `core.safe_xml.parse_xml_document`, the one door that refuses a document type declaration
 (the billion-laughs shape) and parses with `defusedxml`. A file with more nodes than `MAX_NODES` is refused,
 not trimmed, so a half diagram is never passed off as the whole.
 """
@@ -24,7 +24,7 @@ from html import unescape
 
 from fastapi import HTTPException
 
-from tessellate.api.wb_import import _parse_xml_document
+from tessellate.core.safe_xml import parse_xml_document
 
 #: Text a reader will look at. A real diagram is a few KB; this is generous and still small enough that a
 #: parse cannot hold the server.
@@ -189,7 +189,7 @@ def parse_graphml(text: str) -> dict:
     left out and counted in `skipped`.
     """
     _cap(text, "GraphML")
-    root = _parse_xml_document(text, "GraphML")
+    root = parse_xml_document(text, "GraphML")
     if _local(root.tag) != "graphml":
         _refuse(422, "That isn't GraphML: the file has no graphml element.")
     state = _GraphML(_gml_keys(root))

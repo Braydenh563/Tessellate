@@ -25,12 +25,14 @@ CALL = re.compile(r"addEventListener\(\s*(?:\"(?:wheel|touchstart|touchmove|touc
 CANCELLING = {
     "avatars-build.js": 1,
     "chat-progress.js": 2,
+    "dash-art-move.js": 1,  # a wheel over the larger sky zooms it, and the page stays where it is
     "diagram-view.js": 1,
     "documents-focus.js": 1,
     "documents-graph.js": 1,
     "graph-canvas-card.js": 1,  # the hover card forwards a wheel to the canvas zoom and keeps the page still under it
     "graph.js": 2,
     "library-ocr-wire.js": 2,
+    "lightbox-doc.js": 1,  # two fingers on a PDF zoom its pages, not the whole app; one finger is left to scroll
     "lightbox-view.js": 1,
     "math-editor.js": 1,
     "obj-drag.js": 1,

@@ -87,9 +87,6 @@ button.ghost.quiet.tidy-back-link {
 }
 
 .tidy-overview-row.note-picker-row {
-  /* Two lines and a tight pad, so all nine rows are in view on a laptop
-     window without a scroll (the owner asked to see every issue). */
-  padding-block: var(--space-1);
   width: 100%;
   background: transparent;
   box-shadow: none;
@@ -120,13 +117,12 @@ button.ghost.quiet.tidy-back-link {
 }
 
 .tidy-overview-row.is-empty .tidy-overview-icon,
-.tidy-overview-row.is-empty .note-picker-text,
-.tidy-overview-row.is-empty .tidy-overview-count {
+.tidy-overview-row.is-empty .note-picker-text {
   color: var(--muted);
 }
 
-.tidy-overview-row.is-empty .tidy-overview-count {
-  font-weight: 400;
+.tidy-overview-count[hidden] {
+  display: none;
 }
 
 .tidy-tools {
@@ -360,7 +356,7 @@ button.ghost.disclosure-row.tidy-history-head {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: var(--target-min);
+  min-height: max(var(--row-h), var(--target-min));
   padding-block: var(--space-2);
   font-size: var(--text-sm);
 }

@@ -89,14 +89,21 @@
     //: Keys cited or defined, once each, in the order they first appear; code is skipped.
     keys(text) {
       const found = [];
-      for (const m of notesMask(text).matchAll(/\[@([^\]\s]{1,40})\]/g)) if (!found.includes(m[1])) found.push(m[1]);
+      for (const { key } of CiteEngine.bracketed(notesMask(text)).flat()) if (!found.includes(key)) found.push(key);
       return found;
     },
 
     //: `## References` at the end: each cited source's text, numbered in first-citation order, then any
     //: defined source nobody cites. A cited key with no definition reads "key (no source yet)". An earlier
     //: block is replaced, so running it again after an edit refreshes it.
+    //: In a document that names a citation style the list writes itself, so this only gives it its heading, over the
+    //: source lines when they end the text.
     references(text) {
+      const style = CiteEngine.styleOf(text);
+      if (style.id !== "numbers") {
+        const [edit] = CiteEngine.headingEdits(String(text), style.id);
+        return edit ? text.slice(0, edit.from) + edit.insert + text.slice(edit.to) : String(text);
+      }
       const lines = String(text).split("\n");
       const masked = notesMask(text).split("\n");
       const head = masked.findIndex((line) => /^##\s+References\s*$/i.test(line));
@@ -112,7 +119,7 @@
         if (m) defs.set(m[1], lines[i].slice(m[0].length).trim());
       });
       const cited = [];
-      for (const m of masked.join("\n").matchAll(/\[@([^\]\s]{1,40})\](:?)/g)) {
+      for (const m of masked.join("\n").matchAll(/\[-?@([^\]\s]{1,40}?)(?:, +[^\]\n]{1,60})?\](:?)/g)) {
         const isDef = m[2] === ":" && (m.index === 0 || masked.join("\n")[m.index - 1] === "\n");
         if (!isDef && !cited.includes(m[1])) cited.push(m[1]);
       }
@@ -190,6 +197,7 @@
       box.value = next;
       return done();
     }
+    if (kind === "cite-style") return docCite.choose();
     if (kind === "cite-key") {
       return docNotesPickKey(docNotes.keys(value)).then((key) => {
         if (key) docNotesWrite(box, docNotes.citation(box.value, start, end, key), done);
@@ -204,7 +212,11 @@
     return [
       row("footnote-renumber", "ph:list-numbers", "Renumber footnotes", "Numbers 1, 2, 3 in reading order, marks and texts together", "", ["footnote", "renumber", "number", "order", "fix"], "renumber"),
       row("cite-key", "ph:quotes", "Citation by key", "Pick or type a key; its source is written at the foot", "[@key]", ["cite", "citation", "key", "source", "bibliography"], "citekey"),
-      row("references", "ph:books", "References", "A numbered list of the cited sources at the end, refreshed", "## References", ["references", "bibliography", "sources", "citations", "works cited"], "references"),
+      row("cite-style", "ph:student", "Citation style",
+        `How sources are cited and listed: ${[...CiteEngine.STYLES, ...(window.docCiteStyles?.list() || [])].map((one) => one.name || one.title).join(", ")}`,
+        "", ["citation", "style", "referencing", ...CiteEngine.STYLES.map((style) => style.id)], "citestyle"),
+      { id: "styles", group: "Advanced", icon: "ph:paint-brush", label: "Styles", about: "Title, headings, body, quote, caption and code, and sets of them", keys: "", keywords: ["styles", "style", "heading", "font", "report", "academic", "word"], run: () => docStyles.open() },
+      row("references", "ph:books", "Bibliography", "The list of cited sources at the end, in the document's citation style", "## References", ["references", "bibliography", "sources", "citations", "works cited"], "references"),
       row("signature", "ph:signature", "Signature block", "A line to sign on, a name and today's date; add a picture with Image", "Signed:", ["signature", "sign", "signed", "name", "date", "letter"], "signature"),
     ];
   }

@@ -34,11 +34,55 @@
 
   //: The two ledges every page has: the top bar's lower edge and the bottom
   //: bar's upper one (the phone's tab dock where it has one).
+  //: A ledge runs along the page: a bar down its side (the new look's rail) or one there is only a pixel of is none.
+  //: In the new look the one box is the ledge, at the head of the page or, on a phone, at its foot.
   function nameMarkBuddyLedges() {
-    return {
-      top: nameMarkBuddyShown(document.getElementById("top-bar")),
-      bottom: nameMarkBuddyShown(document.getElementById("phone-tab-dock")) || nameMarkBuddyShown(document.getElementById("status-bar")),
-    };
+    const ledges = { top: null, bottom: null };
+    for (const el of document.querySelectorAll(".blend-one, #top-bar, #phone-tab-dock, #status-bar")) {
+      const box = nameMarkBuddyShown(el);
+      if (!box || box.width < 200 || box.height > innerHeight / 3) continue;
+      const end = box.top < innerHeight / 2 ? "top" : "bottom";
+      if (ledges[end] && !el.classList.contains("blend-one") && el.id !== "phone-tab-dock") continue;
+      if (ledges[end]?.el.classList.contains("blend-one")) continue;
+      ledges[end] = { el, left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height };
+    }
+    return ledges;
+  }
+
+  //: **No message on show is covered, nor what it carries** (L-general-8510, the owner's picture: Atlas over the end of a
+  //: sent message, its small picture and its "..." menu; INBOX 443 kept only the latest clear). Each bubble, its line of time
+  //: and picture, and the sources beside them, cut to the pane they scroll in, so one scrolled out of sight blocks nothing.
+  //: Five pixels wider at the sides than drawn: the hair and the ribbon sway that far out of its shape.
+  const NMB_CHAT_WORDS = "#chat-messages .msg, #chat-messages .msg-meta, #tab-chat .chat-source-card";
+  function nameMarkBuddyChatBoxes() {
+    const pane = nameMarkBuddyShown(document.getElementById("chat-messages"));
+    if (!pane) return [];
+    const boxes = [];
+    for (const el of document.querySelectorAll(NMB_CHAT_WORDS)) {
+      const box = nameMarkBuddyShown(el);
+      if (!box) continue;
+      const inside = el.closest("#chat-messages");
+      const top = inside ? Math.max(box.top, pane.top) : box.top;
+      const bottom = inside ? Math.min(box.bottom, pane.bottom) : box.bottom;
+      if (bottom > top) boxes.push({ left: box.left - 5, right: box.right + 5, top, bottom });
+    }
+    return boxes;
+  }
+
+  //: The messages seen in the chat's pane, newest first, each cut to the pane:
+  //: read from the bottom up and stopped at the first one above it.
+  function nameMarkBuddyMessages() {
+    const pane = nameMarkBuddyShown(document.querySelector("#chat-messages"));
+    if (!pane) return [];
+    const msgs = document.querySelectorAll("#chat-messages .msg");
+    const boxes = [];
+    for (let i = msgs.length - 1; i >= 0; i -= 1) {
+      const box = nameMarkBuddyShown(msgs[i]);
+      if (box && box.top < pane.bottom && box.bottom > pane.top) {
+        boxes.push({ left: box.left, right: box.right, top: Math.max(box.top, pane.top), bottom: Math.min(box.bottom, pane.bottom) });
+      } else if (boxes.length) break; // one column: nothing further up is in the pane
+    }
+    return boxes;
   }
 
   //: Every box it must stay clear of, measured once per placement: the tab's
@@ -54,13 +98,11 @@
     const boxes = nameMarkBuddyPopups();
     boxes.push(...nameMarkBuddyControlBoxes(tab), ...nameMarkBuddyAttention());
     for (const root of nameMarkBuddyFloaters()) nameMarkBuddyControlsIn(root, boxes);
-    //: **The chat's latest message is never covered** (INBOX 443): it is
-    //: what the reader is reading, an answer still being written included.
-    //: The words check alone let its legs hang over the bubble's empty edge.
+    //: **No chat message is ever covered** (INBOX 443, L-general-8510), read live: an answer still being written grows.
+    //: Its time, picture and sources are kept with the controls, and so is the room its hair sways in at a bubble's sides
+    //: (`nameMarkBuddyChatBoxes`). The words check alone let its legs hang over a bubble's empty edge.
     if (tab === "chat") {
-      const msgs = document.querySelectorAll("#chat-messages .msg");
-      const last = msgs.length ? nameMarkBuddyShown(msgs[msgs.length - 1]) : null;
-      if (last) boxes.push(last);
+      boxes.push(...nameMarkBuddyMessages());
       //: **Nor the composer below its top edge** (lane CB, the owner: it sat on
       //: the bottom bar with its body over the composer's strip, in the gap
       //: between controls, so no control box saw it). The top 24px stay free:
@@ -98,6 +140,7 @@
     if (nmb.covers?.tab === tab && performance.now() - nmb.covers.at < NMB_COVERS_MAX_MS) return nmb.covers.boxes;
     const boxes = [];
     for (const id of [`tab-${tab}`, "top-bar", "status-bar", "phone-tab-dock"]) nameMarkBuddyControlsIn(document.getElementById(id), boxes);
+    if (tab === "chat") boxes.push(...nameMarkBuddyChatBoxes());
     nmb.covers = { tab, boxes, at: performance.now() };
     return boxes;
   }

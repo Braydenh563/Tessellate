@@ -73,7 +73,9 @@ async function waitForApp(page) {
         (!splash || splash.classList.contains("hidden")) &&
         lock && lock.classList.contains("hidden") &&
         !document.documentElement.classList.contains("shell-curtain") &&
-        typeof window.apiJson === "function"
+        typeof window.apiJson === "function" &&
+        // The app's design draws its own frame round the pages once the app's files are in (blend.js, blend.start).
+        (document.documentElement.dataset.design !== "blend" || document.querySelector(".blend-part"))
       );
     },
     null,
@@ -85,6 +87,30 @@ async function openTab(page, tab) {
   // A tab that no longer exists fails in 15 s, not after the whole test's timeout.
   await page.click(`#tab-btn-${tab}`, { timeout: 15_000 });
   await expect(page.locator(`#tab-${tab}`)).toBeVisible();
+}
+
+// A part of Notes: "browse", "capture", "ask", "goals", "tasks". The parts stand behind the page's name (blend-wall.js),
+// where the name is the way back from asking and writing; with the old design chosen they are a row of tabs.
+async function openPart(page, section) {
+  const tab = page.locator(`#notes-subtabs [data-section="${section}"]`);
+  if (await tab.isVisible()) return tab.click();
+  const chosen = () => tab.evaluate((el) => el.classList.contains("active"));
+  const name = page.locator(".blend-part");
+  if (!(await chosen()) && (await name.evaluate((el) => el.classList.contains("is-back")))) await name.click();
+  if (!(await chosen())) {
+    await name.click();
+    await clickSettled(page.locator("#blend-more-menu").getByText((await tab.textContent()).trim(), { exact: true }), { timeout: 5000 });
+  }
+  await expect(page.locator(`#${section}`)).toBeVisible();
+}
+
+// The notes' own search: one button until it is wanted, then the field with its filters beside it.
+async function openNoteSearch(page) {
+  await openPart(page, "browse");
+  // Folded, the row keeps its boxes and only fades, so Playwright calls its field visible either way.
+  const folded = () => page.locator("#note-search").evaluate((el) => getComputedStyle(el.closest(".dock-find")).pointerEvents === "none");
+  if (await folded()) await page.click(".blend-look");
+  await expect(page.locator("#note-search")).toBeVisible();
 }
 
 // From the next load on, the notes' first page answers `ms` late: a slow start, where the app is up before its first
@@ -109,7 +135,7 @@ function api(page, route, options) {
 // note's id, read from the status line the composer writes it to.
 async function captureNote(page, text, { title, tags, category } = {}) {
   await openTab(page, "notes");
-  await page.click('#notes-subtabs [data-section="capture"]');
+  await openPart(page, "capture");
   const box = page.locator("#entry-content");
   await expect(box).toBeVisible();
   if (title !== undefined) await page.fill("#entry-title", title);
@@ -242,20 +268,49 @@ async function clickSettled(item, options) {
 
 // A note's row in Notes, Your notes; one of its ⋯ menu's items; and the
 // confirm card's filled button, whatever verb it reads (`confirmVerb`).
-async function noteRow(page, id) {
+const newDesign = (page) => page.evaluate(() => document.documentElement.dataset.design === "blend");
+
+// Notes in the new design opens on one subject; this is the list of them all.
+async function everyNote(page) {
   await openTab(page, "notes");
-  await page.click('#notes-subtabs [data-section="browse"]');
+  await openPart(page, "browse");
+  const every = page.locator("#category-list > li.is-every");
+  if ((await newDesign(page)) && !(await every.evaluate((li) => li.classList.contains("is-open")))) await every.click();
+}
+
+// A note with its actions: its card in the list, or in the new design the page beside the list that its row opens.
+async function noteRow(page, id) {
+  await everyNote(page);
   const row = page.locator(`#entry-list > li[data-id="${id}"]`);
   await expect(row).toBeVisible();
-  return row;
+  if (!(await newDesign(page))) return row;
+  await row.click();
+  // On a phone it is a page over the list, not beside it.
+  const open = page.locator(`:is(#blend-note, .note-page-list) li[data-id="${id}"]`);
+  await expect(open).toBeVisible();
+  return open;
+}
+
+// Opens a note's form and gives the row it is drawn in (on a phone the list's own, once the note's page has closed).
+async function editNote(page, row) {
+  if (await row.evaluate((el) => !!el.closest("#blend-note"))) await page.click("#blend-note .blend-edit");
+  else await ((await newDesign(page)) ? page.locator("#sheet-note") : row).locator('button[aria-label^="Edit this note"]').click();
+  return page.locator("#tab-notes li:has(.note-edit-box)");
+}
+
+// The one a person sees and types in: a document's name is on its page in the new design.
+async function docTitle(page) {
+  return page.locator((await newDesign(page)) ? "#tab-documents .blend-doc-name" : "#doc-title");
 }
 
 async function menuItem(page, row, label, group) {
+  // The open note's own buttons are on the line over it in the new design, not in its row.
+  const holder = (await row.evaluate((el) => !!el.closest("#blend-note"))) ? page.locator("#blend-note") : row;
   // A list refresh (filing finishing just after capture) can close the menu
   // between opening it and the click; reopen it rather than wait out the test.
   for (let attempt = 0; attempt < 3; attempt += 1) {
     // A prefix: the card names its note after the verb ("More actions: Lisbon trip", audit 1029 N17).
-    await row.locator('button[aria-label^="More actions"]').click();
+    await holder.locator('button[aria-label^="More actions"]').click();
     try {
       // A row inside one of the note menu's groups (decision 64, "Share and
       // export") sits in a flyout that opens from its group's row.
@@ -279,7 +334,11 @@ async function confirm(page) {
 //: is opened the way a person opens it: a press on its fold's head.
 async function openFoldOf(page, selector) {
   const head = page.locator(`details.settings-fold:not([open]):has(${selector}) > summary`);
-  if (await head.count()) await head.first().click();
+  // A page still arriving has no fold yet: looked for once, it was passed by and the field waited for in vain.
+  await expect(async () => {
+    if (await head.count()) await head.first().click({ timeout: 1000 });
+    await expect(page.locator(selector).first()).toBeVisible({ timeout: 500 });
+  }).toPass({ timeout: 20000 });
 }
 
-module.exports = { holdFirstNotes, clickNoteBox, clickSettled, openFoldOf, reloadApp, noteRow, menuItem, confirm, makeZip, watchErrors, openApp, openTab, api, captureNote, waitFiled, noteExists };
+module.exports = { everyNote, editNote, docTitle, newDesign, openPart, openNoteSearch, holdFirstNotes, clickNoteBox, clickSettled, openFoldOf, reloadApp, noteRow, menuItem, confirm, makeZip, watchErrors, openApp, openTab, api, captureNote, waitFiled, noteExists };

@@ -550,7 +550,7 @@
     for (const [side, d, hx] of [["l", "M22 54 C 0 52, -6 16, 6 -6", 6], ["r", "M42 54 C 64 52, 70 16, 58 -6", 58]]) {
       const hold = make("g", { class: `nmb-hold nmb-hold-${side}`, "data-pivot": side === "l" ? "22 54" : "42 54" }, svg);
       limb(d, coat, 5, hold);
-      make("circle", { cx: hx, cy: NMB_GRIP - NMB_DROP, r: 4.4, fill: skin, stroke: deep, "stroke-width": 0.8 }, hold);
+      make("circle", { cx: hx, cy: NMB_GRIP + 5 - NMB_DROP, r: 4.4, fill: skin, stroke: deep, "stroke-width": 0.8 }, hold);
     }
     make("rect", { class: "nmb-torso", x: 19, y: 43, width: 26, height: 31, rx: 12, fill: coat, stroke: deep, "stroke-width": 1 }, svg);
     make("ellipse", { cx: 32, cy: 63, rx: 7.5, ry: 6.5, fill: "#ffffff", "fill-opacity": 0.22 }, svg);
@@ -565,9 +565,8 @@
   //: The built-in figure (the character interface's `figure()`): the head
   //: mark over a body in its own two colours, in the companion's 64 by 92
   //: box.
-  function nameCharacterFigure(seed, expr = "") {
-    const figure = document.createElement("span");
-    figure.className = "nm-figure nm-live";
+  //: `stage` ("draw", then "cut") readies the picture and gives nothing back (`nameMarkCompose`).
+  function nameCharacterFigure(seed, expr = "", stage = "") {
     const own = JSON.stringify(nameMarkOwnFor(seed) || {});
     const draw = () => {
       kst.nameCharacterExpression = expr;
@@ -577,7 +576,12 @@
         kst.nameCharacterExpression = "";
       }
     };
-    figure.appendChild(nameMarkCompose(`fig|${seed}|${own}|${nameMarkLookLean() || ""}|${expr}`, draw, { parts: NM_FIGURE_PARTS, pad: 24, size: NMB_W, height: NMB_H }));
+    const key = `fig|${seed}|${own}|${nameMarkLookLean() || ""}|${expr}`;
+    const face = nameMarkCompose(key, draw, { parts: NM_FIGURE_PARTS, pad: 24, size: NMB_W, height: NMB_H, stage });
+    if (!face) return null;
+    const figure = document.createElement("span");
+    figure.className = "nm-figure nm-live";
+    figure.appendChild(face);
     return figure;
   }
 

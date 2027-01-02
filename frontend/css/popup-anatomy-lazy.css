@@ -16,6 +16,12 @@
   vertical-align: -0.15em;
 }
 
+/* A sheet's title that does not fit takes a second line: at 320 px "Calculator
+   and equations" was cut (L-chat-885: 214 px of words in 201). */
+.dialog-head .dialog-head-title.sheet-title {
+  white-space: normal;
+}
+
 /* --- The glyph tab row ---------------------------------------------------
    `.tabs-line.popup-kinds` (05-sidebars-themes.css) with a glyph before the
    word and a count after it. A page's second-level strip stays words only. */
@@ -36,6 +42,27 @@
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
+}
+/* **One bar** (the owner, 2026-12-27: "a lot of issues with spacing and centring in the quick nav menu bars"): the tabs, the
+   arrows and the pane's own buttons stand on one middle line over one hairline, which is the box's, so it runs under them all
+   and no longer fades out with the tabs. */
+.pane-tabs-bar {
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+.pane-tabs-bar > .tabs-line {
+  box-shadow: none;
+}
+/* A row of tabs too long for its box sets both ends aside for the arrows (`rail`, scroll-row.js): clear borders, which clip
+   what scrolls and leave the row's own size alone. The recipe's fade starts where they end. Touch has no arrows. */
+.scroll-rail {
+  scroll-padding-inline: var(--control-h-dense);
+}
+@media (hover: hover) {
+  .tabs-line.scroll-rail.railed {
+    border-inline: max(var(--control-h-dense), var(--target-min)) solid transparent;
+    & ~ .scroll-row-arrow::before { content: none; }
+    & ~ .scroll-row-arrow { transition: opacity var(--ui-base) var(--ease-out); }
+  }
 }
 .popup-kinds > button {
   display: inline-flex;
@@ -237,4 +264,30 @@
 .sheet-card.inbox-card > .space-dialog-actions {
   flex: none;
   margin-top: 0;
+}
+
+/* The import preview's list scrolls between its choices and its buttons, which were cut by the card's edge; its two
+   switches take a line of their own, where the second ran 272px out of the card. */
+.sheet-card.import-preview-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sheet-card.import-preview-card > * {
+  flex: none;
+}
+.sheet-card.import-preview-card > .import-report-list {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+.import-report-tools {
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+/* A switch with a long line wraps its words on a phone instead of running past the card. */
+.import-report-tools > .checkbox-label {
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: normal;
 }

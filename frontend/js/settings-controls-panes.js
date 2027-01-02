@@ -92,8 +92,32 @@
       actions.insertBefore(button, actions.querySelector(".icon-only"));
       box.addEventListener("toggle", paint, true);
     }
-    if (box.id === "settings-appearance") ensureAppearancePopOut(box);
+    if (box.id === "settings-appearance") {
+      ensureAppearancePopOut(box);
+      //: Peek joins the pane's own buttons (L-ui-modernisation-6973: one row for the four).
+      const peek = $("settings-peek");
+      if (peek && peek.parentElement !== button.parentElement) button.parentElement.prepend(peek);
+    }
     paint();
+  }
+
+  //: **An open first section draws no head** (L-ui-modernisation-6972): its tab, chosen on arrival, says the same
+  //: word, whatever is open below it. Decided as the pane is shown; shutting it gives its head back, and a keyboard
+  //: reaching it shows it. A head holding a control of its own stays, and so does one with another group above it
+  //: (Privacy): there the tab's words are not what stands under it.
+  function watchLoneFold(box, tabs, aim) {
+    const echoFold = () => {
+      const first = tabs().map(aim).find((fold) => fold?.matches("details"));
+      let above = first?.closest(".fold-help-wrap") || first;
+      while ((above = above?.previousElementSibling) && !above.matches(".settings-group, .fold-help-wrap"));
+      first?.classList.toggle("fold-echo", first.open && !above
+        && !first.querySelector(":scope > summary :is(button, input, select, .pop-count)"));
+    };
+    echoFold();
+    document.addEventListener("settings-section-shown", () => afterFrames(echoFold, 1));
+    box.addEventListener("toggle", (event) => {
+      if (!event.target.open) event.target.classList.remove("fold-echo");
+    }, true);
   }
 
   //: **A pane's glyph tab row** (INBOX 1478, DESIGN.md "A popup's anatomy"): a
@@ -122,7 +146,7 @@
       folds.forEach((fold, i) => {
         const head = fold.querySelector(":scope > summary")?.cloneNode(true);
         if (!head) return;
-        head.querySelectorAll(".pop-count, button").forEach((x) => x.remove());
+        head.querySelectorAll(".pop-count, .fold-now, button").forEach((x) => x.remove());
         const title = head.textContent.replace(/\s+/g, " ").trim();
         let tab = tabs.find((t) => home().querySelector(t.dataset.target) === fold);
         if (!tab && (fold.dataset.foldKey || fold.id)) {
@@ -170,11 +194,14 @@
       if (tab.dataset.focus) $(tab.dataset.focus)?.focus({ preventScroll: true });
     });
     const choose = paneTabsFollow(box, { nav, home, tabs, aim, mark });
+    watchLoneFold(box, tabs, aim);
     mark(tabs()[0]);
     //: Dock and row are both sticky (01-forms-settings.css): their heights are the offsets the row sticks at and a jump target stops below.
     //: The dock may be written after this runs (`ensureSettingsPaneTitle`), so it is looked up on each measure.
     //: On the shared observer (`observeSize`, prefs.js), whose jobs are `{read, write}` pairs: reads
     //: for every box first, then writes, so a resize never forces a layout between two panes.
+    //: Written in rem, which the dock and the row are sized in: a new text size moves neither number, and a write restyles
+    //: everything in the pane (L-general-8555: 1,800 elements, 200 ms of a press at 4x CPU).
     let watched = null;
     const stick = {
       read: () => {
@@ -186,11 +213,12 @@
         //: A dock that scrolls away (a phone's actions line) takes no room above the stuck row.
         const dockH = dock && getComputedStyle(dock).position === "sticky" ? dock.offsetHeight : 0;
         //: A target with no box (its group is not drawn, e.g. Models with no backend) cannot be scrolled to, so its tab hides.
-        return [dockH, dockH + nav.offsetHeight, tabs().map((tab) => !!aim(tab)?.getClientRects().length)];
+        const rem = (px) => `${+(px / prefs.rootPx()).toFixed(3)}rem`;
+        return [rem(dockH), rem(dockH + nav.offsetHeight), tabs().map((tab) => !!aim(tab)?.getClientRects().length)];
       },
       write: ([dockH, stickH, shown]) => {
         tabs().forEach((tab, i) => { tab.hidden = !shown[i]; });
-        observeSize.vars(box, { "--pane-dock-h": `${dockH}px`, "--pane-stick-h": `${stickH}px` });
+        observeSize.vars(box, { "--pane-dock-h": dockH, "--pane-stick-h": stickH });
       },
     };
     observeSize(nav, stick);
@@ -219,7 +247,7 @@
       if (!scroller) return;
       const top = scroller.scrollTop;
       //: In the panel the row stands over the scroller, not in it.
-      const stuck = scroller.contains(nav) ? parseFloat(box.style.getPropertyValue("--pane-stick-h")) || 0 : 0;
+      const stuck = scroller.contains(nav) ? (parseFloat(box.style.getPropertyValue("--pane-stick-h")) || 0) * prefs.rootPx() : 0;
       const line = scroller.getBoundingClientRect().top + stuck + 16;
       const foot = top > 0 && top + scroller.clientHeight >= scroller.scrollHeight - 2;
       const reached = shown.filter((tab) => aim(tab).getBoundingClientRect().top <= line);
@@ -284,7 +312,7 @@
     //: while Settings is open, and every answer rebuilt each row and its
     //: enhanced select (20 rows and 34 menus replaced during a 40-step scroll
     //: of Help), invalidating the page under whatever was being scrolled.
-    const sig = JSON.stringify([featureModelRows, featureModelNames, featureModelFollow, status.feature_models_overridden]);
+    const sig = JSON.stringify([featureModelRows, featureModelNames, featureModels.follow, status.feature_models_overridden]);
     if (!list || list.dataset.sig === sig) return;
     list.dataset.sig = sig;
     list.replaceChildren();
@@ -317,19 +345,16 @@
       //: picking one round-trips to `applyFeatureModel` unchanged and the
       //: backend stores the sentinel, not a name that would go stale the next
       //: time that role's model changes.
-      let savedValue = "";
-      if (row.override_kind === "model") savedValue = row.override_value;
-      else if (row.override_kind === "chat") savedValue = featureModelFollow.chat;
-      else if (row.override_kind === "utility") savedValue = featureModelFollow.utility;
       fillModelSelect(
         select,
         featureModelNames,
         [
           { value: "", label: `Inherited: ${row.inherits}` },
-          { value: featureModelFollow.chat, label: "Same as chat model" },
-          { value: featureModelFollow.utility, label: "Same as utility model" },
+          row.composer && featureModels.option(),
+          { value: featureModels.follow.chat, label: "Same as chat model" },
+          { value: featureModels.follow.utility, label: "Same as {name:backgroundModel|low}" },
         ],
-        savedValue
+        featureModels.chosen(row)
       );
       select.addEventListener("change", () => applyFeatureModel(row.key, select.value));
 
@@ -381,8 +406,8 @@
     const facts = $("account-facts");
     showSkeletons(facts, 3, "li");
     const info = await apiJson("/auth/account").catch(() => null);
-    clearSkeletons(facts);
     if (!info) {
+      clearSkeletons(facts);
       const li = Object.assign(document.createElement("li"), { className: "muted" });
       const said = Object.assign(document.createElement("span"), { textContent: "Couldn't read the account state." }); //: One span, so the column does not stretch the button.
       said.append(" ", smallButton("ph:arrow-clockwise Try again", "Read the account again", () => renderAccount()));
@@ -427,6 +452,7 @@
       li.append(name, text);
       return li;
     }));
+    clearSkeletons(facts); // after: cleared before the recovery key's answer, the pane under the list jumped up and back
   }
 
   //: "PIN for this computer" (owner, 2026-10-12): the fields show only where a
@@ -473,12 +499,24 @@
 
     const when = pass.finished_at ? whenText(pass.finished_at) : "";
     $("autonomous-review-title").textContent =
-      `What the last run changed, ${changes.length} thing(s)` + (when ? `, ${when}` : "");
+      `What the last run changed, ${nounCount(changes.length, "thing")}` + (when ? `, ${when}` : "");
     list.replaceChildren(...changes.map((change) => changeRow(change)));
+  }
+
+  function renderToolChoices(prefs) {
+    //: `#pref-mcp-writes` sits here (Other apps) and was filled only by `renderAutonomousSettings`,
+    //: so after a reload it read off over a preference that was on (L-ui-modernisation-82, deepflows).
+    $("pref-mcp-writes").checked = Boolean(prefs.mcp_writes_enabled);
+    renderToolFocus(prefs.tool_focus || "auto");
+    renderSmallModelMode(prefs.small_model_mode || "auto");
+    renderRunBudget(prefs);
   }
 
   async function renderToolSettings() {
     renderMcpSnippet();
+    //: From what the app holds, before the ask: the markup's own values read as three changed rows, and "Reset 3
+    //: changes" stood in the title for half a second, then left and moved Expand all by 142px.
+    if (prefsCache) renderToolChoices(prefsCache);
     const list = $("tool-list");
     showSkeletons(list, 4, "li");
     const [catalog, prefs] = await Promise.all([
@@ -494,12 +532,7 @@
       return surfaceFailed(failed, "the tools", renderToolSettings);
     }
     prefsCache = prefs;
-    //: `#pref-mcp-writes` sits here (Other apps) and was filled only by `renderAutonomousSettings`,
-    //: so after a reload it read off over a preference that was on (L-ui-modernisation-82, deepflows).
-    $("pref-mcp-writes").checked = Boolean(prefs.mcp_writes_enabled);
-    renderToolFocus(prefs.tool_focus || "auto");
-    renderSmallModelMode(prefs.small_model_mode || "auto");
-    renderRunBudget(prefs);
+    renderToolChoices(prefs);
     const disabled = new Set(prefs.disabled_tools || []);
     //: A revisit with the same catalog and switches keeps its rows: the rebuild of 73 rows was a 34 to 62 ms
     //: style pass and 41 ms of layout at 4x CPU a few hundred ms after every Tools switch (2026-11-21).
@@ -600,8 +633,8 @@
   function renderRunBudget(prefs) {
     const tokens = $("run-budget-tokens");
     const seconds = $("run-budget-seconds");
-    if (tokens) tokens.value = String(prefs.run_budget_tokens ?? 20000);
-    if (seconds) seconds.value = String(prefs.run_budget_seconds ?? 90);
+    if (tokens) tokens.value = String(prefs.run_budget_tokens ?? "");
+    if (seconds) seconds.value = String(prefs.run_budget_seconds ?? "");
   }
 
   //: **One save at a time.** Each save is a read-modify-write of `disabled_tools`

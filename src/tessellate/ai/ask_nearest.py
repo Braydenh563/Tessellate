@@ -98,7 +98,7 @@ _DONE = frozenset("done finished finish complete completed ready shipped live".s
 def _said_by_note(session: Session, words: ask_claim.Words, only: list[int] | None = None) -> dict[int, set[str]]:
     from tessellate.repo import visible_notes
 
-    return {row.id: set(words(row.content or "")) | set(words(row.tags or "")) for row in visible_notes.all_rows(session, boards=False)
+    return {row.id: set(words(row.content or "")) | set(words(row.tags or "")) for row in visible_notes.texts(session)
             if only is None or row.id in only}
 
 
@@ -111,12 +111,15 @@ def elsewhere(session: Session, question: str, cited: list[int], words: ask_clai
     note holds every word of the question and the cited ones together do not, or none of them says the name typed or the
     thing asked for and another note does. None when the answer stands."""
     asked = " ".join((question or "").split())
-    said = _said_by_note(session, words)
-    if not cited or not set(cited) <= set(said) or re.search(r"\bnotes?\b", asked, re.I):
+    if not cited or re.search(r"\bnotes?\b", asked, re.I):
         return None
-    terms, held = _things(asked, words), set().union(*(said[i] for i in cited))
+    quoted = _said_by_note(session, words, cited)
+    if not set(cited) <= set(quoted):
+        return None
+    terms, held = _things(asked, words), set().union(*quoted.values())
     if _all_held(terms, held):
         return None
+    said = _said_by_note(session, words)
     if len(terms) > 1 and any(_all_held(terms, s) for s in said.values()):
         return {"everything": True}
     must = _missed(_owed(asked), held, said, words)
@@ -162,7 +165,15 @@ def unsaid(session: Session, question: str, text: str, cited: list[int], words: 
     #: An answer that opens by saying the notes do not have it needs no correcting.
     if thing and not text.startswith("None of your notes") and _any_held(doing, held) and not _any_held(terms, held):
         return [w for w in re.findall(r"[\w'’-]+", question) if set(words(w)) & thing]
-    return _missed_words(text, terms, held, words)
+    return _missed_of_whose(question, text, terms, held, words)
+
+
+def _missed_of_whose(question: str, text: str, terms: list[str], held: set[str], words: ask_claim.Words) -> list[str]:
+    """`_missed_words`, where whose it is says nothing of the thing: Jo's swimming lessons are no answer about "Jo's passport"."""
+    whose = {s for name in re.findall(r"\b([A-Z][\w-]{0,30})['’]s\b", question) for s in words(name)}
+    missing = _missed_words(text, [t for t in terms if t not in whose] or terms, held, words)
+    owned = next((m.group() for w in missing if (m := re.search(rf"\b[A-Z][\w-]{{0,30}}['’]s {re.escape(w)}\b", question))), "")
+    return [owned] if owned else missing
 
 
 def _any_held(terms, held: set[str]) -> bool:  # noqa: ANN001
@@ -201,7 +212,7 @@ def sibling(session: Session, thing: str, words: Callable) -> tuple[str, list[di
         return None
     #: The word before may be any but the thing's own article or a word that names nothing ("the paint", "of paint").
     line_of = re.compile(rf"(?<![\w'’-])(?!(?:the|a|an|my|our|your|this|that|of|some|any|no|and|or|to|in|on|for|with)\s)[a-z][\w'’-]{{1,30}}\s+{re.escape(head)}(?=\s+(?:is|was|are|were|in|code|from)\b|\s*[:=,.]|\s*$)", re.I | re.M)
-    for row in sorted(visible_notes.all_rows(session, boards=False), key=lambda r: -r.id):
+    for row in sorted(visible_notes.texts(session), key=lambda r: -r.id):
         content = row.content or ""
         held = [s for block in _blocks(content) if not _is_code(block) for s in ask_focus._sentences(block) if line_of.search(s)]  # noqa: SLF001
         if held:
@@ -245,7 +256,7 @@ def _rows(session: Session, question: str, words: ask_claim.Words, everything: b
     #: A word it has to say, whatever else it says.
     owed = [*words(within), *words(must)]
     found = []
-    for row in visible_notes.all_rows(session, boards=False):
+    for row in visible_notes.texts(session):
         content = row.content or ""
         said = set(words(content)) | set(words(row.tags or ""))
         held = sum(ask_claim.same(t, said) for t in terms)
