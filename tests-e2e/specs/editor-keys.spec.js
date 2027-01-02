@@ -4,7 +4,7 @@
 // does and reads the text back, because the faults lived between the keymap
 // and the surface adapter, where a unit test cannot see them.
 const { test, expect } = require("@playwright/test");
-const { docTitle, openNoteSearch, openPart, watchErrors, openApp, openTab, api, clickNoteBox } = require("../helpers");
+const { docTitle, newDesign, openNoteSearch, openPart, watchErrors, openApp, openTab, api, clickNoteBox } = require("../helpers");
 
 async function openNewDoc(page, content = "Start.") {
   await openApp(page);
@@ -208,7 +208,10 @@ test("a note card shows heading words, not heading hashes", async ({ page }) => 
   await openTab(page, "notes");
   await openNoteSearch(page);
   await page.fill("#note-search", mark);
-  const body = page.locator("#tab-notes .entry-content", { hasText: `Sub heading ${mark}` }).first();
+  // A row of the new design's list is its title alone: the note opened beside it has the text.
+  const whole = (await newDesign(page)) ? "#blend-note .entry-content" : "#tab-notes .entry-content";
+  if (await newDesign(page)) await page.locator("#entry-list > li", { hasText: mark }).click();
+  const body = page.locator(whole, { hasText: `Sub heading ${mark}` }).first();
   await expect(body).toBeVisible();
   // Two races, both in the read and not in the card: the filter redraws the
   // list after the first match (the node `body` found is then detached), and
@@ -216,12 +219,12 @@ test("a note card shows heading words, not heading hashes", async ({ page }) => 
   // INBOX 400), whose box is there for toBeVisible but whose text reads ""
   // until it nears the window (measured in Chromium). So the card is found
   // again and scrolled to on every try, in one step, until its text is drawn.
-  const drawn = () => page.evaluate((m) => {
-    const card = [...document.querySelectorAll("#tab-notes .entry-content")].find((el) => el.textContent.includes(`Sub heading ${m}`));
+  const drawn = () => page.evaluate(([m, where]) => {
+    const card = [...document.querySelectorAll(where)].find((el) => el.textContent.includes(`Sub heading ${m}`));
     if (!card) return "";
     card.scrollIntoView({ block: "nearest" });
     return card.innerText;
-  }, mark);
+  }, [mark, whole]);
   await expect.poll(drawn, { message: "the card's text is drawn" }).toContain(`Sub heading ${mark}`);
   const text = await drawn();
   expect(text, "the card kept the ## of its heading").not.toMatch(/^\s*#/m);

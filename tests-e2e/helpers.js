@@ -285,14 +285,17 @@ async function noteRow(page, id) {
   await expect(row).toBeVisible();
   if (!(await newDesign(page))) return row;
   await row.click();
-  const open = page.locator(`#blend-note li[data-id="${id}"]`);
+  // On a phone it is a page over the list, not beside it.
+  const open = page.locator(`:is(#blend-note, .note-page-list) li[data-id="${id}"]`);
   await expect(open).toBeVisible();
   return open;
 }
 
+// Opens a note's form and gives the row it is drawn in (on a phone the list's own, once the note's page has closed).
 async function editNote(page, row) {
-  if (await newDesign(page)) await page.click("#blend-note .blend-edit");
-  else await row.locator('button[aria-label^="Edit this note"]').click();
+  if (await row.evaluate((el) => !!el.closest("#blend-note"))) await page.click("#blend-note .blend-edit");
+  else await ((await newDesign(page)) ? page.locator("#sheet-note") : row).locator('button[aria-label^="Edit this note"]').click();
+  return page.locator("#tab-notes li:has(.note-edit-box)");
 }
 
 // The one a person sees and types in: a document's name is on its page in the new design.
@@ -301,11 +304,13 @@ async function docTitle(page) {
 }
 
 async function menuItem(page, row, label, group) {
+  // The open note's own buttons are on the line over it in the new design, not in its row.
+  const holder = (await row.evaluate((el) => !!el.closest("#blend-note"))) ? page.locator("#blend-note") : row;
   // A list refresh (filing finishing just after capture) can close the menu
   // between opening it and the click; reopen it rather than wait out the test.
   for (let attempt = 0; attempt < 3; attempt += 1) {
     // A prefix: the card names its note after the verb ("More actions: Lisbon trip", audit 1029 N17).
-    await row.locator('button[aria-label^="More actions"]').click();
+    await holder.locator('button[aria-label^="More actions"]').click();
     try {
       // A row inside one of the note menu's groups (decision 64, "Share and
       // export") sits in a flyout that opens from its group's row.

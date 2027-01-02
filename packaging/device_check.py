@@ -1392,6 +1392,7 @@ def check_webview_paste() -> str:
         note = wait_for(lambda: next((e for e in ask("/entries") if pasted in e["content"]), None), 30, "the pasted note")
         need("/media/" in note["content"], f"the picture is not in the note: {note['content'][:200]}")
         wait_for(lambda: "minutes" in json.dumps(ask(f"/entries/{note['id']}")), 30, "the file on the note")
+        device_day.saved(page)
         open_card(page)
         page.fill("[data-cc=body]", late)
         time.sleep(1.5)

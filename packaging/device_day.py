@@ -63,7 +63,13 @@ def write(page, ask, words: str = NOTE) -> dict:  # noqa: ANN001
     open_card(page)
     page.fill("[data-cc=body]", words)
     page.click("[data-cc=save]")
+    saved(page)
     return until(lambda: next((e for e in ask("/entries") if words in e["content"]), None), 30, "the note in the notebook")
+
+
+def saved(page) -> None:  # noqa: ANN001
+    """The card closes a moment after its note is in the notebook: a second one opened before that met the first."""
+    page.wait_for_selector("[data-cc=body]", state="hidden", timeout=20_000)
 
 
 def first_questions(page) -> list[str]:  # noqa: ANN001

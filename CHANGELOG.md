@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- New design: a press on Create, a shelf or any button of a page that is still opening is kept and done once the page is ready; it used to do nothing.
+- Documents: "Expand the toolbar over several rows" works again the first time it is pressed.
+- New design, on a phone: Ctrl+Z on a keyboard takes back the last step while a note is open.
+- New design: a screen reader no longer says a stray character before the name of a button.
 - New design, in a window 820 to 1,099 wide (the size the app opens at): the search and the menu over the notes list take a mouse press again; a clear strip lay over them.
 - New design: at 1,100 wide a note's own menu no longer sits under "Write, find or ask", and a long subject stays on one line.
 - Send and reply buttons stand at the foot of a box that has grown with its words; on a phone a press in the middle of a note's row opens the note, not its subject's menu.

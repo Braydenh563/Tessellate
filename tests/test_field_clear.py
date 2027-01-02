@@ -66,7 +66,7 @@ def test_undo_never_writes_over_what_was_typed_since() -> None:
 
 def test_escape_is_not_touched_and_the_piece_is_lazy() -> None:
     assert "Escape" not in JS.replace("Escape is not touched", "")
-    assert re.search(r'fieldClear:\s*\["/js/field-clear\.js"\]', lazy_modules_source())
+    assert re.search(r'fieldClear:\s*\["/js/field-clear\.js"', lazy_modules_source())
     assert '<script src="/js/field-clear.js' not in HTML, "it loads after boot, not as a boot script"
 
 

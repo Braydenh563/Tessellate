@@ -94,3 +94,13 @@ def test_a_browser_spec_the_flows_leave_out_runs_in_another_job() -> None:
              if f.name != "first-run.spec.js" and any(p.search(f.name) for p in patterns)]
     assert {"budgets.spec.js", "skeletons.spec.js"} <= set(apart)
     assert not [name for name in apart if f"specs/{name}" not in text]
+
+
+def test_the_two_placeholder_jobs_run_every_test_in_the_file() -> None:
+    """One job picks the big test by its name, the other everything but it: a renamed test would leave the first empty."""
+    text = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    job = re.search(r"^  e2e-placeholders:\n((?:    .*\n|\s*\n)*)", text, re.M).group(1)
+    assert re.findall(r"pick: (\S+)", job) == ["--grep", "--grep-invert"]
+    name = re.search(r'matrix\.pick \}\} "([^"]+)"', job).group(1)
+    spec = (ROOT / "tests-e2e" / "specs" / "skeletons.spec.js").read_text(encoding="utf-8")
+    assert len(re.findall(rf'^test\("{re.escape(name)}', spec, re.M)) == 1

@@ -2,7 +2,7 @@
 // whole after a reload with the seeded documents untouched; download it as
 // Markdown; bring a Markdown file in as a document.
 const { test, expect } = require("@playwright/test");
-const { docTitle, holdFirstNotes, watchErrors, openApp, openTab, api, reloadApp } = require("../helpers");
+const { docTitle, newDesign, holdFirstNotes, watchErrors, openApp, openTab, api, reloadApp } = require("../helpers");
 
 async function documentList(page) {
   const body = await api(page, "/documents?limit=100");
@@ -49,6 +49,24 @@ test("Library, Create, New document makes a new document, not the last one opene
   expect(errors).toEqual([]);
 });
 
+// The new design draws the page's own button before the page's code is in, and a press in between was lost
+// (2027-01-02: this file's first test, on a busy runner).
+test.describe("with the Library's code slow to come", () => {
+  test.use({ serviceWorkers: "block" });
+  //: Past a second and a half the page is shown without its code (`PAGE_LATE_MS`): the press waits longer than the page.
+  for (const [when, late] of [["as the Library opens", 700], ["before a very late Library is ready", 2600]]) test(`Create pressed ${when} still opens its list`, async ({ page }) => {
+    await openApp(page);
+    await page.route(/library-create-skills\.js/, async (route) => {
+      await new Promise((done) => setTimeout(done, late));
+      await route.continue();
+    });
+    await openTab(page, "library");
+    if (late > 1500) await page.waitForFunction(() => !pageArrives.live.size);
+    await page.click("#library-new-doc");
+    await expect(page.locator(".rich-picker-row", { hasText: "New document" })).toBeVisible();
+  });
+});
+
 test("a link to an older document opens that document, not the newest", async ({ page }) => {
   await openApp(page);
   const docs = await documentList(page);
@@ -68,12 +86,14 @@ test("a document downloads as Markdown with its text", async ({ page }) => {
   const doc = await api(page, "/documents", { method: "POST", body: JSON.stringify({ title: "Download me", content }) });
   await openApp(page, `/#/docs/${doc.id}`);
   await expect(await docTitle(page)).toHaveValue(doc.title);
-  await page.click("#doc-dock-menu > summary");
-  // Download sits in its own submenu (Export ›).
-  await page.locator(".menu-group:has(#doc-export-md) > button").first().click();
+  // Download sits in its own submenu (Export ›); in the new design, under the page's own … in "Print or export".
+  const fresh = await newDesign(page);
+  await page.click(fresh ? "#tab-documents .blend-doc-more" : "#doc-dock-menu > summary");
+  const row = (name) => page.locator("[popover]:popover-open").getByText(name);
+  await (fresh ? row("Print or export") : page.locator(".menu-group:has(#doc-export-md) > button").first()).click();
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    page.click("#doc-export-md"),
+    (fresh ? row("Download as .md") : page.locator("#doc-export-md")).click(),
   ]);
   const path = await download.path();
   const text = require("fs").readFileSync(path, "utf8");
@@ -89,6 +109,7 @@ test("a Markdown file imported from the Library becomes a document", async ({ pa
   const before = new Set((await documentList(page)).map((d) => d.id));
   await openTab(page, "library");
   await page.click('#library-subtabs button[data-target="library-view-docs"]');
+  await expect(page.locator("#library-view-docs")).toBeVisible(); // the file box is wired with the shelf's code
   const marker = `Imported ${Date.now() % 100000}`;
   await page.setInputFiles("#library-docs-import-input", {
     name: "garden-plan.md",

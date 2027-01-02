@@ -5,7 +5,7 @@
 // runs here and not on the shared seeded one.
 const fs = require("fs");
 const { test, expect } = require("@playwright/test");
-const { openPart, openFoldOf, watchErrors, openApp, openTab, api, captureNote, waitFiled, noteExists, noteRow, menuItem, confirm, reloadApp } = require("../helpers");
+const { openPart, openFoldOf, watchErrors, openApp, openTab, api, captureNote, waitFiled, noteExists, noteRow, menuItem, confirm, reloadApp, newDesign } = require("../helpers");
 
 test.describe.configure({ mode: "serial" });
 
@@ -179,7 +179,10 @@ test("a private note is encrypted, kept out of search, and readable again after 
   expect(hits, "a private note was returned by search").not.toContain(id);
 
   // Lock the app and come back in with the password.
-  await page.click("#lock-btn");
+  if (await newDesign(page)) {
+    await page.locator(".blend-foot").getByRole("button", { name: "More", exact: true }).click();
+    await page.locator("#blend-more-menu").getByRole("menuitem", { name: "Lock" }).click();
+  } else await page.click("#lock-btn");
   await expect(page.locator("#lock-password")).toBeVisible();
   await openApp(page);
   const back = await api(page, `/entries/${id}`);

@@ -2,7 +2,7 @@
 // window's words, so Undo has to give back those words, not the ones this editor opened on (an attached file keeps no
 // history of its own), and putting the question away leaves the keyboard in the editor.
 const { test, expect } = require("@playwright/test");
-const { openApp, api, captureNote, noteRow, menuItem, waitFiled } = require("../helpers");
+const { openApp, api, captureNote, noteRow, editNote, waitFiled } = require("../helpers");
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
@@ -107,8 +107,7 @@ test("the note form's Keep mine can be undone to the other window's text", async
   await openApp(page);
   const id = await captureNote(page, "Opened on this, in the note form");
   await waitFiled(page, id); // a filing that lands later redraws the row under the form
-  const row = await noteRow(page, id);
-  await menuItem(page, row, "Edit");
+  const row = await editNote(page, await noteRow(page, id));
   const editor = row.locator('.cm-content[aria-label="Note text"]');
   await editor.click();
   await page.keyboard.press("Control+End");
@@ -137,7 +136,7 @@ test("the edit form that is shown takes the caret, though the list drew again be
   await openApp(page);
   const id = await captureNote(page, "Drawn twice as it opens");
   await waitFiled(page, id);
-  const row = await noteRow(page, id);
+  await noteRow(page, id);
   await page.evaluate(async (noteId) => {
     await ensureModule("notePanels");
     const real = window.renderEditForm;
@@ -146,5 +145,5 @@ test("the edit form that is shown takes the caret, though the list drew again be
     await openNoteEditor(noteId);
     await renderEntries();
   }, id);
-  await expect(row.locator('.cm-content[aria-label="Note text"]')).toBeFocused();
+  await expect(page.locator('#tab-notes li:has(.note-edit-box) .cm-content[aria-label="Note text"]')).toBeFocused();
 });

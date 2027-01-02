@@ -102,6 +102,21 @@ test("Ask with no model answers from the notes, with numbered citations that ope
   await expect.poll(() => cites.count()).toBeGreaterThan(1);
   // The new design has them beside the answer, the list of everything found folded under it.
   await expect(page.locator((await newDesign(page)) ? ".answer-sources .answer-source" : "#raw-results .chat-source-index").first()).toBeVisible();
+  if (await newDesign(page)) {
+    // An answer from one note wears no number (`has-one-source`): the note beside it is what opens.
+    const source = page.locator(".answer-sources .answer-source-open").first();
+    const named = (await source.locator(".answer-source-title").innerText()).replace(/…$/, "").slice(0, 20);
+    await source.click();
+    const sheet = page.locator("[role=dialog]:visible", { hasText: named }).first();
+    await expect(sheet).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    // From several, each part wears its note's number.
+    await page.fill("#question", "What do I know about Lisbon?");
+    await page.click("#ask-btn");
+    await expect.poll(() => page.locator(".answer-sources .answer-source").count()).toBeGreaterThan(1);
+    await expect(cites.first()).toBeVisible();
+  }
   // A citation opens a look at the note it stands for.
   const first = cites.first();
   await first.click();

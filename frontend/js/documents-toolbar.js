@@ -453,8 +453,9 @@
     if (!bar.getClientRects().length) return;
     //: Memoised on the strip's width and what it holds, as `ocrFitDock` is (L-documents-309): a refit at the same
     //: width over the same tools lands where the last one did, and costs a style pass and layouts of the page.
+    //: The mode is in it: without that "several rows" was the same strip, and the button did nothing (2027-01-02).
     //: A late font changes tool widths and not the strip's: a late font clears the key (`fitDocToolbars`).
-    const fitKey = `${bar.clientWidth}|${bar.className.replace(/ ?(doc-toolbar-over|is-more-open|is-layout-folded|is-group-trimmed)/g, "")}|${docToolbarLayoutSignature(bar)}`;
+    const fitKey = `${bar.clientWidth}|${bar.dataset.toolbarMode || ""}|${bar.className.replace(/ ?(doc-toolbar-over|is-more-open|is-layout-folded|is-group-trimmed)/g, "")}|${docToolbarLayoutSignature(bar)}`;
     if (bar.dataset.fitKey === fitKey) return;
     bar.dataset.fitKey = fitKey;
     //: The group goes last before anything is measured: a note strip mounts it before the extras (pairs, menu), so

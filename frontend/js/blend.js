@@ -28,6 +28,8 @@ const blend = {
   el(tag, cls, ...kids) {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
+    //: A picture is a letter of the icon font: unhidden, it was the first character of its button's name.
+    if (tag === "i") node.setAttribute("aria-hidden", "true");
     node.append(...kids);
     return node;
   },
@@ -425,6 +427,29 @@ blend.makes = (here, main, own) => {
   for (const kid of main.children) kid.classList.toggle("is-here", kid.dataset.main === here || (kid === own && !mine));
   return node;
 };
+//: The line draws a page's controls while the page's code is still on its way: a press on one is kept and made again once
+//: that is in, however late. It was lost (2027-01-02: Create pressed as the Library opened did nothing).
+blend.early = async (on, tab, works) => {
+  await Promise.allSettled(works);
+  if (document.body.dataset.tab !== tab) return;
+  blend.early.now = on;
+  on.click();
+  blend.early.now = null;
+};
+document.addEventListener("click", (e) => {
+  const on = e.target.closest?.(".blend-here, .blend-tools, .blend-main, .blend-side") && e.target.closest("button, summary, a");
+  if (!on || on.matches('[id^="tab-btn-"]') || on === blend.early.now) return;
+  const tab = document.body.dataset.tab;
+  //: A page's own tabs work from the start where they have no code to wait for (Notes).
+  const arrival = on.role !== "tab" && pageArrives.over($(`tab-${tab}`) || on);
+  const code = TAB_MODULES[tab];
+  const owed = code && !ensureModule.ready.has(code);
+  if (!arrival && !owed) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  const again = () => blend.early(on, tab, [...(arrival?.works || []), owed && ensureModule(code)]);
+  arrival ? arrival.last.push(again) : again();
+}, true);
 //: A phone's title is what you are in: the subject you chose, the chat you opened, else the page.
 blend.titled = (title) => {
   if (blend.wide.matches) return;

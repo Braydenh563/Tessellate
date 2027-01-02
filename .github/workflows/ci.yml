@@ -365,13 +365,22 @@ jobs:
 
   e2e-placeholders:
     # Every view opened twice, once with its answers held (specs/skeletons.spec.js): about a quarter of an hour of
-    # one worker. Among the flows it outran the e2e job's 25 (2026-12-27), so it has a runner of its own.
-    name: E2E placeholders (Playwright)
+    # one worker. Among the flows it outran the e2e job's 25 (2026-12-27), so it has a runner of its own, and it
+    # outran that one's 15 (2027-01-02): the big test has one runner and every other test in the file another.
+    name: E2E placeholders (Playwright, ${{ matrix.part }})
     # The heavy jobs wait for the two fast lint jobs, so a red lint costs minutes, not the run's ~480 runner-minutes
     # spread over the account's shared 20 job slots (2026-12-06).
     needs: [lint, gate]
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: every view
+            pick: --grep
+          - part: first visits
+            pick: --grep-invert
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -402,13 +411,13 @@ jobs:
 
       - name: Run the placeholders
         working-directory: tests-e2e
-        run: npx playwright test specs/skeletons.spec.js --project=notebook
+        run: npx playwright test specs/skeletons.spec.js --project=notebook ${{ matrix.pick }} "every list's placeholders"
 
       - name: Upload the report on failure
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-placeholders-report
+          name: playwright-placeholders-report-${{ strategy.job-index }}
           path: tests-e2e/playwright-report/
           retention-days: 7
 
