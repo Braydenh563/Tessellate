@@ -138,7 +138,7 @@ FRONT_TOPICS: list[dict] = [
             "companion tilts its head", "companion double take", "companion shakes itself",
             "companion winces", "atlas looks around", "atlas hums", "companion mood time of day",
             "companion stretch at dusk", "companion morning wave", "atlas breathing",
-            "stop the companion reacting",
+            "stop the companion reacting", "companion cheers a reminder", "companion after a backup",
         ),
         "body": (
             "Now and then the corner companion reacts to what you do.\n"
@@ -149,6 +149,9 @@ FRONT_TOPICS: list[dict] = [
             "- The desktop companion does the same on your desk.\n"
             "- It looks at a popup landing on it before moving, and cheers each round note count, such as 100.\n"
             "- Catch it in the air with a click while it falls and it clutches, then relaxes once it lands.\n"
+            "## Your work\n- It cheers a reminder you tick, and waves at a note brought back from the bin.\n"
+            "- A link, a backup, a new board and a new document each get their own face and sign.\n"
+            "- After a long wait for an answer it stretches.\n"
             "## Atlas and mood\n- Atlas breathes quicker after a walk or carry and blinks slower when sleepy.\n"
             "- Its eyes step as it looks, and its tail and wisps swing after a landing.\n"
             "- Atlas looks around, hums, takes a settling breath and a second look, each at most once in three minutes.\n"
@@ -282,12 +285,12 @@ FRONT_TOPICS: list[dict] = [
             "- Describe yourself takes plain words: \"a fox samurai with a lantern\", \"Thor with pink hair\". No model is needed.\n"
             "- Costumes holds heroes of myth, story and work. Naming a film, show or game picks one in its spirit, not a copy.\n"
             "- Shuffle dresses it in things that go together and keeps what you picked. In a costume it changes only the face, hair and build.\n"
-            "- Words change only the parts they name: \"no hat\" takes one off, \"a blue fox\" colours it. Undo goes back a step at a time.\n"
+            "- \"A cat with a scarf\" starts a new one; \"add a scarf\" or \"make it blue\" changes yours. Undo goes back a step at a time.\n"
             "- The dice beside a companion's name gives it a random one that suits what it is.\n"
             "- Choose parts yourself sets each part, from kind of figure to shoes, and its colour; skin and hair take any colour (More colours).\n"
             "- Parts the figure cannot wear, such as hair on a fox, are left out. Your pick is kept for when it can.\n"
             "## Settings\n- In Settings, Appearance, Atlas and faces, Avatar animation (Always, On hover, Off) sets blinking and moods.\n"
-            "- Faces follow the pointer turns eyes and heads toward your mouse.\n"
+            "- Faces follow the pointer turns eyes and heads toward your mouse or finger.\n"
             "- Face looks sets hair, brows and jaw: Neutral, Masculine or Feminine, never read from a name.\n"
             "- Dashboard mark swaps the dashboard's logo for a face.\n"
             "- Motion off stops the animation."

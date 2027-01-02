@@ -29,7 +29,8 @@ from tessellate.api.edit_conflicts import refuse_if_stale
 from tessellate.core.save_lock import one_save_at_a_time
 from tessellate.core.content_hash import content_hash
 from tessellate.ai import drafter, utilities, vision_ocr, writing_guides
-from tessellate.core import activity, cited_sources, cjk, deps, docexport, docmeta, docthreads, docview, filetypes, runtable, syntaxcheck
+from tessellate.core import activity, cited_sources, cjk, companion_events, deps, docexport, docmeta, docthreads, docview, filetypes, runtable, syntaxcheck
+from tessellate.core.config import user_now
 from tessellate.core.database import (
     utcnow,
     like_escape,
@@ -596,6 +597,7 @@ def create_document(
     log_action(session, "created", "document", document.id, private_space.audit_title(session, document))
     session.commit()
     _process_committed_media(session, document.content)
+    companion_events.record("document_made")
     return {**_full(document, session), "already_here": None}
 
 
@@ -960,6 +962,7 @@ def restore_document(document_id: int, session: Session = Depends(get_session)) 
     """Out of the bin, with its id and everything that pointed at it."""
     document, _was_binned = content_repo.restore(session, "document", document_id)
     session.commit()
+    companion_events.record("brought_back")
     return _summary(document)
 
 

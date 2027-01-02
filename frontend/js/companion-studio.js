@@ -49,40 +49,60 @@
   }
 
   //: What the words became, or that they became nothing: said under the box, and to a screen reader.
-  function describe(input, note, { read, write, seed }) {
-    const { style, said, whole } = AvatarKit.nameMarkFromWords(input.value);
+  function describe(input, note, { read, write, seed, size }) {
+    const fresh = AvatarKit.nameMarkIsNew(input.value, AvatarKit.nameMarkFromWords(input.value).style);
+    const under = fresh ? {} : read();
+    const { style, said, whole, missed = [], single = [], size: stands = "" } = AvatarKit.nameMarkFromWords(input.value, under);
+    const unmet = (missed.length ? ` Not a part yet: ${missed.join(", ")}.` : "") + (single.length ? ` One size only: ${single.join(", ")}.` : "");
     //: A colour with no thing named ("make him blue"): a creature's own, or a person's clothes.
-    if (whole) style[AvatarKit.nameMarkTryOn({ ...read(), ...style }, () => nameMood(seed() || "You")).animal ? "coat" : "outfittone"] = whole;
-    if (!Object.keys(style).length) {
-      note.textContent = input.value.trim() ? "None of those words is a part yet. Try a costume, an animal, or clothes and colours." : "Type what it should look like first.";
+    if (whole) style[AvatarKit.nameMarkTryOn({ ...under, ...style }, () => nameMood(seed() || "You")).animal ? "coat" : "outfittone"] = whole;
+    //: Your own figure has no size to set, so a size said of it changes nothing and is not said back.
+    const sized = size ? stands : "";
+    const has = { ...AvatarKit.NM_COSTUMES[under.costume], ...under };
+    if (!sized && (unmet || !Object.keys(style).length) && Object.keys(style).every((part) => style[part] === has[part])) {
+      note.textContent = unmet ? `Nothing changed.${unmet}` : input.value.trim() ? "None of those words is a part yet. Try a costume, an animal, or clothes and colours." : "Type what it should look like first.";
       input.focus();
       return;
     }
-    write(AvatarKit.nameMarkPutOn(read(), style));
-    note.textContent = said.length ? `Drawn: ${said.join(", ")}.` : "Drawn.";
+    const gone = fresh && Object.keys(read()).some((part) => !(part in style));
+    const drawn = AvatarKit.nameMarkPutOn(under, style);
+    write(drawn, sized);
+    const told = said.filter((one) => size || one !== stands);
+    //: "Something pink" was handed a thing to hold, or coloured the one held: which, by name.
+    const held = drawn.handtone && style.handtone === drawn.handtone && !style.hand && drawn.hand;
+    if (held && held !== "none") told.push(`${AvatarKit.nmWord(drawn.handtone)} ${AvatarKit.nmWord(held)}`);
+    //: "A girl" picks only a look, which is not said among others: alone, it is.
+    if (!told.length) told.push(...[[style.look, style.kind].filter((one) => one && one !== "none").map((one) => AvatarKit.nmWord(one)).join(" ")].filter(Boolean));
+    note.textContent = told.length ? `Drawn: ${told.join(", ")}.` : "Drawn.";
+    note.textContent += unmet;
+    if (gone) note.textContent += " Undo brings back the one before.";
   }
 
   //: **Undo**, a step at a time, for everything the studio and its Shuffle change (each is saved at once). A step holds only the parts it
   //: changed, as they were, so a part picked by hand since is left alone.
-  function withUndo({ read, write, ...one }, button, note) {
+  function withUndo({ read, write, size, ...one }, button, note) {
     const steps = [];
     const show = () => button.classList.toggle("hidden", !steps.length);
-    const keep = (style) => {
+    const keep = (style, stands) => {
       const before = read();
       const changed = [...new Set([...Object.keys(before), ...Object.keys(style)])].filter((part) => (before[part] || "") !== (style[part] || ""));
-      if (changed.length) steps.push(Object.fromEntries(changed.map((part) => [part, before[part]])));
+      const stood = stands ? size.read() : null;
+      if (changed.length || stands) steps.push({ parts: Object.fromEntries(changed.map((part) => [part, before[part]])), stood });
       show();
       note.textContent = "";
       write(style);
+      if (stands) size.write(stands);
     };
     const undo = () => {
-      const style = { ...read(), ...steps.pop() };
+      const { parts, stood } = steps.pop();
+      const style = { ...read(), ...parts };
       for (const part of Object.keys(style)) if (!style[part]) delete style[part];
       show();
       write(style);
+      if (stood) size.write(stood);
     };
     show();
-    return { ...one, read, write: keep, undo };
+    return { ...one, size, read, write: keep, undo };
   }
 
   //: The parts that change nothing on this figure: a fox has a coat, not skin and hair, and a person has no coat. Their pickers

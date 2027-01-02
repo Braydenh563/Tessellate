@@ -9,7 +9,8 @@
   const NM_NEW_PARTS = {
     kind: () => ["person", ...Object.keys(K.NAME_MARK_CREATURES)], costume: () => Object.keys(NM_COSTUMES), build: () => Object.keys(NM_BUILDS), eyes: () => NM_EYES, eyetone: () => Object.keys(NM_EYE_TONES),
     beard: () => Object.keys(NM_BEARDS), marks: () => Object.keys(NM_MARKS), ears: () => Object.keys(NM_EAR_THINGS), neck: () => Object.keys(NM_NECK), back: () => [...Object.keys(NM_BACK), ...NM_BACK_WINGS],
-    coat: () => tones, outfittone: () => tones, hattone: () => tones, bottomtone: () => tones, extratone: () => tones, sleeves: () => NM_SLEEVES, bottoms: () => Object.keys(NM_BOTTOMS), shoes: () => Object.keys(NM_SHOES),
+    coat: () => tones, outfittone: () => tones, hattone: () => tones, bottomtone: () => tones, extratone: () => tones, handtone: () => tones,
+    sleeves: () => NM_SLEEVES, bottoms: () => Object.keys(NM_BOTTOMS), shoes: () => Object.keys(NM_SHOES),
   };
 
   //: **Costumes.** Myth and folklore are drawn as themselves; the ones a book, a film or a cartoon brings to mind are the type, never the

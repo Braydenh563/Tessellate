@@ -852,23 +852,41 @@
     read: [["ponder", 0.35], ["stretch", 0.3]], meditate: [["stretch", 0.5]], stretch: [["yawn", 0.25], ["look", 0.25]],
     ponder: [["nod", 0.35], ["shrug", 0.2]], scratch: [["shrug", 0.2]], wave: [["glance", 0.35]], hop: [["look", 0.3]],
     lie: [["stretch", 0.55]], nap: [["stretch", 0.4], ["yawn", 0.2]], sigh: [["look", 0.3]],
+    //: The pastimes have consequences too: dust goes up the nose, dinner comes back as hiccups, a nod-off ends in a start.
+    dust: [["sneeze", 0.3]], sneeze: [["shudder", 0.3]], dinner: [["hiccup", 0.35], ["nod", 0.25]], tea: [["hiccup", 0.08], ["daydream", 0.3]],
+    snack: [["dust", 0.45]], yawn: [["rubeyes", 0.35]], rubeyes: [["yawn", 0.2]], nodoff: [["shudder", 0.4], ["rubeyes", 0.35]],
+    knit: [["stretch", 0.4], ["proud", 0.25]], sketch: [["proud", 0.35], ["ponder", 0.25]], puzzle: [["proud", 0.35], ["scratch", 0.3]],
+    tailchase: [["hiccup", 0.15], ["dust", 0.3]], stars: [["daydream", 0.35]], blanket: [["yawn", 0.4]], pushups: [["shrug", 0.2], ["dust", 0.3]],
   };
   const NMB_MIND_TABS = {
     notes: { read: 1.4, ponder: 1.2 }, documents: { read: 1.4, ponder: 1.2 }, library: { read: 1.5 },
     graph: { map: 1.8, look: 1.3, ponder: 1.2 }, chat: { ponder: 1.6, tilt: 1.2 }, timeline: { look: 1.2, map: 1.2 },
   };
+  //: **His pastimes suit the moment** (L-general-8500: what he does when nothing happens for a while). Beside you while you type he has
+  //: quiet handiwork; a moment's pause is for play; and left alone past three minutes he settles in: something warm, the stars, heavy eyes.
+  const NMB_MIND_COMPANY = {
+    knit: 2, tea: 1.6, journal: 1.8, sketch: 1.3, tailchase: 0.2, bubbles: 0.4, plane: 0.3, game: 0.3, conduct: 0.3, pushups: 0.3, balance: 0.5, pace: 0.4,
+  };
+  const NMB_MIND_BORED = {
+    bubbles: 1.6, plane: 1.8, sketch: 1.4, firefly: 1.4, game: 1.4, tailchase: 1.4, balance: 1.4, puzzle: 1.3, nodoff: 0.4, blanket: 0.6,
+  };
+  const NMB_MIND_ALONE = {
+    knit: 1.6, tea: 1.8, stars: 1.6, blanket: 2, daydream: 1.6, cloudpillow: 1.6, rubeyes: 2.5, nodoff: 4,
+    tailchase: 0.3, game: 0.4, plane: 0.4, balance: 0.4, pushups: 0.2, weights: 0.2, dance: 0.3, bubbles: 0.7,
+  };
   const NMB_MIND = {
     //: Multipliers on the pick's weights for what you are doing right now.
     drive(now = Date.now(), idle = now - nmb.lastInput, scrollAgo = nameMarkBuddyScrollAgo(), tab = nameMarkBuddyTab()) {
       const out = {};
-      const mul = (table) => {
-        for (const [act, k] of Object.entries(table)) out[act] = (out[act] ?? 1) * k;
+      const mul = (...tables) => {
+        for (const [act, k] of tables.flatMap(Object.entries)) out[act] = (out[act] ?? 1) * k;
       };
       const typing = now - (nmb.keyAt || 0) < 8000;
-      if (typing) mul({ read: 1.6, ponder: 1.8, tilt: 1.3, look: 0.6, glance: 0.5, wave: 0.3, hop: 0.3, stretch: 0.5, juggle: 0.4, toss: 0.5, sigh: 0.6 });
+      if (typing) mul({ read: 1.6, ponder: 1.8, tilt: 1.3, look: 0.6, glance: 0.5, wave: 0.3, hop: 0.3, stretch: 0.5, juggle: 0.4, toss: 0.5, sigh:
+        0.6 }, NMB_MIND_COMPANY);
       else if (scrollAgo < 4000) mul({ look: 1.8, turn: 1.4, glance: 1.4, read: 0.6 });
-      else if (idle > 3 * 60 * 1000) mul({ yawn: 1.5, meditate: 1.8, sigh: 1.5, lie: 1.3, beanbag: 1.3, juggle: 0.6, hop: 0.5, wave: 0.6 });
-      else if (idle > 20000) mul({ juggle: 1.8, toss: 1.8, stretch: 1.6, map: 1.4, hop: 1.3, wave: 1.3, ponder: 1.2, swing: 1.4, kick: 1.4 });
+      else if (idle > 3 * 60 * 1000) mul({ yawn: 1.5, meditate: 1.8, sigh: 1.5, lie: 1.3, beanbag: 1.3, juggle: 0.6, hop: 0.5, wave: 0.6 }, NMB_MIND_ALONE);
+      else if (idle > 20000) mul({ juggle: 1.8, toss: 1.8, stretch: 1.6, map: 1.4, hop: 1.3, wave: 1.3, ponder: 1.2, swing: 1.4, kick: 1.4 }, NMB_MIND_BORED);
       //: The pointer within reach a moment ago: it has noticed you.
       const p = nmb.pointer;
       if (p && idle < 5000 && !typing && Number.isFinite(nmb.x) && Math.hypot(p[0] - nmb.x - NMB_W / 2, p[1] - nmb.y - NMB_HEAD / 2) < 240) mul({ glance: 2.2, wave: 1.5, tilt: 1.3 });

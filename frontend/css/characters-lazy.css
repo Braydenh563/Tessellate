@@ -1407,9 +1407,6 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
   }
 }
 
-/* The inline size has no heart eyes to swap in, so its eyes stay. */
-.nm-atlas.atl-tiny .atl-iris { opacity: 1; }
-
 /* Round 9: the doze's night cap (atlas.js, `atlasNightcap`): night sky
    with a pale brim and a star at the tip, faded in with the mood. */
 .nm-atlas .atl-nightcap { opacity: var(--atl-nightcap); transition: opacity var(--motion-slow) var(--ease-out); }
@@ -2444,7 +2441,9 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 /* How far a peek tucks behind the bar so its head clears what is above (L-general-8510); the script writes it. */
 @property --nmb-sink { syntax: "<length>"; inherits: false; initial-value: 0px; }
 
-#nm-buddy[data-legs="peek"] .nm-buddy-char {
+/* Its signs go down with the head, not left in the air above it. */
+#nm-buddy[data-legs="peek"] .nm-buddy-char,
+#nm-buddy[data-legs="peek"] .nmb-emote {
   translate: 0 calc(var(--nmb-edge) - 34px + var(--nmb-sink));
 }
 
@@ -3332,11 +3331,10 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 #nm-buddy.nmb-act-map .atl-figure .nmp-map { opacity: 1; }
 
-/* A facepalm is the chin hand brought up over the eyes, not the arm thrown
-   up past the head (-150 degrees put the hand above it). */
-#nm-buddy.nmb-act-facepalm .atl-figure .nmb-arm-r { opacity: 0; }
+/* A facepalm is the forearm laid over both eyes (`atlasRigFrame.reaches`), which are shut under it. */
+#nm-buddy.nmb-act-facepalm .atl-figure .nmb-arm-r { transform: rotate(-118deg); }
 
-#nm-buddy.nmb-act-facepalm .atl-figure .atl-chin-hand { opacity: 1; translate: 1px -6px; }
+#nm-buddy.nmb-act-facepalm .nm-atlas { --atl-open: 0; --atl-doze: 1; --atl-tilt: 6deg; --atl-head-y: 1px; }
 
 .nm-atlas .atl-juggle-arc { opacity: 0.45; stroke-dasharray: 0.8 1.6; }
 
@@ -3427,13 +3425,25 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
    rim of light rather than a sticker's border. */
 .nm-atlas .atl-edge { fill: none; stroke: var(--atl-glow-c); stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; opacity: 0.26; }
 
+/* An arm in front of the face is the face's own blue: with no line of its own a facepalm was shut eyes and no hand.
+   The line runs from above one side of the elbow to the other (the path has a length of 100, its ends at the shoulder), so the shoulder
+   stays part of the body. */
+.nm-atlas.atl-layer-front .nmb-arm > .atl-skin {
+  stroke: var(--atl-rim);
+  stroke-width: 0.8;
+  stroke-opacity: 0.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-dasharray: 76 24;
+  stroke-dashoffset: -12;
+}
+
 .nm-atlas.atl-tiny .atl-ear { transform: scale(0.86); }
 
 .nm-atlas .atl-belly { fill: var(--atl-belly); }
 
 .nm-atlas .atl-sheen { fill: white; opacity: 0.55; }
 
-.nm-atlas .atl-sheen-dot { opacity: 0.8; }
 
 .nm-atlas .atl-sheen-body { opacity: 0.55; }
 
@@ -3447,7 +3457,10 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 .nm-atlas .atl-liner { fill: none; stroke: var(--atl-line); stroke-width: 0.9; stroke-linecap: round; opacity: 0.85; }
 
-.nm-atlas .atl-liner-low { stroke: var(--atl-dp); stroke-width: 0.6; opacity: 0.5; }
+/* The lower line stays with the lower lid: the resting one fades as the lid rises, so no pouch is left under a smile. */
+.nm-atlas .atl-liner-low { stroke: var(--atl-dp); stroke-width: 0.6; opacity: calc(0.5 - var(--atl-low) * 2); }
+
+.nm-atlas .atl-liner-lift { stroke-width: 1.1; opacity: calc(var(--atl-low) * 4 - 0.4); }
 
 .nm-atlas .atl-ink { fill: var(--atl-ink); }
 
@@ -3632,6 +3645,11 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 .nm-atlas .atl-tip-glow { fill: var(--atl-tip); opacity: 0.95; }
 
 .nm-atlas .atl-tip-core { fill: white; }
+
+/* On light paper a white glow bleaches the tail's curl away: there the tip is the soft blue light her tail has. */
+:root[data-mode="light"] .nm-atlas .atl-tip-glow { fill: var(--atl-cloudb); opacity: 0.8; }
+
+:root[data-mode="light"] .nm-atlas .atl-tip-core { opacity: 0; }
 
 /* The nebula strand (atlas.js, `atlasBand`): deep navy with violet and
    pink clouds, a pale glowing edge, star dots; lighter than the body. */
@@ -4025,8 +4043,6 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 .nm-atlas .atl-e-squeeze { opacity: var(--atl-squeeze); }
 
-.nm-atlas .atl-iris { opacity: calc(1 - var(--atl-hearteye)); }
-
 .nm-atlas .atl-heart-eye { opacity: var(--atl-hearteye); }
 
 .nm-atlas .atl-m-smile { opacity: var(--atl-m-smile); }
@@ -4154,7 +4170,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 .nm-atlas[data-atlas-mood="happy"] {
   --atl-tail: -8deg; --atl-star: 1.2;
   --atl-crest: -3deg;
-  --atl-brow-y: -2px; --atl-knit: -4deg; --atl-lid: 0; --atl-low: 0.36; --atl-ps: 1.04;
+  --atl-brow-y: -2px; --atl-knit: -4deg; --atl-lid: 0; --atl-low: 0.3; --atl-ps: 1.04;
   --atl-m-smile: 0; --atl-m-grin: 1; --atl-cheek: 0.9;
   --atl-tilt: 9deg; --atl-sx: 1.02; --atl-sy: 0.98; --atl-glow: 1.15;
 }
@@ -4177,7 +4193,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 .nm-atlas[data-atlas-mood="thinking"] {
   --atl-tail: -4deg; --atl-star: 1;
-  --atl-bl-y: -3.2px; --atl-br-y: 0.2px; --atl-bl-r: -8deg; --atl-br-r: 4deg; --atl-lid: 0.18;
+  --atl-bl-y: -3.2px; --atl-br-y: 0.2px; --atl-bl-r: -8deg; --atl-br-r: 4deg; --atl-lid: 0.03;
   --atl-px: -1px; --atl-py: -1px; --atl-ps: 0.92;
   --atl-m-smile: 0; --atl-m-hmm: 1; --atl-cheek: 0.2;
   --atl-tilt: 12deg; --atl-fx-dots: 1; --atl-crest: 2deg; --atl-head-y: -0.4px;
@@ -4257,7 +4273,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 .nm-atlas[data-atlas-mood="determined"] {
   --atl-tail: -6deg; --atl-star: 1.25;
   --atl-crest: -11deg;
-  --atl-brow-y: 0.2px; --atl-knit: 4deg; --atl-lid: 0; --atl-low: 0.32; --atl-eye-s: 0.94; --atl-ps: 1.12;
+  --atl-brow-y: 0.2px; --atl-knit: 4deg; --atl-lid: 0; --atl-low: 0.24; --atl-eye-s: 0.94; --atl-ps: 1.12;
   --atl-m-smile: 0; --atl-m-rest: 1; --atl-cheek: 0.3;
   --atl-sx: 1.03; --atl-sy: 1.03; --atl-glow: 1.2; --atl-head-y: -0.6px;
 }
@@ -4265,27 +4281,27 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 .nm-atlas[data-atlas-mood="love"] {
   --atl-tail: -10deg; --atl-star: 1.3;
   --atl-crest: 8deg;
-  --atl-brow-y: -1.5px; --atl-knit: -6deg; --atl-lid: 0; --atl-hearteye: 1;
+  --atl-brow-y: -1.5px; --atl-knit: -6deg; --atl-open: 0; --atl-hearteye: 1;
   --atl-m-smile: 0; --atl-m-cat: 1; --atl-cheek: 0.95;
   --atl-tilt: 12deg; --atl-glow: 1.3; --atl-fx-hearts: 1; --atl-head-y: 1.6px;
 }
 
-/* Miffed (the desk's `miffed`): brows knit and a little low, the lids half down, a flat mouth,
-   the eyes off to one side, the tail low; brief and mild, for a shake, a pout or a grumble. */
+/* Miffed (the desk's `miffed`): brows knit and a little low, a flat mouth, the
+   eyes off to one side, the tail low; brief and mild, for a shake, a pout or a grumble. */
 .nm-atlas[data-atlas-mood="miffed"] {
   --atl-tail: 18deg; --atl-star: 0.8;
   --atl-crest: 20deg;
-  --atl-brow-y: 1.3px; --atl-knit: 16deg; --atl-lid: 0.18; --atl-px: -2px; --atl-py: 0.3px; --atl-ps: 0.9;
+  --atl-brow-y: 1.3px; --atl-knit: 16deg; --atl-lid: 0.06; --atl-px: -2px; --atl-py: 0.3px; --atl-ps: 0.9;
   --atl-m-smile: 0; --atl-m-frown: 1; --atl-cheek: 0.1;
   --atl-tilt: 7deg; --atl-sx: 1.02; --atl-sy: 0.98;
 }
 
-/* Smirk (the desk's `smirk`): the smug mouth, one brow up and the other level, the lids a little low,
+/* Smirk (the desk's `smirk`): the smug mouth, one brow up and the other level,
    a sideways glance and the head cocked. */
 .nm-atlas[data-atlas-mood="smirk"] {
   --atl-tail: -8deg; --atl-star: 1.1;
   --atl-crest: -3deg;
-  --atl-bl-y: -3.8px; --atl-br-y: 0.8px; --atl-bl-r: -15deg; --atl-lid: 0.14; --atl-px: 2.2px; --atl-ps: 0.96;
+  --atl-bl-y: -3.8px; --atl-br-y: 0.8px; --atl-bl-r: -15deg; --atl-lid: 0.04; --atl-px: 2.2px; --atl-ps: 0.96;
   --atl-m-smile: 0; --atl-m-smug: 1; --atl-cheek: 0.4;
   --atl-tilt: -12deg; --atl-glow: 1.1;
 }
@@ -4302,7 +4318,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 .nm-atlas[data-atlas-mood="focused"] {
   --atl-tail: -2deg; --atl-star: 1;
   --atl-crest: -2deg;
-  --atl-brow-y: 0.2px; --atl-knit: 3deg; --atl-lid: 0.18; --atl-py: 1.6px; --atl-ps: 0.85;
+  --atl-brow-y: 0.2px; --atl-knit: 3deg; --atl-lid: 0.06; --atl-py: 1.6px; --atl-ps: 0.85;
   --atl-m-smile: 0; --atl-m-rest: 1; --atl-cheek: 0.2;
   --atl-tilt: -7deg; --atl-head-y: 1.4px;
 }

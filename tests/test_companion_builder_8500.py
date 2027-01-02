@@ -22,7 +22,8 @@ def run(script: str, tmp_path: Path):
     words = (ROOT / "frontend" / "js" / "companion-words.js").read_text(encoding="utf-8")
     file = tmp_path / "builder.js"
     file.write_text(f"{words}\n{script}", encoding="utf-8")
-    done = subprocess.run([node, str(ROOT / "tests" / "_figure_harness.js"), str(ROOT / "frontend"), "-", str(file)], capture_output=True, text=True, check=False)
+    done = subprocess.run([node, str(ROOT / "tests" / "_figure_harness.js"), str(ROOT / "frontend"), "-", str(file)],
+                          capture_output=True, text=True, check=False, timeout=120)
     assert done.returncode == 0, done.stderr[-1500:]
     return json.loads(done.stdout)
 
@@ -35,7 +36,8 @@ const draw = (style, seed = "Marisol", mode = "figure", size = 64) => { K.st.nam
 
 def test_every_part_draws_something_of_its_own_and_has_a_name(tmp_path: Path):
     got = run(DRAW + """
-    const beside = { coat: { kind: "fox" }, bottomtone: { bottoms: "trousers" }, hattone: { hat: "bucket" }, extratone: { neck: "scarf" }, sleeves: { outfit: "stripes" }, eyetone: { eyes: "round" } };
+    const beside = { coat: { kind: "fox" }, bottomtone: { bottoms: "trousers" }, hattone: { hat: "bucket" },
+      extratone: { neck: "scarf" }, handtone: { hand: "umbrella" }, sleeves: { outfit: "stripes" }, eyetone: { eyes: "round" } };
     const bare = { outfit: "tee", hair: "none", hat: "none", eyewear: "none", hand: "none", beard: "none", marks: "none", mood: "none", skin: "peach" };
     const out = {};
     for (const [key, label, options] of PROFILE_LOOK_PARTS) {
@@ -104,6 +106,8 @@ def test_a_shuffle_keeps_what_was_picked_and_what_the_name_says(tmp_path: Path):
         ("blue fox", {"kind": "fox", "coat": "blue"}),
         ("make the raincoat pink", {"outfit": "raincoat", "outfittone": "pink"}),
         ("I would really love a cat", {"kind": "cat"}),
+        ("a frog with a pink umbrella", {"kind": "frog", "hand": "umbrella", "handtone": "pink"}),
+        ("a chubby panda in a big hat", {"kind": "panda", "build": "round", "hat": "bucket"}),
         ("quarterly budget", {}),
         ("", {}),
     ],
@@ -111,6 +115,57 @@ def test_a_shuffle_keeps_what_was_picked_and_what_the_name_says(tmp_path: Path):
 def test_words_become_the_parts_they_name(words: str, parts: dict, tmp_path: Path):
     got = run(f"console.log(JSON.stringify(AvatarKit.nameMarkFromWords({json.dumps(words)})));", tmp_path)
     assert got["style"] == parts, got
+
+
+@pytest.mark.parametrize(
+    ("words", "size"),
+    [("a tiny cat", "small"), ("make it bigger", "large"), ("a big red dog", "large"), ("a fox with a big scarf", None), ("a small bag and a hat", None), ("not too big", None),
+     ("large ears", None), ("a girl with a big smile", None), ("long big nose", None), ("tiny stars", None), ("medium length hair", None), ("make the ears bigger", None),
+     ("a cat and its ears are huge", None), ("a tiny fluffy cat", "small"), ("make it bigger with a hat", "large"), ("a small and cute cat", "small"),
+     ("the cat is tiny", "small"), ("a tiny one", "small"), ("make the hat bigger", None), ("a big and red hat", None), ("make it a little bit pink", None),
+     ("her hair is long and big", None), ("a cat, big and fluffy", "large"), ("a dog, huge and shaggy", "large"), ("make her very big", "large"),
+     ("a cat with big and floppy ears", None), ("make him bigger and a hat", "large"), ("a fox who is small but has a big tail", "small"),
+     ("the scarf should be smaller", None), ("a cat that is big and round", "large"), ("the ears are very big and floppy", None)],
+)
+def test_a_size_word_said_of_the_figure_is_its_size(words: str, size: str | None, tmp_path: Path):
+    """A blind tester typed "a tiny cat" and nothing was said of the size (L-general-8500)."""
+    got = run(f"console.log(JSON.stringify(AvatarKit.nameMarkFromWords({json.dumps(words)})));", tmp_path)
+    assert got.get("size", "") == (size or ""), got
+    assert (size in got["said"]) == bool(size), got
+
+
+@pytest.mark.parametrize(
+    ("words", "missed"),
+    [("large ears", ["large ears"]), ("a girl with a long big nose", ["big nose"]), ("medium length hair", ["medium length hair"]), ("make the ears bigger", ["bigger ears"]),
+     ("a fox with a big scarf", []), ("a girl with a big smile", []), ("a tiny cat", []),
+     ("her hair is long and big", ["big hair"]), ("the ears are very big and floppy", ["big ears"]), ("a cat with big and floppy ears", ["big floppy ears"])],
+)
+def test_a_size_asked_of_something_no_part_draws_is_said_back(words: str, missed: list, tmp_path: Path):
+    """"Large ears" made the whole figure large and said "Drawn: large." (a review of L-general-8500)."""
+    got = run(f"console.log(JSON.stringify(AvatarKit.nameMarkFromWords({json.dumps(words)})));", tmp_path)
+    assert got.get("missed", []) == missed, got
+
+
+def test_a_size_asked_of_a_part_is_said_back_and_the_part_it_has_on_is_kept(tmp_path: Path):
+    """"Make the hat bigger" put a bucket hat over a knight's crown, and "a knight whose sword is huge" dropped the size unsaid."""
+    got = run("""
+    const say = (words, worn) => AvatarKit.nameMarkFromWords(words, worn);
+    console.log(JSON.stringify([
+      say("make the hat bigger", { costume: "kingarthur", hat: "crown" }), say("make the hat red", { hat: "crown" }),
+      say("her glasses are too big", { eyewear: "monocle" }), say("make the hat red", {}), say("add a hat", { hat: "crown" }),
+      say("a knight whose sword is huge"), say("a fox with a big scarf"),
+    ]));""", tmp_path)
+    assert [one["style"].get("hat") or one["style"].get("eyewear") for one in got[:5]] == ["crown", "crown", "monocle", "bucket", "bucket"], got
+    assert got[1]["said"] == ["red crown"]
+    assert [one.get("single") for one in got] == [["hat"], None, ["glasses"], None, None, ["sword"], ["scarf"]]
+    assert not any("size" in one for one in got)
+
+
+def test_a_colour_is_said_back_with_its_thing(tmp_path: Path):
+    """ "a pink umbrella" drew a pink one and answered "umbrella": nothing said the colour was heard."""
+    asks = ["a cat with a pink umbrella", "a blue fox", "red scarf and a green hat", "make the raincoat pink", "green eyes and red hair", "a wizard"]
+    got = run(f"console.log(JSON.stringify({json.dumps(asks)}.map((one) => AvatarKit.nameMarkFromWords(one).said)));", tmp_path)
+    assert got == [["cat", "pink umbrella"], ["blue fox"], ["red scarf", "green bucket hat"], ["pink raincoat"], ["green eyes", "red hair"], ["grey-bearded wizard"]], got
 
 
 @pytest.mark.parametrize(
@@ -122,7 +177,7 @@ def test_words_become_the_parts_they_name(words: str, parts: dict, tmp_path: Pat
         ("not a wizard but a chef", {"costume": "chef"}, ["not a wizard", "chef"]),
         ("wizard without a hat", {"costume": "oldwizard", "hat": "none"}, ["grey-bearded wizard", "no hat"]),
         ("a fox without a hat or glasses", {"kind": "fox", "hat": "none", "eyewear": "none"}, ["fox", "no hat", "no glasses"]),
-        ("no hat and a red scarf", {"hat": "none", "neck": "scarf", "extratone": "red"}, ["no hat", "scarf"]),
+        ("no hat and a red scarf", {"hat": "none", "neck": "scarf", "extratone": "red"}, ["no hat", "red scarf"]),
         ("not a fox, a cat", {"kind": "cat"}, ["not a fox", "cat"]),
         ("not a girl", {"look": "neutral"}, ["not a girl"]),
         ("she isn't wearing a hat", {"hat": "none"}, ["no hat"]),
@@ -176,6 +231,27 @@ def test_words_change_only_the_parts_they_name(tmp_path: Path):
     assert got["chef"] == {**{k: v for k, v in picked.items() if k not in brings}, "costume": "chef"}
     assert "costume" not in got["not"]
     assert got["tone"] == {k: v for k, v in picked.items() if k != "hairtone"}
+
+
+def test_a_figure_said_whole_starts_afresh(tmp_path: Path):
+    """A blind tester's cat kept the wizard hat, beard and cloak of the dragon before it."""
+    said = {
+        "a cosy cat with round glasses and a scarf, small": True, "red panda with an umbrella": True,
+        "make it a dragon": False, "turn her into a fox": False, "a cat instead": False, "blue eyes": False, "a wizard hat": False,
+    }
+    script = f"""const all = {json.dumps(list(said))};
+    console.log(JSON.stringify(all.map((text) => AvatarKit.nameMarkIsNew(text, AvatarKit.nameMarkFromWords(text).style))));"""
+    assert run(script, tmp_path) == list(said.values())
+    studio = (ROOT / "frontend" / "js" / "companion-studio.js").read_text(encoding="utf-8")
+    assert "const under = fresh ? {} : read();" in studio and "nameMarkPutOn(under, style)" in studio
+
+
+def test_something_of_a_colour_is_held(tmp_path: Path):
+    """"Holding something pink" gave nothing pink, and turned a cat pink."""
+    got = run("""const put = (text) => AvatarKit.nameMarkPutOn({}, AvatarKit.nameMarkFromWords(text).style);
+    console.log(JSON.stringify([put("a dragon wizard in a purple robe holding something pink"), put("a cat with something red")]));""", tmp_path)
+    assert got[0]["handtone"] == "pink" and got[0]["outfittone"] == "purple" and "hand" not in got[0]
+    assert got[1] == {"kind": "cat", "handtone": "red", "hand": "balloon"}
 
 
 def test_every_saying_names_a_part_there_is(tmp_path: Path):
@@ -263,6 +339,15 @@ console.log(JSON.stringify([at(plain, 100), at(umbrella, 390), at(hat, -5), nmb.
     assert json.loads(done.stdout) == [[100, 0], [390 - 64 - 24, 1], [1, 1], 0, 82]
     assert "nmb.wide?.boxes(x, y, pose, legs)" in shape, "the placement asks for it"
     assert "nmb.wide.within(spot.x)" in (ROOT / "frontend/js/avatars-travel.js").read_text(encoding="utf-8"), "a move stays in the window"
+
+
+def test_a_frog_wears_its_glasses_on_its_eyes(tmp_path: Path):
+    """A frog's eyes are up on its head: the wizard's half-moons hung under its mouth."""
+    got = run("""const K = AvatarKit; const at = (kind) => {
+      const html = K.nameMarkTryOn({ kind, costume: "oldwizard" }, () => K.drawCharacter("Marisol", 64, "figure").html());
+      return html.slice(html.indexOf("nm-eyewear")).match(/cy="(-?[\\d.]+)"|d="M[\\d.]+ (-?[\\d.]+)/).slice(1).find(Boolean); };
+    console.log(JSON.stringify([+at("frog"), +at("cat")]));""", tmp_path)
+    assert got[0] < 10 < got[1]
 
 
 def test_the_menu_edits_your_own_character():

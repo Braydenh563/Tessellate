@@ -184,27 +184,38 @@
     const emote = document.createElement("span");
     emote.className = "nmb-emote";
     emote.setAttribute("aria-hidden", "true");
-    const q = document.createElement("b");
-    q.className = "nmb-emote-q";
-    q.textContent = "?";
-    const svg = (cls, d, fill) => {
-      const el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      el.setAttribute("class", cls);
-      el.setAttribute("viewBox", "0 0 12 12");
-      el.setAttribute("width", "12");
-      el.setAttribute("height", "12");
-      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      path.setAttribute("d", d);
-      path.setAttribute("fill", fill);
-      el.appendChild(path);
-      return el;
-    };
-    emote.append(
-      q,
-      svg("nmb-emote-spark", "M6 0 L7.3 4.7 L12 6 L7.3 7.3 L6 12 L4.7 7.3 L0 6 L4.7 4.7 Z", "#ffd84a"),
-      svg("nmb-emote-sweat", "M6 0 C8 4 10 6 10 8 A4 4 0 0 1 2 8 C2 6 4 4 6 0 Z", "#7cc4ff"),
-    );
     return emote;
+  }
+  //: Each sign: its outline and its colour (a letter for the question). Drawn when it is played and gone after: seven
+  //: hidden pictures on a still figure would be seven more things for every restyle to visit.
+  const NMB_EMOTES = {
+    q: "?",
+    spark: ["M6 0 L7.3 4.7 L12 6 L7.3 7.3 L6 12 L4.7 7.3 L0 6 L4.7 4.7 Z", "#ffd84a"],
+    sweat: ["M6 0 C8 4 10 6 10 8 A4 4 0 0 1 2 8 C2 6 4 4 6 0 Z", "#7cc4ff"],
+    tear: ["M3.4 1 C5 4.2 6.4 5.8 6.4 7.6 A3 3 0 0 1 0.4 7.6 C0.4 5.8 1.8 4.2 3.4 1 Z M9 5 C10 7 11 8 11 9.2 A2 2 0 0 1 7 9.2 C7 8 8 7 9 5 Z", "#7cc4ff"],
+    heart: ["M6 11 C2.4 8.4 0.4 6.4 0.4 3.9 A2.9 2.9 0 0 1 6 3 A2.9 2.9 0 0 1 11.6 3.9 C11.6 6.4 9.6 8.4 6 11 Z", "#ff5c8a"],
+    tick: ["M1 6.4 L3 4.4 L5 6.6 L9.4 1.4 L11.4 3.2 L5.2 10.6 Z", "#3fbf7f"],
+    bulb: ["M6 0.4 A3.9 3.9 0 0 1 8.2 7.5 V8.8 H3.8 V7.5 A3.9 3.9 0 0 1 6 0.4 Z M4.2 9.6 H7.8 V10.4 A1.8 1.4 0 0 1 4.2 10.4 Z", "#ffc93d"],
+    bang: ["M4.6 0.4 H7.8 L7.2 7.4 H5.2 Z M6.2 8.6 A1.6 1.6 0 1 1 6.19 8.6 Z", "#ff8a3d"],
+    puff: ["M2.6 9.6 A2.5 2.5 0 0 1 2.4 4.7 A3.3 3.3 0 0 1 8.4 3.8 A3 3 0 0 1 9.4 9.6 Z", "#b9c0d0"],
+    swirl: ["M6 1 A5 5 0 1 1 1 6 H2.6 A3.4 3.4 0 1 0 6 2.6 Z M6 4 A2 2 0 1 1 4 6 H5.2 A0.8 0.8 0 1 0 6 5.2 Z", "#b08cff"],
+  };
+  function nameMarkBuddyEmoteDraw(kind) {
+    const sign = NMB_EMOTES[kind];
+    if (typeof sign === "string") {
+      const letter = document.createElement("b");
+      letter.className = `nmb-emote-${kind}`;
+      letter.textContent = sign;
+      return letter;
+    }
+    if (!sign) return null;
+    const el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    for (const [k, v] of Object.entries({ class: `nmb-emote-${kind}`, viewBox: "-1 -1 14 14", width: 14, height: 14 })) el.setAttribute(k, v);
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", sign[0]);
+    path.setAttribute("fill", sign[1]);
+    el.appendChild(path);
+    return el;
   }
   //: A long press opens the menu under the finger, and the click that comes with the lift would land on its first row
   //: (run, then closed). That one click is swallowed, for a moment after the lift (`nameMarkBuddyBuild`).
@@ -771,6 +782,6 @@
     }
     return buddy;
   }
-  Object.assign(K, { dropAnimations, nameMarkBuddyBuild, nameMarkBuddyGone, nameMarkBuddyShy });
+  Object.assign(K, { dropAnimations, nameMarkBuddyBuild, nameMarkBuddyEmoteDraw, nameMarkBuddyGone, nameMarkBuddyShy });
   Object.assign(window, { dropAnimations, nameMarkBuddyGone });
 })();

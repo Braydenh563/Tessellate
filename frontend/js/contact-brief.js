@@ -83,11 +83,11 @@
 
   // ---- what is open between you -----------------------------------------------------------------------------
 
-  /** Saying one of them is done, and taking it back. */
+  /** Saying one of them is done, and taking it back; `again` is a redo, which is not a second deed. */
   function settle(row) {
     const send = (path, method, body) => apiJson(path, { method, body: JSON.stringify(body) });
     if (row.kind === "promise") return (done) => send(`/promises/${row.id}`, "POST", { state: done ? "done" : "open" });
-    if (row.kind === "reminder") return (done) => send(`/reminders/${row.id}`, "PUT", { done, ...(done ? {} : { restore: true }) });
+    if (row.kind === "reminder") return (done, again) => send(`/reminders/${row.id}`, "PUT", { done, ...((again || !done) && { restore: true }) });
     return (done) => send(`/note-tasks/${row.entry_id}/tick?tz_offset_minutes=${-new Date().getTimezoneOffset()}`, "POST", { line: row.line, text: row.raw, done });
   }
 
@@ -106,8 +106,8 @@
     const what = el("div", "contact-story-what", words, el("p", "muted", dueWords(row)));
     const done = smallButton("Done", `Done: ${row.text}`, async () => {
       const put = settle(row);
-      const go = (state) => async () => {
-        await put(state);
+      const go = (state, again) => async () => {
+        await put(state, again);
         await refresh(page.id);
       };
       done.disabled = true;
@@ -117,7 +117,7 @@
         done.disabled = false;
         return toast(error.message, true);
       }
-      offerUndo("Marked it done", "Marked it done.", go(false), go(true));
+      offerUndo("Marked it done", "Marked it done.", go(false), go(true, true));
     });
     return el("div", "contact-owed", what, done);
   }

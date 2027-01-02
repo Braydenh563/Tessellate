@@ -276,8 +276,8 @@
     nmb.recentActs = [act, ...(nmb.recentActs || []).filter((a) => a !== act)].slice(0, NMB_RECENT_ACTS);
     if (NMB_LOUD_ACTS.includes(act)) K.nameMarkBuddyLoud();
     if (!NMB_RESTING_ACTS.has(act)) nameMarkBuddyVary(buddy, act, ms || spec?.ms || 1200);
-    //: A shrug is a smirk on Atlas, as on the desk.
-    const face = { lie: "sleepy", facepalm: "unimpressed", ...(isAtlasSeed(buddy.dataset.seed || "") ? { shrug: "sly" } : {}) }[act];
+    //: A shrug is a smirk on Atlas, as on the desk; a made figure yawned with its mouth shut, smiling (his own yawn is in the rig).
+    const face = { lie: "sleepy", facepalm: "unimpressed", ...(isAtlasSeed(buddy.dataset.seed || "") ? { shrug: "sly" } : { yawn: "sleepy" }) }[act];
     if (face) nameMarkBuddyExpress(face, spec?.ms || 2000);
     if (spec?.cool) nmb.cool[act] = Date.now() + spec.cool;
     nmb.cat.arm(act, ms || spec?.ms || 1200);

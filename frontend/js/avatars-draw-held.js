@@ -118,6 +118,33 @@
     make("rect", { x: -1.7, y: -6.4, width: 3.4, height: 10.6, rx: 0.8, fill: "#24352b" }, g);
   }
 
+  //: **Which of its colours a held thing's own colour takes the place of** (`handtone`): the first thing filled, as things are drawn body first,
+  //: but for these, whose body comes later or is a line. A colour as `nmPaint` says it. A gesture is a hand, so it has none.
+  const NM_DYED = {
+    guitar: "orange", lute: "#d39a55", plant: "coral", icecream: "#f6b8cd", lamp: "wood", telescope: "#f0c14b", trophy: "#f0c14b", lightblade: "gl", goldstaff: "red",
+    key: "#f0c14b", ankh: "#f0c14b", crook: "#f0c14b", katana: "#f5f0e4", wandmoon: "pink", sword: "#8a5a2b", trident: "#f5c518", magnifier: "#2b2a33", bow: "#8a5a2b",
+    fishingrod: "#8a5a2b", wand: "#2b2a33", sushi: "#f58a63", tableflip: "#8a5a2b", thumbsup: "", peace: "", wave: "",
+  };
+
+  function nmDyeHeld(ctx, g, kind) {
+    const hex = K.NM_TONES[ctx.style.handtone];
+    const every = (node) => [...node.children].flatMap((one) => [one, ...every(one)]);
+    const parts = hex ? every(g) : [];
+    const filled = parts.map((one) => one.getAttribute("fill")).find((fill) => fill && fill !== "none");
+    const own = kind in NM_DYED ? K.nmPaint(NM_DYED[kind], ctx.paint) : filled;
+    if (!own || !hex) return;
+    //: The dark lines that went with the old colour go with the new one: a thing's edge and ribs, or the wider line under a line.
+    const shade = K.nmLineFor(hex);
+    const dark = new Set([K.nmLineFor(own), K.nmMix(own, "#000000", 0.2), own === "#f0c14b" ? "#94701a" : ""]);
+    for (const one of parts) {
+      for (const at of ["fill", "stroke"]) {
+        const was = one.getAttribute(at);
+        if (was === own) one.setAttribute(at, hex);
+        else if (dark.has(was)) one.setAttribute(at, shade);
+      }
+    }
+  }
+
   //: The thing in its right hand, drawn about the hand at (56.5, 67). Every
   //: kind the name can ask for has a shape; a gesture raises the arm.
   function nameCharacterHeld(kind, arm, t) {
@@ -247,6 +274,7 @@
       default:
         K.nmHeld(t.ctx, g, kind, hx, hy, () => heart(hx + 2, hy - 4, 2.6, "#e8364f", g));
     }
+    nmDyeHeld(t.ctx, g, kind);
   }
 
   // --- what a face does when you meet it ------------------------------------

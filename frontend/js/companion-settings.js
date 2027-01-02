@@ -158,7 +158,11 @@
         nameMarkBuddyKeepCustom({ name: nameMarkBuddyCustom().name, style });
         mountBuddyCustom();
       };
-      const studio = AvatarKit.nameMarkStudio(document.getElementById("avatar-buddy-studio"), { who: "it", parts: host, seed: () => nameMarkBuddyCustom().name, read, write: keep });
+      //: "A tiny cat": how big it stands is a setting of its own, by one of its names or as a number to put back.
+      const size = { read: nameMarkBuddyScaleSaved, write: (one) => nameMarkBuddySetSize(NMB_SIZES[one] || one) };
+      const studio = AvatarKit.nameMarkStudio(document.getElementById("avatar-buddy-studio"), {
+        who: "it", parts: host, seed: () => nameMarkBuddyCustom().name, read, write: keep, size,
+      });
       nameMarkLookPickers(host, "avatar-buddy-look-", "From its name", read, studio.write);
       let typing = 0;
       input?.addEventListener("input", () => {

@@ -79,22 +79,47 @@
       if (!part) settingRowsScan.panes.set(pane, (part = settingRowsScan.pane(pane)));
       rows.push(...part);
     }
+    for (const name of SETTINGS_SECTIONS) rows.push(...(settingRowsScan.panes.get(settingRowsScan.away(name)) || []));
     return rows;
   }
 
   settingRowsScan.panes = new WeakMap();
+  //: **A page not in the window yet** (first visit, or put away when Settings closed): its nodes wait in a fragment, and
+  //: the same nodes go in when it opens, so a row read there still leads to its setting.
+  settingRowsScan.away = (name, parse) => {
+    const entry = SURFACES.get(`settings-${name}`);
+    if (!entry || entry.done) return null;
+    return (parse && SURFACES.fragment(`settings-${name}`, entry)) || entry.frag;
+  };
+  //: The command palette asks for these, a page per idle slot while it is open: it found a setting only when Settings had
+  //: been opened and was still in the page ("corner companion" listed no setting at all).
+  settingRowsScan.readAway = (open, then) => {
+    const left = [...SETTINGS_SECTIONS];
+    const next = () => {
+      if (!open()) return;
+      const name = left.shift();
+      const root = name && settingRowsScan.away(name, true);
+      if (root && !settingRowsScan.panes.has(root)) {
+        const rows = settingRowsScan.pane(root, performance.now() + 6, name);
+        if (rows) settingRowsScan.panes.set(root, rows);
+        else left.unshift(name); // the rest of a long page in the next slot
+      }
+      if (left.length) (window.requestIdleCallback || setTimeout)(next);
+      else { settingRows.stamp = null; then(); }
+    };
+    next();
+  };
   //: A pane read in slices (`settingRowsWarm`): the elements still to read and the rows so far. A pane that
   //: changes is dropped from here by settings.js's observer, and the warm starts it again.
   settingRowsScan.partial = new WeakMap();
   //: `until` (a `performance.now()` time) makes the read stop there and answer null; the next call goes on.
-  settingRowsScan.pane = function (pane, until = 0) {
+  settingRowsScan.pane = function (pane, until = 0, name = pane.dataset.rowsAs || pane.id.slice("settings-".length)) {
     let run = until && settingRowsScan.partial.get(pane);
     if (!run) {
       run = { rows: [], list: [...pane.querySelectorAll(SETTING_ROW_SELECTOR)], at: 0 };
       if (until) settingRowsScan.partial.set(pane, run);
     }
     const { rows, list } = run;
-    const name = pane.dataset.rowsAs || pane.id.slice("settings-".length);
     const nav = document.querySelector(`#settings-nav [data-section="${name}"]`);
     const sectionLabel = nav ? nav.textContent.trim() : name;
     while (run.at < list.length) {
@@ -778,6 +803,7 @@
   //: One property of the scan object, not a global of its own (the global-name cap).
   settingRowsScan.warmSoon = settingRowsWarmSoon;
   Object.assign(window, { settingRowsDrop: (el) => settingRowsScan.panes.delete(el), findSettings, openSettingRow,
+    settingRowsReadAway: settingRowsScan.readAway,
     renderHelpTopics, renderSettingResults, settingQueryAlts, settingResultsKey, settingRowIsTopic,
     settingRowPeek, settingRowText, settingRowsScan, settingsSectionOpened });
 })();

@@ -1137,6 +1137,11 @@
     hint.classList.toggle("hidden", !text);
   }
 
+  //: A closed group's own row says the new choice at once, whichever control changed it ("Companion: off" stood over Your own character).
+  document.addEventListener("change", (event) => {
+    if (event.target.closest?.('[data-fold-key^="appearance-"]')) renderFoldValues();
+  });
+
   Object.assign(window, {
     manualOverrides, miniPage, lookSheet, renderAppearance, renderBgMotionHint, renderBgStyleGrid, renderGlassRows,
     renderProgressMotionHint, renderThemePresets, resetAppearance, toggleBgArt,

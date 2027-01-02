@@ -372,10 +372,10 @@
     ["wander", "Wander off now and then, and come back", ["wander"]],
     ["come", "Come over to you after a few minutes apart", ["come"]],
     ["afield", "Go out for a while now and then", ["afield"]],
-    ["rub", "Lean into a rub or a pat, giggle at a tickle, sneeze at a boop (the pointer on it)", ["rub", "tickle", "boop", "pat"]],
+    ["rub", "Lean into a rub or a pat, giggle at a tickle, sneeze at a boop", ["rub", "tickle", "boop", "pat"]],
     ["flip", "Turn upside down when shaken while carried, twirl at a fast swipe", ["flip", "twirl"]],
     ["remark", "Say something from your notes now and then", ["remark"]],
-    ["habits", "Little habits and reactions (a search that finds nothing, a fast pointer, a long carry)", ["habits"]],
+    ["habits", "Little habits and reactions (a search that finds nothing, a quick swipe past, a long carry)", ["habits"]],
   ];
   //: **Tea, the stars and knitting on the plain figures too** (L-chat-915): these three also have a prop of their own on the
   //: generated figures and the one made from the person's name mark (`nmp-mug`, `nmp-skyline`, `nmp-knitting`,
@@ -400,16 +400,20 @@
   //: not when switched off.
   function nameMarkBuddyEmote(kind) {
     const buddy = document.getElementById("nm-buddy");
-    const el = buddy?.querySelector(`.nmb-emote-${kind}`);
-    if (!el || typeof el.animate !== "function" || nameMarkBuddyStill() || nameMarkBuddyActOff("emote")) return;
+    const box = buddy?.querySelector(".nmb-emote");
+    if (!box || typeof box.animate !== "function" || nameMarkBuddyStill() || nameMarkBuddyActOff("emote")) return;
     if (isAtlasSeed(buddy.dataset.seed || "") || reducedMotionWanted()) return;
+    const el = K.nameMarkBuddyEmoteDraw(kind);
+    if (!el) return;
+    //: One sign at a time: a new one takes the last one's place.
+    box.replaceChildren(el);
     el.animate([
       { opacity: 0, transform: "translate(0, 4px) scale(0.6)" },
       { opacity: 1, transform: "translate(0, 0) scale(1.1)", offset: 0.18 },
       { opacity: 1, transform: "translate(1px, -3px) scale(1)", offset: 0.4 },
       { opacity: 1, transform: "translate(2px, -7px) scale(1)", offset: 0.8 },
       { opacity: 0, transform: "translate(3px, -10px) scale(0.95)" },
-    ], { duration: 1600, easing: NMB_CURVE.out });
+    ], { duration: 1600, easing: NMB_CURVE.out }).finished.then(() => el.remove(), () => el.remove());
   }
 
   //: How it behaves (Settings, Companion): "calm" (the default, the owner, 2026-12-22), "normal" (Lively) or "off" (Still).

@@ -28,7 +28,7 @@ from tessellate.ai import kept_numbers_store
 from tessellate.api.routes_entities import names_in_note
 from tessellate.api.routes_entries_refs import _reference_rows
 from tessellate.entry.schemas import EntryOut
-from tessellate.core import deps
+from tessellate.core import companion_events, deps
 from tessellate.core.config import on_users_clock, user_now
 from tessellate.core.deps import get_session
 from tessellate.entry import again, manager_links
@@ -162,6 +162,7 @@ def create_link(
         raise HTTPException(
             status_code=400, detail="Those notes are already linked, or you tried to link a note to itself."
         )
+    companion_events.record("notes_linked")
     return to_out(session, source)
 
 

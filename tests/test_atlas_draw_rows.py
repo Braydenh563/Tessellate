@@ -210,23 +210,27 @@ def test_animal_only_acts_stay_off_atlas_l746():
 def test_hide_act_draws_its_hands_on_the_front_layer_l175():
     """L175: measured in the browser, 130 pixels of the 64 by 92 figure differ with the front copies hidden, and
     the copies are gone (0) once the act ends. The rig drives a copy with its original."""
-    assert 'atlasRigFrame.hideHands(rig, !!buddy && buddy.classList.contains("nmb-act-hide"));' in MOTION
+    # Which arms is `inFront`'s answer (a cup at the mouth is over the face too, test_atlas_reach_1227.py); the hide act's is both.
+    assert "atlasRigFrame.hideHands(rig, atlasRigFrame.inFront(rig, buddy));" in MOTION
+    assert 'if (buddy.classList.contains("nmb-act-hide")) return "lr";' in MOTION
     fn = re.search(r"^atlasRigFrame\.hideHands = function .*?^\};", MOTION, re.S | re.M).group(0)
     out = _node("function atlasRigFrame() {}\n" + fn + r"""
-const mk = () => { const o = { isConnected: true, children: [], remove() { this.isConnected = false; }, cloneNode() { return mk(); },
+const mk = () => { const o = { isConnected: true, style: {}, children: [], remove() { this.isConnected = false; }, cloneNode() { return mk(); },
   querySelectorAll() { return []; }, querySelector() { return null; } }; return o; };
 const host = mk(); host.appendChild = (c) => host.children.push(c);
-const arm = { groups: [mk(), mk()], paths: [], cloneHands: [], shown: "x", drawn: [0, 0] };
+const arm = { side: "r", groups: [mk(), mk()], paths: [], cloneHands: [], shown: "x", drawn: [0, 0] };
 const rig = { box: { querySelector: () => host }, arms: [arm], hideCopies: null };
-atlasRigFrame.hideHands(rig, true);
-const on = { groups: arm.groups.length, copies: rig.hideCopies.length, shown: arm.shown };
-atlasRigFrame.hideHands(rig, true);
+atlasRigFrame.hideHands(rig, "lr");
+const on = { groups: arm.groups.length, copies: rig.hideCopies.length, shown: arm.shown,
+  seen: arm.groups.map((g) => g.style.visibility !== "hidden") };
+atlasRigFrame.hideHands(rig, "lr");
 const again = host.children.length;
-atlasRigFrame.hideHands(rig, false);
-console.log(JSON.stringify({ on, again, off: { groups: arm.groups.length, copies: rig.hideCopies } }));""")
-    assert out["on"] == {"groups": 4, "copies": 2, "shown": ""}
+atlasRigFrame.hideHands(rig, "");
+console.log(JSON.stringify({ on, again,
+  off: { groups: arm.groups.length, copies: rig.hideCopies, seen: arm.groups.map((g) => g.style.visibility !== "hidden") } }));""")
+    assert out["on"] == {"groups": 4, "copies": 2, "shown": "", "seen": [False, False, True, True]}
     assert out["again"] == 2, "a second call adds nothing"
-    assert out["off"] == {"groups": 2, "copies": None}
+    assert out["off"] == {"groups": 2, "copies": None, "seen": [True, True]}
 
 
 @needs_node

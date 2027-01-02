@@ -173,3 +173,25 @@ def test_the_slow_way_out_is_on_before_the_act_is_off():
     leave = leave[: leave.index("\n    };")]
     assert leave.index('classList.add("nmb-unwind")') < leave.index("classList.remove(`nmb-act-${was}`)")
     assert act.count('classList.add("nmb-unwind")') == 1
+
+
+def test_a_cup_and_a_biscuit_reach_the_lips():
+    """They went up and down beside the cheek: a stubby arm turned at its shoulder never gets nearer than that. One long arm brings
+    them, its thing turned back by as much as the arm is turned out, so it is level at rest and at the lips."""
+    code = DOINGS_JS.read_text(encoding="utf-8")
+    out = -int(re.search(r"#nm-buddy \.nmd-level \{ transform: rotate\((-?\d+)deg\)", CSS)[1])
+    assert int(re.search(r"#nm-buddy \.nmd-lift \{ transform: rotate\((-?\d+)deg\)", CSS)[1]) == out
+    for act, run_ in (("tea", "sip"), ("snack", "bite")):
+        row = re.search(rf"\n    {act}: \{{(.*?)\n    \}},", code, re.S)[1]
+        assert "lift: (x, y) =>" in row, act
+        assert f".nmb-act-{act} .nmd-lifts-{act}" in CSS, "the stubby arm steps back"
+        frames = CSS[CSS.index(f"@keyframes nmd-lift-{run_} {{") :].split("\n}", 1)[0]
+        assert f"rotate: -{out}deg" in frames, "all the way in to the lips"
+
+
+def test_a_yawn_opens_its_mouth():
+    """A made figure yawned with a closed smile: the yawn's face is the one whose mouth is a yawn."""
+    act = (JS / "avatars-act.js").read_text(encoding="utf-8")
+    faces = (JS / "avatars.js").read_text(encoding="utf-8")
+    assert re.search(r'\{ yawn: "sleepy" \}\)', act)
+    assert re.search(r'sleepy: \{[^}]*mouth: "yawn"', faces)

@@ -25,14 +25,17 @@
     neck: { pearls: "pearl necklace", pendant: "necklace", lanyard: "name badge" }, back: { cape: "cloak", angel: "angel wings|wings|angel", fairy: "fairy wings|fairy", butterfly: "butterfly wings", bat: "bat wings", dragon: "dragon wings", shell: "turtle shell", backpack: "rucksack|bag" },
     bottoms: { trousers: "pants|jeans", skirt: "short skirt" }, shoes: { trainers: "sneakers", wellies: "wellington boots|rain boots|gumboots", skates: "roller skates", pumps: "heels|high heels", dress: "smart shoes" }, build: { slim: "thin|skinny", sturdy: "strong|muscular|buff", round: "chubby|plump|tubby" },
     hand: { mug: "coffee|tea|cup of tea|mug", boba: "boba tea", lightblade: "lightsaber|light sabre|lightsabre|light saber", thunderbolt: "lightning", lamp: "lamp", plant: "plant", monsterball: "pokeball|poke ball", basketball: "basket ball", football: "soccer ball|ball", teddy: "teddy bear|plush", laptop: "computer", throwingstar: "shuriken", kitten: "pet cat", controller: "gamepad|video game|gamer", mic: "singing|singer" },
-    mood: { happy: "smiling|cheerful|joyful", angry: "grumpy|cross", calm: "peaceful|chill", sleepy: "tired", love: "in love|loving", evil: "villain", cool: "cool", cute: "kawaii|adorable" },
+    build: { slim: "skinny|thin|slender|lanky|skinny build", sturdy: "strong|muscular|muscly|buff|burly|stocky|broad", round: "chubby|plump|tubby|chunky|fat|curvy" },
+    mood: { happy: "smiling|cheerful|joyful|smile|big smile|huge smile|little smile|small smile|grin|big grin", angry: "grumpy|cross", calm: "peaceful|chill", sleepy: "tired", love: "in love|loving", evil: "villain", cool: "cool", cute: "kawaii|adorable" },
   };
   //: A colour said before one of these is that thing's colour; "clothes" and the like are the garment's without choosing one.
-  const COLOUR_OF = { kind: "coat", outfit: "outfittone", hat: "hattone", hair: "hairtone", bottoms: "bottomtone", neck: "extratone", back: "extratone" };
-  const LOOSE = { outfittone: "clothes|outfit|top|clothing", hairtone: "hair|haired", eyetone: "eyes|eyed", bottomtone: "legs|bottoms", hattone: "headwear", skin: "skin|skinned" };
+  const COLOUR_OF = { kind: "coat", outfit: "outfittone", hat: "hattone", hair: "hairtone", bottoms: "bottomtone", neck: "extratone", back: "extratone", hand: "handtone" };
+  const LOOSE = { outfittone: "clothes|outfit|top|clothing", hairtone: "hair|haired", eyetone: "eyes|eyed", bottomtone: "legs|bottoms", hattone: "headwear", skin: "skin|skinned", handtone: "something" };
   const COLOURS = { black: "charcoal", gray: "grey", gold: "mustard", golden: "mustard", yellow: "mustard", navy: "blue", violet: "purple", beige: "sand", tan: "sand", turquoise: "teal", crimson: "red", scarlet: "red", white: "cream", silver: "grey", lime: "green", peach: "coral", burgundy: "wine", maroon: "wine", ginger: "orange" };
   const HAIR_COLOURS = { yellow: "blond", gold: "blond", golden: "blond", orange: "copper", grey: "silver", gray: "silver", charcoal: "black", wine: "red", violet: "purple" };
   const HAIR_ONLY = { blonde: "blond", blond: "blond", brunette: "brown", redhead: "copper", ginger: "copper" };
+  //: How big it stands, one of the companion's own sizes (`NMB_SIZES`): said of the whole figure, never of a thing ("a big hat").
+  const SIZES = { small: "small|smaller|tiny|little|mini|teeny|wee|miniature|pocket sized", medium: "medium|normal sized|medium sized", large: "big|bigger|large|larger|huge|giant|enormous|massive" };
   const plainOf = (text) => String(text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f'’]/g, "").replace(/\([^)]*\)/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
 
   //: Every saying, one table built at the first use: "yellow raincoat" is looked up as words, longest first.
@@ -66,6 +69,14 @@
   //: Words that only name a part, so they mean something only when it is taken off, and words that say on their own that a part is bare.
   const NAMED = { costume: "costume|fancy dress|dressed up", shoes: "shoe|footwear", beard: "facial hair", eyewear: "eyewear", neck: "jewellery|jewelry", marks: "tattoo|make up|makeup|mark", hand: "anything in hand" };
   const BARE = { shoes: "barefoot|bare feet", hair: "bald|bald head", beard: "clean shaven", hand: "empty handed|empty hands|holding nothing" };
+  //: The words for any one of a kind of thing.
+  const ANY = { hat: "hat", eyewear: "glasses", beard: "beard", bottoms: "trousers" };
+  //: "The hat", "her red hat": the one it has on.
+  const isTheirs = (words, at) => THE.test(words[isColour(words[at - 1]) ? at - 2 : at - 1]);
+  const wornPart = (worn, part) => {
+    const value = { ...K.NM_COSTUMES[worn.costume], ...worn }[part];
+    return value === "none" ? "" : value;
+  };
   const THING_OF = Object.fromEntries(Object.entries(COLOUR_OF).slice(1, 5).map(([thing, tone]) => [tone, thing]));
   const partIn = (list, phrase) => Object.keys(list).find((part) => list[part].split("|").includes(phrase));
   const singular = (phrase) => {
@@ -80,6 +91,75 @@
       if (phrase) return [size, phrase];
     }
     return [0, ""];
+  }
+
+  //: Where the words a size is said of stop ("bigger with a hat"), and the words that mean the figure itself ("a tiny one").
+  const ENDS = /^(with|wearing|in|on|holding|riding|and|but|than|please|now|again|too|for|of|to|as|give|add|put|who|that|which|whose|like|has|have|having)$/;
+  const FIGURE = /^(it|he|she|they|this|that|who|which|one|version|figure|character|companion|creature|buddy|friend|avatar|animal|thing)$/;
+  const ofFigure = (rows) => Boolean(rows?.length) && rows.every(([part]) => /^(kind|costume|look|build|mood)$/.test(part));
+  const THE = /^(the|his|her|its|their|my)$/;
+  //: The noun a size after it is said of: "the ears are big", "make the ears bigger", "her hair is long and big".
+  const ADVERB = "(?:too|very|so|really|much|be|to|look|a)";
+  const SAID_OF = new RegExp(
+    "(?:^| )(?:(\\S+) (?:(?:that|who|which) )?(?:is|are|looks?|should|could|must|needs?)" +
+      `|(?:the|his|her|its|their|my) (?!${ADVERB}(?: |$))(\\S+))(?: (?:${ADVERB}|\\S+ and))*$`,
+  );
+
+  //: Whose size it is, from the thing it is said of: `whole` for the figure's own, `single` for a part that comes in one
+  //: size, `missed` for a thing no part draws.
+  const sizeOwner = (thing, rows, words = thing) => {
+    if (FIGURE.test(thing) || ofFigure(rows)) return { whole: true };
+    return rows && rows.some(([part]) => part !== "colour") ? { single: thing } : { missed: words };
+  };
+
+  //: The words after a size, up to where its phrase stops ("bigger and a hat": the hat is another thing): the ones no part
+  //: knows, or the owner of the first that one does.
+  function sizeWordsAfter(left, at) {
+    const from = left[at] === "and" ? at + 1 : at;
+    if (from > at && (THE.test(left[from]) || /^an?$/.test(left[from]))) return { phrase: [] };
+    const phrase = [];
+    for (let i = from; i < left.length && !ENDS.test(left[i]); i += 1) {
+      if (FILLER.test(left[i]) || isColour(left[i]) || partIn(SIZES, left[i])) continue;
+      const [took, named] = longestAt(left, i);
+      if (took || FIGURE.test(left[i])) return { owner: sizeOwner(named || left[i], sayings().get(named), [...phrase, left[i]].join(" ")) };
+      phrase.push(left[i]);
+    }
+    return { phrase };
+  }
+
+  //: What the size word before `at` is said of. An ear or a nose has no part, and "large ears" made the whole figure large
+  //: (a review of L-general-8500).
+  function sizeSaidOf(left, at) {
+    const { phrase, owner } = sizeWordsAfter(left, at);
+    if (owner) return owner;
+    const [, isOf, theirs] = SAID_OF.exec(left.slice(0, at).join(" ")) || [];
+    const tail = left[at - 1] || "";
+    const known = sayings().get(singular(tail));
+    //: "A cat, big and fluffy", "her ears are big and floppy": of what was named before it. Else of the words after: "a girl with big floppy ears".
+    const before = isOf || (left[at] === "and" && (theirs || FIGURE.test(tail) || ofFigure(known)));
+    if (phrase.length && !before) return { missed: phrase.slice(0, 3).join(" ") };
+    const thing = isOf || theirs || (known ? tail : "it");
+    return sizeOwner(thing, sayings().get(singular(thing)));
+  }
+
+  //: The size words taken out, and the size they give: none of a thing worn or held ("a big hat"), nor after a "not".
+  //: `missed`: the sizes asked of something no part draws, and `single`: the parts asked to change size, both to be said back.
+  function sizeOut(words) {
+    let size = "";
+    const left = [...words];
+    const [missed, single] = [[], []];
+    for (let at = 0; at < left.length; at += 1) {
+      const long = partIn(SIZES, left.slice(at, at + 2).join(" "));
+      const one = long || partIn(SIZES, left[at]);
+      if (!one || longestAt(left, at)[0] > 1 || left.slice(Math.max(0, at - 3), at).some((word) => NOT.test(word))) continue;
+      const word = left.splice(at, long ? 2 : 1).join(" ");
+      const whose = sizeSaidOf(left, at);
+      if (whose.whole) size ||= one;
+      else if (whose.single) single.push(whose.single);
+      else missed.push(`${word} ${whose.missed}`);
+      at -= 1;
+    }
+    return { size, sized: size ? [size] : [], missed, single, words: left };
   }
 
   //: What a saying takes off: a costume or a kind goes as itself (never a hat with it), a look is neutral again, the rest is without.
@@ -124,34 +204,51 @@
   };
   const endsNot = (words, next) => (/^(off|gone|away)$/.test(words[next]) ? { word: "no", left: 0 } : null);
   //: Ways of talking that hold a part's word and mean none: "I would love a cat", "a hat would be cool".
-  const TALK = /\b(i|we|id|would|you|really|also) (really )?(love|like)\b|\bwould (be|look) (so |really |very )?\w+/g;
+  const TALK = /\b(i|we|id|would|you|really|also) (really )?(love|like)\b|\bwould (be|look) (so |really |very )?\w+|\b(a )?(little|tiny|wee) bit\b/g;
 
-  //: `{ style, said }`: the parts the words ask for ("none" for one taken off), and what was understood, in the order it was said.
-  function nameMarkFromWords(text) {
-    const words = plainOf(text).replace(TALK, " ").split(" ").filter(Boolean);
-    const [style, said] = [{}, []];
+  //: A colour with nothing named is for the whole of it.
+  function wholeColour(word, say) {
+    const whole = word && colourFor("coat", word);
+    if (whole) say(whole);
+    return whole;
+  }
+
+  //: `{ style, said, size, missed, single }`: the parts the words ask for ("none" for one taken off), and what was understood, in the order it was said.
+  //: "The hat" is the one it has on (`worn`, a style), whichever that is: "make the hat red" put a bucket hat over the crown.
+  function nameMarkFromWords(text, worn = {}) {
+    const { size, sized, missed, single, words } = sizeOut(plainOf(text).replace(TALK, " ").split(" ").filter(Boolean));
+    const [style, said] = [{}, sized];
     let colour = "";
     //: The colour's place in the last thing said, for "make the raincoat pink".
-    let last = "";
+    let last = null;
     let not = null;
     const off = {};
     const say = (word) => said.includes(word) || said.push(word);
+    //: The colour goes with its thing when it is said back ("pink umbrella"); hair and eyes say theirs with their own colour.
+    const paint = (slot, phrase) => {
+      const tone = colourFor(slot, colour);
+      keep(slot, tone);
+      const at = said.indexOf(phrase);
+      if (at >= 0 && tone && style[slot] === tone && slot !== "hairtone") said[at] = `${K.nmWord(tone)} ${phrase}`;
+    };
     const keep = (part, value) => {
       //: What is asked for wins over what was taken off before it: "not a fox, a cat".
       if ((style[part] && !off[part]) || !value) return;
       delete off[part];
       style[part] = value;
       const word = K.nmWord(value) + ({ hairtone: " hair", eyetone: " eyes", skin: " skin" }[part] || "");
-      if (/^(hair|eye)tone$|^(?!look$|.*tone$)/.test(part) && value !== "person") say(word);
+      if (/^(hair|eye)tone$|^(?!look$|coat$|.*tone$)/.test(part) && value !== "person") say(word);
     };
-    const wear = (phrase) => {
+    const wear = (phrase, theirs) => {
       const bare = partIn(BARE, phrase);
       if (bare) return takeOff(phrase, phrase);
-      for (const [part, value] of sayings().get(phrase) || []) {
+      for (const [part, picked] of sayings().get(phrase) || []) {
+        const value = (theirs && ANY[part] === phrase && wornPart(worn, part)) || picked;
         const slot = part === "colour" ? value : COLOUR_OF[part];
         if (part !== "colour") keep(part, value);
-        if (colour && slot && value !== "person") keep(slot, colourFor(slot, colour));
-        last = slot && value !== "person" ? slot : last;
+        const thing = slot && value !== "person" ? [slot, part === "colour" ? "" : K.nmWord(value)] : null;
+        if (colour && thing) paint(...thing);
+        last = thing || last;
       }
     };
     const takeOff = (phrase, spoken) => {
@@ -166,29 +263,34 @@
       not = null;
     };
     for (let at = 0; at < words.length; ) {
-      const [size, phrase] = longestAt(words, at);
+      const [took, phrase] = longestAt(words, at);
       const word = words[at];
-      if (size < 2 && startsNot(words, at)) not = { word: startsNot(words, at), left: 3 };
+      if (took < 2 && startsNot(words, at)) not = { word: startsNot(words, at), left: 3 };
       //: Said of a person, not of a thing: the hair, whatever comes next.
       else if (HAIR_ONLY[word]) hairOnly(word);
-      else if (isColour(word) && size < 2) colour = word;
+      else if (isColour(word) && took < 2) colour = word;
       else {
-        if (size) not ||= endsNot(words, at + size);
-        if (not && size) takeOff(phrase, words.slice(at, at + size).join(" "));
-        else wear(phrase);
-        if (not && !stillNot(not, words, at + (size || 1), size)) not = null;
-        if (size) colour = "";
-        at += Math.max(0, size - 1);
+        if (took) not ||= endsNot(words, at + took);
+        if (not && took) takeOff(phrase, words.slice(at, at + took).join(" "));
+        else wear(phrase, isTheirs(words, at));
+        if (not && !stillNot(not, words, at + (took || 1), took)) not = null;
+        if (took) colour = "";
+        at += Math.max(0, took - 1);
       }
       at += 1;
     }
-    if (colour && !not && last) keep(last, colourFor(last, colour));
-    const whole = colour && !not && !last ? colourFor("coat", colour) : "";
-    if (whole) say(whole);
+    const left = not ? "" : colour;
+    if (left && last) paint(...last);
+    const whole = last ? "" : wholeColour(left, say);
     //: A kind said beside a costume wears it ("a fox knight"), and a person's words choose a person only when nothing else did.
     if (style.kind === "person" && K.NM_COSTUMES[style.costume]) delete style.kind;
-    return { style, said, ...(whole && { whole }) };
+    return { style, said, ...(size && { size }), ...(missed.length && { missed }), ...(single.length && { single }), ...(whole && { whole }) };
   }
+
+  //: **Said whole, it is a new figure** (L-general-8500, a blind tester: "a cosy cat with round glasses and a scarf" kept the last one's
+  //: wizard hat, beard and cloak, and hid the scarf). Naming what it is starts afresh; "make it a dragon" or "turn her into a fox" changes this one.
+  const CHANGING = /\b(make|turn|change|swap|give|add|put|keep|now|instead|still|remove|take|into|same|him|her|it|them|me|its)\b/;
+  const nameMarkIsNew = (text, style) => Boolean(style.kind && style.kind !== "none") && !CHANGING.test(plainOf(text));
 
   //: **Onto a style that is there already**: only the parts the words name change. A costume is its own clothes, so it takes the place of the
   //: picked parts it brings; what it does not bring stays.
@@ -196,9 +298,11 @@
     const out = { ...style };
     for (const part of Object.keys(K.NM_COSTUMES[words.costume] || {})) delete out[part];
     Object.assign(out, words);
+    //: "Holding something pink" with empty hands is something to hold.
+    if (words.handtone && words.handtone !== "none" && !out.hand && !K.NM_COSTUMES[out.costume]?.hand) out.hand = "balloon";
     for (const part of Object.keys(out)) if (out[part] === "none" && /tone$|^(skin|costume)$/.test(part)) delete out[part];
     return out;
   }
 
-  Object.assign(K, { nameMarkFromWords, nameMarkPutOn, nameMarkSayings: sayings });
+  Object.assign(K, { nameMarkFromWords, nameMarkIsNew, nameMarkPutOn, nameMarkSayings: sayings });
 })();

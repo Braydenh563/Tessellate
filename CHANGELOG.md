@@ -96,6 +96,21 @@ below). Versioning is `0.x` while the app stabilises.
 - Search: "last week" finds a document edited then as well as made then, on every page. `created:2026-09`, `on:2026` and `until:2026-09` mean the whole month or year; each read its first day alone.
 - The Library's and the Timeline's search boxes stay still while you type; the count beside them grew and pushed them up to 75px.
 - A person's or place's page lists what is coming first, then the latest past dates, and "last week" and its like after them; it was the oldest twenty. Each date opens its note at those words.
+- The companion keeps off the buttons of a question or notice under the top bar, a speech bubble is never cut off by the window's edge, and a frog in a wizard's spectacles wears them on its eyes.
+- Describe a companion: "a cat with a scarf" is drawn new instead of on top of the last one (Undo brings that back), and "holding something pink" puts something pink in its hand.
+- The command palette finds a setting without Settings having been opened first, and picking from a list on a phone after a search in Settings no longer brings the results back over the page.
+- Describe a companion: "large ears" no longer makes the whole figure large, and what it could not draw is said back; "something pink" says what it became.
+- Describe a companion: "make the hat bigger" keeps the crown it has on and says a hat comes in one size; "a cat, big and fluffy" is a big cat.
+- A tick undone and redone from a contact's page or a selection is celebrated once.
+- A companion no longer celebrates a document that was here already, or a reminder ticked twice.
+- Atlas's hand shows in front of his face: a facepalm, a rubbed eye, a sneeze and hiding his eyes were the face's own blue on blue.
+- Atlas's hands arrive: the cup, the biscuit and the spoon reach the mouth and stay level on the way, a sneeze has its own face with a hand to the nose, a head scratch finds the head, a facepalm covers shut eyes, a hug wraps right round, and knitting needles meet at their points.
+- A companion of your own brings its cup and its biscuit all the way to its lips, opens its mouth for a yawn, and sneezes with a sneeze's face.
+- Atlas's pastimes suit the moment: quiet handiwork while you type, play in a pause, tea, stars and heavy eyes once you have been away three minutes. One thing leads to another too: dust ends in a sneeze, dinner in hiccups.
+- Describe a companion and the colour is said back with its thing ("pink umbrella"); the companion settings speak of a finger as well as a mouse.
+- The companion builder gives what it holds a colour of its own (Held thing's colour), and Describe it understands "a pink umbrella", "a tiny cat" (the companion stands smaller, and Undo puts it back) and builds such as skinny, chubby or strong.
+- Companions answer more of what you do, in the app and on the desktop: ticking a reminder, linking two notes, a backup, bringing something back from the bin, a new board and a new document each have their own move, face and small sign, and a long wait for an answer ends in a stretch. A loved-up face shows a heart; surprise, sadness, anger and dizziness have signs too.
+- Atlas's faces: love shows heart eyes at every size, a smile lifts the cheek instead of bagging the eye, thinking puts a hand to the chin, and huffy, sly, focused and playful have signs you can read at 24px. His small icon has a chest light and a tail, and the tail's tip no longer washes out on a light page.
 - Find anything keeps what you type in the first moment after Ctrl+K; the first letters were lost the first time it opened.
 - Restoring a full backup from an older version now joins the links in its notes that were waiting, at the next start; they stayed off the graph.
 - The first switch to Notes shows the finished page at once: it waits drawn and laid out from an idle moment after the start, where its outline used to come first, and nothing in it moves once it is up. The other tab pages wait laid out too.

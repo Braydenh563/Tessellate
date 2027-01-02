@@ -15,6 +15,9 @@ from tessellate.core.overlay import extras, screenwatch
 from tests._app_js import frontend_text
 
 NOTE_KINDS = ("graph_laid", "long_note", "note_binned", "private_note", "remark", "reminder_bell", "search_found", "search_nothing", "note_milestone")
+#: What the person did in the app (L-general-8500), noted the same way.
+DEED_KINDS = ("reminder_done", "notes_linked", "backup_made", "brought_back", "board_made", "document_made")
+ALL_KINDS = NOTE_KINDS + DEED_KINDS
 
 
 @pytest.fixture(autouse=True)
@@ -174,7 +177,7 @@ def test_a_broken_feed_is_no_event() -> None:
     assert screenwatch.ScreenWatch(feed=boom).poll(1.0, 12) == []
 
 
-@pytest.mark.parametrize("kind", NOTE_KINDS)
+@pytest.mark.parametrize("kind", ALL_KINDS)
 def test_every_fed_kind_has_a_desk_reaction_made_of_poses_the_desk_ships(kind: str) -> None:
     from tessellate.core.overlay import sprites  # noqa: PLC0415
 
@@ -187,9 +190,9 @@ def test_every_fed_kind_has_a_desk_reaction_made_of_poses_the_desk_ships(kind: s
         assert pose in sprites.FRAME_NAMES, (kind, r.act, pose)
 
 
-def test_the_ring_kinds_and_the_reactions_are_the_same_nine() -> None:  # intent unchanged; P7 added the round-count cheer
-    assert set(ce.KINDS) == set(NOTE_KINDS)
-    assert set(NOTE_KINDS) <= set(extras.REACTIONS)
+def test_the_ring_kinds_and_the_reactions_are_the_same() -> None:  # intent unchanged; the deeds joined the nine
+    assert set(ce.KINDS) == set(ALL_KINDS)
+    assert set(ALL_KINDS) <= set(extras.REACTIONS)
 
 
 def test_only_a_round_note_count_is_a_cheer_and_it_matches_the_apps_list() -> None:
@@ -251,7 +254,7 @@ def test_the_notebook_total_at_start_is_the_baseline(client) -> None:
     assert "note_milestone" not in kinds_after(last)  # a restart at 10 notes does not cheer the 10 again
 
 
-@pytest.mark.parametrize("kind", NOTE_KINDS)
+@pytest.mark.parametrize("kind", ALL_KINDS)
 def test_the_running_overlay_answers_each_fed_kind_on_its_screen_poll(kind: str) -> None:
     from tests.test_overlay_react_1700 import _up, _until_answered  # noqa: PLC0415
 

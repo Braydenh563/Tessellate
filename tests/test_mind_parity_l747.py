@@ -43,7 +43,7 @@ def _js_rows() -> list[list]:
         + "  out.push([act, mood, h, nmb.cat.phase(h), nmb.cat.factor(act, mood, nmb.cat.phase(h))]);\n"
         + "process.stdout.write(JSON.stringify(out));"
     )
-    run = subprocess.run(["node", "-e", script], capture_output=True, text=True)
+    run = subprocess.run(["node", "-"], input=script, capture_output=True, text=True)
     assert run.returncode == 0, run.stderr[-2000:]
     return json.loads(run.stdout)
 

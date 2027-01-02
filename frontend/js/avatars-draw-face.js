@@ -288,7 +288,8 @@
     if (eyewear && eyes.length === 2 && !K.nmFacewear(ctx, eyewear)) {
       const [lx, ly] = eyes[0];
       const [rx2] = eyes[1];
-      const rim = { glasses: "#2b2a33", squareglasses: "#2b2a33", monocle: "#b8860b", goggles: "#6b4a2f", threed: "#f5f4ef", starglasses: "#e36fa6", heartglasses: "#e8364f", visor: "#3fd0e0", shades: "#1c1b22" }[eyewear] || "#2b2a33";
+      const rim = { glasses: "#2b2a33", squareglasses: "#2b2a33", monocle: "#b8860b", goggles: "#6b4a2f", threed: "#f5f4ef", starglasses: "#e36fa6", heartglasses: "#e8364f", visor: "#3fd0e0", shades: "#1c1b22",
+        halfmoon: "#b8860b", aviators: "#b8860b" }[eyewear] || "#2b2a33";
       //: On the face, not the crown: it goes with the head's tilt and turn
       //: (K14, the owner: "the sunglasses ... dont move with the face"). A
       //: figure in shades has no eyes drawn under them, so it has closed lids

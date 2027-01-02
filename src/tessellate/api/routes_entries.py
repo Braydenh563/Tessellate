@@ -766,6 +766,7 @@ def delete_entry(
 def restore_entry(entry_id: int, session: Session = Depends(get_session)) -> EntryOut:
     entry, _was_binned = content_repo.restore(session, "note", entry_id)
     session.commit()
+    companion_events.record("private_note" if _kept_private(session, entry) else "brought_back")
     return entry_out.to_out(session, entry)
 
 

@@ -91,6 +91,7 @@ class AvatarStyle(BaseModel):
     bottomtone: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
     hattone: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
     extratone: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    handtone: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
     set: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
 
     @field_validator("*", mode="after")
