@@ -375,7 +375,7 @@
     /* Its room between and past its buttons lies over the page's own, and takes no press from them. */
     pointer-events: none;
   }
-  :root[data-design="blend"] .blend-parts > * {
+  :root[data-design="blend"] .blend-part {
     pointer-events: auto;
   }
   :root[data-design="blend"] body[data-tab="notes"] .blend-parts {
