@@ -214,3 +214,33 @@ test("a press in an empty tags field shows the tags already used", async ({ page
   release();
   await expect(page.locator(".tag-suggest:not(.hidden) [role=option]").first()).toBeVisible();
 });
+
+// A subject with no colour of its own (Uncategorised, where every first note stands) is a quiet ground,
+// not a slab: measured in the paint, because its faint hue is lost in oklch and came back as pink.
+for (const mode of ["light", "dark"]) {
+  test(`a colourless subject is quiet and has no pink in it, ${mode}`, async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("design", "blend"));
+    await openApp(page);
+    const seen = await page.evaluate((mode) => {
+      document.documentElement.dataset.mode = mode;
+      const pen = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+      const box = document.body.appendChild(document.createElement("div"));
+      const paint = (subject, colour) => {
+        box.className = "has-subject";
+        box.style.cssText = `--subject: ${subject}; background: ${colour}`;
+        pen.fillStyle = getComputedStyle(box).backgroundColor;
+        pen.fillRect(0, 0, 1, 1);
+        return [...pen.getImageData(0, 0, 1, 1).data].slice(0, 3);
+      };
+      const grey = categoryDotColour("Uncategorised");
+      return { rail: paint(grey, "var(--rail-ground)"), field: paint(grey, "var(--field)"), mark: paint(grey, "var(--mark)"), blue: paint("#2b6cb0", "var(--field)") };
+    }, mode);
+    const mean = (rgb) => rgb.reduce((a, b) => a + b) / 3;
+    const step = Math.abs(mean(seen.field) - mean(seen.rail));
+    expect(step, JSON.stringify(seen)).toBeGreaterThan(8);
+    expect(step, JSON.stringify(seen)).toBeLessThan(36);
+    for (const rgb of [seen.field, seen.mark]) expect(rgb[0] - rgb[2], JSON.stringify(seen)).toBeLessThanOrEqual(1);
+    // A subject with a colour keeps it.
+    expect(seen.blue[2] - seen.blue[0], JSON.stringify(seen)).toBeGreaterThan(20);
+  });
+}

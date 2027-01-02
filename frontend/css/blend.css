@@ -1914,13 +1914,14 @@
 /* --- Notes: the wall of subjects, the page, and what you already know (blend-wall.js) --------------------------------- */
 /* Rail and wall are one grey ground, flush to the top; the page is paper. Only the open subject takes colour. */
 .has-subject {
-  /* A subject with no colour of its own (a grey) keeps none: its hue is lost on the way, and none reads as pink. */
-  --field: oklch(from var(--subject) 0.78 calc(min(c, 0.13) * 0.76 * clamp(0, (c - 0.02) * 100, 1)) h);
+  /* A subject with no colour of its own (a grey) keeps none: its hue is lost on the way, and none reads as pink;
+     and it is a quiet ground, a step off the rail, for that is where every first note stands. */
+  --field: oklch(from var(--subject) calc(0.89 - 0.11 * clamp(0, (c - 0.02) * 100, 1)) calc(min(c, 0.13) * 0.76 * clamp(0, (c - 0.02) * 100, 1)) h);
   --mark: var(--subject);
 }
 :root[data-mode="dark"] .has-subject {
-  --field: oklch(from var(--subject) 0.42 calc(min(c, 0.13) * 0.52 * clamp(0, (c - 0.02) * 100, 1)) h);
-  --mark: oklch(from var(--subject) max(l, 0.7) c h);
+  --field: oklch(from var(--subject) calc(0.29 + 0.13 * clamp(0, (c - 0.02) * 100, 1)) calc(min(c, 0.13) * 0.52 * clamp(0, (c - 0.02) * 100, 1)) h);
+  --mark: oklch(from var(--subject) max(l, 0.7) calc(c * clamp(0, (c - 0.02) * 100, 1)) h);
 }
 :root[data-design="blend"] .blend-field:not(.has-subject) {
   --field: color-mix(in srgb, var(--ink) 7%, var(--rail-ground));
@@ -2439,7 +2440,7 @@
 :root[data-design="blend"][data-mode="dark"] #browse.blend-wall.is-cards :where(li.is-open.has-subject):is(li.is-open.has-subject, .blend-field.has-subject),
 :root[data-design="blend"][data-mode="dark"] #browse.blend-wall.is-cards :where(.blend-field.has-subject):is(li.is-open.has-subject, .blend-field.has-subject) {
   --field: oklch(from var(--subject) 0.3 calc(min(c, 0.13) * 0.34 * clamp(0, (c - 0.02) * 100, 1)) h);
-  --mark: oklch(from var(--subject) max(l, 0.7) c h);
+  --mark: oklch(from var(--subject) max(l, 0.7) calc(c * clamp(0, (c - 0.02) * 100, 1)) h);
 }
 /* The one box stands on the field there, so it is paper. */
 :root[data-design="blend"] body.shows-cards[data-tab="notes"] .blend-one {
@@ -5693,12 +5694,12 @@
 /* A subject's colour as ink: the same hue, dark or light enough to read. */
 :root[data-design="blend"] .blend-room > h2 {
   margin: 0.25rem 0 0.9rem;
-  color: oklch(from var(--category-dot, var(--subject, var(--muted))) min(l, 0.47) c h);
+  color: oklch(from var(--category-dot, var(--subject, var(--muted))) min(l, 0.47) calc(c * clamp(0, (c - 0.02) * 100, 1)) h);
   font: 600 3rem / 1 var(--own-words);
   letter-spacing: -0.02em;
 }
 :root[data-design="blend"][data-mode="dark"] .blend-room > h2 {
-  color: oklch(from var(--category-dot, var(--subject, var(--muted))) max(l, 0.76) c h);
+  color: oklch(from var(--category-dot, var(--subject, var(--muted))) max(l, 0.76) calc(c * clamp(0, (c - 0.02) * 100, 1)) h);
 }
 :root[data-design="blend"] .blend-room-strip {
   width: fit-content;
@@ -10180,11 +10181,11 @@
   font-weight: 400;
 }
 :root[data-design="blend"] #timeline-feed .timeline-row-meta > .chip.category:not(#glide):hover {
-  color: oklch(from var(--category-dot, var(--subject, var(--muted))) min(l, 0.47) c h);
+  color: oklch(from var(--category-dot, var(--subject, var(--muted))) min(l, 0.47) calc(c * clamp(0, (c - 0.02) * 100, 1)) h);
   cursor: pointer;
 }
 :root[data-design="blend"][data-mode="dark"] #timeline-feed .timeline-row-meta > .chip.category:not(#glide):hover {
-  color: oklch(from var(--category-dot, var(--subject, var(--muted))) max(l, 0.76) c h);
+  color: oklch(from var(--category-dot, var(--subject, var(--muted))) max(l, 0.76) calc(c * clamp(0, (c - 0.02) * 100, 1)) h);
 }
 :root[data-design="blend"] #timeline-feed .timeline-row-meta > .chip.category > i,
 :root[data-design="blend"] #timeline-feed .timeline-row:not([data-open]) .timeline-row-meta > :not(.category),
