@@ -93,7 +93,8 @@ def test_a_set_whose_note_was_deleted_for_good_is_not_called_private(client, ses
 def test_a_search_of_the_bin_counts_a_held_set_and_cannot_find_it_by_its_words(client, session, unlocked_vault):
     """The count beside the bin dropped by one as soon as something was typed."""
     note, doc = _set(client, session, notes=True)
-    assert client.delete(f"/documents/{doc.id}").status_code < 300
+    binned = client.delete(f"/documents/{doc.id}")
+    assert binned.status_code < 300
     session.query(Entry).filter_by(id=note.id).update({"is_private": True})  # by an older version: the set was not sealed with it
     session.commit()
     counts = [client.get(f"/library{q}").json()["counts"].get("archived") for q in ("", "?q=zebra", "?q=Harbourside")]

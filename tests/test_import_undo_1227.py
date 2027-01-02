@@ -269,7 +269,8 @@ def test_bring_back_that_fails_part_way_changes_nothing_and_the_next_press_bring
         def dies(*_args, **_kwargs):
             raise OSError("no space left")
         patch.setattr(import_undo.manager, "move_many", dies)
-        assert client.post(f"/import/reports/{done['report']}/redo").status_code == 500
+        refused = client.post(f"/import/reports/{done['report']}/redo")
+    assert refused.status_code == 500
     assert session.query(MediaUpload).count() == 0 and _live(session) == []
     back = _redo(client, done["report"])
     assert (back["notes"], back["media"]) == (3, 2)

@@ -188,20 +188,8 @@ def _undo_a_lot(session: Session, report: dict, done: dict, tried: set[tuple[str
     the app closed between the two leaves a report that says too much (`_really_done`), never one that says too little. What would not go was `tried`, and is not asked again."""
     wanted = report["made"]
     with whole(session):
-        changed = _changed(session, report)
-        if done["began"]:
-            _really_done(session, wanted, done)
-            #: What had its old words given already is the Undo's work, not a person's.
-            back = _already_back(session, wanted["updated"])
-            changed["updated"] -= back
-            changed["notes"] -= back
-        else:
-            back = set()
-        done["began"] = True
+        changed = _old_words_back(session, report, done)
         stay = imports.staying(session, wanted, changed)
-        given = {note for note, *_ in done["updated"]}
-        old_words = [pair for pair in wanted["updated"] if pair[0] not in changed["updated"] | changed["notes"] | given]
-        done["updated"] += _put_back(session, old_words, back)  # before the bin: one brought back from there and updated goes to it as it was
         here = {kind: [row.id for row in imports.live(session, kind, wanted[kind])] for kind in ("notes", *imports.BINNED)}
         here |= {kind: [row.id for row in imports.by_id(session, kind, wanted[kind])] for kind in ("chats", "media")}
         going = {kind: [row_id for row_id in ids if row_id not in stay[kind] and (kind, row_id) not in tried] for kind, ids in here.items()}
@@ -220,6 +208,22 @@ def _undo_a_lot(session: Session, report: dict, done: dict, tried: set[tuple[str
             done["left"] = touched.marks(session, _binned_ids(done))
         _keep(report)
     return last
+
+
+def _old_words_back(session: Session, report: dict, done: dict) -> dict[str, set[int]]:
+    """What a person changed since, and the pages nobody did given their old words: before the bin, so that one brought
+    back from there and updated goes to it as it was."""
+    wanted, changed, back = report["made"], _changed(session, report), set()
+    if done["began"]:
+        _really_done(session, wanted, done)
+        #: What had its old words given already is the Undo's work, not a person's.
+        back = _already_back(session, wanted["updated"])
+        changed["updated"] -= back
+        changed["notes"] -= back
+    done["began"] = True
+    settled = changed["updated"] | changed["notes"] | {note for note, *_ in done["updated"]}
+    done["updated"] += _put_back(session, [pair for pair in wanted["updated"] if pair[0] not in settled], back)
+    return changed
 
 
 def _really_done(session: Session, wanted: dict, done: dict) -> None:

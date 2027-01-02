@@ -310,6 +310,18 @@ def report_of_part(folder: Path, asked: dict, session: Session, why: Exception) 
     return _report_of_part(session, rows, asked["source"], asked["label"], len(_batch_list(folder)), why, resumed=True)
 
 
+@contextlib.contextmanager
+def _said_if_it_fails(session: Session, run, rows: MadeRows, source: str, label: str, count: int) -> Iterator[None]:  # noqa: ANN001
+    """Not for one a start goes on with: that is not over yet (`import_resume.finish_left`)."""
+    try:
+        yield
+    except Exception as exc:
+        session.rollback()
+        part = import_resume.kept_part(lambda why=exc: _report_of_part(session, rows.saved(), source, label, count, why))
+        run.about = [[run_about.REPORT, part]] if part else []
+        raise
+
+
 def _report_of_part(session: Session, rows: MadeRows, source: str, label: str, count: int, why: Exception, resumed: bool = False) -> str | None:
     """The report, and with it the Undo, of an import that stopped on an error: what came in before it stays."""
     made = {kind: len(ids) for kind, ids in rows.ids.items()}
@@ -397,14 +409,8 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
         job.update(0, len(read.notes), f"0 of {len(read.notes)} notes")
         asked = mark[1] if mark else {"label": label, "folders": folders, "loose": loose, "update": update}
         with MadeRows(session, mark[0] / import_resume.JOURNAL if mark else None) as rows:
-            try:
+            with contextlib.nullcontext() if asked.get("tries") else _said_if_it_fails(session, run, rows, source, label, count):
                 written, made = _write_all(session, source, read, _progress(run, job), asked, mark, rows)
-            except Exception as exc:
-                if not asked.get("tries"):  # one a start goes on with is not over yet (`import_resume.finish_left`)
-                    session.rollback()
-                    part = import_resume.kept_part(lambda why=exc: _report_of_part(session, rows.saved(), source, label, count, why))
-                    run.about = [[run_about.REPORT, part]] if part else []
-                raise
         #: Before the long search step: the notes are there to be opened and worked on from here.
         for_undo = import_undo.made(rows, session)
         for start in range(0, len(made), EMBED_BATCH_NOTES):

@@ -191,8 +191,9 @@ def test_one_given_up_leaves_a_report_and_an_undo_of_what_came_in(client, monkey
         assert (_root() / batch).exists() is left
     report = client.get(f"/import/reports/{after[0]['report']}").json()
     assert report["counts"]["written"] == 1 and report["undo"]["notes"] == 1 and "the words of a note" not in str(report)
-    assert client.post(f"/import/reports/{report['id']}/undo").status_code == 200
-    assert client.get("/entries").json() == []
+    undone = client.post(f"/import/reports/{report['id']}/undo")
+    here = client.get("/entries").json()
+    assert undone.status_code == 200 and here == []
 
 
 def test_one_that_fails_in_the_request_leaves_a_report_of_what_came_in(client, monkeypatch):
@@ -216,4 +217,6 @@ def test_one_that_fails_in_the_request_leaves_a_report_of_what_came_in(client, m
     row = next(run for run in client.get("/jobs/last-runs").json()["jobs"] if run["kind"] == "import")
     report = client.get(f"/import/reports/{row['report']}").json()
     assert report["undo"]["notes"] == 1 and "the words of a note" not in str(report)
-    assert client.post(f"/import/reports/{report['id']}/undo").status_code == 200 and client.get("/entries").json() == []
+    undone = client.post(f"/import/reports/{report['id']}/undo")
+    here = client.get("/entries").json()
+    assert undone.status_code == 200 and here == []
