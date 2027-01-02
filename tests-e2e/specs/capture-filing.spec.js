@@ -249,3 +249,17 @@ test("opening Capture puts the caret in the note, unless you are already in anot
     await page.keyboard.press("Delete");
   }
 });
+
+// The new design keeps the capture bar behind the page's menu; "Add a note here" opened nothing there (2027-01-02).
+test("the Notes menu's own ways to start a note open the card", async ({ page }) => {
+  await openApp(page);
+  for (const word of ["Add a note here", "Start a to-do list"]) {
+    await openTab(page, "notes");
+    await page.click("#notes-more-menu > summary");
+    await page.locator("#notes-more-menu").getByText("Start a note here").click();
+    await page.locator("#notes-more-menu").getByText(word, { exact: true }).click();
+    await expect(page.locator("#capture-card-body")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#capture-card-body")).toBeHidden();
+  }
+});

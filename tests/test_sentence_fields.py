@@ -5,7 +5,7 @@ Fields people write a sentence in show the whole sentence.
 
 The owner, 2026-12-27: "in these text boxes, what if they need to be multiline or larger amounts of text are entered?"
 They were one-line `<input>`s: a 600 character question was 255px of itself. `textarea.sentence` is one line at rest and
-grows with its words; to the keyboard it stays the field it was (settings-panes.js).
+grows with its words; to the keyboard it stays the field it was (typing-boxes.js).
 """
 
 import re
@@ -13,11 +13,8 @@ from pathlib import Path
 
 import pytest
 
-from tests._app_js import app_js_text
-
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
 PAGES = "\n".join(p.read_text(encoding="utf-8") for p in [FRONTEND / "index.html", *sorted((FRONTEND / "surfaces").glob("*.html"))])
-JS = app_js_text()
 
 #: id -> may it hold more than one line of its own.
 FIELDS = {
@@ -54,7 +51,8 @@ def test_the_box_grows_scrolls_and_never_shows_a_drag_corner():
 
 
 def test_enter_does_what_the_field_does_and_shift_enter_is_a_line():
-    keys = JS[JS.index("**A field for a sentence**") : JS.index("function initAutoGrow()")]
+    js = (FRONTEND / "js" / "typing-boxes.js").read_text(encoding="utf-8")
+    keys = js[js.index("**A field for a sentence**") :]
     assert "event.shiftKey" in keys and '"lines" in event.target.dataset' in keys
     assert "requestSubmit()" in keys and "[type=submit]:disabled" in keys and "isComposing" in keys
     assert 'execCommand("insertText"' in keys, "a pasted line break becomes a space and Ctrl+Z still takes it back"

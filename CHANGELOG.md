@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- New design: "Add a note here" and the other ways to start a note in the Notes menu open the card again; the search icon stands in the middle of its button, and the arrow beside Tags clear of the word.
+- The desktop window: the way to your spaces has its sign at the top of the side bar, where there was an empty place.
+- The launcher's details show the newest lines of the log, with no scrollbar beside half of them.
 - Tests: the check of every list's placeholders opens three screens at a time on a runner of its own; one by one it outlasted the whole browser job.
 - Chat: a long repeated line in a note can no longer hold up a question about what something costs now.
 - Dashboard: with a slow local model, the day's lines no longer stop with an error when they are asked for again.

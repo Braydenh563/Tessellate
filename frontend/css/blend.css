@@ -145,6 +145,18 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* The desktop window's title bar has the emblem (05-sidebars-themes.css), so the way to your spaces wears its own sign there. */
+  :root[data-design="blend"][data-chrome="native"] #top-bar .space-switcher-btn > #space-current-icon {
+    display: block;
+    margin: 0 0 var(--space-1);
+    font-size: var(--text-h2);
+  }
+  :root[data-design="blend"][data-chrome="native"]:not([data-space]) #top-bar .space-switcher-btn.ghost {
+    justify-content: center;
+  }
+  :root[data-design="blend"][data-chrome="native"]:not([data-space]) #top-bar .space-switcher-name {
+    position: absolute;
+  }
   /* The name of the space you are in; in none of them there is nothing to say, and the button still tells a reader so. */
   :root[data-design="blend"]:not([data-space]) #top-bar .space-switcher-name {
     clip-path: inset(50%);
@@ -2114,7 +2126,7 @@
   font-weight: 400;
 }
 :root[data-design="blend"] #browse.blend-wall.is-every > #category-list#category-list > li.is-way > .sidebar-nest-toggle {
-  margin-left: -0.75rem;
+  margin-left: 0;
 }
 /* The last of an odd number of them has the rest of its line. */
 :root[data-design="blend"] #browse.blend-wall.is-every > #category-list#category-list > li.category-bin-row.is-way {
@@ -17431,4 +17443,8 @@
   :root[data-design="blend"] #wb-tools-panel > #wb-tools-opener {
     flex: none;
   }
+}
+/* A button of one icon may hold an empty place for its words: it takes no room, or the gap beside it moves the icon off the middle. */
+:root[data-design="blend"] .icon-only > span:empty {
+  display: none;
 }

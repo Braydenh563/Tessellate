@@ -2224,3 +2224,36 @@ summary .fold-now {
   background: color-mix(in srgb, var(--card) 88%, transparent);
   border-radius: var(--radius-md);
 }
+/* **A text field in a Settings row is never squeezed below what it asks
+   for.** `.row input`'s `flex: 1` is a zero basis, so the row never wrapped
+   for a field: it shrank it instead. At 390 the server address was 62px
+   wide (34px of text for "http://localhost:11434"), the folder path 98px,
+   and five placeholders were cut off, one at 1440 too ("Optional, 8 or more
+   character"; qa1005-polish.js `placeholders`). 15rem or the whole row is
+   the floor, so a narrow row wraps the field onto a line of its own. */
+#settings-modal .settings-section .row > input:is([type="text"], [type="search"], [type="password"], [type="url"]) {
+  min-width: min(100%, 15rem);
+}
+/* A field for a sentence in a Settings row: the row's own floor and height (01-forms-settings.css). */
+#settings-modal .settings-section .row > .sentence {
+  min-width: min(100%, 15rem);
+}
+#settings-modal .settings-section textarea.sentence {
+  --control-h: var(--settings-control-h);
+}
+/* The "add a preference by hand" row above the list. Measured live during a
+   spacing audit: no margin-top meant this sat flush against #memory-budget
+   above it (0px gap): every other block-of-text-then-a-row transition in
+   Settings gets real breathing room; this was the one exception. */
+.memory-add {
+  gap: var(--space-3);
+  /* 1rem, matching .settings-group's own margin-bottom: the app-wide
+     rhythm between one block of Settings content and the next. */
+  margin-top: var(--space-6);
+  margin-bottom: var(--space-5);
+}
+.memory-add > textarea.sentence[rows="1"] {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
+}

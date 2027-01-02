@@ -154,7 +154,7 @@ blend.tuck = (menu, b, icon, word, first) => {
   b.classList.add("is-under");
   if (list.querySelector(`[data-tucks="${key}"]`)) return;
   const inKebab = list.matches(".action-menu");
-  const act = () => (inKebab && closeActionMenus(), setTimeout(() => (b.matches("input") ? b.focus() : b.click())));
+  const act = () => (inKebab && closeActionMenus(), setTimeout(() => b.click())); //: a press, not a focus: what is tucked away is not drawn, and takes none
   const row = blend.button(`${icon} ph-lead`, word, act, inKebab ? "menu-item" : "doc-dock-menu-item");
   row.dataset.tucks = key;
   if (inKebab) row.role = "menuitem";

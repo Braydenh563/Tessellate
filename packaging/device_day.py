@@ -41,11 +41,22 @@ def tab(page, name: str) -> None:  # noqa: ANN001
     page.wait_for_selector(f"#tab-btn-{name}.active", timeout=20_000)
 
 
+def open_card(page) -> None:  # noqa: ANN001
+    """The Capture card on Notes: its bar in the old design, the page's menu in the new one (an upgrade check meets both)."""
+    tab(page, "notes")
+    page.locator("#notes-more-menu > summary, #tab-notes .capture-bar-input").locator("visible=true").first.wait_for(timeout=20_000)
+    if page.is_visible("#tab-notes .capture-bar-input"):
+        page.click("#tab-notes .capture-bar-input")
+    else:
+        page.click("#notes-more-menu > summary")
+        page.locator("text=Start a note here").locator("visible=true").first.click()
+        page.locator("text=Add a note here").locator("visible=true").first.click()
+    page.wait_for_selector("[data-cc=body]", timeout=20_000)
+
+
 def write(page, ask, words: str = NOTE) -> dict:  # noqa: ANN001
     """A note typed into the Capture card and saved."""
-    tab(page, "notes")
-    page.click("#tab-notes .capture-bar-input")
-    page.wait_for_selector("[data-cc=body]", timeout=20_000)
+    open_card(page)
     page.fill("[data-cc=body]", words)
     page.click("[data-cc=save]")
     return until(lambda: next((e for e in ask("/entries") if words in e["content"]), None), 30, "the note in the notebook")
@@ -69,10 +80,10 @@ def first_questions(page) -> list[str]:  # noqa: ANN001
 
 
 def search(page, typed: str, found: str) -> None:  # noqa: ANN001
-    """Typed in the sidebar's search box, Enter: a result says `found`."""
+    """Typed in the app's search (Ctrl+K, one box in both designs): a result says `found`."""
     tab(page, "notes")
-    page.fill("#sidebar-find", typed)
-    page.press("#sidebar-find", "Enter")
+    page.keyboard.press("Control+k")
+    page.fill("#finder-input", typed)
     page.wait_for_selector("#finder-overlay", state="visible", timeout=20_000)
     page.wait_for_function("words => document.querySelector('#finder-overlay').innerText.includes(words)", arg=found, timeout=30_000)
     page.keyboard.press("Escape")

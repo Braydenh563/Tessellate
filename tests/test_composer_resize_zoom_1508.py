@@ -6,11 +6,13 @@ is down on the box."""
 
 from __future__ import annotations
 
-from tests._app_js import app_js_text
+from pathlib import Path
+
+FIELDS = Path(__file__).resolve().parents[1] / "frontend" / "js" / "typing-boxes.js"
 
 
 def _resize_body() -> str:
-    js = app_js_text()
+    js = FIELDS.read_text(encoding="utf-8")
     start = js.index("function initComposerResize(")
     return js[start : js.index("\n}\n", start)]
 
