@@ -17,15 +17,6 @@
 // fetches, so the list is filled the moment you get there rather than at the
 // next tick.
 (() => {
-  //: **A finished task's log** (Background tasks' history, its Logs button):
-  //: Logs, with the filter set to the most particular words the row has, the
-  //: package or model in its brackets ("fastembed"), else the
-  //: model it names, else its label. A log line names what it worked on, not
-  //: the sentence the row says, so the brackets are tried first.
-  function taskLogButton(item) {
-    return rowActions([{ label: "ph:scroll Logs", title: "Open the log, filtered to this run", run: () => openTaskLog(item) }], "Logs");
-  }
-
   //: Who started a run, after its time: ", you started it" (INBOX 805).
   const TASK_ORIGIN_WORDS = {
     you: "you started it",

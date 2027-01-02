@@ -738,6 +738,13 @@ function afterCharacters(fn, fallback) {
   }
 }
 
+function charactersLost() {
+  characterWaiters.failed = true;
+  characterWaiters.clear();
+  for (const fallback of characterFallbacks.values()) runCharacterJob(fallback);
+  characterFallbacks.clear();
+}
+
 //: The app's own mark, already in the page (phone-shell.js), as the app's head.
 function emblemHead(holder, size) {
   holder.replaceChildren();

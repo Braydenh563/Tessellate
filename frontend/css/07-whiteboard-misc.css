@@ -11706,6 +11706,16 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   }
 }
 
+.extras-row > :not(.entry-meta):not(.entry-actions) {
+  flex: 1 1 100%;
+}
+/* A line of the row at any width: `p.muted`'s 72ch cap made it shorter than a wide Settings, so it stood beside the
+   name and squeezed it (owner 2026-12-23). The measure is the paragraph's padding here, not its box. */
+.extras-row > p {
+  max-inline-size: none;
+  padding-inline-end: max(0px, 100% - 72ch);
+}
+
 /* --- The chat header stays one line (INBOX 91) ---------------------------
    The identity zone of every dock is `flex: 0 0 auto` so a heading is never
    crushed; the chat's identity carries the title *and* the model, exchange,
