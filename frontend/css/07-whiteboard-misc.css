@@ -15160,12 +15160,6 @@ input[type="file"]:active::file-selector-button {
   }
 }
 
-/* 14. **The Timeline's month stays one line.** "November 2026" broke onto
-       three lines in the month button when the row ran short. */
-.timeline-daystrip-label.ghost.small {
-  white-space: nowrap;
-}
-
 /* A sort button fills its head cell, and the head's collapsed 2px edge takes
    a pixel of the cell's inside: the chosen column's fill lost its bottom row
    under `overflow: hidden`. Clipped with 2px of margin it keeps the row. */

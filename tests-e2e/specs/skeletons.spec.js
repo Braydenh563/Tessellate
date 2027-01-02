@@ -272,4 +272,15 @@ test("a phone's Timeline table comes where its placeholders stood, recall row an
   await expect(page.locator("#timeline-table-body tr").first()).toBeVisible();
   //: The table begins where its scroll box does; with days ahead the box is scrolled to Today, so its rows are not read.
   await expect.poll(async () => Math.abs((await page.locator("#timeline-scroll").boundingBox()).y - held[0]), { message: `held ${held}` }).toBeLessThanOrEqual(4);
+  //: The strip's head stays one row whatever the month is called and however wide the letters are: "Dec 2026 to Jan 2027"
+  //: filled it to the pixel, and a wider font put the year menu on a row of its own, 52px down the list.
+  const head = await page.evaluate(() => {
+    document.getElementById("timeline-month-text").textContent = "Sept 2026 to March 2027";
+    document.getElementById("timeline-month-btn").style.letterSpacing = "0.05em";
+    const parts = ["#timeline-days-earlier", "#timeline-month-btn", "#timeline-days-later", ".timeline-daystrip-head .select-shell"].map((at) => document.querySelector(at));
+    const words = document.getElementById("timeline-month-text").getBoundingClientRect();
+    const button = parts[1].getBoundingClientRect();
+    return { tops: [...new Set(parts.map((el) => Math.round(el.getBoundingClientRect().top)))].length, inside: words.top >= button.top && words.bottom <= button.bottom && words.left >= button.left && words.right <= button.right };
+  });
+  expect(head).toEqual({ tops: 1, inside: true });
 });

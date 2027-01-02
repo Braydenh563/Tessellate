@@ -206,7 +206,9 @@ def test_on_a_phone_the_month_gives_up_its_caret_so_the_year_menu_stays_in_the_r
     at = css.index("@media (max-width: 599.98px) {\n  .timeline-daystrip {")
     block = css[at : css.index("\n}\n", at)]
     label = re.search(r"\.timeline-daystrip-label\.ghost\.small\s*\{([^}]*)\}", block)
-    assert label and "min-width: 0" in label.group(1) and "padding-inline: var(--space-2)" in label.group(1)
+    # The month takes what the arrows and the year menu leave, on two lines if its name is long: a width of its own put
+    # the year menu on a row of its own in a wider font (skeletons.spec.js measures it drawn).
+    assert label and "flex: 1 1 0" in label.group(1) and "white-space: normal" in label.group(1)
     caret = re.search(r"\.timeline-daystrip-label \.ph\s*\{([^}]*)\}", block)
     assert caret and "display: none" in caret.group(1)
 

@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- New design: a board or map card in the Library has its full height from the first moment; it was drawn short and grew when its picture came.
+- Timeline on a phone, old design: the months and the year menu stay on one line in a week that spans two years; the menu could drop to a line of its own and push the list down.
 - New design: every screen that adds to itself is quicker (a 500-topic map opens in about three quarters of the time and zooms a third faster): a few style rules were asked again of every element in the app.
 - Maps: moving or tidying a whole big map no longer holds every other save back; 500 topics took over 12 seconds, and a save made meanwhile was refused as "busy".
 - New design: a tick in the note beside the list, and its undo, leave the keyboard on the same box; it jumped to Edit.

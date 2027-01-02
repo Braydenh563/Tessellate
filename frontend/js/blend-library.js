@@ -91,6 +91,7 @@
     const preview = card.querySelector(".doc-list-preview, .doc-list-page-lines");
     return libraryItems.find((i) => i.kind === kind && String(i.id) === id) || { kind, id, title: card.dataset.objTitle, preview: preview?.textContent, file_type: preview?.className.includes("-code") ? "code" : "md" };
   };
+  const groundOf = (card) => card.querySelector(":scope > .blend-face-ground");
   const dress = async (list) => {
     const cards = [...list.querySelectorAll(":is(.library-card, .doc-list-item):not(.blend-faced)")];
     if (!cards.length) return;
@@ -98,14 +99,17 @@
     for (const [n, card] of cards.entries()) {
       card.classList.add("blend-faced");
       if (["activity", "tag"].includes(items[n].kind)) card.classList.add("is-plain");
+      //: The picture's place is held from the first frame: what fills it is asked for, and the card grew 148px when it came.
+      else if (!groundOf(card)) card.prepend(face("is-held"));
     }
     const [{ notes }, boards] = await Promise.all([blend.read(), items.some((i) => ["board", "map"].includes(i.kind)) ? boardsKept() : []]);
     const of = blend.room.where(notes);
     for (const [n, card] of cards.entries()) {
-      if (card.classList.contains("is-plain") || card.querySelector(":scope > .blend-face-ground")) continue;
+      const held = groundOf(card);
+      if (!held?.classList.contains("is-held")) continue;
       for (const said of items[n].kind === "archived" ? card.querySelectorAll(".library-card-meta > *") : []) if (/^(a \w+, )?in the bin$/.test(said.textContent)) said.textContent = said.textContent.replace(/^a |,? ?in the bin/g, "");
       coloured(card, items[n].kind !== "archived" && of(items[n]));
-      card.prepend(drawnBy(items[n].kind)(items[n], items[n].title || "", boards));
+      held.replaceWith(drawnBy(items[n].kind)(items[n], items[n].title || "", boards));
     }
   };
   const thing = (item, draw, boards, subject) => {

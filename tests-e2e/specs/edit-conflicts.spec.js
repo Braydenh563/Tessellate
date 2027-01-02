@@ -119,10 +119,13 @@ test("the map popup's Keep mine can be undone to the other window's text", async
   await openApp(page);
   const id = await captureNote(page, "Opened on this, on the map");
   await page.evaluate(() => switchTab("graph"));
+  await expect(page.locator(".blend-graph-foot")).toContainText("notes"); // the map is drawn, this note on it
   await page.evaluate(async (noteId) => {
     await ensureModule("graph");
     await openGraphPopup({ stopPropagation() {}, clientX: 100, clientY: 200 }, { id: noteId });
   }, id);
+  //: A phone names the note at the map's foot first, and the name opens the panel (blend-graph.js, `peek`).
+  await page.getByRole("button", { name: "Opened on this, on the map, details" }).click();
   const editor = page.locator('#graph-popup .cm-content');
   await editor.click();
   await page.keyboard.press("Control+End");

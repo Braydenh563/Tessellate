@@ -3489,6 +3489,7 @@ aside[data-resizable="1"] {
   box-shadow: none;
   font-size: var(--text-md);
   font-weight: 600;
+  white-space: nowrap;
 }
 /* Quiet at rest, so it reads as the row's heading; the ground on hover and
    while its calendar is open, as the days' own segments do. */
@@ -3710,16 +3711,15 @@ aside[data-resizable="1"] {
     order: 1;
     flex: 1 1 100%;
   }
-  /* Four items in 330px: the month gives up some of its fixed width (the
-     later arrow still stays put while it changes) so the year menu stays in
-     the run instead of wrapping to a row of its own. Its caret went with the
-     minimum: with it "November 2026" is 156px and the four items 358, so the
-     year menu took a row of its own and the list began at y=385 of 844
-     (phonechrome.js, first-screen rule 338); without it, 119px and 323. The
-     month still opens its calendar (`aria-haspopup`). */
+  /* Four items in 330px: the month takes the room the arrows and the year menu leave, on two lines when its name is long
+     ("Dec 2026 to Jan 2027"), so neither its name nor the font's width puts the year menu on a row of its own, and the
+     later arrow stays put. Its caret went (phonechrome.js, first-screen rule 338); it still opens its calendar. */
   .timeline-daystrip-label.ghost.small {
-    min-width: 0;
-    padding-inline: var(--space-2);
+    flex: 1 1 0;
+    min-width: 6rem;
+    padding-inline: var(--space-1);
+    line-height: 1.3;
+    white-space: normal;
   }
   .timeline-daystrip-label .ph {
     display: none;
@@ -3738,14 +3738,8 @@ aside[data-resizable="1"] {
   .dock .timeline-view-seg > #timeline-view-calendar::after {
     content: none;
   }
-  /* The timeline's day strip (INBOX 1314, measured at 360x740): the head's
-     fixed-width month and the year menu made it 322px in a 300px card, and
-     seven days in 300px were 41.8px targets. The year menu wraps under the
-     month, and the well takes the card's inner padding, so each day is
-     44.5px. At 390 both fit as they are (330px of card). */
-  .timeline-daystrip-head {
-    flex-wrap: wrap;
-  }
+  /* Seven days in 300px were 41.8px targets (INBOX 1314, measured at 360x740): the well takes the card's inner padding, so
+     each day is 44.5px. */
   .timeline-days {
     margin-inline: calc(-1 * var(--space-4));
   }
