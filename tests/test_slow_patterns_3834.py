@@ -9,7 +9,6 @@ from __future__ import annotations
 import importlib
 import pkgutil
 import re
-import time
 from datetime import datetime
 
 import pytest
@@ -20,20 +19,14 @@ from tessellate.api import bounds, chat_request, routes_document_story, wb_conve
 from tessellate.core import webclip
 from tessellate.core.lazyre import LazyPattern
 from tessellate.entry import app_import, filing_offer, highlight_import, manager_text, meetings, people
+from tests._clock import least_cpu
 
 #: Quicker than this at the longer length is fast, and too short to compare.
 _FAST = 0.03
 
 
 def _best(read, text: str) -> float:
-    taken = []
-    for _ in range(3):
-        start = time.process_time()
-        read(text)
-        taken.append(time.process_time() - start)
-        if taken[-1] < _FAST:
-            break
-    return min(taken)
+    return least_cpu(lambda: read(text), under=_FAST)[0].took
 
 
 def _grows_evenly(read, made) -> bool:

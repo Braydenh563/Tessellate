@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import json
 import re
-import time
 from datetime import timedelta
 from pathlib import Path
 from tests._js_scope import unwrapped
@@ -26,6 +25,7 @@ import pytest
 from tests._clock import SUITE_NOW, pin_clock
 from tests._app_js import index_html_text
 from tests._app_js import frontend_text
+from tests._clock import least_cpu
 
 
 @pytest.fixture(autouse=True)
@@ -189,13 +189,9 @@ def test_the_list_renders_under_100ms_for_500_questions(session):
     # The best of three: one stall on a shared CI runner (16.6s once, on a
     # docs-only commit whose code had passed on every commit before it) is
     # not the listing's cost, while a real regression is slow every time.
-    timings = []
-    for _ in range(3):
-        started = time.process_time()
-        page = questions.listing(session, state="open", limit=50)
-        timings.append((time.process_time() - started) * 1000)
+    cpu, page = least_cpu(lambda: questions.listing(session, state="open", limit=50), under=0.1)
     assert page["counts"]["open"] == 500
-    assert min(timings) < 100, f"{min(timings):.1f} ms (runs: {[round(t) for t in timings]})"
+    assert cpu.took < 0.1, f"{cpu.took * 1000:.1f} ms; {cpu.why}"
 
 
 # --- the view ---------------------------------------------------------------------

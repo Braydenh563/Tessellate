@@ -10,20 +10,14 @@ must keep splitting and matching exactly as before.
 
 from __future__ import annotations
 
-import time
 
 import pytest
 
 from tessellate.ai import followups
+from tests._clock import least_cpu
 
 N = 20_000
 BUDGET = 0.02  # seconds; the quadratic forms took 0.5 to 10 s
-
-
-def _timed(fn):
-    started = time.process_time()
-    fn()
-    return time.process_time() - started
 
 
 @pytest.mark.parametrize(
@@ -39,7 +33,8 @@ def _timed(fn):
     ids=["spaces-then-x", "question-then-spaces", "tab-after-run", "digit-after-runs", "digits-no-marker", "many-dashes"],
 )
 def test_inline_split_is_linear_on_whitespace_runs(text):
-    assert _timed(lambda: followups._INLINE_SPLIT.split(text)) < BUDGET
+    cpu, _ = least_cpu(lambda: followups._INLINE_SPLIT.split(text), under=BUDGET)
+    assert cpu.took < BUDGET, f"{cpu.took:.3f}s; {cpu.why}"
 
 
 @pytest.mark.parametrize(

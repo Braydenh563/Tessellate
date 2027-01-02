@@ -5,19 +5,14 @@ the time a quadratic match would."""
 
 from __future__ import annotations
 
-import time
 
 from tessellate.ai import app_howto, filing_noise, guide_lead
+from tests._clock import least_cpu
 
 
 def _cost(n: int) -> float:
     text = "where do my notes go" + "\t" * n + "a"
-    best = float("inf")
-    for _ in range(3):
-        t = time.process_time()
-        guide_lead.place_last(text)
-        best = min(best, time.process_time() - t)
-    return best
+    return least_cpu(lambda: guide_lead.place_last(text), under=0)[0].took  # never under 0: the least of all three
 
 
 def test_place_last_is_linear_on_runs_of_tabs() -> None:
@@ -33,12 +28,8 @@ def test_place_last_still_reads_its_questions() -> None:
 
 def _growth(read, make) -> tuple[float, float]:
     def cost(n: int) -> float:
-        best = float("inf")
-        for _ in range(3):
-            began = time.process_time()
-            read(make(n))
-            best = min(best, time.process_time() - began)
-        return best
+        text = make(n)
+        return least_cpu(lambda: read(text), under=0)[0].took
 
     return cost(4_000), cost(32_000)
 

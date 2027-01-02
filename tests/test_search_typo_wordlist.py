@@ -9,7 +9,6 @@ queries and 30 correct ones; numbers in CHANGELOG."""
 
 from __future__ import annotations
 
-import time
 from pathlib import Path
 
 import pytest
@@ -17,6 +16,7 @@ import pytest
 from tessellate.ai import variants
 from tessellate.core.database import Entry
 from tessellate.search import search_manager
+from tests._clock import least_cpu
 
 #: (typed, the word the note holds): four swaps in short words, then longer slips.
 MISSPELT = [
@@ -87,15 +87,14 @@ def test_correctly_spelt_queries_are_unchanged(notebook, session):
 
 def test_the_list_loads_once_and_fast():
     #: Best of three cold loads: a busy machine adds noise, never speed.
-    colds = []
-    for _ in range(3):
+    def cold():
         variants._english_all.cache_clear()
-        began = time.process_time()
-        first = variants._english_all()
-        colds.append((time.process_time() - began) * 1000)
+        return variants._english_all()
+
+    cpu, first = least_cpu(cold, under=0.05)
     assert variants._english_all() is first
-    print(f"LISTMS {min(colds):.1f}")
-    assert min(colds) < 50
+    print(f"LISTMS {cpu.took * 1000:.1f}")
+    assert cpu.took < 0.05, f"{cpu.took * 1000:.1f} ms; {cpu.why}"
 
 
 def test_the_four_letter_list_is_the_editor_list_filtered():
