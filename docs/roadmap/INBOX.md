@@ -212,6 +212,7 @@ with its owner named in the entry.
    17:21Z: "is it just driving green now?" (hub 25: answered: yes; two size limits and the web search installer check are being fixed)
    17:22Z: "the splash details textbox scrollbar only sits on the bottom half. also the icon or smth in the top left corner is invisible" (picture: the desktop window, an empty space above Dashboard under the title bar) (hub 25: both being fixed)
    17:23Z: "the search icon isnt centred and there is no gap next to that chevron butotn" (picture: the Notes page's side list, glass on, dark) (hub 25: being fixed)
+   12-27 16:08Z, in the design session: "Make it the default" (its answer to whether the new design becomes the app's look) (hub 26: it is, since 55eaee24fc; the design session's last head b946570d27 is merged)
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even

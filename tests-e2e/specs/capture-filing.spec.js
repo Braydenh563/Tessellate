@@ -256,10 +256,32 @@ test("the Notes menu's own ways to start a note open the card", async ({ page })
   for (const word of ["Add a note here", "Start a to-do list"]) {
     await openTab(page, "notes");
     await page.click("#notes-more-menu > summary");
-    await page.locator("#notes-more-menu").getByText("Start a note here").click();
-    await page.locator("#notes-more-menu").getByText(word, { exact: true }).click();
-    await expect(page.locator("#capture-card-body")).toBeVisible();
+    // Open, the menu's list hangs off the page, not inside its button's box.
+    const menu = page.locator(".dock-menu-list.is-wall-menu:visible");
+    // The rows behind it stay open from the last time.
+    const row = menu.getByText(word, { exact: true });
+    if (!(await row.isVisible())) await menu.getByText("Start a note here").click();
+    await row.click();
+    await expect(page.locator("#capture-card")).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(page.locator("#capture-card-body")).toBeHidden();
+    await expect(page.locator("#capture-card")).toBeHidden();
+  }
+});
+
+// The app's own window opens about 905 wide: the row over the list took every press meant for the list's menu and search,
+// and at 1100 the note's own menu lay under "Write, find or ask" (the Windows check, 2027-01-02).
+test("nothing lies over the Notes buttons at any width of window", async ({ page }) => {
+  await openApp(page);
+  await openTab(page, "notes");
+  const { id } = await api(page, "/entries", { method: "POST", body: JSON.stringify({ content: "A note with a long subject" }) });
+  await api(page, `/entries/${id}`, { method: "PUT", body: JSON.stringify({ category: "Home renovation and garden plans" }) });
+  for (const width of [820, 905, 1000, 1100, 1200, 1366]) {
+    await page.setViewportSize({ width, height: 609 });
+    await page.evaluate((note) => blend.note(note), id);
+    for (const button of ["#notes-more-menu > summary", ".blend-look", "#blend-note .blend-page-bar .blend-edit", "#blend-note .blend-page-bar .menu-wrap > button"]) {
+      await page.locator(button).click({ trial: true, timeout: 5000 });
+    }
+    const high = await page.locator("#blend-note .blend-page-bar .blend-where").evaluate((el) => el.scrollHeight);
+    expect(high, `the subject is on one line at ${width}`).toBeLessThan(40);
   }
 });

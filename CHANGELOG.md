@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- New design, in a window 820 to 1,099 wide (the size the app opens at): the search and the menu over the notes list take a mouse press again; a clear strip lay over them.
+- New design: at 1,100 wide a note's own menu no longer sits under "Write, find or ask", and a long subject stays on one line.
+- Send and reply buttons stand at the foot of a box that has grown with its words; on a phone a press in the middle of a note's row opens the note, not its subject's menu.
 - New design: "Add a note here" and the other ways to start a note in the Notes menu open the card again; the search icon stands in the middle of its button, and the arrow beside Tags clear of the word.
 - The desktop window: the way to your spaces has its sign at the top of the side bar, where there was an empty place.
 - The launcher's details show the newest lines of the log, with no scrollbar beside half of them.

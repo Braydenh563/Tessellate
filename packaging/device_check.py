@@ -1492,7 +1492,8 @@ def check_webview_touch() -> str:
         page.evaluate("() => switchTab('graph')")
         page.wait_for_function("() => typeof graphSvg !== 'undefined' && graphSvg && graphSvg.node()", timeout=30_000)
         time.sleep(6)
-        zoom = "() => d3.zoomTransform(graphSvg.node()).k"
+        # The map on show: the new design's land of tiles has a zoom of its own, over the web's.
+        zoom = "() => { const land = document.querySelector('.blend-ground > svg'); return d3.zoomTransform(land?.checkVisibility() ? land : graphSvg.node()).k; }"
         seen = "() => `touch points ${navigator.maxTouchPoints}, ontouchstart ${'ontouchstart' in window}, fingers ${window.touches}`"
         near = page.evaluate(zoom)
         x, y = at(size[0] * 0.5, size[1] * 0.55)

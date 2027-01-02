@@ -373,10 +373,14 @@
     height: var(--bar);
     padding-left: 0.75rem;
   }
+  /* Its row runs over the list's own search and menu: only the name in it takes a press. */
   :root[data-design="blend"] body[data-tab="notes"] .blend-parts {
     display: flex;
+    pointer-events: none;
   }
-
+  :root[data-design="blend"] body[data-tab="notes"] .blend-parts > * {
+    pointer-events: auto;
+  }
 }
 /* More, and the keys. */
 /* === One kind of menu =========================================================================
@@ -2596,12 +2600,6 @@
   :root[data-design="blend"] body.shows-wall[data-tab="notes"] .blend-one:not(#glide) {
     background: var(--ground);
   }
-  :root[data-design="blend"] body.shows-wall[data-tab="notes"] .blend-parts:not(#glide) {
-    pointer-events: none;
-  }
-  :root[data-design="blend"] body.shows-wall[data-tab="notes"] .blend-parts > * {
-    pointer-events: auto;
-  }
   :root[data-design="blend"] body.shows-wall[data-tab="notes"] #app-main#app-main,
   :root[data-design="blend"] body.shows-wall[data-tab="notes"] #tab-notes#tab-notes {
     background: var(--rail-ground);
@@ -2854,7 +2852,18 @@
   color: var(--muted);
 }
 :root[data-design="blend"] .blend-page-bar .blend-made {
-  flex: 1 1 auto;
+  flex: 1 0 auto;
+}
+/* A long subject gives way on its one line, so Edit and the note's menu keep their places. */
+:root[data-design="blend"] .blend-page-bar > .blend-where {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+:root[data-design="blend"] .blend-where > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 :root[data-design="blend"] .blend-where + .blend-made {
   margin-left: -0.25rem;
@@ -6604,9 +6613,20 @@
 :root[data-design="blend"] .blend-page-bar > .blend-edit {
   white-space: nowrap;
 }
+:root[data-design="blend"] .blend-brief {
+  display: none;
+}
 @container blend-bar (width < 26rem) {
   :root[data-design="blend"] .blend-roomy {
     display: none;
+  }
+}
+@container blend-bar (width < 24rem) {
+  :root[data-design="blend"] .blend-begun {
+    display: none;
+  }
+  :root[data-design="blend"] .blend-brief {
+    display: inline;
   }
 }
 :root[data-design="blend"] .blend-room .blend-room-strip a {

@@ -1299,15 +1299,16 @@ blend.company = async (item, entry) => {
   })];
 };
 blend.day = (entry) => {
-  //: ", begun 9 November", after the subject's name; the year where it is not this one.
+  //: ", begun 9 November", after the subject's name, or ", 9 Nov" on a narrow page; the year where it is not this one.
   const at = parseServerTime(entry.created_at);
   const past = at.getFullYear() !== new Date().getFullYear();
-  const day = blend.el("span", "blend-made", `, begun ${at.toLocaleDateString(undefined, { day: "numeric", month: "long", ...(past ? { year: "numeric" } : {}) })}`, entry.pinned ? blend.el("span", "blend-roomy", ", a favourite") : "");
+  const on = (month) => at.toLocaleDateString(undefined, { day: "numeric", month, ...(past ? { year: "numeric" } : {}) });
+  const day = blend.el("span", "blend-made", blend.el("span", "blend-begun", `, begun ${on("long")}`), blend.el("span", "blend-brief", `, ${on("short")}`), entry.pinned ? blend.el("span", "blend-roomy", ", a favourite") : "");
   day.title = at.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   return day;
 };
 blend.where = (entry) => {
-  const where = blend.el("button", "blend-where", blend.el("i", "blend-hex"), entry.category || "Uncategorised");
+  const where = blend.el("button", "blend-where", blend.el("i", "blend-hex"), blend.el("span", "", entry.category || "Uncategorised"));
   where.type = "button";
   where.title = "Show its notes";
   where.style.setProperty("--subject", categoryDotColour(entry.category || ""));

@@ -49,8 +49,12 @@ def open_card(page) -> None:  # noqa: ANN001
         page.click("#tab-notes .capture-bar-input")
     else:
         page.click("#notes-more-menu > summary")
-        page.locator("text=Start a note here").locator("visible=true").first.click()
-        page.locator("text=Add a note here").locator("visible=true").first.click()
+        # The menu keeps those rows open from the last time; pressed again, the row over them would close them.
+        add = page.locator("text=Add a note here").locator("visible=true")
+        page.locator("text=Start a note here").locator("visible=true").first.wait_for(timeout=20_000)
+        if not add.count():
+            page.locator("text=Start a note here").locator("visible=true").first.click()
+        add.first.click()
     page.wait_for_selector("[data-cc=body]", timeout=20_000)
 
 
