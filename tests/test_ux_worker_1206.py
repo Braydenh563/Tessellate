@@ -12,9 +12,12 @@ def js(name):
 
 
 def test_373_escape_before_the_palette_loads_closes_it():
-    """Escape before the palette loads closes it: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
+    """Escape before the palette loads closes it: the wiring here, the keys in tests-e2e/specs/shell.spec.js ("the box stays closed").
+
+    A box found hidden at the late opening was closed meanwhile, whichever closer did it (2027-01-02; `early.cancelled` was
+    set by only one of the two)."""
     assert "window.closeFinder ||=" in js("settings-wiring.js")
-    assert "early?.cancelled" in js("search.js")
+    assert 'if (early && overlay.classList.contains("hidden")) return;' in js("search.js")
 
 
 def test_374_escape_dismisses_the_ai_status_popup_while_focused():
