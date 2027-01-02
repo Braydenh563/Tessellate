@@ -1085,6 +1085,59 @@ summary .fold-now {
   align-items: center;
   min-height: var(--target-min);
 }
+/* The packages rows, from the boot sheets (nothing outside Settings draws one). */
+.extras-enables {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-md);
+}
+.extras-caveat {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--warn);
+}
+/* The install-in-progress state: a step description over a progress bar,
+   right-aligned like every other row action. Its own class rather than
+   inline styles: the CSP's `style-src: 'self'` (no unsafe-inline) blocks
+   the style attribute regardless of whether it's written in markup or set
+   through the CSSOM (`el.style.x = ...`), the same class of bug the eight
+   inline `style=""` attributes in index.html were moved out for. */
+.extras-install-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+}
+.extras-install-progress-text {
+  font-size: var(--text-base);
+  max-width: 15rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.extras-install-progress-bar {
+  width: 10rem;
+  margin: 0;
+}
+/* An extra the app cannot use yet reads as unavailable by its dashed edge
+   and its "Soon" control, not by opacity: dimming the text put the Packages
+   cards at 2.44 to 2.56:1 against AA's 4.5 (L-ui-modernisation-362). */
+.extras-row:has(.extras-soon) {
+  border-top-style: dashed;
+  background: var(--hover-veil);
+}
+.extras-soon {
+  cursor: default;
+}
+.extras-row > :not(.entry-meta):not(.entry-actions) {
+  flex: 1 1 100%;
+}
+/* A line of the row at any width: `p.muted`'s 72ch cap made it shorter than a wide Settings, so it stood beside the
+   name and squeezed it (owner 2026-12-23). The measure is the paragraph's padding here, not its box. */
+.extras-row > p {
+  max-inline-size: none;
+  padding-inline-end: max(0px, 100% - 72ch);
+}
 .extras-row .chip.extras-soon {
   color: var(--ink);
 }

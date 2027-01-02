@@ -54,7 +54,12 @@ def test_the_box_grows_scrolls_and_never_shows_a_drag_corner():
 
 
 def test_enter_does_what_the_field_does_and_shift_enter_is_a_line():
-    keys = JS[JS.index("**A field for a sentence**") : JS.index("function initAutoGrow()")]
+    keys = (FRONTEND / "js" / "sentence-field.js").read_text(encoding="utf-8")
     assert "event.shiftKey" in keys and '"lines" in event.target.dataset' in keys
     assert "requestSubmit()" in keys and "[type=submit]:disabled" in keys and "isComposing" in keys
     assert 'execCommand("insertText"' in keys, "a pasted line break becomes a space and Ctrl+Z still takes it back"
+
+
+def test_the_keys_are_there_before_the_first_word_is():
+    ahead = (FRONTEND / "js" / "page-ahead.js").read_text(encoding="utf-8")
+    assert 'lazyScript?.("/js/sentence-field.js")' in ahead

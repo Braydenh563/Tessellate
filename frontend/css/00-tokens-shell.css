@@ -1787,10 +1787,6 @@ button.scroll-row-arrow[hidden] {
 .extras-row:first-child {
   border-top: none;
 }
-.extras-enables {
-  margin: var(--space-2) 0 0;
-  font-size: var(--text-md);
-}
 .extras-meta {
   margin: var(--space-1) 0 0;
   font-size: var(--text-sm);
@@ -1806,11 +1802,6 @@ button.scroll-row-arrow[hidden] {
 p.muted,
 p.status {
   max-inline-size: 72ch; /* comfortable reading is 45 to 80 characters (L-ui-modernisation-606); one literal, the token count only falls */
-}
-.extras-caveat {
-  margin: var(--space-2) 0 0;
-  font-size: var(--text-sm);
-  color: var(--warn);
 }
 /* The action column sits at the row's right edge instead of trailing the
    title, so every row's buttons share one left edge however long its name is
@@ -1882,40 +1873,6 @@ p.status {
   min-width: 0;
   flex-wrap: wrap;
   justify-content: flex-end;
-}
-/* The install-in-progress state: a step description over a progress bar,
-   right-aligned like every other row action. Its own class rather than
-   inline styles: the CSP's `style-src: 'self'` (no unsafe-inline) blocks
-   the style attribute regardless of whether it's written in markup or set
-   through the CSSOM (`el.style.x = ...`), the same class of bug the eight
-   inline `style=""` attributes in index.html were moved out for. */
-.extras-install-progress {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: var(--space-1);
-}
-.extras-install-progress-text {
-  font-size: var(--text-base);
-  max-width: 15rem;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.extras-install-progress-bar {
-  width: 10rem;
-  margin: 0;
-}
-/* An extra the app cannot use yet reads as unavailable by its dashed edge
-   and its "Soon" control, not by opacity: dimming the text put the Packages
-   cards at 2.44 to 2.56:1 against AA's 4.5 (L-ui-modernisation-362). */
-.extras-row:has(.extras-soon) {
-  border-top-style: dashed;
-  background: var(--hover-veil);
-}
-.extras-soon {
-  cursor: default;
 }
 /* Tick and name, one group: the name wraps beside its tick (INBOX 595). */
 .extras-name {

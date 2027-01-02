@@ -2390,6 +2390,7 @@
 /* With every note open a row says whose it is, in words, under its name. */
 :root[data-design="blend"] #browse.blend-wall.is-every:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-meta > .chip.category {
   grid-area: 2 / 1 / 3 / 3;
+  justify-self: start; /* as wide as its words: a press beside them opens the note */
   display: flex;
   align-items: center;
   gap: 0.4rem;

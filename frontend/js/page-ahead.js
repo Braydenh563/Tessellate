@@ -11,8 +11,18 @@
 //: And what guards the lazy code when the server goes away (offline-keep.js): fetched now, while it is still there, so
 //: a page cut off a moment after a load has it from the cache. From here, so boot carries no byte of it.
 globalThis.lazyScript?.("/js/offline-keep.js");
+//: The keys of a field for a sentence, the same way: before the first word is typed.
+globalThis.lazyScript?.("/js/sentence-field.js");
 
 (() => {
+  //: The heads did not come: each waiting place draws its fallback (`whenCharacters`, lazy-entries.js).
+  function charactersLost() {
+    characterWaiters.failed = true;
+    characterWaiters.clear();
+    for (const fallback of characterFallbacks.values()) runCharacterJob(fallback);
+    characterFallbacks.clear();
+  }
+
   const MOST = 60; //: remembered for a page, the latest
   const TWICE = 2;
   const TODAY = { block: () => greetingBlock(new Date().getHours()), seed: () => dashLineDraw() }; //: called, never read at load: dashboard.js comes after this file
