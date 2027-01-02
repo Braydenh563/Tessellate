@@ -310,8 +310,9 @@ textarea.sentence[rows="1"] {
 }
 /* What acts on the words stays at the foot of a box that has grown, under the last line, not half way up it; what marks
    or clears it stays by the first line. */
-.row:has(> textarea.sentence) {
-  align-items: flex-end;
+.row > textarea.sentence ~ button,
+.row > textarea.sentence ~ .ask-controls {
+  align-self: flex-end;
 }
 .ask-composer-icon,
 #ask-clear {
