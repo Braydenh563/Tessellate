@@ -14,18 +14,21 @@ import threading
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
+from datetime import timedelta
 from pathlib import Path
 from typing import Any, Callable, TypeVar
 
 from fastapi import HTTPException, Request
+from sqlalchemy import select
 from sqlalchemy.exc import DatabaseError
 from sqlalchemy.orm import Session
 
-from tessellate.core import bundled, embedmodels, jobruns, spacelock, stream_steps, text_memo
+from tessellate.core import bundled, embedmodels, jobruns, read_scope, spacelock, stream_steps, text_memo
 from tessellate.core.config import ConfigManager
-from tessellate.core import board_thumbs, sealed_files, vault
-from tessellate.core.database import Entry
-from tessellate.core.database_manager import DatabaseManager, from_newer_version
+from tessellate.core import board_thumbs, save_lock, sealed_files, vault
+from tessellate.core.database import AuditLog, Entry, utcnow
+from tessellate.core.database_manager import DatabaseManager
+from tessellate.core.newer_notebook import from_newer_version
 
 _ModelT = TypeVar("_ModelT")
 
@@ -184,16 +187,19 @@ def _init_app_state(data_dir: str | Path | None = None) -> None:
     if _config is None:
         _config = ConfigManager(data_dir=data_dir)
     if _db is None:
-        from tessellate.core import selfcheck, start_check
+        from tessellate.core import selfcheck, start_check, startup_status
 
         start_check.ready(Path(_config.data_dir), Path(_config.db_path))
         selfcheck.observe_start(Path(_config.db_path))
         try:
             _db = DatabaseManager(_config.db_path)
+        except start_check.CannotOpenError as exc:
+            startup_status.fail(str(exc))
+            raise
         except DatabaseError as exc:
             # The check tells damage apart from a locked or busy file, which
             # keeps its own error (WORLD_CLASS 25e).
-            from tessellate.core import backup, startup_status
+            from tessellate.core import backup
 
             if backup.mend_at_boot(Path(_config.db_path)):
                 _db = DatabaseManager(_config.db_path)
@@ -325,6 +331,7 @@ def get_config() -> ConfigManager:
 spacelock.config_source = get_config
 board_thumbs.data_dir_source = lambda: get_config().data_dir
 sealed_files.data_dir_source = lambda: get_config().data_dir
+save_lock.data_dir_source = lambda: get_config().data_dir
 #: T28: a lock or a sign-out waits for background steps holding a plain copy;
 #: the idle timeout (found inside any request) only marks and removes.
 spacelock.lock_hooks.append(sealed_files.end_readers)
@@ -489,6 +496,7 @@ def _seal_private_spaces(session: Session, request: Request, workspace_id: str |
     if not private:
         return
     session.info["sealed_workspaces"] = private
+    request.state.sealed_some = True
     if (
         workspace_id in private
         and request.method not in ("GET", "HEAD", "OPTIONS")
@@ -610,6 +618,17 @@ def brief_session(request: Request | None = None) -> Iterator[Session]:
         held.close()
 
 
+def _held_from_before_the_erase(session: Session, held_for: str | None) -> bool:
+    """Whether a change held while the app was away (`X-Held-For`, how long in milliseconds) is older than the last Delete
+    everything: any window or device may still hold one, and it would have gone into the emptied notebook. Undo of the
+    erase brings back a notebook that never had it, and takes the change again."""
+    if not held_for or not held_for.isdigit() or len(held_for) > 11:
+        return False
+    made = utcnow() - timedelta(milliseconds=int(held_for))
+    erased = select(AuditLog.id).where(AuditLog.action == "erased", AuditLog.entity_type == "data", AuditLog.created_at >= made)
+    return session.scalar(erased.limit(1)) is not None
+
+
 def _open_session(request: Request | None, *, seal: bool = True) -> Iterator[Session]:
     """One session per request, always closed.
 
@@ -619,6 +638,12 @@ def _open_session(request: Request | None, *, seal: bool = True) -> Iterator[Ses
     anything and ignore it, so a stale id can never lock the person out."""
     session = get_db().session()
     if request is not None:
+        if _held_from_before_the_erase(session, request.headers.get("X-Held-For")):
+            session.close()
+            raise HTTPException(
+                status_code=410,
+                detail={"detail": "Everything in this notebook was deleted after this was written.", "code": "erased_since"},
+            )
         workspace_id = request.headers.get("X-Workspace-ID")
         if workspace_id and not request.url.path.startswith("/auth/"):
             if workspace_id != "all" and not _space_known(session, workspace_id):
@@ -667,8 +692,16 @@ def get_or_404(
     """
     obj = session.get(model, obj_id)
     if obj is None:
-        raise HTTPException(status_code=404, detail=detail)
+        raise not_found(session, detail, model.__table__.c.id == obj_id)
     return obj
+
+
+def not_found(session: Session, detail: str, where) -> HTTPException:  # noqa: ANN001  (one table's condition)
+    """The 404 for a row, marked `nowhere` when a shut private space does not have it either: a resend is told "not
+    found" for that one alone (`app_guards._http_exception_handler`), or a deleted item's change waited for ever."""
+    exc = HTTPException(status_code=404, detail=detail)
+    exc.nowhere = read_scope.nowhere(session, where)
+    return exc
 
 
 def store_quietly(session: Session, entry: Entry) -> bool:

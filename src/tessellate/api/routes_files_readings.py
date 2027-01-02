@@ -26,6 +26,7 @@ from tessellate.core import (
     pdfpages,
     reading_bin,
 )
+from tessellate.core.database import utcnow
 from tessellate.core.deps import get_session
 from tessellate.repo import uploads as uploads_repo
 
@@ -707,6 +708,7 @@ def _store_typed_reading(session: Session, upload, body: VisionOcrBody) -> None:
     # Checked before the backend is: fixing a bad transcription must not require
     # the model that produced it to still be running.
     upload.vision_ocr_text = body.text.strip() or None
+    upload.text_set_at = utcnow()
     if not upload.vision_ocr_text:
         # Clearing the text clears the attribution with it, "Read by X"
         # under nothing is a claim about a reading that no longer exists.

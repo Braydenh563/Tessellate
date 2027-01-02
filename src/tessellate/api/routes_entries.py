@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 from datetime import date
+from typing import Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
 from pydantic import BaseModel, Field, field_validator
@@ -762,10 +763,40 @@ def delete_entry(
     return entry_out.to_out(session, entry)
 
 
+class ManyIn(BaseModel):
+    ids: list[int] = Field(max_length=20000)
+    #: Out of the bin rather than into it.
+    back: bool = False
+
+
+@router.post("/bin-many")
+def bin_many(body: ManyIn, session: Session = Depends(get_session)) -> dict:
+    """Many notes into the bin, or back out of it, in one change. Sent one by one, the Undo of a 3,000-note import had moved
+    272 after 50 seconds, and a page closed then left it there. Those gone, or already where they are going, are left out of `moved`."""
+    moved = manager.move_many(session, body.ids, body.back)
+    if moved and not body.back:
+        companion_events.record("note_binned")  # one act, however many notes; no words, so none is private
+    return {"moved": moved}
+
+
+class MarkManyIn(BaseModel):
+    ids: list[int] = Field(max_length=20000)
+    mark: Literal["archived", "favourite"]
+    on: bool = True
+
+
+@router.post("/mark-many")
+def mark_many(body: MarkManyIn, session: Session = Depends(get_session)) -> dict:
+    """Many notes archived or made Favourites, or no longer, in one change: 200 were 200 requests and five seconds with
+    nothing said, and a page closed part way left some of them. `changed` leaves out those gone or already so."""
+    return {"changed": manager.mark_many(session, body.ids, body.mark, body.on)}
+
+
 @router.post("/{entry_id}/restore", response_model=EntryOut)
 def restore_entry(entry_id: int, session: Session = Depends(get_session)) -> EntryOut:
     entry, _was_binned = content_repo.restore(session, "note", entry_id)
     session.commit()
+    companion_events.record("private_note" if _kept_private(session, entry) else "brought_back")
     return entry_out.to_out(session, entry)
 
 
@@ -894,8 +925,22 @@ def make_all_private(body: MakeAllPrivateBody, session: Session = Depends(get_se
         raise HTTPException(status_code=400, detail="Confirm first: this locks every note.")
     sealed = entry_service.make_all_private(session)
     if sealed is None:
-        raise HTTPException(status_code=409, detail="Unlock the app first: the encryption key isn't loaded.")
+        raise HTTPException(status_code=409, detail=vault.LOCKED)
     return {"sealed": len(sealed), "ids": sealed}
+
+
+class PrivacyManyIn(PrivacyBody):
+    ids: list[int] = Field(max_length=20000)
+
+
+@router.post("/privacy-many")
+def set_privacy_many(body: PrivacyManyIn, session: Session = Depends(get_session)) -> dict:
+    """Many notes sealed, or opened again, in one change (L-general-10601). Sent one by one, a page closed part way
+    left some private and some not. `changed` leaves out those gone, in the bin, already so, or kept by a private space."""
+    changed = entry_service.set_privacy_many(session, body.ids, body.private)
+    if changed is None:
+        raise HTTPException(status_code=409, detail=vault.LOCKED)
+    return {"changed": changed}
 
 
 @router.post("/{entry_id}/privacy", response_model=EntryOut)
@@ -914,7 +959,7 @@ def set_entry_privacy(
     if not entry_service.set_privacy(session, entry, body.private):
         raise HTTPException(
             status_code=409,
-            detail="Unlock the app first: the encryption key isn't loaded.",
+            detail=vault.LOCKED,
         )
     return entry_out.to_out(session, entry)
 

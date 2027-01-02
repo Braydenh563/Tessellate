@@ -86,5 +86,5 @@ const made = (more) => ({{ madeTitle: "a", answerRaw: "words", ...more }}), t = 
 console.log(JSON.stringify([newChatNeedsName(t, first), newChatNeedsName(t, first), newChatNeedsName(made(), {{ title: "renamed by hand" }}),
   newChatNeedsName(made({{ answerRaw: "" }}), first), newChatNeedsName({{ answerRaw: "w" }}, first)]));""")
     assert got == [True, False, False, False, False]
-    assert "if (newChatNeedsName(t, saved)) nameChat(convRef.id);" in _method("persist")
+    assert "if (saved && newChatNeedsName(t, saved)) nameChat(convRef.id);" in _method("saved")
     assert "t.madeTitle = created.title" in _method("writeCheckpoint")

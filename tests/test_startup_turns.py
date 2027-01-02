@@ -7,10 +7,12 @@ while a request is being answered or has just arrived. Every test here runs on a
 from __future__ import annotations
 
 import threading
+from types import SimpleNamespace
 
 import pytest
 
-from tessellate.core import afterunlock
+from tessellate.ai import warm_reads
+from tessellate.core import afterunlock, jobs
 
 
 @pytest.fixture
@@ -206,3 +208,39 @@ def test_a_request_counts_as_waiting_until_its_answer_begins(monkeypatch):
     with pytest.raises(RuntimeError):
         asyncio.run(RequestPulse(breaks)(dict(scope), None, send))
     assert afterunlock.pulse["waiting"] == 0
+
+
+def test_a_stopped_job_stops_while_it_waits_for_its_turn_too(monkeypatch):
+    """Delete everything answered 409 for minutes after a start (security read of 2026-12-27): it stops the start-up jobs,
+    and one waiting behind another's turn never heard it, nor one whose reader took the stop for a failure."""
+    monkeypatch.setattr(afterunlock, "hold_for_calm", lambda longest=None: None)
+    inside, leave, ended = threading.Event(), threading.Event(), threading.Event()
+
+    def first():
+        with afterunlock.turn():
+            inside.set()
+            leave.wait(5)
+
+    def stopped():
+        jobs._here.job = SimpleNamespace(cancel=SimpleNamespace(is_set=lambda: True))
+        with pytest.raises(jobs.JobStopped), afterunlock.turn():
+            pass
+        ended.set()
+
+    a, b = threading.Thread(target=first), threading.Thread(target=stopped)
+    a.start()
+    assert inside.wait(5)
+    b.start()
+    heard = ended.wait(2)  # with the first one's turn still on
+    leave.set()
+    a.join()
+    b.join()
+    assert heard
+
+
+def test_a_stop_during_one_reading_ends_the_rest():
+    def reader(session, turns):
+        raise jobs.JobStopped("stopped")
+
+    with pytest.raises(jobs.JobStopped):
+        warm_reads._read_with(reader, None, None)

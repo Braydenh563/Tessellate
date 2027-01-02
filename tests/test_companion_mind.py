@@ -13,6 +13,7 @@ checked in the source.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -246,3 +247,45 @@ def test_every_menu_action_answers_with_something_it_does() -> None:
     assert 'nameMarkBuddyAct("nod")' in pin
     assert "NAME_MARK_BUDDY_ACTS.nod.poses.includes(nmb.pose)" in pin and "nameMarkBuddyStill()" in pin
     assert pin.index('nameMarkBuddyMoveTo(buddy, { kind: "pinned"') < pin.index('nameMarkBuddyAct("nod")')
+
+
+#: L-general-8500, "what he does when nothing happens for a while": the doings of 2026-12 were in the pick at one weight whatever you
+#: were doing, and nothing came of them. [moment, more likely, less likely]
+MOMENTS = [
+    ("typing", ["knit", "tea", "journal"], ["tailchase", "bubbles", "plane", "game", "conduct"]),
+    ("idle", ["bubbles", "plane", "sketch", "firefly", "game"], ["nodoff"]),
+    ("long", ["knit", "tea", "stars", "blanket", "rubeyes", "nodoff"], ["tailchase", "game", "plane", "balance"]),
+]
+
+
+def _drives() -> dict:
+    return _run("""
+const at = (over) => {
+  Object.assign(ctx.nmb, { keyAt: 0, lastInput: NOW, pointer: null }, over); ctx.scrollAgo = Infinity; ctx.tab = "dashboard"; return MIND.drive(NOW); };
+out({ typing: at({ keyAt: NOW - 1000 }), idle: at({ lastInput: NOW - 60000 }), long: at({ lastInput: NOW - 240000 }) });
+""")
+
+
+@needs_node
+@pytest.mark.parametrize(("moment", "more", "less"), MOMENTS)
+def test_his_pastimes_suit_what_you_are_doing(moment: str, more: list[str], less: list[str]) -> None:
+    drive = _drives()[moment]
+    assert all(drive.get(act, 1) > 1 for act in more), (moment, {a: drive.get(a) for a in more})
+    assert all(drive.get(act, 1) < 1 for act in less), (moment, {a: drive.get(a) for a in less})
+
+
+@needs_node
+def test_one_thing_leads_to_another() -> None:
+    """Dusting ends in a sneeze, a big dinner in hiccups, a yawn in rubbed eyes: every act named is one there is."""
+    pairs = {"dust": "sneeze", "dinner": "hiccup", "yawn": "rubeyes", "knit": "stretch", "nodoff": "shudder", "rubeyes": "yawn"}
+    got = _run(f"""
+const pairs = {json.dumps(pairs)}, said = {{}};
+for (const next of Object.values(pairs)) ctx.NAME_MARK_BUDDY_ACTS[next] = {{ poses: ["stand"] }};
+for (const act of Object.keys(pairs)) said[act] = [MIND.after(buddy, act, 0, NOW), MIND.after(buddy, act, 0.99, NOW)];
+out(said);
+""")
+    assert got == {act: [follows, ""] for act, follows in pairs.items()}
+    table = MENU[MENU.index("const NMB_MIND_NEXT = {") : MENU.index("const NMB_MIND_TABS")]
+    named = set(re.findall(r'\["(\w+)", [\d.]+\]', table)) | set(re.findall(r"(\w+): \[\[", table))
+    acts = set(re.findall(r"^    (\w+): \{ ms", (JS / "avatars-acts.js").read_text(encoding="utf-8") + MENU.replace("\n  ", "\n    "), re.M))
+    assert named <= acts | {"ponder", "sigh", "toss"}, named - acts

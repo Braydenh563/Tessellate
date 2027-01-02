@@ -52,6 +52,7 @@ SEEDS = {
     "chatWriteRecord",
     #: Takes an act and its inverse and puts the step on the stack (skills.js).
     "batchEach",
+    "batchMany",
     #: Joins notes and pushes the step that brings them back (skills.js).
     "batchEach.merge",
 }
@@ -572,7 +573,7 @@ EXEMPT: dict[str, str] = {
     "whiteboard-map-notes.js:wbPutNoteText": "board: its callers push the board history step, or are that step",
     "whiteboard.js:openWhiteboardBoard": "board: the bind sync moves cards to match notes edited elsewhere, the notes' state, not a user edit to undo",
     "whiteboard-pan.js:wbInitPanPart8": "board: the background image is set through wbSetBackground, which pushes the board step; the file stays in the Library",
-    "whiteboard-instances.js:store": "board: uploads a picture for a board item (Replace picture, a fill, a topic's picture, one kept offline); the address swap is that item's own board Undo step, the file stays in the Library",
+    "whiteboard-instances.js:send": "board: uploads a picture for a board item (Replace picture, a fill, a topic's picture, one kept offline); the address swap is that item's own board Undo step, the file stays in the Library",
     "tidy.js:tidyRunLinkReasons": "job: starts a background pass",
     "library-links.js:refresh": "job: fetches the page again and refills its icon and excerpt; nothing the person wrote changes",
     "meetings-recordings-more.js:recordingMenu": "job: Label speakers by voice is a background run on the card, asked first when it would replace names",
@@ -632,7 +633,7 @@ EXEMPT: dict[str, str] = {
     "chat-attach.js:openExtractPreview": "read: reads or asks the model; shows a result, writes nothing",
     "chat-turn.js:saveFollowups": "telemetry: stores suggested follow-up chips",
     "chat-turn-after.js:writeCheckpoint": "send: a chat message, kept by the chat's own turn history",
-    "chat-turn-after.js:persist": "send: a chat message, kept by the chat's own turn history (its Undo word case went to `ask` in the E44 split)",
+    "chat-turn-after.js:saved": "send: a chat message, kept by the chat's own turn history (its Undo word case went to `ask` in the E44 split)",
     "web-results.js:setWebSearxngRunning": "job: starts or stops work or a model; deletes no user data",
     "web-results.js:startSearxng": "job: starts or stops work or a model; deletes no user data",
     "dash-night.js:renderNightCard": "job: starts or stops work or a model; deletes no user data",

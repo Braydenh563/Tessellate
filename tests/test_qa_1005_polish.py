@@ -70,7 +70,7 @@ def test_the_library_draws_its_view_switch_and_board_placeholders_before_data():
     BLANK at 390)."""
     src = frontend_text("library.js")
     load = src[src.index("async function loadLibrary()") :]
-    assert load.index("renderLibraryView();") < load.index('apiJson("/library")')
+    assert load.index("renderLibraryView();") < load.index('apiJson("/library"')
     # Drawn before the gallery's bundle is asked for (the gallery split out, INBOX 1772).
     tab = src[src.index('if (targetId === "library-view-whiteboard")') :]
     assert tab.index('showSkeletons($("library-boards-grid"), 4);') < tab.index('ensureModule("boardsGallery")')

@@ -61,6 +61,10 @@ _request_token: ContextVar[object] = ContextVar("vault_request_token", default=_
 #: lines between loading it and granting the caller answer no other request.
 _process_key = False
 
+#: What is said when words cannot be sealed or read. The app can be open with this shut (sign-in off), so it names
+#: private notes: "Unlock the app first" sent a person looking for a lock that was not there.
+LOCKED = "Unlock private notes first: they open with your password."
+
 
 def _loaded() -> None:
     global _process_key

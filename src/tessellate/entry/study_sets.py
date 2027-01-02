@@ -22,6 +22,8 @@ from tessellate.entry import private_sets
 from tessellate.repo import study as repo
 
 KINDS = {"quiz": "Quiz", "deck": "Flashcards"}
+#: What a card says of a set whose note is private now: its name stays, its words do not show.
+HELD = "Made from a note that is now private"
 
 
 def marked(doc: Document) -> dict | None:

@@ -400,6 +400,13 @@ const ATLAS_GEO = {
 //: widest at the cheekbones and tapering softly to the chin.
 const ATLAS_HEAD_PATH = "M31 38.4C25.4 38.4 19.6 33.8 18.8 25.6C18.6 16.4 23.6 8 31 8C38.4 8 43.4 16.4 43.2 25.6C42.4 33.8 36.6 38.4 31 38.4Z";
 
+//: The icon's tail: a short curl from under the right shoulder, star at the tip.
+ATLAS_GEO.miniTail = atlasStem([[42, 47, 49, 46, 54, 40.5, 50.4, 36.2], [50.4, 36.2, 48, 33.6, 46.4, 32, 48.4, 29.4]],
+  (t) => 5.6 - 4.4 * t, { samples: 12 });
+
+//: The head's gloss: a thin crescent that follows the left temple, clear of the hairline and the brow.
+ATLAS_GEO.browSheen = "M20.7 22.4Q20.9 17.4 24 14.2Q24.9 13.5 25.2 14.3Q22.7 17.6 21.9 22.3Q21.3 23.7 20.7 22.4Z";
+
 const ATLAS_HEAD_EDGE = "M19.4 31C17.6 20.6 23 8 31 8C39 8 44.4 20.6 42.6 31";
 
 //: The left ear: a wisp of flame that leaves the crown's shoulder, leans
@@ -550,7 +557,13 @@ function atlasTorsoEdge(d) {
 
 //: Thinking, a hand at the chin (the reference sheet): the right arm bent
 //: up, drawn over the face in the head's own group.
-const ATLAS_CHIN_HAND = atlasStem([[37.8, 42, 45.6, 45.4, 43.4, 36.8, 36, 37.2]], atlasLimbWidth(4.8, 1.3), { samples: 14 });
+//: The elbow drops outside the ribs, the fist sits under the chin and one finger lies along the jaw:
+//: a stub straight from the shoulder read as a lump on the chest.
+const ATLAS_CHIN_HAND = [
+  atlasStem([[38.2, 42.6, 44, 43.8, 49.4, 47.6, 47.4, 49.8], [47.4, 49.8, 45.4, 51.8, 43.6, 43.4, 39.6, 37.6]], atlasLimbWidth(4.4, 3), { samples: 14 }),
+  atlasStem([[41, 38.8, 39.8, 37.4, 38, 36.8, 35.8, 37.4]], atlasLimbWidth(4.4, 3.4), { samples: 8 }),
+  atlasStem([[40.6, 37.4, 42, 35.2, 42.6, 33, 42.2, 30.6]], atlasLimbWidth(2.6, 1.9), { samples: 8 }),
+].join("");
 
 //: **A jointed arm** (INBOX 564, the owner: "fix how the arms connect to
 //: the atlas bodies and how they are used in transitions"). An arm is two
@@ -585,11 +598,11 @@ function atlasArmPath(rig, bend, wrist) {
 //: Where the hand went: the transform that carries what the rest hand
 //: holds (a bell, a cast's stars) to the bent arm's hand, as an SVG attribute.
 //: `from` is the geometry the held thing was drawn at, when the arm is now drawn to a mood's pose.
-function atlasArmHand(rig, bend, wrist, from = rig) {
+function atlasArmHand(rig, bend, wrist, from = rig, spin = 0) {
   const W0 = [from.segs[1][6], from.segs[1][7]];
   const [, b] = atlasArmSegs(rig.segs, bend, wrist);
   const f = atlasFix;
-  return `translate(${f(b[6] - W0[0])} ${f(b[7] - W0[1])}) rotate(${f(bend + wrist)} ${W0[0]} ${W0[1]})`;
+  return `translate(${f(b[6] - W0[0])} ${f(b[7] - W0[1])}) rotate(${f(bend + wrist + spin)} ${W0[0]} ${W0[1]})`;
 }
 
 //: **A mood's arms** (L-general-8500, "tell the moods apart"). Turning two hanging arms about their shoulders
@@ -602,6 +615,9 @@ const ATLAS_MOOD_ARMS = {
   determined: ["fist", "hips"], laughing: ["middle", "open"], miffed: ["huff", "huff"], smirk: [null, "hips"],
   focused: ["type", "type"], grateful: ["heart", "open"], awed: ["cheek", "cheek"], cosy: ["middle", "middle"], playful: ["open", "hips"],
   listen: ["ear", null],
+  //: Where a reach ends (`atlasRigFrame.reaches`): at the mouth, the nose, the crown, over the eyes, round himself.
+  sip: ["lips", null], achoo: ["nose", null], puzzle: ["crown", null], palm: ["eyes", null], hold: ["wrap", "wrap"],
+  rub: ["lid", null], spoon: ["fore", "lap"], blow: ["fore", null], knit: ["needle", "needle"],
 };
 
 //: The arm's two segments bent to a mood's [elbow, wrist], from the same shoulder; null when this side keeps its rest shape.
@@ -630,6 +646,20 @@ atlasPoseGeo.shapes = {
   type: [[46, 49], [44, 41]],
   cheek: [[44.5, 46.5], [40, 38.8]],
   ear: [[46.5, 41.5], [42.5, 31.5]],
+  lips: [[44.5, 47.5], [33.6, 38.6]],
+  nose: [[45, 45], [32.6, 34]],
+  crown: [[49, 33], [41.5, 17.5]],
+  eyes: [[46.5, 38.5], [25.5, 27.5]],
+  lid: [[47, 38], [37.2, 28.4]],
+  fore: [[45.5, 54], [40.6, 50.4]],
+  lap: [[42, 51.5], [32.5, 54.5]],
+  needle: [[44, 51.5], [38, 52]],
+  wrap: [[42, 51], [24.5, 46.5]],
+};
+
+//: A stem part way (`k`, 0 to 1) from one arm to another: the two have the same handles, so every point goes straight across.
+atlasPoseGeo.mix = function atlasMixGeo(a, b, k) {
+  return { ...a, segs: a.segs.map((seg, i) => seg.map((v, n) => v + (b.segs[i][n] - v) * k)), mid: true };
 };
 
 //: A soft lobe for a hem's end (her dress's, his cloak's): a little

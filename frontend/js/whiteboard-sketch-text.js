@@ -772,9 +772,10 @@
     wbFmtState.inkMore?.follow(parsed, partial.d, wbPathBBox);
     Object.assign(parsed, partial);
     sketch.data = JSON.stringify(parsed);
-    if (wbInstances.outbox.pending(sketch)) return; // its create, still waiting, carries this (L-whiteboard-109)
+    if (wbInstances.outbox.waiting(sketch)) return; // its create, still waiting, carries this (L-whiteboard-109)
+    const space = window.activeSpaceId?.();
     try {
-      wbInstances.outbox.check(sketch.data); // a fill picture still on this tab: held with it (L-whiteboard-118)
+      wbInstances.outbox.check(sketch.data); // a fill picture not sent yet: held with it (L-whiteboard-118)
       const saved = await apiJson(`/whiteboard/sketches/${sketch.id}`, {
         method: "PUT",
         body: JSON.stringify({
@@ -784,7 +785,7 @@
       });
       Object.assign(sketch, saved);
     } catch (err) {
-      if (wbInstances.outbox.hold(err, "sketch", sketch)) return;
+      if (wbInstances.outbox.hold(err, "sketch", sketch, space)) return;
       recordBrowserLog("WARN", [`[Whiteboard] sketch ${sketch.id} is stale: reloading the board`]);
       await fetchWhiteboardState();
       wbScheduleRender();

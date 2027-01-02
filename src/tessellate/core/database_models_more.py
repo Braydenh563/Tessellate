@@ -586,6 +586,8 @@ class MediaUpload(PhotoMarks, Filed, Base, WorkspaceMixin, PermanentIds):
     #: Which model produced `vision_ocr_text`, or NULL when there is none, 
     #: same "credit the model, not the app" reasoning as `caption_model`.
     vision_ocr_model: Mapped[str | None] = mapped_column(String(200), default=None)
+    #: When a person last wrote or cleared its text (either reading, or a page's) by hand: their work, which an Undo keeps.
+    text_set_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
     #: Bytes on disk, written once at upload time (PLAN.md §0 P6). Before this
     #: column existed, `GET /media` computed it by calling `Path.stat()` on
     #: every row on every single request, fine at a handful of files, a

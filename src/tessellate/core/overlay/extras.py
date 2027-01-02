@@ -146,6 +146,14 @@ REACTIONS: dict[str, Reaction] = {
     "search_found": Reaction("nod_done", "smile", 1.4, "", 45.0),
     # the note count passed a round number (`companion_events.counted`): the cheer the downloads use, a face to match
     "note_milestone": Reaction("cheer", "awe", 2.0, "happy", 3600.0),
+    # what the person did in the app (`companion_events.DEEDS`), the page's cooldowns: a tick cheered, two notes joined, a
+    # backup put by, a thing back from the bin, a fresh board, a stretch before a new document
+    "reminder_done": Reaction("cheer", "joy", 2.0, "happy", 20.0),
+    "notes_linked": Reaction("pat_happy", "love", 2.4, "happy", 60.0),
+    "backup_made": Reaction("chime_nod", "content", 2.2, "", 60.0),
+    "brought_back": Reaction("welcome_back", "joy", 2.2, "happy", 30.0),
+    "board_made": Reaction("perk_up", "curious", 2.0, "", 60.0),
+    "document_made": Reaction("dusk_stretch", "content", 3.0, "", 60.0),
     # pressed while falling, then standing again (`Extras.watch_catch`, I21 `int.catch_midair`): wide eyes, a clutch, relief
     "caught": Reaction("clutch_relief", "surprised", 1.4, "happy", 20.0),
 }

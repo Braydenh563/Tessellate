@@ -40,11 +40,6 @@ from tessellate.core import private_turn
 _lock = threading.Lock()
 _ids = itertools.count(1)
 _jobs: dict[str, Job] = {}
-#: Jobs that ended with a page to show (an import's report), for the panel's
-#: finished lines. Few and short-lived: the page itself is kept elsewhere.
-_recent: list[dict] = []
-RECENT_KEEP = 5
-RECENT_SECONDS = 30 * 60
 
 
 class StopEvent(threading.Event):
@@ -113,9 +108,6 @@ class Job:
         #: gone, so a closed tab does not leave a row that never ends.
         self.lease = lease
         self.beat = time.monotonic()
-        #: The id of a page that says how it went (`/import/reports/{id}`);
-        #: set before the job finishes and it is kept as a finished line.
-        self.report: str | None = None
         self.result = ""
         #: Its run in the process ledger (`jobruns`, INBOX 805): the title,
         #: who started it and its timed lines, kept after it ends.
@@ -160,7 +152,6 @@ class Job:
             "started": self.started,
             "stoppable": self.stoppable,
             "queued": False,
-            "report": self.report,
             #: The ledger run's title and lines (INBOX 805), for the row's fold.
             "title": self.run.title if self.run is not None else self.label,
             "run_id": self.run.id if self.run is not None else "",
@@ -227,17 +218,6 @@ def finish(job: Job | None) -> None:
         job.run.finish()
     with _lock:
         _jobs.pop(job.id, None)
-        if job.report:
-            _recent.append({**job.row(), "detail": job.result or job.detail, "progress": 1.0, "stoppable": False,
-                            "finished": time.time()})
-            del _recent[:-RECENT_KEEP]
-
-
-def recent() -> list[dict]:
-    """The finished lines still worth showing, newest first."""
-    cutoff = time.time() - RECENT_SECONDS
-    with _lock:
-        return [row for row in reversed(_recent) if row["finished"] >= cutoff]
 
 
 @contextmanager
@@ -578,5 +558,4 @@ def clear() -> None:
 
     with _lock:
         _jobs.clear()
-        _recent.clear()
     jobruns.clear_live()

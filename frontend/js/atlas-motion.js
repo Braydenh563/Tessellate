@@ -328,6 +328,8 @@
         on: spec.armRig[side],
         //: The acts whose arms are a shape, not a turn: hands at the hips, clasped, to the heart, to the ear, at the middle.
         acts: Object.fromEntries(Object.entries(atlasRigFrame.actShapes).map(([act, like]) => [act, atlasPoseGeo(spec.armRig[side], like, side)])),
+        //: The acts whose hand has to arrive somewhere, each side's own end of the reach, and how far along it is.
+        ends: Object.fromEntries(Object.entries(atlasRigFrame.reaches).map(([act, [like]]) => [act, atlasPoseGeo(spec.armRig[side], like, side)])),
         j: { sh: joint(), el: joint(), wr: joint(), sy: { x: 1, v: 0, w: 14, t: null } },
         hist: [],
         drawn: [0, 0],
@@ -571,21 +573,71 @@
     return shape && !taken && !arm.running.size ? shape : arm.geo;
   };
   atlasRigFrame.actShapes = { hips: "proud", clasp: "shy", bow: "grateful", listen: "listen", bask: "cosy" };
+  //: **A hand that has to arrive** (L-general-8500, the owner: "body movements and positions"): Atlas's arm turned about its
+  //: shoulder never got a cup to the mouth, a hand to the nose or a finger to the crown; it held them out beside the head.
+  //: Act: [the reach's end (`ATLAS_MOOD_ARMS`), the turn at which it has arrived, whether the hand passes over the face, the left arm's own turn].
+  //: The act's own keyframes stay its clock: their turn says how far along the reach is, and the drawn arm is a mix of the
+  //: resting stem and the arrived one, so a sip, four bites or a scratch keep their timing and nothing jumps.
+  atlasRigFrame.reaches = {
+    tea: ["sip", 106, true], snack: ["sip", 108, true], scratch: ["puzzle", 118, true],
+    facepalm: ["palm", 118, true], sneeze: ["achoo", 70, true], hug: ["hold", -62, false],
+    rubeyes: ["rub", 90, true], dinner: ["spoon", 104, true, 40], bubbles: ["blow", 98, true], knit: ["knit", 42, false],
+  };
+  atlasRigFrame.reaching = (buddy) => (buddy ? Object.keys(atlasRigFrame.reaches).find((a) => buddy.classList.contains(`nmb-act-${a}`)) : null);
+  atlasRigFrame.reach = (arm, buddy, dt, live) => {
+    const r = (arm.reach ||= { act: null, k: 0, geo: null, at: -1 });
+    const act = atlasRigFrame.reaching(buddy);
+    const end = act && arm.ends?.[act];
+    if (end) r.act = act;
+    r.on = !!end;
+    const [, full, , left = full] = atlasRigFrame.reaches[act] || [];
+    const turned = end ? (-arm.j.sh.x * arm.sgn) / (arm.side === "l" ? left : full) : 0;
+    const to = Math.max(0, Math.min(1, (turned - 0.15) / 0.8));
+    //: Another act taking the arm lets the hand go over a fifth of a second, wherever it had got to.
+    const step = live ? dt / 0.2 : 1;
+    r.k += Math.max(-step, Math.min(step, to - r.k));
+    r.moving = live && Math.abs(to - r.k) > 0.002;
+    if (r.k && r.at !== r.k + r.act) [r.geo, r.at] = [atlasPoseGeo.mix(arm.geo, arm.ends[r.act], r.k), r.k + r.act];
+    return r.k;
+  };
+  //: Where the joints leave the arm once its reach has had its share: the turn, the two bends and the stem to draw.
+  //: What a reaching hand holds is kept level: its own turn (the CSS's) answers the act's keyframes, which run ahead of
+  //: the springy arm, so a spoon swung out sideways on its way up. The hand's group makes up exactly that difference.
+  atlasRigFrame.settle = (arm, buddy, { dt, live, toss, ang, turned }) => {
+    const k = atlasRigFrame.reach(arm, toss ? null : buddy, dt, live);
+    const [sh, bend, wrist] = [arm.j.sh.x * (1 - k), arm.j.el.x * arm.sgn * (1 - k), arm.j.wr.x * arm.sgn * (1 - k)];
+    arm.reach.spin = arm.reach.on ? ang - sh - bend - wrist : 0;
+    return { sh, bend, wrist, geo: k ? arm.reach.geo : atlasRigFrame.shape(arm, buddy, toss || turned), moving: arm.reach.moving };
+  };
+  //: The arms drawn again over the face: both to hide the eyes, the reaching one while it is over it.
+  atlasRigFrame.inFront = (rig, buddy) => {
+    if (!buddy) return "";
+    if (buddy.classList.contains("nmb-act-hide")) return "lr";
+    const act = atlasRigFrame.reaching(buddy);
+    return (act && atlasRigFrame.reaches[act][2]) || rig.arms.some((a) => a.reach?.k && atlasRigFrame.reaches[a.reach.act][2]) ? "r" : "";
+  };
+  //: The line round an arm in front of the face comes with the hand's arrival: on the way up the arm is
+  //: foreshortened, and a full line made a loose stub of it. Not reaching (hiding its eyes), the sheet's own strength.
+  atlasRigFrame.lineOf = (reach) => (reach?.on || reach?.k ? (Math.max(0, (reach.k - 0.6) / 0.4) * 0.7).toFixed(2) : "");
   //: The arm's outline and what its hand holds, written only when the bend, the wrist or the mood's shape moved.
   atlasRigFrame.outline = (arm, geo, bend, wrist, moving, live) => {
-    const [was, turned] = arm.drawn;
-    if (geo === arm.on && !(Math.abs(bend - was) > 0.1 || Math.abs(wrist - turned) > 0.1 || (!moving && (bend !== was || wrist !== turned)))) return;
+    const [was, turned, spun = 0] = arm.drawn;
+    const spin = arm.reach?.spin || 0;
+    if (geo === arm.on && Math.abs(spin - spun) < 0.3
+      && !(Math.abs(bend - was) > 0.1 || Math.abs(wrist - turned) > 0.1 || (!moving && (bend !== was || wrist !== turned)))) return;
     const d = atlasArmPath(geo, bend, wrist);
+    const line = atlasRigFrame.lineOf(arm.reach);
+    for (const p of arm.lined || []) p.style.strokeOpacity = line;
     for (const p of arm.paths) {
       //: A change of shape is eased on the outline itself (browsers without an animatable `d` just show the new one).
-      if (geo !== arm.on && live) p.animate?.([{ d: `path("${p.getAttribute("d")}")` }, { d: `path("${d}")` }], { duration: 320, easing: NMB_CURVE.out });
+      if (geo !== arm.on && live && !geo.mid && !arm.on?.mid) p.animate?.([{ d: `path("${p.getAttribute("d")}")` }, { d: `path("${d}")` }], { duration: 320, easing: NMB_CURVE.out });
       p.setAttribute("d", d);
     }
     arm.on = geo;
-    const handT = atlasArmHand(geo, bend, wrist, arm.geo);
+    const handT = atlasArmHand(geo, bend, wrist, arm.geo, spin);
     arm.hand?.setAttribute("transform", handT);
     for (const h of arm.cloneHands || []) h.setAttribute("transform", handT);
-    arm.drawn = [bend, wrist];
+    arm.drawn = [bend, wrist, spin];
   };
 
   //: The walk's arm swing, [shoulder, elbow] offsets in degrees (L82): 1.3 strides a second, 9 masculine, 6 feminine, arms half a stride apart.
@@ -597,19 +649,28 @@
 
   //: Covering its eyes (L175): the arms sit under the head's layer, so for the hide act a copy of each arm is drawn on the front layer.
   atlasRigFrame.hideHands = function (rig, on) {
-    if (!on === !rig.hideCopies) return;
+    if (on === (rig.hideSides || "")) return;
+    rig.hideSides = on;
     const host = rig.box.querySelector(".atl-layer-front .atl-rig");
     for (const c of rig.hideCopies || []) c.remove();
     rig.hideCopies = on && host ? [] : null;
     for (const arm of rig.arms) {
       arm.groups = arm.groups.filter((g) => g.isConnected);
       arm.paths = arm.paths.filter((q) => q.isConnected);
+      for (const g of arm.groups) g.style.visibility = "";
       arm.cloneHands = [];
+      arm.lined = [];
       arm.shown = "";
       arm.drawn = [1e9, 1e9];
-      if (!rig.hideCopies) continue;
+      if (!rig.hideCopies || !on.includes(arm.side)) continue;
       for (const g of [...arm.groups]) {
         const c = g.cloneNode(true);
+        for (const q of c.querySelectorAll(":scope > .atl-skin")) {
+          q.setAttribute("pathLength", "100");
+          arm.lined.push(q);
+        }
+        //: The arm under it steps aside: its held thing runs its own loop, begun earlier, and showed as a second spoon.
+        g.style.visibility = "hidden";
         host.appendChild(c);
         arm.groups.push(c);
         arm.paths.push(...c.querySelectorAll(":scope > path"));
@@ -700,7 +761,7 @@
     }
     const dt = rig.at ? Math.min(0.05, (now - rig.at) / 1000) : 1 / 60;
     rig.at = now;
-    atlasRigFrame.hideHands(rig, !!buddy && buddy.classList.contains("nmb-act-hide"));
+    atlasRigFrame.hideHands(rig, atlasRigFrame.inFront(rig, buddy));
     const walking = live && !!buddy && buddy.classList.contains("nmb-walking");
     let busy = walking;
     //: **The frame reads nothing** (INBOX 1766, the owner's lag log on a documents page with a diagram open:
@@ -780,15 +841,14 @@
       if (moving) busy = true;
       if (live && (atlasRigFrame.stepBig(j.sh, ATLAS_RIG_ZETA.sh) || atlasRigFrame.stepBig(j.el, ATLAS_RIG_ZETA.el))) fast = true;
       if (live && (got.anim || (arm.antic && now < arm.antic.until))) busy = true;
-      const t = `rotate(${atlasFix(j.sh.x)}deg)${Math.abs(j.sy.x - 1) > 0.002 ? ` scale(1, ${j.sy.x.toFixed(3)})` : ""}`;
+      const pose = atlasRigFrame.settle(arm, buddy, { dt, live, toss, ang: got.ang, turned: Math.abs(shT) >= 8 });
+      busy ||= pose.moving;
+      const t = `rotate(${atlasFix(pose.sh)}deg)${Math.abs(j.sy.x - 1) > 0.002 ? ` scale(1, ${j.sy.x.toFixed(3)})` : ""}`;
       if (t !== arm.shown) {
         for (const g of arm.groups) g.style.setProperty("transform", t, "important");
         arm.shown = t;
       }
-      const bend = j.el.x * arm.sgn;
-      const wrist = j.wr.x * arm.sgn;
-      const geo = atlasRigFrame.shape(arm, buddy, toss || Math.abs(shT) >= 8);
-      atlasRigFrame.outline(arm, geo, bend, wrist, moving, live);
+      atlasRigFrame.outline(arm, pose.geo, pose.bend, pose.wrist, moving, live);
       if (atlasState.rigTrace) atlasState.rigTrace.push([now, rig.look, arm.side, +j.sh.x.toFixed(2), +j.el.x.toFixed(2), +j.wr.x.toFixed(2)]);
     }
     rig.fast = fast;

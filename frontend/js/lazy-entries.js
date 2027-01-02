@@ -99,6 +99,7 @@ const LAZY_MODULES = {
   embedChoices: ["/js/ai-tools-late.js", "/js/task-steps.js", "/js/embed-choices.js"],
   //: The panel the "m" chord opens: chord-guide.js says why it is preloaded.
   chordGuide: ["/js/chord-guide.js"],
+  clockDetail: ["/js/clock-detail.js"],
   //: The companion's menu and a face's enlarged view (companion-menu.js's header).
   companionMenu: ["/js/companion-menu.js"],
   //: A throw and what can happen on the way (companion-throw.js's header).
@@ -112,7 +113,7 @@ const LAZY_MODULES = {
   //: The bell's panel and what a row's action does (notifications.js's header).
   notifications: ["/js/status-late.js", "/js/notifications.js"],
   //: Tidy, the reviews with no AI (INBOX 691): tidy.js's header.
-  tidy: ["/css/tidy-lazy.css", "/js/status-late.js", "/js/tidy.js", "/js/tidy-shelves.js"],
+  tidy: ["/css/tidy-lazy.css", "/js/status-late.js", "/js/notes-list-late.js", "/js/tidy.js", "/js/tidy-shelves.js"],
   selectionPopup: ["/js/status-late.js", "/js/selection-popup.js"],
   //: The order the `<script>` tags had, kept: every cross-file call between these three is inside a function rather than at parse time, so it is not load-bearing, but it is the order the three files' own headers describe. documents-code.js and documents-prose.js were split out of documents.js (2026-09-24) and go *before* it, and that position is load-bearing: their own top level reads nothing from documents.js, while documents.js's top-level wiring names their functions, and each file here is followed by a microtask checkpoint before the next one runs. See their headers. The other documents-*.js files (DC13) go before it likewise. The whiteboard files and d3 are the `boards` bundle (lazy-entries.js), which lists these files first.
   library: [
@@ -619,7 +620,7 @@ installStandIns({
   //: Every caller ignores the value or awaits it; the synchronous readers are in skills-boot.js.
   skills: ["saveFromApi", "loadSkills", "skillEditor", "runSkill", "startSkill", "loadChatSkills", "renderChatNudge", "resetChatNudge", "saveSkillList", "downloadJson", "blobToBase64", "downloadFromApi", "downloadBlob", "saveFile", "downloadExport", "askPrivateExport", "offerFreshBackup", "updateBatchCount", "enterSelectMode", "exitSelectMode", "batchMove", "batchTag", "batchEach", "batchDelete"],
   chatNaming: ["promptTitle"],
-  libraryBulk: ["libraryMeta"],
+  libraryBulk: ["libraryMeta", "restoreBin"],
   filed: ["filedLine"],
   batchSpace: ["batchMoveToSpace", "rmSpace", "moveNotesToSpace", "moveThingsToSpace", "toggleSpaceHidden"],
   //: The web panel's doors: nobody reads a return value (the two synchronous readers stay in chat.js).

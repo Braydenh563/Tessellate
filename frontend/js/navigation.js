@@ -1870,15 +1870,14 @@ function chatMidStream() {
 //: audio is only kept as far as it was sent). Not in `hasUnsavedWork`: a tab
 //: switch leaves it running in the dock. `typeof`: meetings.js loads lazily.
 function recordingLive() {
-  //: And unsent board changes.
-  return window.wbInstances?.outbox.size || window.meetingRecordingLive?.();
+  return window.meetingRecordingLive?.() === true;
 }
 
 window.addEventListener("beforeunload", (event) => {
   //: A private chat is gone with its tab (chat-private.js), and words in a Settings row's editor (row-edit.js) with a reload.
   const gone = chatConv.private && chatConv.turns.length;
   if (lockedByHand && !recordingLive()) return; //: Lock sealed the words, then loads the page afresh (`lockNow`)
-  if (!hasUnsavedWork() && !chatMidStream() && !recordingLive() && !gone && !document.querySelector(".row-editor.is-dirty")) return;
+  if (!hasUnsavedWork() && !chatMidStream() && !recordingLive() && !window.wbInstances?.outbox.unsafe && !gone && !document.querySelector(".row-editor.is-dirty")) return;
   event.preventDefault();
   event.returnValue = "";
 });
@@ -1918,7 +1917,8 @@ async function confirmLeavingUnsavedWork(name) {
     return true;
   }
   //: The server is gone and the words are kept here until it answers (note-edit-kept.js sends them): nothing to lose, so nothing to ask.
-  if (serverUnreachable && prefs.json("doc-edit-drafts", {})?.[currentDoc?.id]) return true;
+  const kept = prefs.json("doc-edit-drafts", {})?.[currentDoc?.id];
+  if (serverUnreachable && kept && !kept.lost) return true;
   const leave = await confirmDialog(
     "Leave without saving?\n\nWhat you were working on here hasn't been saved yet."
   );

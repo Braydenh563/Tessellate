@@ -119,7 +119,7 @@ PATHS_ONLY = {
     "api/document_bundle.py::_discard": "unlinks a picture it stored a moment ago",
     "ai/docreader.py::_uploads_path": "resolves the contained path; `_read_and_store` reads it through sealed_files",
     "ai/captions.py::begin": "names the spool; `_hear` appends to it sealed in a private space (L-world-class-670)",
-    "api/routes_import.py::_import": "hands `uploads_dir` to export_folder.write, which seals a private space's files",
+    "api/routes_import.py::_write_all": "hands `uploads_dir` to export_folder.write, which seals a private space's files",
     "ai/captions.py::_sweep_spools": "deletes stale live-caption spools",
     "api/app.py::_purge_expired_bin_entries": "deletes",
     "api/routes_entries.py::purge_entry": "deletes",

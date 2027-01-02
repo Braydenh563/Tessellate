@@ -94,7 +94,7 @@
       //: A half-typed model address is the old space's: the status poll fills the field again.
       backendFieldsDirty = false;
       //: The open thread belongs to the space it was held in.
-      if (typeof newChatConversation === "function" && chatConv?.id != null) newChatConversation();
+      if (typeof newChatConversation === "function" && (chatConv?.id != null || (!chatConv?.private && document.querySelector("#chat-messages .msg")))) newChatConversation();
       if (typeof newChat === "function" && conversation.length) newChat();
     },
     search() {

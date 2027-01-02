@@ -20,9 +20,9 @@ from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
 
-from tessellate.core import backup_age, backup_turn, clock, database_ids, filecheck
+from tessellate.core import backup_age, backup_turn, clock, database_ids, filecheck, newer_notebook
 from tessellate.core import backup_files as kept_files
-from tessellate.core import paths
+from tessellate.core import paths, spare_room
 from tessellate.core.aside import set_aside_database
 from tessellate.core.filecheck import optimize_fts
 from tessellate.core.backup_records import (
@@ -296,6 +296,7 @@ def backup_now(  # noqa: ANN001
     #: `run` is the `jobruns.Run` of the caller, when it has one: the steps
     #: and lines the Background tasks row shows while this works.
     run = run if run is not None else _NoRun()
+    spare_room.check_backup(data_dir, Path(db_path).stat().st_size)
     keep = keep_when_making(origin, keep)
     aside = copy_dir(data_dir)
     run.plan(["Copy the database", "Check the copy", "Keep the pictures and files"] + (["Copy to your folder"] if aside else []) + ["Remove old backups"])
@@ -707,6 +708,12 @@ def _keep_current(db_path: Path, data_dir: Path, keep: int) -> Path | None:
         return None
 
 
+NEWER_BACKUP = (
+    "That backup is from a newer Tessellate, which this version cannot read. Your notebook was not changed. "
+    "Install the newest version, then choose the backup again."
+)
+
+
 def _refuse_unusable(tmp_path: Path, name: str) -> None:
     """Raise `ValueError` for a copy that is damaged, empty or no notebook, before it can replace one."""
     with contextlib.closing(sqlite3.connect(tmp_path)) as checker:
@@ -737,6 +744,8 @@ def _refuse_unusable(tmp_path: Path, name: str) -> None:
             "notebook with nothing. A full disk, or an export from version 0.3, "
             "can leave one like this. Choose another backup."
         )
+    if newer_notebook.unreadable(tmp_path):
+        raise ValueError(NEWER_BACKUP)
 
 
 def restore_file(

@@ -28,7 +28,7 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.exc import DatabaseError
 
-from tessellate.core import backup, backup_files, crypto, sealed_files, undo_bin, vault, zipread
+from tessellate.core import backup, backup_files, crypto, sealed_files, start_check, undo_bin, vault, zipread
 from tessellate.core.backup_read import readable
 from tessellate.core.database import Attachment, Contact, Document, Entry, MediaUpload, Recording, Space
 from tessellate.core.database_manager import DatabaseManager
@@ -48,6 +48,10 @@ WHYS = ("gone", "bin", "changed")
 
 class CannotRead(ValueError):
     """The backup is damaged, or not a notebook."""
+
+
+class FromNewer(CannotRead):
+    """The backup is whole, and from a later release that keeps its words where this one cannot find them."""
 
 
 class Stored:
@@ -464,6 +468,8 @@ def opened(session, name: str, data_dir: Path) -> Iterator[Copy]:  # noqa: ANN00
                 shutil.copyfile(source, plain)
             backup.verify_copy(plain)
             notebook = DatabaseManager(plain)
+        except start_check.CannotOpenError as exc:
+            raise FromNewer(name) from exc
         except (OSError, DatabaseError, ValueError) as exc:
             raise CannotRead(name) from exc
         try:

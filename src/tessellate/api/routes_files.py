@@ -50,7 +50,7 @@ from tessellate.core import (
     sealed_files,
     undo_bin,
 )
-from tessellate.core.database import Attachment, MediaUpload
+from tessellate.core.database import Attachment, MediaUpload, utcnow
 from tessellate.core.deps import get_session
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.entry import manager, manager_purge, private_files
@@ -503,8 +503,10 @@ def _store_typed_reading(session: Session, attachment: Attachment, body: Attachm
             attachment.caption_edited = False
     elif body.kind == "ocr":
         attachment.ocr_text = stripped
+        attachment.text_set_at = utcnow()
     else:
         attachment.vision_ocr_text = stripped
+        attachment.text_set_at = utcnow()
         if not stripped:
             attachment.vision_ocr_model = None
         elif body.model is not None:
@@ -1074,6 +1076,7 @@ def delete_file(
         },
         {"bytes": _within(config.uploads_dir, attachment.stored_name)},
     )
+    file_drop.unless_committed(session, undo_bin.folder_of(config.data_dir, token))
     manager_purge.delete_attachment(session, attachment, config.uploads_dir)
     out = to_out(session, entry)
     return JSONResponse({**out.model_dump(mode="json"), "undo_token": token})
@@ -1099,8 +1102,8 @@ def restore_file(body: RestoreBody, session: Session = Depends(get_session)) -> 
     uploads_repo.restore_attachment(session, row)
     reading_bin.put_page_reads_back(session, "attachment", row["id"], payload.get("reads"))
     _put_notes_back(session, payload.get("notes") or {})
+    file_drop.after_commit(session, undo_bin.folder_of(config.data_dir, body.token))
     session.commit()
-    undo_bin.finish(config.data_dir, body.token)
     return {"id": row["id"], "entry_id": row["entry_id"]}
 
 
@@ -1813,6 +1816,7 @@ def delete_media(
         },
         {"bytes": candidate} if candidate.is_relative_to(media_dir) else {},
     )
+    file_drop.unless_committed(session, undo_bin.folder_of(config.data_dir, token))
     if candidate.is_relative_to(media_dir):
         file_drop.after_commit(session, candidate)
     reading_bin.forget_page_reads(session, "upload", [upload.id])
@@ -1839,9 +1843,9 @@ def restore_media(body: RestoreBody, session: Session = Depends(get_session)) ->
     upload = uploads_repo.restore_upload(session, row)
     reading_bin.put_page_reads_back(session, "upload", upload.id, payload.get("reads"))
     _put_notes_back(session, payload.get("notes") or {})
+    file_drop.after_commit(session, undo_bin.folder_of(config.data_dir, body.token))
     session.commit()
     session.refresh(upload)
-    undo_bin.finish(config.data_dir, body.token)
     return MediaUploadOut(id=upload.id, url=f"/media/{upload.filename}", original_name=upload.original_name)
 
 

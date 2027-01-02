@@ -217,6 +217,7 @@ const json = (status, body) => ({ ok: status < 300, status, json: async () => bo
 async function fetch(path, { method, body } = {}) {
   if (!server.up) throw new TypeError("Failed to fetch");
   if (!server.open) return json(401, { detail: "Locked" });
+  if (server.vaultShut && method === "POST" && JSON.parse(body).private) return json(409, { detail: "Unlock private notes first.", code: "private_locked" });
   if (path === "/preferences") return json(200, server.settings);
   if (path === "/spaces") return json(200, server.spaces);
   if (path === "/kept-words/file-key") return json(200, { needed: true, use: "vault", vault: Buffer.alloc(32, 7).toString("base64"), space: null, older: [] });
@@ -283,6 +284,15 @@ def test_enter_saves_the_way_the_quick_note_does_says_so_and_closes():
     assert "Saved." in out["said"] and out["closed"] == 1 and out["left"] == "" and "draft" not in out and out["focus"]
 
 
+def test_a_private_note_while_private_notes_are_locked_offers_the_way_to_the_app():
+    """The window cannot ask for the password: it says why, keeps the words, and has the button to the place that can."""
+    out = page("""server.vaultShut = true; press("capture-private"); type("gate code"); key(box(), "Enter"); await wait(150);
+      const kept = box().value, status = el("capture-status").textContent, door = !el("capture-open").classList.contains("hidden");
+      server.vaultShut = false; key(box(), "Enter"); await wait(150);
+      return { kept, status, door, after: !el("capture-open").classList.contains("hidden"), sent: sent.map((n) => n.private) };""")
+    assert out == {"kept": "gate code", "status": "Unlock private notes first.", "door": True, "after": False, "sent": [True]}
+
+
 def test_shift_enter_is_a_new_line_not_a_save():
     assert page("""type("one"); key(box(), "Enter", { shiftKey: true }); await wait(); return sent;""") == []
 
@@ -297,7 +307,8 @@ def test_a_note_is_held_on_this_device_while_the_server_is_gone():
     out = page("""server.up = false; type("offline words"); key(box(), "Enter"); await wait(150);
       return { sent, held: outbox(), said, left: box().value };""")
     assert out["sent"] == [] and out["left"] == ""
-    assert out["held"][0]["content"] == "offline words" and out["held"][0]["held_space"] == "all"
+    #: A held note is never sent under All: what All makes goes into the default space, and it says so.
+    assert out["held"][0]["content"] == "offline words" and out["held"][0]["held_space"] == "default"
     assert any(line.startswith("Saved on this device") for line in out["said"])
 
 

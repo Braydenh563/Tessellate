@@ -15,7 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import janitor, model_category
-from tessellate.core import deps, jobruns, jobs
+from tessellate.core import deps, events, jobruns, jobs
 from tessellate.core.database import Entry, impersonate_workspace
 from tessellate.entry import app_import, duplicates, filing_retry, manager, manager_text, tag_suggestions
 from tessellate.entry.filing_late import LateFiling as _LateFiling
@@ -118,7 +118,8 @@ def file_second_category(session: Session, entry: Entry, text: str, run=None) ->
         return None
     if not name:
         return None
-    category = manager.get_or_create_category(session, name, workspace_id=manager.entry_space(entry))
+    with events.acting_as(manager.FILING_ACTOR):
+        category = manager.get_or_create_category(session, name, workspace_id=manager.entry_space(entry))
     before = memberships.entry_also_ids(session, entry.id)
     if category.id in before:
         return None

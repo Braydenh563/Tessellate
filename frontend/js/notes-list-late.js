@@ -499,15 +499,14 @@ mdEmbedElement.draw = (name, depth) => {
 
 //: The file on this note that `[[name]]` or `![[name]]` names, drawn in place or as a link, or null. A folder or a page
 //: around the name (`files/plan.pdf#page=2`) is not the name.
-function noteFileElement(name, shown) {
-  const wanted = String(wikiLinkTarget(name)).split("#")[0].split("/").pop().trim().toLowerCase();
-  const file = wanted && renderNoteInline.files?.find((f) => f.filename.toLowerCase() === wanted);
+function noteFileElement(name, shown, label = "") {
+  const file = noteFileElement.find(name, renderNoteInline.files);
   if (!file) return null;
   if (!shown) {
     const link = document.createElement("button");
     link.type = "button";
     link.className = "wiki-link wiki-file";
-    link.textContent = wikiLinkLabel(name);
+    link.textContent = label || wikiLinkLabel(name);
     link.title = `Open “${file.filename}”`;
     link.addEventListener("click", (event) => {
       event.stopPropagation();
@@ -518,8 +517,47 @@ function noteFileElement(name, shown) {
   if (!file.is_image) return fileCard(file.filename, `/files/${file.id}`, file.size);
   const img = Object.assign(document.createElement("img"), { className: "entry-inline-image", alt: file.filename });
   attachmentObjectUrl(file).then((src) => (img.src = src), () => img.replaceWith(file.filename));
+  img.addEventListener("click", (event) => {
+    event.stopPropagation();
+    openLightbox([{ filename: file.filename, about: `/files/${file.id}`, getUrl: () => attachmentObjectUrl(file) }], 0);
+  });
   return img;
 }
+
+noteFileElement.find = (name, files) => {
+  const wanted = String(wikiLinkTarget(name)).split("#")[0].split("/").pop().trim().toLowerCase();
+  return (wanted && files?.find((f) => f.filename.toLowerCase() === wanted)) || null;
+};
+
+//: The same for the address in `![The gate](pics/my%20gate.png "At dusk")`, a path beside the note in the app it came
+//: from: the words stay as they were written, and the file on this note is what they show. Null for an address of any other kind.
+noteFileElement.beside = (address, files) => {
+  if (!address || !files) return null;
+  const path = address.trim().replace(/^<([^<>]+)>.*$/, "$1").replace(/\s+(?:"[^"]*"|'[^']*')$/, "");
+  if (/^(?:[a-z][a-z\d+.-]*:|\/|#)/i.test(path)) return null;
+  let plain = path;
+  try {
+    plain = decodeURIComponent(path);
+  } catch {
+    //: a percent sign in a file's name
+  }
+  return noteFileElement.find(plain, files) || noteFileElement.find(path, files);
+};
+
+//: What a picture or a link in the words is when its address is a file of the note's own: the file's address in this
+//: app for a picture, the element for anything else, or null.
+noteFileElement.own = (picture, link, words) => {
+  const file = noteFileElement.beside(picture || link, renderNoteInline.files);
+  if (!file) return null;
+  return picture && file.is_image ? `/files/${file.id}` : noteFileElement(file.filename, picture, words);
+};
+
+//: The files of `files` that a note's words draw where they are named, by id.
+noteFileElement.drawn = (words, files) => {
+  const named = [...words.matchAll(/!\[\[([^\]\n]+)\]\]/g)].map((m) => noteFileElement.find(m[1], files));
+  const beside = [...words.matchAll(/!\[[^\]\n]*\]\(([^)\n]+)\)/g)].map((m) => files.find((f) => m[1].trim() === `/files/${f.id}`) || noteFileElement.beside(m[1], files));
+  return new Set([...named, ...beside].filter(Boolean).map((f) => f.id));
+};
 
 // The inline half: [[wiki links]], emphasis, and search-term highlighting.
 // Appends to `parent`; does not clear it.
@@ -760,16 +798,26 @@ function mdTocEntries(text) {
   return entries;
 }
 
-//: Ask before throwing away a form with changes in it. Answers true when it
-//: is fine to leave (nothing changed, saved, or the person agreed). `opening`: another note is waiting,
-//: so saving first is offered too.
-async function noteFormMayClose({ opening = false } = {}) {
-  if (appState.get("note") === null || !noteFormDirty) return true;
-  await window.renderEditForm?.saving; // a save on its way answers first
-  if (!noteFormDirty) return true;
-  const answer = await confirmDialog("Discard your changes to this note?", { confirmLabel: "Discard", alt: opening ? "Save and open" : "" });
-  if (answer !== "alt") return answer;
-  //: A save that fails or is stopped leaves the form dirty, and open.
-  await window.renderEditForm?.save().catch((error) => toast(error.message, true));
-  return !noteFormDirty;
+// Mirrors manager.extract_title's own rule (the first non-blank line, and
+// only that line) so the body shown under a title never repeats it, called
+// only when the backend has already said this note has a title, so this
+// never has to decide on its own whether a line "looks like" a heading.
+function bodyWithoutTitleLine(content) {
+  const lines = stripFrontmatter(content).split("\n");
+  let i = 0;
+  while (i < lines.length && lines[i].trim() === "") i++;
+  if (i >= lines.length) return content;
+  lines.splice(i, 1);
+  //: Every blank line after the title, not one: a second left the clamped
+  //: preview with nothing but its "..." (INBOX 458).
+  while (lines[i] !== undefined && lines[i].trim() === "") lines.splice(i, 1);
+  return lines.join("\n");
+}
+
+//: Said before the server would cut it (L-general-10303): every box that names a category asks here.
+function categoryNameProblem(name) {
+  const max = prefs.limits.category_name_max;
+  //: Counted as the server keeps it (`clean_category_name`): code points, with spacing collapsed.
+  const length = [...name.replace(/\s+/g, " ").trim()].length;
+  return length > max ? `A category name is ${max} characters at most; this one is ${length}.` : "";
 }

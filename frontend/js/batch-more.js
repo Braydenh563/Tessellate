@@ -7,21 +7,21 @@ function batchPut(body) {
   return (id) => apiJson(`/entries/${id}`, { method: "PUT", body: JSON.stringify(body) });
 }
 
+//: One request for all of them (`/entries/mark-many`), so a page closed part way leaves none half done.
+function batchMark(mark, on) {
+  return async (some) => (await apiJson("/entries/mark-many", { method: "POST", body: JSON.stringify({ ids: some.map(Number), mark, on }) })).changed;
+}
+
 async function batchFavourite(on) {
   const ids = batchSelection().filter((id) => Boolean(allEntries.find((e) => e.id === id)?.pinned) !== on);
   if (!ids.length) return toast(on ? "They are all Favourites already." : "None of them is a Favourite.");
-  await batchEach((done) => `${on ? "Added" : "Removed"} ${batchNoun(done)} ${on ? "to" : "from"} Favourites`, ids, batchPut({ pinned: on }), batchPut({ pinned: !on }));
+  await batchMany((done) => `${on ? "Added" : "Removed"} ${batchNoun(done)} ${on ? "to" : "from"} Favourites`, ids, batchMark("favourite", on), batchMark("favourite", !on));
 }
 
 async function batchArchive() {
   const ids = batchSelection();
   if (!ids.length) return;
-  await batchEach(
-    (done) => `Archived ${batchNoun(done)}`,
-    ids,
-    (id) => apiJson(`/entries/${id}/archive`, { method: "POST" }),
-    (id) => apiJson(`/entries/${id}/unarchive`, { method: "POST" })
-  );
+  await batchMany((done) => `Archived ${batchNoun(done)}`, ids, batchMark("archived", true), batchMark("archived", false));
 }
 
 async function batchPublish() {
@@ -66,10 +66,11 @@ async function batchPrivate() {
   if (!ids.length) return toast(selectedIds.size ? "They are all private already." : "Tick some notes first.", "info");
   const ok = await confirmDialog(`Make ${batchNoun(ids)} private?\n\n` +
     `They are locked with your password, stop appearing in search and stop being given to Atlas.\n\n` +
-    `If you forget your password, only a recovery key opens them again.`);
+    `If you forget your password, only a recovery key opens them again.`, { confirmLabel: "Make private", danger: false });
   if (!ok || !(await ensureVaultOpen())) return;
-  const privacy = (on) => (id) => apiJson(`/entries/${id}/privacy`, { method: "POST", body: JSON.stringify({ private: on }) });
-  await batchEach((done) => `Made ${batchNoun(done)} private`, ids, privacy(true), privacy(false));
+  const privacy = (on) => async (some) =>
+    (await apiJson("/entries/privacy-many", { method: "POST", body: JSON.stringify({ ids: some.map(Number), private: on }) })).changed;
+  await batchMany((done) => `Made ${batchNoun(done)} private`, ids, privacy(true), privacy(false));
 }
 
 fillBatchMore.run = (host) => {

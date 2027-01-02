@@ -129,10 +129,11 @@ def test_the_bell_reads_the_lane_and_drawing_the_pane_no_longer_records():
 
     node = _node_or_skip()
     source = _js("status-tasks.js")
-    start = source.index("function taskEndingIsUpkeep(")
+    start = source.index("const TASK_THINGS")  # the words an ending is said in, first in the file
     script = r"""
 const log = { bell: [] };
-globalThis.QUIET_TASK_KINDS = new Set();
+globalThis.jobDurationWords = () => "";
+const QUIET_TASK_KINDS = new Set();
 globalThis.storedNotifications = () => [];
 globalThis.recordNotification = (n) => log.bell.push(n.title);
 function noticeTaskTransitions() {}
@@ -141,7 +142,7 @@ noticeTaskTransitions.recordEndings([
   { kind: "generation", label: "Answering hello", outcome: "completed", origin: "you", lane: "user", at: "a" },
   { kind: "ai-call", label: "Draft title", outcome: "completed", origin: "app", lane: "user", at: "b" },
   { kind: "backup", label: "Backup", outcome: "completed", origin: "you", lane: "background", at: "c" },
-  { kind: "import", label: "Import failed", outcome: "failed", origin: "you", lane: "background", at: "d" },
+  { kind: "import", label: "Import", outcome: "failed", origin: "you", lane: "background", at: "d" },
 ]);
 console.log(JSON.stringify({ bell: log.bell }));
 """
@@ -149,6 +150,6 @@ console.log(JSON.stringify({ bell: log.bell }));
     result = json.loads(done.stdout.strip().splitlines()[-1])
     # The answer you watched and the app's own draft call are not announced; a backup you started
     # and a failure are.
-    assert result["bell"] == ["Backup", "Import failed"]
+    assert result["bell"] == ["Finished: Backup", "Failed: Import"]
     drawn = unwrapped(_js("chat-tasks.js"))
     assert "recordNotification" not in drawn and "settleNotification" not in drawn

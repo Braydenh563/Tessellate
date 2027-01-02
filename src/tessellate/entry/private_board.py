@@ -145,25 +145,14 @@ def unseal_board_items(session: Session, entry: Entry, key: bytes) -> None:
 def _item_log(session: Session, board_id: int, key: bytes, *, seal: bool) -> None:
     """The board's items' logged states carry their text: sealed with it and
     opened with it. Only the rows naming this board are loaded (SQL filter)."""
-    from tessellate.core import crypto
+    from tessellate.entry import private_log
     from tessellate.repo import whiteboard as whiteboard_repo
 
+    words = private_log.sealed_words if seal else private_log.opened_words
     for row in whiteboard_repo.logged_rows_on(session, ["whiteboard_sketch", "whiteboard_object"], board_id):
-        payload = row.payload if isinstance(row.payload, dict) else None
-        if not payload:
-            continue
-        changed = {}
-        for side in ("before", "after"):
-            state = payload.get(side)
-            if not (isinstance(state, dict) and state.get("board_id") == board_id and isinstance(state.get("data"), str)):
-                continue
-            data = state["data"]
-            if seal and not crypto.is_encrypted(data):
-                changed[side] = {**state, "data": crypto.encrypt(key, data)}
-            elif not seal and crypto.is_encrypted(data):
-                changed[side] = {**state, "data": crypto.decrypt(key, data)}
-        if changed:
-            row.payload = {**payload, **changed}
+        now = private_log.reworded(row.payload, key, words, lambda state: state["board_id"] == board_id)
+        if now != row.payload:
+            row.payload = now
     cards = whiteboard_repo.logged_rows_on(session, ["whiteboard_node"], board_id)
     _thread_log(session, cards, key, seal=seal, board_id=board_id)
 

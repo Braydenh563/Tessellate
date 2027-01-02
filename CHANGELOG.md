@@ -7,6 +7,15 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Private spaces: what was deleted from a space's own board, or from a map as a whole branch, before the space was made private is sealed in the activity log too; its words could still be read in the notebook's file. They follow a new vault key as well.
+- Boards: a topic or card made while the app was away, whose parent or note is gone for good, is said to be refused; with a private space locked it waited for ever. A new topic deleted before its save was answered no longer comes back.
+- Chat: an answer that was waiting to be saved no longer comes back after "Delete everything". Locking your private spaces takes their words and keys out of the page also for a change just being sent.
+- Undo of an import, and "Restore all" in the Bin: thousands of notes go in several steps with a pause between them, so a note you save meanwhile is saved at once; 1,500 notes with reminders held every other save back for 16 seconds. "Bring back" is all or nothing when it fails part way, and says how many files came back on the next press.
+- Undo of an import leaves a picture, a PDF or a note's file whose text you typed or corrected where it is, and says so; it took them with the rest.
+- Import: the report names no task of a private note and, in a private space, no note or file at all; it is a plain file on the disk. One that fails on a full disk while it is finished after a restart keeps its files and goes on at the next start; one given up for good has a report and an Undo for what came in.
+- The room kept for saving on a full disk is set aside again as soon as there is some, also when the app was started without it.
+- Library: the count beside the Bin no longer drops while you search when it holds a quiz made from a private note.
+- Companions: "make him a little bigger" and "less big" give the size you asked for (they gave the opposite); "the fox needs a hat" dresses the fox that is there; your own figure says it has one size; turning an alarm off is no longer cheered as a reminder finished.
 - Ctrl+K in the app's first seconds takes every letter and the Enter; the first ones could be lost, so "Open the bin" opened a note. A box closed with Escape in that moment stays closed, and a day typed in it still makes a reminder.
 - Windows: the companion's fallback card is set up before it is first shown, so it no longer goes away and comes back in its first moment; Logs say what a late first picture waited on.
 - Tests: the Windows checks answer a second start's question before they open Settings, as a person would.
@@ -96,6 +105,50 @@ below). Versioning is `0.x` while the app stabilises.
 - Search: "last week" finds a document edited then as well as made then, on every page. `created:2026-09`, `on:2026` and `until:2026-09` mean the whole month or year; each read its first day alone.
 - The Library's and the Timeline's search boxes stay still while you type; the count beside them grew and pushed them up to 75px.
 - A person's or place's page lists what is coming first, then the latest past dates, and "last week" and its like after them; it was the oldest twenty. Each date opens its note at those words.
+- The companion keeps off the buttons of a question or notice under the top bar, a speech bubble is never cut off by the window's edge, and a frog in a wizard's spectacles wears them on its eyes.
+- Describe a companion: "a cat with a scarf" is drawn new instead of on top of the last one (Undo brings that back), and "holding something pink" puts something pink in its hand.
+- The command palette finds a setting without Settings having been opened first, and picking from a list on a phone after a search in Settings no longer brings the results back over the page.
+- Describe a companion: "large ears" no longer makes the whole figure large, and what it could not draw is said back; "something pink" says what it became.
+- Describe a companion: "make the hat bigger" keeps the crown it has on and says a hat comes in one size; "a cat, big and fluffy" is a big cat.
+- A tick undone and redone from a contact's page or a selection is celebrated once.
+- A companion no longer celebrates a document that was here already, or a reminder ticked twice.
+- Atlas's hand shows in front of his face: a facepalm, a rubbed eye, a sneeze and hiding his eyes were the face's own blue on blue.
+- Atlas's hands arrive: the cup, the biscuit and the spoon reach the mouth and stay level on the way, a sneeze has its own face with a hand to the nose, a head scratch finds the head, a facepalm covers shut eyes, a hug wraps right round, and knitting needles meet at their points.
+- A companion of your own brings its cup and its biscuit all the way to its lips, opens its mouth for a yawn, and sneezes with a sneeze's face.
+- Atlas's pastimes suit the moment: quiet handiwork while you type, play in a pause, tea, stars and heavy eyes once you have been away three minutes. One thing leads to another too: dust ends in a sneeze, dinner in hiccups.
+- Describe a companion and the colour is said back with its thing ("pink umbrella"); the companion settings speak of a finger as well as a mouse.
+- The companion builder gives what it holds a colour of its own (Held thing's colour), and Describe it understands "a pink umbrella", "a tiny cat" (the companion stands smaller, and Undo puts it back) and builds such as skinny, chubby or strong.
+- Companions answer more of what you do, in the app and on the desktop: ticking a reminder, linking two notes, a backup, bringing something back from the bin, a new board and a new document each have their own move, face and small sign, and a long wait for an answer ends in a stretch. A loved-up face shows a heart; surprise, sadness, anger and dizziness have signs too.
+- Atlas's faces: love shows heart eyes at every size, a smile lifts the cheek instead of bagging the eye, thinking puts a hand to the chin, and huffy, sly, focused and playful have signs you can read at 24px. His small icon has a chest light and a tail, and the tail's tip no longer washes out on a light page.
+- Privacy: a reminder edit left open while its space is made private, in this window or another, is no longer kept readable in the browser.
+- Delete everything reaches every open window: what another one still held is not sent into the emptied notebook, and an open reminder edit goes too.
+- Delete everything works right after a start; it could answer "A background job is still running" for some minutes.
+- Making a second space private while the private spaces are locked asks for your password; it only said to unlock them first.
+- A board change is sent at once when the app comes back during the second try as well; it could wait fifteen seconds or more.
+- What you typed in a private space that cannot be kept on the device (its storage is full, say) is said to be in that window only.
+- Privacy: words typed in one private space no longer appear in another one, and a private space's reminder edited from All spaces is not kept readable in the browser.
+- Words you were typing in a private space when you pressed Lock come back when that space is opened again.
+- A board made private and then ordinary again keeps a readable history, and Restore brings its words back.
+- Board changes that waited for Tessellate go as soon as it answers again, also when it came back in the middle of a try.
+- Privacy: what you type or ask in a private space no longer follows you into another space; it waits, encrypted, and is back when you return there.
+- An unsaved private edit made while Tessellate is out of reach is kept under its own space's lock, and an older copy never replaces newer words.
+- A board item deleted before the app had answered for it stays deleted, and its deletion is sent even if the window was closed meanwhile.
+- Unlocking a private space no longer clears the history of what is on its scratch board; it is encrypted there instead.
+- Delete everything also takes the unsent changes and drafts this browser was keeping, so nothing deleted comes back.
+- Board and mind map changes made while Tessellate is out of reach now outlive a closed window, a crash and a restart: they are kept encrypted on the device and arrive once, in order, on their own board and space.
+- Unsaved words of a private note or document typed while Tessellate is out of reach are kept encrypted on the device; they were lost with the window, and nothing said so.
+- Undoing an import, and bringing it back, never removes or writes over anything you did to it since: a favourite, a reminder, a link, a tag, a new category or new words all count, and the report says how many it kept.
+- What you restored from the Bin by hand and wrote in stays yours when you bring an import back: a second Undo leaves it. Your own note's "also in" category stays when the import that made the category is undone.
+- Undoing an import happens whole or not at all: one stopped half way no longer leaves files and pages in the Bin that bringing it back forgets.
+- Undo of Restore all leaves anything you changed since, with what belongs to it, and says how many.
+- Importing a folder again after its Undo brings its notes, documents, bookmarks, recordings and reminders back from the Bin. Before, it said "already here" and left them there.
+- The same for an Obsidian vault, any other app's export and plain Markdown files: the notes, boards and files themselves come back. Before, copies were made, and Restore all then gave you each of them twice.
+- A notebook folder brings back every file the Library keeps. It wrote a spreadsheet, a zip or a Word file out, then left it out on the way in, and took a kept Markdown file for a note.
+- A picture in a note linked by its folder (`![Bed](pics/bed.png)`) shows as the picture, once, and opens when clicked. A small file says its size, not "0 KB", and every "+3" says what it counts.
+- Restore all in the Bin, and its Undo, is all or nothing. A failure part way no longer leaves half of it restored with no way back.
+- Making many notes private, or opening them again, is all or nothing too: if the app locks part way, no note changes.
+- Saving a private note while private notes are locked asks for your password and then saves it, wherever you write it. Before, it said "Unlock the app first" in an app that was open. Settings' Make all private does the same.
+- Importing two source files with the same text and different names (a.py and b.py, LICENSE and COPYING) keeps both. Before, the second was called already here and never came in.
 - Find anything keeps what you type in the first moment after Ctrl+K; the first letters were lost the first time it opened.
 - Restoring a full backup from an older version now joins the links in its notes that were waiting, at the next start; they stayed off the graph.
 - The first switch to Notes shows the finished page at once: it waits drawn and laid out from an idle moment after the start, where its outline used to come first, and nothing in it moves once it is up. The other tab pages wait laid out too.
@@ -252,6 +305,25 @@ below). Versioning is `0.x` while the app stabilises.
 - Removing an optional package on Windows no longer asks for a restart because the Settings page happened to be reading it.
 - Back works after a reload: the first press did nothing and the next could show the wrong page. The Back button names where it goes, and Forward returns.
 - Speed: with more than 1,200 notes the dashboard appears about 0.6 s sooner after a start (1.8 to 1.2 s at 2,000 notes); the rest of the list is read once the page is up.
+- Speed: Archive and Add to Favourites on many ticked notes are one change each, and so is their Undo. 200 notes were 200 requests and five seconds, and a page closed part way left some of them.
+- An import's report names what you changed since and its Undo leaves alone, not only how many. The bell's weekly line about notes with no tags gives no count, which was wrong by the next day.
+- **A vault's tasks keep their due days.** "Order timber 📅 2027-01-04" from Obsidian came in as words alone: now it is due in Tasks with a reminder, with its repeat and its priority. The dates of the Tasks, Dataview, Kanban and Reminder plugins are read, the line keeps them as written, and the task's name no longer reads them out.
+- **What's new, in About, shows every release's heading:** where a page of it ran to the end of a month, the next month's first release lost its number and date.
+- **Find room says what takes the space:** every kind in the notebook's folder, biggest first, each a link to where it is cleared, with the largest other files by name. It is weighed again each time you look. A full disk is called full in Settings too, and "Back up now" waits there for room.
+- **Home no longer says you wrote what you imported.** "1,200 notes came in today" instead of "You have written 1000 notes today"; the day's summary counts the two apart and quotes yours first.
+- **Making many notes private is one act, and so is its Undo:** Make all notes private, Seal them now and the selection bar's Make private were a request a note, so a page closed part way left some private and some not. Now it is all of them or none, and Settings says it is under way. The confirms name their act (Make private, Move to bin), and making a note private is no longer red.
+- **After an import is undone, everything that speaks of it agrees:** Last run says "undone since", the bell leads to its report instead of "Undo expired", Library redraws by itself, and the words say what is in the Bin. A report lists the other imports, so an older one can be taken back too.
+- **A notification you dismiss stays dismissed.** A finished job's row came back within seconds, after Clear all too. An import has one row there, not two, and on a phone the panel uses the height it has.
+- Bringing the same vault in again no longer offers files the Library has; a folder that only holds pictures or attachments makes no category; "order timber @2031-03-04" is a reminder to order timber, without the "@".
+- **The Bin has Restore all:** everything in it comes back at once, with one Undo. A search there now looks at all of it and not the newest 200, the last deleted stands first, and a deleted private note is listed (by that name only) so it can be brought back.
+- **An import the app closed in the middle of finishes itself.** The next start says which import was cut off, brings in the rest and keeps one report for the whole of it. Before, 3,000 files stopped at 600 notes with no word of it.
+- **An import can be taken back at any time, from its report, and brought back again**, after a reload too: its notes, boards, documents, files, links, chats and reminders, the categories it made, and the old words of the pages it updated, in both halves of an import the app closed in the middle of. What you have changed since stays as it is, and the report says how many before you press.
+- Undoing an import, or moving many selected notes to the bin, is one change: 3,000 notes take seconds rather than some nine minutes, and a page closed meanwhile no longer leaves half of them behind.
+- **The bell's row for a finished job opens what it was about:** an import's report, or the note, board, document, chat or recording it worked on. It says "Finished" too, and the activity history keeps the way to an import's report after a restart.
+- Settings, Import: how it is going is said at the app you chose, and an Undo from the report or Ctrl+Z changes that line too (it went on saying Imported).
+- A file missing from an exported folder is named by its place in it. A button whose words come later is no longer drawn as a tall square on a phone.
+- The last import's report stays beside Last run after a reload; the Bin counts every note in it (it stopped at 200).
+- **A full disk no longer stops you.** Tessellate keeps 24 MB aside in its folder: on a disk with nothing left your notes still save, the bin can be emptied and the app still opens, with a notice that says so and leads to the backups. Before, all of these were refused.
 - Graph: names alike at both ends show the part that differs.
 - The notebook constellation has a Today button beside its day slider.
 - Reminders: typing clears the add error; a chip's time follows the 12/24-hour setting and a chip switched off is dashed, not struck through; Done in the bell names the reminder, marks the row read and adds no second "Done." row.
@@ -287,6 +359,20 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: "what did I write about revision?" (or flashcards, or entities) finds the notes on that subject; it listed the app's own records of that name.
 - Notices: placing one no longer throws, so on a phone a notice keeps a dialog's Close clear and a faded notice keeps its time.
 - Mind map: a large map that grows both ways renders in about 55ms instead of 160ms after a move, and zooming it no longer stalls.
+- Changes held through a sign-in no longer raise an error when they come back before a board has been opened.
+- The grammar checker's files are no longer re-fetched as plain scripts after the app comes back, which raised an error.
+- **Fixed: changes kept while the app was away, in private spaces.** A board change made from All could be written into the default space in readable text, or lost, when the private spaces were shut after a restart. Each now keeps its own space and its own lock, a private item on a space's scratch board is now sealed in the notebook, and a change the app refuses stays on the tab until you discard it.
+- **Fixed: board changes kept while the app was away** could land in another space, leave a private board's words readable in the browser, or be lost by locking and reloading. Each now waits sealed, goes to its own space, and never writes over a newer change. An answer the app refuses is put in Capture, and two tabs make one chat of one held question.
+- **Fixed: a notebook from an old release opens whole.** One from v0.1.0 answered an error for every list of notes; one from v0.3.2 to v0.7.0 had each note in the word index twice; a first start that ended while the search index was filling left old notes out of search for good. Notebooks already left so are mended by the next start.
+- **Fixed: a note made private in v0.3.2 or before** left its words readable in the notebook file's change log. They are sealed the next time you unlock.
+- **Fixed: an answer cut off when the app or the connection went away** was lost, and the chat kept the question alone. The words are kept on this device and go into the chat when the app answers, and the line says that instead of "network error".
+- **Fixed: a card, drawing or text box put on a board while the app was away** was lost if the app had been restarted, or if you reloaded the page. It now waits through the password, sealed, and a full disk no longer throws it away.
+- **Fixed: an older Tessellate opened a much newer notebook with every note empty.** Where the newer version keeps the words under a name the older one does not know, it now says so and changes nothing. A backup from such a version is refused the same way, before it takes the notebook's place.
+- **Fixed: a question asked while the app was away** was gone once the app came back and you signed in. It is in the chat box now, ready to send.
+- **Fixed: a note saved while the disk is full or the notebook is busy** went nowhere until Save was pressed again. It now waits on this device, says what it waits for, and goes in by itself, as it already did with the app away.
+- **Fixed: two copies of the app on one notebook folder** could both save the same note at the same moment, and one save covered the other. The later one is now told, as between two windows.
+- An empty backup's message says what can leave one like it, and to choose another.
+- A small file of the app's own that a crash or a disk left torn (its opening settings, an undo record, a saved key) no longer stops a setting from being saved or answers a bare error.
 - Speed: the app answers about a third sooner after a start (1.7 to 1.2 s here): the agent's tools and the slow launch look-ups load behind the lock screen, and a notebook already up to date no longer loads the migration tool.
 - Code cleanup, nothing on screen changed: the tag and category manager sheets share one head, search and keyboard code; the two editable picture readings, the three log and check streams and the two desktop companion windows are each one piece of code.
 - Live captions: Translate names the installed language pair; it said Spanish whichever one was installed.
@@ -618,9 +704,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Speed: putting one thing on a page (a line of an answer, a toast, a menu) no longer works out the look of the whole page again: 184 elements on Notes instead of 1,643, 15 on Chat instead of 391.
 - Editing a note that another window has binned: Save now offers Restore and save instead of only saying to restore it first.
 - Unsaved edits of a note that was binned or cleared since are no longer stranded: the notice offers Restore and open, or Save as a new note.
-- **Fixed: a notebook from an old release opens whole.** One from v0.1.0 answered an error for every list of notes; one from v0.3.2 to v0.7.0 had each note in the word index twice; a first start that ended while the search index was filling left old notes out of search for good. Notebooks already left so are mended by the next start.
-- **Fixed: a note made private in v0.3.2 or before** left its words readable in the notebook file's change log. They are sealed the next time you unlock.
-- A small file of the app's own that a crash or a disk left torn (its opening settings, an undo record, a saved key) no longer stops a setting from being saved or answers a bare error.
 - Chat: "summarise everything tagged running" (or a category) covers every one of those notes, under the tag's own name, the note that defines the subject first.
 - Chat: "when are the swimming lessons?" keeps the hour ("Wednesdays at 5pm"); it said only the day. "What is X linked to" names every link when there are more than three.
 - Chat: "which board has the most cards", "list my files" and "my tags, most used first" are answered from the notebook's own rows; "got anything interesting for me?" is a question again, not a job said done.

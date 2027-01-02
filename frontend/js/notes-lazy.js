@@ -12,7 +12,10 @@ async function openNoteEditor(id, { focusTags = false } = {}) {
   const prevEditing = appState.get("note");
   const formWasOpen = prevEditing !== null;
   if (prevEditing !== id) {
-    if (formWasOpen && !(await noteFormMayClose({ opening: true }))) return false;
+    if (formWasOpen && noteFormDirty) {
+      await ensureModule("notePanels");
+      if (!(await noteFormMayClose({ opening: true }))) return false;
+    }
     noteFormDirty = false;
     noteFormDraft = null;
     //: The copy kept on this device goes with a form the person closed over (note-edit-panels.js); a kept copy
@@ -272,7 +275,7 @@ async function nudgeUntaggedNotes() {
   const week = Math.floor((now - new Date(now.getFullYear(), 0, 1)) / (7 * 86400000));
   recordNotification({
     kind: "assist",
-    title: `${untagged.length} notes have no tags`,
+    title: "Some notes have no tags", // no count: it stands all week, and the list it opens has today's
     detail: "Tags are how notes find each other. Open the list and add a few.",
     key: `untagged:${now.getFullYear()}-${week}`,
     action: { tab: "notes", filter: "is:untagged" },

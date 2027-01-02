@@ -1425,7 +1425,7 @@
     row.className = "att-cards";
     const images = entry.attachments.filter((a) => a.is_image);
     //: A picture the words already show keeps its row, for what can be done with it, without a second copy of itself.
-    const shownAbove = new Set(Array.from((entry.content || "").matchAll(/!\[\[([^\]|#]+)/g), (m) => m[1].split("/").pop().trim().toLowerCase()));
+    const shownAbove = noteFileElement.drawn(entry.content || "", entry.attachments);
     for (const attachment of entry.attachments) {
       row.append(attachmentCard({
         name: attachment.filename,
@@ -1435,7 +1435,7 @@
         attachment,
         onChange: editable ? () => refreshEntries([entry.id]) : null,
         thumb: attachment.is_image ? () => attachmentObjectUrl(attachment) : null,
-        shownAbove: shownAbove.has(attachment.filename.toLowerCase()),
+        shownAbove: shownAbove.has(attachment.id),
         gallery: attachment.is_image
           ? () => ({
             items: images.map((a) => ({ filename: a.filename, about: `/files/${a.id}`, getUrl: () => attachmentObjectUrl(a) })),

@@ -499,6 +499,10 @@ def _whiteboard_drivers(client, board, note):
             },
         ).json()
 
+    def a_keyed_object():
+        body = {"board_id": board, "kind": "text", "data": {"content": "x"}, "x": 1, "y": 1, "client_key": "sent-twice"}
+        return client.post("/whiteboard/objects", json=body).json()
+
     def a_map_node():
         return client.post(
             f"/whiteboard/boards/{board}/nodes",
@@ -568,6 +572,7 @@ def _whiteboard_drivers(client, board, note):
                 "y": 3,
             },
         )),
+        "delete_made": (a_keyed_object, lambda _: client.delete("/whiteboard/made/object/sent-twice")),
         "delete_object": (an_object, lambda made: client.delete(
             f"/whiteboard/objects/{made['id']}"
         )),

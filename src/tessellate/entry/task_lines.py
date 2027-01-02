@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.core import task_line
+from tessellate.core import task_line, task_marks
 from tessellate.entry.manager_text import wiki_plain
 
 _BOX = task_line.PARTS
@@ -41,8 +41,8 @@ def _indent(lead: str) -> int:
 
 
 def shown(words: str) -> str:
-    """A task's words without the someday and priority marks."""
-    return _PRIORITY.sub("", without_someday(words)).strip()
+    """A task's words without the someday and priority marks, nor another app's dates (`core/task_marks.py`)."""
+    return task_marks.without(_PRIORITY.sub("", without_someday(words))).strip()
 
 
 def without_someday(words: str) -> str:
@@ -82,13 +82,14 @@ def without_marks(text: str) -> str:
 
 def _priority(words: str) -> str:
     found = _PRIORITY.search(words)
-    return found.group(1).lower() if found else "normal"
+    return found.group(1).lower() if found else task_marks.level(words) or "normal"
 
 
 def _marks(words: str, priority: str | None = None) -> str:
-    """The marks a line keeps when its words change: priority, then someday."""
-    level = _priority(words) if priority is None else priority
-    return (f" !{level}" if level in ("high", "low") else "") + (" #someday" if _SOMEDAY.search(words) else "")
+    """The marks a line keeps when its words change: priority, another app's dates, then someday."""
+    theirs = priority is None and not _PRIORITY.search(words)  # its own sign says it already
+    level = ("" if theirs else _priority(words)) if priority is None else priority
+    return (f" !{level}" if level in ("high", "low") else "") + task_marks.kept(words, theirs) + (" #someday" if _SOMEDAY.search(words) else "")
 
 
 def _boxes(text: str):  # noqa: ANN202

@@ -11,7 +11,8 @@
 // are measured at each day's end, and the last day is held against the second (the first draws tabs never drawn).
 //
 // One line a day and one table at the end; exit 1 when a word is lost, anything disagrees, or the last day is
-// heavier. env: PORT (default 8875), KEEP=1 leaves the folder, TRACE=1 says each step.
+// heavier. env: PORT (default 8875), KEEP=1 leaves the folder, TRACE=1 says each step and
+// which lines of the app hold more listeners than on the second day.
 const { spawn, spawnSync } = require("child_process");
 const fs = require("fs");
 const os = require("os");
@@ -28,13 +29,44 @@ const START = Date.UTC(2026, 5, 1, 8, 30);  // soak_server.py START
 const HOUR = 3600, DAY = 24 * HOUR;
 //: What the last day may hold over the second. Notes are added every day, so what is on the page grows with them:
 //: a leak is nodes no longer on the page, and listeners beyond what the page's own nodes account for.
-const MORE = { listeners: 500, adrift: 1500, heapMB: 12, paint: 1.5 };
+const MORE = { listeners: 500, adrift: 1500, heapMB: 12, paint: 1.5, handles: 12, threads: 12, timers: 3, logMB: 2 };
 
 // lib.js says each console error as it comes; the week keeps its own list and says it at the day's end.
 const say = console.log;
 console.log = (...parts) => (/^(CONSOLE-ERR|PAGEERROR):/.test(String(parts[0])) ? undefined : say(...parts));
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+//: In the page, with TRACE: `__listeners()` is how many listeners each line of the app still has on something alive.
+const whoListens = () => {
+  const held = [], add = EventTarget.prototype.addEventListener, off = EventTarget.prototype.removeEventListener;
+  const same = (one, on, type, fn) => one.type === type && one.on.deref() === on && one.fn.deref() === fn;
+  const mine = new WeakMap(); // target -> its rows, so a removal does not walk them all
+  EventTarget.prototype.addEventListener = function (type, fn, how) {
+    const on = this || window, rows = mine.get(on) || mine.set(on, []).get(on);
+    if (fn && !rows.some((one) => !one.gone && same(one, on, type, fn))) {
+      const from = (new Error().stack.split("\n").slice(2).find((line) => /\/js\//.test(line)) || "?").replace(/^.*\/js\/([^?]*)[^:]*:(\d+).*$/, "$1:$2");
+      const row = { type, on: new WeakRef(on), fn: new WeakRef(fn), from };
+      rows.push(row); held.push(row);
+      how?.signal?.addEventListener("abort", () => { row.gone = true; });
+      if (how?.once) add.call(on, type, () => { row.gone = true; }, { once: true });
+    }
+    return add.call(on, type, fn, how);
+  };
+  EventTarget.prototype.removeEventListener = function (type, fn, how) {
+    for (const one of mine.get(this || window) || []) if (fn && same(one, this || window, type, fn)) one.gone = true;
+    return off.call(this || window, type, fn, how);
+  };
+  window.__listeners = () => {
+    const by = {};
+    for (const { type, on, from, gone } of held) {
+      const target = !gone && on.deref();
+      if (!target) continue;
+      const where = target instanceof Node ? (target.isConnected ? "shown" : "adrift") : target === window ? "window" : target.constructor.name;
+      by[`${from} ${type} ${where}`] = (by[`${from} ${type} ${where}`] || 0) + 1;
+    }
+    return by;
+  };
+};
 const trace = (what) => process.env.TRACE && console.log("   ", new Date().toISOString().slice(11, 19), what);
 const until = async (check, what, ms = 20000) => {
   for (const end = Date.now() + ms; Date.now() < end; await wait(120)) {
@@ -92,6 +124,13 @@ class Week {
             static now() { return now(); }
           };
         }, this.skew);
+        await context.addInitScript(() => {
+          const on = new Set(), start = window.setInterval, stop = window.clearInterval;
+          window.setInterval = (...a) => { const id = start(...a); on.add(id); return id; };
+          window.clearInterval = (id) => { on.delete(id); stop(id); };
+          window.__timers = () => on.size;
+        });
+        if (process.env.TRACE) await context.addInitScript(whoListens);
         return context;
       };
       return browser;
@@ -441,10 +480,19 @@ class Week {
     paints.sort((a, b) => a - b);
     await wait(1500);
     for (let n = 0; n < 3; n++) { await cdp.send("HeapProfiler.collectGarbage"); await wait(300); }
+    if (process.env.TRACE) {
+      const who = await page.evaluate(() => window.__listeners());
+      const more = Object.entries(who).map(([line, n]) => [n - (this.who?.[line] || 0), n, line]).filter(([d]) => d > 4).sort((a, b) => b[0] - a[0]);
+      if (this.who) for (const [d, n, line] of more.slice(0, 25)) console.log(`    +${d} (${n}) ${line}`);
+      if (!this.who || this.day === 2) this.who = who; // held against the second day, as the verdict is
+    }
     const by = Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map((m) => [m.name, m.value]));
     const shown = await page.evaluate(() => { const walk = document.createTreeWalker(document, NodeFilter.SHOW_ALL); let n = 1; while (walk.nextNode()) n++; return n; });
     const rss = Number((/VmRSS:\s+(\d+)/.exec(fs.existsSync(`/proc/${this.child.pid}/status`) ? fs.readFileSync(`/proc/${this.child.pid}/status`, "utf8") : "") || [0, 0])[1]) / 1024;
-    return { listeners: by.JSEventListeners, nodes: by.Nodes, shown, heapMB: by.JSHeapUsedSize / 1e6, paint: paints[Math.floor(paints.length / 2)], paintWorst: paints.at(-1), dbMB: disk.bytes / 1e6, serverMB: rss };
+    const proc = (what) => (fs.existsSync(`/proc/${this.child.pid}/${what}`) ? fs.readdirSync(`/proc/${this.child.pid}/${what}`).length : 0);
+    const logs = path.join(data, "logs");
+    const logMB = fs.existsSync(logs) ? fs.readdirSync(logs).reduce((sum, name) => sum + fs.statSync(path.join(logs, name)).size, 0) / 1e6 : 0;
+    return { handles: proc("fd"), threads: proc("task"), logMB, timers: await page.evaluate(() => window.__timers()), listeners: by.JSEventListeners, nodes: by.Nodes, shown, heapMB: by.JSHeapUsedSize / 1e6, paint: paints[Math.floor(paints.length / 2)], paintWorst: paints.at(-1), dbMB: disk.bytes / 1e6, serverMB: rss };
   }
 
   async overnight(day) {
@@ -501,12 +549,13 @@ class Week {
     const heavy = [];
     if (last !== base) {
       const spare = { listeners: last.listeners - base.listeners * last.shown / base.shown, adrift: (last.nodes - last.shown) - (base.nodes - base.shown), heapMB: last.heapMB - base.heapMB };
-      const said = { listeners: "listeners the page's nodes do not account for", adrift: "nodes no longer on the page", heapMB: "MB of memory" };
+      for (const key of ["handles", "threads", "timers", "logMB"]) spare[key] = last[key] - base[key];
+      const said = { listeners: "listeners the page's nodes do not account for", adrift: "nodes no longer on the page", heapMB: "MB of memory", handles: "files held open by the server", threads: "server threads", timers: "repeating timers in the page", logMB: "MB of logs" };
       for (const key in spare) if (spare[key] > MORE[key]) heavy.push(`${spare[key].toFixed(0)} more ${said[key]}`);
       if (last.paint > Math.max(base.paint * MORE.paint, base.paint + 16)) heavy.push(`press to paint went from ${base.paint.toFixed(0)} to ${last.paint.toFixed(0)} ms`);
     }
-    console.log("\nday  things  wrong  errors  listeners   nodes (shown)  heap MB  paint ms (worst)  notebook MB  server MB");
-    for (const d of this.days) console.log(`${d.day}    ${String(d.acts).padStart(6)}  ${String(d.wrong.length).padStart(5)}  ${String(d.trouble.length).padStart(6)}  ${String(d.listeners).padStart(9)}  ${String(d.nodes).padStart(6)} (${d.shown})  ${d.heapMB.toFixed(1).padStart(7)}  ${d.paint.toFixed(0).padStart(8)} (${d.paintWorst.toFixed(0)})  ${d.dbMB.toFixed(2).padStart(11)}  ${d.serverMB.toFixed(0).padStart(9)}`);
+    console.log("\nday  things  wrong  errors  listeners   nodes (shown)  heap MB  paint ms (worst)  notebook MB  server MB  handles  threads  timers  log MB");
+    for (const d of this.days) console.log(`${d.day}    ${String(d.acts).padStart(6)}  ${String(d.wrong.length).padStart(5)}  ${String(d.trouble.length).padStart(6)}  ${String(d.listeners).padStart(9)}  ${String(d.nodes).padStart(6)} (${d.shown})  ${d.heapMB.toFixed(1).padStart(7)}  ${d.paint.toFixed(0).padStart(8)} (${d.paintWorst.toFixed(0)})  ${d.dbMB.toFixed(2).padStart(11)}  ${d.serverMB.toFixed(0).padStart(9)}  ${String(d.handles).padStart(7)}  ${String(d.threads).padStart(7)}  ${String(d.timers).padStart(6)}  ${d.logMB.toFixed(2).padStart(6)}`);
     for (const line of heavy) console.log(`heavier: ${line}`);
     const bad = heavy.length + (this.restored || []).length + this.days.reduce((n, d) => n + d.wrong.length + d.trouble.length, 0);
     console.log(bad ? `${bad} to look at` : `${this.acts} things done over ${this.days.length} days on ${NOTES} notes: every word kept`);

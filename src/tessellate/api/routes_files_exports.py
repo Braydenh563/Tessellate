@@ -28,7 +28,7 @@ from tessellate.core import (
     media_process,
     ocr,
 )
-from tessellate.core.database import MediaUpload
+from tessellate.core.database import MediaUpload, utcnow
 from tessellate.core.deps import get_session
 from tessellate.entry import manager_purge
 from tessellate.api.routes_files_ocr import (  # noqa: E402,F401
@@ -411,6 +411,7 @@ def ocr_media(
     if body.text is not None:
         upload.ocr_text = body.text.strip() or None
         ocr.text_set_by_hand(upload.id)
+        upload.text_set_at = utcnow()
         session.commit()
         if body.edited:
             _set_edited_reading(_page_read_key(None, upload.id), upload.ocr_text, "tesseract")

@@ -31,7 +31,7 @@ def test_the_name_of_a_thing_is_one_size() -> None:
 
 
 def test_a_select_in_a_bar_or_a_head_is_the_bars_inset() -> None:
-    for bar in (".dock", ".ask-header-actions", ".ask-composer", ".timeline-daystrip-head", ".chat-dock-controls"):
+    for bar in (".dock", ".ask-composer", ".timeline-daystrip-head", ".chat-dock-controls"):
         body = _bodies(f"{bar} .select-shell > .select-opener")
         assert "background: var(--field-inset)" in body and "border: 1px solid transparent" in body, bar
         assert "background: transparent" not in body, bar

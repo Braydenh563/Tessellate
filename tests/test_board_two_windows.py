@@ -14,6 +14,7 @@ import subprocess
 import pytest
 
 from tests._app_js import JS_DIR
+from tests.test_wb_held_changes_6552 import _page as held_page
 
 
 def _asks(**state) -> list:
@@ -43,29 +44,20 @@ def test_a_board_looked_at_again_is_read_and_never_under_a_drag_or_a_box_being_t
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 def test_a_board_change_waiting_for_the_server_is_not_thrown_away_by_the_lock():
     """After a restart the first send answers 401: that dropped the change as "refused", and a new drawing left the board."""
-    source = (JS_DIR / "whiteboard-instances.js").read_text(encoding="utf-8")
-    parts = [next(one for one in source.splitlines() if one.startswith("  const away = "))]
-    for head in ("  function hold(err, kind, item) {", "  async function sendAll() {"):
-        start = source.index(head)
-        parts.append(source[start : source.index("\n  }\n", start) + 4])
-    script = (
-        "const jobs = [], sent = { landed: 0 }, said = [], window = {};\n"
-        "const say = () => {}, toast = (t) => said.push(t), recordBrowserLog = () => {}, voiceLine = () => 'refused';\n"
-        "const locked = Object.assign(new Error('Locked'), { isLockout: true });\n"
-        "const sendOne = async () => { throw locked; };\n"
-        "const WB_KIND_INFO = { object: { list: 'objects' } }, wbState = { objects: [] }, wbScheduleRender = () => {};\n"
-        "const document = { querySelectorAll: () => [] }, dismissToast = () => {}, plural = () => '';\n"
-        + "\n".join(parts)
-        + "\nconst held = hold(locked, 'object', { id: 1 });\n"
-        "sendAll().then(() => console.log(JSON.stringify([held, jobs.length, said])));"
-    )
-    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True)
-    assert json.loads(out.stdout) == [True, 1, []]
+    got = held_page("""
+const one = page({ away: true }); await rest(); one.move(1, "words", 10); await rest();
+const locked = Object.assign(new Error("Locked"), { status: 401, isLockout: true });
+server.fail = () => locked; one.away = false;
+const held = one.outbox.hold(locked, "object", { id: 2, data: {} }); const before = one.toasts.length;
+await one.outbox.flush(); await rest();
+say([held, one.outbox.size, one.toasts.slice(before).filter((t) => t.more?.action).length])""")
+    assert got == [True, 2, 0]
 
 
-def test_unsent_board_changes_hold_the_page_as_a_recording_does():
-    """Source text: the reload is a whole page going, so only the running app shows it; measured 2026-12-27, a text box
-    edited with the server down was lost at the unlock after its restart. Both locks and the close ask `recordingLive`."""
+def test_unsent_board_changes_are_not_lost_to_a_close_or_a_lock():
+    """Source text: the reload is a whole page going. Closing the window asks first while something is in its memory alone; a lock loads the page afresh only
+    once every held change is in the sealed copy (`outbox.settled`; `test_wb_offline_outbox.py` shows it running)."""
     source = (JS_DIR / "navigation.js").read_text(encoding="utf-8")
-    body = source[source.index("function recordingLive() {") :]
-    assert "window.wbInstances?.outbox.size" in body[: body.index("\n}\n")]
+    close = source[source.index('window.addEventListener("beforeunload"') :][:600]
+    assert "window.wbInstances?.outbox.unsafe" in close
+    assert "window.wbInstances?.outbox.settled()" in (JS_DIR / "vault-unlock.js").read_text(encoding="utf-8")

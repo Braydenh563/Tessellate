@@ -101,12 +101,12 @@ def items_logged_on(db: Session, entity_types: list[str], board_id: int | None) 
 
 
 def logged_rows_on(db: Session, entity_types: list[str], board_id: int | None) -> list[AuditLog]:
-    """Every event row whose before or after names this board, filtered in SQL."""
+    """Every event row whose before or after names this board, filtered in SQL. A Tidy's are lists, all of one board."""
     return list(
         db.scalars(
             select(AuditLog).where(
                 AuditLog.entity_type.in_(entity_types),
-                or_(_names_board("after", board_id), _names_board("before", board_id)),
+                or_(*(_names_board(side, board_id) for side in ("after", "before", "after[0]", "before[0]"))),
             )
         )
     )

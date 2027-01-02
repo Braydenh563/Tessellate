@@ -398,7 +398,7 @@ function contentsNoteFacts(entry) {
   const when = entry.updated_at || entry.created_at;
   const named = contentsNoteTags(entry);
   const tags = named.slice(0, 3).map((tag) => `#${tag}`).join(" ");
-  const more = named.length > 3 ? ` +${named.length - 3}` : "";
+  const more = named.length > 3 ? ` +${named.length - 3} more` : "";
   if (contentsMode === "category") return [when ? relativeTime(when) : "", tags + more];
   if (contentsMode === "date") {
     const day = new Date(entry.created_at || entry.updated_at);

@@ -27,10 +27,6 @@ def revision(session: Session, revision_id: int) -> EntryRevision | None:
     return session.get(EntryRevision, revision_id)
 
 
-def latest_revision_id(session: Session, entry_id: int) -> int | None:
-    return session.scalar(select(func.max(EntryRevision.id)).where(EntryRevision.entry_id == entry_id))
-
-
 def by_ids(session: Session, ids: Iterable[int]) -> list[Entry]:
     """The notes with these ids, binned and private ones included."""
     return list(session.scalars(select(Entry).where(Entry.id.in_(list(ids)))).all())

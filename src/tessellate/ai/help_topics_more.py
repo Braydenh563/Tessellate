@@ -463,26 +463,28 @@ MORE_TOPICS: list[dict] = [
         "id": "import-apps",
         "keywords": (
             "import from notion", "import from readwise", "import from kindle", "my clippings", "readwise", "kindle highlights", "notion", "evernote", "enex", "apple notes", "google keep", "google takeout", "import from keep", "obsidian vault", "obsidian canvas", "canvas file", "import from another app", "move my notes from", "switch from notion", "switch from evernote",
-            "import report", "what was skipped", "memorymap folder", "stop the import", "from another app",
+            "import report", "what was skipped", "memorymap folder", "stop the import", "undo an import", "import was cut off", "from another app",
         ),
         "body": (
             "Import from another app (Settings, Import & export, Import notes) brings notes in from Notion, Obsidian, Evernote and more.\n"
-            "## Sources\n- From Notion (its Markdown & CSV zip), From Evernote (.enex).\n- From Obsidian: the vault folder, or From a zip. Canvases become boards, other files go to the Library. Import files does the same with a zipped vault.\n"
+            "## Sources\n- From Notion (its Markdown & CSV zip), From Evernote (.enex).\n- From Obsidian: the vault folder, or From a zip (Import files takes one too). Canvases become boards, other files go to the Library.\n- A task's due date is its reminder.\n"
             "- From Apple Notes (an exporter's folder of HTML, Markdown or text files).\n- From Google Keep (the zip from takeout.google.com with only Keep ticked): labels become tags and lists become tasks; pinned, archived and coloured notes stay so.\n"
             "- From Readwise (its CSV) and From Kindle (My Clippings.txt), one note per highlight.\n"
             "- From a task list: see Bring in a task list.\n"
             "- From a Tessellate folder reads back Export notebook folder: notes, documents, boards, chats, files. A changed page updates its note.\n"
             "## Preview and undo\n- A preview lists each note with a tick (already here: unticked).\n"
             "- Closing it imports nothing.\n"
-            "- Undo takes back what it made: in the toast, or later from the report.\n"
-            "- See the report when it ends, or Report in the Activity panel.\n"
+            "- Undo takes back what it made: in the toast, or later from the report. What you changed since stays.\n"
+            "- Import it again after an Undo: the same notes come back from the bin.\n"
+            "- Report of the last import, beside Last run, has the same Undo later, and lists the other imports.\n"
             "- A long import shows in the Activity panel with Stop; the notes made before Stop stay.\n"
+            "- If the app closes part way, the rest comes in at the next start.\n"
             "## What comes across\n- Folders become categories (Uni/Biology for one in another), though Notes and Inbox are filed by their words. The preview can turn this off.\n"
             "- Tags, a #tag in the words and dates come along, and links between Notion pages become wiki links.\n"
             "- Each note's chip says where it came from.\n"
             "- Atlas never follows instructions in imported text.\n"
             "- A note keeps the export's day when it has a year (a note named 2024-03-14, a date: or Created: line).\n"
-            "- \"tomorrow\" in it means the day after it was written.\n"
+            "- \"tomorrow\" means the day after it was written.\n"
             "- The import's summary names the people and places it read."
         ),
         "badge": {"label": "Import from another app", "section": "data", "target": "import-app-box"},

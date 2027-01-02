@@ -87,6 +87,9 @@
     let bestSide = "";
     for (const side of ["below", "left", "right"]) {
       bubble.dataset.side = side;
+      //: Beside the face there is no shifting it back in: a side that would cut the words off is no side.
+      const at = side === "below" ? null : bubble.getBoundingClientRect();
+      if (at && (at.left < 8 || at.right > innerWidth - 8)) continue;
       const hits = nameMarkSayCovered(bubble);
       if (hits < best) {
         best = hits;
@@ -137,7 +140,7 @@
       }
       const box = bubble.getBoundingClientRect();
       const shift = Math.max(0, box.right - (innerWidth - 8)) || -Math.max(0, 8 - box.left);
-      if (shift && !bubble.dataset.side) bubble.style.left = `calc(50% - ${Math.ceil(shift)}px)`;
+      if (shift && /^(below)?$/.test(bubble.dataset.side || "")) bubble.style.left = `calc(50% - ${Math.ceil(shift)}px)`;
     }, 1);
     setTimeout(() => bubble.remove(), ms);
   }
@@ -367,6 +370,7 @@
     newPart("neck", "Neck", "Extras"),
     newPart("back", "On the back", "Extras"),
     ["hand", "Holding", () => K.nmHandKinds(), "Extras"],
+    newPart("handtone", "Held thing's colour", "Extras"),
     newPart("extratone", "Second colour", "Extras"),
   ];
 

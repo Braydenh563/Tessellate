@@ -17,6 +17,7 @@ import subprocess
 import pytest
 
 from tests._app_js import JS_DIR
+from tests._js_run import function
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -52,15 +53,14 @@ def _node(script: str):
     fields = source.index("    const fields = () =>") if "    const fields = () =>" in source else None
     helpers = source[fields : source.index("\n", fields)] if fields else ""
     take = source.index("    const takeText = (current) => {")
-    helpers += "\n" + source[take : source.index("\n    };\n", take) + 8]
+    helpers += "\n" + function("prefs.js", "heldUntil") + "\n" + source[take : source.index("\n    };\n", take) + 8]
     #: The binned-elsewhere question the save asks first (`offerRestore`); without it and the row (`li`) the stub threw and "theirs" was never read.
     binned = source.index("  const BINNED_REFUSAL = ")
     helpers += "\n" + source[binned : source.index("\n  }\n", binned) + 5]
     close = source.index("  async function closeNoteForm() {")
     helpers += "\n" + source[close : source.index("\n  }\n", close) + 5]
-    listed = (JS_DIR / "notes-list-late.js").read_text(encoding="utf-8")
-    may = listed.index("async function noteFormMayClose(")
-    helpers += "\n" + listed[may : listed.index("\n}\n", may) + 3].replace("window.renderEditForm", "renderEditForm")
+    may = source.index("  async function noteFormMayClose(")
+    helpers += "\n" + source[may : source.index("\n  }\n", may) + 5].replace("window.renderEditForm", "renderEditForm")
     for name in ("once", "saved", "pickCategory"):
         head = source.find(f"  renderEditForm.{name} = ")
         if head >= 0:

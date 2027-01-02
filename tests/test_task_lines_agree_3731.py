@@ -58,8 +58,8 @@ SPELLED = {
     "tool_say_links.py": 1, "chat_service_walk.py": 1, "routes_documents.py": 1,
     "wb_import.py": 1, "cjk.py": 1, "note_marks.py": 1, "link_wording.py": 1, "manager_text.py": 1, "meetings.py": 1, "private_words.py": 1,
     "task_import.py": 1, "answer-cite.js": 1, "capture-card.js": 1, "chat-attach.js": 1, "dashboard-cards.js": 1, "documents-cm-load.js": 1,
-    "documents-cm-widgets.js": 1, "documents-cm.js": 2, "documents-instruments.js": 1, "documents-md-actions.js": 1, "documents-prose-fill.js": 2,
-    "documents-prose-suggest.js": 1, "documents-prose.js": 3, "documents-view.js": 1, "editor-boot.js": 1, "entry-card.js": 2, "list-kit.js": 1,
+    "documents-cm-widgets.js": 1, "documents-cm.js": 2, "documents-instruments.js": 1, "documents-md-actions.js": 1, "documents-prose-fill.js": 3,
+    "documents-prose.js": 3, "documents-view.js": 1, "editor-boot.js": 1, "entry-card.js": 2, "list-kit.js": 1,
     "markdown.js": 3, "notes-list.js": 1, "read-tasks.js": 4, "shell-reminders.js": 1,
     #: Both take every opening mark (heading, quote, bullet, box, "[]" too) off words already in hand, to quote or
     #: to judge a name by; neither asks whether the line is a task.

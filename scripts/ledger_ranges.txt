@@ -72,6 +72,7 @@ claude/w-lagowner-1226 10200
 claude/w-roam-opus6-1226 9650
 claude/w-roam-sonnet11-1227 10100
 claude/w-realskills-1227 10150
+claude/w-roam-opus9-1227 10600
 claude/w-slop8-1226 10400
 claude/w-mapsmall-1227 10800
 claude/w-graphtime-1227 10850
@@ -82,7 +83,6 @@ claude/w-small7-1226 10450
 claude/w-sweeps-1226 11350
 claude/w-ci5-1226 11800
 claude/w-import-1227 10550
-claude/w-roam-opus9-1227 10600
 claude/w-roam-sonnet12-1227 10650
 claude/hub-b-1227 10700
 claude/w-flame-1227 10750
@@ -106,6 +106,7 @@ claude/w-maptouch-1227 12150
 claude/w-speedsix-1227 10950
 claude/w-meet-1227 12250
 claude/w-findwords-1227 12300
+claude/w-companions2-1227 12500
 claude/w-importback-1227 12400
 claude/w-notescroll-1227 13000
 claude/w-keepwords-1227 13050
@@ -117,6 +118,8 @@ claude/w-lifetimes3-1226 11750
 claude/w-readers3-1226 11900
 claude/w-notefix3-1226 12550
 claude/w-sweeps2-1226 12600
+claude/w-boardkeep-1227 12700
+claude/w-importundo-1227 12950
 claude/w-loose-1227 12350
 claude/w-roam-sonnet14-1227 12200
 claude/w-loose2-1227 12750

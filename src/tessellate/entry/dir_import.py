@@ -15,14 +15,15 @@ from pathlib import Path
 
 from sqlalchemy.orm import Session
 
-from tessellate.core import clock, deps, jobruns, jobs
+from tessellate.core import clock, config, deps, jobruns, jobs
 from tessellate.core.database import utcnow
-from tessellate.entry import app_import, frontmatter_keys, manager, manager_wiki, people, properties, provenance
+from tessellate.entry import app_import, frontmatter_keys, import_bin, manager, manager_wiki, people, properties, provenance, task_dates
 from tessellate.entry.cleantext import import_path
 from tessellate.entry.export_folder import BIN_FOLDER
 from tessellate.entry.import_folders import kept_folder
 from tessellate.entry.tagnames import inline_tags, normalise_tags
 from tessellate.repo import notes as notes_repo
+from tessellate.repo import reminders as reminder_repo
 
 MAX_IMPORT_BYTES = 1024 * 1024  # a single markdown note, not a novel
 
@@ -280,6 +281,18 @@ def _vault_file(p: Path, f: Path):
     return meta, body, relative
 
 
+def note_from_bin(session: Session, waiting: import_bin.Waiting, meta: dict, body: str, relative: str):
+    """The note this file made before, out of the Bin again; None when there is none that says the same."""
+    entry = None if _was_binned(relative) else waiting.note(relative, body, private=bool(meta.get("private")))
+    if entry is None:
+        return None
+    manager.restore_entry(session, entry)
+    import_bin.reminders(session, entry, task_dates.reminders(body, config.user_now(deps.get_config()))[0])
+    session.commit()
+    deps.store_quietly(session, entry)
+    return entry
+
+
 def note_from_vault_file(session: Session, meta: dict, body: str, relative: str, folder: str = ""):
     #: **The file's own text, unchanged.** An earlier attempt at this prepended `# <filename>` so the note
     #: would carry its vault name: and three existing tests caught it, rightly: an importer that edits what it
@@ -304,6 +317,9 @@ def note_from_vault_file(session: Session, meta: dict, body: str, relative: str,
     #: One commit for the note and what it is known by: a note saved without its path came in twice when the run was
     #: cut off there and done again (L-world-class-922 closed most of that gap, audit 1222 the rest).
     _bin_again(session, entry)
+    if not (entry.is_deleted or entry.is_private):
+        for due in task_dates.reminders(body, config.user_now(deps.get_config()))[0]:
+            reminder_repo.create(session, entry_id=entry.id, **due)
     frontmatter_keys.commit_sealed(session, meta, entry)
     deps.store_quietly(session, entry)
     return entry
@@ -341,7 +357,7 @@ def _import_directory_files(directory_path: str, run: "jobruns.Run"):
     with deps.get_db().session() as session:
         n = dict.fromkeys(("imported", "skipped", "oversize", "already"), 0)
         made = []
-        known = already_imported(session)
+        known, waiting = already_imported(session), import_bin.Waiting(session)
         for f in _until_stopped(p.rglob("*.md")):
             named = f.name
             if not _inside(p, f):
@@ -367,7 +383,8 @@ def _import_directory_files(directory_path: str, run: "jobruns.Run"):
                     logging.getLogger("tessellate.import").warning("skipped %s", frontmatter_keys.LOCKED_PRIVATE)
                     n["skipped"] += 1
                     continue
-                made.append(note_from_vault_file(session, meta, body, relative, posixpath.dirname(relative)))
+                made.append(note_from_bin(session, waiting, meta, body, relative)
+                            or note_from_vault_file(session, meta, body, relative, posixpath.dirname(relative)))
                 n["imported"] += 1
                 known.setdefault(relative, set()).add(text_hash(as_kept(body)))
                 if n["imported"] % 50 == 0:

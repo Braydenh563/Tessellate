@@ -85,21 +85,21 @@ def test_the_storage_bar_is_one_recipe():
     assert 'id="storage-legend"' in page and "health-files-size" not in page + settings_js
     assert "renderStorageBreakdown" in settings_js and "/css/settings-data-lazy.css" in data_js
     # Every kind the server reports gets a segment colour, and none is a literal.
-    for key in ("database_bytes", "uploads_bytes", "media_bytes", "backups_bytes", "extras_bytes"):
+    for key in ("database_bytes", "uploads_bytes", "media_bytes", "backups_bytes", "extras_bytes", "bin_bytes", "other_bytes"):
         assert f'"{key}"' in data_js and f'data-kind="{key}"' in sheet
     assert "#" not in "".join(line.split("/*")[0] for line in sheet.splitlines() if "{" in line or ":" in line)
     assert "style=" not in data_js.split("async function renderStorageBreakdown")[1].split("//: The schedule")[0]
 
 
 def test_the_two_totals_say_what_each_covers():
-    """Audit 1029 X17: "Together 684 KB" beside "Data folder 9.3 MB" was
-    unexplained; each row now says what it counts."""
+    """Audit 1029 X17: "Together 684 KB" beside "Data folder 9.3 MB" was unexplained; each row says what it
+    counts, and the kinds now add up to the folder (L-general-10604)."""
     from pathlib import Path
 
     page = (Path(__file__).resolve().parents[1] / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert "Everything this notebook keeps on disk, with the search index, logs and working files." in page
+    assert "The folder this notebook is kept in, with everything in it." in page
     core = (Path(__file__).resolve().parents[1] / "src" / "tessellate" / "ai" / "help_topics_core.py").read_text(encoding="utf-8")
-    assert "The five add up to less than the folder, which also holds the search index, logs and working files." in core
+    assert "optional features and everything else, its biggest things by name." in core
 
 
 def test_files_nothing_uses_are_counted_in_about_and_deleted_only_when_asked():

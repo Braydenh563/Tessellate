@@ -378,9 +378,9 @@ def test_the_selection_bar_does_what_one_notes_menu_does():
     skills = _read("skills.js")
     for name in ("batchFavourite", "batchArchive", "batchPublish"):
         assert f"function {name}(" in _read("batch-more.js"), name
-    assert "pushUndo(label, undo, redo)" in _function(skills, "batchEach")
+    assert "pushUndo(label, undo, redo)" in _function(skills, "batchMany")
     #: A refusal partway keeps the Undo for the notes already changed.
-    assert "done.push(id)" in _function(skills, "batchEach") and "could not be changed" in _function(skills, "batchEach")
+    assert "done.push(id)" in _function(skills, "batchEach") and "could not be changed" in _function(skills, "batchMany")
     assert "fillBatchMore();" in _function(skills, "enterSelectMode")
     assert 'id="batch-more-host"' in (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
 
@@ -541,3 +541,10 @@ def test_a_held_note_card_says_it_needs_a_category() -> None:
     assert '.textContent = "Needs a category"' in body
     assert "chip(" not in body, "the category chip says it; no second chip beside it"
     assert "heldCategoryMark(entry, categoryChip);" in src
+
+
+def test_the_selection_bar_sends_the_one_request():
+    from tests._app_js import app_js_text
+
+    js = app_js_text()
+    assert js.count('batchMark("archived", ') == 2 and js.count('batchMark("favourite", ') == 2

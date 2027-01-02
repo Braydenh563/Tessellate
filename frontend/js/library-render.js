@@ -56,7 +56,7 @@ function renderLibrary(options) {
   const cut = Object.keys(whole).filter((k) => (libraryKind === "all" || libraryKind === k) && (!query || (k in libraryTruncated && whole[k] > shown(k))));
   const cutNote = $("library-truncated");
   if (cutNote) {
-    const name = (k) => LIBRARY_KINDS.find((x) => x.key === k)?.label.toLowerCase() || k;
+    const name = (k) => k === "archived" ? "in the bin" : LIBRARY_KINDS.find((x) => x.key === k)?.label.toLowerCase() || k;
     const said = cut.map((k) => `${shown(k).toLocaleString()} of ${whole[k].toLocaleString()} ${name(k)}`).join(", ");
     cutNote.classList.toggle("hidden", !cut.length);
     cutNote.textContent = cut.length ? `Showing ${said}. ${query ? "Add a word to narrow it." : "Search to reach the rest."}` : "";

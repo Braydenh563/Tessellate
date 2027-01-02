@@ -167,8 +167,9 @@
   function captureCardCovers(event) {
     const { root, host } = captureCard;
     if (!root || root.hidden || !host || host.contains(event.target) || !event.target.getBoundingClientRect) return;
-    //: A dialog opened from the card lies over it and gives the focus back: what is chosen there is written here.
-    if (event.target.closest(".modal-overlay, .colour-picker")) return;
+    //: A dialog opened from the card lies over it and gives the focus back: what is chosen there is written here. So does
+    //: the password asked for a private note's save, whose "Not now" is answered on the card.
+    if (event.target.closest('.modal-overlay, .colour-picker, #lock-overlay[data-mode="prompt"]')) return;
     const a = root.getBoundingClientRect();
     const b = event.target.getBoundingClientRect();
     if (b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top) closeCaptureCard(false);
@@ -593,7 +594,7 @@
     else if (!root.hidden && focused) focusCaptureCard();
     if (captureCard.root.dataset.extras) syncCaptureExtras();
     if (result.queued) {
-      toast(`Saved on this device. It goes into your notebook as soon as the app answers.${draft.due ? " Its reminder was not set: add it once the note is in." : ""}`);
+      toast(`Saved on this device. It goes into your notebook as soon as ${result.queued}.${draft.due ? " Its reminder was not set: add it once the note is in." : ""}`);
       return;
     }
     const slots = draft.due ? { title: draft.title.trim() || captureReminderText(draft), due: new Date(draft.due), recurring: "none" } : null;

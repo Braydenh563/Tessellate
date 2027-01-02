@@ -22,7 +22,7 @@ from tessellate.api import routes_files as rf
 from tessellate.api import routes_files_ocr as reading
 from tessellate.api.routes_files_ocr import OcrRegionOut, OcrRegionsOut
 from tessellate.core import ocr
-from tessellate.core.database import Attachment, MediaUpload
+from tessellate.core.database import Attachment, MediaUpload, utcnow
 from tessellate.core.deps import get_session
 from tessellate.repo import page_reads as page_reads_repo
 
@@ -144,6 +144,7 @@ def _correct(session: Session, row, key: tuple[str, int], body: OcrCorrectionBod
     stored = _stored_text(session, row, key, page, vision)
     out, text = _corrected(shown, body, stored, field)
     _set_text(session, row, key, page, text, vision)
+    row.text_set_at = utcnow()
     #: Back to the reader's own words: nothing of ours is left to keep.
     _store_regions(session, key, page, None if out.source == "reading" else out)
 

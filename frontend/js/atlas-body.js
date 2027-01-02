@@ -101,7 +101,7 @@ atlasHandProps.desk = function (armR, armL, look) {
   atlasMake("path", { class: "atl-ds-spanner", d: "M-0.4 1.4L5.6 -7.6" }, spanner);
   atlasMake("circle", { class: "atl-ds-spanner-jaw", cx: 6.4, cy: -8.8, r: 1.9 }, spanner);
   //: E5, the desk's `eat_dinner`, `blow_bubbles` and `knit_starlight` (`core/overlay/props.py`): a bowl with steam in the
-  //: left hand and a spoon in the right; a wand whose ring lets go of three bubbles; two needles with a strand of
+  //: left hand and a spoon in the right; a wand whose ring lets go of three bubbles; two needles crossed at their points with a strand of
   //: starlight that grows between them. Same paint as the cup, the rod and the pencil.
   const bowl = atlasHandProps.deskHand(armL, left, "bowl");
   atlasMake("path", { class: "atl-ds-cup", d: "M-4.2 -1.4H4.2Q3.8 3.8 0 4.2Q-3.8 3.8 -4.2 -1.4Z" }, bowl);
@@ -110,21 +110,21 @@ atlasHandProps.desk = function (armR, armL, look) {
   atlasMake("path", { class: "atl-thread", d: "M-1.2 -2.4Q-2.4 -3.8 -1.2 -5.2Q0 -6.6 -1.2 -8" }, broth);
   atlasMake("path", { class: "atl-thread atl-ds-steam-b", d: "M1.6 -2.4Q0.4 -3.8 1.6 -5.2Q2.8 -6.6 1.6 -8" }, broth);
   const spoon = atlasHandProps.deskHand(armR, right, "spoon");
-  atlasMake("path", { class: "atl-ds-spoon", d: "M0.4 1.6L7.4 -9.4" }, spoon);
-  atlasMake("ellipse", { class: "atl-ds-metal", cx: 8.4, cy: -10.8, rx: 1.7, ry: 1.2, transform: "rotate(33 8.4 -10.8)" }, spoon);
+  atlasMake("path", { class: "atl-ds-spoon", d: "M-0.4 1.6L-7.4 -9.4" }, spoon);
+  atlasMake("ellipse", { class: "atl-ds-metal", cx: -8.4, cy: -10.8, rx: 1.7, ry: 1.2, transform: "rotate(-33 -8.4 -10.8)" }, spoon);
   const wand = atlasHandProps.deskHand(armR, right, "wand");
-  atlasMake("path", { class: "atl-ds-spoon", d: "M0.4 1.6L6.6 -8.6" }, wand);
-  atlasMake("circle", { class: "atl-ds-ring", cx: 7.8, cy: -10.6, r: 2.3 }, wand);
+  atlasMake("path", { class: "atl-ds-spoon", d: "M-0.4 1.6L-6.6 -8.6" }, wand);
+  atlasMake("circle", { class: "atl-ds-ring", cx: -7.8, cy: -10.6, r: 2.3 }, wand);
   const suds = atlasGroup(wand, "atl-ds-bubbles");
-  [[0, 1.5], [1, 1.1], [2, 0.8]].forEach(([k, r]) => atlasMake("circle", { class: ["atl-ds-bubble", `atl-ds-bubble-${k}`].join(" "), cx: 7.8, cy: -10.6, r }, suds));
-  for (const [arm, at, side, x] of [[armR, right, "r", 1], [armL, left, "l", -1]]) {
+  [[0, 1.5], [1, 1.1], [2, 0.8]].forEach(([k, r]) => atlasMake("circle", { class: ["atl-ds-bubble", `atl-ds-bubble-${k}`].join(" "), cx: -7.8, cy: -10.6, r }, suds));
+  for (const [arm, at, side, x] of [[armR, right, "r", -1], [armL, left, "l", 1]]) {
     const needle = atlasHandProps.deskHand(arm, at, `needles nmp-needles-${side}`);
     atlasMake("path", { class: "atl-ds-rod", d: `M${0.4 * x} 1.6L${7.6 * x} -9.2` }, needle);
     atlasMake("circle", { class: "atl-ds-chip", cx: 7.8 * x, cy: -9.6, r: 0.8 }, needle);
     if (side === "r") {
       const strand = atlasGroup(needle, "atl-ds-strand");
-      atlasMake("path", { class: "atl-ds-yarn", d: "M7.4 -9.4Q1 -3.4 -3.4 -1.2Q-7.6 1 -9.4 4.6Q-10.6 7.4 -8.4 9.4" }, strand);
-      atlasSpark(strand, -8.4, 9.4, 1.4, "atl-sparkle");
+      atlasMake("path", { class: "atl-ds-yarn", d: "M-7.4 -9.4Q-3.6 -4.6 -6 0Q-8.6 4.8 -6.4 9.4" }, strand);
+      atlasSpark(strand, -6.4, 9.4, 1.4, "atl-sparkle");
     }
   }
   //: L178, the desk's `paper_plane` and `conduct`: a folded plane held up to throw (it flies off in the act's loop and a
@@ -295,15 +295,18 @@ const ATLAS_CUES = {
   determined: (g) => atlasMake("path", { class: "atl-cue-flame", d: "M0 6.4C-4 6.4 -5.4 2.6 -3.4 -0.8C-2.4 1.2 -1.2 1.4 -1 -0.6C-0.8 -3.6 1.2 -5.8 2.4 -7C2.2 -3.6 5.2 -1.8 4.4 2.2C3.9 4.8 2.2 6.4 0 6.4Z" }, g),
   love: (g) => atlasHeart(g, 0, 0.6, 5.2, "atl-heart"),
   worried: (g) => { atlasDrop(g, -1, -1.6, 3.2, "atl-drop"); atlasDrop(g, 3.6, 4.8, 2, "atl-drop"); },
-  //: Miffed: the four small arcs of an angry mark; smirk: one raised brow's arch.
-  miffed: (g) => atlasMake("path", { class: "atl-cue-ink atl-cue-bold", d: "M-4.6 -4.6Q-2 -3.6 -3.2 -1M4.6 -4.6Q2 -3.6 3.2 -1M-4.6 4.6Q-2 3.6 -3.2 1M4.6 4.6Q2 3.6 3.2 1" }, g),
-  smirk: (g) => atlasMake("path", { class: "atl-cue-ink", d: "M-4 1.2Q-0.4 -3.4 4.2 -0.6" }, g),
-  //: A pencil stroke, a heart with a spark, two stars, a crescent moon and a swirl.
-  focused: (g) => atlasMake("path", { class: "atl-cue-ink atl-cue-bold", d: "M-4.4 4.6L2.6 -2.4M2.6 -2.4L4.8 -4.6" }, g),
+  //: Miffed: a huff of breath; smirk: a card's diamond, the trick up a sleeve. Filled, because a bent line is a scratch at 24px.
+  miffed: (g) => atlasMake("path", { class: "atl-cue-dot", d: "M-5 4A2.9 2.9 0 0 1 -4.6 -1.6A3.8 3.8 0 0 1 2 -3.8A3.3 3.3 0 0 1 5.6 0.2A2.1 2.1 0 0 1 4.4 4Z" }, g),
+  smirk: (g) => atlasMake("path", { class: "atl-heart", d: "M0 -6.2L4.6 0L0 6.2L-4.6 0Z" }, g),
+  //: A pencil, a heart with a spark, two stars, a crescent moon and a note of a tune.
+  focused: (g) => atlasMake("path", { class: "atl-cue-flame", d: "M3 -6.4L6.4 -3L-2.4 5.8L-6.2 6.6L-5.8 2.4Z" }, g),
   grateful: (g) => { atlasHeart(g, -1.2, 1.4, 3.8, "atl-heart"); atlasSpark(g, 3.8, -4, 2.6, "atl-sparkle"); },
   awed: (g) => { atlasSpark(g, -2.4, 1.6, 4.4, "atl-sparkle"); atlasSpark(g, 3.4, -3.8, 3.4, "atl-sparkle"); },
   cosy: (g) => atlasMake("path", { class: "atl-sparkle", d: "M2 -6A6.2 6.2 0 1 0 5.8 3.6A5 5 0 0 1 2 -6Z" }, g),
-  playful: (g) => atlasMake("path", { class: "atl-cue-ink", d: "M-5 2.6Q-3 -4.4 -0.4 -0.4Q1.8 3.4 3.6 -0.6Q4.4 -2.6 5 -3.6" }, g),
+  playful: (g) => {
+    atlasMake("path", { class: "atl-cue-ink", d: "M0 4.2V-5.6Q3.6 -4.6 4.6 -1.6" }, g);
+    atlasMake("ellipse", { class: "atl-cue-ink-fill", cx: -2.2, cy: 4.4, rx: 2.9, ry: 2.2, transform: "rotate(-18 -2.2 4.4)" }, g);
+  },
 };
 
 function atlasCue(parent, tiny) {
@@ -340,8 +343,8 @@ function atlasHead(parent, id, level, look, hairAt = null) {
   if (!tiny) atlasNightcap(sway);
   if (!tiny) {
     atlasSpecks(sway, [[40.4, 15.4, 0.34], [42.2, 20.2, 0.26], [20.6, 28.4, 0.26]], "atl-speck atl-speck-soft");
-    atlasMake("ellipse", { class: "atl-sheen atl-sheen-head", cx: 25.4, cy: 14.6, rx: 5.6, ry: 3, transform: "rotate(-34 25.4 14.6)" }, sway);
-    atlasMake("circle", { class: "atl-sheen atl-sheen-dot", cx: 20.8, cy: 19.6, r: 0.9 }, sway);
+    //: The gloss follows the brow's curve, on skin: an oval across the hairline read as a bald patch.
+    atlasMake("path", { class: "atl-sheen atl-sheen-head", d: ATLAS_GEO.browSheen }, sway);
   }
   for (const [x, y] of ATLAS_GEO.cheeks) atlasMake("ellipse", { class: "atl-cheek", cx: x, cy: y, rx: tiny ? 3.2 : 3, ry: tiny ? 1.9 : 1.8 }, sway);
   for (const eye of ATLAS_GEO.eyes) atlasEye(sway, id, eye, tiny, spec.lashes);

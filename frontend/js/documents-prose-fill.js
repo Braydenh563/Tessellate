@@ -1,4 +1,4 @@
-// documents-prose-fill.js: autofill, lorem, date, table and emoji fillers.
+// documents-prose-fill.js: autofill, lorem, date, table and emoji fillers, and reading aloud.
 // Split out of documents-prose.js (L-world-class-914): plain top-level functions in the shared global scope, called at run time only; nothing here runs at load.
 
 // PROSE-FILL-BEGIN (tests/test_prose_autofill.py runs this region in node)
@@ -696,3 +696,177 @@ function docProseRoomSide() {
   docProseRoomSide.side = (box?.clientWidth || 0) >= 880 ? "right" : "bottom";
 }
 docProseRoomSide.side = "bottom";
+
+// READ-ALOUD: a document said by the window's own voices.
+//: Markdown read as words: the syntax is not said, a deletion suggested in
+//: suggestion mode is not said, a link says its text and a comment nothing.
+function docSpeakable(text) {
+  return String(text || "")
+    .replace(/\{--[\s\S]*?--\}/g, "")
+    .replace(/\{\+\+|\+\+\}/g, "")
+    .replace(/\{>>[^<\n]*<<\}/g, "")
+    .replace(/%%[^%\n]*%%/g, "")
+    .replace(/!\[([^[\]\n]*)\]\([^()\n]*\)/g, "$1")
+    .replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, "$1")
+    .replace(/\[([^[\]\n]*)\]\([^()\n]*\)/g, "$1")
+    .replace(/^\s{0,3}(?:#{1,6}|>|[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?/, "")
+    .replace(/\^[A-Za-z0-9-]+$/, "")
+    .replace(/<[^>]+>/g, "")
+    .replace(/[*_~=`|]+/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+//: The sentences of `text` between `from` and `to`, each with its span in
+//: the document. Per line, because a heading or a list item has no full
+//: stop and would otherwise run into the paragraph under it; fenced code is
+//: not read.
+function docReadAloudSentences(text, from, to) {
+  const out = [];
+  const segmenter =
+    typeof Intl === "object" && typeof Intl.Segmenter === "function"
+      ? new Intl.Segmenter(undefined, { granularity: "sentence" })
+      : null;
+  let fence = false;
+  let at = 0;
+  for (const line of text.split("\n")) {
+    const start = at;
+    at += line.length + 1;
+    if (/^\s*(```|~~~)/.test(line)) {
+      fence = !fence;
+      continue;
+    }
+    if (fence || start + line.length < from || start >= to) continue;
+    const pieces = segmenter
+      ? [...segmenter.segment(line)].map((s) => [s.index, s.segment])
+      : (line.match(/[^.!?]+[.!?]*\s*/g) || []).reduce((list, s) => {
+          const index = list.length ? list[list.length - 1][0] + list[list.length - 1][1].length : 0;
+          list.push([index, s]);
+          return list;
+        }, []);
+    for (const [index, segment] of pieces) {
+      const lead = segment.length - segment.trimStart().length;
+      const s = start + index + lead;
+      const e = start + index + segment.trimEnd().length;
+      if (e <= s || e <= from || s >= to || !docSpeakable(segment)) continue;
+      out.push({ from: Math.max(s, from), to: Math.min(e, to) });
+    }
+  }
+  return out;
+}
+
+let docReadAloud = null;
+
+let docReadAloudEffect = null;
+
+function docReadAloudVoice(lang) {
+  if (!window.speechSynthesis) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  const local = voices.filter((voice) => voice.localService !== false);
+  //: The voice named in Settings, Read aloud (L333) wins when this browser still has it.
+  const named = typeof prefs === "object" && prefs ? prefs.get("read-aloud-voice-name", "") : "";
+  const chosen = named && local.find((voice) => voice.name === named);
+  if (chosen) return chosen;
+  const prefix = String(lang || "en").slice(0, 2).toLowerCase();
+  return (
+    local.find((voice) => voice.default && voice.lang.toLowerCase().startsWith(prefix)) ||
+    local.find((voice) => voice.lang.toLowerCase().startsWith(prefix)) ||
+    local.find((voice) => voice.default) ||
+    local[0] ||
+    null
+  );
+}
+
+//: From the selection, or from the start of the sentence the caret is in to
+//: the end of the document.
+function docReadAloudStart() {
+  const view = docCmView;
+  if (!view) return;
+  if (!window.speechSynthesis || typeof SpeechSynthesisUtterance !== "function") {
+    return toast("This window has no speech voices to read with.", "info");
+  }
+  docReadAloudStop();
+  const text = docStr(view.state.doc);
+  const selection = view.state.selection.main;
+  const from = selection.empty ? view.state.doc.lineAt(selection.head).from : selection.from;
+  const to = selection.empty ? text.length : selection.to;
+  const queue = docReadAloudSentences(text, from, to).filter(
+    (sentence) => !selection.empty || sentence.to > selection.head || sentence.to === text.length
+  );
+  if (!queue.length) return toast("Nothing to read from here.");
+  docReadAloud = { queue, index: 0, docId: currentDoc && currentDoc.id, utterance: null };
+  renderDocReadAloudState();
+  docReadAloudNext();
+}
+
+function docReadAloudNext() {
+  const state = docReadAloud;
+  const view = docCmView;
+  if (!state || !view) return;
+  if (state.index >= state.queue.length || (currentDoc && currentDoc.id) !== state.docId) {
+    return docReadAloudStop();
+  }
+  const sentence = state.queue[state.index];
+  const words = docSpeakable(view.state.doc.sliceString(sentence.from, sentence.to));
+  if (!words) {
+    state.index += 1;
+    return docReadAloudNext();
+  }
+  const utterance = new SpeechSynthesisUtterance(words);
+  utterance.lang = document.documentElement.lang || navigator.language || "en";
+  const voice = docReadAloudVoice(utterance.lang);
+  try {
+    if (voice) utterance.voice = voice;
+  } catch {
+    //: Not a voice this engine will take: its own default speaks instead.
+  }
+  utterance.onend = () => {
+    if (docReadAloud !== state) return;
+    state.index += 1;
+    docReadAloudNext();
+  };
+  utterance.onerror = (event) => {
+    if (docReadAloud !== state) return;
+    if (event.error === "canceled" || event.error === "interrupted") return;
+    //: The engine's error codes in words (audit 1212: a raw code was the reason); any other is the voice not answering.
+    const said = { "not-allowed": "the browser did not allow speech here", network: "the voice needs a connection",
+      "audio-busy": "the sound output is busy", "audio-hardware": "the sound output is busy",
+      "language-unavailable": "this voice is not available", "voice-unavailable": "this voice is not available" };
+    toast(`Reading stopped: ${said[event.error] || "the voice did not answer"}.`, "info");
+    docReadAloudStop();
+  };
+  //: Held on the state, not only in a closure: Chromium collects an
+  //: utterance nothing references and then never fires its `end`.
+  state.utterance = utterance;
+  view.dispatch({
+    effects: [
+      docReadAloudEffect.of(sentence),
+      window.CM6.view.EditorView.scrollIntoView(sentence.from, { y: "nearest" }),
+    ],
+  });
+  try {
+    window.speechSynthesis.speak(utterance);
+  } catch (error) {
+    toast("Reading stopped: the voice did not answer.", "info");
+    docReadAloudStop();
+  }
+}
+
+function docReadAloudStop() {
+  const was = docReadAloud;
+  docReadAloud = null;
+  if (was && window.speechSynthesis) window.speechSynthesis.cancel();
+  if (was && docCmView && docReadAloudEffect) docCmView.dispatch({ effects: docReadAloudEffect.of(null) });
+  renderDocReadAloudState();
+}
+
+function renderDocReadAloudState() {
+  const on = Boolean(docReadAloud);
+  const row = $("doc-read-aloud");
+  if (row) {
+    setLabel(row, on ? "ph:stop Stop reading" : "ph:speaker-high Read aloud");
+    row.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  const stop = $("doc-read-stop");
+  if (stop) stop.hidden = !on;
+}

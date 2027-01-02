@@ -77,6 +77,7 @@ SOURCES: tuple[Source, ...] = (
     Source("api/routes_reminders.py", consts=("UNREAD_TIME",)),
     Source("api/routes_recordings.py", consts=("SEALED_OUTSIDE_PRIVATE",)),
     Source("api/routes_voice.py", consts=("MODEL_NOT_HERE",)),
+    Source("core/vault.py", consts=("LOCKED",)),
     Source("core/sealed_files.py", consts=("LOCKED_DETAIL", "DAMAGED_DETAIL", "LOOKS_SEALED_DETAIL", "CHANGED_DETAIL", "BACKGROUND_LOCKED_DETAIL")),
     Source("core/backup.py", raises=("FileNotFoundError", "ValueError"), functions=("restore_backup",)),
     Source("core/syntaxcheck.py", raises=("ValueError",), functions=("check",)),
@@ -351,6 +352,7 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("routes_bench.py", "NO_MODELS"): "a constant in routes_bench.py, checked below",
     ("routes_bench.py", "names.fill(OFF)"): "a constant in routes_bench.py, checked below",
     ("routes_entries.py", "private_space.MOVE_OUT_TO_SHARE"): "a constant in entry/private_space.py, checked in SOURCES",
+    ("routes_entries.py", "vault.LOCKED"): "a constant in core/vault.py, checked in SOURCES",
     ("routes_private_spaces.py", "LOCKED_DETAIL"): "a constant in routes_private_spaces.py, checked below",
     ("routes_hello.py", "NOT_UNLOCKED"): "a constant in routes_hello.py, checked below",
     ("routes_hello.py", "NO_LOCALHOST"): "a constant in routes_hello.py, checked below",
@@ -368,6 +370,7 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("routes_llama_server.py", "str(exc)"): "EngineError from ai/llama_server.py: literal sentences, with the download's file and platform names",
     ("routes_mcp_servers.py", "str(exc)"): "ToolError from ai/mcp_tools.py and ai/mcp_client.py: literal sentences",
     ("routes_adapt.py", "str(exc)"): "Unknown and Unsupported from ai/adapt.py: literal one-line sentences",
+    ("routes_backup_inside.py", "backup.NEWER_BACKUP"): "a fixed sentence in core/backup.py",
     ("routes_backups.py", "str(exc)"): "FileNotFoundError and ValueError from core/backup.py restore_backup",
     ("routes_categories.py", "str(exc)"): "ToolError (ai/tools/categories.py) and ValueError (entry/manager.py)",
     ("routes_captions.py", "str(exc)"): "CaptionsError from ai/captions.py: its hint constants and literal sentences",
@@ -447,6 +450,7 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("routes_recordings.py", "sealed_files.LOOKS_SEALED_DETAIL"): "core/sealed_files.py LOOKS_SEALED_DETAIL, checked in SOURCES (L-world-class-52)",
     # INBOX 1556: the same sentence, now beside its reason code so the panel can offer to start SearXNG.
     ("routes_websearch.py", "detail"): "str(exc) of WebSearchError (search/websearch.py) and SearxngError (search/searxng_*.py), with exc.reason as `code`",
+    ("wb_items.py", "{'detail': detail, 'code': 'changed_since'}"): "a fixed sentence in wb_items.py _unless_changed, beside the server's copy (L-general-6552)",
 }
 
 

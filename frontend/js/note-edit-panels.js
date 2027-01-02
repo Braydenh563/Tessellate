@@ -24,6 +24,20 @@
 // interaction; a note with nothing similar says so rather than leaving a
 // blank space that looks broken.
 (() => {
+  //: Ask before throwing away a form with changes in it. Answers true when it
+  //: is fine to leave (nothing changed, saved, or the person agreed). `opening`: another note is waiting,
+  //: so saving first is offered too. A form with changes is one this file drew, so whoever asks tests `noteFormDirty` first.
+  async function noteFormMayClose({ opening = false } = {}) {
+    if (appState.get("note") === null || !noteFormDirty) return true;
+    await window.renderEditForm?.saving; // a save on its way answers first
+    if (!noteFormDirty) return true;
+    const answer = await confirmDialog("Discard your changes to this note?", { confirmLabel: "Discard", alt: opening ? "Save and open" : "" });
+    if (answer !== "alt") return answer;
+    //: A save that fails or is stopped leaves the form dirty, and open.
+    await window.renderEditForm?.save().catch((error) => toast(error.message, true));
+    return !noteFormDirty;
+  }
+
   async function renderRelatedWhileEditing(li, entry) {
     const panel = document.createElement("div");
     panel.className = "entry-related-live muted text-sm";
@@ -414,9 +428,11 @@
               });
               break;
             } catch (error) {
-              //: The server is gone (audit 1031 N47): the edit is kept on this device like a new note and goes in by itself.
+              //: The edit cannot land yet (audit 1031 N47, `heldUntil`): it is kept on this device like a new note and goes in by itself.
               if (offerRestore(error, entry.id, li, saveButton)) return;
-              if (error instanceof TypeError && (await holdNoteEdit(entry.id, { ...after, base_hash: base, ai_assisted: textarea.dataset.aiTouched === "1" }, entry.is_private))) return;
+              const kept = { ...after, base_hash: base, ai_assisted: textarea.dataset.aiTouched === "1" };
+              //: Held into the note's own space, whatever is open by then (L-general-6552).
+              if (heldUntil(error) && (await holdNoteEdit(entry.id, kept, entry.is_private, error, entry.workspace_id))) return;
               if (!isEditConflict(error)) throw error;
               const current = error.detail.current;
               const answer = await editConflictPrompt({ noun: "note", mine: after.content, theirs: current.content || "" });
@@ -673,10 +689,10 @@
   //: Hold an edit the server could not take and close the form on it. False
   //: when it cannot be held (storage full or blocked), so the form stays and
   //: says what failed.
-  async function holdNoteEdit(id, body, shut) {
+  async function holdNoteEdit(id, body, shut, error, space) {
     await ensureModule("quickNote");
-    if (!(await noteEditOutboxAdd(id, body, shut))) return false;
-    toast(voiceLine("done", "Saved on this device. The change goes into your notebook as soon as the app answers"));
+    if (!(await noteEditOutboxAdd(id, body, shut, error, space))) return false;
+    toast(voiceLine("done", `Saved on this device. The change goes into your notebook as soon as ${heldUntil(error)}`));
     await closeNoteForm();
     focusNoteRow(id);
     return true;
@@ -756,5 +772,5 @@
     return clone;
   }
   renderEditForm.close = closeNoteForm;
-  Object.assign(window, { renderEditForm });
+  Object.assign(window, { noteFormMayClose, renderEditForm });
 })();

@@ -15,7 +15,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from tessellate.ai.question_source import USED
-from tessellate.api import bounds, chat_elsewhere, chat_items, conversation_drawn, paging
+from tessellate.api import bounds, chat_elsewhere, chat_items, conversation_drawn, conversation_late, paging
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
@@ -45,6 +45,9 @@ class TurnBody(BaseModel):
     #: search of that chat paid for it.
     question: str = Field(min_length=1, max_length=bounds.TURN_TEXT_MAX)
     answer: str = Field(max_length=bounds.TURN_TEXT_MAX)
+    #: The page's own name for this turn, and how long it was kept there first (`conversation_late.py`).
+    turn_key: str | None = Field(default=None, max_length=64)
+    waited_ms: int | None = Field(default=None, ge=0)
     thinking: str | None = Field(default=None, max_length=bounds.TURN_TEXT_MAX)
     # Tool-activity chips shown in the bubble, persisted so they
     # survive a reload instead of vanishing. Each item is {label, ok}.
@@ -485,11 +488,11 @@ def _turn_messages(turn: TurnBody) -> list[dict]:
     # so the answer's time is now and the question's is now minus the
     # wall-clock the client measured for the whole turn (`elapsed_ms`). A page
     # in a wrong-clock browser can then never put a message in the future.
-    now = utcnow()
+    now = utcnow() - conversation_late.waited(turn)
     asked = now - timedelta(milliseconds=max(0, min(turn.elapsed_ms or 0, 86_400_000)))
     assistant = {"role": "assistant", "content": turn.answer, "thinking": turn.thinking, "at": now.isoformat()}
     #: Kept only when the turn has them, so an old reader sees the same message shape.
-    assistant.update({k: getattr(turn, k) for k in ("tools", "steps", "resume", "tokens", "stats", "why", "stopped", "wrote") if getattr(turn, k)})
+    assistant.update({k: getattr(turn, k) for k in ("tools", "steps", "resume", "tokens", "stats", "why", "stopped", "wrote", "turn_key") if getattr(turn, k)})
     if turn.elapsed_ms is not None:
         assistant["elapsed_ms"] = turn.elapsed_ms
     assistant.update(_search_fields(turn))
@@ -714,13 +717,15 @@ def unarchive_conversation(
 @router.post("", status_code=201)
 def create_conversation(body: TurnBody, session: Session = Depends(get_session)) -> dict:
     """First turn of a new chat, the question becomes the title."""
-    title = first_line.question_title(body.question)
-    conversation = Conversation(
-        title=title, messages=json.dumps(_turn_messages(body))
-    )
-    conversations_repo.add(session, conversation)
-    log_action(session, "created", "conversation", conversation.id)
-    session.commit()
+    with conversation_late.BEGINNING:
+        if (begun := conversation_late.earlier(session, body)) is None:
+            title = first_line.question_title(body.question)
+            conversation = Conversation(title=title, messages=json.dumps(_turn_messages(body)))
+            conversations_repo.add(session, conversation)
+            log_action(session, "created", "conversation", conversation.id)
+            session.commit()
+    if begun is not None:
+        return append_turn(begun.id, body, session)
     _process_committed_media(session, body)
     run_chat.saved(body.question, conversation.id)
     return _summary(conversation)
@@ -859,9 +864,9 @@ def append_turn(
     conversation_id: int, body: TurnBody, session: Session = Depends(get_session)
 ) -> dict:
     conversation = _existing(session, conversation_id)
-    messages = json.loads(conversation.messages)
-    messages.extend(_turn_messages(body))
-    conversation.messages = json.dumps(messages)
+    conversation.messages = json.dumps(
+        conversation_late.placed(session, json.loads(conversation.messages), _turn_messages(body), body)
+    )
     conversation.updated_at = utcnow()
     session.commit()
     _process_committed_media(session, body)
@@ -940,17 +945,9 @@ def replace_last_turn(
     """Regenerate: swap the most recent Q&A pair for a fresh answer, in
     place, instead of appending a duplicate below it (user request)."""
     conversation = _existing(session, conversation_id)
-    messages = json.loads(conversation.messages)
-    #: The pair that asked this, not simply the last one: another window may have asked more since this one was
-    #: drawn, and its turns are not this answer's to write over. None asking it, or its answer shut since (a private
-    #: one this request cannot read): the new answer goes after.
-    asked = next((i for i in range(len(messages) - 2, -1, -2) if messages[i].get("content") == body.question), None)
-    if asked is None or private_answers.unreadable(session, messages[asked : asked + 2]):
-        asked = len(messages)
-    fresh = _turn_messages(body)
-    private_answers.carry(session, messages[asked : asked + 2], fresh[-1])
-    messages[asked : asked + 2] = fresh
-    conversation.messages = json.dumps(messages)
+    conversation.messages = json.dumps(
+        conversation_late.placed(session, json.loads(conversation.messages), _turn_messages(body), body, last=True)
+    )
     conversation.updated_at = utcnow()
     session.commit()
     _process_committed_media(session, body)

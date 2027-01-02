@@ -54,6 +54,7 @@ from tessellate.core.database import (
     logged_thread,
     utcnow,
 )
+from tessellate.core.database_base import scratch_space
 from tessellate.core.database_models_more import AuditLog
 from tessellate.core.jsontext import json_list
 from tessellate.repo import memberships
@@ -663,11 +664,21 @@ DELETED = {"deleted": True}
 # which a replay then rebuilds wrongly and silently.
 
 
+def _place(item: WhiteboardNode | WhiteboardSketch | WhiteboardObject) -> dict:
+    """The board an item lies on. A scratch board has no note to name it, so its space does: a line about an item
+    deleted since is found by that when the space is made private (`private_log.hide_scratch`)."""
+    from sqlalchemy.orm import object_session
+
+    if item.board_id is not None:
+        return {"board_id": item.board_id}
+    return {"board_id": None, "workspace_id": scratch_space(object_session(item), item)}
+
+
 def node_state(node: WhiteboardNode) -> dict:
     """A card's whole placement, as a payload wants it: values, not a diff."""
     return {
         "entry_id": node.entry_id,
-        "board_id": node.board_id,
+        **_place(node),
         "x": node.x,
         "y": node.y,
         "z": node.z,
@@ -689,6 +700,7 @@ def _item_data(item: WhiteboardSketch | WhiteboardObject) -> str:
 
     from tessellate.core import crypto, vault
     from tessellate.core.database import Entry
+    from tessellate.core.database_base import scratch_private
 
     owner = object_session(item)
     board = owner.get(Entry, item.board_id) if owner is not None and item.board_id is not None else None
@@ -697,7 +709,8 @@ def _item_data(item: WhiteboardSketch | WhiteboardObject) -> str:
         #: changed so far (500 topics moved at once held the one writer for over 12 seconds).
         owner.info["logged_board"] = board
     data = item.data
-    if board is None or not board.is_private or not isinstance(data, str) or crypto.is_encrypted(data):
+    private = board.is_private if board is not None else owner is not None and scratch_private(owner, item)
+    if not private or not isinstance(data, str) or crypto.is_encrypted(data):
         return data
     key = vault.key()
     return crypto.encrypt(key, data) if key is not None else ""
@@ -706,7 +719,7 @@ def _item_data(item: WhiteboardSketch | WhiteboardObject) -> str:
 def sketch_state(sketch: WhiteboardSketch) -> dict:
     """A sketch's whole state, its strokes included: `data` is the drawing."""
     return {
-        "board_id": sketch.board_id,
+        **_place(sketch),
         "data": _item_data(sketch),
         "x": sketch.x,
         "y": sketch.y,
@@ -720,7 +733,7 @@ def object_state(obj: WhiteboardObject) -> dict:
     this is the one payload here that can be large; it is also the only one
     that can answer "what did that text box say before I rewrote it"."""
     return {
-        "board_id": obj.board_id,
+        **_place(obj),
         "kind": obj.kind,
         "data": _item_data(obj),
         "x": obj.x,

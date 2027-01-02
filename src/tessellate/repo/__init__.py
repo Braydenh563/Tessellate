@@ -33,8 +33,9 @@ from fastapi import HTTPException
 class NotFound(HTTPException):
     """There is no such row, or the caller may not see it (404)."""
 
-    def __init__(self, detail: str) -> None:
+    def __init__(self, detail: str, nowhere: bool = False) -> None:
         super().__init__(status_code=404, detail=detail)
+        self.nowhere = nowhere  # not in a shut private space either (`core/deps.not_found`)
 
 
 class Invalid(HTTPException):

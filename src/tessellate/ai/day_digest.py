@@ -148,13 +148,12 @@ def _changed(session: Session, now: datetime) -> list[dict]:
     ).all()
     if not made and not edited:
         return []
-    said = []
-    if made:
-        said.append(f"{realise.count_noun(len(made), 'note')} written")
-    if edited:
-        said.append(f"{realise.count_noun(len(edited), 'note')} edited")
-    lines = [{"part": "changed", "kind": "count", "counts": [n for n in (len(made), len(edited)) if n], "links": said,
-              "text": (" and ".join(said) + " since this time yesterday.").capitalize()}]
+    made.sort(key=lambda entry: bool(entry.source_path))  # what the person wrote is quoted first
+    came = sum(bool(entry.source_path) for entry in made)
+    kinds = [(n, how) for n, how in ((len(made) - came, "written"), (came, "brought in"), (len(edited), "edited")) if n]
+    said = [f"{realise.count_noun(n, 'note')} {how}" for n, how in kinds]
+    lines = [{"part": "changed", "kind": "count", "counts": [n for n, _how in kinds], "links": said,
+              "text": (realise.join_items(said) + " since this time yesterday.").capitalize()}]
     shown = 0
     for entry in (made + edited)[:QUOTES]:
         head = _cut(_head(entry.content))

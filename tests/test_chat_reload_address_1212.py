@@ -13,7 +13,8 @@ def test_both_first_saves_record_the_conversation_address():
     js = frontend_text("js/chat-turn-after.js")
     assert 'recordTabVisit("chat", `conv:${created.id}`, created.title || "", { refine: true });' in js
     # The checkpoint and the finished turn both create the conversation.
-    assert js.count("chatAddressFor(created)") == 3  # the helper, the checkpoint and the finished turn
+    assert js.count("chatAddressFor(created)") == 2  # the helper and the checkpoint
+    assert js.count("chatAddressFor(saved)") == 1  # the finished turn, sent now or after it was held
 
 
 def test_the_router_reads_the_conversation_back():

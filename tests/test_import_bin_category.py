@@ -74,9 +74,10 @@ def test_redo_gives_the_colours_back_too(client, session):
 def test_restored_from_the_bin_the_report_offers_undo_again_not_a_redo_of_nothing(client, session):
     report = _import(client)["report"]
     client.post(f"/import/reports/{report}/undo")
-    assert client.get(f"/import/reports/{report}").json()["undone"]
+    assert client.get(f"/import/reports/{report}").json()["undo"]["undone"]
     for entry_id in _ids(session):
         client.post(f"/entries/{entry_id}/restore")
-    assert "undone" not in client.get(f"/import/reports/{report}").json()
-    assert "undone" not in client.get("/import/latest").json()
+    assert client.get(f"/import/reports/{report}").json()["undo"]["undone"] is False
+    last = next(job for job in client.get("/jobs/last-runs").json()["jobs"] if job["kind"] == "import")
+    assert last["undone"] is False, "nor does Settings' line say it was undone"
     assert len(client.post(f"/import/reports/{report}/undo").json()["notes"]) == len(VAULT)

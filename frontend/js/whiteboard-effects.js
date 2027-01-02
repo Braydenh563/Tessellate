@@ -222,7 +222,7 @@
       return null;
     }
     try {
-      return (await wbInstances.outbox.upload(file)) || null; // offline: kept on this tab, sent with the save (L-whiteboard-118)
+      return (await wbInstances.outbox.upload(file)) || null; // offline: kept on this device, sent with the save (L-whiteboard-118)
     } catch (err) {
       toast(err?.message || "The picture could not be uploaded.");
       return null;

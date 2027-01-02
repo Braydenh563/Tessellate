@@ -118,6 +118,16 @@
   opacity: 0;
 }
 
+/* The long arm that reaches the lips stands in for the stubby one (`lift`, avatars-doings.js): out beside the face, its thing level. */
+#nm-buddy.nmb-act-tea .nmd-lifts-tea,
+#nm-buddy.nmb-act-snack .nmd-lifts-snack {
+  opacity: 0;
+}
+
+#nm-buddy .nmd-lift { transform: rotate(72deg); }
+
+#nm-buddy .nmd-level { transform: rotate(-72deg); }
+
 /* Floor things stand on the ledge it sits on, not below it. */
 #nm-buddy[data-pose="sit"] .nmd-floor { transform: translateY(-18px); }
 
@@ -342,6 +352,14 @@
 @media all {
   :root:not([data-avatar-motion="off"], [data-atlas-hidden]):is(:not([data-motion="reduced"]), [data-buddy-motion="full"]) #nm-buddy:not([data-atlas-figure]) {
     &.nmb-act-tea .nm-figure .nmb-arm-r { animation: nmd-sip 11s ease-in-out 1s infinite; }
+
+    &.nmb-act-tea .nmd-lift { animation: nmd-lift-sip 11s ease-in-out 1s infinite; }
+
+    &.nmb-act-tea .nmd-level { animation: nmd-level-sip 11s ease-in-out 1s infinite; }
+
+    &.nmb-act-tea .nmd-hot1 { animation: nmd-steam 2.8s ease-out infinite both; }
+
+    &.nmb-act-tea .nmd-hot2 { animation: nmd-steam 2.8s ease-out 1.4s infinite both; }
 
     &.nmb-act-tea .nm-figure .nm-buddy-head { animation: nmd-tea-head 11s ease-in-out 1s infinite; }
 
@@ -578,6 +596,10 @@
     &.nmb-act-puzzle .nm-figure .nm-buddy-head { animation: nmd-solve var(--nmd-ms) ease-in-out both; }
 
     &.nmb-act-snack .nm-figure .nmb-arm-r { animation: nmd-bite 3.6s ease-in-out 0.4s 2; }
+
+    &.nmb-act-snack .nmd-lift { animation: nmd-lift-bite 3.6s ease-in-out 0.4s 2; }
+
+    &.nmb-act-snack .nmd-level { animation: nmd-level-bite 3.6s ease-in-out 0.4s 2; }
 
     &.nmb-act-snack .nmd-c1 { animation: nmd-first 3.6s steps(1) 0.4s 1 both; }
 
@@ -828,6 +850,34 @@
   24% { rotate: 4deg; }
   38%, 52% { rotate: -16deg; }
   62%, 100% { rotate: 0deg; }
+}
+
+@keyframes nmd-lift-sip {
+  0%, 16% { rotate: 0deg; }
+  24% { rotate: -14deg; }
+  38%, 52% { rotate: -72deg; }
+  64%, 100% { rotate: 0deg; }
+}
+
+/* Level all the way up, tipped to the lips, level again. */
+@keyframes nmd-level-sip {
+  0%, 16% { rotate: 0deg; }
+  24% { rotate: 14deg; }
+  38% { rotate: 68deg; }
+  44%, 50% { rotate: 50deg; }
+  64%, 100% { rotate: 0deg; }
+}
+
+@keyframes nmd-lift-bite {
+  0%, 16% { rotate: 0deg; }
+  34%, 44% { rotate: -72deg; }
+  60%, 100% { rotate: 0deg; }
+}
+
+@keyframes nmd-level-bite {
+  0%, 16% { rotate: 0deg; }
+  34%, 44% { rotate: 72deg; }
+  60%, 100% { rotate: 0deg; }
 }
 
 @keyframes nmd-tea-head {

@@ -249,7 +249,7 @@ async function api(path, options = {}) {
     //: status, which shows "slow" and asks again) not even that.
     if (networkErr?.name !== "AbortError" && !(silent && networkErr?.name === "TimeoutError")) {
       recordBrowserLog(networkErr?.name === "TimeoutError" ? "WARN" : "ERROR", [
-        `[Network] ${fetchOptions.method || 'GET'} ${path}: ${networkErr.message}`
+        `[Network] ${fetchOptions.method || "GET"} ${path}: ${networkErr.message}`
       ]);
     }
     //: **The backend is not there to answer, not just this one request.** A `TimeoutError` is a slow answer (see the comment above), not proof the server is down, so it does not raise the banner; every other `fetch()` throw here (connection refused, DNS failure, offline) does. `noteServerDown` (status.js) is idempotent, so the dozen requests a busy tab fires while the server is stopped raise one banner, not twelve.
@@ -266,6 +266,7 @@ async function api(path, options = {}) {
   //: server answered: the fastest sign it is back after being down, ahead of
   //: the retry poll's own backoff.
   noteServerUp();
+  lowDisk.heard(write, response);
   //: A write that landed tells the other windows (notes-sync.js hears it, L585).
   if (response.ok && !readOnly && !/^(GET|HEAD)?$/.test(fetchOptions.method || "") && typeof document !== "undefined")
     document.dispatchEvent(new CustomEvent("notebook-written", { detail: fetchOptions.method + path }));
@@ -284,28 +285,35 @@ async function api(path, options = {}) {
     locked.isLockout = true;
     throw locked;
   }
-  if (!response.ok) await api.refuse(response, path, fetchOptions, silent, write && !silent);
+  if (!response.ok) return api.refuse(response, path, fetchOptions, silent, write && !silent);
   //: A write that can leave a model running on a background thread gets the task poll looked at now, rather than up to ten seconds from now. Reported as *"notifications dont appear when generating image captions"*, and the cause is a cadence, not a missing notification. `refreshModelStatus` idles at 10s (120s behind a hidden tab), and `noticeTaskTransitions` can only announce a job it has actually *seen* in a `/tasks` payload. A caption is one model round-trip, often shorter than the gap between two idle polls, so it began and ended unobserved: no "Started" line, no status-bar job slot, nothing. The long jobs this panel was built for (a re-index, a model pull) never hit this because they outlive any poll interval.
   if (write && JOB_STARTING_PATH.test(path)) {
     kickBackgroundTaskPoll();
   }
   return response;
 }
+//: Whether a failed write may land later, so its words are kept and sent again: no answer came, or the app asks for the
+//: password again (every restart does) or is in trouble (a full disk, a held file). Any other answer is a refusal.
+api.later = (error) => !error.status || Boolean(error.isLockout) || error.status >= 500 || error.status === 429;
 api.retries = 0;
 api.epoch = 0;
-//: The refusal half of `api`: reads the server's detail, logs it, and always throws.
+//: The refusal half of `api`: reads the server's detail, logs it, and throws. Or sends it again: the one
+//: refusal a password mends (signed in without one, so private notes are locked) asks for it here, once for every way to
+//: write a private note. Nothing was written, so sending it again is safe; `unlocked` keeps it to one more turn.
 api.refuse = async (response, path, fetchOptions, silent, write) => {
-  const detail = await response.json().catch(() => ({}));
-  const rawMsg = typeof detail.detail === 'string' ? detail.detail : JSON.stringify(detail.detail);
-  let errMsg = plainHttpError(response.status, detail.detail);
-  //: **Out of space is the one failure the person can act on, so the part that says how travels with it.** The server answers 507 with a `hint` naming the folder, the room left and roughly how much to free up (INBOX 266, item 6); every call site in this app toasts `error.message` and nothing has ever read `hint`, so the actionable half was being thrown away at this line. Appended here rather than at fifty call sites, which is the only version that cannot be forgotten by the next one.
-  if (response.status === 507 && typeof detail.hint === 'string' && detail.hint) {
-    errMsg = `${errMsg} ${detail.hint}`;
+  const body = await response.json().catch(() => ({}));
+  const { detail, code, hint } = body;
+  if (code === "private_locked" && write && !fetchOptions.unlocked) {
+    vaultOpen = false;
+    if (await ensureVaultOpen()) return api(path, { ...fetchOptions, unlocked: true });
   }
+  let errMsg = plainHttpError(response.status, detail);
+  //: **Out of space is the one failure the person can act on, so the part that says how travels with it.** The server answers 507 with a `hint` naming the folder, the room left and roughly how much to free up (INBOX 266, item 6); every call site in this app toasts `error.message` and nothing has ever read `hint`, so the actionable half was being thrown away at this line. Appended here rather than at fifty call sites, which is the only version that cannot be forgotten by the next one.
+  if (response.status === 507 && hint) errMsg += ` ${hint}`;
   if (!silent) {
     // Log HTTP errors so they always appear in Settings, Logs for debugging.
     recordBrowserLog("ERROR", [
-      `[HTTP ${response.status}] ${fetchOptions.method || 'GET'} ${path}: ${rawMsg}`
+      `[HTTP ${response.status}] ${fetchOptions.method || "GET"} ${path}: ${typeof detail === "string" ? detail : JSON.stringify(detail)}`
     ]);
   }
   //: The status and the structured detail travel on the error, so a
@@ -313,9 +321,10 @@ api.refuse = async (response, path, fetchOptions, silent, write) => {
   //: conflict's 409 carries the text another window saved,
   //: `editConflictPrompt`) can read it rather than parse a message.
   //: A space deleted in another window falls back to "All spaces" (1031 BK3).
-  if (detail.code === "unknown_space") setActiveSpace(SPACE_ALL);
+  //: Not for a change sent to the space it was made in, which need not be the one on screen (the board outbox).
+  if (code === "unknown_space" && !new Headers(fetchOptions.headers).has("X-Held-For")) setActiveSpace(SPACE_ALL);
   if (response.status < 500) toast.refused.add(errMsg);
-  throw Object.assign(new Error(errMsg), { status: response.status, detail: detail.detail, body: detail, write });
+  throw Object.assign(new Error(errMsg), { status: response.status, detail, body, write });
 };
 // F5 (tests/test_no_bare_fetch.py)
 api.upload = (path, body, options) => api(path, { method: "POST", body, ...options });
@@ -427,25 +436,8 @@ async function resumeWithoutPassword() {
   enterWithoutPassword(body);
 }
 
-//: Close the prompt, if one is open. `done` is what its promise resolves to.
-function settleLockPrompt(done) {
-  const prompt = lockPrompt;
-  if (!prompt) return;
-  lockPrompt = null;
-  const overlay = $("lock-overlay");
-  overlay.classList.remove("lock-prompt");
-  $("lock-cancel").classList.add("hidden");
-  $("lock-error").textContent = "";
-  $("lock-password").value = "";
-  if (overlay.dataset.mode === "prompt") {
-    overlay.classList.add("hidden");
-    overlay.dataset.mode = "unlock";
-  }
-  prompt.resolve(done);
-}
-
 function showLockScreen(setupMode) {
-  settleLockPrompt(false);
+  lockPrompt?.settle(false);
   $("lock-overlay").classList.remove("hidden");
   $("lock-title").textContent = setupMode ? "Welcome to Tessellate" : "Unlock Tessellate";
   //: **The trust moment, and it used to say nothing about trust.** This is the first screen of the app and it asks for a credential; a person deciding whether to hand one over is deciding whether to believe the product, and the sentence that would persuade them ("it runs here, nothing goes out") was three screens later, after the account already existed. It is here now, along with the two facts that cost something to learn late: the length rule, which was only ever shown after a failed attempt, and that `/auth/setup` derives an encryption key from this password on the spot.
@@ -623,17 +615,12 @@ async function initAuth() {
     }
     autoSessionOffered = false;
   }
-  if (!authToken()) {
-    hideBootSplash();
-    showLockScreen(false);
-    return;
-  }
   // Token might be stale after a server restart, startApp()'s first
   // request will bounce us to the lock screen if so. The media cookie first,
   // awaited, so the first pictures the app draws already carry it: one local
   // round trip, and without it a profile that lost its cookies drew every
   // picture broken (see `refreshMediaSession`).
-  if (!(await refreshMediaSession())) {
+  if (!authToken() || !(await refreshMediaSession())) {
     hideBootSplash();
     showLockScreen(false);
     return;
@@ -658,6 +645,7 @@ function startApp() {
   api("/models/warm-filing", { method: "POST", silent: true }).catch(() => {});
   // The notebook file's quick check at start: silent when it passed.
   watchBackups();
+  lazyScript("/js/status-late.js").then(() => sayLeftImports());
 
   appFullscreen.ask();
 
@@ -918,7 +906,8 @@ function smallButton(label, title, onClick, ghost = true) {
   // `smallButton("x", ...)` kept `button.small`'s text padding. CSS cannot see
   // text, so this decides it: setLabel emits `.ph-text` only when a label
   // followed the icon, and a bare character label leaves one character behind.
-  if (!button.querySelector(".ph-text") && button.textContent.trim().length <= 1) {
+  // An empty label is words still to come, never a glyph (it drew "Undo this import" 177px tall).
+  if (label && !button.querySelector(".ph-text") && button.textContent.trim().length <= 1) {
     button.classList.add("icon-only");
   }
   button.title = title;
@@ -1110,6 +1099,7 @@ const LAZY_ENTRY_POINTS = {
   packages: ["renderExtras"],
   embedChoices: ["renderEmbedChoices"],
   chordGuide: ["showTabJumpHint"],
+  clockDetail: ["openStatusClockDetail"],
   //: A click on Ask, Enter in its box, an example or a recent question; nobody reads its return.
   askCompose: ["askQuestion", "askReloadAnswer", "renderAskTrail"],
   //: The icon and emoji picker: reached through `pickIconOrEmoji` (editor.js).

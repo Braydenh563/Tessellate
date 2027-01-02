@@ -84,7 +84,7 @@ def test_a_private_turn_writes_nothing_and_says_so_to_the_server():
     kit = traps + """
     const Kit = { assistantMessageActions: () => {}, chatTurnPayload: () => ({ answer: "kept words" }), chatSendTurn: {} };
     """
-    seen = run(_stage("chat-turn-after.js", "keepInMemory", "persist", "checkpointTurn", "writeCheckpoint"), kit, """
+    seen = run(_stage("chat-turn-after.js", "keepInMemory", "persist", "saved", "checkpointTurn", "writeCheckpoint"), kit, """
     Kit.chatSendTurn.stage = STAGE;
     STAGE.record = () => ({ question: "q" });
     STAGE.saveFailed = () => out.push("saveFailed");

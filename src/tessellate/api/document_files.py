@@ -59,6 +59,12 @@ def import_title(name: str, suffix: str, viewed: docview.ViewedFile) -> str:
     return stem[:200] or "Imported"
 
 
+def named_type(name: str, title: str, file_type: str) -> str:
+    """The type of a file known by its name as well as its words: source, and a plain file whose title is its whole
+    name (`LICENSE`). Empty for prose, which is the same under any name (`plan (1).txt`)."""
+    return file_type if title == name[:200] or (filetypes.is_code(file_type) and file_type != "txt") else ""
+
+
 def import_type(suffix: str) -> str:
     """A text file's type; a code suffix with no type of its own (`.mk`) is plain text, not markdown."""
     bare = suffix.lstrip(".")

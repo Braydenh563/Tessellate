@@ -4,11 +4,13 @@ typed word, with a copy of the notebook kept first (the owner, 2026-12-20)."""
 from __future__ import annotations
 
 import io
+import re
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
+from tests._app_js import JS_DIR
 from tessellate.api import routes_auth
 from tessellate.core import backup, backup_read, deps
 
@@ -137,3 +139,38 @@ def test_daily_backups_of_the_empty_notebook_never_push_the_copy_out(here):
     for _ in range(3):
         backup.backup_now(config.db_path, config.data_dir, keep=1, origin="daily")
     assert name in [b["name"] for b in backup.list_backups(Path(config.data_dir))]
+
+
+def test_erasing_takes_the_held_drafts_and_typed_words(here):
+    """Kept behind the lock, they brought deleted words back into the empty notebook."""
+    assert here.post("/private-spaces/unlock", json={"secret": PASSWORD}).status_code == 200
+    kept = here.put("/kept-words", json={"fields": {"entry-content": "osprey"}, "add": True})
+    assert kept.status_code == 200, kept.text
+    assert "osprey" in here.get("/kept-words").text
+    assert here.post("/notebook/erase", json={"password": PASSWORD, "word": "DELETE"}).status_code == 200
+    assert "osprey" not in here.get("/kept-words").text
+
+
+def test_the_outboxs_pictures_go_with_everything_else():
+    """Security read of 2026-12-27: what a note waiting for the server carried stayed in this browser's own database."""
+    source = (JS_DIR / "vault-unlock.js").read_text(encoding="utf-8")
+    name = re.search(r'indexedDB\.open\("(\w+)"', (JS_DIR / "quick-note-files.js").read_text(encoding="utf-8"))[1]
+    erase = source[source.index("  async function eraseKept()") :]
+    assert f'indexedDB.deleteDatabase("{name}")' in erase[: erase.index("\n  }\n")]
+
+
+def test_what_was_held_before_the_erase_never_lands_after_it(here):
+    """Security read of 2026-12-27: another window's waiting change was sent into the emptied notebook. A held change says
+    how old it is; one from before the erase is refused, one made since is taken, and one from another device too."""
+    _fill(here)
+    body = {"content": "osprey nest"}
+    done = here.post("/notebook/erase", json={"password": PASSWORD, "word": "DELETE"})
+    assert done.status_code == 200, done.text
+    before = here.post("/entries", json=body, headers={"X-Held-For": "600000"})
+    box = {"kind": "text", "data": {"content": "osprey"}, "x": 0, "y": 0, "width": 160, "height": 60}
+    drawn = here.post("/whiteboard/objects", json=box, headers={"X-Held-For": "600000"})
+    assert [before.status_code, drawn.status_code] == [410, 410], before.text
+    assert before.json()["code"] == "erased_since" and "deleted" in before.json()["detail"]
+    assert here.get("/entries").json() == []
+    since = here.post("/entries", json=body, headers={"X-Held-For": "0"})
+    assert since.status_code == 201, since.text

@@ -28,7 +28,7 @@ from sqlalchemy import and_, delete, false, func, or_, select, update
 from sqlalchemy.orm import Session
 
 from tessellate.ai.entities import MERGE_ACTION, merge_entities
-from tessellate.core import database
+from tessellate.core import database, vault
 from tessellate.core.database import LIKE_ESCAPE, Contact, Entity, EntityMention, Entry, like_escape
 from tessellate.core.database_models_more import AuditLog
 from tessellate.core.session_events import on_session
@@ -45,7 +45,7 @@ ACTION = "other_name"
 _TO_MATCH = "other_names_to_match"
 SEALED_KIND = "also_called"
 MAX_NAMES = 20
-LOCKED = "Unlock the app first: the encryption key isn't loaded."
+LOCKED = vault.LOCKED
 #: One refusal for every person with no contact that can be read, so it tells of none (`shut`).
 SHUT = "Open your private spaces first. Until then only a person with an ordinary contact can be changed."
 NOT_THEIRS = "That isn't one of their other names."
@@ -87,8 +87,6 @@ def contact_of(session: Session, entity: Entity) -> Contact | None:
 
 
 def _vault_open() -> bool:
-    from tessellate.core import vault
-
     return vault.key() is not None
 
 

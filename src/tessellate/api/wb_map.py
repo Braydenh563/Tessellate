@@ -15,9 +15,10 @@ import re
 from tessellate.repo import whiteboard as whiteboard_repo
 from pydantic import BaseModel, Field
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import and_
 from sqlalchemy.orm import Session
 from tessellate.core.database import WhiteboardObject
-from tessellate.core import events
+from tessellate.core import deps, events
 from tessellate.entry.manager_text import extract_title
 from tessellate.core.deps import get_session
 from tessellate.core.board_model import (
@@ -31,6 +32,7 @@ from tessellate.entry.board_tree import (
 from tessellate.entry.board_state import _board_entry, _board_numbered, _board_settings, _board_theme, _require_board
 from tessellate.api.wb_preview import _board_palette
 from tessellate.api.wb_import import _parse_markdown_outline
+from tessellate.api.wb_items import _made_by_key, one_by_key
 from tessellate.entry.board_tree import _place_map_nodes
 
 router = APIRouter()
@@ -82,6 +84,8 @@ class MapNodeCreate(BaseModel):
     #: sweep 2026-11-30).
     width: float | None = Field(default=None, ge=20, le=4000)
     height: float | None = Field(default=None, ge=20, le=4000)
+    #: The board outbox's own key (`WhiteboardObjectIn.client_key`): a resend answers with the topic the first made.
+    client_key: str | None = Field(default=None, max_length=80)
 
 
 @router.post(
@@ -99,6 +103,13 @@ def create_map_node(
     tree: attach the node to a parent (with the board scoping that implies)
     and work out where it goes.
     """
+    with one_by_key(body.client_key):
+        made = _made_by_key(db, WhiteboardObject, body.client_key)
+        return _object_to_out(made if made is not None else _add_map_node(db, board_id, body))
+
+
+def _add_map_node(db: Session, board_id: int, body: MapNodeCreate) -> WhiteboardObject:
+    """What `create_map_node` writes, committed."""
     _require_board(db, board_id)
     _map_kind_ok(body.kind)
     if body.kind in MAP_REFERENCE_KINDS:
@@ -111,10 +122,8 @@ def create_map_node(
         # parent on another board would build a tree spanning two boards,
         # which renders on neither.
         if parent is None or parent.board_id != board_id:
-            raise HTTPException(
-                status_code=404,
-                detail="That node is not on this board.",
-            )
+            table = WhiteboardObject.__table__.c
+            raise deps.not_found(db, "That node is not on this board.", and_(table.id == body.parent_id, table.board_id == board_id))
 
     if body.x is not None and body.y is not None:
         x, y = body.x, body.y
@@ -133,6 +142,7 @@ def create_map_node(
         y=y,
         z=1,
         parent_id=parent.id if parent is not None else None,
+        client_key=body.client_key,
         **{k: v for k, v in (("width", body.width), ("height", body.height)) if v is not None},
     )
     whiteboard_repo.add_row(db, obj)  # flushed so the event can name the node's id
@@ -146,7 +156,7 @@ def create_map_node(
     )
     db.commit()
     db.refresh(obj)
-    return _object_to_out(obj)
+    return obj
 
 
 class MapOutlinePaste(BaseModel):

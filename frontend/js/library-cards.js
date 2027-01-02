@@ -654,22 +654,15 @@ onSurface("library", () => {
     });
   }
 });
-//: Every binned thing, of any kind, as the Library lists them.
-const binnedItems = async () => (await apiJson("/library").catch(() => null))?.items?.filter((item) => item.kind === "archived") || [];
-
 // The bin's own controls, on the bin's own screen.
 onSurface("library", () => {
-  $("library-bin-restore").addEventListener("click", async () => {
-    const restored = await bringBack(await binnedItems(), binnedItems);
-    if (restored) toast(`Restored ${nounCount(restored, "item")}.`);
-  });
   $("library-bin-empty").addEventListener("click", async () => {
     const count = libraryCounts.archived || 0;
     //: The binned ids, asked for before they are gone: for their reminders, and so what this device kept of
     //: each goes with it (`undoStoreClear.purged`).
-    const binned = await binnedItems();
+    const binned = (await apiJson("/bin").catch(() => null))?.rows || {};
     await lazyScript("/js/status-late.js");
-    const stays = await remindersStay(binned.filter((item) => binRoutes(item).noun === "note").map((item) => item.id), true);
+    const stays = await remindersStay(binned.note || [], true);
     const ok = await confirmDialog(
       `Permanently delete ${nounCount(count, "item")} in the bin?\n\n` +
         `This cannot be undone.${stays}`
@@ -677,7 +670,7 @@ onSurface("library", () => {
     if (!ok) return;
     try {
       await apiJson("/recycle-bin/empty", { method: "POST" });
-      for (const item of binned) undoStoreClear.purged(binRoutes(item).noun, item.id);
+      for (const [kind, ids] of Object.entries(binned)) for (const id of ids) undoStoreClear.purged(kind, id);
     } catch (e) {
       // Was unconditional before: a failed request still showed "The bin is
       // empty." right under its own error toast, one saying it worked and one

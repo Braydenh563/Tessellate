@@ -531,7 +531,7 @@
       const at = until ?? next(row.time, row.days, Date.now(), row.date) ?? next(row.time, row.days);
       const body = row.on
         ? { text: row.label || "Alarm", due_at: new Date(at).toISOString(), recurring: repeat(row.days, row.rest), done: false, kind: "alarm" }
-        : { done: true, recurring: "none" };
+        : { done: true, recurring: "none", restore: true }; // off is no deed: nothing was finished
       const there = await apiJson(`/reminders/${row.id}`, { method: "PUT", body: JSON.stringify(body) }).then(() => true, gone);
       loadReminders();
       if (there || !row.on) put(row);

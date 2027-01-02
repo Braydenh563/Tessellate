@@ -25,6 +25,8 @@
     const space = spacesCache.find((s) => s.id === activeSpaceId());
     const shut = Boolean(space?.is_private && state.status && !state.status.open);
     document.body.classList.toggle("space-shut", shut);
+    //: What seals its typed words on the way out (vault-unlock.js, kept-words.js), here before the server can be gone.
+    if (space?.is_private) for (const part of ["vault", "heldFiles"]) ensureModule(part);
     let page = $("space-shut");
     if (!page && !shut) return;
     if (!page) {
@@ -180,10 +182,15 @@
       body = { private: false, keep_private: keep };
     }
     const send = () => api(`/spaces/${encodeURIComponent(space.id)}/private`, { method: "PUT", body: JSON.stringify(body) });
-    let answer = await send();
-    if (answer.status === 423 && (await unlock())) answer = await send();
-    if (!answer.ok) throw new Error((await answer.json().catch(() => ({})))?.detail?.detail || "Couldn't change that space.");
+    try {
+      await send();
+    } catch (err) {
+      if (err.status !== 423) throw err; // `api` throws a refusal, so the password was never asked for here
+      if (!(await unlock())) return false;
+      await send();
+    }
     toast(on ? `${space.name} is private now.` : `${space.name} is an ordinary space now.`);
+    prefs.set("spacesChanged", String(Date.now())); // the other windows read theirs again (spaces-find.js)
     if (on) offerFreshBackup();
     return true;
   }

@@ -29,6 +29,7 @@ LISTY_CALLS = {"list", "sorted", "all", "_to_out_bulk", "scalars"}
 
 #: Unpaged list routes, each with why its size is bounded (2026-10-05).
 BOUNDED = {
+    "/import/left": "the imports one start found cut off: a batch folder each, cleared once finished, never per note",
     "/entries/{entry_id}/again": "the notes that share one note's name, at most SHOWN around it, with `first` and `count` for the rest",
     "/documents/{document_id}/written": "one document's runs of lines, from its own versions (MAX_REVISIONS), never per note",
     "/kept-numbers": "the numbers a person writes down again and again: one per thing followed, not per note (four in a month of notes)",

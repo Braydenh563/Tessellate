@@ -372,7 +372,8 @@
   //: The smaller face a big one eases down through, and the emote each
   //: lingering face brings.
   const NMB_EXPR_SOFTEN = { laughing: "happy", excited: "happy", starstruck: "happy", surprised: "calm", angry: "unimpressed" };
-  const NMB_EXPR_EMOTE = { confused: "q", happy: "spark", excited: "spark", laughing: "spark", love: "spark", starstruck: "spark", nervous: "sweat" };
+  const NMB_EXPR_EMOTE = { confused: "q", happy: "spark", excited: "spark", laughing: "spark", love: "heart", starstruck: "spark",
+    nervous: "sweat", surprised: "bang", angry: "puff", sad: "tear", dizzy: "swirl" };
   const NMB_EXPR_EVENTS = ["happy", "laughing", "excited", "surprised", "serious", "sleepy", "unimpressed", "love", "dizzy"];
   function nameMarkBuddyPrewarm(seed) {
     if (!seed || isAtlasSeed(seed) || characterRendererFor(seed)) return;
@@ -459,6 +460,16 @@
     window_maximised: { cool: 10000, ms: 1200, world: true, play: ["glance", "surprised", 1200] },
     window_restored: { cool: 10000, ms: 1200, world: true, play: ["nod", "happy", 1200] },
     sent: { cool: 4000, ms: 1200, world: true, play: ["nod", "curious", 1200] },
+    //: **What you did in the app** (L-general-8500; `NMB_DEEDS`, avatars-work.js, hears them; the desk's rows are
+    //: `companion_events.DEEDS`): each its own act, face and sign by the head, so a tick is not a backup is not a link.
+    reminder_done: { cool: 20000, ms: 2600, world: true, play: ["cheer", "happy", 2600, "tick"] },
+    notes_linked: { cool: 60000, ms: 2400, world: true, play: ["nod", "love", 2600, "heart"] },
+    backup_made: { cool: 60000, ms: 2400, world: true, play: ["carry", "cool", 2400, "tick"] },
+    brought_back: { cool: 30000, ms: 2600, world: true, play: ["wave", "excited", 2400, "heart"] },
+    board_made: { cool: 60000, ms: 2600, world: true, play: ["look", "starstruck", 2600, "bulb"] },
+    document_made: { cool: 60000, ms: 1600, world: true, play: ["stretch", "happy", 2200, "bulb"] },
+    //: A chat answer it thought about for a good while (`NMB_LONG_WORK_MS`): a stretch and a breath, not the quick nod.
+    long_answer: { cool: 60000, ms: 1600, world: true, play: ["stretch", "happy", 2600, "spark"] },
   };
   const NMB_REACT_GAP = 6000;
   //: **A reaction budget per minute** (Brief 34 second part, INBOX 752): at most four reactions in any sixty seconds, on
@@ -466,6 +477,13 @@
   //: window resize, a chime) is a few reactions, not a run of them. The log is timestamps only, pruned on each ask.
   const NMB_REACT_BUDGET = 4;
   const NMB_REACT_WINDOW_MS = 60000;
+  //: A reaction's row: [act, face, face ms, the sign by its head when it is not the face's own].
+  function nmbPlay([act, face, ms, sign]) {
+    nameMarkBuddyExpress(face, ms);
+    if (sign) nameMarkBuddyEmote(sign);
+    nameMarkBuddyAct(act);
+  }
+
   function nameMarkBuddyReact(kind, target = null) {
     const buddy = document.getElementById("nm-buddy");
     const spec = NMB_REACTIONS[kind];
@@ -535,10 +553,7 @@
     } else if (kind === "remark") {
       nameMarkBuddyRemark();
     } else if (spec.world) {
-      //: [act, face, face ms]
-      const [act, face, ms] = spec.play;
-      nameMarkBuddyExpress(face, ms);
-      nameMarkBuddyAct(act);
+      nmbPlay(spec.play);
     } else if (spec.habit) {
       nmb.mind.saw(kind, buddy, now);
     }

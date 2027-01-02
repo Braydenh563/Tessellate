@@ -29,7 +29,7 @@ from tessellate.api.edit_conflicts import refuse_if_stale
 from tessellate.core.save_lock import one_save_at_a_time
 from tessellate.core.content_hash import content_hash
 from tessellate.ai import drafter, utilities, vision_ocr, writing_guides
-from tessellate.core import activity, cited_sources, cjk, deps, docexport, docmeta, docthreads, docview, filetypes, runtable, syntaxcheck
+from tessellate.core import activity, cited_sources, cjk, companion_events, deps, docexport, docmeta, docthreads, docview, filetypes, runtable, syntaxcheck
 from tessellate.core.database import (
     utcnow,
     like_escape,
@@ -289,6 +289,8 @@ def _full(document: Document, session: Session | None = None) -> dict:
         **_summary(document),
         #: The day it was made, beside the day it was last saved: a peek says both (the owner, 2026-12-13).
         "created_at": document.created_at.isoformat() if document.created_at else None,
+        #: Whose lock an unsaved edit of it is kept under when the app is away (note-edit-kept.js).
+        "workspace_id": document.workspace_id or "default",
         "content": document.content,
         "content_hash": content_hash(document.content),
         "threads": docthreads.load(document.threads),
@@ -596,6 +598,7 @@ def create_document(
     log_action(session, "created", "document", document.id, private_space.audit_title(session, document))
     session.commit()
     _process_committed_media(session, document.content)
+    companion_events.record("document_made")
     return {**_full(document, session), "already_here": None}
 
 
@@ -822,29 +825,27 @@ def import_document(
 
     title = document_files.import_title(name, suffix, viewed)
     said = _said_of_import(viewed, suffix)
+    # The extracted text is markdown-ish prose whatever it came from, so
+    # it opens in the editor that suits it. A code file keeps its own type
+    # so the gutter and comment toggle work on it.
+    #
+    #: And a *converted* file is markdown now whatever its name was: a
+    #: saved web page comes out of `docview` as markdown (Phase 7), and
+    #: stored as "html" it would open in the editor as HTML source with
+    #: every markdown feature off, which is the file's old shape being
+    #: described rather than its new one.
+    file_type = "md" if viewed.kind == "markdown" and viewed.source == "converted" else document_files.import_type(suffix)
     #: Stored uncommitted: a file already here rolls them back, bytes and all.
     viewed = document_files.with_pictures(session, viewed, words, pictures)
-    if here := document_repo.already_here(session, deps.get_config().data_dir, title, viewed.text, private_space.is_private_space):
+    if here := document_repo.already_here(session, deps.get_config().data_dir, title, viewed.text, private_space.is_private_space,
+                                              document_files.named_type(name, title, file_type)):
         session.rollback()
         return {**_kept(session, here), **said}
     document = document_repo.create(
         session,
         title=title,
         content=viewed.text,
-        # The extracted text is markdown-ish prose whatever it came from, so
-        # it opens in the editor that suits it. A code file keeps its own type
-        # so the gutter and comment toggle work on it.
-        #
-        #: And a *converted* file is markdown now whatever its name was: a
-        #: saved web page comes out of `docview` as markdown (Phase 7), and
-        #: stored as "html" it would open in the editor as HTML source with
-        #: every markdown feature off, which is the file's old shape being
-        #: described rather than its new one.
-        file_type=(
-            "md"
-            if viewed.kind == "markdown" and viewed.source == "converted"
-            else document_files.import_type(suffix)
-        ),
+        file_type=file_type,
     )
     log_action(session, "imported", "document", document.id, private_space.audit_title(session, document))
     session.commit()
@@ -960,6 +961,7 @@ def restore_document(document_id: int, session: Session = Depends(get_session)) 
     """Out of the bin, with its id and everything that pointed at it."""
     document, _was_binned = content_repo.restore(session, "document", document_id)
     session.commit()
+    companion_events.record("brought_back")
     return _summary(document)
 
 

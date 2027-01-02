@@ -32,7 +32,7 @@ from tessellate.core.database import (
     EntryRevision,
     utcnow,
 )
-from tessellate.core import events
+from tessellate.core import events, one_change
 from tessellate.entry import move_lessons, timewords
 from tessellate.entry.cleantext import clean_category_name, name_key
 from tessellate.entry.filing_check import EDITED_AWAY_CONFIDENCE, REVIEW_CONFIDENCE, WORDS_FILED, needs_check, waiting
@@ -1133,8 +1133,8 @@ def entries_for_document(session: Session, document_id: int) -> list[Entry]:
 
 
 @events.writes("entry", "deleted")
-def soft_delete_entry(session: Session, entry: Entry) -> None:
-    """Into the recycle bin, recoverable until purged. Commits."""
+def soft_delete_entry(session: Session, entry: Entry, commit: bool = True) -> None:
+    """Into the recycle bin, recoverable until purged. Commits, unless the caller has more to bin with it."""
     entry.is_deleted = True
     entry.deleted_at = utcnow()
     log_action(
@@ -1147,13 +1147,15 @@ def soft_delete_entry(session: Session, entry: Entry) -> None:
             "after": {"is_deleted": True, "deleted_at": entry.deleted_at.isoformat()},
         },
     )
-    session.commit()
+    if commit:
+        session.commit()
 
 
 @events.writes("entry", "restored")
-def restore_entry(session: Session, entry: Entry) -> None:
+def restore_entry(session: Session, entry: Entry, alone: bool = True) -> None:
     """Out of the bin; flushes, never commits (audit 1031 row 2a): the caller
-    owns the transaction, as `repo/content.restore` does for every kind."""
+    owns the transaction, as `repo/content.restore` does for every kind.
+    Not `alone`: `move_many` writes the lot at once and reads who they name after."""
     was = entry.deleted_at.isoformat() if entry.deleted_at else None
     entry.is_deleted = False
     entry.deleted_at = None
@@ -1176,14 +1178,40 @@ def restore_entry(session: Session, entry: Entry) -> None:
             "after": {"is_deleted": False, "deleted_at": None},
         },
     )
+    if not alone:
+        return
     session.flush()
     #: Contacts made, opened or sealed while it was in the bin matched the notes without it.
     importlib.import_module("tessellate.entry.name_matching").read_note(session, entry)
     session.flush()
 
 
+def move_many(session: Session, ids: list[int], back: bool) -> list[int]:
+    """Many notes into the bin, or `back` out of it. Commits every `one_change.AT_ONCE`; asked again, it does the rest.
+    Answers the ones moved: a note gone, or already where it was going, is passed over."""
+    moved: list[int] = []
+    for lot in one_change.lots({"notes": ids}):
+        if moved:
+            one_change.let_others_write()
+        some = Entry.id.in_(lot.get("notes", []))
+        entries = session.scalars(select(Entry).where(some, Entry.is_deleted.is_(back)).order_by(Entry.id)).all()
+        for entry in entries:
+            if back:
+                restore_entry(session, entry, alone=False)
+            else:
+                soft_delete_entry(session, entry, commit=False)
+        session.flush()
+        if back:
+            names = importlib.import_module("tessellate.entry.name_matching")
+            for entry in entries:
+                names.read_note(session, entry)
+        session.commit()
+        moved += [entry.id for entry in entries]
+    return moved
+
+
 @events.writes("entry", "archived")
-def archive_entry(session: Session, entry: Entry) -> None:
+def archive_entry(session: Session, entry: Entry, commit: bool = True) -> None:
     """Out of the way, but never deleted, no auto-clear, no purge."""
     entry.archived_at = utcnow()
     log_action(
@@ -1196,11 +1224,12 @@ def archive_entry(session: Session, entry: Entry) -> None:
             "after": {"archived_at": entry.archived_at.isoformat()},
         },
     )
-    session.commit()
+    if commit:
+        session.commit()
 
 
 @events.writes("entry", "unarchived")
-def unarchive_entry(session: Session, entry: Entry) -> None:
+def unarchive_entry(session: Session, entry: Entry, commit: bool = True) -> None:
     was = entry.archived_at.isoformat() if entry.archived_at else None
     entry.archived_at = None
     log_action(
@@ -1210,7 +1239,35 @@ def unarchive_entry(session: Session, entry: Entry) -> None:
         entry.id,
         payload={"before": {"archived_at": was}, "after": {"archived_at": None}},
     )
+    if commit:
+        session.commit()
+
+
+def favourite_entry(session: Session, entry: Entry, on: bool, commit: bool = True) -> None:
+    """A Favourite, or one no longer (`pinned` is the column's old name)."""
+    entry.pinned = on
+    log_action(session, "edited", "entry", entry.id, "pinned" if on else "unpinned")
+    if commit:
+        session.commit()
+
+
+def mark_many(session: Session, ids: list[int], mark: str, on: bool) -> list[int]:
+    """Many notes archived or made Favourites (`mark`), or no longer (`on` false), in one commit: all of them or none.
+    Answers the ones changed: a note gone, in the bin or already so is passed over."""
+    already = Entry.archived_at.is_not(None) if mark == "archived" else Entry.pinned.is_(True)
+    changed: list[int] = []
+    for at in range(0, len(ids), 500):
+        some = select(Entry).where(Entry.id.in_(ids[at : at + 500]), Entry.is_deleted.is_(False), ~already if on else already)
+        for entry in session.scalars(some.order_by(Entry.id)).all():
+            if mark == "favourite":
+                favourite_entry(session, entry, on, commit=False)
+            elif on:
+                archive_entry(session, entry, commit=False)
+            else:
+                unarchive_entry(session, entry, commit=False)
+            changed.append(entry.id)
     session.commit()
+    return changed
 
 
 def category_name_for(session: Session, entry: Entry) -> str:

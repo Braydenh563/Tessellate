@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import janitor, model_category
 from tessellate.ai import adapt, adapt_capture, filing_pace
-from tessellate.core import companion_events, deps, jobs
+from tessellate.core import companion_events, deps, jobs, vault
 from tessellate.core.config import user_now
 from tessellate.core.database import Category, Entry, Reminder
 from tessellate.entry import (
@@ -242,7 +242,7 @@ def _starts_sealed(session: Session, body) -> tuple[bool, bool]:
     try:
         ask = private_space.starts_private(True if derived else body.private)
     except private_space.VaultLocked as locked:
-        raise private_space.NeedsKey("Unlock the app first: the encryption key isn't loaded.") from locked
+        raise private_space.NeedsKey(vault.LOCKED) from locked
     return ask, ask
 
 

@@ -369,6 +369,9 @@ def _sealed_owner_private(session: Session, obj: object, private_spaces: set | N
     if link is not None:
         owner = session.get(link[0], getattr(obj, link[1])) if getattr(obj, link[1]) is not None else None
         return owner is not None and _sealed_owner_private(session, owner, private_spaces, boards)
+    #: A scratch board item has no board to be private with: its own space says (it was stored readable).
+    if isinstance(obj, (WhiteboardNode, WhiteboardSketch, WhiteboardObject)) and obj.board_id is None and _sealed_by_space(session, obj, private_spaces):
+        return True
     owners = {getattr(obj, "board_id", None), getattr(obj, "entry_id", None)} - {None}  # a board item, a note's revision (L-general-779), a card's thread (L-whiteboard-204)
     return any(note_private(session, owner, boards) for owner in owners)
 
@@ -1324,6 +1327,8 @@ class Attachment(PhotoMarks, Filed, Base, WorkspaceMixin, PermanentIds):
     #: handwriting, low contrast, a diagram whose meaning is in its layout.
     vision_ocr_text: Mapped[str | None] = mapped_column(SealedText(), default=None)
     vision_ocr_model: Mapped[str | None] = mapped_column(String(200), default=None)
+    #: When a person last wrote or cleared its text (either reading, or a page's) by hand: their work, which an Undo keeps.
+    text_set_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
 
 
 class Conversation(Base, WorkspaceMixin, PermanentIds):

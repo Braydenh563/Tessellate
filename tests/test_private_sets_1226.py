@@ -90,6 +90,19 @@ def test_a_set_whose_note_was_deleted_for_good_is_not_called_private(client, ses
     assert "private" not in card["detail"] and "Harbourside" in card["preview"]
 
 
+def test_a_search_of_the_bin_counts_a_held_set_and_cannot_find_it_by_its_words(client, session, unlocked_vault):
+    """The count beside the bin dropped by one as soon as something was typed."""
+    note, doc = _set(client, session, notes=True)
+    binned = client.delete(f"/documents/{doc.id}")
+    assert binned.status_code < 300
+    session.query(Entry).filter_by(id=note.id).update({"is_private": True})  # by an older version: the set was not sealed with it
+    session.commit()
+    counts = [client.get(f"/library{q}").json()["counts"].get("archived") for q in ("", "?q=zebra", "?q=Harbourside")]
+    assert counts == [1, 1, 1]
+    found = client.get("/library?q=Harbourside").json()["items"]
+    assert not [item for item in found if item["title"] == doc.title]
+
+
 @pytest.mark.parametrize(("start", "then"), [("quiz me on lecture 5", "skip"), ("study flashcards from lecture 5", "next"), ("true or false quiz on lecture 5", "true")])
 def test_no_turn_of_a_quiz_or_a_card_run_keeps_a_private_notes_words(client, session, unlocked_vault, monkeypatch, start, then):
     """Only a quiz's first turn names its note, and "The answer was: operating system" is too short to be a quote."""

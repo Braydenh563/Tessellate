@@ -30,6 +30,7 @@
   const unwritten = new Map(); // the same, of every file whose turn to be written has not come
   const locks = new Map(); // "slot:key" -> the lock it is under: a private space's own ("space"), or the vault's
   const takers = new Map(); // slot -> what puts its files back in the box
+  const lockOf = new WeakMap(); // a File to the lock of the space its holder named, not the one on screen
 
   navigator.locks?.request?.(`held-files-${by}`, () => new Promise(() => {})).catch(() => {});
 
@@ -50,7 +51,7 @@
       open.onupgradeneeded = () => open.result.createObjectStore("held", { keyPath: "id" });
       open.onerror = () => reject(open.error);
       open.onsuccess = () => {
-        const tx = open.result.transaction("held", mode);
+        const tx = open.result.transaction("held", mode, { durability: "strict" }); // on the disk before it is called kept: a power cut
         const request = act(tx.objectStore("held"));
         tx.oncomplete = () => { open.result.close(); resolve(request?.result); };
         tx.onerror = tx.onabort = () => { open.result.close(); reject(tx.error); };
@@ -74,7 +75,7 @@
       if (!text || !crypto.subtle) return null;
       return crypto.subtle.importKey("raw", toBytes(text), "AES-GCM", false, ["encrypt", "decrypt"]);
     };
-    const held = { needed: told.needed, use: told.use, vault: await open(told.vault), space: await open(told.space), older: [] };
+    const held = { needed: told.needed, use: told.use, notebook: told.notebook, vault: await open(told.vault), space: await open(told.space), older: [] };
     //: From before the vault was given a new key: they open what was sealed with them, and seal nothing.
     for (const one of told.older || []) held.older.push({ vault: await open(one.vault), space: await open(one.space) });
     //: Ready before a lock, for then the key is gone: `tab`, the keys as the library in place of the browser's reads them.
@@ -134,7 +135,8 @@
   //: and cannot be. With sign-in off nothing is: `{ scope: "", text }`. `scope`: the lock of the space they were typed
   //: in, which the person may have left since.
   async function sealWords(text, scope = null) {
-    const held = scope && ring?.[scope] ? ring : await sealing();
+    //: Asked again for a lock the ring lacks: fetched before the private unlock, it has no private key.
+    const held = scope ? (ring?.[scope] ? ring : await keys()) : await sealing();
     if (!held) return null;
     if (!held.needed) return { scope: "", text };
     const use = scope || held.use, key = held[use], bare = held.tab?.[0][use];
@@ -196,8 +198,8 @@
 
   //: What a box holds now, `[{ file, key? }]`: called wherever the box redraws its files. A new one is written, one
   //: this window kept and the box no longer has is removed. `("uploads", file, send)` is `heldFileSend`.
-  function heldFilesKeep(slot, items, send) {
-    if (send) return heldFileSend(items, send);
+  function heldFilesKeep(slot, items, send, lock) {
+    if (send) return heldFileSend(items, send, lock);
     if (locked()) return chain;
     const held = had(slot);
     const now = new Map(items.filter((item) => item.file).map((item) => [keyOf(item), item.file]));
@@ -211,7 +213,7 @@
       if (held.has(key)) continue;
       held.add(key);
       unwritten.set(`${slot}:${key}`, [slot, key, file]);
-      locks.set(`${slot}:${key}`, lockHere());
+      locks.set(`${slot}:${key}`, lockOf.get(file) || lockHere());
       inTurn(() => write(slot, key, file));
     }
     return chain;
@@ -309,12 +311,41 @@
     }
   }
 
+  // --- a board's changes ------------------------------------------------------------
+
+  //: What waits for the app on a board (whiteboard-instances.js) rests in the same store: a sealed row a change, and
+  //: one a picture it names. Each is one window's, by the name (`by`) that window holds a lock on while it is open.
+  //: A private draft typed with the server gone is one too (note-edit-kept.js).
+  const NOT_FILES = ["board", "board-file", "draft"];
+  const rows = {
+    by,
+    read: async (slot) => (await run("readonly", (store) => store.getAll(IDBKeyRange.bound(`${slot}:`, `${slot}:\uffff`)))) || [],
+    //: One transaction: all of it, or none.
+    write: (put, gone = []) => run("readwrite", (store) => {
+      for (const id of gone) store.delete(id);
+      for (const row of put) store.put(row);
+    }),
+    //: `then` once the window of that name is gone, and in one window alone. Over plain http there are no locks: at once.
+    freed: (name, then) => (navigator.locks?.request ? navigator.locks.request(`held-files-${name}`, then) : Promise.resolve().then(then)),
+    locks: Boolean(navigator.locks?.request),
+    notebook: () => ring?.notebook ?? null,
+    needed: () => Boolean(ring?.needed),
+    has: (lock) => Boolean(ring && (ring.needed === false || sealer(lock))),
+  };
+  //: Something waits and no board has been opened: the boards' own code sends it, whatever page is open.
+  async function boardBack() {
+    if (window.wbInstances) return;
+    if (sessionStorage.getItem("wb-outbox")) return void ensureModule("boards"); // a page from before kept them on its tab
+    const names = new Set((await rows.read("board")).map((row) => row.by));
+    for (const name of names) if (name !== by) rows.freed(name, () => {}).then(() => ensureModule("boards"));
+  }
+
   // --- a box that uploads at once --------------------------------------------------
 
   //: Send a file that goes up the moment it is put in, holding it until it is there: a reload, a crash or a server
   //: that is gone in between offers it again (`offerUnfinished`) instead of losing it.
-  async function heldFileSend(file, send) {
-    heldFileHold(file);
+  async function heldFileSend(file, send, lock) {
+    heldFileHold(file, lock);
     try {
       const answer = await send();
       heldFileLetGo(file);
@@ -326,7 +357,8 @@
   }
   const sending = new Set();
   //: Held with no upload under way: a board's picture, waiting for the server on that tab.
-  function heldFileHold(file) {
+  function heldFileHold(file, lock) {
+    if (lock) lockOf.set(file, lock);
     sending.add(file);
     heldFilesKeep("uploads", [...sending].map((one) => ({ file: one })));
   }
@@ -455,13 +487,14 @@
         await sweep();
       }
       retry();
+      boardBack().catch(() => {});
       onSurface("notes", () => settleCapture(shutLast));
     })().finally(() => { restoring = null; }));
   }
 
   //: A picture whose words were deleted leaves a row nothing names; a day is long enough to undo that.
   async function sweep() {
-    const rows = (await inTurn(() => run("readonly", (store) => store.getAll()))) || [];
+    const rows = ((await inTurn(() => run("readonly", (store) => store.getAll()))) || []).filter((row) => !NOT_FILES.includes(row.slot));
     if (!rows.length) return prefs.remove(WAITING);
     if (window.keepWords?.waiting?.("captureDraft")) return;
     const box = [document.getElementById("entry-content")?.value, window.keepWords?.read?.("captureDraft"), prefs.get("captureDraft", "")].join(" ");
@@ -474,11 +507,11 @@
 
   //: The outbox's files go through the same seal (quick-note-files.js `put`): `{images: [{key, file}], files}` in,
   //: `null` when they have to be sealed and cannot be.
-  async function heldFilesPack({ images = [], files = [] }) {
-    const open = await sealing();
+  async function heldFilesPack({ images = [], files = [] }, lock = null) {
+    const open = lock && !ring?.[lock] ? await keys() : await sealing();
     const out = { images: [], files: [] };
-    for (const { key, file } of images) out.images.push({ key, held: await pack(file, open) });
-    for (const file of files) out.files.push({ held: await pack(file, open) });
+    for (const { key, file } of images) out.images.push({ key, held: await pack(file, open, lock) });
+    for (const file of files) out.files.push({ held: await pack(file, open, lock) });
     return [...out.images, ...out.files].every((item) => item.held) ? out : null;
   }
 
@@ -506,17 +539,29 @@
     inTurn(keys);
     if (lockHere() === "space") heldFilesRestore();
   });
+  //: Everything was deleted: no row of any window brings a word or a picture of it back.
+  function erase() {
+    for (const map of [stranded, unwritten, locks]) map.clear();
+    prefs.remove(WAITING);
+    return inTurn(() => run("readwrite", (store) => store.clear()));
+  }
+
   document.addEventListener("spaceleave", left);
+  //: Opened: the ring in hand was fetched with them shut and has no private key.
+  document.addEventListener("private-spaces-open", () => {
+    stale = true;
+    inTurn(keys);
+    heldFilesRestore();
+  });
   document.addEventListener("private-spaces-closed", () => {
-    if (ring) ring.space = null;
-    for (const one of ring?.tab || []) one.space = null;
+    for (const one of ring ? [ring, ...ring.older, ...(ring.tab || [])] : []) one.space = null;
     stale = true;
     inTurn(keys);
   });
 
   //: One name on the page: the rest hang off it, read once `ensureModule("heldFiles")` has answered.
   Object.assign(heldFilesKeep, { locked, back: heldFilesBack, hold: heldFileHold, letGo: heldFileLetGo, restore: heldFilesRestore, pack: heldFilesPack, unpack: heldFilesUnpack, seal: sealWords, unseal: unsealWords, scope: async () => (await sealing())?.use });
-  Object.assign(heldFilesKeep, { sketch, sealer, here: lockHere, onlyHere: () => stranded.size > 0 });
+  Object.assign(heldFilesKeep, { sketch, sealer, rows, waiting: () => prefs.set(WAITING, "1"), here: lockHere, erase, onlyHere: () => stranded.size > 0 });
   window.heldFilesKeep = heldFilesKeep;
   heldFilesRestore();
 })();

@@ -16,8 +16,9 @@ from sqlalchemy import select
 from tessellate.core import paths
 from tessellate.core.database import Conversation, Reminder, Space
 from tessellate.entry import folder_files
+from tessellate.entry.bin import including_binned
 from tessellate.entry.import_spaces import place_in
-from tessellate.entry.rows import _json, _keep_updated, _parsed, _restore, _row, day_of
+from tessellate.entry.rows import _json, _keep_updated, _parsed, _restore, _row, back_from_bin, day_of, live_first
 
 REMINDERS = "reminders.json"
 CHATS = "chats/"
@@ -138,10 +139,14 @@ def _messages(messages: str, idmap: dict, docmap: dict) -> str:
 
 def write(session, extra: dict, idmap: dict, docmap: dict, spaces: dict, said: list[str]) -> None:  # noqa: ANN001
     """Make the reminders and chats not already here."""
-    have = {(r.text, day_of(r.due_at)) for r in session.scalars(select(Reminder))}
+    with including_binned(session):
+        have = live_first(session.scalars(select(Reminder)), lambda r: (r.text, day_of(r.due_at)))
     for record in extra.get("reminders") or []:
         due = _parsed("due_at", record.get("due_at"))
-        if due is None or (record["text"], day_of(due)) in have:
+        if due is None:
+            continue
+        if (here := have.get((record["text"], day_of(due)))) is not None:
+            back_from_bin(session, "reminder", here, record)
             continue
         row = Reminder(text=record["text"], due_at=due)
         _restore(row, record, _LEFT_OUT | {"space"})

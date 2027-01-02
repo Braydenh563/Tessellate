@@ -11,8 +11,9 @@
   document.addEventListener("load", (e) => ran.add(e.target), true);
   document.addEventListener("error", ({ target: el }) => {
     if (!["SCRIPT", "LINK"].includes(el.tagName) || el.ownerDocument !== document || !src(el)) return;
-    //: A preload is only a hint: whatever needs the file asks for it itself, and is seen here if that fails.
-    if (el.rel === "preload") return;
+    //: Any other link (preload, prefetch) is only a hint: whatever needs the file asks for it itself, and is seen here
+    //: if that fails. Fetched again as a script, the grammar checker's modules threw once the app was back.
+    if (el.tagName === "LINK" && el.rel !== "stylesheet") return;
     //: The editor bundle has its own fallback (`docCmBroken`): called lost, the app said the server was down and refused writes.
     if (src(el).startsWith("/vendor/codemirror/")) return;
     keep(el);
