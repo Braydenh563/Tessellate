@@ -38,6 +38,19 @@ const views = (page) => page.evaluate(() => {
   return out;
 });
 
+//: The log is the one list that grows by being looked at: lines come from the server, its live stream and the page's own
+//: console (Playwright's "Service Worker registration blocked" is one line tall, and stood first on a quick machine), so two
+//: visits never drew the same rows. Here it is the server's last twenty, each as long as a usual one, at every visit.
+async function usualLog(page) {
+  const usual = { logger: "tessellate.lag", level: "WARNING", trace: "", message: "[lag] request 4745.0ms on library: /whiteboard/boards/import" };
+  await page.route(/\/logs\/stream/, () => {}); //: open, and says nothing
+  await page.route(/\/logs(\?|$)/, async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: (await response.json()).slice(-20).map((line) => ({ ...line, ...usual })) });
+  });
+}
+const quietConsole = (page) => page.evaluate(() => (0, eval)("recordBrowserLog = () => {}; browserLogs.length = 0;"));
+
 //: Each visible list's placeholders, by the list's id.
 const placeholders = (page) => page.evaluate(() => {
   const out = [];
@@ -89,6 +102,7 @@ test("every list's placeholders stand where its rows come", async ({ page, brows
     const page = await context.newPage();
     let holding = false;
     const waiting = [];
+    await usualLog(page);
     await page.route("**/*", (route) => (holding && !ASSET.test(route.request().url()) && route.request().resourceType() !== "document" ? waiting.push(route) : route.fallback()));
     const release = () => { holding = false; for (const route of waiting.splice(0)) route.fallback().catch(() => {}); };
     const go = async (view, hold) => {
@@ -97,6 +111,7 @@ test("every list's placeholders stand where its rows come", async ({ page, brows
       await page.goto("about:blank");
       await openApp(page, home);
       await page.waitForTimeout(800);
+      await quietConsole(page);
       holding = hold;
       await page.evaluate((code) => { setTimeout(() => (0, eval)(code), 0); }, view.press);
       await page.waitForTimeout(hold ? 2000 : 1500);
@@ -148,12 +163,14 @@ const FIRST = [
 
 for (const width of [1440, 390]) test.describe(`at ${width}`, () => {
   test.use({ viewport: { width, height: 900 }, hasTouch: width < 600, isMobile: width < 600 });
-  test("a first visit's placeholder is its row's box", async ({ page }) => {
+  test("a first visit's placeholder is its row's box", async ({ page }, info) => {
     test.setTimeout(300_000);
     await openApp(page);
-    //: Both widths write into one notebook at once: a year each, so a day of the Timeline holds one row.
+    //: Both widths write into one notebook at once, and a second try into the first one's: a year each, so a day of
+    //: the Timeline holds one row (a second try could not pass: its days held two).
+    const year = (width < 600 ? 2032 : 2031) + 2 * info.retry;
     for (let i = 1; i <= 3; i += 1) {
-      await api(page, "/reminders", { method: "POST", body: JSON.stringify({ text: `Due ${i}`, due_at: `${width < 600 ? 2032 : 2031}-02-0${i}T09:00:00` }) });
+      await api(page, "/reminders", { method: "POST", body: JSON.stringify({ text: `Due ${i}`, due_at: `${year}-02-0${i}T09:00:00` }) });
       await api(page, "/entries", { method: "POST", body: JSON.stringify({ content: `Jobs ${i}\n- [ ] one thing` }) });
       await api(page, "/goals", { method: "POST", body: JSON.stringify({ title: `Goal ${i}`, items: [{ text: "First step" }] }) });
       await api(page, "/documents", { method: "POST", body: JSON.stringify({ title: `Document ${i}`, content: "Some words here." }) });
@@ -165,13 +182,7 @@ for (const width of [1440, 390]) test.describe(`at ${width}`, () => {
     const home = page.url().split("#")[0];
     let holding = false;
     const waiting = [];
-    //: What stands first in the log hangs on how busy the machine was (past 200 lines, a button for the earlier ones):
-    //: twenty here, each as long as a usual one.
-    await page.route(/\/logs(\?|$)/, async (route) => {
-      const response = await route.fetch();
-      const usual = { logger: "tessellate.lag", level: "WARNING", trace: "", message: "[lag] request 4745.0ms on library: /whiteboard/boards/import" };
-      await route.fulfill({ response, json: (await response.json()).slice(-20).map((line) => ({ ...line, ...usual })) });
-    });
+    await usualLog(page);
     await page.route("**/*", (route) => (holding && !ASSET.test(route.request().url()) && route.request().resourceType() !== "document" ? waiting.push(route) : route.fallback()));
     const faults = [];
     for (const [id, press, only, within, design] of FIRST.filter(([id]) => ONLY.test(id))) {
@@ -180,6 +191,7 @@ for (const width of [1440, 390]) test.describe(`at ${width}`, () => {
       await page.goto("about:blank");
       await openApp(page, design ? home.replace(/\/?(?:\?.*)?$/, `/?design=${design}`) : home);
       await page.waitForTimeout(800);
+      await quietConsole(page);
       holding = true;
       await page.evaluate((code) => { setTimeout(() => (0, eval)(code), 0); }, press);
       //: `within`: measured from the list's own corner, for one under other lists that come when they come.
