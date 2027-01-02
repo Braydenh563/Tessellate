@@ -30,7 +30,6 @@ from tessellate.core.save_lock import one_save_at_a_time
 from tessellate.core.content_hash import content_hash
 from tessellate.ai import drafter, utilities, vision_ocr, writing_guides
 from tessellate.core import activity, cited_sources, cjk, companion_events, deps, docexport, docmeta, docthreads, docview, filetypes, runtable, syntaxcheck
-from tessellate.core.config import user_now
 from tessellate.core.database import (
     utcnow,
     like_escape,
