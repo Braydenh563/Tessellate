@@ -212,11 +212,11 @@ def test_a_reminder_made_before_the_save_joins_the_note(client):
     assert save.count("await captureCarries(payload, content)") == save.count('await apiJson("/entries", { method: "POST"') == 2
 
     def ring(**more):
-        return client.post("/reminders", json={"text": "Dentist", "due_at": "2027-01-06T16:00:00", **more}).json()["id"]
+        return client.post("/reminders", json={"text": "Dentist", "due_at": "2031-01-06T16:00:00", **more}).json()["id"]
 
     other = client.post("/entries", json={"content": "Another note"}).json()["id"]
     mine, theirs = ring(), ring(entry_id=other)
-    note = client.post("/entries", json={"content": "Dentist on 6 January 2027 at 4pm", "reminder_ids": [mine, theirs, 9999]}).json()["id"]
+    note = client.post("/entries", json={"content": "Dentist on 6 January 2031 at 4pm", "reminder_ids": [mine, theirs, 9999]}).json()["id"]
     assert client.get(f"/reminders/{mine}").json()["entry_id"] == note
     #: One that already has its note keeps it, and one that is gone is passed over.
     assert client.get(f"/reminders/{theirs}").json()["entry_id"] == other
