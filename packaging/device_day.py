@@ -49,8 +49,10 @@ def open_card(page) -> None:  # noqa: ANN001
         page.click("#tab-notes .capture-bar-input")
     else:
         page.click("#notes-more-menu > summary")
-        page.locator("text=Start a note here").locator("visible=true").first.click()
-        page.locator("text=Add a note here").locator("visible=true").first.click()
+        add = page.get_by_text("Add a note here", exact=True)
+        if not add.is_visible():  # its group stays open once opened
+            page.get_by_text("Start a note here", exact=True).click()
+        add.click()
     page.wait_for_selector("[data-cc=body]", timeout=20_000)
 
 

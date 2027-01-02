@@ -256,10 +256,12 @@ test("the Notes menu's own ways to start a note open the card", async ({ page })
   for (const word of ["Add a note here", "Start a to-do list"]) {
     await openTab(page, "notes");
     await page.click("#notes-more-menu > summary");
-    await page.locator("#notes-more-menu").getByText("Start a note here").click();
-    await page.locator("#notes-more-menu").getByText(word, { exact: true }).click();
-    await expect(page.locator("#capture-card-body")).toBeVisible();
+    // Open, the menu's list stands outside its button; its group stays open once opened.
+    const row = page.getByText(word, { exact: true });
+    if (!(await row.isVisible())) await page.getByText("Start a note here", { exact: true }).click();
+    await row.click();
+    await expect(page.locator("#capture-bar .capture-card")).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(page.locator("#capture-card-body")).toBeHidden();
+    await expect(page.locator("#capture-bar .capture-card")).toBeHidden();
   }
 });
