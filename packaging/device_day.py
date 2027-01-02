@@ -19,6 +19,8 @@ from pathlib import Path
 
 PASSWORD = "testpassword123"
 NOTE = "The boiler man is Idris Vale, he comes on Thursdays and wants the loft hatch clear"
+#: The button that turns down a question of a second start (frontend/js/onboarding.js).
+QUESTION_NO = re.compile("^(User view|Not now)$")
 
 
 def need(ok: object, words: str) -> None:
@@ -127,8 +129,22 @@ def remind(page, ask, words: str) -> dict:  # noqa: ANN001
     return until(lambda: next((r for r in ask("/reminders") if stem.lower() in r["text"].lower()), None), 30, "the reminder in the notebook")
 
 
+def questions_answered(page) -> None:  # noqa: ANN001
+    """The questions a second start asks (a console window, a second backup folder), each turned down if it is up."""
+    for _ in range(3):
+        asked = page.locator(".confirm-overlay")
+        if not asked.count():
+            return
+        asked.last.get_by_role("button", name=QUESTION_NO).click()
+        page.wait_for_selector(".confirm-overlay", state="detached", timeout=20_000)
+
+
 def settings(page, section: str, target: str) -> None:  # noqa: ANN001
+    # A question holds the screen until it is answered, and no other comes while Settings is open. One can come up
+    # in the moment Settings takes to open, so it is looked for on both sides (installed-pin, 2027-01-02).
+    questions_answered(page)
     page.evaluate("([s, id]) => openSettingsModal(s, id)", [section, target])
+    questions_answered(page)
     page.wait_for_selector(f"#{target}", state="attached", timeout=20_000)
     # In one go in the page: a list that is drawn again takes the element away between two calls.
     page.evaluate("""id => {

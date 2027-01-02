@@ -772,7 +772,15 @@
   probe();
   //: An empty animation ends on the first frame after the figure is up (a window not yet shown has no frames).
   if (!overlay) {
-    const report = () => document.body.animate([], 0).finished.then(() => ask("page_drawn", Math.round(performance.now())));
+    const at = () => Math.round(performance.now());
+    //: What the frame waits on, for the log: the server's answer, this script, pywebview's bridge, and the window
+    //: being seen (a first frame 7 to 15 s late, one in ten on hosted Windows, 2027-01-02).
+    const steps = { answer: Math.round(performance.getEntriesByType("navigation")[0]?.responseStart || 0), script: at() };
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) steps.seen = at(); });
+    const report = () => {
+      steps.bridge = at();
+      document.body.animate([], 0).finished.then(() => ask("page_drawn", at(), steps));
+    };
     if (host()) report();
     else window.addEventListener("pywebviewready", report, { once: true });
   }

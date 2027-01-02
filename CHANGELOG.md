@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Windows: the companion's fallback card is set up before it is first shown, so it no longer goes away and comes back in its first moment; Logs say what a late first picture waited on.
+- Tests: the Windows checks answer a second start's question before they open Settings, as a person would.
 - Windows: a maximised window that was minimised opens again maximised at once; it was drawn small first and, on a slow computer, could stay so for a moment.
 - New design: Uncategorised, where every first note stands, is a quiet grey ground and no longer a heavy block; in the dark its hexagon is grey, where it was pinkish.
 - New design: a board or map card in the Library has its full height from the first moment; it was drawn short and grew when its picture came.

@@ -650,8 +650,8 @@ class DeskApi:
     def panel_blur(self) -> bool:
         return self._owner.panel_blur()
 
-    def page_drawn(self, ms: Any) -> bool:
-        return self._owner.page_drawn(ms)
+    def page_drawn(self, ms: Any, steps: Any = None) -> bool:
+        return self._owner.page_drawn(ms, steps)
 
     def panel_kind(self) -> str:
         return self._owner.panel_kind()
@@ -1712,12 +1712,17 @@ class DeskCompanion:
             rect = (*self.top_left(), *self.size)
             logger.info("desk companion: raised above the desktop at %s: %s", rect, raise_on_desktop(self.window, rect))
 
-    def page_drawn(self, ms: Any) -> bool:
+    def page_drawn(self, ms: Any, steps: Any = None) -> bool:
         """The card's page has put its first frame up. Its window is see-through, so until then a person sees nothing:
-        this line says how long that was, on a slow computer or a fast one."""
+        this line says how long that was, on a slow computer or a fast one, and what the frame waited on (`steps`)."""
         if not isinstance(ms, (int, float)):
             return False
-        logger.info("desk companion: the card drew %.1f s after its window was made (%.1f s of page)", self._now() - self._made_at, ms / 1000)
+        took = steps if isinstance(steps, dict) else {}
+        known = ", ".join(f"{name} {took[name] / 1000:.1f} s" for name in ("answer", "script", "bridge", "seen") if isinstance(took.get(name), (int, float)))
+        logger.info(
+            "desk companion: the card drew %.1f s after its window was made (%.1f s of page%s)",
+            self._now() - self._made_at, ms / 1000, f"; {known}" if known else "",
+        )
         return True
 
     def set_main_hidden(self, hidden: bool, source: str = "") -> None:

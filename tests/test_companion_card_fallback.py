@@ -75,7 +75,7 @@ def test_the_cards_own_ground_is_painted_and_keyed_out(monkeypatch):
 
     from tessellate.core import desk_companion_screen as scr
 
-    user32 = _User32(scr.companion_ex_style(0))
+    user32 = _User32(scr.WS_EX_APPWINDOW)  # as WinForms made it: the style is set here, before the first show
     monkeypatch.setattr(scr.sys, "platform", "win32")
     monkeypatch.setattr(ctypes, "windll", types.SimpleNamespace(user32=user32), raising=False)
     monkeypatch.setitem(sys.modules, "System", types.SimpleNamespace(Action=lambda fn: fn))
@@ -85,7 +85,7 @@ def test_the_cards_own_ground_is_painted_and_keyed_out(monkeypatch):
     assert scr.key_out_ground(types.SimpleNamespace(native=form), "#010203") is True
     assert form.BackColor == "#010203"
     assert user32.keyed == (7, 0x030201, 255, scr.LWA_COLORKEY)
-    assert user32.style == scr.companion_ex_style(0) | scr.WS_EX_LAYERED, "the tool window's own styles were lost"
+    assert user32.style == scr.companion_ex_style(0) | scr.WS_EX_LAYERED, "a taskbar button first dropped after the show hides the window again while its page is attaching"
 
 
 def test_the_card_is_keyed_before_it_is_shown_and_the_quick_panel_is_not(prefs, monkeypatch):  # noqa: F811

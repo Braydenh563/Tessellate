@@ -287,7 +287,9 @@ def key_out_ground(window: Any, colour: str) -> bool:
 
     pywebview's `transparent` clears the page's ground, not the window's: WinForms' light grey stood behind the
     figure as a solid box (seen on a hosted Windows machine, 2026-12-26). The colour is set on the window's own
-    thread without waiting for it; the key is a Win32 call, so WinForms does not reset the window's other styles."""
+    thread without waiting for it; the key is a Win32 call, so WinForms does not reset the window's other styles.
+    The tool window's style is set here too, before the first show: set after it (`raise_on_desktop`), the window is
+    hidden and shown again while its page attaches."""
     if sys.platform != "win32":
         return False
     handle = window_handle(window)
@@ -308,7 +310,7 @@ def key_out_ground(window: Any, colour: str) -> bool:
         user32 = ctypes.windll.user32
         get_style, set_style = user32.GetWindowLongPtrW, user32.SetWindowLongPtrW
         get_style.restype = set_style.restype = ctypes.c_ssize_t
-        set_style(handle, -20, get_style(handle, -20) | WS_EX_LAYERED)
+        set_style(handle, -20, companion_ex_style(get_style(handle, -20)) | WS_EX_LAYERED)
         red, green, blue = (int(colour[i : i + 2], 16) for i in (1, 3, 5))
         return bool(user32.SetLayeredWindowAttributes(handle, red | green << 8 | blue << 16, 255, LWA_COLORKEY))
     except Exception:  # noqa: BLE001 - a boxed figure beats none

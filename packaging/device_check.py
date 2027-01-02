@@ -1215,7 +1215,7 @@ def check_companion_card() -> str:
         need(not solid, f"the card is not see-through at {solid} of {w}x{h}: {[up.getpixel(p) for p in solid]}")
         said = re.search(r"the overlay could not start \((.+?)\), using the card window instead", json.dumps(signed_in(port)("/logs?limit=500")))
         need(said, "the Logs screen does not say why the card is used")
-        drew = re.search(r"the card drew [\d.]+ s after its window was made \([\d.]+ s of page\)", json.dumps(signed_in(port)("/logs?limit=500")))
+        drew = re.search(r"the card drew [\d.]+ s after its window was made \([\d.]+ s of page[^)]*\)", json.dumps(signed_in(port)("/logs?limit=500")))
         say(drew[0] if drew else "the card's page never reported a first frame")
     end_app(port)
     return f"the real app's card {w}x{h}: its four corners show the desktop, tool window without a taskbar button; this check forces the card, so the log says {said[1]!r}"

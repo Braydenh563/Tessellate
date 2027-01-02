@@ -912,6 +912,9 @@ def test_the_card_says_how_long_its_first_frame_took(caplog):
     clock[0] = 112.0
     with caplog.at_level("INFO"):
         assert dc.DeskApi(companion).page_drawn(2500)
+        assert dc.DeskApi(companion).page_drawn(11900, {"answer": 100, "script": 600, "bridge": 900, "seen": 11800, "other": "<b>", "shown": "x"})
         assert not dc.DeskApi(companion).page_drawn("soon")
     assert "the card drew 12.0 s after its window was made (2.5 s of page)" in caplog.text
+    # What the frame waited on, so a late one names its cause: the page, the bridge, or a window not seen until then.
+    assert "(11.9 s of page; answer 0.1 s, script 0.6 s, bridge 0.9 s, seen 11.8 s)" in caplog.text
     assert 'ask("page_drawn"' in (Path(__file__).parents[1] / "frontend" / "js" / "desk-companion.js").read_text(encoding="utf-8")
