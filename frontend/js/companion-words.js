@@ -204,6 +204,17 @@
   };
   const endsNot = (words, next) => (/^(off|gone|away)$/.test(words[next]) ? { word: "no", left: 0 } : null);
   //: Ways of talking that hold a part's word and mean none: "I would love a cat", "a hat would be cool".
+  //: **How a size is asked for in talk, put plainly**: "a little bigger" is bigger, not little; "less big" and "too big" are
+  //: smaller; "not so small, bigger" is one wish. Without this each gave the opposite size, or none.
+  const SMALL = "small|little|tiny|mini|teeny|wee", LARGE = "big|large|huge|giant|enormous|massive";
+  const MORE = "(?=(?:bigger|larger|smaller)\\b)";
+  const PLAIN_SIZES = [
+    [new RegExp(`\\b(?:less|(?<!not )too) (?:${LARGE})\\b`, "g"), "smaller"],
+    [new RegExp(`\\b(?:less|(?<!not )too) (?:${SMALL})\\b`, "g"), "bigger"],
+    [new RegExp(`\\b(?:not|isnt) (?:(?:so|too|as|that|quite) )?(?:${SMALL}|${LARGE}) (?:(?:but|and|make (?:it|him|her|them)) )*${MORE}`, "g"), ""],
+    [new RegExp(`\\b(?:just )?(?:a )?(?:little|tiny|wee|tad|touch|bit|slightly)(?: bit)? ${MORE}`, "g"), ""],
+  ];
+  const plainSizes = (text) => PLAIN_SIZES.reduce((now, [from, to]) => now.replace(from, to), text);
   const TALK = /\b(i|we|id|would|you|really|also) (really )?(love|like)\b|\bwould (be|look) (so |really |very )?\w+|\b(a )?(little|tiny|wee) bit\b/g;
 
   //: A colour with nothing named is for the whole of it.
@@ -216,7 +227,7 @@
   //: `{ style, said, size, missed, single }`: the parts the words ask for ("none" for one taken off), and what was understood, in the order it was said.
   //: "The hat" is the one it has on (`worn`, a style), whichever that is: "make the hat red" put a bucket hat over the crown.
   function nameMarkFromWords(text, worn = {}) {
-    const { size, sized, missed, single, words } = sizeOut(plainOf(text).replace(TALK, " ").split(" ").filter(Boolean));
+    const { size, sized, missed, single, words } = sizeOut(plainSizes(plainOf(text)).replace(TALK, " ").split(" ").filter(Boolean));
     const [style, said] = [{}, sized];
     let colour = "";
     //: The colour's place in the last thing said, for "make the raincoat pink".
@@ -290,7 +301,9 @@
   //: **Said whole, it is a new figure** (L-general-8500, a blind tester: "a cosy cat with round glasses and a scarf" kept the last one's
   //: wizard hat, beard and cloak, and hid the scarf). Naming what it is starts afresh; "make it a dragon" or "turn her into a fox" changes this one.
   const CHANGING = /\b(make|turn|change|swap|give|add|put|keep|now|instead|still|remove|take|into|same|him|her|it|them|me|its)\b/;
-  const nameMarkIsNew = (text, style) => Boolean(style.kind && style.kind !== "none") && !CHANGING.test(plainOf(text));
+  //: "The fox needs a hat" and "my cat is too small" speak of the one that is there.
+  const OF_THIS_ONE = /^(the|my|this|that|your)\b.*\b(should|needs?|wants?|could|must|(is|are|looks?) too)\b/;
+  const nameMarkIsNew = (text, style) => Boolean(style.kind && style.kind !== "none") && ![CHANGING, OF_THIS_ONE].some((one) => one.test(plainOf(text)));
 
   //: **Onto a style that is there already**: only the parts the words name change. A costume is its own clothes, so it takes the place of the
   //: picked parts it brings; what it does not bring stays.

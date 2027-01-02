@@ -2085,7 +2085,6 @@ label.setting-check,
 
 .help-chat-msg.is-user {
   align-self: flex-end;
-  border-bottom-right-radius: var(--radius-sm);
 }
 
 /* Atlas's bubble takes its column from the start (INBOX 499: "really short

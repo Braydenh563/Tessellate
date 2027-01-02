@@ -149,7 +149,12 @@
       const deed = work || filing || saving ? null : nameMarkBuddyDeed(method, path, init?.body);
       if (deed) {
         return send(input, init).then((response) => {
-          if (response.ok) nameMarkBuddyDeedDone(deed, response);
+          //: The save it rides on has worked: a face that cannot be drawn is no failed save.
+          try {
+            if (response.ok) nameMarkBuddyDeedDone(deed, response);
+          } catch (error) {
+            console.error(error);
+          }
           return response;
         });
       }

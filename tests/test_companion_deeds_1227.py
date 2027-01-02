@@ -191,3 +191,15 @@ def test_a_redone_tick_is_no_second_deed():
     assert done.returncode == 0, done.stderr[-800:]
     assert json.loads(done.stdout) == [True, False, False] * 2
     assert "go(false), go(true, true)" in brief
+
+
+def test_an_alarm_turned_off_is_not_a_reminder_finished():
+    """Off, Undo and Redo on a repeating alarm counted it as done twice, and the page cheered."""
+    source = (ROOT / "frontend" / "js" / "utility-tools.js").read_text(encoding="utf-8")
+    assert '{ done: true, recurring: "none", restore: true }' in source
+
+
+def test_a_face_that_fails_does_not_fail_the_save_it_rides_on():
+    source = (ROOT / "frontend" / "js" / "avatars-work.js").read_text(encoding="utf-8")
+    call = source.index("if (response.ok) nameMarkBuddyDeedDone(deed, response);")
+    assert source.rindex("try {", 0, call) > source.rindex("return send(input, init).then(", 0, call)

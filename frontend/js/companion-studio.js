@@ -53,10 +53,10 @@
     const fresh = AvatarKit.nameMarkIsNew(input.value, AvatarKit.nameMarkFromWords(input.value).style);
     const under = fresh ? {} : read();
     const { style, said, whole, missed = [], single = [], size: stands = "" } = AvatarKit.nameMarkFromWords(input.value, under);
-    const unmet = (missed.length ? ` Not a part yet: ${missed.join(", ")}.` : "") + (single.length ? ` One size only: ${single.join(", ")}.` : "");
+    const unmet = (missed.length ? ` Not a part yet: ${missed.join(", ")}.` : "") + (single.length ? ` One size only: ${single.join(", ")}.` : "") + (stands && !size ? " Your own figure has one size." : "");
     //: A colour with no thing named ("make him blue"): a creature's own, or a person's clothes.
     if (whole) style[AvatarKit.nameMarkTryOn({ ...under, ...style }, () => nameMood(seed() || "You")).animal ? "coat" : "outfittone"] = whole;
-    //: Your own figure has no size to set, so a size said of it changes nothing and is not said back.
+    //: Your own figure has no size to set, so a size said of it changes nothing, and the note says so.
     const sized = size ? stands : "";
     const has = { ...AvatarKit.NM_COSTUMES[under.costume], ...under };
     if (!sized && (unmet || !Object.keys(style).length) && Object.keys(style).every((part) => style[part] === has[part])) {

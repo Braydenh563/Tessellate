@@ -125,6 +125,8 @@ def test_words_become_the_parts_they_name(words: str, parts: dict, tmp_path: Pat
      ("the cat is tiny", "small"), ("a tiny one", "small"), ("make the hat bigger", None), ("a big and red hat", None), ("make it a little bit pink", None),
      ("her hair is long and big", None), ("a cat, big and fluffy", "large"), ("a dog, huge and shaggy", "large"), ("make her very big", "large"),
      ("a cat with big and floppy ears", None), ("make him bigger and a hat", "large"), ("a fox who is small but has a big tail", "small"),
+     ("make him a little bigger", "large"), ("a little larger please", "large"), ("just a bit smaller", "small"), ("make him less big", "small"),
+     ("slightly less small", "large"), ("my cat is too small", "large"), ("he is too big", "small"), ("not so small, bigger", "large"), ("a little cat", "small"),
      ("the scarf should be smaller", None), ("a cat that is big and round", "large"), ("the ears are very big and floppy", None)],
 )
 def test_a_size_word_said_of_the_figure_is_its_size(words: str, size: str | None, tmp_path: Path):
@@ -238,12 +240,14 @@ def test_a_figure_said_whole_starts_afresh(tmp_path: Path):
     said = {
         "a cosy cat with round glasses and a scarf, small": True, "red panda with an umbrella": True,
         "make it a dragon": False, "turn her into a fox": False, "a cat instead": False, "blue eyes": False, "a wizard hat": False,
+        "the cat should be bigger": False, "my cat is too small": False, "the fox needs a hat": False, "my old cat": True,
     }
     script = f"""const all = {json.dumps(list(said))};
     console.log(JSON.stringify(all.map((text) => AvatarKit.nameMarkIsNew(text, AvatarKit.nameMarkFromWords(text).style))));"""
     assert run(script, tmp_path) == list(said.values())
     studio = (ROOT / "frontend" / "js" / "companion-studio.js").read_text(encoding="utf-8")
     assert "const under = fresh ? {} : read();" in studio and "nameMarkPutOn(under, style)" in studio
+    assert 'stands && !size ? " Your own figure has one size."' in studio
 
 
 def test_something_of_a_colour_is_held(tmp_path: Path):
