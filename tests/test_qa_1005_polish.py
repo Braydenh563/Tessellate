@@ -100,7 +100,7 @@ def test_a_settings_text_field_wraps_rather_than_shrinks():
     """`.row input`'s zero basis squeezed a field rather than wrapping it: the
     server address was 62px wide at 390 and six placeholders were cut off
     (qa1005-polish.js `placeholders`: 1 at 1440 and 5 at 390, then 0)."""
-    css = (CSS / "01-forms-settings.css").read_text(encoding="utf-8")
+    css = (CSS / "settings-controls-lazy.css").read_text(encoding="utf-8")
     rule = _rule(css, '#settings-modal .settings-section .row > .sentence')
     assert "min-width: min(100%, 15rem)" in rule
     #: The template's description says so in a label above it, which nothing cuts off.

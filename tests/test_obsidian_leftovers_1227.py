@@ -8,7 +8,7 @@ import json
 import zipfile
 
 from tessellate.core.database import Category, Entry, EntryRevision, MediaUpload
-from tessellate.entry import manager_text
+from tessellate.entry import filing_background, manager_text
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"a beach" * 40
 
@@ -50,9 +50,12 @@ def test_the_top_of_a_vault_with_folders_is_left_unfiled(client, session):
     assert top.filing_state != "pending"
 
 
-def test_a_flat_vault_is_still_filed_by_its_words(client, session):
+def test_a_flat_vault_is_still_filed_by_its_words(client, session, monkeypatch):
+    queued = []
+    monkeypatch.setattr(filing_background, "_queue_filing_many", lambda notes: queued.extend(e.id for e in notes) or len(queued))
     _send(client, {"v/Trips.md": b"Flights to book.\n"})
-    assert _notes(session)["Trips.md"].filing_state == "pending"
+    top = _notes(session)["Trips.md"]
+    assert top.filing_state == "pending" and queued == [top.id]
 
 
 def test_the_preview_reads_a_part_link_and_a_picture_in_a_sentence(client):

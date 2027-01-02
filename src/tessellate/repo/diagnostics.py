@@ -30,14 +30,17 @@ def kind_counts(session: Session) -> dict[str, int]:
     Settings, About said "96 notes" for a notebook whose dashboard said 44: the
     other 52 were boards and drafts. The same split the dashboard uses.
     """
-    live = Entry.is_deleted == False  # noqa: E712
-    count = select(func.count(Entry.id))
-    return {
-        "entries": session.scalar(count.where(live)) or 0,
-        "notes": session.scalar(count.where(live, Entry.is_board == False, Entry.is_draft == False)) or 0,  # noqa: E712
-        "drafts": session.scalar(count.where(live, Entry.is_board == False, Entry.is_draft == True)) or 0,  # noqa: E712
-        "boards": session.scalar(count.where(live, Entry.is_board == True)) or 0,  # noqa: E712
+    count = func.count(Entry.id)
+    board, draft = Entry.is_board == True, Entry.is_draft == True  # noqa: E712
+    kinds = {
+        "entries": count,
+        "notes": count.filter(Entry.is_board == False, Entry.is_draft == False),  # noqa: E712
+        "drafts": count.filter(Entry.is_board == False, draft),  # noqa: E712
+        "boards": count.filter(board),
     }
+    #: One read of the table, not one a kind.
+    row = session.execute(select(*(made.label(name) for name, made in kinds.items())).where(Entry.is_deleted == False)).one()  # noqa: E712
+    return {name: int(n) for name, n in row._mapping.items()}
 
 
 def file_counts(session: Session) -> dict[str, int]:

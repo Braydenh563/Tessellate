@@ -101,7 +101,7 @@ def test_a_question_with_no_timer_still_steps_aside_for_a_rows_button():
     assert out.stdout.strip() == "true"
 
 
-@pytest.mark.parametrize("script", ["doc-view.js", "settings-panes.js"])
+@pytest.mark.parametrize("script", ["doc-view.js", "typing-boxes.js"])
 def test_a_cancelled_drag_lets_go(script):
     """A pointer the browser takes back (touch scroll, a system gesture) sends pointercancel and no pointerup:
     the page-width drag kept following the pointer, and the chat box counted every later size change as chosen."""

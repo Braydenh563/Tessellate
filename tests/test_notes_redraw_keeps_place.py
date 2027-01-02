@@ -28,7 +28,7 @@ def test_the_window_size_is_read_before_the_list_is_emptied():
     script = f"""
 const reads = [];
 let rows = 3;
-const list = {{ querySelectorAll: () => [], replaceChildren: () => {{ rows = 0; }} }};
+const list = {{ querySelectorAll: () => [], replaceChildren: () => {{ rows = 0; }}, removeAttribute() {{}} }};
 for (const key of ["innerWidth", "innerHeight"]) Object.defineProperty(globalThis, key, {{ get: () => (reads.push(rows), 800) }});
 const windowRows = () => ({{ add() {{}}, fill() {{}}, stop() {{}} }});
 windowRows.firstScreenful = () => 4;

@@ -14,7 +14,7 @@ from tessellate.core.database_models_more import Recording
 
 
 def _made(client, session) -> dict[str, str]:  # noqa: ANN001
-    goal = client.post("/goals", json={"title": "Run a half marathon", "target_date": "2027-04-18", "items": [{"text": "Run 10k", "done": True}, {"text": "Buy shoes"}]}).json()
+    goal = client.post("/goals", json={"title": "Run a half marathon", "target_date": "2031-04-18", "items": [{"text": "Run 10k", "done": True}, {"text": "Buy shoes"}]}).json()
     reminder = client.post("/reminders", json={"text": "Renew the passport", "due_at": "2031-05-04T09:30:00Z", "description": "Take two photos"}).json()
     bookmark = client.post("/bookmarks", json={"url": "https://example.com/kiln", "title": "Kiln guide", "note": "Fire at 1060 degrees"}).json()
     contact = client.post("/contacts", json={"name": "Marek Nowak", "details": [{"kind": "phone", "label": "", "value": "555 0142"}]}).json()
@@ -27,7 +27,7 @@ def _made(client, session) -> dict[str, str]:  # noqa: ANN001
 
 
 HOLDS = {
-    "goal": ("how far is it", ["1 of 2 steps done", "[x] Run 10k", "[ ] Buy shoes", "18 April 2027"], "1 of 2 steps done"),
+    "goal": ("how far is it", ["1 of 2 steps done", "[x] Run 10k", "[ ] Buy shoes", "18 April 2031"], "1 of 2 steps done"),
     "reminder": ("when is it due", ["Not done. Due 4 May 2031", "Take two photos"], "Due 4 May 2031"),
     "bookmark": ("summarise this", ["Kiln guide", "1060 degrees"], "1060 degrees"),
     "recording": ("when does the scaffolding come down", ["scaffolding comes down on Friday"], "Friday"),

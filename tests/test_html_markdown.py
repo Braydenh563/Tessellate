@@ -1,5 +1,7 @@
 """A web page, a saved page and an exported note keep their shape as Markdown (`core/html_markdown.py`)."""
 
+import gc
+
 import pytest
 
 from tessellate.core.docview import html_to_markdown
@@ -50,11 +52,18 @@ def test_a_page_nested_without_end_is_read_and_quickly(opening):
     from tests._clock import cpu_time
 
     took = {}
-    for depth in (10000, 40000):
-        with cpu_time() as cpu:
-            text = html_to_markdown(opening * depth + "words")
-        assert "words" in text
-        took[depth] = cpu.took
+    #: Everything the suite has built by now is set aside: the collector walked it all during the longer reading and not
+    #: the shorter (CI, 2027-01-02: 2.6 s against 0.12; alone, 0.29 against 0.05). What the reading makes is still walked.
+    gc.collect()
+    gc.freeze()
+    try:
+        for depth in (10000, 40000):
+            with cpu_time() as cpu:
+                text = html_to_markdown(opening * depth + "words")
+            assert "words" in text
+            took[depth] = cpu.took
+    finally:
+        gc.unfreeze()
     #: Four times as deep is about four times the work, whatever the machine; read level by level it would be sixteen.
     #: From 10,000 up: 4,000 took 13 ms, too little to measure against on a busy machine.
     assert took[40000] < 10 * took[10000]

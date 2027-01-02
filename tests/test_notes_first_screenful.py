@@ -40,7 +40,7 @@ def test_other_words_in_the_search_box_draw_a_screenful_not_every_row_built_befo
     let noteSearch = "", rowEnterIds, rowEnterTimer = 0, scrolled = false;
     const listedNoteIds = () => [], noteEngine = { jumpId: null }, noteWindow = { screenful() {} }, appState = { get: () => 4 };
     const scrollEdgeLastState = { get: () => scrolled }, notesScroller = () => ({});
-    const list = { querySelectorAll: () => [1, 2, 3].map((id) => ({ dataset: { id } })), replaceChildren() {} };
+    const list = { querySelectorAll: () => [1, 2, 3].map((id) => ({ dataset: { id } })), replaceChildren() {}, removeAttribute() {} };
     const draw = () => { return [...resetNoteList(list)]; };
     """
     body = """
