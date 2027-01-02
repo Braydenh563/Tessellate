@@ -14,18 +14,17 @@ from __future__ import annotations
 
 import random
 import re
-import time
 
 import pytest
+from tests._clock import least_cpu
 
 N = 20_000
 BUDGET = 0.2  # seconds; the quadratic forms took 0.3 to 15 s
 
 
-def _timed(fn):
-    started = time.process_time()
-    fn()
-    return time.process_time() - started
+def _within(under: float, fn) -> None:
+    cpu, _ = least_cpu(fn, under=under)
+    assert cpu.took < under, f"{cpu.took:.3f}s; {cpu.why}"
 
 
 def _random_strings(alphabet: list[str], count: int = 400, length: int = 40):
@@ -50,7 +49,7 @@ _LABEL_PUMPS = {
 def test_plain_label_is_linear_on_unclosed_markup(text):
     from tessellate.entry.manager_text import plain_label
 
-    assert _timed(lambda: plain_label(text, 80)) < BUDGET
+    _within(BUDGET, lambda: plain_label(text, 80))
 
 
 def _old_label_links(first: str) -> str:
@@ -94,7 +93,7 @@ _METADATA_PUMPS = {
 def test_strip_prompt_metadata_is_linear_on_whitespace_runs(text):
     from tessellate.ai.answer_trim import strip_prompt_metadata
 
-    assert _timed(lambda: strip_prompt_metadata(text)) < BUDGET
+    _within(BUDGET, lambda: strip_prompt_metadata(text))
 
 
 def test_strip_prompt_metadata_matches_the_old_patterns():
@@ -159,7 +158,7 @@ def test_question_title_is_linear_on_a_long_first_line(text):
     #: eye F13), so the property is pinned on that reader at the same size.
     from tessellate.ai.composer_frame import note_title
 
-    assert _timed(lambda: note_title(text, size=60)) < BUDGET
+    _within(BUDGET, lambda: note_title(text, size=60))
 
 
 def test_question_title_is_the_shared_readers_name_cut_at_sixty():
@@ -190,7 +189,7 @@ def test_a_page_of_weekdays_with_no_full_stop_is_read_once(pump):
     from tessellate.entry import timewords
 
     text = pump * (4 * N // len(pump))
-    assert _timed(lambda: timewords.find(text, datetime(2026, 12, 22))) < 10 * BUDGET
+    _within(10 * BUDGET, lambda: timewords.find(text, datetime(2026, 12, 22)))
 
 
 def test_a_weekday_still_follows_its_own_sentence():
@@ -210,7 +209,7 @@ def test_a_long_message_is_put_back_in_its_words_quickly():
 
     typed = ["a"] * (N // 2)
     fixed = ["q" if i % 7 == 0 else word for i, word in enumerate(typed)]
-    assert _timed(lambda: _respellings(" ".join(typed), " ".join(fixed), [])) < 5 * BUDGET
+    _within(5 * BUDGET, lambda: _respellings(" ".join(typed), " ".join(fixed), []))
 
 
 def test_a_respelling_deep_in_a_long_message_is_still_found():

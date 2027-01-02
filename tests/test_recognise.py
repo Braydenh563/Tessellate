@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import ast
 import json
-import time as clock
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
@@ -17,6 +16,7 @@ import pytest
 from tessellate.ai import recognise as rec
 from tessellate.ai import recognise_units
 from tessellate.ai import recognise_reminders
+from tests._clock import least_cpu
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = json.loads((ROOT / "tests/fixtures/composer/recognise_1010.json").read_text(encoding="utf-8"))
@@ -93,14 +93,13 @@ def test_spans_point_at_their_text():
 def test_each_phrase_reads_inside_its_budget():
     """5 ms a phrase, best of five (CHAT_PLAN section 3: the chips draw as you type)."""
     rec.recognise("warm up", now=NOW, locale="en-GB")
-    best = None
-    for _ in range(5):
-        start = clock.process_time()
+    def every_phrase():
         for row in FIXTURE["rows"]:
             rec.recognise(row["text"], now=NOW, locale=row["locale"])
-        took = (clock.process_time() - start) / len(FIXTURE["rows"])
-        best = took if best is None else min(best, took)
-    assert best < 0.005, f"{best * 1000:.2f} ms a phrase"
+
+    cpu, _ = least_cpu(every_phrase, under=0.005 * len(FIXTURE["rows"]), runs=5)
+    took = cpu.took / len(FIXTURE["rows"])
+    assert took < 0.005, f"{took * 1000:.2f} ms a phrase; {cpu.why}"
 
 
 def test_no_network_and_no_app_imports():

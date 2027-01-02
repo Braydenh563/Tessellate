@@ -6,11 +6,11 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
-import time
 from datetime import date
 from pathlib import Path
 
 from tessellate.ai import composer
+from tests._clock import least_cpu
 
 ROOT = Path(__file__).resolve().parents[1]
 SEED = json.loads((ROOT / "tests" / "fixtures" / "composer" / "phase6_seed.json").read_text(encoding="utf-8"))
@@ -35,16 +35,12 @@ def test_the_composer_imports_cold_in_under_a_fifth_of_a_second():
 def test_an_answer_over_twenty_notes_takes_under_fifty_milliseconds():
     today = date.fromisoformat(SEED["today"])
     composer.compose("warm up", SEED["notes"], today=today)
-    worst = 0.0
+    worst, why = 0.0, ""
     for question in QUESTIONS:
         #: Best of three per question, for the same reason as the import's.
-        best = 1.0
-        for _ in range(3):
-            started = time.process_time()
-            composer.compose(question, SEED["notes"], today=today)
-            best = min(best, time.process_time() - started)
-        worst = max(worst, best)
-    assert worst < 0.05, worst
+        cpu, _ = least_cpu(lambda: composer.compose(question, SEED["notes"], today=today), under=0.05)
+        worst, why = max((worst, why), (cpu.took, cpu.why))
+    assert worst < 0.05, f"{worst:.3f}s; {why}"
 
 
 def test_the_largest_alternations_compile_on_first_use_not_at_import():
