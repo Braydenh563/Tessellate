@@ -37,7 +37,8 @@ const prefs = {
   json: (k, f = null) => (store.has(k) ? JSON.parse(store.get(k)) : f),
 };
 const window = globalThis;
-const document = { getElementById: () => null, dispatchEvent: () => {} };
+const document = { getElementById: () => null, dispatchEvent: () => {}, addEventListener: () => {} };
+const spacesCache = [], activeSpaceId = () => "default";
 let sealed = null, cleared = 0, kept = 0;
 const CAP = %d;
 function undoStoreClear() { cleared += 1; }

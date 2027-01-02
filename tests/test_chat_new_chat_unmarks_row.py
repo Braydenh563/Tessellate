@@ -18,4 +18,4 @@ def test_a_new_chat_leaves_no_sidebar_row_marked_open():
     #: chat-list.js is lazy, so a new chat made before Chat opened calls the redraw only when it exists (2026-12-13).
     assert "chatConv = { id: null, turns: [] };" in new[:400] and "loadConversationList.current?.();" in new[:600]
     assert "convId: conversation.id" in js
-    assert "chatConv = { id: full.id, turns: [] };\n  loadConversationList.current();" in js
+    assert "chatConv = { id: full.id, turns: [], space: full.workspace_id };\n  loadConversationList.current();" in js

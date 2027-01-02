@@ -305,6 +305,9 @@ def _owned_rows(session: Session, space_id: str) -> list:
 
     with including_binned(session), impersonate_workspace(session, ""):
         rows = [row for model in SPACE_OWNED for row in session.scalars(select(model).where(model.workspace_id == space_id))]
+        #: And what lies on its scratch board, which has no board note to be sealed with.
+        for item in (database.WhiteboardNode, database.WhiteboardSketch, database.WhiteboardObject):
+            rows += session.scalars(select(item).where(item.workspace_id == space_id, item.board_id.is_(None)))
     return _with_contact_log(session, rows)
 
 
@@ -404,6 +407,7 @@ def _unseal_owned(session: Session, owned: list) -> None:
         if isinstance(row, database.Contact):
             RELINK_CONTACT(session, row)
             names.unseal(session, row)
+    private_log.show_rows(session, owned)
     _seal_files(owned, False)
     private_files.read_after_commit(session, owned)
 

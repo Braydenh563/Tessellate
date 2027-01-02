@@ -8,13 +8,21 @@ down the layer list in `routes_whiteboard.py`'s docstring, never back to `routes
 from __future__ import annotations
 
 import json
+import threading
 
+from typing import Literal
+
+from contextlib import nullcontext
+from datetime import timedelta
 from pydantic import BaseModel, Field
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
+from sqlalchemy import select
 from sqlalchemy.exc import InvalidRequestError
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.exc import StaleDataError
 from tessellate.core.database import WhiteboardNode, WhiteboardObject, WhiteboardSketch
+from tessellate.core.database_base import utcnow
+from tessellate.core.database_models_more import AuditLog
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import whiteboard as whiteboard_repo
 from tessellate.core import deps, events
@@ -47,6 +55,28 @@ def _made_by_key(db: Session, model: type, key: str | None):
     return whiteboard_repo.made_by_key(db, model, key) if key else None
 
 
+#: One create by key at a time: a slow answer and its resend, or the same change out of two windows, arrive together,
+#: and each would find no row under the key yet.
+_KEYED = threading.Lock()
+
+
+@router.delete("/made/{kind}/{client_key}")
+def delete_made(kind: Literal["node", "sketch", "object"], client_key: str, db: Session = Depends(get_session)) -> dict:
+    """What a create under `client_key` made, deleted: its answer never came, so the board has no id to name. 404 when
+    it made nothing."""
+    model, delete = {"node": (WhiteboardNode, delete_node), "sketch": (WhiteboardSketch, delete_sketch), "object": (WhiteboardObject, delete_object)}[kind]
+    with one_by_key(client_key):
+        made = _made_by_key(db, model, client_key)
+        if made is None:
+            raise deps.not_found(db, "That item could not be found.", model.__table__.c.client_key == client_key)
+        return delete(made.id, db)
+
+
+def one_by_key(key: str | None):
+    """What a create holds from its look for `key` to its commit; nothing without a key."""
+    return _KEYED if key else nullcontext()
+
+
 def _apply_comments(node: WhiteboardNode, node_in: WhiteboardNodeBase) -> None:
     """A card's thread (decision 17), written only when the body names it: a
     PUT that leaves it out keeps what is stored, and an empty list is none."""
@@ -59,12 +89,13 @@ def _apply_comments(node: WhiteboardNode, node_in: WhiteboardNodeBase) -> None:
 def create_node(
     node_in: WhiteboardNodeIn, db: Session = Depends(get_session)
 ) -> WhiteboardNode:
-    made = _made_by_key(db, WhiteboardNode, node_in.client_key)
-    if made is not None:
-        return made  # as it stands: a move made since the first send is not undone by the resend
-    node = _add_node(db, node_in)
-    node.client_key = node_in.client_key
-    db.commit()
+    with one_by_key(node_in.client_key):
+        made = _made_by_key(db, WhiteboardNode, node_in.client_key)
+        if made is not None:
+            return made  # as it stands: a move made since the first send is not undone by the resend
+        node = _add_node(db, node_in)
+        node.client_key = node_in.client_key
+        db.commit()
     db.refresh(node)
     return node
 
@@ -103,12 +134,28 @@ def _add_node(db: Session, node_in: WhiteboardNodeBase) -> WhiteboardNode:
     return node
 
 
+#: A change that waited for the app is resent with how long it waited, in milliseconds.
+HeldFor = Header(None, alias="X-Held-For", ge=0, le=10**11)
+
+
+def _unless_changed(db: Session, kind: str, row_id: int, held_for: int | None, current) -> None:
+    """Refuse a held change (`held_for`) whose row has an event newer than it: it was made over an older copy."""
+    if held_for is None:
+        return
+    newer = select(AuditLog.id).where(AuditLog.entity_type == kind, AuditLog.entity_id == row_id)
+    if db.scalar(newer.where(AuditLog.created_at > utcnow() - timedelta(milliseconds=held_for)).limit(1)) is None:
+        return
+    detail = {"message": "That item was changed since.", "current": current().model_dump(mode="json")}
+    raise HTTPException(status_code=409, detail={"detail": detail, "code": "changed_since"})
+
+
 @router.put("/nodes/{node_id}", response_model=WhiteboardNodeOut)
 @events.writes("whiteboard_node", "edited")
 def update_node(
-    node_id: int, node_in: WhiteboardNodeBase, db: Session = Depends(get_session)
+    node_id: int, node_in: WhiteboardNodeBase, db: Session = Depends(get_session), held_for: int | None = HeldFor
 ) -> WhiteboardNode:
     node = deps.get_or_404(db, WhiteboardNode, node_id, "That node could not be found.")
+    _unless_changed(db, "whiteboard_node", node_id, held_for, lambda: WhiteboardNodeOut.model_validate(node))
     _require_entry(db, node_in.entry_id)
     _require_board(db, node_in.board_id)
     _save_node(db, node, node_in)
@@ -173,11 +220,12 @@ def create_sketch(
     sketch_in: WhiteboardSketchIn, db: Session = Depends(get_session)
 ) -> WhiteboardSketch:
     #: A resend from the board outbox (L-whiteboard-109) answers with the sketch its key already made.
-    made = _made_by_key(db, WhiteboardSketch, sketch_in.client_key)
-    if made is not None:
-        return made
-    sketch = _add_sketch(db, sketch_in)
-    db.commit()
+    with one_by_key(sketch_in.client_key):
+        made = _made_by_key(db, WhiteboardSketch, sketch_in.client_key)
+        if made is not None:
+            return made
+        sketch = _add_sketch(db, sketch_in)
+        db.commit()
     db.refresh(sketch)
     return sketch
 
@@ -209,9 +257,10 @@ def _add_sketch(db: Session, sketch_in: WhiteboardSketchIn) -> WhiteboardSketch:
 @router.put("/sketches/{sketch_id}", response_model=WhiteboardSketchOut)
 @events.writes("whiteboard_sketch", "edited")
 def update_sketch(
-    sketch_id: int, sketch_in: WhiteboardSketchIn, db: Session = Depends(get_session)
+    sketch_id: int, sketch_in: WhiteboardSketchIn, db: Session = Depends(get_session), held_for: int | None = HeldFor
 ) -> WhiteboardSketch:
     sketch = deps.get_or_404(db, WhiteboardSketch, sketch_id, "That sketch could not be found.")
+    _unless_changed(db, "whiteboard_sketch", sketch_id, held_for, lambda: WhiteboardSketchOut.model_validate(sketch))
     _require_board(db, sketch_in.board_id)
     _save_sketch(db, sketch, sketch_in)
     db.commit()
@@ -271,12 +320,13 @@ def _require_diagram_row(db: Session, body: WhiteboardObjectBase) -> None:
 def create_object(
     body: WhiteboardObjectIn, db: Session = Depends(get_session)
 ) -> WhiteboardObjectOut:
-    made = _made_by_key(db, WhiteboardObject, body.client_key)
-    if made is not None:
-        return _object_to_out(made)
-    obj = _add_object(db, body)
-    obj.client_key = body.client_key
-    db.commit()
+    with one_by_key(body.client_key):
+        made = _made_by_key(db, WhiteboardObject, body.client_key)
+        if made is not None:
+            return _object_to_out(made)
+        obj = _add_object(db, body)
+        obj.client_key = body.client_key
+        db.commit()
     db.refresh(obj)
     _process_image(db, obj)
     return _object_to_out(obj)
@@ -327,9 +377,10 @@ def _add_object(db: Session, body: WhiteboardObjectBase) -> WhiteboardObject:
 @router.put("/objects/{object_id}", response_model=WhiteboardObjectOut)
 @events.writes("whiteboard_object", "edited")
 def update_object(
-    object_id: int, body: WhiteboardObjectBase, db: Session = Depends(get_session)
+    object_id: int, body: WhiteboardObjectBase, db: Session = Depends(get_session), held_for: int | None = HeldFor
 ) -> WhiteboardObjectOut:
     obj = deps.get_or_404(db, WhiteboardObject, object_id, "That item could not be found.")
+    _unless_changed(db, "whiteboard_object", object_id, held_for, lambda: _object_to_out(obj))
     _require_board(db, body.board_id)
     _require_object_data(body)
     _require_diagram_row(db, body)

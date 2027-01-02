@@ -163,8 +163,8 @@
         const uploaded = await heldFilesKeep("uploads", file, () => apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: formData }));
         await wbPlaceImageUrl(uploaded.url, x, y, wbPictureAltFromName(file.name));
       } catch (err) {
-        //: No server (L-whiteboard-109): the bytes stay on this tab and go up with the picture's create.
-        if (err instanceof TypeError) return wbPlaceImageUrl(wbInstances.outbox.keepFile(file), x, y, wbPictureAltFromName(file.name));
+        //: No server (L-whiteboard-109): the bytes wait on this device and go up with the picture's create.
+        if (api.later(err)) return wbPlaceImageUrl(wbInstances.outbox.keepFile(file), x, y, wbPictureAltFromName(file.name));
         toast(err.message || voiceLine("failed", "add that image"), true);
       }
     }

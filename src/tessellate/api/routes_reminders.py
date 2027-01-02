@@ -151,6 +151,7 @@ def _to_out(session: Session, reminder, moved: dict[int, dict] | None = None, st
             entry_preview = content if len(content) <= 60 else content[:59] + "…"
     return {
         "id": reminder.id,
+        "workspace_id": reminder.workspace_id,
         "text": reminder.text,
         "due_at": reminder.due_at.isoformat(),
         "done": reminder.done,

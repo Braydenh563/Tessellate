@@ -291,6 +291,9 @@ async function api(path, options = {}) {
   }
   return response;
 }
+//: Whether a failed write may land later, so its words are kept and sent again: no answer came, or the app asks for the
+//: password again (every restart does) or is in trouble (a full disk, a held file). Any other answer is a refusal.
+api.later = (error) => !error.status || Boolean(error.isLockout) || error.status >= 500 || error.status === 429;
 api.retries = 0;
 api.epoch = 0;
 //: The refusal half of `api`: reads the server's detail, logs it, and always throws.
@@ -313,7 +316,8 @@ api.refuse = async (response, path, fetchOptions, silent, write) => {
   //: conflict's 409 carries the text another window saved,
   //: `editConflictPrompt`) can read it rather than parse a message.
   //: A space deleted in another window falls back to "All spaces" (1031 BK3).
-  if (detail.code === "unknown_space") setActiveSpace(SPACE_ALL);
+  //: Not for a change sent to the space it was made in, which need not be the one on screen (the board outbox).
+  if (detail.code === "unknown_space" && !new Headers(fetchOptions.headers).has("X-Held-For")) setActiveSpace(SPACE_ALL);
   if (response.status < 500) toast.refused.add(errMsg);
   throw Object.assign(new Error(errMsg), { status: response.status, detail: detail.detail, body: detail, write });
 };
@@ -1110,6 +1114,7 @@ const LAZY_ENTRY_POINTS = {
   packages: ["renderExtras"],
   embedChoices: ["renderEmbedChoices"],
   chordGuide: ["showTabJumpHint"],
+  clockDetail: ["openStatusClockDetail"],
   //: A click on Ask, Enter in its box, an example or a recent question; nobody reads its return.
   askCompose: ["askQuestion", "askReloadAnswer", "renderAskTrail"],
   //: The icon and emoji picker: reached through `pickIconOrEmoji` (editor.js).

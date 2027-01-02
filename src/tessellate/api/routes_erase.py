@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.api import routes_kept_words
 from tessellate.api.routes_auth import MAX_PASSWORD_CHARS
 from tessellate.api.routes_auth_lan import _check_password_for_lan
 from tessellate.api.routes_backups import _jobs_held, _retention
@@ -90,6 +91,7 @@ def erase_notebook(body: EraseBody, request: Request, session: Session = Depends
         spaces_repo.delete_all_but(session, RESERVED_SPACE_IDS)
         manager.log_action(session, "erased", "data", detail=f"everything deleted; copy {kept.name}")
         session.commit()
+    routes_kept_words.erase(config)
     text_memo.forget()  # what was remembered of the notes goes with them
     for path in to_unlink:
         try:

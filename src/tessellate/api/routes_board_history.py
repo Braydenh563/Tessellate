@@ -360,17 +360,24 @@ def board_history(
     return {"moments": moments[:limit], "more": len(moments) > limit, "session_seconds": SESSION_SECONDS}
 
 
-def _opened_thread(sealed: str) -> list | None:
-    """A card's thread as the log holds it while the card is private: opened
-    with the vault's key, or none when it cannot be."""
+def _opened(words: str | None) -> str | None:
+    """A state's words as the log holds them while the item is private: opened
+    with the vault's key, or none when they cannot be."""
     from tessellate.core import crypto, vault
 
+    if not crypto.is_encrypted(words):
+        return words
     key = vault.key()
-    if key is None:
-        return None
     try:
-        opened = json.loads(crypto.decrypt(key, sealed))
-    except (crypto.DecryptionError, ValueError):
+        return crypto.decrypt(key, words) if key is not None else None
+    except crypto.DecryptionError:
+        return None
+
+
+def _opened_thread(sealed: str) -> list | None:
+    try:
+        opened = json.loads(_opened(sealed) or "null")
+    except ValueError:
         return None
     return opened if isinstance(opened, list) else None
 
@@ -379,12 +386,14 @@ def _row_out(kind: str, key: str, state: dict) -> dict | None:
     item_id = int(key.split(":")[1])
     if kind == "object":
         try:
-            data = json.loads(state.get("data") or "{}")
+            data = json.loads(_opened(state.get("data")) or "{}")
         except (TypeError, ValueError):
             return None
         return {**{f: state.get(f) for f in FIELDS["object"]}, "data": data, "board_id": state.get("board_id"), "id": item_id}
     if kind == "node" and isinstance(state.get("comments"), str):  # a sealed thread (L-whiteboard-204)
         state = {**state, "comments": _opened_thread(state["comments"])}
+    if kind == "sketch":
+        state = {**state, "data": _opened(state.get("data"))}
     return {**{f: state.get(f) for f in FIELDS[kind]}, "board_id": state.get("board_id"), "id": item_id}
 
 
@@ -541,7 +550,7 @@ def _link_ends(data: dict) -> list[tuple[str, str]]:
 def _link_data(raw: str | None) -> dict | None:
     """A connector's parsed data, or None when `raw` is not one."""
     try:
-        data = json.loads(raw or "{}")
+        data = json.loads(_opened(raw) or "{}")
     except (TypeError, ValueError):
         return None
     if isinstance(data, dict) and str(data.get("type", "")).startswith("link-"):
@@ -573,6 +582,15 @@ def _restore_order(scope: set[str], states: dict) -> list[str]:
     )
 
 
+def _open_values(values: dict) -> None:
+    """A state logged while the item was private, opened for the row, which seals it again if it is private still: as it
+    lay, a board made ordinary since was given ciphertext. What cannot be opened goes in as it is."""
+    if isinstance(values.get("comments"), str):
+        values["comments"] = _opened_thread(values["comments"]) or values["comments"]
+    if isinstance(values.get("data"), str):
+        values["data"] = _opened(values["data"]) or values["data"]
+
+
 def _restore_one(db: Session, board_id: int, key: str, state: dict, current: dict, made: dict, counts: dict, touched: list) -> None:
     """Make one item again, or write it back when it is still here."""
     kind = key.split(":")[0]
@@ -582,6 +600,7 @@ def _restore_one(db: Session, board_id: int, key: str, state: dict, current: dic
         if entry is None or entry.is_deleted:
             return
     values = {f: state.get(f) for f in FIELDS[kind] if f in state}
+    _open_values(values)
     if kind == "node":
         values["locked"] = bool(values.get("locked"))
         values["hidden"] = bool(values.get("hidden"))

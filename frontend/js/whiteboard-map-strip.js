@@ -967,7 +967,7 @@
       return;
     }
     try {
-      //: Board-only, as a pasted picture; offline its bytes stay on this tab and go up with the topic's save (L-whiteboard-118).
+      //: Board-only, as a pasted picture; offline its bytes wait on this device and go up with the topic's save (L-whiteboard-118).
       await wbMapSetNodeStyle(node, { image: await wbInstances.outbox.upload(file) });
       renderWhiteboardNow();
     } catch (err) {

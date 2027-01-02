@@ -349,6 +349,8 @@ class WhiteboardNodeOut(WhiteboardNodeBase):
     x: StoredCoord = 0.0
     y: StoredCoord = 0.0
     z: StoredLayer = 0
+    #: As `WhiteboardObjectOut.workspace_id`.
+    workspace_id: str | None = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -471,6 +473,8 @@ class WhiteboardSketchOut(WhiteboardSketchBase):
     x: StoredCoord = 0.0
     y: StoredCoord = 0.0
     z: StoredLayer = 0
+    #: As `WhiteboardObjectOut.workspace_id`.
+    workspace_id: str | None = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -1067,6 +1071,8 @@ class WhiteboardObjectOut(BaseModel):
     group_id: str | None
     #: A map node's parent, NULL for everything on an ordinary whiteboard.
     parent_id: int | None = None
+    #: The item's own space: a change held while the app is away goes back to it, never to "all".
+    workspace_id: str | None = None
 
     #: `data` goes out as it was stored (`exclude_none`): every unset field as an
     #: explicit null made a 300-card board 578 KB (L-general-491); the client
@@ -1108,7 +1114,7 @@ class WhiteboardObjectOut(BaseModel):
 
 
 def _object_to_out(obj: WhiteboardObject) -> WhiteboardObjectOut:
-    columns = ("id", "kind", "board_id", "x", "y", "z", "width", "height", "rotation", "group_id", "parent_id")
+    columns = ("id", "kind", "board_id", "x", "y", "z", "width", "height", "rotation", "group_id", "parent_id", "workspace_id")
     return WhiteboardObjectOut(data=WhiteboardObjectData(**json.loads(obj.data)), **{c: getattr(obj, c) for c in columns})
 
 
@@ -1174,5 +1180,7 @@ class WhiteboardStateOut(BaseModel):
     objects: list[WhiteboardObjectOut] = []
     #: The board's look (decision 24), so opening a board draws it at once.
     background: dict = {}
+    #: A named board's space, where a change made on it while the app is away is held for. None on the scratch board.
+    space: str | None = None
     #: Its named layers, `[{id, name, hidden, locked}]` (canvasdepth).
     layers: list[dict] = []

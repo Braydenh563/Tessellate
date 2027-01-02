@@ -368,6 +368,7 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("routes_llama_server.py", "str(exc)"): "EngineError from ai/llama_server.py: literal sentences, with the download's file and platform names",
     ("routes_mcp_servers.py", "str(exc)"): "ToolError from ai/mcp_tools.py and ai/mcp_client.py: literal sentences",
     ("routes_adapt.py", "str(exc)"): "Unknown and Unsupported from ai/adapt.py: literal one-line sentences",
+    ("routes_backup_inside.py", "backup.NEWER_BACKUP"): "a fixed sentence in core/backup.py",
     ("routes_backups.py", "str(exc)"): "FileNotFoundError and ValueError from core/backup.py restore_backup",
     ("routes_categories.py", "str(exc)"): "ToolError (ai/tools/categories.py) and ValueError (entry/manager.py)",
     ("routes_captions.py", "str(exc)"): "CaptionsError from ai/captions.py: its hint constants and literal sentences",
@@ -447,6 +448,7 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("routes_recordings.py", "sealed_files.LOOKS_SEALED_DETAIL"): "core/sealed_files.py LOOKS_SEALED_DETAIL, checked in SOURCES (L-world-class-52)",
     # INBOX 1556: the same sentence, now beside its reason code so the panel can offer to start SearXNG.
     ("routes_websearch.py", "detail"): "str(exc) of WebSearchError (search/websearch.py) and SearxngError (search/searxng_*.py), with exc.reason as `code`",
+    ("wb_items.py", "{'detail': detail, 'code': 'changed_since'}"): "a fixed sentence in wb_items.py _unless_changed, beside the server's copy (L-general-6552)",
 }
 
 

@@ -260,6 +260,7 @@ PAGE_TOPICS: list[dict] = [
             "## What it reads\n- Reaching Atlas, Reading your notes, Waking the model, Atlas is thinking or Atlas is writing.\n"
             "- A tool shows as Atlas and the tool's name.\n"
             "- With no model it says Working it out without a model.\n"
+            "## If the app goes away\n- The words so far are kept on this device and go into the chat when the app answers.\n- One the app refuses is put in Capture, with its question.\n- A question asked while it is away is in the box once you sign in.\n"
             "## Turn the dots off\n- With Progress indicators set to Still, the line has no dots."
         ),
     },

@@ -123,7 +123,7 @@ function noteServerUp() {
     serverDownNote = null;
   }
   flushNoteOutbox(); // notes kept on this device while it was gone
-  window.wbInstances?.outbox.flush(); // board writes kept on this tab (L-whiteboard-109)
+  window.wbInstances?.outbox.flush(); // board writes kept on this device (L-whiteboard-109)
   //: The pill read "Can't reach Tessellate" until its own next poll, half a minute or more.
   refreshModelStatus();
   //: A surface that failed while the server was gone reads again on screen now, as "Try again" would (L-ui-modernisation-420).

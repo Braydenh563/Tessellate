@@ -8,7 +8,7 @@
 // **Sealed, or not written.** With no key (locked, or the server gone before it gave one) the words stay in their box
 // and the person is told once. What is stored is `{"captureDraft|vault": "<sealed>"}`: a private space's drafts are
 // sealed with its own key and come back only there. The box is one on the page, so on the way out of a private space
-// what was typed in it is taken out of the box (`words-away`), never carried into an ordinary space's.
+// what was typed in it is taken out of the box (`words-away`), never carried into another space's.
 //
 // **A draft is never written over unseen.** One this window has not opened (typed over before it was back, or the box
 // was in use) is set beside as `captureDraft|vault|1`, and comes back the next time that box is empty.
@@ -49,7 +49,7 @@
     if (live.get(key)?.sealed && live.get(key).text === text) return turn;
     //: `plain`: the readable copy from when the words were an ordinary note's. It goes once these are sealed (`write`);
     //: brought into a private space and not typed on, it stays as it is, that other space's.
-    const words = { text, scope: scopeHere(), plain: prefs.get(key, null) };
+    const words = { text, scope: scopeHere(), at: activeSpaceId(), plain: prefs.get(key, null) };
     if (words.scope === "space" && words.plain === text) return turn;
     live.set(key, words);
     const go = () => write(key, words);
@@ -61,10 +61,19 @@
     for (const slot of slotsOf(all, key)) if (JSON.stringify(all[slot]) === mine) delete all[slot];
   }
 
+  //: One lock is every private space's, so inside the seal the draft says which is its own: an id is made of the name.
+  const marked = ({ text, scope, at }) => (scope === "space" ? `\u0001${at}\u0001${text}` : text);
+  function unmarked(sealed) {
+    const [, at = "", text = sealed] = /^\u0001([^\u0001]*)\u0001([^]*)$/.exec(sealed || "") || [];
+    return { at, text };
+  }
+  //: Whether a draft of that private space may be in the boxes of the one open now: in another, only if its own is gone.
+  const ownHere = (at) => !at || at === activeSpaceId() || !isPrivate(at);
+
   async function write(key, words) {
     const wanted = () => live.get(key) === words || away.get(key) === words;
     if (!wanted()) return true; // typed on since: a later turn writes that
-    const sealed = await heldFilesKeep.seal(words.text, words.scope).catch(() => null);
+    const sealed = await heldFilesKeep.seal(marked(words), words.scope).catch(() => null);
     if (!wanted()) return true; // saved, or locked, while it was sealed
     const slot = sealed && `${key}|${sealed.scope}`;
     const kept = sealed && store((all) => {
@@ -101,7 +110,7 @@
     const use = await heldFilesKeep.scope();
     if (use === "space" && scopeHere() !== "vault") { // left again while the answer was on its way
       for (const [key, words] of away) {
-        if (live.has(key) || (prefs.has(key) && prefs.get(key) !== words.plain) || !offered(key, words.text, "space")) continue;
+        if (live.has(key) || (prefs.has(key) && prefs.get(key) !== words.plain) || !ownHere(words.at) || !offered(key, words.text, "space")) continue;
         away.delete(key);
         if (words.mine) own.set(key, words.mine);
         keepWords(key, words.text, true);
@@ -115,10 +124,10 @@
     for (const [slot, sealed] of slots.sort(([a], [b]) => rank(a) - rank(b))) {
       const [key, scope] = parts(slot);
       if (live.has(key) || prefs.has(key)) continue; // or an ordinary draft of the same box is waiting
-      const text = await heldFilesKeep.unseal(sealed);
-      if (!text || locked() || live.has(key) || (scope === "space" && scopeHere() === "vault")) continue;
+      const { at, text } = unmarked(await heldFilesKeep.unseal(sealed));
+      if (!text || !ownHere(at) || locked() || live.has(key) || (scope === "space" && scopeHere() === "vault")) continue;
       if (!offered(key, text, scope)) continue;
-      live.set(key, { text, scope, sealed: true });
+      live.set(key, { text, scope, at, sealed: true });
       own.set(key, JSON.stringify(sealed));
     }
     document.dispatchEvent(new CustomEvent("words-open"));
@@ -140,7 +149,7 @@
     for (const map of [live, own, away]) map.clear();
   });
   document.addEventListener("spacechange", ({ detail }) => {
-    if (isPrivate(detail?.from) && !isPrivate(detail.id)) left();
+    if (isPrivate(detail?.from) && detail.from !== detail.id) left();
     back();
   });
 
@@ -191,5 +200,6 @@
   //: typed here: another tab was unlocked first. After an unlock here the lock card asks as well; the first one takes it.
   const typedBack = () => !locked() && (prefs.has("sealedKept") || globalThis.sessionStorage?.getItem("sealed-typed")) && window.typedWords?.("restore");
   typedBack();
-  document.addEventListener("private-spaces-open", typedBack);
+  //: Words a Lock pressed in a private space sealed are the server's, which gives them out only while one is open.
+  document.addEventListener("private-spaces-open", () => !locked() && window.typedWords?.("restore"));
 })();

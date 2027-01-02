@@ -1,12 +1,12 @@
 """Board writes made while the server cannot be reached are kept and sent again (L-whiteboard-109).
 
 A stroke or shape drawn offline used to be thrown away, and a drag went back where it started, while the toast
-said "Retrying". Now the tab keeps them (`wbInstances.outbox`, whiteboard-instances.js) and sends them when the
+said "Retrying". Now the browser keeps them (`wbInstances.outbox`, whiteboard-instances.js) and sends them when the
 server answers again; a sketch, card or object create carries a `client_key`, so a resend whose first answer was lost does not
 draw twice. The live half aborts every non-GET /whiteboard/ request in a browser, draws, drags, lets the writes
 through and reads the server back. A card that makes its note first (a note card's clone, a mind-map branch) waits
-as one job with its note (L-whiteboard-118), and a picture uploaded for a board item's address keeps its bytes on
-the tab the same way.
+as one job with its note (L-whiteboard-118), and a picture uploaded for a board item's address keeps its bytes the
+same way. What outlives a closed window: `test_board_kept_live.py`.
 """
 
 from __future__ import annotations
@@ -17,8 +17,10 @@ import shutil
 import socket
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -70,6 +72,36 @@ def test_an_object_sent_twice_with_one_client_key_is_one_object(client):
     assert again.json()["id"] == first.json()["id"]
     assert len({first.json()["id"], other.json()["id"], plain.json()["id"]}) == 3
     assert len(client.get("/whiteboard/").json()["objects"]) == 3
+
+
+def test_a_map_topic_sent_twice_with_one_client_key_is_one_topic(client):
+    board = client.post("/whiteboard/boards", json={"name": "Tree", "kind": "map"}).json()["id"]
+    path, body = f"/whiteboard/boards/{board}/nodes", {"kind": "topic", "text": "Made offline"}
+    first = client.post(path, json={**body, "client_key": "wb-t1"})
+    again = client.post(path, json={**body, "client_key": "wb-t1"})
+    other = client.post(path, json=body)
+    assert first.status_code == again.status_code, again.text
+    assert again.json()["id"] == first.json()["id"] != other.json()["id"]
+
+
+@pytest.mark.parametrize(
+    ("path", "body"),
+    [
+        ("/whiteboard/sketches", SKETCH),
+        ("/whiteboard/objects", {"kind": "text", "data": {"content": "kept"}, "x": 0, "y": 0, "width": 160, "height": 60}),
+    ],
+)
+def test_two_windows_sending_one_key_at_the_same_moment_make_one(client, path, body):
+    """Two windows opened together both hold the change where the browser has no lock to share: each looked for the
+    key before the other's row was in, and both made one."""
+    together = threading.Barrier(6)
+
+    def send(_):
+        together.wait()
+        return client.post(path, json={**body, "client_key": "wb-race"}).json()["id"]
+
+    with ThreadPoolExecutor(6) as pool:
+        assert len(set(pool.map(send, range(6)))) == 1
 
 
 def test_a_note_resent_with_one_client_key_is_one_note(client):
@@ -158,7 +190,7 @@ def test_each_create_is_one_undo_step_once_it_lands(measured) -> None:
 def test_the_toast_says_what_is_kept_not_retrying(measured) -> None:
     said = " | ".join(measured["offline"]["toasts"])
     assert "Couldn't" not in said and "went back" not in said, said
-    assert "Kept on this tab until it's back: 2 drawings, 1 card, 1 text box, 1 picture and 1 move." in said, said
+    assert "Kept on this device until it's back: 2 drawings, 1 card, 1 text box, 1 picture and 1 move." in said, said
 
 
 def test_a_clone_and_a_branch_made_offline_stay_drawn_with_their_words(measured) -> None:
@@ -180,4 +212,17 @@ def test_a_clone_and_a_branch_made_offline_reach_the_server_once_with_their_note
 
 def test_the_toast_names_the_new_notes_and_links(measured) -> None:
     said = " | ".join(measured["offline2"]["toasts"])
-    assert "Kept on this tab until it's back: 2 drawings, 1 card, 1 text box, 1 picture, 2 new note cards, 2 links and 1 move." in said, said
+    assert "Kept on this device until it's back: 2 drawings, 1 card, 1 text box, 1 picture, 2 new note cards, 2 links and 1 move." in said, said
+
+
+def test_a_full_disk_keeps_a_board_change_and_a_refusal_says_why(measured) -> None:
+    assert measured["fullDisk"] == 1
+    #: A refused change stays on the device until the owner discards it (the security read of 2026-12-27).
+    assert measured["refused"] == [1, True]
+
+
+def test_what_waits_on_a_board_outlives_the_lock_every_restart_brings(measured) -> None:
+    """L-general-6552: a restarted app answers 401 first. The change was dropped as refused, and the lock's fresh page
+    had forgotten it. It is sealed with the typed words meanwhile, never readable at rest."""
+    assert measured["atRest"] == []
+    assert measured["throughLock"] == {"words": ["through the lock"], "links": [True]}
